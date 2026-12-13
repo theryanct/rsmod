@@ -65,7 +65,7 @@ constructor(
         for (vine in VINES) onOpLoc1(vine.loc) { chopVine(vine) }
         onOpLoc1(BrimhavenLocs.stone_north) { crossStones(south = true) }
         onOpLoc1(BrimhavenLocs.stone_south) { crossStones(south = false) }
-        logger.info { "Brimhaven Dungeon: pipes and the log balance not built (no diary task; agility shortcuts backlog)" }
+        logger.info { "Brimhaven Dungeon: pipes not built (no diary task; agility shortcuts backlog)" }
     }
 
     /* Saniboch */

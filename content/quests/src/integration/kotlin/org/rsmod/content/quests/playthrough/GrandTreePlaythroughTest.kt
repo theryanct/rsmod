@@ -16,8 +16,8 @@ import org.rsmod.map.CoordGrid
  * at their world spawns (multinpc bases); loc coords are the Wiki map's (Glough's cupboard at
  * 2476,3465 L1) or the quest's own anchors (watchtower top 2486,3464 L2, tunnel 2491,9864).
  *
- * Not driven: the black demon fight (its kill event is published) and the Daconia root, which
- * the King picks at random from 12 (the rock is given).
+ * Not driven: the black demon fight (its kill event is published). The Daconia root, which the
+ * King picks at random from 12, is pinned to the largeroot_gnome at 2443,9878 and searched.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -75,6 +75,11 @@ class GrandTreePlaythroughTest {
     /** Quick guide up to holding the last Daconia rock (state 150). */
     private fun PlaythroughBuilder.toRock() {
         setLevel("agility", 25)
+        // Before the quest no quest wants them: Errdo refuses humans, Anita is cleaning (Wiki).
+        talk("pilot_grand_tree", at = ERRDO, options = listOf("I'll leave you to it."))
+        expectState(0)
+        talk("grandtree_anita", at = ANITA)
+        expectState(0)
         // Getting started: the King (bark sample + translation book), then Hazelmere.
         talk(KING, at = KING_SPAWN, options = listOf("You seem worried, what's up?", "Yes."))
         expectState(GrandTree.STARTED)
@@ -160,14 +165,17 @@ class GrandTreePlaythroughTest {
         expectNear(TUNNEL_ARRIVAL, 3)
         npcKilled("grandtree_blackdemon", at = DEMON_SPOT)
         expectState(GrandTree.DEMON)
-        // The King by the tunnel ladder sends you after the last rock.
+        // The King by the tunnel ladder sends you after the last rock. The root holding it is
+        // random.of(0, 11) into GrandTree.ROOTS: pinned to 6, the largeroot_gnome at (2443,9878).
+        pinRandom(6)
         talk(KING_TUNNEL_NPC, at = TUNNEL_KING)
         expectState(GrandTree.ROCK)
-        // The root holding it is a random pick of 12 (gt_progress bits 8-11): given instead.
-        give("grandtree_daconiarock")
+        locOp("largeroot_gnome", "Search", near = DACONIA_ROOT, radius = 1, expectDialogue = true)
+        expectCarrying("grandtree_daconiarock")
     }
 
     private companion object {
+        val DACONIA_ROOT = CoordGrid(2443, 9878, 0)
         /** The world spawn (multinpc base) in the Grand Tree. */
         const val KING = "grandtree_narnode_2ops"
         /** The King the quest spawns in the tunnel. */

@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -147,11 +148,15 @@ constructor(
                     ),
                 actions = mapOf("(Rupert comes out of the tower.)" to { vars[GtpVarBits.dwarf_vis] = 1 }),
             )
-        runQuestSection(npc, dialogue, "Returning Miazrqa's pendant", hooks, speakers())
-        if (vars[GtpVarBits.dwarfquest] == PENDANT_GIVEN) {
-            vars[GtpVarBits.dwarf_vis] = 1
-            vars[GtpVarBits.dwarf_vis_tower] = 0
-            vars[GtpVarBits.beard_climb] = 0
+        // The pendant is gone at its box, so Rupert's come-out follows even if the chat is closed.
+        commitOnClose({
+            if (vars[GtpVarBits.dwarfquest] == PENDANT_GIVEN) {
+                vars[GtpVarBits.dwarf_vis] = 1
+                vars[GtpVarBits.dwarf_vis_tower] = 0
+                vars[GtpVarBits.beard_climb] = 0
+            }
+        }) {
+            runQuestSection(npc, dialogue, "Returning Miazrqa's pendant", hooks, speakers())
         }
     }
 

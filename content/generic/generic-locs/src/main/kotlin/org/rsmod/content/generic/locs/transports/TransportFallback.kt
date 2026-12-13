@@ -69,23 +69,58 @@ constructor(
         OpInterceptors.register(Interceptor())
     }
 
+    /**
+     * The row for this click: the op label comes from the type the player sees (a multiloc
+     * parent has no ops of its own), and the row is keyed on that shown type or on the placed (parent) type.
+     * [near] = any row near the loc (claim); else the one whose origin is closest to the player.
+     */
+    private fun rowFor(
+        player: Player,
+        loc: BoundLocInfo,
+        op: InteractionOp,
+        near: Boolean,
+    ): Pair<String, LocTransport>? {
+        val base = locTypes[loc]
+        val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
+        val label = shown.op.getOrNull(op.slot - 1) ?: return null
+        for (id in listOf(shown.id, base.id).distinct()) {
+            val row =
+                if (near) LocTransports.near(id, label, loc.coords)
+                else LocTransports.best(id, label, loc.coords, player.coords)
+            if (row != null) return label to row
+        }
+        return null
+    }
+
     private inner class Interceptor : OpInterceptors.LocOp {
         override val auditName: String = "loc transport"
 
         override fun auditCovers(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): Boolean =
-            LocTransports.near(type.id, type.op.getOrNull(op - 1), coords) != null
+            auditCovers(type, type, shape, coords, op)
+
+        // The audit sees the shown form; a row may be keyed on the placed (parent) type, exactly
+        // as rowFor looks it up on a click. A form placed on its own is not its parent.
+        override fun auditCovers(
+            type: UnpackedLocType,
+            base: UnpackedLocType,
+            shape: Int,
+            coords: CoordGrid,
+            op: Int,
+        ): Boolean {
+            val label = type.op.getOrNull(op - 1)
+            return listOf(type.id, base.id).distinct().any { LocTransports.near(it, label, coords) != null }
+        }
 
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean {
-            if (rowType(player, loc, op.slot) == null) return false
+            if (rowFor(player, loc, op, near = true) == null) return false
             val type = locTypes[loc]
             return locInteractions.opTrigger(player, loc, op, type) == null &&
                 locInteractions.apTrigger(player, loc, op, type) == null
         }
 
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
-            val type = rowType(player, loc, op.slot) ?: return
-            val label = type.op.getOrNull(op.slot - 1)
-            val rows = LocTransports.candidates(type.id, label, loc.coords, player.coords)
+            val type = locTypes[loc]
+            val (label, rows) = rowsFor(player, loc, op) ?: return
             val row = rows.sortedBy { it.fare != null }.firstOrNull { passes(player, it) }
             if (row == null) {
                 // Refused (see the class doc: no sourced refusal line, so nothing is shown).
@@ -135,13 +170,23 @@ constructor(
         }
     }
 
-    /** The type whose rows apply at [loc]: the placed type, else the multiloc child [player] sees. */
-    private fun rowType(player: Player, loc: BoundLocInfo, slot: Int): UnpackedLocType? {
-        val type = locTypes[loc]
-        if (LocTransports.near(type.id, type.op.getOrNull(slot - 1), loc.coords) != null) return type
-        val vis = locInteractions.multiLoc(loc, type, player.vars) ?: return null
-        val visType = locTypes[vis]
-        return visType.takeIf { LocTransports.near(it.id, it.op.getOrNull(slot - 1), loc.coords) != null }
+    /**
+     * The candidate rows for this click, looked up as [rowFor] does (label from the shown type, rows
+     * keyed on the shown or the placed type); several when the data lists alternative requirements.
+     */
+    private fun rowsFor(
+        player: Player,
+        loc: BoundLocInfo,
+        op: InteractionOp,
+    ): Pair<String, List<LocTransport>>? {
+        val base = locTypes[loc]
+        val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
+        val label = shown.op.getOrNull(op.slot - 1) ?: return null
+        for (id in listOf(shown.id, base.id).distinct()) {
+            val rows = LocTransports.candidates(id, label, loc.coords, player.coords)
+            if (rows.isNotEmpty()) return label to rows
+        }
+        return null
     }
 
     /** Whether every gate of [row] holds for [player] and its fare is in the inventory. */

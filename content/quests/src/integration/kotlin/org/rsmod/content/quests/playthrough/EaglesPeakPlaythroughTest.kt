@@ -159,10 +159,20 @@ class EaglesPeakPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectVarbit("eaglepeak_puzzle2_tracking", 3)
-                // The opening and the kebbit are `eagles peak kebbit`: seed
-                // the outcome, the trail's "feather dropped" stage and the silver feather.
-                setVarbit("eaglepeak_puzzle2_tracking", 5)
-                give("eaglepeak_crystal_feather2")
+                // The opening: the kebbit comes out; taunted, it flees and drops the silver
+                // feather (the same steps as `eagles peak kebbit`). The drop is the step: not placed.
+                locOp("eaglepeak_kebbit_cavemid", "Inspect", near = KEBBIT_OPENING, radius = 4)
+                expectVarbit("eaglepeak_puzzle2_tracking", 4)
+                npcOp(
+                    "eaglepeak_uber_kebbit",
+                    "Threaten",
+                    at = KEBBIT,
+                    options = listOf("Taunt the kebbit."),
+                    scripted = true,
+                )
+                expectVarbit("eaglepeak_puzzle2_tracking", 5)
+                pickUp("eaglepeak_crystal_feather2", near = KEBBIT, radius = 4, placeIfMissing = false)
+                expectCarrying("eaglepeak_crystal_feather2")
                 // Golden feather: the north-east tunnel and the metal bird puzzle.
                 locOp("eaglepeak_puzzle1_entrancemid", "Enter", near = GOLD_RETURN, radius = 6)
                 expectVarbit("eaglepeak_entered_puzzle1", 1)

@@ -31,6 +31,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -333,21 +334,23 @@ constructor(
                         "Tina comes over." to { setRecruit(burntof, RECRUITED) },
                     ),
             )
-        when {
-            player.isQuestComplete(BELOW_ICE_MOUNTAIN) ->
-                runQuestSection(npc, dialogue, "Burntof", speakers = speakers)
-            state == 0 -> startDialogue(npc) { chatNpc(neutral, "Buy ush a drink.") }
-            recruit(burntof) >= RECRUITED ->
-                runQuestSection(npc, dialogue, "Talking to Burntof at Ice Mountain")
-            recruit(burntof) == 0 -> {
-                runQuestSection(npc, dialogue, "Talking to Burntof", hooks)
-                if (!gave) setRecruit(burntof, SENT)
+        // The drink is gone once given: Burntof joins even if the chat is closed (closed mid-chat).
+        commitOnClose({ if (gave) setRecruit(burntof, RECRUITED) }) {
+            when {
+                player.isQuestComplete(BELOW_ICE_MOUNTAIN) ->
+                    runQuestSection(npc, dialogue, "Burntof", speakers = speakers)
+                state == 0 -> startDialogue(npc) { chatNpc(neutral, "Buy ush a drink.") }
+                recruit(burntof) >= RECRUITED ->
+                    runQuestSection(npc, dialogue, "Talking to Burntof at Ice Mountain")
+                recruit(burntof) == 0 -> {
+                    runQuestSection(npc, dialogue, "Talking to Burntof", hooks)
+                    if (!gave) setRecruit(burntof, SENT)
+                }
+                else -> runQuestSection(npc, dialogue, BURNTOF_AGAIN, hooks)
             }
-            else -> runQuestSection(npc, dialogue, BURNTOF_AGAIN, hooks)
-        }
-        if (gave) {
-            runQuestSection(npc, dialogue, "Rock, paper, scissors", rpsHooks(), speakers)
-            setRecruit(burntof, RECRUITED)
+            if (gave) {
+                runQuestSection(npc, dialogue, "Rock, paper, scissors", rpsHooks(), speakers)
+            }
         }
     }
 

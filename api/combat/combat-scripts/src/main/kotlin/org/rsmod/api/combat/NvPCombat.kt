@@ -127,7 +127,7 @@ constructor(
         val type = if (magic) HitType.Magic else HitType.Ranged
         target.queueHit(npc, maxOf(1, serverDelay), type, damage)
         target.combatPlayDefendAnim(objTypes)
-        eventBus.publish(NpcAttackHitEvent(npc, target, type, damage))
+        eventBus.publish(NpcAttackHitEvent(npc, target, type, damage, successfulHit))
     }
 
     private companion object {
@@ -202,7 +202,7 @@ constructor(
 
         target.queueHit(npc, 1, HitType.Melee, damage)
         target.combatPlayDefendAnim(objTypes)
-        eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Melee, damage))
+        eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Melee, damage, successfulHit))
     }
 
     private fun canAttack(target: Player): Boolean {

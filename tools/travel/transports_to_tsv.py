@@ -163,7 +163,9 @@ def write_ungated(src, out):
             continue
         p = line.split("\t") + [""] * 11
         origin, dest = coords(p[0]), coords(p[1])
-        m = re.match(r"^(\S+) (.*) (\d+)$", p[2].strip())
+        # A two-word climb option ("Climb up Crystal Staircase 36387") would split as option
+        # "Climb" + target "up Crystal Staircase", which matches no op label in game.
+        m = re.match(r"^((?:Climb|Walk|Go) (?:up|down)|\S+) (.*) (\d+)$", p[2].strip())
         if not origin or not dest or not m:
             continue
         option, target, loc_id = m.group(1), m.group(2), m.group(3)
