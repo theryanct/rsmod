@@ -18,6 +18,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
@@ -125,9 +126,9 @@ constructor(
             player.setQuestState(SHEEP_SHEARER, minOf(1 + delivered + given, SHEEP_SHEARER.complete - 1))
         }
         val hooks = Hooks(this, given = given, remaining = BALLS - delivered - given)
-        startDialogue(npc) { QuestDialogueRunner(hooks).run(this, dialogue.section(section)) }
-        if (delivered + given >= BALLS) {
-            finish()
+        // The balls are gone: the quest completes even if the chat is closed (closed mid-chat).
+        commitOnClose({ if (delivered + given >= BALLS) finish() }) {
+            startDialogue(npc) { QuestDialogueRunner(hooks).run(this, dialogue.section(section)) }
         }
     }
 
