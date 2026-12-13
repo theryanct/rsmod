@@ -286,7 +286,7 @@ constructor(
         }
         val failure = shortcut.failure
         if (failure != null && failed(failure)) {
-            fail(shortcut, failure)
+            fail(failure)
             return
         }
         move(shortcut.anim, shortcut.ticks, end, climb = false)
@@ -351,21 +351,14 @@ constructor(
     }
 
     /**
-     * A failed attempt: the shortcut's anim, then the Wiki's damage, no xp. The player stays on the
-     * take-off side unless the Wiki names where a fall lands. // authored: the anim and message
+     * A failed attempt: the Wiki's damage, no xp. The player stays on the take-off side unless the
+     * Wiki names where a fall lands. No chat line and no fall anim: no source gives either for
+     * these shortcuts (the hit plays the default defend anim); rsmod-BACKLOG "Agility follow-ups".
      */
-    private suspend fun ProtectedAccess.fail(shortcut: Shortcut, failure: AgilityData.Failure) {
-        val landing = failure.landing?.let { resolve(it) } ?: player.coords
-        AgilityTrace.report(player, AgilityTrace.Event.Anim(shortcut.anim))
-        try {
-            arriveDelay()
-            anim(AgilitySeqs.byName.getValue(shortcut.anim))
-            delay(FAIL_TICKS)
-        } finally {
-            agilityLand(landing)
-        }
+    private suspend fun ProtectedAccess.fail(failure: AgilityData.Failure) {
+        arriveDelay()
+        failure.landing?.let { agilityLand(resolve(it)) }
         queueHit(1, HitType.Typeless, random.of(failure.minDamage, failure.maxDamage))
-        mes("You slip and hurt yourself.") // authored
     }
 
     /** Tiles from the player to the nearer side of [row]. */
@@ -425,8 +418,6 @@ constructor(
          */
         const val MAX_REACH = 12
         const val OTHER_FLOOR = 1000
-        /** Ticks a failed shortcut attempt plays its anim before the hit (authored). */
-        const val FAIL_TICKS = 2
         /** North of the Stronghold rocks' rockfalloff: the bottom rock (2489,3520) side. */
         const val GNOME_ROCKS_BOTTOM_Z = 3518
 

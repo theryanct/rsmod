@@ -68,8 +68,7 @@ class TrollheimShortcutsTest {
             random.next = 100
             random.then = DAMAGE
             player.opLoc1(placeRock())
-            advanceUntil({ FAIL_MESSAGE in messages() }, timeoutTicks = 12)
-            advanceUntil({ player.hitpoints == 99 - DAMAGE }, timeoutTicks = 4) {
+            advanceUntil({ player.hitpoints == 99 - DAMAGE }, timeoutTicks = 12) {
                 "hp ${player.hitpoints}, expected ${99 - DAMAGE}"
             }
             assertEquals(EAST_SIDE, player.coords, "a fail moved the player")
@@ -97,6 +96,5 @@ class TrollheimShortcutsTest {
         const val XP_FINE = 80
         const val DAMAGE = 3
         const val REFUSAL = "You need an Agility level of 41 to use this shortcut."
-        const val FAIL_MESSAGE = "You slip and hurt yourself."
     }
 }
