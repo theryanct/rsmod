@@ -55,8 +55,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Maps (Wiki Map (Varrock Museum): "It can be looked at to open a map of the museum, and a copy of
  * the map can be directly taken from it."; Museum map: id 11184): Look-at opens `vm_museum_map`
  * (527) on the player's floor's layer (unsourced choice of layer); its "Stairs to ..." buttons
- * swap the floor layers. Take gives one museum map; no message is sourced, a full inventory gets
- * the engine's default Take message.
+ * swap the floor layers. Take gives one museum map, with no message (none sourced). Unsourced:
+ * a full inventory gets the engine's default Take message, and copies are not limited.
  */
 class MuseumDisplaysScript @Inject constructor() : PluginScript() {
     private lateinit var cases: List<Case>
