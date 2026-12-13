@@ -1,11 +1,13 @@
 package org.rsmod.content.quests.merlinscrystal
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.constants
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
@@ -139,6 +141,12 @@ constructor(
                 talkBeggar(it, again = hasFlag(BEGGAR_REFUSED))
             }
             onOpNpcU(McNpcs.beggar, McObjs.bread) { questTalk(it.npc, McNpcs.beggar) }
+            // Outside their quest windows these three are ordinary npcs (Wiki transcripts
+            // "Arhein" subsequent dialogue, "Candle maker" and "The Lady of the Lake" standard
+            // dialogue); the quest conversations above still win while they want the player.
+            default(npcTypes, McNpcs.arhein) { talkArheinStandard(it) }
+            default(npcTypes, McNpcs.candle_maker) { talkCandleMakerStandard(it) }
+            default(npcTypes, McNpcs.lady) { talkLadyStandard(it) }
         }
         onLocOpLabel(locTypes, McLocs.crate, "Hide-in") { hideInCrate() }
         onLocOpLabel(locTypes, McLocs.keep_crate, "Hide-in") { telejump(CATHERBY_CRATE) }
@@ -378,6 +386,90 @@ constructor(
         invDel(inv, McObjs.black_candle)
         invAdd(inv, McObjs.lit_black_candle)
         mes("You light the black candle.")
+    }
+
+    /** Wiki "Transcript:Arhein" (subsequent dialogue; the duck and mayor options belong to Current Affairs). */
+    private suspend fun ProtectedAccess.talkArheinStandard(npc: Npc) {
+        var shop = false
+        startDialogue(npc) {
+            chatNpc(happy, "Hello again!")
+            when (
+                choice3(
+                    "What do you have for sale?",
+                    0,
+                    "Where abouts do you make deliveries to?",
+                    1,
+                    "I'd best be off.",
+                    2,
+                )
+            ) {
+                0 -> {
+                    chatPlayer(quiz, "What do you have for sale?")
+                    chatNpc(happy, "All sorts of things! Why don't you take a look?")
+                    shop = true
+                }
+                1 -> {
+                    chatNpc(
+                        neutral,
+                        "Oh, various places up and down the coast. Mostly Karamja and Port Sarim.",
+                    )
+                    when (
+                        choice2(
+                            "I don't suppose I could get a lift anywhere?",
+                            0,
+                            "I see. Well, I'd best be off.",
+                            1,
+                        )
+                    ) {
+                        0 -> {
+                            chatPlayer(quiz, "I don't suppose I could get a lift anywhere?")
+                            chatNpc(
+                                neutral,
+                                "Sorry, but that's not the kind of service I offer. Why not try the charter ship?",
+                            )
+                            chatPlayer(happy, "I might do that. Thanks.")
+                        }
+                        else -> {
+                            chatPlayer(neutral, "I see. Well, I'd best be off.")
+                            chatNpc(happy, "Until next time!")
+                        }
+                    }
+                }
+                else -> chatPlayer(neutral, "I'd best be off.")
+            }
+        }
+        if (shop) ShopDirectory.open(this, "Arhein's General Goods")
+    }
+
+    /** Wiki "Transcript:Candle maker" (standard dialogue). */
+    private suspend fun ProtectedAccess.talkCandleMakerStandard(npc: Npc) {
+        var shop = false
+        startDialogue(npc) {
+            chatNpc(happy, "Hi! Would you be interested in some of my fine candles?")
+            when (choice2("Yes please.", 0, "No thank you.", 1)) {
+                0 -> {
+                    chatPlayer(happy, "Yes please.")
+                    shop = true
+                }
+                else -> chatPlayer(neutral, "No thank you.")
+            }
+        }
+        if (shop) ShopDirectory.open(this, "Candle Shop")
+    }
+
+    /** Wiki "Transcript:The Lady of the Lake" (standard dialogue). */
+    private suspend fun ProtectedAccess.talkLadyStandard(npc: Npc) {
+        startDialogue(npc) {
+            val sirMadam = if (player.appearance.bodyType == constants.bodytype_a) "sir" else "madam"
+            chatNpc(neutral, "Good day to you $sirMadam.")
+            when (choice2("Who are you?", 0, "Good day.", 1)) {
+                0 -> {
+                    chatPlayer(quiz, "Who are you?")
+                    chatNpc(neutral, "I am the Lady of the Lake.")
+                }
+                else -> chatPlayer(neutral, "Good day.")
+            }
+        }
     }
 
     private fun ProtectedAccess.wantsBeggar(): Boolean = state >= RITUAL && !hasExcalibur()
