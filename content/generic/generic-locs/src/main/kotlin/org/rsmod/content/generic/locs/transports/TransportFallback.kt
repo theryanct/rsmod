@@ -48,23 +48,63 @@ constructor(
         OpInterceptors.register(Interceptor())
     }
 
+    /** Multiloc child id -> the parent ids that can show it (rows may be keyed on either). */
+    private val parentsOf: Map<Int, List<Int>> by lazy {
+        val out = HashMap<Int, MutableList<Int>>()
+        for (parent in locTypes.values) {
+            val children = parent.multiLoc.map { it.toInt() and 0xFFFF } + parent.multiLocDefault
+            for (child in children.toSet()) {
+                if (child in 0 until 0xFFFF && child != parent.id) {
+                    out.getOrPut(child) { ArrayList() } += parent.id
+                }
+            }
+        }
+        out
+    }
+
+    /**
+     * The row for this click: the op label comes from the type the player sees (a multiloc
+     * parent has no ops of its own), and the row is keyed on that shown type or on the parent.
+     * [near] = any row near the loc (claim); else the one whose origin is closest to the player.
+     */
+    private fun rowFor(
+        player: Player,
+        loc: BoundLocInfo,
+        op: InteractionOp,
+        near: Boolean,
+    ): Pair<String, LocTransport>? {
+        val base = locTypes[loc]
+        val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
+        val label = shown.op.getOrNull(op.slot - 1) ?: return null
+        for (id in listOf(shown.id, base.id).distinct()) {
+            val row =
+                if (near) LocTransports.near(id, label, loc.coords)
+                else LocTransports.best(id, label, loc.coords, player.coords)
+            if (row != null) return label to row
+        }
+        return null
+    }
+
     private inner class Interceptor : OpInterceptors.LocOp {
         override val auditName: String = "loc transport"
 
-        override fun auditCovers(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): Boolean =
-            LocTransports.near(type.id, type.op.getOrNull(op - 1), coords) != null
+        // The audit sees the shown (child) type; a row may be keyed on its multiloc parent.
+        override fun auditCovers(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): Boolean {
+            val label = type.op.getOrNull(op - 1)
+            val ids = listOf(type.id) + parentsOf[type.id].orEmpty()
+            return ids.any { LocTransports.near(it, label, coords) != null }
+        }
 
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean {
             val type = locTypes[loc]
-            if (LocTransports.near(type.id, type.op.getOrNull(op.slot - 1), loc.coords) == null) return false
+            if (rowFor(player, loc, op, near = true) == null) return false
             return locInteractions.opTrigger(player, loc, op, type) == null &&
                 locInteractions.apTrigger(player, loc, op, type) == null
         }
 
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
             val type = locTypes[loc]
-            val label = type.op.getOrNull(op.slot - 1)
-            val row = LocTransports.best(type.id, label, loc.coords, player.coords) ?: return
+            val (label, row) = rowFor(player, loc, op, near = false) ?: return
             for ((level, skill) in row.skills) {
                 val stat = statTypes.types.values.firstOrNull { it.displayName.equals(skill, ignoreCase = true) }
                 if (stat != null && stat(stat) < level) {
