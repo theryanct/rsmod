@@ -6,9 +6,9 @@
 dagexp_bossroomladder_up
 #
 # == Mixed: real placements plus copies or unpaired ones (the lint can't exempt one placement) ==
-# copy in the Another Slice of H.A.M. block (2400s,5400s; slice_* locs there); sqSP=0; real placement 2960,3507 (Goblin Village)
+# copy in the Another Slice of H.A.M. block (2400s,5400s; slice_* locs there); sqSP=0; the real placement 2960,3507 (Goblin Village) has no partner either (its cave ladders are 21+ tiles off, no SP row)
 100_goblin_ladder_down
-# vine ladders exist only on lv1/lv2 (243 placements, none on lv0, no climb-down vine anywhere); likely unreachable decoration
+# vine ladders exist only on lv1/lv2 (243 placements, none on lv0, no climb-down vine anywhere); likely unreachable decoration; plus a Varlamore copy block (3082-3249,8840-8886, sqSP=0)
 hanging_vine_arcane
 # 2 real placements (1240,3392/3398) and 144 copies in instance grids (x 3089-3755, z 8593-8814)
 shayzien_ladder
@@ -16,7 +16,7 @@ shayzien_ladder
 stairs_imcando01_lower01_specific
 #
 # == Map copies in instance or template regions (the real loc is elsewhere or already served) ==
-# copy of the Agility Pyramid at 3034,4687 (sqSP=0); the real steps (3354,2831...) are bound by content/skills/agility pyramid.tsv
+# copy of the Agility Pyramid at 3034,4687 (sqSP=0); the real steps (3354,2831...) are bound by content/skills/agility (pyramid/pyramid.tsv)
 agility_pyramid_steps1
 # 8 copies in a ring at 3667-3756,8659-8748 (AKD instance block with shayzien_ladder copies); sqSP=0; real stairs at 1550-1552,3560-3567 have SP rows
 akd_shayzien_bar_spiralstairs
@@ -102,7 +102,7 @@ castlewars_saradomin_spawnladder
 castlewars_zamorak_spawnladder
 # Champions' Challenge arena ladder (fight exit; Wiki Champions_Guild: challenge needs a champion scroll)
 champions_arenaladder
-# Evil Chicken's Lair (Zanaris): entered by a use-item-on-shrine script; no SP rows, exit dest unknown
+# Evil Chicken's Lair (Zanaris): entry is scripted (unsourced here); no SP rows, exit dest unknown
 chickenquest_chamber_exit
 # isolated quest base at 3559,4552; no SP rows
 dov_base_exit
@@ -116,9 +116,9 @@ ds2_boat_mist_agility_climb
 ds2_guild_dungeon_ladder
 # Dragon Slayer II Karamja maze; no SP row
 ds2_karamja_maze_staircase
-# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); the real copy is served; entry is a quest script; no SP rows
 dt2_lassar_church_exit
-# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); the real copy is served; entry is a quest script; no SP rows
 dt2_lassar_exit
 # Easter 2024 holiday event
 easter24_crypt_stairs
@@ -138,9 +138,9 @@ kr_underground_jail_ladder
 kr_underground_jail_laddertop
 # Castle Wars arena tunnels (trapdoors at 2399,3099 / 2400,3108 in the arena)
 ladder_from_cellar_directional
-# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); the real copy is served; entry is a quest script; no SP rows
 lassar_ladder
-# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); the real copy is served; entry is a quest script; no SP rows
 lassar_ladder_bottom
 # Land of the Goblins: Goblin Cave staircase to the Goblin Temple
 lotg_goblin_staircase
@@ -196,7 +196,7 @@ slice_ladder
 slice_ladder_train
 # Another Slice of H.A.M. quest areas
 slice_laddertop
-# DT2 Lassar shadow realm (x-256 copy of the Undercity); entered by the medallion script; same layout as the real copy
+# DT2 Lassar shadow realm (x-256 copy of the Undercity); the real copy is served; entry is a quest script; no SP rows
 steps_stone01_lassar01_bottom01_shadow
 # Tombs of Amascut (Zebak room)
 toa_zebak_climbing_rock
@@ -220,7 +220,7 @@ wyrmscraig_cathedral_spiralstairstop
 area_sanguine_myreque_hideout_ladder_up
 # lone ladder at 2563,2280 (sqSP=0); nearest civitas_ladder_top 27 tiles off on lv1
 civitas_ladder
-# two Civitas illa Fortis stairs at 1531,9428/9434 (z>=6400 upper area); no partner loc on any level within 12 tiles, no SP row
+# two Civitas illa Fortis stairs at 1531,9428/9434 (underground, z>=6400); no partner loc on any level within 12 tiles, no SP row
 civitas_stairs_1x3
 # Menaphos (3240-3247,2806); SP pattern for this id is +2 levels, but no climb-down loc on lv1/lv2 within 15 tiles
 contact_ladder_twofloors
