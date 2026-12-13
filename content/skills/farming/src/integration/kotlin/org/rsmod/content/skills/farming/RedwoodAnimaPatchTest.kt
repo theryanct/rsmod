@@ -10,6 +10,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -95,7 +96,8 @@ class RedwoodAnimaPatchTest {
                 player.inv[5] = InvObj(dragonfruit, 6)
                 val alexandra = npcTypes.values.first { it.internalName == "farming_gardener_farmguild_redwood" }
                 allocZoneCollision(ALEXANDRA)
-                val npc = spawnNpc(ALEXANDRA, alexandra)
+                // Held in place: a wander step would take her off the player's side.
+                val npc = spawnNpc(ALEXANDRA, alexandra) { mode = NpcMode.None }
                 // Cache: op3 "Pay (Redwood tree)". Transcript:Alexandra: 6 dragonfruit.
                 player.opNpc3(npc)
                 advanceUntil({ player.inv.count(dragonfruit) == 0 }, timeoutTicks = 20) {
@@ -336,7 +338,12 @@ class RedwoodAnimaPatchTest {
         val REDWOOD_0_4 = CoordGrid(1225, 3754, 0)
         /** Between 0_4 and 0_5. */
         val REDWOOD_STAND = CoordGrid(1227, 3754, 0)
-        val ALEXANDRA = CoordGrid(1227, 3752, 0)
+        /**
+         * Next to [REDWOOD_STAND] (where 0_4 stands in the spade test; not placed in the Pay test),
+         * as other npc-op tests spawn: two tiles off, the test player never walked to her (CI
+         * 49165672496: REACH_REFUSED from the stand tile).
+         */
+        val ALEXANDRA = CoordGrid(1226, 3754, 0)
         /** Cache map: farming_redwood_tree_patch_1_2 (2x2), a side on the level-1 platform. */
         val REDWOOD_SIDE = CoordGrid(1228, 3756, 1)
         val REDWOOD_SIDE_STAND = CoordGrid(1227, 3756, 1)
