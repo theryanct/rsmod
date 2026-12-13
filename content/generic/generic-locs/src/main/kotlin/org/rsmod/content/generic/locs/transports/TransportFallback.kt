@@ -48,23 +48,9 @@ constructor(
         OpInterceptors.register(Interceptor())
     }
 
-    /** Multiloc child id -> the parent ids that can show it (rows may be keyed on either). */
-    private val parentsOf: Map<Int, List<Int>> by lazy {
-        val out = HashMap<Int, MutableList<Int>>()
-        for (parent in locTypes.values) {
-            val children = parent.multiLoc.map { it.toInt() and 0xFFFF } + parent.multiLocDefault
-            for (child in children.toSet()) {
-                if (child in 0 until 0xFFFF && child != parent.id) {
-                    out.getOrPut(child) { ArrayList() } += parent.id
-                }
-            }
-        }
-        out
-    }
-
     /**
      * The row for this click: the op label comes from the type the player sees (a multiloc
-     * parent has no ops of its own), and the row is keyed on that shown type or on a parent.
+     * parent has no ops of its own), and the row is keyed on that shown type or on the placed (parent) type.
      * [near] = any row near the loc (claim); else the one whose origin is closest to the player.
      */
     private fun rowFor(
@@ -76,10 +62,7 @@ constructor(
         val base = locTypes[loc]
         val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
         val label = shown.op.getOrNull(op.slot - 1) ?: return null
-        // The audit covers a child by its parents' rows too, so the click must as well (a child
-        // can be placed on its own, e.g. the Soul Wars rift pieces).
-        val ids = (listOf(shown.id, base.id) + parentsOf[shown.id].orEmpty()).distinct()
-        for (id in ids) {
+        for (id in listOf(shown.id, base.id).distinct()) {
             val row =
                 if (near) LocTransports.near(id, label, loc.coords)
                 else LocTransports.best(id, label, loc.coords, player.coords)
@@ -91,11 +74,20 @@ constructor(
     private inner class Interceptor : OpInterceptors.LocOp {
         override val auditName: String = "loc transport"
 
-        // The audit sees the shown (child) type; a row may be keyed on its multiloc parent.
-        override fun auditCovers(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): Boolean {
+        override fun auditCovers(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): Boolean =
+            auditCovers(type, type, shape, coords, op)
+
+        // The audit sees the shown form; a row may be keyed on the placed (parent) type, exactly
+        // as rowFor looks it up on a click. A form placed on its own is not its parent.
+        override fun auditCovers(
+            type: UnpackedLocType,
+            base: UnpackedLocType,
+            shape: Int,
+            coords: CoordGrid,
+            op: Int,
+        ): Boolean {
             val label = type.op.getOrNull(op - 1)
-            val ids = listOf(type.id) + parentsOf[type.id].orEmpty()
-            return ids.any { LocTransports.near(it, label, coords) != null }
+            return listOf(type.id, base.id).distinct().any { LocTransports.near(it, label, coords) != null }
         }
 
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean {
