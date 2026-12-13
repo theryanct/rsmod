@@ -34,6 +34,8 @@ SPECIAL_ID = re.compile(
 MEMBERS_F2P = {"n", "no", "f", "false"}
 # Bosses / event npcs never world-spawned, and locations that only exist during an event.
 EXCLUDE_TITLES = {"Mad Angel", "Vampyre Snail", "Brutus", "Zalcano/Strategies"}
+# Not world npcs: game-mode variants (Deadman, Sailing alpha) and wiki guide subpages ("Splashing/Guide").
+EXCLUDE_TITLE_PATTERN = re.compile(r"\((Deadman Mode|Sailing alpha)\)|/")
 EXCLUDE_LOCATION = re.compile(r"\bduring\b|task-only", re.I)
 # Sailing sea creatures need a boat to reach; skip them until Sailing exists here.
 EXCLUDE_ID = re.compile(r"^sailing_|^gim_|^mag_")
@@ -288,8 +290,8 @@ def main():
         ids = [i for i in dict.fromkeys(ids) if i in sym and not SPECIAL_ID.search(sym[i])]
         # Only npcs whose cache name matches the page (guards against stale/foreign ids).
         ids = [i for i in ids if npc[i][0].lower() == base_title(title) and not EXCLUDE_ID.search(sym[i])]
-        if title in EXCLUDE_TITLES:
-            log.append((title, "", "excluded", "boss/event"))
+        if title in EXCLUDE_TITLES or EXCLUDE_TITLE_PATTERN.search(title):
+            log.append((title, "", "excluded", "boss/event" if title in EXCLUDE_TITLES else "game-mode variant / wiki guide page"))
             continue
         any_line = "" in wanted[title]
         for raw in templates(text, "LocLine"):

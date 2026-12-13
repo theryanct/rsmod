@@ -93,7 +93,11 @@ object PlaythroughMode {
     /** Strict mode: the declared quest-only-area teleports the last run made ("from -> to: reason"). */
     val strictTeleportsUsed: ArrayList<String> = ArrayList()
 
+    /** Test-only: the strict walker's A* node cap ([StrictWalker.MAX_NODES] unless a fixture lowers it). */
+    var strictMaxNodes: Int = StrictWalker.MAX_NODES
+
     fun reset() {
+        strictMaxNodes = StrictWalker.MAX_NODES
         interrupt = false
         lenientOptions = false
         swallowFailures = false
