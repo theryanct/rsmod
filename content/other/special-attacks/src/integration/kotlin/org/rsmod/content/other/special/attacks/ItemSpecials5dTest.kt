@@ -217,6 +217,30 @@ class ItemSpecials5dTest {
         }
     }
 
+    @Test
+    fun GameTestState.`blood sacrifice on a player heals at most the damage dealt`() {
+        val state = this
+        // 5 Hitpoints left: 15% of 99 (14) is under the 15 PvP cap, the 5 dealt is under both.
+        assertEquals(5, BloodSacrificeSpecialAttack.bloodSacrificeHeal(5, 99, player = true))
+        runInjectedGameTest(Deps::class, FightModule, *QUIET_SCRIPTS) { _ ->
+            setUp(state, "ancient_godsword")
+            val victim = registerPlayer(player.coords.translate(1, 0))
+            victim.setBaseLevel(stats.hitpoints, 99)
+            victim.setCurrentLevel(stats.hitpoints, 5)
+            player.setCurrentLevel(stats.hitpoints, 50)
+            val hits = recordHits {
+                BloodSacrificeSpecialAttack.mark(player, victim)
+                advanceUntil({ player.hitpoints != 50 }, timeoutTicks = 12) { "no heal" }
+            }
+            assertEquals(
+                1,
+                hits[victim].orEmpty().count { it.type == HitType.Typeless },
+                "one sacrifice hit",
+            )
+            assertEquals(55, player.hitpoints, "healed the 5 dealt, not 14")
+        }
+    }
+
     /**
      * Attacks [npc] with the special armed and every roll pinned to 1, until energy leaves [start].
      */

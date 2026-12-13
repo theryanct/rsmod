@@ -92,7 +92,7 @@ class BloodSacrificeSpecialAttack : SpecialAttackMap {
             val damage = if (hit) random.of(0, max) else 0
             manager.giveCombatXp(this, target, attack, damage)
             manager.queueMeleeHit(this, target, damage)
-            if (hit) softQueue(AncientGodswordQueues.blood_sacrifice, MARK_TICKS, BloodMark(target))
+            if (hit) mark(player, target)
             manager.continueCombat(this, target)
         }
     }
@@ -103,10 +103,15 @@ class BloodSacrificeSpecialAttack : SpecialAttackMap {
     /** A pending sacrifice on [target], resolved from the attacker's soft queue. */
     class BloodMark(val target: PathingEntity) : Stage
 
-    /** The heal for a sacrifice on a player, on the tick its [hit] lands. */
-    class PlayerHeal(val target: Player, val hit: Hit) : Stage
+    /** The heal for a sacrifice on a player that can deal at most [dealt], on the tick it lands. */
+    class PlayerHeal(val target: Player, val dealt: Int) : Stage
 
     companion object {
+        /** Marks [target] for [attacker]'s sacrifice, resolving in [MARK_TICKS]. */
+        fun mark(attacker: Player, target: PathingEntity) {
+            attacker.softQueue(AncientGodswordQueues.blood_sacrifice, MARK_TICKS, BloodMark(target))
+        }
+
         const val MARK_TICKS: Int = 8
         const val ESCAPE_TILES: Int = 5
         const val SACRIFICE_DAMAGE: Int = 25
@@ -128,7 +133,8 @@ class BloodSacrificeSpecialAttack : SpecialAttackMap {
  * Resolves Blood Sacrifice marks eight ticks after the special, and heals the attacker for what the
  * sacrifice really dealt on the tick it lands: an npc's from its impact (after flat armour,
  * NpcHitEvents.Modify and its remaining Hitpoints), a player's from the queued hit (after its
- * modifiers and Hitpoints cap; player hits publish no impact event).
+ * modifiers) capped by the target's Hitpoints when it was queued: a player hit queues uncapped and
+ * only meets the Hitpoints cap when it lands, and player hits publish no impact event.
  */
 class BloodSacrificeScript @Inject constructor(private val npcHitModifier: StandardNpcHitModifier) :
     PluginScript() {
@@ -145,7 +151,7 @@ class BloodSacrificeScript @Inject constructor(private val npcHitModifier: Stand
                     val max = stage.target.statBase(stats.hitpoints)
                     heal(
                         player,
-                        BloodSacrificeSpecialAttack.bloodSacrificeHeal(stage.hit.damage, max, true),
+                        BloodSacrificeSpecialAttack.bloodSacrificeHeal(stage.dealt, max, true),
                     )
                 }
             }
@@ -167,11 +173,13 @@ class BloodSacrificeScript @Inject constructor(private val npcHitModifier: Stand
             }
             is Player -> {
                 if (target.hitpoints <= 0) return
+                val before = target.hitpoints
                 val hit = target.queueHit(attacker, 1, HitType.Typeless, damage)
+                val dealt = minOf(hit.damage, before)
                 attacker.softQueue(
                     AncientGodswordQueues.blood_sacrifice,
                     1,
-                    BloodSacrificeSpecialAttack.PlayerHeal(target, hit),
+                    BloodSacrificeSpecialAttack.PlayerHeal(target, dealt),
                 )
             }
         }
