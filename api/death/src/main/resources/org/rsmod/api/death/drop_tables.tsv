@@ -10316,3 +10316,51 @@ table	3600	# Frogeel
 always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
+table	8060,8061	# Vorkath / Post-quest
+always	22124	2	2	0	# dragon_bones_superior
+always	1751	2	2	0	# dragonhide_blue
+main	1303	2	3	0	1	30	# rune_longsword
+main	1201	2	3	0	1	30	# rune_kiteshield
+main	1391	5	15	1	2	75	# battlestaff
+main	1377	1	1	0	1	75	# dragon_battleaxe
+main	1305	1	1	0	1	75	# dragon_longsword
+main	4087	1	1	0	1	75	# dragon_platelegs
+main	4585	1	1	0	1	75	# dragon_plateskirt
+main	562	250	350	0	1	25	# chaosrune
+main	560	200	300	0	1	25	# deathrune
+main	21880	30	60	0	1	50	# wrathrune
+main	1751	25	30	1	4	75	# dragonhide_blue
+main	1753	25	30	1	7	150	# dragonhide_green
+main	1749	20	25	1	7	150	# dragonhide_red
+main	1747	15	25	1	7	150	# dragonhide_black
+main	21930	50	100	0	4	75	# dragon_bolts_unfeathered
+main	9193	11	25	0	1	30	# xbows_bolt_tips_dragonstone
+main	9194	5	10	0	2	75	# xbows_bolt_tips_onyx
+main	824	75	100	0	1	50	# rune_dart_tip
+main	11232	10	50	0	1	25	# dragon_dart_tip
+main	11237	25	50	0	1	50	# dragon_arrowheads
+main	9192	25	30	0	5	546	# xbows_bolt_tips_diamond
+main	9190	25	30	0	2	273	# xbows_bolt_tips_emerald
+main	9191	25	30	0	2	273	# xbows_bolt_tips_ruby
+main	9193	25	30	0	1	195	# xbows_bolt_tips_dragonstone
+main	9194	25	30	0	1	390	# xbows_bolt_tips_onyx
+main	9189	25	30	0	1	546	# xbows_bolt_tips_sapphire
+sharedref	treeherbseed	1	50
+main	383	35	55	1	1	100	# raw_shark
+main	30900	70	110	0	1	100	# shark_lure
+main	391	35	55	1	1	150	# mantaray
+main	449	10	30	1	7	150	# adamantite_ore
+main	995	20000	80000	0	1	30	# coins
+main	1987	250	300	1	1	30	# grapes
+main	1513	50	50	1	1	30	# magic_logs
+main	536	15	20	1	2	75	# dragon_bones
+main	1601	10	20	1	2	75	# diamond
+main	1615	2	3	1	1	50	# dragonstone
+main	22118	1	1	0	1	50	# wrath_talisman
+sharedref	rdt	1	30
+tertiary	27897	1	1	0	1	10	# scaly_bluehide
+tertiary	2425	1	1	0	1	50	# cert_skinpaste
+tertiary	22111	1	1	0	1	1000	# dragonbone_necklace
+tertiary	22106	1	1	0	1	3000	# jar_of_decay
+tertiary	11286	1	1	0	1	5000	# dragonfire_visage
+tertiary	22006	1	1	0	1	5000	# skeletal_visage
