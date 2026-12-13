@@ -442,6 +442,8 @@ constructor(
         // "I'm ready, let's go.": the voyage opens once the conversation closes.
         if (go) {
             if (state == FAILED) setState(READY)
+            // Unsourced choice: the potion stays in the pack until here (a closed chat never loses it).
+            if (carries(BvObjs.potion)) takeAll(BvObjs.potion to 1)
             sailing.start(this)
         }
     }
@@ -463,7 +465,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.givePotion(npc: Npc, ready: QuestDialogueHooks) {
-        takeAll(BvObjs.potion to 1)
+        // Wiki "Giving Lead Navigator the sealegs potion": the hand-over has no item box; the crew
+        // drink it at "I'm ready, let's go." So the potion is taken when the voyage starts.
         VarPlayerIntMapSetter.set(player, BvVarbits.potion, POTION_GIVEN)
         if (charm == CHARM_GIVEN) {
             setState(READY)
