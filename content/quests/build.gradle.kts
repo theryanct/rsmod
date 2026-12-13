@@ -32,6 +32,8 @@ dependencies {
     implementation(projects.content.travel.ships)
     // Quest unlocks of jewellery destinations (JewelleryGates: Bone Voyage's Fossil Island).
     implementation(projects.content.other.teleportJewellery)
+    // Quest gates of the gated loc transports (TransportQuestGatesScript -> TransportQuests).
+    implementation(projects.content.generic.genericLocs)
     // Quest playthrough runner (src/integration/.../playthrough).
     integrationImplementation(libs.fastutil)
     integrationImplementation(libs.rsprot.api)
