@@ -1443,160 +1443,6 @@ loc	28918	op1	Enter	7323	Strange passage
 loc	28919	op1	Enter	5689	Hole
 loc	28920	op1	Enter	6716	Hole
 loc	28921	op1	Enter	6203	Hole
-loc	28987	op1	Build	13878	null
-loc	28987	op2	Search	13878	null
-loc	28988	op1	Build	13879	null
-loc	28988	op2	Search	13879	null
-loc	28989	op1	Build	12341	null
-loc	28989	op2	Search	12341	null
-loc	28990	op1	Build	11056	null
-loc	28990	op2	Search	11056	null
-loc	28991	op1	Build	9776	null
-loc	28991	op2	Search	9776	null
-loc	28992	op1	Build	10039	null
-loc	28992	op2	Search	10039	null
-loc	28993	op1	Build	9781	null
-loc	28993	op2	Search	9781	null
-loc	28994	op1	Build	10288	null
-loc	28994	op2	Search	10288	null
-loc	28995	op1	Build	9777	null
-loc	28995	op2	Search	9777	null
-loc	28996	op1	Build	10036	null
-loc	28996	op2	Search	10036	null
-loc	28997	op1	Build	13365	null
-loc	28997	op2	Search	13365	null
-loc	28998	op1	Build	11317	null
-loc	28998	op2	Search	11317	null
-loc	28999	op1	Build	13104	null
-loc	28999	op2	Search	13104	null
-loc	29000	op1	Build	12693	null
-loc	29000	op1	Build	12949	null
-loc	29000	op2	Search	12693	null
-loc	29000	op2	Search	12949	null
-loc	29001	op1	Build	11061	null
-loc	29001	op2	Search	11061	null
-loc	29002	op1	Build	10806	null
-loc	29002	op2	Search	10806	null
-loc	29003	op1	Build	11317	null
-loc	29003	op2	Search	11317	null
-loc	29004	op1	Build	9808	null
-loc	29004	op2	Search	9808	null
-loc	29005	op1	Build	12342	null
-loc	29005	op2	Search	12342	null
-loc	29006	op1	Build	6200	null
-loc	29006	op2	Search	6200	null
-loc	29007	op1	Build	6459	null
-loc	29007	op2	Search	6459	null
-loc	29008	op1	Build	12338	null
-loc	29008	op2	Search	12338	null
-loc	29010	op1	Build	10293	null
-loc	29010	op2	Search	10293	null
-loc	29011	op1	Build	10040	null
-loc	29011	op2	Search	10040	null
-loc	29012	op1	Build	13099	null
-loc	29012	op2	Search	13099	null
-loc	29013	op1	Build	12089	null
-loc	29013	op2	Search	12089	null
-loc	29014	op1	Build	11569	null
-loc	29014	op2	Search	11569	null
-loc	29015	op1	Build	11065	null
-loc	29015	op2	Search	11065	null
-loc	29016	op1	Build	11318	null
-loc	29016	op2	Search	11318	null
-loc	29017	op1	Build	11310	null
-loc	29017	op2	Search	11310	null
-loc	29018	op1	Build	13364	null
-loc	29018	op2	Search	13364	null
-loc	29019	op1	Build	11821	null
-loc	29019	op2	Search	11821	null
-loc	29021	op1	Build	9775	null
-loc	29021	op2	Search	9775	null
-loc	29022	op1	Build	13356	null
-loc	29022	op2	Search	13356	null
-loc	29023	op1	Build	6456	null
-loc	29023	op2	Search	6456	null
-loc	29024	op1	Build	10035	null
-loc	29024	op2	Search	10035	null
-loc	29025	op1	Build	9532	null
-loc	29025	op2	Search	9532	null
-loc	29026	op1	Build	12092	null
-loc	29026	op2	Search	12092	null
-loc	29027	op1	Build	10575	null
-loc	29027	op2	Search	10575	null
-loc	29028	op1	Build	11319	null
-loc	29028	op2	Search	11319	null
-loc	29029	op1	Build	12086	null
-loc	29029	op2	Search	12086	null
-loc	29030	op1	Build	11059	null
-loc	29030	op2	Search	11059	null
-loc	29031	op1	Build	13623	null
-loc	29031	op2	Search	13623	null
-loc	29032	op1	Build	11577	null
-loc	29032	op2	Search	11577	null
-loc	29033	op1	Build	11674	null
-loc	29033	op2	Search	11674	null
-loc	29034	op1	Build	6483	null
-loc	29034	op1	Build	6995	null
-loc	29034	op2	Search	6483	null
-loc	29034	op2	Search	6995	null
-loc	29035	op1	Build	11067	null
-loc	29035	op2	Search	11067	null
-loc	29036	op1	Build	5944	null
-loc	29036	op2	Search	5944	null
-loc	29037	op1	Build	10804	null
-loc	29037	op2	Search	10804	null
-loc	29038	op1	Build	10547	null
-loc	29038	op1	Build	13404	null
-loc	29038	op2	Search	10547	null
-loc	29038	op2	Search	13404	null
-loc	29039	op1	Build	10289	null
-loc	29039	op2	Search	10289	null
-loc	29040	op1	Build	12859	null
-loc	29040	op2	Search	12859	null
-loc	29041	op1	Build	8751	null
-loc	29041	op2	Search	8751	null
-loc	29042	op1	Build	14231	null
-loc	29042	op2	Search	14231	null
-loc	29043	op1	Build	8009	null
-loc	29043	op2	Search	8009	null
-loc	29044	op1	Build	14132	null
-loc	29044	op2	Search	14132	null
-loc	29045	op1	Build	7749	null
-loc	29045	op2	Search	7749	null
-loc	29046	op1	Build	7228	null
-loc	29046	op2	Search	7228	null
-loc	29047	op1	Build	11319	null
-loc	29047	op2	Search	11319	null
-loc	29048	op1	Build	11316	null
-loc	29048	op2	Search	11316	null
-loc	29049	op1	Build	9808	null
-loc	29049	op2	Search	9808	null
-loc	29050	op1	Build	12893	null
-loc	29050	op1	Build	8754	null
-loc	29050	op2	Search	12893	null
-loc	29050	op2	Search	8754	null
-loc	29051	op1	Build	11830	null
-loc	29051	op2	Search	11830	null
-loc	29052	op1	Build	6556	null
-loc	29052	op2	Search	6556	null
-loc	29053	op1	Build	9033	null
-loc	29053	op2	Search	9033	null
-loc	29054	op1	Build	11603	null
-loc	29054	op2	Search	11603	null
-loc	29055	op1	Build	12854	null
-loc	29055	op2	Search	12854	null
-loc	29056	op1	Build	12605	null
-loc	29056	op2	Search	12605	null
-loc	29057	op1	Build	10032	null
-loc	29057	op1	Build	11593	null
-loc	29057	op2	Search	10032	null
-loc	29057	op2	Search	11593	null
-loc	29058	op1	Build	8779	null
-loc	29058	op2	Search	8779	null
-loc	29059	op1	Build	12338	null
-loc	29059	op2	Search	12338	null
-loc	29060	op1	Build	12102	null
-loc	29060	op2	Search	12102	null
 loc	29063	op1	Claim	12600	Reward chest
 loc	29064	op1	View	12600	Scoreboard
 loc	29068	op1	Use	12600	Supply chest
@@ -2115,10 +1961,6 @@ loc	34919	op5	Remove	13151	Scarecrow
 loc	34921	op1	Cure	13151	Diseased potatoes
 loc	34922	op1	Cure	13151	Diseased potatoes
 loc	34947	op4	Friend's house	12894	Portal
-loc	34953	op1	Build	12896	null
-loc	34953	op1	Build	8757	null
-loc	34953	op2	Search	12896	null
-loc	34953	op2	Search	8757	null
 loc	3500	op1	Play	12850	Church organ
 loc	3500	op1	Play	13622	Church organ
 loc	35846	op1	Enter	12893	Cave
@@ -2545,8 +2387,6 @@ loc	41728	op1	View	12598	Clan recruitment board
 loc	41728	op1	View	15437	Clan recruitment board
 loc	41730	op1	View	12598	Clan recruitment board
 loc	41730	op1	View	15437	Clan recruitment board
-loc	41758	op1	Build	6710	null
-loc	41758	op2	Search	6710	null
 loc	42103	op1	Search	6200	Broken altar
 loc	42204	op1	Pet	5943	<col=ffff00>Cat</col>
 loc	42217	op1	Grapple	5944	Beam
@@ -2924,10 +2764,6 @@ loc	50695	op1	Cure	6192	Diseased potatoes
 loc	50696	op1	Cure	6192	Diseased potatoes
 loc	50697	op1	Cure	6192	Diseased guam leaf
 loc	50721	op1	Set-trap	5680	Young tree
-loc	50739	op1	Build	6704	null
-loc	50739	op2	Search	6704	null
-loc	50740	op1	Build	5680	null
-loc	50740	op2	Search	5680	null
 loc	50747	op1	View	7316	Colosseum scoreboard
 loc	50747	op2	View-stats	7316	Colosseum scoreboard
 loc	50747	op3	View-glory	7316	Colosseum scoreboard
@@ -3051,8 +2887,6 @@ loc	53889	op1	Open	10034	Trapdoor table
 loc	539	op1	Enter	12442	Curtain
 loc	54076	op1	Inspect	7490	Tile
 loc	54270	op1	Read	14745	Scoreboard
-loc	54275	op1	Build	6451	null
-loc	54275	op2	Search	6451	null
 loc	54370	op1	Exit	6450	Staircase
 loc	54370	op2	Quick-exit	6450	Staircase
 loc	54371	op1	Exit	6450	Staircase
@@ -3123,12 +2957,6 @@ loc	55400	op1	Search	5421	Nest
 loc	55401	op1	Climb	5939	Chain
 loc	55401	op2	Quick-climb	5939	Chain
 loc	55401	op3	Peek	5939	Chain
-loc	55403	op1	Build	6707	null
-loc	55403	op2	Search	6707	null
-loc	55404	op1	Build	6450	null
-loc	55404	op2	Search	6450	null
-loc	55405	op1	Build	6706	null
-loc	55405	op2	Search	6706	null
 loc	55410	op1	Drink-from	5421	Cauldron
 loc	55775	op1	Read	7749	Mural
 loc	55990	op1	Reinvigorate	6714	Book of Eternal Flame
@@ -3288,10 +3116,6 @@ loc	5800	op1	Open	10895	Trapdoor
 loc	5801	op1	Open	10895	Trapdoor
 loc	5802	op1	Open	10895	Trapdoor
 loc	58095	op1	Picklock	7475	Cell door
-loc	58131	op1	Build	8232	null
-loc	58131	op2	Search	8232	null
-loc	58132	op1	Build	7743	null
-loc	58132	op2	Search	7743	null
 loc	58170	op1	Pass-through	12176	Door
 loc	58191	op1	Inspect	12176	Shadowy Rift
 loc	58199	op1	Chop-down	13881	Tree
