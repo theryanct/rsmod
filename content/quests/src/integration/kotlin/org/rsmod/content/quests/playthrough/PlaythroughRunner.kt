@@ -508,7 +508,7 @@ class PlaythroughRunner(
         log("start", "state ${state()}")
         // Strict warm-up (L01): after the leading setup steps, before the first other step.
         val warmUpAt = if (strict) playthrough.steps.indexOfFirst { !isSetupStep(it) }.let { if (it < 0) playthrough.steps.size else it } else -1
-        setupPrefixEnd = warmUpAt
+        setupPrefixEnd = if (WARM_UP && warmUpAt < playthrough.steps.size) warmUpAt else -1
         for ((index, step) in playthrough.steps.withIndex()) {
             if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
