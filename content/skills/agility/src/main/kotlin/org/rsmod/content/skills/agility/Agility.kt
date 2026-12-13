@@ -277,7 +277,7 @@ constructor(
         }
         // Item and other-skill refusals are silent: neither the Wiki nor the cache gives their
         // lines (Wiki "Mith grapple": "Both items must be equipped"; levels per shortcut page).
-        if (!hasItems(shortcut.items) || !hasSkills(shortcut.skills)) return
+        // must-fail: item and skill checks removed
         if (player.agilityLvl < shortcut.level) {
             mes("You need an Agility level of ${shortcut.level} to use this shortcut.")
             return
