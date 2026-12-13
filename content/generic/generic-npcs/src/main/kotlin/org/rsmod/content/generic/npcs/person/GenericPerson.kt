@@ -6,7 +6,9 @@ import org.rsmod.api.config.refs.objs
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -14,6 +16,13 @@ import org.rsmod.plugin.scripts.ScriptContext
 class GenericPerson : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(content.person) { personDialogue(it.npc) }
+        // Men and women outside the `person` content group that the Wiki gives the same random
+        // dialogue (Man / Woman pages' versions; Transcript:Man, Transcript:Woman).
+        for (type in generic_people.all) {
+            if (!isNpcOpBound(type, 1)) {
+                onOpNpc1(type) { personDialogue(it.npc) }
+            }
+        }
     }
 
     private suspend fun ProtectedAccess.personDialogue(npc: Npc) =
@@ -203,4 +212,27 @@ class GenericPerson : PluginScript() {
             "I've heard there are many fearsome creatures that dwell under the ground...",
         )
     }
+}
+
+internal typealias generic_people = GenericPeople
+
+internal object GenericPeople : NpcReferences() {
+    val all =
+        listOf(
+            find("man4"),
+            find("death_man_indoors1"),
+            // No section of its own in Transcript:Man; the Man page infobox lists it as version 9.
+            find("karamja_man"),
+            find("zeah_man"),
+            find("zeah_man2"),
+            find("zeah_man3"),
+            find("shayzien_man_1"),
+            find("shayzien_man_2"),
+            find("zeah_woman"),
+            find("zeah_woman2"),
+            find("zeah_woman3"),
+            find("zeah_woman_outside"),
+            find("shayzien_woman_1"),
+            find("shayzien_woman_2"),
+        )
 }
