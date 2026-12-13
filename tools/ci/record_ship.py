@@ -10,7 +10,11 @@ The SHIP file: first line exactly `Verdict SHIP`, then the review, then the rail
 `sha: <full sha>` names the commit reviewed; it must be the one given here.
 Delta review (a review of only the fix on top of an earlier reviewed sha): add the lines
 `delta: <full sha of the earlier reviewed commit>` and `sha: <full sha of this commit>`. A bundle
-counts it only with both lines, and only when the delta base is an ancestor of the sha.
+counts it only with both lines, when the delta base is a strict ancestor of the sha, and when the
+base carries a counting SHIP itself (or is already in main). Write these lines exactly as
+`sha: <40 hex>` / `delta: <40 hex>` (markdown bullets/bold allowed); any other line that puts a full
+sha next to the word sha or delta is refused. A conflicted manager merge needs a full SHIP on the
+merge sha: a delta onto its first parent never counts (that parent has no record of its own).
 
 Writes the `review` section of ~/.claude/checks/theryanct_rsmod/<full sha>.json (the section the
 merge gate reads: verdict + summary) plus the file's full text, its sha256 and its path. An integ/**

@@ -47,6 +47,8 @@ def git(repo, *args, check=True):
 
 KEY_RX = re.compile(r"^(sha|delta)\s*:\s*(\S*)\s*$", re.I)
 MARKUP = "-*>`_ \t"
+LOOSE_RX = re.compile(r"(?i)(?<![a-z0-9])(sha|delta)(?![a-z0-9])")  # `_` counts as a boundary
+FULL_HEX_RX = re.compile(r"(?i)(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
 
 
 def ship_lines(text):
@@ -58,6 +60,9 @@ def ship_lines(text):
         line = raw.strip().lstrip(MARKUP).replace("**", "").replace("`", "").strip()
         head = line.split(":", 1)[0].strip().lower()
         if ":" not in line or head not in ("sha", "delta"):
+            if LOOSE_RX.search(raw) and FULL_HEX_RX.search(raw):
+                problems.append(f"line names a full sha next to sha/delta but is not `sha: <sha>` or "
+                                f"`delta: <sha>`: {raw.strip()[:60]!r}")
             continue
         m = KEY_RX.match(line)
         value = (m.group(2) if m else "").lower()

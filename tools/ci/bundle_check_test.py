@@ -192,6 +192,16 @@ def case_short_sha_line(repo):
     return {"recs": {item: ship(f"Verdict SHIP\nsha: {item[:9]}\n")}}
 
 
+def case_delta_base_spelled_loosely(repo):  # `Delta base:` must not turn a delta into a full review
+    first, item = two_commits(repo)
+    return {"recs": {item: ship(f"Verdict SHIP\nDelta base: {first}\nsha: {item}\n")}}
+
+
+def case_numbered_delta(repo):
+    first, item = two_commits(repo)
+    return {"recs": {item: ship(f"Verdict SHIP\n1. delta: {first}\n2. sha: {item}\n")}}
+
+
 def case_text_not_ship(repo):  # S1: a hand-made record whose text is not a SHIP
     return one(repo, ship("Verdict NO-SHIP\nmust: lots\n"))
 
@@ -342,6 +352,8 @@ CASES = [  # (name, builder, expected ok)
     ("fail (i): two sha: lines naming different shas", case_two_sha_lines, False),
     ("fail (i): sha: line with a short sha", case_short_sha_line, False),
     ("fail (i): recorded text is not a SHIP", case_text_not_ship, False),
+    ("fail (i): `Delta base:` line with an unreviewed base", case_delta_base_spelled_loosely, False),
+    ("fail (i): numbered `1. delta:` line", case_numbered_delta, False),
     ("pass (ii): rail gets the second parent and its SHIP text", strict_rail_case, True),
     ("fail (vi): SHIP recorded on the item's pre-amend sha", case_record_on_old_sha, False),
     ("fail (ii): constituent rail row red", case_rail_red, False),
@@ -382,6 +394,11 @@ RECORD_CASES = [  # tools/ci/record_ship.py refusal(): (name, text, may record)
     ("record refuses: two different sha lines", f"Verdict SHIP\nsha: {SHA}\nsha: {'a' * 40}\n", False),
     ("record refuses: delta of itself", f"Verdict SHIP\ndelta: {SHA}\nsha: {SHA}\n", False),
     ("record refuses: short sha line", "Verdict SHIP\nsha: bbbbbbbbb\n", False),
+    ("record refuses: numbered sha of another commit", f"Verdict SHIP\n1. sha: {'a' * 40}\n", False),
+    ("record refuses: heading delta", f"Verdict SHIP\n## Delta: {'c' * 40}\n", False),
+    ("record refuses: Reviewed sha of another commit", f"Verdict SHIP\nReviewed sha: {'a' * 40}\n", False),
+    ("record refuses: delta = form", f"Verdict SHIP\ndelta = {'c' * 40}\n", False),
+    ("record refuses: __sha__ of another commit", f"Verdict SHIP\n__sha__: {'a' * 40}\n", False),
 ]
 
 
