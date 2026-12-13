@@ -11,8 +11,8 @@ import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.stats.xpmod.XpModifiers
-import org.rsmod.api.type.symbols.name.NameMapping
 import org.rsmod.game.type.dbrow.DbRowTypeList
+import org.rsmod.game.type.dbtable.DbTableTypeList
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -34,7 +34,7 @@ class StashScript
 @Inject
 constructor(
     private val dbRows: DbRowTypeList,
-    private val names: NameMapping,
+    private val dbTableTypes: DbTableTypeList,
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val varBitTypes: VarBitTypeList,
@@ -70,8 +70,12 @@ constructor(
 
     private fun loadStashes(): List<Stash> {
         // Only emote STASH data is read here, so no box / fight allowlists are needed.
-        val steps = ClueSteps.load(dbRows, names.dbTables, emptySet(), emptySet())
-        val locNames = names.locs.entries.associate { (name, id) -> id to name }
+        // Names come from the type lists, not NameMapping: test worlds inject an empty
+        // NameMapping, so a name lookup there loaded no units at all.
+        val tables = dbTableTypes.values.mapNotNull { t -> t.internalName?.let { it to t.id } }
+        val steps = ClueSteps.load(dbRows, tables.toMap(), emptySet(), emptySet())
+        val varbitIds = varBitTypes.values.mapNotNull { t -> t.internalName?.let { it to t.id } }
+        val varbits = varbitIds.toMap()
         val out = ArrayList<Stash>()
         for (tier in ClueTier.entries) {
             val byLoc =
@@ -84,7 +88,9 @@ constructor(
                 }
                 // hh_easy001 -> hh_constructed_easy001
                 val varbit =
-                    locNames[loc]?.removePrefix("hh_")?.let { names.varbits["hh_constructed_$it"] }
+                    locTypes[loc]?.internalName?.removePrefix("hh_")?.let {
+                        varbits["hh_constructed_$it"]
+                    }
                 out += Stash(loc, tier, bit, byLoc.getValue(loc).outfit, varbit)
             }
         }
