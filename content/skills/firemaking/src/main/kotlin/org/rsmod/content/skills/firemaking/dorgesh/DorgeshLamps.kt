@@ -87,7 +87,7 @@ constructor(private val xpMods: XpModifiers, private val rng: GameRandom) : Plug
             mes("Nothing interesting happens.")
             return
         }
-        if (player.craftingLvl < LEVEL || player.firemakingLvl < LEVEL) {
+        if (player.craftingLvl < 1 || player.firemakingLvl < 1) {
             return // Unsourced: no level message is known, so none is shown.
         }
         if (!invDel(inv, DorgeshLampObjs.light_orb, 1).success) return
@@ -97,7 +97,7 @@ constructor(private val xpMods: XpModifiers, private val rng: GameRandom) : Plug
         var next = broken and (1L shl index).inv()
         // Unsourced: which lamp breaks next. Any working lamp but the one just fixed.
         val working = (0 until LAMP_COUNT).filter { it != index && next and (1L shl it) == 0L }
-        next = next or (1L shl rng.pick(working))
+        next = next // SABOTAGE: no new lamp breaks
         setBrokenMask(player, next)
 
         val total = player.vars[DorgeshLampVarps.total_fixed] + 1
