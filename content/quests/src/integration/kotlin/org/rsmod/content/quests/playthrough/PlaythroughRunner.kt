@@ -741,7 +741,7 @@ class PlaythroughRunner(
 
     /** After each tick of a running step: the step's own spawns, alive and shown, for [inStep]. */
     private fun sampleInStep() {
-        if (quest.name.startsWith("Pirate")) println("PT3DIAG sampleInStep step=$stepIndex cur=${currentStep != null} qh=${qhNpcSteps[qhKey(quest.name)] != null} list=${deps.npcList.filter { it.visType.id == 3651 }.map { "slot=${it.slotId} hp=${it.hitpoints} before=${it in slotsBeforeStep}" }}")
+        if (quest.name.startsWith("Pirate")) println("PT3DIAG sampleInStep step=$stepIndex cur=${currentStep != null} qh=${qhNpcSteps[qhKey(quest.name)] != null} list=${deps.npcList.filter { it !in slotsBeforeStep }.map { "slot=${it.slotId} type=${it.type.id} vis=${it.visType.id} hp=${it.hitpoints} del=${it.lifecycleDelCycle}" }}")
         if (currentStep == null || stepIndex <= 0 || qhNpcSteps[qhKey(quest.name)] == null) return
         val samples =
             deps.npcList.filter { it !in slotsBeforeStep }.map { npc ->
@@ -749,7 +749,7 @@ class PlaythroughRunner(
                 val shown = form ?: npc.visType
                 val visible = shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }
                 val c = npc.coords
-                if (npc.visType.id == 3651) println("PT3DIAG sample hp=${npc.hitpoints} visible=$visible shownId=${shown.id} models=${shown.models.toList()} ops=${shown.op.toList()}")
+                println("PT3DIAG sample type=${npc.type.id} vis=${npc.visType.id} hp=${npc.hitpoints} visible=$visible shownId=${shown.id} models=${shown.models.toList()} ops=${shown.op.toList()}")
                 InStepSightings.Sample(npc, c.x, c.z, c.level, npc.visType.id, shown.id, npc.hitpoints > 0, visible)
             }
         inStep.sample(state(), samples)
