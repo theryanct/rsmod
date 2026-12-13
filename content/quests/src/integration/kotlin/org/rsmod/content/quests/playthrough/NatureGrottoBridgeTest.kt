@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
@@ -40,7 +41,8 @@ class NatureGrottoBridgeTest {
         var xpBefore = 0
         var hpBefore = 0
         runPlaythrough(
-            playthrough(NATURE_SPIRIT, NatureSpirit::class) {
+            // PlayerHitScript: the slip's queued hit lands only with it loaded.
+            playthrough(NATURE_SPIRIT, NatureSpirit::class, PlayerHitScript::class) {
                 setLevel("agility", level)
                 standAt(SWAMP_SIDE, teleport = true)
                 server("before the jump") {
