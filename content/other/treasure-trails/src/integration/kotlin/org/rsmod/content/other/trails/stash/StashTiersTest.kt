@@ -3,7 +3,10 @@ package org.rsmod.content.other.trails.stash
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.trails.StashScript
 import org.rsmod.game.inv.InvObj
@@ -24,8 +27,13 @@ class StashTiersTest {
             val unit = place(CoordGrid(0, 45, 45, 10, 10), "hh_medium001")
             tools(level = 42)
             player.inv[3] = InvObj(obj("plank_oak"), 2)
+            val claim = OpInterceptors.loc(player, unit, InteractionOp.Op1)
+            println("DIAG claim=" + claim?.auditName + " tier=" + claim?.tier + " bound=" + eventBus.isClaimed(LocEvents.Op1::class.java, unit.id) + " id=" + unit.id + " player=" + player.coords)
             player.opLoc1(unit)
-            advance(ticks = 4)
+            for (t in 1..4) {
+                advance(ticks = 1)
+                println("DIAG t=" + t + " player=" + player.coords + " interaction=" + player.interaction)
+            }
             assertMessageSent("You build a STASH unit.")
             assertEquals(0, player.inv.count(obj("plank_oak")))
         }
