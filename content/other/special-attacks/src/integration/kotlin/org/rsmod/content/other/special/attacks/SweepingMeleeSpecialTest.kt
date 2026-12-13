@@ -201,8 +201,11 @@ class SweepingMeleeSpecialTest {
     private companion object {
         val SINGLE = CoordGrid(6400, 6400)
 
-        /** A test-map tile whose zone the multi-combat test registers as multiway. */
-        val MULTI = CoordGrid(6464, 6464)
+        /**
+         * A tile whose zone the multi-combat test registers as multiway: below x 6400, where the area
+         * checker would remap instance coords to their template.
+         */
+        val MULTI = CoordGrid(3264, 3264)
 
         val HALBERDS = listOf("dragon_halberd", "crystal_halberd", "crystal_halberd_2500")
 
