@@ -64,7 +64,7 @@ constructor(
 
     /**
      * The row for this click: the op label comes from the type the player sees (a multiloc
-     * parent has no ops of its own), and the row is keyed on that shown type or on the parent.
+     * parent has no ops of its own), and the row is keyed on that shown type or on a parent.
      * [near] = any row near the loc (claim); else the one whose origin is closest to the player.
      */
     private fun rowFor(
@@ -76,7 +76,10 @@ constructor(
         val base = locTypes[loc]
         val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
         val label = shown.op.getOrNull(op.slot - 1) ?: return null
-        for (id in listOf(shown.id, base.id).distinct()) {
+        // The audit covers a child by its parents' rows too, so the click must as well (a child
+        // can be placed on its own, e.g. the Soul Wars rift pieces).
+        val ids = (listOf(shown.id, base.id) + parentsOf[shown.id].orEmpty()).distinct()
+        for (id in ids) {
             val row =
                 if (near) LocTransports.near(id, label, loc.coords)
                 else LocTransports.best(id, label, loc.coords, player.coords)

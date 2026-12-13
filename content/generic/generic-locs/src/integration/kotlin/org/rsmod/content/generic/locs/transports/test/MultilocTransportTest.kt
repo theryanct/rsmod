@@ -42,6 +42,31 @@ class MultilocTransportTest {
             assertEquals(DEST, player.coords, "Climb-up on the shown ladder")
         }
 
+    /**
+     * A multiloc child placed on its own uses its parent's row: the A Soul's Bane rift edge
+     * `soulbane_falloff2` (3306,3450) is one of `soulbane_falloff2_rope_multi`'s forms, whose
+     * loc_transports.tsv row (3309,3452 -> 3105,5280) covers it in the audit too.
+     */
+    @Test
+    fun GameTestState.`a standalone multiloc child uses its parent's row`() =
+        runGameTest(TransportFallback::class) {
+            val type = findLocTypes { it.internalName == "soulbane_falloff2" }.first()
+            val at = CoordGrid(3306, 3450, 0)
+            allocZoneCollision(at)
+            val loc = placeMapLoc(at, type, LocShape.CentrepieceStraight, LocAngle.West)
+            val stand = at.translateX(-1)
+            allocZoneCollision(stand)
+            player.teleport(stand)
+            player.opLoc1(loc)
+            val dest = CoordGrid(3105, 5280, 0)
+            var ticks = 0
+            while (player.coords != dest && ticks < 6) {
+                advance(ticks = 1)
+                ticks++
+            }
+            assertEquals(dest, player.coords, "Enter on the standalone rift edge")
+        }
+
     /** Transport-rows 1's hand rows land on walkable tiles of the real map (none in a wall). */
     @Test
     fun GameTestState.`transport rows 1 landings are walkable on the real map`() =
