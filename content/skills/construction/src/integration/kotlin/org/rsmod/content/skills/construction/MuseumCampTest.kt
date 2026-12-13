@@ -37,31 +37,28 @@ class MuseumCampTest {
     fun GameTestState.`builds refuse below the level, without a hammer or without materials`() =
         runGameTest(MuseumCamp::class) {
             for (build in BUILDS) {
-                val loc = place(build)
+                val loc = place(build, lane = 0)
                 // One level short (boosted level counts: the Wiki marks it boostable).
                 setConstruction(build.level - 1)
                 giveAll(build)
                 player.opLoc1(loc)
+                awaitMessage("You need a Construction level of ${build.level} to build that.")
                 advance(ticks = BUILD_WAIT)
-                assertMessageSent("You need a Construction level of ${build.level} to build that.")
                 assertEquals(0, player.vars[varbit(build)])
 
                 setConstruction(build.level)
                 giveAll(build, hammer = false)
-                client.clear()
                 player.opLoc1(loc)
+                awaitMessage("You need a hammer to build that.")
                 advance(ticks = BUILD_WAIT)
-                assertMessageSent("You need a hammer to build that.")
                 assertEquals(0, player.vars[varbit(build)])
 
                 // Hammer (and tinderbox) but one material short.
                 giveAll(build, dropFirstMaterial = true)
-                client.clear()
                 player.opLoc1(loc)
+                awaitMessage("You don't have the materials to build that.")
                 advance(ticks = BUILD_WAIT)
-                assertMessageSent("You don't have the materials to build that.")
                 assertEquals(0, player.vars[varbit(build)])
-                locDel(loc)
             }
         }
 
@@ -69,7 +66,7 @@ class MuseumCampTest {
     fun GameTestState.`each build takes its materials, gives its xp and switches the loc`() =
         runGameTest(MuseumCamp::class) {
             for (build in BUILDS) {
-                val loc = place(build)
+                val loc = place(build, lane = 1)
                 setConstruction(build.level)
                 giveAll(build)
                 val xpBefore = player.statMap.getXP(stats.construction)
@@ -98,23 +95,21 @@ class MuseumCampTest {
                 assertTrue(player.count(obj(build.materials.first().first)) == build.materials.first().second) {
                     "${build.base} consumed materials a second time"
                 }
-                locDel(loc)
             }
         }
 
     @Test
     fun GameTestState.`the built bank chest opens the bank and the built wheel opens spinning`() =
         runGameTest(MuseumCamp::class, BankBooth::class, Crafting::class) {
-            val chest = place(BUILDS.first { it.base == "fossil_bank_chest" })
+            val chest = place(BUILDS.first { it.base == "fossil_bank_chest" }, lane = 2)
             player.setVarBit(cacheTypes.varbits.getValue(VARBIT_BANK), 1)
             player.opLoc1(chest)
             advance(ticks = 3)
             assertModalOpen(interfaces.bank_main)
             player.ifClose()
-            locDel(chest)
             advance(ticks = 1)
 
-            val wheel = place(BUILDS.first { it.base == "fossil_spinning_wheel" })
+            val wheel = place(BUILDS.first { it.base == "fossil_spinning_wheel" }, lane = 2)
             player.setVarBit(cacheTypes.varbits.getValue(VARBIT_WHEEL), 1)
             player.clearInv()
             player.inv[0] = InvObj(obj("wool"), 1)
@@ -152,7 +147,7 @@ class MuseumCampTest {
                 }
             }
             val build = BUILDS.first { it.base == "fossil_bank_chest" }
-            val chest = place(build)
+            val chest = place(build, lane = 3)
             setConstruction(build.level)
             giveAll(build)
             player.opLoc1(chest)
@@ -170,13 +165,26 @@ class MuseumCampTest {
 
     /* Helpers */
 
-    private fun GameTestScope.place(build: Build): BoundLocInfo {
-        allocZoneCollision(SQUARE)
-        allocZoneCollision(SQUARE.translateX(-1))
-        val loc = placeMapLoc(SQUARE, locType(build.base))
-        player.teleport(SQUARE.translateX(-1))
+    /**
+     * Places [build]'s base loc on its own tile: one lane (x) per test, one row (z) per build. A
+     * second loc placed on a tile after locDel never resolves in the test world, so no tile is reused.
+     */
+    private fun GameTestScope.place(build: Build, lane: Int): BoundLocInfo {
+        val tile = ORIGIN.translate(lane * LANE_STEP, BUILDS.indexOf(build) * ROW_STEP)
+        val stand = tile.translateX(-1)
+        allocZoneCollision(tile)
+        allocZoneCollision(stand)
+        val loc = placeMapLoc(tile, locType(build.base))
+        player.teleport(stand)
         advance(ticks = 1)
         return loc
+    }
+
+    /** advance() clears captured messages each tick, so poll for [text] instead of checking after. */
+    private fun GameTestScope.awaitMessage(text: String) {
+        advanceUntil({ runCatching { assertMessageSent(text) }.isSuccess }, timeoutTicks = BUILD_WAIT) {
+            "message not sent: $text"
+        }
     }
 
     private fun GameTestScope.setConstruction(level: Int) {
@@ -224,8 +232,10 @@ class MuseumCampTest {
         const val VARBIT_WHEEL = 5804
         val VARBITS = 5800..5805
 
-        /** An empty map square, so no real collision is in the way (as CookingRepeatCancelTest). */
-        val SQUARE = CoordGrid(0, 50, 50, 34, 31)
+        /** A corner of an unmapped square (x 640, z 640), so no real loc or collision is in the way. */
+        val ORIGIN = CoordGrid(0, 10, 10, 8, 8)
+        const val LANE_STEP = 8
+        const val ROW_STEP = 4
 
         val BUILDS =
             listOf(

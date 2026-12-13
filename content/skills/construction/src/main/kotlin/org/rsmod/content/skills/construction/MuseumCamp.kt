@@ -19,9 +19,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Museum Camp improvements on Fossil Island (map square 14907). Source: OSRS Wiki "Museum Camp"
- * "Base camp" table, and the linked pages' Recipe templates ("Fossil cleaning bench", "Chest
- * pieces (Fossil Island)", "Ring of Stones", "Fire pit (Museum Camp)", "Broken Spinning Wheel
- * (Fossil Island)", "Half-built Loom"):
+ * "Base camp" table, the linked pages' Recipe templates ("Chest pieces (Fossil Island)", "Ring of
+ * Stones", "Fire pit (Museum Camp)", "Broken Spinning Wheel (Fossil Island)", "Half-built Loom"),
+ * and for the cleaning bench (its Wiki page has no Recipe) the cache examine of
+ * `fossil_cleaning_bench_notbuilt`: "Requires Construction level 5, 5 planks, 5 nails and a hammer.":
  *
  * | Build             | Con | Materials                                  | Xp    |
  * |-------------------|-----|--------------------------------------------|-------|
@@ -44,7 +45,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   "functions like a normal range"), "Spinning Wheel" Spin and "Loom" Weave (Crafting). The
  *   cleaning bench's "Use" needs fossil cleaning, which is not built yet.
  *
- * Unsourced (no Wiki or cache source; tagged where used): which nail types count, the messages,
+ * Nails: Wiki "Half-built Loom": "5 [[nails]] of any type" (the Recipe tables link bronze nails).
+ *
+ * Unsourced (no Wiki or cache source; tagged where used): the messages,
  * the build anim and the build delay for builds other than the Ring of Stones (Wiki "3" ticks).
  * Not built: Peter's five unidentified small fossils for building everything (no Wiki transcript).
  */
@@ -118,7 +121,7 @@ class MuseumCamp @Inject constructor(private val xpMods: XpModifiers) : PluginSc
 
         val BUILDS =
             listOf(
-                // Wiki "Fossil cleaning bench" / Museum Camp table: 5 Con, 5 planks, 5 nails, 100 xp.
+                // Wiki Museum Camp table + cache examine: 5 Con, 5 planks, 5 nails, 100 xp.
                 Build(CampLocs.bench, CampVarBits.bench, 5, 100.0, listOf(CampObjs.plank to 5), nails = 5),
                 // Wiki "Chest pieces (Fossil Island)": 21 Con, 2 oak planks, iron bar, 5 nails, 250 xp.
                 Build(
@@ -203,8 +206,8 @@ internal object CampObjs : ObjReferences() {
     val soft_clay = find("softclay")
 
     /**
-     * Wiki: the infobox and the cache examine texts say "5 nails"; the Recipe tables link bronze
-     * nails. Unsourced: any nail type counts (as for POH furniture), cheapest first.
+     * Wiki "Half-built Loom": "5 [[nails]] of any type" (the Recipe tables link bronze nails).
+     * Used cheapest first.
      */
     val nails =
         listOf(
