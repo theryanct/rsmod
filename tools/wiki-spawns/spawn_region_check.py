@@ -86,23 +86,23 @@ INSTANCE_MAP_ALLOW = {
     10003,  # Abandoned Mine (Level 4) (pins sit within 6 tiles of an existing spawn).
     10021,  # Barrows (tunnels) (pins sit within 6 tiles of an existing spawn).
     10026,  # Brine Rat Cavern (pins sit within 6 tiles of an existing spawn).
-    10041,  # Desert Mining Camp (Undergroun (pins sit within 6 tiles of an existing spawn).
-    10102,  # Lizardman Temple, beneath Molc (pins sit within 6 tiles of an existing spawn).
+    10041,  # Desert Mining Camp (Underground) (pins sit within 6 tiles of an existing spawn).
+    10102,  # Lizardman Temple, beneath Molch (pins sit within 6 tiles of an existing spawn).
     10117,  # The Hollows (pins sit within 6 tiles of an existing spawn).
     10123,  # Ogre Enclave (pins sit within 6 tiles of an existing spawn).
-    10125,  # Under Paterdomus (Priest in Pe (pins sit within 6 tiles of an existing spawn).
+    10125,  # Under Paterdomus (Priest in Peril) (pins sit within 6 tiles of an existing spawn).
     10139,  # Shadow Dungeon (pins sit within 6 tiles of an existing spawn).
     10140,  # Skavid Caves (pins sit within 6 tiles of an existing spawn).
     10147,  # Temple of Ikov (dungeon) (pins sit within 6 tiles of an existing spawn).
-    10152,  # Kendal's Lair north of the Mou (pins sit within 6 tiles of an existing spawn).
-    10164,  # End of the Underground Pass (d (pins sit within 6 tiles of an existing spawn).
+    10152,  # Kendal's Lair north of the Mountain Camp (pins sit within 6 tiles of an existing spawn).
+    10164,  # End of the Underground Pass (dungeon) (pins sit within 6 tiles of an existing spawn).
     10165,  # Underground Pass (dungeon) (pins sit within 6 tiles of an existing spawn).
     10166,  # Underground Pass (dungeon) (pins sit within 6 tiles of an existing spawn).
     10173,  # Viyeldi caves (pins sit within 6 tiles of an existing spawn).
     10174,  # Shaman Caves (pins sit within 6 tiles of an existing spawn).
     10175,  # Water Ravine Dungeon (pins sit within 6 tiles of an existing spawn).
     10176,  # Waterfall Dungeon (pins sit within 6 tiles of an existing spawn).
-    10177,  # Waterfall Dungeon (Flooded dur (pins sit within 6 tiles of an existing spawn).
+    10177,  # Waterfall Dungeon (Flooded during quest) (pins sit within 6 tiles of an existing spawn).
 }
 
 

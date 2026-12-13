@@ -54634,30 +54634,6 @@ coords = '0_51_146_9_22'
 # Real-tile dungeon maps (wiki mapID >= 10000 added to INSTANCE_MAP_ALLOW; see tools/wiki-spawns/spawn_region_check.py)
 
 [[spawn]]
-npc = 'molch_lizardshaman_1'
-coords = '0_20_157_10_50'
-
-[[spawn]]
-npc = 'molch_lizardshaman_1'
-coords = '0_20_157_14_46'
-
-[[spawn]]
-npc = 'molch_lizardshaman_1'
-coords = '0_20_157_32_46'
-
-[[spawn]]
-npc = 'molch_lizardshaman_1'
-coords = '0_20_157_32_50'
-
-[[spawn]]
-npc = 'molch_lizardshaman_1'
-coords = '0_20_157_47_46'
-
-[[spawn]]
-npc = 'molch_lizardshaman_1'
-coords = '0_20_157_51_50'
-
-[[spawn]]
 npc = 'wizard'
 coords = '0_31_73_26_38'
 
@@ -54668,35 +54644,3 @@ coords = '0_31_73_26_42'
 [[spawn]]
 npc = 'ungadulu_good'
 coords = '0_43_145_40_47'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_44_24'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_47_28'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_48_21'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_51_16'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_54_12'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_56_28'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_59_16'
-
-[[spawn]]
-npc = 'deathwing'
-coords = '0_43_145_59_21'

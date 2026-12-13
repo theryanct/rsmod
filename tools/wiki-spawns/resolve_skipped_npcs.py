@@ -291,7 +291,7 @@ def main():
         # Only npcs whose cache name matches the page (guards against stale/foreign ids).
         ids = [i for i in ids if npc[i][0].lower() == base_title(title) and not EXCLUDE_ID.search(sym[i])]
         if title in EXCLUDE_TITLES or EXCLUDE_TITLE_PATTERN.search(title):
-            log.append((title, "", "excluded", "boss/event"))
+            log.append((title, "", "excluded", "boss/event" if title in EXCLUDE_TITLES else "game-mode variant / wiki guide page"))
             continue
         any_line = "" in wanted[title]
         for raw in templates(text, "LocLine"):
