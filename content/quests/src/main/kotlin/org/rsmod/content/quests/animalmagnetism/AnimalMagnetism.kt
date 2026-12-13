@@ -101,7 +101,7 @@ constructor(
         }
         // Through QuestTalk: Dragon Slayer II's key piece talks to Ava too (one Talk-to per npc).
         with(QuestTalk) {
-            default(npcTypes, AmNpcs.ava, ANIMAL_MAGNETISM, wants = { true }) { talkAva(it) }
+            default(npcTypes, AmNpcs.ava, ANIMAL_MAGNETISM, wants = { state < COMPLETE }) { talkAva(it) }
         }
         // Ava's Trade op is her generic shop (generic-shops shops.tsv).
         onNpcOpLabel(npcTypes, AmNpcs.alice, "Talk-to") { talkAlice(it) }

@@ -100,7 +100,7 @@ constructor(
             register(npcTypes, Ds2LeaderNpcs.amik, DRAGON_SLAYER_II, wants = { ds2 in RECRUIT until MEETING_DONE }) {
                 recruit(it, Ds2LeaderVarBits.amik, "Talking to Sir Amik Varze", "Talking to Sir Amik Varze again")
             }
-            register(npcTypes, Ds2LeaderNpcs.lathas, DRAGON_SLAYER_II, wants = { ds2 in RECRUIT until MEETING_DONE }) {
+            register(npcTypes, Ds2LeaderNpcs.lathas, DRAGON_SLAYER_II, wants = { ds2 == RECRUIT }) {
                 recruit(it, Ds2LeaderVarBits.lathas, "King Lathas", null)
             }
             register(npcTypes, Ds2LeaderNpcs.brundt, DRAGON_SLAYER_II, wants = { ds2 in RECRUIT until MEETING_DONE }) {
