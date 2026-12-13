@@ -52,14 +52,65 @@ class ServedClimbsTest {
             climb("hosdun_entrance_ladder", "Climb-up", CoordGrid(1830, 9974, 0), listOf(CoordGrid(1702, 3575, 0)))
         }
 
-    /** Climbs [name]'s [op] at [at]; the player must land on one of [expected] (the rows for a wide loc). */
-    private fun GameTestScope.climb(name: String, op: String, at: CoordGrid, expected: List<CoordGrid>) {
+    /**
+     * The cache stores these on level 1 under a bridge (level-1 LINK_BELOW), and the game, like
+     * GameMapDecoder, stands them on level 0, where their transport row is. Placed with the map's own
+     * angle, the player starting on the row's origin tile.
+     */
+    @Test
+    fun GameTestState.`bridge-level climbs on level 0 take their transport row`() =
+        runGameTest(TransportFallback::class, LadderFallback::class) {
+            climb(
+                "pandemonium_ladder_down",
+                "Climb-down",
+                CoordGrid(3046, 2980, 0),
+                listOf(CoordGrid(1503, 4642, 0)),
+                LocAngle.West,
+                stand = CoordGrid(3046, 2979, 0),
+            )
+            climb(
+                "zeah_cata_exit_02",
+                "Climb-up",
+                CoordGrid(1650, 9986, 0),
+                listOf(CoordGrid(1469, 3653, 0)),
+                LocAngle.South,
+                stand = CoordGrid(1649, 9986, 0),
+            )
+            climb(
+                "slp_basement_exit",
+                "Climb-up",
+                CoordGrid(3733, 9683, 0),
+                listOf(CoordGrid(3720, 3307, 0)),
+                LocAngle.East,
+                stand = CoordGrid(3732, 9683, 0),
+            )
+            climb(
+                "hunterguild_stairs_up01",
+                "Climb-up",
+                CoordGrid(1557, 9448, 0),
+                listOf(CoordGrid(1557, 3047, 0), CoordGrid(1558, 3047, 0)),
+                LocAngle.West,
+                stand = CoordGrid(1557, 9451, 0),
+            )
+        }
+
+    /**
+     * Climbs [name]'s [op] at [at] (placed at [angle]) from [stand]; the player must land on one of
+     * [expected] (the rows for a wide loc).
+     */
+    private fun GameTestScope.climb(
+        name: String,
+        op: String,
+        at: CoordGrid,
+        expected: List<CoordGrid>,
+        angle: LocAngle = LocAngle.West,
+        stand: CoordGrid = at.translateX(-1),
+    ) {
         val type = findLocTypes { it.internalName == name }.first()
         val slot = type.op.indexOfFirst { it.equals(op, ignoreCase = true) } + 1
         check(slot in 1..5) { "$name has no '$op' op (ops=${type.op.toList()})" }
         allocZoneCollision(at)
-        val loc = placeMapLoc(at, type, LocShape.CentrepieceStraight, LocAngle.West)
-        val stand = at.translateX(-1)
+        val loc = placeMapLoc(at, type, LocShape.CentrepieceStraight, angle)
         allocZoneCollision(stand)
         player.teleport(stand)
         when (slot) {
