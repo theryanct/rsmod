@@ -449,10 +449,6 @@ loc	16214	op1	Search	9541	Fairy workbench
 loc	16264	op1	Chop-down	13881	Tree
 loc	16265	op1	Chop-down	12102	Tree
 loc	16465	op2	Listen	13972	Crevice
-loc	16521	op1	Climb	11321	Rocks
-loc	16522	op1	Climb	11321	Rocks
-loc	16523	op1	Climb	11577	Rocks
-loc	16524	op1	Climb	11577	Rocks
 loc	16525	op1	Jump-up	14746	Weathered wall
 loc	16526	op1	Jump-down	14746	Weathered wall
 loc	16655	op2	Status	14647	Bone grinder
@@ -1096,11 +1092,6 @@ loc	26280	op3	Store	10288	Absorption potion
 loc	26292	op1	Unlock	10288	Dominic's coffer
 loc	26292	op1	Use	10288	Dominic's coffer
 loc	2638	op1	Look	10804	Totem Pole
-loc	26400	op1	Climb	11578	Rocky handholds
-loc	26401	op1	Climb	11578	Rocky handholds
-loc	26402	op1	Climb	11578	Rocky handholds
-loc	26404	op1	Climb	11834	Rocky handholds
-loc	26406	op1	Climb	11834	Rocky handholds
 loc	26457	op1	Take	8494	<col=ff9040>Bird snare
 loc	26502	op1	Open (normal)	11346	Big door
 loc	26502	op2	Open (private)	11346	Big door

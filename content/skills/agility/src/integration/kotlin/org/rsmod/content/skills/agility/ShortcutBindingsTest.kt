@@ -9,6 +9,7 @@ import org.rsmod.api.player.events.interact.LocUnimplementedEvents
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.events.EventBus
 import org.rsmod.events.SuspendEvent
 import org.rsmod.game.loc.LocEntity
@@ -271,7 +272,6 @@ class ShortcutBindingsTest {
                 // Real shortcuts whose landing tiles need in-game confirmation (multi-loc paths,
                 // level-change climbs, far-apart tunnel pairs, single locs with no far side).
                 "cof_" to "Chasm of Fire gaps / chain: per-platform landing tiles",
-                "godwars_climbing_rocks" to "GWD handholds: multi-loc path, per-loc landing tiles",
                 "slayertower_" to "Slayer Tower chains / ivy / window: level-change landing tiles",
                 "swamp_cave_steppingstone" to "Lumbridge Swamp Caves stones: multi-stone path",
                 "cavewall_shortcut_" to "Asgarnian Ice Dungeon tunnels: far-apart pair landing tiles",
@@ -393,7 +393,6 @@ class ShortcutBindingsTest {
                 "fever_" to "Quest content not built",
                 "vc_" to "Quest content not built",
                 "xbows_" to "Quest content not built",
-                "asc_troll_mountain" to "Quest content not built",
             )
 
         fun wideAllowlisted(name: String): String? =

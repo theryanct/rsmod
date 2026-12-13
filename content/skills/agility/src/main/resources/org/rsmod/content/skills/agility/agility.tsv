@@ -10,6 +10,11 @@
 #   quest gate (Wiki "quest" requirement): varp:<name>>=<complete>:<Quest name> or varbit:..., "-" for none.
 #   A loc name may appear in several rows (one loc type at several shortcuts): the row with a side nearest the
 #   player is used, and none beyond 12 tiles (loc copies in other map squares do nothing).
+#   Optional failure, after the quest gate column (write "-" there when there is no gate), only where the
+#   shortcut's Wiki page states it: <fail chance> <damage min-max> [fail landing x,z,level|-]. Fail chance is
+#   <low>/<high> (the page's "Skilling success chart" low / high out of 256, rolled on the Agility level like
+#   other skills) or <n>% (a flat fail rate the page states). A fail plays the anim, hits for the damage and
+#   gives no xp; the player stays on the take-off side unless the landing column names where a fall lands.
 
 course	gnome	Gnome Stronghold Agility Course	50	0	-
 obstacle	gnome	1	gnome_log_balance1	1	10	walk	human_walk_logbalance	7	2474,3429,0	2474,3436,0
@@ -288,6 +293,25 @@ shortcut	dorgesh_caves_monkeybars_end	70	25	human_monkeybars_walk	11	2718,5194,3
 # Rocks (Wilderness, Trollheim): Wiki 64 Agility, 0 xp, Troll Stronghold partial (Dad beaten, troll_quest 20+);
 # three steps 2949,3680 -> 2947,3678 into level 21 Wilderness, one way (Agility.ONE_WAY_LOCS). Sides from the cache map.
 shortcut	trollheim_wildy_climb_rocks	64	0	human_reachforladder	6	2950,3681,0	2946,3678,0	varp:troll_quest>=20:Troll Stronghold
+# Trollheim cliffside rocks (Wiki "Rocks (Trollheim easy|medium|advanced|hard)", level / xp / damage per page,
+# matched by each page's loc id; the advanced and hard pages swap their pins / images): 16521 easy 41, 16522
+# medium 43, 16523 advanced 44, 16524 hard 47; 8 xp each (the pages; the Wiki "Shortcuts" list shows 0 for the
+# first three); no quest (the pages: quest No). Failure: every page's Skilling success chart low 170 / high 253;
+# damage 1-4 (easy, medium, advanced) and 1-3 (hard); no page says where a fall lands. Sides: Shortest Path
+# agility_shortcuts.tsv rows for each id (2872,3671<->2869,3671; 2878,3665<->2878,3668; 2907,3682<->2909,3684;
+# 2900,3680<->2903,3680); the anim and ticks follow the other rock climbs (confirm in game).
+shortcut	asc_troll_mountain_climbrock_1	41	8	human_reachforladder	4	2872,3671,0	2869,3671,0	-	170/253	1-4	-
+shortcut	asc_troll_mountain_climbrock_2	43	8	human_reachforladder	4	2878,3665,0	2878,3668,0	-	170/253	1-4	-
+shortcut	asc_troll_mountain_climbrock_3	44	8	human_reachforladder	4	2907,3682,0	2909,3684,0	-	170/253	1-4	-
+shortcut	asc_troll_mountain_climbrock_4	47	8	human_reachforladder	4	2900,3680,0	2903,3680,0	-	170/253	1-3	-
+# Rocky handholds from the God Wars Dungeon to level 32 Wilderness (Wiki "Rocky handholds (God Wars Dungeon,
+# Wilderness)": 60 Agility, 0 xp, Troll Stronghold partial (troll_quest 20+, as the Trollheim Wilderness rocks);
+# ids 26400-26402 and 26404-26406 on the page; "the final step is one-way"; the page states no failure). Step 1
+# (26400 up / 26401 down / 26402): Shortest Path agility_shortcuts.tsv 2928,3757 <-> 2927,3761. Step 2
+# (26404-26406): Shortest Path transports.tsv 26405 2942,3768 -> 2950,3767, one way (Agility.ONE_WAY_LOCS).
+# Not built: the area's chill stat drain. Landing tiles need in-game confirmation.
+shortcut	godwars_climbing_rocks_up,godwars_climbing_rocks_down,godwars_climbing_rocks_inactive	60	0	human_reachforladder	4	2928,3757,0	2927,3761,0	varp:troll_quest>=20:Troll Stronghold
+shortcut	godwars_climbing_rocks_plain_down,godwars_climbing_rocks_plain_up,godwars_climbing_rocks_inactive_plain	60	0	human_reachforladder	4	2942,3768,0	2950,3767,0	varp:troll_quest>=20:Troll Stronghold
 # Rocks (Tirannwn), the Arandar pass: Wiki 59 / 68 / 85 Agility (easy 2345,3301 / medium 2337,3289 / advanced
 # 2337,3254), 0 xp, Regicide done (regicide_quest 15, after Quest Helper's last step 14). All three share the
 # objects, so the row nearest the player applies. Sides from the cache map's open tiles beside top/bottom.

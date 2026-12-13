@@ -9,6 +9,12 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.agility.Agility
+import org.rsmod.content.skills.agility.AgilityLocs
+import org.rsmod.content.skills.agility.AgilityQuestVarBits
+import org.rsmod.content.skills.agility.AgilityQuestVarps
+import org.rsmod.content.skills.agility.AgilityTrace
+import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.content.skills.agility.brimhaven.BrimhavenArena
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -74,6 +80,8 @@ class AgilityShortcutRunnerTest {
             linkedMapOf(
                 "trollheim_wildy_climb_rocks" to
                     ("a->b" to "Wiki: one way into the Wilderness (Agility.ONE_WAY_LOCS refuses b -> a)"),
+                "godwars_climbing_rocks_plain_down" to
+                    ("a->b" to "Wiki: the handholds' last step is one way (ONE_WAY_LOCS refuses b -> a)"),
                 "archeuus_runestone_shortcut_boulder" to
                     ("a->b" to "Wiki: one way back to the dense essence mine (Agility.ONE_WAY_LOCS refuses b -> a)"),
                 "wyrmscraig_cliff_shortcut_bottom" to
@@ -132,8 +140,12 @@ private class ObstacleSweep(
                 val first = locs.first()
                 val oneWay = AgilityShortcutRunnerTest.ONE_WAY[first]
                 if (oneWay != null) say("$label: one way only (${oneWay.second})")
-                if (oneWay?.first != "b->a" && !go(label, a, b, ids, row[4])) continue
-                if (oneWay?.first != "a->b" && !go("$label back", b, a, ids, row[4])) continue
+                // Rows with a Wiki failure roll (column 10) are pinned to succeed: the sweep checks
+                // the crossing, test.TrollheimShortcutsTest the fail.
+                val fails = row.getOrNull(9).let { it != null && it != "-" }
+                val anim = row[4]
+                if (oneWay?.first != "b->a" && !go(label, a, b, ids, anim, fails)) continue
+                if (oneWay?.first != "a->b" && !go("$label back", b, a, ids, anim, fails)) continue
                 crossed++
             }
             say("SHORTCUTS: $crossed crossed both ways, ${failures.size} failed")
@@ -194,7 +206,14 @@ private class ObstacleSweep(
         }
 
     /** One shortcut crossing from [from] to [to]; false (and a failure row) when it doesn't land. */
-    private fun go(label: String, from: CoordGrid, to: CoordGrid, ids: Set<Int>, anim: String): Boolean {
+    private fun go(
+        label: String,
+        from: CoordGrid,
+        to: CoordGrid,
+        ids: Set<Int>,
+        anim: String,
+        pinSuccess: Boolean = false,
+    ): Boolean {
         // A multiloc base right beside this side beats a farther row loc (the far rock).
         val base =
             ids.flatMap(basesOf).mapNotNull { AgilityMapLocs.byId(mapLocs, it, from) }
@@ -207,6 +226,8 @@ private class ObstacleSweep(
         with(scope) { player.teleport(from) }
         scope.advance()
         events.clear()
+        // randomDouble() is the pin / 100: 0 passes any success chance.
+        if (pinSuccess) scope.random.next = 0
         op(bind(loc))
         val messages = waitFor { events.any { it is AgilityTrace.Event.Land } && player.coords == to && isIdle() }
         val played = events.filterIsInstance<AgilityTrace.Event.Anim>().firstOrNull()?.name
