@@ -154,6 +154,18 @@ constructor(
                 }
             }
         }
+        // Disease ops ("Cure", "Prune") only where a crop can turn diseased: on any other patch the
+        // diseased stage locs never show.
+        val diseaseChildren = HashSet<Int>()
+        for (patch in FarmingData.patches.filter { FarmingData.diseaseReachable(it) }) {
+            for (name in patch.locs) {
+                for (child in locTypes[FarmingLocs.byName.getValue(name)].multiLoc) {
+                    val id = child.toInt() and 0xFFFF
+                    if (id == 0xFFFF || !diseaseChildren.add(id)) continue
+                    childOps += bindChildOps(locTypes[id] ?: continue) { it in DISEASE_OPS }
+                }
+            }
+        }
         for (bin in FarmingData.bins) {
             val base = FarmingLocs.byName.getValue(bin.loc)
             for (name in FarmingData.compostables) {
@@ -262,6 +274,18 @@ constructor(
             player.advanceDisease(patch)
             fertileSoil(patch)
         }
+        onOpLocT(base, CurePlantComps.spell) { if (vetoed(patch)) return@onOpLocT; curePlantSpell(patch) }
+        if (!isLocUBound(base, DiseaseObjs.plant_cure)) {
+            onOpLocU(base, DiseaseObjs.plant_cure) { if (vetoed(patch)) return@onOpLocU; plantCure(patch) }
+        }
+        if (patch.kind in FarmingData.pruneKinds && patch.kind != Kind.Tree) {
+            // Trees: the secateurs binding below also cuts willow branches (and prunes first).
+            for (tool in listOf(FarmingObjs.secateurs, FarmingObjs.magic_secateurs)) {
+                if (!isLocUBound(base, tool)) {
+                    onOpLocU(base, tool) { if (vetoed(patch)) return@onOpLocU; prune(patch) }
+                }
+            }
+        }
         onOpLocU(base, SeedlingObjs.empty_pot) { if (vetoed(patch)) return@onOpLocU; fillPot(patch) }
         if (patch.kind.wateredOffset > 0) {
             for (can in FarmingObjs.watering_cans.drop(1)) {
@@ -295,11 +319,14 @@ constructor(
         eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))
 
     /** Child (stage) locs are shared by every patch of a kind; the event's base loc picks it. */
-    private fun ScriptContext.bindChildOps(type: UnpackedLocType): Int {
+    private fun ScriptContext.bindChildOps(
+        type: UnpackedLocType,
+        takes: (String) -> Boolean = { it in PATCH_OPS || it.startsWith("pick") },
+    ): Int {
         var bound = 0
         for ((index, text) in type.op.withIndex()) {
             val label = text?.trim()?.lowercase() ?: continue
-            if (label !in PATCH_OPS && !label.startsWith("pick")) continue
+            if (!takes(label)) continue
             val op = index + 1
             val event =
                 when (op) {
@@ -349,6 +376,8 @@ constructor(
             "chop-down",
             "cut" -> chop(loc, patch, op)
             "clear" -> clear(patch)
+            "cure" -> plantCure(patch)
+            "prune" -> prune(patch)
             "inspect" -> if (patch.kind == Kind.Anima) inspectAnima(patch) else inspect(patch)
             "guide" -> openSkillGuide(SkillGuideIds.FARMING, guideTab(patch.kind))
             else -> if (label.startsWith("pick")) harvest(loc, patch, op)
@@ -814,6 +843,126 @@ constructor(
         statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
         statAdvance(stats.farming, FERTILE_SOIL_FARMING_XP * xpMods.get(player, stats.farming))
         if (patch.key == MORYTANIA_HERB) diaries.complete(player, DiaryTask.MorytaniaFertilizeHerb)
+    }
+
+    /* Disease cures (Wiki "Disease (Farming)", "Plant cure", "Secateurs", "Cure Plant") */
+
+    /**
+     * Wiki "Plant cure": on a diseased plant it restores it "to a healthy state so it continues to
+     * grow"; "This will not work on dead plants". Only the Wiki's plant-cure patch kinds
+     * ([FarmingData.plantCureKinds]); trees and bushes are pruned instead. The empty vial stays
+     * (Wiki changes, 6 August 2020: vials "smashed upon use if auto-smashing vials is enabled").
+     * No xp: the Wiki gives none for a plant cure.
+     */
+    private fun ProtectedAccess.plantCure(patch: Patch) {
+        player.advanceDisease(patch)
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null || !state.diseased) {
+            mes(cureRefusal(patch, state, spell = false))
+            return
+        }
+        if (patch.kind !in FarmingData.plantCureKinds) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (invTotal(inv, DiseaseObjs.plant_cure) < 1) {
+            mes("You need a plant cure to cure this ${patch.kind.noun}.") // Authored, unsourced.
+            return
+        }
+        if (invDel(inv, DiseaseObjs.plant_cure).failure) return
+        invAdd(inv, DiseaseObjs.vial)
+        anim(DiseaseSeqs.plant_cure)
+        heal(patch, state, crop)
+        // A reading: the Wiki's only plant cure line is the quest one, "You treat the diseased
+        // grapevines with plant cure ..." (Transcript:Garden of Tranquillity).
+        mes("You treat the ${patch.kind.noun} with plant cure.")
+    }
+
+    /**
+     * Wiki "Disease (Farming)": secateurs (or magic secateurs) prune a diseased tree, fruit tree,
+     * spirit tree or bush; 75% of attempts succeed, each with the Wiki message. A pruned maple or
+     * magic tree drops 1 leaves (the trees' drop tables). Unsourced: one attempt per click (the
+     * Wiki's attempt time, "randomized ... decreases with Farming level", has no numbers), no xp.
+     */
+    private fun ProtectedAccess.prune(patch: Patch) {
+        player.advanceDisease(patch)
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null || !state.diseased) {
+            mes(cureRefusal(patch, state, spell = false))
+            return
+        }
+        if (patch.kind !in FarmingData.pruneKinds) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        val magic = player.hasTool(FarmingObjs.magic_secateurs)
+        if (!magic && !player.hasTool(FarmingObjs.secateurs)) {
+            mes("You need a pair of secateurs to prune this.") // Authored, unsourced.
+            return
+        }
+        anim(if (magic) DiseaseSeqs.prune_magic else DiseaseSeqs.prune)
+        if (random.of(100) >= FarmingData.PRUNE_SUCCESS_PERCENT) {
+            mes("There are still some diseased leaves left.")
+            return
+        }
+        heal(patch, state, crop)
+        DiseaseObjs.leaves[crop.key]?.let { invAddGatheredOrDrop(objTypes, objRepo, it, 1) }
+        mes("You have successfully removed all the diseased leaves.")
+    }
+
+    /**
+     * Wiki "Cure Plant" (Lunar, 66 Magic, 1 astral + 8 earth; 60 Magic and 91.5 Farming xp): cures
+     * a diseased patch of any kind. The refusals are the Wiki's trivia lines. No success message:
+     * the Wiki gives none.
+     */
+    private fun ProtectedAccess.curePlantSpell(patch: Patch) {
+        player.advanceDisease(patch)
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null || !state.diseased) {
+            mes(cureRefusal(patch, state, spell = true))
+            return
+        }
+        val spell = spells.getObjSpell(CurePlantObjs.spell) ?: return
+        if (runes.attemptCast(player, spell) is CastResult.Failure) return
+        anim(CurePlantSeqs.cast)
+        spotanim(CurePlantSpots.spot)
+        heal(patch, state, crop)
+        statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
+        statAdvance(stats.farming, CURE_PLANT_FARMING_XP * xpMods.get(player, stats.farming))
+    }
+
+    /**
+     * Wiki "Cure Plant" trivia: "It's growing just fine." (a growing, healthy plant), "That's not
+     * diseased." (fully grown), "The weeds are healthy enough already.", "There's nothing there to
+     * cure." and, dead, "It says 'Cure' not 'Resurrect'. ...". The plant cure and secateurs reuse
+     * them (a reading: the Wiki has no lines for those), a dead plant then "That's not diseased.".
+     */
+    private fun ProtectedAccess.cureRefusal(patch: Patch, state: State, spell: Boolean): String {
+        val crop = state.crop
+        return when {
+            crop == null && state.weeds < 3 -> "The weeds are healthy enough already."
+            crop == null -> "There's nothing there to cure."
+            state.dead && spell ->
+                "It says 'Cure' not 'Resurrect'. Although death may arise from disease, it is not in " +
+                    "itself a disease and hence cannot be cured. So there."
+            state.dead || player.isGrown(patch, crop) -> "That's not diseased."
+            else -> "It's growing just fine."
+        }
+    }
+
+    /**
+     * Healthy again at the stage it caught disease at; it grows on from there (Wiki: curing "may
+     * let the crop advance to the next growth stage normally upon the end of the cycle, although
+     * it is possible that it may become diseased again"): the cycle restarts now and that stage's
+     * end-of-cycle roll is due again.
+     */
+    private fun ProtectedAccess.heal(patch: Patch, state: State, crop: Crop) {
+        state.diseased = false
+        state.rolledStage = state.diseaseStage - 1
+        player.save(patch, state, planted = nowMinutes() - state.diseaseStage * crop.minutesPerCycle)
     }
 
     private fun ProtectedAccess.plant(
@@ -1362,7 +1511,12 @@ constructor(
      * or the chop that made it a stump: chopping resets the branches).
      */
     private fun ProtectedAccess.cutBranches(patch: Patch) {
+        player.advanceDisease(patch)
         val state = player.state(patch)
+        if (state.diseased) {
+            prune(patch)
+            return
+        }
         val crop = state.crop
         if (crop == null || crop.kind != Kind.Tree || crop.key != "willow") {
             mes("Nothing interesting happens.")
@@ -1971,6 +2125,8 @@ constructor(
     private companion object {
         /** Wiki "Fertile Soil": 18 Farming xp per cast. */
         const val FERTILE_SOIL_FARMING_XP = 18.0
+        /** Wiki "Cure Plant": "awards the player with 91.5 Farming experience and 60 Magic". */
+        const val CURE_PLANT_FARMING_XP = 91.5
         /** FarmingData's Morytania herb patch (Port Phasmatys, "morytania" area). */
         const val MORYTANIA_HERB = "morytania_herb"
         /** Wiki "Tree roots (Farming)": at most 4 roots, one more per 8 levels above the tree's. */
@@ -1986,6 +2142,9 @@ constructor(
         const val BARBARIAN_DONE = 2
         const val BARBARIAN_REPORTED = 3
         const val BARBARIAN_MAX_FAILS = 2
+
+        /** The diseased stage locs' ops (cache: herbs "Cure", trees and fruit trees "Prune"). */
+        val DISEASE_OPS = setOf("cure", "prune")
 
         val PATCH_OPS =
             setOf(

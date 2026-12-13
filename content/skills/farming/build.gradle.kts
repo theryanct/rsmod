@@ -14,4 +14,9 @@ dependencies {
     // LocUOpScript: the item-on-loc bridge, for planting in tests.
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.player)
+    // FarmingCureTest casts Lunar Cure Plant (the magic utility tests' spell module setup).
+    integrationImplementation(libs.guice)
+    integrationImplementation(projects.api.combat.combatCommons)
+    integrationImplementation(projects.api.spells)
+    integrationImplementation(projects.api.spellsRunes)
 }

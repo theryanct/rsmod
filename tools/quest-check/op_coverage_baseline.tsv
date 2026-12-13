@@ -539,7 +539,6 @@ loc	19005	op1	Use	8017	Portal
 loc	19037	op1	Exit	10129	Cave
 loc	19039	op1	Enter	10029	Cave
 loc	19042	op1	Jump-to	14638	Stepping stone
-loc	19147	op1	Prune	9781	Diseased Oak
 loc	19222	op3	Leave	9528	Stile
 loc	19337	op1	Flush	9271	Rabbit hole
 loc	19337	op1	Flush	9272	Rabbit hole
@@ -1114,8 +1113,6 @@ loc	26504	op3	Peek	11602	Big door
 loc	26505	op1	Open (normal)	11603	Big door
 loc	26505	op2	Open (private)	11603	Big door
 loc	26505	op3	Peek	11603	Big door
-loc	26579	op1	Prune	11103	Diseased apple tree
-loc	26579	op1	Prune	9265	Diseased apple tree
 loc	26618	op1	Enter	7749	Tomb Door
 loc	26619	op1	Enter	7749	Tomb Door
 loc	26620	op1	Enter	7749	Tomb Door
@@ -1254,7 +1251,6 @@ loc	27111	op1	Remove	6967	Scarecrow
 loc	27111	op5	Remove	6967	Scarecrow
 loc	27113	op1	Cure	6967	Diseased potatoes
 loc	27114	op1	Cure	6967	Diseased potatoes
-loc	27115	op1	Cure	6967	Diseased guam leaf
 loc	27116	op1	Prune	6711	Diseased Spirit Tree
 loc	27116	op3	Last-destination	6711	Spirit Tree
 loc	27230	op1	Check	5944	Information
@@ -1950,7 +1946,6 @@ loc	33649	op1	Remove	4922	Scarecrow
 loc	33649	op5	Remove	4922	Scarecrow
 loc	33693	op1	Cure	4922	Diseased potatoes
 loc	33694	op1	Cure	4922	Diseased potatoes
-loc	33732	op1	Prune	4922	Diseased Oak
 loc	33733	op1	Prune	4922	Diseased Spirit Tree
 loc	33733	op3	Last-destination	4922	Spirit Tree
 loc	33761	op1	Cure	4922	Diseased cactus
@@ -1958,9 +1953,7 @@ loc	3365	op1	Climb	9621	Protruding rocks
 loc	3379	op1	Enter	10542	Cave entrance
 loc	3380	op1	Walk through	10642	Cave exit
 loc	3381	op1	Walk through	10642	Cave exit
-loc	33979	op1	Cure	4922	Diseased guam leaf
 loc	34006	op1	Prune	4922	Diseased redberry bush
-loc	34007	op1	Prune	4922	Diseased apple tree
 loc	34051	op1	Prune	4922	Diseased Redwood tree
 loc	34052	op1	Prune	4922	Diseased Redwood tree
 loc	34053	op1	Prune	4922	Diseased Redwood tree
@@ -2839,7 +2832,6 @@ loc	50693	op1	Remove	6192	Scarecrow
 loc	50693	op5	Remove	6192	Scarecrow
 loc	50695	op1	Cure	6192	Diseased potatoes
 loc	50696	op1	Cure	6192	Diseased potatoes
-loc	50697	op1	Cure	6192	Diseased guam leaf
 loc	50721	op1	Set-trap	5680	Young tree
 loc	50739	op1	Build	6704	null
 loc	50739	op2	Search	6704	null
@@ -3139,9 +3131,7 @@ loc	56936	op1	Repair	4656	Broken whetstone
 loc	56936	op1	Use	4656	Whetstone
 loc	56941	op1	Repair	4912	Cart
 loc	56945	op1	Search	4656	Workbench
-loc	56953	op1	Prune	5427	Diseased Oak
 loc	56954	op1	Prune	5423	Diseased Calquat
-loc	56955	op1	Prune	5423	Diseased apple tree
 loc	56959	op1	Cure	5423	Diseased marigold
 loc	56959	op1	Remove	5423	Scarecrow
 loc	56959	op5	Remove	5423	Scarecrow
@@ -3893,14 +3883,6 @@ loc	7849	op5	Remove	10548	Scarecrow
 loc	7850	op1	Cure	14391	Diseased marigold
 loc	7850	op1	Remove	14391	Scarecrow
 loc	7850	op5	Remove	14391	Scarecrow
-loc	7962	op1	Prune	9781	Diseased apple tree
-loc	7963	op1	Prune	9777	Diseased apple tree
-loc	7964	op1	Prune	11058	Diseased apple tree
-loc	7965	op1	Prune	11317	Diseased apple tree
-loc	8150	op1	Cure	12083	Diseased guam leaf
-loc	8151	op1	Cure	11062	Diseased guam leaf
-loc	8152	op1	Cure	10548	Diseased guam leaf
-loc	8153	op1	Cure	14391	Diseased guam leaf
 loc	8173	op1	Cure	10288	Diseased Hammerstone Hops
 loc	8174	op1	Cure	11060	Diseased Hammerstone Hops
 loc	8175	op1	Cure	12851	Diseased Hammerstone Hops
@@ -3913,11 +3895,6 @@ loc	8382	op1	Prune	10300	Diseased Spirit Tree
 loc	8382	op3	Last-destination	10300	Spirit Tree
 loc	8383	op1	Prune	11058	Diseased Spirit Tree
 loc	8383	op3	Last-destination	11058	Spirit Tree
-loc	8388	op1	Prune	11573	Diseased Oak
-loc	8389	op1	Prune	11828	Diseased Oak
-loc	8390	op1	Prune	12854	Diseased Oak
-loc	8390	op1	Prune	15693	Diseased Oak
-loc	8391	op1	Prune	12594	Diseased Oak
 loc	8550	op1	Cure	12083	Diseased potatoes
 loc	8551	op1	Cure	12083	Diseased potatoes
 loc	8552	op1	Cure	11062	Diseased potatoes
@@ -3958,7 +3935,6 @@ loc	9088	op1	Collect	7757	Coke
 loc	9089	op1	Read	7757	Temperature gauge
 loc	9090	op1	Operate	7757	Pump
 loc	9097	op1	Pedal	7757	Pedals
-loc	9372	op1	Cure	15148	Diseased guam leaf
 loc	9565	op5	Pick-lock	12081	Door
 loc	9565	op5	Pick-lock	12086	Door
 loc	9568	op1	Search	12081	Bucket

@@ -190,6 +190,45 @@ internal object ScarecrowLocs : LocReferences() {
         )
 }
 
+/**
+ * Disease cures (Wiki "Plant cure", "Secateurs", "Disease (Farming)"): the plant cure leaves its
+ * vial (Wiki: "Plant cure vials are now smashed upon use if auto-smashing vials is enabled"); a
+ * pruned maple or magic tree drops its leaves (Wiki "Maple tree (Farming)" / "Magic tree
+ * (Farming)" drop tables: 1, Always, "Diseased").
+ */
+internal object DiseaseObjs : ObjReferences() {
+    val plant_cure = find("plant_cure")
+    val vial = find("vial_empty")
+    val leaves: Map<String, ObjType> = mapOf("maple" to find("leaves_maple"), "magic" to find("leaves_magic"))
+}
+
+/**
+ * Cache seq names: the plant cure pour, and the pruning swings with plain / magic secateurs. Which
+ * of the cache's six pruning heights a patch uses is not on the Wiki: the mid swing is a reading.
+ */
+internal object DiseaseSeqs : SeqReferences() {
+    val plant_cure = find("farming_plant_cure")
+    val prune = find("pruning_mid")
+    val prune_magic = find("pruning_mid_fairy")
+}
+
+/** Lunar Cure Plant cast on a patch (Farming.curePlantSpell). */
+internal object CurePlantComps : ComponentReferences() {
+    val spell = find("magic_spellbook:cure_plant")
+}
+
+internal object CurePlantObjs : ObjReferences() {
+    val spell = find("66_cure_plant")
+}
+
+internal object CurePlantSeqs : SeqReferences() {
+    val cast = find("quest_lunar_cure_plant")
+}
+
+internal object CurePlantSpots : SpotanimReferences() {
+    val spot = find("quest_lunar_cure_plant_spot")
+}
+
 /** Lunar Fertile Soil cast on a patch (Farming.fertileSoil). */
 internal object FertileSoilComps : ComponentReferences() {
     val spell = find("magic_spellbook:fertile_soil")
