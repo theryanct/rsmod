@@ -135,6 +135,7 @@ constructor(
             forwardBase(npcTypes, FtNpcs.godfather_multi, FtNpcs.godfather)
             register(npcTypes, FtNpcs.nuff, FAIRYTALE_I, wants = { wantsNuff() }) { talkNuff(it) }
             register(npcTypes, FtNpcs.zandar, FAIRYTALE_I, wants = { state == LIST }) { talkZandar(it) }
+            default(npcTypes, FtNpcs.zandar) { talkZandarStandard(it) }
             onOpNpcU(FtNpcs.zandar, FtObjs.symptoms) { questTalk(it.npc, FtNpcs.zandar) }
             register(npcTypes, FtNpcs.malignius, FAIRYTALE_I, wants = { state in ZANDAR until COMPLETE }) {
                 talkMalignius(it)
@@ -358,6 +359,41 @@ constructor(
 
     private fun ProtectedAccess.giveList() {
         if (!carries(FtObjs.symptoms)) invAddOrDrop(objRepo, FtObjs.symptoms)
+    }
+
+    /** Wiki "Transcript:Zandar Horfyre", standard dialogue: refusing to leave teleports you to the Lumbridge Swamp. */
+    private suspend fun ProtectedAccess.talkZandarStandard(npc: Npc) {
+        var stay = false
+        // Authored lines (Wiki Transcript:Zandar Horfyre, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            chatPlayer(quiz, "Who are you?")
+            chatNpc(
+                angry,
+                "My name is Zandar Horfyre, and you ${player.displayName} are trespassing in my tower, not to mention attacking my students! I thank you to leave immediately!",
+            )
+            when (choice2("Ok, I was going anyway.", 0, "No, I think I'll stay for a bit.", 1)) {
+                0 -> {
+                    chatPlayer(neutral, "Ok, I was going anyway.")
+                    chatNpc(happy, "Good! And don't forget to close the door behind you!")
+                }
+                else -> {
+                    chatPlayer(neutral, "No, I think I'll stay for a bit.")
+                    chatNpc(
+                        angry,
+                        "Actually, that wasn't an invitation. I've tried being polite, now we'll do it the hard way!",
+                    )
+                    stay = true
+                }
+            }
+        }
+        if (!stay) return
+        // The Wiki names only "the Lumbridge Swamp"; the tile is Shortest Path's transport row.
+        telejump(LUMBRIDGE_SWAMP)
+        // Authored lines (Wiki Transcript:Zandar Horfyre, standard dialogue).
+        startDialogue {
+            chatPlayer(angry, "Zamorak curse that mage!")
+            chatPlayer(neutral, "Actually, I guess he already has!")
+        }
     }
 
     private suspend fun ProtectedAccess.talkZandar(npc: Npc) {
@@ -634,6 +670,8 @@ constructor(
 
         /** The grave behind Draynor Manor (fairy_draynor_gravestone 3106,3384; mound 3106,3382). */
         private val GRAVE = CoordGrid(3106, 3382, 0)
+        /** Zandar's "I'll stay" teleport: Shortest Path transports.tsv `2906 3336 2 -> 3217 3176 0` (Talk-to Zandar Horfyre 5841, option "No, I think I'll stay for a bit."). */
+        private val LUMBRIDGE_SWAMP = CoordGrid(3217, 3176, 0)
         /** Either side of the gap west of the Cosmic Altar, and the shady grove's far chamber. */
         private val GROVE_OUTSIDE = CoordGrid(2401, 4380, 0)
         private val GROVE_INSIDE = CoordGrid(2396, 4379, 0)

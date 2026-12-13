@@ -75,6 +75,11 @@ class GrandTreePlaythroughTest {
     /** Quick guide up to holding the last Daconia rock (state 150). */
     private fun PlaythroughBuilder.toRock() {
         setLevel("agility", 25)
+        // Before the quest no quest wants them: Errdo refuses humans, Anita is cleaning (Wiki).
+        talk("pilot_grand_tree", at = ERRDO, options = listOf("I'll leave you to it."))
+        expectState(0)
+        talk("grandtree_anita", at = ANITA)
+        expectState(0)
         // Getting started: the King (bark sample + translation book), then Hazelmere.
         talk(KING, at = KING_SPAWN, options = listOf("You seem worried, what's up?", "Yes."))
         expectState(GrandTree.STARTED)
