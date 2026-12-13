@@ -38,6 +38,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.blocks.SharedLocUse
@@ -656,29 +657,26 @@ constructor(
         when (player.questState(quest)) {
             FEEDING ->
                 if (health >= WAKE_HEALTH) {
-                    runQuestSection(npc, dialogue, "Waking up")
-                    stage(AWAKE)
+                    commitOnClose({ stage(AWAKE) }) { runQuestSection(npc, dialogue, "Waking up") }
                 }
             AWAKE ->
                 if (health >= SIT_HEALTH && spirit >= SIT_SPIRIT) {
-                    runQuestSection(npc, dialogue, "Reaching the first spirit checkpoint")
-                    conversation(npc)
-                    stage(SITTING)
+                    commitOnClose({ stage(SITTING) }) {
+                        runQuestSection(npc, dialogue, "Reaching the first spirit checkpoint")
+                        conversation(npc)
+                    }
                 }
             SITTING ->
                 if (health >= NAME_HEALTH && spirit >= NAME_SPIRIT) {
-                    runQuestSection(npc, dialogue, "Reaching food and spirit threshold")
-                    stage(NAMED)
+                    commitOnClose({ stage(NAMED) }) { runQuestSection(npc, dialogue, "Reaching food and spirit threshold") }
                 }
             NAMED ->
                 if (health >= BANK_HEALTH && spirit >= BANK_SPIRIT) {
-                    runQuestSection(npc, dialogue, "Reaching both thresholds again")
-                    stage(ARMAMENT)
+                    commitOnClose({ stage(ARMAMENT) }) { runQuestSection(npc, dialogue, "Reaching both thresholds again") }
                 }
             ARMAMENT ->
                 if (health >= FULL && spirit >= FULL && player.vars[DreamVarbits.armament] >= FULL) {
-                    runQuestSection(npc, dialogue, "Fully restored")
-                    stage(RESTORED)
+                    commitOnClose({ stage(RESTORED) }) { runQuestSection(npc, dialogue, "Fully restored") }
                 }
         }
     }
