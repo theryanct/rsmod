@@ -10,6 +10,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.doors.DoorFallback
 import org.rsmod.content.other.diaries.MuseumCleaningScript
+import org.rsmod.content.other.diaries.MuseumDisplaysScript
 import org.rsmod.content.other.diaries.NaturalHistoryQuizScript
 import org.rsmod.content.other.diaries.VarrockMuseumScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
@@ -195,8 +196,64 @@ class VarrockMuseumActivitiesTest {
             expectVarbit("vm_nathis_agreed", 0)
         }
 
+    /** MuseumDisplaysScript: a Dig Site find, a find-filled multiloc case (36) before and after. */
+    @Test
+    fun GameTestState.`studying the dig site display cases shows the wiki text`() =
+        museum(MuseumDisplaysScript::class) {
+            standAt(DIGSITE_CASES, teleport = true)
+            locOp("vm_digsite_finds_vase", "Study", near = CASE_38, radius = 3)
+            expectHeard("Its markings show some kind of celebration to Saradomin.")
+            // Case 36 empty (vm_digsite_symbol_old 0): its number, no Wiki text.
+            locOp("vm_digsite_finds_saradomin_symbol_old", "Study", near = CASE_36, radius = 3)
+            expectNotHeard("Lovingly crafted in silver and sapphire")
+            setVarbit("vm_digsite_symbol_old", 1)
+            locOp("vm_digsite_finds_saradomin_symbol_old", "Study", near = CASE_36, radius = 3)
+            expectHeard("Lovingly crafted in silver and sapphire, it is still in good condition.")
+        }
+
+    /** MuseumDisplaysScript: a timeline case's Minas variant and a multiloc base (17). */
+    @Test
+    fun GameTestState.`studying the timeline display cases follows what minas was told`() =
+        museum(MuseumDisplaysScript::class) {
+            standAt(TIMELINE, teleport = true)
+            locOp("vm_timeline_silverlight", "Study", near = CASE_25, radius = 3)
+            expectHeard("the original Silverlight is in the hands of Sir Prysin of Varrock.")
+            setVarbit("vm_silverlight", 1)
+            locOp("vm_timeline_silverlight", "Study", near = CASE_25, radius = 3)
+            expectHeard("the original Silverlight is in the hands of a private collector.")
+            locOp("vm_timeline_observatory_model", "Study", near = CASE_17, radius = 3)
+            expectHeard("No information at this time.")
+            setVarbit("vm_observatory", 1)
+            locOp("vm_timeline_observatory_model", "Study", near = CASE_17, radius = 3)
+            expectHeard("Scorpius, the early 4th Age astrologer, used this machine")
+        }
+
+    /** MuseumDisplaysScript: a wall map opens the museum map, and Take gives a copy. */
+    @Test
+    fun GameTestState.`a wall map opens the museum map and gives a copy`() =
+        museum(MuseumDisplaysScript::class) {
+            standAt(MAP_FLOOR_0, teleport = true)
+            locOp("vm_museum_wallmounted_map_01", "Look-at", near = MAP_01, radius = 3, settle = false)
+            server("the museum map is open", keepModal = true) { p ->
+                val map = PlaythroughNames.component("vm_museum_map:vm_map_close") ushr 16
+                check(map in p.ui.modals.values) { "vm_museum_map not open: ${p.ui.modals.values}" }
+            }
+            locOp("vm_museum_wallmounted_map_01", "Take", near = MAP_01, radius = 3)
+            expectCarrying("vm_museum_map")
+        }
+
     private companion object {
-        val KIT = listOf("leather_boots", "leather_gloves", "rockpick", "specimen_brush", "trowel")
+        /** Ground-floor Dig Site cases (cache map: vase 24541 3262,3454; case 36 12137 3262,3448). */
+        val DIGSITE_CASES = CoordGrid(3260, 3451, 0)
+        val CASE_38 = CoordGrid(3262, 3454, 0)
+        /** First floor (cache map: silverlight 24649 3257,3444; observatory 24642 3255,3444). */
+        val TIMELINE = CoordGrid(3256, 3446, 1)
+        val CASE_25 = CoordGrid(3257, 3444, 1)
+        val CASE_17 = CoordGrid(3255, 3444, 1)
+        /** Ground-floor wall map (cache map: 24390 3253,3451). */
+        val MAP_FLOOR_0 = CoordGrid(3255, 3451, 0)
+        val MAP_01 = CoordGrid(3253, 3451, 0)
+        val KIT =listOf("leather_boots", "leather_gloves", "rockpick", "specimen_brush", "trowel")
         /** The cleaning area (Wiki: tools 3259,3442; rocks 3263-3265,3446; table 3259,3444). */
         val CLEANING = CoordGrid(3262, 3445, 0)
         val TOOLS = CoordGrid(3259, 3442, 0)
