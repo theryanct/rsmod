@@ -50,6 +50,20 @@ class GrandTreePlaythroughTest {
             }
         )
 
+    /**
+     * Before the quest no quest wants Anita: her Wiki "Standard dialogue" ("Anita is busy
+     * cleaning."). Her own test, walked to from the start: strict finds no way back out of her
+     * house (Wiki map 2390,3514 plane 1), so in the main playthrough it would block every step after.
+     */
+    @Test
+    fun GameTestState.`grand tree anita is cleaning before the quest`() =
+        runPlaythrough(
+            playthrough(GRAND_TREE, GrandTree::class) {
+                talk("grandtree_anita", at = ANITA)
+                expectState(0)
+            }
+        )
+
     /** Requirement: below 25 Agility the watchtower tree in Glough's house refuses the climb. */
     @Test
     fun GameTestState.`grand tree watchtower blocked at 24 agility`() =
@@ -75,11 +89,8 @@ class GrandTreePlaythroughTest {
     /** Quick guide up to holding the last Daconia rock (state 150). */
     private fun PlaythroughBuilder.toRock() {
         setLevel("agility", 25)
-        // Before the quest no quest wants them: Anita is cleaning, Errdo refuses humans (Wiki).
-        // Anita's house (Wiki map 2390,3514 plane 1) first, from the ground, then up the Grand
-        // Tree to Errdo: down from the tree top to her house is a longer walk than strict searches.
-        talk("grandtree_anita", at = ANITA)
-        expectState(0)
+        // Before the quest no quest wants him: Errdo refuses humans (Wiki). Anita's own
+        // before-the-quest talk is its own test (`grand tree anita is cleaning before the quest`).
         talk("pilot_grand_tree", at = ERRDO, options = listOf("I'll leave you to it."))
         expectState(0)
         // Getting started: the King (bark sample + translation book), then Hazelmere.
