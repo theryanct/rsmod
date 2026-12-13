@@ -617,7 +617,7 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to $name in Rimmington after giving him a vial")
                 return
             }
-            var given = 0
+            // The vial and who holds it change in one box, so a closed chat can't lose the vial.
             val hooks =
                 SimpleQuestHooks(
                     conditions =
@@ -628,25 +628,33 @@ constructor(
                         ),
                     boxes =
                         mapOf(
-                            "You give him the vial of ethenea." to { invDel(inv, BioObjs.ethenea); given = ETHENEA; false },
-                            "You give him the vial of liquid honey." to { invDel(inv, BioObjs.honey); given = HONEY; false },
+                            "You give him the vial of ethenea." to {
+                                invDel(inv, BioObjs.ethenea)
+                                setHeldBy(name, ETHENEA)
+                                false
+                            },
+                            "You give him the vial of liquid honey." to {
+                                invDel(inv, BioObjs.honey)
+                                setHeldBy(name, HONEY)
+                                false
+                            },
                             "You give him the vial of sulphuric broline." to {
                                 invDel(inv, BioObjs.broline)
-                                given = BROLINE
+                                setHeldBy(name, BROLINE)
                                 false
                             },
                         ),
                 )
             runQuestSection(npc, dialogue, "Talking to $name in Rimmington after talking to the Chemist", hooks)
-            if (given != 0) setHeldBy(name, given)
             return
         }
         when {
             !hasFlag(CHEMIST_MET) || held == 0 ->
                 runQuestSection(npc, dialogue, "Talking to $name in Varrock before talking to the Chemist")
             held != BOY_VIALS.getValue(name) -> {
-                runQuestSection(npc, dialogue, "Talking to $name in Varrock after giving him the wrong vial")
-                setHeldBy(name, 0)
+                commitOnClose({ setHeldBy(name, 0) }) {
+                    runQuestSection(npc, dialogue, "Talking to $name in Varrock after giving him the wrong vial")
+                }
             }
             else -> {
                 val section =
@@ -655,11 +663,14 @@ constructor(
                         "Da Vinci" -> "Talking to Da Vinci in Varrock after giving him ethenea"
                         else -> "Talking to Hops in Varrock after giving him broline"
                     }
-                runQuestSection(npc, dialogue, section)
-                give(VIAL_OBJS.getValue(held)())
-                setHeldBy(name, 0)
-                if (BOY_SHIFTS.keys.all { heldBy(it) == 0 } && BioObjs.vials.all { carries(it) }) {
-                    if (state == SAMPLES) setState(VIALS)
+                commitOnClose({
+                    give(VIAL_OBJS.getValue(held)())
+                    setHeldBy(name, 0)
+                    if (BOY_SHIFTS.keys.all { heldBy(it) == 0 } && BioObjs.vials.all { carries(it) }) {
+                        if (state == SAMPLES) setState(VIALS)
+                    }
+                }) {
+                    runQuestSection(npc, dialogue, section)
                 }
             }
         }
@@ -727,8 +738,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkLathas(npc: Npc) {
-        runQuestSection(npc, dialogue, "Talking to King Lathas after talking to Elena about the plague")
-        completeQuest(BIOHAZARD) // Rewards come from the reward hook.
+        // Rewards come from the reward hook; the quest completes even if the chat is closed.
+        commitOnClose({ completeQuest(BIOHAZARD) }) {
+            runQuestSection(npc, dialogue, "Talking to King Lathas after talking to Elena about the plague")
+        }
     }
 
     companion object {
