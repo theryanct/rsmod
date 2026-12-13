@@ -42,7 +42,7 @@ signals = ["BOOT OK after "]
 # Full suite: the run's `full / *` jobs (worker head, mode full) or `integ / *` jobs (integ/** bundle),
 # all success, both signals from their log, and every integration test file in the XML. Dropped in
 # modes affected/none (the suite did not run) and on main. Bundles also get the `bundle` row
-# (tools/ci/bundle_check.py: every constituent branch gated with its own record + SHIP).
+# (tools/ci/bundle_check.py: each constituent's recorded SHIP + its rail rows, the head's run).
 [feature.integration]
 paths = ["**"]
 check = "ci-run"
@@ -57,6 +57,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 [gates]
 "tools/ci/strict_gate.py" = ["tools/ci/strict_gate_test.py"]
 "tools/ci/bundle_check.py" = ["tools/ci/bundle_check_test.py"]
+# record_ship.refusal() decides which SHIP files bundles can count; pinned in the same fixtures.
+"tools/ci/record_ship.py" = ["tools/ci/bundle_check_test.py"]
 "tools/ci/verify_modes.py" = ["tools/ci/verify_modes_test.py"]
 "tools/ci/verify_logic.py" = ["tools/ci/verify_logic_test.py"]
 # verify.py's rail-input parsers (numstat_z, renames_z) live in rail_rows and are pinned by rail_rows_test.
