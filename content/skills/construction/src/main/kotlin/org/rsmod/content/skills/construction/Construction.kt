@@ -1543,7 +1543,7 @@ constructor(
      */
     private val WATERING_CAN_BUILDS: Map<String, Map<Int, Set<Int>>> =
         mapOf(
-            "formal" to (2..6).associateWith { emptySet() },
+            // SABOTAGE: formal garden needs no can
             "superior" to mapOf(0 to setOf(1, 2, 3), 1 to emptySet(), 3 to emptySet()),
         )
 
