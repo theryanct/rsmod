@@ -130,13 +130,6 @@ ivandis_flail
 # To build: specials still to write (Wiki numbers, cache seq/spotanim, a test that fires each); includes
 # main-game ornament and charge variants (trailblazer tools, infernal tools, crystal halberd).
 acb
-ancient_godsword
-blessed_saradomin_sword
-brut_dragon_spear
-brut_dragon_spear_kp
-brut_dragon_spear_p
-brut_dragon_spear_p+
-brut_dragon_spear_p++
 burgh_rod_command_final_1
 burgh_rod_command_final_10
 burgh_rod_command_final_2
@@ -159,7 +152,6 @@ morrigans_thrownaxe
 morrigans_thrownaxe_bh
 nightmare_staff_eldritch
 nightmare_staff_volatile
-noxious_halberd
 olaf2_brine_sabre
 osb10_dragon_candle
 purging_staff
