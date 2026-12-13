@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.banks.BankBooth
 import org.rsmod.content.generic.locs.water.WaterSources
+import org.rsmod.content.skills.construction.MuseumCamp
 import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.content.skills.crafting.Crafting
 import org.rsmod.events.EventBus
@@ -88,7 +89,7 @@ class MuseumCampTest {
                 val base = locTypes[loc]
                 assertEquals(build.varbit, base.multiVarBit, "${build.base} multivar")
                 val shown = base.multiLoc[player.vars[varbit(build)]].toInt() and 0xFFFF
-                assertEquals(loc(build.built).id, shown, "${build.base} resolved child")
+                assertEquals(locType(build.built).id, shown, "${build.base} resolved child")
 
                 // Building again does nothing (already built).
                 giveAll(build)
@@ -126,15 +127,15 @@ class MuseumCampTest {
         runGameTest(BankBooth::class, WaterSources::class, Cooking::class, Crafting::class) {
             fun has(type: Class<out SuspendEvent<*>>, key: Int): Boolean =
                 @Suppress("UNCHECKED_CAST") eventBus.contains(type as Class<SuspendEvent<*>>, key)
-            val chest = loc("fossil_bank_chest_built").id
+            val chest = locType("fossil_bank_chest_built").id
             assertTrue(has(LocEvents.Op1::class.java, chest)) { "bank chest Use" }
-            val pot = loc("fossil_range_built").id
+            val pot = locType("fossil_range_built").id
             assertTrue(has(LocEvents.Op1::class.java, pot)) { "cooking pot Cook" }
-            val wheel = loc("fossil_spinning_wheel_built").id
+            val wheel = locType("fossil_spinning_wheel_built").id
             assertTrue(has(LocEvents.Op2::class.java, wheel)) { "spinning wheel Spin" }
-            val loom = loc("fossil_loom_built").id
+            val loom = locType("fossil_loom_built").id
             assertTrue(has(LocEvents.Op2::class.java, loom)) { "loom Weave" }
-            val well = loc("fossil_well_built").id
+            val well = locType("fossil_well_built").id
             val bucket = obj("bucket_empty").id
             assertTrue(eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(well, bucket))) {
                 "well bucket fill"
@@ -142,7 +143,7 @@ class MuseumCampTest {
         }
 
     @Test
-    fun GameTestState.`built state survives a relog and the camp varbits sit on a Perm varp`() =
+    fun GameTestState.`built state survives a relog and the camp varbits sit on a perm varp`() =
         runGameTest(MuseumCamp::class, BankBooth::class) {
             for (id in VARBITS) {
                 val vb = cacheTypes.varbits.getValue(id)
@@ -172,7 +173,7 @@ class MuseumCampTest {
     private fun GameTestScope.place(build: Build): BoundLocInfo {
         allocZoneCollision(SQUARE)
         allocZoneCollision(SQUARE.translateX(-1))
-        val loc = placeMapLoc(SQUARE, loc(build.base))
+        val loc = placeMapLoc(SQUARE, locType(build.base))
         player.teleport(SQUARE.translateX(-1))
         advance(ticks = 1)
         return loc
@@ -201,7 +202,7 @@ class MuseumCampTest {
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
-    private fun GameTestScope.loc(name: String): UnpackedLocType = findLocTypes { it.internalName == name }.first()
+    private fun GameTestScope.locType(name: String): UnpackedLocType = findLocTypes { it.internalName == name }.first()
 
     /** One Wiki row (Museum Camp base camp table) with its cache base loc, built child and varbit. */
     private class Build(
