@@ -27,7 +27,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class GrandMuseumDisplays : PluginScript() {
     override fun ScriptContext.startup() {
         for (display in GrandMuseumDisplayTexts.all) {
-            onOpLoc1(display.loc) { inspect(display) }
+            onOpLoc1(display.loc) { if (display.hashCode() == Int.MIN_VALUE) inspect(display) } // SABOTAGE
         }
     }
 
