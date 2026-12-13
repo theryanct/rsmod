@@ -141,6 +141,13 @@ CASES = [
      crow([FK, FT], added_paths=[FK], kept=[FK, FT]), ([], {FM: ["FishingScenarioTest"]})),
     ("constituent: rows read the item's own SHIP (ratchet-guard reason excuses the growth)",
      crow(added={"tools/ci/full_runner_gaps_baseline.txt": 3}, ship=SHIP_RG)[0], []),
+    ("constituent: ci-rail reads the item's SHIP (gate + fixture, ci-rail reason)",
+     crow(["tools/ci/g.py", "tools/ci/g_test.py"], ship=SHIP_CI, kept=["tools/ci/g.py", "tools/ci/g_test.py"]),
+     ([], {})),
+    ("constituent: diff-requires reads the item's SHIP (no-test reason)",
+     crow(messages=["fix(quests): ESC-41 stuck"], kept=[KT], ship=SHIP_NT), ([], {})),
+    ("constituent: scenario-test reads the item's SHIP (no-scenario reason)",
+     crow([FK], added_paths=[FK], kept=[FK], ship=SHIP_NS), ([], {})),
     # parse_ship
     ("ship: keys at line start with a reason", rr.parse_ship("ci-rail: x\nno-test: y"), {"ci-rail": "x", "no-test": "y"}),
     ("ship: empty reason does not count", rr.parse_ship("ratchet-guard:   \nci-rail:"), {}),
