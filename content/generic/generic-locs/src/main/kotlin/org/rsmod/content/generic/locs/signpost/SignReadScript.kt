@@ -35,6 +35,7 @@ class SignReadScript : PluginScript() {
         // Transcript:Signpost (Observatory).
         onOpLoc1(sign_locs.observatory) { readObservatory() }
         // Transcript:Danger sign (Slayer areas), "Reading" (a text box, WARNING! in red).
+        // Line break placement unverified (rsmod-backlog#1197).
         onOpLoc1(sign_locs.slayer_danger) {
             mesbox(
                 "<col=ff0000>WARNING!</col><br>This area contains very dangerous creatures!<br>" +
