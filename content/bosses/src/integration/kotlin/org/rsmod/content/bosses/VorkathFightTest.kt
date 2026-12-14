@@ -118,7 +118,7 @@ class VorkathFightTest {
     fun GameTestState.`the acid phase throws pools onto his target and halves the damage he takes`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
-            // DIAG (no fix): the same hit outside any phase, then a per-tick trace of the acid-phase hit.
+            // A control hit outside any phase, then a per-tick trace of the acid-phase hit (his queued hits must run during a special: diag 49277063601).
             val c0 = boss.hitpoints
             boss.queueHit(player, 1, HitType.Melee, BIG_HIT)
             settle(3)
