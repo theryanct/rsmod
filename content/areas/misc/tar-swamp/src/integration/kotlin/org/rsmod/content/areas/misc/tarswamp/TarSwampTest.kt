@@ -199,9 +199,9 @@ class TarSwampTest {
     @Test
     fun GameTestState.`an axe chops through thick vine, thick vines and tendrils`() =
         runInjectedGameTest(MapDeps::class, null, TarSwamp::class) { deps ->
-            // Each at one of its own cache placements, crossed between the two walkable ends the
-            // cache collision gives. Thick vine(s) become their chopped stumps (crossed past the
-            // stump's far edge); tendrils are taken away.
+            // Each at one of its own cache placements. Thick vine(s) become their chopped stumps;
+            // tendrils are taken away and their tiles open. Either way the loc is back after the
+            // Wiki's 49-tick respawn. No forced crossing.
             val cases =
                 listOf(
                     THICK_VINE to TarSwampLocs.thick_vine_stump,
@@ -211,18 +211,21 @@ class TarSwampTest {
             for ((real, stump) in cases) {
                 val type = locTypes.types.getValue(real.id)
                 val loc = placeReal(real, type)
-                val crossed = stump?.let { locTypes[it] } ?: type
-                val (from, to) = endsOf(deps.collision, real, crossed)
                 player.clearInv()
                 player.inv[0] = InvObj(TarSwampObjs.bronze_axe)
-                player.teleport(from)
+                player.teleport(besideOf(deps.collision, real, type))
                 advance(ticks = 1)
                 val xpBefore = player.statMap.getFineXP(stats.woodcutting)
                 player.opLoc1(loc)
-                advanceUntil({ player.coords == to }, timeoutTicks = 8) { "not through ${real.id}: at ${player.coords}" }
+                advanceUntil({ !locExists(loc) }, timeoutTicks = 8) { "${real.id} still standing after the chop" }
                 assertTrue(player.statMap.getFineXP(stats.woodcutting) > xpBefore) { "no woodcutting xp at ${real.id}" }
-                assertTrue(!locExists(loc)) { "${real.id} still standing after the chop" }
-                if (stump != null) assertTrue(locExists(real.coords, stump)) { "no stump ${stump.id} after chopping ${real.id}" }
+                if (stump != null) {
+                    assertTrue(locExists(real.coords, stump)) { "no stump ${stump.id} after chopping ${real.id}" }
+                } else {
+                    assertTrue(footprintOpen(deps.collision, real, type)) { "${real.id}'s tiles still blocked" }
+                }
+                advance(ticks = TarSwamp.RESPAWN_TICKS + 1)
+                assertTrue(locExists(real.coords, type)) { "${real.id} not back after the respawn time" }
             }
         }
 
@@ -231,28 +234,27 @@ class TarSwampTest {
         runInjectedGameTest(MapDeps::class, null, TarSwamp::class) { deps ->
             val type = locTypes.types.getValue(VINES.id)
             val loc = placeReal(VINES, type)
-            val (from, to) = endsOf(deps.collision, VINES, type)
             player.clearInv()
             player.inv[0] = InvObj(TarSwampObjs.rake)
-            player.teleport(from)
+            player.teleport(besideOf(deps.collision, VINES, type))
             advance(ticks = 1)
             val xpBefore = player.statMap.getFineXP(stats.farming)
             player.opLoc1(loc)
-            advanceUntil({ player.coords == to }, timeoutTicks = 8) { "not through: ${player.coords}" }
+            advanceUntil({ !locExists(loc) }, timeoutTicks = 8) { "the vines still stand after clearing" }
             assertTrue(player.statMap.getFineXP(stats.farming) > xpBefore) { "no farming xp" }
-            assertTrue(!locExists(loc)) { "the vines still stand after clearing" }
+            assertTrue(footprintOpen(deps.collision, VINES, type)) { "the cleared vine tile is still blocked" }
+            advance(ticks = TarSwamp.RESPAWN_TICKS + 1)
+            assertTrue(locExists(VINES.coords, type)) { "the vines are not back after the respawn time" }
         }
 
     @Test
     fun GameTestState.`the decaying trunk is climbed over`() =
-        runInjectedGameTest(MapDeps::class, null, TarSwamp::class) { deps ->
-            val type = locTypes.types.getValue(TRUNK.id)
-            val loc = placeReal(TRUNK, type)
-            val (from, to) = endsOf(deps.collision, TRUNK, type)
-            player.teleport(from)
+        runGameTest(TarSwamp::class) {
+            val loc = placeReal(TRUNK, locTypes.types.getValue(TRUNK.id))
+            player.teleport(TRUNK_SIDES[1])
             advance(ticks = 1)
             player.opLoc1(loc)
-            advanceUntil({ player.coords == to }, timeoutTicks = 6) { "not over the trunk: ${player.coords}" }
+            advanceUntil({ player.coords == TRUNK_SIDES[0] }, timeoutTicks = 6) { "not over the trunk: ${player.coords}" }
         }
 
     // --- Bellshroom and Charles ---
@@ -304,9 +306,7 @@ class TarSwampTest {
 
     /**
      * Data check (passes without the bindings): the locs sit where they were read off the cache
-     * map, every authored landing is walkable on the real map, and every cache placement of a vine,
-     * tendrils, thick vine(s) or the trunk has a straight crossing whose two ends are walkable on
-     * the cache collision (the landing [TarSwamp.farSide] gives from one end is the other end).
+     * map, and every authored landing is walkable on the real map.
      */
     @Test
     fun GameTestState.`the tar swamp landings are walkable on the real map`() =
@@ -315,17 +315,11 @@ class TarSwampTest {
             val locs = advanced.readOnly.locRegistry
             val bad = ArrayList<String>()
             for ((coords, id) in REAL_LOCS) if (locs.findType(coords, id) == null) bad += "no loc $id at $coords"
-            for (tile in listOf(TarSwamp.INSIDE, TarSwamp.OUTSIDE)) {
-                if (!walkable(real, tile)) bad += "$tile is not walkable"
-            }
             for (obstacle in OBSTACLES) {
                 if (locs.findType(obstacle.coords, obstacle.id) == null) bad += "no loc ${obstacle.id} at ${obstacle.coords}"
-                val crossedId = STUMP_OF[obstacle.id] ?: obstacle.id
-                val crossed = checkNotNull(cacheTypes.locs.types[crossedId]) { "no loc type $crossedId" }
-                val (w, l) = footprint(crossed.width, crossed.length, obstacle.angle)
-                if (crossingEnds(real, obstacle.coords, w, l) == null) {
-                    bad += "no walkable crossing over ${obstacle.id} (as $crossedId) at ${obstacle.coords}"
-                }
+            }
+            for (tile in listOf(TarSwamp.INSIDE, TarSwamp.OUTSIDE) + TRUNK_SIDES) {
+                if (!walkable(real, tile)) bad += "$tile is not walkable"
             }
             check(bad.isEmpty()) { bad.joinToString("\n") }
         }
@@ -388,29 +382,24 @@ class TarSwampTest {
     private fun GameTestScope.placeReal(real: RealLoc, type: UnpackedLocType): BoundLocInfo =
         placeMapLoc(real.coords, type, angle = LocAngle[real.angle])
 
-    private fun endsOf(map: CollisionFlagMap, real: RealLoc, crossed: UnpackedLocType): Pair<CoordGrid, CoordGrid> {
-        val (w, l) = footprint(crossed.width, crossed.length, real.angle)
-        return checkNotNull(crossingEnds(map, real.coords, w, l)) {
-            "no walkable crossing over ${real.id} at ${real.coords}"
-        }
+    /** A loc's width and length on the map: swapped at an odd rotation. */
+    private fun footprint(real: RealLoc, type: UnpackedLocType): Pair<Int, Int> =
+        if (real.angle and 1 == 1) type.length to type.width else type.width to type.length
+
+    /** A walkable tile touching [real]'s footprint on the cache collision, to op it from. */
+    private fun besideOf(map: CollisionFlagMap, real: RealLoc, type: UnpackedLocType): CoordGrid {
+        val (w, l) = footprint(real, type)
+        val o = real.coords
+        val ring =
+            (0 until w).flatMap { listOf(o.translate(it, -1), o.translate(it, l)) } +
+                (0 until l).flatMap { listOf(o.translate(-1, it), o.translate(w, it)) }
+        return checkNotNull(ring.firstOrNull { walkable(map, it) }) { "no open tile beside ${real.id} at $o" }
     }
 
-    /** A loc's width and length on the map: swapped at an odd rotation. */
-    private fun footprint(width: Int, length: Int, angle: Int): Pair<Int, Int> =
-        if (angle and 1 == 1) length to width else width to length
-
-    /**
-     * The two ends of a straight crossing over the [w] x [l] footprint at [origin] (south to north,
-     * else west to east), both walkable on [map]; `null` if neither crossing has two open ends.
-     */
-    private fun crossingEnds(map: CollisionFlagMap, origin: CoordGrid, w: Int, l: Int): Pair<CoordGrid, CoordGrid>? {
-        val south = origin.translateZ(-1)
-        val north = origin.translateZ(l)
-        if (walkable(map, south) && walkable(map, north)) return south to north
-        val west = origin.translateX(-1)
-        val east = origin.translateX(w)
-        if (walkable(map, west) && walkable(map, east)) return west to east
-        return null
+    /** Every tile of [real]'s footprint is walkable on [map]. */
+    private fun footprintOpen(map: CollisionFlagMap, real: RealLoc, type: UnpackedLocType): Boolean {
+        val (w, l) = footprint(real, type)
+        return (0 until w).all { dx -> (0 until l).all { dz -> walkable(map, real.coords.translate(dx, dz)) } }
     }
 
     private companion object {
@@ -453,8 +442,8 @@ class TarSwampTest {
                 RealLoc(CoordGrid(3672, 3780, 0), 30648, 0),
                 RealLoc(CoordGrid(3682, 3716, 0), 31842, 3),
             )
-        /** The crossing's footprint after a chop: the thick vine(s)'s stump. */
-        val STUMP_OF = mapOf(30646 to 30647, 30648 to 30649)
+        /** North and south of the decaying trunk (the Authored Climb landing; see TarSwamp). */
+        val TRUNK_SIDES = listOf(CoordGrid(3682, 3717, 0), CoordGrid(3682, 3715, 0))
         /** The placements the mechanic tests use (one test each: the map is shared). */
         val VINES = OBSTACLES[0]
         val TENDRILS = OBSTACLES[4]

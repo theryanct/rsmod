@@ -11,8 +11,6 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
 import org.rsmod.game.loc.BoundLocInfo
-import org.rsmod.game.loc.LocEntity
-import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
@@ -38,12 +36,17 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - Charles Charlington: Search gives the Archaeologist's diary if the player doesn't own one, else
  *   "Doesn't look like he knows I'm here."
  *
- * Crossing landings (source: the cache's loc and collision data; Shortest Path's transports.tsv has
- * no Tar Swamp obstacle or trunk rows): the tile just past the far edge of the obstacle's cache
- * footprint (width/length turned by its map angle; a thick vine(s)'s stump footprint), in line
- * with the player. TarSwampTest's data check reads every cache placement of these locs and
- * requires both ends of a straight crossing to be walkable on the cache collision map; a landing
- * that is not walkable is refused (no crossing) rather than moved (Authored guard).
+ * Chop/Clear only take the loc away (vines, tendrils) or swap it for its stump (thick vine(s)) for
+ * the respawn time; there is no forced crossing: no source gives a landing (Shortest Path's
+ * transports.tsv has no Tar Swamp obstacle rows, and the cache's straight-across tiles are not
+ * walkable at most placements), so the player walks through on their own. Known gap, tagged: both
+ * stumps are `blockwalk=yes` in the cache (30647 2x1, 30649 3x3), so a chopped thick vine(s)
+ * still blocks its tiles and the chop opens no sourced path; the op is kept for its xp and stump.
+ *
+ * Decaying trunk Climb (UNSOURCED, awaiting a decision): the cache gives a plain blockwalk loc
+ * (31842, 1x2, shape 10, one placement at 3682,3716 rotation 3; no multiloc, no dest) and there is
+ * no Wiki page or Shortest Path row, so its landing (the tile past the far edge, refused when
+ * blocked) is Authored.
  *
  * Unsourced, tagged: the bellshroom area's [INSIDE] and the entry point [OUTSIDE] (Authored,
  * read off the cache map); the 3-tick chop/rake (Authored); cleared vines and
@@ -83,23 +86,11 @@ constructor(
             mes("You need an axe to chop through these vines.") // Authored (not Wiki).
             return
         }
-        val landing = landing(player.coords, crossing(loc)) ?: return
         anim(objTypes[axe].axeWoodcuttingAnim)
         delay(WORK_TICKS)
         resetAnim()
         statAdvance(stats.woodcutting, OBSTACLE_XP * xpMods.get(player, stats.woodcutting))
         cut(loc)
-        telejump(landing)
-    }
-
-    /**
-     * The footprint the player crosses: a thick vine(s)'s chopped stump (cache: 30647 is 2x1 like
-     * its vine, 30649 is 3x3 over its 2x2 vine), placed as [loc] is; otherwise [loc] itself.
-     */
-    private fun crossing(loc: BoundLocInfo): BoundLocInfo {
-        val stump = stumpOf(loc.id) ?: return loc
-        val entity = LocEntity(stump.id, loc.shapeId, loc.angleId)
-        return BoundLocInfo(LocInfo(loc.layer, loc.coords, entity), locTypes[stump])
     }
 
     private fun stumpOf(id: Int) =
@@ -141,13 +132,11 @@ constructor(
             mes("You need a rake to clear these vines.") // Authored (not Wiki).
             return
         }
-        val landing = landing(player.coords, loc) ?: return
         anim(TarSwampSeqs.rake)
         delay(WORK_TICKS)
         resetAnim()
         statAdvance(stats.farming, OBSTACLE_XP * xpMods.get(player, stats.farming))
         cut(loc)
-        telejump(landing)
     }
 
     private suspend fun ProtectedAccess.climb(loc: BoundLocInfo) {
@@ -203,8 +192,8 @@ constructor(
 
         /**
          * The tile just past [loc]'s far edge from [from], in line with [from]: across z when
-         * [from] is beside the loc's x span, else across x. [loc]'s footprint is the cache's
-         * (see the class KDoc for the collision check).
+         * [from] is beside the loc's x span, else across x. Used only by the trunk's Climb
+         * (Authored landing; see the class KDoc).
          */
         fun farSide(from: CoordGrid, loc: BoundLocInfo): CoordGrid {
             val minX = loc.coords.x
