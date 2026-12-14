@@ -6,7 +6,6 @@ import org.rsmod.api.player.stat.statAdd
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.entity.Player
@@ -38,7 +37,7 @@ internal object Divine {
 
     /** Sets the client timer varbit named [timer] to [ticks] (see the KDoc). */
     fun start(player: Player, timer: String, ticks: Int) {
-        VarPlayerIntMapSetter.set(player, DivineVarBits.byName.getValue(timer), ticks)
+        probeSkipWrite(player, DivineVarBits.byName.getValue(timer), ticks)
         player.softTimer(PotionTimers.divine, 1)
     }
 
@@ -82,7 +81,7 @@ internal object Divine {
         for (varbit in DivineVarBits.all) {
             val left = player.vars[varbit]
             if (left <= 0) continue
-            VarPlayerIntMapSetter.set(player, varbit, left - 1)
+            probeSkipWrite(player, varbit, left - 1)
             if (left - 1 > 0) running = true
         }
         return running
@@ -94,7 +93,7 @@ internal object Divine {
      */
     fun clearTimers(player: Player) {
         for (varbit in DivineVarBits.all) {
-            if (player.vars[varbit] != 0) VarPlayerIntMapSetter.set(player, varbit, 0)
+            if (player.vars[varbit] != 0) probeSkipWrite(player, varbit, 0)
         }
     }
 }
@@ -111,7 +110,7 @@ internal object Divine {
  */
 internal object PrayerRegen {
     fun drink(player: Player, restores: Int, interval: Int) {
-        VarPlayerIntMapSetter.set(player, PrayerRegenVarBits.timer, restores)
+        probeSkipWrite(player, PrayerRegenVarBits.timer, restores)
         player.softTimer(PotionTimers.prayer_regen, interval)
     }
 
@@ -124,17 +123,21 @@ internal object PrayerRegen {
         if (player.stat(stats.prayer) < player.statBase(stats.prayer)) {
             player.statHeal(stats.prayer, 1, 0)
         }
-        VarPlayerIntMapSetter.set(player, PrayerRegenVarBits.timer, remaining - 1)
+        probeSkipWrite(player, PrayerRegenVarBits.timer, remaining - 1)
         if (remaining == 1) player.clearSoftTimer(PotionTimers.prayer_regen)
     }
 
     /** At login, as [Divine.clearTimers]: the timer isn't running. // Authored (not Wiki). */
     fun clearTimer(player: Player) {
         if (player.vars[PrayerRegenVarBits.timer] != 0) {
-            VarPlayerIntMapSetter.set(player, PrayerRegenVarBits.timer, 0)
+            probeSkipWrite(player, PrayerRegenVarBits.timer, 0)
         }
     }
 }
+
+/** MUST-FAIL PROBE: the timer varbit writes are turned off. */
+@Suppress("UNUSED_PARAMETER")
+private fun probeSkipWrite(player: Player, varbit: VarBitType, value: Int) {}
 
 internal object DivineVarBits : VarBitReferences() {
     val attack = find("divineattack_potion_time")
