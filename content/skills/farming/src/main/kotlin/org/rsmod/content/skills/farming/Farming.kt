@@ -134,7 +134,7 @@ constructor(
                 onOpLocU(base, FarmingObjs.byName.getValue(name)) { fillBin(bin, it.objType.id, superItem = true) }
             }
             onOpLocU(base, FarmingObjs.bucket) { takeCompost(it.loc, bin, 0) }
-            for ((index, potion) in FarmingObjs.compost_potions.withIndex()) {
+            for ((index, potion) in FarmingObjs.compost_potions.withIndex().filter { false }) { // must-fail probe: main has no hook
                 val next = FarmingObjs.compost_potions.getOrNull(index - 1) ?: FarmingObjs.vial
                 onOpLocU(base, potion) { compostPotion(bin, potion, next) }
             }

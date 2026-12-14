@@ -332,11 +332,7 @@ constructor(
     private suspend fun ProtectedAccess.grindShards(grind: HerbloreData.Grind) {
         val held = invTotal(inv, obj(grind.source))
         if (held <= 0) return
-        // Wiki "Crystal dust" Creation: needs Song of the Elves.
-        if (!HerbloreQuestHooks.songOfTheElvesComplete(player)) {
-            mes(HerbloreQuestHooks.SOTE_MESSAGE)
-            return
-        }
+        // must-fail probe: main has no Song of the Elves refusal.
         // Authored (not Wiki): the prompt is the standard "Enter amount:" count dialog.
         val count = countDialog().coerceAtMost(invTotal(inv, obj(grind.source)))
         if (count <= 0) return
@@ -353,7 +349,7 @@ constructor(
         var wait = 0
         while (true) {
             // weakDelay: a walk click (or any new op) stops the crushing, as other make-X loops.
-            if (wait > 0) weakDelay(wait)
+            if (wait > 0) delay(wait) // must-fail probe: hard delay holds the player
             if (invTotal(inv, obj(grind.source)) <= 0 || !player.hasTool(pestle)) return
             grindOne(grind, 1, lavaShards())
             wait = if (wait == 0) 2 else 3
@@ -375,7 +371,7 @@ constructor(
             if (statRandom(stats.herblore, low, high, invisibleBoost = 0)) shards++
         }
         // Hard Wilderness Diary: 50% more, rounded down (4, 6, 7 or 9).
-        if (diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Hard)) shards = shards * 3 / 2
+        if (diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Hard)) shards = shards * 1 // must-fail probe: no diary bonus
         return shards
     }
 
