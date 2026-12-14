@@ -37,7 +37,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Craft: clockwork on logs (hammer + chisel): Crafting 5-90, 15-55 xp (Wiki table).
  * - Place on one of the four Fossil Island spaces ("Build", or use the bird house on it): Hunter
  *   5-89. Fill with 10 low-level or 5 high-level seeds; it catches birds for ~50 minutes.
- * - Empty / Dismantle when full: Hunter xp (112-1200), the clockwork back, 10 raw bird meat (to
+ * - Empty / Dismantle when full: Hunter xp (44.8-1200 after the 19 August 2026 cuts, see
+ *   [BirdhouseData.tiers]), the clockwork back, 10 raw bird meat (to
  *   the ground, Wiki), 30/40/50/60 feathers, at most one seed nest (0% at 1 -> 78.5% at 99
  *   Hunter) and 5 rolls on the nest table (Mod Ash's per-tier chance at 99, half at 50 and below,
  *   tripled by the 19 August 2026 update, see [BirdhouseData.nestChance99]).
@@ -348,17 +349,24 @@ internal object BirdhouseData {
         val hunterXp: Double,
     )
 
-    /** Wiki "Bird house trapping/Table". */
+    /**
+     * Levels and Crafting xp: Wiki "Bird house trapping/Table" (rev 15315496). Hunter xp: that
+     * table's pre-update values (112, 168, 224, 280, 369, 480, 612, 969, 1200; it hasn't been
+     * updated) cut by Update "Summer Sweep Up - Hunter & Skilling" (19 August 2026): regular to teak
+     * -60%, maple -55%, mahogany -50%, yew -40%, magic -15%, redwood unchanged. The Wiki gives no
+     * post-update numbers, so these are the exact products; unsourced rounding: none applied here,
+     * the engine keeps 0.1 xp, so maple's 166.05 and magic's 823.65 land at its fine-xp precision.
+     */
     val tiers: List<Tier> =
         listOf(
-            Tier("birdhouse_normal", "logs", 5, 15.0, 5, 112.0),
-            Tier("birdhouse_oak", "oak_logs", 15, 20.0, 14, 168.0),
-            Tier("birdhouse_willow", "willow_logs", 25, 25.0, 24, 224.0),
-            Tier("birdhouse_teak", "teak_logs", 35, 30.0, 34, 280.0),
-            Tier("birdhouse_maple", "maple_logs", 45, 35.0, 44, 369.0),
-            Tier("birdhouse_mahogany", "mahogany_logs", 50, 40.0, 49, 480.0),
-            Tier("birdhouse_yew", "yew_logs", 60, 45.0, 59, 612.0),
-            Tier("birdhouse_magic", "magic_logs", 75, 50.0, 74, 969.0),
+            Tier("birdhouse_normal", "logs", 5, 15.0, 5, 112.0 * 0.40),
+            Tier("birdhouse_oak", "oak_logs", 15, 20.0, 14, 168.0 * 0.40),
+            Tier("birdhouse_willow", "willow_logs", 25, 25.0, 24, 224.0 * 0.40),
+            Tier("birdhouse_teak", "teak_logs", 35, 30.0, 34, 280.0 * 0.40),
+            Tier("birdhouse_maple", "maple_logs", 45, 35.0, 44, 369.0 * 0.45),
+            Tier("birdhouse_mahogany", "mahogany_logs", 50, 40.0, 49, 480.0 * 0.50),
+            Tier("birdhouse_yew", "yew_logs", 60, 45.0, 59, 612.0 * 0.60),
+            Tier("birdhouse_magic", "magic_logs", 75, 50.0, 74, 969.0 * 0.85),
             Tier("birdhouse_redwood", "redwood_logs", 90, 55.0, 89, 1200.0),
         )
 

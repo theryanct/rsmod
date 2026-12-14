@@ -85,6 +85,20 @@ class BirdhouseFixesTest {
         }
     }
 
+    @Test
+    fun GameTestState.`emptying a regular house gives the 19 August 2026 hunter xp`() {
+        val v = varps()
+        runGameTest(Birdhouses::class) {
+            val loc = fullHouse(v, hunter = 5)
+            val before = player.statMap.getFineXP(stats.hunter)
+            pinLoot(seed = 1000, nests = List(5) { 10_000 })
+            player.opLoc3(loc) // Empty
+            advanceUntil({ player.vars[v.state] == 0 }, timeoutTicks = 10) { "not emptied: ${invDump()}" }
+            // 112 xp cut by 60% = 44.8 (fine xp is tenths).
+            assertEquals(448, player.statMap.getFineXP(stats.hunter) - before) { "regular house hunter xp" }
+        }
+    }
+
     private fun GameTestScope.fullHouse(v: Varps, hunter: Int): BoundLocInfo {
         val spot = CoordGrid(3677, 3882, 0)
         allocZoneCollision(spot)
