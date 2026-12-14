@@ -247,16 +247,6 @@ class TarSwampTest {
             assertTrue(locExists(VINES.coords, type)) { "the vines are not back after the respawn time" }
         }
 
-    @Test
-    fun GameTestState.`the decaying trunk is climbed over`() =
-        runGameTest(TarSwamp::class) {
-            val loc = placeReal(TRUNK, locTypes.types.getValue(TRUNK.id))
-            player.teleport(TRUNK_SIDES[1])
-            advance(ticks = 1)
-            player.opLoc1(loc)
-            advanceUntil({ player.coords == TRUNK_SIDES[0] }, timeoutTicks = 6) { "not over the trunk: ${player.coords}" }
-        }
-
     // --- Bellshroom and Charles ---
 
     @Test
@@ -318,7 +308,7 @@ class TarSwampTest {
             for (obstacle in OBSTACLES) {
                 if (locs.findType(obstacle.coords, obstacle.id) == null) bad += "no loc ${obstacle.id} at ${obstacle.coords}"
             }
-            for (tile in listOf(TarSwamp.INSIDE, TarSwamp.OUTSIDE) + TRUNK_SIDES) {
+            for (tile in listOf(TarSwamp.INSIDE, TarSwamp.OUTSIDE)) {
                 if (!walkable(real, tile)) bad += "$tile is not walkable"
             }
             check(bad.isEmpty()) { bad.joinToString("\n") }
@@ -416,12 +406,11 @@ class TarSwampTest {
             listOf(
                 CoordGrid(3666, 3735, 0) to 30670,
                 CoordGrid(3655, 3751, 0) to 30671,
-                CoordGrid(3682, 3716, 0) to 31842,
             )
         /**
          * Every cache map placement (squares 14650, 14651) of the vines 30644, tendrils 30645,
-         * thick vine 30646, thick vines 30648 and the decaying trunk 31842, read from the map's
-         * loc files: coords, id, rotation.
+         * thick vine 30646 and thick vines 30648, read from the map's loc files: coords, id,
+         * rotation.
          */
         val OBSTACLES =
             listOf(
@@ -440,16 +429,12 @@ class TarSwampTest {
                 RealLoc(CoordGrid(3666, 3788, 0), 30648, 3),
                 RealLoc(CoordGrid(3670, 3792, 0), 30648, 3),
                 RealLoc(CoordGrid(3672, 3780, 0), 30648, 0),
-                RealLoc(CoordGrid(3682, 3716, 0), 31842, 3),
             )
-        /** North and south of the decaying trunk (the Authored Climb landing; see TarSwamp). */
-        val TRUNK_SIDES = listOf(CoordGrid(3682, 3717, 0), CoordGrid(3682, 3715, 0))
         /** The placements the mechanic tests use (one test each: the map is shared). */
         val VINES = OBSTACLES[0]
         val TENDRILS = OBSTACLES[4]
         val THICK_VINE = OBSTACLES[7]
         val THICK_VINES = OBSTACLES[10]
-        val TRUNK = OBSTACLES[15]
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }

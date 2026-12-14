@@ -1846,6 +1846,7 @@ loc	31806	op1	Enter	7821	Cave
 loc	31825	op1	Reminisce	9772	Pool of Dreams
 loc	31826	op1	Read	9772	Dream List
 loc	31826	op2	Reset-time	9772	Dream List
+loc	31842	op1	Climb	14650	Decaying trunk
 loc	31843	op1	Talk-to	15008	<col=ffff00>Annette</col>
 loc	31843	op3	Nets	15008	<col=ffff00>Annette</col>
 loc	31846	op1	Read	14907	Notice board

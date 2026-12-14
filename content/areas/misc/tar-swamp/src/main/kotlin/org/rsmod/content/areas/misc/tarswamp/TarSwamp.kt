@@ -16,8 +16,6 @@ import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The Tar Swamp's paths and features (OSRS Wiki "Tar Swamp", "Vines (Tar Swamp)", "Thick vines
@@ -28,7 +26,6 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   gives a respawn time of 29.4 seconds (49 ticks; Module:Skill info labels `time` "Respawn
  *   time"). The thick vine(s) infobox lists the chopped versions 30647 / 30649 (with Chop, so a
  *   stump is chopped through the same way); vines and tendrils list no chopped version.
- * - Decaying trunk: climbed over, no requirements.
  * - Mud pit: 9 mushrooms (bittercaps) fill it into the single-use Mushy Bed (varbit
  *   `fossil_mushroom_bed`, in the Perm varp `fossil_perm_transmit`).
  * - Bellshroom: Investigate gives "Maybe it's hungry..."; breadcrumbs are its payment to enter the
@@ -43,10 +40,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * stumps are `blockwalk=yes` in the cache (30647 2x1, 30649 3x3), so a chopped thick vine(s)
  * still blocks its tiles and the chop opens no sourced path; the op is kept for its xp and stump.
  *
- * Decaying trunk Climb (UNSOURCED, awaiting a decision): the cache gives a plain blockwalk loc
- * (31842, 1x2, shape 10, one placement at 3682,3716 rotation 3; no multiloc, no dest) and there is
- * no Wiki page or Shortest Path row, so its landing (the tile past the far edge, refused when
- * blocked) is Authored.
+ * Decaying trunk 31842 Climb is NOT bound (theryanct/rsmod-backlog#1199): the cache gives a plain
+ * blockwalk loc (1x2, shape 10, one placement at 3682,3716 rotation 3; no multiloc, no dest) and
+ * there is no Wiki page or Shortest Path row, so no source gives its far side.
  *
  * Unsourced, tagged: the bellshroom area's [INSIDE] and the entry point [OUTSIDE] (Authored,
  * read off the cache map); the 3-tick chop/rake (Authored); cleared vines and
@@ -63,7 +59,6 @@ constructor(
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
-    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(TarSwampLocs.thick_vine) { chop(it.loc) }
@@ -72,7 +67,6 @@ constructor(
         onOpLoc1(TarSwampLocs.thick_vine_stump) { chop(it.loc) }
         onOpLoc1(TarSwampLocs.thick_vines_stump) { chop(it.loc) }
         onOpLoc1(TarSwampLocs.vines) { clear(it.loc) }
-        onOpLoc1(TarSwampLocs.trunk) { climb(it.loc) }
         onOpLoc1(TarSwampLocs.mud_pit) { fill() }
         onOpLoc1(TarSwampLocs.bellshroom) { mes("Maybe it's hungry...") }
         onOpLocU(TarSwampLocs.bellshroom, TarSwampObjs.breadcrumbs) { feed() }
@@ -101,18 +95,6 @@ constructor(
         }
 
     /**
-     * [farSide] of [crossed] from [from], or `null` (no crossing at all) when that tile is not
-     * walkable on the collision map: never a "nearest open tile" stand-in (Authored guard).
-     */
-    private fun landing(from: CoordGrid, crossed: BoundLocInfo): CoordGrid? {
-        val dest = farSide(from, crossed)
-        val open =
-            collision.isZoneAllocated(dest.x, dest.z, dest.level) &&
-                collision[dest.x, dest.z, dest.level] and BLOCKING == 0
-        return if (open) dest else null
-    }
-
-    /**
      * Thick vine(s) turn into their chopped stumps, tendrils and vines are taken away, each for the
      * Wiki's respawn time.
      */
@@ -137,12 +119,6 @@ constructor(
         resetAnim()
         statAdvance(stats.farming, OBSTACLE_XP * xpMods.get(player, stats.farming))
         cut(loc)
-    }
-
-    private suspend fun ProtectedAccess.climb(loc: BoundLocInfo) {
-        val landing = landing(player.coords, loc) ?: return
-        delay(1)
-        telejump(landing)
     }
 
     private fun ProtectedAccess.fill() {
@@ -183,29 +159,10 @@ constructor(
         /** Wiki skill tables: 29.4 seconds respawn for the vines, thick vines and tendrils. */
         const val RESPAWN_TICKS = 49
         const val BED_MUSHROOMS = 9
-        private const val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
 
         /** Authored (cache map): an open tile beside the inner (Exit) bellshroom at 3655,3751. */
         val INSIDE = CoordGrid(3656, 3749, 0)
         /** Authored (cache map): the open tile east of the entry bellshroom at 3666,3735. */
         val OUTSIDE = CoordGrid(3670, 3736, 0)
-
-        /**
-         * The tile just past [loc]'s far edge from [from], in line with [from]: across z when
-         * [from] is beside the loc's x span, else across x. Used only by the trunk's Climb
-         * (Authored landing; see the class KDoc).
-         */
-        fun farSide(from: CoordGrid, loc: BoundLocInfo): CoordGrid {
-            val minX = loc.coords.x
-            val maxX = minX + loc.adjustedWidth - 1
-            val minZ = loc.coords.z
-            val maxZ = minZ + loc.adjustedLength - 1
-            return if (from.x in minX..maxX) {
-                CoordGrid(from.x, if (from.z < minZ) maxZ + 1 else minZ - 1, loc.coords.level)
-            } else {
-                val z = from.z.coerceIn(minZ, maxZ)
-                CoordGrid(if (from.x < minX) maxX + 1 else minX - 1, z, loc.coords.level)
-            }
-        }
     }
 }

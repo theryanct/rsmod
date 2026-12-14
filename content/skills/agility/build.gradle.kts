@@ -13,8 +13,6 @@ dependencies {
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.registry)
-    // ShortcutBindingsTest sees the boot's bindings: the Tar Swamp's decaying trunk is bound there.
-    integrationImplementation(projects.content.areas.misc.tarSwamp)
     integrationImplementation(projects.engine.events)
     integrationImplementation(projects.engine.game)
     integrationImplementation(projects.engine.map)

@@ -24,7 +24,6 @@ object TarSwampLocs : LocReferences() {
     val thick_vines_stump = find("fossil_flora_swamp_tarpit_obstacle_04_stumps_active")
     val bellshroom = find("fossil_flora_swamp_bellshroom")
     val bellshroom_exit = find("fossil_flora_swamp_bellshroom_return")
-    val trunk = find("fossil_flora_swamp_fallen_trunk")
 }
 
 object TarSwampNpcs : NpcReferences() {

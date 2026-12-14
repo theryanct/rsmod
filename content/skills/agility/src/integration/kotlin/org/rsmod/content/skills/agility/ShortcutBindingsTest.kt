@@ -308,6 +308,7 @@ class ShortcutBindingsTest {
                 "av_scramble_" to "Wiki agility shortcut, not built yet",
                 "av_tunnel_" to "Wiki agility shortcut, not built yet",
                 "fossil_shortcut_basecamp_" to "Wiki agility shortcut, not built yet",
+                "fossil_flora_swamp_fallen_trunk" to "Wiki agility shortcut, not built yet",
                 "zeah_cata_stepstone" to "Wiki agility shortcut, not built yet",
                 "champions_guild_stepstone" to "Wiki agility shortcut, not built yet",
                 "pollnivneach_scramble_" to "Wiki agility shortcut, not built yet",
