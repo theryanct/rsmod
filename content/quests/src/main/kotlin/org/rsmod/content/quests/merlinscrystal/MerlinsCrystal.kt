@@ -28,7 +28,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onDoorTileSide
@@ -549,8 +548,6 @@ constructor(
     private suspend fun ProtectedAccess.talkBeggar(npc: Npc?, again: Boolean) {
         val hasBread = carries(McObjs.bread)
         var refused = false
-        var gave = false
-        var sword = false
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -567,12 +564,10 @@ constructor(
                     mapOf(
                         "You give the bread to the beggar." to {
                             invDel(inv, McObjs.bread)
-                            gave = true
                             false
                         },
                         "The beggar has turned into the Lady of the Lake!" to {
                             invAddOrDrop(objRepo, McObjs.excalibur)
-                            sword = true
                             false
                         },
                     ),
@@ -580,15 +575,7 @@ constructor(
         val section =
             if (again) "Talking to the Beggar again if they were not given bread initially"
             else "Attempting to enter the jewellery shop"
-        // The bread is taken before the Lady's reveal: closing between the two still hands the sword.
-        commitOnClose({
-            if (gave && !sword) {
-                invAddOrDrop(objRepo, McObjs.excalibur)
-                sword = true
-            }
-        }) {
-            runQuestSection(npc, dialogue, section, hooks, speakers)
-        }
+        runQuestSection(npc, dialogue, section, hooks, speakers)
         if (refused || !hasBread) setFlag(BEGGAR_REFUSED)
     }
 
@@ -620,39 +607,22 @@ constructor(
             )
             return
         }
+        invDel(inv, McObjs.bat_bones)
         val thrantax = Npc(npcTypes[McNpcs.thrantax], STAR.translate(1, 1))
         npcRepo.add(thrantax, THRANTAX_TICKS)
         var bound = false
-        var spoke = false
-        val hooks =
-            SimpleQuestHooks(
-                options =
-                    mapOf(
-                        "Snarthtrick Candanto Termon" to { spoke = true },
-                        "Snarthanto Candon Termtrick" to { spoke = true },
-                        "Snarthon Candtrick Termanto" to {
-                            spoke = true
-                            bound = true
-                        },
-                    )
-            )
-        // The bones are used up with the incantation (a wrong one too): a chat closed before any is
-        // spoken keeps them, one closed after it still counts (the words are said).
-        commitOnClose({
-            npcRepo.del(thrantax, 1)
-            if (spoke) invDel(inv, McObjs.bat_bones)
-            if (bound) {
-                invDel(inv, McObjs.lit_black_candle)
-                setState(BOUND)
-            }
-        }) {
-            runQuestSection(
-                thrantax,
-                dialogue,
-                "Dropping bat bones on the ritual circle with a lit black candle after reading the incantation",
-                hooks,
-                speakers,
-            )
+        val hooks = SimpleQuestHooks(options = mapOf("Snarthon Candtrick Termanto" to { bound = true }))
+        runQuestSection(
+            thrantax,
+            dialogue,
+            "Dropping bat bones on the ritual circle with a lit black candle after reading the incantation",
+            hooks,
+            speakers,
+        )
+        npcRepo.del(thrantax, 1)
+        if (bound) {
+            invDel(inv, McObjs.lit_black_candle)
+            setState(BOUND)
         }
     }
 

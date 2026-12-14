@@ -25,7 +25,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -405,10 +404,8 @@ constructor(
         when {
             isPhoenix() -> runQuestSection(npc, dialogue, CHARLIE_PHOENIX, hooks)
             blackArm >= KATRINE_TASK && !isBlackArm() -> {
-                // The coins are taken in a box: closing after it must still count them as paid.
-                commitOnClose({ if (paid) setFlag(CHARLIE_PAID) }) {
-                    runQuestSection(npc, dialogue, CHARLIE_AFTER_TASK, hooks)
-                }
+                runQuestSection(npc, dialogue, CHARLIE_AFTER_TASK, hooks)
+                if (paid) setFlag(CHARLIE_PAID)
                 // Solo: the key copy is the Black Arm route into the weapon store (a Phoenix
                 // partner would let you in), so it doesn't wait on paying for directions.
                 sellKeyCopy(npc)

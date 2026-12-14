@@ -430,11 +430,12 @@ constructor(
                     ),
                 boxes =
                     mapOf(
-                        // The beers are taken together at the last box: a chat closed after the
-                        // first one must not leave the player two beers short of the three Joe needs.
-                        "You hand a beer to the guard. He drinks it in seconds." to { false },
+                        "You hand a beer to the guard. He drinks it in seconds." to {
+                            invDel(inv, beer)
+                            false
+                        },
                         JOE_BEERS_BOX to {
-                            invDel(inv, beer, JOE_BEERS)
+                            invDel(inv, beer, JOE_BEERS - 1)
                             drunk = true
                             false
                         },

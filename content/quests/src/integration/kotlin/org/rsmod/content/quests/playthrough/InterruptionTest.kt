@@ -111,6 +111,47 @@ class InterruptionTest {
             MerlinsCrystalPlaythroughTest::class,
             PiratesTreasurePlaythroughTest::class,
             ShieldOfArravPlaythroughTest::class,
+            spare =
+                mapOf(
+                    PrinceAliRescuePlaythroughTest::class to
+                        listOf(
+                            // Joe: one beer at the first box, two at the second; a closed chat keeps the
+                            // beer gone and the redo is another beer from a bar and a re-talk.
+                            SpareItem(
+                                "beer",
+                                // An upper bound: one beer per closed attempt before the last box.
+                                12,
+                                "Wiki Transcript:Prince Ali Rescue, Joe: the box \"You hand a beer to the guard. He drinks it in seconds.\"",
+                            )
+                        ),
+                    ShieldOfArravPlaythroughTest::class to
+                        listOf(
+                            // Charlie: the fee is taken at the box; the redo is a re-talk with ten more coins.
+                            SpareItem(
+                                "coins",
+                                // An upper bound in coins: ten per closed attempt after the box.
+                                120,
+                                "Wiki Transcript:Shield of Arrav, Charlie: the box \"You give ten coins to Charlie.\"",
+                            )
+                        ),
+                    MerlinsCrystalPlaythroughTest::class to
+                        listOf(
+                            // The beggar's bread is taken at its box, the sword comes at the next: the redo
+                            // is the jeweller's door again with a new loaf.
+                            SpareItem(
+                                "bread",
+                                6,
+                                "Wiki Transcript:Merlin's Crystal, Beggar: the box \"You give the bread to the beggar.\"",
+                            ),
+                            // The bones are used up at the drop (a wrong incantation uses them too): the
+                            // redo is fetching bones again (a shop purchase, no puzzle).
+                            SpareItem(
+                                "bat_bones",
+                                10,
+                                "Wiki Merlin's Crystal, Breaking the Crystal: drop the bat bones on the star; Transcript:Merlin's Crystal, Performing the ritual",
+                            ),
+                        ),
+                ),
         )
 
     /**
