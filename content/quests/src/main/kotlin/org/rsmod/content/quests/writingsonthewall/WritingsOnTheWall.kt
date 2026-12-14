@@ -517,15 +517,19 @@ constructor(
     private suspend fun ProtectedAccess.removePlank() {
         var climb = false
         val hooks = SimpleQuestHooks(options = mapOf("Climb through the gap." to { climb = true }))
-        runQuestSection(null, dialogue, "Removing the plank from the wall", hooks)
-        setFlag(WotwVarBits.plank_removed, 1)
-        if (stage in JAILED until ESCAPED) advance(ESCAPED) // QH 26 -> 28
+        // The plank is out once the chat starts: a close keeps the gap (and the way over it, Climb-over).
+        commitOnClose({
+            setFlag(WotwVarBits.plank_removed, 1)
+            if (stage in JAILED until ESCAPED) advance(ESCAPED) // QH 26 -> 28
+        }) {
+            runQuestSection(null, dialogue, "Removing the plank from the wall", hooks)
+        }
         if (climb) climbCellWall()
     }
 
     private suspend fun ProtectedAccess.climbCellWall() {
-        runQuestSection(null, dialogue, "Climbing over the wall")
-        telejump(if (player.coords.z <= CELL_WALL_Z) OUTSIDE_CELL else CELL)
+        val to = if (player.coords.z <= CELL_WALL_Z) OUTSIDE_CELL else CELL
+        commitOnClose({ telejump(to) }) { runQuestSection(null, dialogue, "Climbing over the wall") }
     }
 
     private fun ProtectedAccess.climb(levels: Int) {

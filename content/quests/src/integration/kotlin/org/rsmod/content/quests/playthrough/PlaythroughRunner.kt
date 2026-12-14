@@ -3345,7 +3345,8 @@ class PlaythroughRunner(
         if (pending.isNotEmpty() && !closed) {
             fail("options never offered: $pending; lines seen: ${seen.takeLast(LINES_SHOWN)}")
         }
-        if (closeAt != null && !interrupted) {
+        // A sweep close (softClosed) already closed it: the step's own close point was passed.
+        if (closeAt != null && !interrupted && !closed) {
             fail(
                 "the dialogue ended before it could be closed (${closeAt.desc}, " +
                     "$pagesAfterOptions page(s) after the options)"
