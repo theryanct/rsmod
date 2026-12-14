@@ -21,12 +21,28 @@ class HerbloreGrindsCompostTest {
         runPlaythrough(playthrough(COOKS_ASSISTANT, CooksAssistant::class, Herblore::class, Farming::class) { block() })
 
     @Test
-    fun GameTestState.`a crystal shard grinds into 10 crystal dust`() = run {
+    fun GameTestState.`crystal shards grind at once into 10 crystal dust each`() = run {
         give("pestle_and_mortar")
-        give("prif_crystal_shard", 2)
-        useOnHeld("pestle_and_mortar", "prif_crystal_shard")
-        expectCarrying("prif_crystal_shard_crushed", 10)
+        give("prif_crystal_shard", 3)
+        // Wiki: the number of shards entered is ground at once.
+        useOnHeld("pestle_and_mortar", "prif_crystal_shard", options = listOf("#2"), expectDialogue = true)
+        expectCarrying("prif_crystal_shard_crushed", 20)
         expectCarrying("prif_crystal_shard", 1)
+    }
+
+    /** Wiki auto-crushing (0, then 2, then 3 ticks): one use grinds every scale carried. */
+    @Test
+    fun GameTestState.`lava scales auto-crush until none are left`() = run {
+        give("pestle_and_mortar")
+        give("lava_scale", 3)
+        setLevel("herblore", 99)
+        // Level 99: every roll's rate is above 0, so a 0 hits: 6 shards a scale.
+        fillRandom(0)
+        useOnHeld("pestle_and_mortar", "lava_scale")
+        idle(10)
+        clearPins()
+        expectCarrying("lava_shard", 18)
+        expectNotCarrying("lava_scale")
     }
 
     /**
@@ -37,18 +53,21 @@ class HerbloreGrindsCompostTest {
     @Test
     fun GameTestState.`a lava scale grinds into 3 to 6 shards by Herblore level`() = run {
         give("pestle_and_mortar")
-        give("lava_scale", 3)
+        // One scale at a time (auto-crush would take them all): each grind's own three rolls.
+        give("lava_scale")
         // Level 99: rates 302, 252 and 255 of 256, all hit: the top of the range.
         setLevel("herblore", 99)
         pinRandom(0, 0, 0)
         useOnHeld("pestle_and_mortar", "lava_scale")
         expectCarrying("lava_shard", 6)
         // Level 1: rates 102, 59 and -13 of 256, all miss a 0.99 roll: the bottom of the range.
+        give("lava_scale")
         setLevel("herblore", 1)
         pinRandom(99, 99, 99)
         useOnHeld("pestle_and_mortar", "lava_scale")
         expectCarrying("lava_shard", 9)
         // Level 50 against 0.5: 202 and 156 of 256 hit, 121 misses: 5 shards.
+        give("lava_scale")
         setLevel("herblore", 50)
         pinRandom(50, 50, 50)
         useOnHeld("pestle_and_mortar", "lava_scale")

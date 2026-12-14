@@ -304,10 +304,43 @@ constructor(
 
     /* Grinding */
 
-    private fun ProtectedAccess.grind(grind: HerbloreData.Grind) {
-        val amount = if (grind.source == HerbloreData.LAVA_SCALE) lavaShards() else grind.amount
-        invDel(inv, obj(grind.source))
-        invAdd(inv, obj(grind.product), amount)
+    private suspend fun ProtectedAccess.grind(grind: HerbloreData.Grind) {
+        when (grind.source) {
+            HerbloreData.CRYSTAL_SHARD -> grindShards(grind)
+            HerbloreData.LAVA_SCALE -> crushScales(grind)
+            else -> grindOne(grind, 1, grind.amount)
+        }
+    }
+
+    /** Wiki "Crystal dust": the number of shards entered is ground at once, 10 dust each. */
+    private suspend fun ProtectedAccess.grindShards(grind: HerbloreData.Grind) {
+        val held = invTotal(inv, obj(grind.source))
+        if (held <= 0) return
+        // Authored (not Wiki): the prompt is the standard "Enter amount:" count dialog.
+        val count = countDialog().coerceAtMost(invTotal(inv, obj(grind.source)))
+        if (count <= 0) return
+        grindOne(grind, count, grind.amount * count)
+    }
+
+    /**
+     * Wiki "Lava scale shard" Creation: auto-crushing "is 0, then 2, then 3 ticks" (read as: the first
+     * scale at once, the second 2 ticks later, every later one 3 ticks after the last) until the
+     * scales or the pestle and mortar run out; each scale rolls its own shards ([lavaShards]).
+     */
+    private suspend fun ProtectedAccess.crushScales(grind: HerbloreData.Grind) {
+        val pestle = obj(HerbloreData.PESTLE)
+        var wait = 0
+        while (true) {
+            if (wait > 0) delay(wait)
+            if (invTotal(inv, obj(grind.source)) <= 0 || !player.hasTool(pestle)) return
+            grindOne(grind, 1, lavaShards())
+            wait = if (wait == 0) 2 else 3
+        }
+    }
+
+    private fun ProtectedAccess.grindOne(grind: HerbloreData.Grind, used: Int, made: Int) {
+        invDel(inv, obj(grind.source), used)
+        invAdd(inv, obj(grind.product), made)
         anim(HerbloreSeqs.grind)
         // Authored (not Wiki): no grind message is on the Wiki for these items.
         mes("You grind the ${objTypes[obj(grind.source)].name.lowercase()} to dust.")

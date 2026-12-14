@@ -179,14 +179,15 @@ internal object HerbloreData {
             Grind("huntingbeast_sabreteeth", "huntingbeast_sabreteeth_dust"), // Hunter potion
             Grind("dragon_bones_superior", "crushed_dragon_bones"), // Super antifire
             // Wiki "Crystal dust": a crystal shard grinds into 10 crystal dust, no xp (divine potions).
-            // Unsourced simplifications: no Song of the Elves gate (quest not built), and one shard
-            // per use (Wiki: the number entered is ground at once).
-            Grind("prif_crystal_shard", CRYSTAL_DUST, amount = 10),
-            // Wiki "Lava scale shard": 3-6 shards a scale, by three Herblore rolls ([lavaShardRolls]), no xp.
-            // Unsourced simplification: one scale per use (Wiki: auto-crushing at 0, 2, 3 ticks).
+            // The number entered is ground at once (Herblore.grindShards). Unsourced: no Song of the
+            // Elves gate (the quest isn't built).
+            Grind(CRYSTAL_SHARD, CRYSTAL_DUST, amount = 10),
+            // Wiki "Lava scale shard": 3-6 shards a scale, by three Herblore rolls ([lavaShardRolls]), no xp;
+            // auto-crushes every scale carried (Herblore.crushScales).
             Grind(LAVA_SCALE, LAVA_SHARD),
         )
 
+    const val CRYSTAL_SHARD = "prif_crystal_shard"
     const val LAVA_SCALE = "lava_scale"
 
     /**
