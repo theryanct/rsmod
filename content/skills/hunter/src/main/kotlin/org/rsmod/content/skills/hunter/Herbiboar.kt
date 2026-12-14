@@ -21,6 +21,7 @@ import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
@@ -53,6 +54,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Starting a new trail removes an unharvested herbiboar (Wiki). With the warning on (the default,
  *   per the Wiki's 2 September 2021 update) the player is asked first. Check count and Toggle
  *   warning follow the Transcript.
+ * - Each trail inspection roll (the 50 xp inspections) may drop a fossil or numulites
+ *   ([rollFossil], Wiki FossilDropLines). Each harvest rolls Herbi at 1/6500 (Wiki), awarded through
+ *   the pets module's `pets_award` queue.
  * Footprints are shown with value 3 ("hunting_trail_visible_fossil"). The value 4 ("visible180")
  * facing is not used because its direction is unverified in game, as in [Tracking].
  *
@@ -73,8 +77,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - only hunting_trail_spawn_fossil1 has a trail (see herbiboar.tsv for why the other four starts
  *   don't);
  * - the trail failure ("The creature has successfully confused you...": no sourced rate);
- * - the fossil and numulite rolls, the Herbi pet (there is no shared activity-pet roll) and the horn
- *   of plenty.
+ * - the horn of plenty (not in the repo).
  */
 class Herbiboar
 @Inject
@@ -188,6 +191,25 @@ constructor(
         trail.arrivedBy = next.varbit
         show(next.varbit)
         statAdvance(stats.hunter, INSPECT_XP * xpMods.get(player, stats.hunter))
+        rollFossil()
+    }
+
+    /**
+     * One trail inspection roll's fossil drop (Wiki Herbiboar drops, `{{FossilDropLines|fossil=7|
+     * numulite=20}}`): numulite 63/175 (5-24), unidentified small 7/350, medium 7/700, large
+     * 7/875, rare 7/3500. Unsourced: one table roll for all five (they sum to 2/5) rather than
+     * independent rolls, and an even spread over the 5-24 numulites.
+     */
+    private fun ProtectedAccess.rollFossil() {
+        var roll = random.of(FOSSIL_TABLE)
+        for ((obj, weight) in FOSSILS) {
+            if (roll < weight) {
+                val count = if (obj == NUMULITE) random.of(NUMULITE_MIN, NUMULITE_MAX) else 1
+                invAddOrDrop(objRepo, HerbiboarObjs.fossils.getValue(obj), count)
+                return
+            }
+            roll -= weight
+        }
     }
 
     /* The tunnel */
@@ -227,6 +249,9 @@ constructor(
             HerbiboarObjs.secateurs in inv || player.righthand?.id == HerbiboarObjs.secateurs.id
         val count = 1 + random.of(3) + if (secateurs) 1 else 0
         val herb = rollHerb(player.statBase(stats.herblore))
+        // Herbi: 1/6500 per harvest (Wiki drop table; Module:Herbiboar baseChance). The pets module
+        // awards it (follower or backpack, owned flag, collection log, its messages).
+        val pet = random.of(PET_CHANCE) == 0
         VarPlayerIntMapSetter.set(player, HerbiboarVarBits.visible, 0)
         VarPlayerIntMapSetter.set(player, HerbiboarVarps.count, player.vars[HerbiboarVarps.count] + 1)
         invAddOrDrop(objRepo, herb, count)
@@ -234,6 +259,7 @@ constructor(
             statAdvance(stats.herblore, HERB_XP * (count - 1) * xpMods.get(player, stats.herblore))
         }
         mes("You harvest some herbs from the herbiboar and it flees.") // Authored (not Wiki).
+        if (pet) queue(HerbiboarPetQueues.award, 1, PET_KEY)
     }
 
     /** Module:Herbiboar's cascade: the first herb whose roll passes, else guam. */
@@ -276,6 +302,22 @@ constructor(
         /** Trail multiloc value 3: "hunting_trail_visible_fossil". */
         const val VISIBLE = 3
         const val GUAM = "unidentified_guam"
+        /** Wiki: Herbi 1/6500 per harvest. Its key in the pets module's pets.tsv. */
+        const val PET_CHANCE = 6500
+        const val PET_KEY = "herbi"
+        const val NUMULITE = "fossil_numulite"
+        const val NUMULITE_MIN = 5
+        const val NUMULITE_MAX = 24
+        /** FossilDropLines (fossil=7) over a common denominator of 3,500. */
+        const val FOSSIL_TABLE = 3500
+        val FOSSILS: List<Pair<String, Int>> =
+            listOf(
+                NUMULITE to 1260, // 63/175
+                "fossil_small_unid" to 70, // 7/350
+                "fossil_medium_unid" to 35, // 7/700
+                "fossil_large_unid" to 28, // 7/875
+                "fossil_rare_unid" to 7, // 7/3500
+            )
 
         /**
          * Module:Herbiboar's `interp`: `(1 + modf(low*(99-L)/98 + high*(L-1)/98 + 0.5)) / 256`,
@@ -420,6 +462,12 @@ internal object HerbiboarObjs : ObjReferences() {
     val secateurs = find("fairy_enchanted_secateurs")
     val icon = find("huntguide_herbiboar")
     val herbs: Map<String, ObjType> = Herbiboar.herbNames.associateWith { find(it) }
+    val fossils: Map<String, ObjType> = Herbiboar.FOSSILS.associate { it.first to find(it.first) }
+}
+
+/** The pets module's award queue (pets_award, arg = pet key in pets.tsv), as Tempoross uses it. */
+internal object HerbiboarPetQueues : QueueReferences() {
+    val award = find("pets_award")
 }
 
 /** Saved per character (skilling range 65947): herbiboars harvested, for Check count. */

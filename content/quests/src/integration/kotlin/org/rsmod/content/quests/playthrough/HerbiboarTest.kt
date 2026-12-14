@@ -8,6 +8,8 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.other.pets.Pets
+import org.rsmod.content.other.pets.PetsObtained
 import org.rsmod.content.skills.hunter.Herbiboar
 import org.rsmod.map.CoordGrid
 
@@ -35,20 +37,23 @@ class HerbiboarTest {
         pinRandom(99)
         locOp("hunting_trail_spawn_fossil1", "Inspect", near = SPAWN1, radius = 2)
         expectVarbit("hunting_trail_state9_0", 3)
+        pinRandom(NO_FOSSIL)
         locOp("hunting_trail_clue10_4", "Inspect", near = CLUE10_4, radius = 1)
         expectVarbit("hunting_trail_state10_1", 3)
-        pinRandom(0)
+        pinRandom(0, NO_FOSSIL)
         locOp("hunting_trail_clue9_4", "Inspect", near = CLUE9_4, radius = 1)
         expectVarbit("hunting_trail_state9_4", 3)
         locOp("hunting_trail_clue9_0", "Inspect", near = CLUE9_0, radius = 1)
         expectVarbit("hunting_trail_ends_fossil", 5)
+        expectNotCarrying("fossil_numulite")
         // Two trail rolls (50 each, not the first or last inspection) and 1,950 at Hunter 80.
         locOp("hunting_trail_end_fossil", "Attack", near = TUNNEL5, radius = 0)
         expectVarbit("fossil_herbiboar_visible", 5)
         expectVarbit("hunting_trail_state9_0", 0)
         expectVarbit("hunting_trail_ends_fossil", 0)
         server("2,050 Hunter xp") { p -> assertEquals(20500, p.statMap.getFineXP(stats.hunter) - hunter) }
-        pinRandom(2, 0)
+        // 2 = three herbs, 0 = ranarr, 1 = no pet (1/6500 hits on 0).
+        pinRandom(2, 0, 1)
         npcOp("fossil_herbiboar_visible", "Harvest", at = TUNNEL5, expectDialogue = false)
         expectCarrying("unidentified_ranarr", 3)
         expectVarbit("fossil_herbiboar_visible", 0)
@@ -60,6 +65,40 @@ class HerbiboarTest {
         locOp("hunting_trail_spawn_fossil1", "Check count", near = SPAWN1, radius = 2, expectDialogue = true)
         expectHeard("You have harvested 1 Herbiboars.")
     }
+
+    @Test
+    fun GameTestState.`trail inspection rolls drop numulites and fossils`() = run {
+        setLevel("hunter", 80)
+        pinRandom(99)
+        locOp("hunting_trail_spawn_fossil1", "Inspect", near = SPAWN1, radius = 2)
+        // 0 of 3,500: numulite (63/175), 17 of them (5-24).
+        pinRandom(0, 17)
+        locOp("hunting_trail_clue10_4", "Inspect", near = CLUE10_4, radius = 1)
+        expectCarrying("fossil_numulite", 17)
+        // 0: the way on to clue9_0; 1399 of 3,500: the last 7 (unidentified rare fossil, 7/3500).
+        pinRandom(0, 1399)
+        locOp("hunting_trail_clue9_4", "Inspect", near = CLUE9_4, radius = 1)
+        expectCarrying("fossil_rare_unid")
+        expectNotCarrying("fossil_small_unid")
+    }
+
+    @Test
+    fun GameTestState.`a harvest can award Herbi`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, Herbiboar::class, Pets::class) {
+                setLevel("herblore", 99)
+                setVarbit("fossil_herbiboar_visible", 5)
+                // 0 = one herb, 0 = ranarr, 0 = Herbi (1/6500).
+                pinRandom(0, 0, 0)
+                npcOp("fossil_herbiboar_visible", "Harvest", at = TUNNEL5, expectDialogue = false)
+                expectCarrying("unidentified_ranarr")
+                idle(2)
+                expectMessage("You have a funny feeling like you're being followed.")
+                server("Herbi owned") { p ->
+                    assertEquals(listOf("herbiboar_pet"), PetsObtained.npcs(p).map { it.internalName })
+                }
+            }
+        )
 
     @Test
     fun GameTestState.`below Hunter 80 the trail does not start`() = run {
@@ -85,6 +124,8 @@ class HerbiboarTest {
     }
 
     private companion object {
+        /** A fossil table roll past every drop (the drops fill 1,400 of 3,500). */
+        const val NO_FOSSIL = 3499
         val SPAWN1 = CoordGrid(3686, 3870, 0)
         val SPAWN2 = CoordGrid(3695, 3800, 0)
         val SPAWN5 = CoordGrid(3751, 3850, 0)

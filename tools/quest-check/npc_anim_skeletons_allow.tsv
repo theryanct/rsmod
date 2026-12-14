@@ -43,6 +43,7 @@ crab_maincrab_start_nomove	death_anim	cache has no death_anim seq for this rig (
 enakh_enakhra_mahjarrat	death_anim	cache has no death_anim seq for this rig (mahjarrat_idle_05 (skel 2094)); human default kept
 fossil_ammonitecrab	death_anim	cache has no death_anim seq for this rig (horror_crab_ready (skel 539)); human default kept
 fossil_hoopsnake	death_anim	cache has no death_anim seq for this rig (fossil_npc_hoopsnake_idle (skel 1733)); human default kept
+fossil_herbiboar_visible	death_anim	cache has no death seq for this rig (fossil_npc_herbiboar_* seqs 7687-7696, skel 1731: appear/stunned/wake/burrow/idle/walk/attack); it never dies (Wiki: harvested, then flees); human default kept
 fossil_pool_bobber	attack_anim	cache has no attack_anim seq for this rig (fi_bone_fossil_idle (skel 1714)); human default kept
 fossil_pool_bobber	death_anim	cache has no death_anim seq for this rig (fi_bone_fossil_idle (skel 1714)); human default kept
 fossil_puffer_fish_model	attack_anim	cache has no attack_anim seq for this rig (fossil_npc_puffer_idle_puffed (skel 1729)); human default kept
