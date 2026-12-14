@@ -163,6 +163,17 @@ class InterruptionTest {
         )
 
     @Test
+    fun GameTestState.closedChatGroup5() =
+        sweepAll(
+            OlafsQuestPlaythroughTest::class,
+            TarnsLairPlaythroughTest::class,
+            UndergroundPassPlaythroughTest::class,
+            WantedPlaythroughTest::class,
+            WatchtowerPlaythroughTest::class,
+            WritingsOnTheWallPlaythroughTest::class,
+        )
+
+    @Test
     fun GameTestState.closedChatGroup4() =
         sweepAll(
             RatcatchersPlaythroughTest::class,
