@@ -138,8 +138,8 @@ class IceSpells @Inject constructor(private val eventBus: EventBus) : SpellAttac
                 hitSpotHeight = 0,
                 hitSound = hitSound,
             )
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
+            val hit = manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
+            manager.giveCombatXp(this, target, attack, hit.damage)
             when (target) {
                 is Player -> target.freeze(freezeTicks, source = player)
                 is Npc -> target.freeze(freezeTicks)

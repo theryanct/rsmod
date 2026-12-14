@@ -103,9 +103,10 @@ constructor(
         setPkVars(target)
 
         val damage = manager.rollMeleeDamage(player, target, attack)
-        manager.giveCombatXp(player, target, attack, damage)
         manager.playWeaponFx(player, attack)
-        manager.queueMeleeHit(player, target, damage)
+        // Xp follows the queued hit, after the target's hit modifiers (protection prayers).
+        val hit = manager.queueMeleeHit(player, target, damage)
+        manager.giveCombatXp(player, target, attack, hit.damage)
         manager.continueCombat(player, target)
     }
 
@@ -231,10 +232,11 @@ constructor(
         }
 
         val damage = manager.rollRangedDamage(player, target, attack)
-        manager.giveCombatXp(player, target, attack, damage)
 
         val hitAmmoObj = if (usingThrown) null else quiverType
-        manager.queueRangedHit(player, target, hitAmmoObj, damage, clientDelay, serverDelay)
+        val hit =
+            manager.queueRangedHit(player, target, hitAmmoObj, damage, clientDelay, serverDelay)
+        manager.giveCombatXp(player, target, attack, hit.damage)
 
         if (usingThrown && player.righthand == null) {
             mes("That was your last one!")

@@ -118,8 +118,10 @@ class GodswordSpecialAttacks : SpecialAttackMap {
                     sword.extraMaxHit,
                 )
             val damage = if (hit) random.of(0, maxHit) else 0
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage)
+            // Xp follows the queued (modified) hit; the effects below keep the rolled damage (Wiki
+            // "Kurask": the specs' healing "will still activate as if damage had been dealt").
+            val queued = manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack, queued.damage)
             if (hit) {
                 when (sword) {
                     Godsword.Armadyl -> Unit

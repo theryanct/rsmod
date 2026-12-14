@@ -478,8 +478,10 @@ class ElementalSpells @Inject constructor(private val objTypes: ObjTypeList) : S
                 hitSpotHeight = 124,
                 hitSound = hitSound,
             )
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
+            // Xp follows the queued hit (already through the npc's hit modifiers): Wind Strike on a
+            // kurask lands as 0 and gives no damage xp.
+            val hit = manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
+            manager.giveCombatXp(this, target, attack, hit.damage)
             manager.continueCombatIfAutocast(this, target)
         }
 
