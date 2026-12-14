@@ -85,6 +85,8 @@ class CrumbleUndeadTest {
             }
             val xpBefore = player.statMap.getXP(stats.magic)
             val chaosBefore = player.inv.count(obj("chaosrune"))
+            val earthBefore = player.inv.count(obj("earthrune"))
+            val airBefore = player.inv.count(obj("airrune"))
 
             val messages = ArrayList<String>()
             var attempts = 0
@@ -102,10 +104,11 @@ class CrumbleUndeadTest {
             assertTrue(hits.isNotEmpty()) { "No SpellHitEvent in $attempts casts; messages=$messages" }
             assertTrue(hits.all { it === zombie })
             assertTrue(player.statMap.getXP(stats.magic) > xpBefore) { "No magic xp gained" }
-            assertTrue(player.inv.count(obj("chaosrune")) < chaosBefore) { "No chaos runes used" }
-            val chaosUsed = chaosBefore - player.inv.count(obj("chaosrune"))
-            // The cache spell costs 1 chaos per cast (CI run 49345202793: 1 chaos for the one landed cast).
-            assertTrue(chaosUsed in 1..attempts) { "chaos used $chaosUsed over $attempts cast(s)" }
+            // Exact cost per cast (Wiki Crumble Undead: 2 air, 2 earth, 1 chaos), one cast per attempt:
+            // a double charge or a missing rune shows as a wrong delta.
+            assertEquals(attempts, chaosBefore - player.inv.count(obj("chaosrune"))) { "chaos used over $attempts cast(s)" }
+            assertEquals(2 * attempts, earthBefore - player.inv.count(obj("earthrune"))) { "earth used over $attempts cast(s)" }
+            assertEquals(2 * attempts, airBefore - player.inv.count(obj("airrune"))) { "air used over $attempts cast(s)" }
             println("CRUMBLE: undead hit after $attempts cast(s), zombie hp=${zombie.hitpoints}")
         }
 
