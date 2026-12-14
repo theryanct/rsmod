@@ -129,34 +129,40 @@ class PlayerQueueProcessorTest {
         }
 
     /**
-     * A long (accelerate) queue that re-queues itself in the tick logout is requested: the re-queue
-     * is held, so it is not accelerated that tick, but logout waits for it (PlayerLogoutProcess
-     * holds while any non-discard queue is left) and it runs before the player logs out. Its
-     * effect (a reward, say) is not lost.
+     * A long (accelerate) queue that re-queues itself while logout is pending: the re-queue is held,
+     * so it is not accelerated in the tick it was added (on main it ran in that same tick), but
+     * logout waits for it (PlayerLogoutProcess holds while any non-discard queue is left) and it runs
+     * on the next tick, before the player logs out. Its effect (a reward, say) is not lost. The
+     * discard queue behind it makes the iterator visit the re-queue while held.
      */
     @Test
-    fun GameTestState.`a self-requeue in the tick logout is requested still runs before logout`() =
+    fun GameTestState.`a self-requeue while logout is pending still runs before logout`() =
         runInjectedGameTest(RequeueState::class, RequeueModule, LogoutRequeueScript::class) { state ->
+            player.pendingLogout = true
             player.longQueueAccelerate(queues.generic_queue8, 1)
+            player.longQueueDiscard(queues.generic_queue9, 100)
+            advance(ticks = 1)
+            check(state.runs[5] == 1) { "tick 1: the long queue ran ${state.runs[5]} time(s), want 1 (re-queue held)" }
+            check(!player.loggingOut) { "tick 1: logged out with the held re-queue still pending" }
+            advance(ticks = 1)
+            check(state.runs[5] == 2) { "tick 2: the held re-queue ran ${state.runs[5] - 1} time(s), want 1" }
             var ticks = 0
             while (!player.loggingOut && ticks < LOGOUT_TICKS) {
                 advance(ticks = 1)
                 ticks++
             }
-            check(player.loggingOut) { "never logged out in $LOGOUT_TICKS ticks; runs ${state.runs[5]}" }
-            check(state.runs[5] == 2) { "the re-queued entry ran ${state.runs[5] - 1} time(s) before logout, not 1" }
+            check(player.loggingOut) { "never logged out within $LOGOUT_TICKS ticks after the re-queue ran" }
+            check(state.runs[5] == 2) { "the long queue ran ${state.runs[5]} time(s) before logout, want 2" }
         }
 
     private class LogoutRequeueScript @Inject constructor(private val state: RequeueState) : PluginScript() {
         override fun ScriptContext.startup() {
             onPlayerQueue(queues.generic_queue8) {
                 state.runs[5]++
-                if (state.runs[5] == 1) {
-                    // Re-queue for a long time: only logout's acceleration can run it soon.
-                    player.longQueueAccelerate(queues.generic_queue8, 100)
-                    player.pendingLogout = true
-                }
+                // Re-queue once for a long time: only logout's acceleration can run it soon.
+                if (state.runs[5] == 1) player.longQueueAccelerate(queues.generic_queue8, 100)
             }
+            onPlayerQueue(queues.generic_queue9) {}
         }
     }
 
