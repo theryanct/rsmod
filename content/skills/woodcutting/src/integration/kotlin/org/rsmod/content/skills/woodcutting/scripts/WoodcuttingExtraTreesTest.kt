@@ -105,9 +105,18 @@ class WoodcuttingExtraTreesTest {
         player.stats[stats.woodcutting] = level
         val xpBefore = player.statMap.getFineXP(stats.woodcutting)
         player.opLoc1(tree)
-        advance(ticks = 6)
-        assertMessageSent(message)
-        assertMessageNotSent("You swing your axe at the tree.")
+        // advance() clears captured messages every tick, so check each tick.
+        var busySeen = false
+        var swingSeen = false
+        repeat(6) {
+            advance(ticks = 1)
+            if (runCatching { assertMessageSent(message) }.isSuccess) busySeen = true
+            if (runCatching { assertMessageSent("You swing your axe at the tree.") }.isSuccess) {
+                swingSeen = true
+            }
+        }
+        assertTrue(busySeen) { "no \"$message\" within 6 ticks" }
+        assertTrue(!swingSeen) { "chopping $name swung the axe" }
         assertTrue(player.inv.isEmpty()) { "chopping $name gave items" }
         assertEquals(xpBefore, player.statMap.getFineXP(stats.woodcutting))
         assertExists(tree)
