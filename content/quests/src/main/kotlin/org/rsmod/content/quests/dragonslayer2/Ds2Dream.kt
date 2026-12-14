@@ -136,7 +136,8 @@ constructor(
             "DS2: ds2_dream_barrier has no 'Pass-through' op"
         }
         onEvent<NpcKilledEvent> { robertKilled(this) }
-        onPlayerLogin { restoreRobert(player) }
+        // A tick later: the old session's logout despawns the owner's spawns (same account key) and may run after this login.
+        onPlayerLogin { launcher.launchLenient(player) { delay(1); restoreRobert(player) } }
     }
 
     /* 90: Bob, found with the compass */
