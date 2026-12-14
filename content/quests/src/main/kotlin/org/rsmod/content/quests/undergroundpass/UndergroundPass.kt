@@ -1373,27 +1373,20 @@ constructor(
                     mapOf("Without the doll of Iban:" to { !ready }, "Throwing the doll into the well:" to { ready }),
                 boxes =
                     mapOf(
-                        // The doll goes in and the staff comes back together: a chat closed between the two
-                        // boxes must not cost the doll.
-                        "You throw the doll of Iban into the pit." to {
-                            invDel(inv, UpObjs.doll)
-                            invAddOrDrop(objRepo, UpObjs.iban_staff)
-                            false
-                        },
                     ),
             )
-        // The doll is in the well: Iban is dead from then on, whether or not the chat is read to the end.
-        commitOnClose({
-            if (ready && !carries(UpObjs.doll) && state < IBAN_DEAD) {
-                player.setQuestState(UNDERGROUND_PASS, IBAN_DEAD)
-                // Koftik "moves on" from his spots in the pass; outside he shows again (cache value 2).
-                for (varbit in UpVarBits.koftik_spots) setBit(varbit)
-                setBit(UpVarBits.koftik_end)
-                setBit(UpVarBits.koftik_outside, 2)
-            }
-        }) {
-            runQuestSection(null, dialogue, "The Well of Voyage", hooks)
+        // The doll is thrown in and the staff comes back at once: a chat closed on any page keeps both,
+        // and Iban is dead from then on.
+        if (ready) {
+            invDel(inv, UpObjs.doll)
+            invAddOrDrop(objRepo, UpObjs.iban_staff)
+            player.setQuestState(UNDERGROUND_PASS, IBAN_DEAD)
+            // Koftik "moves on" from his spots in the pass; outside he shows again (cache value 2).
+            for (varbit in UpVarBits.koftik_spots) setBit(varbit)
+            setBit(UpVarBits.koftik_end)
+            setBit(UpVarBits.koftik_outside, 2)
         }
+        runQuestSection(null, dialogue, "The Well of Voyage", hooks)
         if (!ready || carries(UpObjs.doll)) return
         commitOnClose({ telejump(OUTSIDE_PASS) }) {
             runQuestSection(null, dialogue, "Talking to Koftik", speakers = speakers)
