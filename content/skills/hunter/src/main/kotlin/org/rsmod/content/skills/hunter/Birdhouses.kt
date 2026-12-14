@@ -6,6 +6,8 @@ import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.hunterLvl
+import org.rsmod.api.player.ui.SkillMultiProduct
+import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
@@ -37,9 +39,20 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   5-89. Fill with 10 low-level or 5 high-level seeds; it catches birds for ~50 minutes.
  * - Empty / Dismantle when full: Hunter xp (112-1200), the clockwork back, 10 raw bird meat (to
  *   the ground, Wiki), 30/40/50/60 feathers, at most one seed nest (0% at 1 -> 78.5% at 99
- *   Hunter) and 5 rolls on the nest table (Mod Ash's per-tier chance at 99, half at 50 and below).
+ *   Hunter) and 5 rolls on the nest table (Mod Ash's per-tier chance at 99, half at 50 and below,
+ *   tripled by the 19 August 2026 update, see [BirdhouseData.nestChance99]).
  *   Emptied early: only the clockwork comes back.
- * The nest table split (empty / ring / egg) is an approximation: the Wiki gives no weights.
+ * - Nest table split (Wiki "Bird house trapping", Ring and egg nests, rev 15423743): ring 32/100,
+ *   red / green / blue egg 1/100 each, empty 65/100. Clue nests and the strung rabbit foot aren't
+ *   implemented.
+ * - Reset (full houses only; Wiki "Bird house trapping", Catching birds, and Update "Royal Titans
+ *   Feedback & 12th Birthday Celebrations", 12 February 2025): empties the house as Empty does,
+ *   then places a new one. A carried pre-made bird house is used first; otherwise one is made from
+ *   the old clockwork, logs, a hammer and a chisel (the Crafting recipe: its level and xp), with a
+ *   prompt for the log type when several are carried. Seeds must still be added by hand.
+ *   Authored (not Wiki): which pre-made house is used when several are carried (the best one the
+ *   player can place, as Build does); with nothing to rebuild from, the house is only emptied; the
+ *   prompt is the skillmulti chatbox; the extra tick the Wiki mentions isn't modelled.
  */
 class Birdhouses
 @Inject
@@ -68,7 +81,8 @@ constructor(
                 val action: (suspend ProtectedAccess.(Int) -> Unit)? =
                     when (label) {
                         "build" -> { spot -> buildBest(spot) }
-                        "empty", "dismantle", "reset" -> { spot -> empty(spot) }
+                        "empty", "dismantle" -> { spot -> empty(spot) }
+                        "reset" -> { spot -> reset(spot) }
                         "seeds" -> { spot -> addSeeds(spot) }
                         else -> null
                     }
@@ -166,9 +180,81 @@ constructor(
             return
         }
         invDel(inv, BirdhouseObjs.byName.getValue(tier.item), 1)
+        setHouse(spot, tier)
+    }
+
+    private fun ProtectedAccess.setHouse(spot: Int, tier: BirdhouseData.Tier) {
         player.save(spot, BirdhouseData.tiers.indexOf(tier) + 1)
         mes("You place the bird house. Add some seeds to attract birds.")
     }
+
+    /**
+     * Reset: empty the full house, then place a new one (see the class KDoc). The plan is fixed
+     * before anything changes, so the log prompt can't leave the space half reset.
+     */
+    private suspend fun ProtectedAccess.reset(spot: Int) {
+        if (!player.full(spot)) {
+            empty(spot)
+            return
+        }
+        val premade =
+            BirdhouseData.tiers.lastOrNull {
+                invTotal(inv, BirdhouseObjs.byName.getValue(it.item)) > 0 && player.hunterLvl >= it.hunterLevel
+            }
+        if (premade != null) {
+            empty(spot)
+            place(spot, premade)
+            return
+        }
+        val tier = resetLogTier()
+        if (tier == null) {
+            empty(spot)
+            return
+        }
+        empty(spot, reuseClockwork = true)
+        invDel(inv, BirdhouseObjs.byName.getValue(tier.logs), 1)
+        statAdvance(stats.crafting, tier.craftXp * xpMods.get(player, stats.crafting))
+        setHouse(spot, tier)
+    }
+
+    /** The tier Reset makes from logs, or null (with the reason) if it can't make one. */
+    private suspend fun ProtectedAccess.resetLogTier(): BirdhouseData.Tier? {
+        val held = BirdhouseData.tiers.filter { invTotal(inv, BirdhouseObjs.byName.getValue(it.logs)) > 0 }
+        if (held.isEmpty()) return null
+        if (BirdhouseObjs.hammer !in inv || BirdhouseObjs.chisel !in inv) {
+            mes("You need a hammer and a chisel to make a bird house.")
+            return null
+        }
+        val tier =
+            if (held.size == 1) {
+                held.single()
+            } else {
+                val choice =
+                    skillMulti(
+                        verb = SkillMultiVerb.MAKE,
+                        title = "What would you like to make?",
+                        products =
+                            held.map {
+                                val item = objTypes[BirdhouseObjs.byName.getValue(it.item)]
+                                SkillMultiProduct(item, item.name, available = canMake(it))
+                            },
+                        maxQuantity = 1,
+                    )
+                held[choice.index]
+            }
+        if (player.craftingLvl < tier.craftLevel) {
+            mes("You need a Crafting level of ${tier.craftLevel} to make this bird house.")
+            return null
+        }
+        if (player.hunterLvl < tier.hunterLevel) {
+            mes("You need a Hunter level of ${tier.hunterLevel} to place this bird house.")
+            return null
+        }
+        return tier
+    }
+
+    private fun ProtectedAccess.canMake(tier: BirdhouseData.Tier): Boolean =
+        player.craftingLvl >= tier.craftLevel && player.hunterLvl >= tier.hunterLevel
 
     private fun ProtectedAccess.addSeeds(spot: Int) {
         val state = player.state(spot)
@@ -201,12 +287,13 @@ constructor(
         mes("You fill the bird house with seeds.")
     }
 
-    private fun ProtectedAccess.empty(spot: Int) {
+    /** [reuseClockwork]: Reset builds the new house with it, so it isn't handed back. */
+    private fun ProtectedAccess.empty(spot: Int, reuseClockwork: Boolean = false) {
         val state = player.state(spot)
         val tierIndex = (state and 15) - 1
         val tier = BirdhouseData.tiers.getOrNull(tierIndex) ?: return
         val full = player.full(spot)
-        invAddOrDrop(objRepo, BirdhouseObjs.clockwork)
+        if (!reuseClockwork) invAddOrDrop(objRepo, BirdhouseObjs.clockwork)
         player.save(spot, 0, seeded = 0)
         if (!full) {
             mes("You dismantle the bird house and recover the clockwork.")
@@ -221,12 +308,15 @@ constructor(
         val chance = if (level <= 50) p99 / 2 else p99 * (0.5 + 0.5 * (level - 50) / 49.0)
         repeat(NEST_ROLLS) {
             if (random.of(1, 10_000) <= (chance * 100).toInt()) {
+                // Wiki split: ring 32, red / green / blue egg 1 each, empty 65 (of 100).
                 val roll = random.of(1, 100)
                 val nest =
                     when {
-                        roll <= 70 -> BirdhouseObjs.nest_empty
-                        roll <= 85 -> BirdhouseObjs.nest_ring
-                        else -> BirdhouseObjs.nest_egg
+                        roll <= 32 -> BirdhouseObjs.nest_ring
+                        roll == 33 -> BirdhouseObjs.nest_egg_red
+                        roll == 34 -> BirdhouseObjs.nest_egg_green
+                        roll == 35 -> BirdhouseObjs.nest_egg_blue
+                        else -> BirdhouseObjs.nest_empty
                     }
                 invAddGatheredOrDrop(objTypes, objRepo, nest)
             }
@@ -268,8 +358,18 @@ internal object BirdhouseData {
             Tier("birdhouse_redwood", "redwood_logs", 90, 55.0, 89, 1200.0),
         )
 
-    /** Mod Ash: nest-table roll chance (%) at level 99 per tier. */
-    val nestChance99: List<Double> = listOf(10.0, 12.5, 12.8, 13.0, 14.0, 15.0, 16.0, 17.0, 17.5)
+    /**
+     * Nest-table roll chance (%) at level 99 per tier. Mod Ash (5 June 2019, cited on Wiki "Bird
+     * house trapping" rev 15423743): 10.0, 12.5, 12.8, 13.0, 14.0, 15.0, 16.0, 17.0, 17.5 on 10
+     * rolls. Update "Summer Sweep Up - Hunter & Skilling" (19 August 2026): rolls 10 -> 5 and
+     * "Success rate on any given roll for a nest is tripled", so 30.0-52.5 here (the Wiki chart's
+     * highs 300-525 per mille agree).
+     */
+    val nestChance99: List<Double> =
+        listOf(10.0, 12.5, 12.8, 13.0, 14.0, 15.0, 16.0, 17.0, 17.5).map { it * NEST_CHANCE_MULTIPLIER }
+
+    /** Update 19 August 2026: nest roll success tripled. */
+    const val NEST_CHANCE_MULTIPLIER = 3
 
     /** Seed -> points towards 10 (low-level 1, high-level 2: "10 low or 5 high"). */
     val seeds: Map<String, Int> =
@@ -312,7 +412,9 @@ internal object BirdhouseObjs : ObjReferences() {
     val nest_seeds = find("bird_nest_seeds")
     val nest_empty = find("bird_nest_empty")
     val nest_ring = find("bird_nest_ring")
-    val nest_egg = find("bird_nest_egg_red")
+    val nest_egg_red = find("bird_nest_egg_red")
+    val nest_egg_green = find("bird_nest_egg_green")
+    val nest_egg_blue = find("bird_nest_egg_blue")
     val byName: Map<String, ObjType> =
         (BirdhouseData.tiers.flatMap { listOf(it.item, it.logs) } + BirdhouseData.seeds.keys)
             .distinct()
