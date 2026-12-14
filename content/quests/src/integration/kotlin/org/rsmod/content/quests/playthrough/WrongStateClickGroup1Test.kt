@@ -18,7 +18,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class WrongStateClickGroup1Test {
     @Test
-    fun GameTestState.`Biohazard apple on the Mourner cauldron too early says nothing happens`() =
+    fun GameTestState.`biohazard apple on the mourner cauldron too early says nothing happens`() =
         runPlaythrough(
             playthrough(BIOHAZARD, Biohazard::class) {
                 give("rottenapples")
@@ -29,7 +29,7 @@ class WrongStateClickGroup1Test {
         )
 
     @Test
-    fun GameTestState.`Cabin Fever fuse on the enemy barrel too early says nothing happens`() =
+    fun GameTestState.`cabin fever fuse on the enemy barrel too early says nothing happens`() =
         runPlaythrough(
             playthrough(CABIN_FEVER, CabinFever::class) {
                 give("fever_fuse")
@@ -40,7 +40,7 @@ class WrongStateClickGroup1Test {
         )
 
     @Test
-    fun GameTestState.`Cabin Fever tinderbox on the enemy fuse too early says nothing happens`() =
+    fun GameTestState.`cabin fever tinderbox on the enemy fuse too early says nothing happens`() =
         runPlaythrough(
             playthrough(CABIN_FEVER, CabinFever::class) {
                 give("fever_tinderbox")
