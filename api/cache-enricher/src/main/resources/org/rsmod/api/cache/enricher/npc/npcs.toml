@@ -2044,9 +2044,13 @@ attack_anim = 1567
 defend_anim = 1565
 slayer_req = 20
 
+# Same skeleton (812, rockslug_ready) as slayer_rockslug: its anims (the gate's fix).
 [[config]]
 npc = 'slayer_rockslug_baby'
 examine = 'The slime of evil.'
+death_anim = 1568
+attack_anim = 1567
+defend_anim = 1565
 slayer_req = 20
 
 [[config]]
@@ -2298,9 +2302,13 @@ attack_anim = 2776
 defend_anim = 2777
 slayer_req = 22
 
+# Same skeleton (814, slayer_lizard_ready) as slayer_lizard_small1_green: its anims (the gate's fix).
 [[config]]
 npc = 'slayer_lizard_small2_sandy'
 examine = 'A small cold-blooded creature, partial to warmth.'
+death_anim = 2778
+attack_anim = 2776
+defend_anim = 2777
 slayer_req = 22
 
 [[config]]
