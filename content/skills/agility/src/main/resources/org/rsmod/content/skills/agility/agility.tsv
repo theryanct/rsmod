@@ -232,8 +232,13 @@ shortcut	great_conch_cliff_shortcut_east_2_bottom,great_conch_cliff_shortcut_eas
 shortcut	watchshortcut	5	25	human_reachforladder	3	2561,3108,0	2561,3109,0
 shortcut	tavelryshortcut	66	25	human_reachforladder	3	2943,3439,0	2946,3439,0
 # Diary-named shortcuts are normal shortcuts at their Wiki level (diaries are never a gate).
-# Troll Stronghold rocks (Wiki: 73, My Arm's Big Adventure): rocks at 2839 and 2843,3693.
-shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2838,3693,0	2844,3693,0	varbit:myarm>=320:My Arm's Big Adventure
+# Troll Stronghold rocks (Wiki "Rocks (Troll Stronghold)": 73 Agility, 0 xp, loc 16464 "Climb"; rocks at 2839 and
+# 2843,3693, shape 10 angle 0 in the cache map; sides from Shortest Path agility_shortcuts.tsv 2838,3693 <-> 2844,3693).
+# Gate: the Wiki page needs MABA only "up to receiving Burntmeat's reward of burnt meat" (Mod Ash, 13 Jan 2022: "when
+# Burntmeat's given you his reward ... the short-cut would actually work"), so myarm >= 310 (MyArmsBigAdventure.REWARDED),
+# not 320 (COMPLETE). The Fremennik Hard Diary requirement was removed 8 May 2024 (Wiki changes). Anim authored (reused
+# human_reachforladder from the other climb-rocks shortcut rows, e.g. trollheim_wildy_climb_rocks); its 5 ticks likewise.
+shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2838,3693,0	2844,3693,0	varbit:myarm>=310:My Arm's Big Adventure
 # Tree Gnome Stronghold rocks (Wiki "Rocks (Tree Gnome Stronghold)": 37, 0 xp, The Grand Tree; ids 16534/16535).
 # Cache map: rock_top 2487,3515 inside the Stronghold's north-east corner, rock_bottom 2489,3520 north of it (the
 # rockfalloff locs between); climbs land on the other rock's tile (confirm). The Grand Tree done = varp 160 (GnomeGliders).
