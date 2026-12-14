@@ -45,7 +45,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   "Rusty sword" outcome table); any result but "nothing" is the task. During One Small Favour
  *   his quest conversation still wins (QuestTalk).
  * - Probita (Transcript:Probita): "Check" / "What pets have I insured?" is the task; then the Pet
- *   Insurance list opens ([PetInsurance]: every pet found is insured). Reclaim isn't built.
+ *   Insurance list opens ([PetInsurance]: every pet found is insured; lost ones are reclaimed free).
  * - Combat Training Camp gates (Wiki: needs Biohazard): passing in is the task.
  * - Fishing Trawler: Ryan's rule (team minigames aren't built): boarding is the task; the player
  *   stays on the dock.

@@ -18,7 +18,9 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isHeldOpBound
 import org.rsmod.api.script.isNpcOpBound
+import org.rsmod.api.player.ui.IfModalButton
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -45,6 +47,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.type.enums.EnumTypeList
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -86,8 +89,8 @@ val Player.petKey: Long
  *   followed..." instead. Lost pets can simply be obtained again. Every pet obtained is recorded
  *   in the collection log ([CollectionLogObtained]).
  * - Probita's Pet Insurance list ([PetInsurance]): every found pet is insured; the list shows
- *   which are reclaimable and where the others are.
- * Not included: metamorphosis unlock items, Probita's Reclaim, the 200M xp bonus, per-activity
+ *   which are reclaimable (Reclaim + Confirm gives the item back, free) and where the others are.
+ * Not included: metamorphosis unlock items, the 200M xp bonus, per-activity
  * skilling rates; cat to overgrown cat growth (the Wiki gives only "five to six hours"), wily/lazy cat
  * chasing, hell-rats / hellcat milk revert (needs the original colour), catspeak dialogue, the
  * growth pause during dialogue, puppy growth and the dogs' Dig / Pet ops. The broav (While Guthix
@@ -127,6 +130,8 @@ constructor(
         PetHooks.formLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] } }
         PetHooks.growLookup = { p, cycles -> growKitten(p, cycles) }
         PetHooks.insuranceLookup = { it.insuranceArgs() }
+        onIfModalButton(PetInsuranceComponents.pets) { selectReclaim(it) }
+        onIfModalButton(PetInsuranceComponents.confirm_click) { confirmReclaim(it) }
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
             bindHeldOp(item, PetForms.letOutOp(objTypes[item].iop)) { letOut(form, item) }
@@ -275,13 +280,51 @@ constructor(
         PetForms.forms.associate { PetFormObjs.byName.getValue(it.item).id to it.family }
     }
 
+    /** The cs2's pet list (enum 985): key (its bit) -> the key's pet obj id. */
+    private val insuredObjs: Map<Int, Int> by lazy {
+        val map = enumTypes[PetInsurance.PET_LIST_ENUM]?.primitiveMap ?: return@lazy emptyMap()
+        map.entries.mapNotNull { (key, obj) -> if (key is Int && obj is Int) key to obj else null }.toMap()
+    }
+
     /** The cs2's pet list (enum 985): key (its bit) -> the family of the key's pet obj. */
     private val insuredKeys: List<Pair<Int, String>> by lazy {
-        val map = enumTypes[PetInsurance.PET_LIST_ENUM]?.primitiveMap ?: return@lazy emptyList()
-        map.mapNotNull { (key, obj) ->
-            val family = (obj as? Int)?.let(familyByObj::get) ?: return@mapNotNull null
-            (key as? Int)?.let { it to family }
+        insuredObjs.mapNotNull { (key, obj) -> familyByObj[obj]?.let { key to it } }
+    }
+
+    /** [key]'s family when its pet is insured (found) and not had, else null. */
+    private fun ProtectedAccess.reclaimable(key: Int): String? {
+        val family = insuredKeys.firstOrNull { it.first == key }?.second ?: return null
+        if (family !in foundFamilies(player)) return null
+        if (insuranceLocation(family) != null) return null
+        return family
+    }
+
+    /** "Reclaim" on a Reclaimable row: remember the pick ([PetInsurance]). */
+    private fun ProtectedAccess.selectReclaim(button: IfModalButton) {
+        if (button.op != IfButtonOp.Op1) return
+        val key = PetInsurance.rowKey(button.comsub) ?: return
+        if (reclaimable(key) == null) return
+        vars[PetInsuranceVarBits.reclaim] = key + 1
+    }
+
+    /** "Confirm": the picked pet's item into the inventory (free), then the list again. */
+    private fun ProtectedAccess.confirmReclaim(button: IfModalButton) {
+        if (button.op != IfButtonOp.Op1) return
+        val key = vars[PetInsuranceVarBits.reclaim] - 1
+        if (key < 0) return
+        val obj = insuredObjs[key]?.let { objTypes.types[it] }
+        if (obj == null || reclaimable(key) == null) {
+            vars[PetInsuranceVarBits.reclaim] = 0
+            PetInsurance.refresh(this)
+            return
         }
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space.")
+            return
+        }
+        invAdd(inv, obj)
+        vars[PetInsuranceVarBits.reclaim] = 0
+        PetInsurance.refresh(this)
     }
 
     /**

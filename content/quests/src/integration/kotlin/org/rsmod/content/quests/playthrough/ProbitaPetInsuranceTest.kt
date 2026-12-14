@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.incoming.buttons.If3Button
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
@@ -59,6 +60,75 @@ class ProbitaPetInsuranceTest {
         }
     }
 
+    /** Reclaim (row child 6 + 5 x key, op 1) then Confirm (confirm_click child 0): the pet comes back, now had. */
+    @Test
+    fun GameTestState.`reclaiming a lost pet gives it back and lists it as had`() {
+        resetQuestTalk()
+        runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
+            logged("skillpetfish")
+            val before = checkProbita(deps)
+            assertEquals(0, before[3], "reclaimable before: $before")
+            val after = reclaim(deps, HERON_KEY)
+            assertEquals(1, heronsCarried(), "heron reclaimed into the inventory")
+            assertEquals(HERON_BIT, after?.get(3), "listed as had after: $after")
+            assertEquals(INVENTORY, after?.get(9), "heron location after: $after")
+        }
+    }
+
+    /** A full inventory refuses the reclaim and loses nothing: with room, the same pick works. */
+    @Test
+    fun GameTestState.`a full inventory doesn't lose the reclaim`() {
+        resetQuestTalk()
+        runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
+            logged("skillpetfish")
+            val bones = PlaythroughNames.obj("bones")
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(bones, 1)
+            checkProbita(deps)
+            reclaim(deps, HERON_KEY)
+            assertEquals(0, heronsCarried(), "no room: no heron")
+            assertEquals(player.inv.size, player.inv.count { it?.id == bones }, "nothing else changed")
+            player.inv[0] = null
+            confirm(deps)
+            assertEquals(1, heronsCarried(), "with room, the kept pick reclaims")
+        }
+    }
+
+    /** A pet the player still has (carried) can't be reclaimed: no second copy. */
+    @Test
+    fun GameTestState.`a pet you still have can't be reclaimed`() {
+        resetQuestTalk()
+        runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
+            logged("skillpetfish")
+            player.inv[0] = InvObj(PlaythroughNames.obj("skillpetfish"), 1)
+            checkProbita(deps)
+            reclaim(deps, HERON_KEY)
+            assertEquals(1, heronsCarried(), "still exactly one heron")
+        }
+    }
+
+    private fun GameTestScope.heronsCarried(): Int =
+        player.inv.count { it?.id == PlaythroughNames.obj("skillpetfish") }
+
+    /** Reclaim on [key]'s row, then Confirm; the list sent after, if any. */
+    private fun GameTestScope.reclaim(deps: PlaythroughDeps, key: Int): List<Int>? {
+        button(deps, "pet_insurance:pets", FIRST_ROW + key * CHILDREN_PER_ROW)
+        return confirm(deps)
+    }
+
+    private fun GameTestScope.confirm(deps: PlaythroughDeps): List<Int>? = button(deps, "pet_insurance:confirm_click", 0)
+
+    /** Op 1 on [component] child [sub]; the last pet_insurance_init args sent within 3 ticks. */
+    private fun GameTestScope.button(deps: PlaythroughDeps, component: String, sub: Int): List<Int>? {
+        val packed = PlaythroughNames.component(component)
+        client.queue(deps.if3Button, If3Button(CombinedId(packed ushr 16, packed and 0xFFFF), sub, obj = -1, op = 1))
+        val sent = mutableListOf<RunClientScript>()
+        repeat(3) {
+            advance(ticks = 1)
+            sent += client.filterIsInstance<RunClientScript>()
+        }
+        return sent.lastOrNull { it.id == INIT_SCRIPT }?.values?.map { it as Int }
+    }
+
     private fun GameTestScope.logged(obj: String) {
         player.collectionLog.obtained[PlaythroughNames.obj(obj)] = 1
     }
@@ -104,5 +174,8 @@ class ProbitaPetInsuranceTest {
         const val CHINCHOMPA_BIT = 1 shl 27
         const val INVENTORY = 2
         const val MAX_TICKS = 12
+        const val HERON_KEY = 24
+        const val FIRST_ROW = 6
+        const val CHILDREN_PER_ROW = 5
     }
 }
