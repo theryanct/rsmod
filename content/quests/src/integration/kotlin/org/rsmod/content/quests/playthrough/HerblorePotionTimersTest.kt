@@ -86,15 +86,33 @@ class HerblorePotionTimersTest {
             setLevel("hitpoints", 99)
             setLevel("attack", 99)
             give("4dosedivinecombat")
+            var first = 0
             heldOp("4dosedivinecombat", "Drink")
             expectCarrying("3dosedivinecombat")
             server("only the combat timer") { p ->
                 val combat = read(p, "divinecombat_potion_time")
+                first = combat
                 assertTrue(combat in 495..500, "divinecombat_potion_time = $combat, expected 500")
                 for (name in others) assertEquals(0, read(p, name), name)
             }
-            idle(510)
+            // Near the end, every tick: the timer is above 0 exactly while attack is still boosted,
+            // so it reaches 0 on the tick the boost ends (no lag either way).
+            idle(480)
+            var sawOn = false
+            var firstOff = -1
+            repeat(40) { i ->
+                server("tick $i near the end") { p ->
+                    val timer = read(p, "divinecombat_potion_time")
+                    val boosted = p.stat(stats.attack) > 99
+                    assertEquals(boosted, timer > 0, "tick $i: divinecombat_potion_time = $timer, attack ${p.stat(stats.attack)}")
+                    if (timer > 0) sawOn = true else if (firstOff < 0) firstOff = i
+                }
+            }
             server("cleared with the boost") { p ->
+                assertTrue(sawOn && firstOff >= 0, "the end of the boost fell outside the checked ticks")
+                // One a tick from the first read: it reads 0 after exactly `first` ticks (the
+                // first read's own tick, 480 idle ticks, then one per check before this one).
+                assertEquals(first, 1 + 480 + firstOff, "ticks from the first read to 0")
                 assertEquals(0, read(p, "divinecombat_potion_time"), "divinecombat_potion_time after 5 minutes")
                 assertEquals(99, p.stat(stats.attack), "attack back to base")
             }
@@ -110,19 +128,22 @@ class HerblorePotionTimersTest {
             give("4dose1prayer_regeneration")
             heldOp("4dose1prayer_regeneration", "Drink")
             expectCarrying("3dose1prayer_regeneration")
-            var first = 0
+            // Prayer 9 at the drink (99 - 90; prayer doesn't regenerate on its own) and one point a
+            // restore: the restores done (prayer - 9) and the timer always add up to 66.
             server("timer set") { p ->
-                first = read(p, name)
-                assertTrue(first in 65..66, "$name = $first right after the drink, expected 66")
+                assertEquals(66, p.stat(stats.prayer) - 9 + read(p, name), "restores + $name right after the drink")
             }
-            // The server step's own tick and 120 idle ticks: 121 ticks, ten 12-tick units.
             idle(120)
             server("one a restore") { p ->
-                val dropped = first - read(p, name)
-                assertTrue(dropped in 9..11, "$name dropped $dropped in 121 ticks")
+                val timer = read(p, name)
+                assertTrue(timer in 1..56, "$name = $timer after 120+ ticks")
+                assertEquals(66, p.stat(stats.prayer) - 9 + timer, "restores + $name after 120+ ticks")
             }
             idle(800)
-            server("expired") { p -> assertEquals(0, read(p, name), "$name after 66 restores") }
+            server("expired") { p ->
+                assertEquals(0, read(p, name), "$name after 66 restores")
+                assertEquals(75, p.stat(stats.prayer), "prayer after 66 restores (9 + 66)")
+            }
         }
     }
 }
