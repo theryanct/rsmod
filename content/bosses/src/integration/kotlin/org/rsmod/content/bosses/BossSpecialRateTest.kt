@@ -14,6 +14,7 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -21,10 +22,12 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.fightcaves.FightCavesScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
@@ -56,6 +59,8 @@ import org.rsmod.plugin.scripts.PluginScript
  *   one of the three specials (each 1/9); a special's effect "50% chance upon a successful hit",
  *   "1 in 8" against antifire shields or Protect from Magic. Main: melee 2/3, fire 1/12, each
  *   special 1/12, the effect on every damaging special.
+ * - "Tz-Kih" (cited in FightCavesScript, not cached): a prayer point per attack. Main drained one
+ *   per tick in reach (the attack chooser runs every tick).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BossSpecialRateTest {
@@ -111,15 +116,43 @@ class BossSpecialRateTest {
     fun GameTestState.`KBD special effects land 1 in 8 through Protect from Magic (main on every damaging special)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp("king_dragon", adjacent = true)
-            VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
             val rec = Recorder(boss)
-            fight(boss, rec, deps, KBD_ATTACKS)
+            // Held on every tick: prayer drain must not switch it off mid-run.
+            fight(boss, rec, deps, KBD_ATTACKS, beforeTick = {
+                player.setCurrentLevel(stats.prayer, MAX_LEVEL)
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+            })
             val specials = rec.events.filter { e -> SPECIALS.any { e.startsWith("special:king_black_dragon:$it") } }
             val effects = specials.count { it.endsWith("effect=true") }
             val share = effects.toDouble() / specials.size.coerceAtLeast(1)
             assertTrue(specials.size >= MIN_SPECIALS) { "only ${specials.size} specials; ${rec.events.size} events" }
             assertTrue(share in 0.04..0.21) {
                 "protected effect share $share over ${specials.size} specials (Wiki 1/8; main every damaging special)"
+            }
+        }
+
+    /**
+     * Wiki "Tz-Kih" (as cited in FightCavesScript; the page is not in the wiki cache): each attack
+     * drains a prayer point. Main drained in the attack chooser, which runs every tick in reach.
+     */
+    @Test
+    fun GameTestState.`Tz-Kih drains one prayer point per attack (main one per tick in reach, about 4 per attack)`() =
+        runInjectedGameTest(Deps::class, FightModule, *KIH_SCRIPTS) { deps ->
+            val boss = setUp(KIH, adjacent = true)
+            val rec = Recorder(boss)
+            var drained = 0
+            fight(
+                boss,
+                rec,
+                deps,
+                KIH_ATTACKS,
+                beforeTick = { player.setCurrentLevel(stats.prayer, MAX_LEVEL) },
+                afterTick = { drained += MAX_LEVEL - player.prayerLvl },
+            )
+            val attacks = rec.count("acc:")
+            assertTrue(attacks >= KIH_ATTACKS) { "too few attacks ($attacks); ${state(boss)}" }
+            assertTrue(drained == attacks) {
+                "drained $drained prayer over $attacks attacks (Wiki 1 per attack; main ~4 per attack); ${state(boss)}"
             }
         }
 
@@ -157,15 +190,27 @@ class BossSpecialRateTest {
             assertTrue(share in 0.13..0.36) { "$special per successful hit $share (Wiki 0.25); ${summary()}" }
         }
 
-    /** Runs the fight until [attacks] boss attacks were recorded, keeping both alive. */
-    private fun GameTestScope.fight(boss: Npc, rec: Recorder, deps: Deps, attacks: Int) {
+    /**
+     * Runs the fight until [attacks] boss attacks were recorded, keeping both alive. [beforeTick]
+     * runs before each tick (e.g. to hold a prayer on), [afterTick] after it.
+     */
+    private fun GameTestScope.fight(
+        boss: Npc,
+        rec: Recorder,
+        deps: Deps,
+        attacks: Int,
+        beforeTick: () -> Unit = {},
+        afterTick: () -> Unit = {},
+    ) {
         CombatHooks.listener = rec
         try {
             var tick = 0
             while (rec.attacks() < attacks && tick < attacks * MAX_TICKS_PER_ATTACK) {
                 if (tick % REENGAGE == 0) boss.opPlayer2(player, deps.ai)
+                beforeTick()
                 advance(ticks = 1)
                 tick++
+                afterTick()
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 boss.hitpoints = boss.baseHitpointsLvl
             }
@@ -208,6 +253,9 @@ class BossSpecialRateTest {
         // High Defence so a good share of attacks miss (the Barrows rates are per successful hit).
         player.setBaseLevel(stats.defence, MAX_LEVEL)
         player.setCurrentLevel(stats.defence, MAX_LEVEL)
+        // Base prayer 99 too, so a topped-up prayer is not a boost that decays back.
+        player.setBaseLevel(stats.prayer, MAX_LEVEL)
+        player.setCurrentLevel(stats.prayer, MAX_LEVEL)
         advance(ticks = 10)
         val type = npcTypes.values.first { it.internalName == npc }
         val gap = if (adjacent) 0 else GAP
@@ -245,6 +293,8 @@ class BossSpecialRateTest {
         const val MIN_MISSES = 40
         const val MIN_SPECIALS = 120
         val SPECIALS = listOf("toxic", "ice", "shock")
+        const val KIH = "tzhaar_fightcave_swarm_1a"
+        const val KIH_ATTACKS = 60
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
@@ -264,5 +314,8 @@ class BossSpecialRateTest {
                 BossToolkitScript::class,
                 BossSpecEngineScript::class,
             )
+
+        /** Tz-Kih's prayer drain lives in the Fight Cave script. */
+        val KIH_SCRIPTS: Array<KClass<out PluginScript>> = SCRIPTS + PlayerDeathScript::class + FightCavesScript::class
     }
 }

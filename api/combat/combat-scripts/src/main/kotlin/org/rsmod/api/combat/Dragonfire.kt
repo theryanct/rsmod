@@ -137,9 +137,10 @@ constructor(
      * with a 50% chance of a special dragonfire attack"; the three specials are "equally common".
      * A special's effect lands "50% chance upon a successful hit", reduced "to 1 in 8" by antifire
      * shields and Protect from Magic (Mod Ash 5 Sep 2023: "Protection that reduces the damage, such
-     * as shields or the prayer"; the wyvern shield counts, it reduces the damage). A hit of 0 is
-     * not a successful hit. Before rsmod-backlog#17: a uniform pick of the four (specials 3/4 of
-     * breaths) and the effect on every damaging special.
+     * as shields or the prayer"). Unsourced inference: the ancient wyvern shield counts as
+     * protection too (it reduces the damage; the Wiki names only antifire shields and the prayer).
+     * A hit of 0 is not a successful hit. Before rsmod-backlog#17: a uniform pick of the four
+     * (specials 3/4 of breaths) and the effect on every damaging special.
      */
     private fun kbdBreathe(access: StandardNpcAccess, target: Player) {
         with(access) {
