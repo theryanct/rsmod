@@ -60,6 +60,28 @@ class ChurningTest {
             assertEquals(225, player.statMap.getFineXP(stats.cooking) - xp)
         }
 
+    /**
+     * Wiki "Pat of butter" and "Dairy churn" rev 14324272: with a full inventory the empty bucket
+     * drops on the ground; the product stays in the milk's slot.
+     */
+    @Test
+    fun GameTestState.`a full inventory drops the empty bucket, not the product`() =
+        runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
+            val (churn, type) = setUp(level = 21)
+            val milk = obj("bucket_milk")
+            val cream = obj("pot_of_cream")
+            val bucket = obj("bucket_empty")
+            repeat(player.inv.size) { player.inv[it] = InvObj(milk) }
+
+            deps.locT.interact(player, churn, type, milk, components.inv_items, 0)
+            choose(deps, slot = 0, quantity = 1)
+            advanceUntil({ player.count(cream) == 1 }, timeoutTicks = 30)
+            assertEquals(player.inv.size - 1, player.count(milk))
+            assertEquals(0, player.count(bucket))
+            val floor = objRepo.findAll(player.coords).map { it.type }.toList()
+            assertEquals(listOf(bucket.id), floor, "the empty bucket should drop")
+        }
+
     /** The Wiki gives no refusal message; the server-side check's text is authored. */
     @Test
     fun GameTestState.`cream needs Cooking 21`() =

@@ -56,10 +56,10 @@ internal data class ChurnRecipe(
 /**
  * OSRS Wiki "Churning" products table and the "Pot of cream", "Pat of butter" and "Cheese" recipe
  * templates (level, xp, ticks). "Pat of butter": "Churning from milk turns one bucket of milk into
- * an empty bucket and a pat of butter". The "Pot of cream" and "Cheese" pages don't say; the bucket
- * back for milk into cream or cheese is extrapolated from that line and the "Dairy churn" page's
- * full-inventory line ("processing buckets of milk ... the product will automatically drop").
- * Cream and butter leave nothing (no container on any page).
+ * an empty bucket and a pat of butter". For every milk recipe (cream and cheese too), Wiki "Dairy
+ * churn" rev 14324272 (2022-09-14): "When processing buckets of milk into other kinds of dairy with
+ * a full inventory, an empty bucket will automatically drop on the ground". Cream and butter leave
+ * nothing (no container on any page).
  *
  * Not included: "Pat of not garlic butter" (a quest item the template marks as not consumed) and
  * the bottomless milk bucket (its non-consuming behaviour is not sourced here).

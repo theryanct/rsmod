@@ -681,24 +681,20 @@ constructor(
     }
 
     /**
-     * One churn. Milk leaves its bucket in the slot; the product goes to the inventory or, when it
-     * is full, to the ground (Wiki "Dairy churn": "When processing buckets of milk into other kinds
-     * of dairy with a full inventory, the product will automatically drop on the ground"; the "Pat
-     * of butter" page says the bucket drops instead, the Dairy churn page is followed). Cream and
-     * butter are replaced in their slot.
+     * One churn. The product takes the input's slot. Milk's empty bucket goes to the inventory or,
+     * when it is full, to the ground: Wiki "Dairy churn" rev 14324272 (2022-09-14), "an empty bucket
+     * will automatically drop on the ground after the desired product has been churned", and "Pat of
+     * butter": "when churning milk with a full inventory the empty buckets will fall to the ground".
+     * The current Dairy churn wording ("the product will ... drop", rev 15209978, 2026-05-12) is an
+     * anonymous, uncited edit and is not followed.
      */
     private fun ProtectedAccess.churnOne(job: CookJob.Churn) {
         val recipe = job.recipe
         if (recipe.input !in inv || player.cookingLvl < recipe.level) {
             return
         }
-        val leftover = recipe.leftover
-        if (leftover != null) {
-            if (invReplace(inv, recipe.input, 1, leftover).failure) return
-            invAddOrDrop(objRepo, recipe.product)
-        } else {
-            if (invReplace(inv, recipe.input, 1, recipe.product).failure) return
-        }
+        if (invReplace(inv, recipe.input, 1, recipe.product).failure) return
+        recipe.leftover?.let { invAddOrDrop(objRepo, it) }
         statAdvance(stats.cooking, recipe.xp * xpMods.get(player, stats.cooking))
         churnNext(job.copy(remaining = job.remaining - 1))
     }
