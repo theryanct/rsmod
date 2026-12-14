@@ -20,7 +20,8 @@ public class NpcQueueList {
      * While a queue entry's handler runs, its queue id ([holdId]), the map cycle ([holdCycle]) and
      * whether that entry was itself added this cycle ([holdAll]). An entry added meanwhile is held
      * for the rest of the cycle (see NpcQueueProcessor) if it is of that same queue (a self-requeue)
-     * or [holdAll] (a chain: an entry added this cycle adding another). -1 when no handler runs.
+     * or [holdAll] (a chain: an entry added this cycle adding another). [holdId] is -1 when no
+     * handler runs ([holdCycle] is then stale and unread).
      */
     public var holdId: Int = -1
     public var holdCycle: Int = -1
