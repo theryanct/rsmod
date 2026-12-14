@@ -165,8 +165,8 @@ internal object HerbloreData {
             Potion("Extended super antifire", "4dose2antidragon", "crushed_dragon_bones", "4dose4antidragon", 98, 180.0),
         )
 
-    /** Pestle and mortar on [source] grinds it into [product]. */
-    class Grind(val source: String, val product: String)
+    /** Pestle and mortar on [source] grinds it into [amount] [product] (lava scales: [lavaShardRolls]). */
+    class Grind(val source: String, val product: String, val amount: Int = 1)
 
     val grinds: List<Grind> =
         listOf(
@@ -178,7 +178,24 @@ internal object HerbloreData {
             Grind("fairytale2_gorak_claws", "fairytale2_ground_gorak_claws"), // Magic essence
             Grind("huntingbeast_sabreteeth", "huntingbeast_sabreteeth_dust"), // Hunter potion
             Grind("dragon_bones_superior", "crushed_dragon_bones"), // Super antifire
+            // Wiki "Crystal dust": a crystal shard grinds into 10 crystal dust, no xp (divine potions).
+            // Unsourced simplifications: no Song of the Elves gate (quest not built), and one shard
+            // per use (Wiki: the number entered is ground at once).
+            Grind("prif_crystal_shard", CRYSTAL_DUST, amount = 10),
+            // Wiki "Lava scale shard": 3-6 shards a scale, by three Herblore rolls ([lavaShardRolls]), no xp.
+            // Unsourced simplification: one scale per use (Wiki: auto-crushing at 0, 2, 3 ticks).
+            Grind(LAVA_SCALE, LAVA_SHARD),
         )
+
+    const val LAVA_SCALE = "lava_scale"
+
+    /**
+     * Wiki Module:Lava shard chart: a ground lava scale gives 3 shards plus one for each of three
+     * Herblore rolls (low/high out of 256) that hits; the Hard Wilderness Diary gives 50% more,
+     * rounded down (Wiki "Lava scale shard": 4, 6, 7 or 9).
+     */
+    val lavaShardRolls: List<Pair<Int, Int>> = listOf(101 to 301, 58 to 251, -14 to 254)
+    const val LAVA_SHARD_BASE = 3
 
     /**
      * Dose mixes (no make-x): [secondary] used on a potion of n doses ([from], 4 doses first)

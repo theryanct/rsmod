@@ -5,7 +5,9 @@ import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.constants
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
@@ -303,10 +305,23 @@ constructor(
     /* Grinding */
 
     private fun ProtectedAccess.grind(grind: HerbloreData.Grind) {
+        val amount = if (grind.source == HerbloreData.LAVA_SCALE) lavaShards() else grind.amount
         invDel(inv, obj(grind.source))
-        invAdd(inv, obj(grind.product))
+        invAdd(inv, obj(grind.product), amount)
         anim(HerbloreSeqs.grind)
+        // Authored (not Wiki): no grind message is on the Wiki for these items.
         mes("You grind the ${objTypes[obj(grind.source)].name.lowercase()} to dust.")
+    }
+
+    /** Wiki "Lava scale shard" / Module:Lava shard chart: 3 + one per Herblore roll hit (3-6). */
+    private fun ProtectedAccess.lavaShards(): Int {
+        var shards = HerbloreData.LAVA_SHARD_BASE
+        for ((low, high) in HerbloreData.lavaShardRolls) {
+            if (statRandom(stats.herblore, low, high, invisibleBoost = 0)) shards++
+        }
+        // Hard Wilderness Diary: 50% more, rounded down (4, 6, 7 or 9).
+        if (diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Hard)) shards = shards * 3 / 2
+        return shards
     }
 
     /* Drinking */
