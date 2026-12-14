@@ -152,10 +152,15 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
     }
 
     /**
-     * Ali Morrisane's magic carpets (content/travel/desert MagicCarpets.kt, Wiki "Magic carpet"): the
-     * Shantay Pass hub to north Pollnivneach, and the south Pollnivneach hub to Sophanem and back
-     * (Sophanem needs Icthlarin's Little Helper, which the quest under test must have done). 200 coins;
-     * "Travel" opens the destination menu, whose options are the script's.
+     * Ali Morrisane's magic carpets, as the server implements them (content/travel/desert
+     * MagicCarpets.kt; Wiki "Magic carpet" and Transcript:Rug Merchant for the stops, the 200 coin
+     * fare and the destination options): the Shantay Pass hub to north Pollnivneach, and the south
+     * Pollnivneach hub to Sophanem and back (Sophanem needs Icthlarin's Little Helper, which the
+     * quest under test must have done). Nothing is hand-picked: the origin is the Rug Merchant's own
+     * world spawn (WorldNpcSpawns, the map), the landing is MagicCarpets' own (the walkable tile
+     * next to the destination merchant), and each leg's destination merchant tile is
+     * MagicCarpets.Station's, the script's constant for that spawn. "Travel" opens the destination
+     * menu, whose options are the script's.
      */
     private fun carpetEdges(): List<TransportEdge> {
         val out = ArrayList<TransportEdge>()
@@ -292,7 +297,7 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
         val TO_ENTRANA = CoordGrid(2834, 3335, 0)
         val TO_PORT_SARIM_ENTRANA = CoordGrid(3048, 3234, 0)
 
-        /** Each Rug Merchant's map spawn (MagicCarpets.Station), the stations' menu options. */
+        /** Each Rug Merchant's map spawn as MagicCarpets.Station has it (Wiki "Magic carpet"), and the menu options. */
         private val SHANTAY = CoordGrid(3311, 3109, 0)
         private val POLLNIVNEACH_NORTH = CoordGrid(3350, 3002, 0)
         private val POLLNIVNEACH_SOUTH = CoordGrid(3348, 2942, 0)
