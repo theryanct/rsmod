@@ -128,7 +128,7 @@ class VorkathFightTest {
             settle(3)
             // Four tiles east, frozen there: outside the pools' random area (8 from his centre) yet
             // inside his attack range of 10, so a pool here is the "on the target" rule.
-            player.placeAt(player.coords.translate(POOL_FAR, 0))
+            player.placeAt(SPOT.translate(POOL_FAR, 0)) // absolute: he has already walked the player toward the boss (run 49291114625: x 6401, not 6404)
             player.freeze(FREEZE_TICKS)
             VorkathFight.arm(boss, acid = true)
             waitFor({ VorkathFight.acidTiles(boss).isNotEmpty() }, SPECIAL_TICKS) { "no acid pools; ${state(boss)}" }
