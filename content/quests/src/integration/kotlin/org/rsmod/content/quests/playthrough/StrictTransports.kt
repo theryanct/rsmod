@@ -147,8 +147,37 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
         for (name in ENTRANA_MONKS) for (s in spawns(name)) out += npcEdge(s, TO_ENTRANA, "Take-boat", emptyList(), 0, "Entrana boat")
         for (name in SARIM_MONKS) for (s in spawns(name)) out += npcEdge(s, TO_PORT_SARIM_ENTRANA, "Take-boat", emptyList(), 0, "Entrana return boat")
         out += charterEdges()
+        out += carpetEdges()
         return out
     }
+
+    /**
+     * Ali Morrisane's magic carpets (content/travel/desert MagicCarpets.kt, Wiki "Magic carpet"): the
+     * Shantay Pass hub to north Pollnivneach, and the south Pollnivneach hub to Sophanem and back
+     * (Sophanem needs Icthlarin's Little Helper, which the quest under test must have done). 200 coins;
+     * "Travel" opens the destination menu, whose options are the script's.
+     */
+    private fun carpetEdges(): List<TransportEdge> {
+        val out = ArrayList<TransportEdge>()
+        for (leg in CARPET_LEGS) {
+            val spawn =
+                WorldNpcSpawns.all.filter { it.npc == leg.seller }
+                    .minByOrNull { maxOf(kotlin.math.abs(it.coords.x - leg.from.x), kotlin.math.abs(it.coords.z - leg.from.z)) }
+                    ?.takeIf { maxOf(kotlin.math.abs(it.coords.x - leg.from.x), kotlin.math.abs(it.coords.z - leg.from.z)) <= CARPET_RADIUS }
+                    ?: continue
+            val dest = nearestWalkable(leg.to.translate(1, 0))
+            out += TransportEdge.Npc(spawn.coords, dest, spawn.npc, "Travel", listOf(leg.option), CARPET_FARE, CARPET_COST, leg.name)
+        }
+        return out
+    }
+
+    private class CarpetLeg(
+        val seller: String,
+        val from: CoordGrid,
+        val to: CoordGrid,
+        val option: String,
+        val name: String,
+    )
 
     private fun npcEdge(
         s: WorldNpcSpawns.Spawn,
@@ -262,5 +291,29 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
         val TO_PORT_SARIM_KARAMJA = CoordGrid(3029, 3217, 0)
         val TO_ENTRANA = CoordGrid(2834, 3335, 0)
         val TO_PORT_SARIM_ENTRANA = CoordGrid(3048, 3234, 0)
+
+        /** Each Rug Merchant's map spawn (MagicCarpets.Station), the stations' menu options. */
+        private val SHANTAY = CoordGrid(3311, 3109, 0)
+        private val POLLNIVNEACH_NORTH = CoordGrid(3350, 3002, 0)
+        private val POLLNIVNEACH_SOUTH = CoordGrid(3348, 2942, 0)
+        private val SOPHANEM = CoordGrid(3287, 2813, 0)
+        private val CARPET_LEGS =
+            listOf(
+                CarpetLeg(
+                    "magic_carpet_seller1", SHANTAY, POLLNIVNEACH_NORTH, "I want to travel to Pollnivneach.",
+                    "carpet Shantay Pass -> Pollnivneach",
+                ),
+                CarpetLeg(
+                    "magic_carpet_seller3", POLLNIVNEACH_SOUTH, SOPHANEM, "I want to travel to Sophanem.",
+                    "carpet Pollnivneach -> Sophanem",
+                ),
+                CarpetLeg(
+                    "magic_carpet_seller6", SOPHANEM, POLLNIVNEACH_SOUTH, "Pollnivneach will do.",
+                    "carpet Sophanem -> Pollnivneach",
+                ),
+            )
+        const val CARPET_RADIUS = 12
+        const val CARPET_FARE = 200
+        const val CARPET_COST = 60
     }
 }

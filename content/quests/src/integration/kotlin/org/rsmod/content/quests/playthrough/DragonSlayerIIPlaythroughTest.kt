@@ -34,6 +34,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
+import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.map.CoordGrid
@@ -707,7 +708,8 @@ class DragonSlayerIIPlaythroughTest {
 
     /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
     private fun PlaythroughBuilder.requirements() {
-        for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)) {
+        // Icthlarin's Little Helper: A Tail of Two Cats needs it, and the carpet to Sophanem checks it.
+        for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, ICTHLARINS_LITTLE_HELPER, TOTC)) {
             completeOtherQuest(quest)
         }
         // TODO(final): Otto's pyre lesson through Barbarian Training's own steps, not set.
