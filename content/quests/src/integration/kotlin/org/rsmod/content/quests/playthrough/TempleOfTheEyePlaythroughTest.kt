@@ -38,6 +38,9 @@ class TempleOfTheEyePlaythroughTest {
                 toPortal()
                 // Quick guide (Guardians of the Rift): through the portal; the tutorial plays
                 // as dialogue and Sedridor sends you home with the reward.
+                // A chat closed mid-sequence leaves the player in the temple (state 100): the way back is the
+                // temple exit (GuardiansOfTheRift leaveTemple: a teleport to the basement), then the portal again.
+                redoFirst { standAt(BASEMENT, teleport = true) }
                 locOp("tote_portal_to_gotr_child", "Enter", near = BASEMENT, radius = 12)
                 expectComplete()
                 expectCarrying("rcu_pouch_medium")
@@ -203,7 +206,9 @@ class TempleOfTheEyePlaythroughTest {
         // (TempleOfTheEye.talkPersten INCANTATION: the amulet is never taken back, see report.)
         talk("tote_persten_alkharid_parent", options = listOf("Yes."))
         expectState(TempleOfTheEye.TOWER)
-        expectNear(BASEMENT, 3)
+        // A chat closed before the teleport leaves the player in Al Kharid at TOWER: the way to the
+        // Wizards' Tower is then a walk (the next step's Sedridor is at the tower).
+        expectNear(BASEMENT, 3, plainOnly = true)
     }
 
     /** Quick guide (Help from Some Wizards) 2-6: Sedridor, Traiborn's riddle, the gate. */

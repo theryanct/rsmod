@@ -741,6 +741,15 @@ sealed class PlaythroughStep {
 
     class PinRandom(val values: List<Int>, override val desc: String = "pin random $values") : PlaythroughStep()
 
+    /**
+     * What a player does to get back to where the next step can be done again (leave a room a closed chat
+     * left them in): run, in the interruption sweep, before each redo of the next step. Nothing in the
+     * plain run. See [PlaythroughBuilder.redoFirst].
+     */
+    class RedoFirst(val steps: List<PlaythroughStep>) : PlaythroughStep() {
+        override val desc: String = "redo first: ${steps.joinToString { it.desc }}"
+    }
+
     /** Marks the next step as closed once in the interruption sweep, see [PlaythroughBuilder.interruptOnce]. */
     object InterruptOnce : PlaythroughStep() {
         override val desc: String = "interrupt the next step once"
@@ -820,8 +829,16 @@ sealed class PlaythroughStep {
             get() = "expect not carrying $obj"
     }
 
-    /** [walkable]: the player's tile must also be walkable in the real map's collision. */
-    class ExpectNear(val coords: CoordGrid, val radius: Int, val walkable: Boolean = false) :
+    /**
+     * [walkable]: the player's tile must also be walkable in the real map's collision. [plainOnly]: a
+     * teleport a closed chat skips (the player walks there instead), so only the plain run checks it.
+     */
+    class ExpectNear(
+        val coords: CoordGrid,
+        val radius: Int,
+        val walkable: Boolean = false,
+        val plainOnly: Boolean = false,
+    ) :
         PlaythroughStep() {
         override val desc: String
             get() = "expect within $radius of $coords" + if (walkable) " (walkable)" else ""
@@ -1389,6 +1406,17 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.InterruptOnce
     }
 
+    /**
+     * The steps a player takes before doing the next step again after a closed chat (the sweep only): e.g.
+     * leaving the room the chat's teleport had already moved them into. A step that has nothing to do
+     * there (the exit is not around) is skipped.
+     */
+    fun redoFirst(block: PlaythroughBuilder.() -> Unit) {
+        val inner = PlaythroughBuilder()
+        inner.block()
+        steps += PlaythroughStep.RedoFirst(inner.steps.toList())
+    }
+
     /** Queues [values] on the test RNG for the next rolls (a scramble or pick made mid-run). */
     fun pinRandom(vararg values: Int) {
         steps += PlaythroughStep.PinRandom(values.toList())
@@ -1461,8 +1489,8 @@ class PlaythroughBuilder {
      * Asserts the player stands within [radius] tiles of [coords] (a teleport landed); with
      * [walkable], on a tile the real map lets them walk on (not inside a wall or loc).
      */
-    fun expectNear(coords: CoordGrid, radius: Int = 3, walkable: Boolean = false) {
-        steps += PlaythroughStep.ExpectNear(coords, radius, walkable)
+    fun expectNear(coords: CoordGrid, radius: Int = 3, walkable: Boolean = false, plainOnly: Boolean = false) {
+        steps += PlaythroughStep.ExpectNear(coords, radius, walkable, plainOnly)
     }
 
     private companion object {

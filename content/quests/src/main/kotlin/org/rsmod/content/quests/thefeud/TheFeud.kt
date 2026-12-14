@@ -39,7 +39,6 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -438,10 +437,8 @@ constructor(
                                     }
                                 ),
                         )
-                    // The receipt is handed over in the chat: a closed chat keeps the hand-in.
-                    commitOnClose({ if (given) receiptGiven(THUG_RECEIPT) }) {
-                        talk(npc, "Talking to a Menaphite Thug (2)", hooks)
-                    }
+                    talk(npc, "Talking to a Menaphite Thug (2)", hooks)
+                    if (given) receiptGiven(THUG_RECEIPT)
                 }
             JOIN -> talk(npc, "Talking to a Menaphite Thug (3)")
             TRAITOR -> {
@@ -490,9 +487,8 @@ constructor(
                                     }
                                 ),
                         )
-                    commitOnClose({ if (given) receiptGiven(BANDIT_RECEIPT) }) {
-                        talk(npc, "Talking to a Bandit", hooks)
-                    }
+                    talk(npc, "Talking to a Bandit", hooks)
+                    if (given) receiptGiven(BANDIT_RECEIPT)
                 }
             JOIN -> talk(npc, "Talking to a Bandit (2)")
             TOUGH_DEAD -> talk(npc, "Talking to a Bandit (4)")
@@ -799,16 +795,9 @@ constructor(
             state == PICK1 -> {
                 val near = villagerNearby()
                 val speakers = mapOf("Villager" to FeudNpcs.villagers.first())
-                // The deal is made once the chat reaches the villager check ("That's it!"); a chat
-                // closed before that leaves the urchin unasked.
-                var agreed = false
-                val hooks =
-                    FeudHooks(
-                        conds = mapOf("If a villager isn't in distance:" to { agreed = true; !near })
-                    )
-                commitOnClose({ if (agreed && near) setFlag(DISTRACTED) }) {
-                    talk(npc, "Talking to a Street urchin (2)", hooks, speakers)
-                }
+                val hooks = FeudHooks(conds = mapOf("If a villager isn't in distance:" to { !near }))
+                talk(npc, "Talking to a Street urchin (2)", hooks, speakers)
+                if (near) setFlag(DISTRACTED)
             }
             state == PICK2 -> talk(npc, "After failing the distraction again")
             state in TOUGH_DEAD until COMPLETE -> talk(npc, "Talking to a Street urchin (4)")
@@ -1120,8 +1109,8 @@ constructor(
         when {
             state == POISON -> {
                 invDel(inv, FeudObjs.poison)
-                // The poison is in the drink once poured: a closed chat keeps the stage with it.
-                commitOnClose({ setStage(POISONED) }) { talk(null, "Using the Hag's poison on the table") }
+                talk(null, "Using the Hag's poison on the table")
+                setStage(POISONED)
             }
             state in POISONED until COMPLETE -> talk(null, "Using an item on the drink after poisoning it")
             else -> mes("Nothing interesting happens.")

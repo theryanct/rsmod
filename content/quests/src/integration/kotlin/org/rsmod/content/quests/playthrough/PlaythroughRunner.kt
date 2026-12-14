@@ -1556,7 +1556,8 @@ class PlaythroughRunner(
                 // A close before the move (a blindfold, a teleport at the end of the chat) is not the outcome.
                 is PlaythroughStep.ExpectNear -> {
                     val at = player.coords
-                    at.level == step.coords.level &&
+                    step.plainOnly ||
+                        at.level == step.coords.level &&
                         at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
                         at.z in step.coords.z - step.radius..step.coords.z + step.radius
                 }
@@ -1607,6 +1608,7 @@ class PlaythroughRunner(
         // offer re-made after a close): queue the same values for every redo.
         val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
         val once = playthrough.steps.getOrNull(stepIndex - 2) is PlaythroughStep.InterruptOnce
+        val redoFirst = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.RedoFirst)?.steps
         var pages = 0
         val spareLeft = HashMap(PlaythroughMode.spare)
         while (true) {
@@ -1617,6 +1619,17 @@ class PlaythroughRunner(
             lenientRedo = pages > 0
             redoMoved = pages > 0 && state() != first.state
             try {
+                if (pages > 0 && redoFirst != null) {
+                    for (prelude in redoFirst) {
+                        try {
+                            execute(prelude)
+                        } catch (e: RedoUnavailable) {
+                            log("step $stepIndex redo", "first step skipped (${e.message})")
+                        } catch (e: PlaythroughFailure) {
+                            log("step $stepIndex redo", "first step skipped (${e.message})")
+                        }
+                    }
+                }
                 execute(step)
             } catch (e: RedoUnavailable) {
                 closes += "step $stepIndex can't be done again (${e.message}); carrying on"
@@ -1900,6 +1913,7 @@ class PlaythroughRunner(
                 for (value in step.values) scope.random.then = value
             }
             is PlaythroughStep.InterruptOnce -> Unit
+            is PlaythroughStep.RedoFirst -> Unit
             is PlaythroughStep.PinTickerRandom -> {
                 scope.random.pinTicker(step.caller, *step.values.toIntArray())
             }
@@ -2124,6 +2138,7 @@ class PlaythroughRunner(
     }
 
     private fun expectNear(step: PlaythroughStep.ExpectNear) {
+        if (step.plainOnly && PlaythroughMode.interrupt) return
         val at = player.coords
         val near =
             at.level == step.coords.level &&

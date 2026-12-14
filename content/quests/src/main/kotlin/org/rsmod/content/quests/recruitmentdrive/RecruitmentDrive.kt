@@ -540,8 +540,7 @@ constructor(
             objRepo.add(obj, tile, ROOM_ITEM_TICKS, player)
         }
         val hooks = SimpleQuestHooks(actions = mapOf("(Sir Leye spawns.)" to { spawnLeye(player) }))
-        // Sir Leye is there once Kuam has spoken: a closed chat still leaves him in the room.
-        commitOnClose({ spawnLeye(player) }) { section(ENTER_KUAM, hooks) }
+        section(ENTER_KUAM, hooks)
     }
 
     /**

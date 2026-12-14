@@ -229,20 +229,17 @@ constructor(
                         options = mapOf("Yes." to { start = true }),
                         visibility = mapOf("Yes." to { eligible }),
                     )
-                // "Yes." starts the quest and hands the amulet over together: a closed chat keeps both.
-                commitOnClose({
-                    if (start && eligible && state == 0) {
-                        setState(AMULET)
-                        give(TeObjs.amulet)
-                    }
-                }) {
-                    runQuestSection(npc, dialogue, "Talking to Wizard Persten", hooks)
+                runQuestSection(npc, dialogue, "Talking to Wizard Persten", hooks)
+                if (start && eligible) {
+                    setState(AMULET)
+                    give(TeObjs.amulet)
                 }
             }
             state in AMULET until INCANTATION ->
                 runQuestSection(npc, dialogue, "Talking to Wizard Persten again", invHooks())
             state == INCANTATION -> {
                 var teleport = false
+                var handed = false
                 // She takes the amulet back (or, if it was lost, keeps the one she found).
                 val hooks =
                     invHooks(
@@ -251,21 +248,16 @@ constructor(
                             mapOf(
                                 "You give the amulet back to Persten." to {
                                     invDel(inv, TeObjs.amulet)
+                                    handed = true
                                     false
                                 }
                             ),
                     )
-                // Closed before "Yes.", the offer stays: her one-time teleport is only used up by taking it
-                // (the amulet is gone, she keeps the one she found), so the chat can be had again.
-                commitOnClose({
-                    if (teleport) {
-                        setState(TOWER)
-                        telejump(TOWER_BASEMENT)
-                    }
-                }) {
+                commitOnClose({ if (handed) setState(TOWER) }) {
                     runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
                 }
                 setState(TOWER)
+                if (teleport) telejump(TOWER_BASEMENT)
             }
             // The cache shows her through 60. Her one-time teleport isn't tracked, so not offered again.
             state == TOWER ->
@@ -290,12 +282,10 @@ constructor(
                     invDel(inv, TeObjs.tea)
                     val hooks = SimpleQuestHooks(options = mapOf("Yes." to { teleport = true }))
                     // The tea is handed over above: a closed chat still saves the state.
-                    commitOnClose({
-                        setState(ABYSS)
-                        if (teleport) telejump(ABYSS_ARRIVAL)
-                    }) {
+                    commitOnClose({ setState(ABYSS) }) {
                         runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the tea", hooks)
                     }
+                    if (teleport) telejump(ABYSS_ARRIVAL)
                 } else {
                     runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again", invHooks())
                 }
@@ -314,9 +304,8 @@ constructor(
                             ),
                         options = mapOf("Yes." to { teleport = true }),
                     )
-                commitOnClose({ if (teleport) telejump(ABYSS_ARRIVAL) }) {
-                    runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again after he drinks the tea", hooks)
-                }
+                runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak again after he drinks the tea", hooks)
+                if (teleport) telejump(ABYSS_ARRIVAL)
             }
             else -> runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the incantation")
         }
@@ -473,11 +462,10 @@ constructor(
         }
         var go = false
         val hooks = SimpleQuestHooks(options = mapOf("Let's do it." to { go = true }))
-        // "Let's do it." opens the portal: the cutscene that follows is exposition, a close keeps the state.
-        commitOnClose({ if (go && state == READY) setState(PORTAL) }) {
-            runQuestSection(npc, dialogue, "Talking to Sedridor or Persten", hooks, speakers)
-            if (go) runQuestSection(null, dialogue, "Incantation cutscene", speakers = speakers)
-        }
+        runQuestSection(npc, dialogue, "Talking to Sedridor or Persten", hooks, speakers)
+        if (!go) return
+        runQuestSection(null, dialogue, "Incantation cutscene", speakers = speakers)
+        setState(PORTAL)
     }
 
     /* The Temple of the Eye (the cutscenes and the GotR tutorial, as dialogue) */
@@ -492,20 +480,12 @@ constructor(
             return
         }
         telejump(TEMPLE)
-        // The cutscenes and the GotR tutorial are exposition: a chat closed part-way ends the quest the
-        // same way (back in the tower, rewards from the reward hook), it is not replayed from the start.
-        commitOnClose({
-            if (state < COMPLETE) {
-                telejump(TOWER_BASEMENT)
-                completeQuest(TEMPLE_OF_THE_EYE)
-            }
-        }) {
-            for (section in TEMPLE_SEQUENCE) {
-                runQuestSection(null, dialogue, section, speakers = speakers)
-            }
-            telejump(TOWER_BASEMENT)
-            runQuestSection(null, dialogue, "Sedridor cutscene", speakers = speakers)
+        for (section in TEMPLE_SEQUENCE) {
+            runQuestSection(null, dialogue, section, speakers = speakers)
         }
+        telejump(TOWER_BASEMENT)
+        runQuestSection(null, dialogue, "Sedridor cutscene", speakers = speakers)
+        completeQuest(TEMPLE_OF_THE_EYE) // Rewards come from the reward hook.
     }
 
     companion object {
