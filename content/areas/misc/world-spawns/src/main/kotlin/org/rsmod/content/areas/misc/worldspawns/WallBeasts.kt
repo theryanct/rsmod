@@ -6,9 +6,8 @@ import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
-import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
-import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
-import org.rsmod.api.player.hit.takeInstantHit
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.hit.takeStandardHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.random.GameRandom
@@ -50,7 +49,6 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val random: GameRandom,
     private val clock: MapClock,
-    private val hitProcessor: InstantPlayerHitProcessor,
 ) : PluginScript() {
     /** Hole tile -> the walkable tiles beside it (computed on first use, once the map is loaded). */
     private val fronts = HashMap<CoordGrid, List<CoordGrid>>()
@@ -92,13 +90,17 @@ constructor(
     private fun grab(npc: Npc, player: Player) {
         npc.facePlayer(player)
         player.mes("A giant hand appears and grabs your head.")
-        // Instant: a queued hit would wait out the stun's delay below and land after it.
-        player.takeInstantHit(HitType.Typeless, random.of(1, GRAB_MAX_HIT), hitProcessor, modifier = StandardPlayerHitModifier)
-        launcher.launch(player) {
-            spotanim(spotanims.stunned, height = 100)
-            mes("You have been stunned!")
-            delay(STUN_TICKS)
-        }
+        val damage = random.of(1, GRAB_MAX_HIT)
+        val stunned =
+            launcher.launch(player) {
+                // Applied now: a queued hit would wait out the stun's delay below and land after it.
+                takeStandardHit(HitType.Typeless, damage, source = npc)
+                spotanim(spotanims.stunned, height = 100)
+                mes("You have been stunned!")
+                delay(STUN_TICKS)
+            }
+        // A busy player (mid-script) can't be stunned: the hit still lands, queued, as before.
+        if (!stunned) player.queueHit(npc, 1, HitType.Typeless, damage)
     }
 
     private fun emerge(npc: Npc, player: Player) {

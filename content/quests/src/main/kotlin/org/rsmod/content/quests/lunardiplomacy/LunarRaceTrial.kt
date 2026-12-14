@@ -5,7 +5,7 @@ import jakarta.inject.Singleton
 import java.util.WeakHashMap
 import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
+import org.rsmod.api.player.hit.takeStandardHit
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onAiTimer
@@ -270,8 +270,8 @@ constructor(
         }
         anim(RaceSeqs.shock)
         spotanim(RaceSpotanims.shock)
-        // Instant: a queued hit waits out the delay below and lands after it.
-        takeInstantHit(HitType.Typeless, FAIL_DAMAGE, modifier = StandardPlayerHitModifier)
+        // Applied now: a queued hit waits out the delay below and lands after it.
+        takeStandardHit(HitType.Typeless, FAIL_DAMAGE)
         delay(JUMP_TICKS)
         race.fails++
         if (race.fails >= MAX_FAILS && race.won == null) {

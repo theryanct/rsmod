@@ -16,7 +16,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.isFeatureOn
-import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
+import org.rsmod.api.player.hit.takeStandardHit
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.thievingLvl
@@ -267,7 +267,7 @@ constructor(
         mes("You fail to pick the $name's pocket.")
         // Wiki: the stun damage lands with the stun. A queued hit can't run while this script's own
         // delay holds the player (queues wait for protected access), so it would land after the stun.
-        takeInstantHit(HitType.Typeless, pickpocket.damage, modifier = StandardPlayerHitModifier)
+        takeStandardHit(HitType.Typeless, pickpocket.damage, source = npc)
         spotanim(spotanims.stunned, height = 100)
         mes("You have been stunned!")
         delay(pickpocket.stunTicks)
