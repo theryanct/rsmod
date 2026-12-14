@@ -334,7 +334,7 @@ class VorkathFightTest {
     }
 
     private companion object {
-        val SPOT = CoordGrid(6400, 6400)
+        val SPOT = CoordGrid(6592, 6592)
         const val SLEEPING = "vorkath_sleeping"
         const val AWAKE = "vorkath"
         const val DS2_COMPLETE = 215
