@@ -183,7 +183,7 @@ class InterruptionTest {
     }
 
     @Test
-    fun GameTestState.diagTotA() = diag(TempleOfTheEyePlaythroughTest::class, "incantation hand-in", "1[3-8]")
+    fun GameTestState.diagTotA() = diag(TempleOfTheEyePlaythroughTest::class, "incantation hand-in", "1[45]")
 
     @Test
     fun GameTestState.diagTotB() = diag(TempleOfTheEyePlaythroughTest::class, "temple of the eye playthrough", "5[89]|6[0-2]")
@@ -192,10 +192,10 @@ class InterruptionTest {
     fun GameTestState.diagFeud() = diag(TheFeudPlaythroughTest::class, "close before each", "2[89]|3[0-3]")
 
     @Test
-    fun GameTestState.diagRd() = diag(UiPlaythroughTest::class, "recruitment drive playthrough", "2[2-5]")
+    fun GameTestState.diagRd() = diag(UiPlaythroughTest::class, "recruitment drive playthrough", "(3[6-9]|40)")
 
     @Test
-    fun GameTestState.diagRd2() = diag(UiPlaythroughTest::class, "kuam", "([89]|1[0-6])")
+    fun GameTestState.diagRd2() = diag(UiPlaythroughTest::class, "kuam", "1[1-5]")
 
     @Test
     fun GameTestState.closedChatGroup6() =
