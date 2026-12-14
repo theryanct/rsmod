@@ -449,7 +449,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.inspectRocks(rocks: BoundLocInfo) {
-        if (state != DEVICE_TOLD) return
+        if (state != DEVICE_TOLD) {
+            mes("Nothing interesting happens.") // wrong state: the default Inspect reply
+            return
+        }
         arriveDelay()
         rollDevice()
         val index = DEVICE_ROCKS.indexOf(rocks.coords) + 1
