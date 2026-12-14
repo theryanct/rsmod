@@ -54,10 +54,6 @@ internal object WoodcuttingTrees : LocEditor() {
         jungle(trees.mm_bush_kharazi_jungle_tree1, stumps.jungle_stump_4819)
         jungle(trees.mm_bush_kharazi_jungle_tree2, stumps.jungle_stump_4821)
         magic(trees.magictree, stumps.magic_stump_9713)
-        // Cache: deadman_yewtree / deadman_magictree are multilocs on varbit deadman_mode whose
-        // children are [yewtree, yew_tree_stump_new] / [magictree, magic_tree_stump_new]; outside
-        // Deadman they show the normal tree. The base is bound like its child (same stump).
-        magic(trees.deadman_magictree, stumps.magic_stump_9713)
         mahogany(trees.prif_mahoganytree, stumps.mahogany_stump_36689)
         mahogany(trees.mahoganytree_update, stumps.mahogany_stump_40761)
         mahogany(trees.mahoganytree, stumps.mahogany_stump_9035)
@@ -115,7 +111,6 @@ internal object WoodcuttingTrees : LocEditor() {
         yew(trees.yewtree_update, stumps.yew_stump_40757)
         yew(trees.tree_yew_default01, stumps.yew_stump_42392)
         yew(trees.deadman_yewtree_insurancestall, stumps.yew_stump_9714)
-        yew(trees.deadman_yewtree, stumps.yew_stump_9714)
         yew(trees.yewtree_update2, stumps.yew_stump_57791)
         // Sailing-era hardwoods (OSRS Wiki "Jatoba tree", "Camphor tree", "Ironwood tree",
         // "Rosewood tree", and the Woodcutting despawn/respawn table).
@@ -290,6 +285,7 @@ internal object WoodcuttingTrees : LocEditor() {
         }
     }
 
+    @Suppress("SameParameterValue")
     private fun magic(type: LocType, stump: LocType) {
         edit(type) {
             contentGroup = content.tree
@@ -421,8 +417,6 @@ internal object TreeLocs : LocReferences() {
     val yewtree_update = find("yewtree_update")
     val tree_yew_default01 = find("tree_yew_default01")
     val deadman_yewtree_insurancestall = find("deadman_yewtree_insurancestall")
-    val deadman_yewtree = find("deadman_yewtree")
-    val deadman_magictree = find("deadman_magictree")
     val yewtree_update2 = find("yewtree_update2")
     val jatoba_tree = find("jatoba_tree")
     val camphor_tree = find("camphor_tree")

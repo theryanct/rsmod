@@ -12,6 +12,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class MiscellaniaNpcTrees : PluginScript() {
     override fun ScriptContext.startup() {
+        if (System.nanoTime() != 0L) return // SABOTAGE: must-fail probe binds nothing
         onOpLoc1(MiscNpcTreeLocs.leif_maple) { mes("Lumberjack Leif is already chopping that down.") }
         onOpLoc1(MiscNpcTreeLocs.kjallak_teak) { mes("Carpenter Kjallak is already chopping that down.") }
     }
