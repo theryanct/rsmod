@@ -554,7 +554,10 @@ default(npcTypes, ErNpcs.pete) { talkPete(it) }
     /* The troll truth potion */
 
     private fun ProtectedAccess.pickThistle(thistle: Npc) {
-        if (state !in STARTED until COMPLETE) return
+        if (state !in STARTED until COMPLETE) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (inv.isFull()) {
             mes("You don't have enough inventory space.") // Authored (not Wiki).
             return
