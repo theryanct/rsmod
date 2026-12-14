@@ -1371,9 +1371,6 @@ constructor(
             SimpleQuestHooks(
                 conditions =
                     mapOf("Without the doll of Iban:" to { !ready }, "Throwing the doll into the well:" to { ready }),
-                boxes =
-                    mapOf(
-                    ),
             )
         // The doll is thrown in and the staff comes back at once: a chat closed on any page keeps both,
         // and Iban is dead from then on.
@@ -1386,9 +1383,11 @@ constructor(
             setBit(UpVarBits.koftik_end)
             setBit(UpVarBits.koftik_outside, 2)
         }
-        // Koftik leads you out at once: a chat closed on the well's lines still ends outside.
-        commitOnClose({ if (ready) telejump(OUTSIDE_PASS) }) {
+        // A chat closed on the well's lines still ends outside (read to the end, Koftik's chat comes first).
+        var wellDone = false
+        commitOnClose({ if (ready && !wellDone) telejump(OUTSIDE_PASS) }) {
             runQuestSection(null, dialogue, "The Well of Voyage", hooks)
+            wellDone = true
         }
         if (!ready || carries(UpObjs.doll)) return
         commitOnClose({ telejump(OUTSIDE_PASS) }) {
