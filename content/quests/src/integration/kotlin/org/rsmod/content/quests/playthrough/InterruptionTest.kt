@@ -233,6 +233,17 @@ class InterruptionTest {
             F2pPart2PlaythroughTest::class,
         )
 
+    @Test
+    fun GameTestState.closedChatGroup8() =
+        sweepAll(
+            DaddysHomePlaythroughTest::class,
+            DruidicRitualPlaythroughTest::class,
+            EnterTheAbyssPlaythroughTest::class,
+            ErnestTheChickenPlaythroughTest::class,
+            FairytaleIPlaythroughTest::class,
+            FightArenaPlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
