@@ -128,6 +128,38 @@ class PlayerQueueProcessorTest {
             check(state.runs[4] == 1) { "the weak entry it added did not run on the next tick" }
         }
 
+    /**
+     * A long (accelerate) queue that re-queues itself in the tick logout is requested: the re-queue
+     * is held, so it is not accelerated that tick, but logout waits for it (PlayerLogoutProcess
+     * holds while any non-discard queue is left) and it runs before the player logs out. Its
+     * effect (a reward, say) is not lost.
+     */
+    @Test
+    fun GameTestState.`a self-requeue in the tick logout is requested still runs before logout`() =
+        runInjectedGameTest(RequeueState::class, RequeueModule, LogoutRequeueScript::class) { state ->
+            player.longQueueAccelerate(queues.generic_queue8, 1)
+            var ticks = 0
+            while (!player.loggingOut && ticks < LOGOUT_TICKS) {
+                advance(ticks = 1)
+                ticks++
+            }
+            check(player.loggingOut) { "never logged out in $LOGOUT_TICKS ticks; runs ${state.runs[5]}" }
+            check(state.runs[5] == 2) { "the re-queued entry ran ${state.runs[5] - 1} time(s) before logout, not 1" }
+        }
+
+    private class LogoutRequeueScript @Inject constructor(private val state: RequeueState) : PluginScript() {
+        override fun ScriptContext.startup() {
+            onPlayerQueue(queues.generic_queue8) {
+                state.runs[5]++
+                if (state.runs[5] == 1) {
+                    // Re-queue for a long time: only logout's acceleration can run it soon.
+                    player.longQueueAccelerate(queues.generic_queue8, 100)
+                    player.pendingLogout = true
+                }
+            }
+        }
+    }
+
     private class SoftRequeueScript @Inject constructor(private val state: RequeueState) : PluginScript() {
         override fun ScriptContext.startup() {
             onPlayerSoftQueue(queues.generic_queue1) {
@@ -169,7 +201,7 @@ class PlayerQueueProcessorTest {
     }
 
     private class RequeueState {
-        val runs = IntArray(5)
+        val runs = IntArray(6)
         /** The most runs any one handler had in a single tick. */
         var maxInTick = 0
         private val tick = IntArray(3) { -1 }
@@ -190,6 +222,7 @@ class PlayerQueueProcessorTest {
     private companion object {
         /** Runs of one handler in one tick past which a test stops re-queuing (hang guard). */
         const val SPIN_GUARD = 10
+        const val LOGOUT_TICKS = 10
 
         private val man =
             npcTypeFactory.create {
