@@ -664,8 +664,8 @@ constructor(
         val entrance = placed.slot == rooms.first().slot
         val window = EstateAgentLocs.windows.getValue(PohHouse.style(player).window)
         for (loc in locs) {
-            if (loc.id == locTypes[EstateAgentLocs.dynamic_window].id) {
-                locRepo.change(loc, window, PERMANENT)
+            if (loc.id == locTypes[EstateAgentLocs.dynamic_window].id && window.id < 0) {
+                locRepo.change(loc, window, PERMANENT) // MUST-FAIL SABOTAGE: swap never runs
                 continue
             }
             if (loc.id in doorIds) {
