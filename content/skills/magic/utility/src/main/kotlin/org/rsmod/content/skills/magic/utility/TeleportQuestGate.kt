@@ -24,9 +24,6 @@ public object TeleportQuestGate {
             MagicUtilitySpells.trollheim_teleport.id to Gate("Eadgar's Ruse", { it.vars[TeleportQuestVarps.eadgars_ruse] }, 110),
             MagicUtilitySpells.ardougne_teleport.id to Gate("Plague City", { it.vars[TeleportQuestVarps.plague_city] }, 30),
             MagicUtilitySpells.watchtower_teleport.id to Gate("Watchtower", { it.vars[TeleportQuestVarps.watchtower] }, 14),
-            // Client of Kourend's complete state (ClientOfKourend.COMPLETE, the cache db end state 7).
-            MagicUtilitySpells.kourend_castle_teleport.id to
-                Gate("Client of Kourend", { it.vars[TeleportQuestVarBits.client_of_kourend] }, CLIENT_OF_KOUREND_COMPLETE),
             // Wiki: the standard-book Ape Atoll Teleport is Recipe for Disaster's (Freeing King
             // Awowogei), not Monkey Madness I's. RFD isn't built: locked until it is.
             // TODO(RFD): unlocks once the RFD Awowogei subquest is built and sets hundred_ilm_quest.
