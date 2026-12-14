@@ -90,6 +90,9 @@ internal class Fight {
     var phase = Phase.None
     var spawn: Npc? = null
     val acid = HashSet<CoordGrid>()
+    /** Test hook ([VorkathFight.armBomb]): his next ready attack is the dragonfire bomb. */
+    var bombNext = false
+    var bombs = 0
 }
 
 /**
@@ -113,6 +116,14 @@ public object VorkathFight {
         fight.attacks = ATTACKS_PER_SPECIAL
         fight.next = if (acid) 1 else 0
     }
+
+    /** Makes his next ready attack the dragonfire bomb. */
+    public fun armBomb(boss: Npc) {
+        fights[boss]?.bombNext = true
+    }
+
+    /** Bombs he has fired this fight. */
+    public fun bombs(boss: Npc): Int = fights[boss]?.bombs ?: 0
 
     /** Wiki: a special after every six standard attacks. */
     internal const val ATTACKS_PER_SPECIAL: Int = 6
@@ -259,6 +270,10 @@ constructor(
         val fight = fights[npc] ?: return null
         if (fight.phase != Phase.None) return wait
         val ready = npc.actionDelay <= clock.cycle
+        if (ready && fight.bombNext) {
+            fight.bombNext = false
+            return bomb
+        }
         if (ready && fight.attacks >= ATTACKS_PER_SPECIAL) {
             return NpcAttackChoice.Special(ATTACK_SPEED) { boss, player ->
                 val f = fights[boss] ?: return@Special
@@ -284,6 +299,7 @@ constructor(
     private fun fireBomb(boss: Npc, target: Player) {
         val fight = fights[boss] ?: return
         fight.attacks++
+        fight.bombs++
         boss.anim(VorkathSeqs.ranged)
         val tile = target.coords
         worldRepo.projAnim(boss, tile, VorkathSpots.bomb_travel, projanims.magic_spell)
