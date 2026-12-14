@@ -122,7 +122,8 @@ class ReportBoothTest {
             },
             timeoutTicks = 4,
         )
-        val pieces = messages.filter { it.startsWith("Reply to report 1:") || it.startsWith("word") }
+        val pieces =
+            messages.filter { it.startsWith("Reply to report 1:") || it.startsWith("word") }
         assertTrue(pieces.size > 1) { "one message: $pieces" }
         assertTrue(pieces.all { it.length <= ReportStore.MAX_MESSAGE }) { "too long: $pieces" }
         val text = pieces.joinToString(" ").removePrefix("Reply to report 1: ")

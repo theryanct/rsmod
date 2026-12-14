@@ -170,12 +170,29 @@ class ReportStoreTest {
     fun `a reply is not recorded when the delivered file cannot be written`() {
         val store = ReportStore(dir)
         store.file("bob", "0,0,0", "", "", "mine")
+        val delivered = dir.resolve(ReportStore.DELIVERED)
+        Files.writeString(delivered, ReportStore.DELIVERED_HEADER + "\n")
         outbox("1\tlater\n")
-        // A directory where the delivered file should be: the write fails, so nothing is shown.
-        Files.createDirectory(dir.resolve(ReportStore.DELIVERED))
+        // A read-only delivered file: the read works, the append fails, so nothing is shown and
+        // nothing is recorded.
+        assertTrue(delivered.toFile().setWritable(false))
+        assertFalse(Files.isWritable(delivered)) { "delivered.tsv still writable (run as root?)" }
         assertEquals(emptyList<String>(), store.takeReplies("bob"))
-        Files.delete(dir.resolve(ReportStore.DELIVERED))
+        assertTrue(delivered.toFile().setWritable(true))
+        assertEquals(listOf(ReportStore.DELIVERED_HEADER), lines(ReportStore.DELIVERED))
         assertEquals(listOf("Reply to report 1: later"), store.takeReplies("bob"))
+    }
+
+    @Test
+    fun `an outbox id with leading zeros answers that report`() {
+        val store = ReportStore(dir)
+        store.file("bob", "0,0,0", "", "", "mine")
+        outbox("001\tpadded\n")
+        assertEquals(listOf("Reply to report 1: padded"), store.takeReplies("bob"))
+        // Recorded under its plain id: the same reply as "1" is not shown again.
+        assertEquals(listOf("1\tpadded"), lines(ReportStore.DELIVERED).drop(1))
+        outbox("001\tpadded\n1\tpadded\n")
+        assertEquals(emptyList<String>(), store.takeReplies("bob"))
     }
 
     private fun outbox(text: String) {

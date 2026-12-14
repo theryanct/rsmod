@@ -34,6 +34,8 @@ import java.time.temporal.ChronoUnit
  * Rows are tab-separated and one line each, so report text has tabs, newlines and other control
  * characters replaced by spaces ([sanitize]). A file error is logged, never thrown: a report then
  * is not filed and replies wait for the next read, but logins and booth use go on.
+ *
+ * Not thread-safe: only the game thread calls it.
  */
 class ReportStore(private val dir: Path) {
     private val logger = InlineLogger()
@@ -74,17 +76,19 @@ class ReportStore(private val dir: Path) {
             val outbox = completeRows(dir.resolve(OUTBOX))
             if (outbox.isEmpty()) return@guarded emptyList()
             val mine = completeRows(dir.resolve(INBOX)).filter { it.size > 2 && it[2] == player }
-            val ids = mine.mapTo(HashSet()) { it[0] }
+            // Ids compare as numbers, so an outbox "007" answers report 7.
+            val ids = mine.mapNotNullTo(HashSet()) { canonical(it[0]) }
             val delivered =
                 completeRows(dir.resolve(DELIVERED)).mapTo(HashSet()) {
-                    key(it[0], it.getOrElse(1) { "" })
+                    key(canonical(it[0]) ?: it[0], it.getOrElse(1) { "" })
                 }
             val fresh = ArrayList<List<String>>()
             for (row in outbox) {
                 if (row.size < 2) continue
-                val id = row[0].trim()
-                if (id.toIntOrNull() == null) {
-                    if (loggedBadRows.add(id)) logger.warn { "Report booth: outbox id '$id'?" }
+                val id = canonical(row[0])
+                if (id == null) {
+                    val raw = row[0].trim()
+                    if (loggedBadRows.add(raw)) logger.warn { "Report booth: outbox id '$raw'?" }
                     continue
                 }
                 val reply = oneLine(row.drop(1).joinToString(" "))
@@ -170,6 +174,9 @@ class ReportStore(private val dir: Path) {
     }
 
     private fun key(id: String, reply: String) = "$id\t$reply"
+
+    /** [id] as a plain number ("007" is "7"), or null when it is not one. */
+    private fun canonical(id: String): String? = id.trim().toIntOrNull()?.toString()
 
     companion object {
         const val INBOX = "inbox.tsv"
