@@ -32,6 +32,8 @@ import org.rsmod.api.spells.runes.subs.RuneSubstituteRepository
 import org.rsmod.api.spells.runes.subs.RuneSubstituteScript
 import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneRepository
 import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneScript
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -111,7 +113,7 @@ class CrumbleUndeadTest {
         runSpellTest { deps ->
             val crumble = crumbleButton()
             prepare()
-            val goblin = spawn(npcType("goblin"))
+            val cow = spawn(npcType("cow"))
             var hits = 0
             eventBus.subscribeUnbound(SpellHitEvent::class.java) {
                 if (spell.id == objs.spell_crumble_undead.id) hits++
@@ -119,7 +121,7 @@ class CrumbleUndeadTest {
             val xpBefore = player.statMap.getXP(stats.magic)
             val runesBefore = runeCounts()
 
-            cast(deps, crumble, goblin)
+            cast(deps, crumble, cow)
             val seen = ArrayList<String>()
             for (tick in 1..CAST_WINDOW) {
                 seen += messages()
@@ -141,6 +143,8 @@ class CrumbleUndeadTest {
     private fun GameTestScope.prepare() {
         allocZoneCollision(OPEN_FROM)
         player.clearInv()
+        // Runes are free by default (Feature.InfiniteRunes); this test pins their use.
+        player.setFeature(Feature.InfiniteRunes, false)
         for (stat in listOf(stats.magic, stats.hitpoints)) {
             player.setBaseLevel(stat, 99)
             player.setCurrentLevel(stat, 99)
