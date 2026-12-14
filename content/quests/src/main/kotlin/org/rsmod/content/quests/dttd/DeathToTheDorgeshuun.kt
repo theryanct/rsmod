@@ -757,10 +757,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.pickTrapdoor() {
-        if (player.questState(DTTD) < TOLD_MARK) {
-            mes("Nothing interesting happens.") // wrong state: the default reply
-            return
-        }
+        if (player.questState(DTTD) < TOLD_MARK) return
         if (player.thievingLvl < THIEVING_LEVEL) {
             runQuestSection(zanik(player), dialogue, "Trying to pick the lock without 23 Thieving", speakers = zanikHamSpeaker)
             return

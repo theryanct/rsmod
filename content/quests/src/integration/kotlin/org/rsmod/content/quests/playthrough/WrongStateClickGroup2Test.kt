@@ -6,10 +6,6 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.deathplateau.DeathPlateau
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
-import org.rsmod.content.quests.dreammentor.DreamMentor
-import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
-import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun
-import org.rsmod.content.quests.dttd.DeathToTheDorgeshuun.Companion.DTTD
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.map.CoordGrid
@@ -29,24 +25,6 @@ class WrongStateClickGroup2Test {
                 useOnLoc("death_cannonball_red", "death_stone_mechanism_side", near = CoordGrid(2894, 3563, 0), radius = 0)
                 expectMessage(NOTHING)
                 expectCarrying("death_cannonball_red")
-            }
-        )
-
-    @Test
-    fun GameTestState.`dream mentor inspecting cyrisus too early says nothing happens`() =
-        runPlaythrough(
-            playthrough(DREAM_MENTOR, DreamMentor::class) {
-                npcOp("dream_cyrisus", "Inspect", at = CoordGrid(2346, 10360, 2), expectDialogue = false)
-                expectMessage(NOTHING)
-            }
-        )
-
-    @Test
-    fun GameTestState.`dttd picking the storeroom lock too early says nothing happens`() =
-        runPlaythrough(
-            playthrough(DTTD, DeathToTheDorgeshuun::class) {
-                locOp("dttd_ham_trapdoor_closed", "Pick-lock", near = CoordGrid(3166, 9622, 0))
-                expectMessage(NOTHING)
             }
         )
 

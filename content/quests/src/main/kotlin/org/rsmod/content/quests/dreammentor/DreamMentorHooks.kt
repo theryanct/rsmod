@@ -218,10 +218,7 @@ constructor(
 
     /** Wiki: "The following screen will show you the man's stats." (Inspect; also on starting.) */
     private fun ProtectedAccess.inspect() {
-        if (player.questState(quest) < STARTED) {
-            mes("Nothing interesting happens.") // wrong state: the default reply
-            return
-        }
+        if (player.questState(quest) < STARTED) return
         ifOpenMainModal(DreamInterfaces.cyrisus)
     }
 
