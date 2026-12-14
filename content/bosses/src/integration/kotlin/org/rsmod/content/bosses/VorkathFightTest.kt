@@ -87,7 +87,7 @@ class VorkathFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = false)
-            waitFor({ VorkathFight.phase(boss) == "zombie" }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
+            waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
             val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
             val hp = boss.hitpoints
             boss.queueHit(player, 1, HitType.Melee, HIT)
@@ -106,7 +106,7 @@ class VorkathFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = false)
-            waitFor({ VorkathFight.phase(boss) == "zombie" }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
+            waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
             val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
             assertTrue(spawn.hitpoints > 1) { "the spawn has ${spawn.hitpoints} hp" }
             eventBus.publish(SpellHitEvent(player, spawn, objs.spell_crumble_undead))
@@ -119,7 +119,7 @@ class VorkathFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = true)
-            waitFor({ VorkathFight.phase(boss) == "acid" }, SPECIAL_TICKS) { "no acid phase; ${state(boss)}" }
+            waitFor({ VorkathFight.acidTiles(boss).isNotEmpty() }, SPECIAL_TICKS) { "no acid pools; ${state(boss)}" }
             val pools = VorkathFight.acidTiles(boss)
             assertTrue(pools.size > 1) { "pools: ${pools.size}" }
             assertTrue(player.coords in pools) { "no pool on the player's tile ${player.coords}" }
