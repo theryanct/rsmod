@@ -135,14 +135,17 @@ class BossSpecQueuedHitsTest {
                 awaitFired(boss, "brutus:slam")
             }
             check(boss.mode == NpcMode.None) { "not held during the slam telegraph; mode ${boss.mode}" }
+            // The slam repeats its telegraph (`repeats = [3, 3]`): he is held for all of them.
+            val repeats = (slam.params["repeats"] as List<*>).maxOf { (it as Number).toInt() }
+            val held = slam.telegraphTicks * repeats
             // Nobody hits him during the special: only the engine can put him back on his target.
             var ticks = 0
-            while (boss.mode == NpcMode.None && ticks <= slam.telegraphTicks + 1) {
+            while (boss.mode == NpcMode.None && ticks <= held + 1) {
                 advance(ticks = 1)
                 ticks++
             }
             assertTrue(boss.mode == NpcMode.OpPlayer2) {
-                "after the slam (telegraph ${slam.telegraphTicks}) his mode is ${boss.mode} after $ticks tick(s), " +
+                "after the slam (held $held ticks) his mode is ${boss.mode} after $ticks tick(s), " +
                     "not back on his target"
             }
         }
