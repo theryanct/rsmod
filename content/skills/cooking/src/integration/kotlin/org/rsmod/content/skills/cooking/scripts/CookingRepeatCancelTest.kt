@@ -73,7 +73,10 @@ class CookingRepeatCancelTest {
 
     /** Uses 5 raw shrimps on a range and picks "cook 5" in the skillmulti. */
     private fun GameTestScope.startCooking(deps: Deps): UnpackedObjType {
-        val type = findLocTypes { it.name.equals("Range", ignoreCase = true) }.first()
+        // Not the Lumbridge Castle range: it is gated behind Cook's Assistant.
+        val type =
+            findLocTypes { it.name.equals("Range", ignoreCase = true) && it.internalName != "cooksquestrange" }
+                .first()
         val range = placeMapLoc(SQUARE, type)
         player.teleport(range.coords.translateX(-1))
         val raw = firstObjType { it.internalName == "raw_shrimp" }
