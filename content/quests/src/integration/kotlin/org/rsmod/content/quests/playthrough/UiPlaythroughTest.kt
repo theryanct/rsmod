@@ -77,6 +77,7 @@ class UiPlaythroughTest {
                 )
                 expectVarbit("rd_room7_complete", 1)
                 // Next room: Sir Kuam (3rd of the five unsolved).
+                clearPins()
                 pinRandom(2)
                 locOp("rd_room7_exitdoor", "Open", near = HYNN_ARRIVAL, radius = 16, expectDialogue = true)
                 expectNpc("rd_combat_npc_room_3", near = LEYE)
