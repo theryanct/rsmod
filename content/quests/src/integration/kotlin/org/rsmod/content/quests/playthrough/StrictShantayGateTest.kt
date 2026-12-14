@@ -27,6 +27,9 @@ class StrictShantayGateTest {
         assertTrue(south.isNotEmpty(), "no southbound Shantay gate edge was derived")
         for (edge in south) {
             assertEquals(ShantayNames.PASS, edge.requires)
+            val north = gateEdges().filter { it.requires == null }
+            assertTrue(north.any { it.origin == edge.dest && it.dest == edge.origin && it.op == edge.op }, "${edge.desc} is not a northbound row reversed")
+            assertTrue(edge.dest.z < edge.origin.z, "${edge.desc} does not go south")
             assertFalse(edge.usableWith(emptySet()), "${edge.desc} planned without a pass")
             assertFalse(edge.usableWith(setOf("coins")), "${edge.desc} planned without a pass")
             assertTrue(edge.usableWith(setOf(ShantayNames.PASS)), "${edge.desc} refused with a pass")
