@@ -97,6 +97,24 @@ internal object Divine {
             if (player.vars[varbit] != 0) VarPlayerIntMapSetter.set(player, varbit, 0)
         }
     }
+
+    /**
+     * Ends every divine effect: the holds, the timer varbits and the tick. Boosted stats are left
+     * as they are (a death restores them itself).
+     *
+     * On death: Wiki "Update:Misc Galore & Yama Tweaks" (11 June 2025), "Prayer Regeneration
+     * Potions now reset in the same way that Divine Potions and the Saturated Heart do", on death
+     * or in minigames that reset stats.
+     *
+     * On logout. // Authored (not Wiki): the Wiki doesn't say whether the effect survives a logout,
+     * and the holds aren't saved (no save-format change), so the hold and its varbit end together
+     * rather than a stale hold coming back on the next divine drink.
+     */
+    fun clear(player: Player) {
+        holds.remove(player.uid.packed)
+        clearTimers(player)
+        player.clearSoftTimer(PotionTimers.divine)
+    }
 }
 
 /**
@@ -133,6 +151,17 @@ internal object PrayerRegen {
         if (player.vars[PrayerRegenVarBits.timer] != 0) {
             VarPlayerIntMapSetter.set(player, PrayerRegenVarBits.timer, 0)
         }
+    }
+
+    /**
+     * Ends the effect: the varbit and the restore tick. On death, Wiki "Prayer regeneration potion"
+     * changes (11 June 2025): "Prayer regeneration potions now reset on death or when a player
+     * engages in minigames that reset their stats." On logout, as [Divine.clear] // Authored (not
+     * Wiki): unsourced, and the timer isn't saved.
+     */
+    fun clear(player: Player) {
+        clearTimer(player)
+        player.clearSoftTimer(PotionTimers.prayer_regen)
     }
 }
 

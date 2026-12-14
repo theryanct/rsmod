@@ -7,6 +7,7 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.poison.curePoison
@@ -27,6 +28,7 @@ import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -57,6 +59,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val playerDeath: PlayerDeath,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -107,6 +110,16 @@ constructor(
         onPlayerLogin {
             Divine.clearTimers(player)
             PrayerRegen.clearTimer(player)
+        }
+        // Both effects end on death (Wiki, see Divine.clear / PrayerRegen.clear) and, authored,
+        // at logout: the in-memory holds and their timer varbits end together.
+        playerDeath.registerReset { player ->
+            Divine.clear(player)
+            PrayerRegen.clear(player)
+        }
+        onPlayerLogout {
+            Divine.clear(player)
+            PrayerRegen.clear(player)
         }
         val pestle = obj(HerbloreData.PESTLE)
         for (grind in HerbloreData.grinds) {
