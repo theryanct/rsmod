@@ -73,6 +73,8 @@ class LecternRepeatCancelTest {
             assertNotEquals(start, player.coords, "the walk click was dropped")
             assertEquals(blocks, player.count(block), "the lectern kept taking blocks after the walk")
             assertEquals(made, player.count(tablet), "the lectern kept making tablets after the walk")
+            // The block goes after the wait: the tablet stopped mid-wait cost nothing.
+            assertEquals(BLOCKS, player.count(block) + player.count(tablet), "a block was lost to the stopped tablet")
         }
 
     private object SpellModule : AbstractModule() {
