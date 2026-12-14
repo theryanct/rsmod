@@ -105,6 +105,9 @@ constructor(
         val damage = manager.rollMeleeDamage(player, target, attack)
         manager.playWeaponFx(player, attack)
         // Xp follows the queued hit, after the target's hit modifiers (protection prayers).
+        // Authored: no Wiki page states PvP xp under a protection prayer; this follows "Combat"
+        // (xp "from dealing damage") and "Protect from Melee" ("40% of melee damage by other
+        // players" is resisted).
         val hit = manager.queueMeleeHit(player, target, damage)
         manager.giveCombatXp(player, target, attack, hit.damage)
         manager.continueCombat(player, target)
@@ -234,6 +237,7 @@ constructor(
         val damage = manager.rollRangedDamage(player, target, attack)
 
         val hitAmmoObj = if (usingThrown) null else quiverType
+        // Xp follows the queued hit, after protection prayers (Authored: see the melee note).
         val hit =
             manager.queueRangedHit(player, target, hitAmmoObj, damage, clientDelay, serverDelay)
         manager.giveCombatXp(player, target, attack, hit.damage)
