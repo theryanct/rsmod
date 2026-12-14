@@ -119,7 +119,7 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
                     if (style.label == "Fancy stone" && npc.coords.chebyshevDistance(VARROCK_AGENT) <= AGENT_RANGE) {
                         diaries.complete(player, DiaryTask.VarrockFancyStone)
                     }
-                    chatNpc(neutral, "Your house has been redecorated.") // Authored (not Wiki).
+                    chatNpc(neutral, "Your house has been redecorated.") // Wiki Transcript:Alwyn (house style purchase).
                     // Kandarin Hard: "Have the Seers' estate agent decorate your house with Fancy
                     // Stone." (the Seers' agent at 2735,3500, Quest Helper KandarinHard).
                     val c = npc.coords
