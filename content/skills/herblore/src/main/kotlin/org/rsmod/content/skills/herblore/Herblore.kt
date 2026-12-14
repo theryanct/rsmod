@@ -352,7 +352,8 @@ constructor(
         val pestle = obj(HerbloreData.PESTLE)
         var wait = 0
         while (true) {
-            if (wait > 0) delay(wait)
+            // weakDelay: a walk click (or any new op) stops the crushing, as other make-X loops.
+            if (wait > 0) weakDelay(wait)
             if (invTotal(inv, obj(grind.source)) <= 0 || !player.hasTool(pestle)) return
             grindOne(grind, 1, lavaShards())
             wait = if (wait == 0) 2 else 3
