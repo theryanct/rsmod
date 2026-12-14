@@ -10317,6 +10317,7 @@ always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
 table	8060,8061	# Vorkath / Post-quest
+rolls	2
 always	22124	2	2	0	# dragon_bones_superior
 always	1751	2	2	0	# dragonhide_blue
 main	1303	2	3	0	1	30	# rune_longsword
