@@ -187,7 +187,17 @@ class InterruptionTest {
                                 10,
                                 "Wiki Transcript:Ratcatchers, Hooknosed Jack: \"They love a bit of cheese, so pour some poison on that and then leave it in the rat holes.\"",
                             ),
-                        )
+                        ),
+                    TaiBwoWannaiTrioPlaythroughTest::class to
+                        listOf(
+                            // Tamayu: the corpse goes at its box, the skin and bones at the next; the redo is a
+                            // fresh kill of any monkey (a short trip, no puzzle).
+                            SpareItem(
+                                "tbwt_monkey_corpse",
+                                4,
+                                "Wiki Transcript:Tai Bwo Wannai Trio, Tamayu: the box \"You hand over the monkey corpse to Tamayu.\"",
+                            )
+                        ),
                 ),
         )
 

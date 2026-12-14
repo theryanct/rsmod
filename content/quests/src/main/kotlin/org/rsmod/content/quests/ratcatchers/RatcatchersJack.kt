@@ -154,9 +154,8 @@ constructor(
                 }
             }
             RATS_POISONED -> {
-                commitOnClose({ if (state == RATS_POISONED) setState(POX_SICK) }) {
-                    runQuestSection(npc, dialogue, "After poisoning the rat holes")
-                }
+                runQuestSection(npc, dialogue, "After poisoning the rat holes")
+                if (state == RATS_POISONED) setState(POX_SICK)
             }
             POX_SICK,
             APOTHECARY_TOLD,
