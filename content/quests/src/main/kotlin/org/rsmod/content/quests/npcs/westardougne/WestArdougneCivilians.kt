@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.plaguecity
+package org.rsmod.content.quests.npcs.westardougne
 
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
@@ -28,7 +28,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Runes." Wiki "Civilian": adult, overgrown, wily, hell and lazy cats sell; "they will not
  *   accept kittens or the Witch's cat" (no handler: the server's default reply).
  *
- * Authored (not Wiki): wantcat1-3 are the transcript's Civilian 1-3 in id order; "with them" is
+ * Not bound: wantcat3 (the transcript's Civilian 3) has no world spawn here (the spawn data lists
+ * only wantcat1 / wantcat2), so its opener waits for a spawn.
+ *
+ * Authored (not Wiki): wantcat1-2 are the transcript's Civilian 1-2 in id order; "with them" is
  * the inventory (a following cat isn't counted); a kitten counts as no cat in Talk-to; with both
  * an adult cat and the Witch's cat the sale talk comes first; the Ardougne cloak is not checked
  * (the Wiki reward names only the diary); the chat-head expressions.
@@ -41,7 +44,6 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
         with(QuestTalk) {
             default(npcTypes, CivilianNpcs.civilian1) { talk(it, opener = 1) }
             default(npcTypes, CivilianNpcs.civilian2) { talk(it, opener = 2) }
-            default(npcTypes, CivilianNpcs.civilian3) { talk(it, opener = 3) }
         }
         for (npc in CivilianNpcs.all) {
             for (cat in CivilianObjs.adultCats) onOpNpcU(npc, cat) { sell(it.npc, cat, it.invSlot) }
@@ -69,19 +71,13 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
                         "Oh, It's those mice! They're everywhere! What I really need is a cat. But they're hard to come by nowadays.",
                     )
                 }
-                2 -> {
+                else -> {
                     chatPlayer(neutral, "Hi there.")
                     chatNpc(neutral, "Good day to you traveller.")
                     chatPlayer(quiz, "What are you up to?")
                     chatNpc(sad, "Chasing mice as usual! It's all I seem to do nowadays.")
                     chatPlayer(quiz, "You must waste a lot of time?")
                     chatNpc(sad, "Yes, but what can you do? It's not like there's many cats around here!")
-                }
-                else -> {
-                    chatPlayer(neutral, "Hello there.")
-                    chatNpc(neutral, "I'm a bit busy to talk right now, sorry.")
-                    chatPlayer(quiz, "Why? What are you doing?")
-                    chatNpc(sad, "Trying to kill these mice! What I really need is a cat!")
                 }
             }
             when {
@@ -155,8 +151,7 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
 internal object CivilianNpcs : NpcReferences() {
     val civilian1 = find("wantcat1")
     val civilian2 = find("wantcat2")
-    val civilian3 = find("wantcat3")
-    val all: List<NpcType> get() = listOf(civilian1, civilian2, civilian3)
+    val all: List<NpcType> get() = listOf(civilian1, civilian2)
 }
 
 internal object CivilianObjs : ObjReferences() {

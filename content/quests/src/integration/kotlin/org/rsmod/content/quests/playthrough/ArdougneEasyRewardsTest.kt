@@ -8,7 +8,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
-import org.rsmod.content.quests.plaguecity.WestArdougneCivilians
+import org.rsmod.content.quests.npcs.westardougne.WestArdougneCivilians
 import org.rsmod.content.quests.toweroflife.CreatureCreation
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.map.CoordGrid
