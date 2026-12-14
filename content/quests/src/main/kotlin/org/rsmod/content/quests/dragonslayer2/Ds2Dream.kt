@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -135,6 +136,7 @@ constructor(
             "DS2: ds2_dream_barrier has no 'Pass-through' op"
         }
         onEvent<NpcKilledEvent> { robertKilled(this) }
+        onPlayerLogin { restoreRobert(player) }
     }
 
     /* 90: Bob, found with the compass */
@@ -318,6 +320,21 @@ constructor(
         }
     }
 
+    /**
+     * Robert is a personal temp npc, despawned with the owner's logout. A player who logs back in
+     * beyond the barrier at 111 (within [ROBERT_AREA] of his spot, the barrier being 8 tiles from
+     * it) finds him waiting again, as the passage let him out the first time. Authored (not Wiki):
+     * the Wiki has no relog rule; without it the player would have to pass the barrier twice.
+     * Idempotent: [TempSpawns.spawn] returns the live one.
+     */
+    private fun restoreRobert(player: Player) {
+        if (player.questState(DRAGON_SLAYER_II) != ROBERT) return
+        val at = player.coords
+        if (at.level != ROBERT_AT.level || maxOf(kotlin.math.abs(at.x - ROBERT_AT.x), kotlin.math.abs(at.z - ROBERT_AT.z)) > ROBERT_AREA) return
+        val robert = spawns.spawn(player, ROBERT_KEY, Ds2DreamNpcs.robert, ROBERT_AT, ROBERT_LIFETIME)
+        robertOwners[robert] = player.ownerKey
+    }
+
     @OptIn(InternalApi::class)
     private fun robertKilled(event: NpcKilledEvent) {
         val hero = event.hero
@@ -345,6 +362,7 @@ constructor(
 
         private const val ROBERT_KEY = "ds2_robert"
         private const val ROBERT_LIFETIME = 3000
+        private const val ROBERT_AREA = 8
 
         /**
          * The Sphinx's enchantment (ds2 100 on): cats talk to the player without the catspeak amulet.
