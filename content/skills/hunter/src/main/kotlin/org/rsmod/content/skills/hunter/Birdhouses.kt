@@ -321,7 +321,11 @@ constructor(
                 invAddGatheredOrDrop(objTypes, objRepo, nest)
             }
         }
-        mes("You dismantle and discard the trap, retrieving the clockwork and the bird house's loot.")
+        if (reuseClockwork) {
+            mes("You dismantle and discard the trap, retrieving the bird house's loot.") // Authored (not Wiki).
+        } else {
+            mes("You dismantle and discard the trap, retrieving the clockwork and the bird house's loot.")
+        }
     }
 
     private companion object {
@@ -363,7 +367,7 @@ internal object BirdhouseData {
      * house trapping" rev 15423743): 10.0, 12.5, 12.8, 13.0, 14.0, 15.0, 16.0, 17.0, 17.5 on 10
      * rolls. Update "Summer Sweep Up - Hunter & Skilling" (19 August 2026): rolls 10 -> 5 and
      * "Success rate on any given roll for a nest is tripled", so 30.0-52.5 here (the Wiki chart's
-     * highs 300-525 per mille agree).
+     * highs, 300-525, are 30x Mod Ash's percentages).
      */
     val nestChance99: List<Double> =
         listOf(10.0, 12.5, 12.8, 13.0, 14.0, 15.0, 16.0, 17.0, 17.5).map { it * NEST_CHANCE_MULTIPLIER }

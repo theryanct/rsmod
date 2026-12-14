@@ -50,6 +50,9 @@ class BirdhouseFixesTest {
             assertEquals(0, player.inv.count(obj("logs"))) { "the logs weren't used" }
             assertEquals(0, player.inv.count(obj("poh_clockwork_mechanism"))) { "the clockwork wasn't reused" }
             assertEquals(150, player.statMap.getFineXP(stats.crafting) - craftingBefore) { "15 Crafting xp" }
+            // Save safety: the new house is in the saved (Perm) state varp.
+            relog()
+            assertEquals(1, player.vars[v.state]) { "the reset house was lost on relog" }
         }
     }
 
