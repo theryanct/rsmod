@@ -1577,12 +1577,18 @@ class PlaythroughRunner(
         toppedUp.clear()
         interruptStepInner(step, expects)
         // A spare given back that the redo never used: the closed attempt had already completed the
-        // hand-over (nothing was owed), so the surplus goes again.
+        // hand-over (nothing was owed), so the surplus goes again. Either the redo took nothing of it
+        // (the count is as right after the top-up), or the step's own outcome says the item must be
+        // gone (an expect-not-carrying right after it): the redo took part of the coins (a later
+        // purchase in the same talk) but not the hand-over's share.
         for ((id, given) in toppedUp) {
             val type = scope.objTypes.types[id] ?: continue
             val (n, level) = given
-            closes += "step $stepIndex reclaim: spare ${type.internalName} topped up $n, level $level, now ${player.inv.count(type)}"
-            if (n > 0 && player.inv.count(type) == level) launch { invDel(inv, type, n) }
+            val held = player.inv.count(type)
+            val owedGone = expects.any { it is PlaythroughStep.ExpectNotCarrying && objType(it.obj).id == id }
+            if (held > 0 && n > 0 && (held == level || owedGone)) {
+                launch { invDel(inv, type, minOf(n, held)) }
+            }
         }
         toppedUp.clear()
     }
