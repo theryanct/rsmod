@@ -17,6 +17,8 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -48,7 +50,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VorkathFightTest {
-    class Deps @Inject constructor(val varbits: VarBitTypeList)
+    class Deps @Inject constructor(val varbits: VarBitTypeList, val hits: NpcHitModifier)
 
     @Test
     fun GameTestState.`a player who has not finished Dragon Slayer II cannot wake him`() =
@@ -90,7 +92,8 @@ class VorkathFightTest {
             waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
             val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
             val hp = boss.hitpoints
-            boss.queueHit(player, 1, HitType.Melee, HIT)
+            val blocked = boss.queueHit(player, 1, HitType.Melee, HIT, deps.hits)
+            assertTrue(blocked.damage == 0) { "a $HIT hit through the spawn's immunity dealt ${blocked.damage}" }
             settle(3)
             assertTrue(boss.hitpoints == hp) { "hit through the spawn's immunity ($hp -> ${boss.hitpoints})" }
             spawn.queueHit(player, 1, HitType.Melee, spawn.hitpoints)
@@ -118,28 +121,19 @@ class VorkathFightTest {
     fun GameTestState.`the acid phase throws pools onto his target and halves the damage he takes`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
-            // A control hit outside any phase, then a per-tick trace of the acid-phase hit (his queued hits must run during a special: diag 49277063601).
-            val c0 = boss.hitpoints
-            boss.queueHit(player, 1, HitType.Melee, BIG_HIT)
+            // The hit's own damage (the returned Hit), not an hp delta: acid underfoot heals him.
+            val control = boss.queueHit(player, 1, HitType.Melee, BIG_HIT, deps.hits)
+            assertTrue(control.damage == BIG_HIT) { "a $BIG_HIT hit outside a phase dealt ${control.damage}" }
             settle(3)
-            val control = c0 - boss.hitpoints
+            // Ten tiles east: outside the pools' random area, so a pool here is the "on the target" rule.
+            player.placeAt(player.coords.translate(POOL_FAR, 0))
             VorkathFight.arm(boss, acid = true)
             waitFor({ VorkathFight.acidTiles(boss).isNotEmpty() }, SPECIAL_TICKS) { "no acid pools; ${state(boss)}" }
             val pools = VorkathFight.acidTiles(boss)
             assertTrue(pools.size > 1) { "pools: ${pools.size}" }
             assertTrue(player.coords in pools) { "no pool on the player's tile ${player.coords}" }
-            val hp = boss.hitpoints
-            boss.queueHit(player, 1, HitType.Melee, BIG_HIT)
-            val trace = StringBuilder()
-            repeat(4) {
-                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-                advance(ticks = 1)
-                trace.append("[t${it + 1} hp=${boss.hitpoints} phase=${VorkathFight.phase(boss)} type=${boss.visType.internalName}]")
-            }
-            val dealt = hp - boss.hitpoints
-            assertTrue(dealt in BIG_HIT / 2 - HEAL_SLACK..BIG_HIT / 2 + 1) {
-                "a $BIG_HIT hit dealt $dealt in the acid phase (control hit outside a phase dealt $control; start hp $hp; $trace)"
-            }
+            val hit = boss.queueHit(player, 1, HitType.Melee, BIG_HIT, deps.hits)
+            assertTrue(hit.damage == BIG_HIT / 2) { "a $BIG_HIT hit in the acid phase dealt ${hit.damage}, not ${BIG_HIT / 2}" }
         }
 
     @Test
@@ -264,7 +258,7 @@ class VorkathFightTest {
         const val GAP = 3
         const val HIT = 20
         const val BIG_HIT = 100
-        const val HEAL_SLACK = 20
+        const val POOL_FAR = 10
         const val SPECIAL_TICKS = 60
         const val RAPID_WATCH = 8
         const val RAPID_MIN = 25
