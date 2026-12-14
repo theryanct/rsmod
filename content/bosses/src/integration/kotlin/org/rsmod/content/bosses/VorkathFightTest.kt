@@ -11,20 +11,25 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.bosses.vorkath.VorkathFight
 import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
@@ -76,6 +81,120 @@ class VorkathFightTest {
             advanceUntil({ boss.visType.internalName == SLEEPING }, timeoutTicks = 40) { "he never slept again; ${state(boss)}" }
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "hp ${boss.hitpoints}/${boss.baseHitpointsLvl}" }
         }
+
+    @Test
+    fun GameTestState.`the zombified spawn makes him immune until it dies`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            VorkathFight.arm(boss, acid = false)
+            waitFor({ VorkathFight.phase(boss) == "zombie" }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
+            val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
+            val hp = boss.hitpoints
+            boss.queueHit(player, 1, HitType.Melee, HIT)
+            settle(3)
+            assertTrue(boss.hitpoints == hp) { "hit through the spawn's immunity ($hp -> ${boss.hitpoints})" }
+            spawn.queueHit(player, 1, HitType.Melee, spawn.hitpoints)
+            waitFor({ VorkathFight.phase(boss) == "none" }, SPECIAL_TICKS) { "the phase never ended; ${state(boss)}" }
+            val after = boss.hitpoints
+            boss.queueHit(player, 1, HitType.Melee, HIT)
+            settle(3)
+            assertTrue(boss.hitpoints == after - HIT) { "no damage after the spawn died ($after -> ${boss.hitpoints})" }
+        }
+
+    @Test
+    fun GameTestState.`Crumble Undead kills the zombified spawn with one hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            VorkathFight.arm(boss, acid = false)
+            waitFor({ VorkathFight.phase(boss) == "zombie" }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
+            val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
+            assertTrue(spawn.hitpoints > 1) { "the spawn has ${spawn.hitpoints} hp" }
+            eventBus.publish(SpellHitEvent(player, spawn, objs.spell_crumble_undead))
+            spawn.queueHit(player, 1, HitType.Magic, 1)
+            waitFor({ VorkathFight.phase(boss) == "none" }, SPECIAL_TICKS) { "one Crumble hit left the spawn alive (${spawn.hitpoints} hp); ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`the acid phase throws pools onto his target and halves the damage he takes`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            VorkathFight.arm(boss, acid = true)
+            waitFor({ VorkathFight.phase(boss) == "acid" }, SPECIAL_TICKS) { "no acid phase; ${state(boss)}" }
+            val pools = VorkathFight.acidTiles(boss)
+            assertTrue(pools.size > 1) { "pools: ${pools.size}" }
+            assertTrue(player.coords in pools) { "no pool on the player's tile ${player.coords}" }
+            val hp = boss.hitpoints
+            boss.queueHit(player, 1, HitType.Melee, BIG_HIT)
+            settle(3)
+            val dealt = hp - boss.hitpoints
+            assertTrue(dealt in BIG_HIT / 2 - HEAL_SLACK..BIG_HIT / 2 + 1) { "a $BIG_HIT hit dealt $dealt in the acid phase" }
+        }
+
+    @Test
+    fun GameTestState.`the acid phase fires rapid fireballs at the player's tile`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            VorkathFight.arm(boss, acid = true)
+            waitFor({ VorkathFight.phase(boss) == "acid" }, SPECIAL_TICKS) { "no acid phase; ${state(boss)}" }
+            var biggest = 0
+            repeat(RAPID_WATCH) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                val before = player.hitpoints
+                advance(ticks = 1)
+                biggest = maxOf(biggest, before - player.hitpoints)
+            }
+            // Wiki: 25-41 per fireball (acid underfoot adds up to 10 on top).
+            assertTrue(biggest >= RAPID_MIN) { "biggest one-tick drop $biggest; ${state(boss)}" }
+            assertTrue(biggest <= RAPID_MAX + ACID_MAX) { "one-tick drop $biggest is over 41 + 10; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`one of his dragonfires envenoms`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            waitFor({ player.isVenomed }, BREATH_TICKS) { "never envenomed in $BREATH_TICKS ticks; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`one of his dragonfires disables prayers`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            var disabled = false
+            repeat(BREATH_TICKS) {
+                if (disabled) return@repeat
+                VarPlayerIntMapSetter.set(player, varbits.enabled_prayers, 1)
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                if (player.vars[varbits.enabled_prayers] == 0) disabled = true
+            }
+            assertTrue(disabled) { "prayers never disabled in $BREATH_TICKS ticks; ${state(boss)}" }
+        }
+
+    /** A woken Vorkath fighting the player, who is topped up. */
+    private fun GameTestScope.wake(deps: Deps): Npc {
+        val boss = setUp()
+        finishDs2(deps)
+        poke(boss)
+        advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
+        return boss
+    }
+
+    private fun GameTestScope.settle(ticks: Int) {
+        repeat(ticks) {
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            advance(ticks = 1)
+        }
+    }
+
+    /** Waits up to [ticks] ticks for [done], topping the player up each tick. */
+    private fun GameTestScope.waitFor(done: () -> Boolean, ticks: Int, why: () -> String) {
+        repeat(ticks) {
+            if (done()) return
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            advance(ticks = 1)
+        }
+        if (!done()) error(why())
+    }
 
     private fun GameTestScope.finishDs2(deps: Deps) {
         val quest = deps.varbits.values.first { it.internalName == "ds2" }
@@ -131,6 +250,15 @@ class VorkathFightTest {
         const val DS2_COMPLETE = 215
         const val PLAYER_HP = 99
         const val GAP = 3
+        const val HIT = 20
+        const val BIG_HIT = 100
+        const val HEAL_SLACK = 20
+        const val SPECIAL_TICKS = 60
+        const val RAPID_WATCH = 8
+        const val RAPID_MIN = 25
+        const val RAPID_MAX = 41
+        const val ACID_MAX = 10
+        const val BREATH_TICKS = 600
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
