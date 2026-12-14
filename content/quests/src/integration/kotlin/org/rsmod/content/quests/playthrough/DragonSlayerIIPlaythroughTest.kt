@@ -337,14 +337,17 @@ class DragonSlayerIIPlaythroughTest {
 
                 // Wiki quick guide: "Head to Lunar Isle ... bring your Seal of Passage". In-server route
                 // (Lunar Diplomacy's own): Lokar Searunner at Rellekka sails to Pirates' Cove, and Captain
-                // Bentley sails on to Lunar Isle (Transcript:Lokar Searunner, Transcript:Captain Bentley).
-                // AUTHORED routing: no source names these legs for Dragon Slayer II.
+                // Bentley sails on to Lunar Isle (Transcript:Lokar Searunner, Transcript:Captain Bentley);
+                // the landing tiles are that quest's authored ones (lunar_diplomacy.toml).
+                // AUTHORED routing: no source names these legs for Dragon Slayer II. The gives (Shantay
+                // pass 5 coins, coins, the Seal of Passage) are accepted shortcuts, as the Wiki names them.
+                // Lunar Diplomacy is complete through Dream Mentor, not a Dragon Slayer II requirement itself.
                 give("lunar_seal_of_passage")
                 talk("lunar_fremennik_pirate_1op", at = LOKAR, options = listOf("Go now."))
                 talk("lunar_pirate_captain_1op", at = BENTLEY)
 
                 // The Oneiromancer (Bob beside her): the shared dream, and a dream vial.
-                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Speak about Dragon Slayer II", "No thanks."))
+                talk("lunar_oneiromancer", at = ONEIROMANCER, options = speakAbout("Dragon Slayer II") + "No thanks.")
                 expectHeard("Here's a vial for your potion. Good luck.")
                 expectCarrying("dream_vial_empty")
                 expectState(DragonSlayerII.POTION)
@@ -786,7 +789,7 @@ class DragonSlayerIIPlaythroughTest {
         val SPHINX = CoordGrid(3297, 2785, 0)
         /** MagicCarpets.Station's Rug Merchant spawns (Wiki "Magic carpet"). */
         val SHANTAY_CARPET = CoordGrid(3311, 3109, 0)
-        val LOKAR = CoordGrid(2621, 3694, 0) // infobox spawn
+        val LOKAR = CoordGrid(2621, 3694, 0) // infobox spawn (npcs_members_infobox.toml, Lokar Searunner)
         val BENTLEY = CoordGrid(2222, 3796, 2) // infobox spawn
         val POLLNIVNEACH_CARPET = CoordGrid(3348, 2942, 0)
         val ONEIROMANCER = CoordGrid(2151, 3868, 0) // Quest Helper

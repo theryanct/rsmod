@@ -500,7 +500,7 @@ internal class StrictWalker(
             else -> l
         }
 
-    /** The internal names of the items in the player's inventory. */
+    /** The internal names of the items in the player's inventory (not the bank or worn). */
     private fun heldItems(): Set<String> =
         player.inv.indices.mapNotNullTo(HashSet()) { slot -> player.inv[slot]?.let { scope.objTypes[it].internalName } }
 
@@ -513,7 +513,7 @@ internal class StrictWalker(
             if (player.vars[varp] < value) return false
         }
         if (edge is TransportEdge.Loc) {
-            if (!edge.usableWith(heldItems())) return false
+            if (edge.requires != null && !edge.usableWith(heldItems())) return false
             for ((level, skill) in edge.skills) {
                 val type = deps.statTypes.values.firstOrNull { it.internalName == skill } ?: continue
                 if (player.statBase(type) < level) return false
