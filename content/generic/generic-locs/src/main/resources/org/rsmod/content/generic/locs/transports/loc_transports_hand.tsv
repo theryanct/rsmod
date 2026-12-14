@@ -63,6 +63,15 @@
 # 4006 "Enter" at 2313,3215. Landing tiles authored from the cache map's open tiles beside each.
 4007	Leave	2312	9623	0	2312	3213	0		2	Cave exit
 4006	Enter	2313	3215	0	2315	9624	0		2	Cave entrance
+# Rantz's cave, Feldip Hills (Wiki "Rantz's cave"; Big Chompy Bird Hunting: "Enter the cave entrance
+# north of Rantz"). Shortest Path does not record it. Cache map: rantzogrecaveentrance 3379 "Enter"
+# (3x2 at 2629,2998), exits rantzogrecaveexitr 3380 / rantzogrecaveexitl 3381 "Walk through" (walls at
+# 2646,9377 / 2647,9377). Each row starts on an open tile beside its loc and lands on the other end's:
+# outside, the middle tile on the entrance's south (Rantz's) side; inside, the exits' only open
+# neighbours. The entrance lands on 2646,9378, rantzogrecaveexitr's neighbour (the lower x of the two).
+3379	Enter	2630	2997	0	2646	9378	0		1	rantzogrecaveentrance
+3380	Walk through	2646	9378	0	2630	2997	0		1	rantzogrecaveexitr
+3381	Walk through	2647	9378	0	2630	2997	0		1	rantzogrecaveexitl
 
 # Corsair Cove: Captain Tock's ship plank (loc 31756 ds2_corsair_cove_shipplank, op1 Cross; one loc on the dock
 # at 2578,2839,0 and one on the deck at 2578,2838,1, from the map). Shortest Path does not record it. Each
