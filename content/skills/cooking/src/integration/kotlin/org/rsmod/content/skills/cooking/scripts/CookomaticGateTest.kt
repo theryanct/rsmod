@@ -47,6 +47,23 @@ class CookomaticGateTest {
             assertRefused()
         }
 
+    /** Deliberate burning (cooked meat on a range) is a use of the range too. */
+    @Test
+    fun GameTestState.`without Cook's Assistant the cook stops a deliberate burn on his range`() =
+        runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
+            val (range, type) = placeRange(lumbridgeRange())
+            player.setVarp(varps.cookquest, NOT_STARTED)
+            val meat = obj("cooked_meat")
+            player.clearInv()
+            player.inv[0] = InvObj(meat)
+            deps.locT.interact(player, range, type, meat, components.inv_items, 0)
+            advanceUntil({ player.ui.getModalOrNull(components.chatbox_chatmodal) != null }, timeoutTicks = 20)
+            assertMessageSent("Cook|Hey, who said you could use that?")
+            advance(ticks = 6)
+            assertEquals(1, player.count(meat), "the cooked meat was burnt on the Cook's range")
+            assertEquals(0, player.count(obj("burnt_meat")))
+        }
+
     /** Passes on main too (the bonus was unconditional there): guards the completed path. */
     @Test
     fun GameTestState.`Cook's Assistant completed gets the lower burn rate`() =

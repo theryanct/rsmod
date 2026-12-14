@@ -81,15 +81,23 @@ constructor(
         }
     }
 
-    private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource) {
+    private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource, bonus: RangeBonus) {
+        // The Cook-o-matic 100 refuses every use before Cook's Assistant ([lumbridgeRangeAllowed]).
+        val gated = bonus == RangeBonus.Lumbridge
         for ((cooked, burnt, noun) in DeliberateBurnObjs.burns) {
             val key = EventBus.composeLongKey(type.id, cooked.id)
             if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
-            onOpLocU(type, cooked) { burnDeliberately(heat, cooked, burnt, noun) }
+            onOpLocU(type, cooked) {
+                if (gated && !lumbridgeRangeAllowed()) return@onOpLocU
+                burnDeliberately(heat, cooked, burnt, noun)
+            }
         }
         val oomlieKey = EventBus.composeLongKey(type.id, cooking_objs.raw_oomlie.id)
         if (!eventBus.isClaimed(LocUEvents.Op::class.java, oomlieKey)) {
-            onOpLocU(type, cooking_objs.raw_oomlie) { burnRawOomlie(heat) }
+            onOpLocU(type, cooking_objs.raw_oomlie) {
+                if (gated && !lumbridgeRangeAllowed()) return@onOpLocU
+                burnRawOomlie(heat)
+            }
         }
     }
 
@@ -149,7 +157,7 @@ constructor(
                 bindCookOp(type, cookOp + 1, heat, bonus)
                 cookOps++
             }
-            bindDeliberateBurns(type, heat)
+            bindDeliberateBurns(type, heat, bonus)
             if (heat == HeatSource.Range) ranges++ else fires++
         }
         logger.info {
