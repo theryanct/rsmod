@@ -168,7 +168,7 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
             iterator.cleanUp()
 
             // The weak list's own size (it read queueList.size: rsmod-backlog#1224).
-            if (processedNone || weakQueueList.size == 1) {
+            if (processedNone || queueList.size == 1) { // MUTANT: #1224 revert
                 break
             }
         }
