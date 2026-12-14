@@ -84,6 +84,9 @@ class BirdhouseFixesTest {
             player.opLoc3(loc) // Empty
             advanceUntil({ player.vars[v.state] == 0 }, timeoutTicks = 10) { "not emptied: ${invDump()}" }
             assertEquals(1, player.inv.count(obj("bird_nest_empty"))) { "300 hits, 301 misses: ${invDump()}" }
+            // Every nest, any kind: main (1..10000, hit at <= 1000) also hits 301 and 1000.
+            assertEquals(1, nestCount()) { "exactly one nest: ${invDump()}" }
+            assertEquals(0, random.pendingCount) { "every pin is one roll of the new shape" }
         }
     }
 
@@ -98,6 +101,9 @@ class BirdhouseFixesTest {
             player.opLoc3(loc) // Empty
             advanceUntil({ player.vars[v.state] == 0 }, timeoutTicks = 10) { "not emptied: ${invDump()}" }
             assertEquals(1, player.inv.count(obj("bird_nest_empty"))) { "318 hits, 319 misses: ${invDump()}" }
+            // Every nest, any kind: main (capped at 99, 1..10000, hit at <= 1000) also hits 319 and 1000.
+            assertEquals(1, nestCount()) { "exactly one nest: ${invDump()}" }
+            assertEquals(0, random.pendingCount) { "every pin is one roll of the new shape" }
         }
     }
 
@@ -126,6 +132,10 @@ class BirdhouseFixesTest {
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
+    /** Nests of every kind in the inventory (all unnoted: noted gathering is off). */
+    private fun GameTestScope.nestCount(): Int =
+        NESTS.sumOf { player.inv.count(obj(it)) }
+
     private fun GameTestScope.invDump(): String =
         player.inv.objs.withIndex().filter { it.value != null }.joinToString {
             "${it.index}=${objTypes[it.value!!].internalName}x${it.value!!.count}"
@@ -134,5 +144,15 @@ class BirdhouseFixesTest {
     private companion object {
         /** Regular house (tier 0 + 1) with the seeded bit (16). */
         const val FULL_NORMAL = 17
+
+        val NESTS =
+            listOf(
+                "bird_nest_seeds",
+                "bird_nest_ring",
+                "bird_nest_egg_red",
+                "bird_nest_egg_green",
+                "bird_nest_egg_blue",
+                "bird_nest_empty",
+            )
     }
 }
