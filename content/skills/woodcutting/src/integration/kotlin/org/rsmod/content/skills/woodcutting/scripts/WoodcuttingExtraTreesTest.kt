@@ -38,7 +38,8 @@ class WoodcuttingExtraTreesTest {
     @Test
     fun GameTestState.`chop deadman yew base gives yew logs and xp and leaves the yew stump`() =
         runGameTest(Woodcutting::class) {
-            player.setFeature(Feature.NotedGathering, false)
+            // Noted logs stack, so the inventory never fills during the long chop to the stump.
+            player.setFeature(Feature.NotedGathering, true)
             player.setFeature(Feature.AutoResumeGathering, false)
             player.setFeature(Feature.ResourcesNeverDeplete, false)
             val type = locType("deadman_yewtree")
@@ -58,7 +59,9 @@ class WoodcuttingExtraTreesTest {
             random.next = 0 // Guarantee the log roll.
             random.then = 1 // Bird nest roll misses.
             advance(ticks = 1)
-            assertContains(player.inv, objs.yew_logs)
+            val logs = objTypes[objs.yew_logs]
+            val note = objTypes.cert(logs)
+            assertTrue(player.inv.count(logs) + player.inv.count(note) == 1) { "expected one yew log" }
             assertEquals(1750, player.statMap.getFineXP(stats.woodcutting) - xpBefore) // 175 xp
             val controller = conRepo.findExact(tree.coords)
             assertNotNull(controller)
