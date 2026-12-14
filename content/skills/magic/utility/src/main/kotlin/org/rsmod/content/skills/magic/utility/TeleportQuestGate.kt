@@ -32,8 +32,20 @@ public object TeleportQuestGate {
             // TODO(RFD): unlocks once the RFD Awowogei subquest is built and sets hundred_ilm_quest.
             MagicUtilitySpells.ape_atoll_teleport.id to
                 Gate("Recipe for Disaster (Freeing King Awowogei)", { it.vars[TeleportQuestVarBits.rfd_awowogei] }, RFD_AWOWOGEI_COMPLETE),
+            // Wiki: "This spell can only be cast after completion of Twilight's Promise." The quest
+            // isn't built: locked until it is (as Ape Atoll). TODO(Twilight's Promise): sets vmq2.
+            MagicUtilitySpells.civitas_teleport.id to
+                Gate("Twilight's Promise", { it.vars[TeleportQuestVarBits.twilights_promise] }, TWILIGHTS_PROMISE_COMPLETE),
         )
     }
+
+    /**
+     * Twilight's Promise's complete state: cache varbit `vmq2` end state 50 (tools/quest-check
+     * quest_end_states.tsv, quest_twilightspromise). Gates Civitas illa Fortis Teleport (Wiki: "This
+     * spell can only be cast after completion of Twilight's Promise."). The quest isn't built, so
+     * nothing sets it yet and the spell can't be cast until it is (same as Ape Atoll).
+     */
+    public const val TWILIGHTS_PROMISE_COMPLETE: Int = 50
 
     /** "Saved Awowogei" (cache proc telenexus_passed_reqs). TODO(RFD): nothing sets it yet. */
     public const val RFD_AWOWOGEI_COMPLETE: Int = 50
@@ -53,6 +65,7 @@ public object TeleportQuestGate {
 public object TeleportQuestVarBits : VarBitReferences() {
     public val rfd_awowogei = find("hundred_ilm_quest")
     public val client_of_kourend = find("veos_progress")
+    public val twilights_promise = find("vmq2")
 }
 
 public object TeleportQuestVarps : VarpReferences() {

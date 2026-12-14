@@ -302,7 +302,7 @@ constructor(
         book: Spellbook? = Spellbook.Standard,
     ) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
-        // Quest-unlocked teleports (Trollheim, Ardougne, Watchtower, Ape Atoll, Kourend Castle): refused, no runes taken.
+        // Quest-unlocked teleports (Trollheim, Ardougne, Watchtower, Ape Atoll, Kourend Castle, Civitas): refused, no runes taken.
         if (teleportQuestLocked(spellObj)) return
         val spell = cast(spellObj) ?: return
         when (book) {
