@@ -192,10 +192,10 @@ class InterruptionTest {
     fun GameTestState.diagRegicide() = diag(RegicidePlaythroughTest::class, "regicide", "8[2-9]")
 
     @Test
-    fun GameTestState.diagShadow() = diag(ShadowOfTheStormPlaythroughTest::class, "shadow", "3[6-9]|4[0-2]")
+    fun GameTestState.diagShadow() = diag(ShadowOfTheStormPlaythroughTest::class, "shadow", "2[2-4]")
 
     @Test
-    fun GameTestState.diagSlug() = diag(SlugMenacePlaythroughTest::class, "slug", "4[0-3]")
+    fun GameTestState.diagSlug() = diag(SlugMenacePlaythroughTest::class, "slug", "29|3[0-4]")
 
     @Test
     fun GameTestState.diagSouls() = diag(SoulsBanePlaythroughTest::class, "souls", "4[2-6]")
