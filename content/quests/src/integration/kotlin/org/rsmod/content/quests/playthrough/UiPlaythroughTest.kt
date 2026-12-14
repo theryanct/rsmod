@@ -104,7 +104,10 @@ class UiPlaythroughTest {
                 // The wait is the challenge: a chat closed before it ends leaves the room unsolved.
                 expectVarbit("rd_room4_complete", 1)
                 // Through Tinley's exit door: Ms. Hynn Terprett's room asks the death-sentence
-                // riddle on arrival ("Fed to wolves").
+                // riddle on arrival ("Fed to wolves"). The rooms are pinned (6th of the unsolved
+                // rooms, riddle 4), so a door done again after a closed chat picks the same room.
+                clearPins()
+                pinRandom(5, 4)
                 locOp(
                     "rd_room4_exitdoor",
                     "Open",
@@ -118,6 +121,8 @@ class UiPlaythroughTest {
                 // The riddle is answered (a chat closed on it is asked again by Ms. Hynn).
                 expectVarbit("rd_room7_complete", 1)
                 // Through Hynn's exit door: Sir Kuam Ferentse's room (Sir Leye spawns).
+                clearPins()
+                pinRandom(2)
                 locOp(
                     "rd_room7_exitdoor",
                     "Open",
@@ -129,8 +134,11 @@ class UiPlaythroughTest {
                 // Talking to Sir Kuam before beating Sir Leye repeats his instructions.
                 talk("rd_observer_room_3", at = coords("0_38_77_25_38"))
                 expectState(RecruitmentDrive.STARTED)
-                // Sir Leye beaten without a blade (no weapon), then Sir Kuam's door: Lady Table.
+                // Sir Leye beaten without a blade (no weapon), then Sir Kuam's door: Lady Table
+                // (2nd of the four unsolved rooms, statue layout 1).
                 npcKilled("rd_combat_npc_room_3", at = LEYE, scripted = true)
+                clearPins()
+                pinRandom(1, 1)
                 locOp("rd_room3_exitdoor", "Open", near = KUAM_ARRIVAL, radius = 16, expectDialogue = true)
                 expectState(RecruitmentDrive.STARTED)
                 // Lady Table: statue layout 1 hides rd_statue_multi_6 (rd_2b); after the wait all
@@ -140,6 +148,9 @@ class UiPlaythroughTest {
                 talk("rd_observer_room_2", at = TABLE_ARRIVAL)
                 locOp("rd_statue_multi_6", "Touch", near = TABLE_ARRIVAL, radius = 12, expectDialogue = true)
                 expectVarbit("rd_room2_complete", 1)
+                // Sir Spishyus' room (1st of the three unsolved).
+                clearPins()
+                pinRandom(0)
                 locOp("rd_room2_exitdoor", "Open", near = TABLE_ARRIVAL, radius = 16, expectDialogue = true)
                 // Sir Spishyus: the chicken over, back, the fox over, the chicken back, the grain
                 // over, back, the chicken over.
