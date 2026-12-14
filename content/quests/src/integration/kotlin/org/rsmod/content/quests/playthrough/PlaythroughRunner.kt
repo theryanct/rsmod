@@ -1623,7 +1623,6 @@ class PlaythroughRunner(
                     for (prelude in redoFirst) {
                         try {
                             execute(prelude)
-                            closes += "step $stepIndex redo first ran: ${invSummary()}; heard=${heard.takeLast(8).map { it.take(80) }}"
                         } catch (e: RedoUnavailable) {
                             log("step $stepIndex redo", "first step skipped (${e.message})")
                         } catch (e: PlaythroughFailure) {
