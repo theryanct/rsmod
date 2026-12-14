@@ -3,6 +3,7 @@ package org.rsmod.content.areas.misc.tarswamp
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc1
@@ -10,6 +11,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -20,7 +22,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (Tar Swamp)", "Tendrils (Tar Swamp)", "Decaying trunk", "Mushy Bed", "Bellshroom", "Charles
  * Charlington", "Breadcrumbs"):
  * - Thick vine(s) and tendrils: chopped with any axe, 2 Woodcutting xp; vines: cleared with a rake,
- *   2 Farming xp. Either way the player goes through to the other side.
+ *   2 Farming xp. Either way the player goes through to the other side. Each page's skill table
+ *   gives a respawn time of 29.4 seconds (49 ticks; Module:Skill info labels `time` "Respawn
+ *   time"). The thick vine(s) infobox lists the chopped versions 30647 / 30649 (with Chop, so a
+ *   stump is chopped through the same way); vines and tendrils list no chopped version.
  * - Decaying trunk: climbed over, no requirements.
  * - Mud pit: 9 mushrooms (bittercaps) fill it into the single-use Mushy Bed (varbit
  *   `fossil_mushroom_bed`, in the Perm varp `fossil_perm_transmit`).
@@ -31,18 +36,27 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Unsourced, tagged: the landing tiles (Authored: the tile just past the obstacle's far edge, in
  * line with the player, or the nearest open tile; the bellshroom area's [INSIDE] and the entry
- * point [OUTSIDE] are read off the cache map); the 3-tick chop/rake (Authored); obstacles don't
- * change to their chopped models (Authored simplification, so no regrow time is needed); one
+ * point [OUTSIDE] are read off the cache map); the 3-tick chop/rake (Authored); cleared vines and
+ * chopped tendrils are taken away for the respawn time (Authored reading: no cleared model is
+ * listed, and the cache's inactive variants share the uncut models); a stump's Chop gives the same
+ * xp as the vine (Authored: the Wiki gives no stump xp); one
  * breadcrumb per entry (Authored: the Wiki says "payment" with no amount); the missing-tool and
  * mud pit lines (Authored (not Wiki)).
  */
 class TarSwamp
 @Inject
-constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) : PluginScript() {
+constructor(
+    private val objTypes: ObjTypeList,
+    private val locTypes: LocTypeList,
+    private val locRepo: LocRepository,
+    private val xpMods: XpModifiers,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(TarSwampLocs.thick_vine) { chop(it.loc) }
         onOpLoc1(TarSwampLocs.thick_vines) { chop(it.loc) }
         onOpLoc1(TarSwampLocs.tendrils) { chop(it.loc) }
+        onOpLoc1(TarSwampLocs.thick_vine_stump) { chop(it.loc) }
+        onOpLoc1(TarSwampLocs.thick_vines_stump) { chop(it.loc) }
         onOpLoc1(TarSwampLocs.vines) { clear(it.loc) }
         onOpLoc1(TarSwampLocs.trunk) { climb(it.loc) }
         onOpLoc1(TarSwampLocs.mud_pit) { fill() }
@@ -62,7 +76,30 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
         delay(WORK_TICKS)
         resetAnim()
         statAdvance(stats.woodcutting, OBSTACLE_XP * xpMods.get(player, stats.woodcutting))
-        telejumpNear(farSide(player.coords, loc), radius = 1)
+        val crossed = cut(loc)
+        telejumpNear(farSide(player.coords, crossed), radius = 1)
+    }
+
+    /**
+     * Thick vine(s) turn into their chopped stumps, tendrils and vines are taken away, each for the
+     * Wiki's respawn time. Returns the footprint to cross (the stump's when it is larger).
+     */
+    private fun cut(loc: BoundLocInfo): BoundLocInfo {
+        if (loc.id == TarSwampLocs.thick_vine_stump.id || loc.id == TarSwampLocs.thick_vines_stump.id) return loc
+        if (locRepo.findExact(loc.coords, locTypes[loc]) == null) return loc
+        val stump =
+            when (loc.id) {
+                TarSwampLocs.thick_vine.id -> TarSwampLocs.thick_vine_stump
+                TarSwampLocs.thick_vines.id -> TarSwampLocs.thick_vines_stump
+                else -> null
+            }
+        if (stump == null) {
+            locRepo.del(loc, RESPAWN_TICKS)
+            return loc
+        }
+        locRepo.change(loc, stump, RESPAWN_TICKS)
+        val changed = locRepo.findExact(loc.coords, stump) ?: return loc
+        return BoundLocInfo(changed, locTypes[stump])
     }
 
     private suspend fun ProtectedAccess.clear(loc: BoundLocInfo) {
@@ -74,7 +111,8 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
         delay(WORK_TICKS)
         resetAnim()
         statAdvance(stats.farming, OBSTACLE_XP * xpMods.get(player, stats.farming))
-        telejumpNear(farSide(player.coords, loc), radius = 1)
+        val crossed = cut(loc)
+        telejumpNear(farSide(player.coords, crossed), radius = 1)
     }
 
     private suspend fun ProtectedAccess.climb(loc: BoundLocInfo) {
@@ -117,6 +155,8 @@ constructor(private val objTypes: ObjTypeList, private val xpMods: XpModifiers) 
     companion object {
         const val OBSTACLE_XP = 2.0
         const val WORK_TICKS = 3
+        /** Wiki skill tables: 29.4 seconds respawn for the vines, thick vines and tendrils. */
+        const val RESPAWN_TICKS = 49
         const val BED_MUSHROOMS = 9
 
         /** Authored (cache map): an open tile beside the inner (Exit) bellshroom at 3655,3751. */

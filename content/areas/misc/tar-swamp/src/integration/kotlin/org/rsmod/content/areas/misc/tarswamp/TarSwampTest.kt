@@ -33,8 +33,8 @@ class TarSwampTest {
             val xpBefore = player.statMap.getFineXP(stats.woodcutting)
             player.opLoc1(cep)
             // statRandom win (0/100), numulite miss (100 of 175), the four fossil misses, mushroom
-            // (0 of 100), no deplete (1 of 16).
-            pin(0, 100, 100, 100, 100, 100, 0, 1)
+            // (0 of 100), no nest (1 of 256), no deplete (1 of 16).
+            pin(0, 100, 100, 100, 100, 100, 0, 1, 1)
             advanceUntil({ player.inv.count(TarSwampObjs.mushroom) > 0 }, timeoutTicks = 8) {
                 "no mushroom from the sulliuscep"
             }
@@ -43,12 +43,28 @@ class TarSwampTest {
         }
 
     @Test
+    fun GameTestState.`a yield can drop a bird nest`() =
+        runGameTest(Sulliuscep::class) {
+            val cep = growCepAndAxe()
+            player.opLoc1(cep)
+            // As above, then a nest (0 of 256), its table roll (50 of 100: seeds), no deplete.
+            pin(0, 100, 100, 100, 100, 100, 0, 0, 50, 1)
+            val heard = ArrayList<String>()
+            repeat(8) {
+                advance()
+                heard += client.mapOf(MessageGame::message)
+            }
+            assertTrue(Sulliuscep.NEST_MESSAGE in heard) { "no nest; heard $heard" }
+        }
+
+    @Test
     fun GameTestState.`the numulite pre-roll comes before the main table`() =
         runGameTest(Sulliuscep::class) {
             val cep = growCepAndAxe()
             player.opLoc1(cep)
-            // statRandom win, numulite hit (0 of 175), 5 numulites (5..16), no deplete (1 of 16).
-            pin(0, 0, Sulliuscep.NUMULITE_MIN, 1)
+            // statRandom win, numulite hit (0 of 175), 5 numulites (5..16), no nest (1 of 256), no
+            // deplete (1 of 16).
+            pin(0, 0, Sulliuscep.NUMULITE_MIN, 1, 1)
             advanceUntil({ player.inv.count(TarSwampObjs.numulite) > 0 }, timeoutTicks = 8) {
                 "no numulite from the pre-roll"
             }
@@ -62,7 +78,7 @@ class TarSwampTest {
             val cep = growCepAndAxe()
             player.opLoc1(cep)
             // As the first test, then a deplete (0 of 16).
-            pin(0, 100, 100, 100, 100, 100, 0, 0)
+            pin(0, 100, 100, 100, 100, 100, 0, 1, 0)
             advanceUntil({ player.vars[TarSwampVarBits.cep] == 1 }, timeoutTicks = 8) {
                 "the sulliuscep did not deplete; cep=${player.vars[TarSwampVarBits.cep]}"
             }
@@ -161,9 +177,17 @@ class TarSwampTest {
     @Test
     fun GameTestState.`an axe chops through thick vine, thick vines and tendrils`() =
         runGameTest(TarSwamp::class) {
-            val types = listOf(TarSwampLocs.thick_vine, TarSwampLocs.thick_vines, TarSwampLocs.tendrils)
-            for ((index, type) in types.withIndex()) {
-                // Side by side in one zone (x 3672..3679): each obstacle at most 2 wide.
+            // Thick vine(s) become their chopped stumps (crossed past the stump's far edge);
+            // tendrils are taken away.
+            val cases =
+                listOf(
+                    TarSwampLocs.thick_vine to TarSwampLocs.thick_vine_stump,
+                    TarSwampLocs.thick_vines to TarSwampLocs.thick_vines_stump,
+                    TarSwampLocs.tendrils to null,
+                )
+            for ((index, case) in cases.withIndex()) {
+                val (type, stump) = case
+                // Side by side in one zone (x 3672..3679): each footprint at most 3 wide.
                 val at = CoordGrid(3672 + 3 * index, OBSTACLE.z, 0)
                 val loc = placeAt(at, type)
                 player.clearInv()
@@ -172,11 +196,14 @@ class TarSwampTest {
                 advance(ticks = 1)
                 val xpBefore = player.statMap.getFineXP(stats.woodcutting)
                 player.opLoc1(loc)
-                val beyond = OBSTACLE.z + loc.adjustedLength
+                val length = if (stump != null) locTypes[stump].length else loc.adjustedLength
+                val beyond = OBSTACLE.z + length
                 advanceUntil({ player.coords.z == beyond }, timeoutTicks = 8) {
                     "not through ${type.id}: at ${player.coords}"
                 }
                 assertTrue(player.statMap.getFineXP(stats.woodcutting) > xpBefore) { "no woodcutting xp at ${type.id}" }
+                assertTrue(!locExists(loc)) { "${type.id} still standing after the chop" }
+                if (stump != null) assertTrue(locExists(at, stump)) { "no stump ${stump.id} after chopping ${type.id}" }
             }
         }
 
@@ -192,6 +219,7 @@ class TarSwampTest {
             player.opLoc1(loc)
             advanceUntil({ player.coords.z == OBSTACLE.z + 1 }, timeoutTicks = 8) { "not through: ${player.coords}" }
             assertTrue(player.statMap.getFineXP(stats.farming) > xpBefore) { "no farming xp" }
+            assertTrue(!locExists(loc)) { "the vines still stand after clearing" }
         }
 
     @Test

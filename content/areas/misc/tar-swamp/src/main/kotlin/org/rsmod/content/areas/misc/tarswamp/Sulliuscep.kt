@@ -9,10 +9,12 @@ import org.rsmod.api.player.features.invFullForGathering
 import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.woodcuttingLvl
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.woodcutting.scripts.BirdNestTables
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingReq
@@ -40,13 +42,19 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the Wiki's rotation image isn't machine-readable); a proboscis and one spray charge per inject
  * (Authored: the Wiki names both items but not the amounts); the cut cycle reuses the plain tree's
  * 4-tick swing (Authored); axes the Wiki chart doesn't list use the tier of their Woodcutting
- * requirement (Authored); bird and clue nests are not dropped (the Wiki gives no rate for them
- * here); the Woodcutting-65 and "nothing to inject with" lines are Authored (not Wiki).
+ * requirement (Authored); the Woodcutting-65 and "nothing to inject with" lines are Authored (not
+ * Wiki).
+ *
+ * Nests: the Sulliuscep page says "Players can occasionally obtain bird nests and clue nests" with
+ * no rate, so a yield uses the Woodcutting page's standard 1/256 nest roll and table
+ * ([BirdNestTables]), the tree's nest line and ground time (Authored reuse). Clue nests are not
+ * built anywhere yet (as for trees).
  */
 class Sulliuscep
 @Inject
 constructor(
     private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
 ) : PluginScript() {
@@ -85,6 +93,10 @@ constructor(
                 statAdvance(stats.woodcutting, XP * xpMods.get(player, stats.woodcutting))
                 val (product, count) = rollYield()
                 invAddGathered(product, count)
+                if (random.of(BirdNestTables.NEST_CHANCE) == 0) {
+                    objRepo.add(BirdNestTables.rollNest(random), player.coords, NEST_DURATION, player)
+                    mes(NEST_MESSAGE)
+                }
                 if (random.of(DEPLETE_ONE_IN) == 0 && !player.isFeatureOn(Feature.ResourcesNeverDeplete)) {
                     growNext()
                     resetAnim()
@@ -152,6 +164,9 @@ constructor(
         const val XP = 127.0
         const val SWING_TICKS = 4
         const val DEPLETE_ONE_IN = 16
+        /** As Woodcutting's tree nests (Authored reuse): ground time and line. */
+        const val NEST_DURATION = 200
+        const val NEST_MESSAGE = "A bird's nest falls out of the tree."
         const val NUMULITE_CHANCE = 45
         const val NUMULITE_IN = 175
         const val NUMULITE_MIN = 5

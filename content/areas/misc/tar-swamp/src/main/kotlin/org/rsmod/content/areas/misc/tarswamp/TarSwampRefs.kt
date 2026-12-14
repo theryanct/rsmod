@@ -19,6 +19,9 @@ object TarSwampLocs : LocReferences() {
     val tendrils = find("fossil_flora_swamp_tarpit_obstacle_02_active")
     val thick_vine = find("fossil_flora_swamp_tarpit_obstacle_03_active")
     val thick_vines = find("fossil_flora_swamp_tarpit_obstacle_04_pass_active")
+    /** Chopped versions (Wiki "Thick vines (Tar Swamp)" infobox ids 30647 / 30649). */
+    val thick_vine_stump = find("fossil_flora_swamp_tarpit_obstacle_03_stumps_active")
+    val thick_vines_stump = find("fossil_flora_swamp_tarpit_obstacle_04_stumps_active")
     val bellshroom = find("fossil_flora_swamp_bellshroom")
     val bellshroom_exit = find("fossil_flora_swamp_bellshroom_return")
     val trunk = find("fossil_flora_swamp_fallen_trunk")
