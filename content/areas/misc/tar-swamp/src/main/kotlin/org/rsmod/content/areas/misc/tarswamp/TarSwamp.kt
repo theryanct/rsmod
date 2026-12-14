@@ -11,11 +11,15 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The Tar Swamp's paths and features (OSRS Wiki "Tar Swamp", "Vines (Tar Swamp)", "Thick vines
@@ -34,9 +38,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Charles Charlington: Search gives the Archaeologist's diary if the player doesn't own one, else
  *   "Doesn't look like he knows I'm here."
  *
- * Unsourced, tagged: the landing tiles (Authored: the tile just past the obstacle's far edge, in
- * line with the player, or the nearest open tile; the bellshroom area's [INSIDE] and the entry
- * point [OUTSIDE] are read off the cache map); the 3-tick chop/rake (Authored); cleared vines and
+ * Crossing landings (source: the cache's loc and collision data; Shortest Path's transports.tsv has
+ * no Tar Swamp obstacle or trunk rows): the tile just past the far edge of the obstacle's cache
+ * footprint (width/length turned by its map angle; a thick vine(s)'s stump footprint), in line
+ * with the player. TarSwampTest's data check reads every cache placement of these locs and
+ * requires both ends of a straight crossing to be walkable on the cache collision map; a landing
+ * that is not walkable is refused (no crossing) rather than moved (Authored guard).
+ *
+ * Unsourced, tagged: the bellshroom area's [INSIDE] and the entry point [OUTSIDE] (Authored,
+ * read off the cache map); the 3-tick chop/rake (Authored); cleared vines and
  * chopped tendrils are taken away for the respawn time (Authored reading: no cleared model is
  * listed, and the cache's inactive variants share the uncut models); a stump's Chop gives the same
  * xp as the vine (Authored: the Wiki gives no stump xp); one
@@ -50,6 +60,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(TarSwampLocs.thick_vine) { chop(it.loc) }
@@ -72,34 +83,57 @@ constructor(
             mes("You need an axe to chop through these vines.") // Authored (not Wiki).
             return
         }
+        val landing = landing(player.coords, crossing(loc)) ?: return
         anim(objTypes[axe].axeWoodcuttingAnim)
         delay(WORK_TICKS)
         resetAnim()
         statAdvance(stats.woodcutting, OBSTACLE_XP * xpMods.get(player, stats.woodcutting))
-        val crossed = cut(loc)
-        telejumpNear(farSide(player.coords, crossed), radius = 1)
+        cut(loc)
+        telejump(landing)
+    }
+
+    /**
+     * The footprint the player crosses: a thick vine(s)'s chopped stump (cache: 30647 is 2x1 like
+     * its vine, 30649 is 3x3 over its 2x2 vine), placed as [loc] is; otherwise [loc] itself.
+     */
+    private fun crossing(loc: BoundLocInfo): BoundLocInfo {
+        val stump = stumpOf(loc.id) ?: return loc
+        val entity = LocEntity(stump.id, loc.shapeId, loc.angleId)
+        return BoundLocInfo(LocInfo(loc.layer, loc.coords, entity), locTypes[stump])
+    }
+
+    private fun stumpOf(id: Int) =
+        when (id) {
+            TarSwampLocs.thick_vine.id -> TarSwampLocs.thick_vine_stump
+            TarSwampLocs.thick_vines.id -> TarSwampLocs.thick_vines_stump
+            else -> null
+        }
+
+    /**
+     * [farSide] of [crossed] from [from], or `null` (no crossing at all) when that tile is not
+     * walkable on the collision map: never a "nearest open tile" stand-in (Authored guard).
+     */
+    private fun landing(from: CoordGrid, crossed: BoundLocInfo): CoordGrid? {
+        val dest = farSide(from, crossed)
+        val open =
+            collision.isZoneAllocated(dest.x, dest.z, dest.level) &&
+                collision[dest.x, dest.z, dest.level] and BLOCKING == 0
+        return if (open) dest else null
     }
 
     /**
      * Thick vine(s) turn into their chopped stumps, tendrils and vines are taken away, each for the
-     * Wiki's respawn time. Returns the footprint to cross (the stump's when it is larger).
+     * Wiki's respawn time.
      */
-    private fun cut(loc: BoundLocInfo): BoundLocInfo {
-        if (loc.id == TarSwampLocs.thick_vine_stump.id || loc.id == TarSwampLocs.thick_vines_stump.id) return loc
-        if (locRepo.findExact(loc.coords, locTypes[loc]) == null) return loc
-        val stump =
-            when (loc.id) {
-                TarSwampLocs.thick_vine.id -> TarSwampLocs.thick_vine_stump
-                TarSwampLocs.thick_vines.id -> TarSwampLocs.thick_vines_stump
-                else -> null
-            }
+    private fun cut(loc: BoundLocInfo) {
+        if (loc.id == TarSwampLocs.thick_vine_stump.id || loc.id == TarSwampLocs.thick_vines_stump.id) return
+        if (locRepo.findExact(loc.coords, locTypes[loc]) == null) return
+        val stump = stumpOf(loc.id)
         if (stump == null) {
             locRepo.del(loc, RESPAWN_TICKS)
-            return loc
+        } else {
+            locRepo.change(loc, stump, RESPAWN_TICKS)
         }
-        locRepo.change(loc, stump, RESPAWN_TICKS)
-        val changed = locRepo.findExact(loc.coords, stump) ?: return loc
-        return BoundLocInfo(changed, locTypes[stump])
     }
 
     private suspend fun ProtectedAccess.clear(loc: BoundLocInfo) {
@@ -107,17 +141,19 @@ constructor(
             mes("You need a rake to clear these vines.") // Authored (not Wiki).
             return
         }
+        val landing = landing(player.coords, loc) ?: return
         anim(TarSwampSeqs.rake)
         delay(WORK_TICKS)
         resetAnim()
         statAdvance(stats.farming, OBSTACLE_XP * xpMods.get(player, stats.farming))
-        val crossed = cut(loc)
-        telejumpNear(farSide(player.coords, crossed), radius = 1)
+        cut(loc)
+        telejump(landing)
     }
 
     private suspend fun ProtectedAccess.climb(loc: BoundLocInfo) {
+        val landing = landing(player.coords, loc) ?: return
         delay(1)
-        telejumpNear(farSide(player.coords, loc), radius = 1)
+        telejump(landing)
     }
 
     private fun ProtectedAccess.fill() {
@@ -158,6 +194,7 @@ constructor(
         /** Wiki skill tables: 29.4 seconds respawn for the vines, thick vines and tendrils. */
         const val RESPAWN_TICKS = 49
         const val BED_MUSHROOMS = 9
+        private const val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
 
         /** Authored (cache map): an open tile beside the inner (Exit) bellshroom at 3655,3751. */
         val INSIDE = CoordGrid(3656, 3749, 0)
@@ -166,7 +203,8 @@ constructor(
 
         /**
          * The tile just past [loc]'s far edge from [from], in line with [from]: across z when
-         * [from] is beside the loc's x span, else across x (Authored landing rule).
+         * [from] is beside the loc's x span, else across x. [loc]'s footprint is the cache's
+         * (see the class KDoc for the collision check).
          */
         fun farSide(from: CoordGrid, loc: BoundLocInfo): CoordGrid {
             val minX = loc.coords.x
