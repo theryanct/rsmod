@@ -34,13 +34,14 @@ class MiningEmptyRockTest {
         }
 
     @Test
-    fun GameTestState.`mine on a copper rock it just depleted gives only the no ore message`() =
+    fun GameTestState.`mine on a runite rock it just depleted gives only the no ore message`() =
         runGameTest(Mining::class) {
             setUpPlayer()
-            val copper = findLocTypes { it.internalName == "copperrock1" }.first()
-            val rock = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), copper)
+            // Runite: 1200-tick respawn, so the empty rock is still there for the whole check.
+            val runite = findLocTypes { it.internalName == "runiterock1" }.first()
+            val rock = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), runite)
             player.teleport(rock.coords.translateX(-1))
-            val ore = objTypes[copper.rockOre]
+            val ore = objTypes[runite.rockOre]
             player.opLoc1(rock)
             advance(ticks = 1)
             random.next = 1 // Miss the 1/256 gem table roll.
@@ -48,12 +49,12 @@ class MiningEmptyRockTest {
             advanceUntil({ player.inv.count(ore) > 0 }, timeoutTicks = 30)
             assertEquals(1, player.inv.count(ore))
             val emptyInfo =
-                findLoc(rock.coords, copper.rockEmpty)
-                    ?: error("copper rock didn't deplete: ${findLocs(rock.coords).toList()}")
+                findLoc(rock.coords, runite.rockEmpty)
+                    ?: error("runite rock didn't deplete: ${findLocs(rock.coords).toList()}")
             val empty = BoundLocInfo(emptyInfo, locTypes[emptyInfo])
             advanceUntil({ player.interaction == null && !player.isDelayed }, timeoutTicks = 10)
             player.clearInv()
-            assertMessageOnly(empty, "depleted copperrock1")
+            assertMessageOnly(empty, "depleted runiterock1")
         }
 
     private fun GameTestScope.setUpPlayer() {
