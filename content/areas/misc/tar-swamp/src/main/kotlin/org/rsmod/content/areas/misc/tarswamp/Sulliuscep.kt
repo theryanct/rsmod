@@ -39,8 +39,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Inject: a proboscis and a fungicide spray kill the grown sulliuscep, and the next spot grows.
  *
  * Unsourced, tagged: the order the six spots grow in (Authored: multi1 to multi6, then round;
- * the Wiki's rotation image isn't machine-readable); a proboscis and one spray charge per inject
- * (Authored: the Wiki names both items but not the amounts); the cut cycle reuses the plain tree's
+ * the Wiki's rotation image isn't machine-readable); a fungicide spray use costing one charge
+ * (Authored: the Wiki "Tar Swamp" page says "1 proboscis and 1 fungicide spray" but not how many
+ * charges); the cut cycle reuses the plain tree's
  * 4-tick swing (Authored); axes the Wiki chart doesn't list use the tier of their Woodcutting
  * requirement (Authored); the Woodcutting-65 and "nothing to inject with" lines are Authored (not
  * Wiki).

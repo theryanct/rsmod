@@ -22,10 +22,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * (Tar Swamp)", "Tendrils (Tar Swamp)", "Decaying trunk", "Mushy Bed", "Bellshroom", "Charles
  * Charlington", "Breadcrumbs"):
  * - Thick vine(s) and tendrils: chopped with any axe, 2 Woodcutting xp; vines: cleared with a rake,
- *   2 Farming xp. Either way the player goes through to the other side. Each page's skill table
- *   gives a respawn time of 29.4 seconds (49 ticks; Module:Skill info labels `time` "Respawn
- *   time"). The thick vine(s) infobox lists the chopped versions 30647 / 30649 (with Chop, so a
- *   stump is chopped through the same way); vines and tendrils list no chopped version.
+ *   2 Farming xp. Each page's skill table gives a respawn time of 29.4 seconds (49 ticks;
+ *   Module:Skill info labels `time` "Respawn time"). The thick vine(s) infobox lists the chopped
+ *   versions 30647 / 30649 (which keep Chop); vines and tendrils list no chopped version. See
+ *   below for what the op does and doesn't do (no crossing; the stumps block).
  * - Mud pit: 9 mushrooms (bittercaps) fill it into the single-use Mushy Bed (varbit
  *   `fossil_mushroom_bed`, in the Perm varp `fossil_perm_transmit`).
  * - Bellshroom: Investigate gives "Maybe it's hungry..."; breadcrumbs are its payment to enter the
