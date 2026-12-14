@@ -50,7 +50,10 @@ impact_delay = 0
 [[specials]]
 name = "corruption"
 effect = "energy_drain"
-trigger = { on_attack_percent = 25 }   # Wiki: 25% per hit, -20% of current run energy; prayer does not stop it
+# Wiki "Torag the Corrupted": "a 25% chance per [[successful hit]] to lower the player's energy by
+# 20% of the current amount". needs_damage: rolled damage > 0 stands in for a successful hit (a
+# successful roll of 0 does not count). Before rsmod-backlog#17 it also rolled on misses.
+trigger = { on_attack_percent = 25, needs_damage = true }   # prayer does not stop it (rolled damage, pre-prayer)
 
 [specials.params]
 percent = 20

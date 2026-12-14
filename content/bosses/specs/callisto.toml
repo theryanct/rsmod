@@ -63,7 +63,8 @@ impact_spotanim = "fx_callisto_ranged_impact"
 impact_delay = 2
 
 [estimates]
-# "Callisto will occasionally send out a slow magic attack": 1 in N attacks.
+# "Callisto will occasionally send out a slow magic attack": 1 in N attacks. Unsourced
+# (rsmod-backlog#17 audit): the Wiki says only "occasionally".
 knockback_one_in = 5
 # "knocked back and temporarily stunned".
 stun_ticks = 3
