@@ -81,7 +81,11 @@ internal object MiningLocs : LocReferences() {
     val rocks3 = find("rocks3")
     val prif_rocks1_empty = find("prif_mine_rocks1_empty")
 
-    /** Depleted rocks (cache op1 "Mine"): mining one only says there's no ore. */
+    /**
+     * Depleted rocks (cache op1 "Mine"; Wiki "Rocks (empty)", ids 11390-11392 plus Prifddinas'):
+     * mining one only says there's no ore. Every `next_loc_stage` in `MiningRocks` that has a Mine
+     * op is here; the sulphur dug-up soil has no ops, so it needs no handler.
+     */
     val empty = listOf(rocks1, rocks2, rocks3, prif_rocks1_empty)
 }
 
