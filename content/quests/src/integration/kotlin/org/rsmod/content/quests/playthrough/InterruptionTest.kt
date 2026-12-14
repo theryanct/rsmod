@@ -162,44 +162,6 @@ class InterruptionTest {
                 ),
         )
 
-    // TEMPORARY diag (fam4): removed before the item ships.
-    private fun GameTestState.diag(type: KClass<*>, nameHas: String, steps: String) {
-        for (test in enabledPlaythroughTests(type)) {
-            if (nameHas !in test.name) continue
-            PlaythroughMode.reset()
-            PlaythroughMode.interrupt = true
-            var trace = ""
-            try {
-                invokePlaythroughTest(test)
-            } catch (e: Throwable) {
-                trace = "FAIL " + e.message?.take(200) + " @ " + e.stackTrace.filter { "PlaythroughRunner" in it.className }.take(7).joinToString(" < ") { "${it.methodName}:${it.lineNumber}" }
-            }
-            val rx = Regex("step ($steps) ")
-            val out = PlaythroughMode.lines.filter { rx.containsMatchIn(it) && "re-do page" !in it }.takeLast(110).joinToString("\n") { it.take(210) }
-            PlaythroughMode.reset()
-            throw AssertionError("DIAG ${type.simpleName}\n" + trace + "\n" + out)
-        }
-        throw AssertionError("DIAG no test matched $nameHas")
-    }
-
-    @Test
-    fun GameTestState.diagTarn() = diag(TarnsLairPlaythroughTest::class, "lair of tarn", "9|1[0-6]")
-
-    @Test
-    fun GameTestState.diagUpa() = diag(UndergroundPassPlaythroughTest::class, "underground pass playthrough", "14[0-9]|15[0-4]")
-
-    @Test
-    fun GameTestState.diagUpb() = diag(UndergroundPassPlaythroughTest::class, "close at each", "8[0-9]")
-
-    @Test
-    fun GameTestState.diagWatch() = diag(WatchtowerPlaythroughTest::class, "watchtower playthrough", "18[0-9]|19[0-9]|20[0-2]")
-
-    @Test
-    fun GameTestState.diagWow() = diag(WritingsOnTheWallPlaythroughTest::class, "full", "7[0-5]|11[5-9]|120")
-
-    @Test
-    fun GameTestState.diagWanted() = diag(WantedPlaythroughTest::class, "wanted playthrough", "2[89]|[34][0-9]|5[0-9]")
-
     @Test
     fun GameTestState.closedChatGroup5() =
         sweepAll(
