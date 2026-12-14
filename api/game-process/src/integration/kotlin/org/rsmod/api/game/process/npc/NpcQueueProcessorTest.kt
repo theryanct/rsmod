@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.game.process.npc.NpcQueueSpin
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.testing.GameTestState
