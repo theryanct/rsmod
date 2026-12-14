@@ -13,9 +13,12 @@ dependencies {
     implementation(projects.content.interfaces.prayerTab)
     // Hybrid attackers (Obor) pick their style through api/combat NpcAttackChoosers.
     implementation(projects.api.combat.combatScripts)
+    // A boss mid-special retaliates once it ends (BossSpecEngine), through the default retaliation.
+    implementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)
+    integrationImplementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(libs.guice)

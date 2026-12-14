@@ -7,6 +7,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -102,6 +103,53 @@ class BossSpecQueuedHitsTest {
             assertHitOnTime(boss, "giant_mole:burrow (out anim ${down.tickDuration})")
         }
 
+    @Test
+    fun GameTestState.`held by a telegraph he neither walks after his target nor retaliates`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val slam = BossSpecLoader.loadAll().first { it.key == "brutus" }.specials.first { it.name == "slam" }
+            val boss = setUp("cowboss")
+            forced("slam") {
+                boss.opPlayer2(player, deps.ai)
+                awaitFired(boss, "brutus:slam")
+            }
+            // Out of his reach, and his retaliation queued: unheld, he would walk to the player.
+            player.placeAt(player.coords.translate(AWAY, 0))
+            boss.queueCombatRetaliate(player)
+            val at = boss.coords
+            repeat(slam.telegraphTicks - 1) { tick ->
+                advance(ticks = 1)
+                assertTrue(boss.coords == at) {
+                    "tick ${tick + 1} of the slam telegraph he moved $at -> ${boss.coords} (mode ${boss.mode})"
+                }
+            }
+        }
+
+    @Test
+    fun GameTestState.`a burrow cut short (queue cleared, as on respawn) does not stop the next`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val burrow = BossSpecLoader.loadAll().first { it.key == "giant_mole" }.specials.first { it.name == "burrow" }
+            for (s in burrow.params["spots"] as List<*>) {
+                val c = (s as List<*>).map { (it as Number).toInt() }
+                allocZoneCollision(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }))
+            }
+            val boss = setUp("mole_giant")
+            boss.hitpoints = boss.baseHitpointsLvl * 40 / 100
+            forced("burrow") {
+                boss.queueHit(player, 1, HitType.Melee, 0)
+                awaitFired(boss, "giant_mole:burrow")
+                advance(ticks = 1)
+                // Npc.setRespawnValues clears every queue: the burrow never finishes.
+                boss.queueList.clear()
+                boss.showAllOps()
+                advance(ticks = 2)
+                BossSpecEngine.fired.clear()
+                boss.queueHit(player, 1, HitType.Melee, 0)
+                advanceUntil({ "giant_mole:burrow" in BossSpecEngine.fired }, timeoutTicks = 4) {
+                    "she never burrowed again after a burrow cut short; at ${boss.coords}"
+                }
+            }
+        }
+
     /** A [HIT]-damage hit queued now (1-tick delay) must take his hitpoints within [ON_TIME] ticks. */
     private fun GameTestScope.assertHitOnTime(boss: Npc, what: String) {
         val before = boss.hitpoints
@@ -171,6 +219,8 @@ class BossSpecQueuedHitsTest {
         /** A 1-tick hit lands within 2 ticks when the npc runs its queues (1 tick of slack). */
         const val ON_TIME = 2
         const val LATE = 20
+        /** Tiles east the player steps during a telegraph: out of Brutus's melee reach. */
+        const val AWAY = 4
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
