@@ -256,7 +256,7 @@ shortcut	gutanoth_wall_shortcut,gutanoth_rock_shortcut	71	0	human_reachforladder
 # 3295,3159). Done = varp princequest 110 (PrinceAliRescue.COMPLETE). Only the eastern window is the shortcut: the
 # western one (3290,3158) is Agility.OTHER_COPIES. Anim authored (reused human_jump_hurdle from
 # fai_falador_castle_crumble_mid, the Falador crumbling wall: same 2-tile hop over a wall tile); its 2 ticks likewise.
-shortcut	kharid_poshwall_topless,kharid_bigwindow	70	0	human_jump_hurdle	2	3295,3157,0	3295,3159,0	varp:princequest>=110:Prince Ali Rescue
+shortcut	kharid_poshwall_topless,kharid_bigwindow	70	0	human_jump_hurdle	2	3295,3157,0	3295,3159,0
 # Corsair Cove Resource Area rocks (Wiki 30, 2 xp, Dragon Slayer I): bottom 2488,2898, top 2486,2898.
 shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachforladder	3	2489,2898,0	2485,2898,0	varp:dragonquest>=10:Dragon Slayer I
 # Crabclaw Caves (The Depths of Despair; Wiki 18, 0 xp): the stepping stones (1704 and 1706,9800, over water
