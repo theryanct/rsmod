@@ -4,7 +4,9 @@ Args: dump_dir scan.json loc.sym obj.sym out.tsv
   dump_dir   Joshua-F/osrs-dumps rev 243 dumps (dump.dbrow, dump.loc): the cache's poh_room,
              poh_hotspot and furniture dbrows (names, room cost/level, door edges, hotspot
              options, furniture levels and materials).
-  scan.json  poh_scan.py output: every loc in each Rimmington-style room template zone.
+  scan.json  poh_scan.py output: every loc in each Rimmington-style room template zone, and in
+             each other offered style's copy ("styles"): hotspots whose loc differs per style
+             (chapel windows, the throne room's floor space) get a spot row for every style.
 
 The OSRS Wiki gives each furniture's xp and its built loc ids (Infobox Construction id1..N);
 loc names follow the cache's tier families, checked against the Wiki ids where both exist.
@@ -13,7 +15,9 @@ Output (tab separated):
   room   <key> <name> <level> <coins> <zoneX> <zoneZ> <door edges 0=N 1=E 2=S 3=W>
   spot   <room> <hotspot loc> <group index> <suffix>
   reserve <room> <group> <option count>   (P2a rooms: furniture bits kept for every group)
+  late   <room> <group>   (a group added to a room with saved bits: its bits go after the others)
   option <room> <group> <tier> <name> <level> <xp> <materials obj:n,..> <nails> <icon obj> <suffix=loc;..>
+         <flatpack obj> <farming xp>
 """
 import json, os, re, sys, urllib.parse, urllib.request
 
@@ -63,13 +67,26 @@ ROOMS = {
 }
 
 # Rooms whose furniture bits are reserved per cache hotspot group (see "reserve" rows).
-RESERVED = {"superior", "gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne",
+RESERVED = {"garden", "superior","gallery", "nexus", "questhall", "costume", "bedroom", "study", "games", "throne",
             "oubliette", "corridor", "junction", "dstairs", "treasure", "menagerie", "menagerie_out", "combat", "formal"}
 
 # Rooms whose template hotspots are named by role, not "<prefix><n>": name prefix -> poh_room
 # hotspot index (the rest of the name is the suffix). Every hotspot is listed so unbuilt ones are
 # removed outside build mode; only FAMILIES groups get build options.
 SPOT_NAMES = {
+    # Garden (loc names: Big Tree / Tree / Big Plant 1-2 / Small Plant 1-2 / Tip jar space; cache
+    # poh_dummy_garden hotspots 1-7). Its centrepiece space (poh_crude_garden_1, hotspot 0) isn't
+    # a spot: the entrance garden's centrepiece is always the exit portal (Construction.kt
+    # setUpGardenLoc), and building over it is an open design question.
+    "garden": {
+        "poh_crude_garden_2": 1,
+        "poh_crude_garden_3": 2,
+        "poh_crude_garden_4": 3,
+        "poh_crude_garden_5": 4,
+        "poh_crude_garden_6": 5,
+        "poh_crude_garden_7": 6,
+        "poh_garden_8": 7,
+    },
     "superior": {
         "poh_superior_garden_hotspot_treering": 0,
         "poh_superior_garden_hotspot_topiary": 1,
@@ -139,6 +156,23 @@ SPOT_NAMES = {
 }
 
 
+# Prefix-named rooms' hotspots that aren't "<prefix><n>": name prefix -> poh_room hotspot index (the
+# rest of the name is the suffix). The chapel's window space is a loc per house style
+# (poh_chapelwindow_hotspot_<style door name>, cache poh_dummy_chapel hotspot 3).
+EXTRA_SPOT_NAMES = {"chapel": {"poh_chapelwindow_hotspot": 3}}
+
+# Hotspot locs whose "<prefix><n>" number names the wrong poh_room hotspot: loc name -> group. The
+# throne room's poh_throne_room_3_<style> locs are "Floor space" (dump.loc name; Wiki "Floor space":
+# ids 15427-15432, throne room options Floor decoration / Steel cage / Trapdoor / Lesser and Greater
+# magic cage = the cache's throneroom_cage_hotspot, poh_dummy_throneroom hotspot 1), not the wall
+# crest group 2 (poh_throne_room_3_q, "Decoration space"): grouped with the crests, a built crest
+# also covered the centre floor tiles.
+NAME_GROUPS = {"throne": {f"poh_throne_room_3_{door}": 1 for door in ["rimmington", *scan["styles"]]}}
+
+# Groups added to a room that already had saved furniture bits (not RESERVED): their bits go after
+# the room's other groups, so existing saves keep reading their furniture.
+LATE = {("chapel", 3)}
+
 # Template hotspot number -> poh_room hotspot index where they differ (the portal room lists three
 # null hotspots before its three portal spaces).
 SPOT_GROUPS = {"portal": {0: 3, 1: 4, 2: 5}}
@@ -173,6 +207,11 @@ CONSTRUCTION_XP = {"Spirit tree & fairy ring": 885}
 # Materials with an accepted alternative ("a|b", either one): Wiki "Kalphite Queen head
 # (mounted)": made from a stuffed kq head or a stuffed tattered kq head.
 MATERIAL_ALTERNATIVES = {"poh_trophydrop_kalphitequeen_stuffed": "poh_trophydrop_kalphitequeen_stuffed|poh_pitydrop_kalphitequeen_stuffed"}
+
+# Furniture that gives the same xp in Farming as in Construction: the garden's trees and plants
+# (Wiki "Big Tree space", "Tree space", "Big Plant space 1/2", "Small Plant space 1/2" tables:
+# Experience Construction / Farming, e.g. Tree 31 / 31, Magic tree 223 / 223).
+FARMING_SAME = {"tree_hotspot", "plant_big_1_hotspot", "plant_big_2_hotspot", "plant_small_1_hotspot", "plant_small_2_hotspot"}
 
 XP_ROOM_OVERRIDES = {("treasure", "Mahogany chest"): 1000, ("games", "Mahogany chest"): 860}
 
@@ -235,7 +274,31 @@ for _role, _mat, _beam, _ped in (("floor_n", "side", "poh_balancebeam_middle", _
 
 
 RUG = lambda tier, suffix: f"poh_rug{suffix.strip('_')}{tier}" if tier <= 3 and suffix else None
+
+# (room, group) -> rule, for groups sharing a hotspot dbrow whose built locs differ by group: the
+# garden's Big Tree space (poh_crude_garden_2) and Tree space (poh_crude_garden_3) are both
+# tree_hotspot (Wiki "Big Tree space" / "Tree space": the same seven trees; loc families
+# poh_big_tree<n>_4 / poh_small_tree<n>_5, n = the cache option order).
+GROUP_RULES = {
+    ("garden", 1): lambda t, s: f"poh_big_tree{t}_4" if not s and t <= 7 else None,
+    ("garden", 2): lambda t, s: f"poh_small_tree{t}_5" if not s and t <= 7 else None,
+}
+
 FAMILIES = {
+    # Garden plants (Wiki "Big Plant space 1/2", "Small Plant space 1/2"): the cache's a/b/c
+    # options, locs poh_plantbig<n><a-c> / poh_plantbsmall<n><a-c> (the cache's spelling). The
+    # event / unlock options (pumpkin, beehives, greenman statue) have no rule yet.
+    "plant_big_1_hotspot": lambda t, s: f"poh_plantbig1{'abc'[t - 1]}" if not s and t <= 3 else None,
+    "plant_big_2_hotspot": lambda t, s: f"poh_plantbig2{'abc'[t - 1]}" if not s and t <= 3 else None,
+    "plant_small_1_hotspot": lambda t, s: f"poh_plantbsmall1{'abc'[t - 1]}" if not s and t <= 3 else None,
+    "plant_small_2_hotspot": lambda t, s: f"poh_plantbsmall2{'abc'[t - 1]}" if not s and t <= 3 else None,
+    # Chapel window (suffix = the house style's door name). Wiki "Shuttered window" (ids 13217,
+    # 13226, ..: poh_<style>_window_shutters), "Decorative window" (version 1 Saradomin:
+    # poh_<style>_window_saradomin) and "Stained glass" (version 1 Saradomin:
+    # poh_<style>_window_saradomin2). The Wiki has the window follow the chapel's icon: the server
+    # swaps in the icon's god version (Construction ChapelWindows).
+    "chapel_window_hotspot": lambda t, s: (f"poh_{s.strip('_')}_window_{['shutters', 'saradomin', 'saradomin2'][t - 1]}"
+                                           if s and t <= 3 else None),
     # Round 3 (Ryan's P1 2026-12-07): the last groups with no options.
     "dungeon_door_hotspot": lambda t, s: f"poh_dungeon_{s}door_{['oak', 'steel', 'marble'][t - 1]}" if s in ("l", "r") and t <= 3 else None,
     "dungeon_cage_hotspot": lambda t, s: (lambda m: m and (f"poh_cage_dungeon_{m}_door" if s == "_door" else f"poh_cage_dungeon_{m}"))(
@@ -257,6 +320,11 @@ FAMILIES = {
         8: "poh_greenman_wall_decoration"}.get(t),
     "fancy_wall_crest_hotspot": lambda t, s: {
         1: "poh_round_shield_saradomin", 2: "poh_square_shield_saradomin", 3: "poh_kite_shield_saradomin"}.get(t),
+    # Throne room floor space (suffix = the house style's door name): Wiki "Floor decoration" ids
+    # 13684-13689 = poh_floordecor_<style>, a 1x1 loc on each of the space's four tiles (as every
+    # multi-tile group here). Steel cage, Trapdoor and the 2x2 magic cages have no rule yet (which
+    # tile a 2x2 goes on, and the trapdoor's loc, aren't sourced).
+    "throneroom_cage_hotspot": lambda t, s: f"poh_floordecor_{s.strip('_')}" if t == 1 and s else None,
     "throneroom_chairs_hotspot": lambda t, s: f"poh_throneroom_bench_{t}" if t <= 3 else None,
     "trapdoor_hotspot": lambda t, s: {1: "poh_trapdoor_oak_7", 2: "poh_trapdoor_teak_7", 3: "poh_trapdoor_mag_7"}.get(t),
     "treasure_hotspot": lambda t, s: {1: "poh_treasure_woodencrate", 2: "poh_treasure_oak_chest",
@@ -462,6 +530,18 @@ WIKI_TITLES = {
     "Excalibur": "Excalibur (mounted)",
     "Darklight": "Darklight (mounted)",
     "Oak Telescope": "Oak telescope",
+    # Garden (Wiki "Big Tree space", "Tree space", "Big Plant space 1/2", "Small Plant space 1/2"
+    # link these pages).
+    "Tree": "Tree (Construction)",
+    "Oak tree": "Oak tree (Construction)",
+    "Willow tree": "Willow tree (Construction)",
+    "Maple tree": "Maple tree (Construction)",
+    "Yew tree": "Yew tree (Construction)",
+    "Magic tree": "Magic tree (Construction)",
+    "Bush": "Bush (Construction)",
+    "Large-leaf plant": "Large leaf bush",
+    "Small Fern": "Small fern",
+    "Thistle": "Thistle (Construction)",
     "Teak Telescope": "Teak telescope",
 }
 
@@ -473,15 +553,19 @@ ROOM_TITLES = {
 }
 
 
-def wiki_title(name, room=None):
-    return ROOM_TITLES.get((room, name)) or WIKI_TITLES.get(name, name)
+# Per-hotspot page names: two garden plants are both named "Fern" in the cache.
+HOTSPOT_TITLES = {("plant_big_1_hotspot", "Fern"): "Fern (big plant)", ("plant_small_1_hotspot", "Fern"): "Fern (small plant)"}
+
+
+def wiki_title(name, room=None, hotspot=None):
+    return HOTSPOT_TITLES.get((hotspot, name)) or ROOM_TITLES.get((room, name)) or WIKI_TITLES.get(name, name)
 
 
 all_options = []
 for room, (dbrow, _, _) in ROOMS.items():
     for hotspot in rows[dbrow]["data"]["hotspot"]:
-        all_options += [(room, o) for o in rows[hotspot]["data"].get("builddata", [])]
-wiki = wiki_infoboxes([wiki_title(furniture_name(o), r) for r, o in all_options if o in rows])
+        all_options += [(room, hotspot, o) for o in rows[hotspot]["data"].get("builddata", [])]
+wiki = wiki_infoboxes([wiki_title(furniture_name(o), r, h) for r, h, o in all_options if o in rows])
 
 lines, warnings = [], []
 for room, (dbrow, scan_key, prefix) in ROOMS.items():
@@ -508,17 +592,26 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
             count = len([o for o in rows[hotspot]["data"].get("builddata", []) if "league" not in o])
             if count:
                 lines.append(["reserve", room, group, count])
+    for group in sorted({g for r, g in LATE if r == room}):
+        lines.append(["late", room, group])
     if prefix is None and room not in SPOT_NAMES:
         continue
     remap = SPOT_GROUPS.get(room, {})
+    # Spots from every offered style's copy of the template (a hotspot loc that differs per style
+    # gets one row per style, all in the same group).
+    placed_all = placed + [loc for style in scan["styles"].values() for loc in style[scan_key]]
     if room in SPOT_NAMES:
-        spots = sorted({(nm, group, nm[len(start):]) for nm, *_ in placed
+        spots = sorted({(nm, group, nm[len(start):]) for nm, *_ in placed_all
                         for start, group in SPOT_NAMES[room].items() if nm.startswith(start)})
     else:
         prefixes = prefix if isinstance(prefix, tuple) else (prefix,)
-        spots = sorted({(nm, remap.get(int(m.group(1)) - 1, int(m.group(1)) - 1), m.group(2)) for nm, *_ in placed
+        spots = sorted({(nm, remap.get(int(m.group(1)) - 1, int(m.group(1)) - 1), m.group(2)) for nm, *_ in placed_all
                         for m in [next((x for x in (re.match(re.escape(p) + r"(\d+)(.*)$", nm) for p in prefixes) if x), None)]
                         if m})
+        spots = sorted(set(spots) | {(nm, group, nm[len(start):]) for nm, *_ in placed_all
+                                     for start, group in EXTRA_SPOT_NAMES.get(room, {}).items() if nm.startswith(start)})
+        moved = NAME_GROUPS.get(room, {})
+        spots = sorted({(nm, moved.get(nm, group), suffix) for nm, group, suffix in spots})
     for nm, group, suffix in spots:
         lines.append(["spot", room, nm, group, suffix])
     suffixes = {}
@@ -526,7 +619,7 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
         suffixes.setdefault(group, set()).add(suffix)
     for group, hotspot in enumerate(d["hotspot"]):
         # P2a rooms (reserved bits): furniture without a family rule is named after its option.
-        rule = FAMILIES.get(hotspot) or (DBROW if room in RESERVED else None)
+        rule = GROUP_RULES.get((room, group)) or FAMILIES.get(hotspot) or (DBROW if room in RESERVED else None)
         if rule is None or group not in suffixes:
             continue
         for tier, option in enumerate(rows[hotspot]["data"].get("builddata", []), 1):
@@ -534,7 +627,7 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                 continue
             od = rows[option]["data"]
             fname = od["name"][0]
-            xp, ids = wiki.get(wiki_title(fname, room).lower(), (None, []))
+            xp, ids = wiki.get(wiki_title(fname, room, hotspot).lower(), (None, []))
             if xp is None:
                 xp = XP_OVERRIDES.get(fname)
             xp = XP_ROOM_OVERRIDES.get((room, fname), CONSTRUCTION_XP.get(fname, xp))
@@ -572,12 +665,13 @@ for room, (dbrow, scan_key, prefix) in ROOMS.items():
                 else:
                     warnings.append(f"{fname}: unknown material {obj}")
             icon = od["model_obj"][0].strip(chr(34))
+            farming = xp if hotspot in FARMING_SAME else 0
             lines.append(["option", room, group, tier, fname, level, f"{xp:g}", ",".join(materials), nails, icon, ";".join(locs),
-                          flatpack(hotspot, tier)])
+                          flatpack(hotspot, tier)] + ([f"{farming:g}"] if farming else []))
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated by tools/construction/poh_data.py (cache poh_room/poh_hotspot/furniture dbrows,\n")
-    w.write("# Rimmington template scan, OSRS Wiki furniture xp) - do not edit.\n")
+    w.write("# room template scans per house style, OSRS Wiki furniture xp) - do not edit.\n")
     for line in lines:
         w.write("\t".join(map(str, line)) + "\n")
 print("rooms", sum(l[0] == "room" for l in lines), "spots", sum(l[0] == "spot" for l in lines), "options", sum(l[0] == "option" for l in lines))
