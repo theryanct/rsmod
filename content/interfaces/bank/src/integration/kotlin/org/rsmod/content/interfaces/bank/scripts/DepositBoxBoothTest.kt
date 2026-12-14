@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.type.refs.comp.ComponentReferences
+import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
@@ -27,6 +28,9 @@ class DepositBoxBoothTest {
             player.teleport(start)
             val loc = placeMapLoc(start.translateX(2), booth)
             val bank = bank(player)
+            // bank_capacity is set by the bank's login/open path, which this test doesn't run: at 0 the
+            // deposit's invMoveInv divides by zero (BankCapacityTest: capacity is the whole bank inv).
+            player.bankCapacity = bank.size
             val logs = cacheTypes.objs.values.first { it.internalName == "logs" }
             player.clearInv()
             player.inv[0] = InvObj(logs, 1)
