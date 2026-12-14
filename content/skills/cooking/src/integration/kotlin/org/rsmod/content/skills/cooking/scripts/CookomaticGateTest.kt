@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
@@ -78,13 +79,24 @@ class CookomaticGateTest {
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
-    /** [type] on an empty square, the player beside it at Cooking 34. */
+    /**
+     * [type] on an empty square, the player west of it at Cooking 34. `cooksquestrange` has
+     * force-approach flags (CI: REACH_REFUSED from the west at the default angle), so the angle is
+     * the first that leaves the west side open (as AgilityCrossingTest does).
+     */
     private fun GameTestScope.placeRange(type: UnpackedLocType): Pair<BoundLocInfo, UnpackedLocType> {
-        val range = placeMapLoc(SQUARE, type)
+        val angle = LocAngle.entries.first { (rotate(it.id, type.forceApproachFlags) and WEST) == 0 }
+        val range = placeMapLoc(SQUARE, type, angle = angle)
         player.teleport(range.coords.translateX(-1))
         player.setBaseLevel(stats.cooking, LEVEL)
         player.setCurrentLevel(stats.cooking, LEVEL)
         return range to type
+    }
+
+    /** Same as routefinder Rotations.rotate(angle, blockAccessFlags). */
+    private fun rotate(angle: Int, blockAccessFlags: Int): Int {
+        val flags = blockAccessFlags and 0xF
+        return if (angle == 0) flags else ((flags shl angle) and 0xF) or (flags shr (4 - angle))
     }
 
     /** One bread dough (so no skillmulti) used on the range. */
@@ -96,6 +108,8 @@ class CookomaticGateTest {
 
     private fun GameTestScope.assertRefused() {
         advanceUntil({ player.ui.getModalOrNull(components.chatbox_chatmodal) != null }, timeoutTicks = 20)
+        // ifChatNpcSpecific echoes "title|text" as a Dialogue game message.
+        assertMessageSent("Cook|Hey, who said you could use that?")
         advance(ticks = 6)
         assertEquals(1, player.count(dough()), "the dough was cooked on the Cook's range")
         assertEquals(0, player.count(obj("bread")))
@@ -109,6 +123,8 @@ class CookomaticGateTest {
         const val LEVEL = 34
         /** `SequenceRandom.randomDouble` is the queued value / 100.0. */
         const val WORST_ROLL = 99
+        /** BlockAccessFlag west bit (north 0x1, east 0x2, south 0x4, west 0x8). */
+        const val WEST = 0x8
         /** An empty map square, so no real collision is in the way. */
         val SQUARE = CoordGrid(0, 50, 50, 34, 31)
     }
