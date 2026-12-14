@@ -37,7 +37,7 @@ class SignReadScript : PluginScript() {
         // Transcript:Danger sign (Slayer areas), "Reading" (a text box, WARNING! in red).
         onOpLoc1(sign_locs.slayer_danger) {
             mesbox(
-                "WARNING!<br>This area contains very dangerous creatures!<br>" +
+                "<col=ff0000>WARNING!</col><br>This area contains very dangerous creatures!<br>" +
                     "Do not pass unless properly prepared!"
             )
         }
