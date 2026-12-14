@@ -344,7 +344,7 @@ class DragonSlayerIIPlaythroughTest {
                 talk("lunar_pirate_captain_1op", at = BENTLEY)
 
                 // The Oneiromancer (Bob beside her): the shared dream, and a dream vial.
-                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("No thanks."))
+                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Speak about Dragon Slayer II", "No thanks."))
                 expectHeard("Here's a vial for your potion. Good luck.")
                 expectCarrying("dream_vial_empty")
                 expectState(DragonSlayerII.POTION)
