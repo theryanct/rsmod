@@ -11,6 +11,8 @@ import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTE
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.skills.hunter.Implings
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -43,6 +45,19 @@ import org.rsmod.map.zone.ZoneKey
 class WhatLiesBelowPlaythroughTest {
     /** The booted scope (set by the setup): reaches the king for the server-side hit. */
     private var scope: GameTestScope? = null
+
+    /** The baby implings beside the player before the forced world spawn (#1093 repro). */
+    private var implingsBefore: Set<Npc> = emptySet()
+
+    /** Baby implings (Implings' pinned world spawn, weight 0) within [IMPLING_RADIUS] of [player]. */
+    private fun implingsNear(player: Player): Set<Npc> {
+        val s = scope ?: error("no scope")
+        val id = PlaythroughNames.npc(BABY_IMPLING)
+        return s.npcRepo
+            .findAll(ZoneKey.from(player.coords), KING_ZONES)
+            .filter { it.type.id == id && it.coords.chebyshevDistance(player.coords) <= IMPLING_RADIUS }
+            .toSet()
+    }
 
     @Test
     fun GameTestState.`what lies below full playthrough`() =
@@ -151,11 +166,26 @@ class WhatLiesBelowPlaythroughTest {
                 // backlog#1093: the runner's mid-relog after the next "Bring it on!" logs in again, and
                 // that login's first tick fires Implings' world-spawn timer. Forced here (strict runs
                 // roll it themselves): the impling beside Surok must not pass for the re-created king.
-                server("an impling world spawn forced for the next login") { _ ->
-                    if (!PlaythroughMode.strict) (scope ?: error("no scope")).random.pinAmbient(0, 0)
+                server("an impling world spawn forced for the next login") { player ->
+                    if (!PlaythroughMode.strict) {
+                        implingsBefore = implingsNear(player)
+                        (scope ?: error("no scope")).random.pinAmbient(0, 0)
+                    }
                 }
                 // Surok's "Bring it on!" restarts it with a new king; the ring finds him.
                 bringItOn()
+                // The repro precondition (plain mode): the mid-relog login took both pins and its
+                // impling is beside the player. Without it this run would not test #1093 at all.
+                server("the mid-relog login's impling is beside Surok") { player ->
+                    if (!PlaythroughMode.strict) {
+                        val s = scope ?: error("no scope")
+                        val left = s.random.ambientPendingCount
+                        val fresh = implingsNear(player) - implingsBefore
+                        check(left == 0 && fresh.isNotEmpty()) {
+                            "repro precondition: no impling from the mid-relog login (pins left=$left, new implings=${fresh.size})"
+                        }
+                    }
+                }
                 idle(KING_WATCH_TICKS)
                 expectNpc(KING, near = KING_SPOT)
                 server("King Roald beaten down (combat is not under test)") { player ->
@@ -236,6 +266,9 @@ class WhatLiesBelowPlaythroughTest {
         /** Implings' world-spawn timer (WORLD_SPAWN_TICKS), and a few ticks to watch the king. */
         const val IMPLING_TIMER_TICKS = 300
         const val KING_WATCH_TICKS = 5
+        const val BABY_IMPLING = "ii_impling_type_1"
+        /** Implings spawn within 8 tiles of the player (WORLD_RADIUS) and may wander a little. */
+        const val IMPLING_RADIUS = 16
 
         /** World spawns. */
         val RAT = coords("0_51_52_3_5")
