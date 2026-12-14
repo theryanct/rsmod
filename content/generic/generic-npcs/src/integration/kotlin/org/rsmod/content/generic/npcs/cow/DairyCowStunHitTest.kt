@@ -21,25 +21,47 @@ class DairyCowStunHitTest {
             val cow = findLocTypes { it.internalName == "fat_cow" }.first()
             // DairyCow binds Steal-cowbell as op2 of the dairy_cow content group.
             assertTrue(cow.op.getOrNull(1)?.lowercase() == "steal-cowbell") { "fat_cow ops: ${cow.op.toList()}" }
-            val loc = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), cow)
-            player.teleport(loc.coords.translateX(-1))
+            val origin = CoordGrid(0, 50, 50, 34, 31)
+            allocZoneCollision(origin)
+            val loc = placeMapLoc(origin, cow)
             val quest = cacheTypes.varbits.types.values.first { it.internalName == "peng_quest" }
             VarPlayerIntMapSetter.set(player, quest, 1)
-            // No pin: a 0.99 pin under isolatePins never produced the fail message (must-fail
-            // 49187824011), and a plain pin could go to the kick's 1-2 roll instead. The lowest
-            // multiplier (0.1x: ~5% at level 15) makes the seeded roll fail.
-            player.setThievingSuccessTenths(1)
+            player.setThievingSuccessTenths(null)
             player.stats[stats.thieving] = COWBELL_LEVEL
             player.clearInv()
             player.setBaseLevel(stats.hitpoints, PLAYER_HP)
             player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-            player.opLoc2(loc)
-            // advance() clears captured messages before each tick: stop on the tick that sends it.
-            // Every tick's messages are kept for the failure text (a success, a level or quest gate).
+            // The steal roll is the step's first roll: 0.99 fails the ~53% level-15 chance. A
+            // refused reach rolls nothing, so the pin waits for the side that reaches.
+            random.isolatePins = true
+            random.next = 99
+            // The cow is a loc (no wander). Its approach side isn't known here (from the west:
+            // "I can't reach that!"), so try the middle of each side until one reaches.
+            val sides =
+                listOf(
+                    loc.coords.translate(-1, 0),
+                    loc.coords.translate(loc.width, 0),
+                    loc.coords.translate(0, -1),
+                    loc.coords.translate(0, loc.length),
+                )
             val seen = StringBuilder()
-            advanceUntil({ sent().also { seen.append(it).append('\n') }.contains(FAIL) }, timeoutTicks = FAIL_WINDOW) {
-                "no fail message by t$FAIL_WINDOW; at ${player.coords} delayed=${player.isDelayed}; messages:\n$seen"
+            var failed = false
+            for (tile in sides) {
+                player.teleport(tile)
+                player.opLoc2(loc)
+                var refused = false
+                // advance() clears captured messages before each tick: stop on the tick that sends it.
+                for (tick in 0 until FAIL_WINDOW) {
+                    advance()
+                    val text = sent()
+                    seen.append(tile).append(": ").append(text).append('\n')
+                    if (FAIL in text) failed = true
+                    if (CANT_REACH in text) refused = true
+                    if (failed || refused) break
+                }
+                if (failed || !refused) break
             }
+            assertTrue(failed) { "no fail message; at ${player.coords} delayed=${player.isDelayed}; messages:\n$seen" }
             // advanceUntil checks before each advance: + 1 checks the fail tick and the next two
             // (the 4-tick stun ends after them).
             advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = HIT_WINDOW + 1) {
@@ -59,5 +81,6 @@ class DairyCowStunHitTest {
         const val FAIL_WINDOW = 16
         const val HIT_WINDOW = 2
         const val FAIL = "You fail to steal a cowbell."
+        const val CANT_REACH = "I can't reach that!"
     }
 }
