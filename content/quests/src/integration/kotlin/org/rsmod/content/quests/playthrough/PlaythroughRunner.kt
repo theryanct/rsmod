@@ -1713,9 +1713,11 @@ class PlaythroughRunner(
 
     /**
      * Gives back what a closed attempt used of an allowed spare item ([PlaythroughMode.spare]: an
-     * OSRS-faithful hand-over that a closed chat keeps), so the redo can hand it over again.
+     * OSRS-faithful hand-over that a closed chat keeps), so the redo can hand it over again. Only when the
+     * state did not advance: a hand-over that completed is not redone, so nothing is owed back.
      */
     private fun topUpSpares(before: CloseSnapshot, after: CloseSnapshot, left: MutableMap<String, Int>) {
+        if (after.state != before.state) return
         for ((name, remaining) in left.toMap()) {
             if (remaining <= 0) continue
             val id = PlaythroughNames.obj(name)
