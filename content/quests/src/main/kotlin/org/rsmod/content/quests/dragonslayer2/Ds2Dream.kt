@@ -137,7 +137,7 @@ constructor(
         }
         onEvent<NpcKilledEvent> { robertKilled(this) }
         // A tick later: the old session's logout despawns the owner's spawns (same account key) and may run after this login.
-        onPlayerLogin { launcher.launchLenient(player) { delay(1); restoreRobert(player) } }
+        onPlayerLogin { restoreRobertLater(player) }
     }
 
     /* 90: Bob, found with the compass */
@@ -318,6 +318,14 @@ constructor(
         if (north && state == ROBERT) {
             val robert = spawns.spawn(player, ROBERT_KEY, Ds2DreamNpcs.robert, ROBERT_AT, ROBERT_LIFETIME, attack = true)
             robertOwners[robert] = player.ownerKey
+        }
+    }
+
+    @OptIn(InternalApi::class)
+    private fun restoreRobertLater(player: Player) {
+        launcher.launchLenient(player) {
+            delay(1)
+            restoreRobert(player)
         }
     }
 
