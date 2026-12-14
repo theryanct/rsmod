@@ -47,7 +47,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * asked". A wrong answer sends the player back to the top floor with a new riddle (Wiki).
  *
  * TODO(final): the optional lead-in (Veos / Cabin Boy Herbert, Istoria and Imerominia in the
- * Library Historical Archive); the crypt's zombies and skeletons (world spawns).
+ * Library Historical Archive); the crypt's skeletons (world spawns; the zombies are in the quests
+ * npcs.toml, placed from the Wiki map by area, for the Kourend Hard diary).
  */
 class Ds2Crypt
 @Inject
