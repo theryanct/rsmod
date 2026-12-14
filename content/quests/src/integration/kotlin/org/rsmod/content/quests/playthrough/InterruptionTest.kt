@@ -280,6 +280,18 @@ class InterruptionTest {
             MageArenaPlaythroughTest::class,
         )
 
+    /** Romeo & Juliet (also in #7's group 11) is already swept whole in group 7 (F2pPart2). */
+    @Test
+    fun GameTestState.closedChatGroup11() =
+        sweepAll(
+            MurderMysteryPlaythroughTest::class,
+            NatureSpiritPlaythroughTest::class,
+            PlagueCityPlaythroughTest::class,
+            PorcineOfInterestPlaythroughTest::class,
+            RagAndBoneManPlaythroughTest::class,
+            RagAndBoneManIIPlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
