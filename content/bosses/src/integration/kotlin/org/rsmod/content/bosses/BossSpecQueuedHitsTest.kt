@@ -33,6 +33,7 @@ import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.seq.SeqTypeList
@@ -122,6 +123,23 @@ class BossSpecQueuedHitsTest {
                     "tick ${tick + 1} of the slam telegraph he moved $at -> ${boss.coords} (mode ${boss.mode})"
                 }
             }
+        }
+
+    @Test
+    fun GameTestState.`outside a special he retaliates as any npc does`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            // The mole: not aggressive (no hunt to walk her in), at full health (no burrow), and her
+            // type has the engine's retaliate handler (she has a waiting special).
+            val boss = setUp("mole_giant")
+            player.placeAt(player.coords.translate(AWAY, 0))
+            advance(ticks = 2)
+            val at = boss.coords
+            check(boss.mode != NpcMode.OpPlayer2) { "she engaged before any retaliation; mode ${boss.mode}" }
+            boss.queueCombatRetaliate(player)
+            advanceUntil({ boss.coords != at }, timeoutTicks = RETALIATE_TICKS) {
+                "he never retaliated (walked to the player) outside a special; mode ${boss.mode} at ${boss.coords}"
+            }
+            assertTrue(boss.mode == NpcMode.OpPlayer2) { "retaliation mode ${boss.mode}" }
         }
 
     @Test
@@ -221,6 +239,7 @@ class BossSpecQueuedHitsTest {
         const val LATE = 20
         /** Tiles east the player steps during a telegraph: out of Brutus's melee reach. */
         const val AWAY = 4
+        const val RETALIATE_TICKS = 5
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
