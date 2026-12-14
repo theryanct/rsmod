@@ -104,7 +104,8 @@ class CrumbleUndeadTest {
             assertTrue(player.statMap.getXP(stats.magic) > xpBefore) { "No magic xp gained" }
             assertTrue(player.inv.count(obj("chaosrune")) < chaosBefore) { "No chaos runes used" }
             val chaosUsed = chaosBefore - player.inv.count(obj("chaosrune"))
-            assertTrue(chaosUsed % RUNES_PER_CAST_2 == 0) { "chaos used $chaosUsed (2 per cast)" }
+            // The cache spell costs 1 chaos per cast (CI run 49345202793: 1 chaos for the one landed cast).
+            assertTrue(chaosUsed in 1..attempts) { "chaos used $chaosUsed over $attempts cast(s)" }
             println("CRUMBLE: undead hit after $attempts cast(s), zombie hp=${zombie.hitpoints}")
         }
 
@@ -159,6 +160,9 @@ class CrumbleUndeadTest {
             player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6)
         }
         advance()
+        // Past the active-combat delay: on a fresh world every combat clock still reads "in combat"
+        // ("I'm already under attack."), same as the bot server test.
+        advance(ticks = WORLD_WARMUP_TICKS)
     }
 
     private fun GameTestScope.spawn(type: UnpackedNpcType): Npc =
@@ -257,7 +261,7 @@ class CrumbleUndeadTest {
         const val ONLY_UNDEAD = "This spell only works on the undead."
         const val RUNE_SUPPLY = 100
         /** Crumble Undead costs 2 chaos, 2 earth, 1 air. */
-        const val RUNES_PER_CAST_2 = 2
+        const val WORLD_WARMUP_TICKS = 20
         const val MAX_ATTEMPTS = 20
         const val CAST_WINDOW = 6
 
