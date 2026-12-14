@@ -44,6 +44,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.type.enums.EnumTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -82,10 +83,12 @@ val Player.petKey: Long
  * - Getting one: no pet out -> "You have a funny feeling like you're being followed." (it
  *   follows); else into the inventory ("...something weird sneaking into your backpack."); a pet
  *   you already own (any form out, carried, banked or worn) gives "...you would have been
- *   followed..." instead. Lost pets can simply be obtained again (no insurance). Every pet
- *   obtained is recorded in the collection log ([CollectionLogObtained]).
- * Not included: metamorphosis unlock items, Probita, the 200M xp bonus, per-activity skilling
- * rates; cat to overgrown cat growth (the Wiki gives only "five to six hours"), wily/lazy cat
+ *   followed..." instead. Lost pets can simply be obtained again. Every pet obtained is recorded
+ *   in the collection log ([CollectionLogObtained]).
+ * - Probita's Pet Insurance list ([PetInsurance]): every found pet is insured; the list shows
+ *   which are reclaimable and where the others are.
+ * Not included: metamorphosis unlock items, Probita's Reclaim, the 200M xp bonus, per-activity
+ * skilling rates; cat to overgrown cat growth (the Wiki gives only "five to six hours"), wily/lazy cat
  * chasing, hell-rats / hellcat milk revert (needs the original colour), catspeak dialogue, the
  * growth pause during dialogue, puppy growth and the dogs' Dig / Pet ops. The broav (While Guthix
  * Sleeps) is a cache follower, but on the Wiki it stands still when dropped: not a follower here.
@@ -99,6 +102,7 @@ constructor(
     private val random: GameRandom,
     private val eventBus: EventBus,
     private val registry: FollowerRegistry,
+    private val enumTypes: EnumTypeList,
 ) : PluginScript() {
     /** Active follower per player [Player.userId] (survives a relog onto another slot; uid does not). */
     private val followers = HashMap<Long, Npc>()
@@ -122,6 +126,7 @@ constructor(
         PetHooks.catKindLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] }?.let { PetForms.catKind(it) } }
         PetHooks.formLookup = { p -> followers[p.petKey]?.let { formsByNpc[it.id] } }
         PetHooks.growLookup = { p, cycles -> growKitten(p, cycles) }
+        PetHooks.insuranceLookup = { it.insuranceArgs() }
         for (form in PetForms.forms) {
             val item = PetFormObjs.byName.getValue(form.item)
             bindHeldOp(item, PetForms.letOutOp(objTypes[item].iop)) { letOut(form, item) }
@@ -262,6 +267,74 @@ constructor(
         val varp = PetVarps.obtained[index / 31]
         val bit = 1 shl (index % 31)
         VarPlayerIntMapSetter.set(player, varp, player.vars[varp] or bit)
+    }
+
+    /* Pet insurance (Probita) */
+
+    private val familyByObj by lazy {
+        PetForms.forms.associate { PetFormObjs.byName.getValue(it.item).id to it.family }
+    }
+
+    /** The cs2's pet list (enum 985): key (its bit) -> the family of the key's pet obj. */
+    private val insuredKeys: List<Pair<Int, String>> by lazy {
+        val map = enumTypes[PetInsurance.PET_LIST_ENUM]?.primitiveMap ?: return@lazy emptyList()
+        map.mapNotNull { (key, obj) ->
+            val family = (obj as? Int)?.let(familyByObj::get) ?: return@mapNotNull null
+            (key as? Int)?.let { it to family }
+        }
+    }
+
+    /**
+     * Families of every pet [player] has found: its collection log (any form logged) and the
+     * pets-found varps ([PetVarps.obtained]). Every found pet is insured (Probita).
+     */
+    private fun foundFamilies(player: Player): Set<String> {
+        val found = HashSet<String>()
+        for ((obj, count) in player.collectionLog.obtained) {
+            if (count > 0) familyByObj[obj]?.let(found::add)
+        }
+        for ((index, pet) in PetData.pets.withIndex()) {
+            val varp = PetVarps.obtained.getOrNull(index / 31) ?: continue
+            if ((player.vars[varp] ushr (index % 31)) and 1 == 0) continue
+            formsByItemName[pet.item]?.family?.let(found::add)
+        }
+        return found
+    }
+
+    /**
+     * Where [family] is (enum 169: 1 Bank, 2 Inventory, 3 Follower), 0 ("Somewhere", the enum's
+     * default) when only worn, or null when the player doesn't have it. Authored order when it is
+     * in more than one place: follower, then inventory, then bank. No menagerie (4): the POH
+     * menagerie shows every found pet, it doesn't hold them.
+     */
+    private fun ProtectedAccess.insuranceLocation(family: String): Int? {
+        val out = followers[player.petKey]?.let { formsByNpc[it.id] }
+        if (out != null && out.family == family) return PetInsurance.LOCATION_FOLLOWER
+        val items = PetForms.byFamily.getValue(family).map { PetFormObjs.byName.getValue(it.item) }
+        return when {
+            items.any { invTotal(inv, it) > 0 } -> PetInsurance.LOCATION_INVENTORY
+            items.any { invTotal(bank, it) > 0 } -> PetInsurance.LOCATION_BANK
+            items.any { it in player.worn } -> PetInsurance.LOCATION_SOMEWHERE
+            else -> null
+        }
+    }
+
+    /** The 15 int args of cs2 pet_insurance_init ([PetInsurance]). */
+    private fun ProtectedAccess.insuranceArgs(): List<Int> {
+        val found = foundFamilies(player)
+        val args = IntArray(PetInsurance.ARG_COUNT)
+        for ((key, family) in insuredKeys) {
+            if (family !in found) continue
+            val word = PetInsurance.word(key)
+            val bit = 1 shl PetInsurance.bit(key)
+            args[PetInsurance.INSURED_ARG + word] = args[PetInsurance.INSURED_ARG + word] or bit
+            val location = insuranceLocation(family) ?: continue
+            args[PetInsurance.OWNED_ARG + word] = args[PetInsurance.OWNED_ARG + word] or bit
+            val slot = PetInsurance.LOCATION_ARG + key / PetInsurance.LOCATIONS_PER_ARG
+            val shift = (key % PetInsurance.LOCATIONS_PER_ARG) * PetInsurance.LOCATION_BITS
+            args[slot] = args[slot] or (location shl shift)
+        }
+        return args.toList()
     }
 
     /* Followers */
@@ -1011,6 +1084,11 @@ object PetHooks {
 
     /** The following pet's form (pet_forms.tsv), or null. */
     fun followerForm(player: Player): PetForms.Form? = formLookup(player)
+
+    internal var insuranceLookup: (ProtectedAccess) -> List<Int> = { List(PetInsurance.ARG_COUNT) { 0 } }
+
+    /** The pet_insurance_init args for the player of [access] ([PetInsurance]). */
+    fun insuranceArgs(access: ProtectedAccess): List<Int> = insuranceLookup(access)
 
     /** Adds kitten growth cycles (150 ticks each) to a following kitten; other pets ignore it. */
     fun growKitten(player: Player, cycles: Int): Unit = growLookup(player, cycles)
