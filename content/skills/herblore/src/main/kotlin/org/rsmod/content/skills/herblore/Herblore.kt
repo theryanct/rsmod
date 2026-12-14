@@ -9,6 +9,7 @@ import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.poison.curePoison
@@ -28,6 +29,8 @@ import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -74,6 +77,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val playerDeath: PlayerDeath,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -121,6 +125,20 @@ constructor(
         onPlayerSoftTimer(AntifireTimers.tick) { Antifire.tick(player) }
         onPlayerSoftTimer(PotionTimers.divine) { Divine.tick(player) }
         onPlayerSoftTimer(PotionTimers.prayer_regen) { PrayerRegen.tick(player) }
+        onPlayerLogin {
+            Divine.clearTimers(player)
+            PrayerRegen.clearTimer(player)
+        }
+        // Both effects end on death (Wiki, see Divine.clear / PrayerRegen.clear) and, authored,
+        // at logout: the in-memory holds and their timer varbits end together.
+        playerDeath.registerReset { player ->
+            Divine.clear(player)
+            PrayerRegen.clear(player)
+        }
+        onPlayerLogout {
+            Divine.clear(player)
+            PrayerRegen.clear(player)
+        }
         val pestle = obj(HerbloreData.PESTLE)
         for (grind in HerbloreData.grinds) {
             onOpHeldU(pestle, obj(grind.source)) { grind(grind) }
@@ -438,6 +456,7 @@ constructor(
                         Divine.hold(player, type, boost.constant, boost.percent, effect.ticks)
                     }
                 }
+                Divine.start(player, effect.timer, effect.ticks)
                 statSub(stats.hitpoints, Divine.HITPOINTS_COST, 0)
             }
             is Effect.PrayerRegen -> PrayerRegen.drink(player, effect.restores, effect.interval)
