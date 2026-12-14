@@ -1621,6 +1621,14 @@ class PlaythroughRunner(
             } catch (e: RedoUnavailable) {
                 closes += "step $stepIndex can't be done again (${e.message}); carrying on"
                 log("step $stepIndex redo", "can't be done again (${e.message})")
+                // An item used on an npc was handed over by the closed chat: the npc's own Talk-to goes on.
+                if (step is PlaythroughStep.UseOnNpc && !trivial && expects.isNotEmpty() && !reached(expects)) {
+                    val talk =
+                        PlaythroughStep.NpcOp(
+                            step.npc, "Talk-to", step.at, step.options, true, scripted = step.scripted
+                        )
+                    retalk(talk, expects, first)
+                }
                 return
             } finally {
                 softCloseAfter = null
@@ -2503,6 +2511,12 @@ class PlaythroughRunner(
     }
 
     private fun locOp(step: PlaythroughStep.LocOp) {
+        val talk = step.resumeTalk
+        if (lenientRedo && talk != null) {
+            // The loc already acted (a door that moved the player on): the npc there carries the chat on.
+            npcOp(PlaythroughStep.NpcOp(talk, "Talk-to", null, step.options, true))
+            return
+        }
         val loc = locFor(step.loc, step.near, step.radius)
         val type = scope.locTypes[loc]
         val shown = deps.locInteractions.multiLoc(loc, type, player.vars)

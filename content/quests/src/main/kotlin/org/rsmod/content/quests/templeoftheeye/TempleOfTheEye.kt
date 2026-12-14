@@ -243,7 +243,6 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Wizard Persten again", invHooks())
             state == INCANTATION -> {
                 var teleport = false
-                var handed = false
                 // She takes the amulet back (or, if it was lost, keeps the one she found).
                 val hooks =
                     invHooks(
@@ -252,14 +251,17 @@ constructor(
                             mapOf(
                                 "You give the amulet back to Persten." to {
                                     invDel(inv, TeObjs.amulet)
-                                    handed = true
                                     false
                                 }
                             ),
                     )
+                // Closed before "Yes.", the offer stays: her one-time teleport is only used up by taking it
+                // (the amulet is gone, she keeps the one she found), so the chat can be had again.
                 commitOnClose({
-                    if (handed) setState(TOWER)
-                    if (teleport) telejump(TOWER_BASEMENT)
+                    if (teleport) {
+                        setState(TOWER)
+                        telejump(TOWER_BASEMENT)
+                    }
                 }) {
                     runQuestSection(npc, dialogue, "Talking to Wizard Persten (2)", hooks)
                 }

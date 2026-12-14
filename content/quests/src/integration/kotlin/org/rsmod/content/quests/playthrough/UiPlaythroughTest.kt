@@ -97,8 +97,11 @@ class UiPlaythroughTest {
                     radius = 16,
                     options = listOf("The wolves."),
                     expectDialogue = true,
+                    resumeTalk = "rd_observer_room_7",
                 )
                 expectState(RecruitmentDrive.STARTED)
+                // The riddle is answered (a chat closed on it is asked again by Ms. Hynn).
+                expectVarbit("rd_room7_complete", 1)
                 // Through Hynn's exit door: Sir Kuam Ferentse's room (Sir Leye spawns).
                 locOp(
                     "rd_room7_exitdoor",
