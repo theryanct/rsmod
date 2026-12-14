@@ -104,6 +104,35 @@ class NpcQueueProcessorTest {
             check(state.runs == 5 && state.twinRuns == 5) { "runs over 5 ticks: ${state.runs} and ${state.twinRuns}" }
         }
 
+    /**
+     * Two queues that re-queue each other (A adds B, B adds A), both pending: the same loop as two
+     * self-requeuers. The speed-up quirk keeps one level (an entry a start-of-tick handler adds still
+     * runs this tick, like a hit's death queue), so each runs twice a tick, never more.
+     */
+    @Test
+    fun GameTestState.`two queues re-queuing each other run a bounded number of times a tick`() =
+        runInjectedGameTest(RequeueState::class, RequeueModule, CrossScript::class) { state ->
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            npc.queue(queues.generic_queue3, 1)
+            npc.queue(queues.generic_queue4, 1)
+            repeat(5) { advance(ticks = 1) }
+            check(state.maxInTick <= 2) { "a cross re-queue ran ${state.maxInTick} times in one tick" }
+            check(state.runs == 10 && state.twinRuns == 10) { "runs over 5 ticks: ${state.runs} and ${state.twinRuns}" }
+        }
+
+    private class CrossScript @Inject constructor(private val state: RequeueState) : PluginScript() {
+        override fun ScriptContext.startup() {
+            onNpcQueue(queues.generic_queue3) {
+                state.runs++
+                if (state.count(0, mapClock)) npc.queue(queues.generic_queue4, 1)
+            }
+            onNpcQueue(queues.generic_queue4) {
+                state.twinRuns++
+                if (state.count(1, mapClock)) npc.queue(queues.generic_queue3, 1)
+            }
+        }
+    }
+
     private class RequeueScript @Inject constructor(private val state: RequeueState) : PluginScript() {
         override fun ScriptContext.startup() {
             onNpcQueue(queues.generic_queue1) {
