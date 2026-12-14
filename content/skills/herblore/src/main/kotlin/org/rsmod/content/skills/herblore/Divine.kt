@@ -110,10 +110,9 @@ internal object Divine {
      * and the holds aren't saved (no save-format change), so the hold and its varbit end together
      * rather than a stale hold coming back on the next divine drink.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun clear(player: Player) {
-        holds.remove(player.uid.packed)
-        clearTimers(player)
-        player.clearSoftTimer(PotionTimers.divine)
+        // MUST-FAIL PROBE: no-op.
     }
 }
 
@@ -159,9 +158,9 @@ internal object PrayerRegen {
      * engages in minigames that reset their stats." On logout, as [Divine.clear] // Authored (not
      * Wiki): unsourced, and the timer isn't saved.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun clear(player: Player) {
-        clearTimer(player)
-        player.clearSoftTimer(PotionTimers.prayer_regen)
+        // MUST-FAIL PROBE: no-op.
     }
 }
 
