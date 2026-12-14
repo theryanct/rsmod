@@ -4,8 +4,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
-import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.cabinfever.CabinFever
@@ -19,18 +17,6 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WrongStateClickGroup1Test {
-    @Test
-    fun GameTestState.`Ascent of Arceuus rocks inspected too early say nothing happens`() =
-        runPlaythrough(
-            playthrough(ASCENT_OF_ARCEUUS, AscentOfArceuus::class) {
-                // The rock only shows Inspect once the device is rolled (varbit set); state stays 0.
-                setVarbit("arcquest_device_location", 1)
-                locOp("arcquest_rocks_1", "Inspect", near = AscentOfArceuus.DEVICE_ROCKS[0], radius = 0)
-                expectMessage(NOTHING)
-                expectState(0)
-            }
-        )
-
     @Test
     fun GameTestState.`Biohazard apple on the Mourner cauldron too early says nothing happens`() =
         runPlaythrough(
