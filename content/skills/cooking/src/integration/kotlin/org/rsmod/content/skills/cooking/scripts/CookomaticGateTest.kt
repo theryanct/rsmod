@@ -7,7 +7,6 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.inv.LocUOpScript
-import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -40,16 +39,19 @@ class CookomaticGateTest {
         }
 
     @Test
-    fun GameTestState.`Cook's Assistant started is refused, completed gets the lower burn rate`() =
+    fun GameTestState.`Cook's Assistant started is not enough, the cook still stops the player`() =
         runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
             val (range, type) = placeRange(lumbridgeRange())
             player.setVarp(varps.cookquest, STARTED)
             useDough(deps, range, type)
             assertRefused()
-            // Click "continue" on the Cook's line.
-            player.resumeActiveCoroutine(ResumePauseButtonInput(components.chat_left_pbutton, -1))
-            advance(ticks = 2)
+        }
 
+    /** Passes on main too (the bonus was unconditional there): guards the completed path. */
+    @Test
+    fun GameTestState.`Cook's Assistant completed gets the lower burn rate`() =
+        runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
+            val (range, type) = placeRange(lumbridgeRange())
             player.setVarp(varps.cookquest, COMPLETE)
             random.next = WORST_ROLL
             useDough(deps, range, type)
