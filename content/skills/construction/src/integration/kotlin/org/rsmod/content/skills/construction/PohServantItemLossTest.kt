@@ -29,8 +29,9 @@ import org.rsmod.map.CoordGrid
 
 /**
  * theryanct/rsmod-backlog#1204, the servant's item-loss paths:
- * 1. a trip back with a full bank and a full inventory dropped the goods (now: at the player's feet,
- *    the repo's invAddOrDrop convention; authored);
+ * 1. a trip back with a full bank and a full inventory dropped the goods (now: in the house, an
+ *    instance, the servant holds them until there's room; outside one, at the player's feet, the
+ *    repo's invAddOrDrop convention; authored);
  * 2. a fired servant's goods weren't banked (Wiki "Servant": "Any items that the servant is holding
  *    will be deposited in the bank if the player leaves the house or if the servant is fired.");
  * 3. fire, re-hire, send overwrote the first trip's goods.
@@ -44,7 +45,7 @@ class PohServantItemLossTest {
     class Deps @Inject constructor(val invTypes: InvTypeList, val objRepo: ObjRepository)
 
     @Test
-    fun GameTestState.`a trip back with a full bank and inventory loses no goods`() =
+    fun GameTestState.`a trip back to a full bank and inventory in the house loses no goods`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class, PohServants::class) { deps ->
             val varp = servantVarp()
             val plank = enterHouse(houseTab(), varp)
@@ -67,10 +68,15 @@ class PohServantItemLossTest {
             advanceUntil({ player.vars[varp] and AWAY_BIT == 0 }, timeoutTicks = RICK_TRIP_TICKS + 5) {
                 "the servant never came back (state ${player.vars[varp]})"
             }
-            val total = player.inv.count(plank) + bank.count(plank) + floor(deps, spot, plank)
+            // In the house (an instance, gone once the player leaves) nothing goes on the floor:
+            // the servant holds the planks.
+            assertEquals(0, floor(deps, spot, plank)) { "planks dropped in the house instance" }
+            // Room in the inventory again: the logout hands the held planks over.
+            player.clearInv()
+            val loaded = relog()
+            val total = loaded.inv.count(plank) + bank(deps, loaded).count(plank)
             assertEquals(COUNT, total) {
-                "planks lost: inv=${player.inv.count(plank)} bank=${bank.count(plank)} " +
-                    "floor=${floor(deps, spot, plank)}"
+                "planks lost: inv=${loaded.inv.count(plank)} bank=${bank(deps, loaded).count(plank)}"
             }
         }
 

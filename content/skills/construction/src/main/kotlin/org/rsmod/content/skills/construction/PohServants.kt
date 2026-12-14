@@ -9,6 +9,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
@@ -51,8 +52,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   player has left the house). The trip doesn't hold a logout back: logging out mid-trip banks the
  *   goods and the servant is home on the next visit (see [settleOnLogout]). Firing the servant
  *   banks what they carry at once (Wiki). No room in the bank or the inventory: the rest is left
- *   at the player's feet, or kept until the next login if they logged out (authored, see
- *   [settle]); goods are never overwritten by a new trip.
+ *   at the player's feet outside an instance, else the servant holds it until there's room
+ *   (authored, see [deliver]); goods are never overwritten by a new trip.
  * - Every 8 paid trips the servant asks for their fee again; the bedroom's servant's money bag
  *   ("Use": add or take coins) pays it first. Authored: the in-house greetings of Rick, the Maid
  *   and the Cook (the Wiki has no in-house transcript for them); tea / dinner / drinks / greeting
@@ -87,6 +88,9 @@ constructor(
         PohServantTrips.fire = { player -> fire(player) }
         PohHouseApi.onEnter += { player, arrive -> spawnInHouse(player, arrive) }
         PohHouseApi.onLeave += { player -> removeFromHouse(player) }
+        // Wiki "Servant": held items "will be deposited in the bank if the player leaves the
+        // house". Bank only: this also runs at logout / login, so nothing is dropped here.
+        PohHouseApi.onLeave += { player -> deliver(player, toInv = false, dropAt = null) }
         // House Options "Call Servant": the same as ringing a bell-pull (Wiki "Settings").
         PohHouseApi.callServant = { access -> access.ring() }
     }
@@ -241,7 +245,8 @@ constructor(
         removeFromHouse(player)
         player.clearQueue(PohServantQueues.trip)
         setState(player, null, trips = 0, away = false)
-        settle(player, toInv = false, present = true)
+        pending.remove(player.goodsKey)?.let { hold(player, it) }
+        deliver(player, toInv = false, dropAt = openGround(player))
     }
 
     /* In the house. */
@@ -387,12 +392,8 @@ constructor(
      * backlog#19). What the servant carries is settled by [settleOnLogout] instead.
      */
     private fun depart(player: Player, servant: Servant, obj: ObjType, count: Int) {
-        // Goods still owed from an earlier trip (a logout with nowhere to put them) are handed
-        // over first: a new trip never overwrites them (backlog#1204).
-        if (pending.containsKey(player.goodsKey)) {
-            player.clearQueue(PohServantQueues.trip)
-            settle(player, toInv = PohHouseApi.inHouse(player), present = true)
-        }
+        // An earlier trip's goods still in flight are kept, never overwritten (backlog#1204).
+        pending.remove(player.goodsKey)?.let { hold(player, it) }
         setState(player, servant, trips = trips(player) + 1, away = true)
         removeFromHouse(player)
         pending[player.goodsKey] = obj to count
@@ -409,11 +410,28 @@ constructor(
     }
 
     /**
-     * Goods on their way back (or kept back at a logout), by [goodsKey]: the userId, which a relog
-     * keeps (the slot uid doesn't); a uid stand-in where it was never set (engine test scopes), as
-     * Pets' petKey.
+     * Goods on their way back, by [goodsKey]: the userId, which a relog keeps (the slot uid
+     * doesn't); a uid stand-in where it was never set (engine test scopes), as Pets' petKey.
      */
     private val pending = HashMap<Long, Pair<ObjType, Int>>()
+
+    /**
+     * Goods the servant holds because nothing could take them (a full bank and inventory, inside
+     * the house or at a logout), by [goodsKey]; handed over by [deliver]. In memory only.
+     */
+    private val held = HashMap<Long, MutableList<Pair<ObjType, Int>>>()
+
+    private fun hold(player: Player, goods: Pair<ObjType, Int>) {
+        held.getOrPut(player.goodsKey) { ArrayList() } += goods
+    }
+
+    /**
+     * Where goods nobody can take may be dropped: the player's tile, but never in an instance (the
+     * house is one, rebuilt as a new region on every entry, so a drop there is gone once the player
+     * leaves). Null: the servant holds on to them.
+     */
+    private fun openGround(player: Player): CoordGrid? =
+        if (RegionRegistry.inWorkingArea(player.coords)) null else player.coords
 
     private val Player.goodsKey: Long
         get() = runCatching { userId }.getOrElse { -1L - uid.packed }
@@ -427,29 +445,34 @@ constructor(
      * Wiki "Servant" (Payment): items the servant holds are deposited in the bank if the player
      * leaves the house. The page says nothing about logging out: treating a logout as leaving the
      * house is authored. A bank that can't take it all: the rest goes into the inventory (authored).
-     * Neither can take it (a full bank and a full inventory): the servant keeps the rest (authored;
-     * the Wiki has servants keeping "items to claim" but says nothing of a full bank) and it's
-     * handed over at the next login (see [settleOnLogin]). That is in memory only: a server
-     * restart before the next login loses it (backlog#1204; keeping it needs a save-format change).
+     * Neither can take it (a full bank and a full inventory): the servant holds the rest
+     * ([held]; authored, the Wiki has servants keeping "items to claim" but says nothing of a full
+     * bank) and it's handed over at the next login (see [settleOnLogin]). That is in memory only:
+     * a server restart before then loses it (backlog#1204; keeping it needs a save-format change).
      */
     private fun settleOnLogout(player: Player) {
-        if (!pending.containsKey(player.goodsKey)) return
-        val servant = hired(player)
-        setState(player, servant, trips = if (servant == null) 0 else trips(player), away = false)
-        settle(player, toInv = true, present = false, bankFirst = true)
+        val goods = pending.remove(player.goodsKey)
+        if (goods != null) {
+            val servant = hired(player)
+            val paid = if (servant == null) 0 else trips(player)
+            setState(player, servant, trips = paid, away = false)
+            hold(player, goods)
+        }
+        deliver(player, toInv = true, bankFirst = true, dropAt = null)
     }
 
-    /** Goods kept back by [settleOnLogout] (nowhere to put them) are handed over on login. */
+    /** Goods held over a logout (nowhere to put them) are handed over on login. */
     private fun settleOnLogin(player: Player) {
-        settle(player, toInv = true, present = true, bankFirst = true)
+        deliver(player, toInv = true, bankFirst = true, dropAt = openGround(player))
     }
 
     private fun ProtectedAccess.tripBack() {
-        if (!pending.containsKey(player.goodsKey)) return
+        val goods = pending.remove(player.goodsKey) ?: return
+        hold(player, goods)
         val servant = hired(player)
         if (servant != null) setState(player, servant, trips = trips(player), away = false)
         val inHouseNow = PohHouseApi.inHouse(player)
-        settle(player, toInv = inHouseNow, present = true)
+        deliver(player, toInv = inHouseNow, dropAt = openGround(player))
         if (inHouseNow && servant != null) {
             spawnInHouse(player, player.coords)
             mes("Your servant returns with your goods.") // Authored.
@@ -457,32 +480,44 @@ constructor(
     }
 
     /**
-     * Hands over the goods in [pending]: into the inventory (when [toInv]) and the bank, in that
-     * order or bank first ([bankFirst]). Whatever neither can take (backlog#1204: both full) is
-     * dropped at the player's feet when they are [present] (the repo's overflow convention,
-     * invAddOrDrop; authored, the Wiki doesn't say), else kept in [pending]. Nothing is lost.
+     * Hands over the goods in [held]: into the inventory (when [toInv]) and the bank, in that order
+     * or bank first ([bankFirst]). Whatever neither can take (backlog#1204: both full) is dropped
+     * at [dropAt] (the repo's overflow convention, invAddOrDrop) or, where that's null (in the
+     * house, at a logout), the servant keeps holding it. Authored: the Wiki doesn't say. Nothing
+     * is lost in a running server.
      */
-    private fun settle(
+    private fun deliver(
         player: Player,
         toInv: Boolean,
-        present: Boolean,
         bankFirst: Boolean = false,
+        dropAt: CoordGrid?,
     ) {
-        val (obj, count) = pending.remove(player.goodsKey) ?: return
+        val goods = held.remove(player.goodsKey) ?: return
         val bank = player.invMap.getOrPut(invTypes[invs.bank])
-        var left = count
-        if (bankFirst) left -= addUpTo(player, bank, obj, left)
-        if (toInv && left > 0) {
-            val room = if (objTypes[obj].isStackable) left else player.inv.freeSpace()
-            left -= addUpTo(player, player.inv, obj, minOf(left, room))
+        val kept = ArrayList<Pair<ObjType, Int>>()
+        var dropped = false
+        for ((obj, count) in goods) {
+            var left = count
+            if (bankFirst) left -= addUpTo(player, bank, obj, left)
+            if (toInv && left > 0) {
+                val room = if (objTypes[obj].isStackable) left else player.inv.freeSpace()
+                left -= addUpTo(player, player.inv, obj, minOf(left, room))
+            }
+            if (!bankFirst && left > 0) left -= addUpTo(player, bank, obj, left)
+            if (left <= 0) continue
+            if (dropAt != null) {
+                player.invAddOrDrop(objRepo, obj, count = left, coords = dropAt)
+                dropped = true
+            } else {
+                kept += obj to left
+            }
         }
-        if (!bankFirst && left > 0) left -= addUpTo(player, bank, obj, left)
-        if (left <= 0) return
-        if (present) {
-            player.invAddOrDrop(objRepo, obj, count = left)
+        if (kept.isNotEmpty()) held[player.goodsKey] = kept
+        if (dropped) {
             player.mes("Your servant leaves what you have no room for at your feet.") // Authored.
-        } else {
-            pending[player.goodsKey] = obj to left
+        }
+        if (kept.isNotEmpty()) {
+            player.mes("Your servant holds on to what you have no room for.") // Authored.
         }
     }
 
