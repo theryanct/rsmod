@@ -98,10 +98,9 @@ constructor(
             // weakDelay: a walk click stops the batch (rsmod-backlog#887). Wiki "Magic tablet": 4
             // ticks a tablet. Authored (Wiki silent on when materials go): the block and runes are
             // taken after the wait, so walking away mid-tablet loses nothing.
-            weakDelay(MAKE_TICKS)
-            if (invTotal(inv, ArceuusLecternObjs.dark_block) <= 0) return
-            if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
             invDel(inv, ArceuusLecternObjs.dark_block, count = 1)
+            weakDelay(MAKE_TICKS)
+            if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
             invAdd(inv, tablet.obj)
             statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
             if (tablet === ArceuusTablets.APE_ATOLL) diaries.complete(player, DiaryTask.KourendApeTablet)
