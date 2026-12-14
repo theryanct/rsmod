@@ -29,9 +29,11 @@ internal object ChurnLocs : LocReferences() {
 }
 
 /**
- * Player churning seqs from the cache (`player_churns_milk_short/medium/long`, 2793-2795). Which
- * one plays for which recipe is matched by name to the recipe's Wiki duration (10/19/26 ticks =
- * one/two/three churn stages); the cache frames do not confirm the lengths. Unverified.
+ * Player churning seqs from the cache (`player_churns_milk_short/medium/long`, 2793-2795, the human
+ * skeleton like `human_cooking`). They share one 10-frame loop and differ only in max loops (seq
+ * opcode 8: 14 / 26 / 34), so short < medium < long. Each recipe gets the seq whose rank matches
+ * its Wiki duration rank (10 / 19 / 26 ticks): an inference, not a stated mapping (Authored (not
+ * Wiki)).
  */
 internal object ChurnSeqs : SeqReferences() {
     val short = find("player_churns_milk_short")
@@ -54,8 +56,10 @@ internal data class ChurnRecipe(
 /**
  * OSRS Wiki "Churning" products table and the "Pot of cream", "Pat of butter" and "Cheese" recipe
  * templates (level, xp, ticks). "Pat of butter": "Churning from milk turns one bucket of milk into
- * an empty bucket and a pat of butter"; the milk recipes all hand the bucket back, cream and butter
- * leave nothing.
+ * an empty bucket and a pat of butter". The "Pot of cream" and "Cheese" pages don't say; the bucket
+ * back for milk into cream or cheese is extrapolated from that line and the "Dairy churn" page's
+ * full-inventory line ("processing buckets of milk ... the product will automatically drop").
+ * Cream and butter leave nothing (no container on any page).
  *
  * Not included: "Pat of not garlic butter" (a quest item the template marks as not consumed) and
  * the bottomless milk bucket (its non-consuming behaviour is not sourced here).
