@@ -438,8 +438,10 @@ constructor(
                                     }
                                 ),
                         )
-                    talk(npc, "Talking to a Menaphite Thug (2)", hooks)
-                    if (given) receiptGiven(THUG_RECEIPT)
+                    // The receipt is handed over in the chat: a closed chat keeps the hand-in.
+                    commitOnClose({ if (given) receiptGiven(THUG_RECEIPT) }) {
+                        talk(npc, "Talking to a Menaphite Thug (2)", hooks)
+                    }
                 }
             JOIN -> talk(npc, "Talking to a Menaphite Thug (3)")
             TRAITOR -> {
@@ -488,8 +490,9 @@ constructor(
                                     }
                                 ),
                         )
-                    talk(npc, "Talking to a Bandit", hooks)
-                    if (given) receiptGiven(BANDIT_RECEIPT)
+                    commitOnClose({ if (given) receiptGiven(BANDIT_RECEIPT) }) {
+                        talk(npc, "Talking to a Bandit", hooks)
+                    }
                 }
             JOIN -> talk(npc, "Talking to a Bandit (2)")
             TOUGH_DEAD -> talk(npc, "Talking to a Bandit (4)")

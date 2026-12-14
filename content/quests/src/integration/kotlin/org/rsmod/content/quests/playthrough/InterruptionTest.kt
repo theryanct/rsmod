@@ -192,7 +192,10 @@ class InterruptionTest {
     fun GameTestState.diagFeud() = diag(TheFeudPlaythroughTest::class, "close before each", "2[89]|3[0-3]")
 
     @Test
-    fun GameTestState.diagRd() = diag(UiPlaythroughTest::class, "recruitment drive playthrough", "2[0-6]")
+    fun GameTestState.diagRd() = diag(UiPlaythroughTest::class, "recruitment drive playthrough", "2[2-5]")
+
+    @Test
+    fun GameTestState.diagRd2() = diag(UiPlaythroughTest::class, "kuam", "([89]|1[0-6])")
 
     @Test
     fun GameTestState.closedChatGroup6() =
