@@ -142,10 +142,7 @@ constructor(
         for (type in npcTypes.values) {
             if ((type.internalName ?: continue) !in held) continue
             onNpcQueue(type, queues.com_retaliate_player) {
-                // Re-queued for 2, not 1: two entries that each re-queue for 1 (this and the special's
-                // step) re-run each other forever within one tick (NpcQueueProcessor's first pass
-                // counts down an entry appended behind the iterator; CI 49340311127 hung 43 min).
-                if (isRunning(npc)) npc.queue(queues.com_retaliate_player, RETALIATE_RETRY) else npc.combatDefaultRetaliateOp(aiInteractions)
+                if (isRunning(npc)) npc.queue(queues.com_retaliate_player, 1) else npc.combatDefaultRetaliateOp(aiInteractions)
             }
         }
     }
@@ -687,8 +684,6 @@ constructor(
         const val SPEC_ATTACKS_HOOK = "spec_attacks"
         /** Specials that wait (besides a telegraph): the boss is held until they end. */
         val WAITING_EFFECTS = setOf("aoe_target", "burrow", "teleport")
-        /** Ticks a held boss's retaliation waits before it checks again (see startup). */
-        const val RETALIATE_RETRY = 2
         val BUILT_EFFECTS =
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",

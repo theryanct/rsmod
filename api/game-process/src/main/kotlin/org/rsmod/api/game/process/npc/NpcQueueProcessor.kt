@@ -44,7 +44,12 @@ constructor(private val eventBus: EventBus, private val accessLauncher: Standard
                     // now): counting it down there re-ran a 1-tick self-requeue inside the same tick,
                     // forever while any other entry was pending (Zulrah beside her queued hits,
                     // CI 48169149068).
-                    if (pass == 1 || queue in before || queue.remainingCycles <= 0) queue.remainingCycles--
+                    // A self-requeue (an entry its own queue's handler added this tick) waits for the
+                    // next tick even on the first pass: two 1-tick self-requeuers on one npc re-ran
+                    // each other forever there (a boss special's step beside its deferred
+                    // retaliation, CI 49340311127 hung 43 min).
+                    val held = queue.heldCycle == currentMapClock
+                    if (!held && (pass == 1 || queue in before || queue.remainingCycles <= 0)) queue.remainingCycles--
                 }
 
                 if (queue.remainingCycles > 0) {
@@ -54,7 +59,13 @@ constructor(private val eventBus: EventBus, private val accessLauncher: Standard
                 if (!isBusy) {
                     processedNone = false
                     iterator.remove()
-                    publishEvent(queue)
+                    queueList.holdId = queue.id
+                    queueList.holdCycle = currentMapClock
+                    try {
+                        publishEvent(queue)
+                    } finally {
+                        queueList.holdId = -1
+                    }
                 }
             }
             iterator.cleanUp()
