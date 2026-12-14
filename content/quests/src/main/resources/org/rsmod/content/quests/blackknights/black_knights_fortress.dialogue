@@ -66,6 +66,7 @@
 1	action	end
 0	section	Infiltrating the fortress
 0	section	Trying to open the main door to the fortress
+1	box	You can't open this door.
 0	section	Trying to open the sturdy door while not wearing a disguise
 1	line	Fortress Guard	Hey! You can't come in here! This is a high security military installation!
 1	select	Select an Option
@@ -111,6 +112,7 @@
 1	line	Fortress Guard	Good day to you.
 1	action	end
 0	section	Pushing the fake walls
+1	box	You push against the wall. You find a secret passage.
 0	section	Listen-at Grill
 1	line	Black Knight Captain	So... how's the secret weapon coming along?
 1	line	Witch	The invincibility potion is almost ready...

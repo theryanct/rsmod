@@ -17,11 +17,16 @@ import json, os, re, sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import INSTANCE_MAP_ALLOW, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
+from spawn_region_check import INSTANCE_MAP_ALLOW, INSTANCE_MAP_OWN_FILE, spread_coords, locline_pins, mismatch, region_table, relocated_pin, translate_pin  # noqa: E402
 
 # `--members` generates the members-world spawns instead of the F2P ones (separate output file).
 MEMBERS_MODE = len(sys.argv) > 1 and sys.argv[1] == "--members"
 if MEMBERS_MODE: sys.argv.pop(1)
+# `--own-out PATH`: where the INSTANCE_MAP_OWN_FILE maps' spawns go (npcs_members_dungeons.toml);
+# without it they are not written.
+own_out = None
+if "--own-out" in sys.argv:
+    i = sys.argv.index("--own-out"); own_out = sys.argv[i + 1]; del sys.argv[i:i + 2]
 pages = json.load(open(sys.argv[1], encoding="utf-8"))
 sym = {}
 for line in open(sys.argv[2], encoding="utf-8"):
@@ -57,11 +62,20 @@ EXCLUDE_TITLES |= {
 MEMBERS_F2P = {"n", "no", "f", "false"}
 # Instanced/minigame areas whose LocLines are marked F2P but are not part of the open world.
 EXCLUDE_LOCATION = re.compile(r"realm of memories", re.I)
+# Pins whose spawn the real map blocks (WikiInstanceMapSpawnsTest, CI run 49108201730): a size-3
+# dark beast in the Mourner Tunnels whose footprint covers a wall.
+BLOCKED_PINS = {"0_31_72_11_42"}
 # Ids reserved for tutorials, quests, cutscenes or interiors; never spawned.
 SPECIAL_ID = r"tut|quest|qip_|dragonslayer|ds2_|cutscene|mcannon|_in_|instance|dummy|_cs_|_cs$|deadman|leagues|_dt_|favour"
 # Members-only regions whose ids the wiki lumps into the same version as an F2P npc (F2P mode only).
 MEMBERS_REGION_ID = r"|kourend|zeah|varlamore|slayercave|shayzien|hosidius|lovakengj|arceuus|piscarilius|tonali|prif|fossil|stronghold"
 SPECIAL_ID_NAME = re.compile(SPECIAL_ID if MEMBERS_MODE else SPECIAL_ID + MEMBERS_REGION_ID)
+# On an INSTANCE_MAP_OWN_FILE map, ids a page's version group borrows from
+# another place (strongholdcave, kourend_, varlamore_, crypt_of_tonali), a quest state (trollromance,
+# trollrescue, death_troll, ffg_, fairy2_, the _pc companions) or a non-combat form (noncombat,
+# skele_dance, drummer, _vis) never rotate in: the other ids of the same version spawn there instead.
+INSTANCE_BORROWED_ID = re.compile(r"strongholdcave|kourend_|varlamore_|crypt_of_tonali|trollromance|trollrescue"
+                                  r"|death_troll|ffg_|fairy2_|_pc$|noncombat|skele_dance|drummer|_vis$")
 
 
 def templates(text, name):
@@ -166,7 +180,7 @@ def pick_version(versions, kv, location, levels):
     return merged(group), how
 
 
-spawns, log, stats, seen = [], [], Counter(), set()
+spawns, own_spawns, log, stats, seen = [], [], [], Counter(), set()
 regions = region_table(locline_pins(pages))  # square -> owning Wiki location, for mismatch logging
 rotation = defaultdict(int)
 for title, text in sorted(pages.items()):
@@ -234,20 +248,40 @@ for title, text in sorted(pages.items()):
                 coords = f"{pl}_{mx}_{mz}_{x & 63}_{z & 63}"
                 key = (title, coords)
                 if key in seen: stats["dup"] += 1; continue
-                seen.add(key)
                 ids = v["ids"]
-                npc = sym[ids[rotation[(title, v["idx"])] % len(ids)]]
-                rotation[(title, v["idx"])] += 1
-                spawns.append((npc, coords, title))
+                own = bool(map_id) and map_id[0] in INSTANCE_MAP_OWN_FILE
+                if own:
+                    if coords in BLOCKED_PINS:
+                        stats["blocked_pin"] += 1; log.append((title, location, "blocked pin", coords)); continue
+                    ids = [i for i in ids if not INSTANCE_BORROWED_ID.search(sym[i])]
+                    if not ids:
+                        stats["instance_borrowed"] += 1
+                        log.append((title, location, "instance map: only borrowed ids", str(map_id[0])))
+                        continue
+                seen.add(key)
+                # Each INSTANCE_MAP_OWN_FILE map keeps its own rotation, so allowing one never changes
+                # the ids picked on the page's other maps.
+                rkey = (title, v["idx"], map_id[0] if own else None)
+                npc = sym[ids[rotation[rkey] % len(ids)]]
+                rotation[rkey] += 1
+                (own_spawns if own else spawns).append((npc, coords, title))
 
+spawns = [(n, spread_coords(n, c), t) for n, c, t in spawns if spread_coords(n, c)]
+own_spawns = [(n, spread_coords(n, c), t) for n, c, t in own_spawns if spread_coords(n, c)]
 with open(out_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("# Generated from OSRS Wiki LocLine data (F2P) by tools/wiki-spawns/wiki_npcs_to_toml.py\n")
     for npc, coords, _ in sorted(spawns, key=lambda t: (t[1], t[0])):
         f.write(f"\n[[spawn]]\nnpc = '{npc}'\ncoords = '{coords}'\n")
+if own_out:
+    with open(own_out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("# Generated from OSRS Wiki LocLine data by tools/wiki-spawns/wiki_npcs_to_toml.py --members --own-out:\n"
+                "# the spawns of the dungeon maps in spawn_region_check.INSTANCE_MAP_OWN_FILE.\n")
+        for npc, coords, _ in sorted(own_spawns, key=lambda t: (t[1], t[0])):
+            f.write(f"\n[[spawn]]\nnpc = '{npc}'\ncoords = '{coords}'\n")
 with open(log_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("page\tlocation\treason\tdetail\n")
     for row in sorted(set(log)):
         f.write("\t".join(r.replace("\t", " ") for r in row) + "\n")
     for title, n in sorted(Counter(t for _, _, t in spawns).items()):
         f.write(f"{title}\t\tspawned\t{n}\n")
-print("spawns", len(spawns), dict(stats))
+print("spawns", len(spawns), "own-file", len(own_spawns), dict(stats))
