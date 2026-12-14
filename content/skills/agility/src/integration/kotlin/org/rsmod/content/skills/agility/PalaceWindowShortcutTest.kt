@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.varp.VarpType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -32,9 +33,16 @@ class PalaceWindowShortcutTest {
             opAgility(wall)
             val inMessages = waitUntil { player.coords == INSIDE && isIdle() }
             check(player.coords == INSIDE) { "Broken wall: ended on ${player.coords}, not $INSIDE ($inMessages)" }
-
-            locDel(wall)
-            val window = place("kharid_bigwindow", EAST_WINDOW, approach = NORTH)
+        }
+        // Back out through the window in a fresh world (CI 49346124406: a window placed on the
+        // deleted wall's tile in the same run never received the op). Placed as the real map has
+        // it (ShortcutBindingsTest log: 3295,3158 shape 0 angle 1).
+        runGameTest(Agility::class) {
+            setUp(map, prince, agility = 70, questDone = true)
+            player.teleport(INSIDE)
+            advance()
+            val type = locTypes[AgilityLocs.byName.getValue("kharid_bigwindow")]
+            val window = placeMapLoc(EAST_WINDOW, type, LocShape.WallStraight, LocAngle.North)
             opAgility(window)
             val outMessages = waitUntil { player.coords == OUTSIDE && isIdle() }
             check(player.coords == OUTSIDE) { "Big window: ended on ${player.coords}, not $OUTSIDE ($outMessages)" }
