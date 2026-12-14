@@ -29,7 +29,7 @@ class TutorialIslandExcusedTest {
             val type = locs[row[1].toInt()]
             assertTrue(type != null) { "no loc ${row[1]} for $row" }
             checkNotNull(type)
-            assertTrue(PREFIXES.any { type.internalName.startsWith(it) }) {
+            assertTrue(PREFIXES.any { type.internalName?.startsWith(it) == true }) {
                 "${type.internalName} (${type.id}) is not a Tutorial Island type"
             }
             val slot = row[2].removePrefix("op").toInt()
