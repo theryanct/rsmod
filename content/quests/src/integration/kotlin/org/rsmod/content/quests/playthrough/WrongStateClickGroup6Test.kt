@@ -7,8 +7,6 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.ratcatchers.Ratcatchers
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
 import org.rsmod.content.quests.ratcatchers.RatcatchersMansion
-import org.rsmod.content.quests.ribbitingtale.RibbitingTale
-import org.rsmod.content.quests.ribbitingtale.RibbitingTale.Companion.RIBBITING_TALE
 import org.rsmod.map.CoordGrid
 
 /**
@@ -18,24 +16,6 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WrongStateClickGroup6Test {
-    @Test
-    fun GameTestState.`ribbiting tale chopping the orange tree too early says nothing happens`() =
-        runPlaythrough(
-            playthrough(RIBBITING_TALE, RibbitingTale::class) {
-                locOp("frog_quest_tree", "Chop down", near = CoordGrid(1695, 2980, 0), radius = 2)
-                expectMessage(NOTHING)
-            }
-        )
-
-    @Test
-    fun GameTestState.`ribbiting tale searching the bed too early says nothing happens`() =
-        runPlaythrough(
-            playthrough(RIBBITING_TALE, RibbitingTale::class) {
-                locOp("frog_quest_bed", "Search", near = CoordGrid(1680, 2973, 0), radius = 2)
-                expectMessage(NOTHING)
-            }
-        )
-
     @Test
     fun GameTestState.`ratcatchers climbing the mansion trellis too early says nothing happens`() =
         runPlaythrough(

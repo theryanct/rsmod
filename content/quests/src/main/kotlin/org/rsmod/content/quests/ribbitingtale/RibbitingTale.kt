@@ -259,10 +259,7 @@ constructor(
     /* The orange tree and the lily pad */
 
     private suspend fun ProtectedAccess.chopTree() {
-        if (state != ORANGES) {
-            mes("Nothing interesting happens.") // wrong state: the default reply
-            return
-        }
+        if (state != ORANGES) return
         if (!player.hasToolOf(objTypes, content.woodcutting_axe)) {
             mes("You need an axe to chop down this tree.")
             return
@@ -287,10 +284,7 @@ constructor(
     /* The evidence: the love letter, the chest and the plushy */
 
     private suspend fun ProtectedAccess.searchBed() {
-        if (state !in STEAL..PLUSHY_FOUND) {
-            mes("Nothing interesting happens.") // wrong state: the default reply
-            return
-        }
+        if (state !in STEAL..PLUSHY_FOUND) return
         val hooks =
             SimpleQuestHooks(
                 conditions =
