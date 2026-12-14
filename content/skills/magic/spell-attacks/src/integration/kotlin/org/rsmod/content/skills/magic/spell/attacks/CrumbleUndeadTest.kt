@@ -40,6 +40,7 @@ import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.category.CategoryTypeList
 import org.rsmod.game.type.clientscript.ClientScriptTypeList
 import org.rsmod.game.type.comp.UnpackedComponentType
+import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.gameval.GameValNameMap
 import org.rsmod.game.type.headbar.HeadbarTypeList
 import org.rsmod.game.type.hitmark.HitmarkTypeList
@@ -73,7 +74,7 @@ class CrumbleUndeadTest {
             val crumble = crumbleButton()
             assertTrue(crumble.hasEvent(IfEvent.TgtNpc)) { "crumble_undead has no TgtNpc event" }
             prepare()
-            val zombie = spawn("zombie_unarmed")
+            val zombie = spawn(npcType("zombie_unarmed"))
             val hits = ArrayList<Npc>()
             eventBus.subscribeUnbound(SpellHitEvent::class.java) {
                 if (spell.id == objs.spell_crumble_undead.id && caster === player) {
@@ -110,7 +111,7 @@ class CrumbleUndeadTest {
         runSpellTest { deps ->
             val crumble = crumbleButton()
             prepare()
-            val goblin = spawn("goblin")
+            val goblin = spawn(npcType("goblin"))
             var hits = 0
             eventBus.subscribeUnbound(SpellHitEvent::class.java) {
                 if (spell.id == objs.spell_crumble_undead.id) hits++
@@ -156,10 +157,11 @@ class CrumbleUndeadTest {
         advance()
     }
 
-    private fun GameTestScope.spawn(internalName: String): Npc {
-        val type = cacheTypes.npcs.values.first { it.internalName == internalName }
-        return spawnNpc(OPEN_FROM.translateX(3), type)
-    }
+    private fun GameTestScope.spawn(type: UnpackedNpcType): Npc =
+        spawnNpc(OPEN_FROM.translateX(3), type)
+
+    private fun GameTestState.npcType(internalName: String): UnpackedNpcType =
+        cacheTypes.npcs.values.first { it.internalName == internalName }
 
     private fun GameTestScope.cast(deps: Deps, comp: UnpackedComponentType, npc: Npc) {
         client.clearOutgoing()
