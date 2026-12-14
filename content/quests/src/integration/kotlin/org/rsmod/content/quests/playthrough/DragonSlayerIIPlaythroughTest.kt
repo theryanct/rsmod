@@ -318,14 +318,12 @@ class DragonSlayerIIPlaythroughTest {
                 talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
                 expectHeard("I'm on my way to Sophanem to see the Sphinx.")
 
-                // Wiki Dragon Slayer II quick guide ("Bob the Cat"): "Travel to Sophanem", with a teleport
-                // to Nardah (Nardah teleport / Desert amulet 2) or Pollnivneach and coins for the magic
-                // carpet. Neither teleport exists in the server, so the Nardah leg is AUTHORED routing: a
-                // marked teleport to Nardah's Rug Merchant (MagicCarpets.Station), then the real carpets
-                // Nardah -> south Pollnivneach -> Sophanem (200 coins each; Wiki "Magic carpet").
+                // Wiki Dragon Slayer II quick guide ("Bob the Cat"): "Travel to Sophanem", with coins for the
+                // magic carpet. AUTHORED routing (no source names the legs; Wiki "Magic carpet" gives the
+                // stops): walk to the Shantay Pass carpet, ride it to Pollnivneach, walk to the south
+                // carpet and ride it to Sophanem, all real in-server actions (200 coins a ride).
                 give("coins", 400)
-                standAt(NARDAH_CARPET, teleport = true)
-                talk("magic_carpet_seller6", at = NARDAH_CARPET, options = listOf("Yes please.", "Let's go then."))
+                talk("magic_carpet_seller1", at = SHANTAY_CARPET, options = listOf("Yes please.", "I want to travel to Pollnivneach."))
                 talk("magic_carpet_seller3", at = POLLNIVNEACH_CARPET, options = listOf("Yes please.", "I want to travel to Sophanem."))
 
                 // The Sphinx: cats talk to the player from here on, amulet or not.
@@ -775,7 +773,7 @@ class DragonSlayerIIPlaythroughTest {
 
         val SPHINX = CoordGrid(3297, 2785, 0)
         /** MagicCarpets.Station's Rug Merchant spawns (Wiki "Magic carpet"). */
-        val NARDAH_CARPET = CoordGrid(3401, 2918, 0)
+        val SHANTAY_CARPET = CoordGrid(3311, 3109, 0)
         val POLLNIVNEACH_CARPET = CoordGrid(3348, 2942, 0)
         val ONEIROMANCER = CoordGrid(2151, 3868, 0) // Quest Helper
         val SINK = CoordGrid(2076, 3899, 0)
