@@ -1716,6 +1716,7 @@ loc	30520	op1	Inspect	14651	Mushroom
 loc	30521	op1	Inspect	14651	Rock
 loc	30522	op1	Inspect	14651	Rock
 loc	30523	op1	Inspect	14908	Driftwood
+loc	30534	op1	Inspect	14652	Mushroom
 loc	30535	op1	Inspect	14652	Smelly mushroom
 loc	30536	op1	Inspect	14652	Muddy patch
 loc	30539	op1	Inspect	14652	Mushroom
@@ -1726,6 +1727,7 @@ loc	30543	op1	Inspect	14652	Muddy patch
 loc	30544	op1	Inspect	14652	Muddy patch
 loc	30546	op1	Inspect	14652	Muddy patch
 loc	30547	op1	Inspect	14651	Muddy patch
+loc	30549	op1	Inspect	14652	Muddy patch
 loc	30550	op1	Inspect	14908	Seaweed
 loc	30565	op1	Interact	14652	Birdhouse
 loc	30566	op1	Interact	14651	Birdhouse

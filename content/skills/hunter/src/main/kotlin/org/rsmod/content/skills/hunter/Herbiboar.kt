@@ -23,7 +23,6 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
-import org.rsmod.api.utils.skills.SkillingSuccessRate
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
@@ -50,7 +49,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   carried, and 25 Herblore xp per herb after the first. The kind comes from Module:Herbiboar's
  *   cascade by Herblore level: ranarr, torstol, snapdragon, dwarf weed, lantadyme, cadantine,
  *   kwuarm, avantoe, irit, tarromin, harralander, marrentill, then guam if every roll fails. Each
- *   roll uses the Wiki's low/high skilling chance (SkillingSuccessRate).
+ *   roll uses the module's low/high chance ([successRate]).
  * - Starting a new trail removes an unharvested herbiboar (Wiki). With the warning on (the default,
  *   per the Wiki's 2 September 2021 update) the player is asked first. Check count and Toggle
  *   warning follow the Transcript.
@@ -58,11 +57,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * facing is not used because its direction is unverified in game, as in [Tracking].
  *
  * Unsourced choices (there is no Wiki or cache source for trail generation):
- * - Trail length: the trail is meant to end at its 3rd clue (44%) or 4th (56%). If that clue has no
- *   tunnel within 4 tiles, it continues to the next clue that does. A plain 3-or-4 split would
- *   average the Wiki's 2.56 rolls, but continuing past tunnel-less clues raises the average.
- * - The way on from a clue is picked at random from its other segments. The arrival segment is
- *   used only when it is the clue's only segment.
+ * - Trail length: the trail ends at its 3rd clue (44%) or 4th (56%), which averages the Wiki's 2.56
+ *   rolls. If that clue had no tunnel within 4 tiles the trail would go on to the next one, but
+ *   every 3rd and 4th clue spawn_fossil1's trail can reach has a tunnel.
+ * - The way on from a clue is picked at random from its other segments (never back the way it
+ *   came; herbiboar.tsv leaves out the segments that would need that).
  * - The herbiboar's tunnel is the one within 4 tiles of the trail's last clue (map placement).
  * - The herb kind uses the base Herblore level. The Herblore 31 check uses the boostable level.
  * - Authored (not Wiki): every message not quoted from the Wiki, the new-trail warning's text and
@@ -179,8 +178,12 @@ constructor(
             mes("The tracks lead to a nearby tunnel.") // Authored (not Wiki).
             return
         }
-        val joined = HerbiboarData.segments.filter { clue === it.a || clue === it.b }
-        val next = pick(joined.filter { it.varbit != trail.arrivedBy }.ifEmpty { joined })
+        val ways =
+            HerbiboarData.segments.filter {
+                (clue === it.a || clue === it.b) && it.varbit != trail.arrivedBy
+            }
+        check(ways.isNotEmpty()) { "herbiboar.tsv: ${clue.loc} is a dead end (no tunnel, no way on)" }
+        val next = pick(ways)
         trail.at = if (next.a === clue) next.b else next.a
         trail.arrivedBy = next.varbit
         show(next.varbit)
@@ -236,7 +239,7 @@ constructor(
     /** Module:Herbiboar's cascade: the first herb whose roll passes, else guam. */
     private fun rollHerb(level: Int): ObjType {
         for (herb in HERBS) {
-            val rate = SkillingSuccessRate.successRate(herb.low, herb.high, level, MAX_LEVEL)
+            val rate = successRate(herb.low, herb.high, level)
             if (rate > random.randomDouble()) return HerbiboarObjs.herbs.getValue(herb.obj)
         }
         return HerbiboarObjs.herbs.getValue(GUAM)
@@ -273,6 +276,17 @@ constructor(
         /** Trail multiloc value 3: "hunting_trail_visible_fossil". */
         const val VISIBLE = 3
         const val GUAM = "unidentified_guam"
+
+        /**
+         * Module:Herbiboar's `interp`: `(1 + modf(low*(99-L)/98 + high*(L-1)/98 + 0.5)) / 256`,
+         * clamped to 0..1. `modf` truncates toward zero (not floor), which gives the Wiki's level
+         * table (ranarr from 31, lantadyme from 41); the shared SkillingSuccessRate floors.
+         */
+        fun successRate(low: Int, high: Int, level: Int): Double {
+            val x = low * (MAX_LEVEL - level) / 98.0 + high * (level - 1) / 98.0 + 0.5
+            val value = 1 + x.toInt()
+            return (value / 256.0).coerceIn(0.0, 1.0)
+        }
 
         /** Wiki: 1,950 at 80, +30 per level to 94; 2,385 at 95, then +19 per level. */
         fun tunnelXp(level: Int): Double =

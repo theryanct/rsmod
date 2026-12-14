@@ -17,6 +17,9 @@
 # - spawn_fossil4's state10_7 leg: its only way on to a tunnel is state11_0, in hunting_trail_basevar11
 #   (the relog test's untouched varp), and the walk it gives is the same every time;
 # - spawn_fossil5's state10_9 leg: clue9_9 and clue10_3 join only each other (state10_8);
+# - state9_5 (clue9_4-clue9_1) and state9_6 (clue9_1-clue10_8): neither clue has a tunnel and clue10_8
+#   joins nothing else, so a trail there would have to double back over its own footprints
+#   (unsourced: left out rather than guess how the game ends such a trail);
 # - state11_0-11_3 (6436 names at most one end of 11_1-11_3), clue9_5 and clue10_7 (not on the map).
 # Bound clues are those a used start's trail can reach (see Herbiboar.kt).
 # spawn	loc (all five starts: Check count / Toggle warning)
@@ -60,8 +63,6 @@ tunnel	9	3681	3863	fossil_herbiboar_9
 # seg	varbit	clue_value1	clue_value2
 seg	hunting_trail_state9_3	hunting_trail_clue9_0	hunting_trail_clue11_0
 seg	hunting_trail_state9_4	hunting_trail_clue9_0	hunting_trail_clue9_4
-seg	hunting_trail_state9_5	hunting_trail_clue9_1	hunting_trail_clue9_4
-seg	hunting_trail_state9_6	hunting_trail_clue9_1	hunting_trail_clue10_8
 seg	hunting_trail_state9_7	hunting_trail_clue9_2	hunting_trail_clue10_6
 seg	hunting_trail_state9_8	hunting_trail_clue9_2	hunting_trail_clue10_0
 seg	hunting_trail_state9_9	hunting_trail_clue9_3	hunting_trail_clue10_9
