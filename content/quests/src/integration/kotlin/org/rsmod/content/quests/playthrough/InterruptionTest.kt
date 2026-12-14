@@ -292,6 +292,17 @@ class InterruptionTest {
             RagAndBoneManIIPlaythroughTest::class,
         )
 
+    @Test
+    fun GameTestState.closedChatGroup12() =
+        sweepAll(
+            ScorpionCatcherPlaythroughTest::class,
+            SeaSlugPlaythroughTest::class,
+            SheepHerderPlaythroughTest::class,
+            SpiritsOfTheElidPlaythroughTest::class,
+            ThroneOfMiscellaniaPlaythroughTest::class,
+            TreeGnomeVillagePlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
