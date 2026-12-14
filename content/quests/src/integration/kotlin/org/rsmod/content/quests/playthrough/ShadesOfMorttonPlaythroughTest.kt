@@ -177,9 +177,16 @@ class ShadesOfMorttonPlaythroughTest {
             }
         )
 
-    /** [sets] repair sets (a beam, a brick, five paste) from Razmire's Builders Merchants. */
+    /**
+     * [sets] repair sets (a beam, a brick, five paste) from Razmire's Builders Merchants. His store
+     * ops are on the cured type, and a dose of Serum 207 cures him only for CURE_TICKS: a slow run
+     * (InterruptionTest's closes) outlasts the first cure, so a fresh dose comes first, as a player
+     * whose cure wore off would. "Ok, thanks." leaves his store menu.
+     */
     private fun PlaythroughBuilder.buyMaterials(sets: Int) {
         val store = "Trade-Builders-Store"
+        give("mort_serum3")
+        useOnNpc("mort_serum3", "razmire_keelgan_afflicted", at = RAZMIRE, options = listOf("Ok, thanks."))
         buyFrom("razmire_keelgan_afflicted", "timberbeam", sets, at = RAZMIRE, op = store)
         buyFrom("razmire_keelgan_afflicted", "limestonebrick", sets, at = RAZMIRE, op = store)
         buyFrom("razmire_keelgan_afflicted", "swamppaste", 5 * sets, at = RAZMIRE, op = store)
