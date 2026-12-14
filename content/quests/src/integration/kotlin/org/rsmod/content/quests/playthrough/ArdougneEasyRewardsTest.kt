@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -7,6 +8,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.plaguecity.WestArdougneCivilians
 import org.rsmod.content.quests.toweroflife.CreatureCreation
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.map.CoordGrid
@@ -22,6 +24,55 @@ class ArdougneEasyRewardsTest {
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, CreatureCreation::class, block = block)
         )
+
+    private fun GameTestState.civilians(block: PlaythroughBuilder.() -> Unit) =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, DiaryTabScript::class, WestArdougneCivilians::class, block = block)
+        )
+
+    private fun PlaythroughBuilder.expectDeathRunes(count: Int) {
+        server("$count death runes") { p ->
+            assertEquals(count, p.inv.objs.filterNotNull().filter { it.id == DEATH_RUNE }.sumOf { it.count }, "death runes")
+        }
+    }
+
+    @Test
+    fun GameTestState.`using an adult cat on a civilian sells it for 100 death runes`() = civilians {
+        give("growncatobject")
+        useOnNpc("growncatobject", "wantcat1", at = CIVILIAN_1)
+        expectNotCarrying("growncatobject")
+        expectDeathRunes(100)
+    }
+
+    @Test
+    fun GameTestState.`with the easy diary a cat sells for 200 death runes`() = civilians {
+        easyDone()
+        give("growncatobject_hell")
+        useOnNpc("growncatobject_hell", "wantcat1", at = CIVILIAN_1)
+        expectNotCarrying("growncatobject_hell")
+        expectDeathRunes(200)
+    }
+
+    @Test
+    fun GameTestState.`declining the civilian's offer keeps the cat`() = civilians {
+        give("growncatobject")
+        talk(
+            "wantcat1",
+            at = CIVILIAN_1,
+            options = listOf("I have a cat that I could sell.", "Nope, I'm not parting for that."),
+        )
+        expectCarrying("growncatobject")
+        expectNotCarrying("deathrune")
+    }
+
+    @Test
+    fun GameTestState.`a civilian won't take a kitten`() = civilians {
+        give("kittenobject")
+        talk("wantcat1", at = CIVILIAN_1)
+        useOnNpc("kittenobject", "wantcat1", at = CIVILIAN_1, expectDialogue = false)
+        expectCarrying("kittenobject")
+        expectNotCarrying("deathrune")
+    }
 
     private fun PlaythroughBuilder.easyDone() {
         // All ten Easy task bits (real OSRS bits 0,1,2,4,5,6,7,9,11,12; ArdougneDiaryEasyTest).
@@ -81,5 +132,8 @@ class ArdougneEasyRewardsTest {
         /** CreatureCreation altar coords (Wiki map pins). */
         val JUBSTER_ALTAR = CoordGrid(3066, 4380, 0)
         val FROGEEL_ALTAR = CoordGrid(3012, 4380, 0)
+        /** wantcat1's spawn (Wiki "Civilian" map pin 2468,3304). */
+        val CIVILIAN_1 = CoordGrid(2468, 3304, 0)
+        const val DEATH_RUNE = 560
     }
 }
