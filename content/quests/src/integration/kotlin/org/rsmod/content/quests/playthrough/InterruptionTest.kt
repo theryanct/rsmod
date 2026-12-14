@@ -146,6 +146,20 @@ class InterruptionTest {
             MonksFriendPlaythroughTest::class,
             MudfootPlaythroughTest::class,
             MyArmsBigAdventurePlaythroughTest::class,
+            spare =
+                mapOf(
+                    MonksFriendPlaythroughTest::class to
+                        listOf(
+                            // Cedric's jug: handed over at once, and a chat closed over the box keeps it
+                            // gone; the redo is a refill at the well and a re-talk (a trip, no puzzle).
+                            SpareItem(
+                                "jug_water",
+                                // An upper bound: one jug per closed attempt of the hand-over step.
+                                10,
+                                "Wiki Transcript:Monk's Friend, Brother Cedric: the box \"You hand the monk a jug of water.\"",
+                            )
+                        )
+                ),
         )
 
     /**
