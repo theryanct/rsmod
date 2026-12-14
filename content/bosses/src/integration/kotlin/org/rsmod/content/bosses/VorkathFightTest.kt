@@ -54,7 +54,7 @@ class VorkathFightTest {
     class Deps @Inject constructor(val varbits: VarBitTypeList, val hits: NpcHitModifier)
 
     @Test
-    fun GameTestState.`a player who has not finished Dragon Slayer II cannot wake him`() =
+    fun GameTestState.`a player who has not finished the dragon slayer quest cannot wake him`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val boss = setUp()
             poke(boss)
@@ -63,7 +63,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`poking him after Dragon Slayer II wakes him at full health`() =
+    fun GameTestState.`poking him after the dragon slayer quest wakes him at full health`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             finishDs2(deps)
@@ -106,7 +106,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`Crumble Undead kills the zombified spawn with one hit`() =
+    fun GameTestState.`the crumble undead spell kills the zombified spawn with one hit`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = false)

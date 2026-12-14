@@ -276,12 +276,13 @@ constructor(
         }
         if (ready && fight.attacks >= ATTACKS_PER_SPECIAL) {
             return NpcAttackChoice.Special(ATTACK_SPEED) { boss, player ->
-                val f = fights[boss] ?: return@Special
-                val acid = f.next == ACID
-                f.next = if (acid) ZOMBIE else ACID
-                f.attacks = 0
-                f.phase = if (acid) Phase.Acid else Phase.Zombie
-                boss.queue(queues.generic_queue1, 1, SpecialRun(acid, player))
+                fights[boss]?.let { f ->
+                    val acid = f.next == ACID
+                    f.next = if (acid) ZOMBIE else ACID
+                    f.attacks = 0
+                    f.phase = if (acid) Phase.Acid else Phase.Zombie
+                    boss.queue(queues.generic_queue1, 1, SpecialRun(acid, player))
+                }
             }
         }
         if (rng.of(100) < BOMB_PERCENT) return bomb
