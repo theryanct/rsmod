@@ -118,6 +118,11 @@ class VorkathFightTest {
     fun GameTestState.`the acid phase throws pools onto his target and halves the damage he takes`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
+            // DIAG (no fix): the same hit outside any phase, then a per-tick trace of the acid-phase hit.
+            val c0 = boss.hitpoints
+            boss.queueHit(player, 1, HitType.Melee, BIG_HIT)
+            settle(3)
+            val control = c0 - boss.hitpoints
             VorkathFight.arm(boss, acid = true)
             waitFor({ VorkathFight.acidTiles(boss).isNotEmpty() }, SPECIAL_TICKS) { "no acid pools; ${state(boss)}" }
             val pools = VorkathFight.acidTiles(boss)
@@ -125,9 +130,16 @@ class VorkathFightTest {
             assertTrue(player.coords in pools) { "no pool on the player's tile ${player.coords}" }
             val hp = boss.hitpoints
             boss.queueHit(player, 1, HitType.Melee, BIG_HIT)
-            settle(3)
+            val trace = StringBuilder()
+            repeat(4) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                trace.append("[t${it + 1} hp=${boss.hitpoints} phase=${VorkathFight.phase(boss)} type=${boss.visType.internalName}]")
+            }
             val dealt = hp - boss.hitpoints
-            assertTrue(dealt in BIG_HIT / 2 - HEAL_SLACK..BIG_HIT / 2 + 1) { "a $BIG_HIT hit dealt $dealt in the acid phase" }
+            assertTrue(dealt in BIG_HIT / 2 - HEAL_SLACK..BIG_HIT / 2 + 1) {
+                "a $BIG_HIT hit dealt $dealt in the acid phase (control hit outside a phase dealt $control; start hp $hp; $trace)"
+            }
         }
 
     @Test
