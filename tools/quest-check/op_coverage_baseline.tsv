@@ -90,18 +90,6 @@ loc	11644	op1	Teeth-grip	14234	Zip line
 loc	11645	op1	Teeth-grip	14234	Zip line
 loc	11646	op1	Teeth-grip	14234	Zip line
 loc	11663	op1	Fire-at	10549	Target
-loc	11695	op1	Churn	10275	Dairy churn
-loc	11695	op1	Churn	10288	Dairy churn
-loc	11695	op1	Churn	10548	Dairy churn
-loc	11695	op1	Churn	10553	Dairy churn
-loc	11695	op1	Churn	11571	Dairy churn
-loc	11695	op1	Churn	12083	Dairy churn
-loc	11695	op1	Churn	12595	Dairy churn
-loc	11695	op1	Churn	12851	Dairy churn
-loc	11695	op1	Churn	6448	Dairy churn
-loc	11695	op1	Churn	9541	Dairy churn
-loc	11696	op1	Churn	12597	Dairy churn
-loc	11696	op1	Churn	15436	Dairy churn
 loc	11702	op1	View	8752	Telescope
 loc	11719	op2	Pick-lock	10547	Door
 loc	11719	op2	Pick-lock	13404	Door
@@ -664,8 +652,6 @@ loc	25664	op1	Talk-to	7490	Sir Lucan
 loc	25665	op1	Talk-to	7490	Sir Palomedes
 loc	25666	op1	Talk-to	7490	Sir Lancelot
 loc	25667	op1	Talk-to	7490	Sir Bedivere
-loc	25720	op1	Churn	10807	Dairy churn
-loc	25720	op1	Churn	6967	Dairy churn
 loc	25880	op1	Reach	7490	Vent
 loc	25889	op1	Talk-to	7490	Sir Tristram
 loc	25943	op1	Free	7490	null
@@ -1531,7 +1517,6 @@ loc	35874	op1	Search	11616	Bench
 loc	35875	op1	Search	11616	Cooking Pots
 loc	35876	op1	Search	11616	Cooking Pots
 loc	35877	op1	Search	11616	Cooking range
-loc	35937	op1	Churn	13151	Dairy churn
 loc	35940	op1	Enter	9879	Cave
 loc	35965	op1	Exit	7768	Teleport Platform
 loc	35965	op2	Quick-exit	7768	Teleport Platform
