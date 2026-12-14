@@ -47981,7 +47981,7 @@ npc = 'fossil_hoopsnake'
 coords = '0_57_59_47_26'
 
 [[spawn]]
-npc = 'fossil_herbiboar_visible'
+npc = 'fossil_herbiboar_1'
 coords = '0_57_59_48_20'
 
 [[spawn]]
@@ -47989,11 +47989,11 @@ npc = 'fossil_hoopsnake'
 coords = '0_57_59_51_23'
 
 [[spawn]]
-npc = 'fossil_herbiboar_anim_visible'
+npc = 'fossil_herbiboar_2'
 coords = '0_57_59_56_32'
 
 [[spawn]]
-npc = 'fossil_herbiboar_visible'
+npc = 'fossil_herbiboar_3'
 coords = '0_57_59_57_51'
 
 [[spawn]]
@@ -48025,7 +48025,7 @@ npc = 'fossil_zygomite'
 coords = '0_57_60_31_17'
 
 [[spawn]]
-npc = 'fossil_herbiboar_anim_visible'
+npc = 'fossil_herbiboar_9'
 coords = '0_57_60_33_25'
 
 [[spawn]]
@@ -48033,7 +48033,7 @@ npc = 'fossil_zygomite'
 coords = '0_57_60_34_8'
 
 [[spawn]]
-npc = 'fossil_herbiboar_visible'
+npc = 'fossil_herbiboar_8'
 coords = '0_57_60_35_30'
 
 [[spawn]]
@@ -48077,7 +48077,7 @@ npc = 'fossil_zygomite'
 coords = '0_57_60_49_24'
 
 [[spawn]]
-npc = 'fossil_herbiboar_anim_visible'
+npc = 'fossil_herbiboar_5'
 coords = '0_57_60_49_36'
 
 [[spawn]]
@@ -48097,7 +48097,7 @@ npc = 'fossil_ammonitecrab'
 coords = '0_57_60_59_58'
 
 [[spawn]]
-npc = 'fossil_herbiboar_visible'
+npc = 'fossil_herbiboar_4'
 coords = '0_57_60_62_43'
 
 [[spawn]]
@@ -48933,7 +48933,7 @@ npc = 'fossil_ammonitecrab'
 coords = '0_58_60_3_5'
 
 [[spawn]]
-npc = 'fossil_herbiboar_visible'
+npc = 'fossil_herbiboar_7'
 coords = '0_58_60_41_11'
 
 [[spawn]]
@@ -48945,7 +48945,7 @@ npc = 'fossil_ammonitecrab'
 coords = '0_58_60_4_9'
 
 [[spawn]]
-npc = 'fossil_herbiboar_anim_visible'
+npc = 'fossil_herbiboar_6'
 coords = '0_58_60_5_0'
 
 [[spawn]]

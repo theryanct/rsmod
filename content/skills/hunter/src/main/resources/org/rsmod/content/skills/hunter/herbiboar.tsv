@@ -1,0 +1,75 @@
+# Herbiboar tracking (OSRS Wiki "Herbiboar"). Everything here is the rev-243 cache's own:
+# - start/clue/tunnel tiles: the map placements of hunting_trail_spawn_fossil1-5, hunting_trail_clue*
+#   and hunting_trail_end_fossil (regions 14651, 14652, 14908);
+# - tunnel index: enum_4595 (the value of varbit hunting_trail_ends_fossil -> the tunnel's coord); its
+#   npc fossil_herbiboar_N is enum_1762's entry (a multinpc on fossil_herbiboar_visible = N);
+# - seg: a footprint varbit and the two clues it joins, read from clientscript 6436
+#   (herbiboar_helper_next_location: value 1 or 2 of the varbit -> the clue at each end);
+# - start: a start object's first leg (varbit, clue). 6436 names one end of the varbit only; the other
+#   end is the start object its footprints begin beside (map placement, 1-2 tiles).
+# - clue.kind: the clue loc's cache name (Muddy patch, Smelly mushroom, Seaweed, Mushroom), whose Wiki
+#   page gives the inspect message.
+# - clue.tunnel: the tunnel within 4 tiles of the clue (map placement), where a trail may end; "-" = none.
+# Not used, so their Inspect stays unbound (no sourced trail through them):
+# - spawn_fossil1's state9_1 and state9_2 legs (clue10_5 and clue10_1 join no other segment);
+# - spawn_fossil2's state10_6 and spawn_fossil3's state10_5 legs: both reach clue9_7, which joins only
+#   clue10_2, which joins nothing else;
+# - spawn_fossil4's state10_7 leg: its only way on to a tunnel is state11_0, in hunting_trail_basevar11
+#   (the relog test's untouched varp), and the walk it gives is the same every time;
+# - spawn_fossil5's state10_9 leg: clue9_9 and clue10_3 join only each other (state10_8);
+# - state9_5 (clue9_4-clue9_1) and state9_6 (clue9_1-clue10_8): neither clue has a tunnel and clue10_8
+#   joins nothing else, so a trail there would have to double back over its own footprints
+#   (unsourced: left out rather than guess how the game ends such a trail);
+# - state11_0-11_3 (6436 names at most one end of 11_1-11_3), clue9_5 and clue10_7 (not on the map).
+# Bound clues are those a used start's trail can reach (see Herbiboar.kt).
+# spawn	loc (all five starts: Check count / Toggle warning)
+spawn	hunting_trail_spawn_fossil1
+spawn	hunting_trail_spawn_fossil2
+spawn	hunting_trail_spawn_fossil3
+spawn	hunting_trail_spawn_fossil4
+spawn	hunting_trail_spawn_fossil5
+# start	loc	x	z	varbit	clue
+start	hunting_trail_spawn_fossil1	3686	3870	hunting_trail_state9_0	hunting_trail_clue10_4
+# clue	loc	x	z	tunnel	kind
+clue	hunting_trail_clue9_0	3699	3875	5	mud
+clue	hunting_trail_clue9_1	3670	3889	-	mushroom
+clue	hunting_trail_clue9_2	3681	3860	9	smelly
+clue	hunting_trail_clue9_3	3708	3876	-	mud
+clue	hunting_trail_clue9_4	3728	3893	-	seaweed
+clue	hunting_trail_clue9_6	3668	3865	-	mushroom
+clue	hunting_trail_clue9_7	3680	3838	-	smelly
+clue	hunting_trail_clue9_8	3694	3847	-	smelly
+clue	hunting_trail_clue9_9	3715	3851	-	seaweed
+clue	hunting_trail_clue10_0	3698	3847	-	mud
+clue	hunting_trail_clue10_1	3681	3859	9	mud
+clue	hunting_trail_clue10_2	3706	3811	2	mud
+clue	hunting_trail_clue10_3	3713	3840	6	mud
+clue	hunting_trail_clue10_4	3697	3875	5	smelly
+clue	hunting_trail_clue10_5	3672	3890	-	mud
+clue	hunting_trail_clue10_6	3680	3836	-	mud
+clue	hunting_trail_clue10_8	3667	3862	-	mud
+clue	hunting_trail_clue10_9	3713	3850	-	seaweed
+clue	hunting_trail_clue11_0	3710	3877	4	seaweed
+# tunnel	index	x	z	npc
+tunnel	1	3693	3798	fossil_herbiboar_1
+tunnel	2	3702	3808	fossil_herbiboar_2
+tunnel	3	3703	3826	fossil_herbiboar_3
+tunnel	4	3710	3881	fossil_herbiboar_4
+tunnel	5	3700	3877	fossil_herbiboar_5
+tunnel	6	3715	3840	fossil_herbiboar_6
+tunnel	7	3751	3849	fossil_herbiboar_7
+tunnel	8	3685	3869	fossil_herbiboar_8
+tunnel	9	3681	3863	fossil_herbiboar_9
+# seg	varbit	clue_value1	clue_value2
+seg	hunting_trail_state9_3	hunting_trail_clue9_0	hunting_trail_clue11_0
+seg	hunting_trail_state9_4	hunting_trail_clue9_0	hunting_trail_clue9_4
+seg	hunting_trail_state9_7	hunting_trail_clue9_2	hunting_trail_clue10_6
+seg	hunting_trail_state9_8	hunting_trail_clue9_2	hunting_trail_clue10_0
+seg	hunting_trail_state9_9	hunting_trail_clue9_3	hunting_trail_clue10_9
+seg	hunting_trail_state10_0	hunting_trail_clue9_3	hunting_trail_clue9_8
+seg	hunting_trail_state10_1	hunting_trail_clue9_4	hunting_trail_clue10_4
+seg	hunting_trail_state10_2	hunting_trail_clue9_4	hunting_trail_clue11_0
+seg	hunting_trail_state10_3	hunting_trail_clue9_6	hunting_trail_clue9_2
+seg	hunting_trail_state10_4	hunting_trail_clue9_6	hunting_trail_clue10_6
+seg	hunting_trail_state10_5	hunting_trail_clue9_7	hunting_trail_clue10_2
+seg	hunting_trail_state10_8	hunting_trail_clue9_9	hunting_trail_clue10_3
