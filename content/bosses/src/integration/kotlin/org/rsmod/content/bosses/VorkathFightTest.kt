@@ -241,7 +241,7 @@ class VorkathFightTest {
      * returns the biggest one-tick drop while it lands. His other attacks are held off.
      */
     private fun GameTestScope.bombDamage(boss: Npc, shift: Int): Int {
-        player.setBaseLevel(stats.hitpoints, BOMB_HP)
+        // Boosted above his base level (base caps at 99): a full bomb would kill a 99-hp player.
         VorkathFight.armBomb(boss)
         repeat(BREATH_TICKS) {
             if (VorkathFight.bombs(boss) > 0) return@repeat
