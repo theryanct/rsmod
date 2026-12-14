@@ -46,14 +46,14 @@ class BossFormInFlightHitsTest {
     class Deps @Inject constructor()
 
     @Test
-    fun GameTestState.`an in-flight hit lands once on the Kalphite Queen's airborne form`() =
+    fun GameTestState.`an in-flight hit lands once on the airborne form of the kalphite queen`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, KalphiteQueenScript::class) { _ ->
             val queen = killWithHitInFlight("kalphite_queen")
             assertLandsOnce(queen, "kalphite_flyingqueen")
         }
 
     @Test
-    fun GameTestState.`an in-flight hit lands once on Vet'ion's enraged form`() =
+    fun GameTestState.`an in-flight hit lands once on the enraged form of vetion`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossSpecEngineScript::class, VetionScript::class) { _ ->
             val rises = VetionFight.rises
             val boss = killWithHitInFlight("vetion")

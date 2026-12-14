@@ -309,7 +309,15 @@ constructor(
             get() = special.effect == "burrow" || special.effect == "teleport"
     }
 
-    private enum class Step { Begin, Telegraph, Effect, Land, Next, Surface, Done }
+    private enum class Step {
+        Begin,
+        Telegraph,
+        Effect,
+        Land,
+        Next,
+        Surface,
+        Done,
+    }
 
     private fun start(npc: Npc, p: PendingSpecial) {
         p.lastStep = mapClock.cycle
