@@ -27,6 +27,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocApLabel
@@ -376,7 +377,11 @@ constructor(
         delay(1)
         // The respawn line is left out: the Falador respawn option isn't built.
         val hooks = SimpleQuestHooks(boxes = mapOf(RESPAWN_BOX to { true }))
-        section("Finishing up", hooks)
+        // The reward is given once, also when the chat is closed before its end.
+        commitOnClose({ reward() }) { section("Finishing up", hooks) }
+    }
+
+    private fun ProtectedAccess.reward() {
         if (player.isQuestComplete(RECRUITMENT_DRIVE)) return
         for (stat in listOf(stats.prayer, stats.herblore, stats.agility)) {
             statAdvance(stat, REWARD_XP * xpMods.get(player, stat))
@@ -535,7 +540,8 @@ constructor(
             objRepo.add(obj, tile, ROOM_ITEM_TICKS, player)
         }
         val hooks = SimpleQuestHooks(actions = mapOf("(Sir Leye spawns.)" to { spawnLeye(player) }))
-        section(ENTER_KUAM, hooks)
+        // Sir Leye is there once Kuam has spoken: a closed chat still leaves him in the room.
+        commitOnClose({ spawnLeye(player) }) { section(ENTER_KUAM, hooks) }
     }
 
     /**

@@ -1623,15 +1623,8 @@ class PlaythroughRunner(
                 log("step $stepIndex redo", "can't be done again (${e.message})")
                 // An item used on an npc was handed over by the closed chat: the npc's own Talk-to goes on.
                 if (step is PlaythroughStep.UseOnNpc && !trivial && expects.isNotEmpty() && !reached(expects)) {
-                    val other = step.resumeTalk
                     val again =
-                        if (other != null) {
-                            PlaythroughStep.NpcOp(other, "Talk-to", null, step.options, true)
-                        } else {
-                            PlaythroughStep.NpcOp(
-                                step.npc, "Talk-to", step.at, step.options, true, scripted = step.scripted
-                            )
-                        }
+                        PlaythroughStep.NpcOp(step.npc, "Talk-to", step.at, step.options, true, scripted = step.scripted)
                     retalk(again, expects, first)
                 }
                 return
@@ -2616,6 +2609,12 @@ class PlaythroughRunner(
         val held = player.inv.count(objType(step.obj))
         val before = firstAttempt?.items?.get(objType(step.obj).id) ?: 0
         if (lenientRedo && (held == 0 || held < before)) {
+            val other = step.resumeObj
+            if (other != null) {
+                // The npc has no Talk-to (the Varrock mage): the quest's other item goes on.
+                useOnNpc(PlaythroughStep.UseOnNpc(other, step.npc, step.at, step.options, true, null, step.scripted))
+                return
+            }
             val diagnosis = clickNpc(npc, "Talk-to")
             drive(step.options, expectDialogue = false) { diagnosis }
             return

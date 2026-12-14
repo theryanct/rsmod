@@ -238,8 +238,8 @@ sealed class PlaythroughStep {
          * check and spawn it at [at] (or next to the player) as before.
          */
         val scripted: Boolean = false,
-        /** Done again after the chat took [obj]: talk to this npc instead (the quest's other way on). */
-        val resumeTalk: String? = null,
+        /** Done again after the chat took [obj]: use this item on the npc instead (the quest's other way on). */
+        val resumeObj: String? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "use $obj on $npc${closeAt.suffix()}"
@@ -982,9 +982,9 @@ class PlaythroughBuilder {
         expectDialogue: Boolean = true,
         closeAt: CloseAt? = null,
         scripted: Boolean = false,
-        resumeTalk: String? = null,
+        resumeObj: String? = null,
     ) {
-        steps += PlaythroughStep.UseOnNpc(obj, npc, at, options, expectDialogue, closeAt, scripted, resumeTalk)
+        steps += PlaythroughStep.UseOnNpc(obj, npc, at, options, expectDialogue, closeAt, scripted, resumeObj)
     }
 
     fun useOnLoc(
