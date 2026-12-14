@@ -242,11 +242,9 @@ constructor(
      * servant's goods home early).
      */
     private fun fire(player: Player) {
+        // PROBE (must-fail): base 2ac30487d fire(), which banks nothing.
         removeFromHouse(player)
-        player.clearQueue(PohServantQueues.trip)
         setState(player, null, trips = 0, away = false)
-        pending.remove(player.goodsKey)?.let { hold(player, it) }
-        deliver(player, toInv = false, dropAt = openGround(player))
     }
 
     /* In the house. */
