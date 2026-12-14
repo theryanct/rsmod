@@ -3,6 +3,7 @@ package org.rsmod.content.skills.cooking.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
@@ -32,6 +33,7 @@ import org.rsmod.content.skills.cooking.configs.CookingQueues
 import org.rsmod.content.skills.cooking.configs.CookingTimers
 import org.rsmod.content.skills.cooking.configs.DeliberateBurnObjs
 import org.rsmod.content.skills.cooking.configs.cooking_locs
+import org.rsmod.content.skills.cooking.configs.cooking_npcs
 import org.rsmod.content.skills.cooking.configs.cooking_objs
 import org.rsmod.content.skills.cooking.configs.cooking_seqs
 import org.rsmod.events.EventBus
@@ -79,15 +81,23 @@ constructor(
         }
     }
 
-    private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource) {
+    private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource, bonus: RangeBonus) {
+        // The Cook-o-matic 100 refuses every use before Cook's Assistant ([lumbridgeRangeAllowed]).
+        val gated = bonus == RangeBonus.Lumbridge
         for ((cooked, burnt, noun) in DeliberateBurnObjs.burns) {
             val key = EventBus.composeLongKey(type.id, cooked.id)
             if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
-            onOpLocU(type, cooked) { burnDeliberately(heat, cooked, burnt, noun) }
+            onOpLocU(type, cooked) {
+                if (gated && !lumbridgeRangeAllowed()) return@onOpLocU
+                burnDeliberately(heat, cooked, burnt, noun)
+            }
         }
         val oomlieKey = EventBus.composeLongKey(type.id, cooking_objs.raw_oomlie.id)
         if (!eventBus.isClaimed(LocUEvents.Op::class.java, oomlieKey)) {
-            onOpLocU(type, cooking_objs.raw_oomlie) { burnRawOomlie(heat) }
+            onOpLocU(type, cooking_objs.raw_oomlie) {
+                if (gated && !lumbridgeRangeAllowed()) return@onOpLocU
+                burnRawOomlie(heat)
+            }
         }
     }
 
@@ -147,7 +157,7 @@ constructor(
                 bindCookOp(type, cookOp + 1, heat, bonus)
                 cookOps++
             }
-            bindDeliberateBurns(type, heat)
+            bindDeliberateBurns(type, heat, bonus)
             if (heat == HeatSource.Range) ranges++ else fires++
         }
         logger.info {
@@ -178,6 +188,9 @@ constructor(
         heat: HeatSource,
         bonus: RangeBonus,
     ) {
+        if (bonus == RangeBonus.Lumbridge && !lumbridgeRangeAllowed()) {
+            return
+        }
         val cookable =
             CookingData.heat
                 .filter { (it.fire || heat == HeatSource.Range) && obj(it.raw) in inv }
@@ -232,6 +245,26 @@ constructor(
             else -> null
         }
 
+    /**
+     * The Cook-o-matic 100 (Lumbridge Castle kitchen range). Wiki "Cooking range (Lumbridge
+     * Castle)": "only those who have completed the Cook's Assistant quest may use it. If one tries
+     * before then, the cook will stop them." Transcript:Cook (Lumbridge), "Interacting with the
+     * cooking range in Lumbridge Castle before finishing Cook's Assistant": Cook: "Hey, who said
+     * you could use that?" Completion is the cache `cookquest` varp at 2 (the quest module's
+     * QuestDef `complete = 2`; tools/quest-check/quest_end_states.tsv). Read directly: the quests
+     * module depends on this one, so its quest API is out of reach here.
+     */
+    private suspend fun ProtectedAccess.lumbridgeRangeAllowed(): Boolean {
+        if (vars[varps.cookquest] >= COOKS_ASSISTANT_COMPLETE) {
+            return true
+        }
+        startDialogue {
+            // The angry expression is Authored (not Wiki): the transcript gives only the line.
+            chatNpcSpecific("Cook", cooking_npcs.cook, angry, "Hey, who said you could use that?")
+        }
+        return false
+    }
+
     private fun inHosidiusKitchen(c: CoordGrid): Boolean = c.level == 0 && c.x in 1674..1684 && c.z in 3614..3624
 
     private suspend fun ProtectedAccess.cookAll(
@@ -245,6 +278,9 @@ constructor(
         // The Hosidius Kitchen's two clay ovens (Wiki map 1679,3618); the same type elsewhere is
         // an ordinary range.
         val bonus = if (typeBonus == RangeBonus.Hosidius && !inHosidiusKitchen(loc.coords)) RangeBonus.None else typeBonus
+        if (bonus == RangeBonus.Lumbridge && !lumbridgeRangeAllowed()) {
+            return
+        }
         // Wiki "Hosidius Kitchen": its ranges "require completion of the easy Kourend & Kebos
         // Diary in order to use" (Rada's blessing 1 tier reward).
         if (bonus == RangeBonus.Hosidius && !diaries.tierComplete(player, DiaryRegion.Kourend, DiaryTier.Easy)) {
@@ -671,5 +707,7 @@ constructor(
         const val FERMENT_TICKS = 20
         /** Rev 243 skillmulti names 18 item slots (`a`-`r`). */
         const val SKILLMULTI_SLOTS = 18
+        /** `cookquest` varp once Cook's Assistant is complete (0 not started, 1 started). */
+        const val COOKS_ASSISTANT_COMPLETE = 2
     }
 }
