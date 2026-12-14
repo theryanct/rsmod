@@ -5,15 +5,16 @@ import org.junit.jupiter.api.Test
 
 /**
  * theryanct/rsmod-backlog#578: the Wiki Gnome pickpocket chart is low 43 / high 175 (Gnome page
- * rev 15369307; the old 33/140 chart is commented out there and the generator had read it). Gnome
- * child has no chart of its own and uses the Gnome chart as a stand-in. The rows are read from the
- * same resources ThievingData loads (ThievingData itself is internal to main).
+ * rev 15369307; Gnome woman page rev 15238427 gives the same; the old 33/140 chart is commented
+ * out on both and the generator had read it). Gnome child has no chart of its own and uses the
+ * Gnome chart as a stand-in. The rows are read from the same resources ThievingData loads
+ * (ThievingData itself is internal to main).
  */
 class ThievingGnomeChartTest {
     @Test
-    fun `Gnome and Gnome child pickpocket with the Wiki Gnome chart 43 of 175`() {
+    fun `Gnome, Gnome woman and Gnome child pickpocket with the Wiki Gnome chart 43 of 175`() {
         val rows = pickpocketRows()
-        for (title in listOf("Gnome", "Gnome child")) {
+        for (title in listOf("Gnome", "Gnome woman", "Gnome child")) {
             val row = rows[title] ?: error("no pickpocket row '$title'")
             assertEquals(listOf(43, 175), row, "$title success chart low/high")
         }
