@@ -32,6 +32,27 @@ object TrapdoorPartners {
         return out
     }
 
+    /**
+     * Trapdoor / hatch / manhole locs with an Open op and no open partner in [opens]: in the cache
+     * their Open is the move itself (no open form to climb down from), as Shortest Path records it
+     * ("Open Trapdoor 5055", 3495,3464 -> 3477,9845). A loc transport row on their Open serves it.
+     *
+     * A form of a multiloc is left out: its var picks the form, so its Open is a state the var
+     * changes, not the move (the Grand Tree's 2444 shows 2446 "Open" until The Grand Tree is done,
+     * then 26243 "Climb-down"; OSRS Wiki, Grand Tree: "players must have completed The Grand Tree in
+     * order to use it").
+     */
+    fun directOpens(locTypes: LocTypeList): Set<Int> {
+        val paired = opens(locTypes).keys
+        val forms = HashSet<Int>()
+        for (type in locTypes.values) {
+            for (k in type.multiLoc) forms += k.toInt() and 0xFFFF
+        }
+        return locTypes.values
+            .filter { it.isTrapdoor() && it.op.any { op -> isOpen(op) } && it.id !in paired && it.id !in forms }
+            .mapTo(HashSet()) { it.id }
+    }
+
     fun isOpen(label: String?): Boolean = label?.trim().equals("open", ignoreCase = true)
 
     private fun nameCandidates(name: String): List<String> =
