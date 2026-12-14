@@ -441,42 +441,6 @@ loc	19147	op1	Prune	9781	Diseased Oak
 loc	19222	op3	Leave	9528	Stile
 loc	19337	op1	Flush	9271	Rabbit hole
 loc	19337	op1	Flush	9272	Rabbit hole
-loc	19339	op1	Inspect	9271	Plant
-loc	19340	op1	Inspect	9271	Plant
-loc	19341	op1	Inspect	9271	Plant
-loc	19342	op1	Inspect	9271	Plant
-loc	19343	op1	Inspect	9271	Plant
-loc	19344	op1	Inspect	9271	Plant
-loc	19345	op1	Inspect	9271	Plant
-loc	19346	op1	Inspect	9271	Plant
-loc	19347	op1	Inspect	9271	Plant
-loc	19348	op1	Inspect	9271	Plant
-loc	19349	op1	Inspect	9271	Plant
-loc	19350	op1	Inspect	9271	Plant
-loc	19351	op1	Inspect	9271	Plant
-loc	19352	op1	Inspect	9271	Plant
-loc	19353	op1	Inspect	9271	Plant
-loc	19354	op1	Inspect	9271	Plant
-loc	19355	op1	Inspect	9271	Plant
-loc	19356	op1	Inspect	9272	Plant
-loc	19357	op1	Inspect	9272	Plant
-loc	19358	op1	Inspect	9272	Plant
-loc	19359	op1	Inspect	9272	Plant
-loc	19360	op1	Inspect	9272	Plant
-loc	19361	op1	Inspect	9272	Plant
-loc	19362	op1	Inspect	9272	Plant
-loc	19363	op1	Inspect	9272	Plant
-loc	19364	op1	Inspect	9272	Plant
-loc	19365	op1	Inspect	9272	Plant
-loc	19372	op1	Inspect	9272	Plant
-loc	19373	op1	Inspect	9272	Plant
-loc	19374	op1	Inspect	9272	Plant
-loc	19375	op1	Inspect	9272	Plant
-loc	19376	op1	Inspect	9272	Plant
-loc	19377	op1	Inspect	9272	Plant
-loc	19378	op1	Inspect	9272	Plant
-loc	19379	op1	Inspect	9272	Plant
-loc	19380	op1	Inspect	9272	Plant
 loc	19388	op1	Inspect	13616	Cactus
 loc	19389	op1	Inspect	13616	Cactus
 loc	19390	op1	Inspect	13616	Rockslide
@@ -492,43 +456,14 @@ loc	19399	op1	Inspect	13616	Cactus
 loc	19400	op1	Inspect	13616	Rockslide
 loc	19401	op1	Inspect	13616	Cactus
 loc	19402	op1	Inspect	13616	Rockslide
-loc	19403	op1	Inspect	10029	Jungle plant
-loc	19404	op1	Inspect	10029	Jungle plant
-loc	19405	op1	Inspect	10029	Jungle plant
-loc	19406	op1	Inspect	10029	Jungle plant
-loc	19407	op1	Inspect	10029	Jungle plant
-loc	19408	op1	Inspect	10029	Jungle plant
-loc	19409	op1	Inspect	10029	Jungle plant
-loc	19410	op1	Inspect	10029	Jungle plant
-loc	19411	op1	Inspect	10029	Jungle plant
-loc	19412	op1	Inspect	10029	Jungle plant
-loc	19413	op1	Inspect	10029	Jungle plant
-loc	19414	op1	Inspect	10029	Jungle plant
-loc	19415	op1	Inspect	10029	Jungle plant
-loc	19416	op1	Inspect	10029	Jungle plant
-loc	19417	op1	Inspect	10029	Jungle plant
-loc	19427	op1	Search	10029	Bush
-loc	19427	op2	Attack	10029	Bush
-loc	19428	op1	Search	9272	Bush
-loc	19428	op2	Attack	9272	Bush
-loc	19429	op1	Search	9271	Bush
-loc	19429	op2	Attack	9271	Bush
 loc	19430	op1	Search	13616	Disturbed sand
 loc	19430	op2	Attack	13616	Disturbed sand
-loc	19438	op1	Inspect	9272	Burrow
-loc	19479	op1	Inspect	10029	Burrow
-loc	19492	op1	Inspect	9271	Burrow
 loc	19526	op1	Inspect	13616	Burrow
 loc	19552	op1	Inspect	13616	Burrow
-loc	19579	op1	Inspect	9272	Burrow
-loc	19580	op1	Inspect	9272	Burrow
-loc	19593	op1	Inspect	10029	Burrow
 loc	1967	op1	Open	8022	Tree Door
 loc	1967	op1	Open	9782	Tree Door
 loc	1968	op1	Open	8022	Tree Door
 loc	1968	op1	Open	9782	Tree Door
-loc	19707	op1	Inspect	9271	Burrow
-loc	19710	op1	Inspect	9271	Burrow
 loc	19785	op1	Inspect	9270	null
 loc	19787	op1	Inspect	9270	null
 loc	19788	op1	Inspect	9270	null
