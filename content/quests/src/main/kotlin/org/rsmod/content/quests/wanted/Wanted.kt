@@ -699,9 +699,13 @@ constructor(
         val next = spotFor(CHAMPIONS)
         advance(spot, next)
         val grant = ClueGrant()
-        commitOnClose({ grantClue(next, grant) }) { section(null, "Scanning the second location", clueHooks(next.clue, grant = grant)) }
-        // Wiki: Solus throws the player to Camelot.
-        telejump(CAMELOT)
+        // Wiki: Solus throws the player to Camelot (a closed chat still ends there).
+        commitOnClose({
+            grantClue(next, grant)
+            telejump(CAMELOT)
+        }) {
+            section(null, "Scanning the second location", clueHooks(next.clue, grant = grant))
+        }
         delay(1)
     }
 
@@ -728,7 +732,15 @@ constructor(
         // The Flames of Zamorak (Wiki: a share of current hitpoints, never lethal) land once the scene
         // is over: a queued hit mid-dialogue ended it after "Ow!", before Savant's spear (CI).
         val hp = stat(stats.hitpoints)
-        commitOnClose({ grantClue(next, grant) }) { section(null, "Scanning the fourth location", hooks) }
+        commitOnClose({
+            grantClue(next, grant)
+            if (!pulled) {
+                pulled = true
+                telejump(FALADOR_CASTLE)
+            }
+        }) {
+            section(null, "Scanning the fourth location", hooks)
+        }
         if (hp > 1) {
             val damage = (hp * FLAMES_PERCENT / 100).coerceIn(1, hp - 1)
             player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
