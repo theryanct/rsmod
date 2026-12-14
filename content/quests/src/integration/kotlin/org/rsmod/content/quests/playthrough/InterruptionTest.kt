@@ -303,6 +303,17 @@ class InterruptionTest {
             TreeGnomeVillagePlaythroughTest::class,
         )
 
+    @Test
+    fun GameTestState.closedChatGroup13() =
+        sweepAll(
+            TribalTotemPlaythroughTest::class,
+            TrollRomancePlaythroughTest::class,
+            TrollStrongholdPlaythroughTest::class,
+            WaterfallQuestPlaythroughTest::class,
+            WitchsPotionPlaythroughTest::class,
+            XMarksTheSpotPlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
