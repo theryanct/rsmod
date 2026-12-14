@@ -15,7 +15,7 @@ class PohLeagueHallExcusedTest {
     fun GameTestState.`league hall build spaces are excused, not bound`() = runBasicGameTest {
         val spaces =
             cacheTypes.locs.types.values.filter { type ->
-                type.internalName.startsWith("poh_leaguehall_") &&
+                type.internalName?.startsWith("poh_leaguehall_") == true &&
                     type.op.any { it.equals("Build", ignoreCase = true) }
             }
         assertTrue(spaces.size == LEAGUE_HALL_SPACES) {
