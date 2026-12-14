@@ -1765,9 +1765,6 @@ loc	30869	op1	Enter	14907	Cave Entrance
 loc	30915	op1	Travel	14908	Rowboat
 loc	30919	op1	Travel	14908	Rowboat
 loc	30919	op2	Dive	14908	Rowboat
-loc	30920	op1	Use	14908	Magic Mushtree
-loc	30924	op1	Use	14652	Magic Mushtree
-loc	30924	op1	Use	14906	Magic Mushtree
 loc	30942	op1	Take tools	14907	Crate
 loc	30944	op1	Investigate	14908	Strange Machine
 loc	30946	op1	Search	14908	Pile of Ancient Books

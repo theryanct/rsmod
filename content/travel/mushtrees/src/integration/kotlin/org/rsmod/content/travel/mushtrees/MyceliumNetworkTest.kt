@@ -1,9 +1,13 @@
 package org.rsmod.content.travel.mushtrees
 
+import jakarta.inject.Inject
+import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
+import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.type.varp.VarpLifetime
@@ -14,10 +18,13 @@ import org.rsmod.routefinder.flag.CollisionFlag
 /**
  * The Mycelium Transportation System (Wiki "Mycelium Transportation System"): using a Magic
  * Mushtree marks it found and opens the network; a found tree's button travels there (Shortest Path
- * destinations), one not yet found is refused, and what was found is saved.
+ * destinations), one not yet found is refused, and what was found is saved. The buttons are cache
+ * pause buttons, so a click is the client's resume_pausebutton through the real handler.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MyceliumNetworkTest {
+    class Deps @Inject constructor(val resume: ResumePauseButtonHandler)
+
     @Test
     fun GameTestState.`using a mushtree finds it and opens the network`() =
         runGameTest(MyceliumNetwork::class) {
@@ -31,21 +38,21 @@ class MyceliumNetworkTest {
 
     @Test
     fun GameTestState.`a found tree's button travels there`() =
-        runGameTest(MyceliumNetwork::class) {
+        runInjectedGameTest(Deps::class, null, MyceliumNetwork::class) { deps ->
             allocZoneCollision(Mushtree.VerdantValley.dest)
             player.setVarp(MushtreeVarps.found, Mushtree.VerdantValley.bit)
             useStickySwampTree()
-            player.ifButton(Mushtree.VerdantValley.button())
+            click(deps, Mushtree.VerdantValley)
             advance(ticks = MyceliumNetwork.TRAVEL_TICKS + 2)
             assertEquals(Mushtree.VerdantValley.dest, player.coords)
         }
 
     @Test
     fun GameTestState.`a tree not yet found is refused`() =
-        runGameTest(MyceliumNetwork::class) {
+        runInjectedGameTest(Deps::class, null, MyceliumNetwork::class) { deps ->
             useStickySwampTree()
             val start = player.coords
-            player.ifButton(Mushtree.MushroomMeadow.button())
+            click(deps, Mushtree.MushroomMeadow)
             val messages = ArrayList<String>()
             repeat(MyceliumNetwork.TRAVEL_TICKS + 2) {
                 advance(ticks = 1)
@@ -67,7 +74,10 @@ class MyceliumNetworkTest {
             assertTrue(MyceliumNetwork.isFound(player, Mushtree.StickySwamp)) { "lost on relog" }
         }
 
-    /** Each tree's cache placement holds its Use loc, and every arrival tile is walkable. */
+    /**
+     * Data check (passes without the binding): each tree's cache placement holds its Use loc, and
+     * every arrival tile is walkable on the real map.
+     */
     @Test
     fun GameTestState.`each tree and arrival sits where the network expects`() =
         runAdvancedGameTest { advanced ->
@@ -90,6 +100,12 @@ class MyceliumNetworkTest {
         advanceUntil({ player.ui.containsModal(MushtreeInterfaces.network) }, timeoutTicks = 10) {
             "the network did not open; at ${player.coords}"
         }
+    }
+
+    /** The client's resume_pausebutton for [tree]'s button (a static button: sub -1). */
+    private fun GameTestScope.click(deps: Deps, tree: Mushtree) {
+        val button = tree.button()
+        client.queue(deps.resume, ResumePauseButton(CombinedId(button.interfaceId, button.component), -1))
     }
 
     private fun walkable(map: CollisionFlagMap, c: CoordGrid): Boolean =

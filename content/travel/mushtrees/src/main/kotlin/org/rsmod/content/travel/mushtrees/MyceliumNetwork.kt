@@ -2,7 +2,6 @@ package org.rsmod.content.travel.mushtrees
 
 import com.github.michaelbull.logging.InlineLogger
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.comp.ComponentReferences
@@ -12,7 +11,6 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.comp.ComponentType
-import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -45,18 +43,23 @@ class MyceliumNetwork : PluginScript() {
         onOpLoc1(MushtreeLocs.trunk1) { use(it.loc) }
         onOpLoc1(MushtreeLocs.trunk2) { use(it.loc) }
         onOpLoc1(MushtreeLocs.trunk3) { use(it.loc) }
-        for (tree in Mushtree.entries) onIfModalButton(tree.button()) { travel(tree) }
         logger.debug { "Mycelium Transportation System: ${Mushtree.entries.size} trees." }
     }
 
-    private fun ProtectedAccess.use(loc: BoundLocInfo) {
+    /**
+     * The four buttons are cache pause buttons (static events bit 0), so a click or a 1-4 key
+     * comes back as resume_pausebutton on the button; the handler closes the modal.
+     */
+    private suspend fun ProtectedAccess.use(loc: BoundLocInfo) {
         val here = Mushtree.entries.firstOrNull { it.loc == loc.coords }
         if (here != null) vars[MushtreeVarps.found] = vars[MushtreeVarps.found] or here.bit
         ifOpenMainModal(MushtreeInterfaces.network)
         for (tree in Mushtree.entries) {
             ifSetText(tree.label(), if (isFound(player, tree)) tree.title else NOT_FOUND)
-            ifSetEvents(tree.button(), -1..-1, IfEvent.Op1)
         }
+        val input = pauseButton()
+        val picked = Mushtree.entries.firstOrNull { input.isComponentType(it.button()) } ?: return
+        travel(picked)
     }
 
     private suspend fun ProtectedAccess.travel(tree: Mushtree) {
