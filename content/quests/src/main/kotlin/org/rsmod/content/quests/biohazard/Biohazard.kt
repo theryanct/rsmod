@@ -482,7 +482,10 @@ constructor(
     /* The Mourner HQ */
 
     private suspend fun ProtectedAccess.poisonStew() {
-        if (state != OVER_WALL) return
+        if (state != OVER_WALL) {
+            mes("Nothing interesting happens.") // wrong state: the default use-on reply
+            return
+        }
         invDel(inv, BioObjs.rotten_apple)
         // The apple is already in the stew: a closed chat still poisons it.
         commitOnClose({ setState(STEW) }) { runQuestSection(null, dialogue, "Using rotten apple on cauldron") }
