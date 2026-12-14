@@ -50,9 +50,13 @@ class PohServantItemLossTest {
             val plank = enterHouse(houseTab(), varp)
             val bank = bank(deps, player)
             var slot = 0
+            // Distinct objs, none a plank's cert / placeholder / bought form (a bank add could merge
+            // into one of those).
             for (type in cacheTypes.objs.values) {
                 if (slot >= bank.size) break
                 if (type.id == plank.id || type.isDummyItem || type.internalName.isNullOrEmpty()) continue
+                if (type.isPlaceholder || type.isCert || type.isTransformation) continue
+                if (plank.id in intArrayOf(type.certlink, type.placeholderlink, type.boughtlink)) continue
                 bank[slot++] = InvObj(type, 1)
             }
             assertEquals(bank.size, slot) { "couldn't fill the bank" }

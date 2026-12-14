@@ -51,7 +51,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   player has left the house). The trip doesn't hold a logout back: logging out mid-trip banks the
  *   goods and the servant is home on the next visit (see [settleOnLogout]). Firing the servant
  *   banks what they carry at once (Wiki). No room in the bank or the inventory: the rest is left
- *   at the player's feet (authored, see [settle]); goods are never overwritten by a new trip.
+ *   at the player's feet, or kept until the next login if they logged out (authored, see
+ *   [settle]); goods are never overwritten by a new trip.
  * - Every 8 paid trips the servant asks for their fee again; the bedroom's servant's money bag
  *   ("Use": add or take coins) pays it first. Authored: the in-house greetings of Rick, the Maid
  *   and the Cook (the Wiki has no in-house transcript for them); tea / dinner / drinks / greeting
