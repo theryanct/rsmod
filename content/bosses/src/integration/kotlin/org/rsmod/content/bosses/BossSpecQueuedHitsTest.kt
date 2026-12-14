@@ -126,6 +126,28 @@ class BossSpecQueuedHitsTest {
         }
 
     @Test
+    fun GameTestState.`when a held special ends he goes back to attacking his target`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val slam = BossSpecLoader.loadAll().first { it.key == "brutus" }.specials.first { it.name == "slam" }
+            val boss = setUp("cowboss")
+            forced("slam") {
+                boss.opPlayer2(player, deps.ai)
+                awaitFired(boss, "brutus:slam")
+            }
+            check(boss.mode == NpcMode.None) { "not held during the slam telegraph; mode ${boss.mode}" }
+            // Nobody hits him during the special: only the engine can put him back on his target.
+            var ticks = 0
+            while (boss.mode == NpcMode.None && ticks <= slam.telegraphTicks + 1) {
+                advance(ticks = 1)
+                ticks++
+            }
+            assertTrue(boss.mode == NpcMode.OpPlayer2) {
+                "after the slam (telegraph ${slam.telegraphTicks}) his mode is ${boss.mode} after $ticks tick(s), " +
+                    "not back on his target"
+            }
+        }
+
+    @Test
     fun GameTestState.`outside a special he retaliates as any npc does`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             // The mole: not aggressive (no hunt to walk her in), at full health (no burrow), and her
