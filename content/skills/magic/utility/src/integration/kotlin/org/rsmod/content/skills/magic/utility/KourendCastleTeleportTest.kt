@@ -105,7 +105,7 @@ class KourendCastleTeleportTest {
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }
 
-    private fun GameTestScope.objName(id: Int): String = firstObjType { it.id == id }.internalName
+    private fun GameTestScope.objName(id: Int): String = firstObjType { it.id == id }.internalName ?: "obj_$id"
 
     private fun GameTestState.runSpellTest(body: GameTestScope.(ComponentType, Deps) -> Unit) {
         val button = cacheTypes.components.values.first { it.internalName == "magic_spellbook:kourend_teleport" }
