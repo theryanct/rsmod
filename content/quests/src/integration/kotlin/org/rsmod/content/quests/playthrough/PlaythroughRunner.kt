@@ -505,6 +505,7 @@ class PlaythroughRunner(
         log("start", "state ${state()}")
         // Strict warm-up (L01): after the leading setup steps, before the first other step.
         val warmUpAt = if (strict) playthrough.steps.indexOfFirst { !isSetupStep(it) }.let { if (it < 0) playthrough.steps.size else it } else -1
+        setupPrefixEnd = if (WARM_UP && warmUpAt < playthrough.steps.size) warmUpAt else -1
         for ((index, step) in playthrough.steps.withIndex()) {
             if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
@@ -1333,8 +1334,19 @@ class PlaythroughRunner(
     /** Inside [PlaythroughStep.TimedRun] (its reason), no auto-relogs. */
     private var timedRun: String? = null
 
+    /** Strict: index of the first non-setup step (the warm-up relog runs there); -1 when not strict. */
+    private var setupPrefixEnd = -1
+
     private fun autoRelog(state: Int, step: PlaythroughStep) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        // Strict, inside the leading setup steps (a test setting the quest to its chapter's start): the login
+        // catch-up for the setup (prerequisite quests' completion vars) has not been absorbed yet, so a
+        // relog here would read it as a change. The warm-up relog after the prefix covers it, and diffs
+        // the setup state (quest state included) for anything a login loses.
+        if (stepIndex <= setupPrefixEnd) {
+            log("step $stepIndex auto-relog", "skipped at state $state (setup prefix; the warm-up relog covers it)")
+            return
+        }
         timedRun?.let {
             log("step $stepIndex auto-relog", "skipped at state $state (timed run: $it)")
             return

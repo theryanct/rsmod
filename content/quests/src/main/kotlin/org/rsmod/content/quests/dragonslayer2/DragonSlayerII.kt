@@ -710,6 +710,8 @@ constructor(
     /**
      * The release gate (manager 2026-12-13): the start is refused while this is off, until the
      * Ungael key piece, the voyage and Galvek (PRs 4-6) make the quest completable. Tests flip it.
+     *
+     * Checklist before the flag flips: strict DS2 must pass with no strict_gate_baseline row.
      */
     public object Ds2Release {
         @Volatile public var open: Boolean = false
