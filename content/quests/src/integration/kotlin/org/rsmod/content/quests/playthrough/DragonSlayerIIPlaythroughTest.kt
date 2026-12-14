@@ -37,6 +37,7 @@ import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
+import org.rsmod.content.travel.desert.MagicCarpets
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -316,6 +317,16 @@ class DragonSlayerIIPlaythroughTest {
                 expectState(DragonSlayerII.SOPHANEM)
                 talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
                 expectHeard("I'm on my way to Sophanem to see the Sphinx.")
+
+                // Wiki Dragon Slayer II quick guide ("Bob the Cat"): "Travel to Sophanem", with a teleport
+                // to Nardah (Nardah teleport / Desert amulet 2) or Pollnivneach and coins for the magic
+                // carpet. Neither teleport exists in the server, so the Nardah leg is AUTHORED routing: a
+                // marked teleport to Nardah's Rug Merchant (MagicCarpets.Station), then the real carpets
+                // Nardah -> south Pollnivneach -> Sophanem (200 coins each; Wiki "Magic carpet").
+                give("coins", 400)
+                standAt(NARDAH_CARPET, teleport = true)
+                talk("magic_carpet_seller6", at = NARDAH_CARPET, options = listOf("Yes please.", "Let's go then."))
+                talk("magic_carpet_seller3", at = POLLNIVNEACH_CARPET, options = listOf("Yes please.", "I want to travel to Sophanem."))
 
                 // The Sphinx: cats talk to the player from here on, amulet or not.
                 talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
@@ -728,7 +739,7 @@ class DragonSlayerIIPlaythroughTest {
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class, DungeonLadderScript::class, TransportFallback::class)
 
         /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
-        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class)
+        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class)
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
@@ -763,6 +774,9 @@ class DragonSlayerIIPlaythroughTest {
         val AVA = CoordGrid(3093, 3357, 0) // Quest Helper
 
         val SPHINX = CoordGrid(3297, 2785, 0)
+        /** MagicCarpets.Station's Rug Merchant spawns (Wiki "Magic carpet"). */
+        val NARDAH_CARPET = CoordGrid(3401, 2918, 0)
+        val POLLNIVNEACH_CARPET = CoordGrid(3348, 2942, 0)
         val ONEIROMANCER = CoordGrid(2151, 3868, 0) // Quest Helper
         val SINK = CoordGrid(2076, 3899, 0)
         val BY_SINK = CoordGrid(2076, 3898, 0)
