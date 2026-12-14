@@ -8,6 +8,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.skills.farming.Farming
 import org.rsmod.content.skills.herblore.Herblore
+import org.rsmod.content.skills.herblore.HerbloreQuestHooks
 import org.rsmod.map.CoordGrid
 
 /**
@@ -21,14 +22,31 @@ class HerbloreGrindsCompostTest {
         runPlaythrough(playthrough(COOKS_ASSISTANT, CooksAssistant::class, Herblore::class, Farming::class) { block() })
 
     @Test
-    fun GameTestState.`crystal shards grind at once into 10 crystal dust each`() = run {
+    fun GameTestState.`crystal shards are refused without Song of the Elves`() = run {
         give("pestle_and_mortar")
         give("prif_crystal_shard", 3)
-        // Wiki: the number of shards entered is ground at once.
-        useOnHeld("pestle_and_mortar", "prif_crystal_shard", options = listOf("#2"), expectDialogue = true)
-        expectCarrying("prif_crystal_shard_crushed", 20)
-        expectCarrying("prif_crystal_shard", 1)
+        useOnHeld("pestle_and_mortar", "prif_crystal_shard")
+        expectMessage(HerbloreQuestHooks.SOTE_MESSAGE)
+        expectCarrying("prif_crystal_shard", 3)
+        expectNotCarrying("prif_crystal_shard_crushed")
     }
+
+    /** Song of the Elves isn't built: the hook a built quest would set stands in for it. */
+    @Test
+    fun GameTestState.`crystal shards grind at once into 10 crystal dust each`() =
+        try {
+            run {
+                server("Song of the Elves done (stand-in hook)") { HerbloreQuestHooks.songOfTheElvesComplete = { true } }
+                give("pestle_and_mortar")
+                give("prif_crystal_shard", 3)
+                // Wiki: the number of shards entered is ground at once.
+                useOnHeld("pestle_and_mortar", "prif_crystal_shard", options = listOf("#2"), expectDialogue = true)
+                expectCarrying("prif_crystal_shard_crushed", 20)
+                expectCarrying("prif_crystal_shard", 1)
+            }
+        } finally {
+            HerbloreQuestHooks.songOfTheElvesComplete = { false }
+        }
 
     /** Wiki auto-crushing (0, then 2, then 3 ticks): one use grinds every scale carried. */
     @Test

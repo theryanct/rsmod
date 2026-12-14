@@ -33,12 +33,28 @@ import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.herblore.HerbloreData.Effect
 import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * Herblore content gated on quests this server hasn't built: locked until the quest exists (lock on
+ * sight, as `QuestEquipRequirements.UNBUILT_DS2`).
+ */
+public object HerbloreQuestHooks {
+    /**
+     * Song of the Elves complete (Wiki "Crystal dust": grinding crystal shards needs it).
+     * TODO(SotE): the quest isn't built, so this stays `false`; the quest replaces it when built.
+     */
+    public var songOfTheElvesComplete: (Player) -> Boolean = { false }
+
+    /** Authored (not Wiki): the DS2 lock's wording (`QuestEquipRequirements.DS2_MESSAGE`). */
+    public const val SOTE_MESSAGE: String = "You need to complete Song of the Elves to grind crystal shards."
+}
 
 /**
  * Herblore PR1 (Druidic Ritual not required):
@@ -316,6 +332,11 @@ constructor(
     private suspend fun ProtectedAccess.grindShards(grind: HerbloreData.Grind) {
         val held = invTotal(inv, obj(grind.source))
         if (held <= 0) return
+        // Wiki "Crystal dust" Creation: needs Song of the Elves.
+        if (!HerbloreQuestHooks.songOfTheElvesComplete(player)) {
+            mes(HerbloreQuestHooks.SOTE_MESSAGE)
+            return
+        }
         // Authored (not Wiki): the prompt is the standard "Enter amount:" count dialog.
         val count = countDialog().coerceAtMost(invTotal(inv, obj(grind.source)))
         if (count <= 0) return
