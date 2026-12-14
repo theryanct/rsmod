@@ -317,7 +317,8 @@ loot	skillpetthieving	1	1	1	256261	0
 pickpocket	Menaphite Thug	feud_egyptian_doorman_2	65	137.5	78	240	8	1
 loot	coins	60	60	1	1	1
 
-pickpocket	Paladin	paladin,paladin_variant01,paladin_variant02,paladin_f,paladin_f_variant01,paladin_west_vis,paladin_west_f_vis,paladin2	70	131.8	35	160	8	3
+# Paladin chart 40/170: Wiki Paladin page rev 15430276 (the generator read the commented-out 35/160 chart).
+pickpocket	Paladin	paladin,paladin_variant01,paladin_variant02,paladin_f,paladin_f_variant01,paladin_west_vis,paladin_west_f_vis,paladin2	70	131.8	40	170	8	3
 loot	coins	80	80	1	1	1
 loot	chaosrune	2	2	1	1	1
 
