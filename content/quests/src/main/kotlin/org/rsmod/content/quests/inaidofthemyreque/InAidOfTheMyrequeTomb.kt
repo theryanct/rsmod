@@ -108,7 +108,10 @@ constructor(
     /* The tomb */
 
     private suspend fun ProtectedAccess.removeBoards() {
-        if (state < BOOK_READ || vars[TombVarBits.boards] == 1) return
+        if (state < BOOK_READ || vars[TombVarBits.boards] == 1) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         var yes = false
         runQuestSection(null, dialogue, "Removing the boards", SimpleQuestHooks(options = mapOf("Yes." to { yes = true })))
         if (yes) vars[TombVarBits.boards] = 1
