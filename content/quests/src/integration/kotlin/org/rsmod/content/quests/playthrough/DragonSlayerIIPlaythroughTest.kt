@@ -39,6 +39,7 @@ import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
 import org.rsmod.content.travel.desert.MagicCarpets
+import org.rsmod.content.travel.desert.ShantayPass
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -323,6 +324,8 @@ class DragonSlayerIIPlaythroughTest {
                 // magic carpet. AUTHORED routing (no source names the legs; Wiki "Magic carpet" gives the
                 // stops): walk to the Shantay Pass carpet, ride it to Pollnivneach, walk to the south
                 // carpet and ride it to Sophanem, all real in-server actions (200 coins a ride).
+                // The Shantay Pass gate takes one Shantay pass (Wiki "Shantay pass (item)": 5 coins from Shantay).
+                give("shantay_pass")
                 give("coins", 400)
                 talk("magic_carpet_seller1", at = SHANTAY_CARPET, options = listOf("Yes please.", "I want to travel to Pollnivneach."))
                 talk("magic_carpet_seller3", at = POLLNIVNEACH_CARPET, options = listOf("Yes please.", "I want to travel to Sophanem."))
@@ -746,7 +749,7 @@ class DragonSlayerIIPlaythroughTest {
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class, DungeonLadderScript::class, TransportFallback::class)
 
         /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
-        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class, LunarDiplomacy::class)
+        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class, ShantayPass::class, LunarDiplomacy::class)
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
