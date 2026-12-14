@@ -349,6 +349,11 @@ constructor(
         delay(1)
         val given = giveLoot(stall.loot)
         statAdvance(stats.thieving, stall.xp * xpMods.get(player, stats.thieving))
+        // The East Ardougne market owners remember the thief (StallOwnerMemory). Only Ardougne's
+        // stalls are theirs: Kourend Castle's silver stall shares the loc id but not the owner.
+        if (loc.coords.x in ARDOUGNE_X && loc.coords.z in ARDOUGNE_Z) {
+            StallOwnerMemory.remember(player, loc.id)
+        }
         // Ardougne Easy: "Steal a cake from the Ardougne market stalls."
         if (loc.id == ThievingDiaryLocs.ardougne_bakery.id && given.any { it.id == ThievingDiaryObjs.cake.id }) {
             diaries.complete(player, DiaryTask.ArdyCake)
