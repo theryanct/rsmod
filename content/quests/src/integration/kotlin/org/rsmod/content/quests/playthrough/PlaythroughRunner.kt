@@ -114,8 +114,8 @@ internal val INV_U_BRIDGES =
 
 /**
  * Strict mode's door / gate / ladder / stairs / transport scripts, as the live server has them.
- * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; each strict run
- * removes the ones its scope added ([StrictInterceptors]).
+ * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; every test world
+ * clears those first (GameTestScope), so none outlives its world.
  */
 internal val STRICT_LOC_SCRIPTS =
     listOf(
@@ -146,7 +146,6 @@ internal val STRICT_LOC_SCRIPTS =
  */
 internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript>> {
     if (!PlaythroughMode.strict) return emptyList()
-    StrictInterceptors.capture()
     return if (all) STRICT_LOC_SCRIPTS + StrictScripts.all else STRICT_LOC_SCRIPTS
 }
 /** The if1 button types the client sends as If1Button: 1 ok, 4 toggle, 5 select. */
@@ -260,7 +259,6 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     } catch (e: Throwable) {
         if (PlaythroughMode.strictScopeBuilt) throw e
         resetQuestTalk()
-        StrictInterceptors.restore()
         // Guice lists its errors as "1) [Guice/...]: ..." lines: keep them, not just the header.
         val why = StrictScripts.errorText(e)
         PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
@@ -415,7 +413,6 @@ class PlaythroughRunner(
             runSteps()
         } finally {
             if (strict) {
-                StrictInterceptors.restore()
                 PlaythroughMode.strictStepDraws += scope.random.stepDraws
                 PlaythroughMode.strictTickerDraws += scope.random.tickerDraws
                 PlaythroughMode.strictAmbientDraws += scope.random.ambientDraws
@@ -508,6 +505,7 @@ class PlaythroughRunner(
         log("start", "state ${state()}")
         // Strict warm-up (L01): after the leading setup steps, before the first other step.
         val warmUpAt = if (strict) playthrough.steps.indexOfFirst { !isSetupStep(it) }.let { if (it < 0) playthrough.steps.size else it } else -1
+        setupPrefixEnd = if (WARM_UP && warmUpAt < playthrough.steps.size) warmUpAt else -1
         for ((index, step) in playthrough.steps.withIndex()) {
             if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
@@ -1336,8 +1334,19 @@ class PlaythroughRunner(
     /** Inside [PlaythroughStep.TimedRun] (its reason), no auto-relogs. */
     private var timedRun: String? = null
 
+    /** Strict: index of the first non-setup step (the warm-up relog runs there); -1 when not strict. */
+    private var setupPrefixEnd = -1
+
     private fun autoRelog(state: Int, step: PlaythroughStep) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        // Strict, inside the leading setup steps (a test setting the quest to its chapter's start): the login
+        // catch-up for the setup (prerequisite quests' completion vars) has not been absorbed yet, so a
+        // relog here would read it as a change. The warm-up relog after the prefix covers it, and diffs
+        // the setup state (quest state included) for anything a login loses.
+        if (stepIndex <= setupPrefixEnd) {
+            log("step $stepIndex auto-relog", "skipped at state $state (setup prefix; the warm-up relog covers it)")
+            return
+        }
         timedRun?.let {
             log("step $stepIndex auto-relog", "skipped at state $state (timed run: $it)")
             return
@@ -1375,7 +1384,12 @@ class PlaythroughRunner(
         return deps.npcList.filter { npc ->
             npc.lifecycleDelCycle != -1 &&
                 npc.coords.level == at.level &&
-                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS
+                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS &&
+                // The world's roaming implings are temp spawns too, but no quest's: one wandering
+                // past made What Lies Below's mid-relog read it as "the login re-created a quest
+                // npc" and skip the redo of "Bring it on!", so the king never came back (strict
+                // steps 82 / 98).
+                npc.type.internalName?.startsWith("ii_impling") != true
         }
     }
 
@@ -1551,6 +1565,7 @@ class PlaythroughRunner(
         // offer re-made after a close): queue the same values for every redo.
         val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
         var pages = 0
+        val spareLeft = HashMap(PlaythroughMode.spare)
         while (true) {
             val before = closeSnapshot()
             if (pages > 0 && pins != null && !scope.random.pending) for (value in pins) scope.random.then = value
@@ -1581,6 +1596,7 @@ class PlaythroughRunner(
                     "${before.state} -> ${after.state}${itemDiff(before.items, after.items)}"
             closes += note
             log("step $stepIndex interrupt", note)
+            topUpSpares(before, after, spareLeft)
             val changed = after.state != before.state || after.items != before.items
             val done =
                 when {
@@ -1667,6 +1683,23 @@ class PlaythroughRunner(
             }
         }
         return counts
+    }
+
+    /**
+     * Gives back what a closed attempt used of an allowed spare item ([PlaythroughMode.spare]: an
+     * OSRS-faithful hand-over that a closed chat keeps), so the redo can hand it over again.
+     */
+    private fun topUpSpares(before: CloseSnapshot, after: CloseSnapshot, left: MutableMap<String, Int>) {
+        for ((name, remaining) in left.toMap()) {
+            if (remaining <= 0) continue
+            val id = PlaythroughNames.obj(name)
+            val used = (before.items[id] ?: 0) - (after.items[id] ?: 0)
+            if (used <= 0) continue
+            val n = minOf(used, remaining)
+            left[name] = remaining - n
+            give(PlaythroughStep.Give(name, n))
+            log("step $stepIndex spare", "gave back $n x $name (allowance)")
+        }
     }
 
     private fun itemDiff(before: Map<Int, Int>, after: Map<Int, Int>): String {
@@ -4377,10 +4410,21 @@ class PlaythroughRunner(
         if (strict && ("WARN" in where || text.startsWith("WARN"))) PlaythroughMode.strictWarns += line
     }
 
+    /** A close note whose "state a -> b" differs (the diagnosis of a sweep failure needs those, not every page). */
+    private fun stateMoved(note: String): Boolean {
+        val m = Regex("state (-?\\d+) -> (-?\\d+)").find(note) ?: return false
+        return m.groupValues[1] != m.groupValues[2]
+    }
+
     private fun fail(what: String): Nothing {
         val step = currentStep
         val at = if (step != null) "step $stepIndex ${step.desc}" else "setup"
-        val recent = if (closes.isEmpty()) "" else "; last closes: ${closes.takeLast(LINES_SHOWN)}"
+        val moved = closes.filter { it.contains("; lost") || it.contains("; gained") || stateMoved(it) }
+        val recent =
+            if (closes.isEmpty()) ""
+            else
+                "; last closes: ${closes.takeLast(LINES_SHOWN)}" +
+                    (if (moved.isEmpty()) "" else "; closes that moved state or items: ${moved.takeLast(MOVED_SHOWN)}")
         if (strict) {
             if (PlaythroughMode.strictFailStep == null) PlaythroughMode.strictFailStep = at
             recordStrict()
@@ -4500,6 +4544,7 @@ class PlaythroughRunner(
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
+        const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
         const val MAX_INTERRUPT_PAGES = 200
         const val MAX_FIRST_PICKS = 3

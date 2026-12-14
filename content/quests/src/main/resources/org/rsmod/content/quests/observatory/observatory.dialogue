@@ -386,10 +386,13 @@
 1	action	end
 0	section	Searching for the lens mould
 0	section	Opening a chest
+1	box	You open the chest.
 0	section	Searching an empty chest
 1	box	The chest is empty.
 0	section	Searching a spider chest
+1	box	This chest contains a poisonous spider.
 0	section	Searching an antipoison chest
+1	box	This chest contains some antipoison.
 0	section	Searching the key chest
 1	box	You find a kitchen key.
 0	section	Searching the key chest with one in the inventory
@@ -440,6 +443,7 @@
 0	section	Attempting to unlock the kitchen gate without waking the goblin guard
 1	box	If you open the gate, the guard will hear you. You need to get rid of him.
 0	section	Subsequent attempts after unlocking to open the kitchen gate without waking the goblin guard
+1	box	You need to get rid of that goblin guard first.
 0	section	Prodding the goblin guard
 1	line	Goblin guard	Oi, how dare you wake me up!
 0	section	Unlocking the kitchen gate

@@ -1,0 +1,4086 @@
+# Generated from OSRS Wiki LocLine data by tools/wiki-spawns/wiki_npcs_to_toml.py --members --own-out:
+# the spawns of the dungeon maps in spawn_region_check.INSTANCE_MAP_OWN_FILE.
+
+[[spawn]]
+npc = 'adamant_dragon'
+coords = '0_24_79_11_17'
+
+[[spawn]]
+npc = 'adamant_dragon'
+coords = '0_24_79_13_10'
+
+[[spawn]]
+npc = 'adamant_dragon'
+coords = '0_24_79_14_23'
+
+[[spawn]]
+npc = 'rune_dragon'
+coords = '0_24_79_45_16'
+
+[[spawn]]
+npc = 'rune_dragon'
+coords = '0_24_79_46_23'
+
+[[spawn]]
+npc = 'rune_dragon'
+coords = '0_24_79_48_10'
+
+[[spawn]]
+npc = 'rune_dragon'
+coords = '0_24_79_52_24'
+
+[[spawn]]
+npc = 'rune_dragon'
+coords = '0_24_79_54_11'
+
+[[spawn]]
+npc = 'adamant_dragon'
+coords = '0_24_79_6_25'
+
+[[spawn]]
+npc = 'adamant_dragon'
+coords = '0_24_79_7_11'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_10_56'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_12_20'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_12_42'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_15_33'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_15_6'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_21_52'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_22_14'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_30_13'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_30_3'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_31_40'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_34_58'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_36_13'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_39_43'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_3_51'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_3_56'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_41_24'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_43_12'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_43_18'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_43_30'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_44_58'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_49_6'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_4_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_50_30'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_50_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_50_56'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_50_7'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_51_8'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_52_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_52_7'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_53_18'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_53_6'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_54_49'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_55_13'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_56_30'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_58_56'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_5_16'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_61_6'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_63_30'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_63_32'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_6_43'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '0_29_72_9_48'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_10_39'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_10_52'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_12_56'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_15_30'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_16_37'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_36_51'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_37_56'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_39_47'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_40_53'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_44_52'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_45_56'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_48_49'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_49_54'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_4_51'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_4_56'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_6_43'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_8_48'
+
+[[spawn]]
+npc = 'mourning_dark_beast'
+coords = '0_31_72_9_24'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_melee'
+coords = '0_32_88_24_19'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_ranged'
+coords = '0_32_88_24_41'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_magic'
+coords = '0_32_88_24_49'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_melee'
+coords = '0_32_88_25_13'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_ranged'
+coords = '0_32_88_31_12'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_magic'
+coords = '0_32_88_32_19'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_melee'
+coords = '0_32_88_34_44'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_ranged'
+coords = '0_32_88_46_19'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_magic'
+coords = '0_32_88_47_26'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_ranged'
+coords = '0_32_88_47_41'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_melee'
+coords = '0_32_88_48_13'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_ranged'
+coords = '0_32_88_52_9'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_magic'
+coords = '0_32_88_54_19'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_magic'
+coords = '0_32_88_54_40'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_melee'
+coords = '0_32_88_54_47'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_melee'
+coords = '0_32_88_57_27'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_ranged'
+coords = '0_32_88_59_14'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_magic'
+coords = '0_32_88_63_29'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_magic'
+coords = '0_33_88_0_19'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_melee'
+coords = '0_33_88_11_44'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_ranged'
+coords = '0_33_88_18_39'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_1'
+coords = '0_33_88_19_12'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_magic'
+coords = '0_33_88_19_48'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_2'
+coords = '0_33_88_20_28'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_2'
+coords = '0_33_88_24_14'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_1'
+coords = '0_33_88_25_28'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_2'
+coords = '0_33_88_29_29'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_melee'
+coords = '0_33_88_30_46'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_1'
+coords = '0_33_88_33_11'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_2'
+coords = '0_33_88_34_18'
+
+[[spawn]]
+npc = 'mm2_tortured_gorilla_1'
+coords = '0_33_88_39_17'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_ranged'
+coords = '0_33_88_40_26'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_magic'
+coords = '0_33_88_40_36'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_melee'
+coords = '0_33_88_40_46'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_1_ranged'
+coords = '0_33_88_45_26'
+
+[[spawn]]
+npc = 'mm2_demon_gorilla_2_melee'
+coords = '0_33_88_7_28'
+
+[[spawn]]
+npc = 'fris_baby_troll'
+coords = '0_37_159_10_40'
+
+[[spawn]]
+npc = 'fris_trollf'
+coords = '0_37_159_33_41'
+
+[[spawn]]
+npc = 'fris_trollm'
+coords = '0_37_159_33_44'
+
+[[spawn]]
+npc = 'fris_baby_troll'
+coords = '0_37_159_34_49'
+
+[[spawn]]
+npc = 'fris_trollf'
+coords = '0_37_159_35_47'
+
+[[spawn]]
+npc = 'fris_baby_troll'
+coords = '0_37_159_36_39'
+
+[[spawn]]
+npc = 'fris_baby_troll'
+coords = '0_37_159_40_51'
+
+[[spawn]]
+npc = 'fris_trollf'
+coords = '0_37_159_41_47'
+
+[[spawn]]
+npc = 'fris_trollm'
+coords = '0_37_159_43_44'
+
+[[spawn]]
+npc = 'fris_baby_troll'
+coords = '0_37_159_52_39'
+
+[[spawn]]
+npc = 'black_dragon'
+coords = '0_38_68_16_7'
+
+[[spawn]]
+npc = 'black_dragon2'
+coords = '0_38_68_22_18'
+
+[[spawn]]
+npc = 'black_dragon3'
+coords = '0_38_68_27_7'
+
+[[spawn]]
+npc = 'black_dragon4'
+coords = '0_38_68_28_24'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_39_141_10_46'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_39_141_10_52'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_39_141_13_51'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_39_141_14_48'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_39_141_26_20'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_39_141_27_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_39_141_30_18'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_39_141_30_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_39_141_34_18'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_39_141_35_16'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_39_141_8_44'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_39_141_8_48'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_39_141_8_52'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_15_36'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_darker'
+coords = '0_39_156_17_34'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_lighter'
+coords = '0_39_156_18_28'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_18_43'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_darker'
+coords = '0_39_156_19_32'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_lighter'
+coords = '0_39_156_19_46'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_22_29'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_darker'
+coords = '0_39_156_22_43'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_lighter'
+coords = '0_39_156_23_47'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_24_34'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_darker'
+coords = '0_39_156_25_31'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_lighter'
+coords = '0_39_156_26_39'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_26_44'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_darker'
+coords = '0_39_156_27_35'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_lighter'
+coords = '0_39_156_28_30'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_28_49'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_darker'
+coords = '0_39_156_30_51'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_lighter'
+coords = '0_39_156_31_35'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_31_40'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_darker'
+coords = '0_39_156_36_39'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr_lighter'
+coords = '0_39_156_38_41'
+
+[[spawn]]
+npc = 'horror_dagganoth_jr'
+coords = '0_39_156_39_46'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_40_141_15_30'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_40_141_17_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_40_141_17_32'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_40_141_18_35'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_40_141_19_37'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_40_141_22_29'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_40_141_22_35'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_40_141_22_36'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_40_141_23_31'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_40_141_24_34'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_40_141_26_30'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_40_141_5_22'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_40_141_7_26'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_141_42_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_141_42_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_141_43_17'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_141_44_15'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_141_45_21'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_141_46_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_141_47_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_141_47_21'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_141_49_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_141_49_22'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_141_50_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_10_21'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_142_10_26'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_142_12_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_12_29'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_14_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_14_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_15_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_15_30'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_142_16_26'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_18_23'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_142_18_29'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_142_19_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_20_22'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_20_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_33_62'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_35_63'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_36_59'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_36_61'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_39_60'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_41_61'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_41_63'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_43_59'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_5_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_142_7_22'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_142_7_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_142_9_29'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_13_46'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_14_43'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_15_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_16_47'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_18_41'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_18_48'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_19_43'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_20_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_21_40'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_22_45'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_33_1'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_33_3'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_36_1'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_36_4'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_39_2'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_40_5'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_41_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_41_51'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_42_1'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_42_4'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_42_50'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_43_45'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_43_53'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_44_48'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_45_46'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_46_54'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_47_47'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_143_47_53'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_143_48_50'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_144_10_37'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_144_11_39'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_144_3_38'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_144_5_36'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_144_5_39'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_144_5_42'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_144_5_45'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_144_7_35'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '0_41_144_7_45'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_144_8_42'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '0_41_144_9_36'
+
+[[spawn]]
+npc = 'giantspider1'
+coords = '0_41_152_24_33'
+
+[[spawn]]
+npc = 'giantspider1'
+coords = '0_41_152_29_36'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_10_39'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_10_57'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_14_5'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_16_16'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_16_21'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_19_24'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_20_15'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_22_47'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_23_21'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_23_42'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_23_49'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_24_20'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_26_47'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_26_7'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_27_44'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_28_58'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_28_8'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_31_59'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_38_19'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_40_9'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_41_30'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_44_42'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_47_31'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_48_33'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_50_36'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_52_32'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_52_50'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_53_15'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_53_34'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_53_36'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_54_58'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_55_17'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_55_19'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_56_12'
+
+[[spawn]]
+npc = 'mm_skeleton'
+coords = '0_42_142_57_14'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_60_12'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_60_55'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_6_16'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_6_27'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_42_142_6_50'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_large'
+coords = '0_42_142_9_42'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_10_35'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_10_45'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_10_52'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_11_49'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_12_51'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_12_54'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_13_33'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_14_32'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_15_43'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_16_31'
+
+[[spawn]]
+npc = 'slayer_cave_crawler_1'
+coords = '0_42_81_20_30'
+
+[[spawn]]
+npc = 'slayer_cave_crawler_2'
+coords = '0_42_81_22_27'
+
+[[spawn]]
+npc = 'slayer_cave_crawler_4'
+coords = '0_42_81_23_19'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_23_46'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_23_47'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_24_24'
+
+[[spawn]]
+npc = 'slayer_cave_crawler_1'
+coords = '0_42_81_24_31'
+
+[[spawn]]
+npc = 'slayer_cave_crawler_3'
+coords = '0_42_81_24_40'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_24_49'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_24_9'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_25_10'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_25_29'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_25_53'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_25_55'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_26_49'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_27_40'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_27_56'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_27_57'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_28_17'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_28_43'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_28_51'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_29_38'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_32_51'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_36_4'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_38_51'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_39_14'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_39_16'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_39_50'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_40_52'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_41_12'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_41_18'
+
+[[spawn]]
+npc = 'slayer_rockslug'
+coords = '0_42_81_41_39'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_41_5'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_41_50'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_42_21'
+
+[[spawn]]
+npc = 'giant_frog'
+coords = '0_42_81_43_21'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_43_51'
+
+[[spawn]]
+npc = 'giant_frog'
+coords = '0_42_81_43_8'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_44_37'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_47_50'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_49_22'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_50_22'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_50_9'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_52_25'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_53_10'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_53_21'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_53_47'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_54_47'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_55_15'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_56_19'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_56_37'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_57_14'
+
+[[spawn]]
+npc = 'giant_frog'
+coords = '0_42_81_57_22'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_57_31'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_57_34'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_57_36'
+
+[[spawn]]
+npc = 'cave_littlebug'
+coords = '0_42_81_57_39'
+
+[[spawn]]
+npc = 'molanisk'
+coords = '0_42_81_59_22'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_59_33'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_8_43'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_8_48'
+
+[[spawn]]
+npc = 'swamp_cave_bug'
+coords = '0_42_81_9_37'
+
+[[spawn]]
+npc = 'medium_frog'
+coords = '0_42_81_9_39'
+
+[[spawn]]
+npc = 'swamp_cave_slime'
+coords = '0_42_81_9_50'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_11_49'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_11_53'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_12_39'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_12_41'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_12_43'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_12_45'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_13_36'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_13_50'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_13_51'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_14_39'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_14_44'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_14_47'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_15_11'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_16_35'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_16_45'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_16_49'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_16_51'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_17_38'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_17_41'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_17_50'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_18_36'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_18_40'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_18_47'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_18_49'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_18_50'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_19_43'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_21_42'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_24_11'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_27_11'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_30_41'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_32_49'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_33_12'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_33_38'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_33_48'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_34_52'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_35_17'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_36_44'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_37_20'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_38_42'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_40_15'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_44_18'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_44_23'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_45_46'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_46_44'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_46_47'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_46_52'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_47_53'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_48_10'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_48_44'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_48_46'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_48_51'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_49_46'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_54_49'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_55_48'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_55_50'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_56_39'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_56_58'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_57_41'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_57_56'
+
+[[spawn]]
+npc = 'mm_warehouse_spider'
+coords = '0_43_143_9_37'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_9_41'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_9_45'
+
+[[spawn]]
+npc = 'mm_zombie_monkey_small'
+coords = '0_43_143_9_52'
+
+[[spawn]]
+npc = 'stag'
+coords = '0_47_70_29_23'
+
+[[spawn]]
+npc = 'stag'
+coords = '0_47_70_42_14'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_10_38'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_12_13'
+
+[[spawn]]
+npc = 'abyssal_pyramid'
+coords = '0_47_76_12_32'
+
+[[spawn]]
+npc = 'abyssal_walker'
+coords = '0_47_76_12_50'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_13_54'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_15_13'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_17_52'
+
+[[spawn]]
+npc = 'abyssal_pyramid'
+coords = '0_47_76_19_50'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_21_35'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_21_53'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_22_12'
+
+[[spawn]]
+npc = 'abyssal_walker'
+coords = '0_47_76_23_38'
+
+[[spawn]]
+npc = 'abyssal_walker'
+coords = '0_47_76_23_8'
+
+[[spawn]]
+npc = 'abyssal_walker'
+coords = '0_47_76_25_22'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_27_19'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_28_41'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_28_45'
+
+[[spawn]]
+npc = 'abyssal_pyramid'
+coords = '0_47_76_30_42'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_32_6'
+
+[[spawn]]
+npc = 'abyssal_walker'
+coords = '0_47_76_35_38'
+
+[[spawn]]
+npc = 'abyssal_pyramid'
+coords = '0_47_76_36_20'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_37_52'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_38_10'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_38_23'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_40_53'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_42_9'
+
+[[spawn]]
+npc = 'abyssal_pyramid'
+coords = '0_47_76_44_34'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_45_28'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_48_45'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_48_48'
+
+[[spawn]]
+npc = 'abyssal_pyramid'
+coords = '0_47_76_49_44'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_53_16'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_53_18'
+
+[[spawn]]
+npc = 'abyssal_walker'
+coords = '0_47_76_53_51'
+
+[[spawn]]
+npc = 'abyssal_walker'
+coords = '0_47_76_55_21'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_56_37'
+
+[[spawn]]
+npc = 'slayer_abyssal'
+coords = '0_47_76_8_27'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_9_39'
+
+[[spawn]]
+npc = 'abyssal_leech'
+coords = '0_47_76_9_46'
+
+[[spawn]]
+npc = 'bat'
+coords = '0_53_150_18_32'
+
+[[spawn]]
+npc = 'bat'
+coords = '0_53_150_19_20'
+
+[[spawn]]
+npc = 'bat'
+coords = '0_53_150_24_20'
+
+[[spawn]]
+npc = 'lotr_possessed_spade'
+coords = '0_53_150_28_57'
+
+[[spawn]]
+npc = 'bat'
+coords = '0_53_150_33_37'
+
+[[spawn]]
+npc = 'lotr_skeleton_miner1'
+coords = '0_53_150_35_44'
+
+[[spawn]]
+npc = 'lotr_skeleton_miner1'
+coords = '0_53_150_36_58'
+
+[[spawn]]
+npc = 'lotr_possessed_spade'
+coords = '0_53_150_37_48'
+
+[[spawn]]
+npc = 'slayer_bloodveld'
+coords = '0_55_152_44_13'
+
+[[spawn]]
+npc = 'slayer_bloodveld_baby'
+coords = '0_55_152_46_7'
+
+[[spawn]]
+npc = 'slayer_bloodveld'
+coords = '0_55_152_52_13'
+
+[[spawn]]
+npc = 'slayer_bloodveld_baby'
+coords = '0_55_152_54_9'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_24_45'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_25_48'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_27_43'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_28_46'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_32_23'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_32_28'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_33_31'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_35_20'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_36_27'
+
+[[spawn]]
+npc = 'slayer_crawling_hand_3'
+coords = '0_56_152_38_18'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_10_15'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_16_47'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_16_56'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_17_37'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_20_24'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_21_36'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_21_51'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_23_49'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_25_22'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_29_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_30_40'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_30_59'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_33_21'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_39_43'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_3_45'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_40_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_41_18'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_41_25'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_4_56'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_53_22'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_54_48'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_56_11'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_5_19'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_5_29'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_5_3'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_60_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '1_29_72_9_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_10_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_12_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_14_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_14_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_16_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_16_61'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_17_52'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_18_55'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_18_59'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_19_51'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_20_53'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_21_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_22_49'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_25_50'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_26_48'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_28_51'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_29_50'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_31_52'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_33_54'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_35_52'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_35_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_37_51'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_39_55'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_39_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_42_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_44_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_45_59'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_52_60'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_54_62'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_57_60'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_57_63'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_7_59'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_142_8_62'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_23_1'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_27_4'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_28_14'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_29_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_29_5'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_30_9'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_32_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_32_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_33_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_35_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_36_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_38_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_39_26'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_40_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_40_24'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_42_14'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_42_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_43_11'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_46_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_48_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_49_11'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_51_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_52_29'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_52_5'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_53_4'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_53_9'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_54_1'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_54_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_56_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_57_31'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_61_1'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_61_32'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_143_63_3'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_33_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_34_23'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_34_31'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_35_14'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_36_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_36_17'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_36_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_36_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_36_33'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_37_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_37_36'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_38_12'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_40_36'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_43_37'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_44_11'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_46_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_46_37'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_48_14'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_48_36'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_49_12'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_50_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_51_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_51_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_51_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_51_39'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_53_22'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_53_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_53_36'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_54_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_54_32'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_54_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_55_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_55_34'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_56_36'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_56_40'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_57_33'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_57_38'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_59_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_36_144_61_45'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_10_24'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_10_58'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_12_61'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_16_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_18_17'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_19_54'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_20_48'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_22_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_24_17'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_24_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_27_12'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_27_44'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_28_23'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_30_10'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_31_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_31_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_32_11'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_34_23'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_34_40'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_35_9'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_36_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_38_56'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_38_60'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_39_11'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_39_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_3_31'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_40_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_40_24'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_41_58'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_43_26'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_43_45'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_44_12'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_44_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_45_26'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_47_11'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_143_47_44'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_49_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_4_5'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_51_26'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_52_7'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_53_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_55_22'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_55_24'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_56_7'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_57_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_59_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_59_37'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_59_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_59_8'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_60_34'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_62_22'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_62_8'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_63_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_8_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_8_4'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_143_9_7'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_10_16'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_10_19'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_10_2'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_10_35'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_12_29'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_12_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_12_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_14_7'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_15_56'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_17_12'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_17_44'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_17_57'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_17_6'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_19_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_20_57'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_21_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_21_56'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_23_7'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_24_54'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_25_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_25_32'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_26_43'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_26_56'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_26_9'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_28_14'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_28_30'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_29_20'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_29_41'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_2_50'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_30_55'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_30_57'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_31_18'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_32_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_34_54'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_35_46'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_36_6'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_37_31'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_37_57'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_38_29'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_38_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_39_2'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_41_1'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_41_17'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_41_42'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_41_59'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_43_44'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_43_57'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_45_16'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_45_21'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_46_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_47_38'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_47_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_48_40'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_49_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_4_52'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_51_29'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_37_144_52_34'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_37_144_9_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_10_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_10_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_10_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_10_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_11_11'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_11_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_11_24'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_12_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_12_5'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_12_8'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_13_17'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_13_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_15_12'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_15_15'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_15_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_16_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_17_12'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_17_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_17_8'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_1_32'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_20_10'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_20_13'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_20_14'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_3_32'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_4_12'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_4_30'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_5_33'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_5_8'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_6_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_6_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_6_29'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_7_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_7_31'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_7_5'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_8_14'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_8_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_8_32'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_9_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_38_143_9_9'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_10_23'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_39_141_10_27'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_10_32'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_39_141_10_37'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_12_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_15_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_24_46'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_39_141_31_45'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_38_45'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_40_44'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_39_141_42_17'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_39_141_42_45'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_45_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_48_45'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_49_45'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_50_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_51_42'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_52_35'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_141_54_33'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_55_14'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_56_26'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_39_141_58_27'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_62_14'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_39_141_8_35'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_144_59_45'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_144_61_43'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_39_144_63_49'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_1_16'
+
+[[spawn]]
+npc = 'snake'
+coords = '1_40_141_22_44'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_22_46'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_40_141_23_44'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_40_141_23_49'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_24_48'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_30_52'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_31_55'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_32_57'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_40_141_34_28'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_35_23'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_36_24'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_37_26'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_39_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_42_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_43_54'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_46_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_47_20'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_48_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_4_14'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_50_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_50_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_50_55'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_51_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_52_17'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_52_53'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_53_29'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_53_34'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_53_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_54_52'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_55_13'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_40_141_56_14'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_56_35'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_141_56_41'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_58_44'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_59_49'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_40_141_60_50'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_141_62_50'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_143_57_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_143_57_62'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_143_58_61'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_143_59_54'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_143_60_50'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_143_62_50'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_143_63_48'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_46_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_47_55'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_49_54'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_144_52_58'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_54_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_55_58'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_57_57'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_58_4'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_59_2'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_144_59_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_60_11'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_144_60_13'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_144_60_8'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_40_144_61_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_40_144_62_11'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_11_30'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_12_34'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_12_45'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_13_43'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_14_34'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_15_32'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_15_40'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_141_15_44'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_17_62'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_18_31'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_23_30'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_23_63'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_24_33'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_25_30'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_25_63'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_141_26_23'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_26_37'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_27_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_27_26'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_27_45'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_27_46'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_28_37'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_29_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_2_16'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_141_31_58'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_32_52'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_33_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_34_54'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_34_56'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_35_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_3_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_45_58'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_45_60'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_47_58'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_141_48_52'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_48_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_4_48'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_50_26'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_51_16'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_51_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_53_40'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_53_47'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_53_49'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_54_20'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_54_25'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_54_32'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_54_34'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_54_46'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_54_47'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_141_55_18'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_55_22'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_55_39'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_55_46'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_56_32'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_56_39'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_141_5_16'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_141_8_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_9_21'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_141_9_29'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_13_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_14_1'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_14_5'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_15_49'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_142_16_0'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_16_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_21_0'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_21_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_21_49'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_22_47'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_28_31'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_28_39'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_28_41'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_142_28_46'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_29_32'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_29_42'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_29_48'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_2_51'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_30_29'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_30_38'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_32_28'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_33_50'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_34_51'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_35_28'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_37_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_38_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_39_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_3_49'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_40_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_41_17'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_42_10'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_42_14'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_42_6'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_43_1'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_43_13'
+
+[[spawn]]
+npc = 'mm_jungle_scorpion'
+coords = '1_41_142_44_12'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_44_3'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_44_5'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_44_6'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_142_5_50'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_142_7_48'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_24_32'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_143_28_48'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_29_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_31_23'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_33_50'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_143_33_51'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_39_21'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_3_49'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_143_40_17'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_40_28'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_41_33'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_143_42_21'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_42_32'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_4_47'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_143_7_49'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_0_55'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_3_11'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_3_17'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_3_53'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_3_55'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_144_5_16'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_5_19'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_144_5_25'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_5_54'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_144_6_18'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_144_6_27'
+
+[[spawn]]
+npc = 'mm2_monkey_archer_maze'
+coords = '1_41_144_6_53'
+
+[[spawn]]
+npc = 'mm2_maniacal_monkey_maze'
+coords = '1_41_144_7_26'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_13_19'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_13_43'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_25_38'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_30_15'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_30_39'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_30_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_30_52'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_32_21'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_3_57'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_40_29'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_41_21'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_41_33'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_43_29'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_43_56'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_43_6'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_44_41'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_4_4'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_53_33'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_54_40'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_55_18'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_55_29'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_60_5'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_60_58'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_6_13'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_6_32'
+
+[[spawn]]
+npc = 'mourning_shadow_beast'
+coords = '2_29_72_7_49'
+
+[[spawn]]
+npc = 'zogre_skele'
+coords = '2_38_146_21_49'
+
+[[spawn]]
+npc = 'zogre_1'
+coords = '2_38_146_27_50'
+
+[[spawn]]
+npc = 'zogre_skele'
+coords = '2_38_146_29_59'
+
+[[spawn]]
+npc = 'zogre_skele'
+coords = '2_38_146_32_36'
+
+[[spawn]]
+npc = 'zogre_2'
+coords = '2_38_146_34_45'
+
+[[spawn]]
+npc = 'zogre_3'
+coords = '2_38_146_45_40'
+
+[[spawn]]
+npc = 'zogre_4'
+coords = '2_38_146_52_48'
+
+[[spawn]]
+npc = 'zogre_5'
+coords = '2_38_146_53_54'

@@ -108,7 +108,9 @@
 1	box	You dig deep into the soft soil... Suddenly it crumbles away! You fall through into the sewer. Edmond follows you down the hole.
 1	action	end
 0	section	Climbing up the mud pile
+1	box	You climb up the mud pile.
 0	section	Climbing down dug hole
+1	box	You climb down into the hole.
 0	section	Talking to Mourner outside Edmond's house
 1	line	Player	Hello there.
 1	line	Mourner	What are you up to?
@@ -249,7 +251,10 @@
 0	section	Opening manhole cover
 1	box	You pull back the manhole cover.
 0	section	Closing manhole cover
+1	box	You close the manhole cover.
 0	section	Opening doors to leave West Ardougne
+1	box	You pull on the large wooden doors...
+1	box	...But they will not open.
 0	section	Talking to Men and Women in West Ardougne
 0	section	Woman (variant 1)
 1	line	Player	Hello, how's it going?
@@ -423,6 +428,7 @@
 1	line	Jethick	Hello. We don't get many newcomers around here.
 1	action	end
 0	section	Talking to Billy Rehnison
+1	box	Billy isn't interested in talking.
 0	section	Talking to Martha Rehnison
 1	line	Player	Hi, I hear a woman called Elena is staying here.
 1	line	Martha Rehnison	Yes she was staying here, but slightly over a week ago she was getting ready to go back. However she never managed to leave.

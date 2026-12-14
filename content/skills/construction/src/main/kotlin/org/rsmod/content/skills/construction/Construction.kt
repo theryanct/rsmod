@@ -179,7 +179,8 @@ constructor(
         for (hotspot in ConstructionData.spots.map { it.hotspot }.distinct()) {
             onLocOp(loc(hotspot), "build") { buildFurniture(it) }
         }
-        for (name in ConstructionData.options.flatMap { it.locs.values }.distinct()) {
+        val builtNames = ConstructionData.options.flatMap { it.locs.values }
+        for (name in (builtNames + ChapelWindows.variants(builtNames)).distinct()) {
             onLocOp(loc(name), "remove") { removeFurniture(it) }
         }
         // Wiki "Superior garden": each pool is an upgrade of the one before ("Upgrade" on the
@@ -673,8 +674,11 @@ constructor(
                 if (!buildMode && connected(rooms, placed, edge)) locRepo.del(loc, PERMANENT)
                 continue
             }
-            if (placed.room.key == "garden") {
-                setUpGardenLoc(loc, entrance, buildMode)
+            if (
+                placed.room.key == "garden" &&
+                    loc.id == locTypes[ConstructionLocs.garden_centrepiece].id
+            ) {
+                setUpGardenCentrepiece(loc, entrance, buildMode)
                 continue
             }
             val spot = spotsByLoc[placed.room.key to loc.id] ?: continue
@@ -686,21 +690,22 @@ constructor(
                     ?: stairsFromNeighbour(player, rooms, placed, spot.group, spot.suffix)
             when {
                 built != null -> locRepo.change(loc, built, PERMANENT)
-                !buildMode -> locRepo.del(loc, PERMANENT)
+                !buildMode && (placed.room.key to spot.group) !in WALL_SPOTS ->
+                    locRepo.del(loc, PERMANENT)
             }
         }
     }
 
-    private fun setUpGardenLoc(loc: LocInfo, entrance: Boolean, buildMode: Boolean) {
-        if (loc.id == locTypes[ConstructionLocs.garden_centrepiece].id) {
-            when {
-                entrance -> locRepo.change(loc, ConstructionLocs.exit_portal, PERMANENT)
-                !buildMode -> locRepo.del(loc, PERMANENT)
-            }
-            return
+    /**
+     * The garden's centrepiece space: the entrance garden's is its exit portal; elsewhere it shows
+     * only in building mode (nothing can be built on it yet: its options aren't in the room data).
+     * The garden's other spaces are ordinary furniture spots.
+     */
+    private fun setUpGardenCentrepiece(loc: LocInfo, entrance: Boolean, buildMode: Boolean) {
+        when {
+            entrance -> locRepo.change(loc, ConstructionLocs.exit_portal, PERMANENT)
+            !buildMode -> locRepo.del(loc, PERMANENT)
         }
-        val hotspot = ConstructionData.gardenHotspots.any { loc(it).id == loc.id }
-        if (hotspot && !buildMode) locRepo.del(loc, PERMANENT)
     }
 
     /**
@@ -1111,6 +1116,10 @@ constructor(
                 return PohFurnitureLocs.byName.getValue(name)
             }
         }
+        // Chapel windows show the god of the chapel's icon (ChapelWindows).
+        if (room == "chapel" && group == ChapelWindows.WINDOW_GROUP) {
+            return loc(ChapelWindows.forIcon(built, tier(player, slot, room, ChapelWindows.ICON_GROUP)))
+        }
         // Crest shields show the family crest Sir Renitee keeps (Saradomin until one is set).
         CrestShields.withCrest(built, player.vars[ConstructionVarps.family_crest])?.let { name ->
             ConstructionLocs.byName[name]?.let {
@@ -1363,6 +1372,10 @@ constructor(
             // Farming.
             if (farmingNeeded(furniture) > 0)
                 statAdvance(stats.farming, furniture.xp * xpMods.get(player, stats.farming))
+            // Wiki "Tree space" / "Big Plant space 1" etc.: garden trees and plants give Farming xp
+            // too.
+            if (furniture.farmingXp > 0)
+                statAdvance(stats.farming, furniture.farmingXp * xpMods.get(player, stats.farming))
         }
         mes("You build a ${furniture.name.lowercase()}.")
         // Western Hard: "Build an Isafdar painting in your POH Quest hall." (flatpacks count too)
@@ -1386,6 +1399,11 @@ constructor(
                 furniture?.let { builtLoc(player, slot, room, group, it.tier, tile.suffix) }
                     ?: tile.hotspot
             if (current.id != locTypes[built].id) locRepo.change(current, built, PERMANENT)
+        }
+        // Wiki "Chapel": a changed icon updates the chapel's furniture theme (its windows).
+        if (room == "chapel" && group == ChapelWindows.ICON_GROUP) {
+            val window = tier(player, slot, room, ChapelWindows.WINDOW_GROUP)
+            placeGroup(house, slot, ChapelWindows.WINDOW_GROUP, option(room, ChapelWindows.WINDOW_GROUP, window))
         }
     }
 
@@ -1491,7 +1509,46 @@ constructor(
         ConstructionData.nails.sumOf { invTotal(inv, ConstructionObjs.byName.getValue(it)) }
 
     private fun ProtectedAccess.hasMaterials(furniture: Option): Boolean =
-        furniture.materials.all { (name, count) -> carried(name) >= count } && nailCount() >= furniture.nails
+        furniture.materials.all { (name, count) -> carried(name) >= count } &&
+            nailCount() >= furniture.nails &&
+            (!needsWateringCan(furniture) || hasWateringCan())
+
+    /**
+     * Wiki "Bagged plant 1": "The player must have a filled watering can in their inventory to
+     * plant it"; "Big Tree space" etc.: "A watering can with at least 1 dose is required." The
+     * garden's trees and plants (built from the cache's poh_sapling_* bagged plants). The formal and
+     * superior gardens' builds come from [WATERING_CAN_BUILDS]. The Wiki doesn't say a dose is
+     * used, so none is.
+     */
+    private fun needsWateringCan(furniture: Option): Boolean =
+        (furniture.room == "garden" && furniture.materials.any { it.first.startsWith("poh_sapling_") }) ||
+            WATERING_CAN_BUILDS[furniture.room]?.get(furniture.group)?.let { tiers ->
+                tiers.isEmpty() || furniture.tier in tiers
+            } == true
+
+    /**
+     * Room → hotspot group → tiers (empty: every tier) whose Wiki recipe needs a watering can with
+     * at least 1 dose. Builds not listed (pools, fences, benches, centrepieces, the tip jar, the
+     * obelisk) list only a saw and hammer on the Wiki and need none.
+     * - Formal garden: Wiki "Formal garden" Hedging footnote "A watering can with at least 1 dose
+     *   is required." (group 2, the bagged hedges; "Fancy hedge" Recipe tools = Watering can) and
+     *   Big/Small plant footnote "A watering can with at least 1 dose is required for placing
+     *   bagged plants" (groups 3-6; "Bagged sunflower": "The player must have a filled watering
+     *   can in their inventory to plant it").
+     * - Superior garden: Wiki "Superior garden" Teleport footnote "The spirit tree, fairy ring, and
+     *   spirit tree & fairy ring require a watering can with at least 1 dose." (group 0 tiers 1-3,
+     *   not the obelisk, whose Recipe tools = Saw, Hammer); Topiary footnote (group 1; "Topiary
+     *   bush" tools = Watering can); Theme footnote on the Materials header (group 3, all three
+     *   themes; "Zen theme", "Otherworldly theme", "Volcanic theme" tools = Watering can).
+     */
+    private val WATERING_CAN_BUILDS: Map<String, Map<Int, Set<Int>>> =
+        mapOf(
+            "formal" to (2..6).associateWith { emptySet() },
+            "superior" to mapOf(0 to setOf(1, 2, 3), 1 to emptySet(), 3 to emptySet()),
+        )
+
+    private fun ProtectedAccess.hasWateringCan(): Boolean =
+        ConstructionObjs.watering_cans.any { invTotal(inv, it) > 0 }
 
     private fun ProtectedAccess.canBuild(furniture: Option, flatpack: Boolean = false): Boolean {
         if (player.farmingLvl < farmingNeeded(furniture)) {
@@ -1509,6 +1566,10 @@ constructor(
             return false
         }
         if (flatpack) return true
+        if (needsWateringCan(furniture) && !hasWateringCan()) {
+            mes("You need a filled watering can to plant that.") // Authored (not Wiki).
+            return false
+        }
         if (
             !furniture.materials.all { (name, count) -> carried(name) >= count }
         ) {
@@ -1640,6 +1701,14 @@ private fun farmingNeeded(furniture: Option): Int =
     if (furniture.name.startsWith("Spirit tree", ignoreCase = true)) SPIRIT_TREE_FARMING else 0
 
 private const val SPIRIT_TREE_FARMING = 83
+
+/**
+ * Hotspot groups whose hotspot loc is the room's wall: the chapel's window spaces are the only loc
+ * on their tiles (wall shape 0 in the template scan), so outside building mode an unbuilt one stays
+ * (as it did before it was buildable) rather than leaving a hole in the wall. What OSRS shows there
+ * outside building mode is unsourced.
+ */
+private val WALL_SPOTS = setOf("chapel" to 3)
 
 /** The bedroom's bed space (poh_room hotspot 0). */
 private const val BED_GROUP = 0

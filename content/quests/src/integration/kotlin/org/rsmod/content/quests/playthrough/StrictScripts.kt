@@ -168,7 +168,6 @@ internal object StrictScripts {
     fun probe(state: GameTestState) {
         if (probed) return
         probed = true
-        StrictInterceptors.capture()
         try {
             state.runInjectedGameTest(ProbeDeps::class, childModule(all = true)) { deps ->
                 val context = deps.injector.getInstance(ScriptContext::class.java)
@@ -183,7 +182,6 @@ internal object StrictScripts {
         } catch (t: Throwable) {
             moduleError = errorText(t)
         } finally {
-            StrictInterceptors.restore()
             resetQuestTalk()
         }
         println("STRICT-PROBE ${scanned.size} scripts, ${probeFailures.size} can't run; module error: $moduleError")

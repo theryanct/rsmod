@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.npc.hunt.NpcHuntProcessor
 import org.rsmod.api.game.process.npc.mode.NpcModeProcessor
+import org.rsmod.api.npc.freeze.isStunned
 import org.rsmod.api.registry.npc.NpcRegistry
 import org.rsmod.api.repo.NpcRevealProcessor
 import org.rsmod.game.MapClock
@@ -129,14 +130,16 @@ constructor(
         }
     }
 
+    // Stun (api/npc freeze): no mode (attacks, chasing) and no interaction while stunned. Queues,
+    // timers and scripts still run.
     private fun Npc.processModes() {
-        if (canProcess) {
+        if (canProcess && !isStunned()) {
             modes.process(this)
         }
     }
 
     private fun Npc.processInteractions() {
-        if (canProcess) {
+        if (canProcess && !isStunned()) {
             interactions.process(this)
         }
     }

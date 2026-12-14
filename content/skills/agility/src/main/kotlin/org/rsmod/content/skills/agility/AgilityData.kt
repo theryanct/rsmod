@@ -36,7 +36,81 @@ internal object AgilityData {
         val sideB: Target,
         /** Quest completion the Wiki requires, or null. */
         val quest: QuestGate? = null,
+        /** The Wiki's failure chance, damage and fall tile, or null (never fails). */
+        val failure: Failure? = null,
+        /** Items the Wiki requires (agility.tsv column 13), or null for none. */
+        val items: Items? = null,
+        /** Other skills' levels the Wiki requires (column 14): stat name -> level. */
+        val skills: Map<String, Int> = emptyMap(),
     )
+
+    /**
+     * agility.tsv column 13: `+`-joined `worn:<obj>`, `worn:category:<category>` (one worn obj of
+     * that category) or `inv:<obj>` (carried in the inventory), `-` for none.
+     */
+    class Items(val worn: List<String>, val wornCategories: List<String>, val carried: List<String>)
+
+    private fun items(text: String?): Items? {
+        if (text == null || text == "-" || text.isBlank()) {
+            return null
+        }
+        val worn = ArrayList<String>()
+        val categories = ArrayList<String>()
+        val carried = ArrayList<String>()
+        for (token in text.split('+')) {
+            val (kind, name) = token.split(':', limit = 2)
+            when {
+                kind == "worn" && name.startsWith(CATEGORY) ->
+                    categories += name.removePrefix(CATEGORY)
+                kind == "worn" -> worn += name
+                kind == "inv" -> carried += name
+                else -> error("Bad shortcut item: $token")
+            }
+        }
+        return Items(worn, categories, carried)
+    }
+
+    /** agility.tsv column 14: `+`-joined `<stat>=<level>` (strength, ranged), `-` for none. */
+    private fun skills(text: String?): Map<String, Int> {
+        if (text == null || text == "-" || text.isBlank()) {
+            return emptyMap()
+        }
+        return text.split('+').associate { token ->
+            val (stat, level) = token.split('=')
+            require(stat in OTHER_SKILLS) { "Unknown shortcut skill: $token" }
+            stat to level.toInt()
+        }
+    }
+
+    private const val CATEGORY = "category:"
+
+    /** Other skills column 14 may name (Wiki "Mith grapple": Ranged and Strength). */
+    val OTHER_SKILLS = setOf("strength", "ranged")
+
+    /**
+     * agility.tsv columns 10-12. Chance: `<low>/<high>` (Wiki "Skilling success chart" low / high
+     * out of 256, rolled by statRandom on Agility) or `<n>%` (a flat fail chance the Wiki states).
+     */
+    class Failure(
+        val low: Int,
+        val high: Int,
+        val flatPercent: Int?,
+        val minDamage: Int,
+        val maxDamage: Int,
+        /** Where a fail lands the player, or null to stay on the take-off side. */
+        val landing: Target?,
+    )
+
+    private fun failure(chance: String?, damage: String?, landing: String?): Failure? {
+        if (chance == null || chance == "-" || chance.isBlank()) {
+            return null
+        }
+        val dmg = checkNotNull(damage) { "Shortcut failure without damage: $chance" }.split('-')
+        val flat = chance.removeSuffix("%").takeIf { chance.endsWith('%') }?.toInt()
+        val (low, high) = if (flat != null) listOf(0, 0) else chance.split('/').map { it.toInt() }
+        val fall = landing?.let { target(it) }
+        return Failure(low, high, flat, dmg[0].toInt(), dmg.last().toInt(), fall)
+    }
 
     /** `varp:<name>>=<value>:<quest>` or `varbit:<name>>=<value>:<quest>` (agility.tsv column 9). */
     class QuestGate(val varbit: Boolean, val name: String, val complete: Int, val quest: String)
@@ -120,6 +194,9 @@ internal object AgilityData {
                             sideA = checkNotNull(target(p[6])),
                             sideB = checkNotNull(target(p[7])),
                             quest = gate(p.getOrNull(8)),
+                            failure = failure(p.getOrNull(9), p.getOrNull(10), p.getOrNull(11)),
+                            items = items(p.getOrNull(12)),
+                            skills = skills(p.getOrNull(13)),
                         )
                     )
                 else -> error("Unknown agility line: $raw")
