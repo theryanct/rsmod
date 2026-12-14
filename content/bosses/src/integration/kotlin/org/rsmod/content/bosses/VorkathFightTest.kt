@@ -163,6 +163,58 @@ class VorkathFightTest {
         }
 
     @Test
+    fun GameTestState.`rapid fireballs miss a player who keeps moving`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            VorkathFight.arm(boss, acid = true)
+            waitFor({ VorkathFight.phase(boss) == "acid" }, SPECIAL_TICKS) { "no acid phase; ${state(boss)}" }
+            var biggest = 0
+            repeat(RAPID_WATCH) { i ->
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                // Alternate between two tiles outside the pool area: each fireball aims where he stood.
+                player.placeAt(SPOT.translate(POOL_FAR + 1 + i % 2, 0))
+                val before = player.hitpoints
+                advance(ticks = 1)
+                biggest = maxOf(biggest, before - player.hitpoints)
+            }
+            assertTrue(biggest < RAPID_MIN) { "a fireball hit a moving player for $biggest; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`the bomb hits the tile he aimed at for 80 to 120`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            val dealt = bombDamage(boss, shift = 0)
+            assertTrue(dealt in BOMB_MIN..BOMB_MAX) { "the bomb dealt $dealt on its own tile, not $BOMB_MIN-$BOMB_MAX; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`the bomb deals half one tile away, where he aimed and not where the player went`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            val dealt = bombDamage(boss, shift = 1)
+            assertTrue(dealt in BOMB_MIN / 2..BOMB_MAX / 2) { "the bomb dealt $dealt one tile away, not ${BOMB_MIN / 2}-${BOMB_MAX / 2}; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`his dragonfire burns a player who loses the accuracy roll`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            // An unprotected level-1-defence player loses nearly every roll against his 308 magic, so
+            // the "horribly burnt" column (up to 80) must far outnumber the "resist" column (up to 50).
+            var burnt = 0
+            var resisted = 0
+            repeat(BREATH_TICKS) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                if (runCatching { assertMessageSent(BURNT) }.isSuccess) burnt++
+                if (runCatching { assertMessageSent(RESISTED) }.isSuccess) resisted++
+            }
+            assertTrue(burnt >= MIN_BREATHS) { "only $burnt burnt breaths (and $resisted resisted) in $BREATH_TICKS ticks; ${state(boss)}" }
+            assertTrue(burnt > resisted * 3) { "burnt $burnt, resisted $resisted: the accuracy roll is read backwards; ${state(boss)}" }
+        }
+
+    @Test
     fun GameTestState.`one of his dragonfires envenoms`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
@@ -183,6 +235,30 @@ class VorkathFightTest {
             }
             assertTrue(disabled) { "prayers never disabled in $BREATH_TICKS ticks; ${state(boss)}" }
         }
+
+    /**
+     * Fires one bomb at the player's tile, moves the player [shift] tiles east before it lands, and
+     * returns the biggest one-tick drop while it lands. His other attacks are held off.
+     */
+    private fun GameTestScope.bombDamage(boss: Npc, shift: Int): Int {
+        player.setBaseLevel(stats.hitpoints, BOMB_HP)
+        VorkathFight.armBomb(boss)
+        repeat(BREATH_TICKS) {
+            if (VorkathFight.bombs(boss) > 0) return@repeat
+            player.setCurrentLevel(stats.hitpoints, BOMB_HP)
+            advance(ticks = 1)
+        }
+        check(VorkathFight.bombs(boss) > 0) { "he never fired the bomb; ${state(boss)}" }
+        boss.actionDelay = mapClock.cycle + BOMB_QUIET
+        player.placeAt(player.coords.translate(shift, 0))
+        var biggest = 0
+        repeat(BOMB_WATCH) {
+            player.setCurrentLevel(stats.hitpoints, BOMB_HP)
+            advance(ticks = 1)
+            biggest = maxOf(biggest, BOMB_HP - player.hitpoints)
+        }
+        return biggest
+    }
 
     /** A woken Vorkath fighting the player, who is topped up. */
     private fun GameTestScope.wake(deps: Deps): Npc {
@@ -269,6 +345,14 @@ class VorkathFightTest {
         const val POOL_FAR = 4
         const val POOL_AREA = 8
         const val CRUMBLE_TICKS = 4
+        const val BOMB_MIN = 80
+        const val BOMB_MAX = 120
+        const val BOMB_HP = 250
+        const val BOMB_QUIET = 100
+        const val BOMB_WATCH = 6
+        const val MIN_BREATHS = 5
+        const val BURNT = "You're horribly burnt by the dragon fire!"
+        const val RESISTED = "You manage to resist some of the dragon fire!"
         const val FREEZE_TICKS = 200
         const val SPECIAL_TICKS = 60
         const val RAPID_WATCH = 8
