@@ -37,7 +37,7 @@ public class PlayerQueueList {
         args: Any? = null,
     ) {
         val queue = Queue(type.id, category.id, remainingCycles, args)
-        if (holdId != -1 && (holdAll || type.id == holdId)) queue.heldCycle = holdCycle
+        // MUTANT: no hold
         val node = Node(queue, prev = last)
         add(node)
 
