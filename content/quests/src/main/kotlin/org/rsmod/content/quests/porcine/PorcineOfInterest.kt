@@ -237,7 +237,10 @@ constructor(
     /* The trail and the Sourhog Cave */
 
     private suspend fun ProtectedAccess.holeNoRope() {
-        if (state < SARAH) return
+        if (state < SARAH) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         val hasRope = carries(PoiObjs.rope)
         val hooks =
             SimpleQuestHooks(

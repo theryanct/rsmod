@@ -231,7 +231,10 @@ constructor(
     }
 
     private fun ProtectedAccess.emptyBarrel() {
-        if (state != SID_DEAD) return
+        if (state != SID_DEAD) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         invDel(inv, MistObjs.bucket)
         invAdd(inv, MistObjs.bucket_water)
         mes("You fill the bucket from the barrel.")
@@ -359,7 +362,10 @@ constructor(
 
     private fun ProtectedAccess.lightCandle(candle: BoundLocInfo) {
         val index = CANDLES.indexOf(candle.coords)
-        if (index < 0 || state != PAINTING_SLASHED) return
+        if (index < 0 || state != PAINTING_SLASHED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         VarPlayerIntMapSetter.set(player, MistVarBits.candles[index], 1)
         if (MistVarBits.candles.all { player.vars[it] == 1 }) {
             VarPlayerIntMapSetter.set(player, MistVarBits.candles_lit, 1)
@@ -442,7 +448,10 @@ constructor(
     /* The fireplace and the gem switches */
 
     private suspend fun ProtectedAccess.pryFireplace() {
-        if (state != NOTE_3_READ) return
+        if (state != NOTE_3_READ) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         runQuestSection(null, dialogue, "Using a knife on the fireplace")
         setState(FIREPLACE_OPEN)
     }
