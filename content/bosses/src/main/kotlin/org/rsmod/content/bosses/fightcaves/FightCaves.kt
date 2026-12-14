@@ -368,6 +368,9 @@ constructor(
                     )
             }
         }
+        // Unsourced, tagged: Jad's attack split (melee 1 in 3 when in reach, else ranged/magic
+        // 1 in 2) is not verified against the Wiki or the cache; tracked in
+        // theryanct/rsmod-backlog#1200.
         NpcAttackChoosers.register(JAD) { npc, target ->
             val melee = NpcAttackChoosers.meleeReach(npc, target)
             when {
