@@ -133,6 +133,10 @@ class VorkathFightTest {
             VorkathFight.arm(boss, acid = true)
             waitFor({ VorkathFight.acidTiles(boss).isNotEmpty() }, SPECIAL_TICKS) { "no acid pools; ${state(boss)}" }
             val pools = VorkathFight.acidTiles(boss)
+            val centre = boss.coords.translate(boss.type.size / 2, boss.type.size / 2)
+            assertTrue(player.coords.chebyshevDistance(centre) > POOL_AREA) {
+                "precondition: the player at ${player.coords} is inside the pool area (centre $centre, radius $POOL_AREA); pools ${pools.sortedBy { it.x * 100000 + it.z }}"
+            }
             assertTrue(pools.size > 1) { "pools: ${pools.size}" }
             assertTrue(player.coords in pools) { "no pool on the player's tile ${player.coords}" }
             val hit = boss.queueHit(player, 1, HitType.Melee, BIG_HIT, deps.hits)
@@ -262,6 +266,7 @@ class VorkathFightTest {
         const val HIT = 20
         const val BIG_HIT = 100
         const val POOL_FAR = 4
+        const val POOL_AREA = 8
         const val FREEZE_TICKS = 200
         const val SPECIAL_TICKS = 60
         const val RAPID_WATCH = 8
