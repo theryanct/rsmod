@@ -1403,8 +1403,12 @@ class PlaythroughRunner(
         val gone = fresh.filter { deps.npcList[it.slotId] !== it }
         if (gone.isEmpty()) return
         // A persisted follower (Followers.persist) is re-created on login: already restored, no
-        // redo (redoing would re-click an npc that is following, and has no Talk-to, now).
-        val recreated = questTempNpcs().filter { it !in midRelogged }
+        // redo (redoing would re-click an npc that is following, and has no Talk-to, now). Only
+        // a new npc of a gone npc's type counts: a world impling that the login's first tick
+        // rolls (Implings' login timer) is not the quest's npc, and skipping the redo for it left
+        // What Lies Below without its king (backlog#1093).
+        val goneTypes = gone.mapTo(HashSet()) { it.type.id }
+        val recreated = questTempNpcs().filter { it !in midRelogged && it.type.id in goneTypes }
         if (recreated.isNotEmpty()) {
             midRelogged += recreated
             log("step $stepIndex mid-relog", "the login re-created ${recreated.joinToString { describe(it) }}: no redo")

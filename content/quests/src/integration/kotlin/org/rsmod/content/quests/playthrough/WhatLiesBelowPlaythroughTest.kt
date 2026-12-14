@@ -10,6 +10,7 @@ import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
+import org.rsmod.content.skills.hunter.Implings
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -46,7 +47,7 @@ class WhatLiesBelowPlaythroughTest {
     @Test
     fun GameTestState.`what lies below full playthrough`() =
         runPlaythrough(
-            playthrough(WHAT_LIES_BELOW, WhatLiesBelow::class, TempSpawnsScript::class, QuestDropsScript::class) {
+            playthrough(WHAT_LIES_BELOW, WhatLiesBelow::class, TempSpawnsScript::class, QuestDropsScript::class, Implings::class) {
                 requirements()
                 // The safe route's statue (not a quest requirement) and the fight.
                 setLevel("mining", MINING)
@@ -127,6 +128,9 @@ class WhatLiesBelowPlaythroughTest {
                 expectCarrying("surok_instructions")
                 expectVarbit("surok_vis", 1)
                 relog()
+                // Past Implings' first timer expiry (a login schedules it from clock -1, so after this
+                // every login's first tick rolls a world spawn, as in strict runs).
+                idle(IMPLING_TIMER_TICKS)
 
                 // The arrest: King Roald attacks. The ring operated while he is still strong: Zaff
                 // teleports you both out (120), and talking to him sets it back (110).
@@ -144,8 +148,16 @@ class WhatLiesBelowPlaythroughTest {
                 relogHere(restart = false)
                 expectState(WhatLiesBelow.FIGHT)
                 expectNpc(KING, near = KING_SPOT, present = false)
+                // backlog#1093: the runner's mid-relog after the next "Bring it on!" logs in again, and
+                // that login's first tick fires Implings' world-spawn timer. Forced here (strict runs
+                // roll it themselves): the impling beside Surok must not pass for the re-created king.
+                server("an impling world spawn forced for the next login") { _ ->
+                    if (!PlaythroughMode.strict) (scope ?: error("no scope")).random.pinAmbient(0, 0)
+                }
                 // Surok's "Bring it on!" restarts it with a new king; the ring finds him.
                 bringItOn()
+                idle(KING_WATCH_TICKS)
+                expectNpc(KING, near = KING_SPOT)
                 server("King Roald beaten down (combat is not under test)") { player ->
                     val s = scope ?: error("no scope")
                     val id = PlaythroughNames.npc(KING)
@@ -221,6 +233,9 @@ class WhatLiesBelowPlaythroughTest {
         const val KING_ZONES = 3
         const val BIG_HIT = 1000
         const val HIT_TICKS = 3
+        /** Implings' world-spawn timer (WORLD_SPAWN_TICKS), and a few ticks to watch the king. */
+        const val IMPLING_TIMER_TICKS = 300
+        const val KING_WATCH_TICKS = 5
 
         /** World spawns. */
         val RAT = coords("0_51_52_3_5")
