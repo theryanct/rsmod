@@ -152,11 +152,17 @@ class EnakhrasLamentPlaythroughTest {
             expectState(EnakhrasLament.real(EnakhrasLament.STARTED))
             // Bring him 32 kg of sandstone; big pieces can be broken down with a chisel.
             give("chisel")
-            give("enakh_sandstone_large", 3)
-            give("enakh_sandstone_medium")
+            // Four mined 10 kg blocks: one is chiselled into two 5 kg blocks, and each of those into
+            // two 2 kg and a 1 kg block (no 5 kg block is left over for the temple's wall).
+            give("enakh_sandstone_large", 4)
+            useOnHeld("chisel", "enakh_sandstone_large")
+            expectCarrying("enakh_sandstone_large", 3)
+            expectCarrying("enakh_sandstone_medium", 2)
             useOnHeld("chisel", "enakh_sandstone_medium")
-            expectCarrying("enakh_sandstone_small", 2)
-            expectCarrying("enakh_sandstone_tiny")
+            useOnHeld("chisel", "enakh_sandstone_medium")
+            expectNotCarrying("enakh_sandstone_medium")
+            expectCarrying("enakh_sandstone_small", 4)
+            expectCarrying("enakh_sandstone_tiny", 2)
             talk(
                 "enakh_lazim_statue_east_multinpc",
                 options =

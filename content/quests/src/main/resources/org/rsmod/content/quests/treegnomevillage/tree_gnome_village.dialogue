@@ -157,6 +157,7 @@
 1	line	Commander Montai	Hello warrior. We need the coordinates for a direct hit from the ballista. Once you have a direct hit you will be able to enter the stronghold and retrieve the orb.
 1	action	end
 0	section	Attempting to enter the stronghold early
+1	box	The door is locked from the inside.
 0	section	Tracker gnomes
 0	section	Tracker gnome #1
 1	line	Player	Do you know the coordinates of the Khazard stronghold?

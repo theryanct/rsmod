@@ -18,6 +18,7 @@ import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.content.skills.mining.scripts.Mining.Companion.gemPreRoll
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeTicks
 import org.rsmod.game.MapClock
@@ -45,7 +46,19 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   and the rock comes back full. Depleted gem/amethyst/lovakite rocks keep their look (no empty
  *   loc in the cache); mining them tells you they're empty until they're back.
  * - Ash piles (Fossil Island Volcano, 22, 10 xp): volcanic ash 19/20 (1 at 22, +1 per 15 levels, 6
- *   at 97) or soda ash 1/20; a 1/4 chance to deplete per product, back after ~30 s.
+ *   at 97) or soda ash 1/20; a 1/4 chance to deplete per product, back after ~30 s. Each attempt
+ *   takes the mining gem pre-roll first (Wiki "Ash pile", Pre-roll: Template:MiningPreGemDropTable;
+ *   "they can still receive gems"), like barronite below.
+ * - Barronite rocks (Ruins of Camdozaal, 14): barronite shards 4-6 (76/100, 16 xp) or a barronite
+ *   deposit (24/100, 32 xp) on every success; chart 80/100 (Mod Ash via the Wiki: "31% at level 1
+ *   to 39% at level 99"). The Wiki: "Rocks deplete 20 seconds after they start being mined", and
+ *   they are back after 1 minute. Authored: 20 s rounds to 33 ticks and 1 minute is 100 ticks; the
+ *   timer is checked on each mining tick before that tick's roll. Entry to the ruins is gated by
+ *   Below Ice Mountain (BelowIceMountain.enterRuins); the rocks themselves have no quest check
+ *   (Wiki infobox "quest = No"). Each attempt takes the mining gem pre-roll first (Wiki
+ *   "Barronite rocks", Pre-roll: Template:MiningPreGemDropTable), as ordinary rocks do: a hit
+ *   gives a gem (or nothing) and no barronite or xp that attempt. Not done: tertiaries and the
+ *   Charm of Mining.
  */
 class SpecialRocks
 @Inject
@@ -60,6 +73,9 @@ constructor(
 ) : PluginScript() {
     /** Rock tile -> map clock it can be mined again. */
     private val emptyUntil = HashMap<CoordGrid, Int>()
+
+    /** Timer rocks ([SpecialRockData.Rock.depleteAfter]): rock tile -> map clock mining started. */
+    private val minedSince = HashMap<CoordGrid, Int>()
 
     override fun ScriptContext.startup() {
         for ((name, rock) in SpecialRockData.rocks()) {
@@ -92,6 +108,10 @@ constructor(
             mes("Your inventory is too full to hold any more.")
             return
         }
+        if (deplete != null && rock.depleteAfter > 0 && timerDepleted(loc, rock, deplete)) {
+            resetAnim()
+            return
+        }
         val pickaxeType = objTypes[pickaxe]
         if (skillAnimDelay <= mapClock) {
             skillAnimDelay = mapClock + 4
@@ -101,7 +121,8 @@ constructor(
             actionDelay = mapClock + pickaxeType.pickaxeTicks
             spam("You swing your pick at the rock.")
         } else if (actionDelay == mapClock) {
-            val product = roll(rock)
+            // A gem pre-roll hit replaces this attempt's roll (no product, no xp).
+            val product = if (rock.gemPreRoll && gemPreRoll(objTypes, objRepo)) null else roll(rock)
             if (product != null) {
                 val obj = SpecialRockObjs.byName.getValue(product.obj)
                 invAddGatheredOrDrop(objTypes, objRepo, obj, quantity(rock, product))
@@ -117,7 +138,7 @@ constructor(
                 if (product.obj.startsWith("enakh_granite")) diaries.complete(player, DiaryTask.DesertGranite)
                 val rolled = rock.depleteOneIn <= 1 || random.of(1, rock.depleteOneIn) == 1
                 val depletes = rolled && !player.isFeatureOn(Feature.ResourcesNeverDeplete)
-                if (depletes && deplete != null) {
+                if (depletes && deplete != null && rock.depleteAfter <= 0) {
                     locRepo.change(loc, SpecialRockLocs.byName.getValue(deplete.loc), deplete.ticks)
                     resetAnim()
                     return
@@ -133,11 +154,37 @@ constructor(
         opLoc1(loc)
     }
 
+    /**
+     * Timer depletion: the rock depletes [SpecialRockData.Rock.depleteAfter] ticks after it starts
+     * being mined, then stays empty for the [deplete] ticks. A rock left alone past its timer is
+     * changed when next mined for whatever is left of that respawn, so the cycle runs from the first
+     * swing whether or not anyone stayed on it. True when the rock just depleted.
+     */
+    private fun ProtectedAccess.timerDepleted(
+        loc: BoundLocInfo,
+        rock: SpecialRockData.Rock,
+        deplete: SpecialRockData.Deplete,
+    ): Boolean {
+        if (player.isFeatureOn(Feature.ResourcesNeverDeplete)) return false
+        val now = this@SpecialRocks.mapClock.cycle
+        val start = minedSince[loc.coords]
+        if (start == null || now >= start + rock.depleteAfter + deplete.ticks) {
+            minedSince[loc.coords] = now
+            return false
+        }
+        if (now < start + rock.depleteAfter) return false
+        minedSince.remove(loc.coords)
+        val left = start + rock.depleteAfter + deplete.ticks - now
+        locRepo.change(loc, SpecialRockLocs.byName.getValue(deplete.loc), left)
+        return true
+    }
+
     /** Products that scale with level: one more every [SpecialRockData.Product.perLevels] levels. */
     private fun ProtectedAccess.quantity(
         rock: SpecialRockData.Rock,
         product: SpecialRockData.Product,
     ): Int {
+        if (product.minQuantity > 0) return random.of(product.minQuantity, product.maxQuantity)
         if (product.perLevels <= 0) return 1
         val extra = (player.miningLvl - rock.level).coerceAtLeast(0) / product.perLevels
         return (1 + extra).coerceAtMost(product.maxQuantity)
@@ -189,6 +236,8 @@ internal object SpecialRockData {
         /** >0: one more of this product every [perLevels] levels above the rock's level. */
         val perLevels: Int = 0,
         val maxQuantity: Int = 1,
+        /** >0: a random quantity from [minQuantity] to [maxQuantity] (a Wiki drop-table range). */
+        val minQuantity: Int = 0,
     )
 
     /** The loc a rock turns into after a product, and for how many ticks. */
@@ -207,6 +256,10 @@ internal object SpecialRockData {
         val depleteTo: Map<String, Deplete> = emptyMap(),
         /** Chance (1 in N) that a product depletes the rock; 1 = every product. */
         val depleteOneIn: Int = 1,
+        /** >0: the rock depletes this many ticks after it starts being mined (into [depleteTo]). */
+        val depleteAfter: Int = 0,
+        /** True: each attempt takes the mining gem pre-roll first (Mining.gemPreRoll). */
+        val gemPreRoll: Boolean = false,
     )
 
     val list: List<Rock> =
@@ -302,6 +355,26 @@ internal object SpecialRockData {
                 high = 350,
                 depleteTo = mapOf("fossil_ashpile" to Deplete("fossil_ashpile_empty", 50)),
                 depleteOneIn = 4,
+                gemPreRoll = true,
+            ),
+            Rock(
+                listOf("camdozaalrock1", "camdozaalrock2"),
+                14,
+                Mode.Weighted,
+                listOf(
+                    Product("camdozaal_barronite_shard", 16.0, weight = 76, maxQuantity = 6, minQuantity = 4),
+                    Product("camdozaal_barronite_deposit", 32.0, weight = 24),
+                ),
+                respawn = 0,
+                low = 80,
+                high = 100,
+                depleteTo =
+                    mapOf(
+                        "camdozaalrock1" to Deplete("camdozaalrock1_empty", 100),
+                        "camdozaalrock2" to Deplete("camdozaalrock2_empty", 100),
+                    ),
+                depleteAfter = 33,
+                gemPreRoll = true,
             ),
         )
 

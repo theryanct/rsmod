@@ -349,15 +349,23 @@ constructor(
         if (entering) diaries.complete(player, DiaryTask.MorytaniaSwamp)
     }
 
+    /**
+     * The broken bridge to the grotto (Wiki "Bridge (Nature Grotto)"): an Agility success roll
+     * ([BRIDGE_LOW]/[BRIDGE_HIGH]); success gives 15 Agility XP. "Failing the jump will still
+     * place the player on the other side of the bridge" with "1-7 damage and 2 experience".
+     */
     private suspend fun ProtectedAccess.jumpBridge(bridge: BoundLocInfo) {
         val dest = if (player.coords.z < bridge.coords.z) ISLAND_SIDE else SWAMP_SIDE
         anim(NsSeqs.jump)
         delay(1)
-        if (random.of(1, BRIDGE_FAIL_ODDS) == 1) {
+        if (!statRandom(stats.agility, BRIDGE_LOW, BRIDGE_HIGH, 0)) {
             mes("You slip and fall into the swamp!")
-            player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(2, 7))
+            player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(1, BRIDGE_MAX_HIT))
+            statAdvance(stats.agility, BRIDGE_FAIL_XP * xpMods.get(player, stats.agility))
+            telejump(dest)
             return
         }
+        statAdvance(stats.agility, BRIDGE_XP * xpMods.get(player, stats.agility))
         telejump(dest)
     }
 
@@ -799,7 +807,20 @@ constructor(
 
         private const val PIES = 3
         private const val UNDERGROUND_Z = 9000
-        private const val BRIDGE_FAIL_ODDS = 4
+        /**
+         * The bridge jump's success roll, derived from approximate Wiki figures ("Bridge (Nature
+         * Grotto)": "about 24% at level 1, and 99% at level 99"). SkillingSuccessRate gives
+         * (1 + low) / 256 at level 1 and (1 + high) / 256 at 99: low = 0.24 x 256 - 1 = 60.4 -> 60
+         * (61/256, 23.8%), high = 0.99 x 256 - 1 = 252.4 -> 252 (253/256, 98.8%).
+         */
+        public const val BRIDGE_LOW: Int = 60
+        /** See [BRIDGE_LOW]. */
+        public const val BRIDGE_HIGH: Int = 252
+        /** Wiki "Bridge (Nature Grotto)": a failed jump deals 1-7 damage. */
+        private const val BRIDGE_MAX_HIT = 7
+        /** Wiki "Bridge (Nature Grotto)": 15 Agility XP for the jump, 2 for a failed one. */
+        private const val BRIDGE_XP = 15.0
+        private const val BRIDGE_FAIL_XP = 2.0
         private const val APPARITION_TICKS = 200
         private const val BLOOM_TICKS = 100
         private const val FUNGUS_PLACED = 1
