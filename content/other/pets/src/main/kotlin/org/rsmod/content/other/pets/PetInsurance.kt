@@ -19,7 +19,9 @@ import org.rsmod.game.type.interf.IfEvent
  * - 6-14: locations, 4 bits per pet, 8 pets per int (pet_insurance_get_location: int key / 8,
  *   bits (key % 8) * 4 .. +3), named by enum 169 (1 Bank, 2 Inventory, 3 Follower, 4 Menagerie,
  *   else "Somewhere").
- * Reclaim (free: Wiki "Pet insurance", 2025-09-10), the client side from the dumps:
+ * Reclaim is free. Wiki "Probita" (Pet_insurance redirects there): "they may reclaim the pet from
+ * Probita at no cost."; its Changes row of 10 September 2025 ("Pet Insurance Rework & More"):
+ * "Pet reclaims are now free." The client side, from the dumps:
  * - a Reclaimable row's op 1 "Reclaim" is on its rectangle, a dynamic child of pet_insurance:pets.
  *   pet_insurance_pets creates children 0-5 (headers), then draw_pets 5 children per enum 985 key
  *   (a hidden pad of 5 for keys not listed), so key k's row is child 6 + 5k ([rowKey]).
