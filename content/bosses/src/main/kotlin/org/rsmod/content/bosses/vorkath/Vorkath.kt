@@ -134,7 +134,17 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val clock: MapClock,
 ) : PluginScript() {
-    private class SpecialRun(val acid: Boolean, val target: Player)
+    /**
+     * One special in progress: stepped once a tick by re-queueing, never with `delay()`. A suspended
+     * `delay()` handler holds the npc "delayed", and a delayed npc runs none of its queues: his queued
+     * hits (the player's, which carry the 50% and immunity rules) would wait until the special ended
+     * (diag run 49277063601: a 100 hit dealt 0 for the whole acid phase).
+     */
+    private class SpecialRun(val acid: Boolean, val target: Player) {
+        var started = false
+        var ticks = 0
+        var aimed: CoordGrid? = null
+    }
 
     private val fights: IdentityHashMap<Npc, Fight>
         get() = VorkathFight.fights
@@ -200,7 +210,7 @@ constructor(
             val npc = target as? Npc ?: return@onEvent
             if (spell.id == objs.spell_crumble_undead.id && npc.type.internalName == SPAWN) crumbled += npc
         }
-        onNpcQueueWithArgs<SpecialRun>(awake, queues.generic_queue1) { special(it.args) }
+        onNpcQueueWithArgs<SpecialRun>(awake, queues.generic_queue1) { step(it.args) }
         onNpcQueueWithArgs<CoordGrid>(awake, queues.generic_queue2) { landBomb(npc, it.args) }
         onNpcQueue(awake, queues.death) {
             death.deathWithDrops(this)
@@ -305,17 +315,26 @@ constructor(
 
     /* Specials */
 
-    private suspend fun StandardNpcAccess.special(run: SpecialRun) {
+    private fun StandardNpcAccess.step(run: SpecialRun) {
         val fight = fights[npc] ?: return
-        try {
-            if (run.acid) acid(fight, run.target) else zombie(fight, run.target)
-        } finally {
+        val done =
+            if (!run.started) {
+                run.started = true
+                if (run.acid) beginAcid(fight, run.target) else beginZombie(fight, run.target)
+                false
+            } else {
+                run.ticks++
+                if (run.acid) tickAcid(fight, run) else tickZombie(fight, run)
+            }
+        if (done) {
             clearSpecial(fight)
             if (!run.acid) run.target.unfreeze(clearImmunity = true)
+        } else {
+            npc.queue(queues.generic_queue1, 1, run)
         }
     }
 
-    private suspend fun StandardNpcAccess.zombie(fight: Fight, target: Player) {
+    private fun StandardNpcAccess.beginZombie(fight: Fight, target: Player) {
         anim(VorkathSeqs.spawn)
         target.mes("Vorkath's icy breath freezes you in place!") // Authored (not Wiki): the Wiki has no message.
         target.freeze(ZOMBIE_FREEZE_TICKS, source = npc, immunityTicks = 0)
@@ -325,20 +344,24 @@ constructor(
         npcRepo.add(spawn, ZOMBIE_LIFE)
         spawn.opPlayer2(target, aiInteractions)
         fight.spawn = spawn
-        repeat(ZOMBIE_LIFE) {
-            delay(1)
-            if (!here(npc, target) || !alive(spawn)) return
-            if (!alive(npc)) return
-            if (spawn.coords.chebyshevDistance(target.coords) <= 1) {
-                // Wiki: 60 at full health, "based on its current Hitpoints"; none if Vorkath died first.
-                val damage = EXPLOSION_MAX * spawn.hitpoints / spawn.baseHitpointsLvl.coerceAtLeast(1)
-                if (damage > 0) target.queueHit(spawn, 0, HitType.Typeless, damage)
-                return
-            }
-        }
     }
 
-    private suspend fun StandardNpcAccess.acid(fight: Fight, target: Player) {
+    /** True when the zombie phase is over (spawn dead or exploded, target gone, or the walk limit). */
+    private fun StandardNpcAccess.tickZombie(fight: Fight, run: SpecialRun): Boolean {
+        val target = run.target
+        val spawn = fight.spawn ?: return true
+        if (run.ticks > ZOMBIE_LIFE) return true
+        if (!here(npc, target) || !alive(spawn) || !alive(npc)) return true
+        if (spawn.coords.chebyshevDistance(target.coords) <= 1) {
+            // Wiki: 60 at full health, "based on its current Hitpoints"; none if Vorkath died first.
+            val damage = EXPLOSION_MAX * spawn.hitpoints / spawn.baseHitpointsLvl.coerceAtLeast(1)
+            if (damage > 0) target.queueHit(spawn, 0, HitType.Typeless, damage)
+            return true
+        }
+        return false
+    }
+
+    private fun StandardNpcAccess.beginAcid(fight: Fight, target: Player) {
         anim(VorkathSeqs.acid)
         val pools = poolTiles(npc, target)
         fight.acid += pools
@@ -347,21 +370,24 @@ constructor(
             worldRepo.projAnim(npc, tile, VorkathSpots.acid_travel, projanims.magic_spell)
             locRepo.add(tile, loc, RAPID_TICKS + ACID_EXTRA, LocAngle.West, LocShape.GroundDecor)
         }
-        var aimed: CoordGrid? = null
-        repeat(RAPID_TICKS) {
-            delay(1)
-            if (!alive(npc) || !here(npc, target)) return
-            // Last tick's fireball lands on the tile aimed at then: a player who moved is missed.
-            aimed?.let { if (target.coords == it) target.queueHit(npc, 0, HitType.Typeless, rng.of(RAPID_MIN, RAPID_MAX)) }
-            if (target.coords in fight.acid) {
-                val hurt = rng.of(0, ACID_MAX)
-                target.queueHit(npc, 0, HitType.Typeless, hurt)
-                npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + hurt)
-            }
-            aimed = target.coords
-            anim(VorkathSeqs.ranged)
-            worldRepo.projAnim(npc, target.coords, VorkathSpots.rapid_travel, projanims.magic_spell)
+    }
+
+    /** True when the acid phase is over. */
+    private fun StandardNpcAccess.tickAcid(fight: Fight, run: SpecialRun): Boolean {
+        val target = run.target
+        if (run.ticks > RAPID_TICKS) return true
+        if (!alive(npc) || !here(npc, target)) return true
+        // Last tick's fireball lands on the tile aimed at then: a player who moved is missed.
+        run.aimed?.let { if (target.coords == it) target.queueHit(npc, 0, HitType.Typeless, rng.of(RAPID_MIN, RAPID_MAX)) }
+        if (target.coords in fight.acid) {
+            val hurt = rng.of(0, ACID_MAX)
+            target.queueHit(npc, 0, HitType.Typeless, hurt)
+            npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + hurt)
         }
+        run.aimed = target.coords
+        anim(VorkathSeqs.ranged)
+        worldRepo.projAnim(npc, target.coords, VorkathSpots.rapid_travel, projanims.magic_spell)
+        return false
     }
 
     /** A free tile 10 tiles from the target (Wiki: "always lands ten tiles away"), nearer if none is free. */
