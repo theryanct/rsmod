@@ -241,10 +241,7 @@ constructor(
 
     private fun ProtectedAccess.remove(loc: BoundLocInfo) {
         val piece = pieceOf(loc) ?: return
-        if (state != MET || pieceState(piece) != REMOVABLE) {
-            mes("Nothing interesting happens.") // wrong state: the default op reply
-            return
-        }
+        if (state != MET || pieceState(piece) != REMOVABLE) return
         setPiece(piece, HOTSPOT)
         mes("You remove the ${piece.removed}.") // Authored (not Wiki).
         // QH 3: all seven gone, back to Yarlo.

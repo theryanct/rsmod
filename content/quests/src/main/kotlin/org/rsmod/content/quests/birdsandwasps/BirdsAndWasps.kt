@@ -423,10 +423,7 @@ constructor(
     /* The bee dealer and the bee box */
 
     private suspend fun ProtectedAccess.talkDealer(npc: Npc) {
-        if (state !in STARTED until WASPS) {
-            mes("The bee dealer doesn't seem interested in talking right now.") // Authored (not Wiki).
-            return
-        }
+        if (state !in STARTED until WASPS) return
         val title =
             when {
                 state == STARTED -> "Talking to the bee dealer"

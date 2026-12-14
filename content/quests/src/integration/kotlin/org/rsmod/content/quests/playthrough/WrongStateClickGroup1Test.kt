@@ -8,12 +8,8 @@ import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.biohazard.Biohazard
-import org.rsmod.content.quests.birdsandwasps.BirdsAndWasps
-import org.rsmod.content.quests.birdsandwasps.BirdsAndWasps.Companion.BIRDS_AND_WASPS
 import org.rsmod.content.quests.cabinfever.CabinFever
 import org.rsmod.content.quests.cabinfever.CabinFever.Companion.CABIN_FEVER
-import org.rsmod.content.quests.daddyshome.DaddysHome
-import org.rsmod.content.quests.daddyshome.DaddysHome.Companion.DADDYS_HOME
 import org.rsmod.map.CoordGrid
 
 /**
@@ -27,8 +23,11 @@ class WrongStateClickGroup1Test {
     fun GameTestState.`Ascent of Arceuus rocks inspected too early say nothing happens`() =
         runPlaythrough(
             playthrough(ASCENT_OF_ARCEUUS, AscentOfArceuus::class) {
+                // The rock only shows Inspect once the device is rolled (varbit set); state stays 0.
+                setVarbit("arcquest_device_location", 1)
                 locOp("arcquest_rocks_1", "Inspect", near = AscentOfArceuus.DEVICE_ROCKS[0], radius = 0)
                 expectMessage(NOTHING)
+                expectState(0)
             }
         )
 
@@ -40,15 +39,6 @@ class WrongStateClickGroup1Test {
                 useOnLoc("rottenapples", "mournercauldron", near = CoordGrid(2543, 3332, 0), radius = 1)
                 expectMessage(NOTHING)
                 expectCarrying("rottenapples")
-            }
-        )
-
-    @Test
-    fun GameTestState.`the bee dealer before the quest has nothing to say`() =
-        runPlaythrough(
-            playthrough(BIRDS_AND_WASPS, BirdsAndWasps::class) {
-                npcOp("baw_bee_dealer_multi", "Talk-to", at = DEALER, expectDialogue = false)
-                expectMessage("The bee dealer doesn't seem interested in talking right now.")
             }
         )
 
@@ -73,21 +63,9 @@ class WrongStateClickGroup1Test {
             }
         )
 
-    @Test
-    fun GameTestState.`Daddy's Home old furniture demolished too early says nothing happens`() =
-        runPlaythrough(
-            playthrough(DADDYS_HOME, DaddysHome::class) {
-                locOp("daddyshome_stool_1", "Demolish|Remove", near = YARLO, radius = HOUSE_RADIUS)
-                expectMessage(NOTHING)
-            }
-        )
-
     private companion object {
         const val NOTHING = "Nothing interesting happens."
-        val DEALER = coords("0_49_54_51_37")
         val ENEMY_POWDER = CoordGrid(1822, 4831, 1)
         val ENEMY_FUSE = CoordGrid(1824, 4831, 1)
-        val YARLO = coords("0_50_53_39_3")
-        const val HOUSE_RADIUS = 12
     }
 }
