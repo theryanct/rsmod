@@ -799,9 +799,14 @@ constructor(
             state == PICK1 -> {
                 val near = villagerNearby()
                 val speakers = mapOf("Villager" to FeudNpcs.villagers.first())
-                val hooks = FeudHooks(conds = mapOf("If a villager isn't in distance:" to { !near }))
-                // The urchin goes off to distract him as the chat ends: a closed chat keeps it.
-                commitOnClose({ if (near) setFlag(DISTRACTED) }) {
+                // The deal is made once the chat reaches the villager check ("That's it!"); a chat
+                // closed before that leaves the urchin unasked.
+                var agreed = false
+                val hooks =
+                    FeudHooks(
+                        conds = mapOf("If a villager isn't in distance:" to { agreed = true; !near })
+                    )
+                commitOnClose({ if (agreed && near) setFlag(DISTRACTED) }) {
                     talk(npc, "Talking to a Street urchin (2)", hooks, speakers)
                 }
             }

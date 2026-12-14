@@ -143,8 +143,6 @@ class UiPlaythroughTest {
                 expectState(RecruitmentDrive.STARTED)
                 // Lady Table: statue layout 1 hides rd_statue_multi_6 (rd_2b); after the wait all
                 // twelve are back and that one is touched.
-                // Layout 1 (statue 6 missing), also when the talk is done again after a closed chat.
-                pinRandom(1)
                 talk("rd_observer_room_2", at = TABLE_ARRIVAL)
                 locOp("rd_statue_multi_6", "Touch", near = TABLE_ARRIVAL, radius = 12, expectDialogue = true)
                 expectVarbit("rd_room2_complete", 1)

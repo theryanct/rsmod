@@ -1621,12 +1621,6 @@ class PlaythroughRunner(
             } catch (e: RedoUnavailable) {
                 closes += "step $stepIndex can't be done again (${e.message}); carrying on"
                 log("step $stepIndex redo", "can't be done again (${e.message})")
-                // An item used on an npc was handed over by the closed chat: the npc's own Talk-to goes on.
-                if (step is PlaythroughStep.UseOnNpc && !trivial && expects.isNotEmpty() && !reached(expects)) {
-                    val again =
-                        PlaythroughStep.NpcOp(step.npc, "Talk-to", step.at, step.options, true, scripted = step.scripted)
-                    retalk(again, expects, first)
-                }
                 return
             } finally {
                 softCloseAfter = null
