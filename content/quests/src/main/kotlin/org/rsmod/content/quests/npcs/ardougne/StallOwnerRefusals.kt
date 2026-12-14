@@ -26,9 +26,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   Transcript:Spice seller, "Talking or trading after stealing spice". His Talk-to otherwise runs
  *   the Transcript's standard dialogue (it had none before).
  * - Erin, the silver merchant: Transcript:Making History, "If the player talks to the silver
- *   merchant after stealing from his stall"; Wiki "Silver merchant": stealing from him is
- *   "disallowing you to buy anything from him for a certain amount of time". The refusal comes
- *   before whichever conversation (Making History, The Enchanted Key) would run.
+ *   merchant after stealing from his stall" (a successful theft). The refusal comes before
+ *   whichever conversation (Making History, The Enchanted Key) would run. Wiki "Silver merchant"
+ *   says "Failure will result in Erin calling for a guard, disallowing you to buy anything from him
+ *   for a certain amount of time"; a failed steal (being seen) isn't modelled, so here the theft
+ *   itself starts it. Authored (not Wiki): his Trade gets the same overheads (the Transcript only
+ *   shows them on talking).
  */
 class StallOwnerRefusals @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     private val spiceDialogue by lazy { QuestDialogue.load(StallOwnerRefusals::class.java, "spice_seller") }
