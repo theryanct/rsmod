@@ -633,7 +633,10 @@ constructor(
     /* The watchtower, the tunnel and the demon */
 
     private suspend fun ProtectedAccess.placeTwig(pillar: Int, twig: Int) {
-        if (state != TWIGS) return
+        if (state != TWIGS) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (pillar != twig) {
             // Authored line (not Wiki): a twig on the wrong pillar.
             mes("That twig doesn't seem to fit this pillar.")
