@@ -263,7 +263,7 @@ class CrumbleUndeadTest {
     private companion object {
         const val ONLY_UNDEAD = "This spell only works on the undead."
         const val RUNE_SUPPLY = 100
-        /** Crumble Undead costs 2 chaos, 2 earth, 1 air. */
+        /** Ticks past the active-combat delay (a fresh world reads "already under attack"). */
         const val WORLD_WARMUP_TICKS = 20
         const val MAX_ATTEMPTS = 20
         const val CAST_WINDOW = 6
