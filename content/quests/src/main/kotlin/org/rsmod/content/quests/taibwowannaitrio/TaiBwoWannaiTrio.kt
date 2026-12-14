@@ -624,7 +624,6 @@ constructor(
             return
         }
         val helped = helpedTamayu() || has(TAMAYU_DONE)
-        var skinned = false
         tamayuItems(
             npc,
             mapOf(
@@ -634,12 +633,10 @@ constructor(
                     { helped },
             ),
             mapOf(
+                // The corpse and the skin and bones change hands together: a chat closed between the two
+                // boxes must not cost the corpse.
                 "You hand over the monkey corpse to Tamayu." to {
-                    skinned = invDel(inv, TbwtObjs.monkey_corpse, 1).success
-                    false
-                },
-                "Tamayu hands you some monkey skin and bones." to {
-                    if (skinned) {
+                    if (invDel(inv, TbwtObjs.monkey_corpse, 1).success) {
                         give(TbwtObjs.monkey_skin)
                         give(TbwtObjs.monkey_bones)
                     }
