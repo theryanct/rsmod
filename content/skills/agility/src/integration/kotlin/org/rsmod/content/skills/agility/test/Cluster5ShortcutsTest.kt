@@ -52,6 +52,41 @@ class Cluster5ShortcutsTest {
             assertEquals(EAST_SIDE, player.coords, "climbed without the level")
         }
 
+    /**
+     * The page's second pair (Wiki map pin 2888,3661; cache map 3803 at 2888,3661 and 3804 at
+     * 2887,3661, rotation 2), Shortest Path transports.tsv 2888,3662 <-> 2888,3660 and 2887,3662 <->
+     * 2887,3660. Before their rows, the Agility binding answered "Nothing interesting happens." here
+     * and broke the generic transports (MyArm strict route).
+     */
+    @Test
+    fun GameTestState.`trollheim very easy rocks second pair 3804 climbs south with the wiki xp`() =
+        runGameTest(Agility::class) { climbSecondPair("troll_mountain_shortcut_climbingrocks2", 2887) }
+
+    @Test
+    fun GameTestState.`trollheim very easy rocks second pair 3803 climbs south with the wiki xp`() =
+        runGameTest(Agility::class) { climbSecondPair("troll_mountain_shortcut_climbingrocks1", 2888) }
+
+    private fun GameTestScope.climbSecondPair(name: String, x: Int) {
+        val north = CoordGrid(x, 3662, 0)
+        val south = CoordGrid(x, 3660, 0)
+        player.stats[stats.agility] = 15
+        player.placeAt(north)
+        val xp = player.statMap.getFineXP(stats.agility)
+        player.opLoc1(
+            placeMapLoc(
+                CoordGrid(x, 3661, 0),
+                locTypes[AgilityLocs.byName.getValue(name)],
+                shape = LocShape.GroundDecor,
+                angle = LocAngle.East,
+            )
+        )
+        advanceUntil({ player.statMap.getFineXP(stats.agility) != xp }, timeoutTicks = 16) {
+            "no xp (at ${player.coords}; messages ${messages()})"
+        }
+        assertEquals(south, player.coords, "not on the far side")
+        assertEquals(XP_FINE, player.statMap.getFineXP(stats.agility) - xp, "Wiki: 1 xp")
+    }
+
     private fun GameTestScope.messages(): List<String> =
         client.filterIsInstance<MessageGame>().map { it.message }
 
