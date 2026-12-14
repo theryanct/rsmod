@@ -2509,7 +2509,17 @@ class PlaythroughRunner(
         val shownType = if (shown != null) scope.locTypes[shown] else type
         val slot = opSlot(shownType.op.toList(), step.op)
         // A step done again after an interruption: the loc may have changed form (a pushed wall is open).
-        if (slot !in 1..5 && lenientRedo) throw RedoUnavailable("loc ${shownType.internalName ?: shownType.id} has no '${step.op}' op")
+        if (slot !in 1..5 && lenientRedo) {
+            val next = step.resumeOp ?: throw RedoUnavailable("loc ${shownType.internalName ?: shownType.id} has no '${step.op}' op")
+            // The loc changed form (the plank is out): the new form's own op carries on.
+            locOp(
+                PlaythroughStep.LocOp(
+                    step.loc, next, step.near, step.radius, emptyList(), step.expectDialogue,
+                    side = step.side, from = step.from, closeAt = null, settle = step.settle,
+                )
+            )
+            return
+        }
         if (slot !in 1..5) {
             fail(
                 "loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no " +

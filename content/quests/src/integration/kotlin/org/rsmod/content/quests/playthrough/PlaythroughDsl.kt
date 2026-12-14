@@ -216,6 +216,8 @@ sealed class PlaythroughStep {
         val closeAt: CloseAt? = null,
         /** false: don't wait for the player to settle (the op suspends on an interface). */
         val settle: Boolean = true,
+        /** A step done again once the loc changed form (the plank is out): this op of the new form does it. */
+        val resumeOp: String? = null,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "$op $loc${closeAt.suffix()}"
@@ -948,6 +950,7 @@ class PlaythroughBuilder {
         from: CoordGrid? = null,
         closeAt: CloseAt? = null,
         settle: Boolean = true,
+        resumeOp: String? = null,
     ) {
         steps +=
             PlaythroughStep.LocOp(
@@ -961,6 +964,7 @@ class PlaythroughBuilder {
                 from = from,
                 closeAt = closeAt,
                 settle = settle,
+                resumeOp = resumeOp,
             )
     }
 
