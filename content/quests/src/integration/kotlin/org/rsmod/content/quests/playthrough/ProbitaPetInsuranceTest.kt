@@ -13,6 +13,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.diaries.ArdougneEasyScript
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -51,7 +52,7 @@ class ProbitaPetInsuranceTest {
         resetQuestTalk()
         runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
             logged("skillpetfish")
-            player.inv[0] = InvObj(PlaythroughNames.obj("skillpetfish"), 1)
+            player.inv[0] = InvObj(objType("skillpetfish"), 1)
             val args = checkProbita(deps)
             assertEquals(HERON_BIT, args[0], "insured: $args")
             assertEquals(HERON_BIT, args[3], "owned: $args")
@@ -81,8 +82,9 @@ class ProbitaPetInsuranceTest {
         resetQuestTalk()
         runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
             logged("skillpetfish")
-            val bones = PlaythroughNames.obj("bones")
-            for (slot in player.inv.indices) player.inv[slot] = InvObj(bones, 1)
+            val bonesType = objType("bones")
+            val bones = bonesType.id
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(bonesType, 1)
             checkProbita(deps)
             reclaim(deps, HERON_KEY)
             assertEquals(0, heronsCarried(), "no room: no heron")
@@ -99,12 +101,15 @@ class ProbitaPetInsuranceTest {
         resetQuestTalk()
         runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
             logged("skillpetfish")
-            player.inv[0] = InvObj(PlaythroughNames.obj("skillpetfish"), 1)
+            player.inv[0] = InvObj(objType("skillpetfish"), 1)
             checkProbita(deps)
             reclaim(deps, HERON_KEY)
             assertEquals(1, heronsCarried(), "still exactly one heron")
         }
     }
+
+    private fun GameTestScope.objType(name: String): UnpackedObjType =
+        objTypes.values.first { it.internalName == name }
 
     private fun GameTestScope.heronsCarried(): Int =
         player.inv.count { it?.id == PlaythroughNames.obj("skillpetfish") }
