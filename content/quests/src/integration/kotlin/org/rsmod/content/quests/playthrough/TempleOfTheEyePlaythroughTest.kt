@@ -175,7 +175,7 @@ class TempleOfTheEyePlaythroughTest {
     /** Quick guide (An Eye for a Favour) 4-7: the teleport, the Dark Mage, the energies. */
     private fun PlaythroughBuilder.toIncantation() {
         toTea()
-        useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW, "Yes."))
+        useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW, "Yes."), resumeObj = "tote_amulet")
         expectState(TempleOfTheEye.ABYSS)
         expectNotCarrying("tote_cup_of_tea_strong")
         expectNear(ABYSS_ARRIVAL, 3)

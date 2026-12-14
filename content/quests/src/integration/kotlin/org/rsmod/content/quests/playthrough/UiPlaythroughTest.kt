@@ -63,7 +63,17 @@ class UiPlaythroughTest {
             playthrough(RECRUITMENT_DRIVE, RecruitmentDrive::class, TempSpawnsScript::class) {
                 rdStartAndEnterTinley()
                 talk("rd_observer_room_4", at = coords("0_38_77_44_30"))
-                locOp("rd_room4_exitdoor", "Open", near = TINLEY_ARRIVAL, radius = 16, options = listOf("The wolves."), expectDialogue = true)
+                expectVarbit("rd_room4_complete", 1)
+                locOp(
+                    "rd_room4_exitdoor",
+                    "Open",
+                    near = TINLEY_ARRIVAL,
+                    radius = 16,
+                    options = listOf("The wolves."),
+                    expectDialogue = true,
+                    resumeTalk = "rd_observer_room_7",
+                )
+                expectVarbit("rd_room7_complete", 1)
                 locOp("rd_room7_exitdoor", "Open", near = HYNN_ARRIVAL, radius = 16, expectDialogue = true)
                 expectNpc("rd_combat_npc_room_3", near = LEYE)
                 relog()
@@ -122,6 +132,7 @@ class UiPlaythroughTest {
                 // twelve are back and that one is touched.
                 talk("rd_observer_room_2", at = TABLE_ARRIVAL)
                 locOp("rd_statue_multi_6", "Touch", near = TABLE_ARRIVAL, radius = 12, expectDialogue = true)
+                expectVarbit("rd_room2_complete", 1)
                 locOp("rd_room2_exitdoor", "Open", near = TABLE_ARRIVAL, radius = 16, expectDialogue = true)
                 // Sir Spishyus: the chicken over, back, the fox over, the chicken back, the grain
                 // over, back, the chicken over.

@@ -189,7 +189,7 @@ class InterruptionTest {
     fun GameTestState.diagTotB() = diag(TempleOfTheEyePlaythroughTest::class, "temple of the eye playthrough", "5[89]|6[0-2]")
 
     @Test
-    fun GameTestState.diagFeud() = diag(TheFeudPlaythroughTest::class, "close before each", "3[4-9]|4[0-2]")
+    fun GameTestState.diagFeud() = diag(TheFeudPlaythroughTest::class, "close before each", "2[89]|3[0-3]")
 
     @Test
     fun GameTestState.diagRd() = diag(UiPlaythroughTest::class, "recruitment drive playthrough", "2[0-6]")

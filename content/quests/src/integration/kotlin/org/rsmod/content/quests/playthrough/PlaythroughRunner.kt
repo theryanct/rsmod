@@ -1623,11 +1623,16 @@ class PlaythroughRunner(
                 log("step $stepIndex redo", "can't be done again (${e.message})")
                 // An item used on an npc was handed over by the closed chat: the npc's own Talk-to goes on.
                 if (step is PlaythroughStep.UseOnNpc && !trivial && expects.isNotEmpty() && !reached(expects)) {
-                    val talk =
-                        PlaythroughStep.NpcOp(
-                            step.npc, "Talk-to", step.at, step.options, true, scripted = step.scripted
-                        )
-                    retalk(talk, expects, first)
+                    val other = step.resumeObj
+                    val again: PlaythroughStep =
+                        if (other != null) {
+                            PlaythroughStep.UseOnNpc(other, step.npc, step.at, step.options, true, null, step.scripted)
+                        } else {
+                            PlaythroughStep.NpcOp(
+                                step.npc, "Talk-to", step.at, step.options, true, scripted = step.scripted
+                            )
+                        }
+                    retalk(again, expects, first)
                 }
                 return
             } finally {
