@@ -65,11 +65,6 @@ loc	10661	op1	Deposit	8751	Chest
 loc	10698	op1	Open	12339	Trapdoor
 loc	10796	op1	Check	6972	Depleted runestone
 loc	10812	op1	Take-from	12082	Counter
-loc	10823	op1	Chop down	12854	null
-loc	10823	op1	Chop down	15693	null
-loc	10823	op1	Chop down	9781	null
-loc	10835	op1	Chop down	9525	null
-loc	10835	op1	Chop down	9781	null
 loc	10836	op1	Remove-coal	10294	Coal Truck
 loc	10836	op1	Remove-coal	10806	Coal Truck
 loc	10836	op2	Investigate	10294	Coal Truck
@@ -345,7 +340,6 @@ loc	14909	op2	Pick	9781	null
 loc	14914	op1	Look	11310	Sand
 loc	14915	op1	Look	11571	Sand
 loc	150	op2	Inspect	12440	Lever E
-loc	15062	op1	Chop down	10300	Teak tree
 loc	15067	op1	Rake	10300	Weedy patch
 loc	151	op2	Inspect	12440	Lever F
 loc	15127	op1	Take-pickaxe	10144	Rocks
@@ -2751,7 +2745,6 @@ loc	46454	op1	Take-from	8801	Snowball pile
 loc	46458	op1	Exit	8801	Doorway
 loc	46500	op1	Pet	8801	<col=ffff00>Cosy Cat</col>
 loc	46536	op1	Check-times	8801	Santa's log
-loc	4674	op1	Chop down	10044	Maple tree
 loc	46743	op1	Enter	13870	Vault Door
 loc	4676	op1	Mine	10044	Coal rocks
 loc	46873	op1	Inspect	10289	Barrels
