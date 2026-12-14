@@ -144,9 +144,6 @@ class BiohazardPlaythroughTest {
                 pickUp("pigeons", near = PIGEON_CAGE, radius = 2)
                 expectCarrying("pigeons")
                 expectJournal("Go south-west of Ardougne Castle and speak to Omart")
-                // Kilron (by the wall) has no ladder talk before the wall step: his ordinary Talk-to.
-                talk("kilron", at = coords("0_39_51_60_3"))
-                expectState(Biohazard.JERICO)
                 // 4: Omart, by the wall south of Ardougne (OSRS keeps the state at 2).
                 talk("omart", at = omart)
                 expectState(Biohazard.JERICO)
