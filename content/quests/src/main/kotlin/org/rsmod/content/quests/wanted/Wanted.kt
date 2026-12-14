@@ -618,7 +618,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.failScan() {
-        runQuestBranch(null, dialogue, "Failing Scans", "Dialogue ${rng.of(1, FAIL_LINES)}", speakers = speakers)
+        runQuestBranch(null, dialogue, "Failing Scans", "Dialogue ${rng.of(FAIL_LINES) + 1}", speakers = speakers)
     }
 
     private suspend fun ProtectedAccess.approachCanifis() {
