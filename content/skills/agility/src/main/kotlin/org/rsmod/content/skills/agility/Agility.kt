@@ -99,13 +99,13 @@ constructor(
             }
         }
         for ((name, rows) in byLoc) {
-            register(name, registered) { shortcut(rows) }
+            register(name, registered) { shortcut(rows, name, it) }
             // Stepping stones sit in water: no walkable tile touches them, so the op route never
             // arrives. Like OSRS's ap range, they also answer from up to STONE_REACH tiles away.
             if (rows.any { it.anim == STEPPING_STONE_ANIM }) {
-                registerAp(name) { shortcut(rows) }
+                registerAp(name) { shortcut(rows, name, it) }
             } else {
-                AP_REACH[name]?.let { reach -> registerAp(name, reach) { shortcut(rows) } }
+                AP_REACH[name]?.let { reach -> registerAp(name, reach) { shortcut(rows, name, it) } }
             }
         }
     }
@@ -260,7 +260,12 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.shortcut(rows: List<Shortcut>) {
+    private suspend fun ProtectedAccess.shortcut(rows: List<Shortcut>, name: String, loc: BoundLocInfo) {
+        val other = OTHER_COPIES.firstOrNull { it.matches(name, loc.coords) }
+        if (other != null) {
+            mes(other.message)
+            return
+        }
         val here = player.coords
         val shortcut =
             rows
@@ -525,5 +530,38 @@ constructor(
             )
         /** Wiki "Rocks (Tirannwn)": the advanced shortcut's Agility level. */
         const val ELVEN_ADVANCED_LEVEL = 85
+
+        /**
+         * Copies of a shortcut loc type that are not the shortcut: they answer [OtherCopy.message]
+         * and never move the player (the nearest-row rule alone would carry them across).
+         * - Wiki "Big window": "Only the eastern window can be climbed through; attempting to climb
+         *   through the western window results in a message informing the player that the broken
+         *   wall beyond the other window would be easier to climb." Western window pin 3290,3158
+         *   (the eastern one, the shortcut, is 3295,3158). The x/z tolerance of 2 around the pin is
+         *   authored (not Wiki): the cache map placement isn't decoded locally (empty xteas).
+         */
+        private val OTHER_COPIES =
+            listOf(
+                OtherCopy(
+                    name = "kharid_bigwindow",
+                    xs = 3288..3292,
+                    zs = 3156..3160,
+                    level = 0,
+                    // Authored from Wiki paraphrase (Wiki "Big window"; no verbatim text).
+                    message = "The broken wall beyond the other window would be easier to climb.",
+                ),
+            )
+    }
+
+    /** A copy of loc [name] in [xs] x [zs] on [level] that is not the shortcut. */
+    private class OtherCopy(
+        val name: String,
+        val xs: IntRange,
+        val zs: IntRange,
+        val level: Int,
+        val message: String,
+    ) {
+        fun matches(loc: String, coords: CoordGrid): Boolean =
+            loc == name && coords.level == level && coords.x in xs && coords.z in zs
     }
 }
