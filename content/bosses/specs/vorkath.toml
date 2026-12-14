@@ -1,12 +1,18 @@
-# DRAFT (not in BossSpecFiles.all, not loaded): Vorkath. Format: SCHEMA.md.
-# Importer-filled wiki/cache keys only; arena, drops, hooks and anims come when it is built.
-# Post-quest version; acid phase, zombified spawn, dragonfire bomb, rapid fire.
+# Vorkath (Post-quest). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Fought by his hook `vorkath` (content/bosses vorkath/Vorkath.kt): the wake-on-poke, the six-attack
+# cycle with its two specials (zombified spawn, rapid fire + acid), his bomb and the damage rules.
+# His three dragonfires (standard, venomous, prayer-corrupting) live in api/combat Dragonfire.kt
+# (dragonfire.tsv family "vorkath"), like the King Black Dragon's breaths.
+# The Wiki's Instance cost (100000 coins, {{Instance}}) is dropped: Ryan's no-entry-cost rule. The
+# crater is its normal map square (OSRS instances it); the quest fight (vorkath_quest, Ds2Ungael)
+# shares it: that npc is not in this spec, so it never gets the boss engine, and only a player who
+# finished Dragon Slayer II (`requires.quest`) can wake this one (checked on the Poke).
 key = "vorkath"
 index = 17
 display = "Vorkath"
 kc_key = "vorkath"
 wiki_page = "Vorkath"
-hooks = []
+hooks = ["vorkath"]
 
 [npc]
 main = "vorkath"
@@ -39,33 +45,89 @@ damage_percent = 50
 [stats.hard]
 damage_percent = 125
 
-[[attacks]]
-name = "primary"
-style = "melee_slash"
-max_hit = 32
-range = 1
-speed = 5
-
-# Wiki infobox max hit (multi-style text): person until built.
-[[attacks]]
-name = "magic"
-style = "magic"
-max_hit = 30
-range = 10
-speed = 0
-
-# Wiki infobox max hit (multi-style text): person until built.
+# Wiki "max hit": 30 (Magic), 32 (Ranged), 32 (Melee), 80 (Dragonfire), 120 (Dragonfire Bomb),
+# 41 (Rapid Fire). Attack speed 5 (Wiki infobox). The anims are the cache's ds2_vorkath_* names; the
+# cache does not say which anim is the magic cast, so ds2_vorkath_ranged_up is authored for it.
 [[attacks]]
 name = "melee"
 style = "melee_slash"
 max_hit = 32
 range = 1
-speed = 0
+speed = 5
+anim = "ds2_vorkath_attack_melee"
+impact_delay = 0
 
-# Wiki infobox max hit (multi-style text): person until built.
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 32
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged"
+projectile = "vorkath_ranged_travel"
+impact_spotanim = "vorkath_ranged_impact"
+impact_delay = 2
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 30
+range = 10
+speed = 5
+anim = "ds2_vorkath_ranged_up"
+projectile = "vorkath_magic_travel"
+impact_spotanim = "vorkath_magic_impact"
+impact_delay = 2
+
 [[attacks]]
 name = "dragonfire"
 style = "dragonfire"
 max_hit = 80
 range = 10
-speed = 0
+speed = 5
+anim = "ds2_vorkath_fireball"
+impact_delay = 1
+
+# The dragonfire bomb (Wiki: lands on the tile the player stood on when it was fired; 80-120 on it,
+# half one tile away) and the rapid fire of the acid special (25-41, ignores protection).
+[[attacks]]
+name = "bomb"
+style = "typeless"
+max_hit = 120
+range = 10
+speed = 5
+anim = "ds2_vorkath_fireball"
+projectile = "vorkath_area_travel"
+impact_delay = 2
+
+[[attacks]]
+name = "rapid_fire"
+style = "typeless"
+max_hit = 41
+range = 10
+speed = 1
+anim = "ds2_vorkath_acid"
+projectile = "vorkath_area_small_travel"
+impact_delay = 1
+
+[arena]
+# Region 9023 (map square 35_63, x 2240-2303, z 4032-4095), the crater. Wiki LocLine pin
+# (2269,4062); Quest Helper puts the quest fight at (2273,4065) (Ds2Ungael.VORKATH_AT). The crater
+# is entered over the ice chunks (a transport row in loc_transports.tsv): no entry loc is bound here,
+# so quest players cross it as before. He sleeps at the Wiki pin until poked; the Poke needs DS2 done.
+area = [[2240, 4032], [2303, 4095], 0]
+spawn = [2269, 4062, 0]
+spawn_mode = "world"
+requires = { quest = "ds2 >= 215" }
+reset = ["on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "8060,8061"
+
+[tips]
+lines = [
+  "Wake him with Poke. Protect from Magic against his magic and dragonfire; his basic attacks are not reactable.",
+  "After six attacks he freezes you and sends a zombified spawn: cast Crumble Undead on it, he cannot be hurt until it dies.",
+  "Then comes the acid: keep walking on clean tiles, his rapid fire hits the tile you stand on.",
+]

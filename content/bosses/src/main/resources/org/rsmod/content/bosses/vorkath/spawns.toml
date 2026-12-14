@@ -1,0 +1,6 @@
+# Vorkath asleep in the crater at the Wiki LocLine pin (2269,4062, plane 0): map square 35_63, local 29,30.
+# The boss module owns this spawn (the Wiki pin is not in the generated infobox spawns).
+
+[[spawn]]
+npc = 'vorkath_sleeping'
+coords = '0_35_63_29_30'

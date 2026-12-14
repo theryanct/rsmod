@@ -391,6 +391,19 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 17,
+                display = "Vorkath",
+                kcName = "vorkath",
+                npcs = listOf("vorkath_sleeping", "vorkath"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Wake him with Poke. Protect from Magic against his magic and dragonfire; his basic attacks are not reactable.",
+                        "After six attacks he freezes you and sends a zombified spawn: cast Crumble Undead on it, he cannot be hurt until it dies.",
+                        "Then comes the acid: keep walking on clean tiles, his rapid fire hits the tile you stand on.",
+                    ),
+            ),
         )
 }
 

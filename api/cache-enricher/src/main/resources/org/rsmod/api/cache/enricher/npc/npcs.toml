@@ -33737,6 +33737,9 @@ death_anim = 7949
 [[config]]
 npc = 'vorkath'
 examine = "This won't be fun."
+attack_anim = 7951
+defend_anim = 7954
+death_anim = 7949
 
 [[config]]
 npc = 'vorkath_spawn_quest'
