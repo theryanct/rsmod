@@ -1574,6 +1574,22 @@ class PlaythroughRunner(
      * in its message.
      */
     private fun interruptStep(step: PlaythroughStep, expects: List<PlaythroughStep>) {
+        toppedUp.clear()
+        interruptStepInner(step, expects)
+        // A spare given back that the redo never used: the closed attempt had already completed the
+        // hand-over (nothing was owed), so the surplus goes again.
+        for ((id, given) in toppedUp) {
+            val type = scope.objTypes.types[id] ?: continue
+            val (n, level) = given
+            if (n > 0 && player.inv.count(type) == level) launch { invDel(inv, type, n) }
+        }
+        toppedUp.clear()
+    }
+
+    /** Spare items given back in the step being swept: obj id -> (amount, count held right after the top-up). */
+    private val toppedUp = HashMap<Int, Pair<Int, Int>>()
+
+    private fun interruptStepInner(step: PlaythroughStep, expects: List<PlaythroughStep>) {
         // Expects that already held before the step say nothing about it: play it to the end.
         val trivial = expects.isNotEmpty() && reached(expects)
         val first = closeSnapshot()
@@ -1726,6 +1742,7 @@ class PlaythroughRunner(
             val n = minOf(used, remaining)
             left[name] = remaining - n
             give(PlaythroughStep.Give(name, n))
+            toppedUp[id] = n to player.inv.count(scope.objTypes.types[id]!!)
             log("step $stepIndex spare", "gave back $n x $name (allowance)")
         }
     }
