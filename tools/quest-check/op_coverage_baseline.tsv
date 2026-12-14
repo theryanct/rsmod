@@ -2451,28 +2451,6 @@ loc	52570	op1	Enter	6449	Death's domain
 loc	52576	op1	Milk	6192	<col=ffff00>Dairy Buffalo</col>
 loc	52645	op1	Attack	6449	Dummy
 loc	52693	op1	Read	6550	Ancient tablet
-loc	52694	op1	Inspect	6705	Dizana's Quiver
-loc	52695	op1	Inspect	6705	Crown of Ralos
-loc	52696	op1	Inspect	6705	Cloak of Ranul
-loc	52697	op1	Inspect	6705	Empty Display
-loc	52698	op1	Inspect	6705	Kualti Daggers
-loc	52699	op1	Inspect	6705	Kualti Daggers
-loc	52700	op1	Inspect	6705	Kualti Dagger
-loc	52702	op1	Inspect	6705	Royal Accord of Twill
-loc	52703	op1	Inspect	6705	Icon of Ralos
-loc	52704	op1	Inspect	6705	Column of Kourend
-loc	52705	op1	Inspect	6705	Column of Imafore's Betrayal
-loc	52706	op1	Inspect	6705	Empty display
-loc	52707	op1	Inspect	6705	Armour of the Cloud Titan
-loc	52708	op1	Inspect	6705	Old One Statue
-loc	52709	op1	Inspect	6705	Fang of the Colossal Wyrm
-loc	52710	op1	Inspect	6705	Statue of Taur
-loc	52711	op1	Inspect	6705	Statue of Dizana
-loc	52712	op1	Inspect	6705	Statue of Xerna
-loc	52713	op1	Inspect	6705	Statue of Marhuitz
-loc	52714	op1	Inspect	6705	Statue of Atlazora
-loc	52715	op1	Inspect	6705	Statue of Quoatlos
-loc	52716	op1	Inspect	6705	Statue of King Maximus
 loc	52817	op1	Build	5680	Unbuilt Landing Site
 loc	52819	op1	Build	6703	Unbuilt Landing Site
 loc	52820	op1	Build	6960	Unbuilt Landing Site
