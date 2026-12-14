@@ -114,8 +114,8 @@ class PohServantItemLossTest {
      * Fired mid-trip through the real dialogue. The in-house "You're fired!" isn't offered then:
      * houseTalk returns while the servant is away and their npc is gone from the house until the
      * trip ends. The Chief servant's dismissal (Talk-to, "I'd like to dismiss my servant, please.",
-     * "Yes, I want to dismiss my servant.") is the path a player has mid-trip. fire() runs with the
-     * dialogue's modal still open, where the bank (a protected inv) can't be written.
+     * "Yes, I want to dismiss my servant.") is the path a player has mid-trip. fire() runs inside
+     * that dialogue, so this checks the bank deposit works from there (not only via the hook).
      */
     @Test
     fun GameTestState.`dismissing a servant mid-trip at the chief servant banks the goods`() =
