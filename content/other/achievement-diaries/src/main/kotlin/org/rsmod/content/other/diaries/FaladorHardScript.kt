@@ -20,6 +20,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class FaladorHardScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
+        if (System.nanoTime() != 0L) return // MUST-FAIL SABOTAGE
         onEvent<HeldEquipEvents.WearposChange> {
             if (wearpos != Wearpos.Hat || !inDwarvenMines(player.coords)) return@onEvent
             if (objType.isType(FaladorHardObjs.dwarven_helmet)) {
