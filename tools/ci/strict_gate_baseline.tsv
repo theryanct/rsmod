@@ -26,7 +26,7 @@ DepthsOfDespair	depths of despair playthrough	FAIL	41	51	NO_ROUTE	Talk-to hosidi
 DesertTreasure	the whole quest from asgarnia to azzanadra	FAIL	18	161	NO_ROUTE	Talk-to fourdiamonds_indiana_vis
 DigSite	dig site playthrough	PASS	80	80	-	-
 DoricsQuest	dorics quest playthrough	PASS	11	11	-	-
-DragonSlayerII	dragon slayer ii chapter 4	FAIL	73	92	MID_RELOG	Pass-through ds2_dream_barrier
+DragonSlayerII	dragon slayer ii chapter 4	PASS	92	92	-	-
 DreamMentor	dream mentor playthrough	FAIL	16	118	NO_ROUTE	Crawl-through dream_cave_wall_entrance
 DruidicRitual	druidic ritual playthrough	PASS	23	23	-	-
 DwarfCannon	dwarf cannon playthrough	FAIL	11	44	RELOG_LOSS	Inspect mcannonrailing6 until carrying 0 x mcannonrailing1_obj
