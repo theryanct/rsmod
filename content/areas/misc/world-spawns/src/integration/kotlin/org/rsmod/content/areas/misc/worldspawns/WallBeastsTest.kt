@@ -24,7 +24,9 @@ class WallBeastsTest {
     fun GameTestState.`no helmet - the hole grabs and stays a hole`() =
         runGameTest(WallBeasts::class) {
             val hole = spawnNpc(HOLE, npcTypes.values.first { it.internalName == "swamp_wallbeast" })
-            player.setCurrentLevel(stats.hitpoints, 99)
+            // Base too: the grab hit now lands at once, and a headbar over a base of 1 overflows.
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
             player.placeAt(HOLE.translate(1, 0))
             // advance() clears captured messages before each tick: stop on the tick that sends it.
             advanceUntil({ "A giant hand appears and grabs your head." in client.mapOf<MessageGame, String> { it.message } }, timeoutTicks = 4)
@@ -53,7 +55,8 @@ class WallBeastsTest {
             val hole = spawnNpc(HOLE, npcTypes.values.first { it.internalName == "swamp_wallbeast" })
             val helmet = objTypes.values.first { it.internalName == "wallbeast_spike_helmet" }
             player.worn[Wearpos.Hat.slot] = InvObj(helmet, 1)
-            player.setCurrentLevel(stats.hitpoints, 99)
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
             player.placeAt(HOLE.translate(1, 0))
             // advance() clears captured messages before each tick: stop on the tick that sends it.
             advanceUntil({ "Your helmet repels the wall beast!" in client.mapOf<MessageGame, String> { it.message } }, timeoutTicks = 4)

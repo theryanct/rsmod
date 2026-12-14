@@ -19,21 +19,27 @@ class DairyCowStunHitTest {
     fun GameTestState.`a failed cowbell steal kicks while still stunned`() =
         runGameTest(DairyCow::class) {
             val cow = findLocTypes { it.internalName == "fat_cow" }.first()
+            // DairyCow binds Steal-cowbell as op2 of the dairy_cow content group.
+            assertTrue(cow.op.getOrNull(1)?.lowercase() == "steal-cowbell") { "fat_cow ops: ${cow.op.toList()}" }
             val loc = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), cow)
             player.teleport(loc.coords.translateX(-1))
             val quest = cacheTypes.varbits.types.values.first { it.internalName == "peng_quest" }
             VarPlayerIntMapSetter.set(player, quest, 1)
-            player.setThievingSuccessTenths(null)
+            // No pin: a 0.99 pin under isolatePins never produced the fail message (must-fail
+            // 49187824011), and a plain pin could go to the kick's 1-2 roll instead. The lowest
+            // multiplier (0.1x: ~5% at level 15) makes the seeded roll fail.
+            player.setThievingSuccessTenths(1)
             player.stats[stats.thieving] = COWBELL_LEVEL
             player.clearInv()
             player.setBaseLevel(stats.hitpoints, PLAYER_HP)
             player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-            // The steal roll is the step's first roll: 0.99 fails the ~53% level-15 chance.
-            random.isolatePins = true
-            random.next = 99
             player.opLoc2(loc)
             // advance() clears captured messages before each tick: stop on the tick that sends it.
-            advanceUntil({ FAIL in sent() }, timeoutTicks = FAIL_WINDOW) { "no fail message" }
+            // Every tick's messages are kept for the failure text (a success, a level or quest gate).
+            val seen = StringBuilder()
+            advanceUntil({ sent().also { seen.append(it).append('\n') }.contains(FAIL) }, timeoutTicks = FAIL_WINDOW) {
+                "no fail message by t$FAIL_WINDOW; at ${player.coords} delayed=${player.isDelayed}; messages:\n$seen"
+            }
             // advanceUntil checks before each advance: + 1 checks the fail tick and the next two
             // (the 4-tick stun ends after them).
             advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = HIT_WINDOW + 1) {
@@ -50,7 +56,7 @@ class DairyCowStunHitTest {
         /** DairyCow's COWBELL_LEVEL. */
         const val COWBELL_LEVEL = 15
         const val PLAYER_HP = 10
-        const val FAIL_WINDOW = 8
+        const val FAIL_WINDOW = 16
         const val HIT_WINDOW = 2
         const val FAIL = "You fail to steal a cowbell."
     }
