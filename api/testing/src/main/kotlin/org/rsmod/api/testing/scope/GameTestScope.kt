@@ -7,6 +7,7 @@ import com.google.inject.Provider
 import com.google.inject.Scopes
 import com.google.inject.multibindings.Multibinder
 import jakarta.inject.Inject
+import java.lang.StackWalker
 import kotlin.contracts.contract
 import kotlin.reflect.KClass
 import net.rsprot.protocol.game.incoming.buttons.If3Button
@@ -133,6 +134,7 @@ import org.rsmod.game.map.collision.addLoc
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.region.Region
 import org.rsmod.game.region.RegionListLarge
 import org.rsmod.game.region.RegionListSmall
@@ -982,6 +984,8 @@ constructor(
             bind(ControllerRegistry::class.java).`in`(Scopes.SINGLETON)
             bind(ControllerRepository::class.java).`in`(Scopes.SINGLETON)
             bind(PlayerList::class.java).`in`(Scopes.SINGLETON)
+            // matches CoreModule's bindInstance
+            bind(WorldQueueList::class.java).`in`(Scopes.SINGLETON)
             bind(PlayerRegistry::class.java).`in`(Scopes.SINGLETON)
             bind(PlayerRepository::class.java).`in`(Scopes.SINGLETON)
             bind(ZonePlayerActivityBitSet::class.java).`in`(Scopes.SINGLETON)
