@@ -244,6 +244,31 @@ class InterruptionTest {
             FightArenaPlaythroughTest::class,
         )
 
+    @Test
+    fun GameTestState.closedChatGroup9() =
+        sweepAll(
+            FremennikTrialsPlaythroughTest::class,
+            GolemPlaythroughTest::class,
+            GrandTreePlaythroughTest::class,
+            HauntedMinePlaythroughTest::class,
+            HazeelCultPlaythroughTest::class,
+            HolyGrailPlaythroughTest::class,
+            spare =
+                mapOf(
+                    FremennikTrialsPlaythroughTest::class to
+                        listOf(
+                            // The fish goes on the altar before Fossegrimen's blessing; a closed blessing
+                            // leaves the lyre unblessed, and another raw fish offered blesses it.
+                            SpareItem(
+                                "raw_shark",
+                                // An upper bound: the blessing is one page, so at most one closed attempt.
+                                2,
+                                "Wiki Transcript:The Fremennik Trials, Fossegrimen: \"Many thanks for the offering outerlander. Please accept as a gift the ability to play your lyre...\"",
+                            )
+                        )
+                ),
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the

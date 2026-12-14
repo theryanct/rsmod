@@ -58,7 +58,9 @@ class HazeelCultPlaythroughTest {
                 // 7: the poison and amulet in the cupboard upstairs unmask Jones.
                 val cupboard = CoordGrid(2570, 3270, 1)
                 locOp("hazeelcbshut", "Open", near = cupboard, radius = 10)
-                locOp("hazeelcbopen", "Search", near = cupboard, radius = 10)
+                // Closed-chat sweep: the accusation replays on each re-search, and the open cupboard
+                // shuts again after 200 ticks; a player re-opens it (resumeOp) and searches again.
+                locOp("hazeelcbopen|hazeelcbshut", "Search", near = cupboard, radius = 10, resumeOp = "Open")
                 expectComplete()
                 expectVarbit("hazeelcult_jones_location", 1)
                 expectCarrying("coins", 2005)
