@@ -10,6 +10,8 @@ import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.righthand
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.woodcutting.scripts.MiscellaniaNpcTrees
+import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeRespawnTime
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
