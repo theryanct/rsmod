@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -67,14 +66,11 @@ class RagAndBoneManIIPlaythroughTest {
 
     /**
      * Interruption at the last hand-in: closing "Finishing up" before the reward menu must leave a
-     * way to finish. It doesn't: [RagAndBoneManII] (handIn) deletes the bones and sets every
-     * `rb2_progress` bit before the dialogue and only completes after it, so a close strands the
-     * quest at state 1 with nothing left to hand in (talkOldMan then only plays "without any bones").
+     * way to finish. [RagAndBoneManII] (handIn) deletes the bones and sets every `rb2_progress` bit
+     * before the dialogue and only completes after it, but the varp keeps the hand-ins: talking to
+     * the Odd Old Man again lands in the all-handed branch and replays the finish, so the quest is
+     * not stranded.
      */
-    @Disabled(
-        "RagAndBoneManII.handIn: last bones deleted + rb2_progress set before 'Finishing up'; a " +
-            "close before the reward menu strands the quest (no branch for all-handed, not complete)"
-    )
     @Test
     fun GameTestState.`rag and bone man ii close at the last hand-in`() =
         runPlaythrough(
