@@ -88,6 +88,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/sic_residue.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/ground_spawn_quest_items.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/transient_state.py" = ["tools/quest-check/quest_check_test.py"]
+# silent_progress_npcs: case_silent_progress_negated_wants pins the negated-wants window logic.
+"tools/quest-check/silent_progress_npcs.py" = ["tools/quest-check/quest_check_test.py"]
 # qh_steps.tsv generator: case_qh_step_ids_kept pins the QH id forms and the lost-id refusal.
 "tools/quest-check/qh_semantic.py" = ["tools/quest-check/quest_check_test.py"]
 # M1 metrics: each script with its own fixtures (cache_prune's live in its --self-test).

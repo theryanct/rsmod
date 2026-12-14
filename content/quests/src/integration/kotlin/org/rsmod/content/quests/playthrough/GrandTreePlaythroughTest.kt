@@ -146,6 +146,9 @@ class GrandTreePlaythroughTest {
         expectNotCarrying("grandtree_invasionplans")
         for (twig in TWIGS) expectCarrying("grandtree_twig$twig")
         expectState(GrandTree.TWIGS)
+        // The Foreman, long after the order: "too busy to talk" (Wiki), no silent Talk-to, no state change.
+        talk("grandtree_foreman", at = FOREMAN)
+        expectState(GrandTree.TWIGS)
         // The watchtower: T, U, Z, O on the four pillars opens the trapdoor.
         locOp("grandtree_climbtree", "Climb-up", near = GLOUGH_HOUSE, radius = 10)
         expectLevel(2)
