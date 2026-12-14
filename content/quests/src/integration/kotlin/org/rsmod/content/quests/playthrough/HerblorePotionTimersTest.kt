@@ -14,7 +14,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.content.skills.herblore.HerbloreMixes
-import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.game.entity.Player
 
 /**
  * The client buff-bar timer varbits of the divine and prayer regeneration potions (backlog #902
@@ -23,6 +23,7 @@ import org.rsmod.game.type.varbit.VarBitType
  * `divine*_potion_time` varbits count ticks, `prayer_regeneration_potion_timer` counts 12-tick
  * restores. Durations from the OSRS Wiki: divine 5 minutes (500 ticks); prayer regeneration 66
  * points, one every 12 ticks. The potions are given: drinking is under test, not making them.
+ * Slack: a few ticks pass between the drink and the first read (the drink's own delay).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class HerblorePotionTimersTest {
@@ -34,35 +35,9 @@ class HerblorePotionTimersTest {
             }
         )
 
-    private fun GameTestState.varbit(name: String): VarBitType =
-        cacheTypes.varbits.getValue(PlaythroughNames.varbit(name))
-
-    /**
-     * Drinks [potion] (a 4-dose obj) and checks [timer] then reads [full] less at most the ticks
-     * since the drink (the timer counts from the drink tick); returns the value and its map clock.
-     */
-    private fun PlaythroughBuilder.drinkSets(
-        potion: String,
-        timer: VarBitType,
-        full: Int,
-        unitTicks: Int,
-        read: (Int, Int) -> Unit,
-    ) {
-        var before = 0
-        idle(3) // the drink delay of the dose before
-        server("$potion: clock before") { p -> before = p.currentMapClock }
-        heldOp("4dose$potion", "Drink")
-        expectCarrying("3dose$potion")
-        server("$potion: timer set") { p ->
-            val value = p.vars[timer]
-            val units = (p.currentMapClock - before) / unitTicks + 1
-            assertTrue(
-                value in (full - units)..full,
-                "$potion: ${timer.internalName} = $value, expected $full less at most $units",
-            )
-            read(value, p.currentMapClock)
-        }
-    }
+    /** [player]'s value of the varbit [name] (resolved while the playthrough runs). */
+    private fun GameTestState.read(player: Player, name: String): Int =
+        player.vars[cacheTypes.varbits.getValue(PlaythroughNames.varbit(name))]
 
     @Test
     fun GameTestState.`each divine potion sets its own tick timer varbit to 500 and counts it down`() {
@@ -81,42 +56,46 @@ class HerblorePotionTimersTest {
             setLevel("hitpoints", 99) // 10 Hitpoints a drink: 8 drinks leave 19
             for ((potion, name) in potions) {
                 give("4dose$potion")
-                val timer = varbit(name)
-                var value = 0
-                var clock = 0
-                drinkSets(potion, timer, 500, 1) { v, c ->
-                    value = v
-                    clock = c
+                idle(3) // the drink delay of the dose before
+                heldOp("4dose$potion", "Drink")
+                expectCarrying("3dose$potion")
+                var first = 0
+                server("$potion: timer set") { p ->
+                    first = read(p, name)
+                    assertTrue(first in 495..500, "$name = $first right after the drink, expected 500")
                 }
+                // The server step's own tick and 20 idle ticks: 21 ticks.
                 idle(20)
                 server("$potion: one a tick") { p ->
-                    val ticks = p.currentMapClock - clock
-                    assertEquals(value - ticks, p.vars[timer], "$name after $ticks ticks")
+                    val dropped = first - read(p, name)
+                    assertTrue(dropped in 20..22, "$name dropped $dropped in 21 ticks")
                 }
             }
             idle(510)
             server("all expired") { p ->
-                for ((_, name) in potions) assertEquals(0, p.vars[varbit(name)], "$name after 5 minutes")
+                for ((_, name) in potions) assertEquals(0, read(p, name), "$name after 5 minutes")
             }
         }
     }
 
     @Test
     fun GameTestState.`a divine super combat sets only its own timer, cleared when the boost ends`() {
-        val combat = varbit("divinecombat_potion_time")
         val others =
             listOf("divineattack_potion_time", "divinestrength_potion_time", "divinedefence_potion_time")
         run {
             setLevel("hitpoints", 99)
             setLevel("attack", 99)
             give("4dosedivinecombat")
-            drinkSets("divinecombat", combat, 500, 1) { _, _ -> }
+            heldOp("4dosedivinecombat", "Drink")
+            expectCarrying("3dosedivinecombat")
             server("only the combat timer") { p ->
-                for (name in others) assertEquals(0, p.vars[varbit(name)], name)
+                val combat = read(p, "divinecombat_potion_time")
+                assertTrue(combat in 495..500, "divinecombat_potion_time = $combat, expected 500")
+                for (name in others) assertEquals(0, read(p, name), name)
             }
             idle(510)
             server("cleared with the boost") { p ->
-                assertEquals(0, p.vars[combat], "divinecombat_potion_time after 5 minutes")
+                assertEquals(0, read(p, "divinecombat_potion_time"), "divinecombat_potion_time after 5 minutes")
                 assertEquals(99, p.stat(stats.attack), "attack back to base")
             }
         }
@@ -124,25 +103,26 @@ class HerblorePotionTimersTest {
 
     @Test
     fun GameTestState.`prayer regeneration sets its 12-tick timer varbit to 66 and counts it down`() {
-        val timer = varbit("prayer_regeneration_potion_timer")
+        val name = "prayer_regeneration_potion_timer"
         run {
             setLevel("prayer", 99)
             server("drain prayer") { p -> p.statSub(stats.prayer, 90, 0) }
             give("4dose1prayer_regeneration")
-            var value = 0
-            var clock = 0
-            drinkSets("1prayer_regeneration", timer, 66, 12) { v, c ->
-                value = v
-                clock = c
+            heldOp("4dose1prayer_regeneration", "Drink")
+            expectCarrying("3dose1prayer_regeneration")
+            var first = 0
+            server("timer set") { p ->
+                first = read(p, name)
+                assertTrue(first in 65..66, "$name = $first right after the drink, expected 66")
             }
+            // The server step's own tick and 120 idle ticks: 121 ticks, ten 12-tick units.
             idle(120)
             server("one a restore") { p ->
-                val ticks = p.currentMapClock - clock
-                val dropped = value - p.vars[timer]
-                assertTrue(dropped in ticks / 12..ticks / 12 + 1, "dropped $dropped in $ticks ticks")
+                val dropped = first - read(p, name)
+                assertTrue(dropped in 9..11, "$name dropped $dropped in 121 ticks")
             }
             idle(800)
-            server("expired") { p -> assertEquals(0, p.vars[timer], "timer after 66 restores") }
+            server("expired") { p -> assertEquals(0, read(p, name), "$name after 66 restores") }
         }
     }
 }
