@@ -206,7 +206,7 @@ class TarSwampTest {
                 listOf(
                     THICK_VINE to TarSwampLocs.thick_vine_stump,
                     THICK_VINES to TarSwampLocs.thick_vines_stump,
-                    TENDRILS to null,
+                    reachableTendrils(deps.collision) to null,
                 )
             for ((real, stump) in cases) {
                 val type = locTypes.types.getValue(real.id)
@@ -377,13 +377,27 @@ class TarSwampTest {
         if (real.angle and 1 == 1) type.length to type.width else type.width to type.length
 
     /** A walkable tile touching [real]'s footprint on the cache collision, to op it from. */
-    private fun besideOf(map: CollisionFlagMap, real: RealLoc, type: UnpackedLocType): CoordGrid {
+    private fun besideOf(map: CollisionFlagMap, real: RealLoc, type: UnpackedLocType): CoordGrid =
+        checkNotNull(openBeside(map, real, type)) { "no open tile beside ${real.id} at ${real.coords}" }
+
+    private fun openBeside(map: CollisionFlagMap, real: RealLoc, type: UnpackedLocType): CoordGrid? {
         val (w, l) = footprint(real, type)
         val o = real.coords
         val ring =
             (0 until w).flatMap { listOf(o.translate(it, -1), o.translate(it, l)) } +
                 (0 until l).flatMap { listOf(o.translate(-1, it), o.translate(w, it)) }
-        return checkNotNull(ring.firstOrNull { walkable(map, it) }) { "no open tile beside ${real.id} at $o" }
+        return ring.firstOrNull { walkable(map, it) }
+    }
+
+    /**
+     * The first cache placement of the tendrils with a walkable tile beside it (3678,3746 has
+     * none on the real map), so the chop test can op it.
+     */
+    private fun GameTestScope.reachableTendrils(map: CollisionFlagMap): RealLoc {
+        val type = locTypes[TarSwampLocs.tendrils]
+        return checkNotNull(OBSTACLES.firstOrNull { it.id == type.id && openBeside(map, it, type) != null }) {
+            "no tendrils placement with an open tile beside it"
+        }
     }
 
     /** Every tile of [real]'s footprint is walkable on [map]. */
@@ -432,7 +446,6 @@ class TarSwampTest {
             )
         /** The placements the mechanic tests use (one test each: the map is shared). */
         val VINES = OBSTACLES[0]
-        val TENDRILS = OBSTACLES[4]
         val THICK_VINE = OBSTACLES[7]
         val THICK_VINES = OBSTACLES[10]
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
