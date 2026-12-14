@@ -3,6 +3,7 @@ package org.rsmod.api.game.process.player
 import org.junit.jupiter.api.Test
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.commons.player.queueCombatRetaliate
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
