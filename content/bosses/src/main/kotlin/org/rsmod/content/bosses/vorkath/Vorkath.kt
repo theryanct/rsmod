@@ -375,10 +375,11 @@ constructor(
     /** True when the acid phase is over. */
     private fun StandardNpcAccess.tickAcid(fight: Fight, run: SpecialRun): Boolean {
         val target = run.target
-        if (run.ticks > RAPID_TICKS) return true
         if (!alive(npc) || !here(npc, target)) return true
         // Last tick's fireball lands on the tile aimed at then: a player who moved is missed.
         run.aimed?.let { if (target.coords == it) target.queueHit(npc, 0, HitType.Typeless, rng.of(RAPID_MIN, RAPID_MAX)) }
+        run.aimed = null
+        if (run.ticks > RAPID_TICKS) return true
         if (target.coords in fight.acid) {
             val hurt = rng.of(0, ACID_MAX)
             target.queueHit(npc, 0, HitType.Typeless, hurt)

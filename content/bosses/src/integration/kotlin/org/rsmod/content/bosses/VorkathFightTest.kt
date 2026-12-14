@@ -115,7 +115,8 @@ class VorkathFightTest {
             assertTrue(spawn.hitpoints > 1) { "the spawn has ${spawn.hitpoints} hp" }
             eventBus.publish(SpellHitEvent(player, spawn, objs.spell_crumble_undead))
             spawn.queueHit(player, 1, HitType.Magic, 1)
-            waitFor({ VorkathFight.phase(boss) == "none" }, SPECIAL_TICKS) { "one Crumble hit left the spawn alive (${spawn.hitpoints} hp); ${state(boss)}" }
+            // Dead within a few ticks: the spawn needs ~10 to walk to him, so the phase ending is not proof.
+            waitFor({ spawn.hitpoints <= 0 || VorkathFight.spawn(boss) == null }, CRUMBLE_TICKS) { "one Crumble hit left the spawn alive (${spawn.hitpoints} hp); ${state(boss)}" }
         }
 
     @Test
@@ -267,6 +268,7 @@ class VorkathFightTest {
         const val BIG_HIT = 100
         const val POOL_FAR = 4
         const val POOL_AREA = 8
+        const val CRUMBLE_TICKS = 4
         const val FREEZE_TICKS = 200
         const val SPECIAL_TICKS = 60
         const val RAPID_WATCH = 8

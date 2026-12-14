@@ -201,7 +201,8 @@ constructor(
             val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
             val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
             val magicPrayer = target.vars[varbits.protect_from_magic] == 1
-            val resisted = accuracy.rollMagicAccuracy(npc, target, random)
+            // rollMagicAccuracy is true when HIS attack lands; the Wiki's "resisted" column is the player winning the roll.
+            val resisted = !accuracy.rollMagicAccuracy(npc, target, random)
             val damage =
                 random.of(0..breath.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted))
             target.mes(
