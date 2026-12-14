@@ -81,7 +81,9 @@ constructor(
         }
         val bag = PohServantLocs.moneybag
         if (!isLocOpBound(bag, 1)) onOpLoc1(bag) { moneyBag() }
-        onPlayerQueueWithArgs<Int>(PohServantQueues.trip) { tripBack() }
+        onPlayerQueueWithArgs<Int>(PohServantQueues.trip) {
+            if (it.args == FIRED_SETTLE) settleFired(player) else tripBack()
+        }
         onPlayerLogout { settleOnLogout(player) }
         onPlayerLogin { settleOnLogin(player) }
         PohServantTrips.send = { player, obj, count -> send(player, obj, count) }
@@ -246,6 +248,17 @@ constructor(
         player.clearQueue(PohServantQueues.trip)
         setState(player, null, trips = 0, away = false)
         pending.remove(player.goodsKey)?.let { hold(player, it) }
+        // Fired in a dialogue (the Chief servant, or "You're fired!"): its modal is still open, so
+        // the bank (a protected inv) can't be written yet. The goods are banked once the dialogue
+        // ends (the trip queue waits for protected access), else at once.
+        if (player.isAccessProtected) {
+            player.longQueueDiscard(PohServantQueues.trip, 1, FIRED_SETTLE)
+        } else {
+            settleFired(player)
+        }
+    }
+
+    private fun settleFired(player: Player) {
         deliver(player, toInv = false, dropAt = openGround(player))
     }
 
@@ -684,6 +697,8 @@ constructor(
 
     private companion object {
         const val TRIPS_PER_FEE = 8
+        /** The trip queue's arg for banking a fired servant's goods (trips carry an obj id). */
+        const val FIRED_SETTLE = -1
         const val HOUSE_LIFETIME = Int.MAX_VALUE
         const val MONEYBAG_MAX = 1_000_000_000
 

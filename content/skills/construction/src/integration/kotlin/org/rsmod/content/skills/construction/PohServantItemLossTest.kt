@@ -3,12 +3,17 @@ package org.rsmod.content.skills.construction
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.util.CombinedId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
@@ -36,13 +41,20 @@ import org.rsmod.map.CoordGrid
  *    will be deposited in the bank if the player leaves the house or if the servant is fired.");
  * 3. fire, re-hire, send overwrote the first trip's goods.
  *
- * Trips start through [PohServantTrips.send] and firing through [PohServantTrips.fire] (the house
+ * Trips start through [PohServantTrips.send] and firing through [PohServantTrips.fire] or the
+ * Chief servant's real dismissal dialogue (the house
  * dialogue needs a built house with two bedrooms, which tests can't lay out; as
  * [PohServantLogoutTest]).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PohServantItemLossTest {
-    class Deps @Inject constructor(val invTypes: InvTypeList, val objRepo: ObjRepository)
+    class Deps
+    @Inject
+    constructor(
+        val invTypes: InvTypeList,
+        val objRepo: ObjRepository,
+        val resume: ResumePauseButtonHandler,
+    )
 
     @Test
     fun GameTestState.`a trip back to a full bank and inventory in the house loses no goods`() =
@@ -98,6 +110,50 @@ class PohServantItemLossTest {
             }
         }
 
+    /**
+     * Fired mid-trip through the real dialogue. The in-house "You're fired!" isn't offered then:
+     * houseTalk returns while the servant is away and their npc is gone from the house until the
+     * trip ends. The Chief servant's dismissal (Talk-to, "I'd like to dismiss my servant, please.",
+     * "Yes, I want to dismiss my servant.") is the path a player has mid-trip. fire() runs with the
+     * dialogue's modal still open, where the bank (a protected inv) can't be written.
+     */
+    @Test
+    fun GameTestState.`dismissing a servant mid-trip at the chief servant banks the goods`() =
+        runInjectedGameTest(Deps::class, SpellModule, Construction::class, PohServants::class) { deps ->
+            val varp = servantVarp()
+            val plank = enterHouse(houseTab(), varp)
+            assertTrue(PohServantTrips.send(player, plank, COUNT)) { "Rick didn't set off" }
+            advance(ticks = 2)
+            // To the Servants' Guild's Chief servant (spawned beside the player outside the house).
+            player.teleport(START)
+            advance(ticks = 2)
+            val chiefType = cacheTypes.npcs.values.first { it.internalName == "poh_chief_servant" }
+            val chief = spawnNpc(START.translate(1, 0), chiefType)
+            val talkOp = chiefType.op.indexOfFirst { it.equals("Talk-to", ignoreCase = true) } + 1
+            assertTrue(talkOp in 1..5) { "the chief servant has no Talk-to: ${chiefType.op.toList()}" }
+            when (talkOp) {
+                1 -> player.opNpc1(chief)
+                2 -> player.opNpc2(chief)
+                3 -> player.opNpc3(chief)
+                4 -> player.opNpc4(chief)
+                else -> player.opNpc5(chief)
+            }
+            // Chief: "I'd like to dismiss my servant, please." (option 1), then "Yes, ..." (1).
+            talkThrough(deps, choices = listOf(1, 1))
+            assertEquals(0, player.vars[varp] and SERVANT_BITS) { "still hired: state ${player.vars[varp]}" }
+            advance(ticks = 2)
+            val bank = bank(deps, player)
+            assertEquals(COUNT, bank.count(plank)) {
+                "the dismissed servant's planks aren't in the bank: inv=${player.inv.count(plank)} " +
+                    "floor=${floor(deps, player.coords, plank)}"
+            }
+            assertEquals(0, floor(deps, player.coords, plank)) { "planks dropped" }
+            advance(ticks = RICK_TRIP_TICKS + 5)
+            assertEquals(COUNT, bank.count(plank) + player.inv.count(plank)) {
+                "the cancelled trip changed the planks: bank=${bank.count(plank)} inv=${player.inv.count(plank)}"
+            }
+        }
+
     @Test
     fun GameTestState.`fire, re-hire and send keeps the first trip's goods`() =
         runInjectedGameTest(Deps::class, SpellModule, Construction::class, PohServants::class) { deps ->
@@ -135,6 +191,32 @@ class PohServantItemLossTest {
         player.clearInv()
         player.setVarp(varp, RICK)
         return firstObjType { it.internalName == "woodplank" }
+    }
+
+    /**
+     * Clicks through the open chatbox dialogue as the client would: continue on npc / player lines,
+     * and the next of [choices] (chat menus count from 1) on a menu, until no dialogue is open.
+     */
+    private fun GameTestScope.talkThrough(deps: Deps, choices: List<Int>) {
+        val picks = ArrayDeque(choices)
+        repeat(MAX_DIALOGUE_STEPS) {
+            advance(ticks = 2)
+            val (button, sub) =
+                when {
+                    player.ui.containsModal(interfaces.chat_left) -> components.chat_left_pbutton to -1
+                    player.ui.containsModal(interfaces.chat_right) -> components.chat_right_pbutton to -1
+                    player.ui.containsModal(interfaces.chatmenu) -> {
+                        val pick = picks.removeFirstOrNull() ?: error("no choice left for a menu")
+                        components.chatmenu_pbutton to pick
+                    }
+                    else -> {
+                        assertTrue(picks.isEmpty()) { "dialogue ended with choices unused: $picks" }
+                        return
+                    }
+                }
+            client.queue(deps.resume, ResumePauseButton(CombinedId(button.interfaceId, button.component), sub))
+        }
+        error("dialogue still open after $MAX_DIALOGUE_STEPS steps")
     }
 
     private fun GameTestScope.floor(deps: Deps, spot: CoordGrid, type: UnpackedObjType): Int {
@@ -176,6 +258,9 @@ class PohServantItemLossTest {
         const val RICK_TRIP_TICKS = 100
         const val COUNT = 6
         const val OAK_COUNT = 3
+        /** poh_servant bits 0-2: the hired servant (0 = none). */
+        const val SERVANT_BITS = 7
+        const val MAX_DIALOGUE_STEPS = 20
         val START = CoordGrid(0, 50, 50, 10, 10)
         /** PohHouse's Rimmington "outside" tile (the default house location). */
         val RIMMINGTON_OUTSIDE = CoordGrid(2954, 3224, 0)
