@@ -1386,7 +1386,10 @@ constructor(
             setBit(UpVarBits.koftik_end)
             setBit(UpVarBits.koftik_outside, 2)
         }
-        runQuestSection(null, dialogue, "The Well of Voyage", hooks)
+        // Koftik leads you out at once: a chat closed on the well's lines still ends outside.
+        commitOnClose({ if (ready) telejump(OUTSIDE_PASS) }) {
+            runQuestSection(null, dialogue, "The Well of Voyage", hooks)
+        }
         if (!ready || carries(UpObjs.doll)) return
         commitOnClose({ telejump(OUTSIDE_PASS) }) {
             runQuestSection(null, dialogue, "Talking to Koftik", speakers = speakers)

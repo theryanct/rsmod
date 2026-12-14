@@ -4377,7 +4377,7 @@ class PlaythroughRunner(
         val type = objType(name)
         val slot =
             player.inv.indices.firstOrNull { player.inv[it]?.id == type.id }
-                ?: fail("not carrying $name; ${invSummary()}")
+                ?: if (lenientRedo) throw RedoUnavailable("not carrying $name") else fail("not carrying $name; ${invSummary()}")
         return type to slot
     }
 
