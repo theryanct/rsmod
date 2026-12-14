@@ -252,7 +252,8 @@ constructor(
         val altar = byCreature[npc.type.id] ?: return
         val count = altar.dropMin + random.of(altar.dropMax - altar.dropMin + 1)
         val tier = altar.notedTier
-        val noted = tier != null && diaries.tierComplete(hero, DiaryRegion.Ardougne, tier)
+        // PROBE (must-fail sabotage, never merge): the Easy tier no longer notes Jubster/Frogeel drops.
+        val noted = tier != null && tier != DiaryTier.Easy && diaries.tierComplete(hero, DiaryRegion.Ardougne, tier)
         val obj = if (noted) objTypes.cert(objTypes[altar.drop]) else altar.drop
         objRepo.add(obj, npc.coords, DROP_TICKS, hero, count)
         if (altar.creature.id == CcNpcs.swordchick.id) diaries.complete(hero, DiaryTask.ArdySwordchick)

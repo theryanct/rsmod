@@ -51,7 +51,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
     }
 
     private fun ProtectedAccess.runes(): Int =
-        if (diaries.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Easy)) DOUBLED else BASE
+        // PROBE (must-fail sabotage, never merge): the Easy diary no longer doubles the runes.
+        if (diaries.tierComplete(player, DiaryRegion.Ardougne, DiaryTier.Easy)) BASE else BASE
 
     private fun ProtectedAccess.adultCat(): ObjType? =
         CivilianObjs.adultCats.firstOrNull { invTotal(inv, it) > 0 }
