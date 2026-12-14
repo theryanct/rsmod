@@ -102,7 +102,8 @@ constructor(
                 questTalk(it.npc, TeNpcs.persten_alkharid)
             }
             // The Wilderness mages from 25 (QH); 10 and 15 are the Varrock mage's (use-on, below).
-            for (mage in TeNpcs.mages) {
+            // The Varrock mage too: after the tea he is talked to again (a closed offer is had again).
+            for (mage in TeNpcs.mages + TeNpcs.varrock_mage + TeNpcs.varrock_mage_base) {
                 register(npcTypes, mage, TEMPLE_OF_THE_EYE, wants = { state in ABYSS until INCANTATION }) {
                     talkMage(it)
                 }

@@ -1115,8 +1115,8 @@ constructor(
         when {
             state == POISON -> {
                 invDel(inv, FeudObjs.poison)
-                talk(null, "Using the Hag's poison on the table")
-                setStage(POISONED)
+                // The poison is in the drink once poured: a closed chat keeps the stage with it.
+                commitOnClose({ setStage(POISONED) }) { talk(null, "Using the Hag's poison on the table") }
             }
             state in POISONED until COMPLETE -> talk(null, "Using an item on the drink after poisoning it")
             else -> mes("Nothing interesting happens.")

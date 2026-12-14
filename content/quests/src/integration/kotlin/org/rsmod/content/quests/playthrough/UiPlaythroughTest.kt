@@ -64,6 +64,8 @@ class UiPlaythroughTest {
                 rdStartAndEnterTinley()
                 talk("rd_observer_room_4", at = coords("0_38_77_44_30"))
                 expectVarbit("rd_room4_complete", 1)
+                // Next room: Hynn (6th of the unsolved rooms), her riddle 4 ("The wolves."), also when done again.
+                pinRandom(5, 4)
                 locOp(
                     "rd_room4_exitdoor",
                     "Open",
@@ -74,6 +76,8 @@ class UiPlaythroughTest {
                     resumeTalk = "rd_observer_room_7",
                 )
                 expectVarbit("rd_room7_complete", 1)
+                // Next room: Sir Kuam (3rd of the five unsolved).
+                pinRandom(2)
                 locOp("rd_room7_exitdoor", "Open", near = HYNN_ARRIVAL, radius = 16, expectDialogue = true)
                 expectNpc("rd_combat_npc_room_3", near = LEYE)
                 relog()
@@ -130,6 +134,8 @@ class UiPlaythroughTest {
                 expectState(RecruitmentDrive.STARTED)
                 // Lady Table: statue layout 1 hides rd_statue_multi_6 (rd_2b); after the wait all
                 // twelve are back and that one is touched.
+                // Layout 1 (statue 6 missing), also when the talk is done again after a closed chat.
+                pinRandom(1)
                 talk("rd_observer_room_2", at = TABLE_ARRIVAL)
                 locOp("rd_statue_multi_6", "Touch", near = TABLE_ARRIVAL, radius = 12, expectDialogue = true)
                 expectVarbit("rd_room2_complete", 1)
