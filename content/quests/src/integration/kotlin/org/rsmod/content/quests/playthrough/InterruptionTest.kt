@@ -162,6 +162,38 @@ class InterruptionTest {
                 ),
         )
 
+    // TEMPORARY diag (fam5): removed before the item ships.
+    private fun GameTestState.diag(type: KClass<*>, nameHas: String, steps: String) {
+        for (test in enabledPlaythroughTests(type)) {
+            if (nameHas !in test.name) continue
+            PlaythroughMode.reset()
+            PlaythroughMode.interrupt = true
+            var trace = ""
+            try {
+                invokePlaythroughTest(test)
+            } catch (e: Throwable) {
+                trace = "FAIL " + e.message?.take(200) + " @ " + e.stackTrace.filter { "PlaythroughRunner" in it.className }.take(7).joinToString(" < ") { "${it.methodName}:${it.lineNumber}" }
+            }
+            val rx = Regex("step ($steps) ")
+            val out = PlaythroughMode.lines.filter { rx.containsMatchIn(it) && "re-do page" !in it }.takeLast(110).joinToString("\n") { it.take(210) }
+            PlaythroughMode.reset()
+            throw AssertionError("DIAG ${type.simpleName}\n" + trace + "\n" + out)
+        }
+        throw AssertionError("DIAG no test matched $nameHas")
+    }
+
+    @Test
+    fun GameTestState.diagTotA() = diag(TempleOfTheEyePlaythroughTest::class, "incantation hand-in", "1[0-8]|3[6-9]|40")
+
+    @Test
+    fun GameTestState.diagTotB() = diag(TempleOfTheEyePlaythroughTest::class, "temple of the eye playthrough", "5[89]|6[0-2]")
+
+    @Test
+    fun GameTestState.diagFeud() = diag(TheFeudPlaythroughTest::class, "close before each", "4[0-7]")
+
+    @Test
+    fun GameTestState.diagRd() = diag(UiPlaythroughTest::class, "recruitment drive playthrough", "([89]|1[0-4])")
+
     @Test
     fun GameTestState.closedChatGroup6() =
         sweepAll(
