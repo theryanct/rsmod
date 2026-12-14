@@ -4,8 +4,11 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
+import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.skills.thieving.StallOwnerMemory
 import org.rsmod.content.skills.thieving.StallOwnerMemory.Owner
 import org.rsmod.game.entity.Npc
@@ -28,6 +31,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   before whichever conversation (Making History, The Enchanted Key) would run.
  */
 class StallOwnerRefusals @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
+    private val spiceDialogue by lazy { QuestDialogue.load(StallOwnerRefusals::class.java, "spice_seller") }
+
     override fun ScriptContext.startup() {
         refusing(StallOwnerNpcs.spice_seller, Owner.SpiceSeller)
         refusing(StallOwnerNpcs.erin, Owner.SilverMerchant)
@@ -53,13 +58,8 @@ class StallOwnerRefusals @Inject constructor(private val npcTypes: NpcTypeList) 
     /** Transcript:Spice seller, "Standard dialogue" ("Yes please." opens Ardougne Spice Stall.). */
     private suspend fun ProtectedAccess.spiceSeller(npc: Npc) {
         var shop = false
-        startDialogue(npc) {
-            chatNpc(quiz, "Are you interested in buying or selling spice?")
-            when (choice2("Yes please.", 0, "No thanks.", 1)) {
-                0 -> shop = true
-                else -> chatPlayer(neutral, "No thanks.")
-            }
-        }
+        val hooks = SimpleQuestHooks(options = mapOf("Yes please." to { shop = true }))
+        runQuestSection(npc, spiceDialogue, "Standard dialogue", hooks)
         if (shop) ShopDirectory.open(this, SPICE_SHOP)
     }
 
