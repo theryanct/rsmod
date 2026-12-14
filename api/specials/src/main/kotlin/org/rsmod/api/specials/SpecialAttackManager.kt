@@ -74,6 +74,10 @@ constructor(
     /** @see [PlayerAttackManager.stopCombat] */
     public fun stopCombat(access: ProtectedAccess): Unit = manager.stopCombat(access.player)
 
+    /** @see [PlayerAttackManager.playWeaponFx] */
+    public fun playWeaponFx(source: ProtectedAccess, attack: CombatAttack.Melee): Unit =
+        manager.playWeaponFx(source.player, attack)
+
     /** @see [PlayerAttackManager.giveCombatXp] */
     public fun giveCombatXp(
         source: ProtectedAccess,
