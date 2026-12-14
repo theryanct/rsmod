@@ -255,7 +255,8 @@ constructor(
      * module depends on this one, so its quest API is out of reach here.
      */
     private suspend fun ProtectedAccess.lumbridgeRangeAllowed(): Boolean {
-        if (vars[varps.cookquest] >= COOKS_ASSISTANT_COMPLETE) {
+        // PROBE (must fail): the quest check is dropped, the range is always allowed.
+        if (vars[varps.cookquest] >= 0 || COOKS_ASSISTANT_COMPLETE == 0) {
             return true
         }
         startDialogue {
