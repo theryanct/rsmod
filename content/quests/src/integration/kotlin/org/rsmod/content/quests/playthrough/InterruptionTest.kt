@@ -186,7 +186,7 @@ class InterruptionTest {
     fun GameTestState.diagTarn() = diag(TarnsLairPlaythroughTest::class, "lair of tarn", "9|1[0-6]")
 
     @Test
-    fun GameTestState.diagUpa() = diag(UndergroundPassPlaythroughTest::class, "underground pass playthrough", "9|1[0-9]|2[0-2]|3[6-9]")
+    fun GameTestState.diagUpa() = diag(UndergroundPassPlaythroughTest::class, "underground pass playthrough", "14[0-9]|15[0-4]")
 
     @Test
     fun GameTestState.diagUpb() = diag(UndergroundPassPlaythroughTest::class, "close at each", "8[0-9]")
@@ -195,7 +195,7 @@ class InterruptionTest {
     fun GameTestState.diagWatch() = diag(WatchtowerPlaythroughTest::class, "watchtower playthrough", "18[0-9]|19[0-9]|20[0-2]")
 
     @Test
-    fun GameTestState.diagWow() = diag(WritingsOnTheWallPlaythroughTest::class, "full", "6[2-9]|70")
+    fun GameTestState.diagWow() = diag(WritingsOnTheWallPlaythroughTest::class, "full", "7[0-5]|11[5-9]|120")
 
     @Test
     fun GameTestState.diagWanted() = diag(WantedPlaythroughTest::class, "wanted playthrough", "2[89]|[34][0-9]|5[0-9]")

@@ -28,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -662,6 +663,7 @@ constructor(
     private fun ProtectedAccess.clueHooks(
         clue: SpotClue,
         itemCond: String? = null,
+        grant: ClueGrant? = null,
         rewrites: (String) -> Unit = {},
     ): WantedHooks =
         WantedHooks(
@@ -670,7 +672,8 @@ constructor(
                 mapOf(
                     TRANSFER to boxAction {
                         val obj = clue.obj()
-                        access.invAddOrDrop(objRepo, obj, clue.count)
+                        if (grant?.given != true) access.invAddOrDrop(objRepo, obj, clue.count)
+                        grant?.given = true
                         objbox(obj, TRANSFER)
                         true
                     },
@@ -688,13 +691,15 @@ constructor(
     private suspend fun ProtectedAccess.scanCanifis(spot: Spot) {
         val next = pickRandom()
         advance(spot, next)
-        section(null, SCAN_CANIFIS, clueHooks(next.clue, next.scanCond))
+        val grant = ClueGrant()
+        commitOnClose({ grantClue(next, grant) }) { section(null, SCAN_CANIFIS, clueHooks(next.clue, next.scanCond, grant)) }
     }
 
     private suspend fun ProtectedAccess.scanSecond(spot: Spot) {
         val next = spotFor(CHAMPIONS)
         advance(spot, next)
-        section(null, "Scanning the second location", clueHooks(next.clue))
+        val grant = ClueGrant()
+        commitOnClose({ grantClue(next, grant) }) { section(null, "Scanning the second location", clueHooks(next.clue, grant = grant)) }
         // Wiki: Solus throws the player to Camelot.
         telejump(CAMELOT)
         delay(1)
@@ -703,15 +708,17 @@ constructor(
     private suspend fun ProtectedAccess.scanChampions(spot: Spot) {
         val next = pickRandom()
         advance(spot, next)
-        section(null, "Scanning at Champion's Guild", clueHooks(next.clue, next.scanCond))
+        val grant = ClueGrant()
+        commitOnClose({ grantClue(next, grant) }) { section(null, "Scanning at Champion's Guild", clueHooks(next.clue, next.scanCond, grant)) }
     }
 
     private suspend fun ProtectedAccess.scanFourth(spot: Spot) {
         val next = spotFor(DORGESH)
         advance(spot, next)
         var pulled = false
+        val grant = ClueGrant()
         val hooks =
-            clueHooks(next.clue) { text ->
+            clueHooks(next.clue, grant = grant) { text ->
                 // Wiki: Savant pulls the player back to Falador castle right before "Ow! What happened?".
                 if (!pulled && text == "Ow! What happened?") {
                     pulled = true
@@ -721,7 +728,7 @@ constructor(
         // The Flames of Zamorak (Wiki: a share of current hitpoints, never lethal) land once the scene
         // is over: a queued hit mid-dialogue ended it after "Ow!", before Savant's spear (CI).
         val hp = stat(stats.hitpoints)
-        section(null, "Scanning the fourth location", hooks)
+        commitOnClose({ grantClue(next, grant) }) { section(null, "Scanning the fourth location", hooks) }
         if (hp > 1) {
             val damage = (hp * FLAMES_PERCENT / 100).coerceIn(1, hp - 1)
             player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
@@ -731,7 +738,8 @@ constructor(
     private suspend fun ProtectedAccess.scanDorgesh(spot: Spot) {
         val next = pickRandom()
         advance(spot, next)
-        section(null, "Scanning in Dorgeshuun Mines", clueHooks(next.clue, next.scanCond))
+        val grant = ClueGrant()
+        commitOnClose({ grantClue(next, grant) }) { section(null, "Scanning in Dorgeshuun Mines", clueHooks(next.clue, next.scanCond, grant)) }
     }
 
     private suspend fun ProtectedAccess.scanSixth(spot: Spot) {
@@ -773,6 +781,18 @@ constructor(
         player.invAddOrDrop(objRepo, WantedObjs.hat)
         justDefeated += player.uid.packed
         player.mes("Solus Dellagar is defeated. Savant is calling you on your Commorb.") // Authored (not Wiki).
+    }
+
+    /** Whether Savant's clue item was handed over in the scan's chat yet (a closed chat hands it over on close). */
+    private class ClueGrant {
+        var given = false
+    }
+
+    /** The spot is already marked done when the scan starts, so the clue item must not depend on the chat being read. */
+    private fun ProtectedAccess.grantClue(next: Spot, grant: ClueGrant) {
+        if (grant.given) return
+        grant.given = true
+        invAddOrDrop(objRepo, next.clue.obj(), next.clue.count)
     }
 
     /** A clue obj (and how many) handed over by Savant. */
