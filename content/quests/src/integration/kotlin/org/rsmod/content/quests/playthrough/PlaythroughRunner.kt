@@ -1581,6 +1581,7 @@ class PlaythroughRunner(
         for ((id, given) in toppedUp) {
             val type = scope.objTypes.types[id] ?: continue
             val (n, level) = given
+            log("step $stepIndex reclaim", "spare ${type.internalName}: topped up $n, level $level, now ${player.inv.count(type)}")
             if (n > 0 && player.inv.count(type) == level) launch { invDel(inv, type, n) }
         }
         toppedUp.clear()
