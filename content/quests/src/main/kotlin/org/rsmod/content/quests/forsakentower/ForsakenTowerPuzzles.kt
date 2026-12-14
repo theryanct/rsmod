@@ -153,7 +153,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.takeHammer() {
-        if (stage != TftStage.CASE_OPEN) return
+        if (stage != TftStage.CASE_OPEN) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         val hooks =
             SimpleQuestHooks(
                 boxes =
