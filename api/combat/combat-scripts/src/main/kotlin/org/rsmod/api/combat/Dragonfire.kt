@@ -195,7 +195,7 @@ constructor(
             if (actionDelay > mapClock) return
             actionDelay = mapClock + npc.attackRate()
             val breath = VorkathBreath.entries[random.of(0, VorkathBreath.entries.size - 1)]
-            anim(DragonfireSeqs.vorkath_breath)
+            anim(VorkathDragonfireSeqs.breath)
             val (serverDelay, clientDelay) =
                 worldRepo.projAnim(npc, target, DragonfireSpots.vorkath_fire, projanims.magic_spell).durations
             val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
@@ -489,8 +489,14 @@ internal object DragonfireSeqs : SeqReferences() {
     // dragon_firebreath_attack (86) is on skeleton 1090; every dragonfire npc (KBD, chromatic,
     // metallic, Elvarg) is the 1080 dragon rig, so it tore the model (Ryan, KBD breaths 2026-12-06).
     val breath = find("dragon_firebreath_all_attack")
-    /** Vorkath's cache fireball anim (ds2_vorkath_fireball); the cache names no separate breath anim. */
-    val vorkath_breath = find("ds2_vorkath_fireball")
+}
+
+/**
+ * Vorkath's breath anim: the cache names no breath anim, so the ranged one on his rig is authored
+ * for it (ds2_vorkath_fireball is the fireball's own rig, not his).
+ */
+internal object VorkathDragonfireSeqs : SeqReferences() {
+    val breath = find("ds2_vorkath_ranged")
 }
 
 internal object DragonfireSpots : SpotanimReferences() {

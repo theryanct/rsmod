@@ -85,7 +85,7 @@ style = "dragonfire"
 max_hit = 80
 range = 10
 speed = 5
-anim = "ds2_vorkath_fireball"
+anim = "ds2_vorkath_ranged"
 impact_delay = 1
 
 # The dragonfire bomb (Wiki: lands on the tile the player stood on when it was fired; 80-120 on it,
@@ -96,7 +96,7 @@ style = "typeless"
 max_hit = 120
 range = 10
 speed = 5
-anim = "ds2_vorkath_fireball"
+anim = "ds2_vorkath_ranged"
 projectile = "vorkath_area_travel"
 impact_delay = 2
 

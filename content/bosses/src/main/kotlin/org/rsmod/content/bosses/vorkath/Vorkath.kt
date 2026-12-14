@@ -246,7 +246,7 @@ constructor(
     private fun fireBomb(boss: Npc, target: Player) {
         val fight = fights[boss] ?: return
         fight.attacks++
-        boss.anim(VorkathSeqs.fireball)
+        boss.anim(VorkathSeqs.ranged)
         val tile = target.coords
         worldRepo.projAnim(boss, tile, VorkathSpots.bomb_travel, projanims.magic_spell)
         boss.queue(queues.generic_queue2, BOMB_TICKS, tile)
@@ -331,7 +331,7 @@ constructor(
                 npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + hurt)
             }
             aimed = target.coords
-            anim(VorkathSeqs.fireball)
+            anim(VorkathSeqs.ranged)
             worldRepo.projAnim(npc, target.coords, VorkathSpots.rapid_travel, projanims.magic_spell)
         }
     }
@@ -434,7 +434,6 @@ internal object VorkathSeqs : SeqReferences() {
     val ranged = find("ds2_vorkath_ranged")
     /** Authored: the cache names no magic cast anim; the second ranged one stands in. */
     val magic = find("ds2_vorkath_ranged_up")
-    val fireball = find("ds2_vorkath_fireball")
     val acid = find("ds2_vorkath_acid")
     val spawn = find("ds2_vorkath_spawn")
 }
