@@ -33749,6 +33749,9 @@ freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spa
 [[config]]
 npc = 'vorkath_spawn'
 examine = 'Nasty looking thing.'
+attack_anim = 7890
+defend_anim = 7889
+death_anim = 7891
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spawn)
 
 [[config]]
