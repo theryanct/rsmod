@@ -204,7 +204,13 @@ object PohHouse {
      * 35,000, Wilderness theme 1 / no cost (Wiki "Wilderness (theme)"; the cache's deadman set).
      * Their templates (dx, plane) are where the cache places each style's chapel window and door
      * hotspots. The Wilderness theme's templates (dx 24, plane 0) place the Basic stone door
-     * hotspots (poh_hotspot_door*_lumbridge; no deadman ones exist).
+     * hotspots (poh_hotspot_door*_lumbridge; no deadman ones exist). Their throne rooms place
+     * another style's Floor space loc (cache templates; only deathly has its own): twisted's is
+     * deathly's, canifis's rellekka's, the others rimmington's, so Floor decoration builds that
+     * style's poh_floordecor_* there. Wiki "Floor decoration" lists only the six basic styles and
+     * Deathly mansion (id 27072); the cache's poh_floordecor_deadman is an inactive floor detail the
+     * Wilderness templates place in every room, not the furniture. Unsourced: which floor
+     * decoration OSRS shows in the other added styles.
      *
      * Windows (unsourced picks, by name: the style set's wall-with-window loc): deathly, hosidius
      * and xmas2020 follow the wall + 1 rule; twisted and canifis take their *_wall_window_inner (as
