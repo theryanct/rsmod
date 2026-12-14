@@ -25,6 +25,11 @@ class IdesOfMilkPlaythroughTest {
                 toBookGiven()
                 // Quick guide 6: drink it in front of Cassius; a second sample for the Duke.
                 heldOp("cowquest_milk_sample_1", "Drink")
+                expectNotCarrying("cowquest_milk_sample_1")
+                // Closed-chat sweep: a sample can't be drunk twice; after a close (state 8) the
+                // Quick guide's "speak to him again" hands over the second sample. In the plain
+                // run he only asks about the permit (state 10, sample kept).
+                talk("cowboss_farmer", at = CASSIUS)
                 expectState(IdesOfMilk.SAMPLED)
                 expectCarrying("cowquest_milk_sample_2")
                 // Quick guide 7: Duke Horacio upstairs in the castle.
