@@ -105,7 +105,7 @@ class PlayerQueueProcessorTest {
     fun GameTestState.`a protected self-requeue runs once a tick beside a pending queue`() =
         runInjectedGameTest(RequeueState::class, RequeueModule, ProtectedRequeueScript::class) { state ->
             player.queue(queues.generic_queue4, 1)
-            player.softQueue(queues.generic_queue2, 100)
+            player.softQueue(queues.generic_queue7, 100)
             repeat(5) { advance(ticks = 1) }
             check(state.maxInTick <= 1) { "a protected self-requeue ran ${state.maxInTick} times in one tick" }
             check(state.runs[2] == 5) { "protected self-requeue runs over 5 ticks: ${state.runs[2]}" }
@@ -148,7 +148,7 @@ class PlayerQueueProcessorTest {
                 state.runs[2]++
                 if (state.count(2, player.currentMapClock)) queue(queues.generic_queue4, 1)
             }
-            onPlayerSoftQueue(queues.generic_queue2) {}
+            onPlayerSoftQueue(queues.generic_queue7) {}
         }
     }
 
