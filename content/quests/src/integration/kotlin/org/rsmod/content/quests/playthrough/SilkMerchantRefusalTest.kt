@@ -59,13 +59,14 @@ class SilkMerchantRefusalTest {
             val merchant = setUp()
             val recorder = merchant.infoProtocol as SayRecorder
             steal("silkthiefstall")
+            val playtime = player.vars[varps.playtime]
+            assertEquals(playtime + MEMORY_TICKS, player.vars[varp("silk_stall_thief_until")], "10 minutes = 1000 ticks")
             talk(merchant)
             advanceUntil({ recorder.said.size >= 2 }, timeoutTicks = TALK_TICKS) {
                 "no refusal right after the theft; said=${recorder.said}"
             }
             assertTrue(player.ui.modals.isEmpty()) { "a conversation opened while refused" }
-            // One tick short of 1000: still refused.
-            val playtime = player.vars[varps.playtime]
+            // One tick short of 1000: still refused (setVarp: no MapClockScript ticks it here).
             player.setVarp(varps.playtime, playtime + MEMORY_TICKS - 1)
             recorder.said.clear()
             talk(merchant)
@@ -120,7 +121,9 @@ class SilkMerchantRefusalTest {
         player.teleport(PLAYER)
         player.clearInv()
         val type = npcTypes.values.first { it.internalName == "silk_merchant" }
-        return spawnNpc(MERCHANT, type) { infoProtocol = SayRecorder() }
+        val merchant = spawnNpc(MERCHANT, type)
+        merchant.infoProtocol = SayRecorder()
+        return merchant
     }
 
     /** One theft from a [loc] stall placed at [STALL], from the tile west of it. */
