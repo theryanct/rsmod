@@ -81,6 +81,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
 "tools/quest-check/quest_check.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/transcript_diff.py" = ["tools/quest-check/quest_check_test.py"]
+# transcript_diff loads it to convert Wiki transcripts; its to_rows cases (message bullets, sections,
+# speakers) are pinned in the spec-tools fixtures.
+"tools/quests/transcript_to_dialogue.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 "tools/quest-check/handin_use_on.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/inline_rewards.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/questdefs.py" = ["tools/quest-check/quest_check_test.py"]

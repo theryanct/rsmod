@@ -268,6 +268,7 @@
 1	line	Father Aereck	Ah well, good luck!
 1	action	end
 0	section	Searching the altar
+1	box	The skeleton in the corner suddenly comes to life!
 0	section	After retrieving the skull
 0	section	Searching the altar
 1	box	You already have the Ghost's skull.

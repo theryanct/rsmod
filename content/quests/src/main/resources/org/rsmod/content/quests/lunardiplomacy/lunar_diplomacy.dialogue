@@ -1647,6 +1647,7 @@
 1	action	end
 0	section	Using the emerald lantern on the ship's scenery
 0	section	If the scenery does not have a symbol
+1	box	Nope, nothing here.
 0	section	If the scenery has a symbol
 1	line	Player	Ah-ha! I've found one!
 1	select	Rub out symbol?
