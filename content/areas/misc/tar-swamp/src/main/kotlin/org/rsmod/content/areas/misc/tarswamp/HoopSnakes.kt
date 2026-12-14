@@ -15,12 +15,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Hoop Snakes (OSRS Wiki "Hoop Snake", "Hoop snake (item)"):
  * - Stun needs the player unarmed or on a crush attack style, else "You need to use a blunt attack
  *   to stun the snake."; it can fail with "The movement of the snake causes you to miss."; a stun
- *   lasts about 10 ticks as the Stunned Hoop Snake (npc 7803), then the snake recovers.
- * - Pick-up (on the stunned snake) gives the hoop snake item; the snake respawns later.
+ *   lasts about 10 ticks as the Stunned Hoop Snake (npc 7803).
+ * - Pick-up (on the stunned snake) gives the hoop snake item. "The snake will respawn if the player
+ *   has not picked it up when the stun wears off."
  *
  * Unsourced, tagged: the stun fail chance (Authored: 1 in [STUN_FAIL_ONE_IN]; the Wiki says only
- * that it can fail and crush bonus doesn't seem to matter); the respawn after a pick-up reuses the
- * monster's Wiki respawn time, 17 ticks (Authored); the full-inventory line is the engine's usual one.
+ * that it can fail and crush bonus doesn't seem to matter); an unpicked snake's "respawn" is read as
+ * the transmog ending where it lies, so it is a plain Hoop Snake again (Authored reading: the Wiki
+ * gives no place or delay); a picked-up snake comes back after the infobox respawn time, 17 ticks
+ * (Authored reuse); the full-inventory line is the engine's usual one.
  */
 class HoopSnakes
 @Inject
