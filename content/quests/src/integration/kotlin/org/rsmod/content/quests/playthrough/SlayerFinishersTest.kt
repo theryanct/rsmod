@@ -88,7 +88,7 @@ class SlayerFinishersTest {
         }
 
     @Test
-    fun GameTestState.`Gargoyle Smasher uses a rock thrownhammer when it is the only hammer`() =
+    fun GameTestState.`the gargoyle smasher perk uses a rock thrownhammer when it is the only hammer`() =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
             val gargoyle = spawn("slayer_gargoyle_1")
             val thrown = obj("slayer_rock_thrownhammer")
@@ -103,15 +103,20 @@ class SlayerFinishersTest {
     /* Rockslugs */
 
     @Test
-    fun GameTestState.`damage leaves a rockslug at 1 and salt kills it only at 4 or fewer`() =
+    fun GameTestState.`damage leaves every rockslug form at 1 hitpoint`() =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
-            val salt = obj("slayer_bag_of_salt")
             for (name in listOf("slayer_rockslug", "slayer_rockslug_baby", "slayer_rockslug_crypt_of_tonali")) {
                 val slug = spawn(name)
                 slug.hitpoints = 3
                 hit(deps, slug, 5)
                 assertEquals(1, slug.hitpoints, "$name: damage can't kill it")
             }
+        }
+
+    @Test
+    fun GameTestState.`salt is used up on a rockslug at 5 hitpoints and kills it at 4`() =
+        runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
+            val salt = obj("slayer_bag_of_salt")
             val slug = spawn("slayer_rockslug")
             slug.hitpoints = 5
             useOn(deps, slug, salt, count = 2)
@@ -124,7 +129,7 @@ class SlayerFinishersTest {
         }
 
     @Test
-    fun GameTestState.`Slug Salter salts a rockslug once a hit takes it below 4`() =
+    fun GameTestState.`the slug salter perk salts a rockslug once a hit takes it below 4`() =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
             val slug = spawn("slayer_rockslug")
             val salt = obj("slayer_bag_of_salt")
@@ -154,15 +159,20 @@ class SlayerFinishersTest {
     /* Lizards */
 
     @Test
-    fun GameTestState.`damage leaves every desert lizard form at 1 and a cooler kills only below 5`() =
+    fun GameTestState.`damage leaves every desert lizard form at 1 hitpoint`() =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
-            val cooler = obj("slayer_icy_water")
             for (name in LIZARDS) {
                 val lizard = spawn(name)
                 lizard.hitpoints = 3
                 hit(deps, lizard, 5)
                 assertEquals(1, lizard.hitpoints, "$name: damage can't kill it")
             }
+        }
+
+    @Test
+    fun GameTestState.`an ice cooler is used up on a lizard at 5 hitpoints and kills it at 4`() =
+        runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
+            val cooler = obj("slayer_icy_water")
             val lizard = spawn("slayer_lizard_large1_green")
             lizard.hitpoints = 5
             useOn(deps, lizard, cooler, count = 2)
@@ -175,7 +185,7 @@ class SlayerFinishersTest {
         }
 
     @Test
-    fun GameTestState.`Reptile Freezer ices a lizard once a hit takes it below 5`() =
+    fun GameTestState.`the reptile freezer perk ices a lizard once a hit takes it below 5`() =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
             val lizard = spawn("slayer_lizard_massive")
             val cooler = obj("slayer_icy_water")
@@ -192,7 +202,7 @@ class SlayerFinishersTest {
     /* Zygomites */
 
     @Test
-    fun GameTestState.`damage leaves a zygomite at 1 and a spray kills it only under 8 for a charge`() =
+    fun GameTestState.`damage leaves every zygomite form at 1 hitpoint`() =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
             for (name in ZYGOMITES) {
                 val zygomite = spawn(name)
@@ -200,6 +210,11 @@ class SlayerFinishersTest {
                 hit(deps, zygomite, 5)
                 assertEquals(1, zygomite.hitpoints, "$name: damage can't kill it")
             }
+        }
+
+    @Test
+    fun GameTestState.`a fungicide spray does nothing to a zygomite at 8 and kills it at 7 for a charge`() =
+        runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
             val zygomite = spawn("slayer_mutated_zygomite_adult")
             val full = obj("slayer_spray_pump_10")
             zygomite.hitpoints = 8
@@ -213,7 +228,7 @@ class SlayerFinishersTest {
         }
 
     @Test
-    fun GameTestState.`'Shroom Sprayer uses the lowest-charge spray and needs fungicide`() =
+    fun GameTestState.`the shroom sprayer perk uses the lowest-charge spray and needs fungicide`() =
         runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
             val zygomite = spawn("fossil_zygomite")
             val ten = obj("slayer_spray_pump_10")
