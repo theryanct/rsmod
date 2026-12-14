@@ -348,7 +348,10 @@ constructor(
     /* The cellar, the book and Mistag */
 
     private suspend fun ProtectedAccess.clearRubble() {
-        if (state != CONVINCED) return
+        if (state != CONVINCED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (stat(stats.mining) < MINING_LEVEL) {
             mes("You need a Mining level of $MINING_LEVEL to clear this rubble.") // Authored (not Wiki).
             return
