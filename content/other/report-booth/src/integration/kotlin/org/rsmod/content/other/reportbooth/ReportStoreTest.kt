@@ -1,11 +1,15 @@
 package org.rsmod.content.other.reportbooth
 
+import java.nio.charset.Charset
+import java.nio.charset.StandardCharsets.UTF_16BE
+import java.nio.charset.StandardCharsets.UTF_16LE
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
@@ -92,8 +96,9 @@ class ReportStoreTest {
                 byteArrayOf(0xE9.toByte()) +
                 "\n1\tone\rline\n999999999\tlost\n".toByteArray()
         Files.write(dir.resolve(ReportStore.OUTBOX), bytes)
-        val bad = "Reply to report 1: caf" + Char(0xFFFD)
-        assertEquals(listOf(bad, "Reply to report 1: one line"), store.takeReplies("bob"))
+        // Not valid UTF-8, so the file reads as Windows-1252: 0xE9 is an e with an acute accent.
+        val cafe = "Reply to report 1: caf" + Char(0xE9)
+        assertEquals(listOf(cafe, "Reply to report 1: one line"), store.takeReplies("bob"))
         assertEquals(2, ReportStore(dir).file("bob", "0,0,0", "", "", "next"))
     }
 
@@ -126,6 +131,51 @@ class ReportStoreTest {
         val blocked = dir.resolve("blocked")
         Files.writeString(blocked, "")
         assertNull(ReportStore(blocked).file("bob", "0,0,0", "", "", "lost"))
+    }
+
+    @Test
+    fun `a long reply is split at spaces and recorded once, whole`() {
+        val store = ReportStore(dir)
+        store.file("bob", "0,0,0", "", "", "mine")
+        val words = List(100) { "word$it" }.joinToString(" ")
+        outbox("1\t$words\n")
+        val messages = store.takeReplies("bob")
+        assertTrue(messages.size > 1) { "one message: $messages" }
+        assertTrue(messages.all { it.length <= ReportStore.MAX_MESSAGE }) { "too long: $messages" }
+        assertEquals("Reply to report 1: $words", messages.joinToString(" "))
+        assertEquals(listOf("1\t$words"), lines(ReportStore.DELIVERED).drop(1))
+        assertEquals(emptyList<String>(), store.takeReplies("bob"))
+    }
+
+    @Test
+    fun `a word longer than a message is cut, not lost`() {
+        val word = "x".repeat(ReportStore.MAX_MESSAGE * 2 + 5)
+        val pieces = ReportStore.split(word)
+        assertEquals(listOf(200, 200, 5), pieces.map { it.length })
+        assertEquals(word, pieces.joinToString(""))
+    }
+
+    @Test
+    fun `a UTF-16 outbox and a Windows-1252 outbox both read`() {
+        val text = "1\tcaf" + Char(0xE9) + "\n"
+        val le = byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + text.toByteArray(UTF_16LE)
+        val be = byteArrayOf(0xFE.toByte(), 0xFF.toByte()) + text.toByteArray(UTF_16BE)
+        val cp1252 = text.toByteArray(Charset.forName("windows-1252"))
+        for (bytes in listOf(le, be, cp1252)) assertEquals(text, ReportStore.decode(bytes))
+        val utf8Bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + text.toByteArray()
+        assertEquals(text, ReportStore.decode(utf8Bom))
+    }
+
+    @Test
+    fun `a reply is not recorded when the delivered file cannot be written`() {
+        val store = ReportStore(dir)
+        store.file("bob", "0,0,0", "", "", "mine")
+        outbox("1\tlater\n")
+        // A directory where the delivered file should be: the write fails, so nothing is shown.
+        Files.createDirectory(dir.resolve(ReportStore.DELIVERED))
+        assertEquals(emptyList<String>(), store.takeReplies("bob"))
+        Files.delete(dir.resolve(ReportStore.DELIVERED))
+        assertEquals(listOf("Reply to report 1: later"), store.takeReplies("bob"))
     }
 
     private fun outbox(text: String) {

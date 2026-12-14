@@ -4,6 +4,11 @@ import com.github.michaelbull.logging.InlineLogger
 import java.io.IOException
 import java.io.UncheckedIOException
 import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
+import java.nio.charset.StandardCharsets.UTF_16BE
+import java.nio.charset.StandardCharsets.UTF_16LE
 import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.Files
 import java.nio.file.Path
@@ -18,9 +23,11 @@ import java.time.temporal.ChronoUnit
  * - `inbox.tsv`: one row per report, written here: id, utc time, player, tile, quests, skills,
  *   text. Keep it whole (never truncate or rotate it): it maps each report id to its player.
  * - `outbox.tsv`: replies, written by whoever answers (never by the server): id, reply text. A
- *   reply goes to the player who filed report `id`; replies to unknown ids are skipped. Each line
- *   must be written whole, ending in a newline; a last line with no newline yet is left for the
- *   next read. A UTF-8 byte order mark is ignored. Tabs inside a reply read as spaces.
+ *   reply goes to the player who filed report `id`; replies to unknown ids are skipped, and a row
+ *   whose id is not a number is logged once. Each line must be written whole, ending in a
+ *   newline; a last line with no newline yet is left for the next read. UTF-8 is expected; a
+ *   UTF-16 file (with its byte order mark) and Windows-1252 text are read too. Tabs and other
+ *   control characters inside a reply read as spaces. A long reply shows as several messages.
  * - `delivered.tsv`: the replies already shown (id, reply text), so each shows once; the same
  *   text sent twice to one id shows once.
  *
@@ -31,6 +38,7 @@ import java.time.temporal.ChronoUnit
 class ReportStore(private val dir: Path) {
     private val logger = InlineLogger()
     private var lastId = -1
+    private val loggedBadRows = HashSet<String>()
 
     /**
      * Appends a report and returns its id, or null when [text] is blank once sanitized or the file
@@ -49,13 +57,16 @@ class ReportStore(private val dir: Path) {
         return guarded("file a report", null) {
             val id = nextId()
             val time = now.truncatedTo(ChronoUnit.SECONDS).toString()
-            append(INBOX, INBOX_HEADER, listOf("$id", time, player, tile, quests, skills, clean))
+            val row = listOf("$id", time, player, tile, quests, skills, clean)
+            append(INBOX, INBOX_HEADER, listOf(row))
             id
         }
     }
 
     /**
-     * The replies for [player] not shown before, oldest first, each then recorded as delivered.
+     * The game messages for [player]'s replies not shown before, oldest first; a reply longer than
+     * [MAX_MESSAGE] is split at spaces into several. The replies are recorded as delivered in one
+     * write, and only if that write works, so a reply is never recorded without being returned.
      * Replies to other players' reports are left alone.
      */
     fun takeReplies(player: String): List<String> =
@@ -68,17 +79,22 @@ class ReportStore(private val dir: Path) {
                 completeRows(dir.resolve(DELIVERED)).mapTo(HashSet()) {
                     key(it[0], it.getOrElse(1) { "" })
                 }
-            val out = ArrayList<String>()
+            val fresh = ArrayList<List<String>>()
             for (row in outbox) {
                 if (row.size < 2) continue
                 val id = row[0].trim()
+                if (id.toIntOrNull() == null) {
+                    if (loggedBadRows.add(id)) logger.warn { "Report booth: outbox id '$id'?" }
+                    continue
+                }
                 val reply = oneLine(row.drop(1).joinToString(" "))
                 if (id !in ids || reply.isEmpty() || key(id, reply) in delivered) continue
-                append(DELIVERED, DELIVERED_HEADER, listOf(id, reply))
                 delivered += key(id, reply)
-                out += "Reply to report $id: $reply"
+                fresh += listOf(id, reply)
             }
-            out
+            if (fresh.isEmpty()) return@guarded emptyList()
+            append(DELIVERED, DELIVERED_HEADER, fresh)
+            fresh.flatMap { (id, reply) -> split("Reply to report $id: $reply") }
         }
 
     private inline fun <T> guarded(what: String, fallback: T, block: () -> T): T =
@@ -88,6 +104,10 @@ class ReportStore(private val dir: Path) {
             logger.error(e) { "Report booth: could not $what in $dir." }
             fallback
         } catch (e: UncheckedIOException) {
+            logger.error(e) { "Report booth: could not $what in $dir." }
+            fallback
+        } catch (e: RuntimeException) {
+            // Anything else (a file changed under us): logins and booth use must still go on.
             logger.error(e) { "Report booth: could not $what in $dir." }
             fallback
         }
@@ -107,36 +127,40 @@ class ReportStore(private val dir: Path) {
         return ++lastId
     }
 
-    /** Appends one row; a header first if the file is empty, a newline first if it lacks one. */
-    private fun append(name: String, header: String, fields: List<String>) {
+    /**
+     * Appends [rows] in one write; a header first if the file is empty, a newline first if it
+     * lacks one.
+     */
+    private fun append(name: String, header: String, rows: List<List<String>>) {
         Files.createDirectories(dir)
         val path = dir.resolve(name)
-        val line = fields.joinToString("\t") + "\n"
+        val lines = rows.joinToString("") { it.joinToString("\t") + "\n" }
         val size = if (Files.exists(path)) Files.size(path) else 0L
         val text =
             when {
-                size == 0L -> header + "\n" + line
-                endsInNewline(path) -> line
-                else -> "\n" + line
+                size == 0L -> header + "\n" + lines
+                endsInNewline(path) -> lines
+                else -> "\n" + lines
             }
         Files.writeString(path, text, UTF_8, CREATE, APPEND)
     }
 
     private fun endsInNewline(path: Path): Boolean =
         Files.newByteChannel(path).use { channel ->
+            val size = channel.size()
+            if (size == 0L) return@use true
             val last = ByteBuffer.allocate(1)
-            channel.position(channel.size() - 1).read(last)
+            channel.position(size - 1).read(last)
             last.get(0) == '\n'.code.toByte()
         }
 
     /**
      * The data rows of [path]: no header or `#` lines, and no unfinished last line. Lines end at
-     * `\n` only (a stray `\r` inside a reply stays in its row); bytes that are not UTF-8 read as
-     * U+FFFD instead of failing the whole file.
+     * `\n` only (a stray `\r` inside a reply stays in its row).
      */
     private fun completeRows(path: Path): List<List<String>> {
         if (!Files.exists(path)) return emptyList()
-        val text = String(Files.readAllBytes(path), UTF_8).removePrefix(BOM)
+        val text = decode(Files.readAllBytes(path))
         val complete = text.substring(0, text.lastIndexOf('\n') + 1)
         return complete
             .split('\n')
@@ -153,8 +177,22 @@ class ReportStore(private val dir: Path) {
         const val DELIVERED = "delivered.tsv"
         const val INBOX_HEADER = "# id\tutc\tplayer\ttile\tquests\tskills\ttext"
         const val DELIVERED_HEADER = "# id\treply"
-        /** A UTF-8 byte order mark, as Windows tools may write at the start of a file. */
-        private val BOM = Char(0xFEFF).toString()
+
+        /** The client's string input holds 80 characters a box. */
+        const val MAX_BOX = 80
+        /** A report takes up to three boxes. */
+        const val MAX_BOXES = 3
+        /** The longest report text: three full boxes and the spaces joining them. */
+        const val MAX_TEXT = MAX_BOX * MAX_BOXES + MAX_BOXES - 1
+        /**
+         * The longest game message sent: the message packet holds at most 255 bytes and drops a
+         * longer one, so replies are split well under that.
+         */
+        const val MAX_MESSAGE = 200
+
+        /** The highest id counted; larger ones are typos. */
+        private const val MAX_ID = 999_999
+        private val WINDOWS_1252: Charset = Charset.forName("windows-1252")
 
         /**
          * One line of plain text: tabs, newlines and other control characters become spaces,
@@ -170,14 +208,47 @@ class ReportStore(private val dir: Path) {
                 .replace(Regex(" {2,}"), " ")
                 .trim()
 
-        /** The highest id counted; larger ones are typos. */
-        private const val MAX_ID = 999_999
+        /**
+         * [text] in pieces of at most [MAX_MESSAGE] characters, broken at the last space before
+         * the limit (or mid-word when a word is longer).
+         */
+        fun split(text: String): List<String> {
+            val out = ArrayList<String>()
+            var rest = text
+            while (rest.length > MAX_MESSAGE) {
+                val space = rest.lastIndexOf(' ', MAX_MESSAGE)
+                val cut = if (space > 0) space else MAX_MESSAGE
+                out += rest.substring(0, cut)
+                rest = rest.substring(cut).trimStart()
+            }
+            if (rest.isNotEmpty()) out += rest
+            return out
+        }
 
-        /** The client's string input holds 80 characters a box. */
-        const val MAX_BOX = 80
-        /** A report takes up to three boxes. */
-        const val MAX_BOXES = 3
-        /** The longest report text: three full boxes and the spaces joining them. */
-        const val MAX_TEXT = MAX_BOX * MAX_BOXES + MAX_BOXES - 1
+        /**
+         * The text of a file: UTF-16 when it starts with a UTF-16 byte order mark, else UTF-8 (a
+         * UTF-8 byte order mark dropped), else Windows-1252 when the bytes are not valid UTF-8.
+         */
+        fun decode(bytes: ByteArray): String {
+            fun at(i: Int) = if (i < bytes.size) bytes[i].toInt() and 0xFF else -1
+            return when {
+                at(0) == 0xFF && at(1) == 0xFE -> String(bytes, 2, bytes.size - 2, UTF_16LE)
+                at(0) == 0xFE && at(1) == 0xFF -> String(bytes, 2, bytes.size - 2, UTF_16BE)
+                at(0) == 0xEF && at(1) == 0xBB && at(2) == 0xBF ->
+                    strictUtf8(bytes.copyOfRange(3, bytes.size))
+                else -> strictUtf8(bytes)
+            }
+        }
+
+        private fun strictUtf8(bytes: ByteArray): String =
+            try {
+                UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString()
+            } catch (_: CharacterCodingException) {
+                String(bytes, WINDOWS_1252)
+            }
     }
 }

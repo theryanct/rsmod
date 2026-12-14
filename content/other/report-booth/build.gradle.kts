@@ -9,5 +9,6 @@ dependencies {
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.net)
+    integrationImplementation(projects.engine.events)
     integrationImplementation(libs.rsprot.api)
 }
