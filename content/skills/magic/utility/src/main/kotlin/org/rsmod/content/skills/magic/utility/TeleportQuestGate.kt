@@ -10,8 +10,8 @@ import org.rsmod.game.type.obj.ObjType
 /**
  * Teleport spells a quest unlocks (Wiki quest rewards; Ryan 12-08: quest unlocks stay locked, no
  * early access). Each is refused until its quest's varp reaches the quest's complete state, read
- * from the quest varp as [DreamMentorSpellGate] does. Kourend Castle Teleport (Client of Kourend)
- * isn't here: no spell obj for it in the cache symbols yet.
+ * from the quest varp as [DreamMentorSpellGate] does. Kourend Castle Teleport (Wiki: "Completion of
+ * Client of Kourend is required to cast the spell.") reads the quest's varbit `veos_progress`.
  */
 public object TeleportQuestGate {
     internal class Gate(val quest: String, val progress: (Player) -> Int, val complete: Int)
@@ -24,6 +24,9 @@ public object TeleportQuestGate {
             MagicUtilitySpells.trollheim_teleport.id to Gate("Eadgar's Ruse", { it.vars[TeleportQuestVarps.eadgars_ruse] }, 110),
             MagicUtilitySpells.ardougne_teleport.id to Gate("Plague City", { it.vars[TeleportQuestVarps.plague_city] }, 30),
             MagicUtilitySpells.watchtower_teleport.id to Gate("Watchtower", { it.vars[TeleportQuestVarps.watchtower] }, 14),
+            // Client of Kourend's complete state (ClientOfKourend.COMPLETE, the cache db end state 7).
+            MagicUtilitySpells.kourend_castle_teleport.id to
+                Gate("Client of Kourend", { it.vars[TeleportQuestVarBits.client_of_kourend] }, CLIENT_OF_KOUREND_COMPLETE),
             // Wiki: the standard-book Ape Atoll Teleport is Recipe for Disaster's (Freeing King
             // Awowogei), not Monkey Madness I's. RFD isn't built: locked until it is.
             // TODO(RFD): unlocks once the RFD Awowogei subquest is built and sets hundred_ilm_quest.
@@ -34,6 +37,9 @@ public object TeleportQuestGate {
 
     /** "Saved Awowogei" (cache proc telenexus_passed_reqs). TODO(RFD): nothing sets it yet. */
     public const val RFD_AWOWOGEI_COMPLETE: Int = 50
+
+    /** `veos_progress` at Client of Kourend's completion (content/quests ClientOfKourend.COMPLETE). */
+    public const val CLIENT_OF_KOUREND_COMPLETE: Int = 7
 
     /** True (and says why) when [spellObj] needs a quest the player hasn't completed. */
     public fun ProtectedAccess.teleportQuestLocked(spellObj: ObjType): Boolean {
@@ -46,6 +52,7 @@ public object TeleportQuestGate {
 
 public object TeleportQuestVarBits : VarBitReferences() {
     public val rfd_awowogei = find("hundred_ilm_quest")
+    public val client_of_kourend = find("veos_progress")
 }
 
 public object TeleportQuestVarps : VarpReferences() {

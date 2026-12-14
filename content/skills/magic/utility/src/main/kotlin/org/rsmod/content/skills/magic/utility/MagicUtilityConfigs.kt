@@ -39,6 +39,8 @@ internal object MagicUtilitySpells : ObjReferences() {
     val camelot_teleport = find("45_camelot_teleport")
     val ardougne_teleport = find("51_ardougne_teleport")
     val watchtower_teleport = find("58_watchtower_teleport")
+    /** Kourend Castle Teleport: the cache symbol is mislabelled (api BaseObjs spell_kourendcastle_teleport). */
+    val kourend_castle_teleport = find("cert_deadman_level99_lamp")
     val paddewwa_teleport = find("54_paddewwa_teleport")
     val ghorrock_teleport = find("96_ghorrock_teleport")
     val trollheim_teleport = find("61_trollheim_teleport")
