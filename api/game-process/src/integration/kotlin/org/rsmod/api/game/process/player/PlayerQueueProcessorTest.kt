@@ -42,6 +42,30 @@ class PlayerQueueProcessorTest {
             assertTrue(player.isDelayed)
         }
 
+    /**
+     * The last hit kills while another (long) queue is still pending: the death queue it adds waits
+     * for the next tick, as when the last hit is the only entry left (the test above). On main the
+     * loop's second pass counted the death queue down in the same tick whenever more than one entry
+     * remained.
+     */
+    @Test
+    fun GameTestState.`no death queue speed-up if last hit kills player beside a pending queue`() =
+        runGameTest(PlayerHitScript::class, PlayerDeathScript::class) {
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            player.placeAt(npc.coords.translateZ(1))
+            player.setCurrentLevel(stats.hitpoints, 7)
+
+            player.queue(queues.generic_queue10, 100)
+            player.queueHit(npc, delay = 1, HitType.Typeless, damage = 7)
+
+            advance(ticks = 1)
+            check(player.hitpoints == 0)
+            assertFalse(player.isDelayed)
+
+            advance(ticks = 1)
+            assertTrue(player.isDelayed)
+        }
+
     @Test
     fun GameTestState.`trigger death queue speed-up if first hit kills player`() =
         runGameTest(PlayerHitScript::class, PlayerDeathScript::class) {
