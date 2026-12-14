@@ -6,15 +6,28 @@ import org.rsmod.api.player.stat.statAdd
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.type.refs.timer.TimerReferences
+import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.stat.StatType
+import org.rsmod.game.type.varbit.VarBitType
 
 /**
  * Divine potions (OSRS Wiki): for 5 minutes a boosted stat doesn't drain below the potion's
  * boost, then every stat the potion boosted drops back to its base level. The hold undoes the
- * one-point boost decay each tick ([PotionTimers.divine]); other drains still lower the stat. The
- * state is server-side (the cache's `divine*_potion_time` client timers aren't written).
+ * one-point boost decay each tick ([PotionTimers.divine]); other drains still lower the stat.
+ *
+ * Client timer: each potion has its own cache varbit (`divineattack_potion_time` ...
+ * `divinebattlemage_potion_time`, [DivineVarBits]), counted in ticks. Source (Joshua-F/osrs-dumps):
+ * `[proc,buff_bar_get_value]` returns the varbit's value as is for the divine buff structs
+ * (struct_3094..3101), whose `param_1277` is 4, and `[proc,buff_bar_time_to_cycles]` turns type 4
+ * into value * 30 client cycles, one tick each (stamina's struct_3086 and antifire's struct_3102
+ * are the same type 4, which is why [Stamina.UNIT_TICKS] and [Antifire.UNIT_TICKS] multiply by 10
+ * and 30). The varbits are 9 bits (dump.varbit), so 500 fits. The drink sets the potion's varbit
+ * to its ticks; it counts down one a tick with the hold and reaches 0 as the hold ends. The super
+ * combat, bastion and battlemage potions set only their own varbit: the buff bar hides the
+ * attack / strength / defence / ranging / magic ones while those are on.
  */
 internal object Divine {
     const val HITPOINTS_COST = 10
@@ -22,6 +35,12 @@ internal object Divine {
     private class Hold(val level: Int, var ticks: Int)
 
     private val holds = HashMap<Int, HashMap<StatType, Hold>>()
+
+    /** Sets the client timer varbit named [timer] to [ticks] (see the KDoc). */
+    fun start(player: Player, timer: String, ticks: Int) {
+        VarPlayerIntMapSetter.set(player, DivineVarBits.byName.getValue(timer), ticks)
+        player.softTimer(PotionTimers.divine, 1)
+    }
 
     fun hold(player: Player, stat: StatType, constant: Int, percent: Int, ticks: Int) {
         val base = player.statBase(stat)
@@ -31,10 +50,11 @@ internal object Divine {
     }
 
     fun tick(player: Player) {
+        val timing = countDownTimers(player)
         val uid = player.uid.packed
         val held = holds[uid]
         if (held == null) {
-            player.clearSoftTimer(PotionTimers.divine)
+            if (!timing) player.clearSoftTimer(PotionTimers.divine)
             return
         }
         val iterator = held.entries.iterator()
@@ -52,41 +72,100 @@ internal object Divine {
         }
         if (held.isEmpty()) {
             holds.remove(uid)
-            player.clearSoftTimer(PotionTimers.divine)
+            if (!timing) player.clearSoftTimer(PotionTimers.divine)
+        }
+    }
+
+    /** One tick off every running divine timer varbit; true while any is still above 0. */
+    private fun countDownTimers(player: Player): Boolean {
+        var running = false
+        for (varbit in DivineVarBits.all) {
+            val left = player.vars[varbit]
+            if (left <= 0) continue
+            VarPlayerIntMapSetter.set(player, varbit, left - 1)
+            if (left - 1 > 0) running = true
+        }
+        return running
+    }
+
+    /**
+     * At login: the holds live in memory only, so a saved timer varbit would show a timer for an
+     * effect that is gone. Clear them. // Authored (not Wiki): logout behaviour is unsourced.
+     */
+    fun clearTimers(player: Player) {
+        for (varbit in DivineVarBits.all) {
+            if (player.vars[varbit] != 0) VarPlayerIntMapSetter.set(player, varbit, 0)
         }
     }
 }
 
 /**
  * Prayer regeneration potion (OSRS Wiki): one Prayer point every 12 ticks for 8 minutes, 66 points
- * in all, up to the base level. Server-side count. Another dose starts the count again. // Authored (not Wiki).
+ * in all, up to the base level. Another dose starts the count again. // Authored (not Wiki).
+ *
+ * The count left is the cache varbit `prayer_regeneration_potion_timer` ([PrayerRegenVarBits]), in
+ * 12-tick units: Joshua-F/osrs-dumps `[proc,buff_bar_get_value]` shows struct_1014 (Prayer
+ * Regeneration) as `buff_bar_timecalc_iteration(.., %prayer_regeneration_potion_timer, 12)`, i.e.
+ * the varbit * 12, and its `param_1277` 4 means ticks (see [Divine]). 8 bits, so 66 fits. One
+ * unit is one restore, so the drink sets it to the Wiki's 66 and each restore takes one off.
  */
 internal object PrayerRegen {
-    private val left = HashMap<Int, Int>()
-
     fun drink(player: Player, restores: Int, interval: Int) {
-        left[player.uid.packed] = restores
+        VarPlayerIntMapSetter.set(player, PrayerRegenVarBits.timer, restores)
         player.softTimer(PotionTimers.prayer_regen, interval)
     }
 
     fun tick(player: Player) {
-        val uid = player.uid.packed
-        val remaining = left[uid] ?: 0
+        val remaining = player.vars[PrayerRegenVarBits.timer]
         if (remaining <= 0) {
-            left.remove(uid)
             player.clearSoftTimer(PotionTimers.prayer_regen)
             return
         }
         if (player.stat(stats.prayer) < player.statBase(stats.prayer)) {
             player.statHeal(stats.prayer, 1, 0)
         }
-        if (remaining == 1) {
-            left.remove(uid)
-            player.clearSoftTimer(PotionTimers.prayer_regen)
-        } else {
-            left[uid] = remaining - 1
+        VarPlayerIntMapSetter.set(player, PrayerRegenVarBits.timer, remaining - 1)
+        if (remaining == 1) player.clearSoftTimer(PotionTimers.prayer_regen)
+    }
+
+    /** At login, as [Divine.clearTimers]: the timer isn't running. // Authored (not Wiki). */
+    fun clearTimer(player: Player) {
+        if (player.vars[PrayerRegenVarBits.timer] != 0) {
+            VarPlayerIntMapSetter.set(player, PrayerRegenVarBits.timer, 0)
         }
     }
+}
+
+internal object DivineVarBits : VarBitReferences() {
+    val attack = find("divineattack_potion_time")
+    val strength = find("divinestrength_potion_time")
+    val defence = find("divinedefence_potion_time")
+    val range = find("divinerange_potion_time")
+    val magic = find("divinemagic_potion_time")
+    val combat = find("divinecombat_potion_time")
+    val bastion = find("divinebastion_potion_time")
+    val battlemage = find("divinebattlemage_potion_time")
+
+    val all: List<VarBitType> by lazy {
+        listOf(attack, strength, defence, range, magic, combat, bastion, battlemage)
+    }
+
+    val byName: Map<String, VarBitType> by lazy {
+        mapOf(
+            "divineattack_potion_time" to attack,
+            "divinestrength_potion_time" to strength,
+            "divinedefence_potion_time" to defence,
+            "divinerange_potion_time" to range,
+            "divinemagic_potion_time" to magic,
+            "divinecombat_potion_time" to combat,
+            "divinebastion_potion_time" to bastion,
+            "divinebattlemage_potion_time" to battlemage,
+        )
+    }
+}
+
+internal object PrayerRegenVarBits : VarBitReferences() {
+    val timer = find("prayer_regeneration_potion_timer")
 }
 
 internal object PotionTimers : TimerReferences() {
