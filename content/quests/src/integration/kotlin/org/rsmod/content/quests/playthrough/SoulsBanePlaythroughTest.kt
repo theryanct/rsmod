@@ -61,7 +61,11 @@ class SoulsBanePlaythroughTest {
                 expectJournal("Look inside the dark holes")
                 // Room 2, Fear: a dark hole, then five reapers.
                 locOp("soul_bane_fwall_void6", "Look-inside", near = HOLE, radius = 1, expectDialogue = true)
-                repeat(4) { npcKilled("soulbane_fear_reaper", at = REAPER, scripted = true) }
+                // Each kill counts when the reaper dies; the tally is checked after each so a closed chat is not re-killed.
+                for (tally in 1..4) {
+                    npcKilled("soulbane_fear_reaper", at = REAPER, scripted = true)
+                    expectVarbit("soulbane_fear_killedtally", tally)
+                }
                 expectState(SoulsBane.RAGE_DONE)
                 expectJournal("Kill 5 or 6 reapers to get a cutscene.")
                 npcKilled("soulbane_fear_reaper", at = REAPER, scripted = true)

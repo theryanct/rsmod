@@ -2508,6 +2508,8 @@ class PlaythroughRunner(
         val shown = deps.locInteractions.multiLoc(loc, type, player.vars)
         val shownType = if (shown != null) scope.locTypes[shown] else type
         val slot = opSlot(shownType.op.toList(), step.op)
+        // A step done again after an interruption: the loc may have changed form (a pushed wall is open).
+        if (slot !in 1..5 && lenientRedo) throw RedoUnavailable("loc ${shownType.internalName ?: shownType.id} has no '${step.op}' op")
         if (slot !in 1..5) {
             fail(
                 "loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no " +

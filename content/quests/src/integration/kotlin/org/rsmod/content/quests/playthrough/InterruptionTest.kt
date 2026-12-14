@@ -167,6 +167,7 @@ class InterruptionTest {
             if (nameHas !in test.name) continue
             PlaythroughMode.reset()
             PlaythroughMode.interrupt = true
+            PlaythroughMode.spare = mapOf("coins" to 60, "cheese" to 10)
             var trace = ""
             try {
                 invokePlaythroughTest(test)
@@ -182,7 +183,7 @@ class InterruptionTest {
     }
 
     @Test
-    fun GameTestState.diagRat2() = diag(RatcatchersPlaythroughTest::class, "part 3", "2[4-7]")
+    fun GameTestState.diagRat2() = diag(RatcatchersPlaythroughTest::class, "part 3", "2[3-7]")
 
     @Test
     fun GameTestState.diagRat5() = diag(RatcatchersPlaythroughTest::class, "part 5", "9|1[0-4]")
@@ -200,7 +201,7 @@ class InterruptionTest {
     fun GameTestState.diagSouls() = diag(SoulsBanePlaythroughTest::class, "souls", "2[0-9]|3[01]")
 
     @Test
-    fun GameTestState.diagTai() = diag(TaiBwoWannaiTrioPlaythroughTest::class, "tai bwo", "3[0-9]")
+    fun GameTestState.diagTai() = diag(TaiBwoWannaiTrioPlaythroughTest::class, "tai bwo", "3[5-9]|4[0-5]")
 
     @Test
     fun GameTestState.closedChatGroup4() =
