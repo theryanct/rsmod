@@ -532,8 +532,42 @@ def case_silent_progress_negated_wants():
     return "(0 progress," in out and "state 10:" not in out, out[-300:]
 
 
+TRANSPORTS = "content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/"
+TRANSPORT_HEAD = "# loc_id\toption\tox\toz\tolevel\tdx\tdz\tdlevel\n"
+AP_ROPE_KT = ("package x\nclass Rope {\n    val rope = find(\"demo_guide_rope\")\n"
+              "    fun startup() {\n        onApLoc1(rope) { climb() }\n    }\n}\n")
+
+
+def ap_shadow(plain="", gated=""):
+    """transport_ap_shadow.py (cwd-relative) on a repo where Demo.kt ap-binds demo_guide_rope (loc
+    40001) and the two transport files hold `plain` / `gated` rows."""
+    d = repo(code=AP_ROPE_KT, files={".data/symbols/loc.sym": "40001\tdemo_guide_rope\n40002\tdemo_bridge\n",
+                                     TRANSPORTS + "loc_transports.tsv": TRANSPORT_HEAD + plain,
+                                     TRANSPORTS + "loc_transports_gated.tsv": TRANSPORT_HEAD + gated})
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "transport_ap_shadow.py")], cwd=d, capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def case_ap_shadow_clean_passes():
+    rc, out = ap_shadow(plain="40002\tCross\t1\t1\t0\t2\t2\t0\n", gated="40002\tCross\t1\t1\t0\t2\t2\t0\n")
+    return rc == 0 and not out.strip(), out[-300:]
+
+
+def case_ap_shadow_gated_fails():
+    rc, out = ap_shadow(gated="40001\tClimb\t1\t1\t0\t2\t2\t0\n")
+    return rc == 1 and "demo_guide_rope (40001)" in out and "loc_transports_gated.tsv:2" in out, out[-300:]
+
+
+def case_ap_shadow_plain_fails():
+    rc, out = ap_shadow(plain="40001\tClimb\t1\t1\t0\t2\t2\t0\n")
+    return rc == 1 and "loc_transports.tsv:2" in out, out[-300:]
+
+
 CASES = [
     ("silent_progress_npcs: a negated wants (!isQuestComplete) is read, state 10 is not a silent window", case_silent_progress_negated_wants),
+    ("transport_ap_shadow: pass: the ap-bound loc has no transport row", case_ap_shadow_clean_passes),
+    ("transport_ap_shadow: fail: a loc_transports_gated.tsv row shadows an onApLoc", case_ap_shadow_gated_fails),
+    ("transport_ap_shadow: fail: a loc_transports.tsv row shadows an onApLoc", case_ap_shadow_plain_fails),
     ("ground spawn: bridge tiles parsed from terrain (level 1 bit 2, truncation safe)", case_ground_bridges_parse),
     ("strip_code: comments and literals blanked, length and code kept", case_strip_code_blanks),
     ("fail: rule 6 'Dialogue N' mixed with real options", case_variant_fails),

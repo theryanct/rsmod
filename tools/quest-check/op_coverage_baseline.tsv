@@ -678,7 +678,6 @@ loc	2109	op1	Open	13623	null
 loc	2110	op1	Open	13623	null
 loc	21142	op1	Jump	10559	Snow jump
 loc	21143	op1	Jump	10559	Snow jump
-loc	21176	op2	Iceberg	10810	Boat
 loc	21176	op3	Weiss	10810	Boat
 loc	21394	op1	Ring-bell	9531	Bell
 loc	2146	op1	Search	12437	null
@@ -1309,7 +1308,6 @@ loc	29682	op1	Enter	6198	Carved redwood
 loc	29683	op1	Enter	6198	null
 loc	29684	op1	Enter	6198	null
 loc	29705	op1	Peek	13972	Crack
-loc	29712	op1	Teleport	8253	Return Orb
 loc	29712	op2	Ponder	8253	Return Orb
 loc	29718	op1	Read	6455	Noticeboard
 loc	29771	op1	Take	5423	Old tools
@@ -1559,7 +1557,6 @@ loc	32553	op1	Jump-off	14386	Roof
 loc	32554	op1	Climb-up	14642	Roof
 loc	32555	op1	Climb-down	14642	Roof
 loc	32559	op1	Search	14387	Bed
-loc	32601	op1	Travel	14647	Row boat
 loc	3263	op1	Cross	14389	Swamp
 loc	3263	op1	Cross	14390	Swamp
 loc	3263	op1	Cross	14645	Swamp
@@ -2027,7 +2024,6 @@ loc	39161	op1	Search	14389	Corpse cart
 loc	39161	op1	Search	14644	Corpse cart
 loc	3927	op1	Climb	9366	Protruding rocks
 loc	39312	op1	Enter	14388	Castle Gates
-loc	3944	op1	Enter	9524	Huge Gate
 loc	3945	op1	Enter	9524	Huge Gate
 loc	39515	op1	Inspect	14899	Barrel
 loc	39521	op1	Board	14643	Boat

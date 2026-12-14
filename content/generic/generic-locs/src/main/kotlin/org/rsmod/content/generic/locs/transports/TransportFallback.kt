@@ -4,6 +4,8 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.GameplayLog
@@ -11,12 +13,15 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.stat.StatTypeList
+import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -25,8 +30,22 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Loc transports from data: caves, tunnels, ladders, stairs, gangplanks, rocks, crevices... whose
  * clicked op nothing handles move the player to the destination the RuneLite Shortest Path
  * plugin records for that loc and op (resources `loc_transports.tsv`, built by
- * tools/travel/transports_to_tsv.py; quest / item / varbit gated rows are left out, skill levels
- * are checked). Of several rows for one loc the one whose origin is nearest the player wins.
+ * tools/travel/transports_to_tsv.py; skill levels are checked). Of several rows for one loc the
+ * one whose origin is nearest the player wins.
+ *
+ * Gated rows (`loc_transports_gated.tsv`, same tool): each row's gates must all hold (a finished
+ * quest or a quest stage through [TransportQuests], a non-quest varbit / varp, an item held in the
+ * inventory or worn; Shortest Path's HeldItems) and its fare (coins, OSRS Wiki fares) is taken
+ * from the inventory on use, after the skill check and before the move (unsourced: the order is
+ * ours). The data lists alternative requirements for one move as separate rows (same origin): any
+ * passing row will do, a free one before one with a fare (unsourced: our tie-break). Quest gates
+ * follow the player's QuestGates toggle, as equip gates do. A refused use shows nothing: no Wiki
+ * refusal line is sourced for these rows (checked 2026-12-13, ~/code/wiki-cache: Magic axe hut,
+ * Door (Magic axe hut), Huge Gate, Arandar, Andras, Slepe, Swamp Boaty, Return Orb, Larry, Boat
+ * (Larry); unsourced: the silent refusal is our choice; a sourced line belongs in the row's script).
+ *
+ * A multiloc's rows are keyed by the child that shows the op (the tool expands Shortest Path's base
+ * id), so the child the player sees is looked up when the placed type has no row.
  *
  * "Open"/"Close" stay with the door and container fallbacks (they swap the loc instead). Runs as a
  * guarded [OpInterceptors.LocOp] like the door fallback, before the ladder fallback's guesswork
@@ -40,6 +59,8 @@ constructor(
     private val locInteractions: LocInteractions,
     private val diaries: AchievementDiaries,
     private val objTypes: ObjTypeList,
+    private val varBitTypes: VarBitTypeList,
+    private val varpTypes: VarpTypeList,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -91,21 +112,32 @@ constructor(
         }
 
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean {
-            val type = locTypes[loc]
             if (rowFor(player, loc, op, near = true) == null) return false
+            val type = locTypes[loc]
             return locInteractions.opTrigger(player, loc, op, type) == null &&
                 locInteractions.apTrigger(player, loc, op, type) == null
         }
 
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
             val type = locTypes[loc]
-            val (label, row) = rowFor(player, loc, op, near = false) ?: return
+            val (label, rows) = rowsFor(player, loc, op) ?: return
+            val row = rows.sortedBy { it.fare != null }.firstOrNull { passes(player, it) }
+            if (row == null) {
+                // Refused (see the class doc: no sourced refusal line, so nothing is shown).
+                logger.info { "TRANSPORT refused ${type.internalName ?: type.id} '$label' ${loc.coords}: gates unmet" }
+                return
+            }
             for ((level, skill) in row.skills) {
                 val stat = statTypes.types.values.firstOrNull { it.displayName.equals(skill, ignoreCase = true) }
                 if (stat != null && stat(stat) < level) {
                     mes("You need a ${stat.displayName} level of $level to do that.")
                     return
                 }
+            }
+            val fare = row.fare
+            if (fare != null) {
+                val coins = objTypes[fare.obj] ?: return
+                if (invDel(player.inv, coins, fare.count).failure) return
             }
             logger.info { "TRANSPORT ${type.internalName ?: type.id} '$label' ${loc.coords}: ${player.coords} -> ${row.dest}" }
             GameplayLog.transport(player) { "data loc=${type.id} '$label' at=${loc.coords} ${player.coords} -> ${row.dest}" }
@@ -137,10 +169,64 @@ constructor(
             }
         }
     }
+
+    /**
+     * The candidate rows for this click, looked up as [rowFor] does (label from the shown type, rows
+     * keyed on the shown or the placed type); several when the data lists alternative requirements.
+     */
+    private fun rowsFor(
+        player: Player,
+        loc: BoundLocInfo,
+        op: InteractionOp,
+    ): Pair<String, List<LocTransport>>? {
+        val base = locTypes[loc]
+        val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
+        val label = shown.op.getOrNull(op.slot - 1) ?: return null
+        for (id in listOf(shown.id, base.id).distinct()) {
+            val rows = LocTransports.candidates(id, label, loc.coords, player.coords)
+            if (rows.isNotEmpty()) return label to rows
+        }
+        return null
+    }
+
+    /** Whether every gate of [row] holds for [player] and its fare is in the inventory. */
+    private fun passes(player: Player, row: LocTransport): Boolean {
+        val questGates = player.isFeatureOn(Feature.QuestGates)
+        for (gate in row.gates) {
+            if (gate.questDerived && !questGates) continue
+            val ok =
+                when (gate) {
+                    is TransportGate.QuestDone ->
+                        TransportQuests[gate.name]?.let { it.state(player) >= it.complete } == true
+                    is TransportGate.QuestStage ->
+                        TransportQuests[gate.name]?.let { gate.cmp.test(it.state(player), gate.value) } == true
+                    is TransportGate.VarBit ->
+                        varBitTypes[gate.id]?.let { gate.cmp.test(player.vars[it], gate.value) } == true
+                    is TransportGate.Varp ->
+                        varpTypes[gate.id]?.let { gate.cmp.test(player.vars[it], gate.value) } == true
+                    is TransportGate.Held -> held(player.inv, gate.ids) + held(player.worn, gate.ids) >= gate.count
+                    TransportGate.Never -> false
+                }
+            if (!ok) return false
+        }
+        val fare = row.fare ?: return true
+        return held(player.inv, setOf(fare.obj)) >= fare.count
+    }
+
+    private fun held(inv: Inventory, ids: Set<Int>): Int = inv.objs.sumOf { if (it != null && it.id in ids) it.count else 0 }
 }
 
-/** One loc transport row: stand near [origin], arrive at [dest]. */
-internal class LocTransport(val origin: CoordGrid, val dest: CoordGrid, val skills: List<Pair<Int, String>>)
+/**
+ * One loc transport row: stand near [origin], arrive at [dest]. [gates] and [fare] come from
+ * `loc_transports_gated.tsv` (none for the other files).
+ */
+internal class LocTransport(
+    val origin: CoordGrid,
+    val dest: CoordGrid,
+    val skills: List<Pair<Int, String>>,
+    val gates: List<TransportGate> = emptyList(),
+    val fare: TransportFare? = null,
+)
 
 /** `loc_transports.tsv`, keyed by loc id and lower-case op label. */
 internal object LocTransports {
@@ -182,17 +268,27 @@ internal object LocTransports {
     }
 
     /** The row near the loc at [at] whose origin is closest to the player. */
-    fun best(id: Int, label: String?, at: CoordGrid, player: CoordGrid): LocTransport? {
-        if (!usable(label)) return null
-        val list = rows[key(id, label!!)] ?: return null
-        return list
-            .filter { it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS }
-            .minByOrNull { it.origin.chebyshevDistance(player) }
+    fun best(id: Int, label: String?, at: CoordGrid, player: CoordGrid): LocTransport? =
+        candidates(id, label, at, player).firstOrNull()
+
+    /**
+     * The rows near the loc at [at] whose origin is closest to the player, in file order: several
+     * when the data lists alternative requirements for one move.
+     */
+    fun candidates(id: Int, label: String?, at: CoordGrid, player: CoordGrid): List<LocTransport> {
+        if (!usable(label)) return emptyList()
+        val list =
+            rows[key(id, label!!)]?.filter {
+                it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS
+            } ?: return emptyList()
+        val closest = list.minOfOrNull { it.origin.chebyshevDistance(player) } ?: return emptyList()
+        return list.filter { it.origin.chebyshevDistance(player) == closest }
     }
 
     private fun load(): Map<String, List<LocTransport>> {
         val out = HashMap<String, MutableList<LocTransport>>()
-        // The generated file, then the hand-kept one (routes Shortest Path does not record).
+        // The generated file, the hand-kept one (routes Shortest Path does not record), then the
+        // generated gated rows.
         for (file in FILES) {
             val stream = LocTransports::class.java.getResourceAsStream(file) ?: continue
             stream.bufferedReader().useLines { lines ->
@@ -210,15 +306,20 @@ internal object LocTransports {
                             val parts = req.trim().split(' ')
                             parts.getOrNull(0)?.toIntOrNull()?.let { it to parts.drop(1).joinToString(" ") }
                         }
-                    out.getOrPut(key(id, p[1])) { ArrayList() } += LocTransport(origin, dest, skills)
+                    val gates = p.getOrNull(11).orEmpty().split(';').filter { it.isNotBlank() }.map { TransportGate.parse(it.trim()) }
+                    val fareText = p.getOrNull(12).orEmpty().trim()
+                    val fare = TransportFare.parse(fareText)
+                    // An unreadable fare blocks the row rather than letting it run free.
+                    val blocked = if (fareText.isNotEmpty() && fare == null) listOf(TransportGate.Never) else emptyList()
+                    out.getOrPut(key(id, p[1])) { ArrayList() } += LocTransport(origin, dest, skills, gates + blocked, fare)
                 }
             }
         }
         return out
     }
 
-    /** Resources read by [load]: the generated rows, then the hand-kept ones. */
-    val FILES: List<String> = listOf("loc_transports.tsv", "loc_transports_hand.tsv")
+    /** Resources read by [load]: the generated rows, the hand-kept ones, then the gated ones. */
+    val FILES: List<String> = listOf("loc_transports.tsv", "loc_transports_hand.tsv", "loc_transports_gated.tsv")
 }
 
 /** The Mining Guild's entry level (its door and ladders in loc_transports.tsv). */
