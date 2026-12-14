@@ -77,6 +77,47 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * Authored (not Wiki: it gives no numbers): the bomb's share and fuse, how many pools and where,
  * how long the rapid fire runs and the spawn's walk limit.
  */
+internal enum class Phase {
+    None,
+    Zombie,
+    Acid,
+}
+
+internal class Fight {
+    var attacks = 0
+    /** The next special: 0 the zombified spawn, 1 the acid. */
+    var next = 0
+    var phase = Phase.None
+    var spawn: Npc? = null
+    val acid = HashSet<CoordGrid>()
+}
+
+/**
+ * The running fights, and a read/arm hook for tests and diagnostics (like VetionFight.rises): which
+ * phase a Vorkath is in, his zombified spawn, his acid tiles, and a way to make his next attack
+ * the chosen special instead of waiting for six standard attacks.
+ */
+public object VorkathFight {
+    internal val fights = IdentityHashMap<Npc, Fight>()
+
+    /** "none", "zombie" or "acid" (or "asleep" for a Vorkath not in a fight). */
+    public fun phase(boss: Npc): String = fights[boss]?.phase?.name?.lowercase() ?: "asleep"
+
+    public fun spawn(boss: Npc): Npc? = fights[boss]?.spawn
+
+    public fun acidTiles(boss: Npc): Set<CoordGrid> = fights[boss]?.acid?.toSet() ?: emptySet()
+
+    /** Makes his next ready attack the zombified spawn ([acid] false) or the acid phase. */
+    public fun arm(boss: Npc, acid: Boolean) {
+        val fight = fights[boss] ?: return
+        fight.attacks = ATTACKS_PER_SPECIAL
+        fight.next = if (acid) 1 else 0
+    }
+
+    /** Wiki: a special after every six standard attacks. */
+    internal const val ATTACKS_PER_SPECIAL: Int = 6
+}
+
 public class VorkathScript
 @Inject
 constructor(
@@ -93,24 +134,11 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val clock: MapClock,
 ) : PluginScript() {
-    private enum class Phase {
-        None,
-        Zombie,
-        Acid,
-    }
-
-    private class Fight {
-        var attacks = 0
-        /** The next special: 0 the zombified spawn, 1 the acid. */
-        var next = ZOMBIE
-        var phase = Phase.None
-        var spawn: Npc? = null
-        val acid = HashSet<CoordGrid>()
-    }
-
     private class SpecialRun(val acid: Boolean, val target: Player)
 
-    private val fights = IdentityHashMap<Npc, Fight>()
+    private val fights: IdentityHashMap<Npc, Fight>
+        get() = VorkathFight.fights
+
     private val crumbled: MutableSet<Npc> = java.util.Collections.newSetFromMap(IdentityHashMap())
 
     private val wait = NpcAttackChoice.Special(1) { _, _ -> }
@@ -382,8 +410,7 @@ constructor(
         const val ATTACK_SPEED = 5
         const val RANGED_MAX = 32
         const val MAGIC_MAX = 30
-        /** Wiki: a special after every six standard attacks. */
-        const val ATTACKS_PER_SPECIAL = 6
+        const val ATTACKS_PER_SPECIAL = VorkathFight.ATTACKS_PER_SPECIAL
 
         /** Wiki: the bomb deals 80-120 on its tile and half one tile away. */
         const val BOMB_MIN = 80
