@@ -29,10 +29,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * ([PohHouse.location] / [PohHouse.style]); the house portals in other towns say the house isn't
  * there.
  *
- * Simplified (Authored, not Wiki): the relocation / style interfaces are plain menus; Aldarin, the
- * event styles (Deathly mansion, Cosy cabin), the blueprint styles (Twisted, Hosidius) and the
- * Varlamore styles aren't offered; Hosidius needs no Kourend visit; Prifddinas always gets "Where?
- * Never heard of it." until Song of the Elves exists here.
+ * Simplified (Authored, not Wiki): the relocation / style interfaces are plain menus; Aldarin and
+ * the Varlamore towns aren't offered; Hosidius needs no Kourend visit; Prifddinas always gets
+ * "Where? Never heard of it." until Song of the Elves exists here. The event and blueprint styles
+ * (Deathly mansion, Twisted theme, Hosidius house, Cosy cabin, Wilderness theme) are unlocked by
+ * default, Ryan 12-13: no Halloween / Christmas event, and no blueprints are needed or taken.
  */
 class PohEstateAgent
 @Inject
@@ -110,7 +111,8 @@ constructor(private val npcTypes: NpcTypeList, private val diaries: AchievementD
                 invTotal(inv, EstateAgentObjs.coins) < style.cost ->
                     chatNpc(neutral, "Hmph. Come back when you have ${"%,d".format(style.cost)} coins.")
                 else -> {
-                    invDel(inv, EstateAgentObjs.coins, style.cost)
+                    // Twisted and Wilderness theme cost nothing (Wiki "Table/POH redecoration").
+                    if (style.cost > 0) invDel(inv, EstateAgentObjs.coins, style.cost)
                     PohHouse.setStyle(player, style)
                     // Varrock Hard: "Have the Varrock estate agent decorate your house with Fancy
                     // Stone." (the Varrock agent stands at 3240,3476).
@@ -148,9 +150,10 @@ object PohHouse {
 
     /**
      * A house style: Wiki level and cost, and where its room templates are: [dx] zones east of the
-     * basic-wood templates, on [plane]; [door] names its door hotspots.
-     */
-    /**
+     * basic-wood templates, on [plane]. [door] is the style's name in its per-style hotspot locs
+     * (poh_hotspot_door<l|r>_<door>, poh_chapelwindow_hotspot_<door>, poh_<door>_window_*);
+     * [doorHotspots] names the door hotspot locs its templates place, when they aren't its own.
+     *
      * [window]: the loc that replaces the template's poh_dynamic_window (a placeholder the client
      * draws as a ghost window). Each is the style's own wall loc with a window, picked from the
      * cache (no Wiki page lists the window locs; inferred, not sourced): basic wood, Fremennik and
@@ -171,6 +174,7 @@ object PohHouse {
         val plane: Int,
         val door: String,
         val window: String,
+        val doorHotspots: String = door,
     )
 
     val LOCATIONS =
@@ -185,7 +189,28 @@ object PohHouse {
             Location("prifddinas", "Prifddinas", 70, 50_000, { EstateAgentLocs.prifddinas }, CoordGrid(3239, 6075, 0)),
         )
 
-    /** The cache's room-template copies (parlour walls per plane: region 29 planes 0-3, 30 0-3). */
+    /**
+     * The cache's room-template copies (parlour walls per plane: region 29 planes 0-3, 30 0-3, 31
+     * 0-3, 32 plane 0). The index is saved (bits 4-7 of the house varp, up to 16 styles): styles
+     * are only ever appended.
+     *
+     * The last seven are unlocked by default, Ryan 12-13 (OSRS: a Halloween / Christmas event or
+     * blueprints). Level and cost: Wiki "Template:Table/POH redecoration" (shown on every style's
+     * page) and each style's page: Deathly mansion 1 / 35,000 (Wiki "Template:Table/POH styles"
+     * says level 25; the style's page and the redecoration table say 1), Twisted theme 1 / free
+     * (Wiki "Twisted (theme)": "for free, with the twisted blueprints"; "Table/POH styles" says
+     * 5,000), Hosidius house 1 / 5,000, Cosy cabin 1 / 35,000 (Wiki "Cosy Cabin": the 2020
+     * Christmas event's style, the cache's xmas2020 set), Canifis 60 / 10,000, Civitas 70 /
+     * 35,000, Wilderness theme 1 / no cost (Wiki "Wilderness (theme)"; the cache's deadman set).
+     * Their templates (dx, plane) are where the cache places each style's chapel window and door
+     * hotspots. The Wilderness theme's templates (dx 24, plane 0) place the Basic stone door
+     * hotspots (poh_hotspot_door*_lumbridge; no deadman ones exist).
+     *
+     * Windows (unsourced picks, by name: the style set's wall-with-window loc): deathly, hosidius
+     * and xmas2020 follow the wall + 1 rule; twisted and canifis take their *_wall_window_inner (as
+     * Fremennik-style wood); civitas_poh_wall_window and deadman_poh_window are their sets' only
+     * window walls.
+     */
     val STYLES =
         listOf(
             Style("Basic wood", 1, 5_000, dx = 0, plane = 0, door = "rimmington", window = "village_wall_window"),
@@ -194,6 +219,16 @@ object PohHouse {
             Style("Fremennik-style wood", 30, 10_000, dx = 0, plane = 3, door = "rellekka", window = "viking_longhall_wall_window_inner"),
             Style("Tropical wood", 40, 15_000, dx = 8, plane = 0, door = "brimhaven", window = "timberwall_with_window_2"),
             Style("Fancy stone", 50, 25_000, dx = 8, plane = 1, door = "yanille", window = "yanille_poh_wall_window"),
+            Style("Deathly mansion", 1, 35_000, dx = 8, plane = 2, door = "deathly", window = "deathly_poh_wall_window"),
+            Style("Twisted theme", 1, 0, dx = 8, plane = 3, door = "twisted", window = "twisted_poh_wall_window_inner"),
+            Style("Hosidius house", 1, 5_000, dx = 16, plane = 0, door = "hosidius", window = "hosidius_poh_wall_window"),
+            Style("Cosy cabin", 1, 35_000, dx = 16, plane = 1, door = "xmas2020", window = "xmas2020_poh_wall_window"),
+            Style("Civitas", 70, 35_000, dx = 16, plane = 2, door = "civitas", window = "civitas_poh_wall_window"),
+            Style("Canifis", 60, 10_000, dx = 16, plane = 3, door = "canifis", window = "canifis_poh_wall_window_inner"),
+            Style(
+                "Wilderness theme", 1, 0, dx = 24, plane = 0, door = "deadman", window = "deadman_poh_window",
+                doorHotspots = "lumbridge",
+            ),
         )
 
     private const val LOCATION_BITS = 4
@@ -238,7 +273,10 @@ internal object EstateAgentLocs : LocReferences() {
     val prifddinas = find("poh_prifddinas_portal")
 
     /** Every style's left and right door hotspots. */
-    val doors = PohHouse.STYLES.flatMap { listOf(find("poh_hotspot_doorl_${it.door}"), find("poh_hotspot_doorr_${it.door}")) }
+    val doors =
+        PohHouse.STYLES.map { it.doorHotspots }.distinct().flatMap {
+            listOf(find("poh_hotspot_doorl_$it"), find("poh_hotspot_doorr_$it"))
+        }
 }
 
 internal object EstateAgentVarps : VarpReferences() {
