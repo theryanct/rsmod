@@ -343,10 +343,7 @@ constructor(
     /* The gardens' searchables */
 
     private suspend fun ProtectedAccess.search(find: Find) {
-        if (state < find.opens) {
-            mes("Nothing interesting happens.") // wrong state: the default reply
-            return
-        }
+        if (state < find.opens) return
         val obj = find.obj?.invoke()
         if (obj == null) {
             // A labelled chest or vase: nothing to take, but its label names words.
@@ -398,10 +395,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.vineNote() {
-        if (state < G1_DONE) {
-            mes("Nothing interesting happens.") // wrong state: the default reply
-            return
-        }
+        if (state < G1_DONE) return
         if (carries(TgodObjs.vine_note)) {
             mes("You search the vines but find nothing of interest.") // Authored (not Wiki).
             return
