@@ -1,9 +1,15 @@
 package org.rsmod.content.areas.misc.tarswamp
 
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.player.righthand
@@ -23,7 +29,17 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * end passes without one). Random rolls are pinned inside each roll's real range, right before the
  * action, with ticker pins isolated.
  */
+@Execution(ExecutionMode.SAME_THREAD)
 class TarSwampTest {
+    class NoDeps @Inject constructor()
+
+    /** One AttackTypes per test, so WeaponAttackTypesScript's load is the one HoopSnakes reads (as WikiAggressionTest). */
+    private object CombatTypesModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+        }
+    }
+
     // --- Sulliuscep ---
 
     @Test
@@ -139,8 +155,8 @@ class TarSwampTest {
 
     @Test
     fun GameTestState.`an unarmed stun then pick-up gives a hoop snake`() =
-        runGameTest(HoopSnakes::class, WeaponAttackTypesScript::class) {
-            val snake = snakeBesidePlayer()
+        runInjectedGameTest(NoDeps::class, CombatTypesModule, HoopSnakes::class, WeaponAttackTypesScript::class) { _ ->
+            val snake = snakeBesidePlayer(SNAKES[0])
             pin(1) // 1 of STUN_FAIL_ONE_IN: not the miss.
             player.opNpc3(snake)
             advanceUntil({ snake.visType.id == STUNNED_ID }, timeoutTicks = 6) { "the snake was not stunned" }
@@ -152,8 +168,8 @@ class TarSwampTest {
 
     @Test
     fun GameTestState.`a stun can miss`() =
-        runGameTest(HoopSnakes::class, WeaponAttackTypesScript::class) {
-            val snake = snakeBesidePlayer()
+        runInjectedGameTest(NoDeps::class, CombatTypesModule, HoopSnakes::class, WeaponAttackTypesScript::class) { _ ->
+            val snake = snakeBesidePlayer(SNAKES[1])
             pin(0) // 0 of STUN_FAIL_ONE_IN: the miss.
             player.opNpc3(snake)
             val heard = advanceCollecting(4)
@@ -163,8 +179,8 @@ class TarSwampTest {
 
     @Test
     fun GameTestState.`a stun needs a blunt attack`() =
-        runGameTest(HoopSnakes::class, WeaponAttackTypesScript::class) {
-            val snake = snakeBesidePlayer()
+        runInjectedGameTest(NoDeps::class, CombatTypesModule, HoopSnakes::class, WeaponAttackTypesScript::class) { _ ->
+            val snake = snakeBesidePlayer(SNAKES[2])
             player.righthand = InvObj(TarSwampObjs.bronze_axe) // Chop: a slash style.
             player.opNpc3(snake)
             val heard = advanceCollecting(4)
@@ -210,14 +226,14 @@ class TarSwampTest {
     @Test
     fun GameTestState.`a rake clears the vines`() =
         runGameTest(TarSwamp::class) {
-            val loc = placeAt(OBSTACLE, TarSwampLocs.vines)
+            val loc = placeAt(RAKE, TarSwampLocs.vines)
             player.clearInv()
             player.inv[0] = InvObj(TarSwampObjs.rake)
-            player.teleport(OBSTACLE.translateZ(-1))
+            player.teleport(RAKE.translateZ(-1))
             advance(ticks = 1)
             val xpBefore = player.statMap.getFineXP(stats.farming)
             player.opLoc1(loc)
-            advanceUntil({ player.coords.z == OBSTACLE.z + 1 }, timeoutTicks = 8) { "not through: ${player.coords}" }
+            advanceUntil({ player.coords.z == RAKE.z + 1 }, timeoutTicks = 8) { "not through: ${player.coords}" }
             assertTrue(player.statMap.getFineXP(stats.farming) > xpBefore) { "no farming xp" }
             assertTrue(!locExists(loc)) { "the vines still stand after clearing" }
         }
@@ -225,11 +241,11 @@ class TarSwampTest {
     @Test
     fun GameTestState.`the decaying trunk is climbed over`() =
         runGameTest(TarSwamp::class) {
-            val loc = placeAt(OBSTACLE, TarSwampLocs.trunk)
-            player.teleport(OBSTACLE.translateZ(-1))
+            val loc = placeAt(TRUNK, TarSwampLocs.trunk)
+            player.teleport(TRUNK.translateZ(-1))
             advance(ticks = 1)
             player.opLoc1(loc)
-            val beyond = OBSTACLE.z + loc.adjustedLength
+            val beyond = TRUNK.z + loc.adjustedLength
             advanceUntil({ player.coords.z == beyond }, timeoutTicks = 6) { "not over the trunk: ${player.coords}" }
         }
 
@@ -268,9 +284,9 @@ class TarSwampTest {
     fun GameTestState.`searching charles gives the diary once`() =
         runGameTest(TarSwamp::class) {
             player.clearInv()
-            allocZoneCollision(OBSTACLE)
-            player.teleport(OBSTACLE)
-            val charles = spawnNpc(OBSTACLE.translateX(1), npcTypes[TarSwampNpcs.charles])
+            allocZoneCollision(CHARLES)
+            player.teleport(CHARLES)
+            val charles = spawnNpc(CHARLES.translateX(1), npcTypes[TarSwampNpcs.charles])
             advance(ticks = 1)
             player.opNpc1(charles)
             advanceUntil({ player.inv.count(TarSwampObjs.diary) == 1 }, timeoutTicks = 6) { "no diary" }
@@ -312,12 +328,12 @@ class TarSwampTest {
         return cep
     }
 
-    private fun GameTestScope.snakeBesidePlayer(): Npc {
+    private fun GameTestScope.snakeBesidePlayer(spot: CoordGrid): Npc {
         random.isolatePins = true
         player.clearInv()
-        allocZoneCollision(OBSTACLE)
-        player.teleport(OBSTACLE)
-        val snake = spawnNpc(OBSTACLE.translateX(1), npcTypes[TarSwampNpcs.hoop_snake])
+        allocZoneCollision(spot)
+        player.teleport(spot)
+        val snake = spawnNpc(spot.translateX(1), npcTypes[TarSwampNpcs.hoop_snake])
         advance(ticks = 1)
         return snake
     }
@@ -349,6 +365,11 @@ class TarSwampTest {
         val CEP = CoordGrid(3682, 3762, 0)
         val PIT = CoordGrid(3690, 3762, 0)
         val OBSTACLE = CoordGrid(3674, 3762, 0)
+        /** Each test its own spot: the collision map and locs/npcs stay shared across tests. */
+        val RAKE = CoordGrid(3674, 3770, 0)
+        val TRUNK = CoordGrid(3674, 3778, 0)
+        val CHARLES = CoordGrid(3698, 3762, 0)
+        val SNAKES = listOf(CoordGrid(3698, 3770, 0), CoordGrid(3698, 3778, 0), CoordGrid(3698, 3786, 0))
         val BELL = CoordGrid(3665, 3744, 0)
         /** Cache placements in 14650 the landings were read against. */
         val REAL_LOCS =
