@@ -198,7 +198,7 @@ class InterruptionTest {
     fun GameTestState.diagWow() = diag(WritingsOnTheWallPlaythroughTest::class, "full", "6[2-9]|70")
 
     @Test
-    fun GameTestState.diagWanted() = diag(WantedPlaythroughTest::class, "wanted playthrough", "2[5-9]|3[0-2]")
+    fun GameTestState.diagWanted() = diag(WantedPlaythroughTest::class, "wanted playthrough", "2[89]|[34][0-9]|5[0-9]")
 
     @Test
     fun GameTestState.closedChatGroup5() =
