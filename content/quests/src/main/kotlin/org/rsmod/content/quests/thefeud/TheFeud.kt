@@ -39,6 +39,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -796,8 +797,10 @@ constructor(
                 val near = villagerNearby()
                 val speakers = mapOf("Villager" to FeudNpcs.villagers.first())
                 val hooks = FeudHooks(conds = mapOf("If a villager isn't in distance:" to { !near }))
-                talk(npc, "Talking to a Street urchin (2)", hooks, speakers)
-                if (near) setFlag(DISTRACTED)
+                // The urchin goes off to distract him as the chat ends: a closed chat keeps it.
+                commitOnClose({ if (near) setFlag(DISTRACTED) }) {
+                    talk(npc, "Talking to a Street urchin (2)", hooks, speakers)
+                }
             }
             state == PICK2 -> talk(npc, "After failing the distraction again")
             state in TOUGH_DEAD until COMPLETE -> talk(npc, "Talking to a Street urchin (4)")

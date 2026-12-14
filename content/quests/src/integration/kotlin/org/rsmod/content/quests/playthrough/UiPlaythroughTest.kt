@@ -86,6 +86,8 @@ class UiPlaythroughTest {
                 // Sir Tinley: "Patience" (the quest holds the player 8 seconds, then passes).
                 talk("rd_observer_room_4", at = coords("0_38_77_44_30"))
                 expectState(RecruitmentDrive.STARTED)
+                // The wait is the challenge: a chat closed before it ends leaves the room unsolved.
+                expectVarbit("rd_room4_complete", 1)
                 // Through Tinley's exit door: Ms. Hynn Terprett's room asks the death-sentence
                 // riddle on arrival ("Fed to wolves").
                 locOp(
