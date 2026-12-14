@@ -1755,9 +1755,6 @@ loc	30566	op1	Interact	14651	Birdhouse
 loc	30567	op1	Interact	14906	Birdhouse
 loc	30568	op1	Interact	14906	Birdhouse
 loc	30606	op1	Jump on	14651	Rubber cap mushroom
-loc	30644	op1	Clear	14651	Vines
-loc	30646	op1	Chop	14651	Thick vine
-loc	30648	op1	Chop	14651	Thick vines
 loc	30730	op1	Activate	11408	Plinth
 loc	30730	op1	Take-from	11408	Plinth
 loc	30842	op1	Climb Down	14652	Trap Door
@@ -1783,12 +1780,6 @@ loc	30987	op1	Open	15008	Fossil Storage
 loc	30987	op1	Open	15163	Fossil Storage
 loc	31031	op1	Climb-down	15163	Volcano Entrance
 loc	31031	op2	Pay	15163	Volcano Entrance
-loc	31423	op1	Cut	14651	Sulliuscep
-loc	31423	op2	Inject	14651	Sulliuscep
-loc	31424	op1	Cut	14651	Sulliuscep
-loc	31424	op2	Inject	14651	Sulliuscep
-loc	31425	op1	Cut	14651	Sulliuscep
-loc	31425	op2	Inject	14651	Sulliuscep
 loc	31427	op1	Build	14907	Chest pieces
 loc	31428	op1	Build	14907	Table parts
 loc	31428	op1	Use	14907	Fossil cleaning bench
@@ -6196,7 +6187,6 @@ npc	7785	op1	Harvest	14908	Herbiboar
 npc	7787	op1	Talk-to	14907	Mattimeo
 npc	7790	op1	Talk-to	14907	John
 npc	7791	op1	Talk-to	14907	David
-npc	7802	op3	Stun	14651	Hoop Snake
 npc	7819	op1	Talk-to	13365	Lead Navigator
 npc	7820	op1	Talk-to	13365	Junior Navigator
 npc	7823	op1	Poke	14652	Bobbing fossil
