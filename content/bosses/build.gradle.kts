@@ -13,6 +13,8 @@ dependencies {
     implementation(projects.content.interfaces.prayerTab)
     // Hybrid attackers (Obor) pick their style through api/combat NpcAttackChoosers.
     implementation(projects.api.combat.combatScripts)
+    // Crumble Undead on the zombified spawn (SpellHitEvent).
+    implementation(projects.api.spells)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)

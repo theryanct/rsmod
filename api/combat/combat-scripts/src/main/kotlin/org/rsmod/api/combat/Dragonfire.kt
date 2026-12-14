@@ -14,11 +14,13 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.applyPoison
+import org.rsmod.api.player.poison.applyVenom
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -79,6 +81,7 @@ constructor(
     /** Whether this attack (in melee range) should be a breath rather than a melee hit. */
     fun shouldBreathe(access: StandardNpcAccess, target: Player): Boolean {
         val family = family(access.npc, target) ?: return false
+        if (family.vorkath && !DragonfireGates.allows(access.npc)) return false
         return access.random.of(1, family.chance) == 1
     }
 
@@ -86,6 +89,10 @@ constructor(
         val family = family(access.npc, target) ?: return
         if (family.kbd) {
             kbdBreathe(access, target)
+            return
+        }
+        if (family.vorkath) {
+            vorkathBreathe(access, target)
             return
         }
         with(access) {
@@ -175,6 +182,54 @@ constructor(
         }
     }
 
+    /**
+     * Vorkath (OSRS Wiki "Vorkath", "Dragonfire/Vorkath"): one of three dragonfires, each a
+     * projectile at the target. Standard; venomous (envenoms whether or not it hurts: protection
+     * "mitigates the damage but does not stop the infliction of venom"); corrupting (turns every
+     * prayer off on impact "regardless of dragonfire protection"). Max hits by protection come from
+     * the Wiki table ([VorkathBreath.maxHit]). The Wiki gives no projectile or sound for these
+     * fires, so the plain firebreath travel gfx stands in (authored).
+     */
+    private fun vorkathBreathe(access: StandardNpcAccess, target: Player) {
+        with(access) {
+            if (actionDelay > mapClock) return
+            actionDelay = mapClock + npc.attackRate()
+            val breath = VorkathBreath.entries[random.of(0, VorkathBreath.entries.size - 1)]
+            anim(DragonfireSeqs.vorkath_breath)
+            val (serverDelay, clientDelay) =
+                worldRepo.projAnim(npc, target, DragonfireSpots.vorkath_fire, projanims.magic_spell).durations
+            val wyvern = invTotalWorn(target, DragonfireObjs.wyvern_shield.id) > 0
+            val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
+            val magicPrayer = target.vars[varbits.protect_from_magic] == 1
+            val resisted = accuracy.rollMagicAccuracy(npc, target, random)
+            val damage =
+                random.of(0..breath.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted))
+            target.mes(
+                if (resisted) {
+                    "You manage to resist some of the dragon fire!"
+                } else {
+                    "You're horribly burnt by the dragon fire!"
+                }
+            )
+            when (breath) {
+                VorkathBreath.Venom -> if (target.applyVenom()) target.mes("You have been poisoned by the dragon's venom!")
+                VorkathBreath.Corrupting -> {
+                    target.disablePrayers()
+                    target.mes("Your prayers have been disabled!")
+                }
+                VorkathBreath.Standard -> Unit
+            }
+            npc.lastAttack = mapClock
+            npc.attackingPlayer = target.uid
+            target.lastCombat = mapClock
+            target.aggressiveNpc = npc.uid
+            target.queueCombatRetaliate(npc)
+            target.queueHit(npc, serverDelay, HitType.Typeless, damage)
+            target.combatPlayDefendAnim(objTypes, clientDelay)
+            eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
+        }
+    }
+
     private fun KbdBreath.spot() =
         when (this) {
             KbdBreath.Fire -> DragonfireSpots.kbd_fire
@@ -209,6 +264,8 @@ constructor(
         val drainsPrayer: Boolean = false,
         /** The King Black Dragon's four breaths ([kbdBreathe]) instead of these max hits. */
         val kbd: Boolean = false,
+        /** Vorkath's three dragonfires ([vorkathBreathe]) instead of these max hits. */
+        val vorkath: Boolean = false,
     ) {
         fun maxHit(shield: Boolean, prayer: Boolean, antifire: Antifire): Int {
             val usePrayer = prayer && magicPrayer != null
@@ -279,6 +336,62 @@ public enum class KbdBreath(public val unprotected: String) {
     }
 }
 
+/**
+ * Vorkath's three dragonfires (OSRS Wiki "Dragonfire/Vorkath"): the standard fire, the venomous
+ * one and the prayer-corrupting one share one damage table.
+ */
+internal enum class VorkathBreath {
+    Standard,
+    Venom,
+    Corrupting;
+
+    /**
+     * Max damage by protection (Wiki table). Unprotected it is 80 (failed accuracy roll) or 50
+     * (resisted); antifire cuts that to 70/40, super antifire to 60/30. Protect from Magic alone
+     * 30, an anti-dragon shield 20, an ancient wyvern shield 25; with antifire 20/10/15 (regular)
+     * and 10/0/5 (super). A shield beats the prayer, so shield + prayer equals the shield.
+     */
+    fun maxHit(
+        shield: Boolean,
+        wyvern: Boolean,
+        prayer: Boolean,
+        antifire: Dragonfire.Antifire,
+        resisted: Boolean,
+    ): Int {
+        val level =
+            when (antifire) {
+                Dragonfire.Antifire.None -> 0
+                Dragonfire.Antifire.Regular -> 1
+                Dragonfire.Antifire.Super -> 2
+            }
+        return when {
+            shield -> intArrayOf(20, 10, 0)[level]
+            wyvern -> intArrayOf(25, 15, 5)[level]
+            prayer -> intArrayOf(30, 20, 10)[level]
+            resisted -> intArrayOf(50, 40, 30)[level]
+            else -> intArrayOf(80, 70, 60)[level]
+        }
+    }
+}
+
+/**
+ * A script's veto on an npc's dragonfire, by npc internal name: Vorkath breathes only between his
+ * specials. The gate is asked before each possible breath ([Dragonfire.shouldBreathe]).
+ */
+public object DragonfireGates {
+    private val gates = HashMap<String, (Npc) -> Boolean>()
+
+    /** Registers (re-registering replaces) the gate for npc [name]; `true` lets it breathe. */
+    public fun register(name: String, allows: (Npc) -> Boolean) {
+        gates[name] = allows
+    }
+
+    internal fun allows(npc: Npc): Boolean {
+        val name = npc.visType.internalName ?: return true
+        return gates[name]?.invoke(npc) ?: true
+    }
+}
+
 /** dragonfire.tsv, loaded once. */
 internal object DragonfireData {
     private val CHROMATIC =
@@ -307,6 +420,16 @@ internal object DragonfireData {
             chance = 3,
             kbd = true,
         )
+    /** Vorkath: three dragonfires ([VorkathBreath]); chance 1 in 3 per attack (authored, no Wiki rate). */
+    private val VORKATH =
+        Dragonfire.Family(
+            unprotected = 80,
+            shield = 20,
+            magicPrayer = 30,
+            shieldAndPrayer = 20,
+            chance = 3,
+            vorkath = true,
+        )
     private val ELVARG =
         Dragonfire.Family(
             unprotected = 70,
@@ -333,6 +456,7 @@ internal object DragonfireData {
                             "metallic" -> METALLIC
                             "elvarg" -> ELVARG
                             "kbd" -> KBD
+                            "vorkath" -> VORKATH
                             else -> error("dragonfire.tsv: unknown family '$family' for $npc")
                         }
                 }
@@ -365,6 +489,8 @@ internal object DragonfireSeqs : SeqReferences() {
     // dragon_firebreath_attack (86) is on skeleton 1090; every dragonfire npc (KBD, chromatic,
     // metallic, Elvarg) is the 1080 dragon rig, so it tore the model (Ryan, KBD breaths 2026-12-06).
     val breath = find("dragon_firebreath_all_attack")
+    /** Vorkath's cache fireball anim (ds2_vorkath_fireball); the cache names no separate breath anim. */
+    val vorkath_breath = find("ds2_vorkath_fireball")
 }
 
 internal object DragonfireSpots : SpotanimReferences() {
@@ -373,4 +499,6 @@ internal object DragonfireSpots : SpotanimReferences() {
     val kbd_toxic = find("dragon_ranged_toxic_attack")
     val kbd_ice = find("dragon_ranged_ice_attack")
     val kbd_shock = find("dragon_ranged_lightning_attack")
+    /** Authored: the cache has no Vorkath breath travel gfx; the plain firebreath travel stands in. */
+    val vorkath_fire = find("firebreath_travel")
 }
