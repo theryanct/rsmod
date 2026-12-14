@@ -162,47 +162,6 @@ class InterruptionTest {
                 ),
         )
 
-    private fun GameTestState.diag(type: KClass<*>, nameHas: String, steps: String) {
-        for (test in enabledPlaythroughTests(type)) {
-            if (nameHas !in test.name) continue
-            PlaythroughMode.reset()
-            PlaythroughMode.interrupt = true
-            PlaythroughMode.spare = mapOf("coins" to 60, "cheese" to 10)
-            var trace = ""
-            try {
-                invokePlaythroughTest(test)
-            } catch (e: Throwable) {
-                trace = "FAIL " + e.message?.take(160) + " @ " + e.stackTrace.filter { "PlaythroughRunner" in it.className }.take(7).joinToString(" < ") { "${it.methodName}:${it.lineNumber}" }
-            }
-            val rx = Regex("step ($steps) ")
-            val out = PlaythroughMode.lines.filter { rx.containsMatchIn(it) }.takeLast(90).joinToString("\n") { it.take(200) }
-            PlaythroughMode.reset()
-            throw AssertionError("DIAG ${type.simpleName}\n" + trace + "\n" + out)
-        }
-        throw AssertionError("DIAG no test matched $nameHas")
-    }
-
-    @Test
-    fun GameTestState.diagRat2() = diag(RatcatchersPlaythroughTest::class, "part 3", "2[3-7]")
-
-    @Test
-    fun GameTestState.diagRat5() = diag(RatcatchersPlaythroughTest::class, "part 5", "9|1[0-4]")
-
-    @Test
-    fun GameTestState.diagRegicide() = diag(RegicidePlaythroughTest::class, "regicide", "8[2-9]")
-
-    @Test
-    fun GameTestState.diagShadow() = diag(ShadowOfTheStormPlaythroughTest::class, "shadow", "2[2-4]")
-
-    @Test
-    fun GameTestState.diagSlug() = diag(SlugMenacePlaythroughTest::class, "slug", "29|3[0-4]")
-
-    @Test
-    fun GameTestState.diagSouls() = diag(SoulsBanePlaythroughTest::class, "souls", "4[2-6]")
-
-    @Test
-    fun GameTestState.diagTai() = diag(TaiBwoWannaiTrioPlaythroughTest::class, "tai bwo", "3[5-9]|4[0-5]")
-
     @Test
     fun GameTestState.closedChatGroup4() =
         sweepAll(
