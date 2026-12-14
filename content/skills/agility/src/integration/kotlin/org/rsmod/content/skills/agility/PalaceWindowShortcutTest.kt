@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.type.varp.VarpType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -22,8 +23,9 @@ class PalaceWindowShortcutTest {
     @Test
     fun GameTestState.`palace window shortcut crosses both ways with the requirements met`() {
         val map = collision
+        val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, agility = 70, questDone = true)
+            setUp(map, prince, agility = 70, questDone = true)
             player.teleport(OUTSIDE)
             advance()
             val wall = place("kharid_poshwall_topless", EAST_WINDOW, approach = SOUTH)
@@ -42,8 +44,9 @@ class PalaceWindowShortcutTest {
     @Test
     fun GameTestState.`palace window shortcut is refused without prince ali rescue`() {
         val map = collision
+        val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, agility = 99, questDone = false)
+            setUp(map, prince, agility = 99, questDone = false)
             player.teleport(OUTSIDE)
             advance()
             opAgility(place("kharid_poshwall_topless", EAST_WINDOW, approach = SOUTH))
@@ -58,8 +61,9 @@ class PalaceWindowShortcutTest {
     @Test
     fun GameTestState.`palace window shortcut is refused below 70 agility`() {
         val map = collision
+        val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, agility = 69, questDone = true)
+            setUp(map, prince, agility = 69, questDone = true)
             player.teleport(INSIDE)
             advance()
             opAgility(place("kharid_bigwindow", EAST_WINDOW, approach = NORTH))
@@ -74,8 +78,9 @@ class PalaceWindowShortcutTest {
     @Test
     fun GameTestState.`western palace window gives the broken wall line and does not move the player`() {
         val map = collision
+        val prince = princeVarp()
         runGameTest(Agility::class) {
-            setUp(map, agility = 99, questDone = true)
+            setUp(map, prince, agility = 99, questDone = true)
             val start = CoordGrid(3290, 3159, 0)
             player.teleport(start)
             advance()
@@ -88,7 +93,14 @@ class PalaceWindowShortcutTest {
         }
     }
 
-    private fun GameTestScope.setUp(map: CollisionFlagMap, agility: Int, questDone: Boolean) {
+    /**
+     * Prince Ali Rescue's varp by name from the cache (the quests module isn't on this source set's
+     * classpath; AgilityQuestVarps only holds the varps agility.tsv gates on).
+     */
+    private fun GameTestState.princeVarp(): VarpType =
+        cacheTypes.varps.values.first { it.internalName == "princequest" }
+
+    private fun GameTestScope.setUp(map: CollisionFlagMap, prince: VarpType, agility: Int, questDone: Boolean) {
         // The real palace wall flags would decide the approach; these tests are about the shortcut.
         for (x in 3285..3300) {
             for (z in 3154..3162) {
@@ -97,8 +109,7 @@ class PalaceWindowShortcutTest {
             }
         }
         player.stats[stats.agility] = agility
-        val varp = AgilityQuestVarps.byName.getValue("princequest")
-        player.setVarp(varp, if (questDone) PRINCE_ALI_COMPLETE else 0)
+        player.setVarp(prince, if (questDone) PRINCE_ALI_COMPLETE else 0)
     }
 
     /** Places [name] on [at] at the first angle whose force-approach flags leave [approach] open. */
