@@ -84,7 +84,7 @@ constructor(private val eventBus: EventBus, private val protectedAccess: Protect
         held: Boolean,
         pass: Int,
         before: Set<PlayerQueueList.Queue>,
-    ): Boolean = !held && (pass == 1 || queue in before || queue.remainingCycles <= 0)
+    ): Boolean = !held // MUTANT: later passes count down new entries too
 
     /** Runs [publish] with [list]'s hold set for [queue] (see PlayerQueueList.holdId). */
     private inline fun Player.withHold(
