@@ -34,8 +34,6 @@ public object TeleportQuestGate {
                 Gate("Recipe for Disaster (Freeing King Awowogei)", { it.vars[TeleportQuestVarBits.rfd_awowogei] }, RFD_AWOWOGEI_COMPLETE),
             // Wiki: "This spell can only be cast after completion of Twilight's Promise." The quest
             // isn't built: locked until it is (as Ape Atoll). TODO(Twilight's Promise): sets vmq2.
-            MagicUtilitySpells.civitas_teleport.id to
-                Gate("Twilight's Promise", { it.vars[TeleportQuestVarBits.twilights_promise] }, TWILIGHTS_PROMISE_COMPLETE),
         )
     }
 
