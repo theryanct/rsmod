@@ -380,8 +380,9 @@ constructor(
             diaries.complete(player, DiaryTask.FremennikFishStall)
         }
         // Wiki "Silk merchant": he won't buy silk for 10 minutes after the last theft from his
-        // stall (logged-in time; a logout doesn't reset it). Read in ArdougneEasyScript.
-        if (loc.id == ThievingDiaryLocs.silk_stall.id) {
+        // stall (logged-in time; a logout doesn't reset it). Read in ArdougneEasyScript. Only the
+        // Ardougne market stalls are his: Kourend Castle's shares the loc id but not the owner.
+        if (loc.id == ThievingDiaryLocs.silk_stall.id && loc.coords.x in ARDOUGNE_X && loc.coords.z in ARDOUGNE_Z) {
             player.silkThiefUntil = player.vars[varps.playtime] + SILK_MERCHANT_MEMORY_TICKS
         }
         mes("You steal from the ${stall.title.lowercase()}.")
@@ -538,8 +539,8 @@ internal object ThievingDiaryLocs : LocReferences() {
     val ardougne_bakery = find("cakethiefstall")
 
     /**
-     * The silk merchant's stall (Wiki "Silk stall" id 11729: East Ardougne market and Kourend
-     * Castle). Not the Prifddinas or Fortis silk stalls (other owners).
+     * The silk stall loc (Wiki "Silk stall" id 11729: East Ardougne market and Kourend Castle);
+     * only the Ardougne ones are the silk merchant's. Not the Prifddinas or Fortis silk stalls.
      */
     val silk_stall = find("silkthiefstall")
 

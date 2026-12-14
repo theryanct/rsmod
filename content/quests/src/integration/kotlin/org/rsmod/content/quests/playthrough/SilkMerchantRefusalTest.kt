@@ -16,7 +16,6 @@ import org.rsmod.content.skills.thieving.Thieving
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
-import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
 /**
@@ -85,7 +84,7 @@ class SilkMerchantRefusalTest {
     }
 
     @Test
-    fun GameTestState.`with no silk theft he is normal, even after robbing another stall`() {
+    fun GameTestState.`with no Ardougne silk theft he is normal, even after robbing the cake and Kourend silk stalls`() {
         resetQuestTalk()
         runGameTest(Thieving::class, ArdougneEasyScript::class) {
             val merchant = setUp()
@@ -93,7 +92,11 @@ class SilkMerchantRefusalTest {
             // The cake stall isn't his: no timer.
             steal("cakethiefstall")
             assertEquals(0, player.vars[varp("silk_stall_thief_until")], "timer set by another stall")
-            player.inv[EMPTY_SLOT] = InvObj(objType("silk"))
+            // Kourend Castle's silk stall shares the loc id but isn't his stall: no timer either.
+            steal("silkthiefstall", at = KOUREND_STALL)
+            assertEquals(1, player.inv.count(objType("silk")), "the Kourend theft gave one silk")
+            assertEquals(0, player.vars[varp("silk_stall_thief_until")], "timer set by the Kourend stall")
+            player.teleport(PLAYER)
             talk(merchant)
             advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = TALK_TICKS) {
                 "no conversation without a silk theft; said=${recorder.said}"
@@ -126,13 +129,15 @@ class SilkMerchantRefusalTest {
         return merchant
     }
 
-    /** One theft from a [loc] stall placed at [STALL], from the tile west of it. */
-    private fun GameTestScope.steal(loc: String) {
+    /** One theft from a [loc] stall placed at [at], from the tile west of it. */
+    private fun GameTestScope.steal(loc: String, at: CoordGrid = STALL) {
         val type = findLocTypes { it.internalName == loc }.first()
         val op = type.op.indexOfFirst { it?.lowercase()?.replace('-', ' ')?.trim() == "steal from" } + 1
         assertTrue(op in 1..5) { "$loc: steal op slot $op" }
-        val stall = placeMapLoc(STALL, type)
-        player.teleport(PLAYER)
+        allocZoneCollision(at)
+        allocZoneCollision(at.translateX(-1))
+        val stall = placeMapLoc(at, type)
+        player.teleport(at.translateX(-1))
         val before = player.inv.objs.count { it != null }
         when (op) {
             1 -> player.opLoc1(stall)
@@ -169,11 +174,13 @@ class SilkMerchantRefusalTest {
         const val MEMORY_TICKS = 1000
         const val TALK_TICKS = 12
         const val STEAL_TICKS = 6
-        const val EMPTY_SLOT = 0
 
         /** East Ardougne market (the south-west silk stall's area); the test map is empty. */
         val STALL = CoordGrid(2656, 3302, 0)
         val PLAYER = CoordGrid(2655, 3302, 0)
         val MERCHANT = CoordGrid(2655, 3299, 0)
+
+        /** Wiki "Silk stall": the Kourend Castle courtyard stall (x 1626, y 3681). */
+        val KOUREND_STALL = CoordGrid(1626, 3681, 0)
     }
 }
