@@ -372,7 +372,7 @@ constructor(
         setState(player, servant, trips = trips(player) + 1, away = true)
         removeFromHouse(player)
         pending[player.uid.packed] = obj to count
-        player.longQueueDiscard(PohServantQueues.trip, servant.tripTicks, obj.id)
+        player.queue(PohServantQueues.trip, servant.tripTicks, obj.id) // PROBE: main's Normal queue
         player.mes("Your servant sets off.") // Authored.
     }
 
@@ -387,6 +387,9 @@ constructor(
     /** Goods on their way back, by player uid (settled at logout by [settleOnLogout]). */
     private val pending = HashMap<Int, Pair<ObjType, Int>>()
 
+    /** PROBE (must-fail): the logout settle step is a no-op, as on main. */
+    private var probeNoSettle = true
+
     /**
      * Logout mid-trip (the trip queue is discarded): the goods go into the bank and the servant is
      * home again (the saved away bit is cleared), so nothing is lost and the servant answers on
@@ -398,6 +401,7 @@ constructor(
      * house is authored. A bank that can't take it all: the rest goes into the inventory (authored).
      */
     private fun settleOnLogout(player: Player) {
+        if (probeNoSettle) return // PROBE: main had no settle step
         val (obj, count) = pending.remove(player.uid.packed) ?: return
         val servant = hired(player)
         setState(player, servant, trips = if (servant == null) 0 else trips(player), away = false)
