@@ -22,6 +22,7 @@ import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -125,8 +126,10 @@ class VorkathFightTest {
             val control = boss.queueHit(player, 1, HitType.Melee, BIG_HIT, deps.hits)
             assertTrue(control.damage == BIG_HIT) { "a $BIG_HIT hit outside a phase dealt ${control.damage}" }
             settle(3)
-            // Ten tiles east: outside the pools' random area, so a pool here is the "on the target" rule.
+            // Four tiles east, frozen there: outside the pools' random area (8 from his centre) yet
+            // inside his attack range of 10, so a pool here is the "on the target" rule.
             player.placeAt(player.coords.translate(POOL_FAR, 0))
+            player.freeze(FREEZE_TICKS)
             VorkathFight.arm(boss, acid = true)
             waitFor({ VorkathFight.acidTiles(boss).isNotEmpty() }, SPECIAL_TICKS) { "no acid pools; ${state(boss)}" }
             val pools = VorkathFight.acidTiles(boss)
@@ -258,7 +261,8 @@ class VorkathFightTest {
         const val GAP = 3
         const val HIT = 20
         const val BIG_HIT = 100
-        const val POOL_FAR = 10
+        const val POOL_FAR = 4
+        const val FREEZE_TICKS = 200
         const val SPECIAL_TICKS = 60
         const val RAPID_WATCH = 8
         const val RAPID_MIN = 25
