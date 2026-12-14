@@ -53,6 +53,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * is not used), using "Fungicide spray with the lowest amount of charges" (Wiki "Fungicide spray"
  * changes, 10 March 2016). Fungicide used on a spray that isn't full makes it a 10-charge spray and
  * is used up ("Each fungicide fills the fungicide spray with 10 charges", "10 being the maximum").
+ * Topping up a partly used spray (1-9 charges) is an authored reading of the Wiki: the "Fungicide"
+ * page only mentions refilling empty sprays (Authored (not Wiki)).
  *
  * The Wiki gives no game messages for these, so none are sent.
  */
@@ -220,7 +222,9 @@ internal object FinisherNpcs : NpcReferences() {
         listOf(
             find("slayer_mutated_zygomite_adolescent"), // 537, level 74
             find("slayer_mutated_zygomite_adult"), // 1024, level 86
-            find("fossil_zygomite"), // 7797, Ancient Zygomite
+            // 7797, Ancient Zygomite. Its Wiki page gives no hitpoint threshold: [SPRAY_HP] is
+            // borrowed from Zygomite (Authored (not Wiki)).
+            find("fossil_zygomite"),
         )
 }
 
