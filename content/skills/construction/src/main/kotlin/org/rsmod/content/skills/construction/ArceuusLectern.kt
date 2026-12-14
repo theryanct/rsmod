@@ -93,10 +93,14 @@ constructor(
                 mes("You need a dark essence block to make a tablet.") // Authored (not Wiki).
                 return
             }
+            if (!runes.canCastSpell(player, spell)) return
+            anim(PohLecternSeqs.make)
+            // weakDelay: a walk click stops the batch (rsmod-backlog#887). The block and runes go
+            // after the wait, so a stopped tablet costs nothing.
+            weakDelay(MAKE_TICKS)
+            if (invTotal(inv, ArceuusLecternObjs.dark_block) <= 0) return
             if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
             invDel(inv, ArceuusLecternObjs.dark_block, count = 1)
-            anim(PohLecternSeqs.make)
-            delay(MAKE_TICKS)
             invAdd(inv, tablet.obj)
             statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
             if (tablet === ArceuusTablets.APE_ATOLL) diaries.complete(player, DiaryTask.KourendApeTablet)
