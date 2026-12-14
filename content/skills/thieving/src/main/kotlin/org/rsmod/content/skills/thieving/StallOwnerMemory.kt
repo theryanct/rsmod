@@ -32,8 +32,8 @@ public object StallOwnerMemory {
         SpiceSeller(600),
 
         /**
-         * Erin, the silver merchant. Wiki "Silver merchant" gives only "a certain amount of time";
-         * the Wiki "Stall" page's general rule is used: "Stall owners will not talk to players if
+         * Erin, the silver merchant. Wiki "Silver merchant" gives only "a certain amount of time",
+         * so the Wiki "Stall" page's general rule is used: "Stall owners will not talk to players if
          * they have stolen from their stall within the last 20 minutes". 20 min = 2000 ticks.
          */
         SilverMerchant(2000),

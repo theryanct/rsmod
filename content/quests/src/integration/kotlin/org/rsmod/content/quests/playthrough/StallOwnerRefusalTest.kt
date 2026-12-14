@@ -45,7 +45,7 @@ import org.rsmod.plugin.scripts.PluginScript
 @Execution(ExecutionMode.SAME_THREAD)
 class StallOwnerRefusalTest {
     @Test
-    fun GameTestState.`after a spice stall theft the spice seller refuses Talk-to and Trade, even after a relog`() {
+    fun GameTestState.`after a spice stall theft the spice seller refuses talk and trade, even after a relog`() {
         resetQuestTalk()
         runGameTest(*SCRIPTS) {
             val seller = setUp(SPICE_SELLER)
@@ -75,7 +75,7 @@ class StallOwnerRefusalTest {
     }
 
     @Test
-    fun GameTestState.`after a silver stall theft Erin refuses Talk-to and Trade, even after a relog`() {
+    fun GameTestState.`after a silver stall theft the silver merchant refuses talk and trade, even after a relog`() {
         resetQuestTalk()
         runGameTest(*SCRIPTS) {
             val erin = setUp(ERIN)
@@ -89,7 +89,7 @@ class StallOwnerRefusalTest {
     }
 
     @Test
-    fun GameTestState.`twenty minutes of playtime after a silver stall theft Erin talks and trades again`() {
+    fun GameTestState.`twenty minutes of playtime after a silver stall theft the silver merchant talks and trades again`() {
         resetQuestTalk()
         runGameTest(*SCRIPTS) {
             val erin = setUp(ERIN)
@@ -107,7 +107,7 @@ class StallOwnerRefusalTest {
     }
 
     @Test
-    fun GameTestState.`other stalls don't trigger an owner, nor does Kourend Castle's silver stall`() {
+    fun GameTestState.`other stalls do not trigger an owner, nor does the kourend castle silver stall`() {
         resetQuestTalk()
         runGameTest(*SCRIPTS) {
             val erin = setUp(ERIN)
