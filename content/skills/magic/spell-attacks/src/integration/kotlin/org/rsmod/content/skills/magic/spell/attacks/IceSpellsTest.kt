@@ -8,6 +8,7 @@ import kotlin.reflect.KClass
 import net.rsprot.protocol.game.incoming.npcs.OpNpcT
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.util.CombinedId
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -76,21 +77,24 @@ class IceSpellsTest {
     class Deps @Inject constructor(val opNpcT: OpNpcTHandler)
 
     @Test
-    fun GameTestState.`ice rush lands a hit with xp and uses runes`() = ice("ice_rush", objs.spell_ice_rush)
+    fun GameTestState.`ice rush lands a hit with xp and uses runes`() =
+        ice("ice_rush", objs.spell_ice_rush, RUSH_COST)
 
     @Test
-    fun GameTestState.`ice burst lands a hit with xp and uses runes`() = ice("ice_burst", objs.spell_ice_burst)
+    fun GameTestState.`ice burst lands a hit with xp and uses runes`() =
+        ice("ice_burst", objs.spell_ice_burst, BURST_COST)
 
     @Test
-    fun GameTestState.`ice blitz lands a hit with xp and uses runes`() = ice("ice_blitz", objs.spell_ice_blitz)
+    fun GameTestState.`ice blitz lands a hit with xp and uses runes`() =
+        ice("ice_blitz", objs.spell_ice_blitz, BLITZ_COST)
 
     @Test
     fun GameTestState.`ice barrage lands a hit with xp and uses runes`() =
-        ice("ice_barrage", objs.spell_ice_barrage)
+        ice("ice_barrage", objs.spell_ice_barrage, BARRAGE_COST)
 
-    private fun GameTestState.ice(name: String, spellObj: ObjType) =
+    private fun GameTestState.ice(name: String, spellObj: ObjType, cost: Map<String, Int>) =
         runSpellTest { deps ->
-            castUntilHit(deps, spellButton("magic_spellbook:$name"), npcType("cow"), spellObj)
+            castUntilHit(deps, spellButton("magic_spellbook:$name"), npcType("cow"), spellObj, cost)
         }
 
     private fun GameTestScope.castUntilHit(
@@ -98,6 +102,7 @@ class IceSpellsTest {
         button: UnpackedComponentType,
         cowType: UnpackedNpcType,
         spellObj: ObjType,
+        cost: Map<String, Int>,
     ) {
         val componentName = button.internalName
         assertTrue(button.hasEvent(IfEvent.TgtNpc)) { "$componentName has no TgtNpc event" }
@@ -110,7 +115,7 @@ class IceSpellsTest {
             }
         }
         val xpBefore = player.statMap.getXP(stats.magic)
-        val runesBefore = totalRunes()
+        val runesBefore = RUNES.associateWith { player.inv.count(obj(it)) }
 
         val messages = ArrayList<String>()
         var attempts = 0
@@ -129,8 +134,11 @@ class IceSpellsTest {
         }
         assertTrue(hits.all { it === cow })
         assertTrue(player.statMap.getXP(stats.magic) > xpBefore) { "No magic xp gained" }
-        assertTrue(totalRunes() < runesBefore) {
-            "No runes consumed: before=$runesBefore after=${totalRunes()}"
+        // Exact Wiki cost per cast, one cast per attempt: a double charge or a missing rune shows
+        // as a wrong delta.
+        for (rune in RUNES) {
+            val used = runesBefore.getValue(rune) - player.inv.count(obj(rune))
+            assertEquals((cost[rune] ?: 0) * attempts, used) { "$componentName: $rune used over $attempts cast(s)" }
         }
         println("ICE: $componentName hit after $attempts cast(s), cow hp=${cow.hitpoints}")
     }
@@ -253,6 +261,12 @@ class IceSpellsTest {
     private companion object {
         /** Every rune any ice spell can need (chaos/death/water for rush+burst, blood too for blitz+barrage). */
         val RUNES = listOf("chaosrune", "deathrune", "waterrune", "bloodrune")
+
+        /** Wiki Ice Rush / Burst / Blitz / Barrage rune costs (OSRS Wiki spell pages, fetched 2026-12-14). */
+        val RUSH_COST = mapOf("waterrune" to 2, "chaosrune" to 2, "deathrune" to 2)
+        val BURST_COST = mapOf("waterrune" to 4, "chaosrune" to 4, "deathrune" to 2)
+        val BLITZ_COST = mapOf("waterrune" to 3, "bloodrune" to 2, "deathrune" to 2)
+        val BARRAGE_COST = mapOf("waterrune" to 6, "bloodrune" to 2, "deathrune" to 4)
         const val RUNE_SUPPLY = 200
         /** Ticks past the active-combat delay (a fresh world reads "already under attack"). */
         const val WORLD_WARMUP_TICKS = 20
