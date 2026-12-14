@@ -1,7 +1,9 @@
 package org.rsmod.content.skills.construction
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.mesanims
+import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.constructionLvl
@@ -9,6 +11,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.builders.varp.VarpBuilder
@@ -21,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.type.inv.InvTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -40,7 +44,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   capacity) or, for the cook / butler / demon butler, take the inventory's logs to the sawmill
  *   (the sawmill's fees, paid now). The servant is gone for their trip time (Rick 100 ticks ..
  *   demon butler 12) and the goods come back into the inventory (or the bank, if it's full or the
- *   player has left the house).
+ *   player has left the house). The trip doesn't hold a logout back: logging out mid-trip banks the
+ *   goods and the servant is home on the next visit (see [settleOnLogout]).
  * - Every 8 paid trips the servant asks for their fee again; the bedroom's servant's money bag
  *   ("Use": add or take coins) pays it first. Authored: the in-house greetings of Rick, the Maid
  *   and the Cook (the Wiki has no in-house transcript for them); tea / dinner / drinks / greeting
@@ -52,6 +57,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
+    private val invTypes: InvTypeList,
 ) : PluginScript() {
     /** The servant waiting in each player's house, by player uid. */
     private val inHouse = HashMap<Int, Npc>()
@@ -67,6 +73,8 @@ constructor(
         val bag = PohServantLocs.moneybag
         if (!isLocOpBound(bag, 1)) onOpLoc1(bag) { moneyBag() }
         onPlayerQueueWithArgs<Int>(PohServantQueues.trip) { tripBack() }
+        onPlayerLogout { settleOnLogout(player) }
+        PohServantTrips.send = { player, obj, count -> send(player, obj, count) }
         PohHouseApi.onEnter += { player, arrive -> spawnInHouse(player, arrive) }
         PohHouseApi.onLeave += { player -> removeFromHouse(player) }
         // House Options "Call Servant": the same as ringing a bell-pull (Wiki "Settings").
@@ -352,15 +360,54 @@ constructor(
 
     /** The servant goes, carrying [count] x [obj] back after their trip. */
     private fun ProtectedAccess.leave(servant: Servant, npc: Npc, obj: ObjType, count: Int) {
+        depart(player, servant, obj, count)
+    }
+
+    /**
+     * The trip is a discardable queue (longQueueDiscard): a Normal queue held the logout back for
+     * the whole trip (PlayerLogoutProcess waits on every queue but LongDiscard; Rick: 100 ticks,
+     * backlog#19). What the servant carries is settled by [settleOnLogout] instead.
+     */
+    private fun depart(player: Player, servant: Servant, obj: ObjType, count: Int) {
         setState(player, servant, trips = trips(player) + 1, away = true)
         removeFromHouse(player)
         pending[player.uid.packed] = obj to count
-        player.queue(PohServantQueues.trip, servant.tripTicks, obj.id)
-        mes("Your servant sets off.") // Authored.
+        player.longQueueDiscard(PohServantQueues.trip, servant.tripTicks, obj.id)
+        player.mes("Your servant sets off.") // Authored.
     }
 
-    /** Goods on their way back, by player uid (re-banked on logout by [tripBack] never firing). */
+    /** [PohServantTrips.send]: the hired servant, if home, leaves with the goods. */
+    private fun send(player: Player, obj: ObjType, count: Int): Boolean {
+        val servant = hired(player) ?: return false
+        if (away(player) || count <= 0) return false
+        depart(player, servant, obj, count)
+        return true
+    }
+
+    /** Goods on their way back, by player uid (settled at logout by [settleOnLogout]). */
     private val pending = HashMap<Int, Pair<ObjType, Int>>()
+
+    /**
+     * Logout mid-trip (the trip queue is discarded): the goods go into the bank and the servant is
+     * home again (the saved away bit is cleared), so nothing is lost and the servant answers on
+     * the next visit. The fee and the materials were already paid when the servant left; this
+     * completes that trip.
+     *
+     * Wiki "Servant" (Payment): items the servant holds are deposited in the bank if the player
+     * leaves the house. The page says nothing about logging out: treating a logout as leaving the
+     * house is authored. A bank that can't take it all: the rest goes into the inventory (authored).
+     */
+    private fun settleOnLogout(player: Player) {
+        val (obj, count) = pending.remove(player.uid.packed) ?: return
+        val servant = hired(player)
+        setState(player, servant, trips = if (servant == null) 0 else trips(player), away = false)
+        val bank = player.invMap.getOrPut(invTypes[invs.bank])
+        val type = objTypes[obj]
+        val before = bank.count(type)
+        player.invAdd(bank, obj, count = count, strict = false)
+        val left = count - (bank.count(type) - before)
+        if (left > 0) player.invAdd(player.inv, obj, count = left, strict = false)
+    }
 
     private fun ProtectedAccess.tripBack() {
         val servant = hired(player) ?: return
@@ -545,6 +592,17 @@ constructor(
         const val CHIEF_NO_ROOM =
             "First you'll need to make sure you have a servant's room. A servant will automatically take the second-best bedroom, leaving the best for yourself, of course! So you will need to build two bedrooms in your house."
     }
+}
+
+/**
+ * The servant's bank / sawmill trip, bound by [PohServants] at startup: [send] is what the house
+ * dialogue does once the goods are taken (bank) or the logs and fee paid (sawmill). Public so the
+ * integration tests can start a trip without the house dialogue (the npc and its menus need a built
+ * house with two bedrooms).
+ */
+object PohServantTrips {
+    /** The hired servant, if home, leaves carrying `count` x `obj`; false if none could go. */
+    var send: (Player, ObjType, Int) -> Boolean = { _, _, _ -> false }
 }
 
 /** Construction's house, for the servants (set up by [Construction] at startup). */
