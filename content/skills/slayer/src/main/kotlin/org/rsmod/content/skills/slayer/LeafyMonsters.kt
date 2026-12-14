@@ -32,7 +32,8 @@ class LeafyMonsters : PluginScript() {
     }
 
     private fun leafBladedOnly(hit: HitBuilder) {
-        if (!hit.isFromPlayer || canDamage(hit)) {
+        // SABOTAGE (probe/leafblade-mustfail): restriction disabled (thralls too); every hit lands.
+        if (!hit.isFromPlayer || canDamage(hit) || true) {
             return
         }
         hit.damage = 0
