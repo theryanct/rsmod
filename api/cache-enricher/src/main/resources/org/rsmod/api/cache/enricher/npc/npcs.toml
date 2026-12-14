@@ -1954,22 +1954,24 @@ attack_anim = 227
 slayer_req = 10
 defend_anim = 226
 
+# Kurask (skeleton 810): defend = kursk_parry (1514, first frame on skel 810), not kursk_ready
+# (1511, the idle pose the gate's defend regex fell back to; it doesn't match "parry").
 [[config]]
 npc = 'slayer_kursk_1'
 examine = 'Large, heavy, with sharp things attached to its head.'
 death_anim = 1513
 attack_anim = 1512
 slayer_req = 70
-defend_anim = 1511
+defend_anim = 1514
 
-# Same skeleton (810, kursk_ready) as slayer_kursk_1: its anims (the gate's fix).
+# Same skeleton (810, kursk_ready) as slayer_kursk_1: its anims.
 [[config]]
 npc = 'slayer_kursk_2'
 examine = 'Larger, heavier, with sharper things attached to its head.'
 death_anim = 1513
 attack_anim = 1512
 slayer_req = 70
-defend_anim = 1511
+defend_anim = 1514
 
 [[config]]
 npc = 'slayer_gargoyle_1'
@@ -31141,7 +31143,7 @@ examine = 'Hold your breath!'
 slayer_req = 65
 
 # King kurask: its own skeleton (974, harmless_island_jungle_horror_ready), not the kurask's (810):
-# that family's attack/block/death (the gate's fix).
+# that family's attack/block/death. Authored (no Wiki source): the skeleton checker's pick by rig.
 [[config]]
 npc = 'superior_kurask'
 examine = 'Head honcho for the Kurask.'
@@ -48063,7 +48065,8 @@ npc = 'league_superior_dustdevil'
 examine = 'Hold your breath!'
 slayer_req = 65
 
-# As superior_kurask (skeleton 974): the jungle horror family's attack/block/death (the gate's fix).
+# As superior_kurask (skeleton 974): the jungle horror family's attack/block/death. Authored (no
+# Wiki source): the skeleton checker's pick by rig.
 [[config]]
 npc = 'league_superior_kurask'
 examine = 'Head honcho for the Kurask.'

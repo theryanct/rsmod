@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.slayer
 
+import org.rsmod.api.config.refs.objs
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -15,7 +16,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * doesn't use one of those does 0 damage. The Wiki gives no message for it, so none is sent.
  *
  * Only attacks are gated: the Wiki says kurask are "susceptible to burn damage" and turoth can be
- * envenomed, so typeless hits pass. Melee checks the wielded weapon, ranged the ammo and magic the
+ * envenomed, so those typeless hits pass. Every other typeless hit (recoil, vengeance, ...) passes
+ * too (Authored: the Wiki only names burn and venom). Except thralls: Wiki infoboxes `immunethrall
+ * = yes` and the 11 June 2025 change "Thralls will no longer deal damage to kurasks/turoths"; a
+ * thrall hit (its resurrect spell is the hit's secondary obj, set by ThrallScript) does 0 (Authored:
+ * the thrall still attacks and shows a 0, the Wiki only says it deals no damage). Melee checks the wielded weapon, ranged the ammo and magic the
  * spell (the hit's secondary obj), so a leaf-bladed sword wielded while casting another spell does
  * not count (Authored reading of "damage from" the listed weapons).
  */
@@ -38,7 +43,7 @@ class LeafyMonsters : PluginScript() {
             HitType.Melee -> LeafyObjs.weapons.any { hit.isRighthandObj(it) }
             HitType.Ranged -> LeafyObjs.ammo.any { hit.isSecondaryObj(it) }
             HitType.Magic -> hit.isSecondaryObj(LeafyObjs.magic_dart)
-            HitType.Typeless -> true
+            HitType.Typeless -> LeafyObjs.thrallSpells.none { hit.isSecondaryObj(it) }
         }
 }
 
@@ -75,4 +80,18 @@ internal object LeafyObjs : ObjReferences() {
             find("slayer_broad_bolt_amethyst"), // 21316
         )
     val magic_dart = find("50_magic_dart")
+
+    /** The nine Arceuus Resurrect spells (ThrallScript's hit secondary obj). */
+    val thrallSpells =
+        listOf(
+            objs.spell_resurrect_lesser_ghost,
+            objs.spell_resurrect_lesser_skeleton,
+            objs.spell_resurrect_lesser_zombie,
+            objs.spell_resurrect_superior_ghost,
+            objs.spell_resurrect_superior_skeleton,
+            objs.spell_resurrect_superior_zombie,
+            objs.spell_resurrect_greater_ghost,
+            objs.spell_resurrect_greater_skeleton,
+            objs.spell_resurrect_greater_zombie,
+        )
 }

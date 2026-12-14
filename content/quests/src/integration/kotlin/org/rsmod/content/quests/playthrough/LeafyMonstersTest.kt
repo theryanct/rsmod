@@ -60,6 +60,20 @@ class LeafyMonstersTest {
             assertEquals(0, landed(kurask) { kurask.queueHit(player, 1, HitType.Magic, HIT, deps.modifier, sourceSecondary = wind) }, "Wind Strike")
         }
 
+    /**
+     * Wiki (Kurask/Turoth `immunethrall = yes`; 11 June 2025: "Thralls will no longer deal damage to
+     * kurasks"): a thrall hit (ThrallScript's shape: typeless, the resurrect spell as secondary)
+     * does 0, while another typeless hit (burn, venom) still lands.
+     */
+    @Test
+    fun GameTestState.`a thrall hit does nothing to a kurask but other typeless damage lands`() =
+        runInjectedGameTest(Deps::class, null, *SCRIPTS) { deps ->
+            val kurask = spawn("slayer_kursk_1")
+            val thrall = obj("osb8_monkey_trap") // objs.spell_resurrect_greater_ghost
+            assertEquals(0, landed(kurask) { kurask.queueHit(player, 1, HitType.Typeless, HIT, deps.modifier, sourceSecondary = thrall) }, "thrall")
+            assertEquals(HIT, landed(kurask) { kurask.queueHit(player, 1, HitType.Typeless, HIT, deps.modifier) }, "typeless")
+        }
+
     /** Hp the npc lost to the hit [queue] sends, once it lands. */
     private fun GameTestScope.landed(npc: Npc, queue: () -> Unit): Int {
         val before = npc.hitpoints
