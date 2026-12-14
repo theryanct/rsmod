@@ -1,0 +1,73 @@
+package org.rsmod.content.skills.thieving
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.features.setThievingSuccessTenths
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.map.CoordGrid
+
+/**
+ * A failed pickpocket's damage lands with the stun (thieving.tsv "Man": 8-tick stun, 1 damage).
+ * Before the fix the hit was queued and then held by the stun's own delay, so it landed only when
+ * the stun ended (the diag: hp still 10 at t10 after a t3 fail).
+ */
+class PickpocketStunHitTest {
+    @Test
+    fun GameTestState.`a failed man pickpocket hits for 1 while still stunned`() =
+        runGameTest(Thieving::class) {
+            player.setFeature(Feature.AutoRepeatThieving, false)
+            player.setThievingSuccessTenths(null)
+            player.stats[stats.thieving] = 1
+            // The success roll is the step's first roll: 0.99 fails the ~70% level-1 chance.
+            random.isolatePins = true
+            random.next = 99
+            // The test player starts at 1 hp: give room for the 1-damage stun hit.
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            val type = npcTypes.values.first { it.internalName == MAN }
+            val start = CoordGrid(0, 50, 50, 20, 20)
+            allocZoneCollision(start)
+            player.teleport(start)
+            val npc = spawnNpc(start.translateX(1), type)
+            val op = type.op.indexOfFirst { it?.lowercase()?.trim() == "pickpocket" } + 1
+            assertTrue(op in 1..5) { "$MAN: pickpocket op slot $op" }
+            when (op) {
+                1 -> player.opNpc1(npc)
+                2 -> player.opNpc2(npc)
+                3 -> player.opNpc3(npc)
+                4 -> player.opNpc4(npc)
+                else -> player.opNpc5(npc)
+            }
+            // advance() clears captured messages before each tick: stop on the tick that sends it.
+            advanceUntil({ FAIL in sent() }, timeoutTicks = FAIL_WINDOW) { "no fail message" }
+            assertTrue(STUNNED in sent()) { "no stun message; got ${sent()}" }
+            // Within 2 ticks of the fail, not after the 8-tick stun.
+            // advanceUntil checks before each advance: + 1 checks the fail tick and the next two.
+            advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = HIT_WINDOW + 1) {
+                "hp still ${player.hitpoints} $HIT_WINDOW ticks after the fail"
+            }
+            assertEquals(PLAYER_HP - MAN_DAMAGE, player.hitpoints, "the stun hit's damage")
+            assertTrue(player.isDelayed) { "no longer stunned when the hit landed" }
+        }
+
+    /** This tick's game messages (assertNoMessageSent's failure lists them; no rsprot in this module). */
+    private fun GameTestScope.sent(): String = runCatching { assertNoMessageSent() }.exceptionOrNull()?.message ?: ""
+
+    private companion object {
+        /** Bound by display name to the level-1 "Man" rows (both: 8-tick stun, 1 damage). */
+        const val MAN = "man"
+        const val PLAYER_HP = 10
+        /** thieving.tsv "Man" damage (Wiki "Man": 1). */
+        const val MAN_DAMAGE = 1
+        const val FAIL_WINDOW = 6
+        const val HIT_WINDOW = 2
+        const val FAIL = "You fail to pick the"
+        const val STUNNED = "You have been stunned!"
+    }
+}

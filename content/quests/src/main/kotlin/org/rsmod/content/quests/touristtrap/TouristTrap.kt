@@ -9,7 +9,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
-import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -383,8 +383,12 @@ constructor(
                         )
                     ttSection(dialogue, npc, "Trying to attack a Mercenary", hooks)
                     if (beaten) {
-                        repeat(MERC_HITS) { player.queueHit(delay = it, type = HitType.Melee, damage = random.of(1, 3)) }
-                        delay(MERC_HITS)
+                        // One hit a tick, each landing now: queued hits wait out this script's
+                        // delay and all landed after the dump.
+                        repeat(MERC_HITS) {
+                            takeInstantHit(HitType.Melee, random.of(1, 3), modifier = StandardPlayerHitModifier)
+                            delay(1)
+                        }
                         dumpInDesert(collision)
                     }
                 }
