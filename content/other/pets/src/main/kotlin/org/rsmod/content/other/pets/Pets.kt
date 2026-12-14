@@ -345,10 +345,12 @@ constructor(
     }
 
     /**
-     * Where [family] is (enum 169: 1 Bank, 2 Inventory, 3 Follower), 0 ("Somewhere", the enum's
-     * default) when only worn, or null when the player doesn't have it. Authored order when it is
-     * in more than one place: follower, then inventory, then bank. No menagerie (4): the POH
-     * menagerie shows every found pet, it doesn't hold them.
+     * Where [family] is (enum 169: 1 Bank, 2 Inventory, 3 Follower), or null when the player
+     * doesn't have it. Authored (not Wiki): a pet only worn counts as had, at location 0
+     * ("Somewhere", the enum's default). Authored order when it is in more than one place:
+     * follower, then inventory, then bank. No menagerie (4): the POH menagerie shows every found
+     * pet, it doesn't hold them. Death piles / gravestones aren't counted as had: PlayerDeath
+     * doesn't drop items yet (PlayerDeath.kt "TODO: Drop death invs"); revisit when it does.
      */
     private fun ProtectedAccess.insuranceLocation(family: String): Int? {
         val out = followers[player.petKey]?.let { formsByNpc[it.id] }

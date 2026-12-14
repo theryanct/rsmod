@@ -27,9 +27,11 @@ import org.rsmod.game.type.interf.IfEvent
  *   clears it (pet_insurance_clear_vars) and pet_insurance_confirm_button_draw reads it as
  *   enum 985 key + 1 ("Confirm Reclaim" + the pet's name).
  * - Confirm is op 1 on child 0 of pet_insurance:confirm_click (pet_insurance_confirm_button).
- * Only a pet insured and not had can be reclaimed (the list's own rule). The pet item (the enum
- * 985 obj) goes to the inventory. Authored (not on the Wiki): a full inventory refuses with the
- * engine's "You don't have enough inventory space." and nothing is lost; no other message.
+ * Only a pet insured and not had can be reclaimed (the list's own rule). Authored (not Wiki): the
+ * pet item (the enum 985 obj) goes to the inventory. Authored (not Wiki): a full inventory refuses
+ * with the engine's "You don't have enough inventory space." and nothing is lost; no other
+ * message. "Had" doesn't include a death pile / gravestone: PlayerDeath doesn't drop items yet,
+ * so revisit this when it does.
  * Not included: the reclaim fee coffer / credits.
  */
 object PetInsurance {

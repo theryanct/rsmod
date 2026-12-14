@@ -8,9 +8,11 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.diaries.ArdougneEasyScript
+import org.rsmod.content.other.pets.PetForms
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -108,6 +110,55 @@ class ProbitaPetInsuranceTest {
         }
     }
 
+    /** A banked pet is had (location 1, enum 169 Bank): Reclaim + Confirm adds nothing. */
+    @Test
+    fun GameTestState.`a banked pet can't be reclaimed`() {
+        resetQuestTalk()
+        runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
+            logged("skillpetfish")
+            val bank = player.invMap.getOrPut(cacheTypes.invs[invs.bank])
+            bank[0] = InvObj(objType("skillpetfish"), 1)
+            val args = checkProbita(deps)
+            assertEquals(HERON_BIT, args[3], "banked heron is had: $args")
+            assertEquals(BANK, args[9], "heron location: $args")
+            reclaim(deps, HERON_KEY)
+            assertEquals(0, heronsCarried(), "no heron added to the inventory")
+            assertEquals(1, bank.count { it?.id == objType("skillpetfish").id }, "the banked heron stays")
+        }
+    }
+
+    /** A pet out as the follower is had (location 3, enum 169 Follower): Reclaim + Confirm adds nothing. */
+    @Test
+    fun GameTestState.`a pet out as a follower can't be reclaimed`() {
+        resetQuestTalk()
+        runInjectedGameTest(PlaythroughDeps::class, null, ArdougneEasyScript::class, Pets::class) { deps ->
+            logged("skillpetfish")
+            allocZoneCollision(TILE)
+            player.teleport(TILE)
+            advance(ticks = 1)
+            val heron = objType("skillpetfish")
+            player.inv[0] = InvObj(heron, 1)
+            val letOut = PetForms.letOutOp(heron.iop)
+            player.withProtectedAccess {
+                when (letOut) {
+                    1 -> opHeld1(0)
+                    2 -> opHeld2(0)
+                    3 -> opHeld3(0)
+                    4 -> opHeld4(0)
+                    else -> opHeld5(0)
+                }
+            }
+            advance(ticks = 2)
+            assertEquals(0, heronsCarried(), "the heron was let out")
+            val args = checkProbita(deps)
+            assertEquals(HERON_BIT, args[3], "following heron is had: $args")
+            assertEquals(FOLLOWER, args[9], "heron location: $args")
+            reclaim(deps, HERON_KEY)
+            assertEquals(0, heronsCarried(), "no heron added to the inventory")
+            assertEquals(0, player.inv.count { it != null }, "the inventory is unchanged")
+        }
+    }
+
     private fun GameTestScope.objType(name: String): UnpackedObjType =
         objTypes.values.first { it.internalName == name }
 
@@ -177,7 +228,9 @@ class ProbitaPetInsuranceTest {
         const val ARGS = 15
         const val HERON_BIT = 1 shl 24
         const val CHINCHOMPA_BIT = 1 shl 27
+        const val BANK = 1
         const val INVENTORY = 2
+        const val FOLLOWER = 3
         const val MAX_TICKS = 12
         const val HERON_KEY = 24
         const val FIRST_ROW = 6
