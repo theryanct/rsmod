@@ -236,6 +236,12 @@ public class Npc(
         pendingAiQueue = null
     }
 
+    /**
+     * Queues [queue] to run in [cycles] cycles. Timing when a queue handler calls this for the same
+     * npc (NpcQueueProcessor): re-queuing its own queue runs once a tick; a different queue may run
+     * in the tick it is added (the OSRS speed-up quirk, one level deep), so two queues that
+     * re-queue each other for 1 cycle each run up to twice a tick.
+     */
     public fun queue(queue: QueueType, cycles: Int, args: Any? = null) {
         require(cycles > 0) { "`cycles` must be greater than 0. (cycles=$cycles)" }
         queueList.add(queue, cycles, args)

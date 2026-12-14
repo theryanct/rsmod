@@ -3,9 +3,13 @@ package org.rsmod.content.bosses.toolkit
 import jakarta.inject.Inject
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
@@ -16,6 +20,7 @@ import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onNpcQueueWithArgs
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
@@ -35,7 +40,9 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.map.collision.isZoneValid
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.type.TypeListMap
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.seq.SeqTypeList
@@ -66,13 +73,23 @@ constructor(
     private val types: TypeListMap,
     private val mapClock: MapClock,
     private val unequipOp: WornUnequipOp,
+    private val npcTypes: NpcTypeList,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
     private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
 
-    /** Npcs underground mid-burrow, and when each may next burrow/teleport (map clock). */
-    private val relocating: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
+    /**
+     * The special each npc is running ([PendingSpecial] steps once a tick). A run that has not
+     * stepped for over a tick is over: its npc died or respawned (respawn clears the queue).
+     */
+    private val running = java.util.IdentityHashMap<Npc, PendingSpecial>()
+
+    /** When each npc may next burrow/teleport (map clock). */
     private val relocateCooldown = java.util.IdentityHashMap<Npc, Int>()
+
+    private fun isRunning(npc: Npc): Boolean =
+        running[npc]?.let { mapClock.cycle - it.lastStep <= 1 } == true
 
     override fun ScriptContext.startup() {
         for (spec in BossSpecLoader.loadAll()) {
@@ -98,8 +115,8 @@ constructor(
                 if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0 || !BossArenas.isBoss(npc)) {
                     return@register
                 }
-                // One roll per landed hit, none while she is underground or just surfaced.
-                if (npc in relocating || mapClock.cycle < (relocateCooldown[npc] ?: 0)) return@register
+                // One roll per landed hit, none mid-special (underground) or just surfaced.
+                if (isRunning(npc) || mapClock.cycle < (relocateCooldown[npc] ?: 0)) return@register
                 val attacker = hit.resolvePlayerSource(players)
                 val special = onHit.firstOrNull { rolls(npc, it) } ?: return@register
                 fire(spec, special, npc, attacker)
@@ -112,7 +129,22 @@ constructor(
             attackEffect(npc, target, damage, accurate)
         }
         if (hitModifiers.isNotEmpty()) PlayerHitModifiers.register { target -> modifyHit(this, target) }
-        onNpcQueueWithArgs<PendingSpecial>(SpecQueues.special) { runTelegraphed(it.args) }
+        onNpcQueueWithArgs<PendingSpecial>(SpecQueues.special) { stepSpecial(it.args) }
+        // A boss mid-special retaliates once it ends, as when the special held him delayed: until
+        // then his retaliation would re-engage (and move) him and reset his attack delay.
+        val held = HashSet<String>()
+        for (spec in BossSpecLoader.loadAll()) {
+            if (spec.specials.none { it.telegraphTicks > 0 || it.effect in WAITING_EFFECTS }) continue
+            held += spec.npc.main
+            held += spec.npc.variants
+            spec.attacks.mapNotNullTo(held) { it.whenForm }
+        }
+        for (type in npcTypes.values) {
+            if ((type.internalName ?: continue) !in held) continue
+            onNpcQueue(type, queues.com_retaliate_player) {
+                if (isRunning(npc)) npc.queue(queues.com_retaliate_player, 1) else npc.combatDefaultRetaliateOp(aiInteractions)
+            }
+        }
     }
 
     /* on_attack_percent: effects on the player each boss attack may apply (Barrows set effects). */
@@ -257,7 +289,43 @@ constructor(
 
     private class AttackState(var count: Int, var due: Int, var last: SpecSpecial?)
 
-    private class PendingSpecial(val spec: BossSpec, val special: SpecSpecial, val target: Player?)
+    /**
+     * A special in progress. It steps once a tick from its queue (re-queued each tick) instead of
+     * waiting with `delay()`: a delayed npc runs none of its queues, so every hit on the boss (the
+     * player's included) waited for the special to end (#1208).
+     */
+    private class PendingSpecial(val spec: BossSpec, val special: SpecSpecial, val target: Player?) {
+        var step = Step.Begin
+        var resolved: SpecSpecial = special
+        var repeats = 1
+        var done = 0
+        /** Map clock the current wait ends on (telegraph, landing, out anim). */
+        var waitUntil = 0
+        var lastStep = 0
+        /** Whether a wait held him (no mode, no attacks): he re-engages his target at the end. */
+        var held = false
+        var landings: List<CoordGrid> = emptyList()
+        var spots: List<CoordGrid> = emptyList()
+
+        val relocates: Boolean
+            get() = special.effect == "burrow" || special.effect == "teleport"
+    }
+
+    private enum class Step {
+        Begin,
+        Telegraph,
+        Effect,
+        Land,
+        Next,
+        Surface,
+        Done,
+    }
+
+    private fun start(npc: Npc, p: PendingSpecial) {
+        p.lastStep = mapClock.cycle
+        running[npc] = p
+        npc.queue(SpecQueues.special, 1, p)
+    }
 
     private fun countAttack(npc: Npc, target: Player) {
         val (spec, specials) = attackSpecials[npc.type.internalName ?: return] ?: return
@@ -276,7 +344,7 @@ constructor(
         state.count = 0
         state.due = roll(first)
         state.last = next
-        npc.queue(SpecQueues.special, 1, PendingSpecial(spec, next, target))
+        start(npc, PendingSpecial(spec, next, target))
     }
 
     private fun roll(special: SpecSpecial): Int {
@@ -284,39 +352,93 @@ constructor(
         return random.of((range[0] as Number).toInt(), (range[1] as Number).toInt())
     }
 
-    private suspend fun StandardNpcAccess.runTelegraphed(p: PendingSpecial) {
-        val special = p.special
-        if (special.effect == "burrow" || special.effect == "teleport") {
-            relocate(special, p.target)
-            return
+    /**
+     * One tick of a special: runs its steps until one starts a wait (telegraph, landing, out anim),
+     * then holds the boss and re-queues. Held, he stands and does not attack, as when the wait was a
+     * `delay()`: no mode (set again each tick, after hunt), and his retaliation waits (startup).
+     */
+    private fun StandardNpcAccess.stepSpecial(p: PendingSpecial) {
+        val now = this@BossSpecEngineScript.mapClock.cycle
+        p.lastStep = now
+        while (now >= p.waitUntil) {
+            p.step =
+                when (p.step) {
+                    Step.Begin -> begin(p)
+                    Step.Telegraph -> telegraph(p, now)
+                    Step.Effect -> effect(p, now)
+                    Step.Land -> land(p)
+                    Step.Next -> if (++p.done < p.repeats) Step.Telegraph else Step.Done
+                    Step.Surface -> surface(p)
+                    Step.Done -> return finish(p, now)
+                }
         }
-        if (npc.hitpoints <= 0) return
-        val target = p.target ?: return
+        p.held = true
+        if (npc.mode != NpcMode.None) npc.noneMode()
+        npc.queue(SpecQueues.special, 1, p)
+    }
+
+    private fun StandardNpcAccess.begin(p: PendingSpecial): Step {
+        val special = p.special
+        if (p.relocates) return relocateOut(p)
+        if (npc.hitpoints <= 0) return Step.Done
+        val target = p.target ?: return Step.Done
         // A charge that would run into a wall is not used: the other special instead (Wiki).
-        val resolved =
+        p.resolved =
             if (special.effect == "charge" && chargePath(npc, target, special) == null) {
                 attackState[npc]?.let { st ->
                     attackSpecials[npc.type.internalName ?: ""]?.second?.firstOrNull { it !== special }
                         ?.also { st.last = it }
-                } ?: return
+                } ?: return Step.Done
             } else special
+        val resolved = p.resolved
         BossSpecEngine.fired += "${p.spec.key}:${resolved.name}"
         CombatHooks.notify { this.special(npc, "${p.spec.key}:${resolved.name}", resolved.trigger) }
-        val repeats = (resolved.params["repeats"] as? List<*>)?.let {
+        p.repeats = (resolved.params["repeats"] as? List<*>)?.let {
             this@BossSpecEngineScript.random.of((it[0] as Number).toInt(), (it[1] as Number).toInt())
         } ?: 1
-        for (i in 0 until repeats) {
-            resolved.telegraphText?.let { say(it) }
-            animNamed(npc, resolved.telegraphAnim)
-            if (resolved.telegraphTicks > 0) delay(resolved.telegraphTicks)
-            if (npc.hitpoints <= 0) return
-            when (resolved.effect) {
-                "charge" -> charge(npc, target, resolved)
-                "aoe_tiles" -> aoeTiles(npc, target, resolved)
-                "aoe_target" -> aoeTarget(target, resolved)
-                "unequip" -> unequip(target, resolved)
-                "player_teleport" -> playerTeleport(npc, target, resolved)
+        return Step.Telegraph
+    }
+
+    private fun StandardNpcAccess.telegraph(p: PendingSpecial, now: Int): Step {
+        val resolved = p.resolved
+        resolved.telegraphText?.let { say(it) }
+        animNamed(npc, resolved.telegraphAnim)
+        if (resolved.telegraphTicks > 0) p.waitUntil = now + resolved.telegraphTicks
+        return Step.Effect
+    }
+
+    private fun StandardNpcAccess.effect(p: PendingSpecial, now: Int): Step {
+        if (npc.hitpoints <= 0) return Step.Done
+        val target = p.target ?: return Step.Done
+        val resolved = p.resolved
+        when (resolved.effect) {
+            "charge" -> charge(npc, target, resolved)
+            "aoe_tiles" -> aoeTiles(npc, target, resolved)
+            "aoe_target" -> {
+                throwAoe(p, target, now)
+                return Step.Land
             }
+            "unequip" -> unequip(target, resolved)
+            "player_teleport" -> playerTeleport(npc, target, resolved)
+        }
+        return Step.Next
+    }
+
+    /** Ends a special: the boss re-engages his target after a wait, or takes his default mode. */
+    private fun StandardNpcAccess.finish(p: PendingSpecial, now: Int) {
+        if (running[npc] === p) running.remove(npc)
+        if (p.relocates) {
+            val cooldown = (p.special.params["cooldown_ticks"] as? Number)?.toInt() ?: 0
+            relocateCooldown[npc] = now + cooldown
+            if (p.held) npc.resetMode()
+            return
+        }
+        if (!p.held) return
+        val target = p.target
+        if (npc.hitpoints > 0 && target != null && players.any { it === target }) {
+            npc.opPlayer2(target, aiInteractions)
+        } else {
+            npc.resetMode()
         }
     }
 
@@ -370,22 +492,28 @@ constructor(
      * `spread` of it; after `land_ticks` each damages players within `radius` (1 = 3x3). Players who
      * move off the marked tiles in time take nothing.
      */
-    private suspend fun StandardNpcAccess.aoeTarget(target: Player, special: SpecSpecial) {
-        val p = special.params
+    private fun StandardNpcAccess.throwAoe(run: PendingSpecial, target: Player, now: Int) {
+        val p = run.resolved.params
         val count = (p["count"] as? Number)?.toInt() ?: 3
         val spread = (p["spread"] as? Number)?.toInt() ?: 2
-        val radius = (p["radius"] as? Number)?.toInt() ?: 1
         val landTicks = (p["land_ticks"] as? Number)?.toInt() ?: AOE_LAND_TICKS
         val rng = this@BossSpecEngineScript.random
         val from = target.coords
         val landings = ArrayList<CoordGrid>()
         landings += from
         repeat(count - 1) { landings += from.translate(rng.of(-spread, spread), rng.of(-spread, spread)) }
+        run.landings = landings
         animNamed(npc, p["anim"])
-        delay(landTicks)
+        run.waitUntil = now + landTicks
+    }
+
+    private fun StandardNpcAccess.land(run: PendingSpecial): Step {
+        if (npc.hitpoints <= 0) return Step.Done
+        val radius = (run.resolved.params["radius"] as? Number)?.toInt() ?: 1
         val tiles = HashSet<CoordGrid>()
-        for (c in landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
-        damagePlayersOn(npc, tiles, special)
+        for (c in run.landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
+        damagePlayersOn(npc, tiles, run.resolved)
+        return Step.Next
     }
 
     private fun damagePlayersOn(npc: Npc, tiles: Set<CoordGrid>, special: SpecSpecial) {
@@ -424,10 +552,7 @@ constructor(
         CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
         when (special.effect) {
             "burrow",
-            "teleport" -> {
-                relocating += npc
-                npc.queue(SpecQueues.special, 1, PendingSpecial(spec, special, attacker))
-            }
+            "teleport" -> start(npc, PendingSpecial(spec, special, attacker))
             "heal" -> heal(special, npc)
         }
     }
@@ -438,20 +563,10 @@ constructor(
      * and can't burrow again for `cooldown_ticks` (Ryan 12-06: the mole re-dug at once, over and
      * over, and the out anim never showed because the in anim replaced it on the same tick).
      */
-    private suspend fun StandardNpcAccess.relocate(special: SpecSpecial, attacker: Player?) {
-        try {
-            relocateNow(special, attacker)
-        } finally {
-            relocating -= npc
-            val cooldown = (special.params["cooldown_ticks"] as? Number)?.toInt() ?: 0
-            // StandardNpcAccess.mapClock (an Int) shadows the injected MapClock here.
-            relocateCooldown[npc] = mapClock + cooldown
-        }
-    }
-
-    private suspend fun StandardNpcAccess.relocateNow(special: SpecSpecial, attacker: Player?) {
-        if (npc.hitpoints <= 0) return
-        val p = special.params
+    private fun StandardNpcAccess.relocateOut(run: PendingSpecial): Step {
+        if (npc.hitpoints <= 0) return Step.Done
+        val attacker = run.target
+        val p = run.special.params
         val out = (p["out_anim"] as? String)?.let { seqsByName[it] }
         out?.let {
             anim(it)
@@ -474,21 +589,26 @@ constructor(
                 .map { s -> (s as List<*>).map { (it as Number).toInt() } }
                 .map { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
                 .filter { it.chebyshevDistance(npc.coords) > minDistance }
-        if (spots.isEmpty()) return
-        npc.resetMode()
+        if (spots.isEmpty()) return Step.Done
+        run.spots = spots
+        npc.noneMode()
         npc.hideAllOps()
-        try {
-            delay((out?.tickDuration ?: 0).coerceAtLeast(1))
-            if (npc.hitpoints <= 0) return
-            npc.telejump(collision, spots[random.of(spots.size)])
-            animNamed(npc, p["in_anim"])
-            (p["in_anim"] as? String)?.let { seqsByName[it] }?.let {
-                BossSpecEngine.relocationAnims += BossSpecEngine.RelocationAnim(it.internalName, npc.coords)
-            }
-            (p["in_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
-        } finally {
-            npc.showAllOps()
+        run.waitUntil = this@BossSpecEngineScript.mapClock.cycle + (out?.tickDuration ?: 0).coerceAtLeast(1)
+        return Step.Surface
+    }
+
+    /** She surfaces at one of her spots (in anim + `in_spot`); dead, her death handles her ops. */
+    private fun StandardNpcAccess.surface(run: PendingSpecial): Step {
+        if (npc.hitpoints <= 0) return Step.Done
+        npc.showAllOps()
+        val p = run.special.params
+        npc.telejump(collision, run.spots[random.of(run.spots.size)])
+        animNamed(npc, p["in_anim"])
+        (p["in_anim"] as? String)?.let { seqsByName[it] }?.let {
+            BossSpecEngine.relocationAnims += BossSpecEngine.RelocationAnim(it.internalName, npc.coords)
         }
+        (p["in_spot"] as? String)?.let { spotsByName[it] }?.let { spotanim(it) }
+        return Step.Done
     }
 
     private fun heal(special: SpecSpecial, npc: Npc) {
@@ -520,7 +640,7 @@ constructor(
                         special != null ->
                             NpcAttackChoice.Special(a.speed) { npc, target ->
                                 if (a.cooldownAttacks > 0) specialCooldown[npc] = a.cooldownAttacks
-                                npc.queue(SpecQueues.special, 1, PendingSpecial(spec, special, target))
+                                start(npc, PendingSpecial(spec, special, target))
                             }
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq)
                         a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq)
@@ -564,6 +684,8 @@ constructor(
         /** Authored (Wiki: "slow-moving"): ticks from the throw to the landing. */
         const val AOE_LAND_TICKS = 4
         const val SPEC_ATTACKS_HOOK = "spec_attacks"
+        /** Specials that wait (besides a telegraph): the boss is held until they end. */
+        val WAITING_EFFECTS = setOf("aoe_target", "burrow", "teleport")
         val BUILT_EFFECTS =
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",
