@@ -299,15 +299,17 @@ class HerblorePotionTimersTest {
             server("logged back in") { p ->
                 assertEquals(uid, p.uid.packed, "the same uid after a same-slot relog")
                 assertEquals(0, read(p, name), "$name after the relog")
-                val now = p.stat(stats.attack)
-                assertTrue(now >= held - 1, "attack $now after the relog, held at $held")
-                if (now > held - 1) p.statSub(stats.attack, now - (held - 1), 0)
             }
             // Timers aren't saved: another divine drink starts the divine tick again, which would
             // find a hold the logout left behind.
             idle(3)
             heldOp("4dosedivinestrength", "Drink")
             expectCarrying("3dosedivinestrength")
+            server("attack one under the old hold") { p ->
+                val now = p.stat(stats.attack)
+                assertTrue(now >= held - 1, "attack $now after the relog, held at $held")
+                if (now > held - 1) p.statSub(stats.attack, now - (held - 1), 0)
+            }
             idle(2)
             server("no stale hold") { p ->
                 assertTrue(p.stat(stats.attack) < held, "attack ${p.stat(stats.attack)}: re-boosted by a hold from before the logout ($held)")
