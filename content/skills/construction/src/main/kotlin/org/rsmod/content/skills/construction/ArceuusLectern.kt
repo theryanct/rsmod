@@ -95,8 +95,9 @@ constructor(
             }
             if (!runes.canCastSpell(player, spell)) return
             anim(PohLecternSeqs.make)
-            // weakDelay: a walk click stops the batch (rsmod-backlog#887). The block and runes go
-            // after the wait, so a stopped tablet costs nothing.
+            // weakDelay: a walk click stops the batch (rsmod-backlog#887). Wiki "Magic tablet": 4
+            // ticks a tablet. Authored (Wiki silent on when materials go): the block and runes are
+            // taken after the wait, so walking away mid-tablet loses nothing.
             weakDelay(MAKE_TICKS)
             if (invTotal(inv, ArceuusLecternObjs.dark_block) <= 0) return
             if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
