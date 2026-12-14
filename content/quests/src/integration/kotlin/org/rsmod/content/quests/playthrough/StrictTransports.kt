@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.rsmod.content.travel.desert.ShantayNames
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
@@ -23,9 +24,14 @@ internal sealed class TransportEdge {
         val skills: List<Pair<Int, String>>,
         override val cost: Int,
         val name: String,
+        /** An item the real op takes (the Shantay pass): the plan uses the edge only while it is held. */
+        val requires: String? = null,
     ) : TransportEdge() {
         override val desc: String
             get() = "$name ($locId) '$op' $origin -> $dest"
+
+        /** Whether the planner may use this edge holding [held] (internal item names). */
+        fun usableWith(held: Set<String>): Boolean = requires == null || requires in held
     }
 
     /**
@@ -80,7 +86,11 @@ internal class TeleportEdge(
  *   "Take-boat"), and the charter ships (content/travel/charter, "Charter" on the Trader
  *   crewmembers, `charter.tsv` fares).
  */
-internal class TransportGraph(private val real: CollisionFlagMap) {
+internal class TransportGraph(
+    private val real: CollisionFlagMap,
+    /** A loc id's internal name (the walker's loc types), for the item-gated crossings. */
+    private val locName: (Int) -> String? = { null },
+) {
     val edges: List<TransportEdge> by lazy { locEdges() + npcEdges() }
 
     /** Teleports usable from anywhere: standard spellbook spells and teleport jewellery. */
@@ -132,7 +142,14 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
             if (origin == dest) continue
             val skills = SKILL.findAll(p[8]).map { it.groupValues[1].toInt() to it.groupValues[2].lowercase() }.toList()
             val ticks = p.getOrNull(9)?.toIntOrNull() ?: 1
-            out += TransportEdge.Loc(origin, dest, id, op, skills, ticks + OP_COST, p.getOrNull(10) ?: "loc")
+            val label = p.getOrNull(10) ?: "loc"
+            out += TransportEdge.Loc(origin, dest, id, op, skills, ticks + OP_COST, label)
+            // The Shantay gate's rows run north (out of the desert, free); going south takes a pass
+            // (ShantayPass.kt). Plan the way back as the same rows reversed, gated on the pass; the
+            // crossing itself still runs through the real ShantayPass op.
+            if (locName(id) == ShantayNames.DOORWAY) {
+                out += TransportEdge.Loc(dest, origin, id, op, skills, ticks + OP_COST, "$label (south)", ShantayNames.PASS)
+            }
         }
         return out
     }
