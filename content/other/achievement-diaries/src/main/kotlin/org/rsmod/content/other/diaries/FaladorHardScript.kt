@@ -13,9 +13,10 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Falador Achievement Diary, Hard tier: "Equip a dwarven helmet within the dwarven mines." (Wiki:
- * the Mining Guild counts too, 12 August 2026 change). The helmet is Grim Tales' reward; that quest
- * isn't built yet, so the task can't be done on this server until it is (the hook is ready).
+ * Falador Achievement Diary, Hard tier: "Equip a dwarven helmet within the dwarven mines." (Wiki
+ * Falador Diary: the Mining Guild counts too, 29 June 2017 Midsummer change). The helmet
+ * (grim_wear_helmet) is Grim Tales' reward, given by its QuestRewards block in
+ * content/quests/.../grimtales/GrimTales.kt; FaladorDiaryHardTest covers the hook.
  */
 class FaladorHardScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -29,8 +30,10 @@ class FaladorHardScript @Inject constructor(private val diaries: AchievementDiar
 
     internal companion object {
         /**
-         * The Dwarven Mine under Falador with the Mining Guild's underground (RockCommon's mine box,
-         * x 2980-3070, extended south to z 9690 for the guild).
+         * The Dwarven Mine under Falador with the Mining Guild's underground (RockCommon's mine
+         * box, x 2980-3070, extended south to z 9690 to take in MiningGuild.kt's guild box,
+         * x 3008-3063 z 9690-9760). The Wiki gives no tile bounds; its Mining Guild teleport
+         * (Skills necklace, 3049,9763) falls inside.
          */
         fun inDwarvenMines(c: CoordGrid): Boolean = c.level == 0 && c.x in 2980..3070 && c.z in 9690..9860
     }
