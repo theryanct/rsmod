@@ -37,11 +37,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Craft: clockwork on logs (hammer + chisel): Crafting 5-90, 15-55 xp (Wiki table).
  * - Place on one of the four Fossil Island spaces ("Build", or use the bird house on it): Hunter
  *   5-89. Fill with 10 low-level or 5 high-level seeds; it catches birds for ~50 minutes.
- * - Empty / Dismantle when full: Hunter xp (44.8-1200 after the 19 August 2026 cuts, see
- *   [BirdhouseData.tiers]), the clockwork back, 10 raw bird meat (to
- *   the ground, Wiki), 30/40/50/60 feathers, at most one seed nest (0% at 1 -> 78.5% at 99
- *   Hunter) and 5 rolls on the nest table (Mod Ash's per-tier chance at 99, half at 50 and below,
- *   tripled by the 19 August 2026 update, see [BirdhouseData.nestChance99]).
+ * - Empty / Dismantle when full: Hunter xp (112-1200, see [BirdhouseData.tiers]), the clockwork
+ *   back, 10 raw bird meat (to the ground, Wiki), 30/40/50/60 feathers, at most one seed nest (0%
+ *   at 1 -> 78.5% at 99 Hunter) and 5 rolls on the nest table (the Wiki chart's per-tier rates,
+ *   uncapped above 99, see [BirdhouseData.nestChancePerMille]).
  *   Emptied early: only the clockwork comes back.
  * - Nest table split (Wiki "Bird house trapping", Ring and egg nests, rev 15423743): ring 32/100,
  *   red / green / blue egg 1/100 each, empty 65/100. Clue nests and the strung rabbit foot aren't
@@ -49,11 +48,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Reset (full houses only; Wiki "Bird house trapping", Catching birds, and Update "Royal Titans
  *   Feedback & 12th Birthday Celebrations", 12 February 2025): empties the house as Empty does,
  *   then places a new one. A carried pre-made bird house is used first; otherwise one is made from
- *   the old clockwork, logs, a hammer and a chisel (the Crafting recipe: its level and xp), with a
- *   prompt for the log type when several are carried. Seeds must still be added by hand.
- *   Authored (not Wiki): which pre-made house is used when several are carried (the best one the
- *   player can place, as Build does); with nothing to rebuild from, the house is only emptied; the
- *   prompt is the skillmulti chatbox; the extra tick the Wiki mentions isn't modelled.
+ *   the old clockwork, logs, a hammer and a chisel, with a prompt for the log type when several
+ *   are carried. Seeds must still be added by hand.
+ *   Authored (not Wiki): the Crafting level and xp of the automatic build (inferred from the
+ *   Crafting recipe in the Table; the Wiki doesn't say); which pre-made house is used when
+ *   several are carried (the best one the player can place, as Build does); with nothing to
+ *   rebuild from, the house is only emptied; the prompt is the skillmulti chatbox; the extra tick
+ *   the Wiki mentions isn't modelled.
  */
 class Birdhouses
 @Inject
@@ -214,6 +215,7 @@ constructor(
         }
         empty(spot, reuseClockwork = true)
         invDel(inv, BirdhouseObjs.byName.getValue(tier.logs), 1)
+        // Authored (not Wiki): Crafting xp (and level, in resetLogTier) inferred from the recipe.
         statAdvance(stats.crafting, tier.craftXp * xpMods.get(player, stats.crafting))
         setHouse(spot, tier)
     }
@@ -303,12 +305,12 @@ constructor(
         statAdvance(stats.hunter, tier.hunterXp * xpMods.get(player, stats.hunter))
         objRepo.add(BirdhouseObjs.raw_bird_meat, player.coords, MEAT_DURATION, player, count = 10)
         invAddOrDrop(objRepo, BirdhouseObjs.feather, random.ambient().pick(FEATHERS))
-        val level = player.hunterLvl.coerceAtMost(99)
-        if (random.of(1, 1000) <= (785 * (level - 1)) / 98) invAddGatheredOrDrop(objTypes, objRepo, BirdhouseObjs.nest_seeds)
-        val p99 = BirdhouseData.nestChance99[tierIndex]
-        val chance = if (level <= 50) p99 / 2 else p99 * (0.5 + 0.5 * (level - 50) / 49.0)
+        // Seed nest: capped at 99. Authored (not Wiki): the Wiki gives its chance only up to 99.
+        val seedLevel = player.hunterLvl.coerceAtMost(99)
+        if (random.of(1, 1000) <= (785 * (seedLevel - 1)) / 98) invAddGatheredOrDrop(objTypes, objRepo, BirdhouseObjs.nest_seeds)
+        val chance = BirdhouseData.nestChancePerMille(tierIndex, player.hunterLvl)
         repeat(NEST_ROLLS) {
-            if (random.of(1, 10_000) <= (chance * 100).toInt()) {
+            if (random.of(1, 1000) <= chance) {
                 // Wiki split: ring 32, red / green / blue egg 1 each, empty 65 (of 100).
                 val roll = random.of(1, 100)
                 val nest =
@@ -350,38 +352,38 @@ internal object BirdhouseData {
     )
 
     /**
-     * Levels and Crafting xp: Wiki "Bird house trapping/Table" (rev 15315496). Hunter xp: that
-     * table's pre-update values (112, 168, 224, 280, 369, 480, 612, 969, 1200; it hasn't been
-     * updated) cut by Update "Summer Sweep Up - Hunter & Skilling" (19 August 2026): regular to teak
-     * -60%, maple -55%, mahogany -50%, yew -40%, magic -15%, redwood unchanged. The Wiki gives no
-     * post-update numbers, so these are the exact products; unsourced rounding: none applied here,
-     * the engine keeps 0.1 xp, so maple's 166.05 and magic's 823.65 land at its fine-xp precision.
+     * Wiki "Bird house trapping/Table". The Hunter xp is ALREADY post-update: rev 15305745 (19 August
+     * 2026, "Updating table for sweep-up changes") applied Update "Summer Sweep Up - Hunter &
+     * Skilling"'s cuts (280/420/560/700/820/960/1020/1140 -> 112/168/224/280/369/480/612/969,
+     * redwood 1200 unchanged); rev 15315496 only added a comma. Don't cut these again.
      */
     val tiers: List<Tier> =
         listOf(
-            Tier("birdhouse_normal", "logs", 5, 15.0, 5, 112.0 * 0.40),
-            Tier("birdhouse_oak", "oak_logs", 15, 20.0, 14, 168.0 * 0.40),
-            Tier("birdhouse_willow", "willow_logs", 25, 25.0, 24, 224.0 * 0.40),
-            Tier("birdhouse_teak", "teak_logs", 35, 30.0, 34, 280.0 * 0.40),
-            Tier("birdhouse_maple", "maple_logs", 45, 35.0, 44, 369.0 * 0.45),
-            Tier("birdhouse_mahogany", "mahogany_logs", 50, 40.0, 49, 480.0 * 0.50),
-            Tier("birdhouse_yew", "yew_logs", 60, 45.0, 59, 612.0 * 0.60),
-            Tier("birdhouse_magic", "magic_logs", 75, 50.0, 74, 969.0 * 0.85),
+            Tier("birdhouse_normal", "logs", 5, 15.0, 5, 112.0),
+            Tier("birdhouse_oak", "oak_logs", 15, 20.0, 14, 168.0),
+            Tier("birdhouse_willow", "willow_logs", 25, 25.0, 24, 224.0),
+            Tier("birdhouse_teak", "teak_logs", 35, 30.0, 34, 280.0),
+            Tier("birdhouse_maple", "maple_logs", 45, 35.0, 44, 369.0),
+            Tier("birdhouse_mahogany", "mahogany_logs", 50, 40.0, 49, 480.0),
+            Tier("birdhouse_yew", "yew_logs", 60, 45.0, 59, 612.0),
+            Tier("birdhouse_magic", "magic_logs", 75, 50.0, 74, 969.0),
             Tier("birdhouse_redwood", "redwood_logs", 90, 55.0, 89, 1200.0),
         )
 
     /**
-     * Nest-table roll chance (%) at level 99 per tier. Mod Ash (5 June 2019, cited on Wiki "Bird
-     * house trapping" rev 15423743): 10.0, 12.5, 12.8, 13.0, 14.0, 15.0, 16.0, 17.0, 17.5 on 10
-     * rolls. Update "Summer Sweep Up - Hunter & Skilling" (19 August 2026): rolls 10 -> 5 and
-     * "Success rate on any given roll for a nest is tripled", so 30.0-52.5 here (the Wiki chart's
-     * highs, 300-525, are 30x Mod Ash's percentages).
+     * Other-nest roll "high" per tier, per mille (Wiki "Bird house trapping" rev 15423743, chart
+     * "Other nests (5 rolls per birdhouse)", highLevel 105): 300, 375, 384, 390, 420, 450, 480, 510,
+     * 525. These are Mod Ash's 2019 level-99 rates (10.0-17.5%) tripled by Update "Summer Sweep Up -
+     * Hunter & Skilling" (19 August 2026: rolls 10 -> 5, "Success rate on any given roll for a nest
+     * is tripled").
      */
-    val nestChance99: List<Double> =
-        listOf(10.0, 12.5, 12.8, 13.0, 14.0, 15.0, 16.0, 17.0, 17.5).map { it * NEST_CHANCE_MULTIPLIER }
+    val nestHigh: List<Int> = listOf(300, 375, 384, 390, 420, 450, 480, 510, 525)
 
-    /** Update 19 August 2026: nest roll success tripled. */
-    const val NEST_CHANCE_MULTIPLIER = 3
+    /**
+     * Wiki Module:Skilling_success_chart birdhouseInterp: floor(high * (max(50, L) - 1) / 98) per
+     * mille, no upper clamp (boosts above 99 help).
+     */
+    fun nestChancePerMille(tierIndex: Int, level: Int): Int = nestHigh[tierIndex] * (maxOf(50, level) - 1) / 98
 
     /** Seed -> points towards 10 (low-level 1, high-level 2: "10 low or 5 high"). */
     val seeds: Map<String, Int> =

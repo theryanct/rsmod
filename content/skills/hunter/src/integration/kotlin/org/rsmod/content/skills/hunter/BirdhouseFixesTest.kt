@@ -16,10 +16,11 @@ import org.rsmod.map.CoordGrid
 /**
  * Bird house fixes (Wiki "Bird house trapping" rev 15423743): Reset rebuilds and places a new
  * house, the nest split is the Wiki's 32 ring / 1 red / 1 green / 1 blue / 65 empty, and the nest
- * roll chance is tripled (Update "Summer Sweep Up - Hunter & Skilling", 19 August 2026).
+ * roll chance is the Wiki chart's (highs 300-525 per mille, the 19 August 2026 tripled rates),
+ * uncapped above 99.
  *
  * Each test empties a full regular bird house on the first space (birdhouse_1). Pinned step rolls,
- * in Birdhouses.empty order: the seed nest roll (1..1000), then per nest roll (1..10000) and, on a
+ * in Birdhouses.empty order: the seed nest roll (1..1000), then per nest roll (1..1000) and, on a
  * hit, its split roll (1..100). The feather count is an ambient pick, pinned too.
  */
 class BirdhouseFixesTest {
@@ -41,7 +42,7 @@ class BirdhouseFixesTest {
             player.setBaseLevel(stats.crafting, 5)
             player.setCurrentLevel(stats.crafting, 5)
             val craftingBefore = player.statMap.getFineXP(stats.crafting)
-            pinLoot(seed = 1000, nests = List(5) { 10_000 })
+            pinLoot(seed = 1000, nests = List(5) { 1000 }) // Level 5: 150 of 1000, all miss.
             player.opLoc4(loc) // Reset
             advanceUntil({ player.vars[v.state] != FULL_NORMAL }, timeoutTicks = 10) {
                 "reset did nothing: state ${player.vars[v.state]} inv ${invDump()}"
@@ -73,33 +74,34 @@ class BirdhouseFixesTest {
     }
 
     @Test
-    fun GameTestState.`nest roll chance is tripled at level 99`() {
+    fun GameTestState.`nest roll chance is the Wiki's 300 per mille at level 99`() {
         val v = varps()
         runGameTest(Birdhouses::class) {
             val loc = fullHouse(v, hunter = 99)
-            // Regular house at 99: 10% before the update (1000 of 10000), 30% after (3000).
-            pinLoot(seed = 1000, nests = listOf(2000, 36, 10_000, 10_000, 10_000, 10_000))
+            // Regular house at 99: floor(300 * 98 / 98) = 300 of 1000. 300 hits (split 36: empty
+            // nest), 301 and 1000 miss: exactly one nest.
+            pinLoot(seed = 1000, nests = listOf(300, 36, 301, 1000, 1000, 1000))
             player.opLoc3(loc) // Empty
             advanceUntil({ player.vars[v.state] == 0 }, timeoutTicks = 10) { "not emptied: ${invDump()}" }
-            assertEquals(1, player.inv.count(obj("bird_nest_empty"))) { "a 2000 roll should hit 30%: ${invDump()}" }
+            assertEquals(1, player.inv.count(obj("bird_nest_empty"))) { "300 hits, 301 misses: ${invDump()}" }
         }
     }
 
     @Test
-    fun GameTestState.`emptying a regular house gives the 19 August 2026 hunter xp`() {
+    fun GameTestState.`a boost above 99 raises the nest chance`() {
         val v = varps()
         runGameTest(Birdhouses::class) {
-            val loc = fullHouse(v, hunter = 5)
-            val before = player.statMap.getFineXP(stats.hunter)
-            pinLoot(seed = 1000, nests = List(5) { 10_000 })
+            val loc = fullHouse(v, hunter = 99, boostedTo = 105)
+            // Regular house at boosted 105: floor(300 * 104 / 98) = 318 of 1000 (no clamp at 99).
+            // 318 hits (split 36: empty nest), 319 and 1000 miss: exactly one nest.
+            pinLoot(seed = 1000, nests = listOf(318, 36, 319, 1000, 1000, 1000))
             player.opLoc3(loc) // Empty
             advanceUntil({ player.vars[v.state] == 0 }, timeoutTicks = 10) { "not emptied: ${invDump()}" }
-            // 112 xp cut by 60% = 44.8 (fine xp is tenths).
-            assertEquals(448, player.statMap.getFineXP(stats.hunter) - before) { "regular house hunter xp" }
+            assertEquals(1, player.inv.count(obj("bird_nest_empty"))) { "318 hits, 319 misses: ${invDump()}" }
         }
     }
 
-    private fun GameTestScope.fullHouse(v: Varps, hunter: Int): BoundLocInfo {
+    private fun GameTestScope.fullHouse(v: Varps, hunter: Int, boostedTo: Int = hunter): BoundLocInfo {
         val spot = CoordGrid(3677, 3882, 0)
         allocZoneCollision(spot)
         val stand = spot.translateZ(-1)
@@ -108,7 +110,7 @@ class BirdhouseFixesTest {
         player.clearInv()
         player.setFeature(Feature.NotedGathering, false) // Count the nests unnoted.
         player.setBaseLevel(stats.hunter, hunter)
-        player.setCurrentLevel(stats.hunter, hunter)
+        player.setCurrentLevel(stats.hunter, boostedTo)
         val minutes = (System.currentTimeMillis() / 60_000L).toInt()
         player.setVarp(v.state, FULL_NORMAL)
         player.setVarp(v.time, minutes - 60)
