@@ -66,7 +66,11 @@ class WoodcuttingExtraTreesTest {
             val controller = conRepo.findExact(tree.coords)
             assertNotNull(controller)
 
+            // Every roll until the forced cut reads 255: the log roll (randomDouble 2.55) always
+            // misses, so no logs and no nest roll; the run is the same on every seed.
+            random.fill(value = 255, count = controller.durationStart * 2)
             advance(ticks = controller.durationStart - 1)
+            assertTrue(player.inv.count(logs) + player.inv.count(note) == 1) { "unpinned log during the chop" }
             random.next = 0 // Guarantee the log roll.
             random.then = 1 // Bird nest roll misses.
             player.actionDelay = mapClock.cycle // Force a log cut this tick.
