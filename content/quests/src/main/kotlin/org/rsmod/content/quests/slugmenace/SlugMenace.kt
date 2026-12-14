@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.blocks.HandIns
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -537,8 +538,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.afterJorral() {
-        section(null, "After talking to Jorral")
-        advance(MALLUM_KNOWN)
+        // The transcript is gone and the stage is TRANSLATED: a close still lands on "Mallum known".
+        commitOnClose({ advance(MALLUM_KNOWN) }) { section(null, "After talking to Jorral") }
     }
 
     /* Witchaven villagers: the lead-in, then one of the Wiki's answers at random. */
