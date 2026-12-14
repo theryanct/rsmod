@@ -4667,7 +4667,7 @@ class PlaythroughRunner(
         const val LINES_SHOWN = 6
         const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
-        const val MAX_INTERRUPT_PAGES = 200
+        const val MAX_INTERRUPT_PAGES = 400
         const val MAX_REOPENS = 8
         const val MAX_FIRST_PICKS = 3
         const val MAX_RETALKS = 3
