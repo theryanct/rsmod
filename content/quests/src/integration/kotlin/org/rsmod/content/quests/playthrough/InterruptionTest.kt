@@ -221,6 +221,18 @@ class InterruptionTest {
                 ),
         )
 
+    @Test
+    fun GameTestState.closedChatGroup7() =
+        sweepAll(
+            AnimalMagnetismPlaythroughTest::class,
+            BarbarianTrainingPlaythroughTest::class,
+            BigChompyBirdHuntingPlaythroughTest::class,
+            BlackKnightsFortressPlaythroughTest::class,
+            ChildrenOfTheSunPlaythroughTest::class,
+            // Below Ice Mountain's playthrough is here (with Doric, Dragon Slayer, Romeo and Juliet, Demon Slayer).
+            F2pPart2PlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
