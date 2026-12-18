@@ -34,6 +34,14 @@ class SignReadScript : PluginScript() {
         onOpLoc1(sign_locs.dig_centre) { mes("Digsite information and exam centre.") }
         // Transcript:Signpost (Observatory).
         onOpLoc1(sign_locs.observatory) { readObservatory() }
+        // Transcript:Danger sign (Slayer areas), "Reading" (a text box, WARNING! in red).
+        // Line break placement unverified (rsmod-backlog#1197).
+        onOpLoc1(sign_locs.slayer_danger) {
+            mesbox(
+                "<col=ff0000>WARNING!</col><br>This area contains very dangerous creatures!<br>" +
+                    "Do not pass unless properly prepared!"
+            )
+        }
         // Transcript:Signpost (Mort'ton), "Searching the sign".
         onOpLoc1(sign_locs.mortton) {
             mesbox(
@@ -70,4 +78,5 @@ internal object SignLocs : LocReferences() {
     val dig_centre = find("digcentresign")
     val observatory = find("qip_obs_signpost")
     val mortton = find("mortton_signpost")
+    val slayer_danger = find("slayer_dangersign")
 }

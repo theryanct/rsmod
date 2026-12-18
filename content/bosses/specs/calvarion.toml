@@ -3,6 +3,7 @@
 # lightning bolts (3x3 blasts), a shield bash in melee distance, two skeleton hellhounds at half health
 # in each form that make him immune, and an enraged second form (attack speed 5) after a lightning
 # ring. Hook `vetion` runs both bosses.
+# Unsourced bash weight (rsmod-backlog#17 audit, as Vet'ion): no Wiki rate.
 # Authored: as Vet'ion (bolt spread 5, 3-tick glow, bash weight 2:1); the enraged max hit has no Wiki
 # number (kept at 26). Not built: the Wilderness Hard diary entry requirement (the Hard tier is not
 # built yet: backlog), the bash's attack lockout, the 5-minute revert of the enraged form.

@@ -27,6 +27,20 @@ class SignReadTest {
             }
         }
 
+    /** The Slayer danger sign (Transcript:Danger sign (Slayer areas)) shows a text box on Read. */
+    @Test
+    fun GameTestState.`slayer danger sign opens a text box`() =
+        runGameTest(SignReadScript::class) {
+            val sign = place(CoordGrid(0, 50, 50, 10, 10), "slayer_dangersign")
+            player.opLoc1(sign)
+            var ticks = 0
+            while (player.ui.modals.isEmpty() && ticks < 5) {
+                advance(ticks = 1)
+                ticks++
+            }
+            assertTrue(player.ui.modals.isNotEmpty()) { "the Slayer danger sign opened no text box" }
+        }
+
     @Test
     fun GameTestState.`west varrock signpost opens the compass`() =
         runGameTest(SignpostScript::class) {
