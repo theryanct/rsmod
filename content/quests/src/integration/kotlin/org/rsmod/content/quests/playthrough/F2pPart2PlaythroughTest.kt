@@ -225,8 +225,13 @@ class F2pPart2PlaythroughTest {
                 killSpawned("wormbrain", near = WORMBRAIN, mes = DragonSlayer.HINT_GUILDMASTER)
                 expectNotCarrying("mappart3")
                 // The briefing, then the same chests and a re-killed Wormbrain give the pieces.
-                talk("guildmaster", at = GUILDMASTER, options = GUILDMASTER_BRIEFING)
+                talk("guildmaster", at = GUILDMASTER, options = GUILDMASTER_BRIEFING, resume = GUILDMASTER_RESUME)
                 expectState(DragonSlayer.EXPLAINED)
+                // The briefing's outcome: the state moves as it opens, so after a closed chat
+                // only these show whether the topics were heard.
+                for (topic in listOf("melzar", "oracle", "wormbrain", "ship", "shield")) {
+                    expectVarbit("dragonslayer_instructions_$topic", 1)
+                }
                 locOp("dragon_slayer_qip_magic_door", "Open", near = MAGIC_DOOR, radius = 2)
                 locOp(
                     "oraclechestshut",
@@ -553,6 +558,12 @@ class F2pPart2PlaythroughTest {
                 "Okay, I'll get going!",
             )
 
+        /**
+         * Interruption sweep: the briefing moves the state as it starts, so a re-talk after a close
+         * opens the "again" menu; its quest entry leads back to the map/ship/breath questions.
+         */
+        val GUILDMASTER_RESUME = listOf("About my quest to kill the dragon...")
+
         /** Romeo & Juliet from Romeo's request (state 10) to the crypt. */
         fun PlaythroughBuilder.romeoAndJulietAfterStart() {
             val romeo = coords("0_50_53_11_33")
@@ -736,7 +747,7 @@ class F2pPart2PlaythroughTest {
             expectState(DragonSlayer.TASK)
             // Beginning 3: back to the Guildmaster; ask where all three map pieces are (Melzar's
             // gives the maze key), then the ship and the breath, then leave.
-            talk("guildmaster", options = GUILDMASTER_BRIEFING)
+            talk("guildmaster", options = GUILDMASTER_BRIEFING, resume = GUILDMASTER_RESUME)
             expectState(DragonSlayer.EXPLAINED)
             expectVarbit("dragonslayer_instructions_melzar", 1)
             expectVarbit("dragonslayer_instructions_oracle", 1)

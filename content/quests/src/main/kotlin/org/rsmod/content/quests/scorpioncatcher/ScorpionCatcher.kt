@@ -212,7 +212,10 @@ constructor(
 
     private fun ProtectedAccess.catchScorpion(scorpion: Npc, cage: ObjType, letter: Char) {
         val held = ScObjs.cages.getValue(cage)
-        if (state !in STARTED until COMPLETE || letter in held) return
+        if (state !in STARTED until COMPLETE || letter in held) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         val next = ScObjs.cages.entries.first { it.value == (held + letter).toSortedSet().joinToString("") }.key
         invReplace(inv, cage, 1, next)
         npcRepo.del(scorpion, SCORPION_HIDE_TICKS)

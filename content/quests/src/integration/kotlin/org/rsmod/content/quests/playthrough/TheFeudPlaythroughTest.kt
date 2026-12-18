@@ -138,9 +138,13 @@ class TheFeudPlaythroughTest {
         )
         expectState(RECEIPTS)
         expectCarrying("feud_camel_receipt", 2)
+        // A hand-in closed before its end takes the receipt without the flag: Ali the Camel Man gives
+        // a missing receipt again (free, at this stage), then the hand-in is done again.
+        redoFirst { talk("feud_ali_the_discount_camel_seller_multi", at = CAMEL_MAN) }
         talk("feud_egyptian_doorman_multi", at = THUG)
         expectState(RECEIPTS)
         expectCarrying("feud_camel_receipt", 1)
+        redoFirst { talk("feud_ali_the_discount_camel_seller_multi", at = CAMEL_MAN) }
         talk("feud_arabian_guard_multi", at = BANDIT)
         expectState(JOIN)
         expectNotCarrying("feud_camel_receipt")
@@ -272,6 +276,9 @@ class TheFeudPlaythroughTest {
         expectState(POISON)
         expectCarrying("poison_from_hag")
         expectNotCarrying("feud_camel_pooh_bucket")
+        // The poison is used up when the drink is poisoned: a chat closed after it leaves state POISON
+        // with no poison, and Ali the Hag gives another.
+        redoFirst { talk("feud_hag_multi", at = HAG) }
         useOnLoc(
             "poison_from_hag",
             "feud_poison_beer_table",

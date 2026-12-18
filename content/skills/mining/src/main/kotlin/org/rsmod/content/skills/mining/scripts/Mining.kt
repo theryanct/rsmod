@@ -81,9 +81,12 @@ constructor(
     override fun ScriptContext.startup() {
         onOpLoc1(mining_content.rock) { mine(it.loc, it.type) }
         onOpLocU(mining_content.rock, mining_content.pickaxe) { mine(it.loc, it.type) }
+        // Wiki "Rocks (empty)": "Attempting to mine an empty rock prints the message
+        // {{mes|There is currently no ore available in this rock.}}" (cache op1 "Mine"; the page
+        // names no swing or animation, so it's message-only).
         for (type in mining_locs.empty) {
             if (!isLocOpBound(type, 1)) {
-                onOpLoc1(type) { mes("There is no ore currently available in this rock.") }
+                onOpLoc1(type) { mes("There is currently no ore available in this rock.") }
             }
         }
         onPlayerQueueWithArgs<ResumeTarget>(MiningQueues.resume) { resume(it.args) }

@@ -15,10 +15,13 @@ after the shared tables become main-table slots that roll the shared table.
 Output (tab separated, '#' starts a comment):
   table     <npc ids comma separated>   # page / dropversion
   shared    <gem|rdt|megarare>
+  rolls     <n>                         # every main line has the Wiki's rolls=n: main table rolled n times
   always    <obj> <min> <max> <noted>
-  main      <obj> <min> <max> <noted> <num> <den>
-  tertiary  <obj> <min> <max> <noted> <num> <den>
-  sharedref <gem|rdt|megarare> <num> <den>
+  main      <obj> <min> <max> <noted> <num> <den> [rolls]
+  tertiary  <obj> <min> <max> <noted> <num> <den> [rolls]
+  sharedref <gem|rdt|megarare> <num> <den> [rolls]
+The optional trailing [rolls] is the line's own Wiki rolls=N when main lines disagree (or on a
+tertiary line): that line gets N independent rolls per kill, the others keep theirs.
 """
 import json, re, sys
 import os
@@ -218,6 +221,9 @@ def explicit_rolls(body):
 
 
 def build_table(lines, page):
+    """-> always, main, tertiary. main items are (kind, payload, rate, rolls), tertiary (entry, rate, rolls):
+    rolls is the line's own Wiki `rolls=` (Template:DropsLine: "How many rolls per kill does this drop
+    get"). When every main line agrees, the table gets one `rolls N` line instead (LAST_ROLLS)."""
     global LAST_ROLLS
     always, main, tertiary = [], [], []
     main_rolls = []
@@ -230,7 +236,11 @@ def build_table(lines, page):
                 m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", body)
                 r = rarity(m.group(0)) if m else None
             if isinstance(r, Fraction):
-                main.append(("sharedref", SUBTABLE_TEMPLATES[kind], r)); main_rolls += explicit_rolls(body)
+                main.append(("sharedref", SUBTABLE_TEMPLATES[kind], r, line_rolls(body))); main_rolls += explicit_rolls(body)
+                if line_rolls(body) > 1:
+                    # Inferred: rolled as N independent chances at the line's rate (the same expected
+                    # count). Some pages say one hit then N rolls of the shared table (Corporeal Beast).
+                    log.append((page, kind, f"shared table rolls={line_rolls(body)}: N independent rolls", ""))
             else: log.append((page, kind, "unparsed rarity", first))
             continue
         if "{{(f)}}" in body:  # free-to-play-only line; this server is a members world
@@ -257,7 +267,7 @@ def build_table(lines, page):
                 log.append((page, name, "unparsed rarity", f.get("rarity", "")))
             continue
         if name.lower() in SHARED:
-            if isinstance(r, Fraction): main.append(("sharedref", SHARED[name.lower()], r)); main_rolls += explicit_rolls(body)
+            if isinstance(r, Fraction): main.append(("sharedref", SHARED[name.lower()], r, line_rolls(body))); main_rolls += explicit_rolls(body)
             continue
         # "Pre-roll" items (Brutus, Vorkath, ...) roll on their own before the main table: kept as
         # independent rolls (a pre-roll hit does not skip the main roll here).
@@ -277,13 +287,18 @@ def build_table(lines, page):
             stats["pet"] += 1; log.append((page, name, "pet: rolled by the pets module (pets.tsv)", "")); continue
         lo, hi, noted = quantity(f.get("quantity"))
         entry = (oid, lo, hi, noted)
-        if r == "always": always.append(entry)
-        elif tert: tertiary.append((entry, r))
-        else: main.append(("main", entry, r)); main_rolls.append(line_rolls(body))
+        if r == "always":
+            if line_rolls(body) > 1: log.append((page, name, f"always line rolls={line_rolls(body)}: given once", ""))
+            always.append(entry)
+        elif tert: tertiary.append((entry, r, line_rolls(body)))
+        else: main.append(("main", entry, r, line_rolls(body))); main_rolls.append(line_rolls(body))
     LAST_ROLLS = main_rolls[0] if main_rolls and len(set(main_rolls)) == 1 else 1
     if len(set(main_rolls)) > 1:
-        # Only some lines roll more than once (a per-line rule, not the table's): not modelled.
-        log.append((page, "", f"main lines disagree on rolls {sorted(set(main_rolls))}; left at 1", ""))
+        # Only some lines roll more than once: each main line keeps its own roll count.
+        log.append((page, "", f"main lines disagree on rolls {sorted(set(main_rolls))}; per-line rolls", ""))
+    else:
+        # One table-level `rolls N` covers every main line (sharedrefs without rolls= included).
+        main = [(k, p, r, 1) for k, p, r, _ in main]
     return always, main, tertiary
 
 
@@ -307,22 +322,25 @@ def fmt_entry(e): return f"{e[0]}\t{e[1]}\t{e[2]}\t{int(e[3])}"
 # extra tertiary rows (obj id, min, max, noted, rate): the chest's 1/118 rolled independently of
 # the boss table, so it doesn't reshape the main table.
 EXTRA_TERTIARY = {
-    "Obor": [((20756, 1, 1, False), Fraction(1, 118))],  # hillgiant_boss_club, Chest (Obor's lair)
-    "Bryophyta": [((22372, 1, 1, False), Fraction(1, 118))],  # gb_moss_essence, Chest (Bryophyta's lair)
+    "Obor": [((20756, 1, 1, False), Fraction(1, 118), 1)],  # hillgiant_boss_club, Chest (Obor's lair)
+    "Bryophyta": [((22372, 1, 1, False), Fraction(1, 118), 1)],  # gb_moss_essence, Chest (Bryophyta's lair)
 }
+
+
+def fmt_rolls(n): return f"\t{n}" if n > 1 else ""
 
 
 def write_table(w, always, main, tertiary, title, rolls=1):
     if rolls > 1: w.write(f"rolls\t{rolls}\n")
-    total = sum(r for k, _, r in main)
+    total = sum(r for k, _, r, _ in main)
     if total > 1:
         log.append((title, "", f"main table sums to {float(total):.3f}; scaled to 1", ""))
-        main = [(k, p, r / total) for k, p, r in main]
+        main = [(k, p, r / total, n) for k, p, r, n in main]
     for e in always: w.write(f"always\t{fmt_entry(e)}\t# {obj_sym[e[0]]}\n")
-    for kind, payload, r in main:
-        if kind == "sharedref": w.write(f"sharedref\t{payload}\t{r.numerator}\t{r.denominator}\n")
-        else: w.write(f"main\t{fmt_entry(payload)}\t{r.numerator}\t{r.denominator}\t# {obj_sym[payload[0]]}\n")
-    for e, r in tertiary: w.write(f"tertiary\t{fmt_entry(e)}\t{r.numerator}\t{r.denominator}\t# {obj_sym[e[0]]}\n")
+    for kind, payload, r, n in main:
+        if kind == "sharedref": w.write(f"sharedref\t{payload}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\n")
+        else: w.write(f"main\t{fmt_entry(payload)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[payload[0]]}\n")
+    for e, r, n in tertiary: w.write(f"tertiary\t{fmt_entry(e)}\t{r.numerator}\t{r.denominator}{fmt_rolls(n)}\t# {obj_sym[e[0]]}\n")
 
 
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
