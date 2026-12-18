@@ -796,7 +796,8 @@ sealed class PlaythroughStep {
             get() = "expect started"
     }
 
-    class ExpectState(val state: Int) : PlaythroughStep() {
+    /** [plainOnly]: a state a closed chat reaches only later (the next step's recovery proves it). */
+    class ExpectState(val state: Int, val plainOnly: Boolean = false) : PlaythroughStep() {
         override val desc: String
             get() = "expect state $state"
     }
@@ -1441,8 +1442,8 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.FillRandom(value)
     }
 
-    fun expectState(state: Int) {
-        steps += PlaythroughStep.ExpectState(state)
+    fun expectState(state: Int, plainOnly: Boolean = false) {
+        steps += PlaythroughStep.ExpectState(state, plainOnly)
     }
 
     fun expectComplete() {

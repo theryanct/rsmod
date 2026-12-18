@@ -1542,7 +1542,7 @@ class PlaythroughRunner(
     private fun reached(expects: List<PlaythroughStep>): Boolean =
         expects.all { step ->
             when (step) {
-                is PlaythroughStep.ExpectState -> state() == step.state
+                is PlaythroughStep.ExpectState -> step.plainOnly || state() == step.state
                 is PlaythroughStep.ExpectComplete -> player.isQuestComplete(quest)
                 is PlaythroughStep.ExpectStarted -> state() > 0
                 is PlaythroughStep.ExpectCarrying -> player.inv.count(objType(step.obj)) >= step.count
@@ -1614,8 +1614,6 @@ class PlaythroughRunner(
         while (true) {
             val before = closeSnapshot()
             if (pages > 0 && pins != null && !scope.random.pending) for (value in pins) scope.random.then = value
-            softCloseAfter = pages
-            softClosed = false
             lenientRedo = pages > 0
             redoMoved = pages > 0 && state() != first.state
             try {
@@ -1630,6 +1628,9 @@ class PlaythroughRunner(
                         }
                     }
                 }
+                // Only the step itself is closed: the way back to it (redoFirst) is played whole.
+                softCloseAfter = pages
+                softClosed = false
                 execute(step)
             } catch (e: RedoUnavailable) {
                 closes += "step $stepIndex can't be done again (${e.message}); carrying on"
@@ -1938,7 +1939,8 @@ class PlaythroughRunner(
             is PlaythroughStep.SetOtherQuestState -> player.setQuestState(step.other, step.state)
             is PlaythroughStep.ExpectStarted ->
                 if (state() <= 0) fail("expected the quest to have started, state ${state()}")
-            is PlaythroughStep.ExpectState -> expectState(step.state)
+            is PlaythroughStep.ExpectState ->
+                if (!step.plainOnly || !PlaythroughMode.interrupt) expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
             is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)

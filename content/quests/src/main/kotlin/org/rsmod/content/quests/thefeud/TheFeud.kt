@@ -39,7 +39,6 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -1110,9 +1109,8 @@ constructor(
         when {
             state == POISON -> {
                 invDel(inv, FeudObjs.poison)
-                // The poison is in the drink once poured: a closed chat keeps the stage with it.
-                // Kept, redo unproven (ESC-197 audit): the Hag's second batch did not come back in the sweep.
-                commitOnClose({ setStage(POISONED) }) { talk(null, "Using the Hag's poison on the table") }
+                talk(null, "Using the Hag's poison on the table")
+                setStage(POISONED)
             }
             state in POISONED until COMPLETE -> talk(null, "Using an item on the drink after poisoning it")
             else -> mes("Nothing interesting happens.")

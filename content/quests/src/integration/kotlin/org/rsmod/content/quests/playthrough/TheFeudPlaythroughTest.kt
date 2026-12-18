@@ -276,6 +276,9 @@ class TheFeudPlaythroughTest {
         expectState(POISON)
         expectCarrying("poison_from_hag")
         expectNotCarrying("feud_camel_pooh_bucket")
+        // The poison is used up when the drink is poisoned: a chat closed after it leaves state POISON
+        // with no poison, and Ali the Hag gives another.
+        redoFirst { talk("feud_hag_multi", at = HAG) }
         useOnLoc(
             "poison_from_hag",
             "feud_poison_beer_table",
