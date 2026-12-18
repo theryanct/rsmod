@@ -155,6 +155,7 @@
 2	action	above
 0	section	Visiting Ardougne
 0	section	Using pineapple chunks on vodka before talking to Parroty Pete
+1	box	Why would you want to do that?
 0	section	Talking to Parroty Pete
 1	line	Parroty Pete	Good day, good day. Come to admire the new parrot aviary have we?
 1	select	Select an Option
@@ -257,6 +258,7 @@
 2	option	No thanks, Eadgar.
 3	action	above
 0	section	Using drunk parrot on rack
+1	box	You hide the parrot under the torture rack.
 0	section	Search rack after putting parrot under it
 1	box	You look under the rack and find the drunk parrot.
 1	option	Dialogue 1
@@ -335,14 +337,20 @@
 1	line	Eadgar	Anything else I can do for you?
 1	action	above
 0	section	Picking a troll thistle
+1	box	You pick the Troll Thistle.
 0	section	Using troll thistle on ranarr potion
+1	box	I need to dry it over a fire first.
 0	section	Using any item on Eadgar's fire
 1	line	Player	I'd better not mess around with Eadgar's stew!
 1	action	end
 0	section	Using troll thistle on a fire
+1	box	You dry the troll thistle over the fire.
 0	section	Using dried thistle on ranarr potion
+1	box	It's too big to fit in the vial.
 0	section	Using dried thistle on pestle and mortar
+1	box	You grind the Troll Thistle.
 0	section	Using ground thistle on ranarr potion
+1	box	You add the ground Troll Thistle to the potion.
 0	section	Talking to Eadgar with the troll potion
 1	line	Player	I've got the troll truth potion.
 1	line	Eadgar	Excellent, thank you. Now just go fetch that poor parrot back, it's probably had enough by now.
@@ -354,6 +362,7 @@
 1	action	Drops to ground with full inventory
 1	action	end
 0	section	Using the educated parrot on the rack
+1	box	Why would you want to do that?
 0	section	Using alco-chunks on the aviary hatch after losing the educated parrot
 1	line	Player	The parrott flew off, I wonder where it went? Silly thing prefered Eadgar to me!
 1	action	end
@@ -428,6 +437,7 @@
 2	action	end
 1	action	end
 0	section	Using the key on the storeroom door
+1	box	You unlock the door.
 0	section	Being caught by a goutweed guard troll
 1	line	Guard	!
 0	section	Searching the goutweed crate

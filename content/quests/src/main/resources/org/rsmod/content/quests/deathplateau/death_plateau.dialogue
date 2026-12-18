@@ -530,7 +530,9 @@
 1	line	Player	I will do shortly.
 1	action	end
 0	section	Trying to wear the climbing boots
+1	box	The sherpa's feet must be very small; I can't get them on.
 0	section	Trying to wear the spiked boots
+1	box	Trying to walk in these would be difficult. I'll carry them for now.
 0	section	Talking to Tenzing without climbing or spiked boots
 1	line	Player	Hello!
 1	line	Tenzing	Have you brought me the items I asked for?
@@ -600,6 +602,7 @@
 1	line	Saba	Grr!
 1	action	end
 0	section	Trying to climb rocks to troll country
+1	box	That looks dangerous. I'll need a good reason before I venture that way.
 0	section	Walking far enough up the Death Plateau trail
 1	line	Player	I think this is far enough, I can see Death Plateau and it looks like the trolls haven't found the path. I'd better go and tell Denulth.
 1	action	end

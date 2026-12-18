@@ -329,7 +329,10 @@ constructor(
     // --- Stage 30: the enemy cannon ------------------------------------------------------------
 
     private suspend fun ProtectedAccess.fuseBarrel() {
-        if (state() != SABOTAGE || vars[FeverVarBits.enemy_powder] != 0) return
+        if (state() != SABOTAGE || vars[FeverVarBits.enemy_powder] != 0) {
+            mes("Nothing interesting happens.") // wrong state: the default use-on reply
+            return
+        }
         invDel(inv, FeverObjs.fuse)
         vars[FeverVarBits.enemy_powder] = POWDER_FUSED
         vars[FeverVarBits.fuse_2] = 1
@@ -337,7 +340,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.lightFuse() {
-        if (state() != SABOTAGE || vars[FeverVarBits.fuse_2] == 0) return
+        if (state() != SABOTAGE || vars[FeverVarBits.fuse_2] == 0) {
+            mes("Nothing interesting happens.") // wrong state: the default use-on reply
+            return
+        }
         // Wiki: "this can fail". Authored: 3 in 4 light.
         if (random.of(0, 3) == 0) {
             runQuestSection(null, dialogue, "Failing to light the fuse")
@@ -351,7 +357,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.takePowder() {
-        if (state() < CANNON_FIX) return
+        if (state() < CANNON_FIX) {
+            mes("Nothing interesting happens.") // wrong state: the default op reply
+            return
+        }
         invAdd(inv, FeverObjs.gunpowder)
         runQuestSection(null, dialogue, "Taking powder from the barrel")
     }

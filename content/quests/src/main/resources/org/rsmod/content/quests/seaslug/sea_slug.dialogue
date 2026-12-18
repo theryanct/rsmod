@@ -228,6 +228,7 @@
 1	action	The player is dealt 4 Hitpoints.
 1	action	end
 0	section	Going upstairs with a lit torch
+1	box	The fisherman seem afraid of your torch.
 0	section	Talking to Kennith
 1	line	Player	Hello Kennith, are you okay?
 1	line	Kennith	No, I want my daddy.
@@ -271,6 +272,7 @@
 2	box	Down below, you see Holgart collect the boy from the crane and lead him away to safety.
 2	action	end
 0	section	Attempting to use the crane again
+1	box	Maybe I shouldn't be playing with that...
 0	section	Talking to Bailey after freeing Kennith
 1	line	Player	Hello Bailey.
 1	line	Bailey	Hello again. I saw you managed to get Kennith off the platform. Well done. He wasn't safe around those slugs.

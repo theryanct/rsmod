@@ -134,6 +134,10 @@ constructor(
                 onOpLocU(base, FarmingObjs.byName.getValue(name)) { fillBin(bin, it.objType.id, superItem = true) }
             }
             onOpLocU(base, FarmingObjs.bucket) { takeCompost(it.loc, bin, 0) }
+            for ((index, potion) in FarmingObjs.compost_potions.withIndex()) {
+                val next = FarmingObjs.compost_potions.getOrNull(index - 1) ?: FarmingObjs.vial
+                onOpLocU(base, potion) { compostPotion(bin, potion, next) }
+            }
             for (child in locTypes[base].multiLoc) {
                 val id = child.toInt() and 0xFFFF
                 if (id == 0xFFFF || !children.add(id)) continue
@@ -1373,6 +1377,40 @@ constructor(
     private fun ProtectedAccess.dumpBin(bin: Bin) {
         player.saveBin(bin, 0, 0)
         mes("You empty the compost bin.")
+    }
+
+    /**
+     * Wiki "Compost potion" / "Compost Bin" / Transcript:Compost potion: one dose on an opened bin
+     * of regular compost turns all of it into supercompost; an empty bin or one of any other
+     * compost is refused with the transcript's boxes.
+     */
+    private suspend fun ProtectedAccess.compostPotion(bin: Bin, potion: ObjType, next: ObjType) {
+        val state = player.binState(bin)
+        val count = state and 15
+        val phase = (state shr 4) and 3
+        if (count == 0) {
+            mesbox("The compost bin is empty.")
+            return
+        }
+        if (phase == 0) {
+            mes("The compost bin doesn't contain any compost yet.") // Authored (not Wiki)
+            return
+        }
+        if (phase == 1) {
+            // Wiki "Compost Bin": compost is upgraded once the bin has been opened.
+            mes("You need to open the compost bin first.") // Authored (not Wiki)
+            return
+        }
+        if (player.isSuperBin(bin)) {
+            mesbox("You can only apply supercompost potion to a bin containing normal compost.")
+            return
+        }
+        invDel(inv, potion)
+        // Unsourced: the last dose leaves an empty vial, as other potions do.
+        invAdd(inv, next)
+        player.saveBin(bin, count, 2, superBin = true)
+        mes("You apply the potion to the compost in the compost bin.")
+        mes("The compost transforms into supercompost.")
     }
 
     /* Tool leprechaun store: [store varp] bits 0-4 rake/dibber/spade/secateurs/trowel,

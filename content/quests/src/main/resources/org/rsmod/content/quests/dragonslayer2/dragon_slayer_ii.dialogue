@@ -1,0 +1,1327 @@
+# Generated from the OSRS Wiki page "Transcript:Dragon Slayer II" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Talking to Alec Kincade
+1	line	Alec Kincade	Greetings adventurer. Welcome to the Myths' Guild.
+1	option	Tell me about the Guild.
+1	option	How can I gain access to the Guild?
+2	line	Player	How can I gain access to the Guild?
+2	cond	If the player does not meet all the requirements:
+3	line	Alec Kincade	Only the most worthy may access our guild and I'm afraid you are not quite there yet. Go out and hone your skills. Then you can return to us.
+3	box	You do not meet all of the requirements to start the Dragon Slayer II quest.
+3	action	end
+2	cond	If the player meets all the requirements:
+3	line	Alec Kincade	Only the most worthy are allowed access into the Myths' Guild. If you wish to enter, you'll need to prove yourself.
+3	line	Player	How can I do that?
+3	line	Alec Kincade	As time passes, that which was once fact, becomes myth. Some tales are just that, tales. However, some tales are something more.
+3	line	Alec Kincade	Here at the Myths' Guild, we live to tell the difference between the two. If you wish to join us, you must do the same.
+3	line	Player	So what myth would you like me to investigate?
+3	line	Alec Kincade	For as long as history remembers, dragons have roamed these lands, but despite how long they've been here, much of their history remains hidden.
+3	line	Alec Kincade	There are tales of course, but tales are not enough for us. We want you to discover the truth. Where did the dragons come from? Why are they here? Who do they serve?
+3	line	Alec Kincade	Answer these questions for us. Help us fill our Library of Knowledge. In return, we will grant you access to the guild and you will reap the rewards within.
+3	line	Alec Kincade	So, do you feel up for the challenge?
+3	option	Yes.
+4	line	Player	Yes. Where should I begin?
+4	line	Alec Kincade	Head to Karamja Wines, Spirits, and Beers at Musa Point. There you'll find Dallas Jones. We've heard that he is investigating the destruction of Crandor. This seems like a good place to start.
+4	line	Alec Kincade	Good luck.
+4	action	end
+3	option	No.
+4	line	Player	No. This is too much for me.
+4	line	Alec Kincade	As you wish. If you change your mind, you know where we are.
+4	action	end
+1	option	Goodbye.
+0	section	Talking to Alec again
+1	line	Alec Kincade	Greetings, adventurer. Welcome to the Myths' Guild.
+1	select	Select an Option
+1	option	Tell me about the guild.
+1	option	Let's talk about my quest.
+2	line	Player	Let's talk about my quest.
+2	line	Alec Kincade	How are things progressing?
+2	cond	Before reaching the Ancient Doors:
+3	line	Player	I'm yet to discover anything.
+3	line	Alec Kincade	Well return to us once you do. If you help us fill our Library of Knowledge, we shall grant you access to the guild.
+3	action	end
+2	cond	Once the player reaches the point where they must find Bob the Cat:
+3	line	Player	I'm investigating the origin of Elvarg. I've found some old doors on a ruined island, but they're locked. I think something important lies behind them.
+3	line	Alec Kincade	Well keep at it. If you help us fill our Library of Knowledge, we shall grant you access to the guild.
+3	action	end
+2	cond	Once the player recovers Bob's memories as Robert:
+3	line	Player	I'm investigating the origin of Elvarg. I've found some old doors on a ruined island, but they're locked. I'm trying to find the key.
+3	line	Alec Kincade	Well keep at it. If you help us fill our Library of Knowledge, we shall grant you access to the guild.
+3	action	end
+2	cond	Once the player opens the Lithkren Vault:
+3	line	Player	I'm investigating the origin of Elvarg. I've found an ancient vault beneath a ruined island. I think it contains something important.
+3	line	Alec Kincade	Well you'd better investigate it then. If you help us fill our Library of Knowledge, we shall grant you access to the guild.
+3	action	end
+2	cond	Once Zorgoth and Galvek escape from the vault:
+3	line	Player	I was investigating the origin of Elvarg but I accidently released a dragonkin!
+3	line	Alec Kincade	Well that can't be good. You'd better sort that out.
+3	line	Player	I'm working on it.
+3	action	end
+1	option	Goodbye.
+0	section	Talking to Dallas Jones
+1	line	Dallas Jones	Hello.
+1	line	Player	Hello there. I'm {player}. Are you Dallas Jones?
+1	line	Dallas Jones	I am. Pleased to meet you. I'm assuming you're here because of my advert?
+1	line	Player	Er... yes?
+1	line	Dallas Jones	Excellent! Let me run you through the details.
+1	line	Dallas Jones	We're to head to Elvarg's lair beneath Crandor. There we will begin a research project on Elvarg and her attack on the island.
+1	line	Dallas Jones	I trust you know the tale of Elvarg?
+1	line	Player	Well I was the one who killed her in the first place.
+1	line	Dallas Jones	You're the Hero of Crandor? Amazing!
+1	line	Dallas Jones	I take it you know her story very well then?
+1	select	Select an Option
+1	option	Remind me.
+2	line	Player	Remind me.
+2	line	Dallas Jones	Thirty years ago, an adventurer descended into the caves beneath Crandor. There he discovered the dragon Elvarg.
+2	line	Dallas Jones	Elvarg made short work of the adventurer. Once she was finished with him, she emerged from the caves and laid waste to the island.
+2	line	Dallas Jones	For the next thirty years, Elvarg remained on Crandor until she was finally defeated, by you.
+2	line	Dallas Jones	Now that Elvarg is dead, we have the opportunity to perform research on the island and investigate her attack.
+2	line	Dallas Jones	Meet me in Elvarg's Lair beneath Crandor when you're ready to begin.
+2	line	Player	Sounds good. See you there.
+2	action	end
+1	option	Yes I know it well.
+2	line	Player	Yes I know it well.
+2	line	Dallas Jones	Wonderful. I won't waste your time with it then.
+2	line	Dallas Jones	Now that Elvarg is dead, we have the opportunity to perform research on the island and investigate her attack.
+2	line	Dallas Jones	Meet me in Elvarg's Lair beneath Crandor when you're ready to begin.
+2	line	Player	Sounds good. See you there.
+2	action	end
+0	section	Talking to Dallas in Elvarg's Lair
+1	line	Dallas Jones	Hello again.
+1	line	Player	Hello, Dallas. So what exactly are we researching here?
+1	line	Dallas Jones	Elvarg's attack on Crandor is a bit of an anomaly. We're here to work out why.
+1	line	Player	What made it an anomaly?
+1	line	Dallas Jones	Elvarg is very unusual in that she is one of the few dragons to live alone. Most of her kind live in large groups.
+1	line	Dallas Jones	Not only that, she also displayed far greater aggression than most other dragons by directly attacking Crandor.
+1	line	Player	But aren't all dragons aggressive?
+1	line	Dallas Jones	Not like Elvarg was. Most dragons will only attack those who enter their territory. Elvarg strayed well outside of hers when she attacked the island.
+1	line	Player	I see. Where should we start?
+1	line	Dallas Jones	This is where Elvarg made her home. There must be something here to point us in the right direction. Have a look around and see what you can find.
+1	action	end
+0	section	After investigating the blockage
+1	select	Select an Option
+1	option	Let's talk about the investigation.
+2	line	Player	Let's talk about the investigation.
+2	line	Dallas Jones	How are things going?
+2	line	Player	I've found a strange wall that looks like it might have something behind it. We might be able to mine through it.
+2	line	Dallas Jones	Good work. I'm afraid you'll need to be the one to do the mining. My back isn't what it once was.
+2	action	end
+1	option	Tell me about yourself.
+2	line	Player	Tell me about yourself.
+2	line	Dallas Jones	Not much to tell really. My name is Dallas Jones and I'm a researcher for the Varrock Museum. Many of the researchers have an area of expertise. Mine is dragons.
+2	line	Player	Why dragons?
+2	line	Dallas Jones	My father used to live on Crandor before it was destroyed. He was one of the many who were killed by Elvarg.
+2	line	Dallas Jones	His death left me with a great interest in dragons and I've spent the last fifteen years trying to learn more about them.
+2	line	Player	I see. Thanks, Dallas.
+2	action	end
+0	section	After mining the blockage
+1	select	Select an Option
+1	option	Let's talk about the investigation.
+2	line	Player	Let's talk about the investigation.
+2	line	Dallas Jones	How are things going?
+2	line	Player	I've mined through a strange wall and found a tunnel behind it.
+2	line	Dallas Jones	I can see that. We could well be on to something here. You go through the tunnel and see if it's safe. I'll be right behind you.
+2	action	end
+1	option	Tell me about yourself.
+2	action	above
+0	section	The Secret Laboratory
+1	line	Dallas Jones	Goodness me! What is this place?
+1	line	Player	It looks like some sort of laboratory.
+1	line	Dallas Jones	Are the tales true? Could this mean?
+1	line	Player	Mean what?
+1	line	Dallas Jones	There are ancient tales that tell of the origin of the dragons. They say they were created by a powerful race of creatures known as the dragonkin.
+1	line	Player	Dragonkin? I've heard of them.
+1	line	Dallas Jones	Yes, you likely will have. We know for a fact that the dragonkin existed. They terrorised the world for many years during the early Fourth Age.
+1	line	Dallas Jones	The thing is, despite their similar names, no actual connection between the dragonkin and the dragons has ever been proven.
+1	line	Player	Well maybe we'll be the ones to prove it.
+1	line	Dallas Jones	We might just be. We should look around and see what we can uncover.
+1	action	end
+0	section	Talking to Dallas again
+1	select	Select an Option
+1	option	Let's talk about the investigation.
+2	line	Player	Let's talk about the investigation.
+2	line	Dallas Jones	I just can't believe it. This place may not just hold the secrets of Elvarg, but of the whole dragon race!
+2	line	Player	I'll look around and see what I can find.
+2	action	end
+1	option	Tell me about yourself.
+2	action	above
+0	section	Talking to Dallas after killing the spawn
+1	line	Dallas Jones	What was that creature?
+1	line	Player	I have no idea.
+1	line	Dallas Jones	How strange. We should keep looking around.
+1	action	end
+0	section	Inspecting the Ancient Mural
+1	box	The mural has images of dragons and fungi along with the word 'Lithkren'.
+1	action	end
+0	section	Inspecting the Ancient Machinery
+1	box	You find some notes next to the machinery.
+1	action	end
+0	section	Talking to Dallas after inspecting the mural
+1	line	Player	I've found an old mural. It has lots of dragons and fungi on it along with some strange writing.
+1	line	Dallas Jones	What did it say?
+1	line	Player	I don't know. It looked like a different language. It had odd words on it like 'Lithkren'.
+1	line	Dallas Jones	Lithkren? That name sounds familiar. Where have I seen it before?
+1	line	Dallas Jones	Of course! Fossil Island! I was there recently as part of the research team investigating the differences between wyverns and dragons.
+1	line	Dallas Jones	There's an old settlement on the island with similar architecture to this place. It contains lots of books, many written in a strange language. One of the books mentioned a place called Lithkren.
+1	cond	If the player has read the ancient diary:
+2	line	Player	You know, now that you mention it, I think I may have read that book as well.
+2	line	Dallas Jones	Well that just confirms it! Not to mention that Fossil Island is also coated in various types of fungi. It must be connected!
+1	cond	If the player has not read the ancient diary:
+2	line	Dallas Jones	Fossil Island is also coated in various types of fungi. It must be connected!
+1	line	Player	In that case, we should probably go to Fossil Island.
+1	line	Dallas Jones	I agree. Head to the old settlement on the north side of the island. I'll meet you there once I've finished up here.
+1	action	end
+0	section	Talking to Dallas again
+1	line	Dallas Jones	It looks like we've found everything here. We should move on to Fossil Island. I'll meet you at the old settlement on the north side of the island.
+1	action	end
+0	section	The House on the Hill
+0	section	Talking to Dallas
+1	line	Player	Hello, Dallas.
+1	line	Dallas Jones	Hello there.
+1	line	Dallas Jones	So while I was waiting for you, I had a look through these books again. One of them mentions a nearby island called Lithkren. Thing is, there are lots of islands around here. It doesn't say which one it is.
+1	cond	If the player has read the ancient diary:
+2	line	Player	So how do we know which island to go to?
+2	line	Dallas Jones	Have a look at this grid on the floor. I think it might actually be a map. If you look at that tile in the middle, it looks like part of this island.
+2	line	Player	Hmm... So this map could lead us to Lithkren. Most of the pieces are missing though.
+2	line	Dallas Jones	That they are. However, I had a look around and I managed to find some of the pieces.
+2	box	Dallas shows you some of the map pieces.
+2	line	Dallas Jones	By my calculations, there are 24 pieces left to find. I suspect they'll either be in this building or very close by.
+2	line	Player	Great! I'll have a look around and see if I can find them.
+2	line	Dallas Jones	Good luck. Once you have all of the pieces, bring them here and we'll see about putting this map together.
+2	action	end
+1	cond	If the player has not read the ancient diary:
+2	select	Select an Option
+2	option	So how do we know which island to go to?
+3	action	above
+2	option	Which book was it?
+3	line	Player	Which book was it?
+3	line	Dallas Jones	Check the pile behind the ladder. You should find it there.
+3	line	Player	So how do we know which island to go to?
+3	action	above
+0	section	Searching the map pieces
+1	select	Select an Option
+1	option	Let's talk about the investigation.
+2	line	Player	Let's talk about the investigation.
+2	line	Dallas Jones	Have you managed to find those map pieces yet?
+2	cond	If the player does not have map pieces on them:
+3	line	Player	Not yet.
+3	line	Dallas Jones	Well keep looking. We have [amount] pieces left to find. I suspect they'll either be in this building or very close by.
+3	action	end
+2	line	Player	Yes. I have some here.
+2	line	Dallas Jones	Great. I'll look after them for you.
+2	cond	If there are more pieces to find:
+3	line	Player	Is that all of them?
+3	line	Dallas Jones	Not yet. We have [amount] pieces left to find. I suspect they'll either be in this building or very close by.
+3	action	end
+2	cond	If there are no more pieces to find:
+3	line	Player	I think that's all of them.
+3	line	Dallas Jones	It looks like it is. Good job.
+3	line	Dallas Jones	Now then, shall we see about finishing this map?
+3	option	Let's do it!
+4	line	Player	Let's do it!
+4	action	end
+3	option	Not right now.
+4	line	Player	Not right now.
+4	line	Dallas Jones	Fair enough. Let me know when you're ready.
+4	action	end
+1	option	Tell me about yourself.
+2	action	above
+0	section	Finishing the map
+1	line	Dallas Jones	I do believe you've got it! Yes, we should be able to find Lithkren now.
+1	line	Player	But which island is it?
+1	line	Dallas Jones	There's a strange symbol on the map in two places. One marks this building and the other marks an island. I bet that's Lithkren.
+1	line	Player	I think you might be right. So now that we know where the island is, we need to find a way there. Do you think the museum can help us?
+1	line	Dallas Jones	The museum? No that won't work. Any requisition of museum resources requires a mountain of paperwork and we simply don't have time.
+1	line	Player	Don't we?
+1	line	Dallas Jones	Of course not! Besides, I've spent years working towards this and I'm tired of waiting. It's time to discover the truth.
+1	line	Player	Alright, alright. So what do we do instead?
+1	line	Dallas Jones	We'll need a boat. Find a dwarf called Jardric. He should be somewhere on the island. He's an old friend who owes me a favour. He should be able to get a boat for us.
+1	line	Dallas Jones	While you're doing that, I'm going to take a copy of this map.
+1	action	end
+0	section	Talking to Dallas again
+1	line	Player	What should I be doing again?
+1	line	Dallas Jones	We'll need a boat to get to Lithkren. Jardric should be able to help us. See if you can find him. He should be somewhere on the island.
+1	action	end
+0	section	To Lithkren!
+0	section	Talking to Jardric
+1	line	Jardric	Hello there.
+1	line	Player	Are you Jardric?
+1	line	Jardric	That I am. Former boatman and now a researcher for Keldagrim. What can I do for you?
+1	line	Player	I'm working with Dallas Jones on a research project. We're investigating the destruction of Crandor. We need a boat to get to one of the nearby islands. Dallas said you could help us.
+1	line	Jardric	Did he now? Looking to cash in on that favour I bet. I'm afraid I can't help you. All the boats around here are owned by the museum and they won't just let you take them.
+1	line	Jardric	Of course, Dallas works with the museum and he could easily put in a request for one, but he's not a fan of waiting around...
+1	line	Player	He said as much. So what can we do?
+1	line	Jardric	Well I suppose you could always build your own. If the island isn't far you'll only need a small rowboat.
+1	line	Jardric	Mind you, you'll want to be quite good at building things, unless you fancy a trip to the bottom of the ocean.
+1	line	Player	I'm not actually too bad when it comes to construction. What will I need?
+1	line	Jardric	Let's see... I'd say eight oak planks, ten swamp paste and 12 nails of any kind should do it. Obviously you'll need a hammer and a saw too.
+1	line	Jardric	You'll probably be wanting someone to look after the boat as well. I guess I can do that. But this means that Dallas and I are even.
+1	line	Jardric	There should be a good spot to build the boat on the west side of the island, near the mushroom forest.
+1	line	Player	Great! Thanks for the help.
+1	action	end
+0	section	Talking to Jardric again
+1	line	Jardric	Hello again. How's the boat coming along?
+1	line	Player	What do I need again?
+1	line	Jardric	You'll need a saw, a hammer, eight oak planks, ten swamp paste and 12 nails of any kind. The best place to build the boat will be on the west side of the island, near the mushroom forest.
+1	action	end
+0	section	Talking to Jardric at the rowboat space
+1	line	Jardric	Hello again. This should be a good place to build the boat.
+1	line	Player	What do I need again?
+1	line	Jardric	You'll need a saw, a hammer, eight oak planks, ten swamp paste and 12 nails of any kind.
+1	action	end
+0	section	Talking to Dallas at the rowboat space
+1	line	Dallas Jones	Hello again. How's the boat coming along?
+1	line	Player	I'm still working on it.
+1	line	Dallas Jones	Well talk to Jardric if you need some help. He'll know what to do.
+1	action	end
+0	section	After building the boat
+1	box	You successfully build the boat.
+1	line	Player	That's the boat all finished.
+1	line	Jardric	And not a bad boat either. Good job.
+1	line	Dallas Jones	This is it. This is our chance to finally find some answers. To finally find out the truth behind Elvarg. Are you ready to go?
+1	select	Select an Option
+1	option	I'm ready.
+2	line	Player	I'm ready.
+2	line	Dallas Jones	Look at this place! I'm going to explore and see what I can find.
+2	box	Dallas departs to explore the island.
+2	line	Player	Someone's in a hurry. I suppose I should look around as well.
+2	line	Jardric	And I guess I'll stay here and look after the boat. Good luck.
+2	action	end
+1	option	Not yet.
+2	line	Player	Not yet.
+2	line	Dallas Jones	Well don't take too long. We've had to wait years for this. I don't want to wait much longer.
+2	action	end
+0	section	Talking to Dallas at the Ancient Doors
+1	line	Player	Well those are some big doors.
+1	line	Dallas Jones	Look at them. Look at the markings on them.
+1	line	Player	Dragons?
+1	line	Dallas Jones	Exactly. This is it. This has to be the place.
+1	line	Player	Shall we go in?
+1	line	Dallas Jones	We can't. I already tried, but the doors are sealed. There's a circular indentation in the middle. Maybe it's a keyhole.
+1	line	Player	Well a keyhole isn't much good if there isn't a key. We should look around and see if there are any clues nearby.
+1	action	end
+0	section	Talking to Dallas again
+1	line	Dallas Jones	Any luck?
+1	line	Player	Not yet.
+1	line	Dallas Jones	Me neither.
+1	action	end
+0	section	Searching the charred skeleton
+1	box	You find an old book next to the skeleton.
+1	action	end
+0	section	Talking to Dallas after finding Aivas' diary
+1	line	Dallas Jones	Any luck?
+1	cond	If the player has not read Aivas' diary:
+2	line	Player	I found an old diary nearby but I haven't read it yet.
+2	line	Dallas Jones	Well read it and see what it says. It could well contain the information we need.
+2	action	end
+1	cond	If the player has read Aivas' diary:
+2	line	Player	I found an old diary nearby but I haven't read it yet.
+2	line	Dallas Jones	Well read it and see what it says. It could well contain the information we need.
+2	line	Dallas Jones	Any luck?
+2	line	Player	I found an old diary nearby. It mentioned a battle that took place here involving Robert the Strong.
+2	line	Dallas Jones	Robert the Strong? He spent most of his life fighting the dragonkin. Does this mean it's true? Did they really create the dragons?
+2	line	Dallas Jones	I guess we'll never know though. Robert the Strong is gone. We've reached a dead end.
+2	line	Player	Not necessarily. Robert the Strong might not be as dead as you think.
+2	line	Dallas Jones	What do you mean?
+2	line	Player	Robert the Strong is still alive. He's been reincarnated as a cat called Bob.
+2	line	Dallas Jones	...
+2	line	Dallas Jones	Just think once before you speak please.
+2	line	Player	I'm serious! Why would I lie about this?
+2	line	Dallas Jones	Well I'm definitely not convinced, but let's say you're telling the truth... how can a cat help us?
+2	line	Player	I have an amulet that lets me talk to cats. I can use it to ask Bob what he knows.
+2	line	Dallas Jones	This is all very confusing. You go find this cat of yours. I need to sit down and clear my head of all this weirdness.
+2	line	Player	Very well. I shall return once I've learnt more.
+2	action	end
+0	section	Talking to Dallas again
+1	line	Dallas Jones	Hello. Have you found that cat yet?
+1	line	Player	Not yet I'm afraid. He likes to move around a lot.
+1	line	Dallas Jones	Well keep at it. We need to get through these doors.
+1	action	end
+0	section	Bob the Cat
+0	section	Talking to Bob
+1	line	Player	Hey, Bob!
+1	line	Bob	Hello, {player}. How's things?
+1	line	Player	Not bad. I was wondering if you could help me with something.
+1	line	Bob	I guess that depends what it is.
+1	line	Player	So you know how you're actually Robert the Strong?
+1	line	Bob	So you and the Sphinx tell me.
+1	line	Player	Long story, I'll keep it brief. I found an old dungeon with a large set of doors in it. There was a skeleton nearby with a diary that mentioned Robert the Strong.
+1	line	Player	I was hoping you could use your memories of Robert the Strong to help me open the doors.
+1	line	Bob	But I don't have any memories of Robert the Strong. It was only when the Sphinx hypnotised me that we learnt who I really was and I don't even remember that.
+1	line	Player	Hmm... This is problematic.
+1	line	Player	Maybe the Sphinx can help us again.
+1	line	Bob	Well it worked last time.
+1	line	Player	That it did. Bob, would you mind meeting me in Sophanem?
+1	line	Bob	Well I suppose I don't have anything better to do. Not unless Unferth has forgotten where he lives again.
+1	line	Neite	Ahem.
+1	line	Bob	Oh fudge. Give me one moment, {player}.
+1	box	Bob and Neite have a quiet conversation with each other.
+1	line	Bob	Well that all sounds great to me, {player}. I'll meet you in Sophanem.
+1	line	Player	Thanks, Bob.
+1	line	Neite	*sigh*
+1	action	end
+0	section	Talking to Bob again
+1	line	Player	Hey, Bob!
+1	line	Bob	Hello, {player}. I'm on my way to Sophanem to see the Sphinx.
+1	line	Player	Great! I'll meet you there.
+1	action	end
+0	section	Talking to Neite in Sophanem
+1	line	Player	Hello again, Neite.
+1	line	Neite	Hello.
+1	select	Select an Option
+1	option	Where's Bob?
+2	line	Player	Where's Bob?
+2	line	Neite	He's meant to be with you. You haven't lost him have you?
+2	line	Player	I don't think so.
+2	line	Neite	Well keep an eye on him for me.
+2	action	other
+1	option	What are you doing?
+1	option	Do you talk to the Sphinx much?
+1	option	I'll leave you to it.
+0	section	Talking to the Sphinx
+1	select	Select an Option
+1	option	Ask the Sphinx for help with Bob's memories.
+2	cond	If the player is not wearing a catspeak amulet:
+3	line	Player	I should probably wear my catspeak amulet before talking to Bob and the Sphinx.
+3	action	end
+2	cond	If the player is wearing a catspeak amulet:
+3	line	Sphinx	Hello, human. Bob was just telling me about your dungeon.
+3	line	Bob	That's right. Before we get into that though, about that thing I mentioned...
+3	line	Player	Thing?
+3	line	Sphinx	Ah yes. That amulet of yours is very useful, but it has limitations. I can use my power to grant you the ability to talk to cats even when you're not wearing it.
+3	line	Sphinx	Very few humans are ever given this power, but you've proven yourself to be a friend to feline kind.
+3	line	Player	I'm very honoured.
+3	line	Sphinx	Excellent. Prepare yourself!
+3	box	You feel a strange tingling as the Sphinx casts her enchantment upon you.
+3	line	Sphinx	All done. Now, what is it you need my help with?
+3	line	Player	We were hoping you could hypnotise Bob again so we can learn more about his past.
+3	line	Sphinx	What is it you wish to learn?
+3	line	Player	It's about that dungeon. I believe that it was once visited by Robert the Strong. I want to know what he did while he was there.
+3	line	Sphinx	I'm afraid I will be of little help here. All I can do is hypnotise Bob. I can't enter his mind and choose which memory to view.
+3	line	Player	Hmm... Enter his mind...
+3	line	Bob	What are you thinking, {player}?
+3	line	Player	I once entered the mind of a guy called Cyrisus to confront some personal issues of his. The Oneiromancer on Lunar Isle helped me do it. Maybe she can help us now.
+3	line	Bob	Okay, I'll join you there. That's going to be a long walk on these paws.
+3	cond	If the player has their pet cat with them:
+4	line	Cat	More walking? Why don't we ever get a nice easy teleport for these things?
+3	action	end
+1	option	Talk about something else.
+0	section	Talking to Bob before leaving Sophanem
+1	line	Bob	I'm not ready to set out yet. You go on ahead. I'll meet you on Lunar Isle and we'll ask the Oneiromancer to help us.
+1	action	end
+0	section	Robert the Strong
+0	section	Talking to Bob on Lunar Isle
+1	line	Bob	Hello again, {player}. The Oneiromancer and I were just discussing what our perfect Sunday would be.
+1	line	Player	I didn't know you two knew each other. Also, how can you speak to cats?
+1	line	Oneiromancer	You know it's really not that hard. You just need a bit of magic on your side. Anyway, Bob and I go way back.
+1	cond	If the player has their pet cat with them:
+2	line	Cat	Seems like everyone knows everyone in these parts.
+2	action	continues
+1	cond	If the player doesn't have their pet cat with them:
+2	line	Player	Huh... small world.
+2	action	continues
+1	line	Oneiromancer	So what was it you wanted?
+1	line	Player	We need to unlock Bob's memories from his old life as Robert the Strong. We were hoping that we could use a shared dream.
+1	line	Oneiromancer	Well we've never actually done a shared dream between a human and a cat before, but it shouldn't be any different. You'll just need another Potion of Shared Dreaming.
+1	cond	If the player has their pet cat with them:
+2	line	Cat	Should we be worried here?
+1	line	Oneiromancer	Would you like me to remind you how they are made?
+1	option	Yes please.
+2	line	Player	Yes please.
+2	line	Oneiromancer	I'll give you a vial. You'll need to fill it with water, followed by one ground astral rune and some goutweed.
+2	line	Oneiromancer	Once you've done that, light the brazier in the middle of town. When you're ready to begin your dream, just use the potion on the brazier.
+2	cond	If the player does not have a free inventory space:
+3	line	Oneiromancer	You'll need to make some room in your inventory for this vial. Come back to me when you have.
+3	action	end
+2	line	Oneiromancer	Here's a vial for your potion. Good luck.
+2	action	
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	cond	If the player does not have a free inventory space:
+3	line	Oneiromancer	You'll need to make some room in your inventory for this vial. Come back to me when you have.
+3	action	end
+2	line	Oneiromancer	Here's a vial for your potion. Good luck.
+2	action	
+2	action	end
+0	section	Talking to Bob again before making the dream potion
+1	line	Bob	You should get to work on making that potion.
+1	action	end
+0	section	Talking to Bob after making the dream potion
+1	line	Player	Hi, Bob! I've finished the Potion of Shared Dreaming.
+1	line	Bob	Good stuff. Take it to the brazier in the middle of town and we can begin the dream.
+1	action	end
+0	section	Talking to the Oneiromancer before making the dream potion
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	option	The state of the island.
+1	option	Cyrisus.
+1	option	Bob's memories.
+2	cond	If the player already has a dream vial:
+3	line	Oneiromancer	How are things going?
+3	line	Player	What am I meant to be doing again?
+3	line	Oneiromancer	Take the vial I gave you and fill it with water. After that, add one ground astral rune and some goutweed.
+3	action	end
+2	cond	If the player does not have a free inventory space:
+3	line	Oneiromancer	You'll need to make some room in your inventory for this vial. Come back to me when you have.
+3	action	end
+2	line	Oneiromancer	Here's a vial for your potion. Good luck.
+2	action	end
+1	option	Nothing.
+0	section	Talking to her after making the dream potion
+1	line	Oneiromancer	Hello there. What do you want to talk about?
+1	option	The state of the island.
+1	option	Cyrisus.
+1	option	Bob's memories.
+2	line	Oneiromancer	How are things going?
+2	line	Player	I've made the Potion of Shared Dreaming.
+2	line	Oneiromancer	In that case you should take it to the brazier in the middle of town.
+2	action	end
+1	option	Nothing.
+0	section	Talking to Bob by the Ceremonial Brazier
+1	line	Player	Hi, Bob! I've finished the Potion of Shared Dreaming.
+1	cond	If the player has not lit up the Ceremonial Brazier:
+2	line	Bob	Good stuff. Light the brazier then add the potion.
+1	cond	If the player has lit up the Ceremonial Brazier:
+2	line	Bob	Good stuff. Add the potion to the brazier and we can begin.
+1	action	end
+0	section	Using the potion on the brazier
+1	line	Player	Ready, Bob?
+1	line	Bob	Ready when you are, {player}.
+1	select	Are you ready to enter the dream?
+1	option	Yes.
+1	option	No.
+2	action	end
+0	section	Re-entering the dream
+1	line	Bob	Hello, {player}. Shall we go back into the dream again?
+1	select	Are you ready to enter the dream?
+1	option	Yes.
+2	action	above
+1	option	No.
+2	action	above
+0	section	Inside Bob's dream
+1	line	Not Bob	Hello.
+1	line	Bob	Who are you?
+1	line	Not Bob	Well one thing's for sure, I'm definitely Not Bob.
+1	line	Bob	Okay... so who are you then?
+1	line	Not Bob	I just told you, I'm Not Bob.
+1	line	Bob	Well this is confusing.
+1	line	Player	These dreams usually are.
+1	line	Bob	So Not Bob, why are you here?
+1	line	Not Bob	You tell me. It's your mind we're in right now.
+1	line	Player	We're here to recover Bob's lost memories from his life as Robert the Strong. Do you think you can help us?
+1	line	Not Bob	I suppose I can. This barrier represents the divide between Bob the Cat and Robert the Strong. The memories you seek are right here, on the other side of the barrier.
+1	line	Bob	So all we need to do is go through the barrier?
+1	line	Not Bob	Going through the barrier will give you access to Robert's memories, but only while you're in the dream. As soon as you leave, you'll forget them again.
+1	line	Player	So how can we permanently unlock them?
+1	line	Not Bob	Destroying the barrier of course. Head through the barrier and defeat the guardian. That should do the trick.
+1	line	Bob	Defeat the guardian? I'm no good at combat... I'm a cat.
+1	line	Not Bob	Good job this is a shared dream then. It doesn't have to be you that defeats him.
+1	line	Player	Looks like it's up to me then. Wish me luck.
+1	line	Bob	Good luck, {player}.
+1	action	end
+0	section	Talking to Bob again
+1	line	Player	What should I be doing again?
+1	line	Bob	Apparently you need to defeat the guardian on the other side of this barrier. Sounds odd to me, but what do I know.
+1	action	end
+0	section	Talking to Not Bob again
+1	line	Player	What am I meant to be doing again?
+1	line	Not Bob	Pass through the barrier and defeat the guardian. That should restore Bob's lost memories.
+1	action	end
+0	section	Robert's memories
+1	line	Bob	I remember! Lithkren! The dragonkin! The vault!
+1	line	Dragonkin	Robert! I should have known that this would be your doing.
+1	line	Robert the Strong	It's over dragonkin. The island is ours. You have lost.
+1	line	Dragonkin	Lost? This is no more than a minor setback. The work we have done here will see the end of your kind. You are too late to stop it.
+1	line	Aivas	And what work might that be?
+1	line	Dragonkin	Our new weapon. One that will bring a swift end to humanity. I'd love to be able to show you, but I'm afraid I have more pressing matters.
+1	line	Camorra	Like dying perhaps?
+1	line	Dragonkin	You'd like that, wouldn't you? Alas, I'm afraid that I won't be the one that dies today.
+1	line	Tristan	We'll see about that.
+1	line	Dragonkin	Yes we will, for this is where it begins.
+1	line	Robert the Strong	No. This is where it ends.
+1	line	Tristan	Aivas!
+1	line	Camorra	You'll pay for that!
+1	line	Tristan	What is that?
+1	line	Robert the Strong	Looks like some sort of key. For these doors I assume.
+1	line	Camorra	Should we open them?
+1	line	Robert the Strong	No. That dragonkin mentioned a weapon. One that could destroy us all. Better something like that remains hidden... for now.
+1	line	Player	How are you doing, Bob?
+1	line	Bob	I've got a lot to take in and understand, but I'm okay.
+1	line	Player	So do you have all of your memories back now?
+1	line	Bob	Yes and no. I now have my old memories again, but there are so many of them. I can't quite piece them all together yet. I need time to properly work things out.
+1	line	Bob	However, one thing that I do remember clearly is that battle. I also remember what happened next.
+1	line	Player	So what did happen?
+1	line	Bob	After the battle, myself, Tristan and Camorra split the key into four pieces. We vowed to ensure that the dragonkin would never recover them, and to only return once the war was won.
+1	line	Player	But you never did?
+1	line	Bob	No. In the end, we went our seperate ways. Of the four pieces, Camorra took one, Tristan took another and I took the final two.
+1	line	Bob	Camorra eventually boarded a ship for lands to the far west, never to be seen again. She took her key piece with her.
+1	line	Bob	Tristan passed his piece on to his descendants. They lived in the city of Saranthium, where Varrock now stands. Perhaps the Varrock Library has some record of them.
+1	line	Bob	I hid one of my pieces in the most unlikely of places, an abandoned dragonkin fortress. You'll find the fortress on a snow covered island, north west of Rellekka.
+1	line	Bob	The final piece I took to Karamja. I hid it in an ancient temple on the south coast of the island.
+1	line	Player	Sounds like I have a fair amount of work to do. Thanks, Bob.
+1	line	Bob	With the dragonkin long gone, the vault should be safe to open. That said, you should still be cautious, {player}.
+1	line	Bob	The scars of our war with the dragonkin remain to this day, and the weapon in that vault could still be very dangerous.
+1	line	Player	Don't worry, I'll be careful.
+1	action	end
+0	section	Talking to Bob again
+1	line	Bob	Hello, {player}.
+1	line	Player	Hi, Bob. Could you remind me where those key pieces are?
+1	line	Bob	The key was split into four different pieces. Camorra took one piece, Tristan took another and I took the final two.
+1	line	Bob	Camorra boarded a ship for lands to the far west, never to be seen again. She took her key piece with her.
+1	line	Bob	Tristan passed his piece on to his descendants. They lived in the city of Saranthium, where Varrock now stands. Perhaps the Varrock Library has some record of them.
+1	line	Bob	I hid one of my pieces in the most unlikely of places, an abandoned dragonkin fortress. You'll find the fortress on a snow covered island, north west of Rellekka.
+1	line	Bob	The final piece I took to Karamja. I hid it in an ancient temple on the south coast of the island.
+1	line	Player	Thanks, Bob.
+1	action	end
+0	section	Tristan's key piece
+0	section	Talking to Reldo
+1	select	Select an Option
+1	option	Ask about Tristan.
+2	line	Player	Hello. I was wondering if you could help me with something?
+2	line	Reldo	What do you need?
+2	line	Player	I'm looking for information on a Fourth Age hero. His name was Tristan and he fought alongside Robert the Strong.
+2	line	Reldo	Ah, you must mean Tristan Corvo. I can't remember anyone ever asking about him before. Most prefer to hear about the bigger heroes like Arrav or Robert.
+2	line	Player	But you know about Tristan?
+2	line	Reldo	Oh yes. What was it you wanted to learn?
+2	line	Player	I'd like to learn about his descendants. I know they lived in this area.
+2	line	Reldo	Well we do have census records which date back to when the city was still called Avarrocka, but I'm afraid we don't have anything from before that time.
+2	line	Player	Hmm... It might still be worth a look. Where can I find this information?
+2	line	Reldo	I have a book around here somewhere with all of the details. Why don't you see if you can find it? It's red if I remember right.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to him before finding the book
+1	select	Select an Option
+1	option	Ask about Tristan.
+2	line	Reldo	Have you found that book yet?
+2	line	Player	Not yet.
+2	line	Reldo	I know it's around here somewhere. It's red if I remember right.
+2	action	end
+1	option	Talk about something else.
+0	section	Finding the book
+1	box	You find an interesting looking book.
+1	action	end
+0	section	Talking to Reldo with the book
+1	select	Select an Option
+1	option	Ask about Tristan.
+2	line	Reldo	Have you found that book yet?
+2	line	Player	I have it here.
+2	line	Reldo	Wonderful! Let's have a look.
+2	box	You hand the book to Reldo.
+2	line	Player	So what does the book say?
+2	line	Reldo	Okay let's see... The Corvo family... Here we are! According to this, there was a family by the name of Corvo living in Avarrocka for most of the Fourth Age.
+2	line	Reldo	The last entry is from the year 1770 of the Fourth Age.
+2	line	Player	What happened to them?
+2	line	Reldo	Impossible to say for sure, but it was around that time that many people left Misthalin to settle in Morytania. It's possible that the Corvo family was among them.
+2	line	Reldo	I'm afraid that's all the help I can provide. Port Phasmatys is where most of the Morytania settlers wound up. Perhaps you'll find what you're looking for there.
+2	line	Player	Okay, thanks Reldo.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to Reldo again
+1	select	Select an Option
+1	option	Ask about Tristan.
+2	line	Player	Hello.
+2	line	Reldo	Did you have any luck finding the Corvo family?
+2	line	Player	Not yet.
+2	line	Reldo	Port Phasmatys might be a good place to look. It's where most of the Morytania settlers wound up.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to a ghost villager
+1	line	Player	Hello. Do you know anyone with the name Corvo?
+1	line	Ghost villager	Sarah Corvo? She lives in the house next to the bank.
+1	line	Player	Thanks.
+1	action	end
+0	section	Talking to Sarah Corvo
+1	line	Sarah	Hello.
+1	line	Player	Hello. Do you know anyone with the name Corvo?
+1	line	Sarah	Of course. I'm Sarah Corvo. Not many people interested in visiting me these days. What brings you here?
+1	line	Player	I'm on the hunt for the piece of a key. It was once in the possession of your ancestor, Tristan Corvo.
+1	line	Sarah	I see. I'm afraid I can't help you. The key piece is gone.
+1	line	Player	Gone?
+1	line	Sarah	Yes gone. When my father passed the key piece down to me, he told me that I must keep it safe no matter what. When the vampyres came to Port Phasmatys, I buried it out in the swamps to stop them getting it.
+1	line	Player	But how do I get it back?
+1	line	Sarah	You don't. The key piece is gone and it's safer that way. I never liked looking after that red lump of metal anyway.
+1	line	Player	Hmm... I think I might know just the scientist to help me out with this. Time for me to visit Draynor Manor.
+1	line	Sarah	What was that?
+1	line	Player	Oh, nothing. I'd best be off. Thank you for your time.
+1	action	end
+0	section	Talking to her again
+1	line	Player	Hello.
+1	line	Sarah	You again. You're not still after that key piece are you?
+1	line	Player	Nope. Just stopping by to say hello.
+1	line	Player	Hello.
+1	line	Sarah	Hello.
+1	line	Player	Well that was great. See you later.
+1	action	end
+0	section	Talking to Ava
+1	line	Ava	Hello again. Are you after another device, or some information, or would you like to see my goods for sale?
+1	select	Select an Option
+1	option	Devices, please.
+1	option	I'd like information, please.
+1	option	I need your help with a key piece.
+2	line	Player	I need your help with a key piece.
+2	line	Ava	A key piece?
+2	line	Player	Yes. I'm looking for the piece of a key made out of red metal. I know it's buried somewhere in Mort Myre Swamp, but I don't know exactly where. I was thinking...
+2	line	Ava	You were thinking that because I made you a metal attracting device before that I'd be able to do it again.
+2	line	Player	Er... yeah, pretty much.
+2	line	Ava	Should be doable. Will need to be quite different to your device though. Much greater distance and a different type of metal. You said it was red, right?
+2	line	Player	Yes it's...
+2	line	Ava	Must be orikalkum. Dragon as you adventuring lot call it. Quite rare. Should make things easier. Now let me think about this... If we just... hmm... yes... perfect!
+2	line	Player	Perfect?
+2	line	Ava	Go get one cut dragonstone and two molten glass. Use a glassblowing pipe to craft a glass orb with the dragonstone in the centre. Once you have it, bring it to me. Any questions? Good. Bye.
+2	action	end
+1	option	I'd like to see your stuff for sale, please.
+1	option	I'll just head off, I think.
+0	section	Talking to her again before making the orb
+1	line	Ava	Hello again. Are you after another device, or some information, or would you like to see my goods for sale?
+1	select	Select an Option
+1	option	Devices, please.
+1	option	I'd like information, please.
+1	option	I need your help with a key piece.
+2	line	Player	I need your help with a key piece.
+2	line	Ava	Have you crafted that orb yet?
+2	line	Player	What do I need again?
+2	line	Ava	You adventurers are so forgetful. You'll need one cut dragonstone and two molten glass. Use a glassblowing pipe to craft a glass orb with the dragonstone in the centre. When you're done, bring it back here.
+2	action	end
+1	option	I'd like to see your stuff for sale, please.
+1	option	I'll just head off, I think.
+0	section	Talking to Ava after making the orb
+1	line	Ava	Hello again. Are you after another device, or some information, or would you like to see my goods for sale?
+1	select	Select an Option
+1	option	Devices, please.
+1	option	I'd like information, please.
+1	option	I need your help with a key piece.
+2	line	Ava	Have you crafted that orb yet?
+2	line	Player	I have indeed.
+2	line	Ava	Hand it over then.
+2	box	You hand the orb to Ava.
+2	line	Ava	Excellent. Now just a few small adjustments and...
+2	box	Ava gives you the finished locator orb.
+2	line	Ava	Here you go. You can use this to track down that key piece of yours.
+2	line	Player	Great! How does it work?
+2	line	Ava	The orb will pull you in the direction of the key piece, but be careful with it. It's a little unstable.
+2	line	Player	Awesome! That's just... Wait... what do you mean unstable?
+2	line	Ava	Nothing to get worried about. It might just sting a bit when you use it.
+2	line	Player	Er... great? Anyway, before I go I was wondering...
+2	line	Ava	If I could upgrade that device of yours?
+2	line	Player	Well now that you mention it...
+2	line	Ava	Hmm... Might be possible. The chicken is the weakness at the moment. If you find something with a bit more kick, I might be able to upgrade it further.
+2	line	Player	Bit more kick?
+2	line	Ava	Yes. Something a bit stronger. A bit more undead.
+2	line	Player	Okay... Thanks for the help Ava. See you later.
+2	action	end
+1	option	I'd like to see your stuff for sale, please.
+1	option	I'll just head off, I think.
+0	section	Talking to her again after receiving the orb
+1	line	Ava	Hello again. Are you after another device, or some information, or would you like to see my goods for sale?
+1	select	Select an Option
+1	option	Devices, please.
+1	option	I'd like information, please.
+1	option	I need your help with a key piece.
+2	line	Player	I need your help with a key piece.
+2	line	Ava	I already made you a locator orb. What else do you need?
+2	cond	If the player has an orb already:
+3	line	Player	How does it work?
+3	line	Ava	The orb will pull you in the direction of the key piece, but be careful with it. It's a little unstable.
+3	action	end
+2	cond	If the player lost their orb:
+3	line	Player	Don't get mad.
+3	line	Ava	You lost it, didn't you?
+3	line	Player	Yeah...
+3	line	Ava	Well luckily for you, I made a spare. Please try to look after this one.
+3	box	Ava gives you a locator orb.
+3	action	end
+1	option	I'd like to see your stuff for sale, please.
+1	option	I'll just head off, I think.
+0	section	Robert's Karamjan key piece
+0	section	Talking to Gujuo
+1	line	Player	Hello there.
+1	line	Gujuo	Good day, Bwana. The Kharazi jungle is especially beautiful today, isn't it?
+1	select	Select an Option
+1	option	Do you have any news?
+1	option	Where are all your people?
+1	option	I'm looking for an ancient temple.
+2	line	Player	I'm looking for an ancient temple.
+2	line	Gujuo	A temple? There's an old dungeon in the south east corner of the jungle. Could this be what you seek, Bwana?
+2	line	Player	It may well be. Thanks for the help.
+2	line	Gujuo	I must warn you, Bwana, that place is dangerous. Many of our people have entered and never returned.
+2	line	Player	It can never be easy can it? Okay, I'll be careful. Thanks again.
+2	action	other
+1	option	I've lost the totem pole you gave me.
+1	option	Okay, thanks for your help.
+0	section	Talking to Gujuo again
+1	line	Player	Hello there.
+1	line	Gujuo	Good day, Bwana. The Kharazi jungle is especially beautiful today, isn't it?
+1	select	Select an Option
+1	option	Do you have any news?
+1	option	Where are all your people?
+1	option	I'm looking for an ancient temple.
+2	line	Player	I'm looking for an ancient temple.
+2	line	Gujuo	Did you try that dungeon in the south east corner of the jungle, Bwana?
+2	line	Player	I didn't. I'll look there. Thank you.
+2	action	other
+1	option	I've lost the totem pole you gave me.
+1	option	Okay, thanks for your help.
+0	section	Robert's Ungael key piece
+0	section	Talking to Brundt the Chieftain
+1	select	Select an Option
+1	option	Ask about a Seal of Passage.
+1	option	Ask about the mountain camp.
+1	option	Ask about V's Shield.
+1	option	Ask about the dragonkin fortress.
+2	line	Brundt the Chieftain	Greetings, [Fremennik name]. How are things?
+2	line	Player	Hello, Brundt. I wanted to ask you about something.
+2	line	Brundt the Chieftain	Well ask away, [Fremennik name].
+2	line	Player	Apparently there's an island north of here with an ancient fortress on it. Have you heard of it?
+2	line	Brundt the Chieftain	I think I know of this island. Ungael, we call it. It is a dark place, guarded by a deadly beast. Some of our finest warriors tried to take the beast down, but to no success.
+2	line	Brundt the Chieftain	Do you intend to slay this beast for yourself, [Fremennik name]?
+2	line	Player	Er... yes, I think I do.
+2	line	Brundt the Chieftain	This is no easy task, [Fremennik name], but glory awaits you if you succeed.
+2	line	Brundt the Chieftain	Go see Torfinn on the docks. He can take you to Ungael. Good luck, [Fremennik name].
+2	cond	If the player is exiled:
+3	line	Player	Will he talk to me while I'm exiled?
+3	line	Brundt the Chieftain	He should do. Just tell him I sent you.
+2	action	end
+1	option	Ask about anything else.
+0	section	Talking to Brundt again
+1	select	Select an Option
+1	option	Ask about a Seal of Passage.
+1	option	Ask about the mountain camp.
+1	option	Ask about V's Shield.
+1	option	Ask about the dragonkin fortress.
+2	line	Brundt the Chieftain	Greetings, [Fremennik name]. Have you destroyed that beast yet?
+2	line	Player	Not yet.
+2	line	Brundt the Chieftain	Well if you speak to Torfinn on the docks he will take you to Ungael. Good luck, [Fremennik name].
+2	action	end
+1	option	Ask about anything else.
+0	section	Talking to Torfinn
+1	cond	If the player is not exiled:
+2	line	Torfinn	Good day to you, [Fremennik name]. How can I help you?
+2	line	Player	The chieftain says you can take me to Ungael.
+2	line	Torfinn	That I can. You should know though, Ungael is a dangerous place. It is guarded by a deadly foe, one that spits fire at its enemies.
+1	cond	If the player is exiled:
+2	line	Torfinn	I shouldn't really be talking to you [Fremennik name].
+2	line	Player	I know but the Chieftain says you can take me to Ungael.
+2	line	Torfinn	Well if the Chieftain says it's okay then I guess I can. You should know though, Ungael is a dangerous place. It is guarded by a deadly force, one that spits fire at its enemies.
+2	line	Player	Spits fire? Sounds like some sort of fire protection might be useful.
+2	line	Torfinn	So, [Fremennik name], are you ready to go to Ungael?
+1	option	I'm ready.
+2	line	Player	I'm ready.
+2	line	Torfinn	Then we shall go.
+2	action	end
+1	option	Not yet.
+2	line	Player	Not yet.
+2	line	Torfinn	I will be here when you are.
+2	action	end
+0	section	Talking to Torfinn again
+1	cond	If the player is not exiled:
+2	line	Torfinn	Good day to you, [Fremennik name]. Do you want to go to Ungael?
+1	cond	If the player is exiled:
+2	line	Torfinn	I'm not meant to be talking to you [Fremennik name]. I guess I can still take you to Ungael though if you want.
+1	option	Yes please.
+2	line	Player	Yes please.
+2	action	end
+1	option	No thank you.
+2	line	Player	No thank you.
+2	action	end
+0	section	Camorra's key piece
+0	section	Talking to Veos/Cabin Boy Herbert
+1	line	Veos	Hey there! Do you need something?
+1	select	Select an Option
+1	option	Can you take me somewhere?
+1	option	Have you ever heard of Camorra?
+2	line	Player	Have you ever heard of Camorra?
+2	line	Veos	Camorra? What's a Camorra?
+2	line	Player	She was an ancient hero who lived about two thousand years ago. I believe she travelled here at some point.
+2	line	Veos	An ancient hero? Sounds like the Library Historical Archive is where you want to be. Talk to Archeio in the Arceuus Library. He can take you there.
+2	line	Player	Great. Thank you.
+2	action	end
+1	option	I'm good.
+0	section	Talking to them again
+1	line	Veos	Hey there! Do you need something?
+1	select	Select an Option
+1	option	Can you take me somewhere?
+1	option	Have you ever heard of Camorra?
+2	line	Player	Have you ever heard of Camorra?
+2	line	Veos	I'm afraid not. Did you try the Library Historical Archive?
+2	line	Player	Not yet.
+2	line	Veos	I suggest you try there. Talk to Archeio in the Arceuus Library. He can take you there.
+2	line	Player	Thank you.
+2	action	end
+1	option	I'm good.
+0	section	Talking to Istoria
+1	line	Istoria	Welcome to the Library Historical Archive.
+1	select	Select an Option
+1	option	What is this place?
+1	option	What do you do here?
+1	option	Do you know anything about Camorra?
+2	line	Player	Do you know anything about Camorra?
+2	line	Istoria	I think I have heard that name before. Who is she?
+2	line	Player	She was a hero who lived around two thousand years ago.
+2	line	Istoria	I see. We have very few records from before the founding of Kourend. That said, perhaps Imerominia could help you? As a horologist, such ancient topics may fall within her purview.
+2	line	Player	Thanks.
+2	line	Istoria	Is there something else I can help you with?
+2	action	other
+1	option	How do I get out of here?
+1	option	Goodbye.
+0	section	Talking to Imerominia
+1	line	Player	Hello. What do you do here?
+1	line	Imerominia	Hello. My name is Imerominia and I'm the library horologist.
+1	select	Select an Option
+1	option	Horologist? What does that mean?
+1	option	Have you ever heard of Camorra?
+2	line	Player	Have you ever heard of Camorra?
+2	line	Imerominia	I can't say I have. Who is she?
+2	line	Player	She's a hero from around two thousand years ago. I believe she travelled to Kourend during the Dragonkin Conflicts. I was hoping to learn more about her.
+2	line	Imerominia	Two thousand years ago? That's long before the founding of Kourend. I'm afraid we have very few records from those times here.
+2	line	Player	Oh. So you can't help me?
+2	line	Imerominia	I can't, but someone might be able to. The five cities of Kourend were founded long before the kingdom itself. Each city has their own historian who might have more information on the early days of their city.
+2	line	Player	Great. Is there a particular city you'd recommend?
+2	line	Imerominia	Hosidius and Shayzien were the two cities founded during the Dragonkin Conflicts. They might be the best ones to start with. The other cities were founded much earlier, during the God Wars.
+2	line	Player	Where can I find the Hosidius and Shayzien historians?
+2	line	Imerominia	Jonathan is the Hosidius historian. He lives west of the Hosidius General Store. Amelia is the Shayzien historian. She lives south west of the Shayzien Pub.
+2	line	Player	Thanks for the help.
+2	action	end
+1	option	Goodbye.
+0	section	Talking to Imerominia again
+1	line	Player	Hello. What do you do here?
+1	line	Imerominia	Hello. My name is Imerominia and I'm the library horologist.
+1	select	Select an Option
+1	option	Horologist? What does that mean?
+1	option	Have you ever heard of Camorra?
+2	line	Player	Have you ever heard of Camorra?
+2	line	Imerominia	I have not. Did you try talking to the Hosidius and Shayzien historians about her.
+2	line	Player	Where can I find them again?
+2	line	Imerominia	Jonathan is the Hosidius historian. He lives west of the Hosidius General Store. Amelia is the Shayzien historian. She lives south west of the Shayzien Pub.
+2	line	Player	Thanks.
+2	action	end
+1	option	Goodbye.
+0	section	Talking to Jonathan
+1	line	Player	Hello there. Have you heard of Camorra?
+1	line	Jonathan	Who?
+1	line	Player	Camorra. She was a great hero who fought in the Dragonkin Conflicts. I think she travelled to Kourend during the war. I'm trying to find out what happened to her.
+1	line	Jonathan	A hero? Well she wouldn't have had much to do with Hosidius. The early Hosidius settlers were all pacificts. They'd have stayed away from people like her.
+1	line	Player	Oh well. Thanks for the help.
+1	action	end
+0	section	Talking to Amelia
+1	line	Player	Hello there.
+1	line	Amelia	Hello. Can I help you?
+1	line	Player	Have you heard of Camorra?
+1	line	Amelia	Not that I remember.
+1	line	Player	Well she was a great hero during the Dragonkin Conflicts. I think she travelled to Kourend before the war ended. I'm trying to find out more about her.
+1	line	Amelia	Well Shayzien was founded by those fleeing the Dragonkin Conflicts, and the city has never been short of heroes. There's a good chance she was connected to Shayzien in some way.
+1	line	Player	But you've never heard of her?
+1	line	Amelia	No, but that's not surprising. Much of our history was lost during Xeric's reign. However, there is somewhere you might find answers.
+1	line	Player	Where's that?
+1	line	Amelia	The Shayzien Crypts. They were built before the kingdom even existed. Some of the oldest Shayzien heroes are buried there.
+1	line	Player	Let me guess... there's a catch isn't there?
+1	line	Amelia	I'm afraid so. For hundreds of years, the crypts have been overrun by the dead. We've tried clearing them out, but they just come back again.
+1	line	Player	Well thankfully I ain't afraid of no ghosts. Where do I start?
+1	line	Amelia	They're zombies and skeletons, not ghosts. You'll find the entrance to the crypts in the Graveyard of Heroes, west of here. Be careful.
+1	line	Player	Thank you for the help.
+1	action	end
+0	section	Talking to Amelia again
+1	line	Player	Hello there. Have you heard of Camorra?
+1	line	Amelia	I'm sure we've already spoken about this.
+1	line	Player	We probably have. I'm very forgetful.
+1	line	Amelia	The most likely place to find answers is the Shayzien Crypts. You'll find the entrance in the Graveyard of Heroes, west of here. Be careful, it's filled with zombies and skeletons.
+1	line	Player	Thank you.
+1	action	end
+0	section	Reforging the key
+0	section	Using all four dragon key pieces on the anvil
+1	select	Remake the key?
+1	option	No
+2	action	end
+1	option	Yes
+2	box	You successfully remake the key.
+2	action	end
+0	section	The Ultimate Weapon
+0	section	Before forging the key
+1	line	Dallas Jones	So while you were gone, Bob popped up! I remembered you mentioning an amulet, so I managed to get myself one. Bob's taught me so much about the dragonkin! How are things going with you?
+1	line	Player	I've managed to recover the four key pieces, but I still need to reforge the key.
+1	line	Bob	That key is made out of orikalkum. You won't have much luck with a normal furnace. You'll need something hotter.
+1	line	Player	Any suggestions?
+1	line	Bob	There is a forge built by the dragonkin. They used it to make weapons out of orikalkum.
+1	line	Player	Do you remember where it is?
+1	line	Bob	I'm afraid not. My memories are still unclear. However, I do remember that it was guarded by some dragons made of solid mithril.
+1	line	Player	Hmm... I'll see what I can find.
+1	action	end
+0	section	Talking to Bob
+1	line	Bob	Hello again, {player}.
+1	line	Player	How's it going, Bob?
+1	line	Bob	Now that I've started to regain my memories, I find myself hungry for answers. I'd like to see for myself what these doors guard.
+1	line	Player	Well we'll be finding out very soon. I've managed to fix the key.
+1	line	Bob	Let's see if it works then.
+1	action	end
+0	section	Talking to Dallas
+1	line	Player	I've managed to repair the key.
+1	line	Dallas Jones	Well no point waiting around. Let's get these doors open.
+1	action	end
+0	section	Talking to either in the vault
+1	line	Player	Oh my!
+1	line	Dallas Jones	That is one big dragon!
+1	line	Bob	This isn't right... We've made a mistake. We need to leave now!
+1	line	Mysterious Voice	Magnificent isn't he?
+1	line	Mysterious Voice	His name is Galvek. In our tongue, it means...
+1	line	Dragonkin	Fate.
+1	line	Bob	You! I remember you. Zorgoth.
+1	line	Zorgoth	Hello, Robert. You've had quite the makeover.
+1	line	Bob	You should be dead.
+1	line	Zorgoth	We dragonkin are not as flimsy as you. I'm afraid you failed.
+1	line	Player	You're a dragonkin?
+1	line	Zorgoth	Ah, I see you brought your friend with you. I'm surprised to see you here after all this time. Curious...
+1	line	Player	What do you...
+1	line	Dallas Jones	Hello there, dragonkin.
+1	line	Zorgoth	You I don't recognise. Who are you?
+1	line	Dallas Jones	I'm Dallas Jones, and I came here for answers.
+1	line	Zorgoth	Is that so? Then tell me, Dallas Jones, what answers do you seek?
+1	line	Dallas Jones	I want to know the truth about Elvarg, about Crandor.
+1	line	Zorgoth	Elvarg? Crandor? These names mean nothing to me.
+1	line	Player	Elvarg was a dragon who attacked the island of Crandor. We found a lab hidden in her lair. We followed the clues and they led us here, to you.
+1	line	Zorgoth	You gave her a name? I never bothered. She was nothing.
+1	line	Bob	Nothing? What do you mean?
+1	line	Zorgoth	After your failed attempt on my life, I realised that we were starting to lose the war against your kind. We needed to turn the tide. We needed a new weapon.
+1	line	Zorgoth	The creature you call Elvarg was the first. An attempt to create a being which would crush humanity once and for all. She was a failure. Too weak. Pathetic.
+1	line	Zorgoth	We moved on. We tried various other methods, all ending in disappointment. In the end, we came here. Our largest facility yet. Here we began work on what would become our masterpiece.
+1	line	Bob	But we got here first.
+1	line	Zorgoth	An annoying setback. When you attacked, I had this place sealed, to keep our work safe. My people were to return after the attack and release me again.
+1	line	Bob	But we killed them before they could leave.
+1	line	Zorgoth	I suspected as much. However, it turned out quite well for me in the end. I have been sealed here for hundreds of years, alone and without disturbance. More than enough time for me to perfect our salvation.
+1	line	Player	Galvek.
+1	line	Zorgoth	Yes. He has power that no other dragon has. The power to influence the minds of other dragons. Through him, an army will be raised. One that will annihilate humanity.
+1	line	Dallas Jones	Why?
+1	line	Zorgoth	Why? You attacked us. Tried to destroy us. You took away our homes, our people. Were we expected to stand by and watch?
+1	line	Bob	We were defending ourselves. You threatened to destroy us all.
+1	line	Zorgoth	Not all of us. Only a few gave in to the anger of the curse. Only a few waged war on you. But you were not willing to distinguish. And now, neither am I.
+1	line	Zorgoth	Humanity is a disease. You have just unleashed the cure.
+1	line	Player	Do you really think we're letting you leave this place?
+1	line	Zorgoth	I don't think you have a choice. Let me show you...
+1	line	Zorgoth	Awaken!
+1	line	Bob	It's moving!
+1	line	Dallas Jones	Aaargh!
+1	line	Player	Dallas!
+1	line	Bob	Meow!
+1	line	Both	Aaargh!
+1	line	Bob	We'd better go!
+1	line	Jardric	What's happening?
+1	line	Jardric	Aaargh!
+1	line	Zorgoth	You dare!
+1	line	Zorgoth	The doors are unlocked! Release us!
+1	line	Jardric	That really hurt!
+1	line	Bob	It looks like we may have a slight problem on our hands.
+1	line	Player	What do we do? That dragonkin said he was going to assemble an army of dragons!
+1	line	Jardric	This is too much for just us to deal with. We're going to need some help.
+1	line	Player	Any suggestions?
+1	line	Jardric	King Roald commands one of the largest armies in the world. He's probably a good starting point.
+1	line	Player	Good plan. I'll go see the King.
+1	line	Jardric	And I'll get in touch with Keldagrim. Maybe they can help us.
+1	line	Bob	Good luck, {player}.
+1	box	Bob and Jardric depart.
+1	action	end
+0	section	A World United
+0	section	Talking to King Roald
+1	select	Select an Option
+1	option	Talk about the dragon threat.
+2	line	Player	Greetings, your majesty.
+2	line	King Roald	Hello there. Do you need something?
+2	line	Player	I'm here to talk about dragons.
+2	line	King Roald	If you mean the dragons that have been spotted flying around, we're well aware. I have my best people investigating this and we will make sure the citizens are safe. Now, be on your way.
+2	line	Player	Wait! I know what the dragons are doing.
+2	line	King Roald	You do?
+2	line	Player	Yes. There's a dragonkin named Zorgoth who has managed to bring them under his control. He is forming an army which he intends to use to attack humanity!
+2	line	King Roald	A dragonkin? That's preposterous. The dragonkin have been dead for hundreds of years.
+2	line	Player	I know it sounds crazy, but you have to believe me! Why else would the dragons be acting so odd?
+2	line	King Roald	Well I suppose you've been a friend to Varrock in the past. What would you ask of us?
+2	line	Player	You need to gather your soldiers. We have to destroy this dragon threat before it destroys us.
+2	line	Aeonisig Raispher	Gather the soldiers? My lord, do you know what this means?
+2	line	King Roald	Of course I know what it means. But this citizen is right, we have no choice.
+2	line	Aeonisig Raispher	But my lord...
+2	cond	If the player has not completed Darkness of Hallowvale:
+3	line	King Roald	Enough. This enemy is threatening us directly and we must respond.
+2	cond	If the player has completed Darkness of Hallowvale:
+3	line	King Roald	Enough. This isn't like Morytania. There is no godly involvement here. This enemy is threatening us directly and we must respond.
+2	line	King Roald	I will make the necessary preparations. In the meantime, citizen, you will visit King [Lathas/Thoros], Chieftain Brundt and Sir Amik Varze. Tell them to come to Varrock to discuss the dragon threat.
+2	line	Aeonisig Raispher	Chieftain Brundt? You would ally with those barbarians?
+2	line	King Roald	For Saradomin's sake! They have ships and they have soldiers! We need them on our side.
+2	cond	If the player has completed Regicide but has not completed Song of the Elves:
+3	line	Player	I'm not sure if we want King Lathas on our side.
+3	line	King Roald	You as well? Put your petty disagreements aside and look at the big picture. We must all work together if we are to survive.
+3	line	Player	I guess you're right.
+2	line	King Roald	Now, you should get moving. Time is not on our side. While you're gone, I'll have Aeonisig reach out to some other people as well. We need all the help we can get.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to King Roald again
+1	select	Select an Option
+1	option	Talk about the dragon threat.
+2	line	Player	Greetings, your majesty.
+2	line	King Roald	Hello there. Have you spoken to the other leaders yet?
+2	line	Player	Not yet. Who am I meant to be speaking to again?
+2	line	King Roald	Talk to King [Lathas/Thoros], Chieftain Brundt and Sir Amik Varze. Tell them that they are needed in Varrock to discuss the dragon threat. Now hurry up and get it done.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to Sir Amik Varze
+1	select	Select an Option
+1	option	Talk about the dragon threat.
+2	line	Player	Hello, Sir Amik.
+2	line	Sir Amik Varze	Hello there. What can I do for you?
+2	line	Player	I'm here to talk about dragons.
+2	line	Sir Amik Varze	I assume you mean all these dragons that have been flying around. Do you know something?
+2	line	Player	I do. It's not good I'm afraid. The dragons are uniting under a dragonkin named Zorgoth. He intends to use them against us.
+2	line	Sir Amik Varze	I thought all the dragonkin were dead!
+2	line	Player	I'm afraid not.
+2	line	Sir Amik Varze	History says they are a formidable enemy. Do you have a plan to combat this threat?
+2	line	Player	King Roald is forming an army to take on the dragons. He's requested your presence in Varrock to discuss this.
+2	line	Sir Amik Varze	Very well, I shall head to Varrock. Thank you for passing on this message.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to Sir Amik Varze again
+1	select	Select an Option
+1	option	Talk about the dragon threat.
+2	line	Player	Hello, Sir Amik.
+2	line	Sir Amik Varze	Hello there. I will be leaving for Varrock soon.
+2	line	Player	I'll see you there.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to King Lathas/Thoros
+0	section	King Lathas
+1	option	Talk about the dragon threat.
+2	line	Player	Good day my lord.
+2	line	King Lathas	Greetings. Do you require something?
+2	line	Player	I wanted to talk to you about some dragons.
+2	line	King Lathas	We've had various reports come in about a sudden increase in dragon activity. I assume this is what you're referring to?
+2	line	Player	It is. The increase in activity is caused by a dragonkin called Zorgoth. He's forming an army of dragons to destroy humanity with.
+2	line	King Lathas	I see. I will ensure our forces are ready to fight back against this threat.
+2	line	Player	You need not fight it alone. King Roald is preparing his own men and would like you to fight with him. A meeting is to be held in Varrock to plan the defence.
+2	line	King Lathas	An alliance with King Roald? Interesting. We have no quarrel with Misthalin. I accept.
+2	line	Player	Great. I'll see you in Varrock.
+2	action	end
+1	option	Talk about something else.
+0	section	Talking to King Lathas again
+0	section	King Thoros
+1	line	King Thoros	On behalf of everyone in Ardougne, I thank you for your help adventurer. I'm afraid I don't have time to talk, my predecessor has left me with a lot of work to do.
+1	select	Select an Option
+1	option	Talk about the dragon threat.
+2	line	Player	I appreciate you're busy, but I wanted to talk to you about some dragons.
+2	line	King Thoros	We've had various reports come in about a sudden increase in dragon activity. I assume this is what you're referring to?
+2	action	above
+1	option	Leave the king alone.
+2	action	end
+0	section	Talking to King Thoros again
+1	line	King Thoros	On behalf of everyone in Ardougne, I thank you for your help adventurer. I'm afraid I don't have time to talk, my predecessor has left me with a lot of work to do.
+1	select	Select an Option
+1	option	Talk about the dragon threat.
+2	line	Player	I appreciate you're busy, but I wanted to talk to you about some dragons.
+2	line	King Thoros	Don't worry, I'm preparing for my departure to Varrock.
+2	line	Player	Fair enough. I'll see you there.
+2	action	above
+1	option	Leave the king alone.
+2	action	end
+0	section	Brundt the Chieftain
+1	select	Select an Option
+1	option	Ask about a Seal of Passage.
+1	option	Ask about the mountain camp.
+1	option	Ask about V's Shield.
+1	option	Ask about the dragon threat.
+2	line	Brundt the Chieftain	Greetings, [Fremennik name]. Have you seen those beasts flying towards Ungael? Might be best to stay clear of that place for a while.
+2	line	Player	Hello, Brundt. That's what I wanted to talk to you about.
+2	line	Brundt the Chieftain	Let me guess, you intend to take these beasts on?
+2	line	Player	I do.
+2	line	Brundt the Chieftain	You are a true warrior, [Fremennik name], though I fear this may be too much even for you. You are heavily outnumbered.
+2	line	Player	I don't plan on doing it alone. I have the support of King Roald. I was hoping you'd help as well.
+2	line	Brundt the Chieftain	Fight alongside outerlanders? That is not typically our way, [Fremennik name].
+2	line	Player	I understand. However, these dragons are threatening humanity as a whole. We must fight back.
+2	cond	If the player is not exiled:
+3	line	Brundt the Chieftain	Well let it not be said that the Fremennik turned away from a good fight. You have our support. Maybe we'll show your outerlander friends a thing or two!
+2	cond	If the player is exiled:
+3	line	Brundt the Chieftain	The council won't be happy. I'll tell them we're doing it to show your outerlander friends how to fight. That should convince them.
+2	line	Player	Thanks, Brundt. There is to be a meeting in Varrock to discuss our plan of action. It would be good if you could attend.
+2	line	Brundt the Chieftain	Pah! Outerlanders and their meetings. I will attend, but this better not take long. We have dragons to kill!
+2	action	end
+1	option	Ask about anything else.
+0	section	Talking to Brundt the Chieftain again
+1	select	Select an Option
+1	option	Ask about a Seal of Passage.
+1	option	Ask about the mountain camp.
+1	option	Ask about V's Shield.
+1	option	Ask about the dragon threat.
+2	line	Player	Hello, Brundt. Are you ready for the meeting in Varrock.
+2	line	Brundt the Chieftain	I shall be heading there soon, [Fremennik name].
+2	line	Player	In that case, I'll see you there.
+2	action	end
+1	option	Ask about anything else.
+0	section	Talking to Bob before the meeting
+1	line	Player	Hello, Bob.
+1	line	Bob	Hello, {player}. How's it going?
+1	line	Player	I've arranged a meeting with King Roald and some other rulers. We're going to discuss how to combat the dragons.
+1	line	Bob	It's not the dragons I'm worried about, {player}. It's Zorgoth.
+1	line	Player	We'll beat him.
+1	line	Bob	I hope you're right. You'd better head in and get this meeting done. Come talk to me once it's finished. There's something we need to discuss.
+1	action	end
+0	section	Talking to Jardric before the meeting
+1	line	Player	Hello, Jardric.
+1	line	Jardric	Hello there. While you were arranging this meeting I spoke to the Consortium in Keldagrim. I'm afraid they won't be helping us.
+1	line	Player	Well we still have Roald and the other rulers.
+1	line	Jardric	Indeed. Speaking of which, you should head on in. The meeting will be starting soon.
+1	action	end
+0	section	Talking to King Roald after gathering the leaders
+1	option	Talk about the dragon threat.
+2	line	Player	Greetings, your majesty.
+2	line	King Roald	Good work gathering the other leaders. The meeting will begin shortly. Head into the dining room when you are ready.
+2	action	end
+1	option	Talk about something else.
+0	section	Meeting Between Leaders
+1	line	King Roald	Thank you all for coming. As I'm sure you are aware, we are facing one of the greatest threats ever seen in our time.
+1	line	King Roald	Our job here is to decide upon a solution and then enact it.
+1	cond	If the player has not completed Song of the Elves:
+2	line	King Lathas	The solution is clear. We need to take these dragons head on and destroy them.
+2	line	King Arthur	Careful Lathas. I have seen the horrors of war first hand. This is not something we should merrily jump into.
+2	line	King Lathas	And what would the great King Arthur have us do? Would you cower in fear while these dragons annihilate those around you?
+2	line	King Roald	Enough!
+1	cond	If the player has completed Song of the Elves:
+2	line	King Thoros	With our forces united, we should have the strength to take on these dragons and destroy them.
+1	line	King Roald	I take no joy in it, but war may be the only option here. If even half of what history says is true, the dragonkin are merciless.
+1	line	Sir Tiffy Cashien	Before this meeting, I thought I'd have a good old rummage around in our archives. I'm afraid the old bean is right. War is inevitable.
+1	line	Denulth	With all due respect, how can we be sure that this is the work of a dragonkin? I trust {player} as much as anyone, but what if there was a mistake?
+1	line	Jardric	It's no mistake. I saw it myself.
+1	line	Oneiromancer	They speak the truth.
+1	line	Brundt the Chieftain	Let me guess, you used your magic to work that one out?
+1	line	Oneiromancer	Careful, Brundt, I am not the enemy here.
+1	line	Sir Amik Varze	If we are agreed that the threat is real, may I suggest we get to work on solving it rather than bickering amongst ourselves.
+1	line	Denulth	As much as I hate to agree with a White Knight, he's right. We need to work together if we are going to survive.
+1	line	King Roald	So what do we do?
+1	line	Brundt the Chieftain	The dragons are amassing at Ungael. We should take the fight to them and destroy the danger before it leaves that island!
+1	line	King Arthur	That would keep the fight away from any innocents, but it would be a great risk.
+1	line	Sir Amik Varze	Indeed. Boats do not do well against dragonfire.
+1	line	King Roald	The citizens must take priority. If we have an opportunity to keep the danger away from them, we should take it.
+1	line	Sir Tiffy Cashien	Well said, fellow. Well said indeed.
+1	line	King Lathas/Thoros	So we amass the fleets?
+1	line	King Roald	We do. Unless anyone has any complaints. {player}? You've been very quiet throughout this. What are your thoughts?
+1	option	It's a good plan.
+2	line	Player	It's a good plan.
+2	action	continues
+1	option	It's a bad plan.
+2	line	Player	It's a bad plan.
+2	line	King Roald	I fear we don't have a choice. The risks are great, but they were always going to be with a threat like this.
+2	line	Denulth	He's right. This is the only option.
+2	action	continues
+1	line	King Roald	Then we are agreed. This room contains some of the most powerful people in the world. Heroes and rulers alike. We may be the only thing that stands in the way of annihilation.
+1	line	King Roald	We may not all like each other, and some of us have a checkered history, but we will work together to destroy this enemy.
+1	line	King Roald	Good luck to us all.
+1	line	Brundt the Chieftain	You should join us for this fight, [Fremennik name]. Torfinn will take you to the fleet when you are ready.
+1	line	Bob	Could I have a word with you outside, {player}? There's something we need to discuss.
+1	line	Player	Hello, Bob.
+1	line	Bob	Hello, {player}. We need to talk about Zorgoth.
+1	line	Player	What about him?
+1	line	Bob	He is the real threat here. You can kill as many dragons as you want in this battle, but it won't be over until Zorgoth himself is dealt with.
+1	line	Player	Do you have a plan?
+1	line	Bob	Dragonkin are not easy to kill. In fact, they are immune to most weapons. But Zorgoth made it clear that Galvek is the key to his plan. The only reason he has this army is because of that dragon.
+1	line	Player	So Galvek must die?
+1	line	Bob	Yes. Without Galvek, Zorgoth has nothing. Removing his army is the only chance of stopping him. It must be done, no matter the cost.
+1	line	Player	That won't be easy.
+1	line	Bob	It won't, but I have faith in you, {player}. Now you'd better head to the fleet. I'll see you in Rellekka.
+1	line	Player	You're coming with us?
+1	line	Bob	I am. I can't fight any more, but I know a lot about the dragonkin. I might be able to use that knowledge to help. Besides, much of this is my fault, so it's only right that I help fix it. Now let's get going.
+1	action	end
+0	section	King Roald
+1	option	Talk about the dragon threat.
+2	line	Player	Greetings, your majesty.
+2	line	King Roald	Our armies are preparing for the assault on Ungael. Speak to Torfinn in Rellekka when you are ready, he will take you to the fleet.
+2	action	end
+1	option	Talk about something else.
+0	section	The Assault
+0	section	Talking to Torfinn
+1	cond	If the player is not exiled:
+2	line	Torfinn	Good day to you, [Fremennik name]. Do you want to go to the fleet?
+1	cond	If the player is exiled:
+2	line	Torfinn	I'm not meant to be talking to you [Fremennik name]. I guess I can still take you to the fleet though if you want.
+1	option	Yes please.
+2	line	Player	Yes please.
+2	line	Thorvald the Warrior	Alert!
+2	action	continues
+1	option	Do you have any of my items?
+2	line	Player	Do you have any of my items?
+2	line	Torfinn	I'm afraid not [Fremennik name]. If I did have any of your items, but you died before collecting them, they'll now be lost.
+2	action	end
+1	option	No thank you.
+2	line	Player	No thank you.
+2	action	end
+0	section	Crashing the ship
+1	line	Thorvald the Warrior	I can see the island! We're almost there!
+1	line	Koschei the Deathless	Incoming!
+1	line	Koschei the Deathless	Time to wake up, [Fremennik name]. You have dragons to slay!
+1	line	Player	Eugh... what happened?
+1	line	Koschei the Deathless	Dragons happened, that's what.
+1	line	Player	Where did everyone else go?
+1	line	Koschei the Deathless	They went on ahead. You should catch up. I'll cover the rear.
+1	action	end
+0	section	Talking to Bob on Varrock's grand ship
+1	line	Bob	{player}! Thank goodness you're here. We've got ourselves into quite the situation.
+1	line	Player	What do we do? We're never going to make it to the island now.
+1	line	Bob	We'll have to worry about that later. For now, you'll need to take out these dragons.
+1	line	Player	I'll do my best.
+1	line	Bob	Good luck.
+1	action	end
+0	section	Talking to Bob again
+1	line	Bob	No time to talk, {player}. Get out there and kill those dragons.
+1	action	end
+0	section	Arrival of Zorgoth and Galvek
+1	line	Zorgoth	Well look who it is. I see you're still alive.
+1	line	Player	I'm not easy to kill.
+1	line	Zorgoth	I doubt that.
+1	line	Zorgoth	As for you, Robert...
+1	line	Zorgoth	You should have stayed at home. You're not a warrior anymore.
+1	line	Bob	Maybe not, but I'm right where I need to be.
+1	line	Zorgoth	How touching.
+1	line	Bob	I'm sorry, {player}.
+1	line	Player	What?
+1	line	Zorgoth	Galvek!
+1	line	Player	Bob!
+1	line	Zorgoth	See how the mighty fall.
+1	line	Player	You will pay for this!
+1	line	Zorgoth	We shall see...
+0	section	The Heroes Arrive
+1	line	Zorgoth	Why do you persist? Can't you see you've already lost?
+1	line	Zorgoth	Your precious hero is gone! Your friends have abandoned you!
+1	line	Wise Old Man	Don't be so sure.
+1	action	end
+0	section	The Final Fight Begins
+1	line	Zorgoth	Enough of this! You've had your fun! But that fun is at an end!
+1	line	Zorgoth	You will now face the full might of my power!
+1	line	Sir Tiffy Cashien	We've got your back, {player}. Now you show that dragon what for!
+1	line	Zorgoth	Yes, come on, Dragon Slayer. Let's see what you've got.
+1	action	end
+0	section	End of the Battle
+1	line	Zorgoth	Nooooooooooo!
+1	line	Player	That was for Bob!
+1	line	Jardric	A true warrior.
+1	line	Oneiromancer	Excellent work!
+1	line	Sir Tiffy Cashien	Good show old bean!
+1	line	Wise Old Man	Splendid!
+1	line	Brundt the Chieftain	Great work, [Fremennik name].
+1	line	Achietties	You did it!
+1	action	end
+1	action	If the player attempts to talk to Neite:
+2	box	It looks like Neite would rather be alone right now.
+2	action	end
+0	section	Finishing up
+1	line	Alec Kincade	Greetings adventurer. Welcome to the Myths' Guild.
+1	option	Tell me about the Guild.
+1	option	Let's talk about my quest.
+2	line	Player	Let's talk about my quest.
+2	line	Alec Kincade	I hear we have a hero in our midst. You have faced one of the greatest threats this world has ever seen and come out victorious.
+2	line	Player	Not without losses though.
+2	line	Alec Kincade	Indeed. We will ensure their sacrifice is never forgotten.
+2	line	Alec Kincade	All that remains is to ensure that history will forever remember this day. Now, tell me everything.
+2	box	You tell Alec about your quest and all that you discovered.
+2	line	Alec Kincade	Thank you friend. You have helped us to fill our Library of Knowledge. The secrets that you have uncovered are worth more than any coin. It is an honour to welcome you into the Myths' Guild.
+2	cond	If the player has not completed While Guthix Sleeps:
+3	action	end
+2	cond	If the player has completed While Guthix Sleeps:
+3	line	Sakirth	Zorgoth?
+3	line	Sithaph	Dead.
+3	line	Strisath	Then we are free at last!
+3	line	Sakirth	And a strength grows within us!
+3	line	Sithaph	The Stone has been uncovered. The mortals try to claim its power.
+3	line	Sakirth	Then let us bring terror and pain to them!
+3	line	Strisath	Yes! The dragonkin will rise once more!
+3	action	end
+1	option	Goodbye.

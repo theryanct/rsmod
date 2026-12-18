@@ -21,6 +21,14 @@ object PlaythroughMode {
     var interrupt: Boolean = false
 
     /**
+     * Closed-chat sweep only: items an OSRS-faithful hand-over keeps when the chat is closed right
+     * after it (item name -> how many closed attempts of one step may be topped up). The runner
+     * gives back what a closed attempt used, up to the allowance, so the redo can hand it over
+     * again. Rows come from [SpareItem]s, each with its Wiki cite.
+     */
+    var spare: Map<String, Int> = emptyMap()
+
+    /**
      * Menus: a listed option that isn't offered is skipped (the next listed one that is offered is
      * picked); if none is, the dialogue is closed. A missing dialogue or unused options don't fail.
      */
@@ -99,6 +107,7 @@ object PlaythroughMode {
     fun reset() {
         strictMaxNodes = StrictWalker.MAX_NODES
         interrupt = false
+        spare = emptyMap()
         lenientOptions = false
         swallowFailures = false
         capture = null

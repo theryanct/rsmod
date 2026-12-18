@@ -17,8 +17,8 @@ import org.rsmod.map.CoordGrid
  * Biohazard, one step per Quick guide step.
  *
  * Not covered: Elena's start dialogue. It needs Plague City complete, and that quest's `elenaquest`
- * varp has no varbit to set, so the quest starts at state 1 (`forceState`). Also not covered: the
- * pigeon cage behind Jerico's house (the pigeons are given), the rope ladder back (Kilron), the
+ * varp has no varbit to set, so the quest starts at state 1 (`forceState`). The pigeon cage is taken
+ * from behind Jerico's house. Also not covered: the rope ladder back (Kilron), the
  * HQ's doors, the mourners' fight itself (`kill` deals one hit), the south-east Varrock gate guard
  * who takes carried vials, Guidor's bedroom door, Julie, and the wrong-vial branches of the errand
  * boys.
@@ -93,7 +93,8 @@ class BiohazardPlaythroughTest {
                 setVarp("biohazard", 3)
                 setVarp("quest_state_migrations", 1) // b117: bit 0 applied
                 give("birdfeed")
-                give("pigeons")
+                pickUp("pigeons", near = PIGEON_CAGE, radius = 2)
+                expectCarrying("pigeons")
                 standAt(WATCHTOWER_TILE)
                 relogHere(restart = false)
                 expectState(Biohazard.JERICO)
@@ -121,6 +122,11 @@ class BiohazardPlaythroughTest {
                 val omart = coords("0_40_51_0_2") // 2560,3266
                 // Requirement: Plague City (Elena is home); see the KDoc for the start.
                 setVarbit("plaguecity_elena_at_home", 1)
+                // Not started: no quest wants Jerico, so he talks as an ordinary npc (Wiki).
+                talk("jerico", at = coords("0_40_51_55_61"))
+                expectState(0)
+                talk("omart", at = omart)
+                expectState(0)
                 forceState(Biohazard.STARTED)
                 // Quick guide 2: Jerico, north of the Ardougne church.
                 talk("jerico", at = coords("0_40_51_55_61")) // 2615,3325
@@ -134,7 +140,9 @@ class BiohazardPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectCarrying("birdfeed")
-                give("pigeons")
+                // A pigeon cage from behind Jerico's house.
+                pickUp("pigeons", near = PIGEON_CAGE, radius = 2)
+                expectCarrying("pigeons")
                 expectJournal("Go south-west of Ardougne Castle and speak to Omart")
                 // 4: Omart, by the wall south of Ardougne (OSRS keeps the state at 2).
                 talk("omart", at = omart)
@@ -309,5 +317,8 @@ class BiohazardPlaythroughTest {
     private companion object {
         /** Where Ryan stood when the cage wouldn't open (b117's watchtower was 30 tiles south). */
         val WATCHTOWER_TILE = CoordGrid(2562, 3300, 0)
+
+        /** Jerico's pigeon cage behind his house: the quest's own `pigeons` spawn (objs.toml). */
+        val PIGEON_CAGE = coords("0_40_51_56_58")
     }
 }

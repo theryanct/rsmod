@@ -202,8 +202,25 @@ def next_head_dv(events, body, section):
     return ""
 
 
+LAST_ROLLS = 1  # the main-table roll count of the table build_table built last (Wiki `rolls=N`)
+
+
+def line_rolls(body):
+    """The Wiki's per-line `rolls=N` (the same main-table line rolled N times per kill), default 1."""
+    m = re.search(r"\|\s*rolls\s*=\s*(\d+)", body)
+    return int(m.group(1)) if m else 1
+
+
+def explicit_rolls(body):
+    """A shared-table line counts toward the table's rolls only when it states `rolls=` itself."""
+    m = re.search(r"\|\s*rolls\s*=\s*(\d+)", body)
+    return [int(m.group(1))] if m else []
+
+
 def build_table(lines, page):
+    global LAST_ROLLS
     always, main, tertiary = [], [], []
+    main_rolls = []
     for dv, section, kind, body in lines:
         if kind in SUBTABLE_TEMPLATES:
             clean = strip_nested(body)
@@ -212,9 +229,9 @@ def build_table(lines, page):
             if not isinstance(r, Fraction):  # e.g. |override=There is a 1/128 chance of rolling ...
                 m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", body)
                 r = rarity(m.group(0)) if m else None
-            if isinstance(r, Fraction): main.append(("sharedref", SUBTABLE_TEMPLATES[kind], r))
+            if isinstance(r, Fraction):
+                main.append(("sharedref", SUBTABLE_TEMPLATES[kind], r)); main_rolls += explicit_rolls(body)
             else: log.append((page, kind, "unparsed rarity", first))
-            if re.search(r"rolls\s*=\s*[2-9]", body): log.append((page, kind, "extra rolls ignored", ""))
             continue
         if "{{(f)}}" in body:  # free-to-play-only line; this server is a members world
             continue
@@ -232,9 +249,15 @@ def build_table(lines, page):
             log.append((page, name, "rolled by the boss hook", section)); continue
         r = rarity(f.get("rarity"))
         if r is None:
-            stats["bad_rarity"] += 1; log.append((page, name, "unparsed rarity", f.get("rarity", ""))); continue
+            stats["bad_rarity"] += 1
+            if re.search(r"rarity\s*=\s*\{\{\s*brimstone rarity", body, re.I):
+                # Wiki: only dropped on a Slayer task from Konar; the drop system has no task condition.
+                log.append((page, name, "conditional (Konar task only): not modelled", f.get("rarity", "")))
+            else:
+                log.append((page, name, "unparsed rarity", f.get("rarity", "")))
+            continue
         if name.lower() in SHARED:
-            if isinstance(r, Fraction): main.append(("sharedref", SHARED[name.lower()], r))
+            if isinstance(r, Fraction): main.append(("sharedref", SHARED[name.lower()], r)); main_rolls += explicit_rolls(body)
             continue
         # "Pre-roll" items (Brutus, Vorkath, ...) roll on their own before the main table: kept as
         # independent rolls (a pre-roll hit does not skip the main roll here).
@@ -256,7 +279,11 @@ def build_table(lines, page):
         entry = (oid, lo, hi, noted)
         if r == "always": always.append(entry)
         elif tert: tertiary.append((entry, r))
-        else: main.append(("main", entry, r))
+        else: main.append(("main", entry, r)); main_rolls.append(line_rolls(body))
+    LAST_ROLLS = main_rolls[0] if main_rolls and len(set(main_rolls)) == 1 else 1
+    if len(set(main_rolls)) > 1:
+        # Only some lines roll more than once (a per-line rule, not the table's): not modelled.
+        log.append((page, "", f"main lines disagree on rolls {sorted(set(main_rolls))}; left at 1", ""))
     return always, main, tertiary
 
 
@@ -285,7 +312,8 @@ EXTRA_TERTIARY = {
 }
 
 
-def write_table(w, always, main, tertiary, title):
+def write_table(w, always, main, tertiary, title, rolls=1):
+    if rolls > 1: w.write(f"rolls\t{rolls}\n")
     total = sum(r for k, _, r in main)
     if total > 1:
         log.append((title, "", f"main table sums to {float(total):.3f}; scaled to 1", ""))
@@ -353,7 +381,7 @@ with open(out_path, "w", encoding="utf-8", newline="\n") as w:
                 continue
             assigned |= npcs
             w.write(f"\ntable\t{','.join(map(str, sorted(npcs)))}\t# {title}" + (f" / {dv}" if dv else "") + "\n")
-            write_table(w, a, m, t, title + (f" / {dv}" if dv else "")); tables += 1; stats["npcs"] += len(npcs)
+            write_table(w, a, m, t, title + (f" / {dv}" if dv else ""), LAST_ROLLS); tables += 1; stats["npcs"] += len(npcs)
 with open(log_path, "w", encoding="utf-8", newline="\n") as f:
     f.write("page\titem\treason\tdetail\n")
     for row in sorted(set(log)): f.write("\t".join(str(x).replace("\t", " ") for x in row) + "\n")
