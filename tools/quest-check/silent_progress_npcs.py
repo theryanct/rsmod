@@ -736,7 +736,8 @@ def npc_name(pkg, expr):
 def scan(pkg, owner_of, defaulted, others):
     cases = []
     sections = {}
-    for d in (os.path.join(RES, pkg.pkg),):
+    # Sub-packages too: a subquest keeps its .dialogue beside its own script (recipefordisaster/awowogei).
+    for d, _, _ in os.walk(os.path.join(RES, pkg.pkg)):
         sections.update(dialogue_sections(d))
     hs = handlers(pkg)
     by_npc = {}
