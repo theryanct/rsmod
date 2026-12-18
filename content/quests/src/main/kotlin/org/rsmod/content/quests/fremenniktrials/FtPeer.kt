@@ -321,9 +321,11 @@ internal class FtPeer(private val ft: FtContext) {
             !inside || !carries(FtObjs.seers_key) -> mes("This door is locked tightly shut.")
             else -> {
                 passThroughWall(door)
+                // The vote goes with the key (clearPuzzle takes it), before the chat: a closed
+                // chat must not leave the key gone and the trial unvoted. Ordering authored (not Wiki).
                 clearPuzzle()
-                runQuestSection(null, ft.dialogue, "Unlocking the door", speakers = speakers)
                 player.giveVote(Trial.Peer)
+                runQuestSection(null, ft.dialogue, "Unlocking the door", speakers = speakers)
                 mes("Congratulations! You have completed the Seer's trial!") // Authored (not Wiki).
             }
         }

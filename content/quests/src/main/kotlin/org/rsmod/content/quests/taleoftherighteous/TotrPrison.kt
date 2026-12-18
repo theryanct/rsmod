@@ -416,7 +416,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.investigateSkeleton() {
-        if (state < CLEANSED) return
+        if (state < CLEANSED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (state == CLEANSED) player.totrState = SKELETON
         startDialogue {
             QuestDialogueRunner(SimpleQuestHooks(), TOTR_SPEAKERS).run(this, dialogue.section("Investigating the skeleton"))

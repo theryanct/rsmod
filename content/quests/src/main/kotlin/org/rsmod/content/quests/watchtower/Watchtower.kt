@@ -1140,6 +1140,11 @@ constructor(
         if (flag(varbit) == 1) return
         setFlag(varbit, 1)
         val killed = shamansKilled()
+        // The last shaman's crystal drops with the kill, not after the chat: a closed chat keeps it.
+        if (killed == SHAMANS && !hasCrystal(WtObjs.crystals[2])) {
+            give(WtObjs.crystals[2])
+            setFlag(WtVarBits.shaman_crystal, 1)
+        }
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -1153,10 +1158,6 @@ constructor(
                     )
             )
         section(null, "Killing the ogre shamans", hooks)
-        if (killed == SHAMANS && !hasCrystal(WtObjs.crystals[2])) {
-            give(WtObjs.crystals[2])
-            setFlag(WtVarBits.shaman_crystal, 1)
-        }
     }
 
     private suspend fun ProtectedAccess.searchRobe() {
@@ -1171,8 +1172,8 @@ constructor(
                         "Searching the shaman robe while not having the crystal:" to { dead && !has },
                     )
             )
-        section(null, "Killing the ogre shamans", hooks)
         if (dead && !has) give(WtObjs.crystals[2])
+        section(null, "Killing the ogre shamans", hooks)
     }
 
     private suspend fun ProtectedAccess.prospectRock() {

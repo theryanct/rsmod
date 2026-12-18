@@ -1,0 +1,149 @@
+# Generated from the OSRS Wiki page "Transcript:Honest Jimmy" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Honest Jimmy	You here for the...stuff?
+1	line	Player	What stuff?
+1	line	Honest Jimmy	Look [miss/pal] I got the goods if you have the cash.
+1	line	Honest Jimmy	We talkin' the same language yet?
+1	option	Yes, I am here for the stuff.
+2	action	
+1	option	What stuff is this again?
+2	line	Player	What stuff is this again?
+2	line	Honest Jimmy	The sort of stuff you use in brewing.
+2	line	Honest Jimmy	The sort of stuff the Cooking Guild banned last year.
+2	line	Honest Jimmy	The sort of stuff that (if added to a vat of brewing ingredients just before the hops) has a higher chance of producin' a mature batch of whatever ale you wanted to make.
+2	line	Honest Jimmy	That sort of stuff.
+2	line	Player	What was that bit about adding it to something?
+2	line	Honest Jimmy	I said, it's the sort of Stuff you add to a brewing vat after you have put the water and barley malt in.
+2	line	Honest Jimmy	THEN you add the sort of stuff I'm talking about, followed by the hops and the yeast.
+2	line	Honest Jimmy	Then, when whatever you are making brews it will have a higher chance of being a mature batch of ale.
+2	line	Honest Jimmy	That clear enough for you or am I going to have to start drawin' pictures on the wall of the hut?
+2	option	Yes, I am here for the stuff.
+3	action	
+2	option	No.
+3	line	Player	No.
+3	line	Honest Jimmy	Then sling yer 'ook!
+3	action	end
+1	option	I hear you are the man to talk to about maps.
+2	line	Player	I hear you are the man to talk to about maps.
+2	line	Honest Jimmy	I might be, you got something for me?
+2	line	Player	Like what?
+2	line	Honest Jimmy	Like...5000 Pieces of Eight?
+2	cond	If the player has 5,000 pieces of eight:
+3	line	Player	I might have 5000 Pieces of Eight with your name on them if you have a map for me.
+3	line	Honest Jimmy	Look, I might have a little something for you for that amount of cash, but I'll have to check.
+3	line	Honest Jimmy	You sure you want in on this?
+3	option	Yes
+4	line	Honest Jimmy	Ok, there you go, now try and keep this to yourself, ok?
+4	action	
+3	option	No
+4	line	Player	No.
+4	line	Honest Jimmy	Then sling yer 'ook!
+4	action	end
+2	cond	If the player does not have 5,000 pieces of eight:
+3	line	Player	Well, no but...
+3	line	Honest Jimmy	Look, you want something or not?
+3	option	Yes, what are you selling?
+4	action	
+3	option	No.
+4	line	Player	No.
+4	line	Honest Jimmy	Then sling yer 'ook!
+4	action	end
+1	option	I have no idea what you mean.
+2	line	Player	I have no idea what you are talking about.
+2	line	Honest Jimmy	Then sling yer 'ook!
+2	action	end
+0	section	Right-Click Trade option with more than 5,000 Pieces of Eight
+1	line	Honest Jimmy	Are you here for the stuff?
+2	option	Yes, I am here for the stuff.
+3	action	
+2	option	What stuff is this again?.
+3	action	above
+2	option	I hear you are the man to talk to about maps.
+3	action	above
+0	section	When using the right-click join-team option
+1	cond	If the player has something equipped in the helmet slot:
+2	line	Honest Jimmy	Sorry, no hats allowed. Shove it in the deposit box if you want to play.
+2	line	Player	Why not?
+2	line	Honest Jimmy	Cos it's one of the rules, you got a problem with rules?
+2	line	Player	Yes, I am sort of a pirate after all.
+2	line	Honest Jimmy	Good answer!
+2	line	Honest Jimmy	But still, no hats. They give you a hat to show what team you are on, and if you got a hat on, it might get nicked, see?
+2	line	Player	Oh, ok.
+2	action	end
+1	cond	If the player has items in their inventory:
+2	line	Honest Jimmy	Might want to dump that stuff yer holdin'.
+2	line	Player	What do you mean?
+2	line	Honest Jimmy	Well, if you are carrying anything in there, then it might get damaged. Burned up, that kind of thing.
+2	line	Honest Jimmy	You might want to put it in the bank, nice and safe like.
+2	action	end
+1	cond	If the player has a cat following them:
+2	line	Honest Jimmy	No cats.
+2	line	Player	Are you sure?
+2	line	Honest Jimmy	Yep, they might get into the brew, and I know a few pirates that are allergic to them.
+2	action	end
+1	cond	If the player has a different follower out:
+2	box	You cannot take your follower into the game.
+2	action	end
+1	cond	If the player is on a PvP world:
+2	line	Honest Jimmy	Hah!
+2	box	This minigame is unavailable on this world.
+2	action	end
+1	cond	If the player has less than 40 cooking:
+2	line	Honest Jimmy	You a good cook?
+2	line	Player	Well, not very...
+2	line	Honest Jimmy	Then you don't get in. Cooking 40 or over, Cooking Guild regulations, if you catch my drift.
+2	action	end
+1	cond	If none of the previous conditions apply:
+0	section	Contacting through Astral Contact
+1	line	Player	Hello?
+1	line	Honest Jimmy	Huh, who's there?
+1	line	Player	It's {player}. I'm using my magic to communicate to you. Don't worry.
+1	cond	If the player has less than 40 cooking:
+2	line	Honest Jimmy	Well, I'm not sayin' anything to anyone unless they have decent cookin' skills.
+2	action	end
+1	cond	If the player is near the Trouble Brewing distillery:
+2	line	Honest Jimmy	I figured, seeing as I can see you over there! I don't make deals like this.
+2	action	end
+1	cond	If the player is somewhere else:
+2	line	Honest Jimmy	The sooner you get out of my head the better. So, you here for the... information?
+2	line	Player	The information?
+2	line	Honest Jimmy	Look [miss/pal], you interrupted me for a reason, you must be after something.
+2	option	How much time till the next game of Trouble Brewing starts?
+3	line	Player	How much time till the next game of Trouble Brewing starts?
+3	line	Honest Jimmy	Ah, that's information I can help yer with.
+3	cond	If there are too few people to start a game:
+4	line	Honest Jimmy	A game is ready to start just as soon as there are enough people.
+4	line	Player	And how many people are there?
+4	line	Honest Jimmy	There are [X] people on Dan's team, and [X] on San's. There needs to be one on each in order for a game to start!
+4	line	Player	Oh, ok. Thanks.
+4	line	Honest Jimmy	Anything else?
+4	action	previous
+3	cond	If a game is being played:
+4	line	Honest Jimmy	There's a game on at the moment, and another will be starting in [X] minutes time!
+4	line	Player	Oh, ok. Thanks.
+4	line	Honest Jimmy	Anything else?
+4	action	previous
+3	cond	If a game has recently ended:
+4	line	Honest Jimmy	A game has just ended, and another will be starting in [X] minutes time!
+4	line	Player	Oh, ok. Thanks.
+4	line	Honest Jimmy	Anything else?
+4	action	previous
+2	option	How many people are waiting for a game to start?
+3	line	Player	How many people are waiting for a game to start?
+3	cond	If there are no players in the lobby:
+4	line	Honest Jimmy	No-one's waiting at the moment. Perhaps you can get some people interested.
+4	line	Player	Hmmm... maybe.
+4	action	previous
+3	cond	If there are players in the lobby:
+4	line	Honest Jimmy	There [is/are]] [no one/one person/X people] on Dan's team...
+4	line	Honest Jimmy	... and there [is/are]] [no one/one person/X people] on San's team. Anything else?
+4	action	previous
+2	option	I have no idea what you're talking about.
+3	line	Player	I have no idea what you are talking about.
+3	line	Honest Jimmy	Then sling yer 'ook!
+3	action	end
+0	section	Overhead dialogue
+1	cond	If there are too few people to start a game:
+2	line	Honest Jimmy	All ready to go, anyone want to join in?
+1	cond	If a game is about to start:
+2	line	Honest Jimmy	Get a move on, these two aim to start in [1-3] minute(s)

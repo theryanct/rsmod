@@ -219,21 +219,35 @@ constructor(
             vars[TreesVarBits.logcol] = total
             vars[TreesVarBits.pile_player] = min(PILE_MAX, total / 2)
         }
-        runQuestSection(
-            null,
-            dream.dialogue,
-            "Depositing logs in your own pile",
-            SimpleQuestHooks(
-                conditions =
-                    mapOf(
-                        "If the player has no logs:" to { count == 0 },
-                        "If the player has logs:" to { count > 0 },
-                    ),
-                rewrites = {
-                    it.replaceFirst("[number]", "$count").replaceFirst("[number]", "$total")
-                },
-            ),
-        )
+        // The logs are in the pile: a chat closed over the deposit lines still wins the race (the
+        // twentieth log is in), as a close over the winning lines does ([win]).
+        var told = false
+        commitOnClose(
+            commit = {
+                if (count > 0 && total >= GOAL && !told) {
+                    vars[DreamVarBits.tree_prog] = 1
+                    clearRace()
+                    with(dream) { finishTrial(trial) }
+                }
+            }
+        ) {
+            runQuestSection(
+                null,
+                dream.dialogue,
+                "Depositing logs in your own pile",
+                SimpleQuestHooks(
+                    conditions =
+                        mapOf(
+                            "If the player has no logs:" to { count == 0 },
+                            "If the player has logs:" to { count > 0 },
+                        ),
+                    rewrites = {
+                        it.replaceFirst("[number]", "$count").replaceFirst("[number]", "$total")
+                    },
+                ),
+            )
+            told = true
+        }
         if (count == 0) return
         if (total >= GOAL) {
             win()
