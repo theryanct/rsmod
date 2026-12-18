@@ -1,0 +1,207 @@
+# Generated from the OSRS Wiki page "Transcript:Rantz" by tools/quests/transcript_to_dialogue.py
+0	section	Giving Rantz a cooked chompy
+1	box	You offer Rantz the cooked chompy Bird.
+1	line	Rantz	Erm.. Da's very kindly of you creature!
+1	action	end
+0	section	Before Big Chompy Bird Hunting
+1	line	Rantz	Hey you creature! Make me some stabbers! I wanna hunt da chompy?
+1	line	Player	Stabbers?
+1	line	Rantz	For da stabbie chucker, I's wanna hunt da chompy! Da chompy is der bestest yummies for Rantz, Fycie and Bugs! Creature knows what Rantz wants... flyin' to stabbie da chompy!
+1	box	The ogre shows you a huge but crude bow and then starts to nod energetically in an effort to help you understand.
+1	line	Player	I think I understand. You want me to make some arrows for you?
+1	line	Rantz	Yeah, is what Rantz sayed, make da stabbers for da stabby chucker!
+1	select	Start the Big Chompy Bird Hunting quest?
+1	option	Yes.
+2	line	Player	OK, I'll make you some 'stabbers'.
+2	line	Rantz	Good you creature, you need sticksies from achey tree and stabbies from dog bones.
+2	action	end
+1	option	No.
+2	line	Player	Er, make you're own 'stabbers'!
+2	line	Rantz	When I make 'stabbers', I pretend you chompy and practice on you!
+2	action	end
+0	section	After Big Chompy Bird Hunting
+1	line	Rantz	Hey deyr, t'anks for da chompy, it was scrumbly!
+1	line	Player	Hey, I hear you're giving away free hats!
+1	line	Rantz	Huh, dat's a true thing but you's godda be da good shooter wiv da stabbie chucker and stick lotsa chompies for da hatsie.
+1	select	Select an Option
+1	option	What are the hats like?
+2	line	Player	What are the hats like?
+2	line	Rantz	Huh der is this many colours... ~ Rantz holds up six fingers.~ And der is dis many different hatsies... ~ Rantz holds up three fingers.~
+2	action	other
+1	option	Can you show me the hats please?
+2	line	Rantz	Ok you's creature, here's da hatsies! ~ Rantz shows you the hats. ~
+2	select	*** Hat Menu 1 ***
+2	option	Ogre Bowman Hat.
+3	box	Ogre Bowman hat. 1 Feather white. Kills : 30
+3	action	previous
+2	option	Bowman Hat.
+3	box	Bowman hat. 1 Feather green. Kills : 40
+3	action	previous
+2	option	Ogre Yeoman Hat.
+3	box	Ogre Yeoman hat. 1 Feather red. Kills : 50
+3	action	previous
+2	option	Yeoman Hat.
+3	box	Yeoman hat. 1 Feather black. Kills : 70
+3	action	previous
+2	option	-- Hat Menu 2 --
+3	select	*** Hat Menu 2 ***
+3	option	Ogre Marksman Hat.
+4	box	Ogre Marksman hat. 1 Feather blue. Kills : 95
+4	action	previous
+3	option	Marksman Hat.
+4	box	Marksman hat. 1 Feather yellow. Kills : 125
+4	action	previous
+3	option	Ogre Woodsman Hat.
+4	box	Ogre Woodsman hat. 3 Feather white. Kills : 170
+4	action	previous
+3	option	Woodsman Hat.
+4	box	Woodsman hat. 3 Feather green. Kills : 225
+4	action	previous
+3	option	-- Hat Menu 3 --
+4	select	*** Hat Menu 3 ***
+4	option	Ogre Forester Hat.
+5	box	Ogre Forester hat. 3 Feather red. Kills : 300
+5	action	previous
+4	option	Forester Hat.
+5	box	Forester hat. 3 Feather black. Kills : 400
+5	action	previous
+4	option	Ogre Bowmaster Hat.
+5	box	Ogre Bowmaster hat. 3 Feather blue. Kills : 550
+5	action	previous
+4	option	Bowmaster Hat.
+5	box	Bowmaster hat. 3 Feather yellow. Kills : 700
+5	action	previous
+4	option	-- Hat Menu 4 --
+5	select	*** Hat Menu 4 ***
+5	option	Ogre Expert Hat.
+6	box	Ogre Expert hat. 5 Feather white. Kills : 1000
+6	action	previous
+5	option	Expert Hat.
+6	box	Expert hat. 5 Feather green. Kills : 1300
+6	action	previous
+5	option	Ogre Dragon Archer Hat.
+6	box	Ogre Dragon Archer hat. 5 Feather red. Kills : 1700
+6	action	previous
+5	option	-- Hat Menu 5 --
+6	select	*** Hat Menu 5 ***
+6	option	Dragon Archer Hat.
+7	box	Dragon Archer hat. 5 Feather black. Kills : 2250
+7	action	previous
+6	option	Expert Ogre Dragon Archer Hat.
+7	box	Expert Ogre Dragon Archer hat. 5 Feather blue. Kills : 3000
+7	action	previous
+6	option	Expert Dragon Archer Hat.
+7	box	Expert Dragon Archer hat. 5 Feather yellow. Kills : 4000
+7	action	previous
+6	option	-- Back to Hat Menu 1 --
+7	action	above
+6	option	-- Close Hat Menu --
+7	action	initial
+# Authored (not Wiki): the transcript's second "What are the hats like?" copy dropped; "How do I get a hat?" (cond: after choosing one option) replaces it (BigChompy.talkRantzAfter).
+1	option	How do I get a hat?
+2	line	Player	How do I get a hat?
+2	line	Rantz	If you creature shows me da bow wiv da notches on it, I'll give ya a flapper hat... is dat simple enough for you's creature?
+2	action	other
+1	option	How many chompies do I have to stick?
+2	line	Player	How many Chompies do I have to stick?
+2	line	Rantz	We'll dat's da fing wiv da hatsies, dey's many hatsies for da many chompies dat you stick. But you's godda get at least this many for a hat. ~ Rantz flashes fingers at you, you think he means 30. ~
+2	action	other
+1	option	Can I have a hat please?
+2	line	Player	Can I have a hat please?
+2	line	Rantz	You's creature show me da bow den!
+2	cond	If the player does not have the bow:
+3	line	Player	Sorry Rantz, I don't have the bow.
+3	line	Rantz	Dat's da shame thing dat is! No flapper hat for you den!
+3	action	end
+2	cond	If the player has an ogre bow:
+3	box	You show Rantz the marks on your bow.
+3	cond	If the player has already claimed all newly claimable hats:
+4	line	Rantz	Sorry, but der's no new hats for you this time! Go shoot some more chompies.
+4	action	end
+3	cond	If the player has 0 chompy kills:
+4	line	Rantz	Hey, yous creature needs to hunt da chompie if you's wants der's flappy hat!
+4	action	end
+3	cond	If the player at least one but less than 30 chompy kills:
+4	line	Rantz	Hey, yous creature needs to hunt more chompies if you's wants der's flappy hat!
+4	action	end
+3	cond	If the player has obtained enough chompy kills for a new hat:
+4	line	Rantz	Hey, you did good wiv da stabbie chucker, der's a flappy hat for ya.
+4	cond	If the player has a full inventory at any point now or below:
+5	line	Rantz	You's person has too much junk for da flappy hat... Rantz keeps it insteads! ~ Rantz chuckles to himself. ~
+5	action	end
+4	cond	If the player has enough inventory space:
+5	cond	If the player has not claimed the ogre bowman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Bowman ~
+6	action	continues
+5	cond	If the player has not claimed the bowman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Bowman ~
+6	action	continues
+5	cond	If the player has not claimed the ogre yeoman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Yeoman ~
+6	action	continues
+5	cond	If the player has not claimed the yeoman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Yeoman ~
+6	action	continues
+5	cond	If the player has not claimed the ogre marksman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Marksman ~
+6	action	continues
+5	cond	If the player has not claimed the marksman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Marksman ~
+6	action	continues
+5	cond	If the player has not claimed the ogre woodsman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Woodsman ~
+6	action	continues
+5	cond	If the player has not claimed the woodsman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Woodsman ~
+6	action	continues
+5	cond	If the player has not claimed the ogre forester hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Forester ~
+6	action	continues
+5	cond	If the player has not claimed the forester hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Forester ~
+6	action	continues
+5	cond	If the player has not claimed the ogre bowmaster hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Bowmaster ~
+6	action	continues
+5	cond	If the player has not claimed the bowmaster hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Bowmaster ~
+6	action	continues
+5	cond	If the player has not claimed the ogre expert hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Expert ~
+6	action	continues
+5	cond	If the player has not claimed the expert hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Expert ~
+6	action	continues
+5	cond	If the player has not claimed the ogre yeoman hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Yeoman ~
+6	action	continues
+5	cond	If the player has not claimed the ogre dragon archer hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Ogre Dragon Archer ~
+6	action	continues
+5	cond	If the player has not claimed the dragon archer hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Dragon Archer ~
+6	action	continues
+5	cond	If the player has not claimed the expert ogre dragon archer hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Expert Ogre Dragon Archer ~
+6	action	continues
+5	cond	If the player has not claimed the expert dragon archer hat before:
+6	box	~ Rantz shows you a new hat that you can take ~ ~ as a reward for your chompy bird kill total. ~ ~ This is the hat for Expert Dragon Archer ~
+6	action	continues
+5	action	end
+1	option	Ok, thanks.
+2	line	Player	Ok, thanks.
+2	action	end
+0	section	Claiming arrows after completing any tier of Western Provinces Diary
+0	section	If the player has no inventory space
+1	line	Rantz	No space 'uman. Make some for da stabbies.
+1	action	end
+0	section	Claiming the arrows
+1	line	Rantz	Hav' da stabbies. More toe'morrow if you come see Rantz.
+1	action	end
+0	section	Trying to claim arrows after having claimed them
+1	line	Rantz	You's already claimed da stabbies today 'uman. Come toe'morrow for mor'
+1	action	end
+0	section	Expert Dragon Archer
+1	box	*** Congratulations! 4000 Chompies! *** ~ You're an Expert Dragon Archer! ~ This is the highest honour that can be bestowed on any chompy bird hunter.
+1	box	You've been awarded ranged experience for your relentless pursuit of chompies!
+1	action	end

@@ -3,6 +3,7 @@ package org.rsmod.content.skills.cooking.scripts
 import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.map.CoordGrid
 
 /**
  * Lets another module change what a heat recipe gives one player, without a second binding on
@@ -28,4 +29,19 @@ public object CookingOverrides {
 
     internal fun product(player: Player, raw: ObjType): Product? =
         overrides.firstNotNullOfOrNull { it.product(player, raw) }
+
+    /** Told after each successful heat cook (e.g. RFD Skrach: the chompy cooked by the arrow tree). */
+    public fun interface Listener {
+        public fun cooked(player: Player, raw: ObjType, cooked: ObjType, heat: CoordGrid)
+    }
+
+    private val listeners = CopyOnWriteArrayList<Listener>()
+
+    public fun listen(listener: Listener) {
+        listeners += listener
+    }
+
+    internal fun cooked(player: Player, raw: ObjType, cooked: ObjType, heat: CoordGrid) {
+        for (listener in listeners) listener.cooked(player, raw, cooked, heat)
+    }
 }
