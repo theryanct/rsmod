@@ -61,7 +61,8 @@ impact_spotanim = "fx_callisto_ranged_impact"
 impact_delay = 2
 
 [estimates]
-# As Callisto (the Wiki describes Artio as the same fight, weaker).
+# As Callisto (the Wiki describes Artio as the same fight, weaker). Unsourced (rsmod-backlog#17
+# audit): the Wiki gives no orb rate.
 knockback_one_in = 5
 stun_ticks = 3
 trap_count = 5
