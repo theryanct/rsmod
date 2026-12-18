@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
@@ -20,6 +21,7 @@ import org.rsmod.api.player.hit.takeStandardHit
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.thievingLvl
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
@@ -36,12 +38,15 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.skills.thieving.ThievingData.Loot
 import org.rsmod.content.skills.thieving.ThievingData.Pickpocket
 import org.rsmod.content.skills.thieving.ThievingData.Stall
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
@@ -377,6 +382,12 @@ constructor(
         if (stall.title == "Fish stall" && loc.coords.x in 2630..2680 && loc.coords.z in 3660..3700) {
             diaries.complete(player, DiaryTask.FremennikFishStall)
         }
+        // Wiki "Silk merchant": he won't buy silk for 10 minutes after the last theft from his
+        // stall (logged-in time; a logout doesn't reset it). Read in ArdougneEasyScript. Only the
+        // Ardougne market stalls are his: Kourend Castle's shares the loc id but not the owner.
+        if (loc.id == ThievingDiaryLocs.silk_stall.id && loc.coords.x in ARDOUGNE_X && loc.coords.z in ARDOUGNE_Z) {
+            player.silkThiefUntil = player.vars[varps.playtime] + SILK_MERCHANT_MEMORY_TICKS
+        }
         mes("You steal from the ${stall.title.lowercase()}.")
         if (empty != null) {
             locRepo.change(loc, empty, stall.respawnTicks)
@@ -530,11 +541,41 @@ internal object ThievingDiaryLocs : LocReferences() {
     /** East Ardougne market's bakery stall (the diary's "Ardougne market stalls"). */
     val ardougne_bakery = find("cakethiefstall")
 
+    /**
+     * The silk stall loc (Wiki "Silk stall" id 11729: East Ardougne market and Kourend Castle);
+     * only the Ardougne ones are the silk merchant's. Not the Prifddinas or Fortis silk stalls.
+     */
+    val silk_stall = find("silkthiefstall")
+
     /** Varrock's tea stall (the Varrock Easy "Steal from the Tea stall"). */
     val varrock_tea = find("tea_stall")
 
     /** Hosidius's fruit stalls (thieving.tsv "Fruit Stall": hos_fruit_stall_02, hos_fruit_stall). */
     val hosidius_fruit = listOf(find("hos_fruit_stall_02"), find("hos_fruit_stall"))
+}
+
+/**
+ * Wiki "Silk merchant": "The silk merchant will remember thieves for 10 minutes since last
+ * stealing from the silk stall. Logging out will not reset the duration". 10 min = 600 s / 0.6 s
+ * per tick = 1000 ticks of `playtime` (counts only while logged in). The Wiki's "Silk stall" (20-30
+ * min) and "Stall" (20 min, any owner) pages differ; the merchant's own page is used here.
+ */
+private const val SILK_MERCHANT_MEMORY_TICKS = 1000
+
+/**
+ * Saved per character (varp 65842, world range): the `playtime` until which the silk merchant
+ * refuses the player; 0 = never stole.
+ */
+private var Player.silkThiefUntil by intVarp(SilkThiefVarps.until)
+
+internal object SilkThiefVarps : VarpReferences() {
+    val until = find("silk_stall_thief_until")
+}
+
+internal object SilkThiefVarpBuilds : VarpBuilder() {
+    init {
+        build("silk_stall_thief_until")
+    }
 }
 
 internal object ThievingDiaryObjs : ObjReferences() {
