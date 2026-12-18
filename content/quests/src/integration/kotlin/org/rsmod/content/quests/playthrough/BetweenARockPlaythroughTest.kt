@@ -20,8 +20,11 @@ import org.rsmod.map.CoordGrid
  * quest requirements) are marked complete before the first step. Dondakan is spawned as the world's
  * `dwarfrock_multi_dondakan` base (the quest binds its two children).
  *
- * Not driven: the ferry/boat rides (the runner teleports next to each target); Rolad's three pages
- * (a 1 in 4 scorpion drop, a 1 in 3 cart search and the mining override: the pages are given); the
+ * Rolad's first two pages are earned: a scorpion kill in the Dwarven Mine (1 in 4) and a mine cart
+ * search (1 in 3), each roll pinned to the find.
+ *
+ * Not driven: the ferry/boat rides (the runner teleports next to each target); Rolad's third page
+ * (the mining override on the next rock mined: the page is given); the
  * schematic overlay puzzle (the quest's "Assemble" op stands in for it); mining the 15 gold ore
  * (given after the launch, which takes any gold carried).
  *
@@ -49,9 +52,15 @@ class BetweenARockPlaythroughTest {
                 // Finding the pages: Rolad at the Ice Mountain camp.
                 talk("dwarfrock_rolad", at = ROLAD)
                 expectState(BetweenARock.PAGES)
-                // The three pages (scorpion, mine cart, rock: see the class doc).
-                give("dwarf_rock_page1")
-                give("dwarf_rock_page2")
+                // Page 1: a scorpion killed in the Dwarven Mine (its 1-in-4 roll pinned to the drop).
+                pinRandom(0)
+                npcKilled("scorpion", at = MINE_SCORPION)
+                expectCarrying("dwarf_rock_page1")
+                // Page 2: a search of one of the mine carts (its 1-in-3 roll pinned to the find).
+                pinRandom(0)
+                locOp("dwarfrock_book_cart", "Search", near = BOOK_CART, expectDialogue = true)
+                expectCarrying("dwarf_rock_page2")
+                // Page 3: the next rock mined in the mine (see the class doc: given).
                 give("dwarf_rock_page3")
                 talk("dwarfrock_rolad", options = listOf("Of course. (lie)"))
                 expectState(BetweenARock.BOOK)
@@ -189,6 +198,10 @@ class BetweenARockPlaythroughTest {
         val ENGINEER = coords("0_44_159_55_23")
         val ROLAD = coords("0_47_53_13_60")
         val KHORVAK = coords("0_44_154_48_20")
+        /** A Dwarven Mine scorpion's world spawn (npcs.toml), by Quest Helper's killScorpion (3043,9796). */
+        val MINE_SCORPION = coords("0_47_153_34_1")
+        /** A `dwarfrock_book_cart` in the Dwarven Mine (qh_loc_sites.tsv). */
+        val BOOK_CART = CoordGrid(3017, 9845, 0)
         /** Edgeville's furnace (the quick guide's suggestion). */
         val EDGEVILLE_FURNACE = CoordGrid(3108, 3500, 0)
         /** RockMine: the outer wall of flame west of the landing tile (2344,4958). */

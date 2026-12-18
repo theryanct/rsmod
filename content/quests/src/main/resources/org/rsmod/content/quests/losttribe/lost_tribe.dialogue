@@ -486,6 +486,7 @@
 2	line	Duke Horacio	This peace treaty specifies the border between Lumbridge and the Cave Goblin realm. Please take it to the cave goblins and tell them I would like to meet with their leader to sign it.
 2	action	end
 0	section	Attempting to talk to Sigmund
+1	box	Sigmund is ignoring you.
 0	section	Talking to Duke Horacio again
 1	line	Duke Horacio	Greetings. Welcome to my castle.
 1	select	Select an option

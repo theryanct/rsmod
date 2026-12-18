@@ -38,8 +38,8 @@ class MerlinsCrystalPlaythroughTest {
 
 /**
  * The Merlin's Crystal steps. With [check] false (another quest's playthrough), the state checks
- * are left out (they would read the other quest's varp) and Excalibur is given instead of taken
- * from the beggar: that step is under test here, not there.
+ * and the standard-dialogue talks are left out (the checks would read the other quest's varp).
+ * Excalibur is earned either way: the Lady of the Lake's test and bread for her beggar.
  */
 internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
     val arthur = coords("0_43_54_12_59") // 2764,3515
@@ -112,29 +112,25 @@ internal fun PlaythroughBuilder.merlinsCrystalSteps(check: Boolean) {
     expectNotCarrying("bucket_wax")
     expectCarrying("unlit_black_candle")
     // 7: Excalibur: the Lady of the Lake's test, then bread for the beggar at the Port Sarim
-    // jeweller's door.
-    if (check) {
-        talk(
-            "ladyofthelake",
-            at = coords("0_45_53_45_13"), // 2925,3405
-            options = listOf("I seek the sword Excalibur."),
-        )
-        give("bread")
-        // The beggar is runtime-only: absent until you try the door from the street (north) side.
-        expectNpc("lake_beggar", near = CoordGrid(3014, 3247, 0), present = false)
-        locOp(
-            "jewellersdoor",
-            "Open",
-            near = CoordGrid(3016, 3246, 0),
-            options = listOf("Yes certainly."),
-            radius = 1,
-            expectDialogue = true,
-            from = CoordGrid(3016, 3247, 0),
-        )
-        expectNotCarrying("bread")
-    } else {
-        give("excalibur")
-    }
+    // jeweller's door (played in both modes: Excalibur is never given).
+    talk(
+        "ladyofthelake",
+        at = coords("0_45_53_45_13"), // 2925,3405
+        options = listOf("I seek the sword Excalibur."),
+    )
+    give("bread")
+    // The beggar is runtime-only: absent until you try the door from the street (north) side.
+    expectNpc("lake_beggar", near = CoordGrid(3014, 3247, 0), present = false)
+    locOp(
+        "jewellersdoor",
+        "Open",
+        near = CoordGrid(3016, 3246, 0),
+        options = listOf("Yes certainly."),
+        radius = 1,
+        expectDialogue = true,
+        from = CoordGrid(3016, 3247, 0),
+    )
+    expectNotCarrying("bread")
     expectCarrying("excalibur")
     // 8: the incantation under the chaos altar in Varrock.
     locOp(

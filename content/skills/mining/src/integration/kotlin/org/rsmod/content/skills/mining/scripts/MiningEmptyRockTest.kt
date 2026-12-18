@@ -21,7 +21,7 @@ import org.rsmod.map.CoordGrid
  */
 class MiningEmptyRockTest {
     @Test
-    fun GameTestState.`mine on every empty rock gives only the no ore message`() =
+    fun GameTestState.`mine on the standard empty rocks gives only the no ore message`() =
         runGameTest(Mining::class) {
             val names = listOf("rocks1", "rocks2", "rocks3", "prif_mine_rocks1_empty")
             for ((i, name) in names.withIndex()) {

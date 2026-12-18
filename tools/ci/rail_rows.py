@@ -423,7 +423,8 @@ def scenario_module(path):
 
 def constituent_rows(rail, paths_nr, packages):
     """bundle_check (ii): one constituent's ratchet-guard, ci-rail, diff-requires and scenario-test on
-    merge-base(main, item)..item, read against its SHIP text. rail: verify.rail_inputs() for that
+    what its merge added to the bundle line (first parent..merge), read against its SHIP text.
+    rail: verify.rail_inputs() for that
     range; paths_nr: its --no-renames paths; packages: {integration test path: package}.
     -> ([problem lines, each prefixed with its row], {module: [scenario test classes]})."""
     out = []

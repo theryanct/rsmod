@@ -152,9 +152,16 @@ object PohHouse {
      */
     /**
      * [window]: the loc that replaces the template's poh_dynamic_window (a placeholder the client
-     * draws as a ghost window). Each is the style's own wall loc with a window, from the cache's
-     * POH style sets (the style wall's id + 1, e.g. village_wall 13098 -> village_wall_window
-     * 13099); tropical has no such neighbour and takes timberwall_with_window_2.
+     * draws as a ghost window). Each is the style's own wall loc with a window, picked from the
+     * cache (no Wiki page lists the window locs; inferred, not sourced): basic wood, Fremennik and
+     * fancy stone sit next to their template wall (village_wall 13098 -> village_wall_window
+     * 13099, viking_longhall_wall_inner 13111 -> 13112, yanille_poh_wall 13116 -> 13117); basic
+     * stone's brickwall_window 13091 follows the template's brickwall_nosharelight 13090.
+     * Whitewashed stone's desert_wall_window 13005 sits in the desert door set (13005-13010) and
+     * shares desertwall's lighting (ambient 20 / contrast 25). Tropical has no window in the
+     * poh_timberwall set: timberwall_with_window_2 shares poh_timberwall's recolours (5006, 6032 ->
+     * 5665) and lighting (20 / 50). PohWindowWallsTest checks every style's windows against the
+     * template placements (backlog #25).
      */
     class Style(
         val label: String,

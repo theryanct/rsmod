@@ -15,8 +15,8 @@ import org.rsmod.map.CoordGrid
  * Elemental Workshop II, one step per OSRS Wiki Quick guide step: the Exam Centre bookcase, the
  * key in EW1's water room machinery, the hatch, the schematics, the claw (EW1 workbench), the
  * junction box, pipe and cogs, the crane / press / water tank / fan run, the extractor gun and the
- * mind helmet. Elemental Workshop I (a requirement) is set complete, not played; the elemental bars
- * are given (smelting is EW1's and not under test).
+ * mind helmet. Elemental Workshop I (a requirement) is set complete, not played; the two elemental
+ * bars are smelted in its workshop (machinery started, ore from two elemental rocks).
  *
  * The close tests shut the one-box dialogue at each hand-in a25e5b10 reordered (the claw on the
  * crane, the primed bar off the cart, the mind bar out of the gun, the workbench completion) and
@@ -144,8 +144,8 @@ class ElementalWorkshopIIPlaythroughTest {
         heldOp("elemental_workshop_claw_book", READ, expectDialogue = true)
         heldOp("elemental_workshop_lever_book", READ, expectDialogue = true)
         expectVarbit("elemental_quest_2_box_state", 3)
-        // The two elemental bars (smelted in EW1's furnace; not under test).
-        give("elemental_workshop_bar", 2)
+        // The two elemental bars, smelted in EW1's furnace.
+        smeltBars()
         give("hammer")
         // Back upstairs: one bar on the EW1 workbench makes the claw.
         useOnLoc(
@@ -172,6 +172,47 @@ class ElementalWorkshopIIPlaythroughTest {
         expectState(ElementalWorkshopII.CLAW)
         expectNotCarrying("elem_broken_finger")
         expectVarbit("elemental_quest_2_fire_state", CRANE_EMPTY)
+    }
+
+    /**
+     * Two elemental bars from EW1's workshop, the only place they are made: the water wheel and
+     * bellows running, the furnace lit with lava, two elemental rocks' ore, then the ore and four
+     * coal each in the furnace. The steps and coords are ElementalWorkshopIPlaythroughTest's (its
+     * furnace and bellows `near` are that test's room centres, searched with a wide radius); the
+     * two rocks are the quest's own spawns (quest npcs.toml).
+     */
+    private fun PlaythroughBuilder.smeltBars() {
+        setLevel("mining", 20)
+        setLevel("crafting", 20)
+        // The water wheel: the east water controls, then the west ones, then the lever.
+        locOp("elemental_workshop_valve_1_red", "Turn", near = EW1_EAST_VALVES, radius = 6)
+        locOp("elemental_workshop_valve_1_red", "Turn", near = EW1_WEST_VALVES, radius = 6)
+        locOp("elemental_workshop_water_lever", "Pull", near = EW1_WATER_WHEEL, radius = 10)
+        expectVarbit("elemental_workshop_switch", 1)
+        // The bellows: leather and a needle from the crates, thread brought; fixed, then on.
+        locOp("elemental_workshop_box_7", "Search", near = EW1_LEATHER_CRATE, radius = 3)
+        locOp("elemental_workshop_box_2", "Search", near = EW1_NEEDLE_CRATES, radius = 3)
+        give("thread")
+        locOp("elemental_workshop_bellows_noanim", "Fix", near = EW1_BELLOWS, radius = 16)
+        locOp("elemental_workshop_air_lever", "Pull", near = EW1_BELLOWS, radius = 16)
+        expectVarbit("elemental_workshop_bellows_switch", 1)
+        // The furnace: the stone bowl, lava from the trough, into the furnace.
+        locOp("elemental_workshop_box_4", "Search", near = EW1_BOWL_BOXES, radius = 3)
+        useOnLoc("elemental_workshop_lava_bowl", "elemental_workshop_trough_1", EW1_FURNACE, radius = 16)
+        useOnLoc("elemental_workshop_lava_bowl_full", "elemental_workshop_furnace_out", EW1_FURNACE, radius = 16)
+        expectVarbit("elemental_workshop_fire", 1)
+        // Two elemental rocks wake as earth elementals that drop the ore; each ore is smelted.
+        give("bronze_pickaxe")
+        give("coal", 8)
+        for (rock in EW1_ROCKS) {
+            npcOp("elem1_qip_earth_elemental_rock_version_rock", "Mine", at = rock, expectDialogue = false)
+            npcKilled("elem1_qip_earth_elemental_rock_version", at = rock)
+            pickUp("elemental_workshop_ore", near = rock, radius = 3, placeIfMissing = false)
+            useOnLoc("elemental_workshop_ore", "elemental_workshop_furnace_lit", EW1_FURNACE, radius = 16)
+        }
+        expectCarrying("elemental_workshop_bar", 2)
+        expectNotCarrying("elemental_workshop_ore")
+        expectNotCarrying("coal")
     }
 
     /** Quick guide "The junction box" and "Pipes and cogs". */
@@ -380,5 +421,18 @@ class ElementalWorkshopIIPlaythroughTest {
             )
         /** The cart's spawn (npcs.toml: the multinpc base, 1952,5146,2). */
         val CART = coords("2_30_80_32_26")
+
+        /* EW1's workshop, as ElementalWorkshopIPlaythroughTest has it (Wiki map where it has one). */
+        val EW1_WATER_WHEEL = CoordGrid(2720, 9906, 0)
+        val EW1_EAST_VALVES = CoordGrid(2726, 9906, 0)
+        val EW1_WEST_VALVES = CoordGrid(2713, 9906, 0)
+        val EW1_LEATHER_CRATE = CoordGrid(2713, 9898, 0)
+        val EW1_NEEDLE_CRATES = CoordGrid(2700, 9887, 0)
+        val EW1_BOWL_BOXES = CoordGrid(2724, 9894, 0)
+        /** No Wiki map: the EW1 test's east (bellows) and south (furnace, lava) room centres. */
+        val EW1_BELLOWS = CoordGrid(2740, 9888, 0)
+        val EW1_FURNACE = CoordGrid(2720, 9872, 0)
+        /** Two elemental rocks in the west cavern (quest npcs.toml spawns), far enough apart. */
+        val EW1_ROCKS = listOf(coords("0_42_154_2_24"), coords("0_42_154_4_46"))
     }
 }
