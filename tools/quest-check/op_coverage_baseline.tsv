@@ -164,19 +164,7 @@ loc	11979	op1	Look-into	9552	Viewing orb
 loc	12111	op1	Talk-to	9797	Dairy Cow
 loc	12111	op2	Milk	9797	Dairy Cow
 loc	12111	op4	Steal-cowbell	9797	Dairy Cow
-loc	12137	op1	Study	12853	null
-loc	12137	op1	Study	15692	null
-loc	12138	op1	Study	12853	null
-loc	12138	op1	Study	15692	null
-loc	12139	op1	Study	12853	null
-loc	12139	op1	Study	15692	null
 loc	12202	op5	Look-inside	11828	Mole hill
-loc	12232	op1	Study	13109	null
-loc	12232	op1	Study	15948	null
-loc	12233	op1	Study	13109	null
-loc	12233	op1	Study	15948	null
-loc	12234	op1	Study	12853	null
-loc	12234	op1	Study	15692	null
 loc	12239	op1	Search	11309	Vanilla plant
 loc	12266	op1	Open	12342	Trapdoor
 loc	12266	op2	Close	12342	Open trapdoor
@@ -331,10 +319,6 @@ loc	15480	op4	Friend's house	10552	Portal
 loc	15481	op4	Friend's house	11057	Portal
 loc	15482	op4	Friend's house	10032	null
 loc	15482	op4	Friend's house	11593	null
-loc	15484	op1	Study	12853	null
-loc	15484	op1	Study	15692	null
-loc	15485	op1	Study	12853	Display case
-loc	15485	op1	Study	15692	Display case
 loc	15491	op1	Enter	11050	Hole
 loc	15566	op1	Read	12593	Warning sign
 loc	15572	op1	Enter	11562	Pit
@@ -597,30 +581,6 @@ loc	24099	op1	Read	12084	Notice board
 loc	24099	op1	Read	5944	Notice board
 loc	24286	op1	Examine	12084	null
 loc	24286	op2	Warm-by	12084	null
-loc	24390	op1	Look-at	12853	Map
-loc	24390	op1	Look-at	13109	Map
-loc	24390	op1	Look-at	15692	Map
-loc	24390	op1	Look-at	15948	Map
-loc	24390	op2	Take	12853	Map
-loc	24390	op2	Take	13109	Map
-loc	24390	op2	Take	15692	Map
-loc	24390	op2	Take	15948	Map
-loc	24391	op1	Look-at	12853	Map
-loc	24391	op1	Look-at	13109	Map
-loc	24391	op1	Look-at	15692	Map
-loc	24391	op1	Look-at	15948	Map
-loc	24391	op2	Take	12853	Map
-loc	24391	op2	Take	13109	Map
-loc	24391	op2	Take	15692	Map
-loc	24391	op2	Take	15948	Map
-loc	24392	op1	Look-at	12853	Map
-loc	24392	op1	Look-at	13109	Map
-loc	24392	op1	Look-at	15692	Map
-loc	24392	op1	Look-at	15948	Map
-loc	24392	op2	Take	12853	Map
-loc	24392	op2	Take	13109	Map
-loc	24392	op2	Take	15692	Map
-loc	24392	op2	Take	15948	Map
 loc	2444	op1	Open	8022	Trapdoor
 loc	2444	op1	Open	9300	Trapdoor
 loc	2444	op1	Open	9782	Trapdoor
@@ -630,12 +590,6 @@ loc	24452	op2	Check Kudos	12853	Information booth
 loc	24452	op2	Check Kudos	15692	Information booth
 loc	2446	op1	Open	8022	Trapdoor
 loc	2446	op1	Open	9782	Trapdoor
-loc	24541	op1	Study	12853	Display case
-loc	24541	op1	Study	15692	Display case
-loc	24544	op1	Study	12853	Display case
-loc	24544	op1	Study	15692	Display case
-loc	24545	op1	Study	12853	Display case
-loc	24545	op1	Study	15692	Display case
 loc	24590	op1	Push	6989	Button
 loc	24591	op1	Push	6989	Button
 loc	24592	op1	Push	6989	Button
@@ -650,76 +604,8 @@ loc	24600	op1	Push	6989	Button
 loc	24601	op1	Push	6989	Button
 loc	24602	op1	Push	6989	Button
 loc	24603	op1	Push	6989	Button
-loc	24620	op1	Study	12853	Painting
-loc	24620	op1	Study	15692	Painting
-loc	24621	op1	Study	12853	Display case
-loc	24621	op1	Study	15692	Display case
-loc	24622	op1	Study	12853	Display case
-loc	24622	op1	Study	15692	Display case
-loc	24623	op1	Study	12853	Display case
-loc	24623	op1	Study	15692	Display case
-loc	24625	op1	Study	12853	Display case
-loc	24625	op1	Study	15692	Display case
-loc	24626	op1	Study	12853	Display case
-loc	24626	op1	Study	15692	Display case
 loc	24626	op2	Open	12853	Display case
 loc	24626	op2	Open	15692	Display case
-loc	24628	op1	Study	12853	Display case
-loc	24628	op1	Study	15692	Display case
-loc	24629	op1	Study	12853	Display case
-loc	24629	op1	Study	15692	Display case
-loc	24632	op1	Study	12853	Display case
-loc	24632	op1	Study	15692	Display case
-loc	24633	op1	Study	12853	Display case
-loc	24633	op1	Study	15692	Display case
-loc	24635	op1	Study	12853	Display case
-loc	24635	op1	Study	15692	Display case
-loc	24636	op1	Study	12853	Display case
-loc	24636	op1	Study	15692	Display case
-loc	24638	op1	Study	12853	Display case
-loc	24638	op1	Study	15692	Display case
-loc	24640	op1	Study	13109	Display case
-loc	24640	op1	Study	15948	Display case
-loc	24641	op1	Study	13109	Display case
-loc	24641	op1	Study	15948	Display case
-loc	24642	op1	Study	12853	Display case
-loc	24642	op1	Study	15692	Display case
-loc	24644	op1	Study	12853	Display case
-loc	24644	op1	Study	15692	Display case
-loc	24645	op1	Study	13109	Display case
-loc	24645	op1	Study	15948	Display case
-loc	24646	op1	Study	12853	Display case
-loc	24646	op1	Study	15692	Display case
-loc	24647	op1	Study	12853	Display case
-loc	24647	op1	Study	15692	Display case
-loc	24648	op1	Study	12853	Display case
-loc	24648	op1	Study	15692	Display case
-loc	24649	op1	Study	12853	Display case
-loc	24649	op1	Study	15692	Display case
-loc	24650	op1	Study	12853	Display case
-loc	24650	op1	Study	15692	Display case
-loc	24651	op1	Study	12853	Display case
-loc	24651	op1	Study	15692	Display case
-loc	24652	op1	Study	12853	Display case
-loc	24652	op1	Study	15692	Display case
-loc	24653	op1	Study	12853	Display case
-loc	24653	op1	Study	15692	Display case
-loc	24655	op1	Study	12853	Display case
-loc	24655	op1	Study	15692	Display case
-loc	24656	op1	Study	13109	Display case
-loc	24656	op1	Study	15948	Display case
-loc	24657	op1	Study	13109	Display case
-loc	24657	op1	Study	15948	Display case
-loc	24658	op1	Study	13109	Display case
-loc	24658	op1	Study	15948	Display case
-loc	24659	op1	Study	12853	Display case
-loc	24659	op1	Study	15692	Display case
-loc	24660	op1	Study	12853	Display case
-loc	24660	op1	Study	15692	Display case
-loc	24661	op1	Study	13109	Display case
-loc	24661	op1	Study	15948	Display case
-loc	24662	op1	Study	12853	Display case
-loc	24662	op1	Study	15692	Display case
 loc	24723	op3	Climb	11830	Drain Pipe
 loc	24799	op1	Enter	9046	Mouse hole
 loc	2481	op1	Inspect	7499	Trawler net
