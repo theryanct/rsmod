@@ -113,34 +113,44 @@ class CrumbleUndeadTest {
             println("CRUMBLE: undead hit after $attempts cast(s), zombie hp=${zombie.hitpoints}")
         }
 
-    /** Backlog #1226: flat armour absorbs the landed hit, so only the cast xp is paid (Wiki: 24.5). */
+    /**
+     * Backlog #1226: a landed hit pays the cast (Wiki: 24.5) and 2 Magic / 1.33 Hitpoints per damage;
+     * one flat armour absorbs pays the cast alone. Every roll is pinned to [ROLL], so both land.
+     */
     @Test
-    fun GameTestState.`a crumble undead hit flat armour absorbs gives only the cast xp`() =
+    fun GameTestState.`crumble undead pays damage xp only for damage dealt`() {
+        // Magic 24.5 + 2 x 5; Hitpoints 5 x 1.33 = 6.65 (fine xp: xp x 10, floored).
+        assertEquals(CAST_FINE_XP + 100 to 66, firstCastXp(flatArmour = 0), "fine Magic and Hitpoints xp for $ROLL damage")
+        assertEquals(CAST_FINE_XP to 0, firstCastXp(flatArmour = 200), "fine Magic and Hitpoints xp for an absorbed hit")
+    }
+
+    /** The fine Magic and Hitpoints xp of one landed cast at a zombie with [flatArmour]. */
+    private fun GameTestState.firstCastXp(flatArmour: Int): Pair<Int, Int> {
+        var gained = 0 to 0
         runSpellTest { deps ->
             val crumble = crumbleButton()
             prepare()
             val zombie = spawn(npcType("zombie_unarmed"))
-            zombie.vars[varns.flat_armour] = 200
+            zombie.baseHitpointsLvl = 500
+            zombie.hitpoints = 500
+            zombie.vars[varns.flat_armour] = flatArmour
+            // AiSpawnScript (not loaded here) sets this at spawn.
             zombie.combatXpMultiplier = 1000
-            val hp = zombie.hitpoints
             var hits = 0
             eventBus.subscribeUnbound(SpellHitEvent::class.java) {
                 if (spell.id == objs.spell_crumble_undead.id && caster === player) hits++
             }
-            val magicBefore = player.statMap.getFineXP(stats.magic)
-            val hitpointsBefore = player.statMap.getFineXP(stats.hitpoints)
-            var attempts = 0
-            while (hits == 0 && attempts < MAX_ATTEMPTS) {
-                attempts++
-                cast(deps, crumble, zombie)
-                repeat(CAST_WINDOW) { if (hits == 0) advance() }
-            }
-            assertTrue(hits > 0) { "no landed cast in $attempts" }
-            assertEquals(CAST_FINE_XP * attempts, player.statMap.getFineXP(stats.magic) - magicBefore) { "fine Magic xp over $attempts cast(s)" }
-            assertEquals(hitpointsBefore, player.statMap.getFineXP(stats.hitpoints), "Hitpoints xp for an absorbed hit")
-            advance(ticks = CAST_WINDOW)
-            assertEquals(hp, zombie.hitpoints, "the hit was absorbed")
+            val magic = player.statMap.getFineXP(stats.magic)
+            val hitpoints = player.statMap.getFineXP(stats.hitpoints)
+            repeat(PINS) { random.next = ROLL }
+            cast(deps, crumble, zombie)
+            repeat(CAST_WINDOW) { if (hits == 0) advance() }
+            random.clearQueued()
+            assertEquals(1, hits, "one landed cast")
+            gained = player.statMap.getFineXP(stats.magic) - magic to player.statMap.getFineXP(stats.hitpoints) - hitpoints
         }
+        return gained
+    }
 
     @Test
     fun GameTestState.`crumble undead on a non-undead npc is refused before runes are used`() =
@@ -296,6 +306,10 @@ class CrumbleUndeadTest {
 
         /** Wiki "Crumble Undead" `exp = 24.5`, in fine xp (xp x 10). */
         const val CAST_FINE_XP = 245
+
+        /** Every pinned roll: the cast lands and deals 5. */
+        const val ROLL = 5
+        const val PINS = 64
 
         /** Ticks past the active-combat delay (a fresh world reads "already under attack"). */
         const val WORLD_WARMUP_TICKS = 20
