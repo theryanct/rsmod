@@ -2250,7 +2250,6 @@ loc	50522	op1	Pass	14407	Fire trap
 loc	50538	op1	Take-from	14407	Pedestal
 loc	50542	op1	Grapple	14407	Pipe
 loc	50543	op1	Grapple	14407	Pipe
-loc	5055	op1	Open	13878	Trapdoor
 loc	5056	op1	Open	13977	Wooden doors
 loc	5057	op1	Open	13977	Wooden doors
 loc	50583	op1	Enter	11068	Cave
