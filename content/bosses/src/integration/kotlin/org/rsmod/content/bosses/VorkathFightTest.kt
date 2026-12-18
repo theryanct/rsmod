@@ -11,6 +11,9 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.categories
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -41,6 +44,7 @@ import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.type.category.isType
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -71,6 +75,60 @@ class VorkathFightTest {
             poke(boss)
             advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "hp ${boss.hitpoints}/${boss.baseHitpointsLvl}" }
+        }
+
+    @Test
+    fun GameTestState.`awake he fights with his wiki levels and bonuses`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            // Combat reads the visible form's params and the npc's copied levels.
+            val type = boss.visType
+            val actual =
+                mapOf(
+                    "attack" to boss.baseAttackLvl,
+                    "strength" to boss.baseStrengthLvl,
+                    "defence" to boss.baseDefenceLvl,
+                    "magic" to boss.baseMagicLvl,
+                    "ranged" to boss.baseRangedLvl,
+                    "hitpoints" to boss.baseHitpointsLvl,
+                    "speed" to type.param(params.attackrate),
+                    "attack bonus" to type.param(params.attack_melee),
+                    "magic attack" to type.param(params.attack_magic),
+                    "ranged attack" to type.param(params.attack_ranged),
+                    "stab defence" to type.param(params.defence_stab),
+                    "slash defence" to type.param(params.defence_slash),
+                    "crush defence" to type.param(params.defence_crush),
+                    "magic defence" to type.param(params.defence_magic),
+                    "light defence" to type.param(params.defence_light),
+                    "standard defence" to type.param(params.defence_standard),
+                    "heavy defence" to type.param(params.defence_heavy),
+                    "weakness percent" to type.param(params.elemental_weakness_percent),
+                    "weakness type" to type.paramOrNull(params.elemental_weakness_type),
+                )
+            val wiki =
+                mapOf(
+                    "attack" to 560,
+                    "strength" to 308,
+                    "defence" to 214,
+                    "magic" to 150,
+                    "ranged" to 308,
+                    "hitpoints" to 750,
+                    "speed" to 5,
+                    "attack bonus" to 16,
+                    "magic attack" to 150,
+                    "ranged attack" to 78,
+                    "stab defence" to 26,
+                    "slash defence" to 108,
+                    "crush defence" to 108,
+                    "magic defence" to 240,
+                    "light defence" to 26,
+                    "standard defence" to 26,
+                    "heavy defence" to 26,
+                    "weakness percent" to 40,
+                    "weakness type" to constants.elemental_weakness_fire,
+                )
+            assertTrue(actual == wiki) { "differs from the Wiki: ${actual.filter { (k, v) -> wiki[k] != v }}" }
+            assertTrue(type.paramOrNull(params.npc_attack_type).isType(categories.attacktype_slash)) { "his melee is not slash" }
         }
 
     @Test
@@ -115,6 +173,35 @@ class VorkathFightTest {
                 assertTrue(VorkathFight.phase(boss) == "acid") { "round $round: no special; ${state(boss)}" }
             }
             assertTrue(breaths == 0) { "$breaths dragonfires while a special was due; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`he makes six standard attacks, then a special, and the specials alternate`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            finishDs2(deps)
+            val seqs = ArrayList<Int>()
+            boss.infoProtocol = SeqNpcInfo(seqs) // before the Poke: he may attack on the tick he wakes
+            poke(boss)
+            advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
+            val specials = ArrayList<String>()
+            val attacks = ArrayList<Int>()
+            repeat(CYCLES) {
+                // Nothing is armed: he reaches each special by his own count.
+                var left = CYCLE_TICKS
+                while (VorkathFight.phase(boss) == "none" && left-- > 0) cycleTick()
+                specials += VorkathFight.phase(boss)
+                attacks += seqs.count { it in ATTACK_SEQS }
+                left = CYCLE_TICKS
+                while (VorkathFight.phase(boss) != "none" && left-- > 0) {
+                    seqs.clear()
+                    cycleTick()
+                }
+            }
+            assertTrue(attacks.all { it == 6 }) { "standard attacks before each special: $attacks ($specials); ${state(boss)}" }
+            assertTrue(specials.toSet() == setOf("zombie", "acid") && specials.zipWithNext().all { (a, b) -> a != b }) {
+                "the specials do not alternate: $specials; ${state(boss)}"
+            }
         }
 
     @Test
@@ -308,6 +395,12 @@ class VorkathFightTest {
         return boss
     }
 
+    /** One tick with the player above a full bomb's damage. */
+    private fun GameTestScope.cycleTick() {
+        player.setCurrentLevel(stats.hitpoints, BOMB_HP)
+        advance(ticks = 1)
+    }
+
     private fun GameTestScope.settle(ticks: Int) {
         repeat(ticks) {
             player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
@@ -391,6 +484,11 @@ class VorkathFightTest {
         const val DEATH_SEQ = 7949
         const val HUMAN_DEATH_SEQ = 836
         const val ACID_LOC = 32000
+
+        /** His melee, ranged (also breath and bomb) and magic seqs: one per standard attack. */
+        val ATTACK_SEQS = setOf(7951, 7952, 7960)
+        const val CYCLES = 4
+        const val CYCLE_TICKS = 120
         const val PLAYER_HP = 99
         const val GAP = 3
         const val HIT = 20

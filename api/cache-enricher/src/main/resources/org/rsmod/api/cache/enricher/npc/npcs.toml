@@ -33738,6 +33738,18 @@ death_anim = 7949
 [[config]]
 npc = 'vorkath'
 examine = "This won't be fun."
+# Wiki infobox (post-quest): the cache has no param for these.
+attack_type = 'Slash'
+attack_melee = 16
+defence_light = 26
+defence_standard = 26
+defence_heavy = 26
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
+poison_immunity = true
+venom_immunity = 'Immune'
+cannon_immunity = true
+thrall_immunity = true
 attack_anim = 7951
 defend_anim = 7954
 death_anim = 7949
@@ -33750,6 +33762,17 @@ freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spa
 [[config]]
 npc = 'vorkath_spawn'
 examine = 'Nasty looking thing.'
+# Wiki infobox (post-quest): the cache has no param for these.
+attack_type = 'Slash'
+defence_light = 3
+defence_standard = 3
+defence_heavy = 3
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
+poison_immunity = true
+venom_immunity = 'Immune'
+cannon_immunity = true
+thrall_immunity = true
 attack_anim = 7890
 defend_anim = 7889
 death_anim = 7891
