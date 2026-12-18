@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.game.process.npc.NpcQueueSpin
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.testing.GameTestState
@@ -86,11 +87,67 @@ class NpcQueueProcessorTest {
             check(NpcQueueSpin.count == spinsBefore) { "the pass cap was hit" }
         }
 
+    /**
+     * Two handlers that each re-queue their own queue for 1 tick, on one npc: on the first pass each
+     * appended entry was counted down and run behind the other's, forever in one tick (a boss
+     * special's step beside its deferred retaliation, CI 49340311127 hung 43 minutes). Each must run
+     * once a tick. Hang guard: past [SPIN_GUARD] runs in one tick a handler stops re-queuing, so a
+     * regression fails here instead of hanging CI.
+     */
+    @Test
+    fun GameTestState.`two self-requeued queues on one npc each run once a tick`() =
+        runInjectedGameTest(RequeueState::class, RequeueModule, RequeueScript::class, TwinScript::class) { state ->
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            npc.queue(queues.generic_queue1, 1)
+            npc.queue(queues.generic_queue2, 1)
+            repeat(5) { advance(ticks = 1) }
+            check(state.maxInTick <= 1) { "a self-requeue ran ${state.maxInTick} times in one tick" }
+            check(state.runs == 5 && state.twinRuns == 5) { "runs over 5 ticks: ${state.runs} and ${state.twinRuns}" }
+        }
+
+    /**
+     * Two queues that re-queue each other (A adds B, B adds A), both pending: the same loop as two
+     * self-requeuers. The speed-up quirk keeps one level (an entry a start-of-tick handler adds still
+     * runs this tick, like a hit's death queue), so each runs twice a tick, never more.
+     */
+    @Test
+    fun GameTestState.`two queues re-queuing each other run a bounded number of times a tick`() =
+        runInjectedGameTest(RequeueState::class, RequeueModule, CrossScript::class) { state ->
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            npc.queue(queues.generic_queue3, 1)
+            npc.queue(queues.generic_queue4, 1)
+            repeat(5) { advance(ticks = 1) }
+            check(state.maxInTick <= 2) { "a cross re-queue ran ${state.maxInTick} times in one tick" }
+            check(state.runs == 10 && state.twinRuns == 10) { "runs over 5 ticks: ${state.runs} and ${state.twinRuns}" }
+        }
+
+    private class CrossScript @Inject constructor(private val state: RequeueState) : PluginScript() {
+        override fun ScriptContext.startup() {
+            onNpcQueue(queues.generic_queue3) {
+                state.runs++
+                if (state.count(0, mapClock)) npc.queue(queues.generic_queue4, 1)
+            }
+            onNpcQueue(queues.generic_queue4) {
+                state.twinRuns++
+                if (state.count(1, mapClock)) npc.queue(queues.generic_queue3, 1)
+            }
+        }
+    }
+
     private class RequeueScript @Inject constructor(private val state: RequeueState) : PluginScript() {
         override fun ScriptContext.startup() {
             onNpcQueue(queues.generic_queue1) {
                 state.runs++
-                npc.queue(queues.generic_queue1, 1)
+                if (state.count(0, mapClock)) npc.queue(queues.generic_queue1, 1)
+            }
+        }
+    }
+
+    private class TwinScript @Inject constructor(private val state: RequeueState) : PluginScript() {
+        override fun ScriptContext.startup() {
+            onNpcQueue(queues.generic_queue2) {
+                state.twinRuns++
+                if (state.count(1, mapClock)) npc.queue(queues.generic_queue2, 1)
             }
         }
     }
@@ -101,9 +158,28 @@ class NpcQueueProcessorTest {
         }
     }
 
-    private class RequeueState(var runs: Int = 0)
+    private class RequeueState(var runs: Int = 0, var twinRuns: Int = 0) {
+        /** The most runs any one handler had in a single tick. */
+        var maxInTick = 0
+        private val tick = intArrayOf(-1, -1)
+        private val inTick = intArrayOf(0, 0)
+
+        /** Counts handler [h]'s run in [cycle]; false (stop re-queuing) past [SPIN_GUARD] in one tick. */
+        fun count(h: Int, cycle: Int): Boolean {
+            if (cycle != tick[h]) {
+                tick[h] = cycle
+                inTick[h] = 0
+            }
+            inTick[h]++
+            maxInTick = maxOf(maxInTick, inTick[h])
+            return inTick[h] <= SPIN_GUARD
+        }
+    }
 
     private companion object {
+        /** Runs of one handler in one tick past which the twin test stops re-queuing (hang guard). */
+        const val SPIN_GUARD = 10
+
         private val man =
             npcTypeFactory.create {
                 name = "Man"

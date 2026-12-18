@@ -317,6 +317,12 @@ constructor(
             if (label != FOOD) return
             val food = access.firstFood() ?: return
             access.invDel(access.inv, food)
+            // The food and the map change hands together: a chat closed before "Olaf hands you the map."
+            // must not cost the food and then offer (and take) another.
+            if (access.state == FIRE_LIT) {
+                access.invAddOrDrop(objRepo, OlafObjs.map)
+                access.setState(MAP)
+            }
         }
 
         override suspend fun Dialogue.onAction(tag: String) {

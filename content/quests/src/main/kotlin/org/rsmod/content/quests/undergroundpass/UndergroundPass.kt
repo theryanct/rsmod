@@ -31,6 +31,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -544,15 +545,20 @@ constructor(
                         "From the right position:" to { bow && arrow != null && rightSpot },
                     )
             )
-        if (bow && arrow != null && rightSpot) {
-            val (lit, quiver) = arrow
+        val fired = bow && arrow != null && rightSpot
+        if (fired) {
+            val (lit, quiver) = arrow!!
             invDel(if (quiver) worn else inv, lit)
         }
-        runQuestSection(null, dialogue, "Firing arrows at the bridge", hooks)
-        if (bow && arrow != null && rightSpot) {
-            telejump(BRIDGE_WEST)
-            setBit(UpVarBits.found_bridge)
-            advance(BRIDGE_CROSSED)
+        // The arrow is spent and the rope burns through: a chat closed on the way across still crosses.
+        commitOnClose({
+            if (fired) {
+                telejump(BRIDGE_WEST)
+                setBit(UpVarBits.found_bridge)
+                advance(BRIDGE_CROSSED)
+            }
+        }) {
+            runQuestSection(null, dialogue, "Firing arrows at the bridge", hooks)
         }
     }
 
@@ -817,20 +823,27 @@ constructor(
         val index = UpObjs.badges.indexOf(badge)
         invDel(inv, badge)
         setBit(UpVarBits.badges[index])
-        runQuestSection(null, dialogue, BADGE_SECTIONS[index])
-        checkWellOffering()
+        // The last item in opens the doors even if the chat is closed (the item is gone).
+        commitOnClose({ if (offeringComplete()) advance(DOORS_OPEN) }) {
+            runQuestSection(null, dialogue, BADGE_SECTIONS[index])
+            checkWellOffering()
+        }
     }
 
     private suspend fun ProtectedAccess.throwHorn() {
         invDel(inv, UpObjs.unicorn_horn)
         setFlag(HORN_IN_WELL)
-        runQuestSection(null, dialogue, "Unicorn Horn")
-        checkWellOffering()
+        commitOnClose({ if (offeringComplete()) advance(DOORS_OPEN) }) {
+            runQuestSection(null, dialogue, "Unicorn Horn")
+            checkWellOffering()
+        }
     }
 
+    private fun ProtectedAccess.offeringComplete(): Boolean =
+        state < DOORS_OPEN && flag(HORN_IN_WELL) && UpVarBits.badges.all { bit(it) }
+
     private suspend fun ProtectedAccess.checkWellOffering() {
-        if (state >= DOORS_OPEN) return
-        if (!flag(HORN_IN_WELL) || UpVarBits.badges.any { !bit(it) }) return
+        if (!offeringComplete()) return
         runQuestSection(null, dialogue, "After throwing all 4 items in")
         advance(DOORS_OPEN)
     }
@@ -1358,27 +1371,28 @@ constructor(
             SimpleQuestHooks(
                 conditions =
                     mapOf("Without the doll of Iban:" to { !ready }, "Throwing the doll into the well:" to { ready }),
-                boxes =
-                    mapOf(
-                        "You throw the doll of Iban into the pit." to {
-                            invDel(inv, UpObjs.doll)
-                            false
-                        },
-                        "You land in a cave. Iban's staff lands next to you. You pick it up." to {
-                            invAddOrDrop(objRepo, UpObjs.iban_staff)
-                            false
-                        },
-                    ),
             )
-        runQuestSection(null, dialogue, "The Well of Voyage", hooks)
+        // The doll is thrown in and the staff comes back at once: a chat closed on any page keeps both,
+        // and Iban is dead from then on.
+        if (ready) {
+            invDel(inv, UpObjs.doll)
+            invAddOrDrop(objRepo, UpObjs.iban_staff)
+            player.setQuestState(UNDERGROUND_PASS, IBAN_DEAD)
+            // Koftik "moves on" from his spots in the pass; outside he shows again (cache value 2).
+            for (varbit in UpVarBits.koftik_spots) setBit(varbit)
+            setBit(UpVarBits.koftik_end)
+            setBit(UpVarBits.koftik_outside, 2)
+        }
+        // A chat closed on the well's lines still ends outside (read to the end, Koftik's chat comes first).
+        var wellDone = false
+        commitOnClose({ if (ready && !wellDone) telejump(OUTSIDE_PASS) }) {
+            runQuestSection(null, dialogue, "The Well of Voyage", hooks)
+            wellDone = true
+        }
         if (!ready || carries(UpObjs.doll)) return
-        player.setQuestState(UNDERGROUND_PASS, IBAN_DEAD)
-        // Koftik "moves on" from his spots in the pass; outside he shows again (cache value 2).
-        for (varbit in UpVarBits.koftik_spots) setBit(varbit)
-        setBit(UpVarBits.koftik_end)
-        setBit(UpVarBits.koftik_outside, 2)
-        runQuestSection(null, dialogue, "Talking to Koftik", speakers = speakers)
-        telejump(OUTSIDE_PASS)
+        commitOnClose({ telejump(OUTSIDE_PASS) }) {
+            runQuestSection(null, dialogue, "Talking to Koftik", speakers = speakers)
+        }
     }
 
     /* Kills */
