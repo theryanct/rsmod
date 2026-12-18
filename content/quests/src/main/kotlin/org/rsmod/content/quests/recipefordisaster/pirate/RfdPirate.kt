@@ -419,6 +419,8 @@ constructor(
         invDel(inv, PirateObjs.hide, take)
         val total = given + take
         setVarbit(PirateVarBits.hides, total)
+        // Before the speech: closing it must not leave all five hides given and Nung still asking.
+        if (total >= HIDES) setState(HIDES_DONE)
         section(
             npc,
             "Bringing Nung the Mudskipper hides",
@@ -429,7 +431,6 @@ constructor(
                 ),
             rewrites = { it.replace("[number]", (HIDES - total).toString()) },
         )
-        if (total >= HIDES) setState(HIDES_DONE)
     }
 
     /** Mudskippers drop a hide, crabs their meat (Wiki drop tables: always). */

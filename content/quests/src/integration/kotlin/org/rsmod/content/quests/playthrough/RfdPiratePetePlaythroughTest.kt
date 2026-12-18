@@ -148,6 +148,20 @@ class RfdPiratePetePlaythroughTest {
             }
         )
 
+    @Test
+    fun GameTestState.`nung keeps count of all five hides when his speech is closed`() =
+        runPlaythrough(
+            playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdPirate.NUNG_TASK)
+                standAt(RfdPirate.SEABED_ARRIVAL, teleport = true)
+                give("hundred_pirate_mudskipper_hide", 5)
+                talk("100_pirate_mogre_nung", at = NUNG, closeAt = CloseAt.AfterPages(0))
+                expectState(RfdPirate.HIDES_DONE)
+                expectNotCarrying("hundred_pirate_mudskipper_hide")
+            }
+        )
+
     private companion object {
         val PETE = CoordGrid(1862, 5323, 0)
         val DINING = CoordGrid(1863, 5322, 0)

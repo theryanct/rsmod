@@ -6,6 +6,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseCookingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -59,6 +60,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
+    private val objRepo: ObjRepository,
     private val statues: RfdStatues,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RecipeForDisaster::class.java, "rfd_another_cooks_quest") }
@@ -148,7 +150,7 @@ constructor(
         }
         player.setQuestState(RFD_INTRO, FETCHING)
         // "I have given you 100 coins to cover any expenses you may incur."
-        invAdd(inv, RfdObjs.coins, EXPENSES)
+        invAddOrDrop(objRepo, RfdObjs.coins, EXPENSES)
     }
 
     private fun ProtectedAccess.has(obj: ObjType): Boolean = invTotal(inv, obj) > 0
@@ -191,8 +193,7 @@ constructor(
     private fun ProtectedAccess.handIn() {
         if (state != FETCHING || !hasAll()) return
         for (obj in RfdObjs.ingredients) invDel(inv, obj, 1)
-        player.setQuestState(RFD_INTRO, HANDED_IN)
-        completeQuest(RFD_INTRO)
+        completeQuest(RFD_INTRO) // main var 2, HANDED_IN
     }
 
     /** Main var 3+: the Cook remembers the player saving the council (the time bubble). */

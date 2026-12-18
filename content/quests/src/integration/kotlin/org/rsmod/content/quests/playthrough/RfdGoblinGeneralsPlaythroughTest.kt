@@ -74,6 +74,20 @@ class RfdGoblinGeneralsPlaythroughTest {
             }
         )
 
+    @Test
+    fun GameTestState.`the goblin cook gives no slop outside the quest`() =
+        runPlaythrough(
+            playthrough(RFD_GOBLINS, RfdGoblins::class, RecipeForDisaster::class) {
+                standAt(COOK_SIDE, teleport = true)
+                give("charcoal")
+                useOnNpc("charcoal", "goblin_cook", at = COOK, expectDialogue = false)
+                expectMessage("Nothing interesting happens.")
+                expectCarrying("charcoal")
+                expectNotCarrying("100goblin_compromise_mush")
+                expectState(0)
+            }
+        )
+
     private companion object {
         val BENTNOZE = CoordGrid(1862, 5325, 0)
         val WARTFACE = CoordGrid(1862, 5327, 0)
