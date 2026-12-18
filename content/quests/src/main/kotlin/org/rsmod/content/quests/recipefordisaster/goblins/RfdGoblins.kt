@@ -87,8 +87,8 @@ constructor(
             }
         }
         for (cook in GoblinNpcs.cooks) {
-            onOpNpcU(cook, GoblinObjs.charcoal) { talkCook(it.npc) }
-            for (obj in GoblinObjs.dish) onOpNpcU(cook, obj) { talkCook(it.npc) }
+            onOpNpcU(cook, GoblinObjs.charcoal) { useOnCook(it.npc) }
+            for (obj in GoblinObjs.dish) onOpNpcU(cook, obj) { useOnCook(it.npc) }
         }
         for (dye in GoblinObjs.dyes) onOpHeldU(dye, GoblinObjs.orange_slices) { dyeOranges(dye) }
         onOpHeldU(GoblinObjs.spice, GoblinObjs.fishing_bait) { spiceMaggots() }
@@ -136,6 +136,11 @@ constructor(
     }
 
     /* Mudknuckles */
+
+    /** Using an item on him is the same as talking to him, but only during the quest (as Talk-to). */
+    private suspend fun ProtectedAccess.useOnCook(npc: Npc) {
+        if (state in GOB_INSPECTED until GOB_FREED) talkCook(npc) else mes("Nothing interesting happens.")
+    }
 
     private suspend fun ProtectedAccess.talkCook(npc: Npc) {
         when {
