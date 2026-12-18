@@ -48,6 +48,12 @@ loc	10342	op1	Spectate	7753	Rat Wall
 loc	10343	op1	Spectate	7753	Rat Wall
 loc	10344	op1	Spectate	7753	Rat Wall
 loc	10345	op1	Spectate	7753	Rat Wall
+loc	10356	op4	Deposit-box	10288	null
+loc	10356	op4	Deposit-box	10292	null
+loc	10356	op4	Deposit-box	10547	null
+loc	10356	op4	Deposit-box	11061	null
+loc	10356	op4	Deposit-box	13404	null
+loc	10356	op4	Deposit-box	9781	null
 loc	10375	op1	Take	12849	Tools
 loc	10375	op1	Take	13151	Tools
 loc	10556	op1	Open	7484	Champion Statue
@@ -943,6 +949,12 @@ loc	27115	op1	Cure	6967	Diseased guam leaf
 loc	27116	op1	Prune	6711	Diseased Spirit Tree
 loc	27116	op3	Last-destination	6711	Spirit Tree
 loc	27230	op1	Check	5944	Information
+loc	27253	op4	Deposit-box	11828	null
+loc	27253	op4	Deposit-box	12084	null
+loc	27259	op4	Deposit-box	10537	null
+loc	27262	op4	Deposit-box	11088	null
+loc	27264	op4	Deposit-box	10806	null
+loc	27266	op4	Deposit-box	14646	null
 loc	27268	op1	Open	12597	null
 loc	27268	op1	Open	12853	null
 loc	27268	op1	Open	15436	null
@@ -981,6 +993,7 @@ loc	27287	op1	Open	9531	null
 loc	27287	op2	Toggle XP	9531	null
 loc	27289	op1	Open	9275	null
 loc	27289	op2	Toggle XP	9275	null
+loc	27291	op4	Deposit-box	12850	null
 loc	27377	op1	Take	6456	Meat table
 loc	27377	op2	Take-X	6456	Meat table
 loc	27378	op1	Serve	6456	Buffet table
@@ -1199,6 +1212,8 @@ loc	30357	op1	Claim-staves	12853	Barrel
 loc	30357	op1	Claim-staves	15692	Barrel
 loc	30376	op1	Travel to platform	10293	Row boat
 loc	30377	op1	Leave platform	10293	Row boat
+loc	30389	op4	Deposit-box	12598	Grand Exchange booth
+loc	30389	op4	Deposit-box	15437	Grand Exchange booth
 loc	30396	op1	Pass-through	13128	Shimmering barrier
 loc	30397	op1	Pass-through	13128	Shimmering barrier
 loc	30398	op1	Pass-through	13128	Shimmering barrier
@@ -1571,6 +1586,10 @@ loc	34662	op1	Unlock	5179	Brimstone chest
 loc	34662	op2	Check	5179	Brimstone chest
 loc	34712	op5	Search	4922	Twisted bush
 loc	34733	op1	Search	6455	<col=ffff00>Strange casket</col>
+loc	34810	op4	Deposit-box	12597	null
+loc	34810	op4	Deposit-box	12853	null
+loc	34810	op4	Deposit-box	15436	null
+loc	34810	op4	Deposit-box	15692	null
 loc	34831	op1	Unlock	13113	Larran's small chest
 loc	34831	op2	Check	13113	Larran's small chest
 loc	34832	op1	Unlock	12093	Larran's big chest
@@ -4302,6 +4321,7 @@ npc	1920	op1	Talk-to	12853	Schoolboy
 npc	1922	op1	Talk-to	12853	Teacher and pupil
 npc	1934	op1	Talk-to	13365	Barge workman
 npc	1939	op1	Talk-to	13109	Ed Wood
+npc	1946	op5	Deposit-box	9531	Magnus Gram
 npc	1947	op1	Talk-to	9531	Guard
 npc	1947	op3	Watch-shouting	9531	Guard
 npc	1950	op1	Talk-to	9531	Guard
@@ -5067,6 +5087,7 @@ npc	6287	op1	Talk-to	8008	Gnome
 npc	6434	op1	Talk-to	12949	Cave goblin
 npc	6478	op1	Talk-to	13878	Rufus
 npc	6487	op1	Talk-to	12850	Gelin
+npc	6520	op5	Deposit-box	12850	Financial Wizard
 npc	6525	op1	Talk-to	13878	Fidelio
 npc	6526	op1	Talk-to	13878	Sbott
 npc	6530	op1	Talk-to	11826	Rommik

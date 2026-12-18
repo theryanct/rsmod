@@ -13,11 +13,6 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
-import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onOpNpc2
-import org.rsmod.api.script.onOpNpc3
-import org.rsmod.api.script.onOpNpc4
-import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.type.refs.comp.ComponentReferences
 import org.rsmod.api.type.refs.interf.InterfaceReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -27,14 +22,11 @@ import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.events.EventBus
 import org.rsmod.game.inv.Inventory
 import org.rsmod.api.player.events.interact.LocEvents
-import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.inv.InvTypeList
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
-import org.rsmod.game.type.npc.NpcTypeList
-import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.plugin.scripts.PluginScript
@@ -57,7 +49,6 @@ class DepositBoxScript
 constructor(
     private val eventBus: EventBus,
     private val locTypes: LocTypeList,
-    private val npcTypes: NpcTypeList,
     private val invTypes: InvTypeList,
     private val objTypes: ObjTypeList,
 ) : PluginScript() {
@@ -75,27 +66,7 @@ constructor(
                 bound++
             }
         }
-        // Bank booths' and bankers' "Deposit-box" op (OSRS Wiki "Bank booth": the Deadman Mode
-        // booths list "Bank, Collect, Deposit-box"; the booth multilocs show it under deadman_mode).
-        // The Wiki gives only the option: that it opens this same deposit box is read from its
-        // label (unsourced mechanic).
-        var booths = 0
-        for (type in locTypes.values) {
-            val op = type.op.indexOfFirst { it?.trim().equals(DEPOSIT_BOX_OP, ignoreCase = true) } + 1
-            if (op > 0 && bindLocOp(type, op)) {
-                booths++
-            }
-        }
-        var bankers = 0
-        for (type in npcTypes.values) {
-            val op = type.op.indexOfFirst { it?.trim().equals(DEPOSIT_BOX_OP, ignoreCase = true) } + 1
-            if (op > 0 && bindNpcOp(type, op)) {
-                bankers++
-            }
-        }
-        logger.info {
-            "DepositBox: bound $bound deposit box loc types, $booths Deposit-box booths, $bankers bankers."
-        }
+        logger.info { "DepositBox: bound $bound deposit box loc types." }
 
         onIfModalButton(DepositBoxComponents.inventory) { invOp(it.comsub, it.op) }
         onIfModalButton(DepositBoxComponents.deposit_inv) { depositAll(inv, worn = false) }
@@ -139,29 +110,6 @@ constructor(
             3 -> onOpLoc3(type) { open() }
             4 -> onOpLoc4(type) { open() }
             5 -> onOpLoc5(type) { open() }
-        }
-        return true
-    }
-
-    private fun ScriptContext.bindNpcOp(type: UnpackedNpcType, op: Int): Boolean {
-        val event =
-            when (op) {
-                1 -> NpcEvents.Op1::class.java
-                2 -> NpcEvents.Op2::class.java
-                3 -> NpcEvents.Op3::class.java
-                4 -> NpcEvents.Op4::class.java
-                5 -> NpcEvents.Op5::class.java
-                else -> return false
-            }
-        if (eventBus.isClaimed(event, type.id)) {
-            return false
-        }
-        when (op) {
-            1 -> onOpNpc1(type) { open() }
-            2 -> onOpNpc2(type) { open() }
-            3 -> onOpNpc3(type) { open() }
-            4 -> onOpNpc4(type) { open() }
-            5 -> onOpNpc5(type) { open() }
         }
         return true
     }
@@ -312,7 +260,6 @@ constructor(
         const val MODE_10 = 2
         const val MODE_X = 3
         const val MODE_ALL = 4
-        const val DEPOSIT_BOX_OP = "Deposit-box"
     }
 }
 
