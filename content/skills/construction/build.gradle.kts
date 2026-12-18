@@ -17,6 +17,10 @@ dependencies {
     integrationImplementation(projects.engine.routefinder)
     integrationImplementation(projects.api.net)
     integrationImplementation(libs.rsprot.api)
+    // MuseumCampTest: the built camp locs' generic ops (bank chest, well, cooking pot, wheel, loom).
+    integrationImplementation(projects.content.generic.genericLocs)
+    integrationImplementation(projects.content.skills.cooking)
+    integrationImplementation(projects.content.skills.crafting)
     implementation(projects.api.registry)
     implementation(projects.api.spells)
     implementation(projects.content.other.pets)

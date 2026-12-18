@@ -23,8 +23,10 @@ import org.rsmod.map.CoordGrid
  * 23 saved, 24 thanked, 25 Icthlarin.
  *
  * The cat is a carried cat obj (the quest's simplification). Default stats make the jar the liver
- * (Het, melee). The tree sap is given (a knife and bucket on a tree; no tree in Sophanem), the salt
- * water bucket too (the salt lake's edge isn't on the Wiki map); the suntrap still makes the salt.
+ * (Het, melee). The salt water is collected for real (a bucket on the salt lake's edge north of
+ * Sophanem, Quest Helper's site) and the suntrap makes the salt; the tree sap too (a knife on a
+ * regular tree with the bucket the suntrap gave back; no tree in Sophanem, so Eyes of Glouphrie's
+ * sourced tree north of Brimstail's cave).
  * Pit jumps and doors pick their direction from the player's side, so every one passes `side`.
  * TODO: the pyramid's inner locs have no Wiki map; their hints are around the code's pit row
  * (z 9195) and the ceremony High Priest's spawn (3308,9195), with wide radii; CI names the real one
@@ -164,12 +166,18 @@ class IcthlarinsLittleHelperPlaythroughTest {
     private fun PlaythroughBuilder.preparations() {
         talk("ics_little_hipriest_town", at = HIGH_PRIEST, options = listOf(PRIEST_BYE))
         expectState(PREPARATIONS)
-        // Salt: salt lake water on the suntrap north-east of the embalmer.
-        give("ics_little_saltwaterbucket")
+        // Salt: a bucket of salt lake water, poured on the suntrap north-east of the embalmer.
+        give("bucket_empty")
+        useOnLoc("bucket_empty", "icthalarins_waters_edge", near = SALT_LAKE, radius = 2)
+        expectCarrying("ics_little_saltwaterbucket")
         useOnLoc("ics_little_saltwaterbucket", "icthalarins_suntrap_centre", near = SUNTRAP, radius = 2)
         expectCarrying("ics_little_pileofsalt")
         expectNotCarrying("ics_little_saltwaterbucket")
-        give("ics_little_sap_bucket")
+        // Sap: a knife on a tree drips sap into the bucket the suntrap gave back.
+        expectCarrying("bucket_empty")
+        give("knife")
+        useOnLoc("knife", "tree", near = SAP_TREE, radius = 1, expectDialogue = true)
+        expectCarrying("ics_little_sap_bucket")
         // Linen: Raetul sells a sheet for 30 coins.
         give("coins", 30)
         talk("ics_little_linen1_2op", at = RAETUL)
@@ -255,6 +263,13 @@ class IcthlarinsLittleHelperPlaythroughTest {
         val PYRAMID_OUTSIDE = CoordGrid(3294, 2781, 0)
         /** The suntrap's centre (real map loc, north-east of the embalmer). */
         val SUNTRAP = CoordGrid(3305, 2756, 0)
+        /** Quest Helper's fillBucketWithWater: icthalarins_waters_edge (qh_steps.tsv 3286,2840,0). */
+        val SALT_LAKE = CoordGrid(3286, 2840, 0)
+        /**
+         * A regular tree north of Brimstail's cave (Wiki: "a tree just north ... between two Oak
+         * trees"; EyesOfGlouphriePlaythroughTest's SAP_TREE, the same knife-on-tree sap step).
+         */
+        val SAP_TREE = CoordGrid(2397, 3425, 0)
         val PYRAMID_DOOR = CoordGrid(3294, 2780, 0)
         /** Inside, by the entrance ladder (the quest's telejump tile). */
         val PYRAMID_INSIDE = CoordGrid(3277, 9173, 0)

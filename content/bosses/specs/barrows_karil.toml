@@ -50,7 +50,7 @@ impact_delay = 0
 [[specials]]
 name = "tainted_shot"
 effect = "stat_drain"
-trigger = { on_attack_percent = 25 }   # Wiki: 25% per hit, -20% Agility, even through Protect from Missiles
+trigger = { on_attack_percent = 25, needs_hit = true }   # Wiki: 25% per hit, -20% Agility, even through Protect from Missiles
 
 [specials.params]
 stat = "agility"

@@ -59,8 +59,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
 /**
  * Runecraft (OSRS Wiki data): the six F2P altars (PR1) plus cosmic, chaos, nature, law, death and
  * wrath through their ruins, the astral walk-up altar (pure essence only, PR2), and combination
- * runes (mist/dust/mud/smoke/steam/lava: an element talisman on another element's altar). Blood and
- * soul (Morytania / Arceuus dark essence) and the Abyss are not included.
+ * runes (mist/dust/mud/smoke/steam/lava: an element talisman on another element's altar). Kourend's
+ * Blood and Soul altars (dark essence) are in [DarkEssence], the Abyss in [Abyss] and the Ourania
+ * altar in [Ourania]; Morytania's true Blood Altar (Sins of the Father) is not built yet.
  * - Mysterious ruins: use the talisman on them, or "Enter" while wearing the matching tiara (the
  *   ruins are a multiloc on `rc_no_tally_required_<rune>`, which is kept in sync with the hat).
  * - Altars: "Craft-rune" binds all carried rune/pure essence, with extra runes per essence at every

@@ -15,8 +15,10 @@ Walks `git log --first-parent base..sha` with base = merge-base(origin/main, sha
       `sha: <the constituent's full sha>`, `scope: full` or `scope: delta <full base sha>`; a delta
       counts only when its base is a strict ancestor and carries a counting review itself
       (recursively) or is already in main. Nothing below the header is read for scope;
-  (ii) the constituent's ratchet-guard, ci-rail and diff-requires rows, decided on
-      merge-base(origin/main, item)..item against that SHIP text (pure git: `rail(item, text)`);
+  (ii) the constituent's ratchet-guard, ci-rail and diff-requires rows, decided on what its merge
+      added to the bundle line, first parent..merge, against that SHIP text (pure git:
+      `rail(item, text, first parent, merge)`). Not merge-base(origin/main, item)..item: an item
+      branched off the batch line would carry every earlier constituent's rows;
   (iii) its scenario-test classes each ran (>= 1 testcase, none red) in the bundle run's JUnit XML;
   (iv) the bundle head has a finished push Batch boot run from an integ/** branch that concluded
       success, with every `integ / *` job (shards + report), boot (with its C1 op_coverage line)
@@ -134,8 +136,11 @@ def run_problems(info, jobs, boot_lines):
 
 def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=None):
     """-> (ok, evidence lines, detail).
-    load(sha) -> record dict. run = (info, jobs, boot_lines) for (iv). rail(item_sha, ship_text) ->
-    (problems, {module: [scenario classes]}) for (ii). counts = {qualified class: (tests, red)} from
+    load(sha) -> record dict. run = (info, jobs, boot_lines) for (iv). rail(item_sha, ship_text, base,
+    head) -> (problems, {module: [scenario classes]}) for (ii), where base..head is what the item's
+    merge added to the bundle line: base = the merge's first parent (the line just before it), head =
+    the merge. Diffing against main instead would charge an item branched off the batch line with
+    every earlier constituent's rows. counts = {qualified class: (tests, red)} from
     the bundle run's JUnit XML, or None when it did not download, for (iii)."""
     import rail_rows as rr  # noqa: PLC0415 (only scenario_junit, kept next to its rule)
 
@@ -178,7 +183,7 @@ def check(repo, sha, load, main_ref="origin/main", run=None, rail=None, counts=N
             if rail is None:
                 why.append("rail rows not computed (no rail callable)")
             else:
-                rail_why, classes = rail(second, rec["review"]["ship_text"])
+                rail_why, classes = rail(second, rec["review"]["ship_text"], first, c)
                 why += rail_why
         if not why and classes:
             if counts is None:

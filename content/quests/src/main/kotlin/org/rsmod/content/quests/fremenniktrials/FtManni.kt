@@ -9,6 +9,7 @@ import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
@@ -115,8 +116,10 @@ internal class FtManni(private val ft: FtContext) {
             return
         }
         invDel(inv, beer)
-        runQuestSection(npc, ft.dialogue, "Using a normal beer or beer tankard on the Council workman")
-        invAddOrDrop(ft.objRepo, FtObjs.strange_object)
+        // The strange object comes even if the chat is closed (the beer is already gone).
+        commitOnClose({ invAddOrDrop(ft.objRepo, FtObjs.strange_object) }) {
+            runQuestSection(npc, ft.dialogue, "Using a normal beer or beer tankard on the Council workman")
+        }
     }
 
     private fun ProtectedAccess.lightObject() {

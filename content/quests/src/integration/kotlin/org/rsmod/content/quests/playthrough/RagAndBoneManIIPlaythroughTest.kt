@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -16,8 +15,10 @@ import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_
  * 27 bones cleaned in vinegar on a fire, and the hand-ins (a partial one, then the rest).
  *
  * The bones are given raw (each is a random 1 in 4 drop from its monster while still wanted; the
- * roll isn't under test). The first six go through the real pot-and-boil route; the other 21 are
- * given polished so the inventory (28 slots, plus a pot back per boil) holds them.
+ * roll isn't under test). The first six go through the real pot-and-boil route, each pot of
+ * vinegar made for real (a jug of vinegar poured into an empty pot: [RagAndBoneManI]'s handler,
+ * loaded alongside); the other 21 are given polished and handed in over two talks so the
+ * inventory (28 slots, plus an empty jug per pot and a pot back per boil) holds them.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -26,7 +27,7 @@ class RagAndBoneManIIPlaythroughTest {
     @Test
     fun GameTestState.`rag and bone man ii playthrough`() =
         runPlaythrough(
-            playthrough(RAG_AND_BONE_MAN_II, RagAndBoneManII::class) {
+            playthrough(RAG_AND_BONE_MAN_II, RagAndBoneManI::class, RagAndBoneManII::class) {
                 start()
                 boilFirstBatch()
                 // A partial hand-in keeps the quest going; the hand-in bits survive a logout.
@@ -35,8 +36,9 @@ class RagAndBoneManIIPlaythroughTest {
                 for (bone in FIRST_BATCH) expectNotCarrying("rag_polished_${bone}_bone")
                 relog()
                 expectState(RagAndBoneManII.STARTED)
-                // The other 21, already cleaned; the last hand-in finishes the list.
-                for (bone in REST) give("rag_polished_${bone}_bone")
+                // The other 21, already cleaned: a second partial hand-in, then the last one
+                // finishes the list.
+                handInRestUpToLast()
                 talk("rag_odd_old_man", options = listOf("The helm"))
                 expectComplete()
                 for (bone in REST) expectNotCarrying("rag_polished_${bone}_bone")
@@ -51,14 +53,14 @@ class RagAndBoneManIIPlaythroughTest {
     @Test
     fun GameTestState.`rag and bone man ii close at a partial hand-in`() =
         runPlaythrough(
-            playthrough(RAG_AND_BONE_MAN_II, RagAndBoneManII::class) {
+            playthrough(RAG_AND_BONE_MAN_II, RagAndBoneManI::class, RagAndBoneManII::class) {
                 start()
                 boilFirstBatch()
                 talkAndClose("rag_odd_old_man", closeAfter = 1, at = OLD_MAN)
                 expectState(RagAndBoneManII.STARTED)
                 for (bone in FIRST_BATCH) expectNotCarrying("rag_polished_${bone}_bone")
                 relog()
-                for (bone in REST) give("rag_polished_${bone}_bone")
+                handInRestUpToLast()
                 talk("rag_odd_old_man", options = listOf("The bonesack"))
                 expectComplete()
                 expectCarrying("rag_bonesack")
@@ -67,14 +69,11 @@ class RagAndBoneManIIPlaythroughTest {
 
     /**
      * Interruption at the last hand-in: closing "Finishing up" before the reward menu must leave a
-     * way to finish. It doesn't: [RagAndBoneManII] (handIn) deletes the bones and sets every
-     * `rb2_progress` bit before the dialogue and only completes after it, so a close strands the
-     * quest at state 1 with nothing left to hand in (talkOldMan then only plays "without any bones").
+     * way to finish. [RagAndBoneManII] (handIn) deletes the bones and sets every `rb2_progress` bit
+     * before the dialogue and only completes after it, but the varp keeps the hand-ins: talking to
+     * the Odd Old Man again lands in the all-handed branch and replays the finish, so the quest is
+     * not stranded.
      */
-    @Disabled(
-        "RagAndBoneManII.handIn: last bones deleted + rb2_progress set before 'Finishing up'; a " +
-            "close before the reward menu strands the quest (no branch for all-handed, not complete)"
-    )
     @Test
     fun GameTestState.`rag and bone man ii close at the last hand-in`() =
         runPlaythrough(
@@ -115,7 +114,7 @@ class RagAndBoneManIIPlaythroughTest {
     @Test
     fun GameTestState.`rag and bone man ii journal lists the bones still wanted`() =
         runPlaythrough(
-            playthrough(RAG_AND_BONE_MAN_II, RagAndBoneManII::class) {
+            playthrough(RAG_AND_BONE_MAN_II, RagAndBoneManI::class, RagAndBoneManII::class) {
                 start()
                 setVarp("rb2_progress", 0b111)
                 give("rag_ogre_bone")
@@ -137,7 +136,7 @@ class RagAndBoneManIIPlaythroughTest {
                     check(listed.any { it.startsWith("<col=800000>Jackal bone</col>") && "Kharidian Desert" in it })
                     check(listed.none { "Wolf bone" in it || "Bat wing" in it || "Rat bone" in it }) { "$listed" }
                 }
-                give("rag_pot_vinegar")
+                fillPot()
                 server("journal: the bones into the pots") { player ->
                     val lines = QuestJournalText.render(player, RAG_AND_BONE_MAN_II.listRow)
                     check(current(lines).contains("Use all of the bones with your pots of vinegar")) {
@@ -163,13 +162,34 @@ class RagAndBoneManIIPlaythroughTest {
     /** Six raw bones into pots of vinegar, then one use on a fire cleans them one by one (Wiki). */
     private fun PlaythroughBuilder.boilFirstBatch() {
         for (bone in FIRST_BATCH) {
-            give("rag_pot_vinegar")
+            fillPot()
             give("rag_${bone}_bone")
             useOnHeld("rag_${bone}_bone", "rag_pot_vinegar")
             expectCarrying("rag_pot_${bone}_bone")
         }
         useOnLoc("rag_pot_${FIRST_BATCH.first()}_bone", "fire", near = FIRE, radius = 0)
         for (bone in FIRST_BATCH) expectCarrying("rag_polished_${bone}_bone")
+    }
+
+    /** A pot of vinegar made for real: a jug of vinegar (Fortunato's) poured into an empty pot. */
+    private fun PlaythroughBuilder.fillPot() {
+        give("rag_vinegar")
+        give("pot_empty")
+        useOnHeld("rag_vinegar", "pot_empty")
+        expectCarrying("rag_pot_vinegar")
+    }
+
+    /**
+     * The first [REST_FIRST_HALF] of [REST], polished, in a partial hand-in (the quest goes on),
+     * then the rest given for the caller's final hand-in: 21 at once would overflow 28 slots next
+     * to the six jugs and six pots left from [boilFirstBatch].
+     */
+    private fun PlaythroughBuilder.handInRestUpToLast() {
+        for (bone in REST.take(REST_FIRST_HALF)) give("rag_polished_${bone}_bone")
+        talk("rag_odd_old_man", at = OLD_MAN)
+        expectState(RagAndBoneManII.STARTED)
+        for (bone in REST.take(REST_FIRST_HALF)) expectNotCarrying("rag_polished_${bone}_bone")
+        for (bone in REST.drop(REST_FIRST_HALF)) give("rag_polished_${bone}_bone")
     }
 
     private companion object {
@@ -180,6 +200,7 @@ class RagAndBoneManIIPlaythroughTest {
         val OLD_MAN = coords("0_52_54_32_48")
         val FIRE = coords("0_52_54_32_49")
 
+        const val REST_FIRST_HALF = 11
         val FIRST_BATCH = listOf("wolf", "bat", "rat", "snake", "zombie", "rabbit")
         val REST =
             listOf(
