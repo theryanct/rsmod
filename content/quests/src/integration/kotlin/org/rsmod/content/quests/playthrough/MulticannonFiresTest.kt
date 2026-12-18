@@ -1,0 +1,219 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.components
+import org.rsmod.api.inv.HeldOpScript
+import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.multicannon.Multicannon
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/**
+ * Backlog #1229: the multicannon fires. Wiki (Dwarf multicannon): "Once deployed and loaded with
+ * ammunition, the cannon will fire at targets within its line-of-sight and range", and "Squares may
+ * be cut off from the target region by an obstacle".
+ *
+ * Each test sets up a cannon centred on [SPOT] (the Set-up click on the carried base, Dwarf Cannon
+ * done), puts a man 3 tiles north-east of the centre and loads [BALLS] cannonballs with the Fire
+ * click. The cannon faces north and turns 45 degrees a tick, so north-east is the first direction
+ * it fires in.
+ *
+ * [SPOT] is off the real map: allocZoneCollision only allocates a missing zone and never clears a
+ * real one's walls. (The first version stood in Lumbridge, where a wall cut the man off, which read
+ * as "the cannon never fires".) [assertOpenGround] checks it before every shot.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class MulticannonFiresTest {
+    @Test
+    fun GameTestState.`cannon fires at an npc in range on open ground`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+            val man = setUp(deps)
+            assertOpenGround(deps)
+            watching(man) { hits ->
+                load()
+                advanceUntilHit(hits)
+                assertTrue(hits.isNotEmpty()) {
+                    "the cannon queued no hit on the man in $MAX_TICKS ticks; centre tile flags ${flags(deps, 0, 0)}"
+                }
+            }
+            player.opLoc3(cannon())
+            advance(ticks = 2)
+            assertTrue(ballsHeld() < BALLS) { "Empty returned ${ballsHeld()} of $BALLS: no cannonball was used" }
+        }
+
+    /**
+     * One known obstacle on otherwise open ground cuts the man off: no hit over two full turns. The
+     * same loaded cannon then hits him once the obstacle is gone, so nothing else held it back.
+     */
+    @Test
+    fun GameTestState.`cannon holds fire at an npc behind an obstacle until it is gone`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+            val man = setUp(deps)
+            assertOpenGround(deps)
+            // The one tile between the man (SPOT+3,3) and the cannon's nearest tile (SPOT+1,1).
+            val block = SPOT.translate(2, 2)
+            watching(man) { hits ->
+                deps.collision.add(block.x, block.z, block.level, CollisionFlag.LOC_PROJ_BLOCKER)
+                // The collision map is borrowed between tests: the obstacle goes even on a failure.
+                try {
+                    load()
+                    advance(ticks = TWO_TURNS)
+                    assertTrue(hits.isEmpty()) { "the cannon fired at the cut-off man: $hits" }
+                } finally {
+                    deps.collision.remove(block.x, block.z, block.level, CollisionFlag.LOC_PROJ_BLOCKER)
+                }
+                assertOpenGround(deps)
+                advanceUntilHit(hits)
+                assertTrue(hits.isNotEmpty()) { "no hit in $MAX_TICKS ticks after the obstacle went" }
+            }
+        }
+
+    /** The cannon set up at [SPOT] through the Set-up click, the player beside it, and the man. */
+    private fun GameTestScope.setUp(deps: PlaythroughDeps): Npc {
+        for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
+        player.placeAt(SPOT)
+        VarPlayerIntMapSetter.set(player, deps.varpTypes.values.first { it.internalName == "mcannon" }, DWARF_CANNON_DONE)
+        for ((slot, part) in CANNON_PARTS.withIndex()) player.inv[slot] = InvObj(obj(part), 1)
+        val base = obj(CANNON_PARTS[0])
+        assertEquals("Set-up", base.iop[0], "the cannon base's first inventory op")
+        // HeldOp1 is the inventory's If op2 (HeldOpScript).
+        val click = IfOverlayButton(player, components.inv_items, 0, base, IfButtonOp.Op2)
+        assertTrue(eventBus.publish(click), "no inventory click handler (HeldOpScript)")
+        advance(ticks = SET_UP_TICKS)
+        cannon()
+        // Beside the cannon's west side, so Fire and Empty are plain adjacent ops.
+        player.placeAt(SPOT.translate(-2, 0))
+        val man = spawnNpc(SPOT.translate(MAN, MAN), npcTypes.values.first { it.internalName == "man" })
+        man.baseHitpointsLvl = NPC_HP
+        man.hitpoints = NPC_HP
+        man.mode = NpcMode.None
+        return man
+    }
+
+    private fun GameTestScope.cannon(): BoundLocInfo {
+        val type = locTypes.values.first { it.internalName == "dwarf_multicannon1" }
+        val origin = SPOT.translate(-1, -1)
+        val loc = findLocs(origin).firstOrNull { it.coords == origin && it.id == type.id }
+        assertNotNull(loc, "no cannon set up at $origin (inv ${player.inv.indices.map { player.inv[it]?.id }})")
+        return BoundLocInfo(loc!!, type)
+    }
+
+    /** The Fire click with [BALLS] cannonballs carried; all of them are loaded. */
+    private fun GameTestScope.load() {
+        player.inv[0] = InvObj(obj(BALL), BALLS)
+        player.opLoc1(cannon())
+        advance(ticks = 2)
+        assertEquals(0, ballsHeld(), "Fire never loaded the cannonballs")
+    }
+
+    /** No tile from the cannon's edge to the man, his own included, blocks sight. */
+    private fun assertOpenGround(deps: PlaythroughDeps) {
+        for (dx in -1..MAN) {
+            for (dz in -1..MAN) {
+                if (dx <= 1 && dz <= 1) continue // The cannon's own 3x3.
+                val tile = SPOT.translate(dx, dz)
+                val sight = deps.collision[tile.x, tile.z, tile.level] and BLOCKS_SIGHT
+                assertEquals(0, sight, "the test ground at +$dx,+$dz blocks sight: ${flags(deps, dx, dz)}")
+            }
+        }
+    }
+
+    private fun flags(deps: PlaythroughDeps, dx: Int, dz: Int): String {
+        val tile = SPOT.translate(dx, dz)
+        return "0x" + Integer.toHexString(deps.collision[tile.x, tile.z, tile.level])
+    }
+
+    private fun GameTestScope.advanceUntilHit(hits: List<Int>) {
+        var ticks = 0
+        while (hits.isEmpty() && ticks++ < MAX_TICKS) advance(ticks = 1)
+    }
+
+    private fun GameTestScope.ballsHeld(): Int {
+        val balls = obj(BALL)
+        return player.inv.indices.sumOf { slot -> player.inv[slot]?.takeIf { it.id == balls.id }?.count ?: 0 }
+    }
+
+    /** Runs [body] with the damages of the hits queued on [target] so far. */
+    private fun watching(target: Npc, body: (List<Int>) -> Unit) {
+        val log = HitLog(target)
+        val previous = CombatHooks.listener
+        CombatHooks.listener = log
+        try {
+            body(log.queued)
+        } finally {
+            CombatHooks.listener = previous
+        }
+    }
+
+    private class HitLog(private val target: Npc) : CombatListener {
+        val queued = ArrayList<Int>()
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            if (target === this.target) queued += hit.damage
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) = Unit
+
+        override fun attackDelay(player: Player, cycles: Int) = Unit
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) = Unit
+    }
+
+    private fun GameTestScope.obj(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
+
+    private companion object {
+        val SPOT = CoordGrid(6400, 6400)
+
+        /** The man's offset from the centre, east and north. */
+        const val MAN = 3
+        const val BALL = "mcannonball"
+        const val BALLS = 10
+        const val NPC_HP = 500
+
+        /** Four parts, two ticks each, and a margin. */
+        const val SET_UP_TICKS = 12
+
+        /** One full turn is 8 ticks (45 degrees a tick); the first north-east shot comes on tick 1. */
+        const val MAX_TICKS = 20
+        const val TWO_TURNS = 16
+        const val DWARF_CANNON_DONE = 11
+        val CANNON_PARTS = listOf("twpart1", "twpart2", "twpart3", "twpart4")
+
+        const val BLOCKS_SIGHT =
+            CollisionFlag.LOC or
+                CollisionFlag.LOC_PROJ_BLOCKER or
+                CollisionFlag.WALL_NORTH_PROJ_BLOCKER or
+                CollisionFlag.WALL_EAST_PROJ_BLOCKER or
+                CollisionFlag.WALL_SOUTH_PROJ_BLOCKER or
+                CollisionFlag.WALL_WEST_PROJ_BLOCKER or
+                CollisionFlag.WALL_NORTH_EAST_PROJ_BLOCKER or
+                CollisionFlag.WALL_NORTH_WEST_PROJ_BLOCKER or
+                CollisionFlag.WALL_SOUTH_EAST_PROJ_BLOCKER or
+                CollisionFlag.WALL_SOUTH_WEST_PROJ_BLOCKER or
+                CollisionFlag.BLOCK_PLAYERS
+
+        val SCRIPTS
+            get() = (CombatScripts.scripts + HeldOpScript::class + Multicannon::class).toTypedArray()
+    }
+}
