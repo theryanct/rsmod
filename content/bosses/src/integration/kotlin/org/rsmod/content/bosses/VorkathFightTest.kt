@@ -457,11 +457,8 @@ class VorkathFightTest {
             advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
             boss.hitpoints = boss.baseHitpointsLvl / 2
             player.placeAt(SPOT)
-            val trace = List(LEAVE_TICKS) {
-                settle(1)
-                "${boss.visType.internalName} ${boss.hitpoints}/${boss.baseHitpointsLvl} ${VorkathFight.phase(boss)}"
-            }
-            assertTrue(boss.visType.internalName == SLEEPING) { "still awake after the player left: $trace; ${state(boss)}" }
+            settle(LEAVE_TICKS)
+            assertTrue(boss.visType.internalName == SLEEPING) { "still awake after the player left; ${state(boss)}" }
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "asleep at ${boss.hitpoints}/${boss.baseHitpointsLvl} hp" }
         }
 

@@ -203,6 +203,9 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // Process-wide, so a test world would inherit the last one's fights: a reset then fails on
+        // an npc that is not in this world.
+        fights.clear()
         val sleeping = VorkathNpcs.sleeping
         val awake = VorkathNpcs.vorkath
         // The Wiki's only option on the sleeping dragon is Poke: bind the first named op.
