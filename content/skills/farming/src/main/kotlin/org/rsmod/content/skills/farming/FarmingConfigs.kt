@@ -197,13 +197,15 @@ internal object ScarecrowLocs : LocReferences() {
 /**
  * Disease cures (Wiki "Plant cure", "Secateurs", "Disease (Farming)"): the plant cure leaves its
  * vial (Wiki: "Plant cure vials are now smashed upon use if auto-smashing vials is enabled"); a
- * pruned maple or magic tree drops its leaves (Wiki "Maple tree (Farming)" / "Magic tree
- * (Farming)" drop tables: 1, Always, "Diseased").
+ * pruned maple or magic tree drops its own leaves (Wiki "Maple tree (Farming)" / "Magic tree
+ * (Farming)" drop tables: 1, Always, "Diseased"), any other tree or bush plain leaves (Wiki
+ * "Leaves": from "using any secateurs to cure any bush or tree of disease", 1, Always).
  */
 internal object DiseaseObjs : ObjReferences() {
     val plant_cure = find("plant_cure")
     val vial = find("vial_empty")
     val leaves: Map<String, ObjType> = mapOf("maple" to find("leaves_maple"), "magic" to find("leaves_magic"))
+    val plain_leaves = find("leaves")
 }
 
 /**

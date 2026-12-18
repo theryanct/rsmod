@@ -68,6 +68,26 @@ class FarmingCureTest {
             }
         }
 
+    /** Wiki: a cured crop "may become diseased again": the cured stage's own roll is made again. */
+    @Test
+    fun GameTestState.`a cured herb can catch disease again at the same stage`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = diseasedGuam(deps)
+                player.inv[5] = InvObj(obj("plant_cure"))
+                opNamed(herbs.patch, herbs.type, herbs.transmit, "Cure")
+                advanceUntil({ player.vars[herbs.transmit] == 5 }, timeoutTicks = 10) {
+                    "not cured: transmit=${player.vars[herbs.transmit]}"
+                }
+                FarmingClock.skewMinutes += 20
+                random.fill(0, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 128) { "stage 1 not rolled again: transmit=${player.vars[herbs.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
     @Test
     fun GameTestState.`cure without a plant cure is refused`() =
         runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
@@ -92,6 +112,23 @@ class FarmingCureTest {
                 expectMessage("You have successfully removed all the diseased leaves.")
                 assertTrue(player.vars[tree.transmit] == 25) { "not pruned: transmit=${player.vars[tree.transmit]}" }
                 assertTrue(player.inv.count(obj("leaves_maple")) == 1) { "no maple leaves" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** Wiki "Leaves" / "Apple tree": a pruned fruit tree drops 1 plain leaves, Always. */
+    @Test
+    fun GameTestState.`pruning a diseased apple tree gives leaves`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val tree = diseasedApple(deps)
+                random.next = 74
+                opNamed(tree.patch, tree.type, tree.transmit, "Prune")
+                expectMessage("You have successfully removed all the diseased leaves.")
+                assertTrue(player.vars[tree.transmit] == 9) { "not pruned: transmit=${player.vars[tree.transmit]}" }
+                val leaves = player.inv.count(obj("leaves"))
+                assertTrue(leaves == 1) { "$leaves leaves, not 1" }
             } finally {
                 FarmingClock.skewMinutes = 0
             }
@@ -145,6 +182,50 @@ class FarmingCureTest {
                 assertTrue(magicGain == 600) { "magic xp gain (tenths): $magicGain, not 600" }
                 val farmingGain = player.statMap.getFineXP(stats.farming) - farmingXp
                 assertTrue(farmingGain == 915) { "farming xp gain (tenths): $farmingGain, not 915" }
+                // Healthy now: the Wiki's refusal, and no more xp.
+                deps.locT.interact(player, herbs.patch, herbs.type, null, spell, -1)
+                expectMessage("It's growing just fine.")
+                assertTrue(player.statMap.getFineXP(stats.magic) - magicXp == 600) { "xp for a refused cast" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+    }
+
+    /** Wiki "Cure Plant" trivia: a dead plant is refused, with no xp, and stays dead. */
+    @Test
+    fun GameTestState.`cure plant is refused on a dead herb`() {
+        val spell = cacheTypes.components.values.first { it.internalName == "magic_spellbook:cure_plant" }
+        runInjectedGameTest(
+            Deps::class,
+            SpellTestModule::class,
+            Farming::class,
+            LocUOpScript::class,
+            ComboRuneScript::class,
+            CompactRuneScript::class,
+            FakeRuneScript::class,
+            StaffSubstituteScript::class,
+            RuneSubstituteScript::class,
+            UnlimitedRuneScript::class,
+        ) { deps ->
+            try {
+                val herbs = diseasedGuam(deps)
+                FarmingClock.skewMinutes += 400
+                FarmingHooks.refresh(player)
+                val dead = player.vars[herbs.transmit]
+                assertTrue(dead != 128) { "guam still diseased, not dead" }
+                player.setBaseLevel(stats.magic, 66)
+                player.setCurrentLevel(stats.magic, 66)
+                player.setFeature(Feature.InfiniteRunes, true)
+                VarPlayerIntMapSetter.set(player, varbits.spellbook, Spellbook.Lunars.varValue)
+                val magicXp = player.statMap.getFineXP(stats.magic)
+                deps.locT.interact(player, herbs.patch, herbs.type, null, spell, -1)
+                expectMessage(
+                    "It says 'Cure' not 'Resurrect'. Although death may arise from disease, it is not in " +
+                        "itself a disease and hence cannot be cured. So there."
+                )
+                assertTrue(player.vars[herbs.transmit] == dead) { "dead guam changed: transmit=${player.vars[herbs.transmit]}" }
+                assertTrue(player.statMap.getFineXP(stats.magic) == magicXp) { "xp for a refused cast" }
             } finally {
                 FarmingClock.skewMinutes = 0
             }
@@ -224,6 +305,28 @@ class FarmingCureTest {
         return Planted(patch, type, transmit)
     }
 
+    /** The Gnome Stronghold's apple tree, diseased on its stage-1 roll (0 < 18/128) at +320: transmit 21. */
+    private fun GameTestScope.diseasedApple(deps: Deps): Planted {
+        player.setFeature(Feature.NotedGathering, false)
+        player.stats[stats.farming] = 27
+        val transmit = varbit(deps, "farming_transmit_b")
+        val type = loc("farming_fruit_tree_patch_1")
+        val patch = placeMapLoc(FRUIT, type)
+        player.teleport(FRUIT.translateX(-1))
+        giveTools()
+        player.inv[0] = InvObj(obj("plantpot_apple_sapling"))
+        player.inv[4] = InvObj(obj("secateurs"))
+        FarmingHooks.refresh(player)
+        rake(patch, type, transmit)
+        player.useOnLoc(patch, 0)
+        advanceUntil({ player.vars[transmit] == 8 }, timeoutTicks = 10) { "apple not planted: transmit=${player.vars[transmit]}" }
+        FarmingClock.skewMinutes += 320
+        random.fill(0, 1)
+        FarmingHooks.refresh(player)
+        assertTrue(player.vars[transmit] == 21) { "apple not diseased: transmit=${player.vars[transmit]}" }
+        return Planted(patch, type, transmit)
+    }
+
     private fun GameTestScope.giveTools() {
         player.clearInv()
         player.inv[1] = InvObj(obj("rake"))
@@ -289,6 +392,8 @@ class FarmingCureTest {
         val HERB = CoordGrid(3058, 3311, 0)
         /** Cache map: farming_tree_patch_1, Taverley's tree patch. */
         val TREE = CoordGrid(2935, 3437, 0)
+        /** Cache map: farming_fruit_tree_patch_1, the Gnome Stronghold's fruit tree patch. */
+        val FRUIT = CoordGrid(2475, 3445, 0)
         /** Cache map: farming_compost_bin_1, Falador's compost bin. */
         val BIN = CoordGrid(3056, 3312, 0)
     }

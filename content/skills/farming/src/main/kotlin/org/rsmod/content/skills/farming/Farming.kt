@@ -889,8 +889,8 @@ constructor(
 
     /**
      * Wiki "Disease (Farming)": secateurs (or magic secateurs) prune a diseased tree, fruit tree,
-     * spirit tree or bush; 75% of attempts succeed, each with the Wiki message. A pruned maple or
-     * magic tree drops 1 leaves (the trees' drop tables). Unsourced: one attempt per click (the
+     * spirit tree or bush; 75% of attempts succeed, each with the Wiki message. A pruned plant
+     * drops 1 leaves: maple and magic trees their own, the rest plain ([DiseaseObjs]). Unsourced: one attempt per click (the
      * Wiki's attempt time, "randomized ... decreases with Farming level", has no numbers), no xp.
      */
     private fun ProtectedAccess.prune(patch: Patch) {
@@ -917,7 +917,8 @@ constructor(
             return
         }
         heal(patch, state, crop)
-        DiseaseObjs.leaves[crop.key]?.let { invAddGatheredOrDrop(objTypes, objRepo, it, 1) }
+        val leaves = DiseaseObjs.leaves[crop.key] ?: DiseaseObjs.plain_leaves
+        invAddGatheredOrDrop(objTypes, objRepo, leaves, 1)
         mes("You have successfully removed all the diseased leaves.")
     }
 
