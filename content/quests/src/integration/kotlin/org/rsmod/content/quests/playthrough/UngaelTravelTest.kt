@@ -20,6 +20,7 @@ import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SL
 import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
+import org.rsmod.content.skills.agility.GenericObstacles
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -154,6 +155,23 @@ class UngaelTravelTest {
             }
         )
 
+    /** A save from before the first trip was recorded (`ds2_frem` still 10 on Ungael) isn't stuck. */
+    @Test
+    fun GameTestState.`an older save still at 10 on ungael can leave and unlocks the trip next time`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                setVarbit("ds2", DragonSlayerII.KEYS)
+                setVarbit("ds2_frem", Ds2Ungael.TALKED)
+                standAt(BY_BOAT_UNGAEL, teleport = true)
+                locOp("ungael_boat", "Travel", near = BOAT_UNGAEL, radius = 1, from = BY_BOAT_UNGAEL)
+                expectNear(TORFINN_RELLEKKA, radius = 2)
+                expectVarbit("ds2_frem", Ds2Ungael.TALKED)
+                talk("torfinn_no_travel", at = TORFINN_RELLEKKA, options = listOf("I'm ready."))
+                expectNear(TORFINN_UNGAEL, radius = 2)
+                expectVarbit("ds2_frem", 20)
+            }
+        )
+
     /** Transcript:Torfinn before Dragon Slayer II: a greeting only, by The Fremennik Trials. */
     @Test
     fun GameTestState.`a player without the quest gets a greeting and no trip`() =
@@ -215,13 +233,15 @@ class UngaelTravelTest {
                 NpcHitScript::class,
                 NpcDeathScript::class,
                 TransportFallback::class,
+                // The ice chunks' Climb-over.
+                GenericObstacles::class,
             )
 
         /** `ds2_frem` once the mithril door is open (Quest Helper openedMithrilDoor): its last value. */
         const val FREM_AFTER_QUEST = 40
 
         val TORFINN_RELLEKKA = CoordGrid(2641, 3697, 0) // Wiki
-        val BY_TORFINN_RELLEKKA = CoordGrid(2641, 3696, 0)
+        val BY_TORFINN_RELLEKKA = CoordGrid(2640, 3697, 0)
         val TORFINN_UNGAEL = CoordGrid(2278, 4034, 0) // Wiki
         val BY_TORFINN_UNGAEL = CoordGrid(2278, 4035, 0)
 

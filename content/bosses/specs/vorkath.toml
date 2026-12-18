@@ -113,7 +113,7 @@ impact_delay = 1
 [arena]
 # Region 9023 (map square 35_63, x 2240-2303, z 4032-4095), the crater. Wiki LocLine pin
 # (2269,4062); Quest Helper puts the quest fight at (2273,4065) (Ds2Ungael.VORKATH_AT). The crater
-# is entered over the ice chunks (a transport row in loc_transports.tsv): no entry loc is bound here,
+# is entered over the ice chunks (the generic Climb-over, GenericObstacles): no entry loc is bound here,
 # so quest players cross it as before. He sleeps at the Wiki pin until poked; the Poke needs DS2 done.
 area = [[2240, 4032], [2303, 4095], 0]
 spawn = [2269, 4062, 0]

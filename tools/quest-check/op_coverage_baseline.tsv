@@ -1091,7 +1091,6 @@ loc	29872	op1	Inspect	14242	Ancient Doors
 loc	29900	op1	Escape	6489	Debris
 loc	29900	op2	Quick-escape	6489	Debris
 loc	2991	op1	Check	10550	Vine
-loc	29917	op1	Travel	10553	Fremennik Boat
 loc	2992	op1	Check	10550	Vine
 loc	2993	op1	Check	10550	Vine
 loc	2994	op1	Check	10550	Vine
@@ -1279,7 +1278,6 @@ loc	31843	op3	Nets	15008	<col=ffff00>Annette</col>
 loc	31846	op1	Read	14907	Notice board
 loc	31852	op1	Grapple	9777	Rocks
 loc	31952	op1	Chop	13876	Hespori
-loc	31989	op1	Travel	9023	Fremennik Boat
 loc	32144	op1	Read	6223	Mural
 loc	32145	op1	Inspect	11828	Wanted poster
 loc	32145	op1	Inspect	12084	Wanted poster
@@ -5154,12 +5152,6 @@ npc	7479	op1	Talk-to	5941	null
 npc	7482	op1	Talk-to	5687	Captain Sdiar
 npc	7483	op1	Talk-to	6966	Sandicrahb
 npc	7483	op3	Travel	6966	Sandicrahb
-npc	7504	op1	Talk-to	10553	Torfinn
-npc	7504	op3	Ungael	10553	Torfinn
-npc	7504	op4	Collect	10553	Torfinn
-npc	7505	op1	Talk-to	9023	Torfinn
-npc	7505	op3	Rellekka	9023	Torfinn
-npc	7505	op4	Collect	9023	Torfinn
 npc	7511	op1	Talk-to	10549	Shield master
 npc	7518	op1	Talk-to	10908	Jelly
 npc	7546	op3	Trade	12850	Bartender
