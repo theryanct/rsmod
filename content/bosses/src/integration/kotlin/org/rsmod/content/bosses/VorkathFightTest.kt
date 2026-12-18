@@ -456,10 +456,26 @@ class VorkathFightTest {
             poke(boss)
             advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
             boss.hitpoints = boss.baseHitpointsLvl / 2
+            val forms = ArrayList<String>()
+            boss.infoProtocol =
+                object : NpcInfoProtocol by ObservedNpcInfo {
+                    override fun setTransmog(type: Int) {
+                        forms += "to $type by ${Throwable().stackTrace.drop(1).take(8).map { it.className.substringAfterLast('.') + "." + it.methodName }}"
+                    }
+
+                    override fun resetTransmog(originalType: Int) {
+                        forms += "back to $originalType"
+                    }
+                }
+            val arenas = Class.forName("org.rsmod.content.bosses.toolkit.BossArenas")
+            val hooks = arenas.getDeclaredField("resetHooks").also { it.isAccessible = true }
+            fun hookCounts() = (hooks.get(null) as Map<*, *>).mapValues { (it.value as List<*>).size }
+            val specs = arenas.getDeclaredField("specs").also { it.isAccessible = true }
+            forms += "hooks ${hookCounts()}, ${(specs.get(null) as List<*>).size} arenas"
             player.placeAt(SPOT)
             val trace = List(LEAVE_TICKS) {
                 settle(1)
-                "${boss.visType.internalName} ${boss.hitpoints}/${boss.baseHitpointsLvl} ${VorkathFight.phase(boss)}"
+                "${boss.visType.internalName} ${boss.hitpoints}/${boss.baseHitpointsLvl} ${VorkathFight.phase(boss)} player=${player.coords} doing=${player.interaction?.javaClass?.simpleName} hooks=${hookCounts()["vorkath"]} forms=$forms"
             }
             assertTrue(boss.visType.internalName == SLEEPING) { "still awake after the player left: $trace; ${state(boss)}" }
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "asleep at ${boss.hitpoints}/${boss.baseHitpointsLvl} hp" }
