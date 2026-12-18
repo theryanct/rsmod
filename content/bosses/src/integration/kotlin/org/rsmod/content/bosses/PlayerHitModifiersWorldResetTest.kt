@@ -12,7 +12,7 @@ import org.rsmod.api.testing.GameTestState
  * PlayerHitModifiers' list is process-wide: a modifier registered in one game-test world must not
  * outlive it. The boss engine's modifier looks the hit's npc up in its own world's npc list, so a
  * leftover one (BarrowsFightTimingTest's Dharok at 10% hitpoints) scaled the hits of whatever npc
- * had the same slot in a later world (VorkathFightTest saw about 2.5 times the damage).
+ * had the same slot in a later world (another boss's fight test saw about 2.5 times the damage).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PlayerHitModifiersWorldResetTest {
