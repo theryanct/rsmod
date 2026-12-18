@@ -41,6 +41,12 @@ class RfdSirAmikPlaythroughTest {
                 setOtherQuestState(LEGENDS_QUEST, 1)
 
                 standAt(DINING, teleport = true)
+                // Wiki: 107 quest points as well as the quests.
+                setQuestPoints(106)
+                locOp("hundred_varze_base", "Inspect", near = STATUE, radius = 1)
+                expectMessage("You don't have the requirements to help Sir Amik Varze.")
+                expectState(0)
+                setQuestPoints(107)
                 locOp("hundred_varze_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
                 expectState(RfdAmik.AMIK_INSPECTED)
 

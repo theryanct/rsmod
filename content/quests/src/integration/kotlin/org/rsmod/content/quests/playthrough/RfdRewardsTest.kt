@@ -13,12 +13,18 @@ import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
+import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
+import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
+import org.rsmod.content.quests.recipefordisaster.dave.RfdDave
+import org.rsmod.content.quests.recipefordisaster.dave.RfdDave.Companion.RFD_DAVE
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf.Companion.RFD_DWARF
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.RFD_GOBLINS
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide.Companion.RFD_GUIDE
+import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre
+import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
 import org.rsmod.game.type.stat.StatType
@@ -71,6 +77,33 @@ class RfdRewardsTest {
     fun GameTestState.`the lumbridge guide pays when the player logs out on the last line`() = free(GUIDE, End.Logout)
 
     @Test
+    fun GameTestState.`sir amik pays 4,000 Cooking and Hitpoints`() = free(AMIK, End.Read)
+
+    @Test
+    fun GameTestState.`sir amik pays when the last line is closed`() = free(AMIK, End.Close)
+
+    @Test
+    fun GameTestState.`sir amik pays when the player logs out on the last line`() = free(AMIK, End.Logout)
+
+    @Test
+    fun GameTestState.`skrach pays 1,500 Woodcutting, Cooking, Crafting and Ranged`() = free(OGRE, End.Read)
+
+    @Test
+    fun GameTestState.`skrach pays when the last line is closed`() = free(OGRE, End.Close)
+
+    @Test
+    fun GameTestState.`skrach pays when the player logs out on the last line`() = free(OGRE, End.Logout)
+
+    @Test
+    fun GameTestState.`evil dave pays 7,000 Cooking`() = free(DAVE, End.Read)
+
+    @Test
+    fun GameTestState.`evil dave pays when the last line is closed`() = free(DAVE, End.Close)
+
+    @Test
+    fun GameTestState.`evil dave pays when the player logs out on the last line`() = free(DAVE, End.Logout)
+
+    @Test
     fun GameTestState.`pirate pete needs 31 cooking and a boost counts`() =
         runPlaythrough(
             playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class) {
@@ -96,6 +129,7 @@ class RfdRewardsTest {
         val side: CoordGrid,
         val xp: Int,
         val skills: List<StatType>,
+        val varbits: List<Pair<String, Int>> = emptyList(),
     )
 
     /** How the player leaves Aris's last line. */
@@ -110,6 +144,7 @@ class RfdRewardsTest {
             playthrough(member.quest, member.script, RecipeForDisaster::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 forceState(member.ready)
+                for ((varbit, value) in member.varbits) setVarbit(varbit, value)
                 give(member.food)
                 standAt(member.side, teleport = true)
                 var pointsBefore = 0
@@ -151,7 +186,9 @@ class RfdRewardsTest {
         )
 
     private companion object {
-        /** Every skill any of the four pays, so one paying another's reward fails too. */
+        val SPICES = listOf("red", "yellow", "brown", "orange")
+
+        /** Every skill any of them pays, so one paying another's reward fails too. */
         val WATCHED
             get() =
                 listOf(
@@ -162,6 +199,9 @@ class RfdRewardsTest {
                     stats.fishing,
                     stats.smithing,
                     stats.magic,
+                    stats.hitpoints,
+                    stats.woodcutting,
+                    stats.ranged,
                 )
 
         val DWARF
@@ -218,6 +258,50 @@ class RfdRewardsTest {
                     CoordGrid(1863, 5322, 0),
                     2500,
                     listOf(stats.cooking, stats.magic),
+                )
+
+        val AMIK
+            get() =
+                Member(
+                    RFD_AMIK,
+                    RfdAmik::class,
+                    RfdAmik.COOK_TOLD,
+                    "chickenquest_brulee_mixture_supreme",
+                    "hundred_varze_base",
+                    CoordGrid(1865, 5321, 0),
+                    CoordGrid(1863, 5322, 0),
+                    4000,
+                    listOf(stats.cooking, stats.hitpoints),
+                )
+
+        val OGRE
+            get() =
+                Member(
+                    RFD_OGRE,
+                    RfdOgre::class,
+                    RfdOgre.JUBBLY_COOKED,
+                    "100_jubbly_meat_cooked",
+                    "hundred_ogre_base",
+                    CoordGrid(1864, 5329, 0),
+                    CoordGrid(1863, 5322, 0),
+                    1500,
+                    listOf(stats.woodcutting, stats.cooking, stats.crafting, stats.ranged),
+                )
+
+        val DAVE
+            get() =
+                Member(
+                    RFD_DAVE,
+                    RfdDave::class,
+                    RfdDave.CONFIRMED,
+                    "hundred_dave_stew",
+                    "hundred_dave_base",
+                    CoordGrid(1865, 5323, 0),
+                    CoordGrid(1863, 5322, 0),
+                    7000,
+                    listOf(stats.cooking),
+                    varbits =
+                        SPICES.flatMap { listOf("hundred_dave_$it" to 1, "hundred_dave_${it}_target" to 1) },
                 )
     }
 }

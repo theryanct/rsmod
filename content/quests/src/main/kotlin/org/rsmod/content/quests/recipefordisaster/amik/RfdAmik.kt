@@ -24,10 +24,12 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -164,7 +166,8 @@ constructor(
     /* The dining room */
 
     private fun ProtectedAccess.meetsRequirements(): Boolean =
-        listOf(FAMILY_CREST, HEROES_QUEST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST).all { player.isQuestComplete(it) } &&
+        player.questPoints >= QUEST_POINTS &&
+            listOf(FAMILY_CREST, HEROES_QUEST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST).all { player.isQuestComplete(it) } &&
             player.questState(LEGENDS_QUEST) > 0
 
     private suspend fun ProtectedAccess.inspect() {
@@ -182,11 +185,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.free() {
-        if (state < COOK_TOLD || !has(AmikObjs.brulee_supreme)) return
+        if (state != COOK_TOLD || !has(AmikObjs.brulee_supreme)) return
         invDel(inv, AmikObjs.brulee_supreme, 1)
         setState(AMIK_FREED)
-        section(null, "Using the brulee supreme on Sir Amik Varze", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
-        completeQuest(RFD_AMIK)
+        commitOnClose({ completeQuest(RFD_AMIK) }) {
+            section(null, "Using the brulee supreme on Sir Amik Varze", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
+        }
     }
 
     /* The Cook and the Wise Old Man */
@@ -315,6 +319,7 @@ constructor(
         const val AMIK_INSPECTED = 5
         const val COOK_TOLD = 10
 
+        private const val QUEST_POINTS = 107
         private const val SKILL_XP = 4000.0
         private const val CHICKEN_KEY = "rfd_evil_chicken"
         private const val CHICKEN_TICKS = 1000

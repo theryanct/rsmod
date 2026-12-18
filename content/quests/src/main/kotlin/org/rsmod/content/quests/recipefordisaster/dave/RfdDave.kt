@@ -16,12 +16,12 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.other.pets.PetHooks
-import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -36,6 +36,7 @@ import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -116,11 +117,8 @@ constructor(
 
     /* The dining room */
 
-    /** Gertrude's Cat and Shadow of the Storm (looked up by name: SotS may not be built yet). */
-    private fun ProtectedAccess.meetsRequirements(): Boolean {
-        val sots = BuiltQuests.all.firstOrNull { it.name == "Shadow of the Storm" }
-        return player.isQuestComplete(GERTRUDES_CAT) && (sots == null || player.isQuestComplete(sots))
-    }
+    private fun ProtectedAccess.meetsRequirements(): Boolean =
+        player.isQuestComplete(GERTRUDES_CAT) && player.isQuestComplete(SHADOW_OF_THE_STORM)
 
     private suspend fun ProtectedAccess.inspect() {
         when {
@@ -150,12 +148,13 @@ constructor(
         clearStew()
         setState(DAVE_FREED)
         val left = councilLeft(player)
-        section(
-            null,
-            "Giving Dave the right stew",
-            rewrites = { it.replace("[X]", left.toString()).replace("member[s]", if (left == 1) "member" else "members") },
-        )
-        completeQuest(RFD_DAVE)
+        commitOnClose({ completeQuest(RFD_DAVE) }) {
+            section(
+                null,
+                "Giving Dave the right stew",
+                rewrites = { it.replace("[X]", left.toString()).replace("member[s]", if (left == 1) "member" else "members") },
+            )
+        }
     }
 
     /* Doris and Dave in Edgeville */

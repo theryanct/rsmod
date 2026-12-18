@@ -23,6 +23,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -152,8 +153,9 @@ constructor(
         }
         invDel(inv, OgreObjs.jubbly_cooked, 1)
         setState(FREED)
-        section(null, "Freeing Skrach Uglogwee", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
-        completeQuest(RFD_OGRE)
+        commitOnClose({ completeQuest(RFD_OGRE) }) {
+            section(null, "Freeing Skrach Uglogwee", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
+        }
     }
 
     /* Rantz */

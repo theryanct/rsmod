@@ -5,12 +5,12 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.pets.Pets
-import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.dave.RfdDave
 import org.rsmod.content.quests.recipefordisaster.dave.RfdDave.Companion.RFD_DAVE
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.map.CoordGrid
 
 /**
@@ -29,7 +29,7 @@ class RfdEvilDavePlaythroughTest {
             playthrough(RFD_DAVE, RfdDave::class, RecipeForDisaster::class, GertrudesCat::class, Pets::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 completeOtherQuest(GERTRUDES_CAT)
-                BuiltQuests.all.firstOrNull { it.name == "Shadow of the Storm" }?.let { completeOtherQuest(it) }
+                completeOtherQuest(SHADOW_OF_THE_STORM)
 
                 standAt(DINING, teleport = true)
                 locOp("hundred_dave_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
