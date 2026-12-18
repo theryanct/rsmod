@@ -1119,7 +1119,9 @@ constructor(
             } ?: return
         // The refresh can be up to REFRESH_TICKS stale: bring disease up to now first.
         for (patch in area.patches) player.advanceDisease(patch)
-        val planted = area.patches.filter { player.state(it).crop != null }
+        val ownKind = FarmingData.GARDENER_KINDS[npc.type.internalName]
+        val planted =
+            area.patches.filter { (ownKind == null || it.kind == ownKind) && player.state(it).crop != null }
         val patch = planted.getOrNull(which) ?: planted.firstOrNull()
         if (patch == null) {
             startDialogue(npc) { chatNpc(neutral, "You don't have anything planted that I can look after.") }

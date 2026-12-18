@@ -256,6 +256,67 @@ class FarmingDiseaseTest {
             }
         }
 
+    /**
+     * The Gnome Stronghold's tree and fruit tree patches share one area: with both planted, each
+     * gardener takes the fee for, and protects, only their own patch.
+     */
+    @Test
+    fun GameTestState.`the gnome stronghold gardeners each protect their own patch`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            player.stats[stats.farming] = 45
+            giveTools()
+            plantSapling(deps, GNOME_TREE, GNOME_TREE_STAND, "farming_tree_patch_5", "farming_transmit_a", "plantpot_maple_sapling")
+            plantSapling(deps, GNOME_FRUIT, GNOME_FRUIT_STAND, "farming_fruit_tree_patch_1", "farming_transmit_b", "plantpot_apple_sapling")
+            val tree = varp(deps, "farming_tree_gnome_state")
+            val fruit = varp(deps, "farming_fruit_gnome_stronghold_state")
+            val sweetcorn = obj("sweetcorn")
+            val basket = obj("basket_orange_5")
+            for (slot in 5..13) player.inv[slot] = InvObj(sweetcorn)
+            player.inv[14] = InvObj(basket)
+            fun isProtected(varp: UnpackedVarpType) = player.vars[varp] and (1 shl 16) != 0
+            // Bolongo (fruit tree): 9 sweetcorn for the apple, not the maple's basket.
+            payGardener("farming_gardener_fruit_1", GNOME_FRUIT_STAND)
+            advanceUntil({ player.inv.count(sweetcorn) == 0 }, timeoutTicks = 20) { "no sweetcorn taken" }
+            assertTrue(player.inv.count(basket) == 1) { "Bolongo took the maple's fee" }
+            assertTrue(isProtected(fruit)) { "apple not protected" }
+            assertTrue(!isProtected(tree)) { "Bolongo protected the maple" }
+            player.clearPendingAction()
+            // Prissy Scilla (tree): the maple's basket of oranges.
+            player.teleport(GNOME_TREE_STAND)
+            payGardener("farming_gardener_tree_gnome", GNOME_TREE_STAND)
+            advanceUntil({ player.inv.count(basket) == 0 }, timeoutTicks = 20) { "no basket taken" }
+            assertTrue(isProtected(tree)) { "maple not protected" }
+        }
+
+    private fun GameTestScope.plantSapling(
+        deps: Deps,
+        at: CoordGrid,
+        stand: CoordGrid,
+        loc: String,
+        transmitName: String,
+        sapling: String,
+    ) {
+        val transmit = varbit(deps, transmitName)
+        val type = loc(loc)
+        val patch = placeMapLoc(at, type)
+        player.teleport(stand)
+        player.inv[0] = InvObj(obj(sapling))
+        FarmingHooks.refresh(player)
+        rake(patch, type, transmit)
+        player.useOnLoc(patch, 0)
+        advanceUntil({ player.vars[transmit] > 3 }, timeoutTicks = 10) {
+            "$sapling not planted: transmit=${player.vars[transmit]}"
+        }
+    }
+
+    /** Op 3 "Pay" (cache) on a gardener held one tile from [stand]. */
+    private fun GameTestScope.payGardener(name: String, stand: CoordGrid) {
+        val at = stand.translateZ(-1)
+        allocZoneCollision(at)
+        val npc = spawnNpc(at, npcTypes.values.first { it.internalName == name }) { mode = NpcMode.None }
+        player.opNpc3(npc)
+    }
+
     /** Potatoes have no Wiki disease rate: disease stays off for them. */
     @Test
     fun GameTestState.`a crop with no wiki rate never catches disease`() =
@@ -424,6 +485,11 @@ class FarmingDiseaseTest {
         val TREE = CoordGrid(2935, 3437, 0)
         /** Next to the player's tile west of [TREE]. */
         val TREE_GARDENER = CoordGrid(2933, 3437, 0)
+        /** Cache map: farming_tree_patch_5 and farming_fruit_tree_patch_1, the Gnome Stronghold. */
+        val GNOME_TREE = CoordGrid(2435, 3414, 0)
+        val GNOME_TREE_STAND = CoordGrid(2434, 3414, 0)
+        val GNOME_FRUIT = CoordGrid(2475, 3445, 0)
+        val GNOME_FRUIT_STAND = CoordGrid(2474, 3445, 0)
         /** Cache map: farming_anima_patch_1 (3x3), the Farming Guild. */
         val ANIMA = CoordGrid(1231, 3722, 0)
         /** Cache map: farming_fruit_tree_patch_3, Brimhaven (as KaramjaDiaryMediumTest). */
