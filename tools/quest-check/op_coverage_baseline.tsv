@@ -831,95 +831,6 @@ loc	26749	op1	Use	13645	Viewing orb
 loc	26756	op1	Read	12342	Wilderness Statistics
 loc	26756	op2	Toggle K/D	12342	Wilderness Statistics
 loc	26760	op2	Peek	12605	Gate
-loc	26797	op1	Use	6457	Poll booth
-loc	26809	op1	Use	6461	Poll booth
-loc	26813	op1	Use	10039	Poll booth
-loc	26813	op1	Use	10044	Poll booth
-loc	26813	op1	Use	10284	Poll booth
-loc	26813	op1	Use	10553	Poll booth
-loc	26813	op1	Use	10806	Poll booth
-loc	26813	op1	Use	11088	Poll booth
-loc	26813	op1	Use	11103	Poll booth
-loc	26813	op1	Use	11310	Poll booth
-loc	26813	op1	Use	11569	Poll booth
-loc	26813	op1	Use	11616	Poll booth
-loc	26813	op1	Use	12183	Poll booth
-loc	26813	op1	Use	12338	Poll booth
-loc	26813	op1	Use	12344	Poll booth
-loc	26813	op1	Use	12590	Poll booth
-loc	26813	op1	Use	12597	Poll booth
-loc	26813	op1	Use	13613	Poll booth
-loc	26813	op1	Use	14638	Poll booth
-loc	26813	op1	Use	15436	Poll booth
-loc	26813	op1	Use	4919	Poll booth
-loc	26813	op1	Use	5420	Poll booth
-loc	26813	op1	Use	6191	Poll booth
-loc	26813	op1	Use	6968	Poll booth
-loc	26813	op1	Use	6997	Poll booth
-loc	26813	op1	Use	7070	Poll booth
-loc	26813	op1	Use	7227	Poll booth
-loc	26813	op1	Use	7475	Poll booth
-loc	26813	op1	Use	8028	Poll booth
-loc	26813	op1	Use	8253	Poll booth
-loc	26813	op1	Use	8748	Poll booth
-loc	26813	op1	Use	9265	Poll booth
-loc	26813	op1	Use	9273	Poll booth
-loc	26814	op1	Use	10292	Poll booth
-loc	26814	op1	Use	11057	Poll booth
-loc	26814	op1	Use	12082	Poll booth
-loc	26814	op1	Use	12109	Poll booth
-loc	26814	op1	Use	13358	Poll booth
-loc	26814	op1	Use	5421	Poll booth
-loc	26814	op1	Use	5684	Poll booth
-loc	26814	op1	Use	5944	Poll booth
-loc	26814	op1	Use	5946	Poll booth
-loc	26814	op1	Use	9776	Poll booth
-loc	26815	op1	Use	10033	Poll booth
-loc	26815	op1	Use	10288	Poll booth
-loc	26815	op1	Use	10293	Poll booth
-loc	26815	op1	Use	10547	Poll booth
-loc	26815	op1	Use	11061	Poll booth
-loc	26815	op1	Use	11316	Poll booth
-loc	26815	op1	Use	11571	Poll booth
-loc	26815	op1	Use	11826	Poll booth
-loc	26815	op1	Use	12336	Poll booth
-loc	26815	op1	Use	12598	Poll booth
-loc	26815	op1	Use	12853	Poll booth
-loc	26815	op1	Use	13150	Poll booth
-loc	26815	op1	Use	13404	Poll booth
-loc	26815	op1	Use	15437	Poll booth
-loc	26815	op1	Use	15692	Poll booth
-loc	26815	op1	Use	4922	Poll booth
-loc	26815	op1	Use	5448	Poll booth
-loc	26815	op1	Use	5941	Poll booth
-loc	26815	op1	Use	6198	Poll booth
-loc	26815	op1	Use	6751	Poll booth
-loc	26815	op1	Use	8022	Poll booth
-loc	26815	op1	Use	9275	Poll booth
-loc	26815	op1	Use	9781	Poll booth
-loc	26815	op1	Use	9782	Poll booth
-loc	26816	op1	Use	13875	Poll booth
-loc	26816	op1	Use	13878	Poll booth
-loc	26816	op1	Use	4912	Poll booth
-loc	26816	op1	Use	9541	Poll booth
-loc	26817	op1	Use	13874	Poll booth
-loc	26817	op1	Use	14646	Poll booth
-loc	26818	op1	Use	10057	Poll booth
-loc	26818	op1	Use	10300	Poll booth
-loc	26818	op1	Use	10537	Poll booth
-loc	26818	op1	Use	10835	Poll booth
-loc	26818	op1	Use	11423	Poll booth
-loc	26818	op1	Use	13104	Poll booth
-loc	26818	op1	Use	13105	Poll booth
-loc	26818	op1	Use	13363	Poll booth
-loc	26818	op1	Use	5938	Poll booth
-loc	26818	op1	Use	6448	Poll booth
-loc	26818	op1	Use	6960	Poll booth
-loc	26819	op1	Use	13631	Poll booth
-loc	26819	op1	Use	6458	Poll booth
-loc	26819	op1	Use	9531	Poll booth
-loc	26820	op1	Use	10064	Poll booth
-loc	26820	op1	Use	9808	Poll booth
 loc	26832	op1	View	7257	Nature house
 loc	26868	op1	Read	7257	Pet list
 loc	2687	op2	Search	13203	Gate
@@ -1369,7 +1280,6 @@ loc	31846	op1	Read	14907	Notice board
 loc	31852	op1	Grapple	9777	Rocks
 loc	31952	op1	Chop	13876	Hespori
 loc	31989	op1	Travel	9023	Fremennik Boat
-loc	32138	op1	Use	5179	Poll booth
 loc	32144	op1	Read	6223	Mural
 loc	32145	op1	Inspect	11828	Wanted poster
 loc	32145	op1	Inspect	12084	Wanted poster
@@ -1404,7 +1314,6 @@ loc	3263	op1	Cross	14390	Swamp
 loc	3263	op1	Cross	14645	Swamp
 loc	3263	op1	Cross	14652	Swamp
 loc	3263	op1	Cross	9879	Swamp
-loc	32649	op1	Use	14386	Poll booth
 loc	3265	op1	Climb	9878	Pile of rocks
 loc	32650	op1	Climb-up	14386	Rubble
 loc	32651	op1	Inspect	14387	Broken Fountain
@@ -1835,7 +1744,6 @@ loc	37998	op1	Turn	14388	Valve
 loc	38016	op1	Enter	13977	Cave
 loc	38044	op1	Enter	14484	Portal
 loc	38092	op1	Search	14642	Mud mound
-loc	38101	op1	Use	14388	Poll booth
 loc	3831	op2	Slayer	7492	Kings' ladder
 loc	3831	op3	Private	7492	Kings' ladder
 loc	3831	op4	Peek	7492	Kings' ladder
@@ -3423,16 +3331,6 @@ loc	8554	op1	Cure	10548	Diseased potatoes
 loc	8555	op1	Cure	10548	Diseased potatoes
 loc	8556	op1	Cure	14391	Diseased potatoes
 loc	8557	op1	Cure	14391	Diseased potatoes
-loc	8720	op1	Use	10545	Poll booth
-loc	8720	op1	Use	10804	Poll booth
-loc	8720	op1	Use	11573	Poll booth
-loc	8720	op1	Use	11828	Poll booth
-loc	8720	op1	Use	12084	Poll booth
-loc	8720	op1	Use	12342	Poll booth
-loc	8720	op1	Use	12850	Poll booth
-loc	8720	op1	Use	14907	Poll booth
-loc	8720	op1	Use	5781	Poll booth
-loc	8720	op1	Use	9772	Poll booth
 loc	8738	op1	Open	10035	Ardougne Wall Door
 loc	8739	op1	Open	10035	Ardougne Wall Door
 loc	8742	op1	Pass	11103	Tree
