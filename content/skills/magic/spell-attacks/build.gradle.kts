@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
 }
 
 dependencies {
@@ -9,4 +10,18 @@ dependencies {
     implementation(projects.api.player)
     implementation(projects.engine.events)
     implementation(projects.engine.game)
+    // CrumbleUndeadTest casts through the real OpNpcTHandler and PvN combat; the combat scripts
+    // and modules are internal to their projects, so they are loaded by name (server:shared puts
+    // every api/content plugin on the classpath, as the quests integration suite relies on).
+    integrationImplementation(libs.rsprot.api)
+    integrationImplementation(libs.guice)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.api.spells)
+    integrationImplementation(projects.api.spellsRunes)
+    integrationImplementation(projects.engine.events)
+    integrationImplementation(projects.engine.game)
+    integrationImplementation(projects.engine.plugin)
+    integrationImplementation(projects.server.shared)
 }

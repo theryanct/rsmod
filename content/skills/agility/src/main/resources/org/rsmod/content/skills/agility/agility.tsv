@@ -243,8 +243,14 @@ shortcut	great_conch_cliff_shortcut_east_2_bottom,great_conch_cliff_shortcut_eas
 shortcut	watchshortcut	5	25	human_reachforladder	3	2561,3108,0	2561,3109,0
 shortcut	tavelryshortcut	66	25	human_reachforladder	3	2943,3439,0	2946,3439,0
 # Diary-named shortcuts are normal shortcuts at their Wiki level (diaries are never a gate).
-# Troll Stronghold rocks (Wiki: 73, My Arm's Big Adventure): rocks at 2839 and 2843,3693.
-shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2838,3693,0	2844,3693,0	varbit:myarm>=320:My Arm's Big Adventure
+# Troll Stronghold rocks (Wiki "Rocks (Troll Stronghold)": 73 Agility, 0 xp, loc 16464 "Climb"; rocks at 2839 and
+# 2843,3693, shape 10 angle 0 in the cache map; sides from Shortest Path agility_shortcuts.tsv 2838,3693 <-> 2844,3693).
+# Gate: the Wiki page needs MABA only "up to receiving Burntmeat's reward of burnt meat" (Mod Ash, 13 Jan 2022: "when
+# Burntmeat's given you his reward ... the short-cut would actually work"), so myarm >= 310 (MyArmsBigAdventure.REWARDED),
+# not 320 (COMPLETE). The Fremennik Hard Diary requirement was removed 8 May 2024 (Wiki changes). Anim authored: human_reachforladder
+# and its 5 ticks are carried over from batch 86 with no source (the Wiki gives none; the other climb-rocks rows, e.g.
+# trollheim_wildy_climb_rocks, use the same anim, also unsourced).
+shortcut	diary_troll_climbingrocks	73	0	human_reachforladder	5	2838,3693,0	2844,3693,0	varbit:myarm>=310:My Arm's Big Adventure
 # Tree Gnome Stronghold rocks (Wiki "Rocks (Tree Gnome Stronghold)": 37, 0 xp, The Grand Tree; ids 16534/16535).
 # Cache map: rock_top 2487,3515 inside the Stronghold's north-east corner, rock_bottom 2489,3520 north of it (the
 # rockfalloff locs between); climbs land on the other rock's tile (confirm). The Grand Tree done = varp 160 (GnomeGliders).
@@ -261,6 +267,13 @@ shortcut	lumbridge_sc_stepstone	31	3	human_steppingstonejump	3	3149,3363,0	3154,
 shortcut	sophanem_agility_stone_river	79	5	human_steppingstonejump	4	3263,2817,0	3271,2817,0
 # Gu'Tanoth crumbling wall (Wiki 71, Watchtower): wall on the west edge of 2546,3031, rocks at 2548,3031.
 shortcut	gutanoth_wall_shortcut,gutanoth_rock_shortcut	71	0	human_reachforladder	4	2545,3031,0	2549,3031,0	varp:itwatchtower>=13:Watchtower
+# Al Kharid Palace southern window (Wiki "Big window" / "Broken wall (Al Kharid)": 70 Agility, 0 xp, Prince Ali Rescue;
+# Prince Ali Rescue rewards: "Use of the window shortcut at the rear of Al Kharid Palace"). Broken wall 33344 "Climb"
+# from outside, big window 33348 "Enter" from inside; sides from Shortest Path agility_shortcuts.tsv (3295,3157 <->
+# 3295,3159). Done = varp princequest 110 (PrinceAliRescue.COMPLETE). Only the eastern window is the shortcut: the
+# western one (3290,3158) is Agility.OTHER_COPIES. Anim authored (reused human_jump_hurdle from
+# fai_falador_castle_crumble_mid, the Falador crumbling wall: same 2-tile hop over a wall tile); its 2 ticks likewise.
+shortcut	kharid_poshwall_topless,kharid_bigwindow	70	0	human_jump_hurdle	2	3295,3157,0	3295,3159,0	varp:princequest>=110:Prince Ali Rescue
 # Corsair Cove Resource Area rocks (Wiki 30, 2 xp, Dragon Slayer I): bottom 2488,2898, top 2486,2898.
 shortcut	ds2_corsair_shortcut_bottom,ds2_corsair_shortcut_top	30	2	human_reachforladder	3	2489,2898,0	2485,2898,0	varp:dragonquest>=10:Dragon Slayer I
 # Crabclaw Caves (The Depths of Despair; Wiki 18, 0 xp): the stepping stones (1704 and 1706,9800, over water

@@ -289,7 +289,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.returnKitten(npc: Npc) {
-        if (state != FED) return
+        if (state != FED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         invDel(inv, GcObjs.kitten)
         // Advance with the item gone, before the chat (closing it lost the item and the step).
         setState(RETURNED)

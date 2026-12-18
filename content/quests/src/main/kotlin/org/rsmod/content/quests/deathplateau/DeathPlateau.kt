@@ -352,7 +352,10 @@ constructor(
     private fun ProtectedAccess.allBallsPlaced(): Boolean = DpObjs.balls.indices.all { hasFlag(it) }
 
     private suspend fun ProtectedAccess.placeBall(index: Int, stone: CoordGrid) {
-        if (state !in HAROLD until EQUIPMENT || hasFlag(index)) return
+        if (state !in HAROLD until EQUIPMENT || hasFlag(index)) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         val spot = BALL_SPOTS[index]
         if (stone != spot) {
             mes("That doesn't seem to be the right place for this ball.")
