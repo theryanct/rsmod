@@ -11,7 +11,6 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
-import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -29,7 +28,6 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.spells.MagicSpellModule
-import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.bosses.vorkath.VorkathFight
@@ -103,20 +101,6 @@ class VorkathFightTest {
             boss.queueHit(player, 1, HitType.Melee, HIT)
             settle(3)
             assertTrue(boss.hitpoints == after - HIT) { "no damage after the spawn died ($after -> ${boss.hitpoints})" }
-        }
-
-    @Test
-    fun GameTestState.`the crumble undead spell kills the zombified spawn with one hit`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = wake(deps)
-            VorkathFight.arm(boss, acid = false)
-            waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
-            val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
-            assertTrue(spawn.hitpoints > 1) { "the spawn has ${spawn.hitpoints} hp" }
-            eventBus.publish(SpellHitEvent(player, spawn, objs.spell_crumble_undead))
-            spawn.queueHit(player, 1, HitType.Magic, 1)
-            // Dead within a few ticks: the spawn needs ~10 to walk to him, so the phase ending is not proof.
-            waitFor({ spawn.hitpoints <= 0 || VorkathFight.spawn(boss) == null }, CRUMBLE_TICKS) { "one Crumble hit left the spawn alive (${spawn.hitpoints} hp); ${state(boss)}" }
         }
 
     @Test
@@ -344,7 +328,6 @@ class VorkathFightTest {
         const val BIG_HIT = 100
         const val POOL_FAR = 4
         const val POOL_AREA = 8
-        const val CRUMBLE_TICKS = 4
         const val BOMB_MIN = 80
         const val BOMB_MAX = 120
         const val BOMB_HP = 250

@@ -26,6 +26,15 @@ dependencies {
     integrationImplementation(projects.content.interfaces.collectionLog)
     integrationImplementation(projects.engine.routefinder)
     integrationImplementation(projects.api.registry)
+    // VorkathCrumbleCastTest casts through the real OpNpcTHandler and PvN combat, whose scripts and
+    // modules are internal to their projects and loaded by name (like spell-attacks' CrumbleUndeadTest).
+    integrationImplementation(libs.rsprot.api)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.api.spellsRunes)
+    integrationImplementation(projects.engine.events)
+    integrationImplementation(projects.engine.game)
+    integrationImplementation(projects.engine.plugin)
+    integrationImplementation(projects.server.shared)
 }
 
 // The boss specs live beside the module (content/bosses/specs) and ship as resources.
