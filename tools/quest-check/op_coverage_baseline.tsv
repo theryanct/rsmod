@@ -842,12 +842,6 @@ loc	27057	op1	Talk-to	12106	<col=ffff00>The Overseer</col>
 loc	27058	op1	Take	12106	<col=ff9040>Overseer's book</col>
 loc	27060	op1	Chop down	11319	Evergreen tree
 loc	27062	op1	Mine	11319	Rockslide
-loc	27068	op5	Build	7790	Door hotspot
-loc	27068	op5	Build	7791	Door hotspot
-loc	27069	op5	Build	7790	Door hotspot
-loc	27069	op5	Build	7791	Door hotspot
-loc	27070	op5	Build	7790	Window space
-loc	27071	op5	Build	7790	Floor space
 loc	27094	op1	Use	12342	Clan Cup portal
 loc	27111	op1	Cure	6967	Diseased marigold
 loc	27111	op1	Remove	6967	Scarecrow
@@ -1610,18 +1604,8 @@ loc	37390	op3	Visit-Last	12894	House Advertisement
 loc	3742	op1	Read	11320	Danger sign
 loc	37432	op1	Travel	10297	Fremennik Boat
 loc	37434	op1	Read	12342	Streak info
-loc	37436	op5	Build	8046	Door hotspot
-loc	37436	op5	Build	8047	Door hotspot
-loc	37437	op5	Build	8046	Door hotspot
-loc	37437	op5	Build	8047	Door hotspot
-loc	37438	op5	Build	8046	Window space
 loc	37548	op1	Take manta ray	13631	Bounty supply crate
 loc	37548	op3	Take anglerfish	13631	Bounty supply crate
-loc	37617	op5	Build	7790	Door hotspot
-loc	37617	op5	Build	7791	Door hotspot
-loc	37618	op5	Build	7790	Door hotspot
-loc	37618	op5	Build	7791	Door hotspot
-loc	37619	op5	Build	7790	Window space
 loc	37989	op1	Chop	14388	Blisterwood tree
 loc	37997	op1	Turn	14388	Valve
 loc	37998	op1	Turn	14388	Valve
@@ -1698,11 +1682,6 @@ loc	40766	op1	Repair	7771	Broken Potter's Wheel
 loc	40766	op1	Repair	8491	Broken Potter's Wheel
 loc	40767	op1	Repair	7774	Broken Spinning Wheel
 loc	40767	op1	Repair	8494	Broken Spinning Wheel
-loc	40768	op5	Build	8046	Door hotspot
-loc	40768	op5	Build	8047	Door hotspot
-loc	40769	op5	Build	8046	Door hotspot
-loc	40769	op5	Build	8047	Door hotspot
-loc	40770	op5	Build	8046	Window space
 loc	40892	op1	Take	7777	<col=ff9040>Sled</col>
 loc	40893	op1	Enter	7777	Slope
 loc	40894	op1	Jump	7777	Slope end
@@ -1712,50 +1691,6 @@ loc	40966	op2	Take-5	12076	Buckets
 loc	40966	op3	Take-10	12076	Buckets
 loc	40966	op4	Take-X	12076	Buckets
 loc	41013	op1	Read	10063	Scoreboard
-loc	41024	op5	Build	7535	Pedestal space
-loc	41024	op5	Build	7791	Pedestal space
-loc	41024	op5	Build	8047	Pedestal space
-loc	41024	op5	Build	8303	Pedestal space
-loc	41025	op5	Build	7535	Pedestal space
-loc	41025	op5	Build	7791	Pedestal space
-loc	41025	op5	Build	8047	Pedestal space
-loc	41025	op5	Build	8303	Pedestal space
-loc	41026	op5	Build	7535	Pedestal space
-loc	41026	op5	Build	7791	Pedestal space
-loc	41026	op5	Build	8047	Pedestal space
-loc	41026	op5	Build	8303	Pedestal space
-loc	41027	op5	Build	7535	Trophy case space
-loc	41027	op5	Build	7791	Trophy case space
-loc	41027	op5	Build	8047	Trophy case space
-loc	41027	op5	Build	8303	Trophy case space
-loc	41028	op5	Build	7535	Banner stand space
-loc	41028	op5	Build	7791	Banner stand space
-loc	41028	op5	Build	8047	Banner stand space
-loc	41028	op5	Build	8303	Banner stand space
-loc	41029	op5	Build	7535	Outfit stand space
-loc	41029	op5	Build	7791	Outfit stand space
-loc	41029	op5	Build	8047	Outfit stand space
-loc	41029	op5	Build	8303	Outfit stand space
-loc	41030	op5	Build	7535	Statue space
-loc	41030	op5	Build	7791	Statue space
-loc	41030	op5	Build	8047	Statue space
-loc	41030	op5	Build	8303	Statue space
-loc	41031	op5	Build	7535	Rug space
-loc	41031	op5	Build	7791	Rug space
-loc	41031	op5	Build	8047	Rug space
-loc	41031	op5	Build	8303	Rug space
-loc	41032	op5	Build	7535	Rug space
-loc	41032	op5	Build	7791	Rug space
-loc	41032	op5	Build	8047	Rug space
-loc	41032	op5	Build	8303	Rug space
-loc	41033	op5	Build	7535	Rug space
-loc	41033	op5	Build	7791	Rug space
-loc	41033	op5	Build	8047	Rug space
-loc	41033	op5	Build	8303	Rug space
-loc	41034	op5	Build	7535	Accomplishment scroll space
-loc	41034	op5	Build	7791	Accomplishment scroll space
-loc	41034	op5	Build	8047	Accomplishment scroll space
-loc	41034	op5	Build	8303	Accomplishment scroll space
 loc	41199	op1	Pass	8028	Barrier
 loc	41199	op1	Pass	8748	Barrier
 loc	41200	op1	Pass	8028	Barrier
@@ -2360,16 +2295,6 @@ loc	55986	op3	Quick-start	11925	Tunnel
 loc	55990	op1	Reinvigorate	6714	Book of Eternal Flame
 loc	55992	op1	Reinvigorate	12588	Book of Storms
 loc	56004	op1	Read	11925	Scoreboard
-loc	56141	op5	Build	8046	Window space
-loc	56142	op5	Build	8046	Window space
-loc	56143	op5	Build	8046	Door hotspot
-loc	56143	op5	Build	8047	Door hotspot
-loc	56144	op5	Build	8046	Door hotspot
-loc	56144	op5	Build	8047	Door hotspot
-loc	56145	op5	Build	8046	Door hotspot
-loc	56145	op5	Build	8047	Door hotspot
-loc	56146	op5	Build	8046	Door hotspot
-loc	56146	op5	Build	8047	Door hotspot
 loc	56222	op1	Take-from	11358	Table
 loc	56222	op1	Take-from	9520	Table
 loc	56222	op2	Take-5	11358	Table
@@ -2940,7 +2865,6 @@ loc	60515	op1	Picklock	6187	Tarnished chest
 loc	60517	op1	Picklock	8758	Reinforced chest
 loc	60518	op1	Picklock	7743	Reinforced chest
 loc	60566	op1	Pet	8234	<col=ffff00>Cat</col>
-loc	60660	op5	Build	8302	Window space
 loc	60766	op1	Read	12851	Scoreboard
 loc	60766	op2	Read (Demonic)	12851	Scoreboard
 loc	60788	op1	Milk	12851	Dairy cow
