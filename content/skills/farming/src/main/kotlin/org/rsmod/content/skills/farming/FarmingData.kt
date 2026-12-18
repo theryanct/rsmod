@@ -29,13 +29,23 @@ internal object FarmingData {
         SpiritTree("spirit tree patch", 0),
         /** Wiki "Celastrus tree": bark harvested with an axe, no regrowth; then chop and clear. */
         Celastrus("celastrus patch", 0),
+        /**
+         * Wiki "Redwood tree (Farming)": health check, then four sides cut for logs (no stump); a
+         * grown tree is too large to clear, Alexandra removes it for 2,000 coins.
+         */
+        Redwood("redwood tree patch", 0),
+        /** Wiki "Anima seed": kronos, iasor or attas; no crop, 8 x 640 min, then it dies. */
+        Anima("anima patch", 0),
     }
 
     /** Trees chopped for logs (health check, stump that regrows). */
     val woodKinds = setOf(Kind.Tree, Kind.Hardwood, Kind.SpiritTree)
 
     /** Kinds planted from a sapling with a spade. */
-    val saplingKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus)
+    val saplingKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus, Kind.Redwood)
+
+    /** Kinds whose "produce" is not a crop the tool leprechaun notes (logs, or none at all). */
+    val unnotedKinds = woodKinds + Kind.Redwood + Kind.Anima
 
     /** PR3 kinds: health check when grown, then fruit/berries that regrow. */
     val fruitKinds = setOf(Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Celastrus)
@@ -396,7 +406,71 @@ internal object FarmingData {
                     payment = "poisonivy_berries",
                     paymentCount = 8,
                 ),
+            ) +
+            // The Farming Guild's redwood and anima patches (2026-12-13), appended after calquat:
+            // the saved crop id is the list index, and these four fill the 6-bit crop field
+            // (ids 1-63): the next crop needs a wider state layout.
+            listOf(
+                // Wiki "Redwood tree (Farming)" Farming info: level 90, 230 planting xp, 22,450
+                // check-health, 10 x 640 min, 6 dragonfruit to protect; Woodcutting 90 for redwood
+                // logs (380 xp: the woodcutting module's redwood tree params). Stage values: the
+                // farming_redwood_tree_patch_0_* multilocs (farming_transmit_i): 8 seedling, 9-17
+                // growing, 37 grown (Check-health), 18 checked (all four sides standing), 40 + mask
+                // with sides cut out ([REDWOOD_SIDE_LOCS] order).
+                Crop(
+                    key = "redwood",
+                    kind = Kind.Redwood,
+                    seed = "plantpot_redwood_tree_sapling",
+                    seedsPer = 1,
+                    produce = "redwood_logs",
+                    level = 90,
+                    plantXp = 230.0,
+                    harvestXp = 0.0,
+                    cycles = 10,
+                    minutesPerCycle = 640,
+                    seedValue = 8,
+                    save1 = 0.0,
+                    save99 = 0.0,
+                    checkXp = 22_450.0,
+                    woodLevel = 90,
+                    logs = "redwood_logs",
+                    woodXp = 380.0,
+                    grownOverride = REDWOOD_GROWN,
+                    checkOverride = REDWOOD_CHECKED,
+                    payment = "dragonfruit",
+                    paymentCount = 6,
+                ),
+                // Wiki "Attas plant" / "Iasor plant" / "Kronos plant" Farming info: level 76, 100
+                // planting xp, 8 x 640 min, no payment, no crop. Stage values: the
+                // farming_anima_patch_1 multiloc (farming_transmit_m): seedling, 3 growing, 3 fully
+                // grown, withering (the cache's `_fullygrown_diseased` child), dead = seed + 8.
+                anima("attas", seedValue = 8),
+                anima("iasor", seedValue = 17),
+                anima("kronos", seedValue = 26),
             )
+
+    init {
+        // The state varp stores crop index + 1 in 6 bits ([Farming] State.pack).
+        check(crops.size <= 63) { "Farming: ${crops.size} crops overflow the 6-bit saved crop id" }
+    }
+
+    /** An anima plant: the seed is its own "produce" (it gives none; never noted or harvested). */
+    private fun anima(key: String, seedValue: Int) =
+        Crop(
+            key = key,
+            kind = Kind.Anima,
+            seed = "${key}_seed",
+            seedsPer = 1,
+            produce = "${key}_seed",
+            level = 76,
+            plantXp = 100.0,
+            harvestXp = 0.0,
+            cycles = 8,
+            minutesPerCycle = 640,
+            seedValue = seedValue,
+            save1 = 0.0,
+            save99 = 0.0,
+        )
 
     /** farming_pr3.tsv: fruit trees and bushes (tools/skills/farming_pr3.py). */
     private object Pr3 {
@@ -451,15 +525,23 @@ internal object FarmingData {
         val patches: List<List<String>> = rows.filter { it[0] == "patch" }
     }
 
-    /** A farming patch: its base loc, the transmit varbit that drives its visuals, its varps. */
+    /**
+     * A farming patch: its base loc, the transmit varbit that drives its visuals, its varps.
+     * [extraLocs]: further base locs of one big patch on the same transmit varbit (the redwood's
+     * nine ground and ten upper locs).
+     */
     class Patch(
         val key: String,
         val kind: Kind,
         val loc: String,
         val transmit: String,
+        val extraLocs: List<String> = emptyList(),
     ) {
         val stateVarp = "farming_${key}_state"
         val timeVarp = "farming_${key}_time"
+
+        val locs: List<String>
+            get() = listOf(loc) + extraLocs
     }
 
     /** A compost bin: its base loc, transmit varbit and varps (state + closed minute). */
@@ -468,11 +550,13 @@ internal object FarmingData {
         val timeVarp = "farming_${key}_time"
     }
 
+    /** [levels]: map levels whose players see it (default: the centre's level only). */
     class Area(
         val key: String,
         val centre: CoordGrid,
         val patches: List<Patch>,
         val bin: Bin? = null,
+        val levels: IntRange = centre.level..centre.level,
     )
 
     private fun area(
@@ -511,12 +595,47 @@ internal object FarmingData {
             Bin("${key}_bin", "farming_compost_bin_$bin", "farming_transmit_e"),
         )
 
-    private fun single(key: String, centre: CoordGrid, kind: Kind, loc: String, transmit: String = "farming_transmit_a") =
-        Area(key, centre, listOf(Patch(key, kind, loc, transmit)))
+    private fun single(
+        key: String,
+        centre: CoordGrid,
+        kind: Kind,
+        loc: String,
+        transmit: String = "farming_transmit_a",
+        extraLocs: List<String> = emptyList(),
+        levels: IntRange = centre.level..centre.level,
+    ) = Area(key, centre, listOf(Patch(key, kind, loc, transmit, extraLocs)), levels = levels)
 
     /** Celastrus bark stages count down: 3 bark at 14, 2 at 15, 1 at [CELASTRUS_ONE_BARK]. */
     const val CELASTRUS_ONE_BARK = 16
     const val CELASTRUS_EMPTY = 17
+
+    /** Redwood stage values (farming_transmit_i): grown waiting for its check, checked and whole. */
+    const val REDWOOD_GROWN = 37
+    const val REDWOOD_CHECKED = 18
+
+    /** A checked redwood with sides cut out shows `40 + mask` (mask bit = index here; 41-55). */
+    const val REDWOOD_SIDES_BASE = 40
+
+    /**
+     * The redwood's four choppable sides (Wiki: "four spaces for chopping"), in mask-bit order: the
+     * cache multilocs show each side's `_empty` child at the values whose `value - 40` has that bit.
+     */
+    val REDWOOD_SIDE_LOCS =
+        listOf(
+            "farming_redwood_tree_patch_1_2",
+            "farming_redwood_tree_patch_1_4",
+            "farming_redwood_tree_patch_1_6",
+            "farming_redwood_tree_patch_1_8",
+        )
+
+    /** Per-side respawn clock for the redwood (see [Farming] redwood sides). */
+    const val REDWOOD_SIDES_VARP = "farming_redwood_guild_sides"
+
+    /** The redwood patch key (Alexandra's patch). */
+    const val REDWOOD_PATCH = "redwood_guild"
+
+    /** The anima patch key (Attas reads it). */
+    const val ANIMA_PATCH = "anima_guild"
 
     val areas: List<Area> =
         listOf(
@@ -543,6 +662,24 @@ internal object FarmingData {
             ),
             // Tai Bwo Wannai's calquat patch (map 2795,3100; varps 65495-65496).
             single("calquat_tai_bwo_wannai", CoordGrid(2796, 3101), Kind.FruitTree, "farming_calquat_tree_patch"),
+            // The Farming Guild's redwood (varps 65489-65493, skilling overflow): one patch drawn by
+            // 19 base locs on farming_transmit_i, a 3 x 3 grid on the ground (1225-1231 x
+            // 3751-3757), nine on the platform (level 1, the four Cut sides among them) and the
+            // crown (level 2). Map tiles: tools/skills/farming_patches.json.
+            single(
+                REDWOOD_PATCH,
+                CoordGrid(1228, 3754),
+                Kind.Redwood,
+                "farming_redwood_tree_patch_0_5",
+                "farming_transmit_i",
+                extraLocs =
+                    (1..9).filter { it != 5 }.map { "farming_redwood_tree_patch_0_$it" } +
+                        (1..9).map { "farming_redwood_tree_patch_1_$it" } +
+                        "farming_redwood_tree_patch_2_1",
+                levels = 0..2,
+            ),
+            // The Farming Guild's anima patch (map 1231,3722, 3 x 3; farming_transmit_m).
+            single(ANIMA_PATCH, CoordGrid(1232, 3723), Kind.Anima, "farming_anima_patch_1", "farming_transmit_m"),
         )
 
     /**
@@ -565,7 +702,7 @@ internal object FarmingData {
                 own += Area(patch.key, coords, listOf(patch))
             }
         }
-        areas.map { a -> extra[a.key]?.let { Area(a.key, a.centre, a.patches + it, a.bin) } ?: a } + own
+        areas.map { a -> extra[a.key]?.let { Area(a.key, a.centre, a.patches + it, a.bin, a.levels) } ?: a } + own
     }
 
     val patches: List<Patch> by lazy { allAreas.flatMap { it.patches } }
@@ -583,7 +720,8 @@ internal object FarmingData {
     val varpNames: List<String> by lazy {
         patches.flatMap { listOf(it.stateVarp, it.timeVarp) } +
             bins.flatMap { listOf(it.stateVarp, it.timeVarp) } +
-            STORE_VARP
+            STORE_VARP +
+            REDWOOD_SIDES_VARP
     }
 
     /** Items a compost bin takes for regular compost (supercompost is not in PR2). */
@@ -659,6 +797,24 @@ internal object FarmingData {
 
     /** Players within this many tiles of an area's centre see its patch states. */
     const val AREA_RADIUS = 40
+
+    /** Wiki "Redwood tree (Farming)": each log has a 1/11 chance to deplete its side. */
+    const val REDWOOD_DEPLETE_CHANCE = 11
+
+    /**
+     * Wiki "Redwood tree (Farming)": "When a slot is depleted, it will take 200 ticks (2 minutes)
+     * to respawn."
+     */
+    const val REDWOOD_RESPAWN_TICKS = 200
+
+    /** Wiki "Redwood tree (Farming)": Alexandra's fee to remove the tree. */
+    const val REDWOOD_REMOVAL_COINS = 2_000
+
+    /**
+     * Wiki "Attas plant": +5% of the base chance to save a harvest life while it lives ("approximately
+     * 3.5 days (8 x 640 mins)", the benefits remain until it dies).
+     */
+    const val ATTAS_SAVE_MULTIPLIER = 1.05
 
     const val RAKE_XP = 4.0
 }
