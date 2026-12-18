@@ -31,7 +31,8 @@ import org.rsmod.game.type.obj.ObjTypeList
  * wording, not read from a Wiki page. The refusal is checked before any runes are used, like the
  * curse spells' "already weakened" check.
  *
- * Every landed hit publishes [SpellHitEvent] (Vorkath's zombified spawn dies to it).
+ * Every landed hit publishes [SpellHitEvent] just before the hit is queued: npc hit modifiers run
+ * at queue time, and Vorkath's zombified spawn turns this hit into a kill.
  */
 class CrumbleUndeadSpell
 @Inject
@@ -108,8 +109,8 @@ constructor(private val objTypes: ObjTypeList, private val eventBus: EventBus) :
                 hitSound = synths.crumble_hit,
             )
             manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
             eventBus.publish(SpellHitEvent(player, target, spell))
+            manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
             manager.continueCombatIfAutocast(this, target)
         }
     }
