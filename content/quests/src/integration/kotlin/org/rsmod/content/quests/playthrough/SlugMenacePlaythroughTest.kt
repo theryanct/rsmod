@@ -58,6 +58,10 @@ class SlugMenacePlaythroughTest {
                 expectVarbit("slug2_haveslug", 1)
                 // Quick guide 5: Jorral at the outpost translates; Savant names Mother Mallum.
                 talk("makinghistory_jorral", at = JORRAL)
+                expectState(SlugMenace.MALLUM_KNOWN, plainOnly = true)
+                // The savant calls on the commorb after Jorral (a closed Jorral chat leaves the quest
+                // here; Contact is the natural redo).
+                heldOp("slug2_crystal_ball", "Contact", expectDialogue = true)
                 expectState(SlugMenace.MALLUM_KNOWN)
                 talk("slug2_oniall", at = ONIALL)
                 expectState(SlugMenace.TOLD_ONIALL)

@@ -140,6 +140,16 @@ public class Npc(
     /** Freeze/bind: no regular movement while `currentMapClock < frozenUntil` (api/npc freeze). */
     public var frozenUntil: Int = -1
     public var freezeImmuneUntil: Int = -1
+
+    /**
+     * Nothing may target him before map cycle `untargetableUntil` (api/npc isValidTarget),
+     * as if he were delayed, but his queues still run: hits already in flight land on time.
+     */
+    public var untargetableUntil: Int = -1
+
+    public val isTargetable: Boolean
+        get() = untargetableUntil <= processedMapClock
+
     /** Stun: no movement and no attacks while `currentMapClock < stunnedUntil` (api/npc freeze). */
     public var stunnedUntil: Int = -1
 
@@ -236,6 +246,12 @@ public class Npc(
         pendingAiQueue = null
     }
 
+    /**
+     * Queues [queue] to run in [cycles] cycles. Timing when a queue handler calls this for the same
+     * npc (NpcQueueProcessor): re-queuing its own queue runs once a tick; a different queue may run
+     * in the tick it is added (the OSRS speed-up quirk, one level deep), so two queues that
+     * re-queue each other for 1 cycle each run up to twice a tick.
+     */
     public fun queue(queue: QueueType, cycles: Int, args: Any? = null) {
         require(cycles > 0) { "`cycles` must be greater than 0. (cycles=$cycles)" }
         queueList.add(queue, cycles, args)
@@ -289,6 +305,7 @@ public class Npc(
         copyStats(type)
         frozenUntil = -1
         freezeImmuneUntil = -1
+        untargetableUntil = -1
         stunnedUntil = -1
         clearHeroPoints()
         queueList.clear()

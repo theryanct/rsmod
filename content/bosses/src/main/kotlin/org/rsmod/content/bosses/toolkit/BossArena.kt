@@ -322,6 +322,10 @@ constructor(
         }
         val names = setOf(spec.npc.main) + spec.npc.variants
         for (npc in bossNpcs(spec, names)) {
+            // A special he was running ends here, and a burrowed boss is back up.
+            npc.clearQueue(SpecQueues.special)
+            npc.untargetableUntil = -1
+            npc.showAllOps()
             npc.hitpoints = npc.baseHitpointsLvl
             npc.resetMode()
             spec.arena.spawn?.let { npc.telejump(collision, it.grid()) }

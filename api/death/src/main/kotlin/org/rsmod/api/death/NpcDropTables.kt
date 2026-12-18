@@ -10,9 +10,10 @@ import org.rsmod.game.type.obj.UnpackedObjType
  * Npc drop tables generated from the OSRS Wiki (`tools/drop-tables/wiki_drops_to_tsv.py`) into the
  * `drop_tables.tsv` resource. Each table has:
  * - **always** drops, given on every kill (e.g. bones),
- * - a **main** table rolled once per kill, where each slot is an item or a shared table (gem table,
- *   rare drop table, mega-rare table) and the remaining chance is "nothing",
- * - **tertiary** drops, each rolled independently.
+ * - a **main** table rolled once per kill (or per the Wiki's `rolls=N`, see [rollEntries]), where
+ *   each slot is an item or a shared table (gem table, rare drop table, mega-rare table) and the
+ *   remaining chance is "nothing",
+ * - **tertiary** drops, each rolled independently (`rolls=N` times).
  *
  * Chances are stored as fractions and converted to parts per million for rolling.
  */
@@ -47,20 +48,41 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
         return rollEntries(table).map { it.obj }
     }
 
-    /** The entries one kill drops, before counts are rolled: always, `rolls` main rolls, tertiary. */
+    /**
+     * The entries one kill drops, before counts are rolled: always, the main table, tertiary.
+     *
+     * Per-line rolls (the Wiki's DropsLine `rolls=N`, "how many rolls per kill does this drop
+     * get"): a main line with rolls N gets N chances at its rate. The main table is rolled once per
+     * pass, for as many passes as its highest line rolls; on pass p a line whose rolls are below p
+     * still holds its share of the roll but gives nothing there. So every line gets exactly its own
+     * number of chances, one main drop per pass at most. (Inferred: the Wiki lists rolls per line and
+     * does not say how lines with different rolls share a roll.) A table-level `rolls N` is the
+     * default for lines without their own. Tertiary lines roll their own rolls independently.
+     */
     internal fun rollEntries(table: DropTable): List<DropEntry> {
         val picked = ArrayList<DropEntry>()
         picked.addAll(table.always)
-        repeat(table.rolls) { rollMain(table.main, picked, depth = 0) }
+        val passes = table.main.maxOfOrNull { it.rolls ?: table.rolls } ?: table.rolls
+        for (pass in 1..passes) {
+            rollMain(table.main, picked, depth = 0, pass = pass, tableRolls = table.rolls)
+        }
         for (slot in table.tertiary) {
-            if (random.of(PPM) < slot.ppm) {
-                picked.add(slot.entry)
+            repeat(slot.rolls) {
+                if (random.of(PPM) < slot.ppm) {
+                    picked.add(slot.entry)
+                }
             }
         }
         return picked
     }
 
-    private fun rollMain(slots: List<MainSlot>, drops: MutableList<DropEntry>, depth: Int) {
+    private fun rollMain(
+        slots: List<MainSlot>,
+        drops: MutableList<DropEntry>,
+        depth: Int,
+        pass: Int = 1,
+        tableRolls: Int = 1,
+    ) {
         if (slots.isEmpty() || depth > MAX_SHARED_DEPTH) {
             return
         }
@@ -70,6 +92,10 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
             cumulative += slot.ppm
             if (roll >= cumulative) {
                 continue
+            }
+            // This line has used up its rolls: its share of this pass is "nothing".
+            if (depth == 0 && pass > (slot.rolls ?: tableRolls)) {
+                return
             }
             val entry = slot.entry
             if (entry != null) {
@@ -94,10 +120,19 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
 
     internal class DropEntry(val obj: Int, val min: Int, val max: Int, val noted: Boolean)
 
-    /** A main-table slot: either an [entry] or a reference to a [shared] table. */
-    internal class MainSlot(val ppm: Int, val entry: DropEntry?, val shared: String?)
+    /**
+     * A main-table slot: either an [entry] or a reference to a [shared] table. [rolls] is the line's
+     * own Wiki `rolls=N` (null: the table's `rolls`).
+     */
+    internal class MainSlot(
+        val ppm: Int,
+        val entry: DropEntry?,
+        val shared: String?,
+        val rolls: Int? = null,
+    )
 
-    internal class TertiarySlot(val ppm: Int, val entry: DropEntry)
+    /** A tertiary line, rolled [rolls] times independently (the Wiki's `rolls=N`, default 1). */
+    internal class TertiarySlot(val ppm: Int, val entry: DropEntry, val rolls: Int = 1)
 
     internal class DropTable(
         val always: List<DropEntry>,
@@ -157,9 +192,19 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                         }
                         "rolls" -> rolls = parts[1].toInt()
                         "always" -> always.add(entry(parts))
-                        "main" -> main.add(MainSlot(ppm(parts[5], parts[6]), entry(parts), null))
-                        "tertiary" -> tertiary.add(TertiarySlot(ppm(parts[5], parts[6]), entry(parts)))
-                        "sharedref" -> main.add(MainSlot(ppm(parts[2], parts[3]), null, parts[1]))
+                        "main" -> {
+                            val chance = ppm(parts[5], parts[6])
+                            main.add(MainSlot(chance, entry(parts), null, lineRolls(parts, 7)))
+                        }
+                        "tertiary" -> {
+                            val chance = ppm(parts[5], parts[6])
+                            val n = lineRolls(parts, 7) ?: 1
+                            tertiary.add(TertiarySlot(chance, entry(parts), n))
+                        }
+                        "sharedref" -> {
+                            val chance = ppm(parts[2], parts[3])
+                            main.add(MainSlot(chance, null, parts[1], lineRolls(parts, 4)))
+                        }
                         else -> error("Unknown drop table line: $raw")
                     }
                 }
@@ -174,6 +219,12 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                     max = parts[3].toInt(),
                     noted = parts[4] == "1",
                 )
+
+            /** The optional per-line rolls column at [index] (absent: null). */
+            private fun lineRolls(parts: List<String>, index: Int): Int? =
+                parts.getOrNull(index)?.takeIf { it.isNotEmpty() }?.toInt()?.also {
+                    require(it >= 1) { "Drop line rolls must be at least 1: $parts" }
+                }
 
             private fun ppm(numerator: String, denominator: String): Int =
                 (numerator.toLong() * PPM / denominator.toLong()).toInt()
