@@ -39,9 +39,15 @@ public sealed interface NpcAttackChoice {
 
     /**
      * A scripted attack instead of a normal one (e.g. Sarachnis's web): [action] runs now and the
-     * npc's next attack waits [speed] ticks. It counts as an attack for retaliation/aggression.
+     * npc's next attack waits [speed] ticks. It counts as an attack for retaliation/aggression;
+     * [retaliate] = false keeps the combat marks but does not set off the player's auto-retaliate
+     * (which also closes their interface), for an npc that is only waiting (Vorkath's specials).
      */
-    public class Special(public val speed: Int, public val action: (Npc, Player) -> Unit) : NpcAttackChoice
+    public class Special(
+        public val speed: Int,
+        public val retaliate: Boolean = true,
+        public val action: (Npc, Player) -> Unit,
+    ) : NpcAttackChoice
 }
 
 /**

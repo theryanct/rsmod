@@ -22,6 +22,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.StepFactory
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
@@ -33,6 +34,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.spells.events.SpellHitEvent
 import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -149,6 +151,7 @@ constructor(
     private val worldRepo: WorldRepository,
     private val death: NpcDeath,
     private val collision: CollisionFlagMap,
+    private val steps: StepFactory,
     private val aiInteractions: AiPlayerInteractions,
     private val clock: MapClock,
 ) : PluginScript() {
@@ -169,7 +172,8 @@ constructor(
 
     private val crumbled: MutableSet<Npc> = java.util.Collections.newSetFromMap(IdentityHashMap())
 
-    private val wait = NpcAttackChoice.Special(1) { _, _ -> }
+    /** Between his special's steps: he keeps his target but does not attack it. */
+    private val wait = NpcAttackChoice.Special(1, retaliate = false) { _, _ -> }
     private val ranged by lazy {
         NpcAttackChoice.Ranged(
             maxHit = RANGED_MAX,
@@ -426,18 +430,36 @@ constructor(
         return false
     }
 
-    /** A free tile 10 tiles from the target (Wiki: "always lands ten tiles away"), nearer if none is free. */
+    /**
+     * A tile 10 tiles from the target (Wiki: "always lands ten tiles away") that the spawn can walk
+     * from, nearer if there is none. The crater's rim and Vorkath himself are in the way of some.
+     */
     private fun spawnTile(boss: Npc, target: Player): CoordGrid {
         for (distance in ZOMBIE_DISTANCE downTo 1) {
             val ring = ArrayList<CoordGrid>()
             for (dx in -distance..distance) for (dz in -distance..distance) {
                 if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) != distance) continue
                 val c = target.coords.translate(dx, dz)
-                if (free(c) && c.chebyshevDistance(boss.coords) <= ARENA_REACH) ring += c
+                if (c.chebyshevDistance(boss.coords) <= ARENA_REACH && walksTo(c, target.coords)) ring += c
             }
             if (ring.isNotEmpty()) return ring[rng.of(ring.size)]
         }
         return boss.coords
+    }
+
+    /**
+     * Whether an npc on [from] gets next to [to]: npcs only step straight at their target and stop at
+     * whatever is in the way, they do not route around it.
+     */
+    private fun walksTo(from: CoordGrid, to: CoordGrid): Boolean {
+        if (!free(from) || collision[from.x, from.z, from.level] and CollisionFlag.BLOCK_NPCS != 0) return false
+        var at = from
+        repeat(ZOMBIE_DISTANCE * 2) {
+            if (at.chebyshevDistance(to) <= 1) return true
+            at = steps.validated(at, to, extraFlag = CollisionFlag.BLOCK_NPCS)
+            if (at == CoordGrid.NULL) return false
+        }
+        return false
     }
 
     /** Authored: the pools' count and area; one lies on the player's tile (Wiki). */
@@ -513,6 +535,16 @@ internal object VorkathNpcs : NpcReferences() {
     val sleeping = find("vorkath_sleeping")
     val vorkath = find("vorkath")
     val spawn = find("vorkath_spawn")
+}
+
+/**
+ * An npc drops its target beyond its max range from its own spawn tile, 7 by default: less than the
+ * ten tiles the zombified spawn lands away from the player. This covers the crater.
+ */
+internal object VorkathNpcEditor : NpcEditor() {
+    init {
+        edit(VorkathNpcs.spawn) { maxRange = 24 }
+    }
 }
 
 internal object VorkathLocs : LocReferences() {

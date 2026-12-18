@@ -281,7 +281,13 @@ class VorkathFightTest {
             // A wall like the crater's rim, six tiles east, with open ground behind it.
             val wall = (-WALL_HALF..WALL_HALF).map { player.coords.translate(WALL_AT, it) }
             for (c in wall) deps.collision.add(c.x, c.z, c.level, CollisionFlag.BLOCK_WALK)
-            val rounds = List(SPAWN_ROUNDS * 2) { spawnRound(boss, hurt = 0) }
+            val rounds =
+                try {
+                    List(SPAWN_ROUNDS * 2) { spawnRound(boss, hurt = 0) }
+                } finally {
+                    // Test worlds share one collision map.
+                    for (c in wall) deps.collision[c.x, c.z, c.level] = deps.collision[c.x, c.z, c.level] and CollisionFlag.BLOCK_WALK.inv()
+                }
             assertTrue(rounds.all { it.damage == 60 && it.ticks <= ARRIVAL_TICKS }) {
                 "a spawn never arrived: ${rounds.filter { it.damage != 60 || it.ticks > ARRIVAL_TICKS }}; ${state(boss)}"
             }
@@ -451,8 +457,11 @@ class VorkathFightTest {
             advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
             boss.hitpoints = boss.baseHitpointsLvl / 2
             player.placeAt(SPOT)
-            settle(LEAVE_TICKS)
-            assertTrue(boss.visType.internalName == SLEEPING) { "still awake after the player left; ${state(boss)}" }
+            val trace = List(LEAVE_TICKS) {
+                settle(1)
+                "${boss.visType.internalName} ${boss.hitpoints}/${boss.baseHitpointsLvl} ${VorkathFight.phase(boss)}"
+            }
+            assertTrue(boss.visType.internalName == SLEEPING) { "still awake after the player left: $trace; ${state(boss)}" }
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "asleep at ${boss.hitpoints}/${boss.baseHitpointsLvl} hp" }
         }
 
