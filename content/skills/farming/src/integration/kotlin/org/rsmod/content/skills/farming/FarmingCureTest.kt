@@ -247,7 +247,7 @@ class FarmingCureTest {
         val spell = cacheTypes.components.values.first { it.internalName == "magic_spellbook:cure_plant" }
         runInjectedGameTest(
             Deps::class,
-            SpellTestModule::class,
+            SpellTestModule,
             Farming::class,
             LocUOpScript::class,
             ComboRuneScript::class,
