@@ -17,6 +17,7 @@ import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varns
 import org.rsmod.api.net.rsprot.handlers.OpNpcTHandler
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.spells.events.SpellHitEvent
@@ -110,6 +111,35 @@ class CrumbleUndeadTest {
             assertEquals(2 * attempts, earthBefore - player.inv.count(obj("earthrune"))) { "earth used over $attempts cast(s)" }
             assertEquals(2 * attempts, airBefore - player.inv.count(obj("airrune"))) { "air used over $attempts cast(s)" }
             println("CRUMBLE: undead hit after $attempts cast(s), zombie hp=${zombie.hitpoints}")
+        }
+
+    /** Backlog #1226: flat armour absorbs the landed hit, so only the cast xp is paid (Wiki: 24.5). */
+    @Test
+    fun GameTestState.`a crumble undead hit flat armour absorbs gives only the cast xp`() =
+        runSpellTest { deps ->
+            val crumble = crumbleButton()
+            prepare()
+            val zombie = spawn(npcType("zombie_unarmed"))
+            zombie.vars[varns.flat_armour] = 200
+            zombie.combatXpMultiplier = 1000
+            val hp = zombie.hitpoints
+            var hits = 0
+            eventBus.subscribeUnbound(SpellHitEvent::class.java) {
+                if (spell.id == objs.spell_crumble_undead.id && caster === player) hits++
+            }
+            val magicBefore = player.statMap.getFineXP(stats.magic)
+            val hitpointsBefore = player.statMap.getFineXP(stats.hitpoints)
+            var attempts = 0
+            while (hits == 0 && attempts < MAX_ATTEMPTS) {
+                attempts++
+                cast(deps, crumble, zombie)
+                repeat(CAST_WINDOW) { if (hits == 0) advance() }
+            }
+            assertTrue(hits > 0) { "no landed cast in $attempts" }
+            assertEquals(CAST_FINE_XP * attempts, player.statMap.getFineXP(stats.magic) - magicBefore) { "fine Magic xp over $attempts cast(s)" }
+            assertEquals(hitpointsBefore, player.statMap.getFineXP(stats.hitpoints), "Hitpoints xp for an absorbed hit")
+            advance(ticks = CAST_WINDOW)
+            assertEquals(hp, zombie.hitpoints, "the hit was absorbed")
         }
 
     @Test
@@ -263,6 +293,10 @@ class CrumbleUndeadTest {
     private companion object {
         const val ONLY_UNDEAD = "This spell only works on the undead."
         const val RUNE_SUPPLY = 100
+
+        /** Wiki "Crumble Undead" `exp = 24.5`, in fine xp (xp x 10). */
+        const val CAST_FINE_XP = 245
+
         /** Ticks past the active-combat delay (a fresh world reads "already under attack"). */
         const val WORLD_WARMUP_TICKS = 20
         const val MAX_ATTEMPTS = 20

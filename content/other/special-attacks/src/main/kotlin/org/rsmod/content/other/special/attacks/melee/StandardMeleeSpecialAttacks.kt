@@ -89,7 +89,7 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
             damage: Double,
             block: MeleeAttackType?,
         ): Int {
-            val dealt =
+            val rolled =
                 manager.rollMeleeDamage(
                     source = this,
                     target = target,
@@ -98,9 +98,10 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
                     maxHitMultiplier = damage,
                     blockType = block,
                 )
-            manager.giveCombatXp(this, target, attack, dealt)
             // The target's hit modifiers apply as the hit is queued (e.g. an npc immune to melee).
-            return manager.queueMeleeHit(this, target, dealt).damage
+            val dealt = manager.queueMeleeHit(this, target, rolled).damage
+            manager.giveCombatXp(this, target, attack, dealt)
+            return dealt
         }
     }
 
@@ -166,9 +167,9 @@ class StandardMeleeSpecialAttacks : SpecialAttackMap {
             val hit =
                 manager.rollMeleeAccuracy(this, target, attack.type, attack.style, MeleeAttackType.Slash, 1.25)
             repeat(2) {
-                val dealt = if (hit) manager.rollMeleeMaxHit(this, target, attack.type, attack.style, 0.85) else 0
-                manager.giveCombatXp(this, target, attack, dealt)
-                manager.queueMeleeHit(this, target, dealt)
+                val rolled = if (hit) manager.rollMeleeMaxHit(this, target, attack.type, attack.style, 0.85) else 0
+                val queued = manager.queueMeleeHit(this, target, rolled)
+                manager.giveCombatXp(this, target, attack, queued.damage)
             }
         }
     }

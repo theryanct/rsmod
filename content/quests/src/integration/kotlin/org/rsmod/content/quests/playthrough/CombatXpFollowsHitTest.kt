@@ -258,7 +258,8 @@ class CombatXpFollowsHitTest {
     private fun GameTestScope.obj(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
 
     private companion object {
-        val SPOT = CoordGrid(0, 50, 50, 10, 10)
+        /** Off the real map: allocZoneCollision never clears a real zone's walls (MulticannonFiresTest). */
+        val SPOT = CoordGrid(6400, 6400)
 
         /** The pinned damage roll (also every other roll: accuracy lands as hit chance > roll / 10000). */
         const val MELEE_ROLL = 5
