@@ -587,7 +587,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.ritual() {
-        if (state != RITUAL || player.coords.chebyshevDistance(STAR) > 1) return
+        if (state != RITUAL || player.coords.chebyshevDistance(STAR) > 1) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (!carries(McObjs.lit_black_candle)) {
             runQuestSection(
                 null,

@@ -119,9 +119,10 @@ constructor(
      * Arceuus teleports and the rest of the standard ones did nothing). The spell objs carry their
      * destination in param `spell_telecoord` (api/spells SpellObjEditor, Wiki tiles). Runs after the
      * explicit binds above, and skips any button another script already handles. Group teleports
-     * teleport only the caster. Quest unlocks are left to the client's spellbook for now: the cache
-     * spell_questreq_struct params are unnamed, and some unlock quests (Monkey Madness I, Client of
-     * Kourend) aren't built yet, so a server check would lock those teleports permanently.
+     * teleport only the caster. The quest unlocks listed in [TeleportQuestGate] are checked in
+     * [castTeleport] (Kourend Castle Teleport, bound here from its cache tile, needs Client of
+     * Kourend); other quest unlocks are left to the client's spellbook (the cache
+     * spell_questreq_struct params are unnamed).
      */
     private fun ScriptContext.bindOtherTeleports() {
         var bound = 0
@@ -301,7 +302,7 @@ constructor(
         book: Spellbook? = Spellbook.Standard,
     ) {
         if (org.rsmod.api.player.area.AreaBlocks.teleportBlocked(player)) return
-        // Quest-unlocked teleports (Trollheim, Ardougne, Watchtower, Ape Atoll): refused, no runes taken.
+        // Quest-unlocked teleports (Trollheim, Ardougne, Watchtower, Ape Atoll, Kourend Castle, Civitas): refused, no runes taken.
         if (teleportQuestLocked(spellObj)) return
         val spell = cast(spellObj) ?: return
         when (book) {

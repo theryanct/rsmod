@@ -7,6 +7,7 @@ import kotlin.jvm.optionals.getOrNull
 import kotlin.reflect.KClass
 import kotlin.time.measureTime
 import org.junit.jupiter.api.extension.ExtensionContext
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.realm.Realm
 import org.rsmod.api.route.BoundValidator
@@ -49,6 +50,9 @@ public class GameTestState {
      * back first: else their result would depend on which tests ran before them in the JVM.
      */
     private lateinit var bootedInterceptors: OpInterceptors.Snapshot
+
+    /** The booted server's incoming-hit modifiers, put back for the same reason. */
+    private lateinit var bootedHitModifiers: PlayerHitModifiers.Snapshot
 
     private val logger = InlineLogger()
 
@@ -176,6 +180,7 @@ public class GameTestState {
         testBody: BasicGameTestScope.() -> Unit,
     ) {
         OpInterceptors.restore(bootedInterceptors)
+        PlayerHitModifiers.restore(bootedHitModifiers)
         testBody(scope)
     }
 
@@ -203,6 +208,7 @@ public class GameTestState {
         testBody: BasicGameTestScope.(AdvancedGameTestScope) -> Unit,
     ) {
         OpInterceptors.restore(bootedInterceptors)
+        PlayerHitModifiers.restore(bootedHitModifiers)
         testBody(standardScope, advancedScope)
     }
 
@@ -214,6 +220,7 @@ public class GameTestState {
             injected = injector.getInstance(GameTestInjected::class.java)
             readOnly = injector.getInstance(AdvancedReadOnly::class.java)
             bootedInterceptors = OpInterceptors.snapshot()
+            bootedHitModifiers = PlayerHitModifiers.snapshot()
 
             val realm = injector.getInstance(Realm::class.java)
             realm.updateConfig(TestRealmConfig.create())
