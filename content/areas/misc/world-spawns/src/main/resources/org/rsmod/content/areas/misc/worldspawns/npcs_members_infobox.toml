@@ -6063,24 +6063,6 @@ coords = '0_41_41_44_34'
 npc = '100_jubbly_multi_boat_feldip'
 coords = '0_41_46_30_20'
 
-# Rantz by the large tree (Recipe for Disaster: Skrach; Quest Helper 2649,2964)
-[[spawn]]
-npc = '100_rantz_multi_npc'
-coords = '0_41_46_25_20'
-
-# Evil Chicken's Lair black dragons (Recipe for Disaster: Sir Amik Varze; OSRS instances the lair; authored tiles near Quest Helper's 2461,4367)
-[[spawn]]
-npc = 'black_dragon'
-coords = '0_38_68_30_20'
-
-[[spawn]]
-npc = 'black_dragon'
-coords = '0_38_68_29_16'
-
-[[spawn]]
-npc = 'black_dragon'
-coords = '0_38_68_28_22'
-
 # Bugs
 [[spawn]]
 npc = 'bugs'
@@ -8763,26 +8745,6 @@ coords = '0_58_88_44_34' # Wiki mapID 6 draws the MLM (square 58_88) over 48_151
 [[spawn]]
 npc = 'hundred_dave_hellrat'
 coords = '0_48_154_3_24'
-
-# Hell-Rat (authored: the Wiki's basement is full of them)
-[[spawn]]
-npc = 'hundred_dave_hellrat'
-coords = '0_48_154_5_30'
-
-# Hell-Rat (authored: the Wiki's basement is full of them)
-[[spawn]]
-npc = 'hundred_dave_hellrat'
-coords = '0_48_154_10_30'
-
-# Hell-Rat (authored: the Wiki's basement is full of them)
-[[spawn]]
-npc = 'hundred_dave_hellrat'
-coords = '0_48_154_6_38'
-
-# Hell-Rat (authored: the Wiki's basement is full of them)
-[[spawn]]
-npc = 'hundred_dave_hellrat'
-coords = '0_48_154_11_37'
 
 # Hell-Rat Behemoth
 [[spawn]]
@@ -13711,3 +13673,41 @@ coords = '1_46_148_29_41'
 [[spawn]]
 npc = '100_pirate_mogre_guard'
 coords = '1_46_148_32_41'
+
+# Rantz by the large tree (Recipe for Disaster: Skrach; Quest Helper 2649,2964)
+[[spawn]]
+npc = '100_rantz_multi_npc'
+coords = '0_41_46_25_20'
+
+# Evil Chicken's Lair black dragons (Recipe for Disaster: Sir Amik Varze; OSRS instances the lair; authored tiles near Quest Helper's 2461,4367)
+[[spawn]]
+npc = 'black_dragon'
+coords = '0_38_68_30_20'
+
+[[spawn]]
+npc = 'black_dragon'
+coords = '0_38_68_29_16'
+
+[[spawn]]
+npc = 'black_dragon'
+coords = '0_38_68_28_22'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_5_30'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_10_30'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_6_38'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_11_37'

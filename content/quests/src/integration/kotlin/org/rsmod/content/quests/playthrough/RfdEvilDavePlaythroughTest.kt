@@ -97,9 +97,17 @@ class RfdEvilDavePlaythroughTest {
                 forceState(RfdDave.SPICES)
                 for (spice in listOf("red", "yellow", "brown", "orange")) {
                     setVarbit("hundred_dave_${spice}_target", 1)
-                    setVarbit("hundred_dave_$spice", if (spice == "red") 2 else 1)
                 }
-                give("hundred_dave_stew")
+                // Two doses of red where Dave wants one.
+                give("stew")
+                give("hundred_dave_spice_red_2")
+                useOnHeld("hundred_dave_spice_red_2", "stew")
+                useOnHeld("hundred_dave_spice_red_1", "hundred_dave_stew")
+                for (spice in listOf("yellow", "brown", "orange")) {
+                    give("hundred_dave_spice_${spice}_1")
+                    useOnHeld("hundred_dave_spice_${spice}_1", "hundred_dave_stew")
+                }
+                expectVarbit("hundred_dave_red", 2)
                 standAt(CELLAR, teleport = true)
                 useOnNpc("hundred_dave_stew", "hundred_evil_dave", at = DAVE, scripted = true)
                 expectState(RfdDave.SPICES)

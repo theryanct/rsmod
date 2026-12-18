@@ -71,33 +71,7 @@ class RfdSkrachPlaythroughTest {
                 talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, now tell me how to get Jubbly!"))
                 expectState(RfdOgre.TOLD_JUBBLY)
 
-                // A bought jubbly cooks but doesn't count (Wiki).
-                give("100_jubbly_meat_raw")
-                pinRandom(99)
-                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
-                expectCarrying("100_jubbly_meat_cooked")
-                expectState(RfdOgre.TOLD_JUBBLY)
-
-                locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
-                expectMessage("You need a pickaxe to mine this rock.")
-                give("bronze_pickaxe")
-                locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
-                idle(5)
-                expectCarrying("swamprocks1")
-                give("filled_ogre_bellow3")
-                give("bloated_toad")
-                give("ball_of_wool")
-                pinRandom(0) // the brown balloon toad
-                useOnHeld("filled_ogre_bellow3", "bloated_toad")
-                expectCarrying("100_jubbly_balloon_toad_brown")
-                expectNotCarrying("swamprocks1")
-                standAt(HUNT, teleport = true)
-                heldOp("100_jubbly_balloon_toad_brown", "Drop")
-                idle(12)
-                killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
-                npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
-                expectCarrying("100_jubbly_meat_raw")
-                expectState(RfdOgre.JUBBLY_PLUCKED)
+                huntJubbly()
                 pinRandom(99) // the burn roll: none at 99 Cooking anyway
                 useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
                 expectState(RfdOgre.JUBBLY_COOKED)
@@ -107,6 +81,52 @@ class RfdSkrachPlaythroughTest {
                 expectComplete()
             }
         )
+
+    @Test
+    fun GameTestState.`a jubbly the player did not pluck cooks but does not count`() =
+        runPlaythrough(
+            playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                setLevel("cooking", 99)
+                forceState(RfdOgre.TOLD_JUBBLY)
+                huntJubbly()
+                // As if this one was bought: the quest never saw it plucked.
+                forceState(RfdOgre.TOLD_JUBBLY)
+                pinRandom(99) // the burn roll: none at 99 Cooking anyway
+                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
+                expectCarrying("100_jubbly_meat_cooked")
+                expectState(RfdOgre.TOLD_JUBBLY)
+
+                standAt(DINING, teleport = true)
+                useOnLoc("100_jubbly_meat_cooked", "hundred_ogre_base", near = STATUE, radius = 1)
+                expectMessage("You need to cook your own jubbly meat to set Skrach free.")
+                expectCarrying("100_jubbly_meat_cooked")
+            }
+        )
+
+    /** Mines the rock, makes the balloon toad, kills the Jubbly bird it lures and plucks it. */
+    private fun PlaythroughBuilder.huntJubbly() {
+        locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+        expectMessage("You need a pickaxe to mine this rock.")
+        give("bronze_pickaxe")
+        locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+        idle(5)
+        expectCarrying("swamprocks1")
+        give("filled_ogre_bellow3")
+        give("bloated_toad")
+        give("ball_of_wool")
+        pinRandom(0) // the brown balloon toad
+        useOnHeld("filled_ogre_bellow3", "bloated_toad")
+        expectCarrying("100_jubbly_balloon_toad_brown")
+        expectNotCarrying("swamprocks1")
+        standAt(HUNT, teleport = true)
+        heldOp("100_jubbly_balloon_toad_brown", "Drop")
+        idle(12)
+        killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
+        npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
+        expectCarrying("100_jubbly_meat_raw")
+        expectState(RfdOgre.JUBBLY_PLUCKED)
+    }
 
     private companion object {
         val STATUE = CoordGrid(1864, 5329, 0)

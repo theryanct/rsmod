@@ -107,12 +107,15 @@ class RfdSirAmikPlaythroughTest {
     @Test
     fun GameTestState.`kklik without ice gloves keeps the token until there is a brulee`() =
         runPlaythrough(
-            playthrough(RFD_AMIK, RfdAmik::class, RecipeForDisaster::class) {
+            playthrough(RFD_AMIK, RfdAmik::class, RecipeForDisaster::class, Zanaris::class, TempSpawnsScript::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 forceState(RfdAmik.COOK_TOLD)
                 setLevel("hitpoints", 99)
-                give("chickenquest_dragon_coin")
-                standAt(KITCHEN, teleport = true)
+                give("raw_chicken")
+                standAt(SHRINE_SIDE, teleport = true)
+                useOnLoc("raw_chicken", "fairy_chicken_shrine", near = SHRINE, radius = 2)
+                kill("black_dragon", at = DRAGON)
+                pickUp("chickenquest_dragon_coin", near = DRAGON)
                 val goAhead = listOf("Please flambe this creme brulee for me.", "Go ahead, I'll be fine.")
                 heldOp("chickenquest_dragon_coin", "Rub", options = goAhead, expectDialogue = true)
                 expectNotHeard("The dragon's token has vanished from your backpack.")
