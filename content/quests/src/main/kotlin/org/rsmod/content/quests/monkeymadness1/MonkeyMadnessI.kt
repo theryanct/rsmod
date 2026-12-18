@@ -132,6 +132,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
+    private val audience: AwowogeiAudience,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MonkeyMadnessI::class.java, "monkey_madness_1") }
 
@@ -1091,18 +1092,24 @@ constructor(
         if (!understands()) return
         when {
             !sawDisguise() || !disguised() -> talk(npc, "Talking to an Elder Guard early")
+            audienceClaimed() -> enterThroneRoom(npc)
             !flag(KRUK_DONE) && !flag(ELDER_TOLD) -> {
                 talk(npc, "Talking to an Elder Guard")
                 setFlag(ELDER_TOLD)
             }
             // Simplified: Kruk can be reached through the Elder Guard (his bridge may not be walkable).
             !flag(KRUK_DONE) -> krukAudience(npc)
-            else -> {
-                startDialogue(npc) { chatNpc(neutral, "Kruk vouches for you. Go on through.") } // Authored (not Wiki).
-                telejump(collision.nearestWalkable(THRONE_ROOM, 2))
-            }
+            else -> enterThroneRoom(npc)
         }
     }
+
+    private suspend fun ProtectedAccess.enterThroneRoom(npc: Npc) {
+        startDialogue(npc) { chatNpc(neutral, "Kruk vouches for you. Go on through.") } // Authored (not Wiki).
+        telejump(collision.nearestWalkable(THRONE_ROOM, 2))
+    }
+
+    /** Another quest wants Awowogei: only once this quest is complete, so it can't change it. */
+    private fun ProtectedAccess.audienceClaimed(): Boolean = state >= COMPLETE && audience.claimed(this)
 
     private suspend fun ProtectedAccess.talkKruk(npc: Npc) {
         if (!understands()) return
@@ -1135,6 +1142,7 @@ constructor(
             mes("Awowogei ignores you.") // Authored (not Wiki).
             return
         }
+        if (audienceClaimed()) return audience.talk(this)
         when {
             !sawDisguise() || !flag(KRUK_DONE) -> mes("Awowogei ignores you.") // Authored (not Wiki).
             !flag(AWOWOGEI_ASKED) -> {
