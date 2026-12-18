@@ -211,7 +211,10 @@ class FarmingDiseaseTest {
             }
         }
 
-    /** Wiki: a farmer paid to watch the patch "ensure[s] that it grows to completion". */
+    /**
+     * Wiki: a farmer paid to watch the patch "ensure[s] that it grows to completion". Maple: 1 basket
+     * of oranges (Wiki "Maple tree (Farming)"), paid to Taverley's gardener.
+     */
     @Test
     fun GameTestState.`a protected tree never catches disease`() =
         runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
@@ -230,9 +233,17 @@ class FarmingDiseaseTest {
                 advanceUntil({ player.vars[transmit] == 24 }, timeoutTicks = 10) {
                     "maple not planted: transmit=${player.vars[transmit]}"
                 }
-                // A paid farmer (the state's protected bit, as the gardener's Pay sets it).
+                val basket = obj("basket_orange_5")
+                player.inv[5] = InvObj(basket)
+                val gardener = npcTypes.values.first { it.internalName == "farming_gardener_tree_1" }
+                allocZoneCollision(TREE_GARDENER)
+                val npc = spawnNpc(TREE_GARDENER, gardener) { mode = NpcMode.None }
+                // Cache: op3 "Pay".
+                player.opNpc3(npc)
+                advanceUntil({ player.inv.count(basket) == 0 }, timeoutTicks = 20) { "no basket of oranges taken" }
+                player.clearPendingAction()
                 val state = varp(deps, "farming_tree_taverley_state")
-                VarPlayerIntMapSetter.set(player, state, player.vars[state] or (1 shl 16))
+                assertTrue(player.vars[state] and (1 shl 16) != 0) { "paid maple not protected" }
                 // Every roll that could come would disease it (0 < 13/128); none may come.
                 FarmingClock.skewMinutes += 320
                 random.fill(0, 10)
@@ -411,6 +422,8 @@ class FarmingDiseaseTest {
         val HERB = CoordGrid(3058, 3311, 0)
         /** Cache map: farming_tree_patch_1, Taverley's tree patch. */
         val TREE = CoordGrid(2935, 3437, 0)
+        /** Next to the player's tile west of [TREE]. */
+        val TREE_GARDENER = CoordGrid(2933, 3437, 0)
         /** Cache map: farming_anima_patch_1 (3x3), the Farming Guild. */
         val ANIMA = CoordGrid(1231, 3722, 0)
         /** Cache map: farming_fruit_tree_patch_3, Brimhaven (as KaramjaDiaryMediumTest). */
