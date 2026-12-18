@@ -15,7 +15,8 @@ import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_
  * Given, not played: the 20 raw karambwanji (net fishing), the poorly cooked karambwan (cooking a
  * raw one before Tinsay's lesson: the Cooking module isn't loaded here), the iron spear, the
  * 4-dose agility potion, the monkey corpse, and the joke foods' ingredients (banana, Karamjan rum,
- * seaweed, jogre bones). Every combination and hand-in is the quest's own.
+ * seaweed, jogre bones). Every combination and hand-in is the quest's own, and both karambwan
+ * vessels are Lubufu's (the apprenticeship, then his lost-vessel chat).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TaiBwoWannaiTrioPlaythroughTest {
@@ -61,6 +62,16 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 expectCarrying("tbwt_karambwan_vessel_loaded_with_karambwanji")
                 useOnNpc("tbwt_karambwan_vessel_loaded_with_karambwanji", "tbwt_tiadeche_multinpc_shore", options = listOf("Yes"), at = TIADECHE)
                 expectCarrying("tbwt_raw_karambwan")
+                // Tiadeche kept the loaded vessel; Lubufu hands his apprentice another ("Subsequent
+                // dialogue with Lubufu"), wanted later for Tinsay. Asked for here, on the way back
+                // from the shore, before the trip south to Cairn Isle.
+                expectNotCarrying("tbwt_karambwan_vessel")
+                talk(
+                    "tbwt_lubufu",
+                    at = LUBUFU,
+                    options = listOf("Actually, I've lost my Karambwan vessel.", "... a shark ate it!"),
+                )
+                expectCarrying("tbwt_karambwan_vessel")
                 // Quick guide 4: the karambwan cooked poorly (given), ground into paste, on a spear.
                 give("tbwt_poorly_cooked_karambwan")
                 give("pestle_and_mortar")
@@ -105,9 +116,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 useOnLoc("tbwt_burnt_jogre_bones_in_raw_karambwanji_paste", "fire", near = TINSAY_FIRE, radius = 2)
                 expectCarrying("tbwt_burnt_jogre_bones_marinated_in_karambwanji")
                 talk("tbwt_tinsay_multinpc_island", options = listOf("Yes."))
-                // A vessel on Tinsay: his crafting manual, for Tiadeche. Tiadeche kept the loaded
-                // one; Lubufu hands out another (given here).
-                give("tbwt_karambwan_vessel")
+                // Lubufu's replacement vessel on Tinsay: his crafting manual, for Tiadeche.
                 useOnNpc("tbwt_karambwan_vessel", "tbwt_tinsay_multinpc_island", at = TINSAY)
                 expectCarrying("tbwt_crafting_manual")
                 useOnNpc("tbwt_crafting_manual", "tbwt_tiadeche_multinpc_shore", at = TIADECHE)

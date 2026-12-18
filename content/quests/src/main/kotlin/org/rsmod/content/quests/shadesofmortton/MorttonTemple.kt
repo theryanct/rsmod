@@ -141,7 +141,9 @@ constructor(
                 return
             }
             anim(SmSeqs.build)
-            delay(if (fast) FAST_DELAY else SLOW_DELAY)
+            // weakDelay: a walk click stops repairing (rsmod-backlog#887). The loaded materials sit
+            // in the resources pool (a varbit), so stopping here loses nothing.
+            weakDelay(if (fast) FAST_DELAY else SLOW_DELAY)
             setResources(player, resources(player) - REPAIR_COST)
             levels[index] = min(MAX_LEVEL, levels[index] + REPAIR_STEP)
             showWall(index)

@@ -4,6 +4,7 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.npc.freeze.freeze
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.stat
@@ -33,8 +34,8 @@ import org.rsmod.game.type.varbit.VarBitType
  *   Defence, Strength, Prayer, Attack, Magic, Ranged (a stat must reach 0 before the next drains).
  * - Healing Blade (SGS): on a successful hit, heals half the damage in Hitpoints (min 10) and a
  *   quarter in Prayer (min 5), rounded up.
- * - Ice Cleave (ZGS): on a successful hit, freezes the target for 32 ticks (players; npcs can't
- *   be frozen in this server yet).
+ * - Ice Cleave (ZGS): on a successful hit, freezes the target for 32 ticks (npcs by their Wiki
+ *   freeze resistance, see api/npc freeze).
  * Golden special (LMS, Justine's shop): once a godsword's `bh_unlocks_*gs_spec` varbit is set its
  * special plays the ornate animation and gold spotanim (Wiki: toggleable at Justine's; there is no
  * toggle here yet, an unlock is always on). Ornamented godswords (`*gsg`) share their special.
@@ -124,7 +125,11 @@ class GodswordSpecialAttacks : SpecialAttackMap {
                     Godsword.Armadyl -> Unit
                     Godsword.Bandos -> warstrike(target, damage)
                     Godsword.Saradomin -> healingBlade(damage)
-                    Godsword.Zamorak -> if (target is Player) target.freeze(FREEZE_TICKS, source = player)
+                    Godsword.Zamorak ->
+                        when (target) {
+                            is Player -> target.freeze(FREEZE_TICKS, source = player)
+                            is Npc -> target.freeze(FREEZE_TICKS)
+                        }
                 }
             }
             manager.continueCombat(this, target)

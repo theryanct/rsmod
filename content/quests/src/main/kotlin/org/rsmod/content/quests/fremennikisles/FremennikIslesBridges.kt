@@ -260,7 +260,8 @@ constructor(
         }
         while (invTotal(inv, FrisBridgeObjs.arctic_log) > 0) {
             anim(seqs.human_woodcutting_bronze_axe)
-            delay(SPLIT_TICKS)
+            // weakDelay: a walk click stops splitting (rsmod-backlog#887); the log goes after the wait.
+            weakDelay(SPLIT_TICKS)
             if (invDel(inv, FrisBridgeObjs.arctic_log, 1).failure) return
             invAdd(inv, FrisBridgeObjs.split_log, 1)
             statAdvance(stats.woodcutting, SPLIT_XP * xpMods.get(player, stats.woodcutting))
