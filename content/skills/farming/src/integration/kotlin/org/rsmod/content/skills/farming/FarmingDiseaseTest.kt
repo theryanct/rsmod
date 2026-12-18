@@ -347,6 +347,7 @@ class FarmingDiseaseTest {
         runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
             try {
                 player.stats[stats.farming] = 45
+                giveTools()
                 plantSapling(deps, TREE, TREE.translateX(-1), "farming_tree_patch_1", "farming_transmit_a", "plantpot_maple_sapling")
                 copyPatch(deps, "tree_taverley", "tree_falador")
                 val reward = varbit(deps, "falador_elite_reward")
