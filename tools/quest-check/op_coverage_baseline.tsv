@@ -12,8 +12,6 @@ loc	10041	op2	Talk to	12338	Tree
 loc	10047	op1	Enter	14936	Dark tunnel
 loc	10068	op1	Board	8751	Sacrificial boat
 loc	10068	op2	Quick-Board	8751	Sacrificial boat
-loc	10079	op1	Mine	12436	Copper rocks
-loc	10080	op1	Mine	12436	Tin rocks
 loc	10083	op1	Use	12336	Bank booth
 loc	10083	op1	Use	5448	Bank booth
 loc	10087	op1	Lure	11824	Ominous Fishing Spot
@@ -64,11 +62,6 @@ loc	10661	op1	Deposit	8751	Chest
 loc	10698	op1	Open	12339	Trapdoor
 loc	10796	op1	Check	6972	Depleted runestone
 loc	10812	op1	Take-from	12082	Counter
-loc	10823	op1	Chop down	12854	null
-loc	10823	op1	Chop down	15693	null
-loc	10823	op1	Chop down	9781	null
-loc	10835	op1	Chop down	9525	null
-loc	10835	op1	Chop down	9781	null
 loc	10836	op1	Remove-coal	10294	Coal Truck
 loc	10836	op1	Remove-coal	10806	Coal Truck
 loc	10836	op2	Investigate	10294	Coal Truck
@@ -90,18 +83,6 @@ loc	11644	op1	Teeth-grip	14234	Zip line
 loc	11645	op1	Teeth-grip	14234	Zip line
 loc	11646	op1	Teeth-grip	14234	Zip line
 loc	11663	op1	Fire-at	10549	Target
-loc	11695	op1	Churn	10275	Dairy churn
-loc	11695	op1	Churn	10288	Dairy churn
-loc	11695	op1	Churn	10548	Dairy churn
-loc	11695	op1	Churn	10553	Dairy churn
-loc	11695	op1	Churn	11571	Dairy churn
-loc	11695	op1	Churn	12083	Dairy churn
-loc	11695	op1	Churn	12595	Dairy churn
-loc	11695	op1	Churn	12851	Dairy churn
-loc	11695	op1	Churn	6448	Dairy churn
-loc	11695	op1	Churn	9541	Dairy churn
-loc	11696	op1	Churn	12597	Dairy churn
-loc	11696	op1	Churn	15436	Dairy churn
 loc	11702	op1	View	8752	Telescope
 loc	11719	op2	Pick-lock	10547	Door
 loc	11719	op2	Pick-lock	13404	Door
@@ -316,7 +297,6 @@ loc	14909	op2	Pick	9781	null
 loc	14914	op1	Look	11310	Sand
 loc	14915	op1	Look	11571	Sand
 loc	150	op2	Inspect	12440	Lever E
-loc	15062	op1	Chop down	10300	Teak tree
 loc	15067	op1	Rake	10300	Weedy patch
 loc	151	op2	Inspect	12440	Lever F
 loc	15127	op1	Take-pickaxe	10144	Rocks
@@ -457,42 +437,6 @@ loc	19147	op1	Prune	9781	Diseased Oak
 loc	19222	op3	Leave	9528	Stile
 loc	19337	op1	Flush	9271	Rabbit hole
 loc	19337	op1	Flush	9272	Rabbit hole
-loc	19339	op1	Inspect	9271	Plant
-loc	19340	op1	Inspect	9271	Plant
-loc	19341	op1	Inspect	9271	Plant
-loc	19342	op1	Inspect	9271	Plant
-loc	19343	op1	Inspect	9271	Plant
-loc	19344	op1	Inspect	9271	Plant
-loc	19345	op1	Inspect	9271	Plant
-loc	19346	op1	Inspect	9271	Plant
-loc	19347	op1	Inspect	9271	Plant
-loc	19348	op1	Inspect	9271	Plant
-loc	19349	op1	Inspect	9271	Plant
-loc	19350	op1	Inspect	9271	Plant
-loc	19351	op1	Inspect	9271	Plant
-loc	19352	op1	Inspect	9271	Plant
-loc	19353	op1	Inspect	9271	Plant
-loc	19354	op1	Inspect	9271	Plant
-loc	19355	op1	Inspect	9271	Plant
-loc	19356	op1	Inspect	9272	Plant
-loc	19357	op1	Inspect	9272	Plant
-loc	19358	op1	Inspect	9272	Plant
-loc	19359	op1	Inspect	9272	Plant
-loc	19360	op1	Inspect	9272	Plant
-loc	19361	op1	Inspect	9272	Plant
-loc	19362	op1	Inspect	9272	Plant
-loc	19363	op1	Inspect	9272	Plant
-loc	19364	op1	Inspect	9272	Plant
-loc	19365	op1	Inspect	9272	Plant
-loc	19372	op1	Inspect	9272	Plant
-loc	19373	op1	Inspect	9272	Plant
-loc	19374	op1	Inspect	9272	Plant
-loc	19375	op1	Inspect	9272	Plant
-loc	19376	op1	Inspect	9272	Plant
-loc	19377	op1	Inspect	9272	Plant
-loc	19378	op1	Inspect	9272	Plant
-loc	19379	op1	Inspect	9272	Plant
-loc	19380	op1	Inspect	9272	Plant
 loc	19388	op1	Inspect	13616	Cactus
 loc	19389	op1	Inspect	13616	Cactus
 loc	19390	op1	Inspect	13616	Rockslide
@@ -508,43 +452,14 @@ loc	19399	op1	Inspect	13616	Cactus
 loc	19400	op1	Inspect	13616	Rockslide
 loc	19401	op1	Inspect	13616	Cactus
 loc	19402	op1	Inspect	13616	Rockslide
-loc	19403	op1	Inspect	10029	Jungle plant
-loc	19404	op1	Inspect	10029	Jungle plant
-loc	19405	op1	Inspect	10029	Jungle plant
-loc	19406	op1	Inspect	10029	Jungle plant
-loc	19407	op1	Inspect	10029	Jungle plant
-loc	19408	op1	Inspect	10029	Jungle plant
-loc	19409	op1	Inspect	10029	Jungle plant
-loc	19410	op1	Inspect	10029	Jungle plant
-loc	19411	op1	Inspect	10029	Jungle plant
-loc	19412	op1	Inspect	10029	Jungle plant
-loc	19413	op1	Inspect	10029	Jungle plant
-loc	19414	op1	Inspect	10029	Jungle plant
-loc	19415	op1	Inspect	10029	Jungle plant
-loc	19416	op1	Inspect	10029	Jungle plant
-loc	19417	op1	Inspect	10029	Jungle plant
-loc	19427	op1	Search	10029	Bush
-loc	19427	op2	Attack	10029	Bush
-loc	19428	op1	Search	9272	Bush
-loc	19428	op2	Attack	9272	Bush
-loc	19429	op1	Search	9271	Bush
-loc	19429	op2	Attack	9271	Bush
 loc	19430	op1	Search	13616	Disturbed sand
 loc	19430	op2	Attack	13616	Disturbed sand
-loc	19438	op1	Inspect	9272	Burrow
-loc	19479	op1	Inspect	10029	Burrow
-loc	19492	op1	Inspect	9271	Burrow
 loc	19526	op1	Inspect	13616	Burrow
 loc	19552	op1	Inspect	13616	Burrow
-loc	19579	op1	Inspect	9272	Burrow
-loc	19580	op1	Inspect	9272	Burrow
-loc	19593	op1	Inspect	10029	Burrow
 loc	1967	op1	Open	8022	Tree Door
 loc	1967	op1	Open	9782	Tree Door
 loc	1968	op1	Open	8022	Tree Door
 loc	1968	op1	Open	9782	Tree Door
-loc	19707	op1	Inspect	9271	Burrow
-loc	19710	op1	Inspect	9271	Burrow
 loc	19785	op1	Inspect	9270	null
 loc	19787	op1	Inspect	9270	null
 loc	19788	op1	Inspect	9270	null
@@ -843,8 +758,6 @@ loc	25664	op1	Talk-to	7490	Sir Lucan
 loc	25665	op1	Talk-to	7490	Sir Palomedes
 loc	25666	op1	Talk-to	7490	Sir Lancelot
 loc	25667	op1	Talk-to	7490	Sir Bedivere
-loc	25720	op1	Churn	10807	Dairy churn
-loc	25720	op1	Churn	6967	Dairy churn
 loc	25880	op1	Reach	7490	Vent
 loc	25889	op1	Talk-to	7490	Sir Tristram
 loc	25943	op1	Free	7490	null
@@ -1711,7 +1624,6 @@ loc	35874	op1	Search	11616	Bench
 loc	35875	op1	Search	11616	Cooking Pots
 loc	35876	op1	Search	11616	Cooking Pots
 loc	35877	op1	Search	11616	Cooking range
-loc	35937	op1	Churn	13151	Dairy churn
 loc	35940	op1	Enter	9879	Cave
 loc	35965	op1	Exit	7768	Teleport Platform
 loc	35965	op2	Quick-exit	7768	Teleport Platform
@@ -1917,12 +1829,6 @@ loc	37617	op5	Build	7791	Door hotspot
 loc	37618	op5	Build	7790	Door hotspot
 loc	37618	op5	Build	7791	Door hotspot
 loc	37619	op5	Build	7790	Window space
-loc	37944	op1	Mine	6851	Copper rocks
-loc	37945	op1	Mine	6851	Tin rocks
-loc	37959	op1	Use	6751	Bank booth
-loc	37965	op1	Chop down	6751	Tree
-loc	37969	op1	Chop down	6751	Oak tree
-loc	37973	op1	Chop down	7007	Tree
 loc	37989	op1	Chop	14388	Blisterwood tree
 loc	37997	op1	Turn	14388	Valve
 loc	37998	op1	Turn	14388	Valve
@@ -2317,7 +2223,6 @@ loc	46454	op1	Take-from	8801	Snowball pile
 loc	46458	op1	Exit	8801	Doorway
 loc	46500	op1	Pet	8801	<col=ffff00>Cosy Cat</col>
 loc	46536	op1	Check-times	8801	Santa's log
-loc	4674	op1	Chop down	10044	Maple tree
 loc	46743	op1	Enter	13870	Vault Door
 loc	4676	op1	Mine	10044	Coal rocks
 loc	46873	op1	Inspect	10289	Barrels
@@ -2565,28 +2470,6 @@ loc	52570	op1	Enter	6449	Death's domain
 loc	52576	op1	Milk	6192	<col=ffff00>Dairy Buffalo</col>
 loc	52645	op1	Attack	6449	Dummy
 loc	52693	op1	Read	6550	Ancient tablet
-loc	52694	op1	Inspect	6705	Dizana's Quiver
-loc	52695	op1	Inspect	6705	Crown of Ralos
-loc	52696	op1	Inspect	6705	Cloak of Ranul
-loc	52697	op1	Inspect	6705	Empty Display
-loc	52698	op1	Inspect	6705	Kualti Daggers
-loc	52699	op1	Inspect	6705	Kualti Daggers
-loc	52700	op1	Inspect	6705	Kualti Dagger
-loc	52702	op1	Inspect	6705	Royal Accord of Twill
-loc	52703	op1	Inspect	6705	Icon of Ralos
-loc	52704	op1	Inspect	6705	Column of Kourend
-loc	52705	op1	Inspect	6705	Column of Imafore's Betrayal
-loc	52706	op1	Inspect	6705	Empty display
-loc	52707	op1	Inspect	6705	Armour of the Cloud Titan
-loc	52708	op1	Inspect	6705	Old One Statue
-loc	52709	op1	Inspect	6705	Fang of the Colossal Wyrm
-loc	52710	op1	Inspect	6705	Statue of Taur
-loc	52711	op1	Inspect	6705	Statue of Dizana
-loc	52712	op1	Inspect	6705	Statue of Xerna
-loc	52713	op1	Inspect	6705	Statue of Marhuitz
-loc	52714	op1	Inspect	6705	Statue of Atlazora
-loc	52715	op1	Inspect	6705	Statue of Quoatlos
-loc	52716	op1	Inspect	6705	Statue of King Maximus
 loc	52817	op1	Build	5680	Unbuilt Landing Site
 loc	52819	op1	Build	6703	Unbuilt Landing Site
 loc	52820	op1	Build	6960	Unbuilt Landing Site
@@ -3582,7 +3465,6 @@ loc	9730	op1	Chop down	12335	Tree
 loc	9730	op1	Chop down	12336	Tree
 loc	9730	op1	Chop down	12592	Tree
 loc	9730	op1	Chop down	5958	Tree
-loc	9731	op1	Chop down	12336	Tree
 loc	9733	op1	Chop down	12335	Tree
 loc	9733	op1	Chop down	12336	Tree
 loc	9733	op1	Chop down	12592	Tree

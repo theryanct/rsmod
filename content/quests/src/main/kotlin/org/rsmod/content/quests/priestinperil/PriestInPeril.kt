@@ -375,7 +375,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.sealCoffin() {
-        if (state != UNLOCKED) return
+        if (state != UNLOCKED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         runQuestSection(null, dialogue, "Pouring blessed water on the coffin")
         invDel(inv, PipObjs.blessed_water)
         invAdd(inv, PipObjs.bucket)

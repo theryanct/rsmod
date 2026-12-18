@@ -274,6 +274,57 @@ public fun Player.takeInstantHit(
     return hit
 }
 
+/**
+ * Applies a hit to [ProtectedAccess.player] **now** through [StandardPlayerHitProcessor] (the same
+ * processing a [queueHit] gets on impact: Redemption, logout prevention, the defend sound and the
+ * [CombatHooks.hitQueued] notify), without going through the player's queue.
+ *
+ * Use it when the calling script delays the player right after the hit (a stun): a queued hit
+ * cannot run while the script's own delay holds protected access, so it would land only once the
+ * delay ends. [damage] is capped to current health, as with [queueHit].
+ *
+ * @param source The npc that dealt the hit, if any (as [queueHit]'s `source`).
+ */
+public fun ProtectedAccess.takeStandardHit(
+    type: HitType,
+    damage: Int,
+    source: Npc? = null,
+    hitmark: HitmarkTypeGroup = hitmark_groups.regular_damage,
+    specific: Boolean = false,
+    modifier: PlayerHitModifier = StandardPlayerHitModifier,
+): Hit {
+    val cappedDamage = min(player.hitpoints, damage)
+    val builder =
+        if (source != null) {
+            InternalPlayerHits.createBuilder(
+                source = source,
+                type = type,
+                damage = cappedDamage,
+                righthand = null,
+                secondaryObj = null,
+                hitmark = hitmark,
+                clientDelay = 0,
+                specific = specific,
+            )
+        } else {
+            InternalPlayerHits.createBuilder(
+                type = type,
+                damage = cappedDamage,
+                righthand = null,
+                secondaryObj = null,
+                hitmark = hitmark,
+                clientDelay = 0,
+                specific = specific,
+            )
+        }
+    val target = player
+    modifier.modify(builder, target)
+    val hit = builder.build()
+    CombatHooks.notify { this.hitQueued(target, hit, 0) }
+    processQueuedHit(hit, StandardPlayerHitProcessor)
+    return hit
+}
+
 /* "Impact" hit functions. */
 /**
  * Queues a hit dealt by [source] with an impact cycle delay of [delay] before the hit is displayed
