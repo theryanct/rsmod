@@ -343,9 +343,22 @@ internal object FarmingData {
                 herb("lantadyme", "lantadyme_seed", "unidentified_lantadyme", 73, 134.5, 151.5, 89, 25.4),
                 herb("dwarf_weed", "dwarf_weed_seed", "unidentified_dwarf_weed", 79, 170.5, 192.0, 96, 26.6),
                 herb("torstol", "torstol_seed", "unidentified_torstol", 85, 199.5, 224.5, 103, 28.1),
-                tree("maple", 45, 45.0, 3403.4, 8, 24, 45, 100.0),
+                // Wiki farmer payments: maple 1 basket of oranges, magic 25 coconuts.
+                tree("maple", 45, 45.0, 3403.4, 8, 24, 45, 100.0, payment = "basket_orange_5", paymentCount = 1),
                 tree("yew", 60, 81.0, 7069.9, 10, 35, 60, 175.0),
-                tree("magic", 75, 145.5, 13768.3, 12, 48, 75, 250.0, "plantpot_magic_tree_sapling"),
+                tree(
+                    "magic",
+                    75,
+                    145.5,
+                    13768.3,
+                    12,
+                    48,
+                    75,
+                    250.0,
+                    "plantpot_magic_tree_sapling",
+                    payment = "coconut",
+                    paymentCount = 25,
+                ),
             ) +
             // Wiki "Celastrus tree" / "Special patches": level 85, 204 planting xp (the patch
             // table; the tree infobox says 200), 14,130 check-health, 23.5 per bark, 5 x 160 min,
