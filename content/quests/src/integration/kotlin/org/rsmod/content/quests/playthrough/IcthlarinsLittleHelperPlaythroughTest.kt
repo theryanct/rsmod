@@ -118,7 +118,10 @@ class IcthlarinsLittleHelperPlaythroughTest {
         give("tinderbox")
         // She hypnotises you; you wake outside Klenter's Pyramid with a burial jar.
         talk("ics_little_multi_wanderer")
-        expectState(WOKEN)
+        // The stage goes 2 -> 3 after the wake-up chat, so a close part-way leaves 2. Not stuck: the
+        // pyramid door below takes 2 and 3 alike, and its expectState(FLASHBACK1) proves that
+        // recovery in the closed-chat sweep.
+        expectState(WOKEN, plainOnly = true)
         expectNotCarrying("water_skin4")
         expectNotCarrying("tinderbox")
         expectCarrying(JAR)

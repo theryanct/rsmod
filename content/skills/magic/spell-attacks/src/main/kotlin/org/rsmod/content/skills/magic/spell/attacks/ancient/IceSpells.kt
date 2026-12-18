@@ -27,11 +27,10 @@ import org.rsmod.game.type.synth.SynthType
 
 /**
  * Ancient Magicks ice spells (Wiki "Ice Rush/Burst/Blitz/Barrage"): fixed max hits 16/22/26/30 and
- * a freeze of 8/16/25/33 ticks on the target (players and npcs; npcs by their Wiki freeze
- * resistance, see api/npc freeze). Single target: the 3x3 splash of Burst/Barrage in multicombat
- * is not done yet.
- *
- * Known conflict: the Wiki Freeze page gives 8/16/24/32 ticks; the durations here are unchanged.
+ * a freeze of 8/16/24/32 ticks on the target (each spell's page and the Freeze page: "8, increasing
+ * by 8 for every tier"), on players and npcs (npcs by their Wiki freeze resistance, see api/npc
+ * freeze). Gaps: the Ancient sceptre's longer freezes (17/26/35 ticks); the 3x3 splash of
+ * Burst/Barrage in multicombat.
  *
  * Every landed hit publishes [SpellHitEvent] (Castle Wars reads it for Ardougne Elite's barrage).
  */
@@ -73,7 +72,7 @@ class IceSpells @Inject constructor(private val eventBus: EventBus) : SpellAttac
                 impact = IceSpots.ice_blitz_impact,
                 hitSound = synths.ice_blitz_impact,
                 maxHit = 26,
-                freezeTicks = 25,
+                freezeTicks = 24,
             ),
         )
         register(
@@ -86,7 +85,7 @@ class IceSpells @Inject constructor(private val eventBus: EventBus) : SpellAttac
                 impact = IceSpots.ice_barrage_impact,
                 hitSound = synths.ice_barrage_impact,
                 maxHit = 30,
-                freezeTicks = 33,
+                freezeTicks = 32,
             ),
         )
     }

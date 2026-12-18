@@ -104,6 +104,9 @@ internal object FarmingNpcs : NpcReferences() {
             "farming_gardener_tree_3_02",
             "farming_gardener_tree_4",
             "farming_gardener_tree_gnome",
+            // Wiki "Taylor": the Farming Guild gardener by the celastrus patch; protects a
+            // celastrus tree for 8 potato cactus (the celastrus crop row's payment).
+            "farming_gardener_farmguild_celastrus",
             "fossil_squirrel_gardener1",
             "fossil_squirrel_gardener2",
             "fossil_squirrel_gardener3",

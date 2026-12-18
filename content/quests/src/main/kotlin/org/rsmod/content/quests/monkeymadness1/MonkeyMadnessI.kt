@@ -950,18 +950,26 @@ constructor(
     private suspend fun ProtectedAccess.makeGreegree(npc: Npc) {
         val remains = remainsGiven ?: return
         var given = false
-        val give: suspend () -> Boolean = {
+        fun grant() {
             if (!given) {
                 invAddOrDrop(objRepo, remains.greegree())
                 given = true
             }
-            false
         }
-        talk(npc, "After using both items on Zooknock", mmHooks(boxes = mapOf("Zooknock hands you back the talisman. It seems to glow slightly." to give)))
-        give()
-        resetHandIns()
-        setFlag(GREEGREE_MADE)
-        if (state == ATOLL) setStage(DISGUISED) // QH 3 -> 4 (was: a flag at our 6).
+        fun finish() {
+            grant()
+            resetHandIns()
+            setFlag(GREEGREE_MADE)
+            if (state == ATOLL) setStage(DISGUISED) // QH 3 -> 4 (was: a flag at our 6).
+        }
+        // Both items are already taken: closing the chat part-way must still hand the greegree back.
+        commitOnClose({ finish() }) {
+            talk(
+                npc,
+                "After using both items on Zooknock",
+                mmHooks(boxes = mapOf("Zooknock hands you back the talisman. It seems to glow slightly." to { grant(); false })),
+            )
+        }
     }
 
     private suspend fun ProtectedAccess.talkWaymottin(npc: Npc) {

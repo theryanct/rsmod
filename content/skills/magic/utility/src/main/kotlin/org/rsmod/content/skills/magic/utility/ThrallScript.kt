@@ -60,7 +60,7 @@ constructor(
     private val clock: MapClock,
     private val registry: FollowerRegistry,
 ) : PluginScript() {
-    private class Thrall(val npc: Npc, val maxHit: Int, val attack: SeqType)
+    private class Thrall(val npc: Npc, val maxHit: Int, val attack: SeqType, val spell: ObjType)
 
     private val thralls = HashMap<Int, Thrall>()
     /** Player uid -> the map cycle the next resurrection may be cast. */
@@ -94,7 +94,7 @@ constructor(
         npc.resetMovement()
         npc.mode = NpcMode.PlayerFollow
         npc.facePlayer(player)
-        thralls[player.uid.packed] = Thrall(npc, spell.maxHit, spell.attack)
+        thralls[player.uid.packed] = Thrall(npc, spell.maxHit, spell.attack, spell.obj)
         // Call follower brings it along; no respawn: a thrall whose time ran out is gone.
         registry.register(player, npc)
         readyAt[player.uid.packed] = clock.cycle + COOLDOWN
@@ -116,7 +116,9 @@ constructor(
         thrall.npc.faceNpc(target)
         thrall.npc.anim(thrall.attack)
         val damage = random.of(0, thrall.maxHit)
-        target.queueHit(player, 1, HitType.Typeless, damage, npcHitModifier)
+        // The resurrect spell rides as the hit's secondary obj so npc hit modifiers can tell a
+        // thrall hit apart (e.g. LeafyMonsters: Wiki, thralls deal no damage to kurask/turoth).
+        target.queueHit(player, 1, HitType.Typeless, damage, npcHitModifier, sourceSecondary = thrall.spell)
     }
 
     private fun dismiss(player: Player) {

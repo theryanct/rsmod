@@ -36,6 +36,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -780,12 +781,14 @@ constructor(
             else -> {
                 invReplace(inv, MabaObjs.dung, 1, MabaObjs.bucket)
                 player.setBit(MabaVarBits.dung, added + 1)
-                if (added + 1 == DUNG_NEEDED) {
-                    talk(null, "Adding the last ugthanki dung to the patch")
-                } else {
-                    mes("You dig the dung into the soil.") // Authored (not Wiki).
+                // The dung is in the soil: a chat closed over the last one's line still treats the patch.
+                commitOnClose({ checkTreated() }) {
+                    if (added + 1 == DUNG_NEEDED) {
+                        talk(null, "Adding the last ugthanki dung to the patch")
+                    } else {
+                        mes("You dig the dung into the soil.") // Authored (not Wiki).
+                    }
                 }
-                checkTreated()
             }
         }
     }
@@ -799,12 +802,13 @@ constructor(
             else -> {
                 invReplace(inv, MabaObjs.supercompost, 1, MabaObjs.bucket)
                 player.setBit(MabaVarBits.supercompost, added + 1)
-                if (added + 1 == SUPERCOMPOST_NEEDED) {
-                    talk(null, "Adding the last supercompost to the patch")
-                } else {
-                    mes("You treat the patch with supercompost.") // OSRS farming message (the transcript has none here).
+                commitOnClose({ checkTreated() }) {
+                    if (added + 1 == SUPERCOMPOST_NEEDED) {
+                        talk(null, "Adding the last supercompost to the patch")
+                    } else {
+                        mes("You treat the patch with supercompost.") // OSRS farming message (the transcript has none here).
+                    }
                 }
-                checkTreated()
             }
         }
     }
