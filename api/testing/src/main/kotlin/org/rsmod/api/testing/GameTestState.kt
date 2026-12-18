@@ -7,6 +7,7 @@ import kotlin.jvm.optionals.getOrNull
 import kotlin.reflect.KClass
 import kotlin.time.measureTime
 import org.junit.jupiter.api.extension.ExtensionContext
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.realm.Realm
 import org.rsmod.api.route.BoundValidator
 import org.rsmod.api.route.RayCastFactory
@@ -41,6 +42,13 @@ public class GameTestState {
 
     private lateinit var injected: GameTestInjected
     private lateinit var readOnly: AdvancedReadOnly
+
+    /**
+     * The booted server's op interceptors. Every GameTestScope world clears them (its own scripts
+     * register theirs), so the basic / advanced tests, which run on the booted server, put these
+     * back first: else their result would depend on which tests ran before them in the JVM.
+     */
+    private lateinit var bootedInterceptors: OpInterceptors.Snapshot
 
     private val logger = InlineLogger()
 
@@ -166,7 +174,10 @@ public class GameTestState {
     public fun runBasicGameTest(
         scope: BasicGameTestScope = BasicGameTestScope(eventBus),
         testBody: BasicGameTestScope.() -> Unit,
-    ): Unit = testBody(scope)
+    ) {
+        OpInterceptors.restore(bootedInterceptors)
+        testBody(scope)
+    }
 
     /**
      * Executes a game test with higher-level privileged access.
@@ -190,7 +201,10 @@ public class GameTestState {
         standardScope: BasicGameTestScope = BasicGameTestScope(eventBus),
         advancedScope: AdvancedGameTestScope = AdvancedGameTestScope(readOnly),
         testBody: BasicGameTestScope.(AdvancedGameTestScope) -> Unit,
-    ): Unit = testBody(standardScope, advancedScope)
+    ) {
+        OpInterceptors.restore(bootedInterceptors)
+        testBody(standardScope, advancedScope)
+    }
 
     internal fun initialize() {
         logger.info { "Setting up game-test state..." }
@@ -199,6 +213,7 @@ public class GameTestState {
             val injector = initializeGameInjector(server)
             injected = injector.getInstance(GameTestInjected::class.java)
             readOnly = injector.getInstance(AdvancedReadOnly::class.java)
+            bootedInterceptors = OpInterceptors.snapshot()
 
             val realm = injector.getInstance(Realm::class.java)
             realm.updateConfig(TestRealmConfig.create())

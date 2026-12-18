@@ -7,6 +7,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.shops.ShopDirectory
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -109,6 +110,7 @@ constructor(
             register(npcTypes, TeNpcs.tea_seller, TEMPLE_OF_THE_EYE, wants = { state == SHOWN }) {
                 talkTeaSeller(it)
             }
+            default(npcTypes, TeNpcs.tea_seller) { talkTeaSellerStandard(it) }
             register(npcTypes, TeNpcs.dark_mage, TEMPLE_OF_THE_EYE, wants = { state in ABYSS..INCANTATION }) {
                 talkDarkMage(it)
             }
@@ -307,6 +309,33 @@ constructor(
             }
             else -> runQuestSection(npc, dialogue, "Talking to the Mage of Zamorak after getting the incantation")
         }
+    }
+
+    /** Wiki "Transcript:Tea Seller", standard dialogue (his stall is Ye olde Tea Shoppe.). */
+    private suspend fun ProtectedAccess.talkTeaSellerStandard(npc: Npc) {
+        var shop = false
+        // Authored lines (Wiki Transcript:Tea Seller, standard dialogue: not on this quest's page).
+        startDialogue(npc) {
+            chatNpc(happy, "Greetings! Are you in need of refreshment?")
+            when (choice3("Yes please.", 0, "What are you selling?", 1, "No thanks.", 2)) {
+                0 -> {
+                    chatPlayer(happy, "Yes please.")
+                    shop = true
+                }
+                1 -> {
+                    chatPlayer(quiz, "What are you selling?")
+                    chatNpc(
+                        happy,
+                        "Only the most delicious infusion of the leaves of the tea plant. Grown in the exotic regions of this world. Buy yourself a cup !",
+                    )
+                }
+                else -> {
+                    chatPlayer(neutral, "No thanks.")
+                    chatNpc(neutral, "Well, if you're sure. You know where to come if you do!")
+                }
+            }
+        }
+        if (shop) ShopDirectory.open(this, "Ye olde Tea Shoppe.")
     }
 
     private suspend fun ProtectedAccess.talkTeaSeller(npc: Npc) {

@@ -181,7 +181,8 @@ class PohSuperiorGardenTest {
         val spot =
             findNear(superior(3 to 3), "poh_superior_garden_hotspot_topiary", 8)
                 ?: error("no topiary hotspot ${messages()}")
-        give(TOOLS + listOf("poh_sapling_hedge4" to 1, "secateurs" to 1))
+        // Wiki "Superior garden" Topiary footnote: a watering can with at least 1 dose.
+        give(TOOLS + listOf("poh_sapling_hedge4" to 1, "secateurs" to 1, "watering_can_8" to 1))
         standAt(spot.coords)
         openFurnitureMenu { op(5, spot) }
         resumeFurniture(1)
@@ -682,7 +683,9 @@ class PohSuperiorGardenTest {
 
     /** Builds group 0 (the tree ring) option [tier] (menu entry tier - 1) with [materials]. */
     private fun House.buildRing(tier: Int, materials: List<Pair<String, Int>>) {
-        give(TOOLS + materials)
+        // Wiki "Superior garden" Teleport footnote: the spirit tree, fairy ring and both need a
+        // watering can with at least 1 dose (tiers 1-3; the obelisk doesn't).
+        give(TOOLS + materials + if (tier in 1..3) listOf("watering_can_8" to 1) else emptyList())
         val hotspot =
             findIn(superior(RING), "poh_superior_garden_hotspot_treering")
                 ?: error("no treering hotspot")

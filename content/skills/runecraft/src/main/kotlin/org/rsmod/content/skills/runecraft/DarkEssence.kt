@@ -34,7 +34,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Chisel on dark blocks: 4 fragments per block, 8 Crafting xp, at most 108 fragments held.
  * - "Bind" Kourend's Blood Altar (77) / Soul Altar (90): every fragment becomes one blood / soul
  *   rune for 23.8 / 29.7 Runecraft xp. No talisman or tiara needed.
- * Not included: Kourend diary double blocks, blood essence, the Abyss rifts, teleport tablets.
+ * The Abyss's blood and soul rifts lead to these two altars ([Abyss]).
+ * Not included: Kourend diary double blocks, blood essence, teleport tablets.
  */
 class DarkEssence
 @Inject

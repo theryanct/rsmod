@@ -67,6 +67,18 @@ public object OpInterceptors {
          */
         public fun auditCovers(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): Boolean =
             false
+
+        /**
+         * [auditCovers] for a multiloc form: [type] is the form shown, [base] the type placed on
+         * the map (a parent's rows may be keyed on it). Default: [auditCovers] on [type].
+         */
+        public fun auditCovers(
+            type: UnpackedLocType,
+            base: UnpackedLocType,
+            shape: Int,
+            coords: CoordGrid,
+            op: Int,
+        ): Boolean = auditCovers(type, shape, coords, op)
     }
 
     /** How close a claimed npc op runs from (the GE clerk / counter npc distance). */
@@ -89,6 +101,36 @@ public object OpInterceptors {
     public fun register(interceptor: LocOp) {
         locOps.removeIf { it.javaClass == interceptor.javaClass }
         locOps += interceptor
+    }
+
+    /**
+     * Drops every interceptor, for test worlds only (as [org.rsmod.api.player.dig.DigSpots.clear]):
+     * these lists are process-wide, and a game-test world built after another in the same JVM would
+     * otherwise keep the earlier worlds' interceptors, acting on their repositories. Each world's
+     * scripts register theirs again from `startup()`. A running server registers once. Public only
+     * because the test scope lives in another module.
+     */
+    public fun clear() {
+        npcOps.clear()
+        locOps.clear()
+    }
+
+    /** Every interceptor now registered (test support: the booted test server's, see [restore]). */
+    public class Snapshot internal constructor(
+        internal val npc: List<NpcOp>,
+        internal val loc: List<LocOp>,
+    ) {
+        public val size: Int
+            get() = npc.size + loc.size
+    }
+
+    public fun snapshot(): Snapshot = Snapshot(npcOps.toList(), locOps.toList())
+
+    /** Replaces every interceptor with [snapshot]'s (test support: a later world [clear]ed them). */
+    public fun restore(snapshot: Snapshot) {
+        clear()
+        npcOps += snapshot.npc
+        locOps += snapshot.loc
     }
 
     public fun npc(player: Player, npc: Npc, op: InteractionOp): NpcOp? =
@@ -126,6 +168,11 @@ public object OpInterceptors {
         npcOps.firstOrNull { it.auditCovers(type, coords, op) }?.auditName
 
     /** `::unboundops`: the name of the first interceptor that may claim this loc op, or null. */
-    public fun auditLoc(type: UnpackedLocType, shape: Int, coords: CoordGrid, op: Int): String? =
-        locOps.firstOrNull { it.auditCovers(type, shape, coords, op) }?.auditName
+    public fun auditLoc(
+        type: UnpackedLocType,
+        shape: Int,
+        coords: CoordGrid,
+        op: Int,
+        base: UnpackedLocType = type,
+    ): String? = locOps.firstOrNull { it.auditCovers(type, base, shape, coords, op) }?.auditName
 }
