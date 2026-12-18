@@ -5895,6 +5895,14 @@ always	3181	1	1	0	# mm_normal_gorilla_monkey_bones
 always	3182	1	1	0	# mm_bearded_gorilla_monkey_bones
 tertiary	13450	1	1	0	1	35	# arceuus_corpse_monkey_initial
 
+table	5283	# Monkey Zombie / Level 82
+always	3185	1	1	0	# mm_small_zombie_monkey_bones
+tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
+
+table	5281,5282	# Monkey Zombie / Level 98, 129
+always	3186	1	1	0	# mm_large_zombie_monkey_bones
+tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
+
 table	13030	# Moonlight Cockatrice
 always	526	1	1	0	# bones
 main	1285	1	1	0	3	128	# mithril_sword
