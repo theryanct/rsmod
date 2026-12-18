@@ -12,7 +12,10 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.syncQuestPoints
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
+import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei
+import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei.Companion.RFD_AWOWOGEI
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf.Companion.RFD_DWARF
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
@@ -72,6 +75,15 @@ class RfdRewardsTest {
     fun GameTestState.`the lumbridge guide has paid in a save taken during the last line`() = free(GUIDE, End.Saved)
 
     @Test
+    fun GameTestState.`king awowogei pays 10,000 Cooking and Agility`() = free(AWOWOGEI, End.Read)
+
+    @Test
+    fun GameTestState.`king awowogei pays when the last line is closed`() = free(AWOWOGEI, End.Close)
+
+    @Test
+    fun GameTestState.`king awowogei has paid in a save taken during the last line`() = free(AWOWOGEI, End.Saved)
+
+    @Test
     fun GameTestState.`pirate pete needs 31 cooking and a boost counts`() =
         runPlaythrough(
             playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class) {
@@ -97,6 +109,7 @@ class RfdRewardsTest {
         val side: CoordGrid,
         val xp: Int,
         val skills: List<StatType>,
+        val prepare: PlaythroughBuilder.() -> Unit = {},
     )
 
     /** How the player leaves Aris's last line. */
@@ -112,6 +125,7 @@ class RfdRewardsTest {
             playthrough(member.quest, member.script, RecipeForDisaster::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 forceState(member.ready)
+                member.prepare(this)
                 give(member.food)
                 standAt(member.side, teleport = true)
                 var pointsBefore = 0
@@ -153,7 +167,7 @@ class RfdRewardsTest {
         )
 
     private companion object {
-        /** Every skill any of the four pays, so one paying another's reward fails too. */
+        /** Every skill any of them pays, so one paying another's reward fails too. */
         val WATCHED
             get() =
                 listOf(
@@ -164,6 +178,7 @@ class RfdRewardsTest {
                     stats.fishing,
                     stats.smithing,
                     stats.magic,
+                    stats.agility,
                 )
 
         val DWARF
@@ -221,5 +236,23 @@ class RfdRewardsTest {
                     2500,
                     listOf(stats.cooking, stats.magic),
                 )
+
+        val AWOWOGEI
+            get() =
+                Member(
+                    RFD_AWOWOGEI,
+                    RfdAwowogei::class,
+                    RfdAwowogei.COOKED,
+                    "hundred_ilm_cooked_stuffed_snake",
+                    "hundred_monkey_base",
+                    CoordGrid(1865, 5319, 0),
+                    CoordGrid(1863, 5320, 0),
+                    10_000,
+                    listOf(stats.cooking, stats.agility),
+                ) {
+                    completeOtherQuest(MONKEY_MADNESS_I)
+                    give("mm_amulet_of_monkey_speak")
+                    wear("mm_amulet_of_monkey_speak")
+                }
     }
 }

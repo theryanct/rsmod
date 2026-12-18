@@ -52,11 +52,11 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             val op = objTypes[type].iop.indexOfFirst { it.equals(label, ignoreCase = true) } + 1
             if (op == 0 || eventBus.isClaimed(opEvent(op), type.id)) continue
             when (op) {
-                1 -> onOpHeld1(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
-                2 -> onOpHeld2(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
-                3 -> onOpHeld3(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
-                4 -> onOpHeld4(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
-                5 -> onOpHeld5(type) { if (eat(food, it.slot, it.type)) EatingHooks.run(this, it.type) }
+                1 -> onOpHeld1(type) { consume(food, it.slot, it.type) }
+                2 -> onOpHeld2(type) { consume(food, it.slot, it.type) }
+                3 -> onOpHeld3(type) { consume(food, it.slot, it.type) }
+                4 -> onOpHeld4(type) { consume(food, it.slot, it.type) }
+                5 -> onOpHeld5(type) { consume(food, it.slot, it.type) }
             }
             bound++
         }
@@ -71,6 +71,16 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             4 -> HeldObjEvents.Op4::class.java
             else -> HeldObjEvents.Op5::class.java
         }
+
+    private suspend fun ProtectedAccess.consume(food: Food, slot: Int, type: UnpackedObjType) {
+        val confirm = EatingHooks.confirm(food.obj)
+        if (confirm != null) {
+            if (!confirm(this)) return
+            // The question took time: the food must still be where it was clicked.
+            if (inv[slot]?.id != type.id) return
+        }
+        if (eat(food, slot, type)) EatingHooks.run(this, type)
+    }
 
     private fun ProtectedAccess.eat(food: Food, slot: Int, type: UnpackedObjType): Boolean {
         val uid = player.uid.packed
@@ -103,7 +113,7 @@ constructor(private val objTypes: ObjTypeList, private val diaries: AchievementD
             mes("You eat the oomlie meat; it tastes very gamy.")
             diaries.complete(player, DiaryTask.KaramjaOomlie)
         } else {
-            mes(if (food.drink) "You drink the $name." else "You eat the $name.")
+            mes(EatingHooks.text(food.obj) ?: if (food.drink) "You drink the $name." else "You eat the $name.")
         }
         if (player.hitpoints > max(before, 0) && !food.drink) {
             mes("It heals some health.")
@@ -141,6 +151,22 @@ public object EatingHooks {
     public fun register(owner: String, listener: suspend ProtectedAccess.(ObjType) -> Unit) {
         listeners[owner] = listener
     }
+
+    private class Prepared(val text: String, val confirm: (suspend ProtectedAccess.() -> Boolean)?)
+
+    private val prepared = HashMap<String, Prepared>()
+
+    /**
+     * Eating [objName] (a `food.tsv` obj) says [text] instead of "You eat the ...", and first asks
+     * [confirm], if given: false leaves the food alone. A re-boot replaces the same entry.
+     */
+    public fun prepare(objName: String, text: String, confirm: (suspend ProtectedAccess.() -> Boolean)? = null) {
+        prepared[objName] = Prepared(text, confirm)
+    }
+
+    internal fun text(objName: String): String? = prepared[objName]?.text
+
+    internal fun confirm(objName: String): (suspend ProtectedAccess.() -> Boolean)? = prepared[objName]?.confirm
 
     /** Hitpoints the food or drink named [objName] (a `food.tsv` obj) heals per bite; 0 if none. */
     public fun heal(objName: String): Int = FoodData.foods.firstOrNull { it.obj == objName }?.heal ?: 0

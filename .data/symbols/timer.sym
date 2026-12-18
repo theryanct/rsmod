@@ -60,6 +60,7 @@
 65640	ratcatch_mansion_tick
 65641	ratcatch_kingrat_tick
 65632	dt_smoke_torches
+65633	ilm_hot_coals
 65760	regicide_still_tick
 65740	nzone_tick
 65761	intel_gathering_meeting

@@ -322,7 +322,7 @@ class RfdStatues @Inject constructor(private val npcTypes: NpcTypeList) {
                 Triple({ RfdLocs.statue_dave }, "rfd_evil_dave", "Inspecting Evil Dave"),
                 Triple({ RfdLocs.statue_skrach }, "rfd_skrach", "Inspecting Skrach Uglogwee"),
                 Triple({ RfdLocs.statue_amik }, "rfd_sir_amik", "Inspecting Sir Amik Varze"),
-                Triple({ RfdLocs.statue_awowogei }, "rfd_awowogei", "Inspecting King Awowogei"),
+                Triple({ RfdLocs.statue_awowogei }, "awowogei/rfd_awowogei", "Inspecting King Awowogei"),
             )
 
         /** The Cook's "If the player has inspected ..." conditions: that subquest's var moved off 0. */

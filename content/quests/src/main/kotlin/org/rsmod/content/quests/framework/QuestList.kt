@@ -112,6 +112,7 @@ import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster.Companion.RF
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf.Companion.RFD_DWARF
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.RFD_GOBLINS
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide.Companion.RFD_GUIDE
+import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei.Companion.RFD_AWOWOGEI
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
@@ -282,6 +283,7 @@ public object BuiltQuests {
             RFD_GOBLINS,
             RFD_PIRATE,
             RFD_GUIDE,
+            RFD_AWOWOGEI,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
             RIBBITING_TALE,

@@ -28,12 +28,11 @@ public object TeleportQuestGate {
             MagicUtilitySpells.kourend_castle_teleport.id to
                 Gate("Client of Kourend", { it.vars[TeleportQuestVarBits.client_of_kourend] }, CLIENT_OF_KOUREND_COMPLETE),
             // Wiki: the standard-book Ape Atoll Teleport is Recipe for Disaster's (Freeing King
-            // Awowogei), not Monkey Madness I's. RFD isn't built: locked until it is.
-            // TODO(RFD): unlocks once the RFD Awowogei subquest is built and sets hundred_ilm_quest.
+            // Awowogei), not Monkey Madness I's. Freeing him sets hundred_ilm_quest (RfdAwowogei).
             MagicUtilitySpells.ape_atoll_teleport.id to
                 Gate("Recipe for Disaster (Freeing King Awowogei)", { it.vars[TeleportQuestVarBits.rfd_awowogei] }, RFD_AWOWOGEI_COMPLETE),
             // Wiki: "This spell can only be cast after completion of Twilight's Promise." The quest
-            // isn't built: locked until it is (as Ape Atoll). TODO(Twilight's Promise): sets vmq2.
+            // isn't built: locked until it is. TODO(Twilight's Promise): sets vmq2.
             MagicUtilitySpells.civitas_teleport.id to
                 Gate("Twilight's Promise", { it.vars[TeleportQuestVarBits.twilights_promise] }, TWILIGHTS_PROMISE_COMPLETE),
         )
@@ -43,11 +42,11 @@ public object TeleportQuestGate {
      * Twilight's Promise's complete state: cache varbit `vmq2` end state 50 (tools/quest-check
      * quest_end_states.tsv, quest_twilightspromise). Gates Civitas illa Fortis Teleport (Wiki: "This
      * spell can only be cast after completion of Twilight's Promise."). The quest isn't built, so
-     * nothing sets it yet and the spell can't be cast until it is (same as Ape Atoll).
+     * nothing sets it yet and the spell can't be cast until it is.
      */
     public const val TWILIGHTS_PROMISE_COMPLETE: Int = 50
 
-    /** "Saved Awowogei" (cache proc telenexus_passed_reqs). TODO(RFD): nothing sets it yet. */
+    /** "Saved Awowogei" (cache proc telenexus_passed_reqs; content/quests MONKEY_FREED). */
     public const val RFD_AWOWOGEI_COMPLETE: Int = 50
 
     /** `veos_progress` at Client of Kourend's completion (content/quests ClientOfKourend.COMPLETE). */
