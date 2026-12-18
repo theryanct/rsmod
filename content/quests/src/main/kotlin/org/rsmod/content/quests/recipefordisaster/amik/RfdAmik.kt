@@ -24,8 +24,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
-import org.rsmod.content.quests.framework.commitOnClose
-import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -41,6 +39,7 @@ import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -187,8 +186,7 @@ constructor(
     private suspend fun ProtectedAccess.free() {
         if (state != COOK_TOLD || !has(AmikObjs.brulee_supreme)) return
         invDel(inv, AmikObjs.brulee_supreme, 1)
-        setState(AMIK_FREED)
-        commitOnClose({ completeQuest(RFD_AMIK) }) {
+        freeMember(RFD_AMIK) {
             section(null, "Using the brulee supreme on Sir Amik Varze", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
         }
     }

@@ -21,8 +21,6 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.commitOnClose
-import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -34,6 +32,7 @@ import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
@@ -146,9 +145,8 @@ constructor(
         }
         invDel(inv, DaveObjs.spicy_stew, 1)
         clearStew()
-        setState(DAVE_FREED)
-        val left = councilLeft(player)
-        commitOnClose({ completeQuest(RFD_DAVE) }) {
+        freeMember(RFD_DAVE) {
+            val left = councilLeft(player)
             section(
                 null,
                 "Giving Dave the right stew",

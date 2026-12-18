@@ -84,7 +84,7 @@ class RfdRewardsTest {
     fun GameTestState.`sir amik pays when the last line is closed`() = free(AMIK, End.Close)
 
     @Test
-    fun GameTestState.`sir amik pays when the player logs out on the last line`() = free(AMIK, End.Logout)
+    fun GameTestState.`sir amik has paid in a save taken during the last line`() = free(AMIK, End.Saved)
 
     @Test
     fun GameTestState.`skrach pays 1,500 Woodcutting, Cooking, Crafting and Ranged`() = free(OGRE, End.Read)
@@ -93,7 +93,7 @@ class RfdRewardsTest {
     fun GameTestState.`skrach pays when the last line is closed`() = free(OGRE, End.Close)
 
     @Test
-    fun GameTestState.`skrach pays when the player logs out on the last line`() = free(OGRE, End.Logout)
+    fun GameTestState.`skrach has paid in a save taken during the last line`() = free(OGRE, End.Saved)
 
     @Test
     fun GameTestState.`evil dave pays 7,000 Cooking`() = free(DAVE, End.Read)
@@ -102,7 +102,7 @@ class RfdRewardsTest {
     fun GameTestState.`evil dave pays when the last line is closed`() = free(DAVE, End.Close)
 
     @Test
-    fun GameTestState.`evil dave pays when the player logs out on the last line`() = free(DAVE, End.Logout)
+    fun GameTestState.`evil dave has paid in a save taken during the last line`() = free(DAVE, End.Saved)
 
     @Test
     fun GameTestState.`pirate pete needs 31 cooking and a boost counts`() =
