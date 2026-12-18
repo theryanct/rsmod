@@ -61,8 +61,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified (Authored, not Wiki):
  * - Dron wanders Rellekka on a schedule; here he stays at his existing spawn (2659,3701).
- * - No intro cutscene; the stolen-from-stall check on Erin and the master clue line on Jorral are
- *   never true (the clue module handles Jorral for clues); Erin's "Yes please." points at Trade.
+ * - No intro cutscene; the master clue line on Jorral is never true (the clue module handles Jorral
+ *   for clues); Erin's "Yes please." points at Trade. The stolen-from-stall branch on Erin is never
+ *   taken here: his refusal overheads run before any conversation (QuestTalk gate,
+ *   StallOwnerRefusals).
  * - The key's "steaming" spot and the dig spot are the chest tile +-1; distances are Chebyshev, and
  *   other levels or underground count as more than 200 tiles.
  * - Lost items are re-issued from inventory checks only (Erin's key, the chest by digging again,
