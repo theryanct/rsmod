@@ -43,7 +43,7 @@ class RuffSituationPlaythroughTest {
                 expectState(RuffSituation.TALIA_AGAIN)
                 relog()
                 // Gertrude, west of Varrock.
-                talk("gertrude", at = GERTRUDE, options = listOf("Ask about lost dogs."))
+                talk("gertrude", at = GERTRUDE, options = speakAbout("A Ruff Situation") + listOf("Ask about lost dogs."))
                 expectState(RuffSituation.STRAY)
                 relog()
                 // The stray dog barking at the guard south of the west Varrock bank.
@@ -167,7 +167,7 @@ class RuffSituationPlaythroughTest {
         val GERTRUDE = coords("0_49_53_15_17")
         val DOG_GUARD = coords("0_49_53_45_33")
         val DEN = coords("0_49_53_60_23")
-        val GUILD = coords("0_48_53_62_45")
+        val GUILD = coords("0_49_54_10_0")
         val PUPPY_ONE = coords("0_49_53_9_63")
         val PICKLENOSE = coords("0_48_53_60_44")
         val PUPPY_TWO = coords("0_48_53_59_46")

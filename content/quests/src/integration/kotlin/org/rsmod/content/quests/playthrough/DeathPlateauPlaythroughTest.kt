@@ -76,6 +76,9 @@ class DeathPlateauPlaythroughTest {
                 // he runs out of money and writes an IOU for the rest (50 -> 55).
                 give("asgarnian_ale")
                 give("coins", HAROLD_PURSE)
+                // Every roll reads 1 (`random.of(1, 2) == 1`: the player wins), so a gamble done
+                // again after a closed chat wins too instead of drawing the next seeded number.
+                fillRandom(1)
                 talk(
                     "death_guard_equiproom",
                     at = harold,
@@ -83,6 +86,7 @@ class DeathPlateauPlaythroughTest {
                 )
                 expectState(DeathPlateau.IOU)
                 expectCarrying("death_iou")
+                clearPins()
                 relog()
                 heldOp("death_iou", "Read", expectDialogue = true)
                 expectState(DeathPlateau.COMBINATION)
@@ -163,7 +167,7 @@ class DeathPlateauPlaythroughTest {
             }
         ) {
             // Every roll reads 1: Harold's coin flip (`random.of(1, 2) == 1`) goes to the player.
-            repeat(SEEDED_ROLLS) { random.next = 1 }
+            random.fill(1, SEEDED_ROLLS)
         }
 
     private companion object {

@@ -75,7 +75,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         JournalStages.register(DADDYS_HOME) { journalStep(it) }
-        // The real ending and ::questcomplete both grant through this.
+        // The real ending and ::questcomplete both grant the rewards through this registration.
         QuestRewards.register(DADDYS_HOME) {
             invAddOrDrop(objRepo, DhObjs.reward_crate)
             invAddOrDrop(objRepo, DhObjs.coins, REWARD_COINS)

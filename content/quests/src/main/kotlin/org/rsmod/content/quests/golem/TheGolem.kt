@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.golem
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
@@ -21,6 +22,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
@@ -70,6 +72,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val random: GameRandom,
     private val diaries: AchievementDiaries,
+    private val hooks: GolemHooks,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TheGolem::class.java, "the_golem") }
 
@@ -101,7 +104,10 @@ constructor(
         // The throne-room door is a multiloc on the quest varbit: locked below 5, open from 5.
         onLocOpLabel(locTypes, GolemLocs.door_locked, "Open") { mes("The door won't budge.") }
         onLocOpLabel(locTypes, GolemLocs.door_open, "Enter") { enterPortal() }
-        onLocOpLabel(locTypes, GolemLocs.demon_portal, "Enter") { telejump(PORTAL_BACK) }
+        onLocOpLabel(locTypes, GolemLocs.demon_portal, "Enter") {
+            telejump(PORTAL_BACK)
+            hooks.leftThroneRoom?.invoke(this)
+        }
         // The alcoves are multilocs (statuette facing right / left, or empty); the base loc says which.
         for (child in GolemLocs.statue_children) {
             onLocOpLabel(locTypes, child, "Turn") { turnStatue(GolemLocs.statues.indexOfFirst { s -> s.id == it.id }) }
@@ -116,6 +122,9 @@ constructor(
         for (case in GolemLocs.display_cases) {
             onOpLocU(case, GolemObjs.case_key) { openCase() }
         }
+        // Wiki The Golem / Shadow of the Storm: a hammer and chisel take the throne's six cut gems.
+        onOpLocU(GolemLocs.throne_withgems, GolemObjs.chisel) { takeThroneGems() }
+        onOpLocU(GolemLocs.throne_withgems, GolemObjs.hammer) { takeThroneGems() }
         onOpHeldU(GolemObjs.pestle, GolemObjs.mushroom) { crushMushroom() }
         onOpHeldU(GolemObjs.feather, GolemObjs.ink) { makePen() }
         onOpHeldU(GolemObjs.pen, GolemObjs.papyrus) { writeProgram() }
@@ -214,6 +223,25 @@ constructor(
                 runQuestSection(npc, dialogue, "Talking to Elissa again after learning where the notes are")
             else -> runQuestSection(npc, dialogue, "Talking to Elissa after reading Varmen's notes")
         }
+    }
+
+    private val THRONE_GEMS
+        get() = listOf(GolemObjs.sapphire, GolemObjs.ruby, GolemObjs.emerald)
+
+    /** 2 cut sapphires, rubies and emeralds, once (`golem_throne_gems` 1 shows the bare throne). */
+    private fun ProtectedAccess.takeThroneGems() {
+        if (varbit(GolemVarbits.throne_gems) != 0) return
+        if (!carries(GolemObjs.hammer) || !carries(GolemObjs.chisel)) {
+            mes("You need a hammer and chisel to remove the gems.") // Authored (not Wiki).
+            return
+        }
+        if (inv.freeSpace() < THRONE_GEMS.size * 2) {
+            mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
+        setVarbit(GolemVarbits.throne_gems, 1)
+        for (gem in THRONE_GEMS) invAdd(inv, gem, 2)
+        mes("You prise the gems out of the throne.") // Authored (not Wiki).
     }
 
     private fun ProtectedAccess.searchBookcase() {
@@ -332,6 +360,7 @@ constructor(
         }
         runQuestSection(null, dialogue, "Entering the portal")
         telejump(THRONE_ROOM)
+        hooks.enteredThroneRoom?.invoke(this)
     }
 
     /* The program */
@@ -400,6 +429,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.openHead(npc: Npc) {
+        // Shadow of the Storm reprograms the golem again (it answers only while it wants to).
+        hooks.implementOnGolem?.let { hook -> if (hook(this, npc)) return }
         if (state < NEEDS_PROGRAM) {
             runQuestSection(npc, dialogue, "Using the strange implement on the Golem without the new instructions", speakers = speakers)
             return
@@ -469,8 +500,29 @@ constructor(
                 rewards = listOf("1,000 Thieving XP", "1,000 Crafting XP", "Access to the Carpet rides to Uzer"),
                 scrollObj = { GolemObjs.statuette },
                 listRow = "quest_golem",
+                // The repaired golem (golem_clay 4: the multinpc shows golem_fixed_golem, which
+                // Shadow of the Storm talks to); completing always passes through the repair.
+                completionVars = listOf(CompletionVar({ GolemVarbits.clay }, CLAY_NEEDED)),
             )
     }
+}
+
+/**
+ * Later quests in Uzer (Shadow of the Storm) share The Golem's bindings: one op handler per id, so
+ * they hook in here instead of binding again. Unset (or answering false), The Golem behaves exactly
+ * as without them. A per-world singleton (injected, like TempSpawns): a static object would let
+ * another test world's script take the hooks over.
+ */
+@Singleton
+class GolemHooks @Inject constructor() {
+    /** Runs first when the strange implement is used on the golem; true = handled. */
+    @Volatile var implementOnGolem: (suspend ProtectedAccess.(Npc) -> Boolean)? = null
+
+    /** Runs after the player steps through the portal into the demon's throne room. */
+    @Volatile var enteredThroneRoom: (suspend ProtectedAccess.() -> Unit)? = null
+
+    /** Runs after the player steps back out of the throne room through the demon portal. */
+    @Volatile var leftThroneRoom: (suspend ProtectedAccess.() -> Unit)? = null
 }
 
 internal object GolemNpcs : NpcReferences() {
@@ -485,6 +537,8 @@ internal object GolemNpcs : NpcReferences() {
 }
 
 internal object GolemLocs : LocReferences() {
+    /** The demon's throne (multiloc on `golem_throne_gems`: 0 with gems, 1 bare). */
+    val throne_withgems = find("golem_throne_withgems")
     val bookcase = find("golem_bookcase")
     val mushrooms = find("golem_black_mushrooms")
     val stairs_top = find("golem_insidestairs_top")
@@ -501,6 +555,11 @@ internal object GolemLocs : LocReferences() {
 }
 
 internal object GolemObjs : ObjReferences() {
+    val hammer = find("hammer")
+    val chisel = find("chisel")
+    val sapphire = find("sapphire")
+    val ruby = find("ruby")
+    val emerald = find("emerald")
     val soft_clay = find("softclay")
     val letter = find("golem_letter")
     val notes = find("golem_notes")
@@ -519,6 +578,7 @@ internal object GolemObjs : ObjReferences() {
 
 internal object GolemVarbits : VarBitReferences() {
     val quest = find("golem_a")
+    val throne_gems = find("golem_throne_gems")
     /** Quest Helper's questSideState: 2 Elissa, 3 notes read, 4 Curator asked. */
     val side = find("golem_b")
     val clay = find("golem_clay")

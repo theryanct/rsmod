@@ -1,0 +1,2 @@
+kind	name	label	reason
+# By-design op-label misses the sibling-bind rule does not cover (QUEST CHECK 8-oplabel). One row per miss: kind (npc|loc|obj), internal name, label, why it is fine.

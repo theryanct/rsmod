@@ -9,6 +9,7 @@ import org.rsmod.api.player.features.invAddGathered
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hunterLvl
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isHeldOpBound
@@ -24,6 +25,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.map.npc.MapNpcSpawnBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -61,6 +63,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val random: GameRandom,
 ) : PluginScript() {
     private var spawned = false
 
@@ -238,9 +241,9 @@ constructor(
     /** Gielinor: [WORLD_CHANCE] per check to put a low-tier impling near the player for a while. */
     private fun maybeWorldSpawn(player: Player) {
         player.softTimer(ImplingTimers.world_spawn, WORLD_SPAWN_TICKS)
-        if (inPuroPuro(player.coords) || kotlin.random.Random.nextInt(WORLD_CHANCE) != 0) return
+        if (inPuroPuro(player.coords) || random.ambient().of(WORLD_CHANCE) != 0) return
         val total = WORLD_WEIGHTS.sum()
-        var roll = kotlin.random.Random.nextInt(total)
+        var roll = random.ambient().of(total)
         val index = WORLD_WEIGHTS.indexOfFirst { w -> (roll < w).also { roll -= w } }.coerceAtLeast(0)
         val c = player.coords
         val tile =
@@ -254,8 +257,8 @@ constructor(
 
     private fun randomFreeTile(sw: CoordGrid, ne: CoordGrid): CoordGrid? {
         repeat(40) {
-            val x = kotlin.random.Random.nextInt(sw.x, ne.x + 1)
-            val z = kotlin.random.Random.nextInt(sw.z, ne.z + 1)
+            val x = random.ambient().of(sw.x, ne.x)
+            val z = random.ambient().of(sw.z, ne.z)
             if ((collision[x, z, sw.level] and BLOCKED) == 0) return CoordGrid(x, z, sw.level)
         }
         return null
@@ -342,6 +345,12 @@ internal object ImplingData {
         }
         flush()
         out
+    }
+}
+
+object ImplingSpawns : MapNpcSpawnBuilder() {
+    override fun onPackMapTask() {
+        resourceFile<ImplingSpawns>("spawns.toml")
     }
 }
 

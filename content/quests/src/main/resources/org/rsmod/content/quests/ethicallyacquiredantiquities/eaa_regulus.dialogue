@@ -1,0 +1,68 @@
+# Generated from the OSRS Wiki page "Transcript:Regulus Cento" by tools/quests/transcript_to_dialogue.py
+0	section	Talking in Varrock
+0	section	Talking to take the first trip
+1	line	Regulus Cento	Nilsal, adventurer. The name is Regulus Cento, one of the quetzal keepers for the Royal Family of Varlamore.
+1	line	Player	Quetzal? What's a quetzal?
+1	line	Regulus Cento	Well just look here to my dear companion, Primio, and you'll have your answer. Varlamore is a large and diverse kingdom, but thanks to our quetzals, navigating it is as straightforward as can be.
+1	line	Player	Sounds exciting!
+1	line	Regulus Cento	You're not wrong there. Nothing beats taking to the skies.
+1	line	Regulus Cento	Speaking of which, Crown Prince Itzla Arkan has asked Primio and I to escort you to our capital city of Civitas illa Fortis, or Fortis as we prefer to call it. Is that something you'd be interested in?
+1	line	Player	Of course!
+1	line	Regulus Cento	Excellent! Now, I know Prince Itzla is very keen to meet with you once we reach the capital, so he's sending the Tullus twins to greet you on arrival. I'll be sure to point them out to you once we're there.
+1	line	Player	Sounds good.
+1	line	Regulus Cento	So, ready for your first journey to Varlamore?
+1	select	Select an Option
+1	option	Let's do it!
+2	line	Player	Let's do it!
+2	line	Regulus Cento	Kuani! We will depart at once.
+2	line	Regulus Cento	Well, here we are! Welcome to Fortis!
+2	line	Player	It's beautiful!
+2	line	Regulus Cento	I'm glad you think so! Now, I'm sure you're keen to get exploring, but Prince Itzla is very keen to meet with you first.
+2	line	Player	You mentioned he'd be sending some people to meet with me?
+2	line	Regulus Cento	Yes, the Tullus twins. That's them just to the west, by the stairs up to the palace. Why don't you head on over and introduce yourself?
+2	action	end
+1	option	There's something I need to do first.
+2	line	Player	There's something I need to do first.
+2	line	Regulus Cento	Very well. I will wait for you here.
+2	action	end
+0	section	Talking again before taking the first trip
+1	line	Regulus Cento	Nilsal, adventurer. Are you ready for your first journey to Varlamore?
+1	select	Select an Option
+1	option	Let's do it!
+2	action	above
+1	option	There's something I need to do first.
+2	action	above
+0	section	Talking after taking the first trip
+1	line	Regulus Cento	Nilsal, adventurer. Do you wish to travel to Fortis?
+1	select	Select an Option
+1	option	Yes please.
+2	line	Player	Yes please.
+2	line	Regulus Cento	Then we will depart at once.
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Regulus Cento	Very well.
+2	action	end
+0	section	Leagues, with Varlamore not unlocked
+1	line	Regulus Cento	Nilsal, adventurer. The name is Regulus Cento, one of the quetzal keepers for the Royal Family of Varlamore.
+1	line	Player	Quetzal? What's a quetzal?
+1	line	Regulus Cento	Well just look here to my dear companion, Primio, and you'll have your answer. Varlamore is a large and diverse kingdom, but thanks to our quetzals, navigating it is as straightforward as can be.
+1	line	Player	Sounds exciting!
+1	line	Regulus Cento	You're not wrong there. Nothing beats taking to the skies.
+1	line	Regulus Cento	Look's like you won't be taking to the skies just yet though...
+1	action	end
+0	section	Talking in Varlamore
+0	section	Talking after arriving to Varlamore for the first time
+1	line	Regulus Cento	Well, here we are! Welcome to Fortis!
+1	action	(Continues above)
+0	section	Talking after being told about the Tullus twins
+1	line	Regulus Cento	Nilsal, adventurer. Do you wish to return to Varrock?
+1	select	Select an Option.
+1	option	Yes please.
+2	line	Player	Yes please.
+2	line	Regulus Cento	Then we will depart at once.
+2	action	end
+1	option	No thanks.
+2	line	Player	No thanks.
+2	line	Regulus Cento	Very well.
+2	action	end

@@ -30,10 +30,12 @@ import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_T
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
 import org.rsmod.content.quests.doricsquest.DoricsQuest.Companion.DORICS_QUEST
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
+import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
+import org.rsmod.content.quests.ethicallyacquiredantiquities.EthicallyAcquiredAntiquities.Companion.ETHICALLY_ACQUIRED_ANTIQUITIES
 import org.rsmod.content.quests.eaglespeak.EaglesPeak.Companion.EAGLES_PEAK
 import org.rsmod.content.quests.elementalworkshop1.ElementalWorkshopI.Companion.ELEMENTAL_WORKSHOP_I
 import org.rsmod.content.quests.elementalworkshop2.ElementalWorkshopII.Companion.ELEMENTAL_WORKSHOP_II
@@ -118,10 +120,12 @@ import org.rsmod.content.quests.romeojuliet.RomeoAndJuliet.Companion.ROMEO_AND_J
 import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
 import org.rsmod.content.quests.ruffsituation.RuffSituation.Companion.A_RUFF_SITUATION
 import org.rsmod.content.quests.rumdeal.RumDeal.Companion.RUM_DEAL
+import org.rsmod.content.quests.ribbitingtale.RibbitingTale.Companion.RIBBITING_TALE
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher.Companion.SCORPION_CATCHER
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
 import org.rsmod.content.quests.shadesofmortton.ShadesOfMortton.Companion.SHADES_OF_MORTTON
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.content.quests.sheepherder.SheepHerder.Companion.SHEEP_HERDER
 import org.rsmod.content.quests.sheepshearer.SheepShearer.Companion.SHEEP_SHEARER
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
@@ -208,6 +212,7 @@ public object BuiltQuests {
             ENCHANTED_KEY,
             ENTER_THE_ABYSS,
             ERNEST,
+            ETHICALLY_ACQUIRED_ANTIQUITIES,
             EYES_OF_GLOUPHRIE,
             FAIRYTALE_I,
             FAIRYTALE_II,
@@ -279,12 +284,14 @@ public object BuiltQuests {
             RFD_GUIDE,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
+            RIBBITING_TALE,
             ROMEO_AND_JULIET,
             RUM_DEAL,
             RUNE_MYSTERIES,
             SCORPION_CATCHER,
             SEA_SLUG,
             SHADES_OF_MORTTON,
+            SHADOW_OF_THE_STORM,
             SHEEP_HERDER,
             SHEEP_SHEARER,
             SHIELD_OF_ARRAV,
@@ -313,6 +320,7 @@ public object BuiltQuests {
             REGICIDE,
             ROVING_ELVES,
             BONE_VOYAGE,
+            DRAGON_SLAYER_II,
             VAMPYRE_SLAYER,
             WANTED,
             WATCHTOWER,

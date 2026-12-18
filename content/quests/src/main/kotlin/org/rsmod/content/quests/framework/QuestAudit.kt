@@ -50,19 +50,53 @@ public object QuestAudit {
 
     private val walker = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
 
-    /** The first calling class outside this framework package (the quest script). */
+    /**
+     * The first calling class outside this framework package (the quest script). A script that
+     * lives in the framework package itself (ArceuusLibraryShelves) has no such frame, only the
+     * server's startup: then its own class, the first framework frame that isn't a helper file.
+     */
     internal fun callerClass(): String =
         walker.walk { frames ->
-            frames
-                .map { it.declaringClass.name }
-                .filter { !it.startsWith(FRAMEWORK) && !it.startsWith("kotlin.") }
-                .findFirst()
-                .orElse("?")
+            val names = frames.map { it.declaringClass.name }.toList()
+            names.firstOrNull {
+                !it.startsWith(FRAMEWORK) && !it.startsWith("kotlin.") && !it.startsWith(PLUGIN_SCRIPTS)
+            }?.takeIf { it.startsWith(CONTENT) }
+                ?: names.firstOrNull { it.startsWith(FRAMEWORK) && !isHelperFrame(it) }
+                ?: "?"
         }
+
+    /** The framework's helper frames: QuestHelpers' top-level binders (`*Kt`), QuestAudit, QuestTalk. */
+    private fun isHelperFrame(name: String): Boolean {
+        val cls = name.substringBefore('$')
+        return cls.endsWith("Kt") || cls.endsWith(".QuestAudit") || cls.endsWith(".QuestTalk")
+    }
 
     internal fun record(kind: Kind, type: CacheType, use: String, quest: QuestDef? = null) {
         binds += Bind(kind, type.id, type.internalName, use, callerClass(), quest?.name)
     }
+
+    /**
+     * A label bind that found no op with that label (the helper returned `false`; nothing is
+     * bound, so the content silently does nothing unless the caller handles it). [ops] is the
+     * type's op list as the cache has it.
+     */
+    public data class Miss(
+        val kind: Kind,
+        val id: Int,
+        val name: String?,
+        val label: String,
+        val ops: String,
+        val site: String,
+    )
+
+    private val misses = CopyOnWriteArrayList<Miss>()
+
+    internal fun recordMiss(kind: Kind, type: CacheType, label: String, ops: Array<String?>) {
+        misses += Miss(kind, type.id, type.internalName, label, ops.joinToString("|") { it ?: "-" }, callerClass())
+    }
+
+    /** Every label bind that missed so far (QUEST CHECK's 8-oplabel). */
+    public fun misses(): List<Miss> = misses.toList()
 
     public fun binds(): List<Bind> = binds.toList()
 
@@ -97,4 +131,9 @@ public object QuestAudit {
     }
 
     private const val FRAMEWORK = "org.rsmod.content.quests.framework."
+
+    /** PluginScript.kt inline helpers (their own frames hide the script that called them). */
+
+    private const val PLUGIN_SCRIPTS = "org.rsmod.plugin.scripts."
+    private const val CONTENT = "org.rsmod.content."
 }

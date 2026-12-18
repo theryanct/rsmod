@@ -75,7 +75,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 standAt(KEEP_FLOOR, teleport = true)
                 standAt(DUKE_ROOM, teleport = true)
                 idle(2)
-                talk("duke_of_lumbridge", at = DUKE, options = listOf("Tell me about the treaty."))
+                talk("duke_of_lumbridge", at = DUKE, options = speakAbout("Death to the Dorgeshuun") + listOf("Tell me about the treaty."))
                 expectVarbit("dttd_tour_duke", 1)
                 standAt(KEEP_FLOOR, teleport = true)
                 hop(KEEP_FLOOR, KEEP_DOOR)
@@ -92,7 +92,7 @@ class DeathToTheDorgeshuunPlaythroughTest {
                 // Zanik walks after the hops (the tour only answers with her within 8 tiles).
                 idle(8)
                 expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48033494403): before Aereck
-                talk("father_aereck", at = AERECK, options = listOf("Bye."))
+                talk("father_aereck", at = AERECK, options = speakAbout("Death to the Dorgeshuun") + listOf("Bye."))
                 expectVarbit("dttd_tour_priest", 1)
                 expectVarbit("dttd_zanik_in_cellar", 0) // bisect (CI 48029141357): after Aereck
                 // West bank only: x=3241 north of 3228 is the River Lum, where Zanik can't follow

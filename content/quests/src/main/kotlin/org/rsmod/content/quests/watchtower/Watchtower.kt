@@ -100,7 +100,10 @@ constructor(
 
     private val wizardSpeaker by lazy { mapOf("Watchtower Wizard" to npcTypes[WtNpcs.wizard]) }
     private val towerGuardSpeaker by lazy { mapOf("Tower guard" to npcTypes[WtNpcs.tower_guard]) }
-    private val ogreGuardSpeaker by lazy { mapOf("Ogre guard" to npcTypes[WtNpcs.ogre_guards[1]]) }
+    /** The north-west gate guard's chathead (ogre_guard2) for npc-less guard lines. */
+    private val ogreGuardSpeaker by lazy { mapOf("Ogre guard" to npcTypes[WtNpcs.ogre_guards[2]]) }
+    /** The battlement guard's (ogre_guard3), for the npc-less battlement climb. */
+    private val battlementSpeaker by lazy { mapOf("Ogre guard" to npcTypes[WtNpcs.ogre_guards[3]]) }
     private val enclaveGuardSpeaker by lazy { mapOf("Enclave guard" to npcTypes[WtNpcs.enclave_guard]) }
     private val shamanSpeaker by lazy { mapOf("Ogre shaman" to npcTypes[WtNpcs.shaman_chat]) }
 
@@ -843,7 +846,7 @@ constructor(
 
     /** The battlement guards: a rock cake from the market. */
     private suspend fun ProtectedAccess.battlementGuard(npc: Npc?) {
-        val speakers = if (npc == null) ogreGuardSpeaker else emptyMap()
+        val speakers = if (npc == null) battlementSpeaker else emptyMap()
         when {
             stage >= BATTLEMENT -> {
                 val hooks = SimpleQuestHooks(conditions = mapOf("After giving him the rock cake:" to { true }))
@@ -1405,7 +1408,10 @@ internal object WtNpcs : NpcReferences() {
     val grew = find("grew")
     val toban = find("toban")
     val gorad = find("gorad")
-    /** East gate (ogre_guard), north-west gate (1), battlement (2), bridge (3). (ogre_guard4 is never placed.) */
+    /**
+     * East gate (ogre_guard); north-west gate (2), battlement (3) and bridge (3), per Quest Helper's NpcStep ids.
+     * ogre_guard1 and ogre_guard4 are never placed. A guard's dialogue follows its post (talkOgreGuard).
+     */
     val ogre_guards = listOf(find("ogre_guard"), find("ogre_guard1"), find("ogre_guard2"), find("ogre_guard3"))
     val city_guard = find("city_guard")
     val chieftain = find("ogre_chieftan")

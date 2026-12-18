@@ -8,4 +8,6 @@ dependencies {
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.engine.routefinder)
 }

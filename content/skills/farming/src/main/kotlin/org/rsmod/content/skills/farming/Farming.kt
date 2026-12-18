@@ -2,6 +2,7 @@ package org.rsmod.content.skills.farming
 
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.spells.MagicSpellRegistry
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
@@ -100,6 +101,7 @@ constructor(
     private val diaries: AchievementDiaries,
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
+    private val random: GameRandom,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -132,6 +134,10 @@ constructor(
                 onOpLocU(base, FarmingObjs.byName.getValue(name)) { fillBin(bin, it.objType.id, superItem = true) }
             }
             onOpLocU(base, FarmingObjs.bucket) { takeCompost(it.loc, bin, 0) }
+            for ((index, potion) in FarmingObjs.compost_potions.withIndex()) {
+                val next = FarmingObjs.compost_potions.getOrNull(index - 1) ?: FarmingObjs.vial
+                onOpLocU(base, potion) { compostPotion(bin, potion, next) }
+            }
             for (child in locTypes[base].multiLoc) {
                 val id = child.toInt() and 0xFFFF
                 if (id == 0xFFFF || !children.add(id)) continue
@@ -196,36 +202,40 @@ constructor(
     }
 
     private fun ScriptContext.bindItems(patch: Patch, base: LocType) {
-        if (patch.kind == Kind.Flower) onOpLocU(base, ScarecrowObjs.scarecrow) { placeScarecrow(patch) }
-        onOpLocU(base, FarmingObjs.rake) { rake(it.loc, patch, opIndex(it.type, "rake")) }
-        onOpLocU(base, FarmingObjs.spade) { clear(patch) }
-        onOpLocU(base, FarmingObjs.compost) { compost(patch, supercompost = false) }
-        onOpLocU(base, FarmingObjs.supercompost) { compost(patch, supercompost = true) }
-        onOpLocT(base, FertileSoilComps.spell) { fertileSoil(patch) }
-        onOpLocU(base, SeedlingObjs.empty_pot) { fillPot(patch) }
+        if (patch.kind == Kind.Flower) onOpLocU(base, ScarecrowObjs.scarecrow) { if (vetoed(patch)) return@onOpLocU; placeScarecrow(patch) }
+        onOpLocU(base, FarmingObjs.rake) { if (vetoed(patch)) return@onOpLocU; rake(it.loc, patch, opIndex(it.type, "rake")) }
+        onOpLocU(base, FarmingObjs.spade) { if (vetoed(patch)) return@onOpLocU; clear(patch) }
+        onOpLocU(base, FarmingObjs.compost) { if (vetoed(patch)) return@onOpLocU; compost(patch, supercompost = false) }
+        onOpLocU(base, FarmingObjs.supercompost) { if (vetoed(patch)) return@onOpLocU; compost(patch, supercompost = true) }
+        onOpLocT(base, FertileSoilComps.spell) { if (vetoed(patch)) return@onOpLocT; fertileSoil(patch) }
+        onOpLocU(base, SeedlingObjs.empty_pot) { if (vetoed(patch)) return@onOpLocU; fillPot(patch) }
         if (patch.kind.wateredOffset > 0) {
             for (can in FarmingObjs.watering_cans.drop(1)) {
-                onOpLocU(base, can) { water(patch, it.objType.id) }
+                onOpLocU(base, can) { if (vetoed(patch)) return@onOpLocU; water(patch, it.objType.id) }
             }
         }
         for (crop in FarmingData.crops.filter { it.kind == patch.kind }) {
-            onOpLocU(base, FarmingObjs.byName.getValue(crop.seed)) { plant(patch, crop) }
+            onOpLocU(base, FarmingObjs.byName.getValue(crop.seed)) { if (vetoed(patch)) return@onOpLocU; plant(patch, crop) }
         }
         if (patch.kind == Kind.Tree) {
             val willow = FarmingData.crops.first { it.kind == Kind.Tree && it.key == "willow" }
             if (!isLocUBound(base, FarmingObjs.auguste_sapling)) {
                 onOpLocU(base, FarmingObjs.auguste_sapling) {
+                    if (vetoed(patch)) return@onOpLocU
                     plant(patch, willow, seedObj = FarmingObjs.auguste_sapling, auguste = true)
                 }
             }
             if (!isLocUBound(base, FarmingObjs.secateurs)) {
-                onOpLocU(base, FarmingObjs.secateurs) { cutBranches(patch) }
+                onOpLocU(base, FarmingObjs.secateurs) { if (vetoed(patch)) return@onOpLocU; cutBranches(patch) }
             }
             if (!isLocUBound(base, FarmingObjs.magic_secateurs)) {
-                onOpLocU(base, FarmingObjs.magic_secateurs) { cutBranches(patch) }
+                onOpLocU(base, FarmingObjs.magic_secateurs) { if (vetoed(patch)) return@onOpLocU; cutBranches(patch) }
             }
         }
     }
+
+    private suspend fun ProtectedAccess.vetoed(patch: Patch): Boolean =
+        with(FarmingHooks) { vetoesPatch(patch.key) }
 
     private fun ScriptContext.isLocUBound(loc: LocType, obj: ObjType): Boolean =
         eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))
@@ -247,16 +257,19 @@ constructor(
                 }
             if (eventBus.isClaimed(event, type.id)) continue
             when (op) {
-                1 -> if (!isLocOpBound(type, 1)) onOpLoc1(type) { patchOp(it.loc, label, op) }
-                2 -> if (!isLocOpBound(type, 2)) onOpLoc2(type) { patchOp(it.loc, label, op) }
-                3 -> if (!isLocOpBound(type, 3)) onOpLoc3(type) { patchOp(it.loc, label, op) }
-                4 -> if (!isLocOpBound(type, 4)) onOpLoc4(type) { patchOp(it.loc, label, op) }
-                5 -> if (!isLocOpBound(type, 5)) onOpLoc5(type) { patchOp(it.loc, label, op) }
+                1 -> if (!isLocOpBound(type, 1)) onOpLoc1(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                2 -> if (!isLocOpBound(type, 2)) onOpLoc2(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                3 -> if (!isLocOpBound(type, 3)) onOpLoc3(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                4 -> if (!isLocOpBound(type, 4)) onOpLoc4(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
+                5 -> if (!isLocOpBound(type, 5)) onOpLoc5(type) { if (!vetoedAt(it.loc)) patchOp(it.loc, label, op) }
             }
             bound++
         }
         return bound
     }
+
+    private suspend fun ProtectedAccess.vetoedAt(loc: BoundLocInfo): Boolean =
+        patchesByLoc[loc.id]?.let { vetoed(it) } ?: false
 
     private fun ProtectedAccess.patchOp(loc: BoundLocInfo, label: String, op: Int) {
         val bin = binsByLoc[loc.id]
@@ -393,7 +406,7 @@ constructor(
         Seedlings.grow(player, nowMinutes())
         keldaGrow(player)
         FarmingHooks.onRefresh.forEach { it(player) }
-        QuestPatches.advance(player)
+        QuestPatches.advance(player, random)
         val coords = player.coords
         // Every area in range; the nearest is written last so it wins a shared transmit letter.
         val inRange =
@@ -1364,6 +1377,40 @@ constructor(
     private fun ProtectedAccess.dumpBin(bin: Bin) {
         player.saveBin(bin, 0, 0)
         mes("You empty the compost bin.")
+    }
+
+    /**
+     * Wiki "Compost potion" / "Compost Bin" / Transcript:Compost potion: one dose on an opened bin
+     * of regular compost turns all of it into supercompost; an empty bin or one of any other
+     * compost is refused with the transcript's boxes.
+     */
+    private suspend fun ProtectedAccess.compostPotion(bin: Bin, potion: ObjType, next: ObjType) {
+        val state = player.binState(bin)
+        val count = state and 15
+        val phase = (state shr 4) and 3
+        if (count == 0) {
+            mesbox("The compost bin is empty.")
+            return
+        }
+        if (phase == 0) {
+            mes("The compost bin doesn't contain any compost yet.") // Authored (not Wiki)
+            return
+        }
+        if (phase == 1) {
+            // Wiki "Compost Bin": compost is upgraded once the bin has been opened.
+            mes("You need to open the compost bin first.") // Authored (not Wiki)
+            return
+        }
+        if (player.isSuperBin(bin)) {
+            mesbox("You can only apply supercompost potion to a bin containing normal compost.")
+            return
+        }
+        invDel(inv, potion)
+        // Unsourced: the last dose leaves an empty vial, as other potions do.
+        invAdd(inv, next)
+        player.saveBin(bin, count, 2, superBin = true)
+        mes("You apply the potion to the compost in the compost bin.")
+        mes("The compost transforms into supercompost.")
     }
 
     /* Tool leprechaun store: [store varp] bits 0-4 rake/dibber/spade/secateurs/trowel,

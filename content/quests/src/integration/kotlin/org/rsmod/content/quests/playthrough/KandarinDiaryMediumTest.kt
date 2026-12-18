@@ -405,6 +405,18 @@ class KandarinDiaryMediumTest {
             expectNear(KandarinMediumScript.ROPE_TREE_LANDING, radius = 0)
         }
 
+    /** The locked side: the reward claimed, the Waterfall Quest not done: the rope refuses, no swing. */
+    @Test
+    fun GameTestState.`the baxtorian falls rope refuses before the waterfall quest`() =
+        task(KandarinMediumScript::class) {
+            setVarbit("kandarin_medium_reward", 1)
+            standAt(WATERFALL_ISLAND, teleport = true)
+            locOp("diary_waterfall_rope_rock", "Take", near = ROPE_ROCK, radius = 6)
+            idle(3)
+            expectMessage("You need to complete the Waterfall Quest to use this rope.")
+            expectNear(WATERFALL_ISLAND, radius = 6)
+        }
+
     private companion object {
         /** Quest Helper KandarinMedium obIsland (2833-2849 x 3415-3427), its north shore. */
         val OBELISK_ISLAND = CoordGrid(2842, 3426, 0)

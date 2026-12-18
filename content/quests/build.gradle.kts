@@ -32,6 +32,8 @@ dependencies {
     implementation(projects.content.travel.ships)
     // Quest unlocks of jewellery destinations (JewelleryGates: Bone Voyage's Fossil Island).
     implementation(projects.content.other.teleportJewellery)
+    // Quest gates of the gated loc transports (TransportQuestGatesScript -> TransportQuests).
+    implementation(projects.content.generic.genericLocs)
     // Quest playthrough runner (src/integration/.../playthrough).
     integrationImplementation(libs.fastutil)
     integrationImplementation(libs.rsprot.api)
@@ -62,6 +64,8 @@ dependencies {
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)
+    // Playthrough pray(...): PrayerRepository (combat = true installs PrayerModule).
+    integrationImplementation(projects.content.interfaces.prayerTab)
     // The Depths of Despair: the Crabclaw Caves obstacles are agility.tsv shortcut rows.
     integrationImplementation(projects.content.skills.agility)
     // FaladorDiaryHardTest: the Rogues' Den lobby wall safe.

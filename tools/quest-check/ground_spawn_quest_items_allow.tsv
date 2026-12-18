@@ -54,3 +54,6 @@ upass_journal	Underground Pass: ground item
 viking_beerkeg	Fremennik Trials: ground item
 whitecog	Clock Tower: ground item
 zogre_cup_of_tea_sithix	Zogre Flesh Eaters: quest binds onOpObj3 on the ground cup
+fever_tinderbox	Cabin Fever: the Wiki ship spawns are the quest's only source (hooks accept it as a tinderbox; no loc op gives one)
+lotr_diary	Tarn's Lair: Wiki ground spawn in Tarn's Lair is the only source (no loc op gives it)
+viyeldihat	Legends' Quest: Wiki ground spawn in the Viyeldi Caves is the only source (no loc op gives it)

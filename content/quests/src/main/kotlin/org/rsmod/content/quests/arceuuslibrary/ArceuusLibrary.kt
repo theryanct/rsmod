@@ -2,7 +2,6 @@ package org.rsmod.content.quests.arceuuslibrary
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
-import java.util.Random
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
@@ -10,6 +9,9 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.random.CoreRandom
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.random.shuffledBySeed
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -18,6 +20,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.framework.ArceuusShelves
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -53,6 +56,8 @@ constructor(
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val clock: MapClock,
+    @CoreRandom private val coreRandom: GameRandom,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -61,6 +66,9 @@ constructor(
 
     override fun ScriptContext.startup() {
         ArceuusLibraryLayout.load(locTypes)
+        // A boot offset so live play doesn't repeat one layout after every restart; tests bind a fixed
+        // CoreRandom (0), so a test run always gets the same layout.
+        ArceuusLibraryLayout.attach(periodOffset = coreRandom.of(1_000_000).toLong()) { clock.cycle }
         with(QuestTalk) {
             for (customer in Customer.entries) {
                 default(npcTypes, customer.npc) { talk(it, customer) }
@@ -302,6 +310,7 @@ constructor(
 public object ArceuusLibraryLayout {
     /** Wiki: the books move every 80-100 minutes. */
     public const val PERIOD_MINUTES: Long = 90
+    private const val TICKS_PER_MINUTE: Long = 100
 
     private class Shelf(val coords: CoordGrid)
 
@@ -310,6 +319,25 @@ public object ArceuusLibraryLayout {
     private var placed: Map<CoordGrid, Int> = emptyMap()
     private var where: Array<CoordGrid?> = arrayOfNulls(Books.COUNT)
     private val pinned = HashMap<Int, CoordGrid>()
+
+    /** The world's game tick ([attach]); 0 until the script starts. */
+    @Volatile private var cycle: () -> Int = { 0 }
+
+    /** Added to the period number ([attach]): random per live boot, fixed in tests. */
+    @Volatile private var periodOffset = 0L
+
+    /**
+     * Binds the period to this world's game clock and drops the last world's layout and pins (a test
+     * scope starts a new world: no layout carries over from the test before).
+     */
+    internal fun attach(periodOffset: Long, cycle: () -> Int) {
+        this.cycle = cycle
+        this.periodOffset = periodOffset
+        period = Long.MIN_VALUE
+        placed = emptyMap()
+        where = arrayOfNulls(Books.COUNT)
+        pinned.clear()
+    }
 
     internal fun load(locTypes: LocTypeList) {
         if (shelves.isNotEmpty()) return
@@ -371,12 +399,14 @@ public object ArceuusLibraryLayout {
     }
 
     private fun refresh() {
-        val now = System.currentTimeMillis() / (PERIOD_MINUTES * 60_000)
+        // Game ticks, not the wall clock: one period is PERIOD_MINUTES of world time (100 ticks a
+        // minute), so a test run always starts in period 0 and places the books the same way.
+        val now = periodOffset + cycle().toLong() / (PERIOD_MINUTES * TICKS_PER_MINUTE)
         if (now == period && placed.isNotEmpty()) return
         if (period != Long.MIN_VALUE && now != period) pinned.clear()
         period = now
         val taken = pinned.values.toSet()
-        val shuffled = shelves.map { it.coords }.filter { it !in taken }.shuffled(Random(now))
+        val shuffled = shelves.map { it.coords }.filter { it !in taken }.shuffledBySeed(now)
         val map = HashMap<CoordGrid, Int>()
         val at = arrayOfNulls<CoordGrid>(Books.COUNT)
         var next = 0

@@ -131,6 +131,7 @@ class FremennikDiaryMediumTest {
         standAt(EXIT_LADDER.translate(0, -1), teleport = true)
         locOp("dagexp_exit_ladder", "Climb-up", near = EXIT_LADDER, radius = 1)
         idle(4)
+        expectMessage("You need to complete Horror from the Deep to use this ladder.")
         expectNear(EXIT_LADDER, radius = 2)
         expectNoBits()
     }

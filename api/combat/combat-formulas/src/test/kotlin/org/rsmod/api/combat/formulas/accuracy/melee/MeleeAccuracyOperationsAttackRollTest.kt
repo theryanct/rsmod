@@ -49,6 +49,13 @@ class MeleeAccuracyOperationsAttackRollTest {
                 Loadout(baseAttackRoll = 1608, finalAttackRoll = 2395)
                     .withMeleeAttributes(MeleeAttr.Arclight)
                     .withNpcAttributes(NpcAttr.Demon, NpcAttr.DemonbaneResistance),
+                // Darklight: +60% vs demons (Mod Ash), 70% vulnerability = +42%.
+                Loadout(baseAttackRoll = 1608, finalAttackRoll = 2572)
+                    .withMeleeAttributes(MeleeAttr.Darklight)
+                    .withNpcAttributes(NpcAttr.Demon),
+                Loadout(baseAttackRoll = 1608, finalAttackRoll = 2283)
+                    .withMeleeAttributes(MeleeAttr.Darklight)
+                    .withNpcAttributes(NpcAttr.Demon, NpcAttr.DemonbaneResistance),
                 Loadout(baseAttackRoll = 1800, finalAttackRoll = 1890)
                     .withMeleeAttributes(MeleeAttr.BurningClaws)
                     .withNpcAttributes(NpcAttr.Demon),

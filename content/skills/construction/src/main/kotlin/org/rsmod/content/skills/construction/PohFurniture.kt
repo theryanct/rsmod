@@ -117,7 +117,7 @@ constructor(
         }
         val obelisk = PohObeliskLocs.obelisk
         if (!isLocOpBound(obelisk, 1))
-            onOpLoc1(obelisk) { obeliskTeleport(OBELISKS.indices.random()) }
+            onOpLoc1(obelisk) { obeliskTeleport(random.ambient().of(OBELISKS.indices)) }
         if (!isLocOpBound(obelisk, 2)) onOpLoc2(obelisk) { obeliskToDestination() }
         if (!isLocOpBound(obelisk, 3)) onOpLoc3(obelisk) { obeliskSetDestination() }
         for ((tier, pool) in PohPoolLocs.pools.withIndex()) {

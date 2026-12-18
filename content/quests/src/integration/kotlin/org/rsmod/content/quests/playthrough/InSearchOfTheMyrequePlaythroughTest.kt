@@ -151,7 +151,7 @@ class InSearchOfTheMyrequePlaythroughTest {
             }
         ) {
             val scope = this
-            seedRolls = { repeat(SEEDED_ROLLS) { scope.random.next = 0 } }
+            seedRolls = { scope.random.fill(0, SEEDED_ROLLS) }
         }
 
     /**

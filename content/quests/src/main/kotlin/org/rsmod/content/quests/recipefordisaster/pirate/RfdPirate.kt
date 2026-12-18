@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SharedHeldUse
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -180,6 +181,11 @@ constructor(
         when {
             state >= COOKED && has(PirateObjs.fishcake) -> section(null, "Inspecting Pirate Pete while holding fishcakes")
             state == 0 -> {
+                // Wiki: 31 Cooking, boostable.
+                if (stat(stats.cooking) < COOKING_LEVEL) {
+                    mes("You need level $COOKING_LEVEL Cooking to help Pirate Pete.") // Authored (not Wiki).
+                    return
+                }
                 section(null, "Inspecting Pirate Pete")
                 setState(PETE_INSPECTED)
             }
@@ -191,8 +197,9 @@ constructor(
         if (state < COOKED || !has(PirateObjs.fishcake)) return
         invDel(inv, PirateObjs.fishcake, 1)
         setState(PIRATE_FREED)
-        section(null, "Using the fishcake on Pirate Pete", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
-        completeQuest(RFD_PIRATE)
+        commitOnClose({ completeQuest(RFD_PIRATE) }) {
+            section(null, "Using the fishcake on Pirate Pete", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
+        }
     }
 
     /* The Cook's recipe */
@@ -481,6 +488,7 @@ constructor(
         const val RECIPE_KNOWN = 90
         const val COOKED = 100
 
+        private const val COOKING_LEVEL = 31
         private const val ROCKS = 5
         private const val HIDES = 5
         private const val WIRES = 3

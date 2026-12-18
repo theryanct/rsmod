@@ -29,6 +29,8 @@ import org.rsmod.api.player.events.interact.NpcUEvents
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.baseHitpointsLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stopInvTransmit
@@ -112,8 +114,8 @@ internal val INV_U_BRIDGES =
 
 /**
  * Strict mode's door / gate / ladder / stairs / transport scripts, as the live server has them.
- * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; each strict run
- * removes the ones its scope added ([StrictInterceptors]).
+ * The fallbacks register global [org.rsmod.api.player.interact.OpInterceptors]; every test world
+ * clears those first (GameTestScope), so none outlives its world.
  */
 internal val STRICT_LOC_SCRIPTS =
     listOf(
@@ -144,7 +146,6 @@ internal val STRICT_LOC_SCRIPTS =
  */
 internal fun strictLocScripts(all: Boolean = true): List<KClass<out PluginScript>> {
     if (!PlaythroughMode.strict) return emptyList()
-    StrictInterceptors.capture()
     return if (all) STRICT_LOC_SCRIPTS + StrictScripts.all else STRICT_LOC_SCRIPTS
 }
 /** The if1 button types the client sends as If1Button: 1 ok, 4 toggle, 5 select. */
@@ -160,6 +161,39 @@ internal val UNLISTED_QUESTS: Set<String> = setOf("Spirit of Adventure")
 /** If3Button op for HeldOp1..5 (HeldOpScript.toHeldOp, inverted). */
 /** How far from `at` a scripted npcKilled looks for the quest's live spawn. */
 private const val KILL_LOOKUP = 12
+
+/** Ticks a killed npc's death sequence may take before it leaves the npc list (NpcKilledEvent). */
+private const val DEATH_WAIT_TICKS = 15
+
+/** Ticks a prayer click may take to turn the prayer on (a queued toggle runs next tick). */
+private const val PRAY_TICKS = 3
+
+/** Varps that regenerate on a timer: a relog may see them rise (never fall). */
+private val REGEN_VARPS = setOf("sa_energy")
+
+/**
+ * Clocks the login/tick scripts advance (the strict runner loads them): a relog's tick may see them
+ * rise. Before 2026-12-10 they failed 108 of 117 strict runs at their first relog (trust pyramid #4).
+ */
+private val CLOCK_VARPS = setOf("map_clock", "playtime", "date_vars", "date_minutes")
+
+/** Strict runs: login recounts quest points from quest states (a test's injected qp is replaced). */
+private val DERIVED_VARPS = setOf("qp", "qp_total")
+
+/** The qp_total varbits the login recounts (the rest of that varp, e.g. tog_countdown, is not derived). */
+private val DERIVED_QP_TOTAL_VARBITS = listOf("qp_max", "quests_completed_count", "quests_total_count")
+
+/**
+ * Varps the login recounts from the player's own state (the collection log), so the strict warm-up
+ * ([warmUpRelog]) does not treat them as setup state. Add a varp here only with evidence.
+ */
+private fun isCounterVarp(name: String): Boolean = name in COLLECTION_COUNT_VARPS
+
+/** The 13 varps CollectionLogScript.syncCounts writes (collection_count_unsynced is not one). */
+private val COLLECTION_COUNT_VARPS =
+    setOf("collection_count", "collection_count_highscores", "collection_count_max") +
+        listOf("bosses", "raids", "clues", "minigames", "other").flatMap { listOf("collection_count_$it", "collection_count_${it}_max") }
+
 
 private val HELD_BUTTON_OPS =
     listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
@@ -225,7 +259,6 @@ fun GameTestState.runPlaythrough(playthrough: Playthrough, setup: GameTestScope.
     } catch (e: Throwable) {
         if (PlaythroughMode.strictScopeBuilt) throw e
         resetQuestTalk()
-        StrictInterceptors.restore()
         // Guice lists its errors as "1) [Guice/...]: ..." lines: keep them, not just the header.
         val why = StrictScripts.errorText(e)
         PlaythroughMode.strictScope = "FALLBACK (all-scripts scope failed: ${e::class.simpleName}: $why)"
@@ -379,7 +412,14 @@ class PlaythroughRunner(
         try {
             runSteps()
         } finally {
-            if (strict) StrictInterceptors.restore()
+            if (strict) {
+                PlaythroughMode.strictStepDraws += scope.random.stepDraws
+                PlaythroughMode.strictTickerDraws += scope.random.tickerDraws
+                PlaythroughMode.strictAmbientDraws += scope.random.ambientDraws
+                PlaythroughMode.strictDrawHash =
+                    ((PlaythroughMode.strictDrawHash * 31 + scope.random.stepHash) * 31 + scope.random.tickerHash) * 31 +
+                        scope.random.ambientHash
+            }
         }
     }
 
@@ -457,13 +497,24 @@ class PlaythroughRunner(
         // A logged-in player always has one (account load); npc death drops are owned by it.
         if (player.observerUUID == null) player.observerUUID = OBSERVER_UUID
         tick()
-        if (strict) strictStart()
+        if (strict) {
+            // L14: pinned values reach only the step's own rolls (not world tickers), range-checked.
+            scope.random.isolatePins = true
+            strictStart()
+        }
         log("start", "state ${state()}")
+        // Strict warm-up (L01): after the leading setup steps, before the first other step.
+        val warmUpAt = if (strict) playthrough.steps.indexOfFirst { !isSetupStep(it) }.let { if (it < 0) playthrough.steps.size else it } else -1
+        setupPrefixEnd = if (WARM_UP && warmUpAt < playthrough.steps.size) warmUpAt else -1
         for ((index, step) in playthrough.steps.withIndex()) {
+            if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
             currentStep = step
             val before = state()
             val beforeTile = player.coords
+            slotsBeforeStep = deps.npcList.mapTo(HashSet()) { it }
+            inStep.startStep(before)
+            runCatching { recordVisible() }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tvisible: $it") }
             traceTile = beforeTile
             traceState = before
             traceInv = invCounts()
@@ -491,7 +542,10 @@ class PlaythroughRunner(
                     }
                 else -> execute(step)
             }
-            if (strict) strictChecks(step, index)
+            if (strict) {
+                strictChecks(step, index)
+                PlaythroughMode.strictStepsDone++
+            }
             val after = state()
             log("step $stepIndex ${step.desc}", "state $before -> $after")
             if (after != before) qhTrace(step, before, after, beforeTile)
@@ -512,6 +566,8 @@ class PlaythroughRunner(
             }
         }
         PlaythroughMode.finalItems = items()
+        if (strict) noteUnusedPins("at the end of the run")
+        if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
         if (collected.isNotEmpty()) {
@@ -559,6 +615,7 @@ class PlaythroughRunner(
                 is PlaythroughStep.Kill -> step.npc
                 is PlaythroughStep.KillForDrop -> "${step.npc}>${step.obj}"
                 is PlaythroughStep.KillSpawned -> step.npc
+                is PlaythroughStep.HitSpawned -> step.npc
                 is PlaythroughStep.NpcKilled -> step.npc
                 else -> ""
             }
@@ -578,6 +635,165 @@ class PlaythroughRunner(
                 )
                 .joinToString("\t") { it.toString().replace('\t', ' ').replace('\n', ' ') }
         )
+        // Evidence only: a textshot error must never fail a playthrough that passes.
+        runCatching { textshot(questField, before, after, kind, targets) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\t$it") }
+        if (questField == quest.name) {
+            runCatching { stageVisibility(before, beforeTile) }.onFailure { println("TEXTSHOT-ERROR\t${quest.name}\tstage: $it") }
+        }
+    }
+
+    /**
+     * Event evidence (trust pyramid, 2026-12-10): what a player's client would show at this state
+     * change, as text. One `TEXTSHOT` stdout line per QH-TRACE line: quest, before -> after, step,
+     * tile, every npc within [TEXTSHOT_RADIUS] tiles as `name=shownForm[ops]` (INVISIBLE when the
+     * resolved form only has placeholder models: the Ruff Situation dog class), ground items within
+     * the radius as `name@x,z`, and the last chat lines. tools/ci/textshots.py turns them into one
+     * evidence file per test class and fails a playthrough with QH-TRACE lines but no TEXTSHOT.
+     */
+    private fun textshot(questField: String, before: Int, after: Int, kind: String, targets: String) {
+        val c = player.coords
+        val npcs =
+            deps.npcList
+                .filter { it.coords.level == c.level && abs(it.coords.x - c.x) <= TEXTSHOT_RADIUS && abs(it.coords.z - c.z) <= TEXTSHOT_RADIUS }
+                .sortedBy { abs(it.coords.x - c.x) + abs(it.coords.z - c.z) }
+                .take(TEXTSHOT_MAX)
+                .joinToString(" ") { npc ->
+                    val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                    val name = npc.type.internalName ?: "${npc.type.id}"
+                    if (shown.models.none { it !in PLACEHOLDER_MODELS }) "$name=INVISIBLE"
+                    else "$name=${shown.internalName ?: shown.id}[${shown.op.filterNotNull().joinToString("/")}]"
+                }
+        val objs =
+            zonesAround(c, TEXTSHOT_RADIUS)
+                .flatMap { deps.objRegistry.findAll(ZoneKey.from(it)) }
+                .filter { abs(it.coords.x - c.x) <= TEXTSHOT_RADIUS && abs(it.coords.z - c.z) <= TEXTSHOT_RADIUS && it.coords.level == c.level }
+                .take(TEXTSHOT_MAX)
+                .joinToString(" ") { "${objName(it.type)}@${it.coords.x},${it.coords.z}" }
+        val chat = recentMessages.toList().takeLast(TEXTSHOT_CHAT).joinToString(" | ")
+        println(
+            listOf("TEXTSHOT", questField, "$before->$after", "$kind:$targets", "${c.x},${c.z},${c.level}", "npcs: $npcs", "objs: $objs", "chat: $chat")
+                .joinToString("\t") { it.replace('\t', ' ').replace('\n', ' ') }
+        )
+    }
+
+    /**
+     * Stage visibility (trust pyramid #1, 2026-12-10; the Ruff Situation dog class): when the player
+     * advances the quest out of [value], every Quest Helper NpcStep of that value
+     * (tools/quest-check/qh_steps.tsv) whose point is within [STAGE_VIS_NEAR] tiles of where they
+     * stood (the test world stages npcs around the player, so far points are not judged) must have had,
+     * at some point while the quest was at [value] (before a step, or when clicked: [visibleDuring]),
+     * an npc within [STAGE_VIS_RADIUS] tiles of it whose resolved form a client shows (non-placeholder
+     * models) with at least one op. Else one `STAGE-INVISIBLE quest value x,z,level text` line;
+     * tools/ci/stage_invisible.py fails on lines not in its baseline.
+     */
+    private fun stageVisibility(value: Int, at: CoordGrid) {
+        val steps = qhNpcSteps[qhKey(quest.name)]?.get(value) ?: return
+        val seen = visibleDuring.remove(value).orEmpty()
+        val spawnsHere = spawnsVisibleDuring.remove(value).orEmpty()
+        val inStepHere = inStep.take(value)
+        for ((x, z, level, text, targets) in steps) {
+            if (level != at.level || abs(x - at.x) > STAGE_VIS_NEAR || abs(z - at.z) > STAGE_VIS_NEAR) continue
+            stageJudged++
+            val ok = seen.any { it.level == level && abs(it.x - x) <= STAGE_VIS_RADIUS && abs(it.z - z) <= STAGE_VIS_RADIUS }
+            if (ok) continue
+            // The step's own spawn, seen alive >= 2 ticks: only as QH's npc (id), never by tile alone.
+            if (inStep.matches(inStepHere, x, z, level, STAGE_VIS_RADIUS, qhTargetIds(targets))) {
+                println("STAGE-INSTEP\t${quest.name}\t$value\t$x,$z,$level")
+                continue
+            }
+            // A world spawn (npcs*.toml) the test world never staged still counts when its form at
+            // this value's vars is visible with an op (recorded in [recordVisible]); evidence names it.
+            val spawn =
+                spawnsHere
+                    .filter { (k, v) ->
+                        val c = k.coords
+                        val d = maxOf(abs(c.x - x), abs(c.z - z))
+                        // Quest Helper's own match, by npc id (no name tokens: ogre_guard2 is not
+                        // ogre_guard3, a guard is not a guardian): QH's gameval names are our syms.
+                        c.level == level && d <= STAGE_VIS_RADIUS && qhNpcMatch(v.baseId, v.shownId, qhTargetIds(targets))
+                    }
+                    .minByOrNull { (k, _) -> maxOf(abs(k.coords.x - x), abs(k.coords.z - z)) }
+            if (spawn != null) {
+                val c = spawn.key.coords
+                val v = spawn.value
+                val name = v.label
+                println("STAGE-SPAWN\t${quest.name}\t$value\t$x,$z,$level\t$name@${c.x},${c.z},${c.level}\tdist=${maxOf(abs(c.x - x), abs(c.z - z))}")
+            } else {
+                val near =
+                    worldSpawnTypes.filter { (_, c) -> c.level == level }
+                        .minByOrNull { (_, c) -> maxOf(abs(c.x - x), abs(c.z - z)) }
+                        ?.let { (t, c) -> "nearest=${t.internalName ?: t.id}(${t.id})@${c.x},${c.z},${c.level} d=${maxOf(abs(c.x - x), abs(c.z - z))}" }
+                        ?: "nearest=none"
+                println("STAGE-INVISIBLE\t${quest.name}\t$value\t$x,$z,$level\t$near\t${text.take(120)}")
+            }
+        }
+    }
+
+    /** Quest Helper npc-step points [stageVisibility] judged this run (STAGE-JUDGED: proof it ran). */
+    private var stageJudged = 0
+
+    /** Tiles of npcs a client showed (form with models + an op) while the quest was at each value. */
+    private val visibleDuring = HashMap<Int, MutableSet<CoordGrid>>()
+
+    private fun seenVisible(value: Int): MutableSet<CoordGrid> = visibleDuring.getOrPut(value) { HashSet() }
+
+    /** The npcs alive before the current step (identity), for [sampleInStep]. */
+    private var slotsBeforeStep: Set<Npc> = emptySet()
+
+    /**
+     * An npc the step itself spawned (a walk-up, a cutscene, a fight's spawn) is never sampled before
+     * a step, and may be gone by its end (PT 3: the Gardener spawns, attacks and dies inside the dig).
+     * Sampled after every tick of a running step ([sampleInStep]); credited per [InStepSightings].
+     */
+    private val inStep = InStepSightings()
+
+    /** After each tick of a running step: the step's own spawns, alive and shown, for [inStep]. */
+    private fun sampleInStep() {
+        if (currentStep == null || stepIndex <= 0 || qhNpcSteps[qhKey(quest.name)] == null) return
+        val samples =
+            deps.npcList.filter { it !in slotsBeforeStep }.map { npc ->
+                val form = deps.npcInteractions.multiNpc(npc.visType, player.vars)
+                val shown = form ?: npc.visType
+                val visible = shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }
+                val c = npc.coords
+                InStepSightings.Sample(npc, c.x, c.z, c.level, npc.visType.id, shown.id, npc.hitpoints > 0, visible)
+            }
+        inStep.sample(state(), samples)
+    }
+
+    /** World spawns (toml) near the player whose form at each value's vars a client shows: tile -> "name(id)". */
+    private val spawnsVisibleDuring = HashMap<Int, MutableMap<SpawnKey, SpawnSeen>>()
+
+
+    /** Before each step: every npc near the player that the client shows now, for [stageVisibility]. */
+    /** npc internal name (lowercase) -> id: Quest Helper's gameval names are our npc syms. */
+    private val npcIdByName: Map<String, Int> by lazy {
+        scope.npcTypes.types.values.mapNotNull { t -> t.internalName?.lowercase()?.let { it to t.id } }.toMap()
+    }
+
+    /** QH step targets as npc ids; a name with no npc type drops out (then nothing can match it). */
+    private fun qhTargetIds(targets: Set<String>): Set<Int> = targets.mapNotNull { npcIdByName[it.lowercase()] }.toSet()
+
+    private fun recordVisible() {
+        if (qhNpcSteps[qhKey(quest.name)] == null) return
+        val c = player.coords
+        val set = seenVisible(state())
+        deps.npcList.forEach { npc ->
+            if (npc.coords.level == c.level && abs(npc.coords.x - c.x) <= STAGE_VIS_NEAR && abs(npc.coords.z - c.z) <= STAGE_VIS_NEAR) {
+                val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+                if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) set.add(npc.coords)
+            }
+        }
+        val spawns = spawnsVisibleDuring.getOrPut(state()) { HashMap() }
+        for ((type, coords) in worldSpawnTypes) {
+            if (coords.level != c.level || abs(coords.x - c.x) > STAGE_VIS_NEAR || abs(coords.z - c.z) > STAGE_VIS_NEAR) continue
+            val shown = deps.npcInteractions.multiNpc(type, player.vars) ?: type
+            // Models are enough for a spawn Quest Helper names (a spell target has no click op, e.g.
+            // Enakhra's fountain); [stageVisibility] then needs QH's npc id ([qhNpcMatch]).
+            if (shown.models.any { it !in PLACEHOLDER_MODELS }) {
+                recordWorldSpawn(spawns, coords, SpawnSeen("${type.internalName ?: type.id}(${type.id})", type.id, shown.id))
+            }
+        }
     }
 
     /**
@@ -613,6 +829,21 @@ class PlaythroughRunner(
     private var recordedTransports = 0
 
     /**
+     * Pinned values nothing rolled for fail the run (L14 follow-up; report-only before, with a clean
+     * baseline measured first). A pin the step's own roll never took means the test pins a roll the
+     * quest does not make (or one a ticker used to eat): the playthrough is not testing what it says.
+     */
+    private fun noteUnusedPins(where: String) {
+        val left =
+            scope.random.pendingCount + scope.random.tickerPendingCount + scope.random.ambientPendingCount +
+                if (scope.random.fillUnused) 1 else 0
+        if (left == 0) return
+        PlaythroughMode.strictUnusedPins += left
+        log("unused pins", "$left pinned random value(s) or fill never rolled $where")
+        fail("[UNUSED_PINS] $left pinned random value(s) (or a fill) were never rolled $where: pin only the rolls the step makes")
+    }
+
+    /**
      * Strict mode's start: a real tile near the quest start ([Playthrough.strictStart], else next
      * to the first step's target), the one placement strict mode makes.
      */
@@ -631,6 +862,159 @@ class PlaythroughRunner(
         tick()
         val why = if (declared != null) "declared strictStart" else "next to the first step's target $target"
         log("strict start", "$why: ${player.coords}")
+    }
+
+    /**
+     * Strict mode, before step 1 (runner limit L01, strict triage 12-11): relog until a login
+     * changes nothing (at most [WARM_UP_RELOGS]), so the login scripts' catch-up for the test's
+     * setup (prerequisite quests marked complete without their rewards: lamps, XP, music
+     * backfill, collection counts, derived quest bits) fires before any relog is diffed. Without
+     * it the first state-change relog read that catch-up as "lost on relog" (21 strict rows).
+     *
+     * Only gains are absorbed. Anything the setup held that is gone after the warm-up (a varp
+     * whose bits were cleared and value fell, an item, a stat's base level or XP, a string varp)
+     * still fails as "lost on relog". Every later relog is diffed exactly as before.
+     */
+    private fun warmUpRelog(after: Int) {
+        if (!AUTO_RELOG || quest.name in autoRelogBaseline || !WARM_UP) return
+        val label = "strict warm-up after step $after"
+        closeIdleModal()
+        if (!isIdle() || player.ui.modals.isNotEmpty()) {
+            log(label, "skipped (player busy)")
+            return
+        }
+        val at = player.coords
+        val setup = snapshot(player)
+        val stateBefore = state()
+        val splitBefore = qhSplitVars.map { it.second() }
+        val logBefore = HashMap(player.collectionLog.obtained)
+        var last = setup
+        var relogs = 0
+        // A pin set by an earlier setup step (pinRandom is in the prefix) is for a later roll: the
+        // login scripts' rolls during the relog must not eat it.
+        scope.random.pinsHeld = true
+        warmingUp = true
+        try {
+            while (relogs < WARM_UP_RELOGS) {
+                val loaded = scope.relog()
+                if (scope.player !== loaded) fail("the scope still points at the logged-out player")
+                tick()
+                relogs++
+                val now = snapshot(player)
+                val changed = loginChanges(last, now)
+                last = now
+                if (changed.isEmpty()) break
+                log(label, "relog $relogs: login changed ${changed.joinToString("; ")}")
+            }
+        } finally {
+            scope.random.pinsHeld = false
+            warmingUp = false
+        }
+        val lost = ArrayList(setupLost(setup, last))
+        for ((id, count) in logBefore) {
+            val now = player.collectionLog.obtained[id] ?: 0
+            if (now < count) lost += "collection log obj $id $count -> $now"
+        }
+        // A login may not raise the quest's own progress: that would be absorbed as setup.
+        if (state() != stateBefore) lost += "quest state $stateBefore -> ${state()}"
+        for ((i, split) in qhSplitVars.withIndex()) {
+            val now = split.second()
+            if (now != splitBefore[i]) lost += "quest var ${split.first} ${splitBefore[i]} -> $now"
+        }
+        if (lost.isNotEmpty()) fail("lost on relog ($label, setup state): ${lost.joinToString("; ")}")
+        // Login recounted qp from quest states and replaced the injected value: put it back, or a
+        // quest's own qp check (Heroes' Quest: 55) would fail on the runner's account.
+        lastSetQuestPoints?.let { qp ->
+            val type = deps.varpTypes.types[PlaythroughNames.varp("qp")] ?: fail("no qp varp type")
+            if (player.vars[type] != qp) {
+                log(label, "login recounted qp ${player.vars[type]}; restored the setup's $qp")
+                VarPlayerIntMapSetter.set(player, type, qp)
+            }
+        }
+        if (player.coords != at) {
+            // Teleport-allowed in strict mode too: undoes a login relocation before step 1.
+            prepareZone(at)
+            with(scope) { player.teleport(at) }
+            tick()
+        }
+        log(label, "$relogs relog(s); login catch-up absorbed")
+    }
+
+    /**
+     * The steps that only build the quest's starting state (closed list, 12-12): the warm-up runs
+     * after this leading prefix. ForceState, Server, StandAt, held ops, TimedRun and Snapshot end it
+     * (a Snapshot before the warm-up would put catch-up XP inside the reward diff).
+     */
+    private fun isSetupStep(step: PlaythroughStep): Boolean =
+        step is PlaythroughStep.CompleteOtherQuest || step is PlaythroughStep.SetOtherQuestState ||
+            step is PlaythroughStep.SetQuestPoints || step is PlaythroughStep.SetLevel ||
+            step is PlaythroughStep.Give || step is PlaythroughStep.GrantIfMissing ||
+            step is PlaythroughStep.SetVarp || step is PlaythroughStep.SetVarbit ||
+            step is PlaythroughStep.QuestGates || step is PlaythroughStep.PinRandom ||
+            step is PlaythroughStep.PinTickerRandom || step is PlaythroughStep.FillRandom ||
+            step === PlaythroughStep.ClearPins || step is PlaythroughStep.PreloadZone ||
+            step is PlaythroughStep.WorldNpc || step is PlaythroughStep.PlaceLoc
+
+    /** What a login changed between two snapshots (perm varps, perm invs, stats, string varps). */
+    private fun loginChanges(before: Snapshot, after: Snapshot): List<String> {
+        val out = ArrayList<String>()
+        for (varp in before.permVarps.keys + after.permVarps.keys) {
+            val a = before.permVarps[varp] ?: 0
+            val b = after.permVarps[varp] ?: 0
+            if (a != b) out += "varp ${varpName(varp)} $a -> $b"
+        }
+        for (inv in before.permInvs.keys + after.permInvs.keys) {
+            val a = before.permInvs[inv].orEmpty()
+            val b = after.permInvs[inv].orEmpty()
+            if (a != b) out += "inv $inv $a -> $b"
+        }
+        for ((stat, value) in before.stats) if (after.stats[stat] != value) out += "stat $stat $value -> ${after.stats[stat]}"
+        if (before.strVars != after.strVars) out += "string varps ${before.strVars} -> ${after.strVars}"
+        return out
+    }
+
+    /** What the setup held that is gone after the warm-up (see [warmUpRelog]): losses, never gains. */
+    private fun setupLost(setup: Snapshot, after: Snapshot): List<String> {
+        val out = ArrayList<String>()
+        for ((varp, value) in setup.permVarps) {
+            val now = after.permVarps[varp] ?: 0
+            val name = varpName(varp)
+            when {
+                // Recounted at login from the player's own state (the collection log, 12-12 run: a test-set
+                // 7 reads 0 after login): not setup state a login can lose.
+                isCounterVarp(name) -> Unit
+                // Login recounts quest points from quest states: a test's injected qp is replaced (the
+                // same exemption relog() makes in strict mode; Heroes' Quest 55 -> 13, run 48932307122).
+                name == "qp" -> Unit
+                // qp_total: only the recounted varbits are exempt; any other cleared bit is a loss.
+                name == "qp_total" ->
+                    (value and now.inv() and derivedQpTotalMask().inv()).takeIf { it != 0 }?.let {
+                        out += "varp $name $value -> $now (bits cleared: $it)"
+                    }
+                // Clocks and regenerating varps: the ones relog() already lets rise. A +1 can clear
+                // low bits (7 -> 8), so they may rise, never fall.
+                // date_vars wraps every minute (61332 -> 46 in FairytaleII, run 48933861751): no setup state.
+                name == "date_vars" -> Unit
+                name in CLOCK_VARPS || name in REGEN_VARPS ->
+                    if (now.toUInt() < value.toUInt()) out += "varp $name $value -> $now"
+                // Any other varp is a set of flags: the catch-up may set bits, never clear one (a
+                // cleared low bit plus a set higher bit still rises numerically: ClientOfKourend).
+                (value and now.inv()) != 0 -> out += "varp $name $value -> $now (bits cleared: ${value and now.inv()})"
+            }
+        }
+        for ((inv, objs) in setup.permInvs) {
+            val now = after.permInvs[inv].orEmpty().map { it.substringAfter(':') }.toMutableList()
+            for (obj in objs.map { it.substringAfter(':') }) if (!now.remove(obj)) out += "inv $inv lost $obj"
+        }
+        for ((stat, value) in setup.stats) {
+            val (base, _, xp) = value.split('/')
+            val now = after.stats[stat]?.split('/') ?: continue
+            if (now[0].toInt() < base.toInt() || now[2].toInt() < xp.toInt()) out += "stat $stat $value -> ${after.stats[stat]}"
+        }
+        for ((varp, value) in setup.strVars) {
+            if (after.strVars[varp] != value) out += "string varp ${varpName(varp)} '$value' -> '${after.strVars[varp]}' (not persisted)"
+        }
+        return out
     }
 
     /** The first place a step needs the player (npc spawn, loc, tile), for the default start. */
@@ -762,10 +1146,17 @@ class PlaythroughRunner(
     /** The game messages of the last few steps (they only live one tick), for failure reports. */
     private val recentMessages = ArrayDeque<String>()
 
+    /** True while [warmUpRelog] ticks: no in-step sampling (see [tick]). */
+    private var warmingUp = false
+
     /** [scope] advance that keeps each tick's game messages in [recentMessages]. */
     private fun tick(ticks: Int = 1) {
         repeat(ticks) {
             scope.advance()
+            // Evidence only: a sampling fault must never fail the playthrough itself.
+            // Not while warming up: currentStep is still the last setup step, so a prefix spawn
+            // would be credited to it as its own (InStepSightings).
+            if (!warmingUp) runCatching { sampleInStep() }.onFailure { println("STAGE-INSTEP-ERROR\t${quest.name}\t$it") }
             for (m in scope.client.filterIsInstance<MessageGame>()) {
                 recentMessages.addLast(m.message)
                 if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()
@@ -943,8 +1334,19 @@ class PlaythroughRunner(
     /** Inside [PlaythroughStep.TimedRun] (its reason), no auto-relogs. */
     private var timedRun: String? = null
 
+    /** Strict: index of the first non-setup step (the warm-up relog runs there); -1 when not strict. */
+    private var setupPrefixEnd = -1
+
     private fun autoRelog(state: Int, step: PlaythroughStep) {
         if (!AUTO_RELOG || quest.name in autoRelogBaseline) return
+        // Strict, inside the leading setup steps (a test setting the quest to its chapter's start): the login
+        // catch-up for the setup (prerequisite quests' completion vars) has not been absorbed yet, so a
+        // relog here would read it as a change. The warm-up relog after the prefix covers it, and diffs
+        // the setup state (quest state included) for anything a login loses.
+        if (stepIndex <= setupPrefixEnd) {
+            log("step $stepIndex auto-relog", "skipped at state $state (setup prefix; the warm-up relog covers it)")
+            return
+        }
         timedRun?.let {
             log("step $stepIndex auto-relog", "skipped at state $state (timed run: $it)")
             return
@@ -982,7 +1384,12 @@ class PlaythroughRunner(
         return deps.npcList.filter { npc ->
             npc.lifecycleDelCycle != -1 &&
                 npc.coords.level == at.level &&
-                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS
+                npc.coords.chebyshevDistance(at) <= MID_RELOG_RADIUS &&
+                // The world's roaming implings are temp spawns too, but no quest's: one wandering
+                // past made What Lies Below's mid-relog read it as "the login re-created a quest
+                // npc" and skip the redo of "Bring it on!", so the king never came back (strict
+                // steps 82 / 98).
+                npc.type.internalName?.startsWith("ii_impling") != true
         }
     }
 
@@ -1010,8 +1417,16 @@ class PlaythroughRunner(
         val gone = fresh.filter { deps.npcList[it.slotId] !== it }
         if (gone.isEmpty()) return
         // A persisted follower (Followers.persist) is re-created on login: already restored, no
-        // redo (redoing would re-click an npc that is following, and has no Talk-to, now).
-        val recreated = questTempNpcs().filter { it !in midRelogged }
+        // redo (redoing would re-click an npc that is following, and has no Talk-to, now). Only
+        // a new npc of a gone npc's type, or a follower (a persisted one may come back as its
+        // base form, DttD's Zanik), counts: a world impling that the login's first tick rolls
+        // (Implings' login timer) is not the quest's npc, and skipping the redo for it left What
+        // Lies Below without its king (backlog#1093).
+        val goneTypes = gone.mapTo(HashSet()) { it.type.id }
+        val recreated =
+            questTempNpcs().filter {
+                it !in midRelogged && (it.type.id in goneTypes || it.mode == org.rsmod.game.entity.npc.NpcMode.PlayerFollow)
+            }
         if (recreated.isNotEmpty()) {
             midRelogged += recreated
             log("step $stepIndex mid-relog", "the login re-created ${recreated.joinToString { describe(it) }}: no redo")
@@ -1158,6 +1573,7 @@ class PlaythroughRunner(
         // offer re-made after a close): queue the same values for every redo.
         val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
         var pages = 0
+        val spareLeft = HashMap(PlaythroughMode.spare)
         while (true) {
             val before = closeSnapshot()
             if (pages > 0 && pins != null && !scope.random.pending) for (value in pins) scope.random.then = value
@@ -1188,6 +1604,7 @@ class PlaythroughRunner(
                     "${before.state} -> ${after.state}${itemDiff(before.items, after.items)}"
             closes += note
             log("step $stepIndex interrupt", note)
+            topUpSpares(before, after, spareLeft)
             val changed = after.state != before.state || after.items != before.items
             val done =
                 when {
@@ -1274,6 +1691,23 @@ class PlaythroughRunner(
             }
         }
         return counts
+    }
+
+    /**
+     * Gives back what a closed attempt used of an allowed spare item ([PlaythroughMode.spare]: an
+     * OSRS-faithful hand-over that a closed chat keeps), so the redo can hand it over again.
+     */
+    private fun topUpSpares(before: CloseSnapshot, after: CloseSnapshot, left: MutableMap<String, Int>) {
+        for ((name, remaining) in left.toMap()) {
+            if (remaining <= 0) continue
+            val id = PlaythroughNames.obj(name)
+            val used = (before.items[id] ?: 0) - (after.items[id] ?: 0)
+            if (used <= 0) continue
+            val n = minOf(used, remaining)
+            left[name] = remaining - n
+            give(PlaythroughStep.Give(name, n))
+            log("step $stepIndex spare", "gave back $n x $name (allowance)")
+        }
     }
 
     private fun itemDiff(before: Map<Int, Int>, after: Map<Int, Int>): String {
@@ -1392,9 +1826,11 @@ class PlaythroughRunner(
             is PlaythroughStep.KillForDrop -> killForDrop(step)
             is PlaythroughStep.NpcKilled -> npcKilled(step)
             is PlaythroughStep.KillSpawned -> killSpawned(step)
+            is PlaythroughStep.HitSpawned -> hitSpawned(step)
             is PlaythroughStep.ExpectNpc -> expectNpc(step)
             is PlaythroughStep.WorldNpc -> stageWorldNpc(step)
             is PlaythroughStep.Fight -> fight(step)
+            is PlaythroughStep.Pray -> pray(step)
             is PlaythroughStep.Idle -> {
                 // Keep the game messages an idle step sees (a background action's own, e.g. a
                 // chop loop) for later failure messages: they only live one tick.
@@ -1415,8 +1851,17 @@ class PlaythroughRunner(
             }
             is PlaythroughStep.PreloadZone -> preloadZone(step)
             is PlaythroughStep.NpcOpFrom -> npcOpFrom(step)
-            is PlaythroughStep.PinRandom -> for (value in step.values) scope.random.then = value
-            is PlaythroughStep.ClearPins -> scope.random.clearQueued()
+            is PlaythroughStep.PinRandom -> {
+                for (value in step.values) scope.random.then = value
+            }
+            is PlaythroughStep.PinTickerRandom -> {
+                scope.random.pinTicker(step.caller, *step.values.toIntArray())
+            }
+            is PlaythroughStep.FillRandom -> scope.random.fill(step.value, Int.MAX_VALUE)
+            is PlaythroughStep.ClearPins -> {
+                if (strict) noteUnusedPins("at clearPins")
+                scope.random.clearQueued()
+            }
             is PlaythroughStep.CastOnObjFrom -> castOnObjFrom(step)
             is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {
@@ -1531,7 +1976,22 @@ class PlaythroughRunner(
         }
     }
 
+    /** Bits of qp_total that login recomputes (see [DERIVED_QP_TOTAL_VARBITS]). */
+    private fun derivedQpTotalMask(): Int {
+        var mask = 0
+        for (name in DERIVED_QP_TOTAL_VARBITS) {
+            val type = deps.varBitTypes.types[PlaythroughNames.varbit(name)] ?: continue
+            if (varpName(type.baseVar.id) != "qp_total") continue
+            for (bit in type.bits) mask = mask or (1 shl bit)
+        }
+        return mask
+    }
+
+    /** The last quest points a step set: login recounts qp, so the warm-up restores it. */
+    private var lastSetQuestPoints: Int? = null
+
     private fun setQuestPoints(points: Int) {
+        lastSetQuestPoints = points
         val type = deps.varpTypes.types[PlaythroughNames.varp("qp")] ?: fail("no qp varp type")
         VarPlayerIntMapSetter.set(player, type, points)
         if (player.vars[type] != points) fail("quest points read ${player.vars[type]}, set $points")
@@ -1644,6 +2104,16 @@ class PlaythroughRunner(
         val reset = ArrayList<String>()
         for ((varp, value) in before.permVarps) {
             val now = after.permVarps[varp] ?: 0
+            // A regenerating varp (spec energy: SpecialEnergyScript's +100 timer, restarted on
+            // login) may rise across the relog's tick; only a drop is a loss (world 12-09, ASoH).
+            if (now > value && varpName(varp) in REGEN_VARPS) continue
+            // Strict only (its real login/tick scripts run): clocks tick, and login recounts the quest
+            // points a test injected (setQuestPoints). Plain runs keep checking both.
+            if (strict && now > value && varpName(varp) in CLOCK_VARPS) continue
+            if (strict && varpName(varp) in DERIVED_VARPS) continue
+            // date_vars wraps every minute (61412 -> 105, EadgarsRuse run 48938234921): a relog that
+            // crosses a minute boundary is no loss. date_minutes is a clock (CLOCK_VARPS: may rise).
+            if (strict && varpName(varp) == "date_vars") continue
             if (now != value) (if (mid) reset else lost) += "varp ${varpName(varp)} $value -> $now"
         }
         for ((inv, objs) in before.permInvs) {
@@ -1736,24 +2206,85 @@ class PlaythroughRunner(
 
     /* Actions */
 
+    /**
+     * Eats [PlaythroughStep.Fight.food] (the real inventory click, Eat op) when hitpoints are below
+     * eatBelow% of base and the player carries it; true when it clicked. Dead players eat nothing.
+     */
+    private fun eat(step: PlaythroughStep.Fight): Boolean {
+        val food = step.food ?: return false
+        val hp = player.hitpoints
+        if (hp <= 0 || hp * 100 >= player.baseHitpointsLvl * step.eatBelow) return false
+        val type = objType(food)
+        val slot = player.inv.indices.firstOrNull { player.inv[it]?.id == type.id } ?: return false
+        val op = type.iop.indexOfFirst { it.equals("Eat", true) || it.equals("Drink", true) } + 1
+        if (op !in 1..5) fail("$food has no Eat/Drink op (iops=${type.iop.toList()})")
+        return scope.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, HELD_BUTTON_OPS[op - 1]))
+    }
+
+    /** [PlaythroughStep.Pray]: clicks the prayer's own button on the prayer tab (PrayerTabScript), then checks it is on. */
+    private fun pray(step: PlaythroughStep.Pray) {
+        if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (the prayer tab is loaded with combat)")
+        val repo =
+            ChildInjectorProbe.prayers
+                ?: fail("'${step.desc}': no PrayerRepository (ChildInjectorProbe not loaded; child injector: ${ChildInjectorProbe.isChild})")
+        val (component, prayer) =
+            repo.prayerComponents.entries.firstOrNull {
+                val name = it.value.enabled.internalName
+                name == step.prayer || name == "prayer_" + step.prayer.replace("_", "")
+            }?.toPair()
+                ?: fail("no prayer with enabled varbit '${step.prayer}' (have ${repo.prayerList.map { it.enabled.internalName }})")
+        if (player.vars[prayer.enabled] != 0) {
+            log("step $stepIndex pray", "${step.prayer} already on")
+            return
+        }
+        scope.eventBus.publish(IfOverlayButton(player, component, -1, null, IfButtonOp.Op1))
+        repeat(PRAY_TICKS) { if (player.vars[prayer.enabled] == 0) tick() }
+        if (player.vars[prayer.enabled] == 0) {
+            fail("${step.prayer} did not turn on (prayer ${player.stat(org.rsmod.api.config.refs.stats.prayer)}); recent messages: ${recentMessages.toList()}")
+        }
+        log("step $stepIndex pray", "${step.prayer} on")
+    }
+
+    /** The npc [step] fights: the game's own live spawn near `at` ([PlaythroughStep.Fight.spawned]) or a staged one. */
+    private fun fightTarget(step: PlaythroughStep.Fight): Npc {
+        if (!step.spawned) return npcFor(step.npc, step.at, scripted = false)
+        val at = step.at ?: fail("'${step.desc}': spawned = true needs `at` (where the quest spawns it)")
+        val npc =
+            spawnedNear(step.npc, at, KILL_LOOKUP)
+                ?: fail("'${step.desc}': no live ${step.npc} within $KILL_LOOKUP tiles of $at (spawned = true fights the game's own spawn; did the quest spawn it?)")
+        approachNpc(npc)
+        return npc
+    }
+
     private fun fight(step: PlaythroughStep.Fight) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
-        var npc = npcFor(step.npc, step.at, scripted = false)
+        var npc = fightTarget(step)
         clickNpc(npc, "Attack")
         var clicks = 1
+        var eats = 0
         for (t in 1..step.maxTicks) {
             tick()
             if (step.until(player, npc)) {
-                log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s)")
+                log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s), $eats eat(s)")
+                // NpcKilledEvent (the quest's kill hook, and a kill's dialogue) fires when the death
+                // sequence ends, ticks after hp reaches 0 on the killing hit: wait for the npc to go,
+                // with or without [then], so the next expect sees the kill (Ribbiting step 56).
+                if (npc.hitpoints <= 0) {
+                    var waited = 0
+                    while (waited++ < DEATH_WAIT_TICKS && npc.isSlotAssigned && deps.npcList[npc.slotId] === npc) tick()
+                }
+                val then = step.then ?: return
+                drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
+            if (eat(step)) eats++
             if (player.interaction == null && !player.isDelayed) {
-                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = npcFor(step.npc, step.at, scripted = false)
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = fightTarget(step)
                 clickNpc(npc, "Attack")
                 clicks++
             }
         }
-        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks); recent messages: ${recentMessages.toList()}")
+        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks, $eats eats); recent messages: ${recentMessages.toList()}")
     }
 
     private fun npcOp(step: PlaythroughStep.NpcOp) {
@@ -1849,7 +2380,7 @@ class PlaythroughRunner(
         closeIdleModal()
         if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
             with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
-            scope.advance()
+            tick()
         }
         val spell = deps.componentTypes[org.rsmod.game.ui.Component(PlaythroughNames.component(step.spell))]
         approach(loc.coords, loc.width, loc.length, loc.angleId, loc.shapeId, loc.forceApproachFlags)
@@ -1877,6 +2408,7 @@ class PlaythroughRunner(
     /** Sends the op packet for the [op] label on [npc]; returns its op-binding diagnosis. */
     private fun clickNpc(npc: Npc, op: String): String {
         val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) seenVisible(state()).add(npc.coords)
         // Trace: until a slot is picked, every op slot's claim (a "no such op" failure shows what is bound).
         traceOp = {
             (1..5).joinToString(" | ") { s ->
@@ -2314,6 +2846,7 @@ class PlaythroughRunner(
      * fails the step instead.
      */
     private fun requireVisible(npc: Npc, shown: UnpackedNpcType, op: String) {
+        if (shown.models.any { it !in PLACEHOLDER_MODELS } && shown.op.any { it != null }) seenVisible(state()).add(npc.coords)
         if (shown.models.any { it !in PLACEHOLDER_MODELS }) return
         val what = "${describe(npc)} is invisible (models=${shown.models.toList()}); a player could not '$op' it"
         if (System.getProperty("rsmod.stepVisibility") == "fail") fail(what)
@@ -2338,6 +2871,23 @@ class PlaythroughRunner(
             .filter { it.type.id == id && it.coords.level == near.level }
             .filter { abs(it.coords.x - near.x) <= radius && abs(it.coords.z - near.z) <= radius }
             .minByOrNull { abs(it.coords.x - near.x) + abs(it.coords.z - near.z) }
+    }
+
+    private fun hitSpawned(step: PlaythroughStep.HitSpawned) {
+        val npc =
+            spawnedNear(step.npc, step.near, step.radius)
+                ?: fail("no live ${step.npc} within ${step.radius} of ${step.near} (the quest spawns it)")
+        closeIdleModal()
+        if (step.damage > 0) {
+            requireAttackOp(npc)
+            npc.heroPoints(player, step.damage)
+            with(scope) { npc.queueHit(player, 1, HitType.Typeless, step.damage) }
+            repeat(HIT_TICKS) { tick() }
+        }
+        if (deps.npcList[npc.slotId] !== npc) fail("${describe(npc)} died from a ${step.damage} hit")
+        if (npc.hitpoints != step.expectHp) {
+            fail("${describe(npc)} has ${npc.hitpoints} hp after a ${step.damage} hit, expected ${step.expectHp}")
+        }
     }
 
     private fun killSpawned(step: PlaythroughStep.KillSpawned) {
@@ -2481,6 +3031,9 @@ class PlaythroughRunner(
         launch { wornUnequip(slot) }
         tick()
         if (player.inv.count(type) == 0) fail("${step.obj} did not come off; ${invSummary()}")
+        if (step.expectDialogue || step.options.isNotEmpty()) {
+            drive(step.options, step.expectDialogue) { "unequip ${step.obj}" }
+        }
     }
 
     /* Dialogue driver */
@@ -3865,10 +4418,21 @@ class PlaythroughRunner(
         if (strict && ("WARN" in where || text.startsWith("WARN"))) PlaythroughMode.strictWarns += line
     }
 
+    /** A close note whose "state a -> b" differs (the diagnosis of a sweep failure needs those, not every page). */
+    private fun stateMoved(note: String): Boolean {
+        val m = Regex("state (-?\\d+) -> (-?\\d+)").find(note) ?: return false
+        return m.groupValues[1] != m.groupValues[2]
+    }
+
     private fun fail(what: String): Nothing {
         val step = currentStep
         val at = if (step != null) "step $stepIndex ${step.desc}" else "setup"
-        val recent = if (closes.isEmpty()) "" else "; last closes: ${closes.takeLast(LINES_SHOWN)}"
+        val moved = closes.filter { it.contains("; lost") || it.contains("; gained") || stateMoved(it) }
+        val recent =
+            if (closes.isEmpty()) ""
+            else
+                "; last closes: ${closes.takeLast(LINES_SHOWN)}" +
+                    (if (moved.isEmpty()) "" else "; closes that moved state or items: ${moved.takeLast(MOVED_SHOWN)}")
         if (strict) {
             if (PlaythroughMode.strictFailStep == null) PlaythroughMode.strictFailStep = at
             recordStrict()
@@ -3897,6 +4461,10 @@ class PlaythroughRunner(
         const val AUTO_RELOG_BASELINE = "content/quests/src/integration/resources/auto-relog-baseline.txt"
         val autoRelogBaseline: Set<String> by lazy { baseline(AUTO_RELOG_BASELINE) }
         val MID_RELOG: Boolean = System.getenv("PLAYTHROUGH_MID_RELOG") != "0"
+        /** [warmUpRelog]: at most this many relogs before step 1 (stops at the first that changes nothing). */
+        const val WARM_UP_RELOGS = 3
+        /** PLAYTHROUGH_WARM_UP=0 turns [warmUpRelog] off (diagnosing a row the warm-up may have moved). */
+        val WARM_UP: Boolean = System.getenv("PLAYTHROUGH_WARM_UP") != "0"
         const val MID_RELOG_BASELINE = "content/quests/src/integration/resources/mid-relog-baseline.txt"
         val midRelogBaseline: Set<String> by lazy { baseline(MID_RELOG_BASELINE) }
         /** How close a quest temp npc must be to count as the player's (fight, tail, cutscene). */
@@ -3917,6 +4485,33 @@ class PlaythroughRunner(
                 ?.map { it.split('\t') }?.filter { it.size >= 6 }
                 ?.map { it[1] to it[5] }?.distinct()
                 ?: emptyList()
+        }
+
+        const val STAGE_VIS_RADIUS = 8
+        const val STAGE_VIS_NEAR = 32
+        /** Quest Helper dir key for a quest name: lowercase letters/digits only ("A Ruff Situation" -> aruffsituation). */
+        fun qhKey(name: String): String = name.lowercase().filter { it.isLetterOrDigit() }
+
+        data class QhPoint(val x: Int, val z: Int, val level: Int, val text: String, val targets: Set<String> = emptySet())
+
+        /** helper_dir -> value -> NpcStep points, from tools/quest-check/qh_steps.tsv. */
+        val qhNpcSteps: Map<String, Map<Int, List<QhPoint>>> by lazy {
+            val root =
+                generateSequence(java.io.File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
+                    .firstOrNull { java.io.File(it, "content/quests").isDirectory }
+            val rows =
+                java.io.File(root ?: java.io.File("."), "tools/quest-check/qh_steps.tsv")
+                    .takeIf { it.isFile }?.readLines().orEmpty()
+                    .filter { it.isNotBlank() && !it.startsWith("#") }
+                    .map { it.split('\t') }
+                    .filter { it.size >= 7 && it[3] == "NpcStep" && it[1].toIntOrNull() != null }
+            rows.mapNotNull { r ->
+                val p = r[5].split(',').mapNotNull { it.trim().toIntOrNull() }
+                val targets = r[4].split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+                if (p.size < 3) null else Triple(r[0], r[1].toInt(), QhPoint(p[0], p[1], p[2], r[6], targets))
+            }
+                .groupBy({ it.first }) { it.second to it.third }
+                .mapValues { (_, v) -> v.groupBy({ it.first }) { it.second }.mapValues { it.value.distinct() } }
         }
 
         /** Quest names in a baseline file (one per line, `#` comments; owner notes after a tab). */
@@ -3957,6 +4552,7 @@ class PlaythroughRunner(
         /** Tiles around a quest-spawned npc whose collision zones [npcOpFrom] allocates. */
         const val NPC_OP_FROM_RADIUS = 16
         const val LINES_SHOWN = 6
+        const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
         const val MAX_INTERRUPT_PAGES = 200
         const val MAX_FIRST_PICKS = 3
@@ -3964,7 +4560,12 @@ class PlaythroughRunner(
         const val KILL_DAMAGE = 10_000
         /** The empty npc model OSRS uses for invisible stand-ins (tools/quest-check/npc_placeholder_models.py). */
         val PLACEHOLDER_MODELS = setOf(25362)
+        const val TEXTSHOT_RADIUS = 10
+        const val TEXTSHOT_MAX = 12
+        const val TEXTSHOT_CHAT = 4
         const val KILL_TICKS = 50
+        /** Ticks for one queued hit to land (delay 1) and its modifiers to run. */
+        const val HIT_TICKS = 3
         const val DROP_SETTLE_TICKS = 2
         const val PAUSE_TICKS = 3
         const val TEST_OBSERVER = 1L
@@ -3976,3 +4577,11 @@ class PlaythroughRunner(
         const val MAX_STAT_LEVEL = 99
     }
 }
+
+/**
+ * Quest Helper's npc check (quest-helper DetailedQuestStep.npcPassesChecks): the npc's id or its
+ * composition id is one of the step's ids. Ours: the spawn's type id or the id of the form the client
+ * shows at these vars. A step naming no npc (no ids) matches nothing: never vacuous.
+ */
+internal fun qhNpcMatch(baseId: Int, shownId: Int, targetIds: Set<Int>): Boolean =
+    targetIds.isNotEmpty() && (baseId in targetIds || shownId in targetIds)

@@ -16,6 +16,12 @@ TARGET = re.compile(r'target=(.*)$')
 KEY = re.compile(r"(loc=\d+|npc=\d+ '[^']*'|obj=\d+|button=\S+|op=\d+|sub=-?\d+|use=\S+)")
 
 
+def read_lines(path):
+    """The file's lines, closed when read (a bare open() in a for loop left it to GC: ResourceWarning)."""
+    with open(path, encoding='utf-8', errors='replace') as f:
+        yield from f
+
+
 def target_key(rest):
     m = TARGET.search(rest)
     target = m.group(1) if m else rest
@@ -31,7 +37,7 @@ def main(paths):
     for path in files:
         if 'problems' in path:
             continue
-        for line in open(path, encoding='utf-8', errors='replace'):
+        for line in read_lines(path):
             m = LINE.match(line.rstrip('\n'))
             if not m:
                 continue
@@ -67,7 +73,7 @@ def script_errors(paths):
     groups = collections.Counter()
     last = {}
     for path in files:
-        for line in open(path, encoding='utf-8', errors='replace'):
+        for line in read_lines(path):
             m = SCRIPT_ERROR.match(line.rstrip('\n'))
             if not m:
                 continue
@@ -95,7 +101,7 @@ def noops(paths):
     files = [p for p in (paths or sorted(glob.glob('.data/logs/gameplay-problems*.log'))) if 'problems' in p]
     rows = collections.OrderedDict()
     for path in files:
-        for line in open(path, encoding='utf-8', errors='replace'):
+        for line in read_lines(path):
             m = NOOP.match(line.rstrip('\n'))
             if not m:
                 continue
@@ -132,7 +138,7 @@ def input_report(args):
     counts = collections.Counter()
     shown = 0
     for path in files:
-        for line in open(path, encoding='utf-8', errors='replace'):
+        for line in read_lines(path):
             m = INPUT.match(line.rstrip('\n'))
             if not m:
                 continue

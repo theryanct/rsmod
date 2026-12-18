@@ -53,6 +53,16 @@ class VarrockMuseumActivitiesTest {
         wear("leather_gloves")
     }
 
+    /** The locked side (MuseumCleaningScript.qualified): no Dig Site, the find pile refuses. */
+    @Test
+    fun GameTestState.`the find pile refuses before the dig site`() =
+        museum(MuseumCleaningScript::class, VarrockMuseumScript::class, DoorFallback::class) {
+            standAt(CLEANING, teleport = true)
+            locOp("vm_digsite_wheelbarrow_specimen_pile_lft", "Take", near = ROCKS, radius = 4)
+            expectMessage("You need to have completed The Dig Site to help clean the finds.")
+            expectNotCarrying("vm_digsite_find_unclean")
+        }
+
     @Test
     fun GameTestState.`cleaning finds fills display case 36 and the crate gives the lamp`() =
         museum(

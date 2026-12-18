@@ -104,7 +104,8 @@ loot	hammer	1	1	1	3	0
 loot	pot_empty	1	1	1	3	0
 loot	tinderbox	1	1	1	3	0
 
-pickpocket	Gnome	gnome,browclothedgnome,darkskinned_gnome	75	133.3	33	140	8	1
+# Gnome chart 43/175: Wiki Gnome page rev 15369307 (the generator read the commented-out 33/140 chart above it).
+pickpocket	Gnome	gnome,browclothedgnome,darkskinned_gnome	75	133.3	43	175	8	1
 loot	arrow_shaft	2	4	7	16	0
 loot	coins	300	300	15	64	0
 loot	gold_ore	1	1	1	16	0
@@ -112,7 +113,8 @@ loot	earthrune	1	1	5	128	0
 loot	king_worm	1	1	3	128	0
 loot	fire_orb	1	1	1	64	0
 
-pickpocket	Gnome woman	gnomefemale,gnomefemale_dskinned	75	133.5	33	140	8	1
+# Gnome woman chart 43/175: Wiki Gnome woman page rev 15238427 (the generator read the commented-out 33/140 chart).
+pickpocket	Gnome woman	gnomefemale,gnomefemale_dskinned	75	133.5	43	175	8	1
 loot	arrow_shaft	2	4	7	16	0
 loot	coins	300	300	15	64	0
 loot	gold_ore	1	1	1	16	0
@@ -315,7 +317,8 @@ loot	skillpetthieving	1	1	1	256261	0
 pickpocket	Menaphite Thug	feud_egyptian_doorman_2	65	137.5	78	240	8	1
 loot	coins	60	60	1	1	1
 
-pickpocket	Paladin	paladin,paladin_variant01,paladin_variant02,paladin_f,paladin_f_variant01,paladin_west_vis,paladin_west_f_vis,paladin2	70	131.8	35	160	8	3
+# Paladin chart 40/170: Wiki Paladin page rev 15430276 (the generator read the commented-out 35/160 chart).
+pickpocket	Paladin	paladin,paladin_variant01,paladin_variant02,paladin_f,paladin_f_variant01,paladin_west_vis,paladin_west_f_vis,paladin2	70	131.8	40	170	8	3
 loot	coins	80	80	1	1	1
 loot	chaosrune	2	2	1	1	1
 

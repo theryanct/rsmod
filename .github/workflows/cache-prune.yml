@@ -1,0 +1,41 @@
+name: Cache prune
+
+# Deletes superseded Actions cache entries after main's cache-writing workflows finish (Ryan
+# 2026-12-11: the repo sat at 10.6 GB / 10 GB with ~6.5 GB of old main copies). Rules and the
+# self-test live in tools/ci/cache_prune.py. Dispatch with apply=false for a dry run.
+on:
+  workflow_run:
+    workflows: ["CI", "Batch boot", "Strict quests", "Bot dist"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Delete (true) or only list (false)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: cache-prune
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+      - name: Self-test
+        run: python3 tools/ci/cache_prune.py --self-test
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPLY: ${{ github.event_name == 'workflow_run' || inputs.apply }}
+        run: |
+          if [ "$APPLY" = "true" ]; then python3 tools/ci/cache_prune.py --apply; else python3 tools/ci/cache_prune.py; fi

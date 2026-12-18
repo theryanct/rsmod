@@ -264,7 +264,7 @@ constructor(
 
     /** "Talking to Ellamaria after planting the seeds": the queen checks every patch. */
     private suspend fun ProtectedAccess.inspectGarden(npc: Npc) {
-        val unfinished = plants.filter { !QuestPatches.isGrown(player, it.patch) }
+        val unfinished = plants.filter { !QuestPatches.isGrown(player, it.patch, random) }
         var done = false
         converse(npc) {
             chatPlayer(neutral, "Well, I think that's everything...")
@@ -488,7 +488,7 @@ constructor(
             }
             mesbox("$number/7: ${match.groupValues[2].trim()}")
             val answers = ANSWER.findAll(match.groupValues[3]).map { it.groupValues[1] to it.groupValues[2].trim() }.toList()
-            val shuffled = answers.shuffled()
+            val shuffled = access.random.ambient().shuffled(answers)
             val picked = pick(shuffled.map { it.second })
             val letter = shuffled.first { it.second == picked }.first
             val right = QUIZ_ANSWERS[number]

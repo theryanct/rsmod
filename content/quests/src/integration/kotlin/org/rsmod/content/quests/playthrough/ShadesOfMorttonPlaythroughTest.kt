@@ -86,12 +86,13 @@ class ShadesOfMorttonPlaythroughTest {
                         ),
                 )
                 expectState(ShadesOfMortton.TEMPLE)
-                // One set of materials (a timber beam, a limestone brick, five swamp paste).
+                // One set of materials (a timber beam, a limestone brick, five swamp paste), bought
+                // at Razmire's Builders Merchants (his op4; the cured Razmire still stands in the
+                // store). Coins are a supply: the store's prices aren't under test.
                 setLevel("crafting", 20)
                 give("hammer")
-                give("timberbeam")
-                give("limestonebrick")
-                give("swamppaste", 5)
+                give("coins", 20_000)
+                buyMaterials(sets = 1)
                 locOp("templewall_base", "Repair|Reinforce", near = FIRST_WALL, radius = 0)
                 expectState(ShadesOfMortton.REPAIRED)
                 expectNotCarrying("timberbeam")
@@ -108,10 +109,10 @@ class ShadesOfMorttonPlaythroughTest {
                 // The earlier segments' leftovers banked: the repairs need ~20 free slots.
                 server("bank the leftovers") { p -> p.inv.fillNulls() }
                 // The walls decay while the player is at the temple: every 30 ticks a random
-                // standing piece (MorttonTemple.decayWalls) loses 2 of its 10 stages. Pinned to 0,
+                // standing piece (MorttonTemple.decayWalls, a player soft timer: a step roll) loses 2 of its 10 stages. Read as 0,
                 // each decay hits the lowest-index standing piece and the repairs run from the
                 // last piece to the first, so piece 0 is repaired last (the step reaching 100%).
-                pinRandom(*IntArray(DECAY_ROLLS) { 0 })
+                fillRandom(0)
                 // The broken altar into the test world first (the map holds it, but the runner
                 // only copies a loc in when a step targets it by its own name), so the temple's
                 // altar changes (broken -> unlit -> lit) land on it.
@@ -121,10 +122,10 @@ class ShadesOfMorttonPlaythroughTest {
                 give("hammer")
                 give("tinderbox")
                 give("oliveoil3")
-                // About 70 repairs at 0.5% each (45 to build, the rest after decay): nine sets.
-                give("timberbeam", 9)
-                give("limestonebrick", 9)
-                give("swamppaste", 45)
+                // About 70 repairs at 0.5% each (45 to build, the rest after decay): nine sets,
+                // bought at Razmire's Builders Merchants.
+                give("coins", 20_000)
+                buyMaterials(sets = 9)
                 // Each piece by any of its stage locs (the script swaps base -> _1 .. _10).
                 fun stages(base: String) = (listOf("${base}_base") + (1..10).map { "${base}_$it" }).joinToString("|")
                 val pieces = WALLS.map { stages("templewall") to it } +
@@ -176,9 +177,33 @@ class ShadesOfMorttonPlaythroughTest {
             }
         )
 
+    /**
+     * [sets] repair sets (a beam, a brick, five paste) from Razmire's Builders Merchants. His store
+     * ops are on the cured type, and a dose of Serum 207 cures him only for CURE_TICKS: a slow run
+     * (InterruptionTest's closes) outlasts the first cure, so a fresh dose comes first, as a player
+     * whose cure wore off would. "Ok, thanks." leaves his store menu.
+     */
+    private fun PlaythroughBuilder.buyMaterials(sets: Int) {
+        val store = "Trade-Builders-Store"
+        give("mort_serum3")
+        useOnNpc("mort_serum3", "razmire_keelgan_afflicted", at = RAZMIRE, options = listOf("Ok, thanks."))
+        buyFrom("razmire_keelgan_afflicted", "timberbeam", sets, at = RAZMIRE, op = store)
+        buyFrom("razmire_keelgan_afflicted", "limestonebrick", sets, at = RAZMIRE, op = store)
+        buyFrom("razmire_keelgan_afflicted", "swamppaste", 5 * sets, at = RAZMIRE, op = store)
+        expectCarrying("timberbeam", sets)
+        expectCarrying("limestonebrick", sets)
+        expectCarrying("swamppaste", 5 * sets)
+    }
+
     private companion object {
         val SCRIPTS: Array<KClass<out PluginScript>> =
-            arrayOf(ShadesOfMortton::class, MorttonTemple::class, MorttonPyres::class)
+            // ShopScript: the store's buy button (Razmire's Builders Merchants materials).
+            arrayOf(
+                ShadesOfMortton::class,
+                MorttonTemple::class,
+                MorttonPyres::class,
+                org.rsmod.api.shops.ShopScript::class,
+            )
 
         /** Wiki "Smashed table (Mort'ton)" (3482,3278), in the start house. */
         val HOUSE = coords("0_54_51_26_14")
@@ -206,7 +231,6 @@ class ShadesOfMorttonPlaythroughTest {
         val CORNERS =
             listOf("0_54_51_48_50", "0_54_51_48_54", "0_54_51_52_50", "0_54_51_52_54").map(::coords)
         /** Queued test-random zeros (the temple segment rolls nothing else; capacity 128). */
-        const val DECAY_ROLLS = 100
         /** Wiki "Funeral Pyre": the group around (3465,3282). */
         val PYRE = coords("0_54_51_9_18")
     }

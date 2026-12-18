@@ -218,12 +218,12 @@ coords = '0_19_57_31_40'
 # Soldier (Kebos Lowlands)
 [[spawn]]
 npc = 'farming_guild_guard_1'
-coords = '0_19_57_38_35'
+coords = '0_19_57_37_36'
 
 # Ranger (Kebos Lowlands)
 [[spawn]]
 npc = 'farming_guild_guard_3'
-coords = '0_19_57_38_35'
+coords = '0_19_57_38_34'
 
 # Rod Fishing spot (lure, bait)
 [[spawn]]
@@ -273,12 +273,12 @@ coords = '0_19_58_30_7'
 # Sergeant (Kebos Lowlands)
 [[spawn]]
 npc = 'farming_guild_guard_2'
-coords = '0_19_58_30_7'
+coords = '0_19_58_29_6'
 
 # Ranger (Kebos Lowlands)
 [[spawn]]
 npc = 'farming_guild_guard_3'
-coords = '0_19_58_30_7'
+coords = '0_19_58_29_7'
 
 # Taylor
 [[spawn]]
@@ -408,7 +408,7 @@ coords = '0_20_47_26_46'
 # Tonali Archer
 [[spawn]]
 npc = 'vmq4_crypt_assault_defender_ranged_m'
-coords = '0_20_47_26_46'
+coords = '0_20_47_25_45'
 
 # Fishing spot (small net, bait)
 [[spawn]]
@@ -448,7 +448,7 @@ coords = '0_20_57_9_47'
 # Ranger (Kebos Lowlands)
 [[spawn]]
 npc = 'farming_guild_guard_3'
-coords = '0_20_57_9_47'
+coords = '0_20_57_8_46'
 
 # Squirrel
 [[spawn]]
@@ -623,7 +623,7 @@ coords = '0_21_44_57_36'
 # Lucrezia
 [[spawn]]
 npc = 'aldarin_brewing_helper'
-coords = '0_21_45_17_42'
+coords = '0_21_45_16_41'
 
 # Vineyard worker
 [[spawn]]
@@ -798,7 +798,7 @@ coords = '0_21_52_37_31'
 # Francis (Auburnvale)
 [[spawn]]
 npc = 'soc_parent_2'
-coords = '0_21_52_37_31'
+coords = '0_21_52_36_30'
 
 # Bartender (Auburn Pub)
 [[spawn]]
@@ -933,12 +933,12 @@ coords = '0_21_58_30_50'
 # Doyen
 [[spawn]]
 npc = 'molch_shay_spearmen_2'
-coords = '0_21_58_30_50'
+coords = '0_21_58_29_49'
 
 # Wounded soldier (Battlefront)
 [[spawn]]
 npc = 'molch_shay_wounded_1'
-coords = '0_21_58_30_50'
+coords = '0_21_58_31_49'
 
 # Lovakengj Engineer
 [[spawn]]
@@ -1405,7 +1405,7 @@ coords = '0_23_54_35_15'
 # Roy jr.
 [[spawn]]
 npc = 'kw_yellow_guy'
-coords = '0_23_54_35_15'
+coords = '0_23_54_34_14'
 
 # Squirrel
 [[spawn]]
@@ -1455,7 +1455,7 @@ coords = '0_23_55_58_47'
 # Captain Bruce
 [[spawn]]
 npc = 'shayzien_recruitment_captain'
-coords = '0_23_55_58_47'
+coords = '0_23_55_57_46'
 
 # General Babacus
 [[spawn]]
@@ -1785,7 +1785,7 @@ coords = '0_24_55_15_45'
 # Drunken soldier
 [[spawn]]
 npc = 'shayzien_pub_patron_4'
-coords = '0_24_55_15_45'
+coords = '0_24_55_14_44'
 
 # Farmer (Shayzien)
 [[spawn]]
@@ -2420,7 +2420,7 @@ coords = '0_26_56_15_35'
 # Ramocean
 [[spawn]]
 npc = 'hosidius_citykitchen_chef'
-coords = '0_26_56_15_35'
+coords = '0_26_56_14_35'
 
 # Squirrel
 [[spawn]]
@@ -2505,12 +2505,12 @@ coords = '0_26_57_36_38'
 # Thomdril
 [[spawn]]
 npc = 'kourend_wayfarer2'
-coords = '0_26_57_36_38'
+coords = '0_26_57_35_37'
 
 # Kendall
 [[spawn]]
 npc = 'kourend_wayfarer3'
-coords = '0_26_57_36_38'
+coords = '0_26_57_35_38'
 
 # Protester
 [[spawn]]
@@ -2575,7 +2575,7 @@ coords = '0_26_58_38_57'
 # Freald
 [[spawn]]
 npc = 'arceuus_petbat_owner'
-coords = '0_26_58_38_57'
+coords = '0_26_58_37_56'
 
 # Okina
 [[spawn]]
@@ -2835,7 +2835,7 @@ coords = '0_27_57_62_39'
 # Lorraine
 [[spawn]]
 npc = 'zeah_dock_passenger_10'
-coords = '0_27_57_62_39'
+coords = '0_27_57_61_38'
 
 # Patrolman
 [[spawn]]
@@ -3110,12 +3110,12 @@ coords = '0_28_57_15_42'
 # Melvin
 [[spawn]]
 npc = 'zeah_dock_passenger_06'
-coords = '0_28_57_15_42'
+coords = '0_28_57_14_43'
 
 # Andrea
 [[spawn]]
 npc = 'zeah_dock_passenger_08'
-coords = '0_28_57_15_42'
+coords = '0_28_57_15_41'
 
 # Port Official
 [[spawn]]
@@ -3145,12 +3145,12 @@ coords = '0_28_57_26_36'
 # Cheryl
 [[spawn]]
 npc = 'zeah_dock_passenger_02'
-coords = '0_28_57_26_36'
+coords = '0_28_57_25_35'
 
 # Charles
 [[spawn]]
 npc = 'zeah_dock_passenger_03'
-coords = '0_28_57_26_36'
+coords = '0_28_57_25_36'
 
 # Sarah (Piscarilius)
 [[spawn]]
@@ -3235,7 +3235,7 @@ coords = '0_28_60_20_12'
 # Sister Soul Jar
 [[spawn]]
 npc = 'sister_soul_jar'
-coords = '0_28_60_20_12'
+coords = '0_28_60_19_11'
 
 # Gull
 [[spawn]]
@@ -3335,7 +3335,7 @@ coords = '0_29_51_38_48'
 # Netmaster Kellan
 [[spawn]]
 npc = 'port_roberts_netmaster_kellan'
-coords = '0_29_51_38_48'
+coords = '0_29_51_37_48'
 
 # Marm
 [[spawn]]
@@ -3835,7 +3835,7 @@ coords = '0_34_100_27_41'
 # Cerebral pathbreaker
 [[spawn]]
 npc = 'dt2_scar_maze_1_electric_npc_reverse'
-coords = '0_34_100_27_41'
+coords = '0_34_100_26_40'
 
 # Squirrel
 [[spawn]]
@@ -4145,7 +4145,7 @@ coords = '0_35_52_59_1'
 # Lenny
 [[spawn]]
 npc = 'prif_lenny'
-coords = '0_35_52_61_53'
+coords = '0_35_52_60_53'
 
 # Lleidr Golau
 [[spawn]]
@@ -4380,7 +4380,7 @@ coords = '0_36_59_35_24'
 # Trogen Konungarde
 [[spawn]]
 npc = 'frisb_bouncer_2'
-coords = '0_36_59_35_24'
+coords = '0_36_59_34_23'
 
 # Lisse Isaakson
 [[spawn]]
@@ -4530,7 +4530,7 @@ coords = '0_37_56_6_20'
 # Matthias
 [[spawn]]
 npc = 'hunting_npc_falconer'
-coords = '0_37_56_6_20'
+coords = '0_37_56_5_19'
 
 # Guard (Jatizso)
 [[spawn]]
@@ -4760,12 +4760,12 @@ coords = '0_38_47_12_41'
 # Grug
 [[spawn]]
 npc = 'zogre_dying2'
-coords = '0_38_47_12_42'
+coords = '0_38_47_10_40'
 
 # Grish
 [[spawn]]
 npc = 'zogre_ogre_shaman'
-coords = '0_38_47_12_42'
+coords = '0_38_47_10_42'
 
 # Ogre guard (Jiggig)
 [[spawn]]
@@ -4850,7 +4850,7 @@ coords = '0_38_51_60_48'
 # Femi
 [[spawn]]
 npc = 'grandtree_femi'
-coords = '0_38_52_28_54'
+coords = '0_38_52_27_54'
 
 # Scout (Tree Gnome Stronghold)
 [[spawn]]
@@ -5122,11 +5122,6 @@ coords = '0_39_147_27_3'
 npc = 'skavidtalker1'
 coords = '0_39_147_34_57'
 
-# Door-support
-[[spawn]]
-npc = 'dagannoth_weak_door_south'
-coords = '0_39_158_47_31'
-
 # Runolf
 [[spawn]]
 npc = 'royal_citizen_man1'
@@ -5145,12 +5140,12 @@ coords = '0_39_160_22_23'
 # Fullangr
 [[spawn]]
 npc = 'royal_dwarf_citizen2'
-coords = '0_39_160_22_23'
+coords = '0_39_160_21_22'
 
 # Jari
 [[spawn]]
 npc = 'royal_dwarf_citizen3'
-coords = '0_39_160_22_23'
+coords = '0_39_160_21_23'
 
 # Tjorvi
 [[spawn]]
@@ -5165,7 +5160,7 @@ coords = '0_39_160_29_24'
 # Donal
 [[spawn]]
 npc = 'royal_dwarf_drunk'
-coords = '0_39_160_33_17'
+coords = '0_39_160_32_17'
 
 # Thora
 [[spawn]]
@@ -5506,22 +5501,22 @@ coords = '0_40_160_11_37'
 # Hild (Miscellania)
 [[spawn]]
 npc = 'royal_fremennik_teen2'
-coords = '0_40_160_11_37'
+coords = '0_40_160_10_36'
 
 # Armod
 [[spawn]]
 npc = 'royal_fremennik_teen3'
-coords = '0_40_160_11_37'
+coords = '0_40_160_10_37'
 
 # Beigarth
 [[spawn]]
 npc = 'royal_fremennik_teen4'
-coords = '0_40_160_11_37'
+coords = '0_40_160_10_38'
 
 # Reinn
 [[spawn]]
 npc = 'royal_fremennik_teen5'
-coords = '0_40_160_11_37'
+coords = '0_40_160_11_36'
 
 # Fishing spot (big net, harpoon)
 [[spawn]]
@@ -5621,7 +5616,7 @@ coords = '0_40_48_31_16'
 # Zavistic Rarve
 [[spawn]]
 npc = 'zogre_human_zavistic_rarve'
-coords = '0_40_48_31_16'
+coords = '0_40_48_30_15'
 
 # Spectator (Fight Arena)
 [[spawn]]
@@ -5641,7 +5636,7 @@ coords = '0_40_49_29_8'
 # Kelvin
 [[spawn]]
 npc = 'fightslave_kelvin'
-coords = '0_40_49_29_8'
+coords = '0_40_49_28_7'
 
 # Slave (Fight Arena)
 [[spawn]]
@@ -5703,7 +5698,7 @@ coords = '0_40_51_14_59'
 # Bartender (Flying Horse Inn)
 [[spawn]]
 npc = 'flyinghorse_bartender'
-coords = '0_40_51_14_59'
+coords = '0_40_51_13_58'
 
 # Jimmy Dazzler
 [[spawn]]
@@ -5743,7 +5738,7 @@ coords = '0_40_51_53_52'
 # Kortan
 [[spawn]]
 npc = 'kortan'
-coords = '0_40_51_54_29'
+coords = '0_40_51_53_28'
 
 # Ross
 [[spawn]]
@@ -5763,7 +5758,7 @@ coords = '0_40_51_57_43'
 # Priest (East Ardougne)
 [[spawn]]
 npc = 'orbon_priest'
-coords = '0_40_51_57_43'
+coords = '0_40_51_56_42'
 
 # Bones (kitten)
 [[spawn]]
@@ -6177,7 +6172,7 @@ coords = '0_41_51_60_61'
 # Demon butler
 [[spawn]]
 npc = 'league_butler'
-coords = '0_41_52_43_4'
+coords = '0_41_52_42_3'
 
 # Kragen
 [[spawn]]
@@ -6187,7 +6182,7 @@ coords = '0_41_52_43_47'
 # Shield master
 [[spawn]]
 npc = 'ranging_guild_shield_master'
-coords = '0_41_53_32_36'
+coords = '0_41_53_31_35'
 
 # Ranging Guild Doorman
 [[spawn]]
@@ -6302,7 +6297,7 @@ coords = '0_41_57_18_51'
 # Fisherman (Rellekka)
 [[spawn]]
 npc = 'viking_fisherman1'
-coords = '0_41_57_18_51'
+coords = '0_41_57_17_50'
 
 # Fishing spot (big net, harpoon)
 [[spawn]]
@@ -6377,7 +6372,7 @@ coords = '0_41_57_35_22'
 # Eldgrim
 [[spawn]]
 npc = 'viking_reveller_2'
-coords = '0_41_57_35_25'
+coords = '0_41_57_34_25'
 
 # Ospak
 [[spawn]]
@@ -6387,27 +6382,27 @@ coords = '0_41_57_35_26'
 # Styrmir
 [[spawn]]
 npc = 'viking_heckler_2'
-coords = '0_41_57_35_26'
+coords = '0_41_57_34_26'
 
 # Torbrund
 [[spawn]]
 npc = 'viking_heckler_3'
-coords = '0_41_57_35_26'
+coords = '0_41_57_34_27'
 
 # Fridgeir
 [[spawn]]
 npc = 'viking_heckler_4'
-coords = '0_41_57_35_26'
+coords = '0_41_57_35_27'
 
 # Bjorn
 [[spawn]]
 npc = 'viking_reveller'
-coords = '0_41_57_35_26'
+coords = '0_41_57_36_25'
 
 # Manni the Reveller
 [[spawn]]
 npc = 'viking_reveller_3'
-coords = '0_41_57_35_26'
+coords = '0_41_57_36_27'
 
 # Dron
 [[spawn]]
@@ -7012,7 +7007,7 @@ coords = '0_43_43_17_47'
 # Trefaji
 [[spawn]]
 npc = 'mm_trefaji'
-coords = '0_43_43_17_47'
+coords = '0_43_43_15_45'
 
 # Bunkdo
 [[spawn]]
@@ -7022,7 +7017,7 @@ coords = '0_43_43_23_44'
 # Lumo
 [[spawn]]
 npc = 'mm_lumo_final_battle'
-coords = '0_43_43_23_44'
+coords = '0_43_43_22_44'
 
 # Carado
 [[spawn]]
@@ -7062,7 +7057,7 @@ coords = '0_43_43_51_13'
 # Uwogo
 [[spawn]]
 npc = 'mm_uwogo'
-coords = '0_43_43_51_13'
+coords = '0_43_43_50_12'
 
 # Garkor
 [[spawn]]
@@ -7123,7 +7118,7 @@ coords = '0_43_47_7_53'
 # Aisles
 [[spawn]]
 npc = 'uncerter_jiminua'
-coords = '0_43_48_15_50'
+coords = '0_43_48_14_50'
 
 # Rionasta
 [[spawn]]
@@ -7219,7 +7214,7 @@ coords = '0_43_49_58_37'
 # Trobert
 [[spawn]]
 npc = 'trobert'
-coords = '0_43_49_58_37'
+coords = '0_43_49_57_37'
 
 # Garth
 [[spawn]]
@@ -7537,7 +7532,7 @@ coords = '0_44_159_35_49'
 # Haera
 [[spawn]]
 npc = 'dwarf_city_old_dwarf2'
-coords = '0_44_159_35_49'
+coords = '0_44_159_34_50'
 
 # Rind the gardener
 [[spawn]]
@@ -7562,12 +7557,12 @@ coords = '0_44_159_46_49'
 # Assistant
 [[spawn]]
 npc = 'dwarf_city_library_assistant'
-coords = '0_44_159_46_49'
+coords = '0_44_159_45_50'
 
 # Customer
 [[spawn]]
 npc = 'dwarf_city_library_customer_human'
-coords = '0_44_159_46_49'
+coords = '0_44_159_46_50'
 
 # Odmar
 [[spawn]]
@@ -7822,7 +7817,7 @@ coords = '0_44_56_49_7'
 # Ash
 [[spawn]]
 npc = 'death_troll_cook2'
-coords = '0_44_56_49_7'
+coords = '0_44_56_47_8'
 
 # My Arm
 [[spawn]]
@@ -8273,7 +8268,7 @@ coords = '0_45_55_43_46'
 # Bob (cat)
 [[spawn]]
 npc = 'death_growncat_black_sophanem'
-coords = '0_45_55_44_45'
+coords = '0_51_43_38_34'
 
 # Hild
 [[spawn]]
@@ -8664,7 +8659,7 @@ coords = '0_47_50_49_59'
 # Elstan
 [[spawn]]
 npc = 'elstan'
-coords = '0_47_51_45_41'
+coords = '0_47_51_44_40'
 
 # Dusuri
 [[spawn]]
@@ -9044,7 +9039,7 @@ coords = '0_49_44_23_28'
 # Retired sailor
 [[spawn]]
 npc = 'tempoross_hut_character'
-coords = '0_49_44_24_32'
+coords = '0_49_44_23_31'
 
 # Sailor (Ruins of Unkah)
 [[spawn]]
@@ -9094,7 +9089,7 @@ coords = '0_49_45_55_46'
 # Tiles
 [[spawn]]
 npc = 'uncerter_bandit'
-coords = '0_49_46_41_44'
+coords = '0_49_46_40_43'
 
 # Eblis
 [[spawn]]
@@ -9109,7 +9104,7 @@ coords = '0_49_47_35_21'
 # Bedabin Nomad Guard
 [[spawn]]
 npc = 'bedabin_guard'
-coords = '0_49_47_36_20'
+coords = '0_49_47_35_19'
 
 # Rug Merchant
 [[spawn]]
@@ -9362,52 +9357,52 @@ coords = '0_50_94_47_35'
 # Rhyfel
 [[spawn]]
 npc = 'prif_spectator1'
-coords = '0_50_94_47_35'
+coords = '0_50_94_46_34'
 
 # Saeth
 [[spawn]]
 npc = 'prif_spectator10'
-coords = '0_50_94_47_35'
+coords = '0_50_94_46_35'
 
 # Gwyl
 [[spawn]]
 npc = 'prif_spectator2'
-coords = '0_50_94_47_35'
+coords = '0_50_94_46_36'
 
 # Enilly
 [[spawn]]
 npc = 'prif_spectator3'
-coords = '0_50_94_47_35'
+coords = '0_50_94_47_34'
 
 # Ffoni
 [[spawn]]
 npc = 'prif_spectator4'
-coords = '0_50_94_47_35'
+coords = '0_50_94_47_36'
 
 # Ymladd
 [[spawn]]
 npc = 'prif_spectator5'
-coords = '0_50_94_47_35'
+coords = '0_50_94_48_34'
 
 # Sadwrn
 [[spawn]]
 npc = 'prif_spectator6'
-coords = '0_50_94_47_35'
+coords = '0_50_94_48_35'
 
 # Diol
 [[spawn]]
 npc = 'prif_spectator7'
-coords = '0_50_94_47_35'
+coords = '0_50_94_48_36'
 
 # Ysbeid
 [[spawn]]
 npc = 'prif_spectator8'
-coords = '0_50_94_47_35'
+coords = '0_50_94_45_33'
 
 # Cleddyf
 [[spawn]]
 npc = 'prif_spectator9'
-coords = '0_50_94_47_35'
+coords = '0_50_94_45_34'
 
 # Gelmir
 [[spawn]]
@@ -9799,7 +9794,7 @@ coords = '0_51_94_45_40'
 # Glorfindel
 [[spawn]]
 npc = 'prif_citizen_glorfindel'
-coords = '0_51_94_45_40'
+coords = '0_51_94_44_39'
 
 # Celegorm
 [[spawn]]
@@ -10341,6 +10336,31 @@ coords = '0_54_48_27_18'
 npc = 'golem_golem'
 coords = '0_54_48_32_18'
 
+# Father Reen (Shadow of the Storm: Al Kharid bank, quest 0-20; Quest Helper 3270,3159)
+[[spawn]]
+npc = 'agrith_reen_alkharid'
+coords = '0_51_49_6_23'
+
+# Father Badden (Shadow of the Storm: by the ruin, agrith_badden_uzer 1; Quest Helper 3490,3090)
+[[spawn]]
+npc = 'agrith_badden_uzer'
+coords = '0_54_48_34_18'
+
+# Father Reen (Shadow of the Storm: Uzer, agrith_reen_uzer 1; beside Badden, authored tile)
+[[spawn]]
+npc = 'agrith_reen_uzer'
+coords = '0_54_48_35_19'
+
+# Evil Dave (Shadow of the Storm: guarding the portal, quest 10-70; Quest Helper 2721,4911)
+[[spawn]]
+npc = 'agrith_dave_at_portal'
+coords = '0_42_76_33_47'
+
+# Evil Dave (Shadow of the Storm: hiding in the passage, agrith_convinced_dave 1; Quest Helper 2721,4900)
+[[spawn]]
+npc = 'agrith_dave_in_passage'
+coords = '0_42_76_33_36'
+
 # Fishing spot (big net, harpoon)
 [[spawn]]
 npc = '0_54_49_memberfish'
@@ -10404,12 +10424,12 @@ coords = '0_54_50_27_10'
 # Victor
 [[spawn]]
 npc = 'burgh_villager_child3'
-coords = '0_54_50_27_10'
+coords = '0_54_50_26_9'
 
 # Helena
 [[spawn]]
 npc = 'burgh_villager_child4'
-coords = '0_54_50_27_10'
+coords = '0_54_50_26_10'
 
 # Vasile
 [[spawn]]
@@ -10429,7 +10449,7 @@ coords = '0_54_50_33_22'
 # Catalina
 [[spawn]]
 npc = 'burgh_villager_child1'
-coords = '0_54_50_33_22'
+coords = '0_54_50_32_21'
 
 # Elisabeta
 [[spawn]]
@@ -10484,7 +10504,7 @@ coords = '0_54_50_53_9'
 # Ivan
 [[spawn]]
 npc = 'burgh_villager_child2'
-coords = '0_54_50_53_9'
+coords = '0_54_50_52_8'
 
 # Radu
 [[spawn]]
@@ -10689,7 +10709,7 @@ coords = '0_55_55_32_30'
 # Jardric
 [[spawn]]
 npc = 'jardric_camp'
-coords = '0_55_62_62_5'
+coords = '0_58_59_7_36'
 
 # Flaygian Screwte
 [[spawn]]
@@ -10869,7 +10889,7 @@ coords = '0_56_52_25_56'
 # Pipistrelle Draynar
 [[spawn]]
 npc = 'pipistrelle_draynar'
-coords = '0_56_52_25_56'
+coords = '0_56_52_24_55'
 
 # Natalidae Shadum
 [[spawn]]
@@ -10919,7 +10939,7 @@ coords = '0_56_52_46_54'
 # Violetta Sanguine
 [[spawn]]
 npc = 'violetta_sanguine'
-coords = '0_56_52_46_54'
+coords = '0_56_52_45_55'
 
 # Vallessia Dracyula
 [[spawn]]
@@ -10939,7 +10959,7 @@ coords = '0_56_52_60_50'
 # Vlad Bechstein
 [[spawn]]
 npc = 'vlad_bechstein'
-coords = '0_56_52_60_50'
+coords = '0_56_52_59_49'
 
 # Vonnetta Varnis
 [[spawn]]
@@ -10959,17 +10979,17 @@ coords = '0_56_52_8_17'
 # Crimsonette van Marr
 [[spawn]]
 npc = 'crimsonette_van_marr'
-coords = '0_56_53_16_0'
+coords = '0_56_53_15_0'
 
 # Grigor Rasputin
 [[spawn]]
 npc = 'grigor_rasputin'
-coords = '0_56_53_16_0'
+coords = '0_56_52_16_63'
 
 # Vormar Vakan
 [[spawn]]
 npc = 'vormar_vakan'
-coords = '0_56_53_16_0'
+coords = '0_56_52_17_63'
 
 # Vlad Diaemus
 [[spawn]]
@@ -10984,7 +11004,7 @@ coords = '0_56_53_37_2'
 # Valentin Rasputin
 [[spawn]]
 npc = 'valentin_rasputin'
-coords = '0_56_53_37_2'
+coords = '0_56_53_36_1'
 
 # Spider (Morytania)
 [[spawn]]
@@ -11249,17 +11269,17 @@ coords = '0_57_51_61_48'
 # Debra
 [[spawn]]
 npc = 'slepe_poor_woman1_noop'
-coords = '0_57_51_61_48'
+coords = '0_57_51_60_47'
 
 # Tanya (Slepe)
 [[spawn]]
 npc = 'slepe_poor_woman2_noop'
-coords = '0_57_51_61_48'
+coords = '0_57_51_60_48'
 
 # Sister Yram
 [[spawn]]
 npc = 'slepe_sister3'
-coords = '0_57_51_61_48'
+coords = '0_57_51_60_49'
 
 # Don
 [[spawn]]
@@ -11489,7 +11509,7 @@ coords = '0_58_51_27_47'
 # Sister Sevi
 [[spawn]]
 npc = 'slepe_sister1'
-coords = '0_58_51_27_47'
+coords = '0_58_51_26_46'
 
 # Sister Toen
 [[spawn]]
@@ -11514,7 +11534,7 @@ coords = '0_58_51_37_35'
 # Erodoeht
 [[spawn]]
 npc = 'slepe_posh_man3'
-coords = '0_58_51_37_35'
+coords = '0_58_51_36_35'
 
 # Yenrab
 [[spawn]]
@@ -11785,17 +11805,17 @@ coords = '0_59_152_33_5'
 # Oath Lord D'rows
 [[spawn]]
 npc = 'sanctuary_oathbreaker_lord'
-coords = '0_59_152_33_5'
+coords = '0_59_152_32_4'
 
 # Oathbreaker M'als
 [[spawn]]
 npc = 'sanctuary_oathbreaker_maul'
-coords = '0_59_152_33_5'
+coords = '0_59_152_32_5'
 
 # Oathbreaker B'ats
 [[spawn]]
 npc = 'sanctuary_oathbreaker_spear'
-coords = '0_59_152_33_5'
+coords = '0_59_152_32_6'
 
 # Sister Senga
 [[spawn]]
@@ -11890,7 +11910,7 @@ coords = '1_22_149_21_49'
 # Kalko
 [[spawn]]
 npc = 'cam_torum_citizen_drunk_2'
-coords = '1_22_149_21_49'
+coords = '1_22_149_20_48'
 
 # Funbo
 [[spawn]]
@@ -11940,7 +11960,7 @@ coords = '1_25_56_42_43'
 # Jon
 [[spawn]]
 npc = 'hosidius_mess_jon'
-coords = '1_25_56_42_43'
+coords = '1_25_56_41_42'
 
 # Knight of Varlamore (Kourend Castle)
 [[spawn]]
@@ -12085,7 +12105,7 @@ coords = '1_38_54_16_45'
 # Dalila
 [[spawn]]
 npc = 'aluft_gnome_customer_two'
-coords = '1_38_54_16_45'
+coords = '1_38_54_15_46'
 
 # Aluft Gianne snr.
 [[spawn]]
@@ -12140,7 +12160,7 @@ coords = '1_38_54_8_46'
 # Spang
 [[spawn]]
 npc = 'aluft_gnome_delivery_three'
-coords = '1_38_54_8_46'
+coords = '1_38_54_7_45'
 
 # Guard (Miscellania Castle)
 [[spawn]]
@@ -12415,7 +12435,7 @@ coords = '1_44_159_54_20'
 # Purple Pewter Secretary
 [[spawn]]
 npc = 'dwarf_city_secretary_purple_pewter'
-coords = '1_44_159_54_20'
+coords = '1_44_159_53_19'
 
 # Blue Opal Director
 [[spawn]]
@@ -12430,7 +12450,7 @@ coords = '1_44_159_54_33'
 # Yellow Fortune Secretary
 [[spawn]]
 npc = 'dwarf_city_secretary_yellow_fortune'
-coords = '1_44_159_54_33'
+coords = '1_44_159_53_32'
 
 # Red Axe Director
 [[spawn]]

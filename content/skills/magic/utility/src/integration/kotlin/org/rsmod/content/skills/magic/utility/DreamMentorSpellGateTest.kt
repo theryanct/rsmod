@@ -3,6 +3,7 @@ package org.rsmod.content.skills.magic.utility
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -52,8 +53,10 @@ class DreamMentorSpellGateTest {
         prepare()
         val bucket = obj("bucket_empty")
         player.inv[0] = InvObj(bucket)
-        cast(humidify)
+        // The capture client clears each tick: look for the refusal on every tick of the cast.
+        val refused = cast(humidify, watchFor = "You need to complete Dream Mentor to cast this spell.")
         assertEquals(1, player.inv.count(bucket)) { "Humidify filled a bucket before Dream Mentor" }
+        assertTrue(refused) { "Humidify's refusal line not sent before Dream Mentor; messages by tick: $castTrail" }
         VarPlayerIntMapSetter.set(player, DreamMentorGateVarBits.dream_prog, DreamMentorSpellGate.COMPLETE)
         cast(humidify)
         assertEquals(0, player.inv.count(bucket)) { "Humidify still refused after Dream Mentor" }
@@ -81,9 +84,25 @@ class DreamMentorSpellGateTest {
         advance(ticks = 2)
     }
 
-    private fun GameTestScope.cast(humidify: ComponentType) {
+    /** Every message seen during the last [cast], by tick (0 = right after the click, before any tick). */
+    private val castTrail = ArrayList<String>()
+
+    /**
+     * Casts, advancing 6 ticks; true when [watchFor] was sent. The click's handler can run (and
+     * send) synchronously on publish, and the capture client clears at each tick's start, so the
+     * client is read after the publish and after every tick.
+     */
+    private fun GameTestScope.cast(humidify: ComponentType, watchFor: String? = null): Boolean {
+        castTrail.clear()
         eventBus.publish(IfOverlayButton(player, humidify, -1, null, IfButtonOp.Op1))
-        advance(ticks = 6)
+        var seen = false
+        for (t in 0..6) {
+            if (t > 0) advance(ticks = 1)
+            val messages = client.mapOf(MessageGame::message)
+            if (messages.isNotEmpty()) castTrail += "t$t $messages"
+            if (watchFor != null && watchFor in messages) seen = true
+        }
+        return seen
     }
 
     private fun GameTestScope.obj(name: String): UnpackedObjType = firstObjType { it.internalName == name }

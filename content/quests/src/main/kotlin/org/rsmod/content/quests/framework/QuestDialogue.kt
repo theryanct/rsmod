@@ -349,7 +349,7 @@ public class QuestDialogueRunner(
         // Wiki "Dialogue 1..N" sub-headings are random variants of one chat (General Bentnoze's
         // arguments), not choices: play one at random, no menu.
         if (all.size > 1 && all.all { VARIANT_LABEL.matches(it.label) }) {
-            val picked = all[DialogueVariants.fixed?.coerceIn(all.indices) ?: kotlin.random.Random.nextInt(all.size)]
+            val picked = all[DialogueVariants.fixed?.coerceIn(all.indices) ?: access.random.ambient().of(all.size)]
             with(hooks) { onOption(picked.label) }
             return when (val flow = runNodes(picked.children, menuTitle = null)) {
                 Flow.End, Flow.Initial -> flow

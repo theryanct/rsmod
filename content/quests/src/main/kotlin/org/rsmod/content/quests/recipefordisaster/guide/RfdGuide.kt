@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
@@ -156,8 +157,9 @@ constructor(
         if (state < BAKED || !has(GuideObjs.cake)) return
         invDel(inv, GuideObjs.cake, 1)
         setState(GUIDE_FREED)
-        section(null, "Freeing the Lumbridge Guide", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
-        completeQuest(RFD_GUIDE)
+        commitOnClose({ completeQuest(RFD_GUIDE) }) {
+            section(null, "Freeing the Lumbridge Guide", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
+        }
     }
 
     /* Wizard Traiborn */

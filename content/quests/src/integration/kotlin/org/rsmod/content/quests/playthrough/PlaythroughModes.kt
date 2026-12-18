@@ -21,6 +21,14 @@ object PlaythroughMode {
     var interrupt: Boolean = false
 
     /**
+     * Closed-chat sweep only: items an OSRS-faithful hand-over keeps when the chat is closed right
+     * after it (item name -> how many closed attempts of one step may be topped up). The runner
+     * gives back what a closed attempt used, up to the allowance, so the redo can hand it over
+     * again. Rows come from [SpareItem]s, each with its Wiki cite.
+     */
+    var spare: Map<String, Int> = emptyMap()
+
+    /**
      * Menus: a listed option that isn't offered is skipped (the next listed one that is offered is
      * picked); if none is, the dialogue is closed. A missing dialogue or unused options don't fail.
      */
@@ -61,6 +69,26 @@ object PlaythroughMode {
     /** Strict mode: the failing step of the last run ("step 3 Talk-to cook"), if it failed. */
     var strictFailStep: String? = null
 
+    /**
+     * Strict mode: steps the last run got through, summed over every playthrough the test ran (a
+     * runner's own step number restarts per playthrough). strict_gate.py ratchets on it.
+     */
+    var strictStepsDone: Int = 0
+
+    /** Strict mode: pinned random values the last run never rolled for (report only, L14). */
+    var strictUnusedPins: Int = 0
+
+    /**
+     * Strict mode: random draws the last run made, per stream (step, ticker, ambient), summed over
+     * its playthroughs. Two runs of one sha must match exactly (the strict determinism check).
+     */
+    var strictStepDraws: Int = 0
+    var strictTickerDraws: Int = 0
+    var strictAmbientDraws: Int = 0
+
+    /** Strict mode: combined hash of the drawn values (step, ticker, ambient), over its playthroughs. */
+    var strictDrawHash: Int = 0
+
     /** Strict mode: the WARN lines of the last run (quest-spawned npcs, approximate walks...). */
     val strictWarns: ArrayList<String> = ArrayList()
 
@@ -73,8 +101,13 @@ object PlaythroughMode {
     /** Strict mode: the declared quest-only-area teleports the last run made ("from -> to: reason"). */
     val strictTeleportsUsed: ArrayList<String> = ArrayList()
 
+    /** Test-only: the strict walker's A* node cap ([StrictWalker.MAX_NODES] unless a fixture lowers it). */
+    var strictMaxNodes: Int = StrictWalker.MAX_NODES
+
     fun reset() {
+        strictMaxNodes = StrictWalker.MAX_NODES
         interrupt = false
+        spare = emptyMap()
         lenientOptions = false
         swallowFailures = false
         capture = null
@@ -84,6 +117,12 @@ object PlaythroughMode {
         strictTicks = 0
         strictTransports = 0
         strictFailStep = null
+        strictStepsDone = 0
+        strictUnusedPins = 0
+        strictStepDraws = 0
+        strictTickerDraws = 0
+        strictAmbientDraws = 0
+        strictDrawHash = 0
         strictWarns.clear()
         strictTeleportsUsed.clear()
         strictScope = "-"

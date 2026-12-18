@@ -33,6 +33,7 @@ patch	cactus_al_kharid	Cactus	farming_cactus_patch	farming_transmit_a	3315	3202	
 patch	hardwood_fossil_1	Hardwood	farming_hardwood_tree_patch_1	farming_transmit_a	3714	3834	0
 patch	hardwood_fossil_2	Hardwood	farming_hardwood_tree_patch_2	farming_transmit_b	3707	3832	0
 patch	hardwood_fossil_3	Hardwood	farming_hardwood_tree_patch_3	farming_transmit_c	3701	3836	0
+patch	hardwood_locus_oasis	Hardwood	farming_hardwood_tree_patch_4	farming_transmit_a	1686	2971	0
 patch	belladonna_draynor	Belladonna	farming_belladonna_patch	farming_transmit_a	3086	3354	0
 patch	mushroom_canifis	Mushroom	farming_mushroom_patch	farming_transmit_a	3451	3472	0
 patch	spirit_port_sarim	SpiritTree	farming_spirit_tree_patch_1	farming_transmit_a	3059	3257	0

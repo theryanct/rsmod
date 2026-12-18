@@ -468,38 +468,38 @@ aporcineofinterest	30	enterHoleForFoot	ObjectStep	porcine_hole	3151,3348,0	Climb
 aporcineofinterest	30	returnToSarah	NpcStep	farming_shopkeeper_1	3033,3293,0	Return to Sarah in the South Falador Farm.	porcine_sourhog_trophy
 aporcineofinterest	30	cutOffFoot	ObjectStep	porcine_dead_sourhog,porcine_dead_sourhog_9		Cut off Sourhog's foot.	knife
 aporcineofinterest	35	returnToSpria	NpcStep	porcine_spria	3092,3267,0	Return to Spria in Draynor Village.	
-aruffsituation	0	talkToTalia	NpcStep		3037,3457,0	Talk to Talia at the dog shelter south-west of the Edgeville Monastery.	
-aruffsituation	5	talkToTalia	NpcStep		3037,3457,0	Talk to Talia at the dog shelter south-west of the Edgeville Monastery.	
+aruffsituation	0	talkToTalia	NpcStep	dogq_talia	3037,3457,0	Talk to Talia at the dog shelter south-west of the Edgeville Monastery.	
+aruffsituation	5	talkToTalia	NpcStep	dogq_talia	3037,3457,0	Talk to Talia at the dog shelter south-west of the Edgeville Monastery.	
 aruffsituation	10	talkToGertrude	NpcStep	gertrude_post,gertrude_quest	3151,3413,0	Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.	
-aruffsituation	15	interactWithStrayDog	NpcStep		3180,3425,0	Interact with the stray dog barking at a guard, just south of the western Varrock bank.	
-aruffsituation	20	followStrayDogToDen	NpcStep		3180,3425,0	Follow the stray dog to the house just west of Thessalia's Fine Clothes.	
-aruffsituation	25	inspectRoughBedding	ObjectStep		3195,3416,0		
-aruffsituation	25	inspectChewedBox	ObjectStep		3195,3413,0		
-aruffsituation	25	inspectTornNewspaper	ObjectStep		3197,3413,0		
-aruffsituation	30	interactWithStrayDogInDen	NpcStep		3196,3414,0	Interact with the stray dog again to have her pick up the puppies' scent.	
-aruffsituation	35	followStrayDogToCooksGuild	NpcStep		3146,3456,0	Follow the stray dog from the den until a cutscene triggers north of the Cooks' Guild.	
-aruffsituation	40	interactWithStrayDogAtCooksGuild	NpcStep		3146,3456,0	Interact with the stray dog to watch the cutscene.	
-aruffsituation	45	talkToStrayDog	NpcStep		3146,3456,0	Talk to the stray dog. Dismiss any pet you have out first.	
-aruffsituation	50	talkToStrayDog	NpcStep		3146,3456,0	Talk to the stray dog. Dismiss any pet you have out first.	
-aruffsituation	55	talkToStrayDog	NpcStep		3146,3456,0	Talk to the stray dog. Dismiss any pet you have out first.	
-aruffsituation	55	talkToPicklenose	NpcStep		3130,3436,0		
+aruffsituation	15	interactWithStrayDog	NpcStep	dogq_dog_stray	3180,3425,0	Interact with the stray dog barking at a guard, just south of the western Varrock bank.	
+aruffsituation	20	followStrayDogToDen	NpcStep	dogq_dog_stray	3180,3425,0	Follow the stray dog to the house just west of Thessalia's Fine Clothes.	
+aruffsituation	25	inspectRoughBedding	ObjectStep	dogq_den_bed	3195,3416,0		
+aruffsituation	25	inspectChewedBox	ObjectStep	dogq_den_box	3195,3413,0		
+aruffsituation	25	inspectTornNewspaper	ObjectStep	dogq_den_scraps	3197,3413,0		
+aruffsituation	30	interactWithStrayDogInDen	NpcStep	dogq_dog_stray	3196,3414,0	Interact with the stray dog again to have her pick up the puppies' scent.	
+aruffsituation	35	followStrayDogToCooksGuild	NpcStep	dogq_dog_stray	3146,3456,0	Follow the stray dog from the den until a cutscene triggers north of the Cooks' Guild.	
+aruffsituation	40	interactWithStrayDogAtCooksGuild	NpcStep	dogq_dog_stray	3146,3456,0	Interact with the stray dog to watch the cutscene.	
+aruffsituation	45	talkToStrayDog	NpcStep	dogq_dog_stray	3146,3456,0	Talk to the stray dog. Dismiss any pet you have out first.	
+aruffsituation	50	talkToStrayDog	NpcStep	dogq_dog_stray	3146,3456,0	Talk to the stray dog. Dismiss any pet you have out first.	
+aruffsituation	55	talkToStrayDog	NpcStep	dogq_dog_stray	3146,3456,0	Talk to the stray dog. Dismiss any pet you have out first.	
+aruffsituation	55	talkToPicklenose	NpcStep	dogq_goblin_picklenose	3130,3436,0		
 aruffsituation	55	talkToStrayDogInDen	NpcStep	dogq_dog_stray	3197,3415,0	Talk to the stray dog in its den, west of the Varrock clothes shop.	
 aruffsituation	60	makeStuffedDog	DetailedQuestStep			Use the grain on the fur to make a stuffed dog.	costumeneedle,needle,thread
 aruffsituation	65	talkToStrayDogAtGoblins	NpcStep	dogq_dog_stray	3131,3437,0	Talk to the stray dog next to the goblins south-west of the Cooks' Guild.	
 aruffsituation	65	makeStuffedDog	DetailedQuestStep			Use the grain on the fur to make a stuffed dog.	costumeneedle,needle,thread
-aruffsituation	65	talkToPicklenoseAgain	NpcStep		3130,3436,0	Talk to Picklenose again to trade the stuffed dog for the puppy.	
+aruffsituation	65	talkToPicklenoseAgain	NpcStep	dogq_goblin_picklenose	3130,3436,0	Talk to Picklenose again to trade the stuffed dog for the puppy.	
 aruffsituation	66	talkToStrayDogAtGoblins	NpcStep	dogq_dog_stray	3131,3437,0	Talk to the stray dog next to the goblins south-west of the Cooks' Guild.	
-aruffsituation	66	talkToPicklenoseAgainAfterHandingHimTheStuffedDog	NpcStep		3130,3436,0	Talk to Picklenose south-west of the cook's guild after handing him the stuffed dog.	
+aruffsituation	66	talkToPicklenoseAgainAfterHandingHimTheStuffedDog	NpcStep	dogq_goblin_picklenose	3130,3436,0	Talk to Picklenose south-west of the cook's guild after handing him the stuffed dog.	
 aruffsituation	70	pickUpStrayPuppy2	NpcStep	dogq_puppy_two	3131,3435,0	Pick up the stray puppy south-west of the cook's guild.	
 aruffsituation	75	talkToStrayDogOutsideCooksGuild	NpcStep	dogq_dog_stray	3132,3436,0	Talk to the stray dog south-west of the cook's guild to see if she can sniff out the last puppy.	
-aruffsituation	80	followStrayDogToWall	NpcStep		3136,3467,0	Interact with the stray dog and follow her until a cutscene triggers by the gap in the wall	
-aruffsituation	85	followStrayDogToWall	NpcStep		3136,3467,0	Interact with the stray dog and follow her until a cutscene triggers by the gap in the wall	
+aruffsituation	80	followStrayDogToWall	NpcStep	dogq_dog_stray	3136,3467,0	Interact with the stray dog and follow her until a cutscene triggers by the gap in the wall	
+aruffsituation	85	followStrayDogToWall	NpcStep	dogq_dog_stray	3136,3467,0	Interact with the stray dog and follow her until a cutscene triggers by the gap in the wall	
 aruffsituation	90	talkToDogToFight	NpcStep	dogq_dog_stray	3136,3467,0	Talk to the stray dog near the bandits' camp, ready to fight.	
-aruffsituation	90	killOutlaws	NpcStep		3135,3475,0	Kill both outlaws (level 22 and level 23), then watch the cutscene.	
+aruffsituation	90	killOutlaws	NpcStep	dogq_outlaw2	3135,3475,0	Kill both outlaws (level 22 and level 23), then watch the cutscene.	
 aruffsituation	95	talkToDogAfterFight	NpcStep	dogq_dog_stray	3136,3467,0	Talk to the stray dog near the bandits' camp for a cutscene.	
-aruffsituation	95	killOutlaws	NpcStep		3135,3475,0	Kill both outlaws (level 22 and level 23), then watch the cutscene.	
+aruffsituation	95	killOutlaws	NpcStep	dogq_outlaw2	3135,3475,0	Kill both outlaws (level 22 and level 23), then watch the cutscene.	
 aruffsituation	100	talkToDogAfterFight	NpcStep	dogq_dog_stray	3136,3467,0	Talk to the stray dog near the bandits' camp for a cutscene.	
-aruffsituation	100	killOutlaws	NpcStep		3135,3475,0	Kill both outlaws (level 22 and level 23), then watch the cutscene.	
+aruffsituation	100	killOutlaws	NpcStep	dogq_outlaw2	3135,3475,0	Kill both outlaws (level 22 and level 23), then watch the cutscene.	
 aruffsituation	105	talkToStrayDogAfterCollectingLastPuppy	NpcStep	dogq_dog_stray	3136,3477,0	Talk to the stray dog north-west of the cook's guild.	
 aruffsituation	110	talkToStrayDogInDenAfterCollectingLastPuppy	NpcStep	dogq_dog_stray	3197,3414,0		
 aruffsituation	110	pickupPuppy1FromDen	NpcStep	dogq_puppy_one	3195,3415,0	Pick up the puppy labrador from the den west of the Varrock apothecary.	
@@ -751,18 +751,18 @@ atfirstlight	11	talkToApaturaToFinishQuest	NpcStep	hg_apatura	1554,3033,0	Talk t
 atfirstlight	11	goUpTreeToFinishQuest	ObjectStep	hunterguild_stairs_up01	1557,9449,0	Go back up the stairs and talk to Guildmaster Apatura to finish the quest.	
 barbariantraining	0	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	0	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	0	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	0	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	0	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	0	allSteps	ArrayList				
 barbariantraining	0	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	0	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	0	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	0	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	0	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	0	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	0	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	0	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	0	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	0	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	0	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	0	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	0	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	0	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -787,18 +787,18 @@ barbariantraining	0	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	0	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	1	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	1	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	1	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	1	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	1	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	1	allSteps	ArrayList				
 barbariantraining	1	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	1	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	1	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	1	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	1	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	1	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	1	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	1	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	1	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	1	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	1	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	1	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	1	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	1	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -823,18 +823,18 @@ barbariantraining	1	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	1	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	2	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	2	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	2	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	2	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	2	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	2	allSteps	ArrayList				
 barbariantraining	2	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	2	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	2	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	2	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	2	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	2	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	2	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	2	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	2	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	2	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	2	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	2	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	2	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	2	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -859,18 +859,18 @@ barbariantraining	2	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	2	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	3	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	3	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	3	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	3	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	3	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	3	allSteps	ArrayList				
 barbariantraining	3	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	3	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	3	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	3	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	3	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	3	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	3	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	3	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	3	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	3	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	3	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	3	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	3	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	3	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -895,18 +895,18 @@ barbariantraining	3	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	3	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	4	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	4	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	4	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	4	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	4	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	4	allSteps	ArrayList				
 barbariantraining	4	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	4	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	4	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	4	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	4	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	4	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	4	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	4	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	4	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	4	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	4	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	4	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	4	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	4	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -931,18 +931,18 @@ barbariantraining	4	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	4	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	5	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	5	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	5	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	5	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	5	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	5	allSteps	ArrayList				
 barbariantraining	5	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	5	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	5	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	5	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	5	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	5	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	5	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	5	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	5	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	5	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	5	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	5	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	5	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	5	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -967,18 +967,18 @@ barbariantraining	5	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	5	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	6	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	6	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	6	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	6	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	6	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	6	allSteps	ArrayList				
 barbariantraining	6	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	6	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	6	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	6	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	6	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	6	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	6	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	6	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	6	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	6	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	6	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	6	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	6	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	6	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -1003,18 +1003,18 @@ barbariantraining	6	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	6	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	7	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	7	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	7	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	7	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	7	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	7	allSteps	ArrayList				
 barbariantraining	7	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	7	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	7	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	7	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	7	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	7	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	7	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	7	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	7	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	7	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	7	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	7	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	7	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	7	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -1039,18 +1039,18 @@ barbariantraining	7	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	7	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	8	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	8	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	8	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	8	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	8	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	8	allSteps	ArrayList				
 barbariantraining	8	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	8	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	8	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	8	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	8	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	8	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	8	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	8	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	8	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	8	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	8	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	8	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	8	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	8	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -1075,18 +1075,18 @@ barbariantraining	8	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	8	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	9	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	9	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	9	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	9	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	9	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	9	allSteps	ArrayList				
 barbariantraining	9	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	9	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	9	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	9	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	9	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	9	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	9	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	9	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	9	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	9	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	9	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	9	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	9	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	9	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -1111,18 +1111,18 @@ barbariantraining	9	goUpToMithrilDragons	ObjectStep	brut_cave_stairs_low	1778,53
 barbariantraining	9	killMithrilDragons	NpcStep	brut_mithril_dragon	1773,5348,1	Kill mithril dragons until you get some chewed bones.	
 barbariantraining	10	talkToOttoAboutFishing	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about fishing.	
 barbariantraining	10	talkToOttoAfterFish	NpcStep	brut_otto	2500,3488,0	Return to Otto and tell him about your success.	
-barbariantraining	10	catchFish	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
+barbariantraining	10	catchFish	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod,feather
 barbariantraining	10	searchBed	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	10	allSteps	ArrayList				
 barbariantraining	10	talkToOttoAboutHerblore	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about herblore.	
 barbariantraining	10	talkToOttoAfterPotion	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls.	brutal_2dose1attack
 barbariantraining	10	useRoeOnAttackPotion	DetailedQuestStep			Use roe on an attack potion (2).	
 barbariantraining	10	dissectFish	DetailedQuestStep			Dissect the fish with a knife until you get some roe.	
-barbariantraining	10	fishForHerblore	NpcStep		2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
+barbariantraining	10	fishForHerblore	NpcStep	0_39_54_brut_fishing_spot	2500,3510,0	Fish from one of the fishing spots near Otto's hut.	brut_fishing_rod
 barbariantraining	10	getBarbRodForHerblore	ObjectStep	brut_barbarian_bed	2500,3490,0	Search the bed in Otto's hut.	
 barbariantraining	10	talkToOttoAboutBarehanded	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about barehand fishing.	
 barbariantraining	10	talkToOttoAfterHarpoon	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
-barbariantraining	10	fishHarpoon	NpcStep		2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
+barbariantraining	10	fishHarpoon	NpcStep	0_44_53_rarefish	2845,3429,0	Fish in a fishing spot which requires a harpoon WITHOUT a harpoon.	
 barbariantraining	10	talkToOttoAboutFarming	NpcStep	brut_otto	2500,3488,0	Talk to Otto in his hut north-west of Baxtorian Falls about farming.	
 barbariantraining	10	talkToOttoAfterPlantingSeed	NpcStep	brut_otto	2500,3488,0	Return to Otto in his hut north-west of Baxtorian Falls.	
 barbariantraining	10	plantSeed	DetailedQuestStep			Plant a seed in a patch WITHOUT a dibber. This can fail, so bring multiple and preferably use cheap seeds.	
@@ -1995,8 +1995,8 @@ contact	110	goDownToDungeonAgain	ObjectStep	contact_ladder_barricaded	2766,5130,
 contact	120	returnToHighPriest	NpcStep	ics_little_hipriest_vis	3281,2772,0	Report back to the High Priest in Sophanem.	
 contact	120	pickUpKeris	ItemStep			Pick up the Keris.	contact_keris
 cooksassistant	0	finishQuest	NpcStep	cook	3206,3214,0	Give the Cook in Lumbridge Castle's kitchen the required items to finish the quest.	bucket_milk,egg,pot_flour
-cooksassistant	0	getBucket	NpcStep		3212,3246,0	Purchase a bucket from the Lumbridge General Store.	generalassistant1,generalshopkeeper1
-cooksassistant	0	getPot	NpcStep		3212,3246,0	Purchase a pot from the Lumbridge General Store.	generalassistant1,generalshopkeeper1
+cooksassistant	0	getBucket	NpcStep	generalassistant1,generalshopkeeper1	3212,3246,0	Purchase a bucket from the Lumbridge General Store.	
+cooksassistant	0	getPot	NpcStep	generalassistant1,generalshopkeeper1	3212,3246,0	Purchase a pot from the Lumbridge General Store.	
 cooksassistant	0	getEgg	ItemStep		3177,3296,0	Grab an egg from the farm north of Lumbridge.	egg
 cooksassistant	0	climbLadderThree	ObjectStep	qip_cook_ladder_top	3164,3307,2	Climb down the ladder in the Mill to the ground floor.	pot_empty
 cooksassistant	0	climbLadderTwoDown	ObjectStep	qip_cook_ladder_middle	3164,3307,1	Climb down the ladder in the Mill to the ground floor.	pot_empty
@@ -2008,8 +2008,8 @@ cooksassistant	0	climbLadderOne	ObjectStep	qip_cook_ladder	3164,3307,0	Climb up 
 cooksassistant	0	getWheat	ObjectStep	fai_varrock_wheat_corner	3161,3292,0	Pick some wheat north of Lumbridge.	
 cooksassistant	0	milkCow	ObjectStep	fat_cow	3172,3317,0	Milk the dairy cow north of Lumbridge.	bucket_empty
 cooksassistant	1	finishQuest	NpcStep	cook	3206,3214,0	Give the Cook in Lumbridge Castle's kitchen the required items to finish the quest.	bucket_milk,egg,pot_flour
-cooksassistant	1	getBucket	NpcStep		3212,3246,0	Purchase a bucket from the Lumbridge General Store.	generalassistant1,generalshopkeeper1
-cooksassistant	1	getPot	NpcStep		3212,3246,0	Purchase a pot from the Lumbridge General Store.	generalassistant1,generalshopkeeper1
+cooksassistant	1	getBucket	NpcStep	generalassistant1,generalshopkeeper1	3212,3246,0	Purchase a bucket from the Lumbridge General Store.	
+cooksassistant	1	getPot	NpcStep	generalassistant1,generalshopkeeper1	3212,3246,0	Purchase a pot from the Lumbridge General Store.	
 cooksassistant	1	getEgg	ItemStep		3177,3296,0	Grab an egg from the farm north of Lumbridge.	egg
 cooksassistant	1	climbLadderThree	ObjectStep	qip_cook_ladder_top	3164,3307,2	Climb down the ladder in the Mill to the ground floor.	pot_empty
 cooksassistant	1	climbLadderTwoDown	ObjectStep	qip_cook_ladder_middle	3164,3307,1	Climb down the ladder in the Mill to the ground floor.	pot_empty
@@ -2889,10 +2889,10 @@ deserttreasure	11	killFareed	NpcStep	firediamond_firewarrior	3315,9375,0	Kill Fa
 deserttreasure	11	enterFareedRoom	ObjectStep	fd_fw_metalgateclosed_r	3305,9376,0	Enter the gate in the east of the dungeon. Be prepared to fight Fareed. If you aren't wearing ice gloves he'll unequip your weapon.	ice_gloves
 deserttreasure	11	useWarmKey	ObjectStep	fd_fw_metalgateclosed_r	3305,9376,0	Use the warm key on the gate in the east of the dungeon. Be prepared to fight Fareed. If you aren't wearing ice gloves he'll unequip your weapon.	fd_firekey,ice_gloves
 deserttreasure	11	openChest	ObjectStep	fd_firedungeon_shutchest	3248,9364,0	Open the chest in the middle of the dungeon.	
-deserttreasure	11	lightTorch4	ObjectStep		3204,9350,0	Light all the torches in the corners of the dungeon.	
-deserttreasure	11	lightTorch3	ObjectStep		3207,9395,0	Light all the torches in the corners of the dungeon.	
-deserttreasure	11	lightTorch2	ObjectStep		3321,9355,0	Light all the torches in the corners of the dungeon.	
-deserttreasure	11	lightTorch1	ObjectStep		3323,9398,0	Light all the torches in the corners of the dungeon. This is timed, so try to do it as fast as possible. Start with the north east torch, and work your way to the south west.	
+deserttreasure	11	lightTorch4	ObjectStep	4d_standing_torch3	3204,9350,0	Light all the torches in the corners of the dungeon.	
+deserttreasure	11	lightTorch3	ObjectStep	4d_standing_torch4	3207,9395,0	Light all the torches in the corners of the dungeon.	
+deserttreasure	11	lightTorch2	ObjectStep	4d_standing_torch2	3321,9355,0	Light all the torches in the corners of the dungeon.	
+deserttreasure	11	lightTorch1	ObjectStep	4d_standing_torch1	3323,9398,0	Light all the torches in the corners of the dungeon. This is timed, so try to do it as fast as possible. Start with the north east torch, and work your way to the south west.	
 deserttreasure	11	pickUpShadowDiamond	DetailedQuestStep			Pick up the shadow diamond. Recall that the mysterious stranger can appear and attack you whilst you're holding the diamond.	fd_dark_diamond
 deserttreasure	11	giveCakeToTroll	NpcStep	fourdiamonds_troll_child_crying	2835,3740,0	Use a cake on the Troll Child north of Trollheim.	cake,death_spikedboots
 deserttreasure	11	talkToTrolls	NpcStep	fd_troll_mum	2826,3812,2	Talk to the troll parents at the end of the Ice Path.	
@@ -4783,7 +4783,7 @@ fairytaleii	65	talkToNuffAfterSec	NpcStep	fairy_nuff2	2355,4455,0	Talk to Fairy 
 fairytaleii	65	goToHideoutAfterSec	ObjectStep	fairyring_homehub	2412,4434,0	While carrying Nuff's certificate, use the Fairy Rings to travel to A.I.R., D.L.R., D.J.Q. then A.J.S.	fairytale2_nuffs_certificate
 fairytaleii	70	goToCkp	ObjectStep	fairyring_homehub		Travel to C.K.P with a Fairy Ring. Even if you've	
 fairytaleii	70	usePotionOnQueen	ObjectStep	fairy_queen_sleeping_multi2	2352,4457,0	Use the magic essence on the fairy queen.	
-fairytaleii	70	goToHideout2	ObjectStep	fairyring_minorhub		While carrying Nuff's certificate, use the Fairy Rings to travel to A.I.R., D.L.R., D.J.Q. then A.J.S.	fairytale2_nuffs_certificate
+fairytaleii	70	goToHideout2	ObjectStep	fairyring_minorhub		While carrying Nuff's certificate, use the Fairy Rings to travel to A.I.R., D.L.R., D.J.Q. then A.J.S.	1dosemagicess,fairytale2_nuffs_certificate
 fairytaleii	70	usePowderOnPotion	DetailedQuestStep			Add the gorak claw powder on the unfinished potion.	
 fairytaleii	70	usePestleOnClaw	DetailedQuestStep			Use a pestle and mortar on the gorak claws.	
 fairytaleii	70	useStarFlowerOnVial	DetailedQuestStep			Add the star flower to a vial of water.	
@@ -4794,7 +4794,7 @@ fairytaleii	70	pickStarFlower	NpcStep	fairy2_starflower_fullgrown	2070,4841,0	Pi
 fairytaleii	70	waitForStarFlower	DetailedQuestStep			Wait for a star flower to appear.	
 fairytaleii	72	goToCkp	ObjectStep	fairyring_homehub		Travel to C.K.P with a Fairy Ring. Even if you've	
 fairytaleii	72	usePotionOnQueen	ObjectStep	fairy_queen_sleeping_multi2	2352,4457,0	Use the magic essence on the fairy queen.	
-fairytaleii	72	goToHideout2	ObjectStep	fairyring_minorhub		While carrying Nuff's certificate, use the Fairy Rings to travel to A.I.R., D.L.R., D.J.Q. then A.J.S.	fairytale2_nuffs_certificate
+fairytaleii	72	goToHideout2	ObjectStep	fairyring_minorhub		While carrying Nuff's certificate, use the Fairy Rings to travel to A.I.R., D.L.R., D.J.Q. then A.J.S.	1dosemagicess,fairytale2_nuffs_certificate
 fairytaleii	72	usePowderOnPotion	DetailedQuestStep			Add the gorak claw powder on the unfinished potion.	
 fairytaleii	72	usePestleOnClaw	DetailedQuestStep			Use a pestle and mortar on the gorak claws.	
 fairytaleii	72	useStarFlowerOnVial	DetailedQuestStep			Add the star flower to a vial of water.	
@@ -4805,7 +4805,7 @@ fairytaleii	72	pickStarFlower	NpcStep	fairy2_starflower_fullgrown	2070,4841,0	Pi
 fairytaleii	72	waitForStarFlower	DetailedQuestStep			Wait for a star flower to appear.	
 fairytaleii	73	goToCkp	ObjectStep	fairyring_homehub		Travel to C.K.P with a Fairy Ring. Even if you've	
 fairytaleii	73	usePotionOnQueen	ObjectStep	fairy_queen_sleeping_multi2	2352,4457,0	Use the magic essence on the fairy queen.	
-fairytaleii	73	goToHideout2	ObjectStep	fairyring_minorhub		While carrying Nuff's certificate, use the Fairy Rings to travel to A.I.R., D.L.R., D.J.Q. then A.J.S.	fairytale2_nuffs_certificate
+fairytaleii	73	goToHideout2	ObjectStep	fairyring_minorhub		While carrying Nuff's certificate, use the Fairy Rings to travel to A.I.R., D.L.R., D.J.Q. then A.J.S.	1dosemagicess,fairytale2_nuffs_certificate
 fairytaleii	73	usePowderOnPotion	DetailedQuestStep			Add the gorak claw powder on the unfinished potion.	
 fairytaleii	73	usePestleOnClaw	DetailedQuestStep			Use a pestle and mortar on the gorak claws.	
 fairytaleii	73	useStarFlowerOnVial	DetailedQuestStep			Add the star flower to a vial of water.	
@@ -4979,7 +4979,7 @@ fishingcontest	1	teleToHemenster	NpcStep	grandpa_jack
 fishingcontest	1	grandpaJack	NpcStep	grandpa_jack	2649,3451,0	Talk to Grandpa Jack to get a fishing rod.	
 fishingcontest	1	speakToBonzo	NpcStep	bonzo	2641,3437,0	Speak to Bonzo to start the competition.	
 fishingcontest	2	putGarlicInPipe	ObjectStep	garlicpipe	2638,3446,0	Put garlic in the pipes.	garlic
-fishingcontest	3	fishForFish	NpcStep		2637,3444,0	Catch the winning fish at the fishing spot near the pipes.	fishing_rod,red_vine_worm
+fishingcontest	3	fishForFish	NpcStep	0_41_53_sinisterfishspot	2637,3444,0	Catch the winning fish at the fishing spot near the pipes.	fishing_rod,red_vine_worm
 fishingcontest	3	speakToBonzoWithFish	NpcStep	bonzo	2641,3437,0		raw_giant_carp
 fishingcontest	4	speaktoVestri	NpcStep	tunnel_dwarf1	2821,3486,0	Bring Vestri just north of Catherby the trophy.	hemenster_fishing_trophy
 forgettabletale	0	travelToKeldagrim	ObjectStep	ge_keldagrim_trapdoor	3140,3504,0	Travel to Keldagrim.	
@@ -5933,7 +5933,7 @@ hazeelcult	-	turnValve5NoDialog	ObjectStep	sewervalve5	2611,3242,0	Turn the valv
 heroesquest	0	talkToAchietties	NpcStep	achietties	2904,3511,0	Talk to Achietties outside the Heroes' Guild, south of Burthorpe.	
 heroesquest	1	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	1	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	1	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	1	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	1	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	1	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	1	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -5976,7 +5976,7 @@ heroesquest	1	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	1	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	2	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	2	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	2	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	2	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	2	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	2	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	2	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6019,7 +6019,7 @@ heroesquest	2	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	2	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	3	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	3	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	3	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	3	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	3	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	3	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	3	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6062,7 +6062,7 @@ heroesquest	3	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	3	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	4	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	4	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	4	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	4	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	4	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	4	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	4	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6105,7 +6105,7 @@ heroesquest	4	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	4	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	5	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	5	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	5	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	5	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	5	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	5	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	5	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6148,7 +6148,7 @@ heroesquest	5	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	5	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	6	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	6	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	6	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	6	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	6	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	6	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	6	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6191,7 +6191,7 @@ heroesquest	6	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	6	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	7	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	7	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	7	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	7	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	7	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	7	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	7	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6234,7 +6234,7 @@ heroesquest	7	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	7	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	8	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	8	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	8	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	8	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	8	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	8	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	8	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6277,7 +6277,7 @@ heroesquest	8	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	8	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	9	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	9	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	9	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	9	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	9	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	9	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	9	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6320,7 +6320,7 @@ heroesquest	9	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfon
 heroesquest	9	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	10	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	10	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	10	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	10	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	10	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	10	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	10	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6363,7 +6363,7 @@ heroesquest	10	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfo
 heroesquest	10	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	11	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	11	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	11	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	11	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	11	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	11	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	11	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6406,7 +6406,7 @@ heroesquest	11	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfo
 heroesquest	11	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	12	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	12	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	12	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	12	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	12	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	12	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	12	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -6449,7 +6449,7 @@ heroesquest	12	talkToAlfonse	NpcStep	alfonse_the_waiter	2792,3186,0	Talk to Alfo
 heroesquest	12	talkToStraven	NpcStep	straven	3247,9781,0	Talk to Straven.	
 heroesquest	13	talkToGerrant	NpcStep	gerrant	3013,3224,0	You need to get an oily rod. Talk to Gerrant in Port Sarim to get some slime.	
 heroesquest	13	cookLavaEel	DetailedQuestStep			Cook the Lava Eel at a range. You cannot fail this.	raw_lava_eel
-heroesquest	13	fishLavaEel	NpcStep		2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
+heroesquest	13	fishLavaEel	NpcStep	0_45_152_lavafish	2898,9764,0	Fish a lava eel from the lava south of the blue dragons.	fishing_bait,oily_fishing_rod
 heroesquest	13	goThroughPipe	ObjectStep	taverly_dungeon_pipe_sc	2888,9799,0	Squeeze through the obstacle pipe.	
 heroesquest	13	enterDeeperTaverley	ObjectStep	deepdungeondoor	2924,9803,0	Enter the gate to the deeper Taverley dungeon.	
 heroesquest	13	getDustyFromAdventurer	NpcStep	velrak_the_explorer	2930,9685,0	Use the jail key on the south door and talk to Velrak for a dusty key.	jail_key
@@ -7378,7 +7378,7 @@ landofthegoblins	34	pickpocketPurplePriest	NpcStep	lotg_goblin_priest_purple_2op
 landofthegoblins	34	goToTempleWithDyes	ObjectStep	mcannoncave	2624,3393,0		bluedye,goblin_armour_white,lotg_1dosegoblin,lotg_2dosegoblin,lotg_3dosegoblin,lotg_4dosegoblin,lotg_key_black,lotg_key_blue,lotg_key_orange,lotg_key_purple,lotg_key_yellow,orangedye,purpledye,yellowdye
 landofthegoblins	34	enterTempleDoorForThieving	ObjectStep	lotg_goblin_staircase	2581,9853,0	Enter the temple.	
 landofthegoblins	34	talkToAggieWithFish	NpcStep	aggie	3086,3258,0	Bring the whitefish and black goblin mail to Aggie.	goblin_armour_black,lotg_key_white,lotg_whitefish
-landofthegoblins	34	catchWhitefish	NpcStep		2637,3444,0	Catch a Hemenster whitefish.	fishing_rod,lotg_key_white,mort_slimey_eel
+landofthegoblins	34	catchWhitefish	NpcStep	0_41_53_sinisterfishspot	2637,3444,0	Catch a Hemenster whitefish.	fishing_rod,lotg_key_white,mort_slimey_eel
 landofthegoblins	34	talkToAggie	NpcStep	aggie	3086,3258,0	Talk to Aggie in Draynor Village.	
 landofthegoblins	34	pickpocketPriest	NpcStep	lotg_goblin_priest_black_2op	3754,4340,0	Pickpocket a key from the priest.	
 landofthegoblins	34	enterNorthEastRoomForKey	NpcStep	lotg_goblin_guard_black	3753,4329,0	Pass by the guard to the northeastern room again.	
@@ -10315,24 +10315,24 @@ recipefordisaster	0	inspectAmik	ObjectStep	hundred_varze_base	1865,5321,0	Inspec
 recipefordisaster	0	talkToCook	NpcStep	goblin_cook	2981,9909,0		
 recipefordisaster	0	talkToCook	AskAboutFishCake				
 recipefordisaster	0	talkToCook	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook and ask him all the options about Sir Amik Varze.	
-recipefordisaster	1	enterBasement	ObjectStep		3077,3493,0	Go back down to Evil Dave.	
+recipefordisaster	1	enterBasement	ObjectStep	100_dave_celler_trapdoor_closed	3077,3493,0	Go back down to Evil Dave.	
 recipefordisaster	1	talkToEvilDave	NpcStep	hundred_evil_dave	3080,9889,0	Talk to Evil Dave.	
 recipefordisaster	1	goUpToTraiborn	ObjectStep	fai_wiztower_spiralstairs	3104,3160,0	Go talk to Traiborn in the Wizards' Tower.	bucket_milk,cake_tin,egg,pot_flour
 recipefordisaster	1	talkToTraiborn	QuizSteps				
 recipefordisaster	1	useAshesOnFruitBlast	DetailedQuestStep			Use ashes on the fruit blast.	ashes,fruit_blast
 recipefordisaster	1	talkToCookAgain	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook about Pirate Pete again.	hundred_pirate_breadcrumbs,hundred_pirate_ground_cod,hundred_pirate_ground_giant_crab_meat,hundred_pirate_ground_kelp,hundred_pirate_kelp
 recipefordisaster	2	talkToDoris	NpcStep	hundred_dave_mum	3079,3494,0	Talk to Doris.	
-recipefordisaster	2	goUpToDoris	ObjectStep		3076,9893,0	Go up to Doris.	
+recipefordisaster	2	goUpToDoris	ObjectStep	100_dave_celler_stairs	3076,9893,0	Go up to Doris.	
 recipefordisaster	2	goUpToTraiborn	ObjectStep	fai_wiztower_spiralstairs	3104,3160,0	Go talk to Traiborn in the Wizards' Tower.	bucket_milk,cake_tin,egg,pot_flour
 recipefordisaster	2	talkToTraiborn	QuizSteps				
 recipefordisaster	2	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect Awowogei in Lumbridge Castle.	
 recipefordisaster	2	enterDiningRoom	ObjectStep	hundred_lumbridge_door	3207,3217,0	Enter the Lumbridge Castle dining room.	
 recipefordisaster	3	makeStew	MakeEvilStew				
 recipefordisaster	3	mixIngredients	DetailedQuestStep			Talk to Traiborn for the enchanted ingredients, then mix them in a tin.	
-recipefordisaster	3	useCakeOnLumbridgeGuide	ObjectStep	hundred_guide_base	1865,5325,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	
+recipefordisaster	3	useCakeOnLumbridgeGuide	ObjectStep	hundred_guide_base	1865,5325,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	100guide_guidecake
 recipefordisaster	3	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	3	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	3	cookCake	DetailedQuestStep			Cook the Guidance Cake.	
+recipefordisaster	3	cookCake	DetailedQuestStep			Cook the Guidance Cake.	100guide_guidecake_uncooked
 recipefordisaster	4	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	4	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
 recipefordisaster	4	useStewOnEvilDave	NpcStep	hundred_evil_dave	3080,9889,0	Use the spicy stew on Evil Dave.	hundred_dave_stew,stew
@@ -10350,10 +10350,10 @@ recipefordisaster	4	killFlambeed	NpcStep	hundred_minion2	1900,5355,2	Equip ice g
 recipefordisaster	4	enterPortalFlambeed	ObjectStep	hundred_portal_multi	3209,3218,0	Enter the portal in Lumbridge Castle, ready to fight kill Flambeed.	
 recipefordisaster	4	killAgrith	NpcStep	hundred_minion1	1900,5355,2	Kill Agrith-Na-Na. He uses magic at ranged, and melee up close.	
 recipefordisaster	4	mixIngredients	DetailedQuestStep			Talk to Traiborn for the enchanted ingredients, then mix them in a tin.	
-recipefordisaster	4	useCakeOnLumbridgeGuide	ObjectStep	hundred_guide_base	1865,5325,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	
-recipefordisaster	4	cookCake	DetailedQuestStep			Cook the Guidance Cake.	
+recipefordisaster	4	useCakeOnLumbridgeGuide	ObjectStep	hundred_guide_base	1865,5325,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	100guide_guidecake
+recipefordisaster	4	cookCake	DetailedQuestStep			Cook the Guidance Cake.	100guide_guidecake_uncooked
 recipefordisaster	5	talkToAwowogei	ObjectStep	mm_throne	2803,2765,0	Talk to Awowogei on Ape Atoll.	mm_amulet_of_monkey_speak
-recipefordisaster	5	goDownToKitchen	ObjectStep		2960,3507,0		
+recipefordisaster	5	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
 recipefordisaster	5	talkToCook	NpcStep	goblin_cook	2981,9909,0		
 recipefordisaster	5	talkToCook	AskAboutFishCake				
 recipefordisaster	5	talkToCook	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook and ask him all the options about Sir Amik Varze.	
@@ -10363,7 +10363,7 @@ recipefordisaster	10	talkToKaylee	NpcStep	risingsun_barmaid2	2957,3371,0	Talk to
 recipefordisaster	10	talkToOldDwarf	GetRohakDrunk				hundred_dwarf_asgarnian_ale
 recipefordisaster	10	enterTunnels	ObjectStep	tunnelstairstop2	2877,3481,0	Enter the tunnel	bowl_water,bucket_milk,egg,hundred_dwarf_asgarnian_ale,ice_gloves,pot_flour
 recipefordisaster	10	makeAle	DetailedQuestStep			Add coins to asgarnian ale to make 4 asgoldian ale. You can buy ale	asgarnian_ale
-recipefordisaster	10	goDownToKitchen	ObjectStep		2960,3507,0		
+recipefordisaster	10	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
 recipefordisaster	10	talkToCook	NpcStep	goblin_cook	2981,9909,0		
 recipefordisaster	10	talkToCook	AskAboutFishCake				
 recipefordisaster	10	talkToCook	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook and ask him all the options about Sir Amik Varze.	
@@ -10390,40 +10390,40 @@ recipefordisaster	15	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,279
 recipefordisaster	15	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	15	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	15	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	15	cookSnake	ObjectStep		3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
-recipefordisaster	15	enterCookingHole	ObjectStep		2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	15	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	15	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	15	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	15	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
 recipefordisaster	15	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
 recipefordisaster	15	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
-recipefordisaster	15	takeNuts	ObjectStep		3021,5458,0	Take a nut from the bush.	
-recipefordisaster	15	enterNutHole	ObjectStep		2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster	15	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster	15	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
 recipefordisaster	15	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
-recipefordisaster	15	leaveSnakeHole	ObjectStep		3024,5489,0	Leave the hole.	
-recipefordisaster	15	useRopeOnTree	ObjectStep		2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster	15	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster	15	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
 recipefordisaster	15	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
-recipefordisaster	15	enterCrashHole	ObjectStep		2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster	15	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
 recipefordisaster	15	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
 recipefordisaster	15	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
-recipefordisaster	15	goDownToKitchen	ObjectStep		2960,3507,0		
+recipefordisaster	15	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
 recipefordisaster	15	talkToCookAfterChar	NpcStep	goblin_cook_charred	2981,9868,0		
 recipefordisaster	20	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use a banana on the one of the three monkeys.	banana,mm_amulet_of_monkey_speak
 recipefordisaster	20	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	20	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	20	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	20	cookSnake	ObjectStep		3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
-recipefordisaster	20	enterCookingHole	ObjectStep		2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	20	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	20	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	20	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	20	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
 recipefordisaster	20	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
 recipefordisaster	20	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
-recipefordisaster	20	takeNuts	ObjectStep		3021,5458,0	Take a nut from the bush.	
-recipefordisaster	20	enterNutHole	ObjectStep		2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster	20	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster	20	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
 recipefordisaster	20	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
-recipefordisaster	20	leaveSnakeHole	ObjectStep		3024,5489,0	Leave the hole.	
-recipefordisaster	20	useRopeOnTree	ObjectStep		2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster	20	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster	20	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
 recipefordisaster	20	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
-recipefordisaster	20	enterCrashHole	ObjectStep		2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster	20	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
 recipefordisaster	20	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
 recipefordisaster	20	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
 recipefordisaster	20	talkToKaylee	NpcStep	risingsun_barmaid2	2957,3371,0	Talk to Kaylee in the pub in	
@@ -10439,84 +10439,84 @@ recipefordisaster	30	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,279
 recipefordisaster	30	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	30	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	30	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	30	cookSnake	ObjectStep		3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
-recipefordisaster	30	enterCookingHole	ObjectStep		2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	30	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	30	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	30	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	30	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
 recipefordisaster	30	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
 recipefordisaster	30	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
-recipefordisaster	30	takeNuts	ObjectStep		3021,5458,0	Take a nut from the bush.	
-recipefordisaster	30	enterNutHole	ObjectStep		2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster	30	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster	30	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
 recipefordisaster	30	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
-recipefordisaster	30	leaveSnakeHole	ObjectStep		3024,5489,0	Leave the hole.	
-recipefordisaster	30	useRopeOnTree	ObjectStep		2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster	30	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster	30	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
 recipefordisaster	30	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
-recipefordisaster	30	enterCrashHole	ObjectStep		2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster	30	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
 recipefordisaster	30	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
 recipefordisaster	30	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
 recipefordisaster	30	enterTunnels	ObjectStep	tunnelstairstop2	2877,3481,0	Enter the tunnel	bowl_water,bucket_milk,egg,hundred_dwarf_asgarnian_ale,ice_gloves,pot_flour
 recipefordisaster	30	talkToOldDwarfMore	NpcStep	hundred_dwarf_dad_drunk	2865,9876,0	Talk to Rohak more.	bowl_water,bucket_milk,egg,pot_flour
 recipefordisaster	30	useWaterOnBread	DetailedQuestStep			Use a bucket of water on some bread.	bread,bucket_water
-recipefordisaster	30	goDownToKitchen	ObjectStep		2960,3507,0		
+recipefordisaster	30	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
 recipefordisaster	30	talkToCookAfterChar	NpcStep	goblin_cook_charred	2981,9868,0		
 recipefordisaster	30	spiceBait	DetailedQuestStep			Use spices on the fishing bait.	fishing_bait,spicespot
 recipefordisaster	30	dyeOrange	DetailedQuestStep			Use a dye on the sliced orange.	bluedye,orange_slices
 recipefordisaster	30	sliceOrange	DetailedQuestStep			Use a knife on an orange and SLICE it.	knife,orange
 recipefordisaster	30	talkToMurphyAgain	NpcStep	murphy	2664,3160,0	Talk to Murphy again.	fishbowl_empty
-recipefordisaster	30	talkToRantzOnCoast	NpcStep		2649,2964,0	Talk to Rantz on the east coast of Feldip Hills.	
+recipefordisaster	30	talkToRantzOnCoast	NpcStep	100_rantz	2649,2964,0	Talk to Rantz on the east coast of Feldip Hills.	
 recipefordisaster	35	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	35	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	35	useSlopOnGoblin	ObjectStep	hundred_goblin1_base	1862,5325,0	Use the slop on Wartface or Bentnoze.	
+recipefordisaster	35	useSlopOnGoblin	ObjectStep	hundred_goblin1_base	1862,5325,0	Use the slop on Wartface or Bentnoze.	100goblin_compromise_mush
 recipefordisaster	40	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use a banana on the one of the three monkeys.	banana,mm_amulet_of_monkey_speak
 recipefordisaster	40	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	40	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	40	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	40	cookSnake	ObjectStep		3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
-recipefordisaster	40	enterCookingHole	ObjectStep		2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	40	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster	40	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	40	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
 recipefordisaster	40	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
 recipefordisaster	40	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
 recipefordisaster	40	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
-recipefordisaster	40	takeNuts	ObjectStep		3021,5458,0	Take a nut from the bush.	
-recipefordisaster	40	enterNutHole	ObjectStep		2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster	40	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster	40	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
 recipefordisaster	40	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
-recipefordisaster	40	leaveSnakeHole	ObjectStep		3024,5489,0	Leave the hole.	
-recipefordisaster	40	useRopeOnTree	ObjectStep		2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster	40	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster	40	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
 recipefordisaster	40	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
-recipefordisaster	40	enterCrashHole	ObjectStep		2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster	40	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
 recipefordisaster	40	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
 recipefordisaster	40	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
 recipefordisaster	40	enterTunnels	ObjectStep	tunnelstairstop2	2877,3481,0	Enter the tunnel	bowl_water,bucket_milk,egg,hundred_dwarf_asgarnian_ale,ice_gloves,pot_flour
 recipefordisaster	40	talkToOldDwarfWithIngredients	NpcStep	hundred_dwarf_dad_drunk	2865,9876,0	Talk to Rohak more.	bowl_water,bucket_milk,egg,pot_flour
 recipefordisaster	40	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
-recipefordisaster	40	talkToNung	NpcStep		2971,9513,1	Talk to Nung in the north of the area.	
+recipefordisaster	40	talkToNung	NpcStep	100_pirate_mogre_nung	2971,9513,1	Talk to Nung in the north of the area.	
 recipefordisaster	40	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
-recipefordisaster	40	talkToRantzOnCoast	NpcStep		2649,2964,0	Talk to Rantz on the east coast of Feldip Hills.	
+recipefordisaster	40	talkToRantzOnCoast	NpcStep	100_rantz	2649,2964,0	Talk to Rantz on the east coast of Feldip Hills.	
 recipefordisaster	50	pickUpRockCake	ItemStep			Pick up the dwarven rock cake. If you have ice gloves, wear them to pick	hundred_dwarf_hot_rockcake,swamprocks1
 recipefordisaster	50	useRockCakeOnDwarf	ObjectStep	hundred_dwarf_ambassador_base	1862,5321,0	Use the dwarven rock cake on the dwarf.	hundred_dwarf_cool_rockcake,swamprocks1
 recipefordisaster	50	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	50	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
 recipefordisaster	50	coolRockCake	NpcStep	godwars_icefiend_1	3008,3471,0	Kill an icefiend to cool the rock cake.	hundred_dwarf_hot_rockcake,swamprocks1
 recipefordisaster	50	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
-recipefordisaster	50	returnToNung	NpcStep		2971,9513,1	Bring the hides to Nung.	hundred_pirate_mudskipper_hide
+recipefordisaster	50	returnToNung	NpcStep	100_pirate_mogre_nung	2971,9513,1	Bring the hides to Nung.	hundred_pirate_mudskipper_hide
 recipefordisaster	50	killMudksippers5	NpcStep	hundred_pirate_giant_mudskipper	2951,9526,1	Kill mudskippers for 5 hides.	hundred_pirate_mudskipper_hide
 recipefordisaster	50	enterCave	ObjectStep	seabed2_cavewall_mudskipper_caveentrancer	2950,9516,1	Enter the underwater cave entrance.	
 recipefordisaster	50	pickUpRocks	DetailedQuestStep		2950,9511,1	Pick up 5 rocks in the west of the area.	hundred_pirate_rock
 recipefordisaster	50	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
-recipefordisaster	50	useAxeOnTree	ObjectStep		2655,2963,0	Use an axe on the old tree near Rantz.	
+recipefordisaster	50	useAxeOnTree	ObjectStep	100_jubbly_multi_push_tree	2655,2963,0	Use an axe on the old tree near Rantz.	
 recipefordisaster	60	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
-recipefordisaster	60	talkToNungAgain	NpcStep		2971,9513,1	Talk to Nung again.	
+recipefordisaster	60	talkToNungAgain	NpcStep	100_pirate_mogre_nung	2971,9513,1	Talk to Nung again.	
 recipefordisaster	60	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
-recipefordisaster	60	useAxeOnTreeAgain	ObjectStep		2655,2963,0	Use an axe on the old tree near Rantz again.	
+recipefordisaster	60	useAxeOnTreeAgain	ObjectStep	100_jubbly_multi_push_tree	2655,2963,0	Use an axe on the old tree near Rantz again.	
 recipefordisaster	70	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
-recipefordisaster	70	giveNungWire	NpcStep		2971,9513,1	Bring bronze wire and a needle to Nung.	bronzecraftwire,needle
+recipefordisaster	70	giveNungWire	NpcStep	100_pirate_mogre_nung	2971,9513,1	Bring bronze wire and a needle to Nung.	bronzecraftwire,needle
 recipefordisaster	70	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
-recipefordisaster	70	talkToRantzOnCoastAgain	NpcStep		2649,2964,0	Talk to Rantz again on the east coast of Feldip Hills.	
+recipefordisaster	70	talkToRantzOnCoastAgain	NpcStep	100_rantz	2649,2964,0	Talk to Rantz again on the east coast of Feldip Hills.	
 recipefordisaster	80	goDivingAgain	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	hundred_pirate_diving_backpack,hundred_pirate_diving_helmet
 recipefordisaster	80	useCakeOnPete	ObjectStep	hundred_pirate_base	1862,5323,0	Give the fishcake to Pirate Pete to finish the quest. BE CAREFUL NOT TO EAT IT.	hundred_pirate_fishcake
 recipefordisaster	80	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	80	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	80	cookCake	DetailedQuestStep			Cook the Guidance Cake.	
+recipefordisaster	80	cookCake	DetailedQuestStep			Cook the Guidance Cake.	100guide_guidecake_uncooked
 recipefordisaster	80	climbAnchor	ObjectStep	anchor_middle	2963,9477,1	Climb the anchor to the south to return to the surface.	
 recipefordisaster	80	killCrab	NpcStep	hundred_pirate_giant_crab_2	2977,9518,1	Kill the crabs for some crab meat. Get 2-3 to be safe.	hundred_pirate_giant_crab_meat
 recipefordisaster	80	pickUpRocksAgain	DetailedQuestStep		2950,9511,1	Pick up 5 rocks so you can kill the crabs.	hundred_pirate_rock
@@ -10533,7 +10533,7 @@ recipefordisaster	90	goDivingAgain	NpcStep	murphy	2664,3160,0	Talk to Murphy aga
 recipefordisaster	90	useCakeOnPete	ObjectStep	hundred_pirate_base	1862,5323,0	Give the fishcake to Pirate Pete to finish the quest. BE CAREFUL NOT TO EAT IT.	hundred_pirate_fishcake
 recipefordisaster	90	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	90	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	90	cookCake	DetailedQuestStep			Cook the Guidance Cake.	
+recipefordisaster	90	cookCake	DetailedQuestStep			Cook the Guidance Cake.	100guide_guidecake_uncooked
 recipefordisaster	90	climbAnchor	ObjectStep	anchor_middle	2963,9477,1	Climb the anchor to the south to return to the surface.	
 recipefordisaster	90	killCrab	NpcStep	hundred_pirate_giant_crab_2	2977,9518,1	Kill the crabs for some crab meat. Get 2-3 to be safe.	hundred_pirate_giant_crab_meat
 recipefordisaster	90	pickUpRocksAgain	DetailedQuestStep		2950,9511,1	Pick up 5 rocks so you can kill the crabs.	hundred_pirate_rock
@@ -10543,66 +10543,66 @@ recipefordisaster	90	usePestleOnCod	DetailedQuestStep			Use a pestle and mortar 
 recipefordisaster	90	grindKelp	DetailedQuestStep			Use a pestle and mortar on the kelp.	hundred_pirate_kelp,pestle_and_mortar
 recipefordisaster	90	grindCrab	DetailedQuestStep			Use a pestle and mortar on the crab.	hundred_pirate_giant_crab_meat,pestle_and_mortar
 recipefordisaster	90	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
-recipefordisaster	90	talkToRantzAfterReturn	NpcStep		2649,2964,0	Travel back with Rantz's kids and talk to Rantz again.	
+recipefordisaster	90	talkToRantzAfterReturn	NpcStep	100_rantz	2649,2964,0	Travel back with Rantz's kids and talk to Rantz again.	
 recipefordisaster	100	useCrabOnKelp	DetailedQuestStep			Use the ingredients together to make the cake.	hundred_pirate_breadcrumbs,hundred_pirate_ground_cod,hundred_pirate_ground_giant_crab_meat,hundred_pirate_ground_kelp,hundred_pirate_kelp
 recipefordisaster	100	useCakeOnPete	ObjectStep	hundred_pirate_base	1862,5323,0	Give the fishcake to Pirate Pete to finish the quest. BE CAREFUL NOT TO EAT IT.	hundred_pirate_fishcake
 recipefordisaster	100	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	100	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	100	cookCake	DetailedQuestStep			Cook the Guidance Cake.	
-recipefordisaster	100	talkToRantzAfterReturn	NpcStep		2649,2964,0	Travel back with Rantz's kids and talk to Rantz again.	
+recipefordisaster	100	cookCake	DetailedQuestStep			Cook the Guidance Cake.	100guide_guidecake_uncooked
+recipefordisaster	100	talkToRantzAfterReturn	NpcStep	100_rantz	2649,2964,0	Travel back with Rantz's kids and talk to Rantz again.	
 recipefordisaster	110	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
-recipefordisaster	110	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	
-recipefordisaster	110	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	
-recipefordisaster	110	lootJubbly	NpcStep			Pluck the jubbly's carcass.	
-recipefordisaster	110	killJubbly	NpcStep			Kill then pluck jubbly.	ogre_arrow,ogre_bow
-recipefordisaster	110	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster	110	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster	110	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster	110	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster	110	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster	110	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
 recipefordisaster	110	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
 recipefordisaster	110	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
 recipefordisaster	110	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
 recipefordisaster	120	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
-recipefordisaster	120	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	
-recipefordisaster	120	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	
-recipefordisaster	120	lootJubbly	NpcStep			Pluck the jubbly's carcass.	
-recipefordisaster	120	killJubbly	NpcStep			Kill then pluck jubbly.	ogre_arrow,ogre_bow
-recipefordisaster	120	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster	120	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster	120	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster	120	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster	120	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster	120	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
 recipefordisaster	120	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
 recipefordisaster	120	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
 recipefordisaster	120	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
 recipefordisaster	130	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
-recipefordisaster	130	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	
-recipefordisaster	130	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	
-recipefordisaster	130	lootJubbly	NpcStep			Pluck the jubbly's carcass.	
-recipefordisaster	130	killJubbly	NpcStep			Kill then pluck jubbly.	ogre_arrow,ogre_bow
-recipefordisaster	130	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster	130	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster	130	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster	130	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster	130	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster	130	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
 recipefordisaster	130	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
 recipefordisaster	130	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
 recipefordisaster	130	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
 recipefordisaster	140	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
-recipefordisaster	140	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	
-recipefordisaster	140	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	
-recipefordisaster	140	lootJubbly	NpcStep			Pluck the jubbly's carcass.	
-recipefordisaster	140	killJubbly	NpcStep			Kill then pluck jubbly.	ogre_arrow,ogre_bow
-recipefordisaster	140	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster	140	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster	140	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster	140	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster	140	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster	140	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
 recipefordisaster	140	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
 recipefordisaster	140	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
 recipefordisaster	140	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
 recipefordisaster	150	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
-recipefordisaster	150	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	
-recipefordisaster	150	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	
-recipefordisaster	150	lootJubbly	NpcStep			Pluck the jubbly's carcass.	
-recipefordisaster	150	killJubbly	NpcStep			Kill then pluck jubbly.	ogre_arrow,ogre_bow
-recipefordisaster	150	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster	150	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster	150	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster	150	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster	150	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster	150	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
 recipefordisaster	150	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
 recipefordisaster	150	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
 recipefordisaster	150	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
 recipefordisaster	160	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
 recipefordisaster	160	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
-recipefordisaster	160	useJubblyOnSkrach	ObjectStep	hundred_ogre_base	1864,5329,0	Give the jubbly to Skrach Uglogwee to finish the quest.	
+recipefordisaster	160	useJubblyOnSkrach	ObjectStep	hundred_ogre_base	1864,5329,0	Give the jubbly to Skrach Uglogwee to finish the quest.	100_jubbly_meat_cooked
 recipefordisaster	-	answerQuestions	NpcStep	traiborn	3112,3162,1	Talk to Traiborn.	
 recipefordisaster	-	answerWeaponQuestion	NpcStep	traiborn	3112,3162,1	Talk to Traiborn.	
 recipefordisaster	-	answerRuneQuestion	NpcStep	traiborn	3112,3162,1	Talk to Traiborn.	
 recipefordisaster	-	coolRockCakeSidebar	NpcStep	godwars_icefiend_1	3008,3471,0	If you didn't pick up the rock cake with ice gloves, kill an icefiend to cool the rock cake.	hundred_dwarf_hot_rockcake,swamprocks1
-recipefordisaster	-	enterBasementAgain	ObjectStep		3077,3493,0	Go back down to Evil Dave.	
+recipefordisaster	-	enterBasementAgain	ObjectStep	100_dave_celler_trapdoor_closed	3077,3493,0	Go back down to Evil Dave.	
 recruitmentdrive	0	climbBottomSteps	ObjectStep	fai_falador_castle_spiralstairs	2955,3339,0	Climb up the stairs to the first floor on the Falador Castle.	
 recruitmentdrive	0	climbSecondSteps	ObjectStep	fai_falador_castle_spiralstairs	2961,3339,1	Climb up the stairs to talk to Sir Amik Varze.	
 recruitmentdrive	0	talkToSirAmikVarze	NpcStep	sir_amik_varze			
@@ -11424,8 +11424,8 @@ scrambled	14	talkToKauayotl	NpcStep	scrambled_kings_man_2	1251,3104,0	Talk to Ka
 scrambled	14	talkToKauayotlAgain	NpcStep	scrambled_kings_man_2	1251,3104,0	Talk to Kauayotl again after repairing his cart.	
 scrambled	14	getPlanks	ItemStep		1238,3076,0	Go south-west of Kauayotl and pick up two planks from besides the lake. If it's not	woodplank
 scrambled	14	kauayotlRepairCart	ObjectStep	scrambled_cart_broken_op	1250,3107,0	Repair Kauayotl's cart.	woodplank
-scrambled	16	talkToGatheredMen	NpcStep		1247,3166,0	Return to the temple north of Tal Teklan and speak with one of King's men.	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3
-scrambled	18	returnToTempleWithEggs	NpcStep		1247,3166,0	Return to the temple north of Tal Teklan with the egg replacements and speak with one of \"King\"'s men.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg,scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3
+scrambled	16	talkToGatheredMen	NpcStep	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3	1247,3166,0	Return to the temple north of Tal Teklan and speak with one of King's men.	
+scrambled	18	returnToTempleWithEggs	NpcStep	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3	1247,3166,0	Return to the temple north of Tal Teklan with the egg replacements and speak with one of \"King\"'s men.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg
 scrambled	18	exitDragonCave	ObjectStep	tlati_dragon_nest_cave_exit	1244,9528,0	Exit the dragon's cave.	
 scrambled	18	returnToTempleWithDragonEgg	NpcStep	scrambled_kings_man_2	1247,3166,0	Give Kauayotl the Dragon egg.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg
 scrambled	18	returnToTempleWithJaguarEgg	NpcStep	scrambled_kings_man_1	1247,3166,0	Give Nezketi the Jaguar egg.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg
@@ -11441,7 +11441,7 @@ scrambled	18	useDragonShortcut	ObjectStep	tlati_north_river_log_balance_1	1283,3
 scrambled	18	collectJaguarEgg	ObjectStep	scrambled_jaguar_eggs_op	1332,3122,0	Search the Eggs at the camp, east of the dragon age, and collect your Jaguar egg.	
 scrambled	18	fightJaguar	NpcStep	scrambled_jaguar	1329,3122,0	Fight the Jaguar. You can safespot it by standing just	
 scrambled	18	spawnJaguarFromEgg	ObjectStep	scrambled_jaguar_eggs_op	1332,3122,0		
-scrambled	19	returnToTempleWithEggs	NpcStep		1247,3166,0	Return to the temple north of Tal Teklan with the egg replacements and speak with one of \"King\"'s men.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg,scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3
+scrambled	19	returnToTempleWithEggs	NpcStep	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3	1247,3166,0	Return to the temple north of Tal Teklan with the egg replacements and speak with one of \"King\"'s men.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg
 scrambled	19	exitDragonCave	ObjectStep	tlati_dragon_nest_cave_exit	1244,9528,0	Exit the dragon's cave.	
 scrambled	19	returnToTempleWithDragonEgg	NpcStep	scrambled_kings_man_2	1247,3166,0	Give Kauayotl the Dragon egg.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg
 scrambled	19	returnToTempleWithJaguarEgg	NpcStep	scrambled_kings_man_1	1247,3166,0	Give Nezketi the Jaguar egg.	scrambled_chicken_egg,scrambled_dragon_egg,scrambled_jaguar_egg
@@ -11457,12 +11457,12 @@ scrambled	19	useDragonShortcut	ObjectStep	tlati_north_river_log_balance_1	1283,3
 scrambled	19	collectJaguarEgg	ObjectStep	scrambled_jaguar_eggs_op	1332,3122,0	Search the Eggs at the camp, east of the dragon age, and collect your Jaguar egg.	
 scrambled	19	fightJaguar	NpcStep	scrambled_jaguar	1329,3122,0	Fight the Jaguar. You can safespot it by standing just	
 scrambled	19	spawnJaguarFromEgg	ObjectStep	scrambled_jaguar_eggs_op	1332,3122,0		
-scrambled	20	judgeEggs	NpcStep		1247,3166,0	Return to the large temple north of Tal Teklan and talk with one of King's men to evaluate the Humphrey Dumphrey alternatives.	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3
-scrambled	22	panicWithKingsMen	NpcStep		1247,3166,0	Talk to one of King's men to figure out how to solve the broken-egg conundrum.	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3
+scrambled	20	judgeEggs	NpcStep	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3	1247,3166,0	Return to the large temple north of Tal Teklan and talk with one of King's men to evaluate the Humphrey Dumphrey alternatives.	
+scrambled	22	panicWithKingsMen	NpcStep	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3	1247,3166,0	Talk to one of King's men to figure out how to solve the broken-egg conundrum.	
 scrambled	24	putEggBackTogether	NpcStep	scrambled_egg_fix	1244,3168,0	Inspect the egg.	
 scrambled	24	(inline)	EggSolver				
-scrambled	26	finishQuest	NpcStep		1247,3166,0	Talk to one of King's men to finish the quest.	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3
-scrambled	28	finishQuest	NpcStep		1247,3166,0	Talk to one of King's men to finish the quest.	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3
+scrambled	26	finishQuest	NpcStep	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3	1247,3166,0	Talk to one of King's men to finish the quest.	
+scrambled	28	finishQuest	NpcStep	scrambled_kings_man_1,scrambled_kings_man_2,scrambled_kings_man_3	1247,3166,0	Talk to one of King's men to finish the quest.	
 seaslug	0	talkToCaroline	NpcStep	caroline	2717,3303,0	Talk to Caroline just north of Witchaven, east of East Ardougne.	
 seaslug	1	talkToHolgart	NpcStep	holgartlandnotravel	2717,3303,0	Talk to Holgart nearby and give him some swamp paste.	swamppaste
 seaslug	2	talkToHolgartWithSwampPaste	NpcStep	holgartlandnotravel	2717,3303,0	Give Holgart some swamp paste.	swamppaste
@@ -12909,21 +12909,21 @@ songoftheelves	60	talkToElenaInLletya	NpcStep	sote_elena	2324,3152,0	Talk to Ele
 songoftheelves	60	goDownToElena	ObjectStep	elf_village_ladder_top	2352,3180,1	Talk to Elena in the south west of Lletya.	
 songoftheelves	62	talkToArianwynAfterElena	NpcStep	mourning_arianwyn_vis	2354,3170,0	Talk to Arianwyn again.	
 songoftheelves	64	talkToArianwynAfterMeeting	NpcStep	mourning_arianwyn_vis	2354,3170,0	Talk to Arianwyn after the meeting.	
-songoftheelves	66	boardRaft	ObjectStep	lograft_waterfall_quest	2509,3494,0	Board the log raft west of Almera.	adamant_chainbody,black_knife,cabbage,irit_leaf,naturerune,rope,wine_of_zamorak
+songoftheelves	66	boardRaft	ObjectStep	lograft_waterfall_quest	2509,3494,0	Board the log raft west of Almera.	1dosepotionofzamorak,2dosepotionofzamorak,3dosepotionofzamorak,4dosepotionofzamorak,adamant_chainbody,black_knife,cabbage,irit_leaf,naturerune,rope,wine_of_zamorak
 songoftheelves	66	enterBaxThroneRoom	ObjectStep	baxtorian_door_2_waterfall_quest	2566,9901,0	Go through the doors from the west room.	baxtorian_key_waterfall_quest
 songoftheelves	66	searchCrateForKey	ObjectStep	baxtorian_crate_waterfall_quest	2589,9888,0	Search the crate in the east room for a key.	
 songoftheelves	66	enterFalls	ObjectStep	waterfall_ledge_door	2511,3464,0	Enter the falls.	
 songoftheelves	66	useRopeOnTree	ObjectStep	overhanging_tree1_waterfall_quest	2512,3465,0	Use a rope on the dead tree.	rope
 songoftheelves	66	useRopeOnRock	ObjectStep	crossing_rock_waterfall_quest	2512,3468,0	Use a rope on the rock to the south.	rope
 songoftheelves	66	talkToArianwynInBax	NpcStep	mourning_arianwyn_vis	2603,9905,0	Talk to Arianwyn.	
-songoftheelves	68	boardRaft	ObjectStep	lograft_waterfall_quest	2509,3494,0	Board the log raft west of Almera.	adamant_chainbody,black_knife,cabbage,irit_leaf,naturerune,rope,wine_of_zamorak
+songoftheelves	68	boardRaft	ObjectStep	lograft_waterfall_quest	2509,3494,0	Board the log raft west of Almera.	1dosepotionofzamorak,2dosepotionofzamorak,3dosepotionofzamorak,4dosepotionofzamorak,adamant_chainbody,black_knife,cabbage,irit_leaf,naturerune,rope,wine_of_zamorak
 songoftheelves	68	enterBaxThroneRoom	ObjectStep	baxtorian_door_2_waterfall_quest	2566,9901,0	Go through the doors from the west room.	baxtorian_key_waterfall_quest
 songoftheelves	68	searchCrateForKey	ObjectStep	baxtorian_crate_waterfall_quest	2589,9888,0	Search the crate in the east room for a key.	
 songoftheelves	68	enterFalls	ObjectStep	waterfall_ledge_door	2511,3464,0	Enter the falls.	
 songoftheelves	68	useRopeOnTree	ObjectStep	overhanging_tree1_waterfall_quest	2512,3465,0	Use a rope on the dead tree.	rope
 songoftheelves	68	useRopeOnRock	ObjectStep	crossing_rock_waterfall_quest	2512,3468,0	Use a rope on the rock to the south.	rope
 songoftheelves	68	pillarPuzzle	BaxtorianPuzzle				
-songoftheelves	70	boardRaft	ObjectStep	lograft_waterfall_quest	2509,3494,0	Board the log raft west of Almera.	adamant_chainbody,black_knife,cabbage,irit_leaf,naturerune,rope,wine_of_zamorak
+songoftheelves	70	boardRaft	ObjectStep	lograft_waterfall_quest	2509,3494,0	Board the log raft west of Almera.	1dosepotionofzamorak,2dosepotionofzamorak,3dosepotionofzamorak,4dosepotionofzamorak,adamant_chainbody,black_knife,cabbage,irit_leaf,naturerune,rope,wine_of_zamorak
 songoftheelves	70	enterBaxThroneRoom	ObjectStep	baxtorian_door_2_waterfall_quest	2566,9901,0	Go through the doors from the west room.	baxtorian_key_waterfall_quest
 songoftheelves	70	searchCrateForKey	ObjectStep	baxtorian_crate_waterfall_quest	2589,9888,0	Search the crate in the east room for a key.	
 songoftheelves	70	enterFalls	ObjectStep	waterfall_ledge_door	2511,3464,0	Enter the falls.	
@@ -13491,7 +13491,7 @@ taibwowannaitrio	1	talkToTimfrakuStart	NpcStep	tbwt_timfraku		Talk to Timfraku u
 taibwowannaitrio	2	goToTimfrakuLadder	ObjectStep	ladder		Talk to Timfraku upstairs in his house in Tai Bwo Wannai.	
 taibwowannaitrio	2	talkToTimfrakuStart	NpcStep	tbwt_timfraku		Talk to Timfraku upstairs in his house in Tai Bwo Wannai.	
 taibwowannaitrio	3	syncStep	DetailedQuestStep			Open your quest journal to sync your current state.	
-taibwowannaitrio	3	fishKarambwaji	NpcStep		2791,3019,0	Using your small fishing net, catch atleast 23 raw karambwanji just south of Tai Bwo Wannai.	net
+taibwowannaitrio	3	fishKarambwaji	NpcStep	0_43_47_karambwanji	2791,3019,0	Using your small fishing net, catch atleast 23 raw karambwanji just south of Tai Bwo Wannai.	net
 taibwowannaitrio	3	goToTiadecheFinal	NpcStep	tbwt_tiadeche	2912,3116,0	Go back to Tiadeche located north of fairy ring DKP and use the crafting manual on him.	
 taibwowannaitrio	3	useVesselOnTinsay	NpcStep	tbwt_tinsay	2764,2975,0	Use the vessel on Tinsay.	
 taibwowannaitrio	3	talkToTinsay	NpcStep	tbwt_tinsay	2764,2975,0	Talk to Tinsay on Cairn Isle west of Shilo Village, south of fairy ring CKR. Keep talking to him, giving	
@@ -13781,7 +13781,7 @@ thebloodmoonrises	20	talkToIvanOutsideSlepeChurch	NpcStep	myq6_ivan_vis	3727,331
 thebloodmoonrises	20	climbUpToCrombwickManor	ObjectStep	slp_basement_manor_exit	3726,9756,1		blisterwood_flail
 thebloodmoonrises	20	lookIntoCommotion	ObjectStep	slp_church_crypt_south_ladder_down	3727,3301,0		blisterwood_flail
 thebloodmoonrises	22	lookIntoCommotion	ObjectStep	slp_church_crypt_south_ladder_down	3727,3301,0		blisterwood_flail
-thebloodmoonrises	22	killVampyresWithVeliaf	NpcStep		3725,3357,0	Help Veliaf kill the vampyres in Crombwick Manor.	blisterwood_flail
+thebloodmoonrises	22	killVampyresWithVeliaf	NpcStep	myq6_vyrewatch_1,myq6_vyrewatch_3,myq6_vyrewatch_4,myq6_vyrewatch_5	3725,3357,0	Help Veliaf kill the vampyres in Crombwick Manor.	blisterwood_flail
 thebloodmoonrises	22	climbUpToCrombwickManor	ObjectStep	slp_basement_manor_exit	3726,9756,1		blisterwood_flail
 thebloodmoonrises	24	lookIntoCommotion	ObjectStep	slp_church_crypt_south_ladder_down	3727,3301,0		blisterwood_flail
 thebloodmoonrises	24	talkToVeliafInCrombwickManor	NpcStep	myq6_veliaf_manor_combat_done	3731,3359,0	Talk to Veliaf after helping him kill the vampyres in Crombwick Manor.	
@@ -13796,10 +13796,10 @@ thebloodmoonrises	30	talkToIvanPaterdomus2	NpcStep	myq6_ivan_vis	3441,9897,0	Tal
 thebloodmoonrises	32	enterPaterdomus	ObjectStep	pipeastsidetrapdoor,pipeastsidetrapdoor_open	3422,3485,0	Talk with Ivan Strom in the Paterdomus dungeon.	
 thebloodmoonrises	32	talkToIvanPaterdomus2	NpcStep	myq6_ivan_vis	3441,9897,0	Talk with Ivan again after reading the Squire's journal.	
 thebloodmoonrises	32	climbUpFromPaterdomusTempleDungeon	ObjectStep	ladder_from_cellar	3405,9907,0	Kill the monks of zamorak on the ground floor of the Paterdomus temple.	
-thebloodmoonrises	32	killMonksOfZamorak	NpcStep			Kill the monks of zamorak on the ground floor of the Paterdomus temple.	
+thebloodmoonrises	32	killMonksOfZamorak	NpcStep	myq6_zamorak_monk_1,myq6_zamorak_monk_2,myq6_zamorak_monk_3		Kill the monks of zamorak on the ground floor of the Paterdomus temple.	
 thebloodmoonrises	32	headToPaterdomusTempleF0	ObjectStep	priestperiltempledoorl	3408,3489,0	Kill the monks of zamorak on the ground floor of the Paterdomus temple.	
 thebloodmoonrises	34	headToPaterdomusTempleF0	ObjectStep	priestperiltempledoorl	3408,3489,0	Kill the monks of zamorak on the ground floor of the Paterdomus temple.	
-thebloodmoonrises	34	killMonksOfZamorak	NpcStep			Kill the monks of zamorak on the ground floor of the Paterdomus temple.	
+thebloodmoonrises	34	killMonksOfZamorak	NpcStep	myq6_zamorak_monk_1,myq6_zamorak_monk_2,myq6_zamorak_monk_3		Kill the monks of zamorak on the ground floor of the Paterdomus temple.	
 thebloodmoonrises	36	climbUpToPaterdomusTempleF1	ObjectStep	paterdomus_spiralstairs	3417,3492,0	Talk to Ivan Storm on the first floor of the Paterdomus temple.	
 thebloodmoonrises	36	talkToIvanInPaterdomusTempleF1	NpcStep	myq6_ivan_vis	3417,3487,1	Talk to Ivan Storm on the first floor of the Paterdomus temple.	
 thebloodmoonrises	38	climbUpTempleForWritings	ObjectStep	paterdomus_spiralstairs	3417,3492,0	Climb up the temple and solve the puzzle.	
@@ -13839,7 +13839,7 @@ thebloodmoonrises	58	goDownCanifisTrapdoor	ObjectStep	thrt_tavern_trap_door	3495
 thebloodmoonrises	58	enterIvandisTomb	ObjectStep	burgh_ivandis_tomb_entrance	3484,9832,0	Enter Ivandis' Tomb.	
 thebloodmoonrises	58	headThroughHole	ObjectStep	myq6_ivandis_tomb_tunnel_unblocked	3505,9857,0	Head through the cave entrance just south west of Ivandis' coffin, ready for a fight.	blisterwood_flail
 thebloodmoonrises	58	enterDaeyaltProcessingRoom	ObjectStep	myq6_mine_cart_tunnel	3117,7472,2	Head into the daeyalt processing room through the tunnel to the north-east.	blisterwood_flail
-thebloodmoonrises	58	killVampsInDaeyaltRoom	NpcStep			Kill vampyres. Focus on the Vyrewatch Sentinels. Avoid the Blood orb. Lure Vyrewatches into the Blood orbs to deal massive damage to them.	blisterwood_flail
+thebloodmoonrises	58	killVampsInDaeyaltRoom	NpcStep	myq6_vyrewatch_1,myq6_vyrewatch_2,myq6_vyrewatch_elite,myq6_vyrewatch_elite_2		Kill vampyres. Focus on the Vyrewatch Sentinels. Avoid the Blood orb. Lure Vyrewatches into the Blood orbs to deal massive damage to them.	blisterwood_flail
 thebloodmoonrises	60	goDownCanifisTrapdoor	ObjectStep	thrt_tavern_trap_door	3495,3464,0	Enter the trapdoor behind Canifis's pub.	blisterwood_flail
 thebloodmoonrises	60	enterIvandisTomb	ObjectStep	burgh_ivandis_tomb_entrance	3484,9832,0	Enter Ivandis' Tomb.	
 thebloodmoonrises	60	headThroughHole	ObjectStep	myq6_ivandis_tomb_tunnel_unblocked	3505,9857,0	Head through the cave entrance just south west of Ivandis' coffin, ready for a fight.	blisterwood_flail
@@ -14039,7 +14039,7 @@ thebloodmoonrises	94	ts4	TreeSolver4
 thebloodmoonrises	94	ts3	TreeSolver3				
 thebloodmoonrises	94	ts2	TreeSolver2				
 thebloodmoonrises	94	ts1	TreeSolver1				
-thebloodmoonrises	94	sotfa1	NpcStep		2961,7851,0	Kill the ancient feral vyres. They swap positions and heal, so try to focus one at a time.	
+thebloodmoonrises	94	sotfa1	NpcStep	sotfa_forest_ancient_feral_vyre_1,sotfa_forest_ancient_feral_vyre_2,sotfa_forest_ancient_feral_vyre_3,sotfa_forest_ancient_feral_vyre_4	2961,7851,0	Kill the ancient feral vyres. They swap positions and heal, so try to focus one at a time.	
 thebloodmoonrises	94	sotfa1Exit	ObjectStep	darkwood_tree_doorway01	2960,7864,0	Enter Darkwood trees to continue.	
 thebloodmoonrises	94	resupplyIfNeeded2	ObjectStep	darkwood_tree_doorway01	2951,7821,0	Resupply at the shelter remains in the middle. When you've resupplied, click the trees to continue.	
 thebloodmoonrises	96	enterPortalInCastleDrakanLobby	ObjectStep	myq6_vampyrium_portal_vis	3161,7710,0	Enter the ominous red portal in the Castle Drakan lobby.	blisterwood_flail
@@ -14590,12 +14590,12 @@ thedigsite	-	getJar	ObjectStep	qip_digsite_cupboardshut	3355,3332,0	Search the c
 thedigsite	-	getBrush	NpcStep	digworkman1	3372,3390,0	Pickpocket workmen until you get a specimen brush.	
 thedigsite	-	useInvitationOnWorkman	NpcStep	digworkman1	3360,3415,0	Use the invitation on any workman.	digexpertscroll
 theeyesofglouphrie	0	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
-theeyesofglouphrie	0	talkToBrimstail	NpcStep		2410,9818,0	Talk to Brimstail.	gnome_brimstail_2op,gnome_brimstail_cutscene
+theeyesofglouphrie	0	talkToBrimstail	NpcStep	gnome_brimstail_2op,gnome_brimstail_cutscene	2410,9818,0	Talk to Brimstail.	
 theeyesofglouphrie	1	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
 theeyesofglouphrie	1	inspectMachine	ObjectStep	eyeglo_gnome_machine_02_multiloc	2390,9826,0	Attempt to unlock oaknock's machine in the north of the cave.	
 theeyesofglouphrie	1	inspectBowl	ObjectStep	eyeglo_singing_bowl	2388,9813,0	Inspect the singing bowl in the west room.	
 theeyesofglouphrie	2	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
-theeyesofglouphrie	2	talkToBrimstailAgain	NpcStep		2410,9818,0	Talk to Brimstail again.	gnome_brimstail_2op,gnome_brimstail_cutscene
+theeyesofglouphrie	2	talkToBrimstailAgain	NpcStep	gnome_brimstail_2op,gnome_brimstail_cutscene	2410,9818,0	Talk to Brimstail again.	
 theeyesofglouphrie	5	goUpToHazelmere	ObjectStep	ladder	2677,3087,0	Go talk to Hazelmere in his hut east of Yanille (Fairy Ring CLS).	
 theeyesofglouphrie	5	talkToHazelmere	NpcStep	grandtree_hazelmere	2677,3087,1	Go talk to Hazelmere in his hut east of Yanille (Fairy Ring CLS).	
 theeyesofglouphrie	9	goUpToHazelmere	ObjectStep	ladder	2677,3087,0	Go talk to Hazelmere in his hut east of Yanille (Fairy Ring CLS).	
@@ -14607,7 +14607,7 @@ theeyesofglouphrie	11	talkToHazelmere	NpcStep	grandtree_hazelmere	2677,3087,1	Go
 theeyesofglouphrie	12	goUpToHazelmere	ObjectStep	ladder	2677,3087,0	Go talk to Hazelmere in his hut east of Yanille (Fairy Ring CLS).	
 theeyesofglouphrie	12	talkToHazelmere	NpcStep	grandtree_hazelmere	2677,3087,1	Go talk to Hazelmere in his hut east of Yanille (Fairy Ring CLS).	
 theeyesofglouphrie	15	enterCaveAgain	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go back to Brimstail's cave in west Tree Gnome Stronghold.	ics_little_sap_bucket,maple_logs,mudrune,oak_logs,pestle_and_mortar
-theeyesofglouphrie	15	talkToBrimstailAfterHazelmere	NpcStep		2410,9818,0	Talk to Brimstail.	gnome_brimstail_2op,gnome_brimstail_cutscene
+theeyesofglouphrie	15	talkToBrimstailAfterHazelmere	NpcStep	gnome_brimstail_2op,gnome_brimstail_cutscene	2410,9818,0	Talk to Brimstail.	
 theeyesofglouphrie	20	grindMudRunes	DetailedQuestStep			Use the pestle and mortar on some mud runes.	mudrune,pestle_and_mortar
 theeyesofglouphrie	20	repairMachine	ObjectStep	eyeglo_gnome_machine_02_multiloc	2390,9826,0	Use the magic glue on oaknock's machine in the north of the cave.	eyeglo_magic_glue,maple_logs,oak_logs
 theeyesofglouphrie	20	enterCaveAgain	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go back to Brimstail's cave in west Tree Gnome Stronghold.	ics_little_sap_bucket,maple_logs,mudrune,oak_logs,pestle_and_mortar
@@ -14625,14 +14625,14 @@ theeyesofglouphrie	23	repairMachine	ObjectStep	eyeglo_gnome_machine_02_multiloc	
 theeyesofglouphrie	23	enterCaveAgain	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go back to Brimstail's cave in west Tree Gnome Stronghold.	ics_little_sap_bucket,maple_logs,mudrune,oak_logs,pestle_and_mortar
 theeyesofglouphrie	23	useMudOnSap	DetailedQuestStep			Use the ground mud runes on the bucket of sap.	eyeglo_ground_mud_runes,ics_little_sap_bucket
 theeyesofglouphrie	25	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
-theeyesofglouphrie	25	talkToBrimstailAfterRepairing	NpcStep		2410,9818,0	Talk to Brimstail.	gnome_brimstail_2op,gnome_brimstail_cutscene
+theeyesofglouphrie	25	talkToBrimstailAfterRepairing	NpcStep	gnome_brimstail_2op,gnome_brimstail_cutscene	2410,9818,0	Talk to Brimstail.	
 theeyesofglouphrie	27	unlockMachineTrueStep	PuzzleStep				
 theeyesofglouphrie	30	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
 theeyesofglouphrie	30	unlockMachineTrueStep	PuzzleStep				
 theeyesofglouphrie	35	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
 theeyesofglouphrie	35	operateMachine	ObjectStep	eyeglo_gnome_machine_02_multiloc	2390,9826,0	Operate the machine.	
 theeyesofglouphrie	36	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
-theeyesofglouphrie	36	talkToBrimstailAfterIllusion	NpcStep		2410,9818,0	Talk to Brimstail again.	gnome_brimstail_2op,gnome_brimstail_cutscene
+theeyesofglouphrie	36	talkToBrimstailAfterIllusion	NpcStep	gnome_brimstail_2op,gnome_brimstail_cutscene	2410,9818,0	Talk to Brimstail again.	
 theeyesofglouphrie	40	enterCave	ObjectStep	eyeglo_brimstails_cave_entrance	2404,3419,0	Go talk to Brimstail in his cave in west Tree Gnome Stronghold.	
 theeyesofglouphrie	40	killCreature2	NpcStep	eyeglo_fluffie_evil_2	2465,3494,0	Kill the evil creature next to Narnode.	
 theeyesofglouphrie	40	killCreature3	NpcStep	eyeglo_fluffie_evil_3	2466,3496,3	Kill the evil creature at the top of the Grand Tree.	
@@ -14656,7 +14656,7 @@ theeyesofglouphrie	45	killCreature1	NpcStep	eyeglo_fluffie_evil_1	2408,9819,0	Ki
 theeyesofglouphrie	50	talkToNarnode	NpcStep	grandtree_narnode_1op	2465,3496,0	Talk to King Narnode to finish the quest.	
 theeyesofglouphrie	-	solvePuzzle	ObjectStep	eyeglo_gnome_machine_02_multiloc	2390,9826,0	Put in the correct pieces.	
 theeyesofglouphrie	-	getPieces	ObjectStep	eyeglo_change_machine_multiloc	2391,9826,0	Swap in	
-theeyesofglouphrie	-	talkToBrimstailForMoreDisks	NpcStep		2410,9818,0	Talk to Brimstail for more disks.	gnome_brimstail_2op,gnome_brimstail_cutscene
+theeyesofglouphrie	-	talkToBrimstailForMoreDisks	NpcStep	gnome_brimstail_2op,gnome_brimstail_cutscene	2410,9818,0	Talk to Brimstail for more disks.	
 thefeud	0	startQuest	NpcStep	feud_ali_m	3304,3211,0	Talk to Ali Morrisane in Al Kharid to start the quest.	
 thefeud	1	buyShantayPass	NpcStep	shantay	3303,3122,0	Buy a shantay pass from Shantay.	
 thefeud	1	drunkenAli	NpcStep	feud_drunken_ali	3360,2957,0	Buy 3 beers from the bartender and use them on Drunken Ali to get him to explain where his son is. Talk with him between beers	beer
@@ -17225,22 +17225,22 @@ therestlessghost	4	searchAltarAndRun	ObjectStep	restless_ghost_altar	3120,9567,0
 theribbitingtaleofalilypadlabourdispute	0	talkToMarcellus	NpcStep	frog_quest_marcellus_normal	1683,2973,0	Talk to Marcellus near the Locus Oasis south of Civitas illa Fortis. AJP Fairy ring is fastest.	
 theribbitingtaleofalilypadlabourdispute	2	talkToBlueFrogs	NpcStep	frog_quest_gary_unnamed	1694,2996,0	Talk to the blue frogs in the north-east of the oasis.	
 theribbitingtaleofalilypadlabourdispute	4	talkToMarcellus2	NpcStep	frog_quest_marcellus_normal	1683,2973,0	Return to Marcellus.	
-theribbitingtaleofalilypadlabourdispute	6	talkToGary	NpcStep		1694,2996,0	Return to the blue frogs Sue and Gary in the north-east of the oasis.	
-theribbitingtaleofalilypadlabourdispute	8	talkToYellowFrogs	NpcStep		1696,2982,0	Talk to the yellow frogs Jane and Dave to the south of Gary.	
+theribbitingtaleofalilypadlabourdispute	6	talkToGary	NpcStep	frog_quest_gary_named,frog_quest_sue_named	1694,2996,0	Return to the blue frogs Sue and Gary in the north-east of the oasis.	
+theribbitingtaleofalilypadlabourdispute	8	talkToYellowFrogs	NpcStep	frog_quest_dave_named,frog_quest_jane_named	1696,2982,0	Talk to the yellow frogs Jane and Dave to the south of Gary.	
 theribbitingtaleofalilypadlabourdispute	10	pickUpAxe	ObjectStep	log_withaxe	1683,2975,0	Take the axe from the logs next to Marcellus.	
 theribbitingtaleofalilypadlabourdispute	10	chopOrangeTree	ObjectStep	frog_quest_tree	1695,2980,0	Chop down the orange tree next to the yellow frog.	
 theribbitingtaleofalilypadlabourdispute	12	sabotageLilyPad	ObjectStep	frog_quest_lily_pad_destroyable	1692,2983,0	Sabotage the lily pad near to the yellow frogs.	
-theribbitingtaleofalilypadlabourdispute	14	talkToGary2	NpcStep		1694,2996,0	Return to Sue and Gary in the north-east of the oasis.	
-theribbitingtaleofalilypadlabourdispute	16	talkToGary2	NpcStep		1694,2996,0	Return to Sue and Gary in the north-east of the oasis.	
+theribbitingtaleofalilypadlabourdispute	14	talkToGary2	NpcStep	frog_quest_gary_named,frog_quest_sue_named	1694,2996,0	Return to Sue and Gary in the north-east of the oasis.	
+theribbitingtaleofalilypadlabourdispute	16	talkToGary2	NpcStep	frog_quest_gary_named,frog_quest_sue_named	1694,2996,0	Return to Sue and Gary in the north-east of the oasis.	
 theribbitingtaleofalilypadlabourdispute	18	talkToMarcellus3	NpcStep	frog_quest_marcellus_normal	1683,2973,0	Return to Marcellus.	
-theribbitingtaleofalilypadlabourdispute	20	talkToGaryToBlame	NpcStep		1694,2996,0	Go talk to Sue and Gary to discuss framing the flies.	
+theribbitingtaleofalilypadlabourdispute	20	talkToGaryToBlame	NpcStep	frog_quest_gary_named,frog_quest_sue_named	1694,2996,0	Go talk to Sue and Gary to discuss framing the flies.	
 theribbitingtaleofalilypadlabourdispute	22	chestStep	ObjectStep	frog_quest_chest,frog_quest_chest_open	1676,2974,0	Search the chest in the building next to Marcellus. The code is 'NALIA'.	
 theribbitingtaleofalilypadlabourdispute	22	(inline)	ChestCodeStep			chest	
 theribbitingtaleofalilypadlabourdispute	24	plantPlushy	ObjectStep	frog_quest_poo	1694,2976,0	Plant the plushy in the capybara dung east of Marcellus, south of the orange tree.	
 theribbitingtaleofalilypadlabourdispute	26	inspectDung	ObjectStep	frog_quest_poo	1694,2976,0	Inspect the dung east of Marcellus, south of the orange tree.	
 theribbitingtaleofalilypadlabourdispute	26	defeatCuthbert	NpcStep	frog_quest_cuthbert_combat	1688,2977,0	Defeat Cuthbert, Lord of Dread.	
 theribbitingtaleofalilypadlabourdispute	28	talkToMarcellusEnd	NpcStep	frog_quest_marcellus_normal	1683,2973,0	Tell Marcellus about the plushy.	
-theribbitingtaleofalilypadlabourdispute	30	talkToGaryEnd	NpcStep		1694,2996,0	Talk to Sue and Gary to resolve the dispute!	
+theribbitingtaleofalilypadlabourdispute	30	talkToGaryEnd	NpcStep	frog_quest_gary_named,frog_quest_sue_named	1694,2996,0	Talk to Sue and Gary to resolve the dispute!	
 theribbitingtaleofalilypadlabourdispute	-	chestStep	ObjectStep	frog_quest_chest	1676,2974,0	Search the chest in the building next to Marcellus. The code is 'NALIA'.	
 theslugmenace	0	talkToTiffy	NpcStep	rd_teleporter_guy	2996,3373,0	Talk to Sir Tiffy Cashien in Falador Park.	wanted_crystal_ball
 theslugmenace	1	talkToNiall	NpcStep	slug2_oniall_stage1	2739,3311,0	Talk to Col. O'Niall on the pier in Witchaven, east of Ardougne.	
@@ -18316,12 +18316,12 @@ undergroundpass	3	crossTheGrid	DetailedQuestStep			Cross the grid by trial and e
 undergroundpass	3	pullLeverAfterGrid	ObjectStep	portcullis_lever_up		Pull the lever to raise the gate.	
 undergroundpass	3	orbsToFurnace	ObjectStep	furnace_upass	2455,9683,0	Return to the furnace to the east, and use the orbs on it.	
 undergroundpass	3	collectOrb4	ObjectStep	upass_logtrap_trigger	2382,9668,0	Search the flat rock to remove the trap and take the fourth orb to the south west of the well.	
-undergroundpass	3	collectOrb3	ObjectStep		2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
-undergroundpass	3	collectOrb2	ObjectStep		2385,9685,0	Take the second orb of light north west of the well.	
+undergroundpass	3	collectOrb3	ObjectStep	caveorb2	2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
+undergroundpass	3	collectOrb2	ObjectStep	caveorb3	2385,9685,0	Take the second orb of light north west of the well.	
 undergroundpass	3	plankRock1	ObjectStep	upass_double_springtrap_trigger	2418,9681,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	3	plankRock2	ObjectStep	upass_double_springtrap_trigger	2418,9685,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	3	plankRock3	ObjectStep	upass_double_springtrap_trigger	2416,9689,0	Use a plank on the flat rock to cross it.	woodplank
-undergroundpass	3	collectOrb1	ObjectStep			Take the first orb of light.	
+undergroundpass	3	collectOrb1	ObjectStep	caveorb4		Take the first orb of light.	
 undergroundpass	3	passTrap1	ObjectStep	upass_speartrap	2443,9678,0	Either disable or walk past the traps.	
 undergroundpass	3	passTrap2	ObjectStep	upass_speartrap	2440,9678,0	Either disable or walk past the traps.	
 undergroundpass	3	passTrap3	ObjectStep	upass_speartrap	2435,9676,0	Either disable or walk past the traps.	
@@ -18354,12 +18354,12 @@ undergroundpass	4	crossTheGrid	DetailedQuestStep			Cross the grid by trial and e
 undergroundpass	4	pullLeverAfterGrid	ObjectStep	portcullis_lever_up		Pull the lever to raise the gate.	
 undergroundpass	4	orbsToFurnace	ObjectStep	furnace_upass	2455,9683,0	Return to the furnace to the east, and use the orbs on it.	
 undergroundpass	4	collectOrb4	ObjectStep	upass_logtrap_trigger	2382,9668,0	Search the flat rock to remove the trap and take the fourth orb to the south west of the well.	
-undergroundpass	4	collectOrb3	ObjectStep		2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
-undergroundpass	4	collectOrb2	ObjectStep		2385,9685,0	Take the second orb of light north west of the well.	
+undergroundpass	4	collectOrb3	ObjectStep	caveorb2	2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
+undergroundpass	4	collectOrb2	ObjectStep	caveorb3	2385,9685,0	Take the second orb of light north west of the well.	
 undergroundpass	4	plankRock1	ObjectStep	upass_double_springtrap_trigger	2418,9681,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	4	plankRock2	ObjectStep	upass_double_springtrap_trigger	2418,9685,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	4	plankRock3	ObjectStep	upass_double_springtrap_trigger	2416,9689,0	Use a plank on the flat rock to cross it.	woodplank
-undergroundpass	4	collectOrb1	ObjectStep			Take the first orb of light.	
+undergroundpass	4	collectOrb1	ObjectStep	caveorb4		Take the first orb of light.	
 undergroundpass	4	passTrap1	ObjectStep	upass_speartrap	2443,9678,0	Either disable or walk past the traps.	
 undergroundpass	4	passTrap2	ObjectStep	upass_speartrap	2440,9678,0	Either disable or walk past the traps.	
 undergroundpass	4	passTrap3	ObjectStep	upass_speartrap	2435,9676,0	Either disable or walk past the traps.	
@@ -18392,12 +18392,12 @@ undergroundpass	5	crossTheGrid	DetailedQuestStep			Cross the grid by trial and e
 undergroundpass	5	pullLeverAfterGrid	ObjectStep	portcullis_lever_up		Pull the lever to raise the gate.	
 undergroundpass	5	orbsToFurnace	ObjectStep	furnace_upass	2455,9683,0	Return to the furnace to the east, and use the orbs on it.	
 undergroundpass	5	collectOrb4	ObjectStep	upass_logtrap_trigger	2382,9668,0	Search the flat rock to remove the trap and take the fourth orb to the south west of the well.	
-undergroundpass	5	collectOrb3	ObjectStep		2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
-undergroundpass	5	collectOrb2	ObjectStep		2385,9685,0	Take the second orb of light north west of the well.	
+undergroundpass	5	collectOrb3	ObjectStep	caveorb2	2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
+undergroundpass	5	collectOrb2	ObjectStep	caveorb3	2385,9685,0	Take the second orb of light north west of the well.	
 undergroundpass	5	plankRock1	ObjectStep	upass_double_springtrap_trigger	2418,9681,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	5	plankRock2	ObjectStep	upass_double_springtrap_trigger	2418,9685,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	5	plankRock3	ObjectStep	upass_double_springtrap_trigger	2416,9689,0	Use a plank on the flat rock to cross it.	woodplank
-undergroundpass	5	collectOrb1	ObjectStep			Take the first orb of light.	
+undergroundpass	5	collectOrb1	ObjectStep	caveorb4		Take the first orb of light.	
 undergroundpass	5	passTrap1	ObjectStep	upass_speartrap	2443,9678,0	Either disable or walk past the traps.	
 undergroundpass	5	passTrap2	ObjectStep	upass_speartrap	2440,9678,0	Either disable or walk past the traps.	
 undergroundpass	5	passTrap3	ObjectStep	upass_speartrap	2435,9676,0	Either disable or walk past the traps.	
@@ -18441,12 +18441,12 @@ undergroundpass	6	crossTheGrid	DetailedQuestStep			Cross the grid by trial and e
 undergroundpass	6	pullLeverAfterGrid	ObjectStep	portcullis_lever_up		Pull the lever to raise the gate.	
 undergroundpass	6	orbsToFurnace	ObjectStep	furnace_upass	2455,9683,0	Return to the furnace to the east, and use the orbs on it.	
 undergroundpass	6	collectOrb4	ObjectStep	upass_logtrap_trigger	2382,9668,0	Search the flat rock to remove the trap and take the fourth orb to the south west of the well.	
-undergroundpass	6	collectOrb3	ObjectStep		2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
-undergroundpass	6	collectOrb2	ObjectStep		2385,9685,0	Take the second orb of light north west of the well.	
+undergroundpass	6	collectOrb3	ObjectStep	caveorb2	2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
+undergroundpass	6	collectOrb2	ObjectStep	caveorb3	2385,9685,0	Take the second orb of light north west of the well.	
 undergroundpass	6	plankRock1	ObjectStep	upass_double_springtrap_trigger	2418,9681,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	6	plankRock2	ObjectStep	upass_double_springtrap_trigger	2418,9685,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	6	plankRock3	ObjectStep	upass_double_springtrap_trigger	2416,9689,0	Use a plank on the flat rock to cross it.	woodplank
-undergroundpass	6	collectOrb1	ObjectStep			Take the first orb of light.	
+undergroundpass	6	collectOrb1	ObjectStep	caveorb4		Take the first orb of light.	
 undergroundpass	6	passTrap1	ObjectStep	upass_speartrap	2443,9678,0	Either disable or walk past the traps.	
 undergroundpass	6	passTrap2	ObjectStep	upass_speartrap	2440,9678,0	Either disable or walk past the traps.	
 undergroundpass	6	passTrap3	ObjectStep	upass_speartrap	2435,9676,0	Either disable or walk past the traps.	
@@ -18483,12 +18483,12 @@ undergroundpass	7	crossTheGrid	DetailedQuestStep			Cross the grid by trial and e
 undergroundpass	7	pullLeverAfterGrid	ObjectStep	portcullis_lever_up		Pull the lever to raise the gate.	
 undergroundpass	7	orbsToFurnace	ObjectStep	furnace_upass	2455,9683,0	Return to the furnace to the east, and use the orbs on it.	
 undergroundpass	7	collectOrb4	ObjectStep	upass_logtrap_trigger	2382,9668,0	Search the flat rock to remove the trap and take the fourth orb to the south west of the well.	
-undergroundpass	7	collectOrb3	ObjectStep		2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
-undergroundpass	7	collectOrb2	ObjectStep		2385,9685,0	Take the second orb of light north west of the well.	
+undergroundpass	7	collectOrb3	ObjectStep	caveorb2	2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
+undergroundpass	7	collectOrb2	ObjectStep	caveorb3	2385,9685,0	Take the second orb of light north west of the well.	
 undergroundpass	7	plankRock1	ObjectStep	upass_double_springtrap_trigger	2418,9681,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	7	plankRock2	ObjectStep	upass_double_springtrap_trigger	2418,9685,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	7	plankRock3	ObjectStep	upass_double_springtrap_trigger	2416,9689,0	Use a plank on the flat rock to cross it.	woodplank
-undergroundpass	7	collectOrb1	ObjectStep			Take the first orb of light.	
+undergroundpass	7	collectOrb1	ObjectStep	caveorb4		Take the first orb of light.	
 undergroundpass	7	passTrap1	ObjectStep	upass_speartrap	2443,9678,0	Either disable or walk past the traps.	
 undergroundpass	7	passTrap2	ObjectStep	upass_speartrap	2440,9678,0	Either disable or walk past the traps.	
 undergroundpass	7	passTrap3	ObjectStep	upass_speartrap	2435,9676,0	Either disable or walk past the traps.	
@@ -18529,12 +18529,12 @@ undergroundpass	8	crossTheGrid	DetailedQuestStep			Cross the grid by trial and e
 undergroundpass	8	pullLeverAfterGrid	ObjectStep	portcullis_lever_up		Pull the lever to raise the gate.	
 undergroundpass	8	orbsToFurnace	ObjectStep	furnace_upass	2455,9683,0	Return to the furnace to the east, and use the orbs on it.	
 undergroundpass	8	collectOrb4	ObjectStep	upass_logtrap_trigger	2382,9668,0	Search the flat rock to remove the trap and take the fourth orb to the south west of the well.	
-undergroundpass	8	collectOrb3	ObjectStep		2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
-undergroundpass	8	collectOrb2	ObjectStep		2385,9685,0	Take the second orb of light north west of the well.	
+undergroundpass	8	collectOrb3	ObjectStep	caveorb2	2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
+undergroundpass	8	collectOrb2	ObjectStep	caveorb3	2385,9685,0	Take the second orb of light north west of the well.	
 undergroundpass	8	plankRock1	ObjectStep	upass_double_springtrap_trigger	2418,9681,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	8	plankRock2	ObjectStep	upass_double_springtrap_trigger	2418,9685,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	8	plankRock3	ObjectStep	upass_double_springtrap_trigger	2416,9689,0	Use a plank on the flat rock to cross it.	woodplank
-undergroundpass	8	collectOrb1	ObjectStep			Take the first orb of light.	
+undergroundpass	8	collectOrb1	ObjectStep	caveorb4		Take the first orb of light.	
 undergroundpass	8	passTrap1	ObjectStep	upass_speartrap	2443,9678,0	Either disable or walk past the traps.	
 undergroundpass	8	passTrap2	ObjectStep	upass_speartrap	2440,9678,0	Either disable or walk past the traps.	
 undergroundpass	8	passTrap3	ObjectStep	upass_speartrap	2435,9676,0	Either disable or walk past the traps.	
@@ -18590,12 +18590,12 @@ undergroundpass	9	crossTheGrid	DetailedQuestStep			Cross the grid by trial and e
 undergroundpass	9	pullLeverAfterGrid	ObjectStep	portcullis_lever_up		Pull the lever to raise the gate.	
 undergroundpass	9	orbsToFurnace	ObjectStep	furnace_upass	2455,9683,0	Return to the furnace to the east, and use the orbs on it.	
 undergroundpass	9	collectOrb4	ObjectStep	upass_logtrap_trigger	2382,9668,0	Search the flat rock to remove the trap and take the fourth orb to the south west of the well.	
-undergroundpass	9	collectOrb3	ObjectStep		2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
-undergroundpass	9	collectOrb2	ObjectStep		2385,9685,0	Take the second orb of light north west of the well.	
+undergroundpass	9	collectOrb3	ObjectStep	caveorb2	2386,9677,0	Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.	
+undergroundpass	9	collectOrb2	ObjectStep	caveorb3	2385,9685,0	Take the second orb of light north west of the well.	
 undergroundpass	9	plankRock1	ObjectStep	upass_double_springtrap_trigger	2418,9681,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	9	plankRock2	ObjectStep	upass_double_springtrap_trigger	2418,9685,0	Use a plank on the flat rock to cross it.	woodplank
 undergroundpass	9	plankRock3	ObjectStep	upass_double_springtrap_trigger	2416,9689,0	Use a plank on the flat rock to cross it.	woodplank
-undergroundpass	9	collectOrb1	ObjectStep			Take the first orb of light.	
+undergroundpass	9	collectOrb1	ObjectStep	caveorb4		Take the first orb of light.	
 undergroundpass	9	passTrap1	ObjectStep	upass_speartrap	2443,9678,0	Either disable or walk past the traps.	
 undergroundpass	9	passTrap2	ObjectStep	upass_speartrap	2440,9678,0	Either disable or walk past the traps.	
 undergroundpass	9	passTrap3	ObjectStep	upass_speartrap	2435,9676,0	Either disable or walk past the traps.	

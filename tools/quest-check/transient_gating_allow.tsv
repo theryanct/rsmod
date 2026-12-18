@@ -1,0 +1,2 @@
+# path	name	owner	reason (trust pyramid #2 GATES-PROGRESS exceptions; only shrinks; tools/quest-check/transient_state.py)
+quests/src/main/kotlin/org/rsmod/content/quests/betweenarock/RockMine.kt	fights	world	uid-keyed; username only in the stale-fight cleanup on re-entry (line 166), so a relog already resets it

@@ -60,7 +60,7 @@ constructor(
         JournalStages.register(GERTRUDES_CAT) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(GERTRUDES_CAT) {
-            invAddOrDrop(objRepo, GcObjs.kittens.random())
+            invAddOrDrop(objRepo, random.ambient().pick(GcObjs.kittens))
             invAddOrDrop(objRepo, GcObjs.chocolate_cake)
             invAddOrDrop(objRepo, GcObjs.stew)
             statAdvance(stats.cooking, REWARD_XP * xpMods.get(player, stats.cooking))
@@ -271,7 +271,7 @@ constructor(
             }
             kitten =
                 if (!pick) {
-                    GcObjs.kittens.random()
+                    random.ambient().pick(GcObjs.kittens)
                 } else {
                     picked = true
                     val k = GcObjs.kittens
@@ -289,7 +289,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.returnKitten(npc: Npc) {
-        if (state != FED) return
+        if (state != FED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         invDel(inv, GcObjs.kitten)
         // Advance with the item gone, before the chat (closing it lost the item and the step).
         setState(RETURNED)

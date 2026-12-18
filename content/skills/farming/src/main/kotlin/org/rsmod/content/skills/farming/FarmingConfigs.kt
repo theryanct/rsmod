@@ -32,6 +32,10 @@ internal object FarmingObjs : ObjReferences() {
     val plantpot = find("plantpot_empty")
     val magic_secateurs = find("fairy_enchanted_secateurs")
 
+    /** Compost potion(1)-(4) by doses - 1 (Wiki "Compost potion"), and the vial the last leaves. */
+    val compost_potions: List<ObjType> = (1..4).map { find("supercompost_potion_$it") }
+    val vial = find("vial_empty")
+
     /** Enlightened Journey: Auguste's willow sapling and the branches a farmed willow grows. */
     val auguste_sapling = find("zep_plantpot_willow_sapling")
     val willow_branch = find("willow_branch")
@@ -87,7 +91,10 @@ internal object FarmingNpcs : NpcReferences() {
             "farming_gardener_tree_gnome",
             "fossil_squirrel_gardener1",
             "fossil_squirrel_gardener2",
-            "fossil_squirrel_gardener3",        )
+            "fossil_squirrel_gardener3",
+            // Locus Oasis hardwood patch: Marcellus after The Ribbiting Tale (his farmer form).
+            "frog_quest_marcellus_farmer",
+        )
             .map { find(it) }
 }
 

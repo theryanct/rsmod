@@ -55,7 +55,10 @@ public fun ScriptContext.onNpcOpLabel(
         3 -> onOpNpc3(npc) { action(it.npc) }
         4 -> onOpNpc4(npc) { action(it.npc) }
         5 -> onOpNpc5(npc) { action(it.npc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Npc, npc, label, npcTypes[npc].op)
+            return false
+        }
     }
     return true
 }
@@ -75,7 +78,10 @@ public fun ScriptContext.onLocOpLabel(
         3 -> onOpLoc3(loc) { action(it.loc) }
         4 -> onOpLoc4(loc) { action(it.loc) }
         5 -> onOpLoc5(loc) { action(it.loc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Loc, loc, label, locTypes[loc].op)
+            return false
+        }
     }
     return true
 }
@@ -99,7 +105,10 @@ public fun ScriptContext.onLocApLabel(
         3 -> onApLoc3(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
         4 -> onApLoc4(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
         5 -> onApLoc5(loc) { if (isWithinApRange(it.loc, range)) action(it.loc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Loc, loc, label, locTypes[loc].op)
+            return false
+        }
     }
     return true
 }
@@ -123,7 +132,10 @@ public fun ScriptContext.onNpcApLabel(
         3 -> onApNpc3(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
         4 -> onApNpc4(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
         5 -> onApNpc5(npc) { if (isWithinApRange(it.npc, range)) action(it.npc) }
-        else -> return false
+        else -> {
+            QuestAudit.recordMiss(QuestAudit.Kind.Npc, npc, label, npcTypes[npc].op)
+            return false
+        }
     }
     return true
 }
@@ -146,7 +158,10 @@ public fun ScriptContext.onHeldOpLabel(
             3 -> HeldObjEvents.Op3::class.java
             4 -> HeldObjEvents.Op4::class.java
             5 -> HeldObjEvents.Op5::class.java
-            else -> return false
+            else -> {
+                QuestAudit.recordMiss(QuestAudit.Kind.Obj, obj, label, objTypes[obj].iop)
+                return false
+            }
         }
     if (eventBus.isClaimed(event, obj.id)) return false
     QuestAudit.record(QuestAudit.Kind.Obj, obj, "held op$op $label")
@@ -268,9 +283,10 @@ public class SimpleQuestHooks(
  * Runs [dialogue] then [commit], and also runs [commit] when the player closes the dialogue
  * part-way (the script is cancelled at a page): what the dialogue already handed over (a box that
  * took or gave an item) is saved as it would be in OSRS, where the item and the state change go
- * together. [commit] must not suspend, and must only write what flags set by hooks that actually
- * ran (or the player's items) say happened, never an unconditional state change (closing on the
- * first page would then skip the conversation).
+ * together. [commit] must not suspend. It should write only what the hooks that actually ran (or
+ * the player's items) say happened. An unconditional state change is acceptable only when the chat
+ * is exposition: closing on the first page then skips lines the player can hear again, never a
+ * required item exchange or a choice.
  */
 public suspend fun ProtectedAccess.commitOnClose(
     commit: ProtectedAccess.() -> Unit,

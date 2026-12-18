@@ -31,6 +31,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
@@ -84,7 +85,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         QuestRewards.register(RFD_DWARF) {
-            statAdvance(stats.slayer, SLAYER_XP * xpMods.get(player, stats.slayer))
+            for (stat in listOf(stats.slayer, stats.cooking)) statAdvance(stat, SKILL_XP * xpMods.get(player, stat))
         }
         statues.register(RfdLocs.statue_dwarf) { inspect() }
         with(QuestTalk) {
@@ -152,8 +153,9 @@ constructor(
         if (state != CAKE_MADE || !has(DwarfObjs.cool_cake)) return
         invDel(inv, DwarfObjs.cool_cake, 1)
         setState(FREED)
-        section(null, "Freeing the dwarf", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
-        completeQuest(RFD_DWARF)
+        commitOnClose({ completeQuest(RFD_DWARF) }) {
+            section(null, "Freeing the dwarf", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
+        }
     }
 
     /* The Rising Sun's secret */
@@ -382,7 +384,7 @@ constructor(
         private const val CHAROS_PRICE = 150
         private const val PIZZA_PRICE = 100
         private const val CHOCOLATE_PRICE = 50
-        private const val SLAYER_XP = 1000.0
+        private const val SKILL_XP = 1000.0
         /** The hot cake stays on the table a few minutes (Wiki: "likely despawn before you can bank"). */
         private const val CAKE_TICKS = 300
 
@@ -395,7 +397,7 @@ constructor(
                 varbit = { DwarfVarBits.quest },
                 complete = FREED,
                 questPoints = 1,
-                rewards = listOf("1,000 Slayer XP"),
+                rewards = listOf("1,000 Slayer XP", "1,000 Cooking XP"),
                 scrollObj = { DwarfObjs.cool_cake },
                 listRow = "subquest_rfd_dwarf",
             )

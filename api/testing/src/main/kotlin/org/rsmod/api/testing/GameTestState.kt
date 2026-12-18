@@ -7,6 +7,8 @@ import kotlin.jvm.optionals.getOrNull
 import kotlin.reflect.KClass
 import kotlin.time.measureTime
 import org.junit.jupiter.api.extension.ExtensionContext
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.realm.Realm
 import org.rsmod.api.route.BoundValidator
 import org.rsmod.api.route.RayCastFactory
@@ -42,6 +44,16 @@ public class GameTestState {
     private lateinit var injected: GameTestInjected
     private lateinit var readOnly: AdvancedReadOnly
 
+    /**
+     * The booted server's op interceptors. Every GameTestScope world clears them (its own scripts
+     * register theirs), so the basic / advanced tests, which run on the booted server, put these
+     * back first: else their result would depend on which tests ran before them in the JVM.
+     */
+    private lateinit var bootedInterceptors: OpInterceptors.Snapshot
+
+    /** The booted server's incoming-hit modifiers, put back for the same reason. */
+    private lateinit var bootedHitModifiers: PlayerHitModifiers.Snapshot
+
     private val logger = InlineLogger()
 
     /**
@@ -71,6 +83,8 @@ public class GameTestState {
         scope: GameTestScope = GameTestScope.Builder(this, scripts.toSet()).build(),
         testBody: GameTestScope.() -> Unit,
     ) {
+        // Per test, not per scope: a scope shared by several tests must not carry ambient order.
+        scope.random.resetAmbient()
         try {
             testBody(scope)
         } finally {
@@ -144,6 +158,7 @@ public class GameTestState {
         val injector = GameTestScope.Builder(this, scripts.toSet()).buildInjector(childModule)
         val scope = injector.getInstance(GameTestScope::class.java)
         val injectedDependency = injector.getInstance(dependency.java)
+        scope.random.resetAmbient()
         try {
             testBody(scope, injectedDependency)
         } finally {
@@ -163,7 +178,11 @@ public class GameTestState {
     public fun runBasicGameTest(
         scope: BasicGameTestScope = BasicGameTestScope(eventBus),
         testBody: BasicGameTestScope.() -> Unit,
-    ): Unit = testBody(scope)
+    ) {
+        OpInterceptors.restore(bootedInterceptors)
+        PlayerHitModifiers.restore(bootedHitModifiers)
+        testBody(scope)
+    }
 
     /**
      * Executes a game test with higher-level privileged access.
@@ -187,7 +206,11 @@ public class GameTestState {
         standardScope: BasicGameTestScope = BasicGameTestScope(eventBus),
         advancedScope: AdvancedGameTestScope = AdvancedGameTestScope(readOnly),
         testBody: BasicGameTestScope.(AdvancedGameTestScope) -> Unit,
-    ): Unit = testBody(standardScope, advancedScope)
+    ) {
+        OpInterceptors.restore(bootedInterceptors)
+        PlayerHitModifiers.restore(bootedHitModifiers)
+        testBody(standardScope, advancedScope)
+    }
 
     internal fun initialize() {
         logger.info { "Setting up game-test state..." }
@@ -196,6 +219,8 @@ public class GameTestState {
             val injector = initializeGameInjector(server)
             injected = injector.getInstance(GameTestInjected::class.java)
             readOnly = injector.getInstance(AdvancedReadOnly::class.java)
+            bootedInterceptors = OpInterceptors.snapshot()
+            bootedHitModifiers = PlayerHitModifiers.snapshot()
 
             val realm = injector.getInstance(Realm::class.java)
             realm.updateConfig(TestRealmConfig.create())

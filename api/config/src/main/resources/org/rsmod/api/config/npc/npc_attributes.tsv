@@ -1,0 +1,1330 @@
+# Per-form npc attributes from the OSRS Wiki (Infobox Monster `attribute`, Bucket API infobox_monster,
+# fetched 2026-12-09 by the checker: quest-audit/npc-attributes-perform.tsv), keyed by internal name.
+# Read by NpcAttributeTable: demon, undead, leafy, rat, shade, xerician, dragon, kalphite (OR the cache
+# params). Stored, no reader yet: spectral, fiery, vampyre1/2/3, penance, flying, golem.
+internal	attributes	source
+abyssalsire_lung	demon	Wiki:Respiratory system
+abyssalsire_sire_apocalypse	demon	Wiki:Abyssal Sire
+abyssalsire_sire_panicking	demon	Wiki:Abyssal Sire
+abyssalsire_sire_puppet	demon	Wiki:Abyssal Sire
+abyssalsire_sire_stasis_awake	demon	Wiki:Abyssal Sire
+abyssalsire_sire_stasis_sleeping	demon	Wiki:Abyssal Sire
+abyssalsire_sire_stasis_stunned	demon	Wiki:Abyssal Sire
+abyssalsire_sire_wandering	demon	Wiki:Abyssal Sire
+abyssalsire_tentacle_active	demon	Wiki:Tentacle (Abyssal Sire)
+adamant_dragon	dragon,fiery	Wiki:Adamant dragon
+agrith_naar	demon	Wiki:Agrith Naar
+ahoy_tortured_soul	spectral,undead	Wiki:Tortured soul
+ahoy_undead_chicken	undead	Wiki:Undead chicken
+ahoy_undead_cow	undead	Wiki:Undead cow
+akd_judge_of_yama_combat	demon	Wiki:Judge of Yama (A Kingdom Divided)
+akd_judge_of_yama_cutscene	demon	Wiki:Judge of Yama (A Kingdom Divided)
+amoxliatl	spectral	Wiki:Amoxliatl
+amoxliatl_quest	spectral	Wiki:Amoxliatl
+ancient_wyvern	dragon	Wiki:Ancient Wyvern
+arceuus_reanimated_abyssal	demon	Wiki:Reanimated abyssal
+arceuus_reanimated_aviansie	flying	Wiki:Reanimated aviansie
+arceuus_reanimated_bloodveld	demon	Wiki:Reanimated bloodveld
+arceuus_reanimated_demon	demon	Wiki:Reanimated demon
+arceuus_reanimated_dragon	dragon	Wiki:Reanimated dragon
+arceuus_reanimated_hellhound	demon	Wiki:Reanimated hellhound
+arceuus_reanimated_imp	demon	Wiki:Reanimated imp
+arceuus_reanimated_kalphite	kalphite	Wiki:Reanimated kalphite
+arcquest_ghost1	undead	Wiki:Tormented Soul
+arcquest_ghost2	undead	Wiki:Tormented Soul
+arcquest_soul	undead	Wiki:Trapped Soul
+arena_bouncer	demon	Wiki:Bouncer
+baby_black_dragon_nohunt	dragon	Wiki:Baby black dragon
+baby_black_dragon_strongholdcave	dragon	Wiki:Baby black dragon
+baby_blue_dragon_tapoyauik_1	dragon	Wiki:Baby blue dragon
+baby_blue_dragon_tapoyauik_2	dragon	Wiki:Baby blue dragon
+babybluedragon	dragon	Wiki:Baby blue dragon
+babybluedragon2	dragon	Wiki:Baby blue dragon
+babybluedragon3	dragon	Wiki:Baby blue dragon
+babygreendragon1	dragon	Wiki:Baby green dragon
+babygreendragon2	dragon	Wiki:Baby green dragon
+babygreendragon3	dragon	Wiki:Baby green dragon
+babyreddragon	dragon	Wiki:Baby red dragon
+babyreddragon2	dragon	Wiki:Baby red dragon
+babyreddragon3	dragon	Wiki:Baby red dragon
+barbassault_pen_fighter_lv1	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv2	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv3	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv4	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv5	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv6	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv7	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv8	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_lv9	penance	Wiki:Penance Fighter
+barbassault_pen_fighter_tutor	penance	Wiki:Penance Fighter
+barbassault_pen_ranger_lv1	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv2	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv3	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv4	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv5	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv6	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv7	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv8	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_lv9	penance	Wiki:Penance Ranger
+barbassault_pen_ranger_tutor	penance	Wiki:Penance Ranger
+barrows_ahrim	spectral	Wiki:Ahrim the Blighted
+barrows_dharok	spectral	Wiki:Dharok the Wretched
+barrows_giantrat	rat	Wiki:Giant crypt rat
+barrows_giantrat2	rat	Wiki:Giant crypt rat
+barrows_giantrat3	rat	Wiki:Giant crypt rat
+barrows_guthan	spectral	Wiki:Guthan the Infested
+barrows_karil	spectral	Wiki:Karil the Tainted
+barrows_rat	rat	Wiki:Crypt rat
+barrows_skeleton_armed	undead	Wiki:Skeleton (Barrows)
+barrows_skeleton_armed2	undead	Wiki:Skeleton (Barrows)
+barrows_skeleton_unarmed	undead	Wiki:Skeleton (Barrows)
+barrows_skeleton_unarmed2	undead	Wiki:Skeleton (Barrows)
+barrows_torag	spectral	Wiki:Torag the Corrupted
+barrows_verac	spectral	Wiki:Verac the Defiled
+bcs_champion_combat	kalphite	Wiki:Champion of Scabaras
+bcs_champion_cutscene	kalphite	Wiki:Champion of Scabaras
+bcs_scarab_mage	kalphite	Wiki:Scarab Mage
+black_demon	demon	Wiki:Black demon
+black_demon2	demon	Wiki:Black demon
+black_demon3	demon	Wiki:Black demon
+black_demon4	demon	Wiki:Black demon
+black_demon5	demon	Wiki:Black demon
+black_demon_strongholdcave_1	demon	Wiki:Black demon
+black_demon_strongholdcave_2	demon	Wiki:Black demon
+black_demon_strongholdcave_3	demon	Wiki:Black demon
+black_demon_strongholdcave_4	demon	Wiki:Black demon
+black_demon_strongholdcave_5	demon	Wiki:Black demon
+black_dragon	dragon,fiery	Wiki:Black dragon
+black_dragon2	dragon,fiery	Wiki:Black dragon
+black_dragon3	dragon,fiery	Wiki:Black dragon
+black_dragon4	dragon,fiery	Wiki:Black dragon
+black_dragon5	dragon,fiery	Wiki:Black dragon
+black_dragon_strongholdcave_1	dragon,fiery	Wiki:Black dragon
+black_dragon_strongholdcave_2	dragon,fiery	Wiki:Black dragon
+black_dragon_strongholdcave_3	dragon,fiery	Wiki:Black dragon
+blessed_giantrat	rat	Wiki:Blessed giant rat
+blessed_giantrat2	rat	Wiki:Blessed giant rat
+blooddiamond_vampirewarrior	vampyre1	Wiki:Dessous
+blooddiamond_vampirewarrior_unkillable	vampyre1	Wiki:Dessous
+blue_dragon	dragon,fiery	Wiki:Blue dragon
+blue_dragon2	dragon,fiery	Wiki:Blue dragon
+blue_dragon3	dragon,fiery	Wiki:Blue dragon
+blue_dragon4	dragon,fiery	Wiki:Blue dragon
+blue_dragon5	dragon,fiery	Wiki:Blue dragon
+blue_dragon_strongholdcave_1	dragon,fiery	Wiki:Blue dragon
+blue_dragon_strongholdcave_2	dragon,fiery	Wiki:Blue dragon
+blue_dragon_strongholdcave_3	dragon,fiery	Wiki:Blue dragon
+blue_dragon_strongholdcave_4	dragon,fiery	Wiki:Blue dragon
+blue_dragon_strongholdcave_5	dragon,fiery	Wiki:Blue dragon
+blue_dragon_tapoyauik_1	dragon,fiery	Wiki:Blue dragon
+blue_dragon_tapoyauik_2	dragon,fiery	Wiki:Blue dragon
+brain_sawbones_1	undead	Wiki:Sorebones
+brain_sawbones_2	undead	Wiki:Sorebones
+brain_zombie_pirate_1	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_10	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_11	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_12	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_13	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_14	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_15	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_16	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_17	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_18	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_19	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_2	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_20	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_21	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_22	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_23	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_24	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_25	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_26	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_3	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_4	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_5	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_6	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_7	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_8	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_9	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_1	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_17	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_18	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_19	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_2	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_20	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_21	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_23	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_24	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_25	undead	Wiki:Zombie pirate (Harmony Island)
+brain_zombie_pirate_underwater_5	undead	Wiki:Zombie pirate (Harmony Island)
+bronze_dragon	dragon,fiery	Wiki:Bronze dragon
+bronze_dragon_strongholdcave	dragon,fiery	Wiki:Bronze dragon
+brut_angry_spirit1	spectral	Wiki:Angry barbarian spirit
+brut_angry_spirit2	spectral	Wiki:Enraged barbarian spirit
+brut_angry_spirit3	spectral	Wiki:Berserk barbarian spirit
+brut_angry_spirit_bad	spectral	Wiki:Ferocious barbarian spirit
+brut_green_dragon	dragon,fiery	Wiki:Brutal green dragon
+brut_mithril_dragon	dragon,fiery	Wiki:Mithril dragon
+brut_skeleton1	undead	Wiki:Skeleton hero
+brut_skeleton2	undead	Wiki:Skeleton brute
+brut_skeleton3	undead	Wiki:Skeleton warlord
+brut_skeleton5	undead	Wiki:Skeleton heavy
+brut_skeleton6	undead	Wiki:Skeleton thug
+brut_waterfiend	demon	Wiki:Waterfiend
+brutal_blue_dragon_tapoyauik	dragon,fiery	Wiki:Brutal blue dragon
+burgh_ivan_temple_vampire_juve_1	vampyre2	Wiki:Vampyre Juvinate
+burgh_ivan_temple_vampire_juve_2	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juve_1	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juve_1_attackable	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juve_2	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juve_2_attackable	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juve_3	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juve_4	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juve_angry	vampyre1	Wiki:Feral Vampyre
+burgh_vampire_juve_held	vampyre2	Wiki:Vampyre Juvinate
+burgh_vampire_juvenile_1	vampyre1	Wiki:Vampyre Juvenile
+burgh_vampire_juvenile_2	vampyre1	Wiki:Vampyre Juvenile
+burgh_vampire_juvenile_3	vampyre1	Wiki:Vampyre Juvenile
+burgh_vampire_juvenile_held	vampyre1	Wiki:Vampyre Juvenile
+camdozaal_golem_body	golem	Wiki:Body Golem
+camdozaal_golem_chaos	golem	Wiki:Chaos Golem
+camdozaal_golem_flawed	golem	Wiki:Flawed Golem
+camdozaal_golem_mind	golem	Wiki:Mind Golem
+castle_drakan_venator	vampyre3	Wiki:Venator (The Blood Moon Rises)
+castle_drakan_venator_2	vampyre3	Wiki:Venator (The Blood Moon Rises)
+castle_drakan_venator_3	vampyre3	Wiki:Venator (The Blood Moon Rises)
+castle_drakan_venator_4	vampyre3	Wiki:Venator (The Blood Moon Rises)
+castle_drakan_venator_5	vampyre3	Wiki:Venator (The Blood Moon Rises)
+cata_boss	demon	Wiki:Skotizo
+cata_boss_altar_open_e	demon	Wiki:Awakened Altar
+cata_boss_altar_open_n	demon	Wiki:Awakened Altar
+cata_boss_altar_open_s	demon	Wiki:Awakened Altar
+cata_boss_altar_open_w	demon	Wiki:Awakened Altar
+cata_boss_ankou	spectral,undead	Wiki:Dark Ankou
+cata_boss_minion	demon	Wiki:Reanimated demon spawn
+cerberus_attacking	demon	Wiki:Cerberus
+cerberus_resetting	demon	Wiki:Cerberus
+cerberus_sitting	demon	Wiki:Cerberus
+champions_lesserdemon	demon	Wiki:Lesser Demon Champion
+champions_skeleton	undead	Wiki:Skeleton Champion
+chickenquest_baby_black_dragon	dragon	Wiki:Baby black dragon
+chronozon	demon	Wiki:Chronozon
+clancup_godwars_zamorak_avatar	demon	Wiki:K'ril Tsutsaroth (PvM Arena)
+clancup_kalphite_flyingqueen	kalphite	Wiki:Kalphite Queen (PvM Arena)
+clancup_kalphite_queen	kalphite	Wiki:Kalphite Queen (PvM Arena)
+clancup_king_dragon	dragon,fiery	Wiki:King Black Dragon (PvM Arena)
+clocktower_rat	rat	Wiki:Dungeon rat
+clocktower_rat2	rat	Wiki:Dungeon rat
+clocktower_rat3	rat	Wiki:Dungeon rat
+coa_armoured_zombie_arrav_1	undead	Wiki:Armoured zombie (The Curse of Arrav)
+coa_armoured_zombie_arrav_2	undead	Wiki:Armoured zombie (The Curse of Arrav)
+coa_armoured_zombie_melee_1	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_melee_2	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_melee_3	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_melee_4	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_melee_5	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_ranged_1	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_ranged_2	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_ranged_3	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_ranged_4	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_armoured_zombie_ranged_5	undead	Wiki:Armoured zombie (Zemouregal's Fort)
+coa_arrav_combat	undead	Wiki:Arrav
+coa_mastaba_golem	golem	Wiki:Golem guard
+coa_scarab	kalphite	Wiki:Small scarab
+contact_dummy_boss	kalphite	Wiki:Giant Scarab
+contact_insectoid_mage	kalphite	Wiki:Scarab Mage
+contact_insectoid_mage_b	kalphite	Wiki:Scarab Mage
+contact_locust_bow	kalphite	Wiki:Locust rider
+contact_locust_bow_b	kalphite	Wiki:Locust rider
+contact_locust_lance	kalphite	Wiki:Locust rider
+contact_locust_lance_b	kalphite	Wiki:Locust rider
+contact_scarab_boss	kalphite	Wiki:Giant Scarab
+count_draynor	vampyre1	Wiki:Count Draynor
+count_draynor_coffin	vampyre1	Wiki:Count Draynor
+crypt_of_tonali_skeleton_1	undead	Wiki:Skeleton
+crypt_of_tonali_skeleton_2	undead	Wiki:Skeleton
+crypt_of_tonali_skeleton_3	undead	Wiki:Skeleton
+darkm_juvenile_01	vampyre1	Wiki:Vampyre Juvenile
+darkm_juvenile_01_held	vampyre1	Wiki:Vampyre Juvenile
+darkm_juvenile_02	vampyre1	Wiki:Vampyre Juvenile
+darkm_juvenile_02_held	vampyre1	Wiki:Vampyre Juvenile
+darkm_juvinate_01	vampyre2	Wiki:Vampyre Juvinate
+darkm_juvinate_01_held	vampyre2	Wiki:Vampyre Juvinate
+darkm_juvinate_02	vampyre2	Wiki:Vampyre Juvinate
+darkm_juvinate_02_held	vampyre2	Wiki:Vampyre Juvinate
+darkm_vyrewatch_female_1	vampyre3	Wiki:Vyrewatch
+darkm_vyrewatch_female_2	vampyre3	Wiki:Vyrewatch
+darkm_vyrewatch_female_3	vampyre3	Wiki:Vyrewatch
+darkm_vyrewatch_female_4	vampyre3	Wiki:Vyrewatch
+darkm_vyrewatch_male_1	vampyre3	Wiki:Vyrewatch
+darkm_vyrewatch_male_2	vampyre3	Wiki:Vyrewatch
+darkm_vyrewatch_male_3	vampyre3	Wiki:Vyrewatch
+darkm_vyrewatch_male_4	vampyre3	Wiki:Vyrewatch
+deadman_breach_barrows_dharok	spectral	Wiki:Dharok the Wretched (Deadman)
+deadman_breach_cerberus	demon	Wiki:Cerberus (Deadman)
+deadman_breach_king_black_dragon	dragon	Wiki:King Black Dragon (Deadman)
+deadman_breach_ma2_zamorak	demon	Wiki:Porazdir (Deadman)
+deadman_breach_scurrius	rat	Wiki:Scurrius (Deadman)
+deadman_breach_shade_minion	spectral	Wiki:Zemouregal Summon
+deadman_breach_superior_abyssal_demon	demon	Wiki:Greater abyssal demon (Deadman)
+deadman_breach_superior_pyrefiend	demon	Wiki:Flaming pyrelord (Deadman)
+deadman_breach_yama	demon	Wiki:Yama (Deadman)
+deal_evil_spirit	spectral	Wiki:Evil spirit
+deal_pirate_a	undead	Wiki:Zombie swab
+deal_pirate_b	undead	Wiki:Zombie swab
+deal_pirate_c	undead	Wiki:Zombie swab
+deal_pirate_d	undead	Wiki:Zombie swab
+deal_pirate_e	undead	Wiki:Zombie swab
+deal_pirate_f	undead	Wiki:Zombie swab
+deal_zombie_pirates_1	undead	Wiki:Zombie pirate (Braindeath Island)
+deal_zombie_pirates_2	undead	Wiki:Zombie pirate (Braindeath Island)
+deal_zombie_pirates_3	undead	Wiki:Zombie pirate (Braindeath Island)
+deal_zombie_pirates_4	undead	Wiki:Zombie pirate (Braindeath Island)
+deal_zombie_pirates_5	undead	Wiki:Zombie pirate (Braindeath Island)
+deal_zombie_pirates_6	undead	Wiki:Zombie pirate (Braindeath Island)
+deathwing	spectral	Wiki:Death wing
+dom_boss	demon	Wiki:Doom of Mokhaiotl
+dom_boss_burrowed	demon	Wiki:Doom of Mokhaiotl
+dom_boss_shielded	demon	Wiki:Doom of Mokhaiotl
+doomion_vis	demon	Wiki:Doomion
+dov_armoured_zombie_melee_1	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_melee_2	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_melee_3	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_melee_4	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_melee_5	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_ranged_1	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_ranged_2	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_ranged_3	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_ranged_4	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_ranged_5	undead	Wiki:Armoured zombie (Zemouregal's Base)
+dov_armoured_zombie_varrock_melee_1	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_melee_1_huntplayer	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_melee_2	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_melee_3	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_melee_3_huntplayer	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_melee_4	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_melee_4_huntplayer	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_melee_5	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_ranged_1	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_ranged_2	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_ranged_2_huntplayer	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_ranged_4	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_ranged_4_huntplayer	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_ranged_5	undead	Wiki:Armoured zombie (Defender of Varrock)
+dov_armoured_zombie_varrock_ranged_5_huntplayer	undead	Wiki:Armoured zombie (Defender of Varrock)
+dragonslayer_demon	demon	Wiki:Lesser demon (Melzar's Maze)
+dragonslayer_ghost_1_key	spectral,undead	Wiki:Ghost (Melzar's Maze)
+dragonslayer_ghost_2	spectral,undead	Wiki:Ghost (Melzar's Maze)
+dragonslayer_ghost_3	spectral,undead	Wiki:Ghost (Melzar's Maze)
+dragonslayer_ghost_4	spectral,undead	Wiki:Ghost (Melzar's Maze)
+dragonslayer_ghost_5	spectral,undead	Wiki:Ghost (Melzar's Maze)
+dragonslayer_giantrat_1_key	rat,undead	Wiki:Zombie rat
+dragonslayer_giantrat_2	rat,undead	Wiki:Zombie rat
+dragonslayer_giantrat_3	rat,undead	Wiki:Zombie rat
+dragonslayer_skeleton_1_key	undead	Wiki:Skeleton (Melzar's Maze)
+dragonslayer_skeleton_2	undead	Wiki:Skeleton (Melzar's Maze)
+dragonslayer_skeleton_3	undead	Wiki:Skeleton (Melzar's Maze)
+dragonslayer_zombie_1_key	undead	Wiki:Zombie (Melzar's Maze)
+dragonslayer_zombie_2	undead	Wiki:Zombie (Melzar's Maze)
+drake	dragon	Wiki:Drake
+drake_death	dragon	Wiki:Drake
+draynor_skeleton	undead	Wiki:Skeleton (Draynor Manor)
+ds2_adamant_dragon	dragon,fiery	Wiki:Adamant dragon
+ds2_black_dragon	dragon,fiery	Wiki:Black dragon
+ds2_black_dragon_cutscene	dragon,fiery	Wiki:Black dragon
+ds2_brut_black_dragon	dragon,fiery	Wiki:Brutal black dragon
+ds2_brut_black_dragon_cutscene	dragon,fiery	Wiki:Brutal black dragon
+ds2_brut_red_dragon	dragon,fiery	Wiki:Brutal red dragon
+ds2_golem_magic	golem	Wiki:Stone Guardian
+ds2_golem_melee	golem	Wiki:Stone Guardian
+ds2_golem_ranged	golem	Wiki:Stone Guardian
+ds2_green_dragon	dragon,fiery	Wiki:Green dragon
+ds2_green_dragon_cutscene_flying	dragon,fiery	Wiki:Green dragon
+ds2_green_dragon_flying	dragon,fiery	Wiki:Green dragon
+ds2_iron_dragon	dragon,fiery	Wiki:Iron dragon
+ds2_mithril_dragon	dragon,fiery	Wiki:Mithril dragon
+ds2_mithril_dragon_cutscene	dragon,fiery	Wiki:Mithril dragon
+ds2_red_dragon	dragon,fiery	Wiki:Red dragon
+ds2_red_dragon_cutscene_flying	dragon,fiery	Wiki:Red dragon
+ds2_red_dragon_flying	dragon,fiery	Wiki:Red dragon
+ds2_rune_dragon	dragon,fiery	Wiki:Rune dragon
+ds2_skeleton_magic	undead	Wiki:Skeleton (Shayzien Crypts)
+ds2_skeleton_melee	undead	Wiki:Skeleton (Shayzien Crypts)
+ds2_skeleton_ranged	undead	Wiki:Skeleton (Shayzien Crypts)
+ds2_zombie_magic	undead	Wiki:Zombie (Shayzien Crypts)
+ds2_zombie_melee	undead	Wiki:Zombie (Shayzien Crypts)
+ds2_zombie_ranged	undead	Wiki:Zombie (Shayzien Crypts)
+dt2_ancient_guardian	golem	Wiki:Ancient Guardian (Desert Treasure II)
+dt2_ancient_guardian_shield	golem	Wiki:Ancient Guardian (Desert Treasure II)
+dt2_assassin_wight_combat	spectral	Wiki:The Forsaken Assassin
+dt2_kasonde_wight_combat	spectral	Wiki:Kasonde the Craven
+dt2_kasonde_wight_combat_opbreak	spectral	Wiki:Kasonde the Craven
+dt2_ketla_wight_combat	spectral	Wiki:Ketla the Unworthy
+dt2_ketla_wight_combat_clone	spectral	Wiki:Ketla the Unworthy
+dt2_persten_wight_combat	spectral	Wiki:Persten the Deceitful
+dt2_scar_black_demon_1	demon	Wiki:Black demon (The Scar)
+dt2_scar_black_demon_2	demon	Wiki:Scarred black demon
+dt2_scar_greater_demon_1	demon	Wiki:Greater demon (The Scar)
+dt2_scar_greater_demon_2	demon	Wiki:Scarred greater demon
+dt2_scar_lesser_demon_1	demon	Wiki:Lesser demon (The Scar)
+dt2_scar_lesser_demon_2	demon	Wiki:Scarred lesser demon
+dt2_scar_maze_2_pillar_attacker	demon	Wiki:Scarred greater demon
+dt2_scar_maze_2_pillar_attacker_dog	demon	Wiki:Scarred hellhound
+dt2_scar_maze_3_link_attacker	demon	Wiki:Scarred lesser demon
+dt2_scar_maze_3_link_attacker_dog	demon	Wiki:Scarred hellhound
+dt2_scar_maze_3_link_chanter	demon	Wiki:Lesser demon (The Scar)
+dt2_scar_maze_3_link_npc	demon	Wiki:Scarred imp
+dt2_scar_maze_mage_demon	demon	Wiki:Scarred lesser demon
+dt2_scar_maze_mage_demon_normal	demon	Wiki:Lesser demon (The Scar)
+dt2_scar_maze_melee_demon	demon	Wiki:Scarred lesser demon
+dt2_scar_maze_melee_demon_normal	demon	Wiki:Lesser demon (The Scar)
+dt2_scar_maze_ranged_demon	demon	Wiki:Scarred lesser demon
+dt2_scar_maze_ranged_demon_normal	demon	Wiki:Lesser demon (The Scar)
+duke_sucellus_asleep	demon	Wiki:Duke Sucellus
+duke_sucellus_asleep_quest	demon	Wiki:Duke Sucellus
+duke_sucellus_awake	demon	Wiki:Duke Sucellus
+duke_sucellus_awake_quest	demon	Wiki:Duke Sucellus
+duke_sucellus_dead	demon	Wiki:Duke Sucellus
+duke_sucellus_dead_quest	demon	Wiki:Duke Sucellus
+duke_sucellus_inactive	demon	Wiki:Duke Sucellus
+duke_sucellus_inactive_quest	demon	Wiki:Duke Sucellus
+dungeon_rat	rat	Wiki:Dungeon rat
+dungeon_rat2	rat	Wiki:Dungeon rat
+dungeon_rat3	rat	Wiki:Dungeon rat
+earth_nagua	spectral	Wiki:Earthen Nagua
+earth_nagua_reinforced	spectral	Wiki:Earthen Nagua
+elemental_fire	fiery	Wiki:Fire elemental
+elid_golem_black	golem	Wiki:Black golem
+elid_golem_grey	golem	Wiki:Grey golem
+elid_golem_white	golem	Wiki:White golem
+elite_npc_1	flying	Wiki:Armadylean guard
+fairy2_golemguardian_1	golem	Wiki:Rock Golem (monster)
+fairy2_golemguardian_2	golem	Wiki:Rock Golem (monster)
+fairy2_golemguardian_3	golem	Wiki:Rock Golem (monster)
+fairy2_golemguardian_4	golem	Wiki:Rock Golem (monster)
+fairy2_golemguardian_5	golem	Wiki:Rock Golem (monster)
+fairy2_golemguardian_6	golem	Wiki:Rock Golem (monster)
+firegiant	fiery	Wiki:Fire giant
+firegiant2	fiery	Wiki:Fire giant
+firegiant3	fiery	Wiki:Fire giant
+firegiant_big	fiery	Wiki:Fire giant
+firegiant_big2	fiery	Wiki:Fire giant
+firegiant_big3	fiery	Wiki:Fire giant
+firegiant_strongholdcave_1	fiery	Wiki:Fire giant
+firegiant_strongholdcave_2	fiery	Wiki:Fire giant
+firegiant_strongholdcave_3	fiery	Wiki:Fire giant
+firegiant_strongholdcave_4	fiery	Wiki:Fire giant
+frost_dragon	dragon,fiery	Wiki:Frost dragon
+frost_nagua	spectral	Wiki:Frost Nagua
+frost_nagua_cutscene	spectral	Wiki:Frost Nagua
+ga_beast	undead	Wiki:Headless Beast
+galvek_cutscene	dragon,fiery	Wiki:Galvek
+galvek_earth	dragon,fiery	Wiki:Galvek
+galvek_earth_cutscene	dragon,fiery	Wiki:Galvek
+galvek_earth_dead	dragon,fiery	Wiki:Galvek
+galvek_fire	dragon,fiery	Wiki:Galvek
+galvek_water	dragon,fiery	Wiki:Galvek
+galvek_waves	dragon,fiery	Wiki:Galvek
+galvek_wind	dragon,fiery	Wiki:Galvek
+gargboss_dawn_death	flying,golem	Wiki:Dawn
+gargboss_dawn_phase1	flying,golem	Wiki:Dawn
+gargboss_dawn_phase1_transition	flying,golem	Wiki:Dawn
+gargboss_dawn_phase3	flying,golem	Wiki:Dawn
+gargboss_dusk_death	golem	Wiki:Dusk
+gargboss_dusk_phase1_defensive	golem	Wiki:Dusk
+gargboss_dusk_phase1_flytransition	golem	Wiki:Dusk
+gargboss_dusk_phase1_transition	golem	Wiki:Dusk
+gargboss_dusk_phase2_attacking	golem	Wiki:Dusk
+gargboss_dusk_phase3_defensive	golem	Wiki:Dusk
+gargboss_dusk_phase3_transition	golem	Wiki:Dusk
+gargboss_dusk_phase4	golem	Wiki:Dusk
+gargboss_dusk_phase4_spawn	golem	Wiki:Dusk
+ghast_vis	spectral	Wiki:Ghast
+ghost	spectral,undead	Wiki:Ghost
+ghost2	spectral,undead	Wiki:Ghost
+ghost3	spectral,undead	Wiki:Ghost
+ghost3_unaggressive	spectral,undead	Wiki:Ghost
+ghost4	spectral,undead	Wiki:Ghost
+ghost5	spectral,undead	Wiki:Ghost
+ghost5_unaggressive	spectral,undead	Wiki:Ghost
+ghost6	spectral,undead	Wiki:Ghost
+ghost7	spectral,undead	Wiki:Ghost
+ghost7_unaggressive	spectral,undead	Wiki:Ghost
+ghost8	spectral,undead	Wiki:Ghost
+ghost8_unaggressive	spectral,undead	Wiki:Ghost
+ghost_unaggressive	spectral,undead	Wiki:Ghost
+giantrat	rat	Wiki:Giant rat
+giantrat1	rat	Wiki:Giant rat
+giantrat1_2	rat	Wiki:Giant rat
+giantrat1_3	rat	Wiki:Giant rat
+giantrat2	rat	Wiki:Giant rat
+giantrat3	rat	Wiki:Giant rat
+giantrat_grey	rat	Wiki:Giant rat
+giantrat_grey2	rat	Wiki:Giant rat
+giantrat_grey3	rat	Wiki:Giant rat
+giantskeleton	undead	Wiki:Skeleton
+giantskeleton2	undead	Wiki:Skeleton
+godwars_ancient_black_demon	demon	Wiki:Balfrug Kreeyath
+godwars_ancient_greater_demon	demon	Wiki:Tstanon Karlak
+godwars_ancient_hellhound	demon	Wiki:Hellhound
+godwars_ancient_imp	demon	Wiki:Imp
+godwars_ancient_lesser_demon	demon	Wiki:Zakl'n Gritch
+godwars_ancient_vampire	vampyre1	Wiki:Feral Vampyre
+godwars_armadyl_avatar	flying	Wiki:Kree'arra
+godwars_armadyl_bodyguard_geerin	flying	Wiki:Flockleader Geerin
+godwars_armadyl_bodyguard_kilisa	flying	Wiki:Flight Kilisa
+godwars_armadyl_bodyguard_skree	flying	Wiki:Wingman Skree
+godwars_armadyl_female_armor01_blue	flying	Wiki:Aviansie
+godwars_armadyl_female_armor01_green	flying	Wiki:Aviansie
+godwars_armadyl_female_armor01_red	flying	Wiki:Aviansie
+godwars_armadyl_female_armor02_blue	flying	Wiki:Aviansie
+godwars_armadyl_female_armor02_green	flying	Wiki:Aviansie
+godwars_armadyl_female_armor02_red	flying	Wiki:Aviansie
+godwars_armadyl_female_armor03_blue	flying	Wiki:Aviansie
+godwars_armadyl_male_armor01_blue	flying	Wiki:Aviansie
+godwars_armadyl_male_armor01_green	flying	Wiki:Aviansie
+godwars_armadyl_male_armor01_red	flying	Wiki:Aviansie
+godwars_armadyl_male_armor02_blue	flying	Wiki:Aviansie
+godwars_armadyl_male_armor02_green	flying	Wiki:Aviansie
+godwars_armadyl_male_armor02_red	flying	Wiki:Aviansie
+godwars_armadyl_male_armor03_green	flying	Wiki:Aviansie
+godwars_armadyl_male_armor03_red	flying	Wiki:Aviansie
+godwars_bloodveld	demon	Wiki:Bloodveld
+godwars_icefiend_1	demon	Wiki:Icefiend
+godwars_pyrefiend_1	demon,fiery	Wiki:Pyrefiend
+godwars_spiritual_armadyl_mage	spectral	Wiki:Spiritual mage
+godwars_spiritual_armadyl_ranger	spectral	Wiki:Spiritual ranger
+godwars_spiritual_armadyl_warrior	spectral	Wiki:Spiritual warrior
+godwars_spiritual_bandos_mage	spectral	Wiki:Spiritual mage
+godwars_spiritual_bandos_ranger	spectral	Wiki:Spiritual ranger
+godwars_spiritual_bandos_warrior	spectral	Wiki:Spiritual warrior
+godwars_spiritual_saradomin_mage	spectral	Wiki:Spiritual mage
+godwars_spiritual_saradomin_ranger	spectral	Wiki:Spiritual ranger
+godwars_spiritual_saradomin_warrior	spectral	Wiki:Spiritual warrior
+godwars_spiritual_zamorak_mage	spectral	Wiki:Spiritual mage
+godwars_spiritual_zamorak_ranger	spectral	Wiki:Spiritual ranger
+godwars_spiritual_zamorak_warrior	spectral	Wiki:Spiritual warrior
+godwars_zamorak_avatar	demon	Wiki:K'ril Tsutsaroth
+grandtree_blackdemon	demon	Wiki:Black demon (The Grand Tree)
+graveyard_fremennik_captains_minions_1	undead	Wiki:Skeleton Fremennik (The Graveyard)
+graveyard_fremennik_captains_minions_2	undead	Wiki:Skeleton Fremennik (The Graveyard)
+graveyard_fremennik_captains_minions_3	undead	Wiki:Skeleton Fremennik (The Graveyard)
+graveyard_fremennik_captains_minions_4	undead	Wiki:Skeleton Fremennik (The Graveyard)
+graveyard_fremennik_captains_minions_volf	undead	Wiki:Skeleton Fremennik (The Graveyard)
+greater_demon	demon	Wiki:Greater demon
+greater_demon2	demon	Wiki:Greater demon
+greater_demon3	demon	Wiki:Greater demon
+greater_demon4	demon	Wiki:Greater demon
+greater_demon5	demon	Wiki:Greater demon
+greater_demon_strongholdcave_1	demon	Wiki:Greater demon
+greater_demon_strongholdcave_2	demon	Wiki:Greater demon
+greater_demon_strongholdcave_3	demon	Wiki:Greater demon
+green_dragon	dragon,fiery	Wiki:Green dragon
+green_dragon2	dragon,fiery	Wiki:Green dragon
+green_dragon3	dragon,fiery	Wiki:Green dragon
+green_dragon4	dragon,fiery	Wiki:Green dragon
+green_dragon5	dragon,fiery	Wiki:Green dragon
+hauntedmine_boss_ghost	spectral,undead	Wiki:Treus Dayth
+hauntedmine_suprise_ghost	spectral,undead	Wiki:Haze
+hellhound	demon	Wiki:Hellhound
+hellhound_strongholdcave	demon	Wiki:Hellhound
+holthion_vis	demon	Wiki:Holthion
+hosdun_druid	undead	Wiki:Undead Druid
+house_ghost	spectral,undead	Wiki:Ghost
+house_ghost2	spectral,undead	Wiki:Ghost
+house_ghost3	spectral,undead	Wiki:Ghost
+house_ghost4	spectral,undead	Wiki:Ghost
+house_ghost5	spectral,undead	Wiki:Ghost
+huey_body_part	dragon	Wiki:The Hueycoatl
+huey_head	dragon	Wiki:The Hueycoatl
+huey_head_defeated	dragon	Wiki:The Hueycoatl
+huey_head_enraged	dragon	Wiki:The Hueycoatl
+huey_head_invulnerable	dragon	Wiki:The Hueycoatl
+huey_head_respawn_placeholder	dragon	Wiki:The Hueycoatl
+huey_tail	dragon	Wiki:The Hueycoatl
+huey_tail_broken	dragon	Wiki:The Hueycoatl
+hydra	dragon	Wiki:Hydra
+hydraboss	dragon	Wiki:Alchemical Hydra
+hydraboss_2	dragon	Wiki:Alchemical Hydra
+hydraboss_3	dragon	Wiki:Alchemical Hydra
+hydraboss_4	dragon	Wiki:Alchemical Hydra
+hydraboss_finaldeath	dragon	Wiki:Alchemical Hydra
+hydraboss_p1_transition	dragon	Wiki:Alchemical Hydra
+hydraboss_p2_transition	dragon	Wiki:Alchemical Hydra
+hydraboss_p3_transition	dragon	Wiki:Alchemical Hydra
+ics_scarab_swarm	kalphite	Wiki:Scarab Swarm
+imp	demon	Wiki:Imp
+iron_dragon	dragon,fiery	Wiki:Iron dragon
+iron_dragon_strongholdcave	dragon,fiery	Wiki:Iron dragon
+irvig_senay	spectral	Wiki:Irvig Senay
+kalphite_flyingqueen	kalphite	Wiki:Kalphite Queen
+kalphite_lord	kalphite	Wiki:Kalphite Guardian
+kalphite_lord_chamber	kalphite	Wiki:Kalphite Guardian
+kalphite_lord_strongholdcave	kalphite	Wiki:Kalphite Guardian
+kalphite_queen	kalphite	Wiki:Kalphite Queen
+kalphite_soldier	kalphite	Wiki:Kalphite Soldier
+kalphite_soldier_strongholdcave	kalphite	Wiki:Kalphite Soldier
+kalphite_worker	kalphite	Wiki:Kalphite Worker
+kalphite_worker_chamber	kalphite	Wiki:Kalphite Worker
+kalphite_worker_strongholdcave	kalphite	Wiki:Kalphite Worker
+king_dragon	dragon,fiery	Wiki:King Black Dragon
+kourend_abyssal	demon	Wiki:Abyssal demon
+kourend_ankou	spectral,undead	Wiki:Ankou
+kourend_banshee	spectral,undead	Wiki:Twisted Banshee
+kourend_black_demon_1	demon	Wiki:Black demon
+kourend_black_demon_2	demon	Wiki:Black demon
+kourend_black_dragon	dragon,fiery	Wiki:Brutal black dragon
+kourend_bloodveld	demon	Wiki:Mutated Bloodveld
+kourend_blue_dragon	dragon,fiery	Wiki:Brutal blue dragon
+kourend_bronze_dragon	dragon,fiery	Wiki:Bronze dragon
+kourend_firegiant1	fiery	Wiki:Fire giant
+kourend_firegiant2	fiery	Wiki:Fire giant
+kourend_ghost1	spectral,undead	Wiki:Ghost
+kourend_ghost2	spectral,undead	Wiki:Ghost
+kourend_greater_demon1	demon	Wiki:Greater demon
+kourend_greater_demon2	demon	Wiki:Greater demon
+kourend_greater_demon3	demon	Wiki:Greater demon
+kourend_hellhound	demon	Wiki:Hellhound
+kourend_iron_dragon	dragon,fiery	Wiki:Iron dragon
+kourend_lesser_demon1	demon	Wiki:Lesser demon
+kourend_lesser_demon2	demon	Wiki:Lesser demon
+kourend_nechryael	demon	Wiki:Greater Nechryael
+kourend_red_dragon	dragon,fiery	Wiki:Brutal red dragon
+kourend_shade	spectral,undead	Wiki:Shade
+kourend_skeleton	undead	Wiki:Skeleton (Catacombs of Kourend)
+kourend_spectre	spectral,undead	Wiki:Deviant spectre
+kourend_steel_dragon	dragon,fiery	Wiki:Steel dragon
+kourend_zombie1	undead	Wiki:Zombie (Kourend)
+kourend_zombie2	undead	Wiki:Zombie (Kourend)
+kourend_zombie3	undead	Wiki:Zombie (Kourend)
+kourend_zombie4	undead	Wiki:Zombie (Kourend)
+lava_dragon	dragon,fiery	Wiki:Lava dragon
+league_6_cerberus	demon	Wiki:Cerberus (Echo)
+league_6_kalphite_flyingqueen	kalphite	Wiki:Kalphite Queen (Echo)
+league_6_kalphite_queen	kalphite	Wiki:Kalphite Queen (Echo)
+league_superior_abberant_spectre	spectral,undead	Wiki:Bloodthirsty spectre
+league_superior_abyssal_demon	demon	Wiki:Bloodthirsty abyssal demon
+league_superior_banshee	spectral,undead	Wiki:Bloodthirsty banshee
+league_superior_bloodveld	demon	Wiki:Bloodthirsty Bloodveld
+league_superior_crawling_hand	undead	Wiki:Bloodthirsty hand
+league_superior_drake	dragon	Wiki:Bloodthirsty Drake
+league_superior_hydra	dragon	Wiki:Bloodthirsty Hydra
+league_superior_kourend_banshee	spectral,undead	Wiki:Bloodthirsty twisted banshee
+league_superior_kourend_bloodveld	demon	Wiki:Bloodthirsty mutated Bloodveld
+league_superior_kourend_spectre	spectral,undead	Wiki:Bloodthirsty Repugnant spectre
+league_superior_kurask	leafy	Wiki:Bloodthirsty kurask
+league_superior_nechryael	demon	Wiki:Bloodthirsty Nechryarch
+league_superior_pyrefiend	demon	Wiki:Bloodthirsty pyrelord
+league_superior_pyrelord	demon	Wiki:Bloodthirsty Infernal pyrelord
+league_superior_turoth	leafy	Wiki:Bloodthirsty Turoth
+league_superior_wyrm_dark	dragon	Wiki:Bloodthirsty Shadow Wyrm
+league_superior_wyrm_light	dragon	Wiki:Bloodthirsty Shadow Wyrm
+lesser_demon	demon	Wiki:Lesser demon
+lesser_demon2	demon	Wiki:Lesser demon
+lesser_demon3	demon	Wiki:Lesser demon
+lesser_demon4	demon	Wiki:Lesser demon
+lesser_demon5	demon	Wiki:Lesser demon
+lesser_demon_slayercave_1	demon	Wiki:Lesser demon
+lesser_demon_slayercave_2	demon	Wiki:Lesser demon
+lesser_demon_slayercave_3	demon	Wiki:Lesser demon
+lotr_giant_skeleton	undead	Wiki:Giant skeleton (Tarn's Lair)
+lotr_mage_skeleton	undead	Wiki:Skeleton (mage)
+lotr_skeleton_lvl_13	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_lvl_21	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_lvl_22	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_lvl_25	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_lvl_45	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_lvl_77	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_miner1	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_possesed_1	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_skeleton_possesed_2	undead	Wiki:Skeleton (Tarn's Lair)
+lotr_tran_razorlor_ghost	undead	Wiki:Tarn
+lotr_zombie1_lvl_18	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie1_lvl_24	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie1_lvl_25	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie1_lvl_30	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie1_lvl_44	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie1_lvl_53	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie2_lvl_18	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie2_lvl_24	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie2_lvl_25	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie2_lvl_30	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie2_lvl_44	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie2_lvl_53	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie3_lvl_18	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie3_lvl_24	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie3_lvl_25	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie3_lvl_30	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie3_lvl_44	undead	Wiki:Zombie (Tarn's Lair)
+lotr_zombie3_lvl_53	undead	Wiki:Zombie (Tarn's Lair)
+ma2_boss_zamorak	demon	Wiki:Porazdir
+ma2_boss_zamorak_spawning	demon	Wiki:Porazdir
+macro_shade	spectral,undead	Wiki:Shade
+macro_zombie	undead	Wiki:Zombie (Sepulchre of Death)
+mad_angel	golem	Wiki:Mad Angel
+mad_angel_anim	golem	Wiki:Mad Angel
+mad_angel_anim_quest	golem	Wiki:Mad Angel
+mad_angel_quest	golem	Wiki:Mad Angel
+mm2_demon_gorilla_1_magic	demon	Wiki:Demonic gorilla
+mm2_demon_gorilla_1_melee	demon	Wiki:Demonic gorilla
+mm2_demon_gorilla_1_ranged	demon	Wiki:Demonic gorilla
+mm2_demon_gorilla_2_magic	demon	Wiki:Demonic gorilla
+mm2_demon_gorilla_2_melee	demon	Wiki:Demonic gorilla
+mm2_demon_gorilla_2_ranged	demon	Wiki:Demonic gorilla
+mm2_demon_gorilla_noncombat	demon	Wiki:Demonic gorilla
+mm_demon	demon	Wiki:Jungle Demon
+mm_skeleton	undead	Wiki:Skeleton (Ape Atoll)
+mm_zombie_monkey_large	undead	Wiki:Monkey Zombie
+mm_zombie_monkey_large_guard	undead	Wiki:Monkey Zombie
+mm_zombie_monkey_small	undead	Wiki:Monkey Zombie
+muspah	spectral	Wiki:Phantom Muspah
+muspah_final	spectral	Wiki:Phantom Muspah
+muspah_melee	spectral	Wiki:Phantom Muspah
+muspah_soulsplit	spectral	Wiki:Phantom Muspah
+muspah_teleport	spectral	Wiki:Phantom Muspah
+myq3_angry_juvenile	vampyre1	Wiki:Feral Vampyre
+myq3_angry_juvinate	vampyre1	Wiki:Feral Vampyre
+myq3_vanstrom_klause_flying	vampyre3	Wiki:Vanstrom Klause
+myq3_vanstrom_klause_grounded_vampire_state	vampyre3	Wiki:Vanstrom Klause
+myq3_vanstrom_klause_landing	vampyre3	Wiki:Vanstrom Klause
+myq3_vanstrom_klause_takeoff	vampyre3	Wiki:Vanstrom Klause
+myq3_vanstrom_klause_vampyre_attack	vampyre3	Wiki:Vanstrom Klause
+myq3_vanstrom_klause_vampyre_cutscene	vampyre3	Wiki:Vanstrom Klause
+myq4_ranis_vampyre	vampyre3	Wiki:Ranis Drakan
+myq4_ranis_vampyre_combat	vampyre3	Wiki:Ranis Drakan
+myq4_ranis_vampyre_combat_enrage	vampyre3	Wiki:Ranis Drakan
+myq4_ranis_vampyre_flying	vampyre3	Wiki:Ranis Drakan
+myq4_ranis_vampyre_flying_combat	vampyre3	Wiki:Ranis Drakan
+myq4_ranis_vampyre_flying_transition	vampyre3	Wiki:Ranis Drakan
+myq4_ranis_vampyre_transition	vampyre3	Wiki:Ranis Drakan
+myq4_vanstrom_vampyre	vampyre3	Wiki:Vanstrom Klause
+myq4_vanstrom_vampyre_flying	vampyre3	Wiki:Vanstrom Klause
+myq4_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+myq4_vyrewatch_1_crowd	vampyre3	Wiki:Vyrewatch
+myq4_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+myq4_vyrewatch_2_crowd	vampyre3	Wiki:Vyrewatch
+myq4_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+myq4_vyrewatch_3_crowd	vampyre3	Wiki:Vyrewatch
+myq4_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+myq4_vyrewatch_4_crowd	vampyre3	Wiki:Vyrewatch
+myq5_damien_combat	vampyre3	Wiki:Damien Leucurte
+myq5_damien_cutscene	vampyre3	Wiki:Damien Leucurte
+myq5_damien_cutscene_strong	vampyre3	Wiki:Damien Leucurte
+myq5_damien_cutscene_weak	vampyre3	Wiki:Damien Leucurte
+myq5_kroy_combat	vampyre1	Wiki:Kroy
+myq5_trek_juvinate_1	vampyre2	Wiki:Vampyre Juvinate
+myq5_trek_juvinate_1_held	vampyre2	Wiki:Vampyre Juvinate
+myq5_trek_juvinate_2	vampyre2	Wiki:Vampyre Juvinate
+myq5_trek_juvinate_2_held	vampyre2	Wiki:Vampyre Juvinate
+myq5_vanstrom_combat	vampyre3	Wiki:Vanstrom Klause
+myq5_vanstrom_combat_enrage	vampyre3	Wiki:Vanstrom Klause
+myq5_vanstrom_combat_noop	vampyre3	Wiki:Vanstrom Klause
+myq5_vanstrom_vampyre_cutscene_vislevel	vampyre3	Wiki:Vanstrom Klause
+myq5_vanstrom_vampyre_enrage_cutscene_vislevel	vampyre3	Wiki:Vanstrom Klause
+myq6_lowerniel_final_combat	vampyre3	Wiki:Lowerniel Drakan
+myreque_pt3_takeoff_vyrewatch_female_1	vampyre3	Wiki:Vyrewatch
+myreque_pt3_takeoff_vyrewatch_female_2	vampyre3	Wiki:Vyrewatch
+myreque_pt3_takeoff_vyrewatch_female_3	vampyre3	Wiki:Vyrewatch
+myreque_pt3_takeoff_vyrewatch_female_4	vampyre3	Wiki:Vyrewatch
+myreque_pt3_takeoff_vyrewatch_male_1	vampyre3	Wiki:Vyrewatch
+myreque_pt3_takeoff_vyrewatch_male_2	vampyre3	Wiki:Vyrewatch
+myreque_pt3_takeoff_vyrewatch_male_3	vampyre3	Wiki:Vyrewatch
+myreque_pt3_takeoff_vyrewatch_male_4	vampyre3	Wiki:Vyrewatch
+nex_prison_blood_reaver	demon	Wiki:Blood Reaver
+nex_prison_blood_reaver_boss	demon	Wiki:Blood Reaver
+nex_prison_mage	spectral	Wiki:Spiritual mage
+nex_prison_ranger	spectral	Wiki:Spiritual ranger
+nex_prison_warrior	spectral	Wiki:Spiritual warrior
+nezikchened	demon	Wiki:Nezikchened
+ntk_scarab_swarm	kalphite	Wiki:Scarab Swarm
+nzone_agrith_naar_hard	demon	Wiki:Agrith Naar (Nightmare Zone)
+nzone_agrith_naar_normal	demon	Wiki:Agrith Naar (Nightmare Zone)
+nzone_arceuusquest_soul_hard	undead	Wiki:Trapped Soul (Nightmare Zone)
+nzone_arceuusquest_soul_normal	undead	Wiki:Trapped Soul (Nightmare Zone)
+nzone_arena_bouncer_hard	demon	Wiki:Bouncer (Nightmare Zone)
+nzone_arena_bouncer_normal	demon	Wiki:Bouncer (Nightmare Zone)
+nzone_blooddiamond_vampirewarrior_hard	vampyre1	Wiki:Dessous (Nightmare Zone)
+nzone_blooddiamond_vampirewarrior_normal	vampyre1	Wiki:Dessous (Nightmare Zone)
+nzone_chronozon_hard	demon	Wiki:Chronozon (Nightmare Zone)
+nzone_chronozon_normal	demon	Wiki:Chronozon (Nightmare Zone)
+nzone_contact_scarab_boss_hard	kalphite	Wiki:Giant Scarab (Nightmare Zone)
+nzone_contact_scarab_boss_normal	kalphite	Wiki:Giant Scarab (Nightmare Zone)
+nzone_count_draynor_hard	vampyre1	Wiki:Count Draynor (Nightmare Zone)
+nzone_count_draynor_normal	vampyre1	Wiki:Count Draynor (Nightmare Zone)
+nzone_ga_beast_hard	undead	Wiki:Headless Beast (Nightmare Zone)
+nzone_ga_beast_normal	undead	Wiki:Headless Beast (Nightmare Zone)
+nzone_grandtree_blackdemon_hard	demon	Wiki:Black demon (Nightmare Zone)
+nzone_grandtree_blackdemon_normal	demon	Wiki:Black demon (Nightmare Zone)
+nzone_hauntedmine_boss_ghost_hard	spectral	Wiki:Treus Dayth (Nightmare Zone)
+nzone_hauntedmine_boss_ghost_normal	spectral	Wiki:Treus Dayth (Nightmare Zone)
+nzone_mm_demon_hard	demon	Wiki:Jungle Demon (Nightmare Zone)
+nzone_mm_demon_normal	demon	Wiki:Jungle Demon (Nightmare Zone)
+nzone_nezikchened_hard	demon	Wiki:Nezikchened (Nightmare Zone)
+nzone_nezikchened_normal	demon	Wiki:Nezikchened (Nightmare Zone)
+nzone_skeleton_hellhound_hard	demon	Wiki:Skeleton Hellhound (Nightmare Zone)
+nzone_skeleton_hellhound_normal	demon	Wiki:Skeleton Hellhound (Nightmare Zone)
+nzone_tree_spirit_hard	spectral	Wiki:Tree spirit (Nightmare Zone)
+nzone_tree_spirit_normal	spectral	Wiki:Tree spirit (Nightmare Zone)
+nzone_zq_mainzombie3_hard	spectral	Wiki:Nazastarool (Nightmare Zone)
+nzone_zq_mainzombie3_normal	spectral	Wiki:Nazastarool (Nightmare Zone)
+olaf2_brine_rats	rat	Wiki:Brine rat
+olaf2_ulfric	undead	Wiki:Ulfric
+olaf2_undead_viking_lvl40	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl40_b	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl40_c	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl50	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl50_b	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl50_c	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl60	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl60_b	undead	Wiki:Skeleton fremennik
+olaf2_undead_viking_lvl60_c	undead	Wiki:Skeleton fremennik
+olm_hand_left	dragon,xerician	Wiki:Great Olm
+olm_hand_left_spawning	dragon,xerician	Wiki:Great Olm
+olm_hand_right	dragon,xerician	Wiki:Great Olm
+olm_hand_right_spawning	dragon,xerician	Wiki:Great Olm
+olm_head	dragon,xerician	Wiki:Great Olm
+olm_head_spawning	dragon,xerician	Wiki:Great Olm
+othainian_vis	demon	Wiki:Othainian
+otherworldly_being	spectral	Wiki:Otherworldly being
+pmoon_sulphur_nagua	spectral	Wiki:Sulphur Nagua
+poh_babyreddragon	dragon	Wiki:Baby red dragon (Construction)
+poh_rune_dragon	dragon	Wiki:Rune dragon (Construction)
+rag3_shade	spectral,undead	Wiki:Shade
+raids_dogodile	xerician	Wiki:Muttadile
+raids_dogodile_junior	xerician	Wiki:Muttadile
+raids_dogodile_submerged	xerician	Wiki:Muttadile
+raids_icedemon_combat	demon,xerician	Wiki:Ice demon
+raids_icedemon_noncombat	demon,xerician	Wiki:Ice demon
+raids_lizardshaman_a	xerician	Wiki:Lizardman shaman (Chambers of Xeric)
+raids_lizardshaman_b	xerician	Wiki:Lizardman shaman (Chambers of Xeric)
+raids_scavenger_beast_a	xerician	Wiki:Scavenger beast
+raids_scavenger_beast_b	xerician	Wiki:Scavenger beast
+raids_skeletonmystic_a	undead,xerician	Wiki:Skeletal Mystic
+raids_skeletonmystic_b	undead,xerician	Wiki:Skeletal Mystic
+raids_skeletonmystic_c	undead,xerician	Wiki:Skeletal Mystic
+raids_stoneguardians_left	xerician	Wiki:Guardian (Chambers of Xeric)
+raids_stoneguardians_left_dead	xerician	Wiki:Guardian (Chambers of Xeric)
+raids_stoneguardians_right	xerician	Wiki:Guardian (Chambers of Xeric)
+raids_stoneguardians_right_dead	xerician	Wiki:Guardian (Chambers of Xeric)
+raids_tekton_fighting_enraged	xerician	Wiki:Tekton
+raids_tekton_fighting_standard	xerician	Wiki:Tekton
+raids_tekton_hammering	xerician	Wiki:Tekton
+raids_tekton_waiting	xerician	Wiki:Tekton
+raids_tekton_walking_enraged	xerician	Wiki:Tekton
+raids_tekton_walking_standard	xerician	Wiki:Tekton
+raids_tightrope_mage	xerician	Wiki:Deathly mage
+raids_tightrope_ranger	xerician	Wiki:Deathly ranger
+raids_vanguard_magic	xerician	Wiki:Vanguard
+raids_vanguard_melee	xerician	Wiki:Vanguard
+raids_vanguard_ranged	xerician	Wiki:Vanguard
+raids_vanguard_walking	xerician	Wiki:Vanguard
+raids_vasanistirio_crystal	xerician	Wiki:Glowing crystal
+raids_vasanistirio_healing	xerician	Wiki:Vasa Nistirio
+raids_vasanistirio_walking	xerician	Wiki:Vasa Nistirio
+raids_vespula_enraged	flying,xerician	Wiki:Vespula
+raids_vespula_flying	flying,xerician	Wiki:Vespula
+raids_vespula_portal	xerician	Wiki:Abyssal portal
+raids_vespula_vespine_flying	flying,xerician	Wiki:Vespine soldier
+raids_vespula_vespine_walking	flying,xerician	Wiki:Vespine soldier
+raids_vespula_walking	flying,xerician	Wiki:Vespula
+ranalph_devere	spectral	Wiki:Ranalph Devere
+rat	rat	Wiki:Rat
+rat_boss_giant_rat	rat	Wiki:Giant rat (Scurrius)
+rat_boss_instance	rat	Wiki:Scurrius
+rat_boss_normal	rat	Wiki:Scurrius
+rat_indoors	rat	Wiki:Rat
+red_dragon	dragon,fiery	Wiki:Red dragon
+red_dragon2	dragon,fiery	Wiki:Red dragon
+red_dragon3	dragon,fiery	Wiki:Red dragon
+red_dragon4	dragon,fiery	Wiki:Red dragon
+red_dragon5	dragon,fiery	Wiki:Red dragon
+route_vanstrom_vampire	vampyre3	Wiki:Vanstrom Klause
+rt_fire_queen	fiery	Wiki:Branda the Fire Queen
+rune_dragon	dragon,fiery	Wiki:Rune dragon
+safalaan_wyrd	vampyre3	Wiki:Wyrd
+san_tojalon	spectral	Wiki:San Tojalon
+sang_myq3_female_flying_ns_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_flying_ns_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_flying_ns_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_flying_ns_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_flying_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_flying_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_flying_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_flying_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_juvenile	vampyre1	Wiki:Vampyre Juvenile
+sang_myq3_female_juvenile_held	vampyre1	Wiki:Vampyre Juvenile
+sang_myq3_female_juvinate	vampyre2	Wiki:Vampyre Juvinate
+sang_myq3_female_juvinate_held	vampyre2	Wiki:Vampyre Juvinate
+sang_myq3_female_walk_ns_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_walk_ns_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_walk_ns_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_walk_ns_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_walk_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_walk_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_walk_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_female_walk_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_ns_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_ns_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_ns_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_ns_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_flying_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_juvenile	vampyre1	Wiki:Vampyre Juvenile
+sang_myq3_male_juvenile_held	vampyre1	Wiki:Vampyre Juvenile
+sang_myq3_male_juvinate	vampyre2	Wiki:Vampyre Juvinate
+sang_myq3_male_juvinate_held	vampyre2	Wiki:Vampyre Juvinate
+sang_myq3_male_walk_ns_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_walk_ns_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_walk_ns_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_walk_ns_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_walk_vyrewatch_1	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_walk_vyrewatch_2	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_walk_vyrewatch_3	vampyre3	Wiki:Vyrewatch
+sang_myq3_male_walk_vyrewatch_4	vampyre3	Wiki:Vyrewatch
+scarab_swarm	kalphite	Wiki:Scarabs
+scrambled_dragon	dragon,fiery	Wiki:Red dragon (Scrambled!)
+shade_level1	shade,spectral,undead	Wiki:Loar Shade
+shade_level2	shade,spectral,undead	Wiki:Phrin Shade
+shade_level3	shade,spectral,undead	Wiki:Riyl Shade
+shade_level4	shade,spectral,undead	Wiki:Asyn Shade
+shade_level5	shade,spectral,undead	Wiki:Fiyr Shade
+shade_level6	shade,spectral,undead	Wiki:Urium Shade
+shadeshadow_level1	spectral,undead	Wiki:Loar Shade
+shadeshadow_level2	spectral,undead	Wiki:Phrin Shade
+shadeshadow_level3	spectral,undead	Wiki:Riyl Shade
+shadeshadow_level4	spectral,undead	Wiki:Asyn Shade
+shadeshadow_level5	spectral,undead	Wiki:Fiyr Shade
+shadeshadow_level6	spectral,undead	Wiki:Urium Shade
+skeletal_wyvern1	dragon	Wiki:Skeletal Wyvern
+skeletal_wyvern2	dragon	Wiki:Skeletal Wyvern
+skeletal_wyvern3	dragon	Wiki:Skeletal Wyvern
+skeletal_wyvern4	dragon	Wiki:Skeletal Wyvern
+skeleton_armed	undead	Wiki:Skeleton
+skeleton_armed2	undead	Wiki:Skeleton
+skeleton_armed2_shortrange	undead	Wiki:Skeleton (Forthos Ruin)
+skeleton_armed3	undead	Wiki:Skeleton
+skeleton_armed3_shortrange	undead	Wiki:Skeleton (Forthos Ruin)
+skeleton_armed4	undead	Wiki:Skeleton
+skeleton_armed4_shortrange	undead	Wiki:Skeleton (Forthos Ruin)
+skeleton_armed5	undead	Wiki:Skeleton
+skeleton_armed5_shortrange	undead	Wiki:Skeleton (Forthos Ruin)
+skeleton_armed_shortrange	undead	Wiki:Skeleton (Forthos Ruin)
+skeleton_hellhound	demon	Wiki:Skeleton Hellhound
+skeleton_unagressive	undead	Wiki:Skeleton
+skeleton_unagressive2	undead	Wiki:Skeleton
+skeleton_unagressive3	undead	Wiki:Skeleton
+skeleton_unarmed	undead	Wiki:Skeleton
+skeleton_unarmed2	undead	Wiki:Skeleton
+skeleton_unarmed3	undead	Wiki:Skeleton
+skeleton_unarmed4	undead	Wiki:Skeleton
+skeletonmage	undead	Wiki:Skeleton Mage
+skull_skeleton	undead	Wiki:Skeleton (The Restless Ghost)
+slayer_abberant_spectre_1	spectral,undead	Wiki:Aberrant spectre
+slayer_abberant_spectre_2	spectral,undead	Wiki:Aberrant spectre
+slayer_abberant_spectre_3	spectral,undead	Wiki:Aberrant spectre
+slayer_abberant_spectre_4	spectral,undead	Wiki:Aberrant spectre
+slayer_aberrantspectre_1_strongholdcave	spectral,undead	Wiki:Aberrant spectre
+slayer_aberrantspectre_2_strongholdcave	spectral,undead	Wiki:Aberrant spectre
+slayer_abyssal	demon	Wiki:Abyssal demon
+slayer_abyssal_strongholdcave	demon	Wiki:Abyssal demon
+slayer_banshee_1	spectral,undead	Wiki:Banshee
+slayer_bloodveld	demon	Wiki:Bloodveld
+slayer_bloodveld_baby	demon	Wiki:Bloodveld
+slayer_bloodveld_baby_strongholdcave	demon	Wiki:Bloodveld
+slayer_bloodveld_strongholdcave	demon	Wiki:Bloodveld
+slayer_cave_gargoyle	golem	Wiki:Gargoyle
+slayer_crawling_hand_1	undead	Wiki:Crawling Hand
+slayer_crawling_hand_2	undead	Wiki:Crawling Hand
+slayer_crawling_hand_3	undead	Wiki:Crawling Hand
+slayer_crawling_hand_4	undead	Wiki:Crawling Hand
+slayer_crawling_hand_5	undead	Wiki:Crawling Hand
+slayer_crawling_hand_big_1	undead	Wiki:Crawling Hand
+slayer_crawling_hand_big_2	undead	Wiki:Crawling Hand
+slayer_crawling_hand_big_3	undead	Wiki:Crawling Hand
+slayer_crawling_hand_big_4	undead	Wiki:Crawling Hand
+slayer_crawling_hand_big_5	undead	Wiki:Crawling Hand
+slayer_gargoyle_1	golem	Wiki:Gargoyle
+slayer_gargoyle_dead	golem	Wiki:Gargoyle
+slayer_icefiend_1	demon	Wiki:Icefiend
+slayer_kursk_1	leafy	Wiki:Kurask
+slayer_kursk_2	leafy	Wiki:Kurask
+slayer_lava_strykewyrm	dragon	Wiki:Lava Strykewyrm
+slayer_nechryael	demon	Wiki:Nechryael
+slayer_nechryael_strongholdcave	demon	Wiki:Nechryael
+slayer_pyrebeast_1	demon	Wiki:Pyrelord
+slayer_pyrebeast_2	demon	Wiki:Pyrelord
+slayer_pyrefiend_1	demon,fiery	Wiki:Pyrefiend
+slayer_pyrefiend_2	demon,fiery	Wiki:Pyrefiend
+slayer_pyrefiend_3	demon,fiery	Wiki:Pyrefiend
+slayer_pyrefiend_4	demon,fiery	Wiki:Pyrefiend
+slayer_turoth_baby	leafy	Wiki:Turoth
+slayer_turoth_child	leafy	Wiki:Turoth
+slayer_turoth_dad	leafy	Wiki:Turoth
+slayer_turoth_mum	leafy	Wiki:Turoth
+slepe_vyrewatch_female_1	vampyre3	Wiki:Vyrewatch
+slepe_vyrewatch_female_2	vampyre3	Wiki:Vyrewatch
+slepe_vyrewatch_female_3	vampyre3	Wiki:Vyrewatch
+slepe_vyrewatch_female_4	vampyre3	Wiki:Vyrewatch
+slepe_vyrewatch_male_1	vampyre3	Wiki:Vyrewatch
+slepe_vyrewatch_male_2	vampyre3	Wiki:Vyrewatch
+slepe_vyrewatch_male_3	vampyre3	Wiki:Vyrewatch
+slepe_vyrewatch_male_4	vampyre3	Wiki:Vyrewatch
+sos_death_ankou	spectral,undead	Wiki:Ankou
+sos_death_ankou2	spectral,undead	Wiki:Ankou
+sos_death_ankou3	spectral,undead	Wiki:Ankou
+sos_death_ankou_strongholdcave	spectral,undead	Wiki:Ankou
+sos_death_ankou_strongholdcave_2	spectral,undead	Wiki:Ankou
+sos_death_ankou_strongholdcave_3	spectral,undead	Wiki:Ankou
+sos_death_ghost	spectral,undead	Wiki:Ghost
+sos_death_ghost2	spectral,undead	Wiki:Ghost
+sos_death_ghost2_b	spectral,undead	Wiki:Ghost
+sos_death_ghost2_c	spectral,undead	Wiki:Ghost
+sos_death_ghost2_d	spectral,undead	Wiki:Ghost
+sos_death_ghost_b	spectral,undead	Wiki:Ghost
+sos_death_ghost_c	spectral,undead	Wiki:Ghost
+sos_death_ghost_d	spectral,undead	Wiki:Ghost
+sos_death_skeleton_armed	undead	Wiki:Skeleton (Stronghold of Security)
+sos_death_skeleton_armed2	undead	Wiki:Skeleton (Stronghold of Security)
+sos_death_skeleton_armed3	undead	Wiki:Skeleton (Stronghold of Security)
+sos_death_skeleton_unarmed	undead	Wiki:Skeleton (Stronghold of Security)
+sos_death_skeleton_unarmed2	undead	Wiki:Skeleton (Stronghold of Security)
+sos_death_skeleton_unarmed3	undead	Wiki:Skeleton (Stronghold of Security)
+sos_death_skeleton_unarmed4	undead	Wiki:Skeleton (Stronghold of Security)
+sos_fam_giantrat	rat	Wiki:Giant rat
+sos_fam_giantrat2	rat	Wiki:Giant rat
+sos_fam_giantrat3	rat	Wiki:Giant rat
+sos_fam_rat	rat	Wiki:Rat
+sos_fam_zombie2	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie2_b	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie2_c	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie_armed	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie_armed2	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie_armed3	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie_unarmed	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie_unarmed2	undead	Wiki:Zombie (Stronghold of Security)
+sos_fam_zombie_unarmed3	undead	Wiki:Zombie (Stronghold of Security)
+sos_war_rat	rat	Wiki:Rat
+sotfa_forest_ancient_feral_vyre_1	vampyre3	Wiki:Ancient feral vyre
+sotfa_forest_ancient_feral_vyre_2	vampyre3	Wiki:Ancient feral vyre
+sotfa_forest_ancient_feral_vyre_3	vampyre3	Wiki:Ancient feral vyre
+sotfa_forest_ancient_feral_vyre_4	vampyre3	Wiki:Ancient feral vyre
+soul_wars_soul_strong_1	undead	Wiki:Forgotten Soul (Soul Wars)
+soul_wars_soul_strong_2	undead	Wiki:Forgotten Soul (Soul Wars)
+soul_wars_soul_weak_1	undead	Wiki:Forgotten Soul (Soul Wars)
+soul_wars_soul_weak_2	undead	Wiki:Forgotten Soul (Soul Wars)
+soul_wars_tut_soul_strong_1	undead	Wiki:Forgotten Soul (Soul Wars)
+soul_wars_tut_soul_strong_2	undead	Wiki:Forgotten Soul (Soul Wars)
+soul_wars_tut_soul_weak_1	undead	Wiki:Forgotten Soul (Soul Wars)
+soul_wars_tut_soul_weak_2	undead	Wiki:Forgotten Soul (Soul Wars)
+steel_dragon	dragon,fiery	Wiki:Steel dragon
+steel_dragon_strongholdcave	dragon,fiery	Wiki:Steel dragon
+summonedzombie	undead	Wiki:Summoned Zombie
+superior_abberant_spectre	spectral,undead	Wiki:Abhorrent spectre
+superior_abyssal_demon	demon	Wiki:Greater abyssal demon
+superior_banshee	spectral,undead	Wiki:Screaming banshee
+superior_bloodveld	demon	Wiki:Insatiable Bloodveld
+superior_crawling_hand	undead	Wiki:Crushing hand
+superior_drake	dragon	Wiki:Guardian Drake
+superior_gargoyle	golem	Wiki:Marble gargoyle
+superior_gargoyle_dead	golem	Wiki:Marble gargoyle
+superior_hydra	dragon	Wiki:Colossal Hydra
+superior_kourend_banshee	spectral,undead	Wiki:Screaming twisted banshee
+superior_kourend_bloodveld	demon	Wiki:Insatiable mutated Bloodveld
+superior_kourend_spectre	spectral,undead	Wiki:Repugnant spectre
+superior_kurask	leafy	Wiki:King kurask
+superior_lava_strykewyrm	dragon	Wiki:Magma strykewyrm
+superior_nechryael	demon	Wiki:Nechryarch
+superior_pyrefiend	demon	Wiki:Flaming pyrelord
+superior_pyrelord	demon	Wiki:Infernal pyrelord
+superior_turoth	leafy	Wiki:Spiked Turoth
+superior_venator	vampyre3	Wiki:Blood-starved venator
+superior_wyrm_dark	dragon	Wiki:Shadow Wyrm
+superior_wyrm_light	dragon	Wiki:Shadow Wyrm
+sw_tower_ghost1	spectral,undead	Wiki:Forgotten Soul
+sw_tower_ghost2	spectral,undead	Wiki:Forgotten Soul
+swan_kalphite_1	kalphite	Wiki:Kalphite Queen
+swan_kalphite_2	kalphite	Wiki:Kalphite Queen
+swan_skeleton_training	undead	Wiki:Skeleton Mage
+sword_skeleton_3	undead	Wiki:Giant skeleton (Shadow Dungeon)
+sword_skeleton_3b	undead	Wiki:Giant skeleton (Shadow Dungeon)
+templetrek_ghast_vis_1	spectral	Wiki:Ghast
+templetrek_ghast_vis_2	spectral	Wiki:Ghast
+templetrek_ghast_vis_3	spectral	Wiki:Ghast
+templetrek_shade_1	spectral,undead	Wiki:Riyl shadow (Temple Trekking)
+templetrek_shade_2	spectral,undead	Wiki:Asyn shadow (Temple Trekking)
+templetrek_shade_3	spectral,undead	Wiki:Shade (Temple Trekking)
+templetrek_vampire_1	vampyre2	Wiki:Vampyre Juvinate
+templetrek_vampire_2	vampyre2	Wiki:Vampyre Juvinate
+templetrek_vampire_3	vampyre2	Wiki:Vampyre Juvinate
+templetrek_zombie	undead	Wiki:Zombie (Temple Trekking)
+tfa_dagonhai_demon	demon	Wiki:Imp (The Dagon'hai)
+tfa_ezekiel_sword	flying	Wiki:Animated Sword
+tfa_guardian	flying	Wiki:Archive Guardian
+tfa_jelly_boss	demon	Wiki:Dreadnoth the Jellied
+tfa_jelly_minion	demon	Wiki:Jelly (Dreadnoth)
+tfa_ocellus_intro_met	demon	Wiki:Ocellus
+tfa_ocellus_p1	demon	Wiki:Ocellus
+tfa_ocellus_p3	demon	Wiki:Ocellus
+tfa_xarth	demon	Wiki:Xarth
+toa_kephri_boss_enrage	kalphite	Wiki:Kephri
+toa_kephri_boss_shielded	kalphite	Wiki:Kephri
+toa_kephri_guardian_mage	kalphite	Wiki:Arcane Scarab
+toa_kephri_guardian_melee	kalphite	Wiki:Soldier Scarab
+toa_kephri_guardian_ranged	kalphite	Wiki:Spitting Scarab
+toa_kephri_scarab_rangekite	kalphite	Wiki:Agile Scarab
+tob_bloat	undead	Wiki:Pestilent Bloat
+tob_bloat_hard	undead	Wiki:Pestilent Bloat
+tob_bloat_story	undead	Wiki:Pestilent Bloat
+tormented_demon_1	demon	Wiki:Tormented Demon
+tormented_demon_2	demon	Wiki:Tormented Demon
+tormented_demon_quest_1	demon	Wiki:Tormented Demon
+tormented_demon_quest_2	demon	Wiki:Tormented Demon
+tree_spirit	spectral,undead	Wiki:Tree spirit (Lost City)
+trek_vampire_juve_angry_1	vampyre1	Wiki:Feral Vampyre
+trek_vampire_juve_angry_2	vampyre1	Wiki:Feral Vampyre
+trek_vampire_juve_angry_3	vampyre1	Wiki:Feral Vampyre
+trek_vampire_juve_held_1	vampyre2	Wiki:Vampyre Juvinate
+trek_vampire_juve_held_2	vampyre2	Wiki:Vampyre Juvinate
+trek_vampire_juve_held_3	vampyre2	Wiki:Vampyre Juvinate
+ttrek2_zombie_diff_1_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_1_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_1_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_1_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_1_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_1_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_1_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_1_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_2_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_3_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_4_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_5_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_6_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_7_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_8_ver_2_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_1_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_1_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_1_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_1_4	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_2_1	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_2_2	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_2_3	undead	Wiki:Undead Lumberjack
+ttrek2_zombie_diff_9_ver_2_4	undead	Wiki:Undead Lumberjack
+twocats_kbd_cutscene	dragon,fiery	Wiki:King Black Dragon
+vampire_flyer	vampyre1	Wiki:Feral Vampyre
+vampire_juve	vampyre1	Wiki:Feral Vampyre
+vampyrium_ancient_feral_vyre	vampyre3	Wiki:Ancient feral vyre
+varlamore_wyrm_dark01	dragon	Wiki:Wyrmling
+varlamore_wyrm_light01	dragon	Wiki:Wyrmling
+venator	vampyre3	Wiki:Venator
+venator_2	vampyre3	Wiki:Venator
+venator_3	vampyre3	Wiki:Venator
+venator_4	vampyre3	Wiki:Venator
+venator_5	vampyre3	Wiki:Venator
+vetion	undead	Wiki:Vet'ion
+vetion_2	undead	Wiki:Vet'ion
+vetion_2_single	undead	Wiki:Calvar'ion
+vetion_hellhound_jnr	undead	Wiki:Skeleton Hellhound (Vet'ion)
+vetion_hellhound_jnr_singles	undead	Wiki:Skeleton Hellhound (Calvar'ion)
+vetion_hellhound_snr	undead	Wiki:Greater Skeleton Hellhound (Vet'ion)
+vetion_hellhound_snr_singles	undead	Wiki:Greater Skeleton Hellhound (Calvar'ion)
+vetion_single	undead	Wiki:Calvar'ion
+viking_draugen	undead	Wiki:The Draugen
+vmq3_ruins_frost_nagua	spectral	Wiki:Frost Nagua
+vorkath	dragon,fiery,undead	Wiki:Vorkath
+vorkath_quest	dragon,fiery,undead	Wiki:Vorkath
+vorkath_sleeping	dragon,fiery,undead	Wiki:Vorkath
+vorkath_sleeping_noop	dragon,fiery,undead	Wiki:Vorkath
+vorkath_spawn	undead	Wiki:Zombified Spawn
+vorkath_spawn_quest	undead	Wiki:Zombified Spawn
+vyrewatch_elite_1	vampyre3	Wiki:Vyrewatch Sentinel
+vyrewatch_elite_2	vampyre3	Wiki:Vyrewatch Sentinel
+vyrewatch_elite_3	vampyre3	Wiki:Vyrewatch Sentinel
+vyrewatch_elite_4	vampyre3	Wiki:Vyrewatch Sentinel
+vyrewatch_elite_5	vampyre3	Wiki:Vyrewatch Sentinel
+vyrewatch_elite_6	vampyre3	Wiki:Vyrewatch Sentinel
+vyrewatch_elite_7	vampyre3	Wiki:Vyrewatch Sentinel
+vyrewatch_elite_8	vampyre3	Wiki:Vyrewatch Sentinel
+waterfiend_strongholdcave	demon	Wiki:Waterfiend
+wgs_skeleton_1	undead	Wiki:Skeleton (Lucien's camp)
+wgs_skeleton_2	undead	Wiki:Skeleton (Lucien's camp)
+wgs_skeleton_3	undead	Wiki:Skeleton (Lucien's camp)
+wgs_skeleton_4	undead	Wiki:Skeleton (Lucien's camp)
+wild_cave_abyssal	demon	Wiki:Abyssal demon
+wild_cave_ankou	spectral,undead	Wiki:Ankou
+wild_cave_black_demon	demon	Wiki:Black demon
+wild_cave_black_demon2	demon	Wiki:Black demon
+wild_cave_black_demon3	demon	Wiki:Black demon
+wild_cave_black_dragon	dragon,fiery	Wiki:Black dragon
+wild_cave_black_dragon2	dragon,fiery	Wiki:Black dragon
+wild_cave_black_dragon3	dragon,fiery	Wiki:Black dragon
+wild_cave_cyclops	spectral,undead	Wiki:Revenant cyclops
+wild_cave_darkbeast	spectral,undead	Wiki:Revenant dark beast
+wild_cave_demon	spectral,undead	Wiki:Revenant demon
+wild_cave_dragon	spectral,undead	Wiki:Revenant dragon
+wild_cave_goblin	spectral,undead	Wiki:Revenant goblin
+wild_cave_greater_demon	demon	Wiki:Greater demon
+wild_cave_greater_demon2	demon	Wiki:Greater demon
+wild_cave_greater_demon3	demon	Wiki:Greater demon
+wild_cave_green_dragon	dragon,fiery	Wiki:Green dragon
+wild_cave_green_dragon2	dragon,fiery	Wiki:Green dragon
+wild_cave_green_dragon3	dragon,fiery	Wiki:Green dragon
+wild_cave_hell_hound	demon	Wiki:Hellhound
+wild_cave_hellhound	spectral,undead	Wiki:Revenant hellhound
+wild_cave_hobgoblin	spectral,undead	Wiki:Revenant hobgoblin
+wild_cave_imp	spectral,undead	Wiki:Revenant imp
+wild_cave_knight	spectral,undead	Wiki:Revenant knight
+wild_cave_lesser_demon	demon	Wiki:Lesser demon
+wild_cave_lesser_demon2	demon	Wiki:Lesser demon
+wild_cave_lesser_demon3	demon	Wiki:Lesser demon
+wild_cave_nechryael	demon	Wiki:Greater Nechryael
+wild_cave_ork	spectral,undead	Wiki:Revenant ork
+wild_cave_pyrefiend	spectral,undead	Wiki:Revenant pyrefiend
+wild_cave_superior	spectral,undead	Wiki:Revenant maledictus
+wilderness_ankou	spectral,undead	Wiki:Ankou
+wilderness_rune_golem	golem	Wiki:Runite Golem
+wilderness_zombie	undead	Wiki:Zombie (Wilderness)
+wilderness_zombie2	undead	Wiki:Zombie (Wilderness)
+wilderness_zombie3	undead	Wiki:Zombie (Wilderness)
+wildy_agility_skeleton_1	undead	Wiki:Skeleton (Wilderness Agility Course)
+wildy_agility_skeleton_1_longhunt	undead	Wiki:Skeleton (Wilderness Agility Course)
+wildy_agility_skeleton_2	undead	Wiki:Skeleton (Wilderness Agility Course)
+wildy_agility_skeleton_2_longhunt	undead	Wiki:Skeleton (Wilderness Agility Course)
+wildy_agility_skeleton_3	undead	Wiki:Skeleton (Wilderness Agility Course)
+wildy_agility_skeleton_4	undead	Wiki:Skeleton (Wilderness Agility Course)
+wildy_agility_skeleton_5	undead	Wiki:Skeleton (Wilderness Agility Course)
+wildy_zombie_pirate_1	undead	Wiki:Zombie pirate
+wildy_zombie_pirate_2	undead	Wiki:Zombie pirate
+wildy_zombie_pirate_3	undead	Wiki:Zombie pirate
+wildy_zombie_pirate_4	undead	Wiki:Zombie pirate
+wildy_zombie_pirate_5	undead	Wiki:Zombie pirate
+wyrm_dark	dragon	Wiki:Wyrm
+wyrm_light	dragon	Wiki:Wyrm
+wyrmscraig_wyrm01	dragon	Wiki:Wyrmling
+wyrmscraig_wyrm01_walk	dragon	Wiki:Wyrmling
+wyvern_long_tailed	dragon	Wiki:Long-tailed Wyvern
+wyvern_spitting	dragon	Wiki:Spitting Wyvern
+wyvern_taloned	dragon	Wiki:Taloned Wyvern
+yama	demon	Wiki:Yama
+yama_judge_of_yama	demon	Wiki:Judge of Yama
+yama_voidflare	demon	Wiki:Void Flare
+zamorakghost	spectral,undead	Wiki:Ghost (Grave of Scorpius)
+zogre_1	undead	Wiki:Zogre
+zogre_2	undead	Wiki:Zogre
+zogre_3	undead	Wiki:Zogre
+zogre_4	undead	Wiki:Zogre
+zogre_5	undead	Wiki:Zogre
+zogre_6	undead	Wiki:Zogre
+zogre_dance_1	undead	Wiki:Zogre
+zogre_dance_2	undead	Wiki:Zogre
+zogre_dance_3	undead	Wiki:Zogre
+zogre_dance_4	undead	Wiki:Zogre
+zogre_drummer1	undead	Wiki:Zogre
+zogre_drummer2	undead	Wiki:Skogre
+zogre_human_brentle_vahn	undead	Wiki:Zombie (Zogre Flesh Eaters)
+zogre_skele	undead	Wiki:Skogre
+zogre_skele_dance	undead	Wiki:Skogre
+zogre_slash_bash	undead	Wiki:Slash Bash
+zombie2	undead	Wiki:Zombie
+zombie2_b	undead	Wiki:Zombie
+zombie2_c	undead	Wiki:Zombie
+zombie2_rural1	undead	Wiki:Zombie (Wilderness)
+zombie2_rural2	undead	Wiki:Zombie (Wilderness)
+zombie2_rural3	undead	Wiki:Zombie (Wilderness)
+zombie2_rural4	undead	Wiki:Zombie (Wilderness)
+zombie_armed	undead	Wiki:Zombie
+zombie_armed2	undead	Wiki:Zombie
+zombie_armed3	undead	Wiki:Zombie
+zombie_armed_city1	undead	Wiki:Zombie
+zombie_armed_city2	undead	Wiki:Zombie
+zombie_armed_city3	undead	Wiki:Zombie
+zombie_armed_rural1	undead	Wiki:Zombie (Wilderness)
+zombie_armed_rural2	undead	Wiki:Zombie (Wilderness)
+zombie_armed_rural3	undead	Wiki:Zombie (Wilderness)
+zombie_armed_rural4	undead	Wiki:Zombie (Wilderness)
+zombie_armed_rural5	undead	Wiki:Zombie (Wilderness)
+zombie_armed_sewer1	undead	Wiki:Zombie
+zombie_armed_sewer2	undead	Wiki:Zombie
+zombie_armed_sewer3	undead	Wiki:Zombie
+zombie_armed_sewer4	undead	Wiki:Zombie
+zombie_entranan	undead	Wiki:Zombie (Entrana Dungeon)
+zombie_entranan2	undead	Wiki:Zombie (Entrana Dungeon)
+zombie_entranan3	undead	Wiki:Zombie (Entrana Dungeon)
+zombie_entranan4	undead	Wiki:Zombie (Entrana Dungeon)
+zombie_entranan5	undead	Wiki:Zombie (Entrana Dungeon)
+zombie_unarmed	undead	Wiki:Zombie
+zombie_unarmed2	undead	Wiki:Zombie
+zombie_unarmed3	undead	Wiki:Zombie
+zombie_unarmed4	undead	Wiki:Zombie
+zombie_unarmed5	undead	Wiki:Zombie
+zombie_unarmed6	undead	Wiki:Zombie
+zombie_unarmed_city1	undead	Wiki:Zombie
+zombie_unarmed_city3	undead	Wiki:Zombie
+zombie_unarmed_city6	undead	Wiki:Zombie
+zombie_unarmed_sewer1	undead	Wiki:Zombie
+zombie_unarmed_sewer2	undead	Wiki:Zombie
+zombie_unarmed_sewer3	undead	Wiki:Zombie
+zombie_unarmed_sewer4	undead	Wiki:Zombie
+zq_mainzombie1	undead	Wiki:Nazastarool
+zq_mainzombie2	undead	Wiki:Nazastarool
+zq_mainzombie3	spectral,undead	Wiki:Nazastarool
+zqskeleton_armed	undead	Wiki:Undead one
+zqskeleton_armed2	undead	Wiki:Undead one
+zqskeleton_unarmed	undead	Wiki:Undead one
+zqskeleton_unarmed2	undead	Wiki:Undead one
+zqzombie_armed	undead	Wiki:Undead one
+zqzombie_armed2	undead	Wiki:Undead one
+zqzombie_armed3	undead	Wiki:Undead one
+zqzombie_unarmed	undead	Wiki:Undead one
+zqzombie_unarmed2	undead	Wiki:Undead one
+zqzombie_unarmed3	undead	Wiki:Undead one

@@ -37,19 +37,36 @@ class StrictQuestReportTest {
         val ms: Long,
         val teleports: List<String> = emptyList(),
         val scope: String = "-",
+        /** Steps got through (all of the test's playthroughs); strict_gate.py ratchets on it. */
+        val stepsDone: Int = 0,
+        /** Steps the main test's captured playthroughs hold (the denominator for [stepsDone]). */
+        val stepsTotal: Int = 0,
+        /** Pinned random values nothing rolled for (report only, triage L14). */
+        val unusedPins: Int = 0,
+        /** Random draws per stream, "step/ticker/ambient#hash of the drawn values" (the determinism check compares it). */
+        val draws: String = "-",
     )
 
     @Test
     fun GameTestState.`strict quest report`() {
         val enabled = System.getenv("STRICT_QUESTS") == "1" || System.getProperty("strict") == "true"
         Assumptions.assumeTrue(enabled, "strict report off (STRICT_QUESTS=1 or -Pstrict=true)")
+        orderSeed = System.getenv("STRICT_ORDER_SEED")?.trim()?.toLongOrNull()
         val shards = System.getenv("STRICT_SHARDS")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
         val shard = System.getenv("STRICT_SHARD")?.toIntOrNull()?.coerceIn(0, shards - 1) ?: 0
-        val filter = System.getenv("STRICT_FILTER")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+        // An empty STRICT_FILTER (the workflow always sets it) means all quests, not none.
+        val filter =
+            System.getenv("STRICT_FILTER")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
         val classes =
             playthroughTestClasses()
                 .filter { cls -> filter == null || filter.any { cls.simpleName!!.contains(it, ignoreCase = true) } }
                 .filterIndexed { i, _ -> i % shards == shard }
+                .let { picked ->
+                    // STRICT_ORDER_SEED: run this shard's quests in a shuffled order (the seed is in the
+                    // report), to show no quest's result depends on the quests run before it.
+                    val seed = orderSeed ?: return@let picked
+                    picked.shuffled(java.util.Random(seed))
+                }
         val suffix = if (shards > 1) "-shard$shard" else ""
         val hooked = StrictProblems.install()
         // The one-pass probe of every live script (also covers the custom-scope wrappers).
@@ -61,7 +78,7 @@ class StrictQuestReportTest {
         try {
             for (cls in classes) {
                 rows += runCatching { runOne(cls) }.getOrElse { e ->
-                    Row(cls.simpleName!!, "-", "ERROR", "-", "RUNNER", oneLine(e.toString()), 0, 0, 0, 0)
+                    Row(cls.simpleName!!.removeSuffix("PlaythroughTest"), "-", "ERROR", "-", "RUNNER", oneLine(e.toString()), 0, 0, 0, 0)
                 }
                 runCatching { write(rows, suffix, hooked, classes.size, System.nanoTime() - started) }
             }
@@ -77,6 +94,7 @@ class StrictQuestReportTest {
     private fun GameTestState.runOne(cls: KClass<*>): Row {
         val name = cls.simpleName!!.removeSuffix("PlaythroughTest")
         val main = mainTest(cls) ?: return Row(name, "-", "SKIP", "-", "NO_TEST", "no enabled playthrough test", 0, 0, 0, 0)
+        val total = runCatching { capturePlaythroughs(main) }.getOrDefault(emptyList()).sumOf { it.steps.size }
         val started = System.nanoTime()
         PlaythroughMode.reset()
         PlaythroughMode.strict = true
@@ -87,16 +105,22 @@ class StrictQuestReportTest {
                 name, main.name, "PASS", "-", "-", "-", PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
                 PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
+                PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins, draws(),
             )
         } catch (e: Throwable) {
             val ms = (System.nanoTime() - started) / 1_000_000
-            val message = oneLine(e.message ?: e.toString())
+            val raw = e.message ?: e.toString()
+            val message = oneLine(raw)
             val step = PlaythroughMode.strictFailStep ?: "-"
-            val reason = message.substringAfter("$step: ", message)
+            // A crash (not a PlaythroughFailure) names its first frames: the message alone ("Index 13 out
+            // of bounds for length 3") says nothing about where.
+            val frames = if (e is PlaythroughFailure) "" else " @ " + e.stackTrace.take(6).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+            val reason = message.substringAfter("$step: ", message) + frames
             return Row(
-                name, main.name, "FAIL", step, kind(message, e), reason, PlaythroughMode.strictTicks,
+                name, main.name, "FAIL", step, kind(raw, e), reason, PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
                 PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
+                PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins, draws(),
             )
         } finally {
             PlaythroughMode.reset()
@@ -118,24 +142,19 @@ class StrictQuestReportTest {
     private fun PlaythroughStep.isExpect(): Boolean =
         this is PlaythroughStep.ExpectComplete || this is PlaythroughStep.ExpectState
 
-    private fun kind(message: String, e: Throwable): String {
-        TAG.find(message)?.let { return it.groupValues[1] }
-        return when {
-            e !is PlaythroughFailure -> "CRASH"
-            "not world-spawned" in message -> "NPC_SPAWN"
-            "can't reach that" in message -> "REACH_REFUSED"
-            "state unchanged" in message || "expected state" in message || "expected the complete" in message -> "STATE"
-            "dialogue never opened" in message -> "NO_DIALOGUE"
-            "option" in message -> "OPTIONS"
-            else -> "OTHER"
-        }
-    }
+    private var orderSeed: Long? = null
+
+    private fun draws(): String =
+        "${PlaythroughMode.strictStepDraws}/${PlaythroughMode.strictTickerDraws}/${PlaythroughMode.strictAmbientDraws}" +
+            "#" + Integer.toHexString(PlaythroughMode.strictDrawHash)
+
+    private fun kind(raw: String, e: Throwable): String = strictFailureClass(raw, e)
 
     private fun write(rows: List<Row>, suffix: String, hooked: Boolean, total: Int, nanos: Long) {
         val dir = File("build/reports").apply { mkdirs() }
-        val tsv = StringBuilder("quest\ttest\tresult\tfirst_failing_step\tclass\treason\tticks_walked\ttransports\twarns\tms\n")
+        val tsv = StringBuilder("quest\ttest\tresult\tfirst_failing_step\tclass\treason\tticks_walked\ttransports\twarns\tms\tsteps_done\tsteps_total\tunused_pins\tdraws\n")
         for (r in rows) {
-            tsv.append(listOf(r.quest, r.test, r.result, r.step, r.kind, r.reason, r.ticks, r.transports, r.warns, r.ms).joinToString("\t") { it.toString().replace('\t', ' ') })
+            tsv.append(listOf(r.quest, r.test, r.result, r.step, r.kind, r.reason, r.ticks, r.transports, r.warns, r.ms, r.stepsDone, r.stepsTotal, r.unusedPins, r.draws).joinToString("\t") { it.toString().replace('\t', ' ') })
             tsv.append('\n')
         }
         File(dir, "strict-quest-report$suffix.tsv").writeText(tsv.toString())
@@ -149,6 +168,7 @@ class StrictQuestReportTest {
         md.append("UNHANDLED / SCRIPT_ERROR line or a dialogue ending without its expected state fails the step.\n\n")
         md.append("- quests: ${rows.size} of $total run, **$pass pass**, **$fail fail**, ${rows.count { it.result == "SKIP" }} skipped\n")
         md.append("- runtime: ${nanos / 1_000_000_000}s; ticks walked: ${rows.sumOf { it.ticks }}; transports used: ${rows.sumOf { it.transports }}\n")
+        md.append("- quest order: ${orderSeed?.let { "shuffled, STRICT_ORDER_SEED=$it" } ?: "default"}\n")
         md.append("- gameplay-problems hook: ${if (hooked) "listening (logback appender)" else "NOT installed (no logback binding)"}\n\n")
         md.append("## Failure classes\n\n| class | quests |\n|---|---|\n")
         rows.filter { it.result == "FAIL" || it.result == "ERROR" }.groupingBy { it.kind }.eachCount()
@@ -177,7 +197,6 @@ class StrictQuestReportTest {
     private fun oneLine(text: String): String = text.replace('\n', ' ').replace('\r', ' ').take(MAX_CHARS)
 
     private companion object {
-        val TAG = Regex("""\[([A-Z_]+)\]""")
         const val REASON_CHARS = 300
         const val MAX_CHARS = 2000
         const val PACKAGE = "org.rsmod.content.quests.playthrough"
@@ -208,5 +227,28 @@ class StrictQuestReportTest {
                 .filter { '$' !in it }
                 .mapNotNull { runCatching { Class.forName("$PACKAGE.$it", false, loader).kotlin }.getOrNull() }
         }
+    }
+}
+
+private val FAILURE_TAG = Regex("""\[([A-Z_]+)\]""")
+
+/**
+ * The strict report's failure class, from the failure's own text only: the TRACE trailer (12-09)
+ * lists "options offered" and recent messages, and once put 22 relog-loss rows (and others) under
+ * OPTIONS. Internal for the runner's own tests (StrictWarmUpRelogTest).
+ */
+internal fun strictFailureClass(raw: String, e: Throwable): String {
+    val message = raw.substringBefore("\n  TRACE").substringBefore("; last closes: ")
+    FAILURE_TAG.find(message)?.let { return it.groupValues[1] }
+    return when {
+        "AUTO-RELOG" in message || "lost on relog" in message -> "RELOG_LOSS"
+        "MID-RELOG" in message -> "MID_RELOG"
+        e !is PlaythroughFailure -> "CRASH"
+        "not world-spawned" in message -> "NPC_SPAWN"
+        "can't reach that" in message -> "REACH_REFUSED"
+        "state unchanged" in message || "expected state" in message || "expected the complete" in message -> "STATE"
+        "dialogue never opened" in message -> "NO_DIALOGUE"
+        "option" in message -> "OPTIONS"
+        else -> "OTHER"
     }
 }

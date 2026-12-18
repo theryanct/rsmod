@@ -27,6 +27,7 @@ class RfdPiratePetePlaythroughTest {
             playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class, TeamRewardsScript::class) {
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                setLevel("cooking", 31)
 
                 standAt(DINING, teleport = true)
                 locOp("hundred_pirate_base", "Inspect", near = PETE, radius = 1, expectDialogue = true)

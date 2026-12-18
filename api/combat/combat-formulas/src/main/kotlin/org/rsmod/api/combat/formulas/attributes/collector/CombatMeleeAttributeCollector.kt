@@ -112,15 +112,19 @@ public class CombatMeleeAttributeCollector @Inject constructor(private val objTy
                     CombatMeleeAttributes.RevenantWeapon
                 }
 
-                weapon.isType(objs.silverlight) -> {
+                // Wiki "Silverlight": both the plain and the dyed sword are demonbane (+60% damage).
+                weapon.isAnyType(objs.silverlight, objs.silverlight_plain) -> {
                     CombatMeleeAttributes.Silverlight
                 }
 
-                weapon.isAnyType(
-                    objs.leafbladed_sword,
-                    objs.leafbladed_spear,
-                    objs.leafbladed_battleaxe,
-                ) -> {
+                // Wiki "Darklight": +60% accuracy and damage against demons (Mod Ash).
+                weapon.isType(objs.darklight) -> {
+                    CombatMeleeAttributes.Darklight
+                }
+
+                // Wiki "Leaf-bladed sword": "does NOT have a 17.5% damage buff against turoth and
+                // kurask"; only the leaf-bladed battleaxe has it (the sword/spear just hurt them).
+                weapon.isType(objs.leafbladed_battleaxe) -> {
                     CombatMeleeAttributes.LeafBladed
                 }
 

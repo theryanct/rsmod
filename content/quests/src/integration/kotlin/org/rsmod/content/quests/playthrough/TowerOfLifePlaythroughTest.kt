@@ -161,7 +161,7 @@ class TowerOfLifePlaythroughTest {
             }
         ) {
             val scope = this
-            seedRolls = { repeat(SEEDED_ROLLS) { scope.random.next = 0 } }
+            seedRolls = { scope.random.fill(0, SEEDED_ROLLS) }
         }
 
     /** Requirements: Effigy has no work for you below 10 Construction; at 10 he starts it. */
@@ -317,7 +317,7 @@ class TowerOfLifePlaythroughTest {
         val NO_FINGERS = coords("0_41_50_20_23")
         val THE_GUNS = coords("0_41_50_20_26")
         val HOMUNCULUS_TOP = coords("3_41_50_25_19")
-        val HOMUNCULUS_BASEMENT = coords("0_47_68_30_28")
+        val HOMUNCULUS_BASEMENT = coords("0_47_68_34_46")
 
         /** Map locs (cache map squares). */
         val PLANT = CoordGrid(2655, 3212, 0)

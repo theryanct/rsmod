@@ -291,6 +291,26 @@ class CacheNames(unittest.TestCase):
         text = "==P1==\n===Romeo===\nx\n==P2==\n===Romeo===\ny\n===Health===\n===Juliet===\nz\n"
         self.assertEqual(["Romeo", "Romeo (2)", "Juliet"], G.transcript_sections(text))
 
+    def test_transcript_message_bullets_are_boxes(self):
+        # A section of only game messages must not come out empty: QuestDialogue firstLine threw in
+        # game (Tarn's Slayer-40 aura: a plain bullet) and spec rules played nothing (Lunar Diplomacy
+        # "If the scenery does not have a symbol": {{RSFont|...}}). Stage directions stay out.
+        sys.path.insert(0, os.path.join(REPO, "tools", "quests"))
+        import transcript_to_dialogue as T
+        rows = T.to_rows(
+            "==Aura==\n* You feel a dark aura.\n"
+            "==Mes==\n* {{mes|You pull the lever.}}\n"
+            "==Font==\n* {{RSFont|Nope, nothing here.}}\n"
+            "==Act==\n* {{qact|The player inspects the scenery.}}\n"
+        )
+        self.assertEqual(
+            [("0", "section", "Aura"), ("1", "box", "You feel a dark aura."),
+             ("0", "section", "Mes"), ("1", "box", "You pull the lever."),
+             ("0", "section", "Font"), ("1", "box", "Nope, nothing here."),
+             ("0", "section", "Act")],
+            rows,
+        )
+
     def test_reward_link_names(self):
         # R&J: [[Antique lamp (Romeo & Juliet)|antique lamp]] offers "antique lamp" (akd_lamp's cache name).
         self.assertIn("antique lamp", G.link_names("*[[Antique lamp (Romeo & Juliet)|antique lamp]]"))
@@ -656,6 +676,39 @@ class HookNpcHandlers(unittest.TestCase):
 
 
 
+class FindIndex(unittest.TestCase):
+    """npc_handlers' one-grep index (S1 --changed, 2026-12-12): the same files per npc as the old
+    per-npc `git grep -l -F 'find("<npc>"'`, on a temp repo with near-miss names."""
+
+    def test_index_equals_per_npc_grep(self):
+        import subprocess
+        d = tempfile.mkdtemp(prefix="findidx-")
+        try:
+            files = {
+                "content/a/src/main/kotlin/A.kt": 'val bob = find("bob")\nval x = find("bobby", 1)\n',
+                "content/b/src/main/kotlin/refs/B.kt": 'val b: NpcType = find("bob", 123)\nfind("al")\n',
+                "content/c/src/main/kotlin/C.kt": 'listOf(find("al"), find("bob_2"))\n',
+                "content/c/src/main/kotlin/D.java": 'find("bob")\n',
+                "api/x/E.kt": 'find("bob")\n',
+            }
+            for p, body in files.items():
+                os.makedirs(os.path.dirname(os.path.join(d, p)), exist_ok=True)
+                with open(os.path.join(d, p), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(body)
+            for cmd in (["init", "-q"], ["add", "-A"]):
+                subprocess.run(["git", "-C", d] + cmd, check=True, capture_output=True)
+            SL._FIND_INDEX.pop(d, None)
+            idx = SL.find_index(d)
+            for npc in ("bob", "bobby", "al", "bob_2", "nobody"):
+                old = subprocess.run(["git", "-C", d, "grep", "-l", "-F", f'find("{npc}"', "--", "content/**/*.kt"],
+                                     capture_output=True, text=True).stdout.split()
+                self.assertEqual(sorted(old), sorted(idx.get(npc, ())), npc)
+            self.assertEqual({"content/a/src/main/kotlin/A.kt", "content/b/src/main/kotlin/refs/B.kt"}, idx["bob"])
+        finally:
+            SL._FIND_INDEX.pop(d, None)
+            shutil.rmtree(d, ignore_errors=True)
+
+
 class SpecPlayerReport(unittest.TestCase):
     """tools/ci/specplayer_report.py (nightly, report-only) + quest_verdict.py rows."""
 
@@ -727,4 +780,7 @@ class UnlockProbes(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 if __name__ == "__main__":
-    unittest.main(verbosity=1)
+    res = unittest.main(verbosity=1, exit=False).result
+    # The Batch boot signal for the rail's gate -> fixture row (stdout; unittest writes to stderr).
+    print(f"SPEC-TOOLS-FIXTURES cases={res.testsRun} failed={len(res.failures) + len(res.errors)}")
+    sys.exit(0 if res.wasSuccessful() else 1)

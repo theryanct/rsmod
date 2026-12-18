@@ -196,7 +196,7 @@ constructor(
 
     /** Tock's ferry (content/travel/ships; free, quest-gated). */
     private suspend fun ProtectedAccess.sail() {
-        // The pins sit on the ships (COVE_LANDING is a hull tile, so sailTo refused the trip).
+        // The ferry lands on the ship (COVE_LANDING is on the cove ship's deck, level 1).
         val dest = collision.nearestWalkable(if (atCove()) RIMMINGTON_LANDING else COVE_LANDING)
         sailTo(dest, fare = 0, message = "The ship sails...", collision = collision, fade = false) {
             state >= SAILED
@@ -511,23 +511,33 @@ constructor(
         // 49 for the cutscene (the cache burns the driftwood at 49), 50 after it (QH).
         setState(DRIFTWOOD_LIT)
         // Ithoi runs down from his hut to put the fire out: proof he isn't sick.
+        // Closing the chat mid-scene ends it, but Ithoi has run down already: still proven (50),
+        // not stuck at 49 (ESC-3).
         val seen =
-            cutscenes.play(this, template = null, returnTo = player.coords) {
-                val ithoi = spawn(CorsairNpcs.ithoi_running, ITHOI_DOOR)
-                camMoveTo(DRIFTWOOD.translate(-4, -4), height = 600)
-                camLookAt(DRIFTWOOD, height = 150)
-                fadeIn()
-                conversation { runQuestSection(null, dialogue, DRIFTWOOD_LATE, speakers = mapOf("Ithoi the Navigator" to CorsairNpcs.ithoi)) }
-                ithoi.walkTo(DRIFTWOOD.translate(0, -1))
-                delay(4)
-                ithoi.walkTo(ITHOI_DOOR)
-                delay(3)
-                fadeOut()
-                delay(1)
+            try {
+                playDriftwoodScene()
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                if (state == DRIFTWOOD_LIT) setState(PROVEN)
+                throw e
             }
         // Not seen (refused before it began): light it again.
         if (seen) setState(PROVEN) else setState(CONFESSED)
     }
+
+    private suspend fun ProtectedAccess.playDriftwoodScene(): Boolean =
+        cutscenes.play(this, template = null, returnTo = player.coords) {
+            val ithoi = spawn(CorsairNpcs.ithoi_running, ITHOI_DOOR)
+            camMoveTo(DRIFTWOOD.translate(-4, -4), height = 600)
+            camLookAt(DRIFTWOOD, height = 150)
+            fadeIn()
+            conversation { runQuestSection(null, dialogue, DRIFTWOOD_LATE, speakers = mapOf("Ithoi the Navigator" to CorsairNpcs.ithoi)) }
+            ithoi.walkTo(DRIFTWOOD.translate(0, -1))
+            delay(4)
+            ithoi.walkTo(ITHOI_DOOR)
+            delay(3)
+            fadeOut()
+            delay(1)
+        }
 
     companion object {
         /* Real OSRS values (RuneLite Quest Helper; the cache multis agree: the crossroads Tock to
@@ -571,7 +581,7 @@ constructor(
         private const val COVE_MAX_Z = 3000
 
         private val RIMMINGTON_LANDING = CoordGrid(2909, 3226, 0)
-        private val COVE_LANDING = CoordGrid(2574, 2837, 0)
+        private val COVE_LANDING = CoordGrid(2576, 2836, 1)
         private val DOLL_SPOT = CoordGrid(2504, 2839, 0)
         private val DRIFTWOOD = CoordGrid(2530, 2837, 0)
         private val ITHOI_DOOR = CoordGrid(2531, 2833, 0)

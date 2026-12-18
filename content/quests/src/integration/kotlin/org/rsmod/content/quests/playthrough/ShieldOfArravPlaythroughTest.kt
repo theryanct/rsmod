@@ -138,7 +138,7 @@ class ShieldOfArravPlaythroughTest {
                 expectCarrying("arravcertificate_lft")
                 heldOp("arravcertificate_rht", "Inspect", options = listOf("Yes."), expectDialogue = true)
                 expectCarrying("arravcertificate")
-                talk("king_roald", at = KING, options = listOf(SHIELD_OPTION))
+                talk("king_roald", at = KING, options = speakAbout("Shield of Arrav") + listOf(SHIELD_OPTION))
                 expectComplete()
                 expectCarrying("coins", REWARD_COINS)
                 expectJournal("I searched the Black Arm Gang Headquarters and found half of the Shield of Arrav")
@@ -258,14 +258,10 @@ class ShieldOfArravPlaythroughTest {
         )
         // Jonny the Beard in the Blue Moon Inn has the intelligence report.
         kill("jonny_the_beard", at = JONNY)
-        /*
-         * BUG (ShieldOfArrav.kt:318): the report drop checks `event.npc.type.id` against the
-         * multinpc *children* jonny_the_beard_1op/_2op, but the world spawns the base
-         * `jonny_the_beard` (Npc.type is the base; the multinpc is resolved per player), so it
-         * never drops. pickUp would place one and hide that, so the report is given here.
-         * Fix: match ArravNpcs base `jonny_the_beard` (or the base of event.npc).
-         */
-        give("intelligence_report")
+        // His death drops the report where he falls (ShieldOfArrav.npcKilled: ArravNpcs.jonnys
+        // holds the base `jonny_the_beard` too). Not placed if missing: the drop is the step.
+        pickUp("intelligence_report", near = JONNY, placeIfMissing = false)
+        expectCarrying("intelligence_report")
         // The report to Straven: welcome to the gang, and the weapon store key.
         talk("straven")
         expectNotCarrying("intelligence_report")

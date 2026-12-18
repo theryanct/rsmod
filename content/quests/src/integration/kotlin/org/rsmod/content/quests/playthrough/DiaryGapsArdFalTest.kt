@@ -11,13 +11,13 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.other.diaries.ArdougneHardScript
 import org.rsmod.content.other.diaries.ArdougneMediumScript
 import org.rsmod.content.other.diaries.DiaryTabScript
-import org.rsmod.content.other.diaries.GrappleWallsScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.handinthesand.HandInTheSand.Companion.HAND_IN_THE_SAND
 import org.rsmod.content.quests.toweroflife.CreatureCreation
 import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.map.CoordGrid
 
 /**
@@ -43,7 +43,7 @@ class DiaryGapsArdFalTest {
     }
 
     @Test
-    fun GameTestState.`14 grappling over yanille's south wall`() = task(GrappleWallsScript::class) {
+    fun GameTestState.`14 grappling over yanille's south wall`() = task(Agility::class) {
         setLevel("agility", 39)
         setLevel("strength", 38)
         setLevel("ranged", 21)
@@ -51,33 +51,38 @@ class DiaryGapsArdFalTest {
         standAt(YANILLE_OUTSIDE, teleport = true)
         locOp("xbows_yanille_castlewall", "Grapple", near = YANILLE_WALL, radius = 2, from = YANILLE_OUTSIDE)
         idle(4)
-        expectNear(YANILLE_INSIDE, radius = 1)
+        // Shortest Path: onto the wall top (down is the Jump op).
+        expectNear(YANILLE_TOP, radius = 0)
         expectBits(DiaryRegion.Ardougne, 1L shl 14)
     }
 
     @Test
-    fun GameTestState.`yanille's wall barehanded at 69 agility crosses without the task`() = task(GrappleWallsScript::class) {
+    fun GameTestState.`yanille grapple refuses without the kit`() = task(Agility::class) {
+        // Wiki "Mith grapple": both items must be equipped (barehanded is the wallclimb loc).
         setLevel("agility", 69)
+        setLevel("strength", 38)
+        setLevel("ranged", 21)
         standAt(YANILLE_OUTSIDE, teleport = true)
         locOp("xbows_yanille_castlewall", "Grapple", near = YANILLE_WALL, radius = 2, from = YANILLE_OUTSIDE)
         idle(4)
-        expectNear(YANILLE_INSIDE, radius = 1)
+        expectNear(YANILLE_OUTSIDE, radius = 0)
         expectBits(DiaryRegion.Ardougne, 0)
     }
 
     @Test
-    fun GameTestState.`17 grappling the north falador wall`() = task(GrappleWallsScript::class) {
+    fun GameTestState.`17 grappling the north falador wall`() = task(Agility::class) {
         setLevel("agility", 11)
         setLevel("strength", 37)
         setLevel("ranged", 19)
         grappleKit()
-        standAt(FALADOR_INSIDE, teleport = true)
+        standAt(FALADOR_OUTSIDE, teleport = true)
         locOp(
             "xbows_fai_falador_castle_walls_hillskew", "Grapple", near = FALADOR_WALL, radius = 3,
-            from = FALADOR_INSIDE,
+            from = FALADOR_OUTSIDE,
         )
         idle(4)
-        expectNear(FALADOR_OUTSIDE, radius = 1)
+        // Shortest Path: 17049 3033,3390,0 -> 3033,3389,1 (the wall top).
+        expectNear(FALADOR_TOP, radius = 0)
         expectBits(DiaryRegion.Falador, 1L shl 17)
     }
 
@@ -152,10 +157,10 @@ class DiaryGapsArdFalTest {
     private companion object {
         val YANILLE_WALL = CoordGrid(2556, 3073, 0)
         val YANILLE_OUTSIDE = CoordGrid(2556, 3072, 0)
-        val YANILLE_INSIDE = CoordGrid(2556, 3075, 0)
+        val YANILLE_TOP = CoordGrid(2556, 3073, 1)
         val FALADOR_WALL = CoordGrid(3033, 3390, 0)
-        val FALADOR_INSIDE = CoordGrid(3032, 3388, 0)
         val FALADOR_OUTSIDE = CoordGrid(3033, 3390, 0)
+        val FALADOR_TOP = CoordGrid(3033, 3389, 1)
         /** Bert, Yanille (HandInTheSandTest). */
         val BERT = CoordGrid(2551, 3100, 0)
         /** The Dark Mage, West Ardougne (Wiki map pin). */
