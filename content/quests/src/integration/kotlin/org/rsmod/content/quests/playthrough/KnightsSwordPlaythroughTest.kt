@@ -12,7 +12,8 @@ import org.rsmod.map.CoordGrid
 /**
  * The Knight's Sword, one step per OSRS Wiki Quick guide step: the Squire in the White Knights'
  * Castle, Reldo in the Varrock Palace library, Thurgo south of Port Sarim (a redberry pie), Sir
- * Vyvin's cupboard (the portrait), Thurgo again, blurite and iron bars, the sword to the Squire.
+ * Vyvin's cupboard (the portrait), Thurgo again, blurite (mined from the Ice Dungeon rock) and
+ * iron bars, the sword to the Squire.
  * Npc coords are the world spawns (`npcs.toml`); the cupboard is the Wiki map's. Reldo's Talk-to
  * lives in `reldo/Reldo.kt` (shared with Shield of Arrav), so that script is loaded too.
  *
@@ -99,9 +100,14 @@ class KnightsSwordPlaythroughTest {
         expectNotCarrying("knights_portrait")
     }
 
-    /** Quick guide 8-10: blurite (mining not under test) and two iron bars; Thurgo smiths. */
+    /**
+     * Quick guide 8-10: blurite mined for real (the quest's own Mine handler on the blurite rock,
+     * Mining 10, a pickaxe) and two iron bars (supplies); Thurgo smiths.
+     */
     private fun PlaythroughBuilder.swordMade(closeAtBox: Boolean) {
-        give("blurite_ore")
+        give("bronze_pickaxe")
+        locOp("blurite_rock_1", "Mine", near = BLURITE_ROCK, radius = 2)
+        expectCarrying("blurite_ore")
         give("iron_bar", 2)
         if (closeAtBox) {
             talk("thurgo", options = listOf(REPLACEMENT_NOW), closeAt = CloseAt.Box)
@@ -137,6 +143,11 @@ class KnightsSwordPlaythroughTest {
         val THURGO = coords("0_46_49_57_8")
         /** Sir Vyvin's cupboard, White Knights' Castle second floor (Wiki map 2984,3336 L2). */
         val CUPBOARD = CoordGrid(2984, 3336, 2)
+        /**
+         * Quest Helper's mineBlurite step: blurite_rock_1 in the Asgarnian Ice Dungeon's eastern
+         * cavern (qh_steps.tsv / qh_loc_sites.tsv: 3049,9566,0).
+         */
+        val BLURITE_ROCK = CoordGrid(3049, 9566, 0)
 
         const val REPLACEMENT_NOW = "Can you make that replacement sword now?"
         val SQUIRE_START =

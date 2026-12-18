@@ -150,6 +150,7 @@
 1	cond	If the player has the key:
 2	action	end
 0	section	Opening door to Golrie from the inside
+1	box	You open the gate and walk through.
 0	section	Searching the crate with the key
 1	cond	If the player doesn't have the key:
 2	box	You find a key in the crate.

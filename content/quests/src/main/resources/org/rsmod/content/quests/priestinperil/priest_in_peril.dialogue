@@ -4,6 +4,7 @@
 1	box	Doesn't seem like anyone's home.
 1	action	end
 0	section	Attempting to attack the temple guardian
+1	box	You have no reason to do that!
 0	section	Attempting to open the gate
 1	box	The gate is securely locked.
 1	action	end

@@ -213,7 +213,7 @@ coords = '0_42_54_14_7'
 # Shop assistant (Musa Point)
 [[spawn]]
 npc = 'generalassistant7'
-coords = '0_45_49_25_13'
+coords = '0_45_49_24_12'
 
 # Jeff (child)
 [[spawn]]
@@ -243,12 +243,12 @@ coords = '0_45_50_48_20'
 # Hops (Biohazard)
 [[spawn]]
 npc = 'drunk1'
-coords = '0_45_50_48_20'
+coords = '0_45_50_47_19'
 
 # Chancy
 [[spawn]]
 npc = 'gambler1'
-coords = '0_45_50_48_20'
+coords = '0_45_50_48_19'
 
 # Chemist
 [[spawn]]
@@ -323,12 +323,12 @@ coords = '0_46_50_23_13'
 # Angel
 [[spawn]]
 npc = 'hw18_girl'
-coords = '0_46_50_23_13'
+coords = '0_46_50_22_14'
 
 # Shop assistant (Rimmington)
 [[spawn]]
 npc = 'generalassistant6'
-coords = '0_46_50_5_15'
+coords = '0_46_50_4_14'
 
 # Phials
 [[spawn]]
@@ -343,22 +343,22 @@ coords = '0_46_51_46_4'
 # Ghost (Malignius Mortifer)
 [[spawn]]
 npc = 'unattackable_ghost'
-coords = '0_46_51_46_4'
+coords = '0_46_51_45_3'
 
 # Skeleton (Malignius Mortifer)
 [[spawn]]
 npc = 'unattackable_skeleton'
-coords = '0_46_51_46_4'
+coords = '0_46_51_45_4'
 
 # Skeleton mage (Malignius Mortifer)
 [[spawn]]
 npc = 'unattackable_skeleton_mage'
-coords = '0_46_51_46_4'
+coords = '0_46_51_46_5'
 
 # Zombie (Malignius Mortifer)
 [[spawn]]
 npc = 'unattackable_zombie'
-coords = '0_46_51_46_4'
+coords = '0_46_51_47_4'
 
 # Town Crier
 [[spawn]]
@@ -483,7 +483,7 @@ coords = '0_47_50_41_56'
 # Ahab
 [[spawn]]
 npc = 'sarim_pub_sitting_patron'
-coords = '0_47_50_41_56'
+coords = '0_47_50_40_55'
 
 # Dog (NPC)
 [[spawn]]
@@ -583,7 +583,7 @@ coords = '0_47_54_22_51'
 # Greldo
 [[spawn]]
 npc = 'greldo'
-coords = '0_47_54_22_51'
+coords = '0_47_54_22_50'
 
 # Sky
 [[spawn]]
@@ -598,7 +598,7 @@ coords = '0_47_54_29_1'
 # Talia
 [[spawn]]
 npc = 'dogq_talia'
-coords = '0_47_54_29_1'
+coords = '0_47_54_28_0'
 
 # Abbot Langley
 [[spawn]]
@@ -716,7 +716,7 @@ coords = '0_48_54_60_53'
 # Shop assistant (Edgeville)
 [[spawn]]
 npc = 'generalassistant5'
-coords = '0_48_54_8_54'
+coords = '0_48_54_7_53'
 
 # Sister Scarophia
 [[spawn]]
@@ -726,7 +726,7 @@ coords = '0_48_56_56_52'
 # Ferox
 [[spawn]]
 npc = 'wildy_hub_chief'
-coords = '0_48_56_56_52'
+coords = '0_48_56_55_51'
 
 # Mercenary (Ferox Enclave)
 [[spawn]]
@@ -796,7 +796,7 @@ coords = '0_49_53_63_41'
 # Head chef
 [[spawn]]
 npc = 'head_chef'
-coords = '0_49_53_7_57'
+coords = '0_49_53_6_56'
 
 # Nevet
 [[spawn]]
@@ -836,7 +836,7 @@ coords = '0_49_54_6_17'
 # Saradominist recruiter
 [[spawn]]
 npc = 'game_zone_recruiter_saradomin'
-coords = '0_49_54_6_17'
+coords = '0_49_54_5_16'
 
 # Zamorakian recruiter
 [[spawn]]
@@ -846,17 +846,17 @@ coords = '0_49_54_8_15'
 # Derse Venator
 [[spawn]]
 npc = 'wildy_bear_hunter'
-coords = '0_49_56_16_60'
+coords = '0_49_56_15_59'
 
 # Andros Mai
 [[spawn]]
 npc = 'wildy_skeleton_hunter'
-coords = '0_49_56_16_60'
+coords = '0_49_56_15_60'
 
 # Phabelle Bile
 [[spawn]]
 npc = 'wildy_spider_hunter'
-coords = '0_49_56_16_60'
+coords = '0_49_56_16_59'
 
 # Marten
 [[spawn]]
@@ -931,12 +931,12 @@ coords = '0_50_53_61_63'
 # Iffie
 [[spawn]]
 npc = 'varrock_granny_1'
-coords = '0_50_53_6_24'
+coords = '0_50_53_5_24'
 
 # Shop assistant (Varrock Swordshop)
 [[spawn]]
 npc = 'swordshop2'
-coords = '0_50_53_6_8'
+coords = '0_50_53_5_7'
 
 # Zaff
 [[spawn]]
@@ -971,7 +971,7 @@ coords = '0_50_54_57_7'
 # Suzie
 [[spawn]]
 npc = 'tailor_boutique'
-coords = '0_50_54_57_7'
+coords = '0_50_54_56_6'
 
 # Shantay
 [[spawn]]
@@ -1173,7 +1173,7 @@ coords = '0_52_50_1_27'
 # Ima
 [[spawn]]
 npc = 'duel_crowdmale1'
-coords = '0_52_50_1_27'
+coords = '0_52_50_0_26'
 
 # Captain Daerkin
 [[spawn]]
@@ -1183,7 +1183,7 @@ coords = '0_52_50_26_22'
 # Jadid
 [[spawn]]
 npc = 'duel_crowdmale3'
-coords = '0_52_50_26_22'
+coords = '0_52_50_25_21'
 
 # Afrah
 [[spawn]]
@@ -1198,7 +1198,7 @@ coords = '0_52_50_39_19'
 # Sabeil
 [[spawn]]
 npc = 'duel_crowdmale2'
-coords = '0_52_50_39_19'
+coords = '0_52_50_38_18'
 
 # A'abla
 [[spawn]]
@@ -1213,7 +1213,7 @@ coords = '0_52_51_37_12'
 # Sabreen
 [[spawn]]
 npc = 'duel_nurse2'
-coords = '0_52_51_37_12'
+coords = '0_52_51_36_11'
 
 # Surgeon General Tafani
 [[spawn]]
@@ -1288,7 +1288,7 @@ coords = '1_46_52_29_43'
 # Apprentice workman
 [[spawn]]
 npc = 'falador_workman_young'
-coords = '1_46_52_29_43'
+coords = '1_46_52_29_42'
 
 # Ambassador Spanfipple
 [[spawn]]
@@ -1333,7 +1333,7 @@ coords = '1_50_52_34_56'
 # Wizard Gary
 [[spawn]]
 npc = '25th_host'
-coords = '1_50_52_34_56'
+coords = '1_50_52_33_55'
 
 # Elsie
 [[spawn]]

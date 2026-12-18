@@ -72,7 +72,11 @@
 1	line	Player	... and a lot of piranhas! I can't get the gauge out.
 1	action	end
 0	section	Using poison on the fish food
+1	box	You poison the fish food.
 0	section	Using poisoned food on the fountain
+1	box	You pour the poisoned fish food into the fountain.
+1	box	The piranhas start eating the food...
+1	box	... then die and float to the surface.
 0	section	Searching the fountain after piranhas have been poisoned
 1	line	Player	There seems to be a pressure gauge in here...
 1	line	Player	... and a lot of dead fish.
@@ -80,12 +84,17 @@
 1	line	Player	It's full of dead fish!
 1	action	end
 0	section	Using regular fish food on the fountain
+1	box	You pour the fish food into the fountain.
+1	box	The piranhas start eating the food...
+1	box	Now they seem hungrier than ever!
 0	section	Using anything besides the fish food variants on the fountain
 1	line	Player	Ow!
 0	section	Attempting to fill a water container after poisoning the water
 1	line	Player	I don't think I want to use that water any more.
 1	action	end
 0	section	The key
+1	box	You dig through the compost...
+1	box	... and find a small key.
 0	section	Returning the parts
 0	section	The rubber tube
 1	line	Professor Oddenstein	Have you found anything yet?
