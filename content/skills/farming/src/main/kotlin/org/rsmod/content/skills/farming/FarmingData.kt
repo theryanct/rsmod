@@ -884,6 +884,38 @@ internal object FarmingData {
      */
     fun iasorChance(chance: Int): Int = maxOf(1, chance * 2 / 10)
 
+    /**
+     * Wiki "Disease (Farming)": "Players may treat plants in diseased herb, flower, allotment,
+     * hops, hardwood tree, celastrus, belladonna, cactus, and mushroom patches with plant cure".
+     */
+    val plantCureKinds =
+        setOf(
+            Kind.Herb, Kind.Flower, Kind.Allotment, Kind.Hops, Kind.Hardwood, Kind.Celastrus,
+            Kind.Belladonna, Kind.Cactus, Kind.Mushroom,
+        )
+
+    /**
+     * Wiki "Disease (Farming)": "For diseased trees, fruit trees, spirit trees and bushes, the
+     * player may use secateurs on the plant to trim the diseased branch".
+     */
+    val pruneKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.SpiritTree, Kind.Bush)
+
+    /**
+     * Wiki "Disease (Farming)" (Mod Lenny, 4 June 2021): pruning succeeds 75% of the time ("a
+     * straight 1/4 chance of 'There are still some diseased leaves left.'"), rolled out of 100.
+     */
+    const val PRUNE_SUCCESS_PERCENT = 75
+
+    /**
+     * Patches where a crop can turn diseased (a disease-rated crop grows there and the patch is
+     * not disease-free): their stage locs get the Cure / Prune ops. The calquat patch grows only
+     * the calquat (no Wiki rate).
+     */
+    fun diseaseReachable(patch: Patch): Boolean =
+        patch.key !in diseaseFreePatches &&
+            patch.kind in setOf(Kind.Herb, Kind.FruitTree, Kind.Tree) &&
+            !patch.loc.startsWith("farming_calquat")
+
     /** The highest stage the 4-bit saved disease stage can hold. */
     const val MAX_DISEASE_STAGE = 15
 

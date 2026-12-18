@@ -317,6 +317,97 @@ class FarmingDiseaseTest {
         player.opNpc3(npc)
     }
 
+    /**
+     * Wiki "Disease-free patches": the My Arm (Troll Stronghold) and Harmony Island herb patches. The
+     * same planting as Falador's guam, copied to both: only Falador's catches disease.
+     */
+    @Test
+    fun GameTestState.`the troll stronghold and harmony herb patches never catch disease`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                plantGuam(deps, compost = false)
+                val immune = listOf("herb_troll_stronghold", "herb_harmony")
+                for (key in immune) copyPatch(deps, "falador_herb", key)
+                val before = immune.map { player.vars[varp(deps, "farming_${it}_state")] }
+                FarmingClock.skewMinutes += 40
+                random.fill(0, 3)
+                FarmingHooks.refresh(player)
+                assertTrue(isDiseased(deps, "falador_herb")) { "the control (Falador) is healthy" }
+                val after = immune.map { player.vars[varp(deps, "farming_${it}_state")] }
+                assertTrue(after == before) { "an immune patch was rolled for: $before -> $after" }
+                random.clearQueued()
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** Wiki: "With the elite tier of the Falador Diary complete", Falador Park's tree never catches it. */
+    @Test
+    fun GameTestState.`the falador elite diary protects the park tree`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                player.stats[stats.farming] = 45
+                giveTools()
+                plantSapling(deps, TREE, TREE.translateX(-1), "farming_tree_patch_1", "farming_transmit_a", "plantpot_maple_sapling")
+                copyPatch(deps, "tree_taverley", "tree_falador")
+                val reward = varbit(deps, "falador_elite_reward")
+                VarPlayerIntMapSetter.set(player, reward, 1)
+                FarmingClock.skewMinutes += 80
+                random.fill(0, 2)
+                FarmingHooks.refresh(player)
+                assertTrue(isDiseased(deps, "tree_taverley")) { "the control (Taverley) is healthy" }
+                assertTrue(!isDiseased(deps, "tree_falador")) { "diseased with the elite diary" }
+                random.clearQueued()
+                // Without the diary the same tree catches it.
+                VarPlayerIntMapSetter.set(player, reward, 0)
+                random.fill(0, 1)
+                FarmingHooks.refresh(player)
+                assertTrue(isDiseased(deps, "tree_falador")) { "healthy without the elite diary" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /**
+     * Every disease-rated crop's stage values against the cache: the diseased stage locs have the
+     * cure op (herbs "Cure", trees "Prune"), the dead ones "Clear".
+     */
+    @Test
+    fun GameTestState.`every diseased and dead stage has its cache op`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) {
+            fun check(patch: String, values: IntRange, op: String) {
+                for (value in values) {
+                    val child = stageLoc(loc(patch), value)
+                    assertTrue(child.op.any { it.equals(op, ignoreCase = true) }) {
+                        "$patch $value (${child.internalName}): no \"$op\" op"
+                    }
+                }
+            }
+            // 14 herbs x 3 stages; one set of dead herbs.
+            check("farming_herb_patch_1", 128..169, "Cure")
+            check("farming_herb_patch_1", 170..172, "Clear")
+            // Apple, banana, orange, curry, pineapple, papaya, palm, dragonfruit: stages 1-4.
+            for (seed in listOf(8, 35, 72, 99, 136, 163, 200, 227)) {
+                check("farming_fruit_tree_patch_1", seed + 13..seed + 16, "Prune")
+                check("farming_fruit_tree_patch_1", seed + 19..seed + 22, "Clear")
+            }
+            // Maple stages 1-7, magic 1-11.
+            check("farming_tree_patch_1", 89..95, "Prune")
+            check("farming_tree_patch_1", 153..159, "Clear")
+            check("farming_tree_patch_1", 113..123, "Prune")
+            check("farming_tree_patch_1", 177..187, "Clear")
+        }
+
+    /** The same planting (crop, compost, time) in another patch's save fields. */
+    private fun GameTestScope.copyPatch(deps: Deps, from: String, to: String) {
+        for (field in listOf("state", "time")) {
+            VarPlayerIntMapSetter.set(player, varp(deps, "farming_${to}_$field"), player.vars[varp(deps, "farming_${from}_$field")])
+        }
+    }
+
+    private fun GameTestScope.isDiseased(deps: Deps, key: String): Boolean =
+        player.vars[varp(deps, "farming_${key}_state")] and (1 shl 18) != 0
+
     /** Potatoes have no Wiki disease rate: disease stays off for them. */
     @Test
     fun GameTestState.`a crop with no wiki rate never catches disease`() =
