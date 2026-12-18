@@ -1164,14 +1164,8 @@ loc	30565	op1	Interact	14652	Birdhouse
 loc	30566	op1	Interact	14651	Birdhouse
 loc	30567	op1	Interact	14906	Birdhouse
 loc	30568	op1	Interact	14906	Birdhouse
-loc	30644	op1	Clear	14651	Vines
-loc	30646	op1	Chop	14651	Thick vine
-loc	30648	op1	Chop	14651	Thick vines
 loc	30869	op1	Enter	14907	Cave Entrance
 loc	30919	op2	Dive	14908	Rowboat
-loc	30920	op1	Use	14908	Magic Mushtree
-loc	30924	op1	Use	14652	Magic Mushtree
-loc	30924	op1	Use	14906	Magic Mushtree
 loc	30942	op1	Take tools	14907	Crate
 loc	30944	op1	Investigate	14908	Strange Machine
 loc	30946	op1	Search	14908	Pile of Ancient Books
@@ -1190,12 +1184,6 @@ loc	30987	op1	Open	15008	Fossil Storage
 loc	30987	op1	Open	15163	Fossil Storage
 loc	31031	op1	Climb-down	15163	Volcano Entrance
 loc	31031	op2	Pay	15163	Volcano Entrance
-loc	31423	op1	Cut	14651	Sulliuscep
-loc	31423	op2	Inject	14651	Sulliuscep
-loc	31424	op1	Cut	14651	Sulliuscep
-loc	31424	op2	Inject	14651	Sulliuscep
-loc	31425	op1	Cut	14651	Sulliuscep
-loc	31425	op2	Inject	14651	Sulliuscep
 loc	31428	op1	Use	14907	Fossil cleaning bench
 loc	31433	op1	Harvest	15008	Drift net anchors
 loc	31433	op1	Set up	15008	Drift net anchors
@@ -1253,6 +1241,7 @@ loc	31806	op1	Enter	7821	Cave
 loc	31825	op1	Reminisce	9772	Pool of Dreams
 loc	31826	op1	Read	9772	Dream List
 loc	31826	op2	Reset-time	9772	Dream List
+loc	31842	op1	Climb	14650	Decaying trunk
 loc	31843	op1	Talk-to	15008	<col=ffff00>Annette</col>
 loc	31843	op3	Nets	15008	<col=ffff00>Annette</col>
 loc	31846	op1	Read	14907	Notice board
@@ -5227,7 +5216,6 @@ npc	7784	op4	Training	15008	Mairin
 npc	7787	op1	Talk-to	14907	Mattimeo
 npc	7790	op1	Talk-to	14907	John
 npc	7791	op1	Talk-to	14907	David
-npc	7802	op3	Stun	14651	Hoop Snake
 npc	7819	op1	Talk-to	13365	Lead Navigator
 npc	7820	op1	Talk-to	13365	Junior Navigator
 npc	7823	op1	Poke	14652	Bobbing fossil
