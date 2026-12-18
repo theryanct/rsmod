@@ -64,7 +64,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   to sleep at once and can be woken again (Wiki).
  * - Six standard attacks (melee only next to him; magic and ranged, magic more often in melee
  *   reach and ranged more often out of it; dragonfire; the dragonfire bomb), then one of two
- *   specials, alternating (the first is the zombified spawn).
+ *   specials, alternating; the first is random (Wiki changelog).
  * - Dragonfire bomb: lands on the tile the player stood on when it was fired; 80-120 on that tile,
  *   half one tile away.
  * - Zombified spawn: an icy breath freezes the player, Vorkath takes no damage until the spawn
@@ -77,7 +77,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   tile hurts up to 10, which he heals.
  *
  * Authored (not Wiki: it gives no numbers): the bomb's share and fuse, how many pools and where,
- * how long the rapid fire runs and the spawn's walk limit.
+ * how long the rapid fire runs and the spawn's walk limit. Not built: the guaranteed Vorkath's head
+ * on the 50th kill (the 1/50 drop is).
  */
 internal enum class Phase {
     None,
@@ -85,10 +86,10 @@ internal enum class Phase {
     Acid,
 }
 
-internal class Fight {
+internal class Fight(first: Int) {
     var attacks = 0
     /** The next special: 0 the zombified spawn, 1 the acid. */
-    var next = 0
+    var next = first
     var phase = Phase.None
     var spawn: Npc? = null
     val acid = HashSet<CoordGrid>()
@@ -207,7 +208,10 @@ constructor(
         }
         // Npc scripts key on the spawn type (the sleeping form); the awake form is a transmog.
         NpcAttackChoosers.register(SLEEPING) { npc, target -> choose(npc, target) }
-        DragonfireGates.register(AWAKE) { npc -> fights[npc]?.phase == Phase.None }
+        // The breath is rolled before the chooser: hold it once a special (or an armed bomb) is due.
+        DragonfireGates.register(AWAKE) { npc ->
+            fights[npc]?.let { it.phase == Phase.None && it.attacks < ATTACKS_PER_SPECIAL && !it.bombNext } ?: false
+        }
         onEvent<NpcAttackHitEvent> {
             val fight = fights[npc] ?: return@onEvent
             if (fight.phase == Phase.None) fight.attacks++
@@ -228,7 +232,11 @@ constructor(
         onNpcQueue(awake, queues.death) {
             death.deathWithDrops(this)
             sleep(npc)
+            // Wiki: "It can immediately be reawoken", not after the default respawn time.
+            if (npc.respawns) npc.lifecycleRespawnCycle = clock.cycle + 1
         }
+        // The spawn has no drop table, and an npc without one drops bones.
+        onNpcQueue(VorkathNpcs.spawn, queues.death) { death.deathNoDrops(this) }
         BossArenas.onReset(KEY) { for (boss in fights.keys.toList()) sleep(boss) }
     }
 
@@ -245,7 +253,7 @@ constructor(
         npc.transmog(type, Int.MAX_VALUE)
         npc.copyStats(type)
         npc.hitpoints = npc.baseHitpointsLvl
-        fights[npc] = Fight()
+        fights[npc] = Fight(first = rng.of(2)) // Wiki: the initial special is random
         BossArenas.enter(player, KEY)
         npc.opPlayer2(player, aiInteractions)
     }
@@ -356,7 +364,7 @@ constructor(
     private fun StandardNpcAccess.beginZombie(fight: Fight, target: Player) {
         anim(VorkathSeqs.spawn)
         target.mes("Vorkath's icy breath freezes you in place!") // Authored (not Wiki): the Wiki has no message.
-        target.freeze(ZOMBIE_FREEZE_TICKS, source = npc, immunityTicks = 0)
+        target.freeze(ZOMBIE_FREEZE_TICKS, source = npc, immunityTicks = 0, range = ARENA_REACH)
         val at = spawnTile(npc, target)
         worldRepo.projAnim(npc, at, VorkathSpots.spawn_travel, projanims.magic_spell)
         val spawn = Npc(npcTypes[VorkathNpcs.spawn], at)

@@ -563,6 +563,14 @@ def case_ap_shadow_plain_fails():
     return rc == 1 and "loc_transports.tsv:2" in out, out[-300:]
 
 
+def case_anim_breath_rows():
+    import npc_anim_skeletons as nas
+    kt_text = ('internal object DragonfireSeqs : SeqReferences() {\n    val a = find("generic")\n}\n'
+               'internal object VorkathDragonfireSeqs : SeqReferences() {\n    val b = find("own")\n}\n')
+    got = nas.breath_rows(kt_text, ["# npc\tfamily\n", "\n", "green_dragon\tchromatic\n", "vorkath\tvorkath\n"])
+    return got == [("green_dragon", "generic"), ("vorkath", "own")], got
+
+
 CASES = [
     ("silent_progress_npcs: a negated wants (!isQuestComplete) is read, state 10 is not a silent window", case_silent_progress_negated_wants),
     ("transport_ap_shadow: pass: the ap-bound loc has no transport row", case_ap_shadow_clean_passes),
@@ -605,6 +613,7 @@ CASES = [
     ("pass: ground spawn 10 tiles from the quest spawn", case_ground_far_passes),
     ("fail: ground spawn check without a cache", case_ground_no_cache_fails),
     ("qh_steps: every QH step id form is kept; a TODO placeholder is reported lost", case_qh_step_ids_kept),
+    ("npc_anim_skeletons: Vorkath is checked on his own breath, every other dragon on the generic one", case_anim_breath_rows),
 ]
 
 

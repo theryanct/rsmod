@@ -186,7 +186,7 @@ constructor(
      * Vorkath (OSRS Wiki "Vorkath", "Dragonfire/Vorkath"): one of three dragonfires, each a
      * projectile at the target. Standard; venomous (envenoms whether or not it hurts: protection
      * "mitigates the damage but does not stop the infliction of venom"); corrupting (turns every
-     * prayer off on impact "regardless of dragonfire protection"). Max hits by protection come from
+     * prayer off "regardless of dragonfire protection"; here at launch, the Wiki says on impact). Max hits by protection come from
      * the Wiki table ([VorkathBreath.maxHit]). The Wiki gives no projectile or sound for these
      * fires, so the plain firebreath travel gfx stands in (authored).
      */

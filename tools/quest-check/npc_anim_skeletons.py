@@ -66,6 +66,21 @@ def read_sym(path):
     return out
 
 
+def breath_rows(kt, tsv_lines):
+    """(npc, seq) for each dragonfire.tsv npc and each breath seq it plays (Dragonfire.kt): the
+    "vorkath" family never plays the generic breath, it has its own (vorkathBreathe)."""
+    def seqs_of(obj):
+        blk = re.search(r"object " + obj + r"[^{]*\{(.*?)\n\}", kt, re.S)
+        return re.findall(r'find\("([^"]+)"\)', blk.group(1)) if blk else []
+    generic, vorkath = seqs_of("DragonfireSeqs"), seqs_of("VorkathDragonfireSeqs")
+    out = []
+    for line in tsv_lines:
+        if line.startswith("#") or not line.strip(): continue
+        p = line.split()
+        out += [(p[0], seq) for seq in (vorkath if p[1:2] == ["vorkath"] else generic)]
+    return out
+
+
 def words(s): return {w for w in re.split(r"[_\d\s()'.-]+", s.lower()) if len(w) >= 3} - STOP
 
 
@@ -312,15 +327,8 @@ def main():
     df_kt = os.path.join(ROOT, "api/combat/combat-scripts/src/main/kotlin/org/rsmod/api/combat/Dragonfire.kt")
     df_tsv = os.path.join(ROOT, "api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/scripts/dragonfire.tsv")
     if os.path.isfile(df_kt) and os.path.isfile(df_tsv):
-        blk = re.search(r"object DragonfireSeqs[^{]*\{(.*?)\n\}", open(df_kt, encoding="utf-8").read(), re.S)
-        breaths = re.findall(r'find\("([^"]+)"\)', blk.group(1)) if blk else []
-        vblk = re.search(r"object VorkathDragonfireSeqs[^{]*\{(.*?)\n\}", open(df_kt, encoding="utf-8").read(), re.S)
-        vbreaths = re.findall(r'find\("([^"]+)"\)', vblk.group(1)) if vblk else []
-        for line in open(df_tsv, encoding="utf-8"):
-            if line.startswith("#") or not line.strip(): continue
-            # The "vorkath" family never plays the generic breath: it has its own (vorkathBreathe).
-            fam = line.split()[1] if len(line.split()) > 1 else ""
-            extra += [(line.split()[0], seq, "Dragonfire.kt") for seq in (vbreaths if fam == "vorkath" else breaths)]
+        rows_in = breath_rows(open(df_kt, encoding="utf-8").read(), open(df_tsv, encoding="utf-8"))
+        extra += [(npc, seq, "Dragonfire.kt") for npc, seq in rows_in]
     for npc, seq, where in extra:
         nid, sid = npc_ids.get(npc), seq_ids.get(seq)
         if nid is None or nid not in npcs: continue

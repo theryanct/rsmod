@@ -123,7 +123,7 @@ reset = ["on_leave", "on_death", "on_logout"]
 cannon = false
 
 [drops]
-table = "8060,8061"
+table = "8059,8061"
 
 [tips]
 lines = [
