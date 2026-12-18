@@ -172,6 +172,7 @@ class RfdRewardsTest {
                 expectNotCarrying(member.food)
                 // Once only: a relog, another Inspect and a second helping pay nothing more.
                 relog()
+                for ((varbit, value) in member.varbits) setVarbit(varbit, value)
                 give(member.food)
                 useOnLoc(member.food, member.statue, near = member.at, radius = 1)
                 expectCarrying(member.food)

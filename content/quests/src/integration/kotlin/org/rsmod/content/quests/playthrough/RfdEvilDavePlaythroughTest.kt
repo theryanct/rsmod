@@ -89,6 +89,26 @@ class RfdEvilDavePlaythroughTest {
         }
     }
 
+    @Test
+    fun GameTestState.`evil dave eats a wrong stew and leaves the bowl`() =
+        runPlaythrough(
+            playthrough(RFD_DAVE, RfdDave::class, RecipeForDisaster::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdDave.SPICES)
+                for (spice in listOf("red", "yellow", "brown", "orange")) {
+                    setVarbit("hundred_dave_${spice}_target", 1)
+                    setVarbit("hundred_dave_$spice", if (spice == "red") 2 else 1)
+                }
+                give("hundred_dave_stew")
+                standAt(CELLAR, teleport = true)
+                useOnNpc("hundred_dave_stew", "hundred_evil_dave", at = DAVE, scripted = true)
+                expectState(RfdDave.SPICES)
+                expectNotCarrying("hundred_dave_stew")
+                expectCarrying("bowl_empty")
+                expectVarbit("hundred_dave_red", 0)
+            }
+        )
+
     private companion object {
         const val CAT = "growncatobject"
         val STATUE = CoordGrid(1865, 5323, 0)

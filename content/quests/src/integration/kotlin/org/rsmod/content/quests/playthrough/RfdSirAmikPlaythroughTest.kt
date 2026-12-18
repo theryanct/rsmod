@@ -15,6 +15,7 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAG
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
 /**
@@ -103,7 +104,55 @@ class RfdSirAmikPlaythroughTest {
             }
         )
 
+    @Test
+    fun GameTestState.`kklik without ice gloves keeps the token until there is a brulee`() =
+        runPlaythrough(
+            playthrough(RFD_AMIK, RfdAmik::class, RecipeForDisaster::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdAmik.COOK_TOLD)
+                setLevel("hitpoints", 99)
+                give("chickenquest_dragon_coin")
+                standAt(KITCHEN, teleport = true)
+                val goAhead = listOf("Please flambe this creme brulee for me.", "Go ahead, I'll be fine.")
+                heldOp("chickenquest_dragon_coin", "Rub", options = goAhead, expectDialogue = true)
+                expectNotHeard("The dragon's token has vanished from your backpack.")
+                expectMessage("You don't have a brulee ready to flambe.")
+                expectCarrying("chickenquest_dragon_coin")
+
+                give("chickenquest_brulee_mixture_cinamon")
+                heldOp("chickenquest_dragon_coin", "Rub", options = goAhead, expectDialogue = true)
+                expectHeard("The dragon's token has vanished from your backpack.")
+                expectCarrying("chickenquest_brulee_mixture_supreme")
+                expectNotCarrying("chickenquest_dragon_coin")
+            }
+        )
+
+    @Test
+    fun GameTestState.`a lost egg comes back from the nest once there is room`() =
+        runPlaythrough(
+            playthrough(RFD_AMIK, RfdAmik::class, RecipeForDisaster::class, Zanaris::class, TempSpawnsScript::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdAmik.COOK_TOLD)
+                setVarbit("chickenquest_wom_warning", 1)
+                setVarbit("chickenquest_chicken_dead", 1)
+                give("raw_chicken")
+                standAt(SHRINE_SIDE, teleport = true)
+                useOnLoc("raw_chicken", "fairy_chicken_shrine", near = SHRINE, radius = 2)
+                server("a full pack") { player ->
+                    for (slot in player.inv.indices) if (player.inv[slot] == null) player.inv[slot] = InvObj(POT, 1)
+                }
+                locOp("chickenquest_evil_chicken_nest", "Search", near = RfdAmik.NEST_AT, radius = 1)
+                expectMessage("You don't have enough inventory space.")
+                expectNotCarrying("chickenquest_evil_chicken_egg")
+                server("room for one") { player -> player.inv[0] = null }
+                locOp("chickenquest_evil_chicken_nest", "Search", near = RfdAmik.NEST_AT, radius = 1, expectDialogue = true)
+                expectCarrying("chickenquest_evil_chicken_egg")
+            }
+        )
+
     private companion object {
+        /** `pot_empty`. */
+        const val POT = 1931
         val STATUE = CoordGrid(1865, 5321, 0)
         val DINING = CoordGrid(1863, 5322, 0)
         val KITCHEN = CoordGrid(3209, 3214, 0)

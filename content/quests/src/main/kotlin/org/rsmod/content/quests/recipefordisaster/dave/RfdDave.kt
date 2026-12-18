@@ -135,6 +135,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.giveStew() {
+        if (state >= DAVE_FREED) {
+            mes("Nothing interesting happens.")
+            return
+        }
         if (state < CONFIRMED) {
             section(null, "Using a spicy stew on Dave before confirming what stew is correct")
             return

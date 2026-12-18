@@ -24,6 +24,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -37,8 +38,11 @@ import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.skills.cooking.scripts.CookingOverrides
+import org.rsmod.content.skills.mining.scripts.Mining
+import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -52,7 +56,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Disaster/Freeing Skrach Uglogwee). Cache row `subquest_rfd_ogre`, var `100_ogre_prog`
  * (Quest Helper's values): 10 inspected, 20 Rantz agreed, 30 the tree kicked over, 50 its roots
  * trimmed, 60 hollowed into a boat, 70 Rantz's arrow in the Karamja tree, 80 the chompy cooked by
- * it, 90 back on Fycie and Bugs's boat, 100 Rantz told you about Jubbly, 160 Jubbly cooked, 170
+ * it, 90 back on Fycie and Bugs's boat, 100 Rantz told you about Jubbly, 150 a Jubbly plucked
+ * (authored use of a value Quest Helper lists: a bought one doesn't count), 160 it's cooked, 170
  * freed. `100_ogre_jubbly_push_tree` shows the log (5 roots, 3 trimmed, 4 crude boat: authored
  * mapping of the cache's stages).
  *
@@ -65,6 +70,7 @@ class RfdOgre
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
     private val xpMods: XpModifiers,
@@ -104,6 +110,7 @@ constructor(
             mes("Fycie and Bugs are waiting with the boat on Karamja.") // Authored (not Wiki).
         }
         CookingOverrides.listen { player, raw, _, heat -> chompyCooked(player, raw, heat) }
+        for (rock in OgreLocs.swampRocks) onLocOpLabel(locTypes, rock, "Mine") { mineRock() }
         for (bellows in OgreObjs.chargedBellows) onOpHeldU(bellows, OgreObjs.bloated_toad) { balloonToad(bellows) }
         for (toad in OgreObjs.balloonToads) onOpHeldLabel(objTypes, toad, "Drop") { placeBalloon(toad) }
         onEvent<NpcKilledEvent> { jubblyKilled(this) }
@@ -243,6 +250,24 @@ constructor(
 
     /* The Jubbly hunt */
 
+    /** The piles of rock in the Feldip swamp: the rock that tethers the toad. */
+    private suspend fun ProtectedAccess.mineRock() {
+        val pickaxe = Mining.findPickaxe(player, objTypes)
+        if (pickaxe == null) {
+            mes("You need a pickaxe to mine this rock.") // Authored (not Wiki).
+            return
+        }
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
+        mes("You swing your pick at the rock.")
+        anim(objTypes[pickaxe].pickaxeAnim)
+        delay(MINE_TICKS)
+        invAdd(inv, OgreObjs.rock, 1)
+        mes("You manage to mine a rock.")
+    }
+
     private fun ProtectedAccess.balloonToad(bellows: ObjType) {
         if (state < TOLD_JUBBLY) {
             mes("Nothing interesting happens.")
@@ -261,7 +286,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.placeBalloon(toad: ObjType) {
-        if (state < TOLD_JUBBLY) {
+        if (state < TOLD_JUBBLY || !player.coords.inFeldip()) {
             mes("You can't place that here.") // Authored (not Wiki).
             return
         }
@@ -291,7 +316,11 @@ constructor(
         mes("You start plucking the Jubbly bird.")
         npcRepo.del(carcass, Int.MAX_VALUE)
         invAdd(inv, OgreObjs.jubbly_raw, 1)
+        if (state in TOLD_JUBBLY until JUBBLY_PLUCKED) setState(JUBBLY_PLUCKED)
     }
+
+    /** The Feldip Hills by Rantz (Authored bounds). */
+    private fun CoordGrid.inFeldip(): Boolean = level == 0 && x in 2496..2687 && z in 2880..3007
 
     private suspend fun ProtectedAccess.cookJubbly() {
         if (stat(stats.cooking) < COOKING_LEVEL) {
@@ -309,7 +338,8 @@ constructor(
             return
         }
         invAdd(inv, OgreObjs.jubbly_cooked, 1)
-        if (state in TOLD_JUBBLY until JUBBLY_COOKED) setState(JUBBLY_COOKED)
+        // Wiki: a bought jubbly doesn't free Skrach, so one must have been plucked first.
+        if (state == JUBBLY_PLUCKED) setState(JUBBLY_COOKED)
     }
 
     companion object {
@@ -322,6 +352,7 @@ constructor(
         const val CHOMPY_COOKED = 80
         const val RETURNED = 90
         const val TOLD_JUBBLY = 100
+        const val JUBBLY_PLUCKED = 150
         const val JUBBLY_COOKED = 160
 
         private const val LOG_ROOTS = 5
@@ -331,6 +362,7 @@ constructor(
         private const val FIREMAKING_LEVEL = 20
         private const val SKILL_XP = 1500.0
         private const val FIRE_RANGE = 6
+        private const val MINE_TICKS = 4
         private const val BAIT_TICKS = 50
         private const val BAIT_WAIT = 8
         private const val BIRD_TICKS = 200
@@ -378,6 +410,8 @@ internal object OgreLocs : LocReferences() {
     val logStages = (2..6).map { find("100_jubbly_tree_stage$it") }
     /** Rantz's spit north of his cave (Big Chompy's). */
     val spit = find("chompybird_spitroast_empty")
+    /** "Pile of Rock" in the Feldip swamp (Quest Helper's getRock mines the first). */
+    val swampRocks = listOf(find("swamp_rock1"), find("swamp_rock2"), find("swamp_rock3"))
 }
 
 internal object OgreObjs : ObjReferences() {
@@ -385,7 +419,7 @@ internal object OgreObjs : ObjReferences() {
     val skewered_chompy = find("spit_skewered_chompy")
     val iron_spit = find("spit_iron")
     val bloated_toad = find("bloated_toad")
-    val rock = find("rock")
+    val rock = find("swamprocks1")
     val wool = find("ball_of_wool")
     val balloonToads = listOf(find("100_jubbly_balloon_toad_brown"), find("100_jubbly_balloon_toad_white"))
     val jubbly_raw = find("100_jubbly_meat_raw")

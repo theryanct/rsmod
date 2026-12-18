@@ -15,10 +15,10 @@ import org.rsmod.map.CoordGrid
  * Recipe for Disaster: Freeing Skrach Uglogwee, per the OSRS Wiki walkthrough: Inspect Skrach,
  * Rantz at his cave, the tree he kicks over (axe twice into a boat), his arrow on Karamja, a
  * skewered chompy cooked on a fire by it (Cooking), Fycie and Bugs's boat back, the balloon toad,
- * a Jubbly bird (its kill event), plucked, cooked on Rantz's spit and used on Skrach.
+ * a Jubbly bird (killed where it lands), plucked, cooked on Rantz's spit and used on Skrach.
  *
  * Not driven: making the fire (placed), the iron spit and chompy (given, skewered), the swamp gas
- * and bloated toad (Big Chompy's, given), mining the rock (given).
+ * and bloated toad (Big Chompy's, given).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -71,19 +71,33 @@ class RfdSkrachPlaythroughTest {
                 talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, now tell me how to get Jubbly!"))
                 expectState(RfdOgre.TOLD_JUBBLY)
 
+                // A bought jubbly cooks but doesn't count (Wiki).
+                give("100_jubbly_meat_raw")
+                pinRandom(99)
+                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
+                expectCarrying("100_jubbly_meat_cooked")
+                expectState(RfdOgre.TOLD_JUBBLY)
+
+                locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+                expectMessage("You need a pickaxe to mine this rock.")
+                give("bronze_pickaxe")
+                locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+                idle(5)
+                expectCarrying("swamprocks1")
                 give("filled_ogre_bellow3")
                 give("bloated_toad")
-                give("rock")
                 give("ball_of_wool")
                 pinRandom(0) // the brown balloon toad
                 useOnHeld("filled_ogre_bellow3", "bloated_toad")
                 expectCarrying("100_jubbly_balloon_toad_brown")
+                expectNotCarrying("swamprocks1")
                 standAt(HUNT, teleport = true)
                 heldOp("100_jubbly_balloon_toad_brown", "Drop")
                 idle(12)
-                npcKilled("100_jubbly_bird", at = HUNT.translate(1, 0))
+                killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
                 npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
                 expectCarrying("100_jubbly_meat_raw")
+                expectState(RfdOgre.JUBBLY_PLUCKED)
                 pinRandom(99) // the burn roll: none at 99 Cooking anyway
                 useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
                 expectState(RfdOgre.JUBBLY_COOKED)
@@ -105,5 +119,7 @@ class RfdSkrachPlaythroughTest {
         val BOAT = coords("0_43_48_6_13")
         val HUNT = CoordGrid(2648, 2968, 0)
         val SPIT = CoordGrid(2630, 2990, 0)
+        /** Quest Helper's getRock. */
+        val ROCK = CoordGrid(2567, 2960, 0)
     }
 }

@@ -177,14 +177,11 @@ loc	12233	op1	Study	13109	null
 loc	12233	op1	Study	15948	null
 loc	12234	op1	Study	12853	null
 loc	12234	op1	Study	15692	null
-loc	12239	op1	Search	11309	Vanilla plant
 loc	12266	op1	Open	12342	Trapdoor
 loc	12266	op2	Close	12342	Open trapdoor
 loc	12308	op4	Buy-food	12950	Chest
 loc	12308	op5	Buy-items	12950	Chest
 loc	12354	op1	Use	12850	Portal
-loc	12564	op1	Mine	10286	Pile of Rock
-loc	12564	op1	Mine	10542	Pile of Rock
 loc	12598	op1	Check-health	7223	Grape vine
 loc	12598	op1	Clear	7223	Dead vine
 loc	12598	op1	Dig	7223	Vine patch

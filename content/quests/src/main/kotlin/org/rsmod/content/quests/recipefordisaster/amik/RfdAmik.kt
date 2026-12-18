@@ -73,7 +73,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * authored tiles: OSRS instances them); the Evil Chicken's tile (Quest Helper's 2455,4399); the
  * flambe's damage numbers (Wiki: "up to 50", "5 or less" with an anti-dragon shield; never
  * lethal here); the egg's nest is the lair's sans-eggs nest swapped to the full one while the
- * egg is lost.
+ * egg is lost. Not built: milling sweetcorn into cornflour (a pot of it can be bought).
  */
 class RfdAmik
 @Inject
@@ -240,6 +240,10 @@ constructor(
 
     private suspend fun ProtectedAccess.searchNest() {
         if (!hunting() || !eggLost()) return
+        if (inv.isFull()) {
+            mes("You don't have enough inventory space.") // Authored (not Wiki).
+            return
+        }
         invAdd(inv, AmikObjs.evil_egg, 1)
         section(null, "Searching Evil Chicken's nest after losing the egg")
     }
@@ -273,22 +277,31 @@ constructor(
                     "If the player is wearing an anti-dragon shield:" to { shield },
                 ),
             // With ice gloves K'klik flambes it there and then ("Sure, that's easy.").
-            options = mapOf("Please flambe this creme brulee for me." to { if (gloves) flambe() }),
+            options = mapOf("Please flambe this creme brulee for me." to { if (gloves && canFlambe()) flambe() }),
             boxes =
                 mapOf(
                     "The dragon's token has vanished from your backpack." to {
-                        val hp = stat(stats.hitpoints)
-                        val damage = minOf(if (shield) 1 + random.of(0, 4) else FLAMBE_DAMAGE, hp - 1)
-                        if (damage > 0) player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
-                        flambe()
-                        false
+                        // Nothing to flambe: no fire, and the token stays.
+                        val ready = canFlambe()
+                        if (ready) {
+                            val hp = stat(stats.hitpoints)
+                            val damage = minOf(if (shield) 1 + random.of(0, 4) else FLAMBE_DAMAGE, hp - 1)
+                            if (damage > 0) player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
+                            flambe()
+                        }
+                        !ready
                     }
                 ),
         )
     }
 
+    private fun ProtectedAccess.canFlambe(): Boolean {
+        if (has(AmikObjs.brulee_cinnamon) && has(AmikObjs.dragon_token)) return true
+        mes("You don't have a brulee ready to flambe.") // Authored (not Wiki).
+        return false
+    }
+
     private fun ProtectedAccess.flambe() {
-        if (!has(AmikObjs.brulee_cinnamon) || !has(AmikObjs.dragon_token)) return
         invDel(inv, AmikObjs.dragon_token, 1)
         invReplace(inv, AmikObjs.brulee_cinnamon, 1, AmikObjs.brulee_supreme)
     }
@@ -340,7 +353,7 @@ constructor(
                 questPoints = 1,
                 rewards = listOf("4,000 Cooking XP", "4,000 Hitpoints XP"),
                 scrollObj = { AmikObjs.brulee_supreme },
-                listRow = "subquest_rfd_amik",
+                listRow = "subquest_rfd_amikvarze",
             )
     }
 }
