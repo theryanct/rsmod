@@ -34,8 +34,12 @@ import org.rsmod.content.quests.dragonslayer2.Ds2FossilMap
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
+import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.totc.TailOfTwoCats.Companion.TOTC
+import org.rsmod.content.travel.desert.MagicCarpets
+import org.rsmod.content.travel.desert.ShantayPass
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -316,13 +320,35 @@ class DragonSlayerIIPlaythroughTest {
                 talk("death_growncat_black", at = Ds2Dream.BOB_SPOT, scripted = true)
                 expectHeard("I'm on my way to Sophanem to see the Sphinx.")
 
+                // Wiki Dragon Slayer II quick guide ("Bob the Cat"): "Travel to Sophanem", with coins for the
+                // magic carpet. AUTHORED routing (no source names the legs; Wiki "Magic carpet" gives the
+                // stops): walk to the Shantay Pass carpet, ride it to Pollnivneach, walk to the south
+                // carpet and ride it to Sophanem, all real in-server actions (200 coins a ride).
+                // The Shantay Pass gate takes one Shantay pass (Wiki "Shantay pass (item)": 5 coins from Shantay).
+                give("shantay_pass")
+                give("coins", 400)
+                talk("magic_carpet_seller1", at = SHANTAY_CARPET, options = listOf("Yes please.", "I want to travel to Pollnivneach."))
+                talk("magic_carpet_seller3", at = POLLNIVNEACH_CARPET, options = listOf("Yes please.", "I want to travel to Sophanem."))
+
                 // The Sphinx: cats talk to the player from here on, amulet or not.
                 talk("ics_little_sphinx", at = SPHINX, options = listOf("Ask the Sphinx for help with Bob's memories."))
                 expectHeard("You feel a strange tingling as the Sphinx casts her enchantment upon you.")
                 expectState(DragonSlayerII.ONEIROMANCER)
 
+                // Wiki quick guide: "Head to Lunar Isle ... bring your Seal of Passage". In-server route
+                // (Lunar Diplomacy's own): Lokar Searunner at Rellekka sails to Pirates' Cove, and Captain
+                // Bentley sails on to Lunar Isle (Transcript:Lokar Searunner, Transcript:Captain Bentley);
+                // the landing tiles are that quest's authored ones (lunar_diplomacy.toml).
+                // AUTHORED routing: no source names these legs for Dragon Slayer II. The gives (Shantay
+                // pass 5 coins, coins, the Seal of Passage) are accepted shortcuts, as the Wiki names them.
+                // Lunar Diplomacy is complete through Dream Mentor, not a Dragon Slayer II requirement itself.
+                give("lunar_seal_of_passage")
+                talk("lunar_fremennik_pirate_1op", at = LOKAR, options = listOf("Go now."))
+                talk("lunar_pirate_captain_1op", at = BENTLEY)
+
                 // The Oneiromancer (Bob beside her): the shared dream, and a dream vial.
-                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("No thanks."))
+                // Lunar Diplomacy is loaded here too, so the Oneiromancer opens the quest chooser in every mode (not speakAbout: plain runs).
+                talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Speak about Dragon Slayer II", "No thanks."))
                 expectHeard("Here's a vial for your potion. Good luck.")
                 expectCarrying("dream_vial_empty")
                 expectState(DragonSlayerII.POTION)
@@ -707,7 +733,8 @@ class DragonSlayerIIPlaythroughTest {
 
     /** The Wiki's requirements: quests, skills, 200 QP, A Tail of Two Cats and Otto's pyre lesson. */
     private fun PlaythroughBuilder.requirements() {
-        for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, TOTC)) {
+        // Icthlarin's Little Helper: A Tail of Two Cats needs it, and the carpet to Sophanem checks it.
+        for (quest in listOf(LEGENDS_QUEST, DREAM_MENTOR, ANIMAL_MAGNETISM, GHOSTS_AHOY, BONE_VOYAGE, CLIENT_OF_KOUREND, ICTHLARINS_LITTLE_HELPER, LunarDiplomacy.LUNAR_DIPLOMACY, TOTC)) {
             completeOtherQuest(quest)
         }
         // TODO(final): Otto's pyre lesson through Barbarian Training's own steps, not set.
@@ -726,7 +753,7 @@ class DragonSlayerIIPlaythroughTest {
         val SCRIPTS = arrayOf<KClass<out PluginScript>>(DragonSlayerII::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class, DungeonLadderScript::class, TransportFallback::class)
 
         /** Chapter 4 adds Bob (A Tail of Two Cats), the potion (Dream Mentor's spec) and the dream. */
-        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class)
+        val CH4_SCRIPTS = SCRIPTS + arrayOf(Ds2Dream::class, TailOfTwoCats::class, DreamMentor::class, WaterSources::class, MagicCarpets::class, ShantayPass::class, LunarDiplomacy::class)
 
         val CRYPT_SCRIPTS = SCRIPTS + arrayOf(Ds2Crypt::class)
         val MAZE_SCRIPTS = SCRIPTS + arrayOf(Ds2Maze::class)
@@ -761,6 +788,11 @@ class DragonSlayerIIPlaythroughTest {
         val AVA = CoordGrid(3093, 3357, 0) // Quest Helper
 
         val SPHINX = CoordGrid(3297, 2785, 0)
+        /** MagicCarpets.Station's Rug Merchant spawns (Wiki "Magic carpet"). */
+        val SHANTAY_CARPET = CoordGrid(3311, 3109, 0)
+        val LOKAR = CoordGrid(2621, 3694, 0) // infobox spawn (npcs_members_infobox.toml, Lokar Searunner)
+        val BENTLEY = CoordGrid(2222, 3796, 2) // infobox spawn
+        val POLLNIVNEACH_CARPET = CoordGrid(3348, 2942, 0)
         val ONEIROMANCER = CoordGrid(2151, 3868, 0) // Quest Helper
         val SINK = CoordGrid(2076, 3899, 0)
         val BY_SINK = CoordGrid(2076, 3898, 0)
