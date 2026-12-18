@@ -63,6 +63,7 @@ class RfdSkrachPlaythroughTest {
                 give("spit_skewered_chompy")
                 pinRandom(0)
                 useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
+                idle(6) // one item cooks in 4 ticks
                 expectState(RfdOgre.CHOMPY_COOKED)
                 npcOp("100_jubbly_multi_boat_karamja", "Board", at = BOAT, options = listOf("Yes please, I'll get a lift back with you."))
                 expectState(RfdOgre.RETURNED)
