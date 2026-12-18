@@ -31,14 +31,16 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjTypeList
 
 /**
  * Dragonfire (OSRS Wiki "Dragonfire"), opt-in per npc through `dragonfire.tsv` (npc -> family).
- * `NvPCombatScript` asks [shouldBreathe] before its melee attack (chance 1 in the family's
- * `chance`; the wiki gives 1/6 for chromatics, the others are estimates). A breath is a typeless
+ * `NvPCombatScript` asks [shouldBreathe] before its melee attack (chance `breaths` in the family's
+ * `chance`; the wiki gives 1/6 for chromatics and 2/3 for the King Black Dragon, the others are
+ * estimates). A breath is a typeless
  * hit whose max depends on the target's protection:
  *
  * | family    | none | anti-dragon shield | Protect from Magic | shield + PfM |
@@ -78,11 +80,14 @@ constructor(
         return seen?.let { table[it.id] } ?: table[npc.visType.id]
     }
 
-    /** Whether this attack (in melee range) should be a breath rather than a melee hit. */
+    /**
+     * Whether this attack (in melee range) should be a breath rather than a melee hit: a roll of
+     * `of(1, chance)` at most [Family.breaths] (the King Black Dragon: 2 in 3).
+     */
     fun shouldBreathe(access: StandardNpcAccess, target: Player): Boolean {
         val family = family(access.npc, target) ?: return false
         if (family.vorkath && !DragonfireGates.allows(access.npc)) return false
-        return access.random.of(1, family.chance) == 1
+        return access.random.of(1, family.chance) <= family.breaths
     }
 
     fun breathe(access: StandardNpcAccess, target: Player) {
@@ -134,12 +139,22 @@ constructor(
      * breath follows antifires; the toxic, icy and shocking breaths ignore them and have a side
      * effect (toxic: poison 8; shocking: -2 to the combat stats; icy: a 10-tick freeze, api/player
      * PlayerFreeze, sourced to the dragon). Max hits by protection come from the Wiki table.
+     *
+     * Rates (Wiki "King Black Dragon/Strategies", Mod Ash 4 Sep 2023): "a dragonfire attack is used
+     * with a 50% chance of a special dragonfire attack"; the three specials are "equally common".
+     * A special's effect lands "50% chance upon a successful hit", reduced "to 1 in 8" by antifire
+     * shields and Protect from Magic (Mod Ash 5 Sep 2023: "Protection that reduces the damage, such
+     * as shields or the prayer"). Unsourced inference: the ancient wyvern shield counts as
+     * protection too (it reduces the damage; the Wiki names only antifire shields and the prayer).
+     * A hit of 0 is not a successful hit. Before rsmod-backlog#17: a uniform pick of the four
+     * (specials 3/4 of breaths) and the effect on every damaging special.
      */
     private fun kbdBreathe(access: StandardNpcAccess, target: Player) {
         with(access) {
             if (actionDelay > mapClock) return
             actionDelay = mapClock + npc.attackRate()
-            val breath = KbdBreath.entries[random.of(0, KbdBreath.entries.size - 1)]
+            val breath =
+                if (random.of(0, 1) == 0) KbdBreath.Fire else KbdBreath.specials[random.of(0, KbdBreath.specials.size - 1)]
             anim(DragonfireSeqs.breath)
             // OSRS: the four breaths are projectiles from the King Black Dragon to the player.
             val (serverDelay, clientDelay) =
@@ -160,7 +175,13 @@ constructor(
             if (!shield && !wyvern && !magicPrayer && antifire == Antifire.None) {
                 target.mes(breath.unprotected)
             }
-            if (damage > 0) {
+            val guarded = shield || wyvern || magicPrayer
+            val effectOneIn = if (guarded) KBD_EFFECT_ONE_IN_PROTECTED else KBD_EFFECT_ONE_IN
+            val effect = breath != KbdBreath.Fire && damage > 0 && random.of(1, effectOneIn) == 1
+            CombatHooks.notify {
+                this.special(npc, "king_black_dragon:${breath.name.lowercase()}", mapOf("effect" to effect))
+            }
+            if (effect) {
                 when (breath) {
                     KbdBreath.Toxic -> if (target.applyPoison(KBD_POISON)) target.mes("You have been poisoned!")
                     KbdBreath.Shock ->
@@ -271,6 +292,8 @@ constructor(
         val magicPrayer: Int?,
         val shieldAndPrayer: Int,
         val chance: Int,
+        /** Rolls of `of(1, chance)` that breathe (1 = one in [chance]). */
+        val breaths: Int = 1,
         val drainsPrayer: Boolean = false,
         /** The King Black Dragon's four breaths ([kbdBreathe]) instead of these max hits. */
         val kbd: Boolean = false,
@@ -302,6 +325,10 @@ constructor(
         /** Wiki: "ice dragonfire freezes the player for 10 ticks (6.0 seconds)". */
         const val KBD_ICE_FREEZE_TICKS = 10
         const val KBD_SHOCK_DRAIN = 2
+        /** Wiki KBD Strategies: a special's effect "50% chance upon a successful hit". */
+        const val KBD_EFFECT_ONE_IN = 2
+        /** Wiki KBD Strategies: antifire shields / Protect from Magic "reduce the effect chance to 1 in 8". */
+        const val KBD_EFFECT_ONE_IN_PROTECTED = 8
     }
 }
 
@@ -311,6 +338,11 @@ public enum class KbdBreath(public val unprotected: String) {
     Toxic("You're badly scalded by the dragon's toxic breath!"),
     Ice("You're chilled to the bone by the dragon's icy breath!"),
     Shock("You're zapped by the dragon's shocking breath!");
+
+    public companion object {
+        /** The three special breaths (Wiki: "equally common"). */
+        public val specials: List<KbdBreath> = listOf(Toxic, Ice, Shock)
+    }
 
     /**
      * Max damage by protection, from the Wiki table. [shield] = anti-dragon shield / dragonfire
@@ -421,7 +453,13 @@ internal object DragonfireData {
             shieldAndPrayer = 5,
             chance = 4,
         )
-    /** Max hits live in [KbdBreath]; chance 1 in 3 at melee range (estimate). */
+    /**
+     * Max hits live in [KbdBreath]. In melee range a breath 2 in 3 (Wiki "King Black Dragon/
+     * Strategies", Mod Ash 4 Sep 2023: "if it's in melee range, it's got a 1/3 chance of doing
+     * melee, 1/3 chance of doing fire and 1/3 of doing one of the ice/toxic/shocking attacks").
+     * Before rsmod-backlog#17: 1 in 3 (an estimate), so melee 2/3. Breathing from range is not
+     * built (he fights from melee range here).
+     */
     private val KBD =
         Dragonfire.Family(
             unprotected = 65,
@@ -429,6 +467,7 @@ internal object DragonfireData {
             magicPrayer = 20,
             shieldAndPrayer = 15,
             chance = 3,
+            breaths = 2,
             kbd = true,
         )
     /** Vorkath: three dragonfires ([VorkathBreath]); chance 1 in 3 per attack (authored, no Wiki rate). */

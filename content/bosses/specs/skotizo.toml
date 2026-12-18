@@ -70,6 +70,7 @@ impact_delay = 2
 
 [estimates]
 # Ticks between dark ankou summons while an altar is active: the Wiki only says "may randomly".
+# Unsourced (rsmod-backlog#17 audit): a 1 in 50 roll per tick.
 ankou_one_in = 50
 
 [arena]

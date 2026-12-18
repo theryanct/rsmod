@@ -15,6 +15,8 @@ dependencies {
     implementation(projects.api.combat.combatScripts)
     // Crumble Undead on the zombified spawn (SpellHitEvent).
     implementation(projects.api.spells)
+    // A boss mid-special retaliates once it ends (BossSpecEngine), through the default retaliation.
+    implementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)

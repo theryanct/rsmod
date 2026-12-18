@@ -47,6 +47,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dig.DigSpots
 import org.rsmod.api.player.interact.LocTInteractions
+import org.rsmod.api.player.interact.NpcTInteractions
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.processor.DamageOnlyPlayerHitProcessor
 import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
@@ -226,6 +227,7 @@ constructor(
     private val regionRegistry: RegionRegistry,
     private val regionRepo: RegionRepository,
     private val locTInteractions: LocTInteractions,
+    private val npcTInteractions: NpcTInteractions,
     /** The real save/load pipelines over a temp-file SQLite db; see [relog]. */
     public val characterDatabase: TestCharacterDatabase,
 ) {
@@ -485,6 +487,17 @@ constructor(
     public fun Player.opObj3(obj: Obj, controlKey: Boolean = false) {
         val message = OpObj(obj.type, obj.x, obj.z, controlKey, op = 3, subop = 0)
         captureClient.queue(opObjHandler, message)
+    }
+
+    /**
+     * Casts the spellbook [spell] (a spell component, e.g. a MagicSpell's `component`) on [npc]
+     * through [NpcTInteractions]: an InteractionNpcT (walk-to range, then the onApNpcT/onOpNpcT
+     * script), as the OpNpcT handler builds one. The handler's own steps are skipped: the packet
+     * checks (an open spellbook, the component's target event), the delay checks and the
+     * pending-action clear. A test player has no tabs open.
+     */
+    public fun Player.castOnNpc(npc: Npc, spell: ComponentType, comsub: Int = -1) {
+        npcTInteractions.interact(this, npc, spell, comsub, objType = null)
     }
 
     public fun Player.opNpc1(npc: Npc, controlKey: Boolean = false) {
