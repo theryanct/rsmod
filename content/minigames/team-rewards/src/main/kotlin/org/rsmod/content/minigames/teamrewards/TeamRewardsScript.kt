@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isNpcOpBound
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpc1
@@ -40,8 +41,10 @@ private val logger = InlineLogger()
  *
  * Each opens a free shop (sell percentage 0, see StandardGpShopOperations) on the NPC's reward
  * op, stocked with every fixed reward item on the OSRS Wiki page (rewards.tsv). Not included:
- * random rolls (BA gambles, Trouble Brewing's clue), imbues (Soul Wars), PC's herb/seed/mineral
- * packs and LMS's animation unlocks. Later polish: each minigame's own reward interface.
+ * random rolls (BA gambles), imbues (Soul Wars), PC's herb/seed/mineral packs and LMS's animation
+ * unlocks. Trouble Brewing's medium clue ("map") comes from Honest Jimmy's Talk-to instead, free
+ * per Ryan team-rewards rule ([talkHonestJimmy]). Later polish: each minigame's own reward
+ * interface.
  *
  * Minigame pets (Ryan 12-07: every minigame pet easy to get) for minigames not playable here are
  * stocked free too: the penance queen (Connad), Lil' creator (Nomad), and two pet shops, at
@@ -51,7 +54,15 @@ private val logger = InlineLogger()
  */
 class TeamRewardsScript
 @Inject
-constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : PluginScript() {
+constructor(
+    private val shops: Shops,
+    private val npcTypes: NpcTypeList,
+    private val objRepo: ObjRepository,
+) : PluginScript() {
+    private companion object {
+        const val HONEST_JIMMY = "honest_jimmy"
+    }
+
     override fun ScriptContext.startup() {
         var bound = 0
         for (shop in TeamRewardsData.shops) {
@@ -82,6 +93,12 @@ constructor(private val shops: Shops, private val npcTypes: NpcTypeList) : Plugi
             }
             bindOp(npc, op) { open(shop) }
             bound++
+            // Honest Jimmy's Talk-to: his Wiki conversation; "the stuff" opens this same shop.
+            if (shop.npc == HONEST_JIMMY && ops.getOrNull(0).equals("Talk-to", ignoreCase = true)) {
+                with(QuestTalk) {
+                    default(npcTypes, npc) { talkHonestJimmy(it, objRepo) { open(shop) } }
+                }
+            }
         }
         logger.info { "Team rewards: bound $bound free reward shops." }
         onEvent<ShopBoughtEvent> { unlockGoldenSpec(player, obj.internalName) }

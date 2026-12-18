@@ -174,7 +174,10 @@ constructor(
     }
 
     private fun ProtectedAccess.tieRope() {
-        if (state < STARTED) return
+        if (state < STARTED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (player.vars[SbVarBits.rope] == 0) {
             invDel(inv, SbObjs.rope)
             player.setVarbit(SbVarBits.rope, 1)
@@ -244,7 +247,10 @@ constructor(
     /* Fear */
 
     private suspend fun ProtectedAccess.lookInHole(at: CoordGrid) {
-        if (state != RAGE_DONE) return
+        if (state != RAGE_DONE) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         val nodes = pick(dialogue.section("Look-inside dark holes"))
         startDialogue { QuestDialogueRunner(SimpleQuestHooks()).run(this, nodes) }
         if (random.of(1, REAPER_ODDS) != 1) return

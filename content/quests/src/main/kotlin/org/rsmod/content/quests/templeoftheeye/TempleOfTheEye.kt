@@ -470,6 +470,11 @@ constructor(
 
     /* The Temple of the Eye (the cutscenes and the GotR tutorial, as dialogue) */
 
+    /**
+     * The quest completes only once the whole sequence is read (rsmod-backlog#1191, Ryan's choice;
+     * no source says what a close does in OSRS): a chat closed part-way stays at [PORTAL], and the
+     * portal plays it again from the start.
+     */
     private suspend fun ProtectedAccess.enterPortal() {
         if (state < PORTAL) {
             runQuestSection(null, dialogue, "Entering the portal before finishing the cutscene", speakers = speakers)

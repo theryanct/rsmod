@@ -76,6 +76,7 @@ class LunarNumbersPlaythroughTest {
                 }
                 // The sixth (curseq 3: -> 1, 5) finishes: back to the centre platform's side.
                 press(1)
+                expectVarbit("lunar_pt3_num_seq_n", 1)
                 press(5)
                 expectVarbit("lunar_num_prog", 6)
                 expectVarbit("lunar_spoken_centre", 1)

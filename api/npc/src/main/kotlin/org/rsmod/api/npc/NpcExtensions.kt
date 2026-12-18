@@ -18,7 +18,7 @@ public fun Npc.queueDeath() {
 }
 
 public fun Npc.isValidTarget(): Boolean {
-    return isSlotAssigned && isVisible && isNotDelayed && hitpoints > 0
+    return isSlotAssigned && isVisible && isNotDelayed && isTargetable && hitpoints > 0
 }
 
 public fun Npc.isOutOfCombat(): Boolean = !isInCombat()

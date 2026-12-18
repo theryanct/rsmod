@@ -339,42 +339,46 @@ constructor(
             mes("Nothing interesting happens.") // Authored (not Wiki).
             return
         }
-        when (obj.id) {
-            HftdObjs.swamp_tar.id -> {
-                if (bit(HftdVarBits.tar)) {
-                    mes("The torch is already flammable.") // Authored (not Wiki).
+        val section =
+            when (obj.id) {
+                HftdObjs.swamp_tar.id -> {
+                    if (bit(HftdVarBits.tar)) {
+                        mes("The torch is already flammable.") // Authored (not Wiki).
+                        return
+                    }
+                    invDel(inv, HftdObjs.swamp_tar)
+                    setBit(HftdVarBits.tar)
+                    "Using swamp tar on the lighting mechanism"
+                }
+                HftdObjs.molten_glass.id -> {
+                    if (bit(HftdVarBits.glass)) {
+                        mes("The lens is already repaired.") // Authored (not Wiki).
+                        return
+                    }
+                    invDel(inv, HftdObjs.molten_glass)
+                    setBit(HftdVarBits.glass)
+                    "Using molten glass on the lighting mechanism"
+                }
+                HftdObjs.tinderbox.id -> {
+                    if (!bit(HftdVarBits.tar) || bit(HftdVarBits.light)) {
+                        mes("There is nothing to light.") // Authored (not Wiki).
+                        return
+                    }
+                    setBit(HftdVarBits.light)
+                    "Using a tinderbox on the lighting mechanism"
+                }
+                else -> {
+                    mes("Nothing interesting happens.") // Authored (not Wiki).
                     return
                 }
-                invDel(inv, HftdObjs.swamp_tar)
-                setBit(HftdVarBits.tar)
-                runQuestSection(null, dialogue, "Using swamp tar on the lighting mechanism")
             }
-            HftdObjs.molten_glass.id -> {
-                if (bit(HftdVarBits.glass)) {
-                    mes("The lens is already repaired.") // Authored (not Wiki).
-                    return
-                }
-                invDel(inv, HftdObjs.molten_glass)
-                setBit(HftdVarBits.glass)
-                runQuestSection(null, dialogue, "Using molten glass on the lighting mechanism")
-            }
-            HftdObjs.tinderbox.id -> {
-                if (!bit(HftdVarBits.tar) || bit(HftdVarBits.light)) {
-                    mes("There is nothing to light.") // Authored (not Wiki).
-                    return
-                }
-                setBit(HftdVarBits.light)
-                runQuestSection(null, dialogue, "Using a tinderbox on the lighting mechanism")
-            }
-            else -> {
-                mes("Nothing interesting happens.") // Authored (not Wiki).
-                return
-            }
-        }
-        if (lightFixed()) {
-            runQuestSection(null, dialogue, "After repairing the lighthouse torch")
-            setState(LIGHT_FIXED)
-        }
+        // The state goes with the last repair's bit, before the chats: a closed chat must not leave
+        // every part repaired and the light unfixed (a re-use says "There is nothing to light").
+        // Ordering authored (not Wiki).
+        val fixed = lightFixed()
+        if (fixed) setState(LIGHT_FIXED)
+        runQuestSection(null, dialogue, section)
+        if (fixed) runQuestSection(null, dialogue, "After repairing the lighthouse torch")
     }
 
     private suspend fun ProtectedAccess.basementDown() {
