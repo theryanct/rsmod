@@ -160,6 +160,7 @@
 2	line	Captain Lawgof	That was silly... never mind, here you go.
 1	action	end
 0	section	Fixing the cannon
+1	box	Well done! You've fixed the cannon! Better go and tell Captain Lawgof.
 0	section	Fire the fixed dwarf multicannon
 1	line	Player	This should work nicely now that I've fixed it.
 1	action	end

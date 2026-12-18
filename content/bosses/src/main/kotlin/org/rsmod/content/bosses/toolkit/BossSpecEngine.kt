@@ -126,7 +126,7 @@ constructor(
             // A plain attack counts down a `cooldown_attacks` window (Chaos Fanatic: 12 reds).
             specialCooldown.computeIfPresent(npc) { _, left -> if (left > 1) left - 1 else null }
             countAttack(npc, target)
-            attackEffect(npc, target, damage)
+            attackEffect(npc, target, damage, accurate)
         }
         if (hitModifiers.isNotEmpty()) PlayerHitModifiers.register { target -> modifyHit(this, target) }
         onNpcQueueWithArgs<PendingSpecial>(SpecQueues.special) { stepSpecial(it.args) }
@@ -155,11 +155,13 @@ constructor(
     private val specialCooldown = java.util.IdentityHashMap<Npc, Int>()
     private val hitModifiers = HashMap<String, Pair<BossSpec, List<SpecSpecial>>>()
 
-    private fun attackEffect(npc: Npc, target: Player, damage: Int) {
+    private fun attackEffect(npc: Npc, target: Player, damage: Int, accurate: Boolean) {
         val (spec, specials) = attackEffects[npc.type.internalName ?: return] ?: return
         if (!BossArenas.isBoss(npc) || npc.hitpoints <= 0) return
         for (special in specials) {
             if (special.trigger["needs_damage"] == true && damage <= 0) continue
+            // Wiki "per successful hit": the accuracy roll passed (prayer-blocked and 0 rolls count).
+            if (special.trigger["needs_hit"] == true && !accurate) continue
             val percent = (special.trigger["on_attack_percent"] as Number).toInt()
             if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
             BossSpecEngine.fired += "${spec.key}:${special.name}"
@@ -691,7 +693,7 @@ constructor(
                 "player_teleport", "unequip", "aoe_target",
             )
         val BUILT_TRIGGERS =
-            setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "passive")
+            setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive")
         const val AWAY_TRIES = 20
         val BLOCKING =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or

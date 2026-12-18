@@ -137,6 +137,12 @@ public class Npc(
 
     public var actionDelay: Int = -1
 
+    /** Freeze/bind: no regular movement while `currentMapClock < frozenUntil` (api/npc freeze). */
+    public var frozenUntil: Int = -1
+    public var freezeImmuneUntil: Int = -1
+    /** Stun: no movement and no attacks while `currentMapClock < stunnedUntil` (api/npc freeze). */
+    public var stunnedUntil: Int = -1
+
     public var transmog: UnpackedNpcType? = null
         private set
 
@@ -287,6 +293,9 @@ public class Npc(
         resetAnim()
         showAllOps()
         copyStats(type)
+        frozenUntil = -1
+        freezeImmuneUntil = -1
+        stunnedUntil = -1
         clearHeroPoints()
         queueList.clear()
         vars.backing.clear()

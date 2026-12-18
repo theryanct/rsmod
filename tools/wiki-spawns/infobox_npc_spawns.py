@@ -23,7 +23,7 @@ from collections import Counter, defaultdict
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "npc-anims"))
 from jagcache import Cache  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spawn_region_check import relocated_pin, translate_pin  # noqa: E402
+from spawn_region_check import relocated_pin, spread_coords, translate_pin  # noqa: E402
 
 RADIUS = 16
 SPECIAL_ID = re.compile(
@@ -425,6 +425,7 @@ def main():
         for m, n, c, t in spawns
     ]
     spawns += [(True, n, c, t) for t, pins in EXTRA_PINS.items() for n, c in pins]
+    spawns = [(m, n, spread_coords(n, c), t) for m, n, c, t in spawns if spread_coords(n, c)]
     for path, mem in ((out_f2p, False), (out_mem, True)):
         with open(path, "w", encoding="utf-8", newline="\n") as fo:
             fo.write("# Generated from OSRS Wiki infobox maps (pages without LocLine) by "

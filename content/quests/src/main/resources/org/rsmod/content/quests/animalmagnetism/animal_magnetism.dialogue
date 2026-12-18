@@ -240,6 +240,8 @@
 1	line	Old Crone	Disgraceful! Deliver that amulet; a young lady's happiness depends upon it.
 1	action	end
 0	section	Trying to equip the Crone-made amulet
+1	box	Your ghostliness isn't ethereal enough to wear this.
+1	box	Perhaps you should wait a few hundred years or so?
 0	section	Returning to Alice
 0	section	Speaking to Alice
 1	line	Alice	Have you handed him an enhanced amulet?
@@ -445,6 +447,7 @@
 1	line	Ava	death in the brave ranger way.
 1	action	end
 0	section	Trying to chop an undead tree without mithril axe or better (or without carrying an axe)
+1	box	You don't have an axe which could possibly affect this wood.
 0	section	Trying to chop an undead tree with mithril axe or better
 1	box	The axe bounces off the undead wood. You should report this to Ava.
 0	section	Talking to the Witch after handing over the magnet

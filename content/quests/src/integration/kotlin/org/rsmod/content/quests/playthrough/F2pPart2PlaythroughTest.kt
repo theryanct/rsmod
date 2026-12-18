@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.npc.isValidTarget
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain
 import org.rsmod.content.quests.belowicemountain.BelowIceMountain.Companion.BELOW_ICE_MOUNTAIN
@@ -352,6 +353,21 @@ class F2pPart2PlaythroughTest {
                 NpcDeathScript::class,
             ) {
                 setQuestPoints(16) // the start requirement (Wiki: 16 quest points)
+                // From 30 until complete the guardian room is an instance; logging out of it, or
+                // in on the live Camdozaal map, puts the player outside the ruins entrance.
+                expectLoginRelocation(
+                    RegionRegistry.START_COORD_X..Int.MAX_VALUE,
+                    0..Int.MAX_VALUE,
+                    BelowIceMountain.OUTSIDE,
+                    "logout in the guardian room instance",
+                )
+                expectLoginRelocation(
+                    BelowIceMountain.CAMDOZAAL_X,
+                    BelowIceMountain.CAMDOZAAL_Z,
+                    BelowIceMountain.OUTSIDE,
+                    "a stage 30-119 login on the live Camdozaal map",
+                    level = 0,
+                )
                 // Starting off: Willow on the path south of Ice Mountain.
                 talk("bim_willow", at = coords("0_46_53_58_44"), options = listOf("Yes."))
                 expectState(BelowIceMountain.STARTED)

@@ -152,7 +152,10 @@ constructor(
 
     private fun ProtectedAccess.climbTrellis(x: Int) {
         val state = player.questState(RATCATCHERS)
-        if (state < DIRECTED) return
+        if (state < DIRECTED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (state == DIRECTED) player.setQuestState(RATCATCHERS, CATCHING)
         visits[player]?.trellisX = x
         anim(RcmSeqs.climb)

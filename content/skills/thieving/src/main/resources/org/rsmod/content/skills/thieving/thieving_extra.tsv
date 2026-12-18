@@ -76,11 +76,15 @@ pickpocket	Villager	feud_villager_1_1,feud_villager_1_2,feud_villager_1_3,feud_v
 loot	coins	5	5	1	1	1
 
 # Batch C (2026-11-28): generator-skipped Wiki targets. Gnome child / Knight of Varlamore have no Wiki success
-# chart (stand-in: Gnome 33/140, Knight of Ardougne 50/240). Port Roberts stalls: the generator logged "stall
+# chart (re-checked 2026-12-14: still none; Knight page is in "Needs skilling success chart"), so their low/high
+# is a stand-in. Gnome child 43/175: stand-in (not Wiki for Gnome child): the Gnome chart, Wiki Gnome page rev 15369307.
+# Knight of Varlamore 50/240: stand-in (not Wiki): Knight of Ardougne. Level, xp and loot are Wiki.
+# Head Guard (kourend_guard_*_big, cache op3 Pickpocket) is not added: its Wiki page has no Thieving info
+# (only Guard (Shayzien) does), so the op stays in op_coverage_baseline. Port Roberts stalls: the generator logged "stall
 # without loc ids"; they don't deplete (Wiki), so no empty loc and the generator's default 4-tick cooldown.
 # Silver stall's Medallion fragment (quest-conditional) is not modelled.
 
-pickpocket	Gnome child	gnomechildgreen,gnomechildblue,gnomechild	75	133.5	33	140	8	1
+pickpocket	Gnome child	gnomechildgreen,gnomechildblue,gnomechild	75	133.5	43	175	8	1
 loot	arrow_shaft	2	4	7	16	0
 loot	coins	300	300	15	64	0
 loot	swamp_toad	1	1	3	16	0
