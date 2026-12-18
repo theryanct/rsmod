@@ -203,8 +203,17 @@ constructor(
             val magicPrayer = target.vars[varbits.protect_from_magic] == 1
             // rollMagicAccuracy is true when HIS attack lands; the Wiki's "resisted" column is the player winning the roll.
             val resisted = !accuracy.rollMagicAccuracy(npc, target, random)
-            val damage =
-                random.of(0..breath.maxHit(shield, wyvern, magicPrayer, antifire(target), resisted))
+            val antifire = antifire(target)
+            val max =
+                breath.maxHit(
+                    shield,
+                    wyvern,
+                    magicPrayer,
+                    antifire == Antifire.Regular,
+                    antifire == Antifire.Super,
+                    resisted,
+                )
+            val damage = random.of(0..max)
             target.mes(
                 if (resisted) {
                     "You manage to resist some of the dragon fire!"
@@ -341,7 +350,7 @@ public enum class KbdBreath(public val unprotected: String) {
  * Vorkath's three dragonfires (OSRS Wiki "Dragonfire/Vorkath"): the standard fire, the venomous
  * one and the prayer-corrupting one share one damage table.
  */
-internal enum class VorkathBreath {
+public enum class VorkathBreath {
     Standard,
     Venom,
     Corrupting;
@@ -352,18 +361,19 @@ internal enum class VorkathBreath {
      * 30, an anti-dragon shield 20, an ancient wyvern shield 25; with antifire 20/10/15 (regular)
      * and 10/0/5 (super). A shield beats the prayer, so shield + prayer equals the shield.
      */
-    fun maxHit(
+    public fun maxHit(
         shield: Boolean,
         wyvern: Boolean,
         prayer: Boolean,
-        antifire: Dragonfire.Antifire,
+        regularAntifire: Boolean,
+        superAntifire: Boolean,
         resisted: Boolean,
     ): Int {
         val level =
-            when (antifire) {
-                Dragonfire.Antifire.None -> 0
-                Dragonfire.Antifire.Regular -> 1
-                Dragonfire.Antifire.Super -> 2
+            when {
+                superAntifire -> 2
+                regularAntifire -> 1
+                else -> 0
             }
         return when {
             shield -> intArrayOf(20, 10, 0)[level]

@@ -8,34 +8,32 @@ class VorkathDragonfireTest {
         val shield: Boolean = false,
         val wyvern: Boolean = false,
         val prayer: Boolean = false,
-        val antifire: Dragonfire.Antifire = Dragonfire.Antifire.None,
+        val regular: Boolean = false,
+        val superior: Boolean = false,
         val burnt: Int,
         val resisted: Int = burnt,
     )
 
-    private val regular = Dragonfire.Antifire.Regular
-    private val superior = Dragonfire.Antifire.Super
-
     private val wiki =
         listOf(
             Row(burnt = 80, resisted = 50),
-            Row(antifire = regular, burnt = 70, resisted = 40),
-            Row(antifire = superior, burnt = 60, resisted = 30),
+            Row(regular = true, burnt = 70, resisted = 40),
+            Row(superior = true, burnt = 60, resisted = 30),
             Row(prayer = true, burnt = 30),
             Row(wyvern = true, burnt = 25),
             Row(shield = true, burnt = 20),
             Row(wyvern = true, prayer = true, burnt = 25),
             Row(shield = true, prayer = true, burnt = 20),
-            Row(prayer = true, antifire = regular, burnt = 20),
-            Row(wyvern = true, antifire = regular, burnt = 15),
-            Row(wyvern = true, prayer = true, antifire = regular, burnt = 15),
-            Row(shield = true, antifire = regular, burnt = 10),
-            Row(shield = true, prayer = true, antifire = regular, burnt = 10),
-            Row(prayer = true, antifire = superior, burnt = 10),
-            Row(wyvern = true, antifire = superior, burnt = 5),
-            Row(wyvern = true, prayer = true, antifire = superior, burnt = 5),
-            Row(shield = true, antifire = superior, burnt = 0),
-            Row(shield = true, prayer = true, antifire = superior, burnt = 0),
+            Row(prayer = true, regular = true, burnt = 20),
+            Row(wyvern = true, regular = true, burnt = 15),
+            Row(wyvern = true, prayer = true, regular = true, burnt = 15),
+            Row(shield = true, regular = true, burnt = 10),
+            Row(shield = true, prayer = true, regular = true, burnt = 10),
+            Row(prayer = true, superior = true, burnt = 10),
+            Row(wyvern = true, superior = true, burnt = 5),
+            Row(wyvern = true, prayer = true, superior = true, burnt = 5),
+            Row(shield = true, superior = true, burnt = 0),
+            Row(shield = true, prayer = true, superior = true, burnt = 0),
         )
 
     @Test
@@ -44,7 +42,7 @@ class VorkathDragonfireTest {
         for (r in wiki) {
             for (breath in VorkathBreath.entries) {
                 for (resisted in listOf(false, true)) {
-                    val max = breath.maxHit(r.shield, r.wyvern, r.prayer, r.antifire, resisted)
+                    val max = breath.maxHit(r.shield, r.wyvern, r.prayer, r.regular, r.superior, resisted)
                     val want = if (resisted) r.resisted else r.burnt
                     if (max != want) wrong += "$breath resisted=$resisted $r: $max (Wiki $want)"
                 }
