@@ -11,7 +11,6 @@ import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.GameplayLog
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.content.generic.locs.manholes.TrapdoorPartners
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.inv.Inventory
@@ -48,9 +47,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * A multiloc's rows are keyed by the child that shows the op (the tool expands Shortest Path's base
  * id), so the child the player sees is looked up when the placed type has no row.
  *
- * "Open"/"Close" stay with the door and container fallbacks (they swap the loc instead), except
- * "Open" on a trapdoor with no open form in the cache ([TrapdoorPartners.directOpens]): there the
- * Open is the move (Shortest Path's "Open Trapdoor" rows), so its row serves it. Runs as a
+ * "Open"/"Close" stay with the door and container fallbacks (they swap the loc instead). Runs as a
  * guarded [OpInterceptors.LocOp] like the door fallback, before the ladder fallback's guesswork
  * (which defers to these rows). Each use logs a `TRANSPORT` line.
  */
@@ -67,12 +64,8 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
 
-    /** Trapdoors whose Open is the move itself (no open form): their Open rows are used. */
-    private val directOpens: Set<Int> by lazy { TrapdoorPartners.directOpens(locTypes) }
-
     override fun ScriptContext.startup() {
         logger.info { "Loc transports: ${LocTransports.size} rows for ${LocTransports.keys} loc ops." }
-        logger.info { "Loc transports: ${directOpens.size} trapdoors open as a move." }
         OpInterceptors.register(Interceptor())
     }
 
@@ -92,8 +85,8 @@ constructor(
         val label = shown.op.getOrNull(op.slot - 1) ?: return null
         for (id in listOf(shown.id, base.id).distinct()) {
             val row =
-                if (near) LocTransports.near(id, label, loc.coords, id in directOpens)
-                else LocTransports.best(id, label, loc.coords, player.coords, id in directOpens)
+                if (near) LocTransports.near(id, label, loc.coords)
+                else LocTransports.best(id, label, loc.coords, player.coords)
             if (row != null) return label to row
         }
         return null
@@ -115,9 +108,7 @@ constructor(
             op: Int,
         ): Boolean {
             val label = type.op.getOrNull(op - 1)
-            return listOf(type.id, base.id).distinct().any {
-                LocTransports.near(it, label, coords, it in directOpens) != null
-            }
+            return listOf(type.id, base.id).distinct().any { LocTransports.near(it, label, coords) != null }
         }
 
         override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean {
@@ -192,7 +183,7 @@ constructor(
         val shown = locInteractions.multiLoc(loc, base, player.vars)?.let { locTypes[it] } ?: base
         val label = shown.op.getOrNull(op.slot - 1) ?: return null
         for (id in listOf(shown.id, base.id).distinct()) {
-            val rows = LocTransports.candidates(id, label, loc.coords, player.coords, id in directOpens)
+            val rows = LocTransports.candidates(id, label, loc.coords, player.coords)
             if (rows.isNotEmpty()) return label to rows
         }
         return null
@@ -264,37 +255,28 @@ internal object LocTransports {
             else -> l
         }
 
-    /** [openMove]: the loc's Open is itself a move (a trapdoor with no open form), so Open rows count. */
-    private fun usable(label: String?, openMove: Boolean = false): Boolean =
-        label != null &&
-            (openMove || !label.equals("Open", ignoreCase = true)) &&
-            !label.equals("Close", ignoreCase = true)
+    private fun usable(label: String?): Boolean =
+        label != null && !label.equals("Open", ignoreCase = true) && !label.equals("Close", ignoreCase = true)
 
     fun has(id: Int, label: String?): Boolean = usable(label) && rows.containsKey(key(id, label!!))
 
     /** Some row for this loc op whose origin is near the loc at [at], or null. */
-    fun near(id: Int, label: String?, at: CoordGrid, openMove: Boolean = false): LocTransport? {
-        if (!usable(label, openMove)) return null
+    fun near(id: Int, label: String?, at: CoordGrid): LocTransport? {
+        if (!usable(label)) return null
         val list = rows[key(id, label!!)] ?: return null
         return list.firstOrNull { it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS }
     }
 
     /** The row near the loc at [at] whose origin is closest to the player. */
-    fun best(id: Int, label: String?, at: CoordGrid, player: CoordGrid, openMove: Boolean = false): LocTransport? =
-        candidates(id, label, at, player, openMove).firstOrNull()
+    fun best(id: Int, label: String?, at: CoordGrid, player: CoordGrid): LocTransport? =
+        candidates(id, label, at, player).firstOrNull()
 
     /**
      * The rows near the loc at [at] whose origin is closest to the player, in file order: several
      * when the data lists alternative requirements for one move.
      */
-    fun candidates(
-        id: Int,
-        label: String?,
-        at: CoordGrid,
-        player: CoordGrid,
-        openMove: Boolean = false,
-    ): List<LocTransport> {
-        if (!usable(label, openMove)) return emptyList()
+    fun candidates(id: Int, label: String?, at: CoordGrid, player: CoordGrid): List<LocTransport> {
+        if (!usable(label)) return emptyList()
         val list =
             rows[key(id, label!!)]?.filter {
                 it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS
