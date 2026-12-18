@@ -102,6 +102,218 @@ class InterruptionTest {
                 ),
         )
 
+    @Test
+    fun GameTestState.closedChatGroup2() =
+        sweepAll(
+            MonkeyMadnessIPlaythroughTest::class,
+            PriestInPerilPlaythroughTest::class,
+            PrinceAliRescuePlaythroughTest::class,
+            MerlinsCrystalPlaythroughTest::class,
+            PiratesTreasurePlaythroughTest::class,
+            ShieldOfArravPlaythroughTest::class,
+            spare =
+                mapOf(
+                    PrinceAliRescuePlaythroughTest::class to
+                        listOf(
+                            // Joe: one beer at the first box, two at the second; a closed chat keeps the
+                            // beer gone and the redo is another beer from a bar and a re-talk.
+                            SpareItem(
+                                "beer",
+                                // An upper bound: one beer per closed attempt before the last box.
+                                12,
+                                "Wiki Transcript:Prince Ali Rescue, Joe: the box \"You hand a beer to the guard. He drinks it in seconds.\"",
+                            )
+                        ),
+                    ShieldOfArravPlaythroughTest::class to
+                        listOf(
+                            // Charlie: the fee is taken at the box; the redo is a re-talk with ten more coins.
+                            SpareItem(
+                                "coins",
+                                // An upper bound in coins: ten per closed attempt after the box.
+                                120,
+                                "Wiki Transcript:Shield of Arrav, Charlie: the box \"You give ten coins to Charlie.\"",
+                            )
+                        ),
+                ),
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup3() =
+        sweepAll(
+            LunarNumbersPlaythroughTest::class,
+            LunarTreesPlaythroughTest::class,
+            MisthalinMysteryPlaythroughTest::class,
+            MonksFriendPlaythroughTest::class,
+            MudfootPlaythroughTest::class,
+            MyArmsBigAdventurePlaythroughTest::class,
+            spare =
+                mapOf(
+                    MonksFriendPlaythroughTest::class to
+                        listOf(
+                            // Cedric's jug: handed over at once, and a chat closed over the box keeps it
+                            // gone; the redo is a refill at the well and a re-talk (a trip, no puzzle).
+                            SpareItem(
+                                "jug_water",
+                                // An upper bound: one jug per closed attempt of the hand-over step.
+                                10,
+                                "Wiki Transcript:Monk's Friend, Brother Cedric: the box \"You hand the monk a jug of water.\"",
+                            )
+                        )
+                ),
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup6() =
+        sweepAll(
+            TempleOfTheEyePlaythroughTest::class,
+            TheFeudPlaythroughTest::class,
+            TowerOfLifePlaythroughTest::class,
+            UiPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup5() =
+        sweepAll(
+            OlafsQuestPlaythroughTest::class,
+            TarnsLairPlaythroughTest::class,
+            UndergroundPassPlaythroughTest::class,
+            WantedPlaythroughTest::class,
+            WatchtowerPlaythroughTest::class,
+            WritingsOnTheWallPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup4() =
+        sweepAll(
+            RatcatchersPlaythroughTest::class,
+            RegicidePlaythroughTest::class,
+            ShadowOfTheStormPlaythroughTest::class,
+            SlugMenacePlaythroughTest::class,
+            SoulsBanePlaythroughTest::class,
+            TaiBwoWannaiTrioPlaythroughTest::class,
+            spare =
+                mapOf(
+                    RatcatchersPlaythroughTest::class to
+                        listOf(
+                            // The coin in Ali's pot and the cheese poisoned at once are spent by each closed attempt.
+                            SpareItem(
+                                "coins",
+                                // An upper bound: one coin per closed attempt of the pot step (its chat is ~45 pages).
+                                60,
+                                "Wiki Transcript:Ratcatchers, snake charmer: \"Using a coin on the snake charmer's money pot\" (the coin goes in the pot)",
+                            ),
+                            SpareItem(
+                                "cheese",
+                                10,
+                                "Wiki Transcript:Ratcatchers, Hooknosed Jack: \"They love a bit of cheese, so pour some poison on that and then leave it in the rat holes.\"",
+                            ),
+                        ),
+                    TaiBwoWannaiTrioPlaythroughTest::class to
+                        listOf(
+                            // Tamayu: the corpse goes at its box, the skin and bones at the next; the redo is a
+                            // fresh kill of any monkey (a short trip, no puzzle).
+                            SpareItem(
+                                "tbwt_monkey_corpse",
+                                4,
+                                "Wiki Transcript:Tai Bwo Wannai Trio, Tamayu: the box \"You hand over the monkey corpse to Tamayu.\"",
+                            )
+                        ),
+                ),
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup7() =
+        sweepAll(
+            AnimalMagnetismPlaythroughTest::class,
+            BarbarianTrainingPlaythroughTest::class,
+            BigChompyBirdHuntingPlaythroughTest::class,
+            BlackKnightsFortressPlaythroughTest::class,
+            ChildrenOfTheSunPlaythroughTest::class,
+            // Below Ice Mountain's playthrough is here (with Doric, Dragon Slayer, Romeo and Juliet, Demon Slayer).
+            F2pPart2PlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup8() =
+        sweepAll(
+            DaddysHomePlaythroughTest::class,
+            DruidicRitualPlaythroughTest::class,
+            EnterTheAbyssPlaythroughTest::class,
+            ErnestTheChickenPlaythroughTest::class,
+            FairytaleIPlaythroughTest::class,
+            FightArenaPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup9() =
+        sweepAll(
+            FremennikTrialsPlaythroughTest::class,
+            GolemPlaythroughTest::class,
+            GrandTreePlaythroughTest::class,
+            HauntedMinePlaythroughTest::class,
+            HazeelCultPlaythroughTest::class,
+            HolyGrailPlaythroughTest::class,
+            spare =
+                mapOf(
+                    FremennikTrialsPlaythroughTest::class to
+                        listOf(
+                            // The fish goes on the altar before Fossegrimen's blessing; a closed blessing
+                            // leaves the lyre unblessed, and another raw fish offered blesses it.
+                            SpareItem(
+                                "raw_shark",
+                                // An upper bound: the blessing is one page, so at most one closed attempt.
+                                2,
+                                "Wiki Transcript:The Fremennik Trials, Fossegrimen: \"Many thanks for the offering outerlander. Please accept as a gift the ability to play your lyre...\"",
+                            )
+                        )
+                ),
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup10() =
+        sweepAll(
+            HorrorFromTheDeepPlaythroughTest::class,
+            IcthlarinsLittleHelperPlaythroughTest::class,
+            IdesOfMilkPlaythroughTest::class,
+            LostCityPlaythroughTest::class,
+            LostTribePlaythroughTest::class,
+            MageArenaPlaythroughTest::class,
+        )
+
+    /** Romeo & Juliet (also in #7's group 11) is already swept whole in group 7 (F2pPart2). */
+    @Test
+    fun GameTestState.closedChatGroup11() =
+        sweepAll(
+            MurderMysteryPlaythroughTest::class,
+            NatureSpiritPlaythroughTest::class,
+            PlagueCityPlaythroughTest::class,
+            PorcineOfInterestPlaythroughTest::class,
+            RagAndBoneManPlaythroughTest::class,
+            RagAndBoneManIIPlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup12() =
+        sweepAll(
+            ScorpionCatcherPlaythroughTest::class,
+            SeaSlugPlaythroughTest::class,
+            SheepHerderPlaythroughTest::class,
+            SpiritsOfTheElidPlaythroughTest::class,
+            ThroneOfMiscellaniaPlaythroughTest::class,
+            TreeGnomeVillagePlaythroughTest::class,
+        )
+
+    @Test
+    fun GameTestState.closedChatGroup13() =
+        sweepAll(
+            TribalTotemPlaythroughTest::class,
+            TrollRomancePlaythroughTest::class,
+            TrollStrongholdPlaythroughTest::class,
+            WaterfallQuestPlaythroughTest::class,
+            WitchsPotionPlaythroughTest::class,
+            XMarksTheSpotPlaythroughTest::class,
+        )
+
     /**
      * An item a closed chat keeps because the game hands it over at once: each row names the item,
      * how many closed attempts of one step the sweep tops up, and the Wiki line that shows the
