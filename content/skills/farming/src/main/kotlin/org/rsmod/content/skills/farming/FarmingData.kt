@@ -650,6 +650,13 @@ internal object FarmingData {
     /** The anima patch key (Attas reads it). */
     const val ANIMA_PATCH = "anima_guild"
 
+    /**
+     * Gardeners who look after one kind of patch in an area with several (Gnome Stronghold, where the
+     * tree and the fruit tree patch share a map region): Bolongo the fruit tree, Prissy Scilla the tree.
+     */
+    val GARDENER_KINDS =
+        mapOf("farming_gardener_fruit_1" to Kind.FruitTree, "farming_gardener_tree_gnome" to Kind.Tree)
+
     val areas: List<Area> =
         listOf(
             area("falador", CoordGrid(3055, 3308), 1, 2, 1, 1, bin = 1),
