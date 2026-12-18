@@ -1,12 +1,14 @@
 package org.rsmod.content.quests.recipefordisaster.amik
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -232,7 +234,7 @@ constructor(
     }
 
     private fun chickenKilled(player: Player) {
-        player.vars[AmikVarBits.chicken_dead] = 1
+        VarPlayerIntMapSetter.set(player, AmikVarBits.chicken_dead, 1)
         objRepo.add(AmikObjs.evil_egg, CHICKEN_AT, DROP_TICKS, receiver = player)
     }
 
@@ -247,9 +249,9 @@ constructor(
         if (event.npc.type.id != AmikNpcs.black_dragon.id || !event.npc.coords.inLair()) return
         val player = event.hero
         if (player.questState(RFD_AMIK) != COOK_TOLD) return
-        val owned = { obj: ObjType -> player.inv.count(objTypes[obj]) + player.bank.count(objTypes[obj]) > 0 }
+        val owned = { obj: ObjType -> obj in player.inv || player.invMap[invs.bank]?.let { obj in it } == true }
         if (owned(AmikObjs.dragon_token) || owned(AmikObjs.brulee_supreme)) return
-        player.vars[AmikVarBits.dragon_drop] = 1
+        VarPlayerIntMapSetter.set(player, AmikVarBits.dragon_drop, 1)
         objRepo.add(AmikObjs.dragon_token, event.npc.coords, DROP_TICKS, receiver = player)
     }
 

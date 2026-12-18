@@ -323,7 +323,6 @@ constructor(
         const val RETURNED = 90
         const val TOLD_JUBBLY = 100
         const val JUBBLY_COOKED = 160
-        const val FREED = OGRE_FREED
 
         private const val LOG_ROOTS = 5
         private const val LOG_TRIMMED = 3
