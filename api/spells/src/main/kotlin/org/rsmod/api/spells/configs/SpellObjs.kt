@@ -126,7 +126,7 @@ internal object SpellObjEditor : ObjEditor() {
         spell(objs.spell_hometeleport_lunar, 0.0)
         spell(objs.spell_bake_pie, 60.0)
         spell(objs.spell_geomancy, 60.0)
-        spell(objs.spell_cure_plant, 87.0)
+        spell(objs.spell_cure_plant, 60.0)
         spell(objs.spell_monster_examine, 61.0)
         spell(objs.spell_npc_contact, 63.0)
         spell(objs.spell_cure_other, 65.0)

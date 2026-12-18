@@ -141,8 +141,10 @@ class FarmingCureTest {
                 advanceUntil({ player.vars[herbs.transmit] == 5 }, timeoutTicks = 10) {
                     "not cured: transmit=${player.vars[herbs.transmit]}"
                 }
-                assertTrue(player.statMap.getFineXP(stats.magic) - magicXp >= 600) { "no magic xp" }
-                assertTrue(player.statMap.getFineXP(stats.farming) - farmingXp >= 915) { "no farming xp" }
+                val magicGain = player.statMap.getFineXP(stats.magic) - magicXp
+                assertTrue(magicGain == 600) { "magic xp gain (tenths): $magicGain, not 600" }
+                val farmingGain = player.statMap.getFineXP(stats.farming) - farmingXp
+                assertTrue(farmingGain == 915) { "farming xp gain (tenths): $farmingGain, not 915" }
             } finally {
                 FarmingClock.skewMinutes = 0
             }
