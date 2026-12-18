@@ -1098,7 +1098,8 @@ class PlaythroughRunner(
             fail("[${StrictProblems.kind(first)}] $first$more")
         }
         if (!driveSawDialogue || !step.isAction()) return
-        val expects = expectsAfter(index)
+        // A tile check counts as the step's outcome only in the closed-chat sweep; here it fails as its own step.
+        val expects = expectsAfter(index).takeWhile { it !is PlaythroughStep.ExpectNear }
         if (expects.isEmpty() || reached(expects)) return
         val missing = expects.filter { !reached(listOf(it)) }.map { it.desc }
         fail("[NO_STATE_CHANGE] the dialogue closed without $missing (state ${state()})")
