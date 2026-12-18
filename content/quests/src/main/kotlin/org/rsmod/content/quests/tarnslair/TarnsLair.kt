@@ -33,6 +33,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -228,8 +229,12 @@ constructor(
         // Back in after a logout with the mutant already slain: his ghost waits (a logout ends the
         // fight but doesn't bring the mutant back).
         if (player.vars[TarnVarps.mutant_slain] == 1) return mutantDown(player)
-        runQuestSection(null, dialogue, "Upon entering Tarn's room", speakers = speakers)
+        // The fight starts when the player is in the room, whether or not the chat is read to the end.
         val owner = player
+        commitOnClose({ startFight(owner) }) { runQuestSection(null, dialogue, "Upon entering Tarn's room", speakers = speakers) }
+    }
+
+    private fun startFight(owner: Player) {
         spawns.spawn(owner, MUTANT_KEY, npcTypes[TarnNpcs.mutant], TARN_AT, FIGHT_TICKS, attack = true, onKilled = { mutantDown(it) })
         for ((i, at) in DOGS_AT.withIndex()) {
             spawns.spawn(owner, "$DOG_KEY$i", npcTypes[TarnNpcs.dog_large], at, FIGHT_TICKS, attack = true)

@@ -19,6 +19,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -276,13 +277,17 @@ constructor(
                             advance(PISCARILIUS)
                         }
                     ))
-                section(npc, if (flag(WotwVarBits.hos_notify) == 1) HOS_AGAIN else HOS_ALL_CLUES, hooks)
+                // "Let's get going." took the trip at the pick (stage 22): a chat closed after it still ends in the cell.
+                commitOnClose({
+                    if (go) {
+                        advance(JAILED)
+                        telejump(CELL)
+                    }
+                }) {
+                    section(npc, if (flag(WotwVarBits.hos_notify) == 1) HOS_AGAIN else HOS_ALL_CLUES, hooks)
+                }
                 setFlag(WotwVarBits.hos_notify, 1)
                 advance(READY) // QH 18 -> 20
-                if (go) {
-                    advance(JAILED)
-                    telejump(CELL)
-                }
             }
             stage < JAILED -> {
                 val some = any(HOSIDIUS_CLUES)

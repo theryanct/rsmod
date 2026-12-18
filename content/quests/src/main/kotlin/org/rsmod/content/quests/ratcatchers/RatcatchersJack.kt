@@ -24,6 +24,7 @@ import org.rsmod.content.other.pets.PetForms
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
@@ -220,21 +221,23 @@ constructor(
                 if (state != POISONING) return
                 invDel(inv, RjkObjs.poisoned_cheese, 1)
                 vars[varbit] = 1
-                runQuestSection(null, dialogue, "Poisoning the rat holes")
-                // The section's "First three holes" / "Final hole" lines (the runner shows a
-                // section's action children only for conditions).
-                val last = RjkVarBits.holes.none { vars[it] == 0 }
-                startDialogue {
-                    if (last) {
-                        chatPlayer(neutral, "Hmm, that should do the trick. Those rats should soon die off.")
-                    } else {
-                        chatPlayer(
-                            neutral,
-                            "Well that's one less rat hole. I had better finish the job off quick before they start to reproduce again.",
-                        )
+                // The last hole counts when the cheese goes in, even if the chat is closed.
+                commitOnClose({ if (RjkVarBits.holes.none { vars[it] == 0 }) setState(RATS_POISONED) }) {
+                    runQuestSection(null, dialogue, "Poisoning the rat holes")
+                    // The section's "First three holes" / "Final hole" lines (the runner shows a
+                    // section's action children only for conditions).
+                    val last = RjkVarBits.holes.none { vars[it] == 0 }
+                    startDialogue {
+                        if (last) {
+                            chatPlayer(neutral, "Hmm, that should do the trick. Those rats should soon die off.")
+                        } else {
+                            chatPlayer(
+                                neutral,
+                                "Well that's one less rat hole. I had better finish the job off quick before they start to reproduce again.",
+                            )
+                        }
                     }
                 }
-                if (last) setState(RATS_POISONED)
             }
             objTypes[RjkObjs.cheese].id -> {
                 invDel(inv, RjkObjs.cheese, 1)
