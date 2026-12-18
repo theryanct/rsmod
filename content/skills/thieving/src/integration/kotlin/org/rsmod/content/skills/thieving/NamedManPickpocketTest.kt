@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.thieving
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.features.Feature
