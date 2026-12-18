@@ -25,6 +25,3 @@ speaker	Mysterious Voice 2	Priest in Peril: as above
 4-end-state	setQuestState(RFD_INTRO, FROZEN)	Recipe for Disaster: hundred_main_quest_var 3 (the council frozen, QH main var >= 3) is the main quest's stage after the intro subquest's end (2); set only from 2, which completeQuest() wrote, so no reward is skipped
 7-placeholder	rfd_awowogei.dialogue:[X]	Recipe for Disaster: only "Inspecting King Awowogei" runs; his subquest is not built yet (remove with it)
 7-placeholder	rfd_awowogei.dialogue:[s]	as above
-7-placeholder	rfd_evil_dave.dialogue:[X]	Recipe for Disaster: only "Inspecting Evil Dave" runs; his subquest is part B (remove with it)
-7-placeholder	rfd_evil_dave.dialogue:[s]	as above
-7-placeholder	rfd_skrach.dialogue:[number]	Recipe for Disaster: only "Inspecting Skrach Uglogwee" runs; his subquest is part B (remove with it)
