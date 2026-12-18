@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.quests.gertrudescat.GertrudesCat
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
@@ -24,7 +25,8 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class RfdEvilDavePlaythroughTest {
     @Test
-    fun GameTestState.`freeing evil dave playthrough`() =
+    fun GameTestState.`freeing evil dave playthrough`() {
+        var world: GameTestScope? = null
         runPlaythrough(
             playthrough(RFD_DAVE, RfdDave::class, RecipeForDisaster::class, GertrudesCat::class, Pets::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
@@ -82,7 +84,10 @@ class RfdEvilDavePlaythroughTest {
                 useOnLoc("hundred_dave_stew", "hundred_dave_base", near = STATUE, radius = 1, expectDialogue = true)
                 expectComplete()
             }
-        )
+        ) {
+            world = this
+        }
+    }
 
     private companion object {
         const val CAT = "growncatobject"
