@@ -10,6 +10,7 @@ import org.rsmod.api.player.features.setSkillXpOverride
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.questPoints
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.syncQuestPoints
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf
@@ -26,7 +27,7 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Recipe for Disaster: each freed council member pays exactly the OSRS Wiki's rewards, also when
- * the player closes Aris's last line (the item is gone and the end state saved by then, so a
+ * the player closes Aris's last line or logs out on it (the item is gone and the end state saved by then, so a
  * skipped reward could never be claimed again). Also Pirate Pete's 31 Cooking (Wiki: boostable).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
@@ -34,28 +35,40 @@ import org.rsmod.plugin.scripts.PluginScript
 @Execution(ExecutionMode.SAME_THREAD)
 class RfdRewardsTest {
     @Test
-    fun GameTestState.`the mountain dwarf pays 1,000 Slayer and Cooking`() = free(DWARF, close = false)
+    fun GameTestState.`the mountain dwarf pays 1,000 Slayer and Cooking`() = free(DWARF, End.Read)
 
     @Test
-    fun GameTestState.`the mountain dwarf pays when the last line is closed`() = free(DWARF, close = true)
+    fun GameTestState.`the mountain dwarf pays when the last line is closed`() = free(DWARF, End.Close)
 
     @Test
-    fun GameTestState.`the goblin generals pay 1,000 Cooking, Farming and Crafting`() = free(GOBLINS, close = false)
+    fun GameTestState.`the mountain dwarf pays when the player logs out on the last line`() = free(DWARF, End.Logout)
 
     @Test
-    fun GameTestState.`the goblin generals pay when the last line is closed`() = free(GOBLINS, close = true)
+    fun GameTestState.`the goblin generals pay 1,000 Cooking, Farming and Crafting`() = free(GOBLINS, End.Read)
 
     @Test
-    fun GameTestState.`pirate pete pays 1,000 Cooking, Crafting, Fishing and Smithing`() = free(PIRATE, close = false)
+    fun GameTestState.`the goblin generals pay when the last line is closed`() = free(GOBLINS, End.Close)
 
     @Test
-    fun GameTestState.`pirate pete pays when the last line is closed`() = free(PIRATE, close = true)
+    fun GameTestState.`the goblin generals pay when the player logs out on the last line`() = free(GOBLINS, End.Logout)
 
     @Test
-    fun GameTestState.`the lumbridge guide pays 2,500 Cooking and Magic`() = free(GUIDE, close = false)
+    fun GameTestState.`pirate pete pays 1,000 Cooking, Crafting, Fishing and Smithing`() = free(PIRATE, End.Read)
 
     @Test
-    fun GameTestState.`the lumbridge guide pays when the last line is closed`() = free(GUIDE, close = true)
+    fun GameTestState.`pirate pete pays when the last line is closed`() = free(PIRATE, End.Close)
+
+    @Test
+    fun GameTestState.`pirate pete pays when the player logs out on the last line`() = free(PIRATE, End.Logout)
+
+    @Test
+    fun GameTestState.`the lumbridge guide pays 2,500 Cooking and Magic`() = free(GUIDE, End.Read)
+
+    @Test
+    fun GameTestState.`the lumbridge guide pays when the last line is closed`() = free(GUIDE, End.Close)
+
+    @Test
+    fun GameTestState.`the lumbridge guide pays when the player logs out on the last line`() = free(GUIDE, End.Logout)
 
     @Test
     fun GameTestState.`pirate pete needs 31 cooking and a boost counts`() =
@@ -85,7 +98,14 @@ class RfdRewardsTest {
         val skills: List<StatType>,
     )
 
-    private fun GameTestState.free(member: Member, close: Boolean) =
+    /** How the player leaves Aris's last line. */
+    private enum class End {
+        Read,
+        Close,
+        Logout,
+    }
+
+    private fun GameTestState.free(member: Member, end: End) =
         runPlaythrough(
             playthrough(member.quest, member.script, RecipeForDisaster::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
@@ -108,11 +128,18 @@ class RfdRewardsTest {
                     near = member.at,
                     radius = 1,
                     expectDialogue = true,
-                    closeAt = if (close) CloseAt.AfterPages(0) else null,
+                    closeAt = if (end == End.Close) CloseAt.AfterPages(0) else null,
+                    relogWhen = if (end == End.Logout) ({ it.questState(member.quest) >= member.quest.complete }) else null,
                 )
                 expectComplete()
                 expectNotCarrying(member.food)
-                server("exactly the Wiki's rewards") {
+                // Once only: a relog, another Inspect and a second helping pay nothing more.
+                relog()
+                give(member.food)
+                useOnLoc(member.food, member.statue, near = member.at, radius = 1)
+                expectCarrying(member.food)
+                locOp(member.statue, "Inspect", near = member.at, radius = 1, expectDialogue = true)
+                server("exactly the Wiki's rewards, once") {
                     assertEquals(member.quest.questPoints, it.questPoints - pointsBefore, "quest points")
                     for (stat in WATCHED) {
                         // Fine xp: tenths.

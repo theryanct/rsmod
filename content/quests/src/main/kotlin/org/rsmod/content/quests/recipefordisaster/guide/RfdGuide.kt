@@ -154,7 +154,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.free() {
-        if (state < BAKED || !has(GuideObjs.cake)) return
+        if (state != BAKED || !has(GuideObjs.cake)) return
         invDel(inv, GuideObjs.cake, 1)
         setState(GUIDE_FREED)
         commitOnClose({ completeQuest(RFD_GUIDE) }) {

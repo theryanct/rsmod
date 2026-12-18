@@ -194,7 +194,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.free() {
-        if (state < COOKED || !has(PirateObjs.fishcake)) return
+        if (state != COOKED || !has(PirateObjs.fishcake)) return
         invDel(inv, PirateObjs.fishcake, 1)
         setState(PIRATE_FREED)
         commitOnClose({ completeQuest(RFD_PIRATE) }) {
