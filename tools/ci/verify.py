@@ -256,17 +256,17 @@ def full_suite(run, sha, signals, tmp, prefix=FULL_JOB):
     return ok, lines, detail, d, name
 
 
-def constituent_rail(item, ship_text, run):
-    """bundle_check (ii)+(iii) for one constituent: git inputs for merge-base(origin/main, item)..item
-    (ci-rail's fixture signals come from the bundle run's boot log), decided by
-    rail_rows.constituent_rows against its SHIP text. -> (problems, classes)."""
-    base = sh("git", "merge-base", "origin/main", item).strip()
-    rail = rail_inputs(base, item, run, ship_text)
-    paths_nr = sorted(names("--no-renames", base, item))
+def constituent_rail(item, ship_text, run, base, head):
+    """bundle_check (ii)+(iii) for one constituent: git inputs for base..head, what the item's merge
+    added to the bundle line (base = the merge's first parent, head = the merge; see
+    bundle_check.check), with ci-rail's fixture signals from the bundle run's boot log, decided by
+    rail_rows.constituent_rows against the item's SHIP text. -> (problems, classes)."""
+    rail = rail_inputs(base, head, run, ship_text)
+    paths_nr = sorted(names("--no-renames", base, head))
     pkgs = {}
     for t in rail["kept"]:
         if "/src/integration/kotlin/" in t and t.endswith(".kt"):
-            pm = PKG_LINE.search(sh("git", "show", f"{item}:{t}", check=False) or "")
+            pm = PKG_LINE.search(sh("git", "show", f"{head}:{t}", check=False) or "")
             if pm:
                 pkgs[t] = pm.group(1)
     return rr.constituent_rows(rail, paths_nr, pkgs)
@@ -282,7 +282,7 @@ def bundle_row(root, sha, run, tmp):
     counts = xml_counts(d, qualified=True) if d else None
     return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
                               run=(run.info, run.jobs() if run.done else [], boot),
-                              rail=lambda i, t: constituent_rail(i, t, run), counts=counts)
+                              rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts)
 
 
 def main(argv):

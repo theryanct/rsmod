@@ -134,12 +134,26 @@ constructor(
             register(npcTypes, GtNpcs.anita, GRAND_TREE, wants = { state in CHEST..PLANS }) {
                 talkAnita(it)
             }
-            register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state == FREED }) {
+            register(npcTypes, GtNpcs.foreman, GRAND_TREE, wants = { state in FREED until COMPLETE }) {
                 talkForeman(it)
             }
             for (errdo in GtNpcs.errdos) {
                 register(npcTypes, errdo, GRAND_TREE, wants = { state == FREED && !hasFlag(CRASHED) }) {
                     flee(it)
+                }
+            }
+            // Outside their quest windows: Anita cleans (Wiki Transcript:Anita) and the glider pilots
+            // refuse humans until the quest is done (Transcript:Captain Errdo, "before The Grand
+            // Tree"; the glider network itself is not built, so a finished quest gets no talk).
+            default(npcTypes, GtNpcs.anita) { talkAnitaStandard(it) }
+            for (errdo in GtNpcs.errdos) {
+                register(
+                    npcTypes,
+                    errdo,
+                    GRAND_TREE,
+                    wants = { state < COMPLETE && !(state == FREED && !hasFlag(CRASHED)) },
+                ) {
+                    talkErrdoBefore(it)
                 }
             }
             register(npcTypes, GtNpcs.errdo_crash, GRAND_TREE, wants = { state >= FREED && crashed() }) {
@@ -423,6 +437,59 @@ constructor(
 
     /* Hazelmere */
 
+    private suspend fun ProtectedAccess.talkAnitaStandard(npc: Npc) {
+        // Authored lines (Wiki Transcript:Anita, standard dialogue: not on this quest's page).
+        startDialogue(npc) { mesbox("Anita is busy cleaning.") }
+    }
+
+    private suspend fun ProtectedAccess.talkErrdoBefore(npc: Npc) {
+        // Authored lines (Wiki Transcript:Captain Errdo, "Standard dialogue before The Grand Tree").
+        startDialogue(npc) {
+            chatNpc(happy, "Welcome to Gnome Air!")
+            var talking = true
+            while (talking) {
+                when (
+                    choice4(
+                        "What's Gnome Air?",
+                        0,
+                        "Where can you take me?",
+                        1,
+                        "How much for one-way to Varrock?",
+                        2,
+                        "I'll leave you to it.",
+                        3,
+                    )
+                ) {
+                    0 -> {
+                        chatPlayer(quiz, "What's Gnome Air?")
+                        chatNpc(happy, "Gnome Air is the finest airline in Gielinor!")
+                        chatNpc(neutral, "Well...it's the only real airline in Gielinor.")
+                        chatNpc(laugh, "Ha!")
+                        chatPlayer(quiz, "What do you mean by real airline?")
+                        chatNpc(
+                            neutral,
+                            "Well there's a dodgy magic carpet operation in the desert, I doubt it will ever take off... Ha!",
+                        )
+                    }
+                    1 -> {
+                        chatPlayer(quiz, "Where can you take me?")
+                        chatNpc(neutral, "Glough has ordered that I only take gnomes on Gnome Air.")
+                    }
+                    2 -> {
+                        chatPlayer(quiz, "How much for one-way to Varrock?")
+                        chatNpc(neutral, "I can't take you anywhere.")
+                        chatPlayer(quiz, "How come?")
+                        chatNpc(neutral, "I would, but Glough has told me not to take humans on Gnome Air.")
+                    }
+                    else -> {
+                        chatPlayer(neutral, "I'll leave you to it.")
+                        talking = false
+                    }
+                }
+            }
+        }
+    }
+
     private suspend fun ProtectedAccess.talkHazelmere(npc: Npc) {
         if (state == STARTED && carries(GtObjs.bark)) {
             // Saved with the bark (a closed chat lost the bark and kept the stage).
@@ -498,9 +565,12 @@ constructor(
 
     private suspend fun ProtectedAccess.searchCupboard() {
         if (state == INTERROGATED && !carries(GtObjs.journal)) {
-            runQuestSection(null, dialogue, "Searching Glough's cupboard")
-            invAddOrDrop(objRepo, GtObjs.journal)
-            setState(JOURNAL)
+            commitOnClose({
+                invAddOrDrop(objRepo, GtObjs.journal)
+                setState(JOURNAL)
+            }) {
+                runQuestSection(null, dialogue, "Searching Glough's cupboard")
+            }
             return
         }
         mes("You search the cupboard but find nothing of interest.")
@@ -515,10 +585,14 @@ constructor(
             mes("The chest is empty.")
             return
         }
-        invDel(inv, GtObjs.key)
-        runQuestSection(null, dialogue, "Searching Glough's chest")
-        invAddOrDrop(objRepo, GtObjs.plans)
-        if (state == CHEST) setState(PLANS)
+        // The key goes and the plans come as one, even if the chat is closed (closed mid-chat).
+        commitOnClose({
+            invDel(inv, GtObjs.key)
+            invAddOrDrop(objRepo, GtObjs.plans)
+            if (state == CHEST) setState(PLANS)
+        }) {
+            runQuestSection(null, dialogue, "Searching Glough's chest")
+        }
     }
 
     /* Charlie and Anita */
@@ -606,7 +680,9 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkForeman(npc: Npc) {
-        if (carries(GtObjs.order)) {
+        // Wiki "Talking to Foreman after obtaining the lumber order": the foreman is too busy, from the
+        // order on (also after it was handed over or lost), not only while it is carried.
+        if (carries(GtObjs.order) || state >= ORDER) {
             runQuestSection(npc, dialogue, "Talking to Foreman after obtaining the lumber order")
             return
         }
@@ -633,7 +709,10 @@ constructor(
     /* The watchtower, the tunnel and the demon */
 
     private suspend fun ProtectedAccess.placeTwig(pillar: Int, twig: Int) {
-        if (state != TWIGS) return
+        if (state != TWIGS) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         if (pillar != twig) {
             // Authored line (not Wiki): a twig on the wrong pillar.
             mes("That twig doesn't seem to fit this pillar.")

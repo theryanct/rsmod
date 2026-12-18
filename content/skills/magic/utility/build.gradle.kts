@@ -21,4 +21,6 @@ dependencies {
     integrationImplementation(projects.api.registry)
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.api.spellsRunes)
+    // KourendCastleTeleportTest reads the cache MagicSpell (level, xp, runes).
+    integrationImplementation(projects.api.combat.combatCommons)
 }

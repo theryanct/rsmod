@@ -99,7 +99,11 @@ constructor(
             statAdvance(stats.slayer, 1000.0 * xpMods.get(player, stats.slayer))
             statAdvance(stats.woodcutting, 2500.0 * xpMods.get(player, stats.woodcutting))
         }
-        onNpcOpLabel(npcTypes, AmNpcs.ava, "Talk-to") { talkAva(it) }
+        // Through QuestTalk: Dragon Slayer II's key piece talks to Ava too (one Talk-to per npc).
+        with(QuestTalk) {
+            // Animal Magnetism's entry until complete; after it the default still plays her post-quest talk.
+            default(npcTypes, AmNpcs.ava, ANIMAL_MAGNETISM, wants = { state < COMPLETE }) { talkAva(it) }
+        }
         // Ava's Trade op is her generic shop (generic-shops shops.tsv).
         onNpcOpLabel(npcTypes, AmNpcs.alice, "Talk-to") { talkAlice(it) }
         for (malcolm in AmNpcs.malcolms) {

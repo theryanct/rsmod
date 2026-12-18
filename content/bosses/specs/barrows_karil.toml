@@ -50,10 +50,7 @@ impact_delay = 0
 [[specials]]
 name = "tainted_shot"
 effect = "stat_drain"
-# Wiki "Karil the Tainted": "a 25% chance per [[successful hit]] to lower the player's Agility by
-# 20%" and it activates through Protect from Missiles. needs_damage: rolled (pre-prayer) damage > 0
-# stands in for a successful hit. Before rsmod-backlog#17 it also rolled on misses.
-trigger = { on_attack_percent = 25, needs_damage = true }
+trigger = { on_attack_percent = 25, needs_hit = true }   # Wiki: 25% per hit, -20% Agility, even through Protect from Missiles
 
 [specials.params]
 stat = "agility"

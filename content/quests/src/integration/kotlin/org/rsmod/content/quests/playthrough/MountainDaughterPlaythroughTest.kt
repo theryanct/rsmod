@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.food.Eating
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 
@@ -16,16 +17,16 @@ import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUN
  * The lake crossing is driven: the tall tree, then the pole vault and the plank on the flat stones
  * used from each island's reach (ap item-on triggers; those locs stand in the water with no
  * walkable tile beside them). Not driven: the cliff boulder, the cave entrance and the fight
- * itself (the Kendal's kill event is published). The White Pearl is eaten by the generic food
- * script (`food.tsv`: fruit -> seed), which the quest module's tests don't load, so the seed is
- * given.
+ * itself (the Kendal's kill event is published). The White Pearl is eaten through the generic
+ * food script ([Eating], loaded for the routes that pick it; `food.tsv`: fruit -> seed), so the
+ * seed is earned.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MountainDaughterPlaythroughTest {
     @Test
     fun GameTestState.`mountain daughter playthrough`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, Eating::class) {
                 startToTasksDone()
                 kendalToBurial()
             }
@@ -35,7 +36,7 @@ class MountainDaughterPlaythroughTest {
     @Test
     fun GameTestState.`mountain daughter to both tasks`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) { startToTasksDone() }
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, Eating::class) { startToTasksDone() }
         )
 
     /** The Kendal and the burial, from both tasks done (as the route above ends). */
@@ -210,8 +211,10 @@ class MountainDaughterPlaythroughTest {
                 expectDialogue = true,
             )
             expectCarrying("mdaughter_white_pearl_fruit")
-            // Eating it leaves the seed (generic food script, not loaded here: see the class doc).
-            give("mdaughter_white_pearl_seed")
+            // Eating it leaves the seed (the generic food script, food.tsv: fruit -> seed).
+            heldOp("mdaughter_white_pearl_fruit", "Eat")
+            expectNotCarrying("mdaughter_white_pearl_fruit")
+            expectCarrying("mdaughter_white_pearl_seed")
             // The seed to Hamal: both tasks done.
             talk("mdaughter_hamal", options = listOf("About your food supplies..."))
             expectNotCarrying("mdaughter_white_pearl_seed")

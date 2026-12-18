@@ -168,6 +168,11 @@
 2	action	end
 0	section	Slaying Count Draynor
 0	section	Attacking Count Draynor with garlic in the inventory
+1	box	The vampyre seems to be weakened by the garlic you're carrying.
 0	section	Attempting to kill Count Draynor without a stake in the inventory
+1	box	The vampyre seems to regenerate!
 0	section	Attempting to kill Count Draynor with a stake but no hammer in the inventory
+1	box	You're unable to push the stake far enough in!
+1	box	The vampyre seems to regenerate!
 0	section	Upon killing Count Draynor
+1	box	You hammer the stake into the vampyre's chest!

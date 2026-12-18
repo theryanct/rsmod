@@ -53,8 +53,8 @@ import org.rsmod.plugin.scripts.PluginScript
  * #187 (92cf3a0ee) and are covered by their own fight tests.
  *
  * Wiki sources are the cached pages in ~/code/wiki-cache (no revision id kept there):
- * - "Torag the Corrupted" / "Karil the Tainted": "a 25% chance per [[successful hit]]". Main rolled
- *   on every attack, misses included (no `needs_damage`).
+ * - "Torag the Corrupted" / "Karil the Tainted": "a 25% chance per [[successful hit]]" (the specs'
+ *   `needs_hit` trigger: the accuracy roll passed).
  * - "King Black Dragon/Strategies" (Mod Ash 4-5 Sep 2023): in melee range 1/3 melee, 1/3 fire, 1/3
  *   one of the three specials (each 1/9); a special's effect "50% chance upon a successful hit",
  *   "1 in 8" against antifire shields or Protect from Magic. Main: melee 2/3, fire 1/12, each
@@ -67,11 +67,11 @@ class BossSpecialRateTest {
     class Deps @Inject constructor(val ai: AiPlayerInteractions)
 
     @Test
-    fun GameTestState.`Torag's corruption is 25 percent per successful hit, never on a miss (main rolled 25 percent of all attacks)`() =
+    fun GameTestState.`Torag's corruption is 25 percent per successful hit, never on a miss`() =
         barrowsRate("barrows_torag", "barrows_torag:corruption")
 
     @Test
-    fun GameTestState.`Karil's tainted shot is 25 percent per successful hit, never on a miss (main rolled 25 percent of all attacks)`() =
+    fun GameTestState.`Karil's tainted shot is 25 percent per successful hit, never on a miss`() =
         barrowsRate("barrows_karil", "barrows_karil:tainted_shot")
 
     /**
@@ -184,7 +184,7 @@ class BossSpecialRateTest {
             assertTrue(hits + misses >= BARROWS_ATTACKS) { "too few attacks; ${summary()}" }
             assertTrue(misses >= MIN_MISSES) { "too few misses to tell; ${summary()}" }
             assertTrue(afterMiss == 0) {
-                "$special fired after $afterMiss misses (Wiki: per successful hit; main rolled 25% of all attacks); ${summary()}"
+                "$special fired after $afterMiss misses (Wiki: per successful hit); ${summary()}"
             }
             val share = fired.toDouble() / hits
             assertTrue(share in 0.13..0.36) { "$special per successful hit $share (Wiki 0.25); ${summary()}" }

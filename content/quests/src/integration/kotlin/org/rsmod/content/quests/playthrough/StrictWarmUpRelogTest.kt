@@ -96,6 +96,29 @@ class StrictWarmUpRelogTest {
         assertTrue("strict warm-up" in e.message.orEmpty(), "expected the warm-up to report it: ${e.message}")
     }
 
+    /**
+     * The quest state is set inside the setup prefix (a chapter test starting mid-quest). The auto-relog
+     * is skipped there (the warm-up relog covers it), so a login that drops a setup bit must still be
+     * RELOG_LOSS, reported by the warm-up.
+     */
+    @Test
+    fun GameTestState.`strict - a setup bit dropped by the login is caught by the warm-up when the setup changes the quest state`() {
+        LoginFixtureScript.mode = Mode.DROP_BIT
+        PlaythroughMode.strict = true
+        val e =
+            assertThrows<PlaythroughFailure> {
+                runPlaythrough(
+                    playthrough(COOKS_ASSISTANT, CooksAssistant::class, LoginFixtureScript::class) {
+                        setVarp(DROP_VARP, 3)
+                        setVarp("cookquest", 1)
+                        relog()
+                    }
+                )
+            }
+        assertRelogLoss(e, DROP_VARP)
+        assertTrue("strict warm-up" in e.message.orEmpty(), "expected the warm-up to report it: ${e.message}")
+    }
+
     /** The setup state the catch-up adds to (a backfill only adds to what is there). */
     private val catchUpSetup: org.rsmod.api.testing.scope.GameTestScope.() -> Unit = {
         LoginFixtureScript.set(player, CATCH_UP_VARP, 1)

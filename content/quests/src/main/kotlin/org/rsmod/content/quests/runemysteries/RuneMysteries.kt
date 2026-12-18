@@ -167,11 +167,11 @@ constructor(private val npcTypes: NpcTypeList, private val objRepo: ObjRepositor
                     ),
                 boxes =
                     mapOf(
-                        "You hand the talisman to Sedridor." to {
-                            if (carries(talisman)) invDel(inv, talisman)
-                            false
-                        },
+                        // The talisman goes with the package (one box), so a chat closed between the
+                        // two lines doesn't lose it.
+                        "You hand the talisman to Sedridor." to { false },
                         "Sedridor hands you a package." to {
+                            if (carries(talisman)) invDel(inv, talisman)
                             give(pkg)
                             player.setQuestState(RUNE_MYSTERIES, HAS_PACKAGE)
                             false
