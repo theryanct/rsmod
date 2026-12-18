@@ -9,6 +9,9 @@ defend_anim = 3964
 npc = 'molanisk'
 examine = 'A strange mole-like being.'
 slayer_req = 39
+attack_anim = 6012
+defend_anim = 6013
+death_anim = 6014
 
 [[config]]
 npc = 'slayer_abberant_spectre_1'
@@ -2220,6 +2223,9 @@ slayer_req = 5
 npc = 'slayer_crawling_hand_3'
 examine = "Gimmie five.  Actually, don't."
 slayer_req = 5
+attack_anim = 1592
+defend_anim = 1591
+death_anim = 1590
 
 [[config]]
 npc = 'slayer_crawling_hand_4'
@@ -11761,14 +11767,23 @@ examine = 'An initiate of Zamorak.'
 [[config]]
 npc = 'abyssal_leech'
 examine = 'A blood-drinking denizen of the Abyss.'
+attack_anim = 2181
+defend_anim = 2182
+death_anim = 2183
 
 [[config]]
 npc = 'abyssal_pyramid'
 examine = 'It seems to have eyes in the back of its head...'
+attack_anim = 2186
+defend_anim = 2188
+death_anim = 2189
 
 [[config]]
 npc = 'abyssal_walker'
 examine = 'Apparently walks the Abyss.'
+attack_anim = 2192
+defend_anim = 2193
+death_anim = 2194
 
 [[config]]
 npc = 'skippy'
@@ -18222,6 +18237,9 @@ examine = 'A small boisterous bird, a delicacy for ogres.'
 [[config]]
 npc = 'mourning_shadow_beast'
 examine = 'A shadow.'
+attack_anim = 2738
+defend_anim = 2736
+death_anim = 2739
 
 [[config]]
 npc = 'mourning_dark_beast'
@@ -23100,6 +23118,9 @@ examine = 'He looks like the type of guy who would mind monkeys.'
 [[config]]
 npc = 'mm_skeleton'
 examine = 'It looks just a bit... underfed.'
+attack_anim = 5519
+defend_anim = 5520
+death_anim = 5521
 
 [[config]]
 npc = 'mm_warehouse_spider'
@@ -23312,6 +23333,9 @@ examine = 'This poor pet monkey looks very lost.'
 [[config]]
 npc = 'mm_zombie_monkey_large'
 examine = 'A large and lumbering undead monkey.'
+attack_anim = 1383
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm_zombie_monkey_large_guard'
@@ -23320,6 +23344,9 @@ examine = 'A large and lumbering undead monkey stands here, blocking the way.'
 [[config]]
 npc = 'mm_zombie_monkey_small'
 examine = 'A recently deceased monkey. Its flesh seems to be worse for the wear.'
+attack_anim = 1383
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm_bonzara'
@@ -27537,6 +27564,9 @@ examine = "He obviously hasn't realised he's dead."
 [[config]]
 npc = 'lotr_skeleton_miner1'
 examine = 'Put some meat on those bones!'
+attack_anim = 5485
+defend_anim = 5489
+death_anim = 5491
 
 [[config]]
 npc = 'lotr_zombie1_lvl_53'
@@ -27646,6 +27676,9 @@ examine = 'How does it move of its own accord?'
 [[config]]
 npc = 'lotr_possessed_spade'
 examine = 'How does it move of its own accord?'
+attack_anim = 5597
+defend_anim = 5590
+death_anim = 5596
 
 [[config]]
 npc = 'lotr_terror_dog_statue'
@@ -29986,10 +30019,16 @@ examine = 'A brave adventurer who looks a bit lost.'
 [[config]]
 npc = 'mm2_maniacal_monkey_maze'
 examine = 'It looks like someone has tampered with its mind.'
+attack_anim = 1392
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm2_monkey_archer_maze'
 examine = 'It looks like someone has tampered with its mind.'
+attack_anim = 1392
+defend_anim = 1393
+death_anim = 1384
 
 [[config]]
 npc = 'mm2_javelinstoreowner'
@@ -30093,34 +30132,58 @@ examine = 'Like a guard, except short and hairy.'
 [[config]]
 npc = 'mm2_demon_gorilla_1_melee'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_1_ranged'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_1_magic'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_melee'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_ranged'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_magic'
 examine = "One of Glough's demonic creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_tortured_gorilla_1'
 examine = "One of Glough's tortured creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_tortured_gorilla_2'
 examine = "One of Glough's tortured creations."
+attack_anim = 7226
+defend_anim = 7224
+death_anim = 7229
 
 [[config]]
 npc = 'mm2_demon_gorilla_noncombat'
@@ -30326,10 +30389,12 @@ examine = 'A devout follower of Ranul.'
 [[config]]
 npc = 'rat_boss_normal'
 examine = "You're never more than six feet away from one."
+freeze_resistance = 50 # Wiki "Freeze" (Scurrius)
 
 [[config]]
 npc = 'rat_boss_instance'
 examine = "You're never more than six feet away from one."
+freeze_resistance = 50 # Wiki "Freeze" (Scurrius)
 
 [[config]]
 npc = 'rat_boss_giant_rat'
@@ -33569,10 +33634,16 @@ examine = 'Three legs on my dragon...'
 [[config]]
 npc = 'adamant_dragon'
 examine = 'Its scales seem to be made of adamantite.'
+attack_anim = 80
+defend_anim = 89
+death_anim = 92
 
 [[config]]
 npc = 'rune_dragon'
 examine = 'Its scales seem to be made of runite.'
+attack_anim = 80
+defend_anim = 89
+death_anim = 92
 
 [[config]]
 npc = 'elvarg_alive'
@@ -33669,6 +33740,9 @@ examine = 'Formerly Robert the Strong, now a cat.'
 [[config]]
 npc = 'strange_spawn'
 examine = 'What in the world is that?'
+attack_anim = 7890
+defend_anim = 7889
+death_anim = 7891
 
 [[config]]
 npc = 'dream_robert_combat'
@@ -33685,6 +33759,9 @@ examine = 'Let sleeping dragons lie.'
 [[config]]
 npc = 'vorkath_quest'
 examine = "This won't be fun."
+attack_anim = 7951
+defend_anim = 7954
+death_anim = 7949
 
 [[config]]
 npc = 'vorkath'
@@ -33693,10 +33770,12 @@ examine = "This won't be fun."
 [[config]]
 npc = 'vorkath_spawn_quest'
 examine = 'Nasty looking thing.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spawn)
 
 [[config]]
 npc = 'vorkath_spawn'
 examine = 'Nasty looking thing.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Zombified Spawn)
 
 [[config]]
 npc = 'ds2_golem_melee'
@@ -33713,14 +33792,23 @@ examine = 'An ancient stone automaton.'
 [[config]]
 npc = 'ds2_zombie_melee'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_zombie_ranged'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_zombie_magic'
 examine = 'The walking dead.'
+attack_anim = 5568
+defend_anim = 5567
+death_anim = 5569
 
 [[config]]
 npc = 'ds2_skeleton_melee'
@@ -33991,6 +34079,9 @@ examine = 'Incey wincey.'
 [[config]]
 npc = 'laboratory_spider_aggressive'
 examine = 'Incey wincey.'
+attack_anim = 6249
+defend_anim = 6250
+death_anim = 6251
 
 [[config]]
 npc = 'wrath_skeleton'
@@ -35544,6 +35635,7 @@ examine = 'They chant in a mysterious tongue.'
 [[config]]
 npc = 'hespori'
 examine = 'A big angry plant.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Hespori; Hespori (Echo))
 
 [[config]]
 npc = 'hespori_healer_active'
@@ -37829,18 +37921,22 @@ examine = 'A seasoned adventurer taking a short break on his journey.'
 [[config]]
 npc = 'nzone_sote_arianwyn_hard'
 examine = 'A concerned looking elf.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Arianwyn (Nightmare Zone))
 
 [[config]]
 npc = 'nzone_sote_essyllt_hard'
 examine = 'The ferocious henchman of Lord Iorwerth.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Essyllt (Nightmare Zone))
 
 [[config]]
 npc = 'nzone_sote_arianwyn_normal'
 examine = 'A concerned looking elf.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Arianwyn (Nightmare Zone))
 
 [[config]]
 npc = 'nzone_sote_essyllt_normal'
 examine = 'The ferocious henchman of Lord Iorwerth.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Essyllt (Nightmare Zone))
 
 [[config]]
 npc = 'captain_barnaby_ardougne_model'
@@ -38006,11 +38102,13 @@ examine = 'The serpent king.'
 npc = 'jormungand_turn'
 examine = 'The serpent king.'
 slayer_req = 40
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Jormungand)
 
 [[config]]
 npc = 'jormungand'
 examine = 'The serpent king.'
 slayer_req = 40
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Jormungand)
 
 [[config]]
 npc = 'jormungand_dead'
@@ -38032,11 +38130,13 @@ examine = 'A servant of the Jormungand.'
 npc = 'typhor_cutscene'
 examine = 'A servant of the Jormungand.'
 slayer_req = 40
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Typhor)
 
 [[config]]
 npc = 'typhor'
 examine = 'A servant of the Jormungand.'
 slayer_req = 40
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Typhor)
 
 [[config]]
 npc = 'vritra'
@@ -38455,30 +38555,37 @@ examine = 'For Mod Acorn'
 [[config]]
 npc = 'nightmare_challenge_phase_01'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_phase_02'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_phase_03'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_weak_phase_01'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_weak_phase_02'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_weak_phase_03'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_blast'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_initial'
@@ -38487,42 +38594,52 @@ examine = 'Sweet dreams are most definitely not made of this.'
 [[config]]
 npc = 'nightmare_challenge_dying'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_phase_01'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_phase_02'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_phase_03'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_weak_phase_01'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_weak_phase_02'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_weak_phase_03'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_blast'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_initial'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_dying'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_totem_1_dormant'
@@ -38599,22 +38716,27 @@ examine = 'A sleepwalking citizen of Slepe.'
 [[config]]
 npc = 'nightmare_parasite'
 examine = 'A fully grown parasite.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Parasite)
 
 [[config]]
 npc = 'nightmare_parasite_weak'
 examine = 'A weakened parasite.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Parasite)
 
 [[config]]
 npc = 'nightmare_husk_magic'
 examine = 'Was it human once?'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Husk)
 
 [[config]]
 npc = 'nightmare_husk_ranged'
 examine = 'Was it human once?'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Husk)
 
 [[config]]
 npc = 'nightmare_entry_ready'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Nightmare)
 
 [[config]]
 npc = 'nightmare_entry_open'
@@ -38640,18 +38762,22 @@ slayer_req = 30
 [[config]]
 npc = 'nightmare_challenge_husk_magic'
 examine = 'Was it human once?'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Husk (Phosani's Nightmare))
 
 [[config]]
 npc = 'nightmare_challenge_husk_ranged'
 examine = 'Was it human once?'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Husk (Phosani's Nightmare))
 
 [[config]]
 npc = 'nightmare_challenge_parasite'
 examine = 'A fully grown parasite.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Parasite (Phosani's Nightmare))
 
 [[config]]
 npc = 'nightmare_challenge_parasite_weak'
 examine = 'A weakened parasite.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Parasite (Phosani's Nightmare))
 
 [[config]]
 npc = 'nightmare_challenge_sleepwalker'
@@ -40550,10 +40676,12 @@ defend_anim = 3964
 [[config]]
 npc = 'nzone_ga_beast_hard'
 examine = 'Looks like it might have been a bear once.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Headless Beast (Nightmare Zone))
 
 [[config]]
 npc = 'nzone_ga_beast_normal'
 examine = 'Looks like it might have been a bear once.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Headless Beast (Nightmare Zone))
 
 [[config]]
 npc = 'farm_chicken_brown_outdoors'
@@ -40633,6 +40761,7 @@ examine = 'Looks like it might have been a bear once.'
 attack_anim = 2267
 death_anim = 4929
 defend_anim = 8834
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Headless Beast)
 
 [[config]]
 npc = 'poh_combat_dummy_upgraded_undeadslayer_npc'
@@ -40701,18 +40830,22 @@ examine = "Not man's best friend."
 [[config]]
 npc = 'soul_wars_tut_soul_weak_1'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_tut_soul_weak_2'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_tut_soul_strong_1'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_tut_soul_strong_2'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_nomad_1op'
@@ -40741,18 +40874,22 @@ examine = "Not man's best friend."
 [[config]]
 npc = 'soul_wars_soul_weak_1'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_soul_weak_2'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_soul_strong_1'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_soul_strong_2'
 examine = 'All that they once were has been lost to time.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Forgotten Soul (Soul Wars))
 
 [[config]]
 npc = 'soul_wars_player_ghost'
@@ -42942,14 +43079,17 @@ examine = 'He has an air of authority about him.'
 [[config]]
 npc = 'nightmare_challenge_phase_04'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_phase_05'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'nightmare_challenge_weak_phase_04'
 examine = 'Sweet dreams are most definitely not made of this.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Phosani's Nightmare)
 
 [[config]]
 npc = 'macro_swarm_nohunt'
@@ -44127,10 +44267,12 @@ examine = 'A holy scarab man.'
 [[config]]
 npc = 'bcs_champion_cutscene'
 examine = 'A powerful scabarite warrior.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Champion of Scabaras)
 
 [[config]]
 npc = 'bcs_champion_combat'
 examine = 'A powerful scabarite warrior.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Champion of Scabaras)
 
 [[config]]
 npc = 'bcs_champion_scarab_swarm'
@@ -45157,34 +45299,42 @@ examine = 'This place needs a clean...'
 [[config]]
 npc = 'akkha_spawn'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_melee'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_range'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_mage'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_enrage_spawn'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_enrage_initial'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_enrage'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_enrage_dummy'
 examine = 'A manifestation of vengeance.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Akkha)
 
 [[config]]
 npc = 'akkha_shadow'
@@ -46167,18 +46317,22 @@ examine = 'A creature of nightmares.'
 [[config]]
 npc = 'muspah'
 examine = 'Imagination gone wild.'
+freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 
 [[config]]
 npc = 'muspah_melee'
 examine = 'Imagination gone wild.'
+freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 
 [[config]]
 npc = 'muspah_soulsplit'
 examine = 'Imagination gone wild.'
+freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 
 [[config]]
 npc = 'muspah_final'
 examine = 'Imagination gone wild.'
+freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 
 [[config]]
 npc = 'muspah_teleport_quest'
@@ -46187,6 +46341,7 @@ examine = 'A creature of nightmares.'
 [[config]]
 npc = 'muspah_teleport'
 examine = 'Imagination gone wild.'
+freeze_resistance = 33 # Wiki "Freeze" (Phantom Muspah)
 
 [[config]]
 npc = 'muspah_projectile'
@@ -46513,10 +46668,12 @@ examine = 'Sapling nutrients'
 [[config]]
 npc = 'duke_sucellus_inactive'
 examine = 'He seems to be asleep.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
 
 [[config]]
 npc = 'duke_sucellus_asleep'
 examine = 'He seems to be asleep.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
 
 [[config]]
 npc = 'gathering_event_flowering_tree_bees'
@@ -46613,10 +46770,12 @@ examine = "Looks like it's gotten through a lot of wood."
 [[config]]
 npc = 'duke_sucellus_awake'
 examine = "That's a lot of eyes..."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
 
 [[config]]
 npc = 'duke_sucellus_dead'
 examine = 'Is he dead?'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
 
 [[config]]
 npc = 'duke_sucellus_inactive_quest'
@@ -46633,6 +46792,7 @@ examine = "That's a lot of eyes..."
 [[config]]
 npc = 'duke_sucellus_dead_quest'
 examine = 'Is he dead?'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Duke Sucellus)
 
 [[config]]
 npc = 'whisperer_spawn'
@@ -46805,6 +46965,7 @@ examine = 'Who could this be?'
 [[config]]
 npc = 'dt2_shadow_keeper'
 examine = 'Protector of shadows.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Shadow Keeper)
 
 [[config]]
 npc = 'dt2_shadow_creature_crawling_hand'
@@ -46829,6 +46990,7 @@ examine = 'What is that?!'
 [[config]]
 npc = 'dt2_lassar_maze_npc'
 examine = 'A spooky ghost.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Ghost (Lassar Undercity))
 
 [[config]]
 npc = 'dt2_lovakengj_historian'
@@ -47152,26 +47314,32 @@ examine = 'A vengeful spirit corrupted by dark magic.'
 [[config]]
 npc = 'dt2_assassin_wight_combat'
 examine = 'A vengeful spirit corrupted by dark magic.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Forsaken Assassin)
 
 [[config]]
 npc = 'dt2_ketla_wight_combat'
 examine = 'A vengeful spirit corrupted by dark magic.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Ketla the Unworthy)
 
 [[config]]
 npc = 'dt2_ketla_wight_combat_clone'
 examine = 'A vengeful spirit corrupted by dark magic.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Ketla the Unworthy)
 
 [[config]]
 npc = 'dt2_kasonde_wight_combat'
 examine = 'A vengeful spirit corrupted by dark magic.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Kasonde the Craven)
 
 [[config]]
 npc = 'dt2_kasonde_wight_combat_opbreak'
 examine = 'A vengeful spirit corrupted by dark magic.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Kasonde the Craven)
 
 [[config]]
 npc = 'dt2_persten_wight_combat'
 examine = 'A vengeful spirit corrupted by dark magic.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Persten the Deceitful)
 
 [[config]]
 npc = 'dt2_wight_persten_portal'
@@ -47180,6 +47348,7 @@ examine = 'Nothing friendly will come out of this...'
 [[config]]
 npc = 'dt2_wight_persten_npc'
 examine = 'I should avoid this at all costs.'
+freeze_resistance = 50 # Wiki "Freeze" (Wighted Leech)
 
 [[config]]
 npc = 'dt2_ancient_guardian'
@@ -47284,6 +47453,7 @@ examine = 'The power of the Scar has changed them somehow.'
 [[config]]
 npc = 'dt2_scar_maze_mage_demon_normal'
 examine = 'Lesser, but still pretty big.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Lesser demon (The Scar))
 
 [[config]]
 npc = 'dt2_scar_maze_melee_demon'
@@ -47292,6 +47462,7 @@ examine = 'The power of the Scar has changed them somehow.'
 [[config]]
 npc = 'dt2_scar_maze_melee_demon_normal'
 examine = 'Lesser, but still pretty big.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Lesser demon (The Scar))
 
 [[config]]
 npc = 'dt2_scar_maze_ranged_demon'
@@ -47300,6 +47471,7 @@ examine = 'The power of the Scar has changed them somehow.'
 [[config]]
 npc = 'dt2_scar_maze_ranged_demon_normal'
 examine = 'Lesser, but still pretty big.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Lesser demon (The Scar))
 
 [[config]]
 npc = 'dt2_scar_maze_leech'
@@ -47328,14 +47500,17 @@ examine = 'Looking a little worse for wear.'
 [[config]]
 npc = 'dt2_scar_maze_2_pillar_repairer'
 examine = 'Its only purpose is to protect and repair.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Abyssal antibody)
 
 [[config]]
 npc = 'dt2_scar_maze_2_pillar_attacker'
 examine = 'The power of the Abyss has taken its toll on them.'
+freeze_resistance = 60 # Wiki "Freeze" (Scarred greater demon)
 
 [[config]]
 npc = 'dt2_scar_maze_2_pillar_attacker_dog'
 examine = 'Corrupted by the Abyss.'
+freeze_resistance = 30 # Wiki "Freeze" (Scarred hellhound)
 
 [[config]]
 npc = 'dt2_scar_maze_3_pathing_npc'
@@ -47344,10 +47519,12 @@ examine = 'Has an aura around it that seems to be safe.'
 [[config]]
 npc = 'dt2_scar_maze_3_link_chanter'
 examine = "A particularly weak demon that's trying to harness power from the Abyss."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Lesser demon (The Scar))
 
 [[config]]
 npc = 'dt2_scar_maze_3_link_npc'
 examine = 'The Abyss has not been kind to them.'
+freeze_resistance = 50 # Wiki "Freeze" (Scarred imp)
 
 [[config]]
 npc = 'dt2_scar_maze_3_link_attacker'
@@ -47356,6 +47533,7 @@ examine = 'The power of the Abyss has taken its toll on them.'
 [[config]]
 npc = 'dt2_scar_maze_3_link_attacker_dog'
 examine = 'Corrupted by the Abyss.'
+freeze_resistance = 30 # Wiki "Freeze" (Scarred hellhound)
 
 [[config]]
 npc = 'dt2_persten_scar_vis'
@@ -47396,6 +47574,7 @@ examine = 'The power of the Scar has changed them somehow.'
 [[config]]
 npc = 'dt2_scar_lesser_demon_1'
 examine = 'Lesser, but still pretty big.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Lesser demon (The Scar))
 
 [[config]]
 npc = 'dt2_scar_lesser_demon_2'
@@ -48177,6 +48356,7 @@ examine = 'Looks like a chill guy.'
 [[config]]
 npc = 'rt_fire_queen'
 examine = 'Wields the primal force of fire. Majestic and fearsome.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Branda the Fire Queen)
 
 [[config]]
 npc = 'goose_transmog'
@@ -49098,6 +49278,7 @@ examine = "A large rocky column. It's breaking apart!"
 [[config]]
 npc = 'colosseum_sol_p1'
 examine = "Its stompin' time!"
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Sol Heredit)
 
 [[config]]
 npc = 'colosseum_doom_scorpion'
@@ -49971,14 +50152,17 @@ examine = 'Must be related to Elvarg.'
 [[config]]
 npc = 'pmoon_boss_blood_moon_vis'
 examine = 'The terrifying embodiment of a blood moon.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Blood Moon)
 
 [[config]]
 npc = 'pmoon_boss_eclipse_moon_vis'
 examine = 'The blinding embodiment of an eclipse.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Eclipse Moon)
 
 [[config]]
 npc = 'pmoon_boss_blue_moon_vis'
 examine = 'The icy embodiment of a blue moon.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Blue Moon)
 
 [[config]]
 npc = 'pmoon_boss_blood_moon'
@@ -50003,6 +50187,7 @@ examine = 'The only thing between you and a fiery end.'
 [[config]]
 npc = 'pmoon_boss_jaguar'
 examine = 'Bloody oversized cats...'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Blood jaguar)
 
 [[config]]
 npc = 'pmoon_boss_icicle_1'
@@ -51627,6 +51812,7 @@ examine = 'A Black Knight with lots of combat experience.'
 [[config]]
 npc = 'dark_squall_combat'
 examine = "The leader of the Dagon'hai, also known as the Dark Squall."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Surok Magis)
 
 [[config]]
 npc = 'dark_squall_agile_minion'
@@ -52246,6 +52432,7 @@ examine = 'A three-headed gigantic hound. Guardian of the River of Souls.'
 [[config]]
 npc = 'deadman_breach_bees'
 examine = 'Not the bees!'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Bee Swarm (Deadman))
 
 [[config]]
 npc = 'deadman_breach_smoke_devil'
@@ -52262,10 +52449,12 @@ examine = 'This is going to hurt...'
 [[config]]
 npc = 'deadman_breach_durial321'
 examine = 'I have the sudden urge to bank my items.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Durial321 (Deadman))
 
 [[config]]
 npc = 'deadman_breach_magic_mark'
 examine = "He doesn't look too friendly."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Magic Mark)
 
 [[config]]
 npc = 'deadman_breach_ranging_ro'
@@ -52368,11 +52557,13 @@ examine = "Really hope she doesn't crawl into my mouth while I sleep."
 npc = 'amoxliatl'
 examine = 'A powerful frost nagua.'
 slayer_req = 48
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Amoxliatl; Amoxliatl (Echo))
 
 [[config]]
 npc = 'amoxliatl_quest'
 examine = 'A powerful frost nagua.'
 slayer_req = 48
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Amoxliatl)
 
 [[config]]
 npc = 'amoxliatl_quest_inactive'
@@ -52722,26 +52913,32 @@ examine = 'The heir to the throne of Varlamore, going undercover.'
 [[config]]
 npc = 'vmq3_tower_twilight_melee_variant_1a'
 examine = 'A fierce fighter of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Emissary Brawler)
 
 [[config]]
 npc = 'vmq3_tower_twilight_melee_variant_1b'
 examine = 'A fierce fighter of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Emissary Brawler)
 
 [[config]]
 npc = 'vmq3_tower_twilight_melee_variant_2a'
 examine = 'A fierce fighter of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Emissary Brawler)
 
 [[config]]
 npc = 'vmq3_tower_twilight_melee_variant_2b'
 examine = 'A fierce fighter of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Emissary Brawler)
 
 [[config]]
 npc = 'vmq3_tower_twilight_magic_variant_1'
 examine = 'A fierce mage of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Emissary Conjurer)
 
 [[config]]
 npc = 'vmq3_tower_twilight_magic_variant_2'
 examine = 'A fierce mage of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Emissary Conjurer)
 
 [[config]]
 npc = 'vmq3_tower_twilight_dummy'
@@ -52766,10 +52963,12 @@ examine = 'A newly-initiated member of the Twilight Emissaries.'
 [[config]]
 npc = 'vmq3_tower_trial_4_boss'
 examine = 'The heir to the throne of Varlamore, going undercover.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Prince Itzla Arkan)
 
 [[config]]
 npc = 'vmq3_tower_trial_4_boss_done'
 examine = 'The heir to the throne of Varlamore, going undercover.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Prince Itzla Arkan)
 
 [[config]]
 npc = 'vmq3_itzla_ruins'
@@ -52911,10 +53110,12 @@ examine = 'What big teeth you have.'
 [[config]]
 npc = 'mag_minotaur_cutscene'
 examine = "The least milkable cow I've ever seen."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Minotaur (Meat and Greet))
 
 [[config]]
 npc = 'mag_minotaur'
 examine = "The least milkable cow I've ever seen."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Minotaur (Meat and Greet))
 
 [[config]]
 npc = 'eaa_curator_cutscene'
@@ -53714,22 +53915,27 @@ examine = 'A dwarven mystic.'
 [[config]]
 npc = 'huey_head'
 examine = "It's like it's part of the mountain itself."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Hueycoatl)
 
 [[config]]
 npc = 'huey_head_respawn_placeholder'
 examine = "It's like it's part of the mountain itself."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Hueycoatl)
 
 [[config]]
 npc = 'huey_head_invulnerable'
 examine = "It's shielding itself."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Hueycoatl)
 
 [[config]]
 npc = 'huey_head_defeated'
 examine = "It's like it's part of the mountain itself."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Hueycoatl)
 
 [[config]]
 npc = 'huey_head_enraged'
 examine = "It doesn't seem very happy."
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Hueycoatl)
 
 [[config]]
 npc = 'huey_tail'
@@ -54123,6 +54329,7 @@ examine = 'A fierce dragon with black scales!'
 [[config]]
 npc = 'rt_ice_king'
 examine = 'Wields the primal force of ice. Kingly and formidable.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Eldric the Ice King)
 
 [[config]]
 npc = 'rt_fire_queen_inactive'
@@ -54519,6 +54726,7 @@ examine = 'Not the kind of person you want to get on the wrong side of.'
 [[config]]
 npc = 'vmq4_temple_guard_boss_fight'
 examine = 'Not the kind of person you want to get on the wrong side of.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Emissary Enforcer)
 
 [[config]]
 npc = 'vmq4_temple_guard_prisoner_cutscene'
@@ -54751,10 +54959,12 @@ examine = "Well, well, well, if it isn't the consequences of her own actions."
 [[config]]
 npc = 'vmq4_crypt_ennius_boss'
 examine = 'Convinced of his own transcendence.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Ennius Tullus)
 
 [[config]]
 npc = 'vmq4_crypt_ennius_boss_noops'
 examine = 'Convinced of his own transcendence.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Ennius Tullus)
 
 [[config]]
 npc = 'vmq4_crypt_ennius_noops'
@@ -54855,10 +55065,12 @@ examine = 'A defender of Cam Torum.'
 [[config]]
 npc = 'vmq4_keystone_chamber_boss_ranged'
 examine = 'A fierce ranger of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Chimalli)
 
 [[config]]
 npc = 'vmq4_keystone_chamber_boss_magic'
 examine = 'A fierce mage of the Twilight Emissaries.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Lucius)
 
 [[config]]
 npc = 'vmq4_keystone_chamber_boss_ranged_cs'
@@ -55942,6 +56154,7 @@ slayer_req = 54
 [[config]]
 npc = 'dom_boss'
 examine = 'A demonic digger.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Doom of Mokhaiotl)
 
 [[config]]
 npc = 'dom_boss_shielded'
@@ -56214,6 +56427,7 @@ examine = 'She can look after my money.'
 [[config]]
 npc = 'gemstone_crab'
 examine = 'The shiniest crustacean this side of the shoreline.'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Gemstone Crab)
 
 [[config]]
 npc = 'gemstone_crab_remains'
@@ -56624,3 +56838,91 @@ defend_anim = 3743
 [[config]]
 npc = 'crab_flotsam_3'
 defend_anim = 3743
+
+[[config]]
+npc = 'cowboss_hardmode'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Demonic Brutus)
+
+[[config]]
+npc = 'cowboss_hardmode_ghost'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Demonic Brutus)
+
+[[config]]
+npc = 'deadman_breach_bloat'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Pestilent Bloat (Deadman))
+
+[[config]]
+npc = 'deadman_breach_sol_heredit'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Sol Heredit (Deadman))
+
+[[config]]
+npc = 'deadman_breach_warden_tumeken_mage'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Elidinis' Warden (Deadman))
+
+[[config]]
+npc = 'deadman_breach_warden_tumeken_range'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Tumeken's Warden (Deadman))
+
+[[config]]
+npc = 'mad_angel'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Mad Angel)
+
+[[config]]
+npc = 'mad_angel_anim'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Mad Angel)
+
+[[config]]
+npc = 'mad_angel_anim_quest'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Mad Angel)
+
+[[config]]
+npc = 'mad_angel_quest'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Mad Angel)
+
+[[config]]
+npc = 'myq6_lowerniel_final_combat'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Lowerniel Drakan)
+
+[[config]]
+npc = 'raeun'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Ræun)
+
+[[config]]
+npc = 'safalaan_wyrd'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Wyrd)
+
+[[config]]
+npc = 'tfa_bork'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Bork)
+
+[[config]]
+npc = 'tfa_guardian'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Archive Guardian)
+
+[[config]]
+npc = 'tfa_guardian_battery_active'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Inert Guardian)
+
+[[config]]
+npc = 'tfa_guardian_unshielded'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Archive Guardian)
+
+[[config]]
+npc = 'tfa_jelly_boss'
+freeze_resistance = 40 # Wiki "Freeze" (Dreadnoth the Jellied)
+
+[[config]]
+npc = 'tfa_jelly_minion'
+freeze_resistance = 20 # Wiki "Freeze" (Jelly (Dreadnoth))
+
+[[config]]
+npc = 'tfa_moia_minion'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Undead binder)
+
+[[config]]
+npc = 'tfa_smork'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (The Smorks)
+
+[[config]]
+npc = 'vampyre_snail'
+freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Vampyre Snail)

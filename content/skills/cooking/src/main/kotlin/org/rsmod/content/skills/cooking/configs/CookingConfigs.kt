@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.cooking.configs
 
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -12,6 +13,8 @@ internal typealias cooking_objs = CookingObjs
 internal typealias cooking_seqs = CookingSeqs
 
 internal typealias cooking_locs = CookingLocs
+
+internal typealias cooking_npcs = CookingNpcs
 
 internal object CookingObjs : ObjReferences() {
     val gauntlets_of_cooking = find("gauntlets_of_cooking")
@@ -52,7 +55,11 @@ internal object DeliberateBurnObjs : ObjReferences() {
 }
 
 internal object CookingLocs : LocReferences() {
-    /** Lumbridge Castle kitchen range (lower burn rates; Cook's Assistant gate skipped). */
+    /**
+     * Lumbridge Castle kitchen range, the Cook-o-matic 100: lower burn rates. Wiki "Cooking range
+     * (Lumbridge Castle)": "only those who have completed the Cook's Assistant quest may use it.
+     * If one tries before then, the cook will stop them." (Cooking.kt, `lumbridgeRangeAllowed`).
+     */
     val lumbridge_range = find("cooksquestrange")
 
     /**
@@ -61,6 +68,11 @@ internal object CookingLocs : LocReferences() {
      * implemented.
      */
     val hosidius_oven = find("iznot_clay_range")
+}
+
+internal object CookingNpcs : NpcReferences() {
+    /** The Lumbridge Castle Cook, who stops players using his range before Cook's Assistant. */
+    val cook = find("cook")
 }
 
 /** Make-X repeats (heat, combinations, multi-ingredient): weak, so any walk or click stops them. */

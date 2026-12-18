@@ -12,7 +12,8 @@ import org.rsmod.map.CoordGrid
 
 /**
  * Nature Spirit, one step per OSRS Wiki Quick guide step: Filliman's grotto, the mirror and the
- * journal, the stones puzzle, the nature spirit's blessing and three ghasts.
+ * journal, Bloom by a rotting log (the fungus and the used spell earned), the stones puzzle, the
+ * nature spirit's blessing and three ghasts.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -49,7 +50,8 @@ class NatureSpiritPlaythroughTest {
                 expectCarrying("meat_pie", 3)
                 expectCarrying("apple_pie", 3)
                 // Quick guide 2: through Mort Myre to the grotto. TODO: the gate menu depends on
-                // the side the runner stands on, and the bridge jump slips 1 in 4; not driven.
+                // the side the runner stands on, and the bridge jump is an Agility roll (Wiki
+                // "Bridge (Nature Grotto)"; NatureGrottoBridgeTest); not driven.
                 // Quick guide 3: the grotto, and Filliman appears.
                 locOp(
                     "grotto_door_druidicspirit",
@@ -83,10 +85,18 @@ class NatureSpiritPlaythroughTest {
                 // Quick guide 7: Drezel's blessing.
                 talk("priestperiltrappedmonk2", at = DREZEL)
                 expectState(NatureSpirit.BLESSED)
-                // Quick guide 8-9: Bloom by a rotting log, pick a fungus. TODO: no step stands
-                // the player next to a swamp log (the test world has no map locs for Bloom).
-                give("mortmyremushroom")
-                give("used_bloom_spell")
+                // Quick guide 8-9: Bloom by a rotting log (the real map locs loaded around it),
+                // pick a fungus. Casting costs 1-6 Prayer (one random.of(1, 6) roll: pinned to 1)
+                // and turns the spell into the used spell.
+                preloadZone(ROTTING_LOG, radius = 2)
+                standAt(BY_THE_LOG)
+                expectNear(BY_THE_LOG, radius = 0, walkable = true)
+                pinRandom(1)
+                heldOp("bloom_spell", "Cast")
+                expectCarrying("used_bloom_spell")
+                expectNotCarrying("bloom_spell")
+                locOp("log_druidicspirit2", "Pick", near = ROTTING_LOG, radius = 1)
+                expectCarrying("mortmyremushroom")
                 // Quick guide 10: show Filliman the fungus.
                 talk("filliman_tarlock_spirit", options = listOf("Ok, thanks."), scripted = true)
                 expectState(NatureSpirit.PUZZLE)
@@ -150,5 +160,14 @@ class NatureSpiritPlaythroughTest {
         val OUTSIDE_GROTTO = CoordGrid(3440, 3336, 0)
         /** The bench's ground spawns (quests objs.toml). */
         val BENCH = coords("0_53_52_45_9")
+        /**
+         * A Mort Myre rotting log by the west river path to the grotto (`log_druidicspirit`,
+         * 3441,3349,0 on the real map; Wiki: "look for any rotting log"). Not the earlier
+         * 3510,3330: loc-reach-allowlist.tsv lists that one as one the reach sweep can't reach.
+         * Bloom only reaches logs within one tile in the player's zone.
+         */
+        val ROTTING_LOG = CoordGrid(3441, 3349, 0)
+        /** A walkable neighbour of the log, in its zone (real collision probe, focused CI run 49172035797). */
+        val BY_THE_LOG = CoordGrid(3440, 3349, 0)
     }
 }

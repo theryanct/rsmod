@@ -1267,9 +1267,12 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.LocNearPlayer(loc, op, use, radius, options)
     }
 
-    /** Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). */
-    fun buyFrom(npc: String, obj: String, count: Int = 1, at: CoordGrid? = null) {
-        npcOp(npc, "Trade", at = at, expectDialogue = false)
+    /**
+     * Trade with [npc] at [at] and buy [count] x [obj] (a real shop, real coins). [op] is the npc's
+     * shop op label when it isn't plain "Trade" (e.g. Razmire's "Trade-Builders-Store").
+     */
+    fun buyFrom(npc: String, obj: String, count: Int = 1, at: CoordGrid? = null, op: String = "Trade") {
+        npcOp(npc, op, at = at, expectDialogue = false)
         steps += PlaythroughStep.BuyFromShop(obj, count)
     }
 

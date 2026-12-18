@@ -8,10 +8,12 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -89,11 +91,6 @@ constructor(
     private val lumbridgeSpeakers: Map<String, NpcType> by lazy {
         mapOf("Abigale" to MistNpcs.abigale_lum, "Hewey" to MistNpcs.hewey_lum)
     }
-
-    /** Mirror pushes per player during the showdown. */
-    // transient: mirror pushes in the showdown; lost on a relog, the state stays SHOWDOWN and the
-    // pushes start over.
-    private val mirrorHits = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
         // The real ending and ::questcomplete both grant through this.
@@ -234,7 +231,10 @@ constructor(
     }
 
     private fun ProtectedAccess.emptyBarrel() {
-        if (state != SID_DEAD) return
+        if (state != SID_DEAD) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         invDel(inv, MistObjs.bucket)
         invAdd(inv, MistObjs.bucket_water)
         mes("You fill the bucket from the barrel.")
@@ -283,7 +283,7 @@ constructor(
         if (key == MistObjs.sapphire_key && state == GEMS_SOLVED) {
             passThroughWall(door)
             if (!murderScene(null, SHOWDOWN_SPOT, "Confronting the killer")) return
-            mirrorHits.remove(player.uid.packed)
+            VarPlayerIntMapSetter.set(player, MistVarps.mirror_pushes, 0)
             setState(SHOWDOWN)
             return
         }
@@ -362,7 +362,10 @@ constructor(
 
     private fun ProtectedAccess.lightCandle(candle: BoundLocInfo) {
         val index = CANDLES.indexOf(candle.coords)
-        if (index < 0 || state != PAINTING_SLASHED) return
+        if (index < 0 || state != PAINTING_SLASHED) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         VarPlayerIntMapSetter.set(player, MistVarBits.candles[index], 1)
         if (MistVarBits.candles.all { player.vars[it] == 1 }) {
             VarPlayerIntMapSetter.set(player, MistVarBits.candles_lit, 1)
@@ -445,7 +448,10 @@ constructor(
     /* The fireplace and the gem switches */
 
     private suspend fun ProtectedAccess.pryFireplace() {
-        if (state != NOTE_3_READ) return
+        if (state != NOTE_3_READ) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         runQuestSection(null, dialogue, "Using a knife on the fireplace")
         setState(FIREPLACE_OPEN)
     }
@@ -504,11 +510,11 @@ constructor(
 
     private suspend fun ProtectedAccess.pushMirror() {
         if (state != SHOWDOWN) return
-        val hits = (mirrorHits[player.uid.packed] ?: 0) + 1
-        mirrorHits[player.uid.packed] = hits
+        val hits = player.vars[MistVarps.mirror_pushes] + 1
+        VarPlayerIntMapSetter.set(player, MistVarps.mirror_pushes, hits)
         mes("You push the mirror. A thrown knife rebounds off it, back at the Killer!")
         if (hits < MIRROR_HITS) return
-        mirrorHits.remove(player.uid.packed)
+        VarPlayerIntMapSetter.set(player, MistVarps.mirror_pushes, 0)
         runQuestSection(null, dialogue, "Defeating the killer", speakers = speakers)
         invAddOrDrop(objRepo, MistObjs.killers_knife)
         setState(ABIGALE_ATTACKABLE)
@@ -712,6 +718,21 @@ internal object MistObjs : ObjReferences() {
     val uncut_sapphire = find("uncut_sapphire")
 
     val clues = listOf(clue_library, clue_outside, clue_kitchen)
+}
+
+/**
+ * Server varp `mistmyst_mirror_pushes` (65841): mirror pushes so far in the showdown (0-3). Saved, so
+ * a relog does not start the pushes over. The push count itself (3) is authored, not Wiki; reset on
+ * showdown entry and when the third push lands.
+ */
+internal object MistVarps : VarpReferences() {
+    val mirror_pushes = find("mistmyst_mirror_pushes")
+}
+
+internal object MistVarpBuilds : VarpBuilder() {
+    init {
+        build("mistmyst_mirror_pushes")
+    }
 }
 
 internal object MistVarBits : VarBitReferences() {

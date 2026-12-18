@@ -50,7 +50,7 @@ impact_delay = 0
 [[specials]]
 name = "corruption"
 effect = "energy_drain"
-trigger = { on_attack_percent = 25 }   # Wiki: 25% per hit, -20% of current run energy; prayer does not stop it
+trigger = { on_attack_percent = 25, needs_hit = true }   # Wiki: 25% per hit, -20% of current run energy; prayer does not stop it
 
 [specials.params]
 percent = 20
