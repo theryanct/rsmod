@@ -14,12 +14,14 @@ import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.categories
+import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.freeze.freeze
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
@@ -27,6 +29,7 @@ import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.poison.cureVenom
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -34,6 +37,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.bosses.vorkath.VorkathFight
@@ -41,14 +45,21 @@ import org.rsmod.content.bosses.vorkath.VorkathScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.category.isType
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Vorkath (specs/vorkath.toml, hook vorkath): he sleeps until a player who has finished Dragon Slayer
@@ -57,7 +68,14 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VorkathFightTest {
-    class Deps @Inject constructor(val varbits: VarBitTypeList, val hits: NpcHitModifier, val locs: LocRepository)
+    class Deps
+    @Inject
+    constructor(
+        val varbits: VarBitTypeList,
+        val hits: NpcHitModifier,
+        val locs: LocRepository,
+        val collision: CollisionFlagMap,
+    )
 
     @Test
     fun GameTestState.`a player who has not finished the dragon slayer quest cannot wake him`() =
@@ -66,6 +84,9 @@ class VorkathFightTest {
             poke(boss)
             advance(ticks = 6)
             assertTrue(boss.visType.internalName == SLEEPING) { "woke without DS2: ${boss.visType.internalName}" }
+            // Asleep he is not aggressive, even to a player right next to him.
+            advance(ticks = 20)
+            assertTrue(player.hitpoints == PLAYER_HP) { "he attacked in his sleep; ${state(boss)}" }
         }
 
     @Test
@@ -86,6 +107,7 @@ class VorkathFightTest {
             val type = boss.visType
             val actual =
                 mapOf(
+                    "size" to type.size,
                     "attack" to boss.baseAttackLvl,
                     "strength" to boss.baseStrengthLvl,
                     "defence" to boss.baseDefenceLvl,
@@ -108,6 +130,7 @@ class VorkathFightTest {
                 )
             val wiki =
                 mapOf(
+                    "size" to 7,
                     "attack" to 560,
                     "strength" to 308,
                     "defence" to 214,
@@ -234,6 +257,7 @@ class VorkathFightTest {
             assertTrue(rounds.all { it.damage == 60 && it.ticks <= ARRIVAL_TICKS }) {
                 "not 60 damage within $ARRIVAL_TICKS ticks every time: $rounds; ${state(boss)}"
             }
+            assertTrue(rounds.all { it.landed == 10 }) { "not ten tiles from the player (Wiki): $rounds" }
             assertTrue(!player.isFrozen()) { "still frozen after the explosion; ${state(boss)}" }
             val hit = boss.queueHit(player, 1, HitType.Melee, HIT, deps.hits)
             assertTrue(hit.damage == HIT) { "still immune after the explosion: a $HIT hit dealt ${hit.damage}; ${state(boss)}" }
@@ -251,6 +275,203 @@ class VorkathFightTest {
         }
 
     @Test
+    fun GameTestState.`the spawn never lands where a wall keeps it from the player`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            // A wall like the crater's rim, six tiles east, with open ground behind it.
+            val wall = (-WALL_HALF..WALL_HALF).map { player.coords.translate(WALL_AT, it) }
+            for (c in wall) deps.collision.add(c.x, c.z, c.level, CollisionFlag.BLOCK_WALK)
+            val rounds = List(SPAWN_ROUNDS * 2) { spawnRound(boss, hurt = 0) }
+            assertTrue(rounds.all { it.damage == 60 && it.ticks <= ARRIVAL_TICKS }) {
+                "a spawn never arrived: ${rounds.filter { it.damage != 60 || it.ticks > ARRIVAL_TICKS }}; ${state(boss)}"
+            }
+        }
+
+    @Test
+    fun GameTestState.`auto-retaliate does not pull the player back to him while the spawn walks`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, script("PlayerRetaliateScript")) { deps ->
+            val boss = quietZombiePhase(wake(deps))
+            player.clearPendingAction()
+            repeat(QUIET_TICKS) { tick ->
+                cycleTick()
+                assertTrue(player.interaction == null) { "tick $tick: turned back to ${player.interaction}; ${state(boss)}" }
+            }
+        }
+
+    @Test
+    fun GameTestState.`an interface opened while the spawn walks stays open`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, script("PlayerRetaliateScript")) { deps ->
+            val boss = quietZombiePhase(wake(deps))
+            player.ifOpenMain(interfaces.bank_main)
+            repeat(QUIET_TICKS) { tick ->
+                cycleTick()
+                assertTrue(player.ui.containsModal(interfaces.bank_main)) { "tick $tick: closed; ${state(boss)}" }
+            }
+        }
+
+    @Test
+    fun GameTestState.`the spawn cannot be frozen and drops nothing`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            VorkathFight.arm(boss, acid = false)
+            waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
+            val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
+            assertTrue(!spawn.freeze(FREEZE_TICKS)) { "the spawn was frozen" }
+            val at = spawn.coords
+            spawn.heroPoints(player, spawn.baseHitpointsLvl)
+            spawn.queueHit(player, 1, HitType.Melee, spawn.hitpoints)
+            waitFor({ VorkathFight.phase(boss) == "none" }, SPECIAL_TICKS) { "the phase never ended; ${state(boss)}" }
+            settle(LOOT_TICKS)
+            val loot = lootAround(at)
+            assertTrue(loot.isEmpty()) { "the spawn dropped $loot" }
+        }
+
+    @Test
+    fun GameTestState.`his standard attacks keep the wiki max hits and he bites only next to him`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            val seen = HashMap<String, MutableSet<Int>>()
+            val before = CombatHooks.listener
+            CombatHooks.listener = MaxHits(boss, seen)
+            try {
+                repeat(STYLE_TICKS) { cycleTick() }
+                val near = seen.mapValues { it.value.toSet() }
+                assertTrue(near == mapOf("melee" to setOf(32), "magic" to setOf(30), "ranged" to setOf(32))) { "next to him: $near; ${state(boss)}" }
+                player.placeAt(SPOT.translate(POOL_FAR, 0))
+                player.freeze(STYLE_TICKS * 2)
+                cycleTick()
+                seen.clear()
+                repeat(STYLE_TICKS) { cycleTick() }
+                assertTrue(seen.keys == setOf("magic", "ranged")) { "from afar: $seen; ${state(boss)}" }
+            } finally {
+                CombatHooks.listener = before
+            }
+        }
+
+    @Test
+    fun GameTestState.`standing in the acid heals him by up to 10 a tick`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            boss.hitpoints = boss.baseHitpointsLvl / 2
+            VorkathFight.arm(boss, acid = true)
+            waitFor({ VorkathFight.phase(boss) == "acid" }, SPECIAL_TICKS) { "no acid phase; ${state(boss)}" }
+            val heals = ArrayList<Int>()
+            while (VorkathFight.phase(boss) == "acid" && heals.size < CYCLE_TICKS) {
+                val hp = boss.hitpoints
+                cycleTick()
+                heals += boss.hitpoints - hp
+            }
+            assertTrue(heals.all { it in 0..ACID_MAX } && heals.sum() > 0) { "healed $heals; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`protection prayers do not stop the bomb or the rapid fireballs`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            val bomb = bombDamage(boss, shift = 0, prayers = true)
+            assertTrue(bomb in BOMB_MIN..BOMB_MAX) { "the bomb dealt $bomb through protection; ${state(boss)}" }
+            boss.actionDelay = 0
+            VorkathFight.arm(boss, acid = true)
+            waitFor({ VorkathFight.phase(boss) == "acid" }, SPECIAL_TICKS) { "no acid phase; ${state(boss)}" }
+            var biggest = 0
+            repeat(RAPID_WATCH) {
+                protect()
+                cycleTick()
+                biggest = maxOf(biggest, BOMB_HP - player.hitpoints)
+            }
+            assertTrue(biggest in RAPID_MIN..RAPID_MAX + ACID_MAX) { "biggest fireball through protection $biggest; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`his venom works through full dragonfire protection`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            val antifire = deps.varbits.values.first { it.internalName == "super_antifire_potion" }
+            repeat(BREATH_TICKS) {
+                if (player.isVenomed) return@repeat
+                protect()
+                VarPlayerIntMapSetter.set(player, antifire, 1)
+                cycleTick()
+            }
+            assertTrue(player.isVenomed) { "never envenomed in $BREATH_TICKS ticks; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`the first special is sometimes the spawn and sometimes the acid`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            boss.respawns = true
+            val first = ArrayList<String>()
+            repeat(WAKES) {
+                var left = CYCLE_TICKS
+                while (VorkathFight.phase(boss) == "none" && left-- > 0) cycleTick()
+                first += VorkathFight.phase(boss)
+                boss.heroPoints(player, boss.baseHitpointsLvl)
+                boss.queueHit(player, 1, HitType.Typeless, boss.baseHitpointsLvl)
+                waitFor({ boss.visType.internalName == SLEEPING }, SPECIAL_TICKS) { "he never slept again; ${state(boss)}" }
+                settle(3)
+                poke(boss)
+                waitFor({ boss.visType.internalName == AWAKE }, SPECIAL_TICKS) { "he never woke; ${state(boss)}" }
+            }
+            assertTrue(first.toSet() == setOf("zombie", "acid")) { "first specials: $first" }
+        }
+
+    @Test
+    fun GameTestState.`a special ends cleanly when the player gets away`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            val home = player.coords
+            val away = home.translate(AWAY, 0)
+            allocZoneCollision(away)
+            for (acid in listOf(false, true)) {
+                VorkathFight.arm(boss, acid)
+                waitFor({ VorkathFight.phase(boss) != "none" }, SPECIAL_TICKS) { "no special; ${state(boss)}" }
+                settle(2)
+                val spawn = VorkathFight.spawn(boss)
+                val pools = VorkathFight.acidTiles(boss)
+                assertTrue((spawn != null) != acid && pools.isNotEmpty() == acid) { "precondition: acid=$acid, spawn=$spawn, ${pools.size} pools" }
+                player.placeAt(away)
+                settle(3)
+                assertTrue(VorkathFight.phase(boss) == "none") { "acid=$acid: the special went on; ${state(boss)}" }
+                assertTrue(!player.isFrozen()) { "acid=$acid: still frozen; ${state(boss)}" }
+                assertTrue(spawn?.isSlotAssigned != true) { "the spawn is still there" }
+                assertTrue(pools.none { c -> deps.locs.findAll(c).any { it.id == ACID_LOC } }) { "acid pools are still there" }
+                player.placeAt(home)
+                player.opNpc2(boss)
+                settle(3)
+            }
+        }
+
+    @Test
+    fun GameTestState.`he goes back to sleep at full health when the player leaves the crater`() =
+        runInjectedGameTest(Deps::class, FightModule, BossArenaScript::class, *SCRIPTS) { deps ->
+            val boss = setUp(CRATER.translate(9, 0), CRATER)
+            finishDs2(deps)
+            poke(boss)
+            advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
+            boss.hitpoints = boss.baseHitpointsLvl / 2
+            player.placeAt(SPOT)
+            settle(LEAVE_TICKS)
+            assertTrue(boss.visType.internalName == SLEEPING) { "still awake after the player left; ${state(boss)}" }
+            assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "asleep at ${boss.hitpoints}/${boss.baseHitpointsLvl} hp" }
+        }
+
+    @Test
+    fun GameTestState.`a kill drops two superior dragon bones and two blue dragonhides`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            boss.respawns = true
+            val at = boss.coords
+            boss.heroPoints(player, boss.baseHitpointsLvl)
+            boss.queueHit(player, 1, HitType.Typeless, boss.baseHitpointsLvl)
+            waitFor({ boss.visType.internalName == SLEEPING }, SPECIAL_TICKS) { "he never slept again; ${state(boss)}" }
+            settle(LOOT_TICKS)
+            val loot = lootAround(at)
+            assertTrue(loot["dragon_bones_superior"] == 2) { "no two superior dragon bones in $loot" }
+            assertTrue((loot["dragonhide_blue"] ?: 0) >= 2) { "no two blue dragonhides in $loot" } // the main table has more
+        }
+
+    @Test
     fun GameTestState.`his freeze ends when he dies during the zombie phase`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
@@ -258,11 +479,13 @@ class VorkathFightTest {
             VorkathFight.arm(boss, acid = false)
             waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
             assertTrue(player.isFrozen()) { "precondition: not frozen; ${state(boss)}" }
+            val spawn = VorkathFight.spawn(boss)
             boss.heroPoints(player, boss.baseHitpointsLvl)
             boss.queueHit(player, 1, HitType.Typeless, boss.hitpoints)
             waitFor({ boss.visType.internalName == SLEEPING }, SPECIAL_TICKS) { "he never slept again; ${state(boss)}" }
             settle(3)
             assertTrue(!player.isFrozen()) { "still frozen after his death; ${state(boss)}" }
+            assertTrue(spawn?.isSlotAssigned != true) { "his spawn outlived him" }
         }
 
     @Test
@@ -392,7 +615,7 @@ class VorkathFightTest {
      * Fires one bomb at the player's tile, moves the player [shift] tiles east before it lands, and
      * returns the biggest one-tick drop while it lands. His other attacks are held off.
      */
-    private fun GameTestScope.bombDamage(boss: Npc, shift: Int): Int {
+    private fun GameTestScope.bombDamage(boss: Npc, shift: Int, prayers: Boolean = false): Int {
         // Boosted above his base level (base caps at 99): a full bomb would kill a 99-hp player.
         VorkathFight.armBomb(boss)
         repeat(BREATH_TICKS) {
@@ -405,6 +628,7 @@ class VorkathFightTest {
         player.placeAt(player.coords.translate(shift, 0))
         var biggest = 0
         repeat(BOMB_WATCH) {
+            if (prayers) protect()
             player.setCurrentLevel(stats.hitpoints, BOMB_HP)
             advance(ticks = 1)
             biggest = maxOf(biggest, BOMB_HP - player.hitpoints)
@@ -421,8 +645,56 @@ class VorkathFightTest {
         return boss
     }
 
-    /** One zombie phase: where the spawn landed and ended, how long it took, the biggest one-tick drop. */
-    private data class SpawnRound(val from: String, val to: String, val ticks: Int, val damage: Int)
+    /** Both protection prayers that could cover his fires, on for this tick. */
+    private fun GameTestScope.protect() {
+        VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+        VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+    }
+
+    /** A zombie phase whose spawn is held where it landed, once his earlier hits have all landed. */
+    private fun GameTestScope.quietZombiePhase(boss: Npc): Npc {
+        VorkathFight.arm(boss, acid = false)
+        waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
+        val spawn = VorkathFight.spawn(boss) ?: error("no spawn; ${state(boss)}")
+        spawn.resetMode()
+        settle(SETTLE_TICKS)
+        player.cureVenom()
+        assertTrue(VorkathFight.phase(boss) == "zombie") { "precondition: the phase is over; ${state(boss)}" }
+        return boss
+    }
+
+    /** Objs on the ground around [at], by name (notes count as the item). */
+    private fun GameTestScope.lootAround(at: CoordGrid): Map<String, Int> {
+        val loot = HashMap<String, Int>()
+        for (dx in -LOOT_REACH..LOOT_REACH) for (dz in -LOOT_REACH..LOOT_REACH) {
+            for (obj in objRepo.findAll(at.translate(dx, dz))) {
+                val name = objTypes[obj].internalName?.removePrefix("cert_") ?: continue
+                loot.merge(name, obj.count, Int::plus)
+            }
+        }
+        return loot
+    }
+
+    /** His max hits by style, as each attack rolls them. */
+    private class MaxHits(private val boss: Npc, private val seen: MutableMap<String, MutableSet<Int>>) : CombatListener {
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
+            if (source === boss) seen.getOrPut(style) { HashSet() } += max
+        }
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) = Unit
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
+
+        override fun attackDelay(player: Player, cycles: Int) = Unit
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) = Unit
+    }
+
+    /**
+     * One zombie phase: where the spawn landed (and how far from the player) and ended, how long it
+     * took, and the damage as the phase ended (his own earlier hits land well before that).
+     */
+    private data class SpawnRound(val from: String, val landed: Int, val to: String, val ticks: Int, val damage: Int)
 
     private fun GameTestScope.spawnRound(boss: Npc, hurt: Int): SpawnRound {
         VorkathFight.arm(boss, acid = false)
@@ -431,6 +703,7 @@ class VorkathFightTest {
         val spawn = VorkathFight.spawn(boss) ?: error("no zombie phase; ${state(boss)}")
         spawn.infoProtocol = ObservedNpcInfo
         val from = offset(spawn)
+        val landed = spawn.spawnCoords.chebyshevDistance(player.coords)
         if (hurt > 0) {
             // As a player's attack does: the hit, and the spawn's own reaction to it.
             spawn.queueCombatRetaliate(player)
@@ -442,14 +715,15 @@ class VorkathFightTest {
         while (VorkathFight.phase(boss) == "zombie" && ticks < CYCLE_TICKS) {
             // Hold his own next attack off while the spawn is about to explode.
             if (spawn.coords.chebyshevDistance(player.coords) <= 3) boss.actionDelay = mapClock.cycle + 4
+            player.cureVenom()
             cycleTick()
             ticks++
             if (spawn.isSlotAssigned) to = offset(spawn)
-            damage = maxOf(damage, BOMB_HP - player.hitpoints)
+            damage = BOMB_HP - player.hitpoints
         }
         cycleTick()
         damage = maxOf(damage, BOMB_HP - player.hitpoints)
-        return SpawnRound(from, to, ticks, damage)
+        return SpawnRound(from, landed, to, ticks, damage)
     }
 
     private fun GameTestScope.offset(npc: Npc): String = "${npc.coords.x - player.coords.x},${npc.coords.z - player.coords.z}"
@@ -494,16 +768,17 @@ class VorkathFightTest {
         }
     }
 
-    private fun GameTestScope.setUp(): Npc {
-        for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
-        player.placeAt(SPOT)
+    /** The player at [spot] and him asleep at [bossAt], or just west of the player. */
+    private fun GameTestScope.setUp(spot: CoordGrid = SPOT, bossAt: CoordGrid? = null): Npc {
+        for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(spot.translate(dx, dz))
+        player.placeAt(spot)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
         player.setBaseLevel(stats.hitpoints, PLAYER_HP)
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
         advance(ticks = 10)
         val type = npcTypes.values.first { it.internalName == SLEEPING }
-        val boss = spawnNpc(player.coords.translate(-type.size - GAP, 0), type)
+        val boss = spawnNpc(bossAt ?: player.coords.translate(-type.size - GAP, 0), type)
         boss.infoProtocol = ObservedNpcInfo
         return boss
     }
@@ -548,6 +823,18 @@ class VorkathFightTest {
         val ATTACK_SEQS = setOf(7951, 7952, 7960)
         const val CYCLES = 4
         const val SPAWN_ROUNDS = 8
+        const val WALL_AT = 6
+        const val WALL_HALF = 20
+        const val QUIET_TICKS = 6
+        const val SETTLE_TICKS = 5
+        const val STYLE_TICKS = 400
+        const val WAKES = 10
+        const val AWAY = 40
+        const val LEAVE_TICKS = 10
+        const val LOOT_TICKS = 4
+        const val LOOT_REACH = 8
+        /** His spawn tile in the real crater (spawns.toml). */
+        val CRATER = CoordGrid(2269, 4062)
         /** Ten tiles at one a tick, with some room to walk round him; well before the 80-tick limit. */
         const val ARRIVAL_TICKS = 30
         const val CYCLE_TICKS = 120
