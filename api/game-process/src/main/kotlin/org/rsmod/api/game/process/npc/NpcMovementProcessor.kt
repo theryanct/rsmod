@@ -2,6 +2,7 @@ package org.rsmod.api.game.process.npc
 
 import jakarta.inject.Inject
 import org.rsmod.api.npc.events.NpcMovementEvent
+import org.rsmod.api.npc.freeze.isMovementBlocked
 import org.rsmod.api.route.StepFactory
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
@@ -53,6 +54,11 @@ constructor(
 
     private fun Npc.processMoveSpeed(collision: CollisionStrategy) {
         if (routeDestination.isEmpty()) {
+            return
+        }
+        // Freeze/stun (api/npc freeze): regular movement is refused, the route dropped.
+        if (isMovementBlocked()) {
+            routeDestination.clear()
             return
         }
         processWalkTrigger()

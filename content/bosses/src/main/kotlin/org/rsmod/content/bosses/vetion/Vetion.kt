@@ -33,6 +33,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * Vet'ion, and Calvar'ion his singles-plus variant (specs/vetion.toml, specs/calvarion.toml: stats,
  * drops, KC, and attacks through spec_attacks: lightning and the shield bash). This script is their
  * hook `vetion` (Wiki "Vet'ion", "Calvar'ion" + "/Strategies"; same mechanics, smaller numbers):
+ * - Unsourced rate: in melee range the shield bash is weighted 2:1 over lightning (~67% of attacks,
+ *   specs/vetion.toml and calvarion.toml `weight = 2`). Wiki says only "occasionally ... shield
+ *   bash", no rate, so this split may be too frequent.
  * - Once per form, the first player hit at or below half health summons two skeletal hellhounds
  *   (greater ones when enraged). While any lives he takes no damage.
  * - At 0 hp in his first form he does not die: lightning strikes in a ring around him (players

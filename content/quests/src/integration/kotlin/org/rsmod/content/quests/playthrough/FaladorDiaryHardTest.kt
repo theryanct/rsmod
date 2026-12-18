@@ -13,9 +13,11 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.minigames.roguesden.RoguesDenScript
 import org.rsmod.content.other.diaries.DiaryTabScript
 import org.rsmod.content.other.diaries.FaladorEasyScript
+import org.rsmod.content.other.diaries.FaladorHardScript
 import org.rsmod.content.other.diaries.WarriorsGuildDoor
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.grimtales.GrimTales.Companion.GRIM_TALES
 import org.rsmod.content.quests.slugmenace.SlugMenace.Companion.SLUG_MENACE
 import org.rsmod.content.skills.prayer.scripts.AltarPraying
 import org.rsmod.map.CoordGrid
@@ -129,7 +131,57 @@ class FaladorDiaryHardTest {
         expectNoBits()
     }
 
+    /**
+     * Stands at [at], then equips [hat]. The dwarven helmet's Wiki wear requirements (50 Defence,
+     * Grim Tales) are met first; the item leaving the inventory proves the equip happened.
+     */
+    private fun PlaythroughBuilder.equipHatAt(at: CoordGrid, hat: String) {
+        setLevel("defence", 50)
+        completeOtherQuest(GRIM_TALES)
+        standAt(at, teleport = true)
+        give(hat)
+        wear(hat)
+        expectNotCarrying(hat)
+    }
+
+    @Test
+    fun GameTestState.`36 equipping a dwarven helmet in the dwarven mine`() =
+        task(FaladorHardScript::class) {
+            equipHatAt(DWARVEN_MINE, "grim_wear_helmet")
+            expectOnlyBit(36)
+        }
+
+    @Test
+    fun GameTestState.`36 equipping a dwarven helmet in the mining guild`() =
+        task(FaladorHardScript::class) {
+            equipHatAt(MINING_GUILD, "grim_wear_helmet")
+            expectOnlyBit(36)
+        }
+
+    @Test
+    fun GameTestState.`a dwarven helmet equipped on falador's surface doesn't count`() =
+        task(FaladorHardScript::class) {
+            equipHatAt(FALADOR_SURFACE, "grim_wear_helmet")
+            expectNoBits()
+        }
+
+    @Test
+    fun GameTestState.`another hat equipped in the dwarven mine doesn't count`() =
+        task(FaladorHardScript::class) {
+            equipHatAt(DWARVEN_MINE, "bronze_med_helm")
+            expectNoBits()
+        }
+
     private companion object {
+        /** The Dwarven Mine crevice's west tile, as FaladorDiaryMediumTest's CREVICE_WEST. */
+        val DWARVEN_MINE = CoordGrid(3028, 9806, 0)
+        /**
+         * Inside the Mining Guild (MiningGuild.kt box), south of RockCommon's mine box (z 9760+):
+         * the Motherlode exit tile, Motherlode.kt GUILD_OUTSIDE.
+         */
+        val MINING_GUILD = CoordGrid(3054, 9743, 0)
+        /** Falador, as FaladorDiaryEasyTest's SARAH. */
+        val FALADOR_SURFACE = CoordGrid(3036, 3294, 0)
         /** Sir Renitee (Wiki map 2982,3341 plane 1), as FaladorDiaryEasyTest. */
         val RENITEE = CoordGrid(2982, 3341, 1)
         val CREST_CHANGE =
