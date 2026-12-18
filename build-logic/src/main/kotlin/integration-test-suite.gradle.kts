@@ -25,6 +25,9 @@ testing.suites {
                 // PlayerTeleportTest). The game itself runs on one thread, so tests do too.
                 systemProperty("junit.jupiter.execution.parallel.mode.default", "same_thread")
                 systemProperty("junit.jupiter.execution.parallel.mode.classes.default", "same_thread")
+                // PROBE ONLY (rsmod-backlog #1233): random class order, fixed seed.
+                systemProperty("junit.jupiter.testclass.order.default", "org.junit.jupiter.api.ClassOrderer\$Random")
+                systemProperty("junit.jupiter.execution.order.random.seed", "1233")
                 // Script-error recovery rethrows varbit overflows here so they fail the test (live
                 // logs a loud SCRIPT_ERROR and recovers). See VarBitOverflowException.
                 systemProperty("rsmod.strictScriptErrors", "true")
