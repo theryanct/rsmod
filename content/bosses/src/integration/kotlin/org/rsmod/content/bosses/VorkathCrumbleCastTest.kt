@@ -44,6 +44,7 @@ import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.category.CategoryTypeList
 import org.rsmod.game.type.clientscript.ClientScriptTypeList
@@ -90,6 +91,39 @@ class VorkathCrumbleCastTest {
             assertTrue(spawn.hitpoints <= 0) { "one cast left the spawn at ${spawn.hitpoints} hp; messages=$messages; ${state(boss)}" }
         }
 
+    /**
+     * The cast queues one hit, for all of the spawn's health, and pays for that damage: 24.5 for the
+     * cast, then 2 Magic and 1.33 Hitpoints xp per damage (Wiki "Magic", "Combat"; the spawn's page
+     * gives it no xp bonus). Paying for the spell's own 0-15 roll would be too little.
+     */
+    @Test
+    fun GameTestState.`the cast that kills the spawn is one hit and pays xp for all its health`() =
+        runCastTest { deps, crumble ->
+            val boss = wake(deps)
+            val spawn = zombiePhase(boss)
+            // AiSpawnScript (not loaded here) sets this at spawn.
+            spawn.combatXpMultiplier = 1000
+            val health = spawn.hitpoints
+            assertTrue(health == SPAWN_HEALTH) { "the spawn has $health hp, not the Wiki's $SPAWN_HEALTH" }
+            val magic = player.statMap.getFineXP(stats.magic)
+            val hitpoints = player.statMap.getFineXP(stats.hitpoints)
+
+            val hits = ArrayList<Hit>()
+            cast(deps, crumble, spawn)
+            for (tick in 1..KILL_TICKS) {
+                hits += queuedHits(spawn).filter { queued -> hits.none { it === queued } }
+                if (spawn.hitpoints <= 0 || VorkathFight.phase(boss) != "zombie") break
+                step()
+            }
+
+            assertTrue(hits.map { it.damage } == listOf(health)) { "hits queued on the spawn: ${hits.map { it.damage }}; ${state(boss)}" }
+            assertTrue(spawn.hitpoints <= 0) { "the hit left the spawn at ${spawn.hitpoints} hp; ${state(boss)}" }
+            // Fine xp: xp x 10, floored.
+            val gained = player.statMap.getFineXP(stats.magic) - magic to player.statMap.getFineXP(stats.hitpoints) - hitpoints
+            val expected = CAST_FINE_XP + health * 20 to health * 133 / 10
+            assertTrue(gained == expected) { "fine Magic and Hitpoints xp $gained, expected $expected for $health damage" }
+        }
+
     @Test
     fun GameTestState.`vorkath can be attacked again once the spawn is dead`() =
         runCastTest { deps, crumble ->
@@ -132,6 +166,11 @@ class VorkathCrumbleCastTest {
             step()
         }
         return VorkathFight.spawn(boss) ?: error("no zombie phase; ${state(boss)}")
+    }
+
+    private fun queuedHits(npc: Npc): List<Hit> {
+        val queue = npc.queueList.iterator() ?: return emptyList()
+        return buildList { while (queue.hasNext()) (queue.next().args as? Hit)?.let { add(it) } }
     }
 
     /** One tick with the player topped up; returns the messages sent in it. */
@@ -262,6 +301,10 @@ class VorkathCrumbleCastTest {
         const val GAP = 3
         /** Wiki: Crumble Undead's own max hit, far under the spawn's 38 hp. */
         const val SPELL_MAX = 15
+        /** Wiki "Zombified Spawn", post-quest. */
+        const val SPAWN_HEALTH = 38
+        /** Wiki "Crumble Undead" `exp = 24.5`, in fine xp (xp x 10). */
+        const val CAST_FINE_XP = 245
         const val WORLD_WARMUP_TICKS = 20
         const val SPECIAL_TICKS = 60
         const val KILL_TICKS = 8
