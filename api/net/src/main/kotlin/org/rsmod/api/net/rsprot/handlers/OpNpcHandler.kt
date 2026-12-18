@@ -59,7 +59,7 @@ constructor(
             )
         val routeRequest = RouteRequestPathingEntity(npc.avatar, clientRequest = true)
 
-        if (npc.isDelayed) {
+        if (npc.isDelayed || !npc.isTargetable) {
             return
         }
 

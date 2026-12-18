@@ -69,12 +69,18 @@ constructor(
             player.worn[Wearpos.Feet.slot]?.id == ShantayObjs.boots.id
 }
 
+/** The gate's loc and its pass item: the strict walker's planner reads these, not copies. */
+object ShantayNames {
+    const val DOORWAY = "shantay_pass_henge_doorway"
+    const val PASS = "shantay_pass"
+}
+
 internal object ShantayLocs : LocReferences() {
-    val doorway = find("shantay_pass_henge_doorway")
+    val doorway = find(ShantayNames.DOORWAY)
 }
 
 internal object ShantayObjs : ObjReferences() {
-    val pass = find("shantay_pass")
+    val pass = find(ShantayNames.PASS)
     val shirt = find("desert_shirt")
     val robe = find("desert_robe")
     val boots = find("desert_boots")

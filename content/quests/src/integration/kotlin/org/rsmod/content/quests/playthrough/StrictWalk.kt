@@ -165,7 +165,7 @@ internal class StrictWalker(
     /** Teleports used by the current [walkTo] (at most [MAX_TELEPORTS] per walk). */
     private var walkTeleports = 0
 
-    private val graph: TransportGraph by lazy { TransportGraph(real) }
+    private val graph: TransportGraph by lazy { TransportGraph(real) { id -> scope.locTypes.types[id]?.internalName } }
 
     /** Edges whose loc or op isn't in the test world (stale data): planned around. */
     private val deadEdges = HashSet<TransportEdge>()
@@ -500,6 +500,10 @@ internal class StrictWalker(
             else -> l
         }
 
+    /** The internal names of the items in the player's inventory (not the bank or worn). */
+    private fun heldItems(): Set<String> =
+        player.inv.indices.mapNotNullTo(HashSet()) { slot -> player.inv[slot]?.let { scope.objTypes[it].internalName } }
+
     private fun edgeUsable(edge: TransportEdge): Boolean {
         if (edge in deadEdges) return false
         if (!real.isZoneAllocated(edge.dest.x, edge.dest.z, edge.dest.level)) return false
@@ -509,6 +513,7 @@ internal class StrictWalker(
             if (player.vars[varp] < value) return false
         }
         if (edge is TransportEdge.Loc) {
+            if (edge.requires != null && !edge.usableWith(heldItems())) return false
             for ((level, skill) in edge.skills) {
                 val type = deps.statTypes.values.firstOrNull { it.internalName == skill } ?: continue
                 if (player.statBase(type) < level) return false
