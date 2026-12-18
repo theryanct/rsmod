@@ -103,7 +103,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Disease (Wiki "Disease (Farming)", [advanceDisease]): live for herbs, fruit trees, maple and
  *   magic (the crops with a Wiki rate); off for every other crop.
  *
- * Not yet: disease cures, weed regrowth, higher tiers. Saplings: [Seedlings].
+ * Not yet: weed regrowth, higher tiers. Saplings: [Seedlings].
  */
 class Farming
 @Inject
