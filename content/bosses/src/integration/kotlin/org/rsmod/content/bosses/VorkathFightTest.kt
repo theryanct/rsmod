@@ -22,9 +22,11 @@ import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.poison.isVenomed
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.spells.MagicSpellModule
@@ -38,6 +40,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -49,7 +52,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VorkathFightTest {
-    class Deps @Inject constructor(val varbits: VarBitTypeList, val hits: NpcHitModifier)
+    class Deps @Inject constructor(val varbits: VarBitTypeList, val hits: NpcHitModifier, val locs: LocRepository)
 
     @Test
     fun GameTestState.`a player who has not finished the dragon slayer quest cannot wake him`() =
@@ -79,9 +82,13 @@ class VorkathFightTest {
             advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
             // A permanent spawn, as the map's: a test spawn is deleted on death instead.
             boss.respawns = true
+            val seqs = ArrayList<Int>()
+            boss.infoProtocol = SeqNpcInfo(seqs)
             boss.heroPoints(player, boss.baseHitpointsLvl)
             boss.queueHit(player, 1, HitType.Typeless, boss.baseHitpointsLvl)
             advanceUntil({ boss.visType.internalName == SLEEPING }, timeoutTicks = 40) { "he never slept again; ${state(boss)}" }
+            // The death anim is read from the spawn type (the sleeping form), not from the awake one.
+            assertTrue(DEATH_SEQ in seqs && HUMAN_DEATH_SEQ !in seqs) { "he died with the wrong anim; played $seqs" }
             advance(ticks = 2)
             assertTrue(boss.isSlotAssigned && boss.isVisible) { "he is gone from the world after his death; ${state(boss)}" }
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "asleep at ${boss.hitpoints}/${boss.baseHitpointsLvl} hp" }
@@ -131,6 +138,21 @@ class VorkathFightTest {
         }
 
     @Test
+    fun GameTestState.`his freeze ends when he dies during the zombie phase`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            boss.respawns = true
+            VorkathFight.arm(boss, acid = false)
+            waitFor({ VorkathFight.spawn(boss) != null }, SPECIAL_TICKS) { "no zombie phase; ${state(boss)}" }
+            assertTrue(player.isFrozen()) { "precondition: not frozen; ${state(boss)}" }
+            boss.heroPoints(player, boss.baseHitpointsLvl)
+            boss.queueHit(player, 1, HitType.Typeless, boss.hitpoints)
+            waitFor({ boss.visType.internalName == SLEEPING }, SPECIAL_TICKS) { "he never slept again; ${state(boss)}" }
+            settle(3)
+            assertTrue(!player.isFrozen()) { "still frozen after his death; ${state(boss)}" }
+        }
+
+    @Test
     fun GameTestState.`the acid phase throws pools onto his target and halves the damage he takes`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
@@ -151,8 +173,14 @@ class VorkathFightTest {
             }
             assertTrue(pools.size > 1) { "pools: ${pools.size}" }
             assertTrue(player.coords in pools) { "no pool on the player's tile ${player.coords}" }
+            // The pool's loc lists no shapes: the client draws such a loc only as a centrepiece.
+            val drawn = pools.filter { c -> deps.locs.findAll(c).any { it.id == ACID_LOC && it.shape == LocShape.CentrepieceStraight } }
+            assertTrue(drawn.size == pools.size) { "only ${drawn.size} of ${pools.size} pools have a drawable loc" }
             val hit = boss.queueHit(player, 1, HitType.Melee, BIG_HIT, deps.hits)
             assertTrue(hit.damage == BIG_HIT / 2) { "a $BIG_HIT hit in the acid phase dealt ${hit.damage}, not ${BIG_HIT / 2}" }
+            waitFor({ VorkathFight.phase(boss) == "none" }, SPECIAL_TICKS) { "the acid phase never ended; ${state(boss)}" }
+            val left = pools.count { c -> deps.locs.findAll(c).any { it.id == ACID_LOC } }
+            assertTrue(left == 0) { "$left harmless pools still lie there after the phase" }
         }
 
     @Test
@@ -335,6 +363,15 @@ class VorkathFightTest {
         override fun isActive(): Boolean = true
     }
 
+    /** Records every anim he plays. */
+    private class SeqNpcInfo(private val seqs: MutableList<Int>) : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+
+        override fun setSequence(seq: Int, delay: Int) {
+            seqs += seq
+        }
+    }
+
     private object FightModule : AbstractModule() {
         override fun configure() {
             bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
@@ -349,6 +386,11 @@ class VorkathFightTest {
         const val SLEEPING = "vorkath_sleeping"
         const val AWAKE = "vorkath"
         const val DS2_COMPLETE = 215
+
+        /** Cache ids: Vorkath's death seq, the default human_death, the acid pool loc. */
+        const val DEATH_SEQ = 7949
+        const val HUMAN_DEATH_SEQ = 836
+        const val ACID_LOC = 32000
         const val PLAYER_HP = 99
         const val GAP = 3
         const val HIT = 20
