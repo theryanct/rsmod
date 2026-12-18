@@ -7,6 +7,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -225,6 +226,31 @@ class VorkathFightTest {
         }
 
     @Test
+    fun GameTestState.`left alone the spawn walks to the frozen player and explodes for 60`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            // The spawn lands on a random tile ten away, so several rounds.
+            val rounds = List(SPAWN_ROUNDS) { spawnRound(boss, hurt = 0) }
+            assertTrue(rounds.all { it.damage == 60 && it.ticks <= ARRIVAL_TICKS }) {
+                "not 60 damage within $ARRIVAL_TICKS ticks every time: $rounds; ${state(boss)}"
+            }
+            assertTrue(!player.isFrozen()) { "still frozen after the explosion; ${state(boss)}" }
+            val hit = boss.queueHit(player, 1, HitType.Melee, HIT, deps.hits)
+            assertTrue(hit.damage == HIT) { "still immune after the explosion: a $HIT hit dealt ${hit.damage}; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`a hurt spawn keeps coming and explodes for less`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            // Half of its 38 health gone: half of the 60.
+            val rounds = List(SPAWN_ROUNDS) { spawnRound(boss, hurt = 19) }
+            assertTrue(rounds.all { it.damage == 30 && it.ticks <= ARRIVAL_TICKS }) {
+                "not 30 damage within $ARRIVAL_TICKS ticks every time: $rounds; ${state(boss)}"
+            }
+        }
+
+    @Test
     fun GameTestState.`his freeze ends when he dies during the zombie phase`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
@@ -395,6 +421,39 @@ class VorkathFightTest {
         return boss
     }
 
+    /** One zombie phase: where the spawn landed and ended, how long it took, the biggest one-tick drop. */
+    private data class SpawnRound(val from: String, val to: String, val ticks: Int, val damage: Int)
+
+    private fun GameTestScope.spawnRound(boss: Npc, hurt: Int): SpawnRound {
+        VorkathFight.arm(boss, acid = false)
+        var left = SPECIAL_TICKS
+        while (VorkathFight.spawn(boss) == null && left-- > 0) cycleTick()
+        val spawn = VorkathFight.spawn(boss) ?: error("no zombie phase; ${state(boss)}")
+        spawn.infoProtocol = ObservedNpcInfo
+        val from = offset(spawn)
+        if (hurt > 0) {
+            // As a player's attack does: the hit, and the spawn's own reaction to it.
+            spawn.queueCombatRetaliate(player)
+            spawn.queueHit(player, 1, HitType.Melee, hurt)
+        }
+        var ticks = 0
+        var damage = 0
+        var to = from
+        while (VorkathFight.phase(boss) == "zombie" && ticks < CYCLE_TICKS) {
+            // Hold his own next attack off while the spawn is about to explode.
+            if (spawn.coords.chebyshevDistance(player.coords) <= 3) boss.actionDelay = mapClock.cycle + 4
+            cycleTick()
+            ticks++
+            if (spawn.isSlotAssigned) to = offset(spawn)
+            damage = maxOf(damage, BOMB_HP - player.hitpoints)
+        }
+        cycleTick()
+        damage = maxOf(damage, BOMB_HP - player.hitpoints)
+        return SpawnRound(from, to, ticks, damage)
+    }
+
+    private fun GameTestScope.offset(npc: Npc): String = "${npc.coords.x - player.coords.x},${npc.coords.z - player.coords.z}"
+
     /** One tick with the player above a full bomb's damage. */
     private fun GameTestScope.cycleTick() {
         player.setCurrentLevel(stats.hitpoints, BOMB_HP)
@@ -488,6 +547,9 @@ class VorkathFightTest {
         /** His melee, ranged (also breath and bomb) and magic seqs: one per standard attack. */
         val ATTACK_SEQS = setOf(7951, 7952, 7960)
         const val CYCLES = 4
+        const val SPAWN_ROUNDS = 8
+        /** Ten tiles at one a tick, with some room to walk round him; well before the 80-tick limit. */
+        const val ARRIVAL_TICKS = 30
         const val CYCLE_TICKS = 120
         const val PLAYER_HP = 99
         const val GAP = 3
