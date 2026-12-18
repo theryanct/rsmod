@@ -103,7 +103,14 @@ class ShadowOfTheStormPlaythroughTest {
             wear(item)
         }
         wear("agrith_silverlight_dyed")
-        talk("agrith_dave_at_portal", at = DAVE_PORTAL, options = listOf("I want to join your group.", "I'm evil!", "What do I have to do?"))
+        // A chat closed after the escort leaves the player in the throne room: Denath carries on.
+        talk(
+            "agrith_dave_at_portal",
+            at = DAVE_PORTAL,
+            options = listOf("I want to join your group.", "I'm evil!", "What do I have to do?"),
+            resumeNpc = "agrith_denath" to DENATH,
+            resumeFromState = 30,
+        )
         expectState(TASKS)
         // The incantation roll (Quest Helper's words by index): the tome reads 0 1 2 3 4.
         for (i in 1..5) setVarbit("agrith_incantation_$i", i - 1)

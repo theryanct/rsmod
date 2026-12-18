@@ -149,7 +149,8 @@ class MonkeyMadnessIPlaythroughTest {
         expectVarbit("mm_narnode", 7)
         expectCarrying("mm_narnode_orders")
         // Daero in the Grand Tree's bar decodes them and blindfolds you to the hangar.
-        talk("mm_daero", at = DAERO_TREE, options = listOf("Leave...", "Who is it?"))
+        // A closed chat after the hand-in talks again on "return to the hangar?" (Yes).
+        talk("mm_daero", at = DAERO_TREE, options = listOf("Leave...", "Who is it?"), resume = listOf("Yes"))
         expectState(STATE_TRIP)
         expectVarbit("mm_daero", 4)
         expectNotCarrying("mm_narnode_orders")
@@ -351,7 +352,7 @@ class MonkeyMadnessIPlaythroughTest {
         val APE_ATOLL = CoordGrid(2801, 2706, 0)
         val JAIL_CELL = CoordGrid(2771, 2793, 0)
         val THRONE_ROOM = CoordGrid(2802, 2763, 0)
-        val TEMPLE_DUNGEON = CoordGrid(2807, 9185, 0)
+        val TEMPLE_DUNGEON = CoordGrid(2807, 9201, 0)
         val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
         /** The amulet mould crate (map: 2782,9172; the runner names it). */
         val MOULD_CRATE = CoordGrid(2782, 9172, 0)

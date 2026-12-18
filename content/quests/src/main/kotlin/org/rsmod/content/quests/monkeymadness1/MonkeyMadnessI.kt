@@ -111,10 +111,10 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * monkey transformation (there is no greegree equip hook to transmog from); "disguised" means
  * wearing a greegree and the m'speak amulet (any greegree gets you past the Bamboo Gate); a second
  * talk with the Elder Guard plays Kruk's audience (in case his bridge ladders don't work here); the
- * Temple of Marimbo trapdoor and the mould crate drop you into their caverns with no climb back
- * bound (teleport out); Daga's whole shop waits for the quest; the zoo monkey comes from talking to the
- * minder while disguised (no cage, and teleporting doesn't lose it); the Jungle Demon is fought
- * alone at the banana plantation under the Grand Tree (falling back to the Grand Tree's courtyard
+ * mould crate drops you into its cavern with no climb back bound (teleport out); Daga's whole
+ * shop waits for the quest; the zoo monkey comes from talking to the minder while disguised (no
+ * cage, and teleporting doesn't lose it); the Jungle Demon is fought alone at the banana
+ * plantation under the Grand Tree (falling back to the Grand Tree's courtyard
  * if that region isn't loaded), with no 10th squad allies or heal-on-gnome-kill. Ape Atoll
  * aggression is ignored. Karamja monkeys drop monkey bones while you need remains. Lines marked
  * "Authored (not Wiki)" fill gaps.
@@ -236,8 +236,9 @@ constructor(
         bindLoc(MmLocs.jail_door_gnomes, "Pick-lock") {
             mes("This lock is far too sturdy for you to pick.") // Authored (not Wiki).
         }
-        bindLoc(MmLocs.temple_trapdoor, "Climb-down") { telejump(collision.nearestWalkable(TEMPLE_DUNGEON, 3)) }
-        bindLoc(MmLocs.temple_trapdoor_closed, "Open") { telejump(collision.nearestWalkable(TEMPLE_DUNGEON, 3)) }
+        bindLoc(MmLocs.temple_trapdoor, "Climb-down") { telejump(TEMPLE_DUNGEON) }
+        bindLoc(MmLocs.temple_trapdoor_closed, "Open") { telejump(TEMPLE_DUNGEON) }
+        bindLoc(MmLocs.temple_rope, "Climb") { telejump(TEMPLE_TRAPDOOR_SIDE) }
         bindLoc(MmLocs.throne, "Talk-to") { talkAwowogei() }
         for (wall in MmLocs.flame_walls) onOpLocU(wall, MmObjs.enchanted_bar) { castAmulet() }
         onOpHeldU(MmObjs.ball_of_wool, MmObjs.amulet_unstrung) { stringAmulet() }
@@ -950,18 +951,26 @@ constructor(
     private suspend fun ProtectedAccess.makeGreegree(npc: Npc) {
         val remains = remainsGiven ?: return
         var given = false
-        val give: suspend () -> Boolean = {
+        fun grant() {
             if (!given) {
                 invAddOrDrop(objRepo, remains.greegree())
                 given = true
             }
-            false
         }
-        talk(npc, "After using both items on Zooknock", mmHooks(boxes = mapOf("Zooknock hands you back the talisman. It seems to glow slightly." to give)))
-        give()
-        resetHandIns()
-        setFlag(GREEGREE_MADE)
-        if (state == ATOLL) setStage(DISGUISED) // QH 3 -> 4 (was: a flag at our 6).
+        fun finish() {
+            grant()
+            resetHandIns()
+            setFlag(GREEGREE_MADE)
+            if (state == ATOLL) setStage(DISGUISED) // QH 3 -> 4 (was: a flag at our 6).
+        }
+        // Both items are already taken: closing the chat part-way must still hand the greegree back.
+        commitOnClose({ finish() }) {
+            talk(
+                npc,
+                "After using both items on Zooknock",
+                mmHooks(boxes = mapOf("Zooknock hands you back the talisman. It seems to glow slightly." to { grant(); false })),
+            )
+        }
     }
 
     private suspend fun ProtectedAccess.talkWaymottin(npc: Npc) {
@@ -1367,7 +1376,13 @@ constructor(
         private val APE_ATOLL = CoordGrid(2801, 2706, 0)
         private val JAIL_CELL = CoordGrid(2771, 2793, 0)
         private val THRONE_ROOM = CoordGrid(2802, 2763, 0)
-        private val TEMPLE_DUNGEON = CoordGrid(2807, 9185, 0)
+        /**
+         * Authored tile, beside the rope up (cache map and Quest Helper leaveTempleDungeon: 2808,9201).
+         * Quest Helper puts the crack (2805,9199) "just under where you entered".
+         */
+        val TEMPLE_DUNGEON = CoordGrid(2807, 9201, 0)
+        /** Quest Helper's path tile at the trapdoor (2807,2785): the floor between it and the ladder. */
+        val TEMPLE_TRAPDOOR_SIDE = CoordGrid(2806, 2785, 0)
         private val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
         private val PLANTATION = CoordGrid(2412, 9905, 0)
         private val GRAND_TREE_COURTYARD = CoordGrid(2465, 3484, 0)
@@ -1474,6 +1489,7 @@ internal object MmLocs : LocReferences() {
     val jail_door_gnomes = find("mm_jail_door_unpickable")
     val temple_trapdoor = find("mm_temple_trapdoor_open")
     val temple_trapdoor_closed = find("mm_temple_trapdoor")
+    val temple_rope = find("mm_climbing_rope_bottom_temple")
     val throne = find("mm_throne")
     val flame_walls = listOf(find("mm_iban_firewall_straight"), find("mm_iban_firewall_diagonal"))
 }

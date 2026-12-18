@@ -224,7 +224,8 @@ constructor(
     /* Sid, the barrel and the front door */
 
     private suspend fun ProtectedAccess.takeBucket() {
-        if (!takeIfRoom(MistObjs.bucket)) return
+        // One bucket is all the quest uses: taking it again (the scene was cut short and replays) adds no second.
+        if (!carries(MistObjs.bucket) && !takeIfRoom(MistObjs.bucket)) return
         if (state == ON_ISLAND) {
             if (murderScene(MistNpcs.sid, SID_SPOT, "Sid's demise")) setState(SID_DEAD)
         }

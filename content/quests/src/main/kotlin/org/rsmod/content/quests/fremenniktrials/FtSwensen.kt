@@ -72,10 +72,12 @@ internal class FtSwensen(private val ft: FtContext) {
     private suspend fun ProtectedAccess.finishMaze() {
         leaveMaze()
         if (!player.onTrial(Trial.Swensen) || step() != EXIT_STEP) return
+        // The vote goes with leaving the maze, before the chat: a closed chat must not put the
+        // player outside with the trial unvoted. Ordering authored (not Wiki).
+        player.giveVote(Trial.Swensen)
         with(ft) {
             cond(null, "Whilst inside the maze", "If the player climbs up the stairs in the north-western portal room:", speakers = speakers)
         }
-        player.giveVote(Trial.Swensen)
         mes("Congratulations! You have completed the Navigator's trial!") // Authored (not Wiki).
     }
 
