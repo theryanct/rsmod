@@ -53,8 +53,11 @@ class HauntedMinePlaythroughTest {
                 // cart sent on wrong points just sinks.
                 pinRandom(0, 0, 0, 0, 0, 0, 0, 0)
                 locOp("hauntedmine_points_info", "Check", near = POINTS_INFO, options = listOf("Press Start."), expectDialogue = true)
-                for (lever in listOf(1, 3, 4, 6, 8)) {
+                // Levers 1-8 are B, A, C, D, E, I, J, K. A pull flips the points at once, so the
+                // closed-chat sweep must see each one set (or it pulls again and flips it back).
+                for ((lever, name) in listOf(1 to "b", 3 to "c", 4 to "d", 6 to "i", 8 to "k")) {
                     locOp("hauntedmine_point_lever$lever", "Pull", near = LEVERS, radius = 12)
+                    expectVarbit("hauntedmine_lever_$name", 1)
                 }
                 useOnLoc("glowing_fungus", "hauntedmine_puzzle_cart", near = START_CART)
                 locOp("hauntedmine_points_info", "Check", near = POINTS_INFO, options = listOf("Press Start."), expectDialogue = true)

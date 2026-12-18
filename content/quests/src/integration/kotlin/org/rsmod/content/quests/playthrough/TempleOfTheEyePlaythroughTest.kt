@@ -16,7 +16,7 @@ import org.rsmod.map.CoordGrid
  * Mage of Zamorak (Varrock, `rcu_zammy_mage1_edge` base) and the Tea Seller, the Dark Mage and the
  * six runic energies in the Abyss, Sedridor, Traiborn and his apprentices, the basement portal.
  * The Guardians of the Rift tutorial is played as dialogue by the quest (ui owns the minigame), so
- * entering the portal completes it.
+ * entering the portal and reading the sequence to its end completes it.
  *
  * Npcs are the world spawns (multinpc parents: `tote_persten_*_parent`, `tote_*_wizard_tower_parent`,
  * `head_wizard`). Requirements: 10 Runecraft and Enter the Abyss.
@@ -38,6 +38,9 @@ class TempleOfTheEyePlaythroughTest {
                 toPortal()
                 // Quick guide (Guardians of the Rift): through the portal; the tutorial plays
                 // as dialogue and Sedridor sends you home with the reward.
+                // A chat closed mid-sequence leaves the player in the temple (state 100): the way back is the
+                // temple exit (GuardiansOfTheRift leaveTemple: a teleport to the basement), then the portal again.
+                redoFirst { standAt(BASEMENT, teleport = true) }
                 locOp("tote_portal_to_gotr_child", "Enter", near = BASEMENT, radius = 12)
                 expectComplete()
                 expectCarrying("rcu_pouch_medium")
@@ -145,6 +148,33 @@ class TempleOfTheEyePlaythroughTest {
             }
         )
 
+    /**
+     * Interruption in the portal sequence (rsmod-backlog#1191, Ryan 2026-12-14): a chat closed
+     * part-way neither completes the quest nor gives its rewards; the portal plays it again (the
+     * replay to completion is the closed-chat sweep's run of the playthrough above).
+     */
+    @Test
+    fun GameTestState.`temple of the eye close in the portal sequence does not complete it`() =
+        runPlaythrough(
+            playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
+                requirements()
+                toIncantation()
+                toPortal()
+                // The sweep's way back after its own close, as in the full playthrough.
+                redoFirst { standAt(BASEMENT, teleport = true) }
+                locOp(
+                    "tote_portal_to_gotr_child",
+                    "Enter",
+                    near = BASEMENT,
+                    radius = 12,
+                    closeAt = CloseAt.AfterPages(20),
+                )
+                expectState(TempleOfTheEye.PORTAL)
+                expectNotCarrying("rcu_pouch_medium")
+            }
+        )
+
     private fun PlaythroughBuilder.requirements() {
         setLevel("runecrafting", 10)
         completeOtherQuest(ENTER_THE_ABYSS)
@@ -175,7 +205,7 @@ class TempleOfTheEyePlaythroughTest {
     /** Quick guide (An Eye for a Favour) 4-7: the teleport, the Dark Mage, the energies. */
     private fun PlaythroughBuilder.toIncantation() {
         toTea()
-        useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW, "Yes."))
+        useOnNpc("tote_cup_of_tea_strong", MAGE, options = listOf(HELP_NOW, "Yes."), resumeObj = "tote_amulet")
         expectState(TempleOfTheEye.ABYSS)
         expectNotCarrying("tote_cup_of_tea_strong")
         expectNear(ABYSS_ARRIVAL, 3)
@@ -203,7 +233,9 @@ class TempleOfTheEyePlaythroughTest {
         // (TempleOfTheEye.talkPersten INCANTATION: the amulet is never taken back, see report.)
         talk("tote_persten_alkharid_parent", options = listOf("Yes."))
         expectState(TempleOfTheEye.TOWER)
-        expectNear(BASEMENT, 3)
+        // A chat closed before the teleport leaves the player in Al Kharid at TOWER: the way to the
+        // Wizards' Tower is then a walk (the next step's Sedridor is at the tower).
+        expectNear(BASEMENT, 3, plainOnly = true)
     }
 
     /** Quick guide (Help from Some Wizards) 2-6: Sedridor, Traiborn's riddle, the gate. */

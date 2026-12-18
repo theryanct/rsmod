@@ -141,6 +141,11 @@ constructor(
                 onOpNpcU(follower) { useOnCat(it.npc, it.objType, it.invSlot) }
             }
         }
+        // World animals' "Pet" op ([PettableNpcs]: Wiki-quoted results only).
+        for (petting in PettableNpcs.all) {
+            val type = PettableNpcTypes.byName.getValue(petting.npc)
+            bindNpcOp(type, npcTypes[type].op.opIndex("Pet")) { npc -> with(PettableNpcs) { pet(npc, petting) } }
+        }
         onPlayerSoftTimer(KittenTimers.care) { kittenTick(player) }
         onEvent<StatAdvanced> { rollSkillPet(player, stat, xp) }
         onEvent<NpcKilledEvent> {

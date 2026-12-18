@@ -98,6 +98,8 @@ class PiratesTreasurePlaythroughTest {
         // Quick guide 5: dig in Falador Park; the gardener turns up angry.
         give("spade")
         standAt(TREASURE)
+        // The gardener's chat is closed once; digging again would be the second dig (the casket).
+        interruptOnce()
         heldOp("spade", "Dig")
         expectState(3)
         // Quick guide 6: dig again for the casket.
