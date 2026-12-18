@@ -61,7 +61,11 @@ class SoulsBanePlaythroughTest {
                 expectJournal("Look inside the dark holes")
                 // Room 2, Fear: a dark hole, then five reapers.
                 locOp("soul_bane_fwall_void6", "Look-inside", near = HOLE, radius = 1, expectDialogue = true)
-                repeat(4) { npcKilled("soulbane_fear_reaper", at = REAPER, scripted = true) }
+                // Each kill counts when the reaper dies; the tally is checked after each so a closed chat is not re-killed.
+                for (tally in 1..4) {
+                    npcKilled("soulbane_fear_reaper", at = REAPER, scripted = true)
+                    expectVarbit("soulbane_fear_killedtally", tally)
+                }
                 expectState(SoulsBane.RAGE_DONE)
                 expectJournal("Kill 5 or 6 reapers to get a cutscene.")
                 npcKilled("soulbane_fear_reaper", at = REAPER, scripted = true)
@@ -70,7 +74,10 @@ class SoulsBanePlaythroughTest {
                 locOp("soul_bane_fwall_exit", "Enter", near = FEAR_EXIT, radius = 1, expectDialogue = true)
                 expectJournal("Defeat confusion beasts until you find the one that takes damage.")
                 // Room 3, Confusion: the real beast, five times; the last door opens.
-                repeat(4) { npcKilled("soulbane_confu_creeper", at = CREEPER) }
+                for (door in 1..4) {
+                    npcKilled("soulbane_confu_creeper", at = CREEPER)
+                    expectVarbit("soulbane_confu_door${door}pres", 1)
+                }
                 expectState(SoulsBane.FEAR_DONE)
                 expectJournal("Repeat until one door remains")
                 npcKilled("soulbane_confu_creeper", at = CREEPER)
@@ -80,9 +87,13 @@ class SoulsBanePlaythroughTest {
                 expectJournal("Kill all the hopeless creatures 3 times each.")
                 // Room 4, Hopelessness: five hopeless creatures, then the exit.
                 npcKilled("soulbane_hope_monst1", at = HOPE_1)
+                expectVarbit("soulbane_hope_killedtally", 1)
                 npcKilled("soulbane_hope_monst2", at = HOPE_2)
+                expectVarbit("soulbane_hope_killedtally", 2)
                 npcKilled("soulbane_hope_monst3", at = HOPE_3)
+                expectVarbit("soulbane_hope_killedtally", 3)
                 npcKilled("soulbane_hope_monst1", at = HOPE_1)
+                expectVarbit("soulbane_hope_killedtally", 4)
                 expectState(SoulsBane.CONFUSION_DONE)
                 npcKilled("soulbane_hope_monst2", at = HOPE_2)
                 expectState(SoulsBane.HOPE_DONE)

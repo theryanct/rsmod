@@ -532,8 +532,6 @@ loc	20885	op1	Buy	12853	Crate
 loc	20885	op1	Buy	13363	Crate
 loc	20885	op1	Buy	15692	Crate
 loc	20885	op1	Buy	6968	Crate
-loc	2107	op1	Read	11064	Danger sign
-loc	2107	op1	Read	13623	Danger sign
 loc	2109	op1	Open	13623	null
 loc	2110	op1	Open	13623	null
 loc	21142	op1	Jump	10559	Snow jump
@@ -833,95 +831,6 @@ loc	26749	op1	Use	13645	Viewing orb
 loc	26756	op1	Read	12342	Wilderness Statistics
 loc	26756	op2	Toggle K/D	12342	Wilderness Statistics
 loc	26760	op2	Peek	12605	Gate
-loc	26797	op1	Use	6457	Poll booth
-loc	26809	op1	Use	6461	Poll booth
-loc	26813	op1	Use	10039	Poll booth
-loc	26813	op1	Use	10044	Poll booth
-loc	26813	op1	Use	10284	Poll booth
-loc	26813	op1	Use	10553	Poll booth
-loc	26813	op1	Use	10806	Poll booth
-loc	26813	op1	Use	11088	Poll booth
-loc	26813	op1	Use	11103	Poll booth
-loc	26813	op1	Use	11310	Poll booth
-loc	26813	op1	Use	11569	Poll booth
-loc	26813	op1	Use	11616	Poll booth
-loc	26813	op1	Use	12183	Poll booth
-loc	26813	op1	Use	12338	Poll booth
-loc	26813	op1	Use	12344	Poll booth
-loc	26813	op1	Use	12590	Poll booth
-loc	26813	op1	Use	12597	Poll booth
-loc	26813	op1	Use	13613	Poll booth
-loc	26813	op1	Use	14638	Poll booth
-loc	26813	op1	Use	15436	Poll booth
-loc	26813	op1	Use	4919	Poll booth
-loc	26813	op1	Use	5420	Poll booth
-loc	26813	op1	Use	6191	Poll booth
-loc	26813	op1	Use	6968	Poll booth
-loc	26813	op1	Use	6997	Poll booth
-loc	26813	op1	Use	7070	Poll booth
-loc	26813	op1	Use	7227	Poll booth
-loc	26813	op1	Use	7475	Poll booth
-loc	26813	op1	Use	8028	Poll booth
-loc	26813	op1	Use	8253	Poll booth
-loc	26813	op1	Use	8748	Poll booth
-loc	26813	op1	Use	9265	Poll booth
-loc	26813	op1	Use	9273	Poll booth
-loc	26814	op1	Use	10292	Poll booth
-loc	26814	op1	Use	11057	Poll booth
-loc	26814	op1	Use	12082	Poll booth
-loc	26814	op1	Use	12109	Poll booth
-loc	26814	op1	Use	13358	Poll booth
-loc	26814	op1	Use	5421	Poll booth
-loc	26814	op1	Use	5684	Poll booth
-loc	26814	op1	Use	5944	Poll booth
-loc	26814	op1	Use	5946	Poll booth
-loc	26814	op1	Use	9776	Poll booth
-loc	26815	op1	Use	10033	Poll booth
-loc	26815	op1	Use	10288	Poll booth
-loc	26815	op1	Use	10293	Poll booth
-loc	26815	op1	Use	10547	Poll booth
-loc	26815	op1	Use	11061	Poll booth
-loc	26815	op1	Use	11316	Poll booth
-loc	26815	op1	Use	11571	Poll booth
-loc	26815	op1	Use	11826	Poll booth
-loc	26815	op1	Use	12336	Poll booth
-loc	26815	op1	Use	12598	Poll booth
-loc	26815	op1	Use	12853	Poll booth
-loc	26815	op1	Use	13150	Poll booth
-loc	26815	op1	Use	13404	Poll booth
-loc	26815	op1	Use	15437	Poll booth
-loc	26815	op1	Use	15692	Poll booth
-loc	26815	op1	Use	4922	Poll booth
-loc	26815	op1	Use	5448	Poll booth
-loc	26815	op1	Use	5941	Poll booth
-loc	26815	op1	Use	6198	Poll booth
-loc	26815	op1	Use	6751	Poll booth
-loc	26815	op1	Use	8022	Poll booth
-loc	26815	op1	Use	9275	Poll booth
-loc	26815	op1	Use	9781	Poll booth
-loc	26815	op1	Use	9782	Poll booth
-loc	26816	op1	Use	13875	Poll booth
-loc	26816	op1	Use	13878	Poll booth
-loc	26816	op1	Use	4912	Poll booth
-loc	26816	op1	Use	9541	Poll booth
-loc	26817	op1	Use	13874	Poll booth
-loc	26817	op1	Use	14646	Poll booth
-loc	26818	op1	Use	10057	Poll booth
-loc	26818	op1	Use	10300	Poll booth
-loc	26818	op1	Use	10537	Poll booth
-loc	26818	op1	Use	10835	Poll booth
-loc	26818	op1	Use	11423	Poll booth
-loc	26818	op1	Use	13104	Poll booth
-loc	26818	op1	Use	13105	Poll booth
-loc	26818	op1	Use	13363	Poll booth
-loc	26818	op1	Use	5938	Poll booth
-loc	26818	op1	Use	6448	Poll booth
-loc	26818	op1	Use	6960	Poll booth
-loc	26819	op1	Use	13631	Poll booth
-loc	26819	op1	Use	6458	Poll booth
-loc	26819	op1	Use	9531	Poll booth
-loc	26820	op1	Use	10064	Poll booth
-loc	26820	op1	Use	9808	Poll booth
 loc	26832	op1	View	7257	Nature house
 loc	26868	op1	Read	7257	Pet list
 loc	2687	op2	Search	13203	Gate
@@ -1365,7 +1274,6 @@ loc	31846	op1	Read	14907	Notice board
 loc	31852	op1	Grapple	9777	Rocks
 loc	31952	op1	Chop	13876	Hespori
 loc	31989	op1	Travel	9023	Fremennik Boat
-loc	32138	op1	Use	5179	Poll booth
 loc	32144	op1	Read	6223	Mural
 loc	32145	op1	Inspect	11828	Wanted poster
 loc	32145	op1	Inspect	12084	Wanted poster
@@ -1400,7 +1308,6 @@ loc	3263	op1	Cross	14390	Swamp
 loc	3263	op1	Cross	14645	Swamp
 loc	3263	op1	Cross	14652	Swamp
 loc	3263	op1	Cross	9879	Swamp
-loc	32649	op1	Use	14386	Poll booth
 loc	3265	op1	Climb	9878	Pile of rocks
 loc	32650	op1	Climb-up	14386	Rubble
 loc	32651	op1	Inspect	14387	Broken Fountain
@@ -1578,7 +1485,6 @@ loc	34655	op1	Enter	5279	Mysterious pipe
 loc	34655	op1	Enter	5535	Mysterious pipe
 loc	34662	op1	Unlock	5179	Brimstone chest
 loc	34662	op2	Check	5179	Brimstone chest
-loc	34712	op5	Search	4922	Twisted bush
 loc	34733	op1	Search	6455	<col=ffff00>Strange casket</col>
 loc	34810	op4	Deposit-box	12597	null
 loc	34810	op4	Deposit-box	12853	null
@@ -1821,7 +1727,6 @@ loc	37998	op1	Turn	14388	Valve
 loc	38016	op1	Enter	13977	Cave
 loc	38044	op1	Enter	14484	Portal
 loc	38092	op1	Search	14642	Mud mound
-loc	38101	op1	Use	14388	Poll booth
 loc	3831	op2	Slayer	7492	Kings' ladder
 loc	3831	op3	Private	7492	Kings' ladder
 loc	3831	op4	Peek	7492	Kings' ladder
@@ -3349,16 +3254,6 @@ loc	8554	op1	Cure	10548	Diseased potatoes
 loc	8555	op1	Cure	10548	Diseased potatoes
 loc	8556	op1	Cure	14391	Diseased potatoes
 loc	8557	op1	Cure	14391	Diseased potatoes
-loc	8720	op1	Use	10545	Poll booth
-loc	8720	op1	Use	10804	Poll booth
-loc	8720	op1	Use	11573	Poll booth
-loc	8720	op1	Use	11828	Poll booth
-loc	8720	op1	Use	12084	Poll booth
-loc	8720	op1	Use	12342	Poll booth
-loc	8720	op1	Use	12850	Poll booth
-loc	8720	op1	Use	14907	Poll booth
-loc	8720	op1	Use	5781	Poll booth
-loc	8720	op1	Use	9772	Poll booth
 loc	8738	op1	Open	10035	Ardougne Wall Door
 loc	8739	op1	Open	10035	Ardougne Wall Door
 loc	8742	op1	Pass	11103	Tree
@@ -3491,7 +3386,6 @@ npc	10387	op1	Talk-to	12600	Derse Venator
 npc	10388	op1	Talk-to	12600	Andros Mai
 npc	10440	op3	Assignment	12339	Spria
 npc	10440	op5	Rewards	12339	Spria
-npc	10441	op1	Pet	12083	Rosie
 npc	10477	op1	Talk-to	12853	Thessalia
 npc	10477	op4	Makeover	12853	Thessalia
 npc	10530	op1	Talk-to	8748	Zimberfizz
@@ -3580,7 +3474,6 @@ npc	11097	op3	Pickpocket	6201	Head Guard
 npc	11097	op3	Pickpocket	6969	Head Guard
 npc	11099	op3	Pickpocket	6201	Head Guard
 npc	11099	op3	Pickpocket	6971	Head Guard
-npc	111	op1	Pet	12083	Dog
 npc	11101	op3	Pickpocket	6713	Head Guard
 npc	11101	op3	Pickpocket	6969	Head Guard
 npc	11103	op3	Pickpocket	6201	Head Guard
@@ -3632,7 +3525,6 @@ npc	11560	op4	Commission	13491	Kovac
 npc	11560	op5	Shop	13491	Kovac
 npc	11592	op1	Talk-to	13099	Worker
 npc	11650	op3	Disable-XP	9776	Lanthus
-npc	11651	op1	Pet	6997	Hannibal
 npc	11651	op3	Feed	6997	Hannibal
 npc	11651	op4	Talk	6997	Hannibal
 npc	11658	op1	Talk-to	12341	Gilbert
@@ -4162,7 +4054,6 @@ npc	1552	op1	Talk-to	12081	Guard
 npc	15580	op1	Talk-to	11683	Isles
 npc	15581	op5	Talk-to	11583	Isles
 npc	15581	op5	Talk-to	7475	Isles
-npc	15589	op5	Pet	12852	Sookie
 npc	1560	op1	Talk-to	7757	Ordan
 npc	15601	op1	Talk-to	10037	Kaiquir
 npc	15601	op3	Store-axe	10037	Kaiquir
@@ -4230,7 +4121,6 @@ npc	1770	op1	Talk-to	12082	Squire
 npc	1770	op3	Travel	12082	Squire
 npc	1807	op1	Talk-to	13105	Sorceress
 npc	1808	op1	Talk-to	13105	Apprentice
-npc	1816	op1	Talk-To	15151	Honest Jimmy
 npc	1833	op1	Talk-to	12590	Bandit shopkeeper
 npc	1843	op1	Talk-to	12102	Centaur
 npc	1881	op3	Craft-goods	9275	Thakkrad Sigmundson
@@ -4532,24 +4422,17 @@ npc	3258	op1	Talk-to	11573	Druid
 npc	3258	op1	Talk-to	11574	Druid
 npc	3262	op1	Talk-to	12853	Barbarian
 npc	3263	op1	Talk-to	11828	Drunken man
-npc	3263	op3	Pickpocket	11828	Drunken man
 npc	3275	op1	Talk-to	12084	Gardener
 npc	3276	op1	Talk-to	11828	Gardener
 npc	3276	op1	Talk-to	12084	Gardener
 npc	3277	op1	Talk-to	11828	Apprentice workman
 npc	3278	op1	Talk-to	11828	Workman
 npc	3279	op1	Talk-to	11829	Cuffs
-npc	3279	op3	Pickpocket	11829	Cuffs
 npc	3280	op1	Talk-to	11829	Narf
-npc	3280	op3	Pickpocket	11829	Narf
-npc	3281	op3	Pickpocket	11829	Rusty
 npc	3282	op1	Talk-to	11829	Jeff
-npc	3282	op3	Pickpocket	11829	Jeff
 npc	3283	op1	Talk-to	11829	Guard
 npc	3284	op1	Talk-to	11826	Hengel
-npc	3284	op3	Pickpocket	11826	Hengel
 npc	3285	op1	Talk-to	11826	Anja
-npc	3285	op3	Pickpocket	11826	Anja
 npc	3298	op1	Talk-to	10291	Man
 npc	3306	op1	Talk-to	11826	Henja
 npc	3331	op1	Talk-to	13106	Mubariz
@@ -4739,7 +4622,6 @@ npc	424	op1	Talk-to	11055	Banisoch
 npc	4246	op1	Talk-to	10290	Monk
 npc	4265	op1	Talk-to	10036	Billy Rehnison
 npc	4270	op1	Talk-to	10035	Man
-npc	4290	op1	Pet	8234	Cat
 npc	4335	op1	Talk-to	10806	Guard
 npc	4337	op1	Talk-to	10806	Prosecutor
 npc	4341	op1	Talk-to	11062	null
@@ -5273,7 +5155,6 @@ npc	7758	op4	Pay (south)	15008	Mernia
 npc	776	op1	Talk-to	10300	Greengrocer
 npc	776	op4	Check-Approval	10300	Greengrocer
 npc	7769	op1	Talk-to	14907	Shop keeper
-npc	7771	op1	Pet	14907	Dog
 npc	7772	op1	Talk-to	14907	Peter
 npc	7772	op3	Toggle Fossils	14907	Peter
 npc	7773	op1	Talk-to	14907	Charles
@@ -5319,7 +5200,6 @@ npc	8037	op1	Talk-to	9772	Jack
 npc	8038	op1	Talk-to	9772	Ellen
 npc	8039	op1	Talk-to	9772	Freja
 npc	8040	op1	Talk-to	9772	Lutwidge
-npc	8041	op1	Pet	9772	Dog
 npc	809	op1	Talk-to	10553	Ospak
 npc	810	op1	Talk-to	10553	Styrmir
 npc	811	op1	Talk-to	10553	Torbrund
@@ -5404,7 +5284,6 @@ npc	8623	op5	Rewards	5179	Konar quo Maten
 npc	8628	op1	Talk-to	4922	Guildmaster Jane
 npc	8628	op3	Contract	4922	Guildmaster Jane
 npc	8629	op1	Talk-to	4922	Taylor
-npc	8629	op3	Pay (Celastrus tree)	4922	Taylor
 npc	863	op1	Talk-to	9775	Grug
 npc	8631	op1	Talk-to	12078	Seaman Morris
 npc	8631	op3	Port Sarim	12078	Seaman Morris
@@ -5622,6 +5501,5 @@ npc	9732	op1	Talk-to	14644	Vampyre Juvenile
 npc	9743	op1	Talk-to	14388	Werewolf
 npc	9744	op1	Talk-to	14388	Werewolf
 npc	9745	op1	Talk-to	14387	Werewolf
-npc	9749	op1	Pet	14388	Frank
 npc	9823	op1	Talk-to	14899	Carl
 npc	996	op1	Talk-to	13206	Nardok

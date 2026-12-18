@@ -2,7 +2,8 @@
 # Wiki "Crazy archaeologist" + "/Strategies": explosive books thrown with Ranged (max 14, Protect
 # from Missiles blocks them), Melee (crush) as well when the player is adjacent; "Rain of
 # knowledge!" throws three books that land slowly and blast a 3x3 area each (max 24), one on the
-# player's tile. Authored: the Wiki gives no special rate, so one Rain every 6-9 attacks; 4-tick
+# player's tile. Authored, unsourced (rsmod-backlog#17 audit): the Wiki only says "Periodically",
+# no special rate, so one Rain every 6-9 attacks; 4-tick
 # flight, the other two books within 2 tiles.
 key = "crazy_archaeologist"
 index = 24

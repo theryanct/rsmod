@@ -237,6 +237,7 @@ class WritingsOnTheWallPlaythroughTest {
             from = CELL_WALL,
             options = listOf("Climb through the gap."),
             expectDialogue = true,
+            resumeOp = "Climb-over",
         )
         expectState(WritingsOnTheWall.ESCAPED)
         expectNear(OUTSIDE_CELL, radius = 0)

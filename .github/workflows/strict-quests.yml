@@ -76,6 +76,9 @@ jobs:
         continue-on-error: true
         env:
           STRICT_QUESTS: '1'
+          # Always really run: a FROM-CACHE replay writes no report files, so the gate found 0 rows
+          # (main 2026-12-16..18). The STRICT_* env vars are not task inputs either.
+          INTEG_FRESH: '1'
           STRICT_SHARDS: '4'
           STRICT_SHARD: ${{ matrix.shard }}
           STRICT_FILTER: ${{ inputs.filter }}

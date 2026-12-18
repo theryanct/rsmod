@@ -201,6 +201,10 @@ internal class FtOlaf(private val ft: FtContext) {
             }
         )
         val done = STEW_BITS.values.all { player.ftHas(olaf, it) }
+        // Written with the last ingredient's bit, before the chat: a closed chat must not leave
+        // every ingredient in and the soup unfinished (a re-use says "Nothing interesting happens").
+        // Ordering authored (not Wiki).
+        if (done) player.ftSet(olaf, SOUP_DONE)
         val condText =
             if (done) {
                 "If the player is done adding the vegetables and pet rock into the soup:"
@@ -208,7 +212,6 @@ internal class FtOlaf(private val ft: FtContext) {
                 "If the player adds vegetable into the cauldron:"
             }
         with(ft) { cond(null, "Making rock soup", condText, speakers = lalliSpeakers) }
-        if (done) player.ftSet(olaf, SOUP_DONE)
     }
 
     /* Askeladden (his own conversation; FremennikTrials routes the merchant's trial) */
