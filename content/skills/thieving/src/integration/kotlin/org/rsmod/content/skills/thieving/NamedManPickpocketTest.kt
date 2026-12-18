@@ -6,6 +6,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.THIEVING_NEVER_FAIL
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.features.setThievingSuccessTenths
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
@@ -63,7 +64,8 @@ class NamedManPickpocketTest {
             assertTrue(player.statMap.getFineXP(stats.thieving) == 0) { "a failed pick gave xp" }
             // Past the normal 2-tick pick: still held by the 8-tick stun.
             assertTrue(player.isDelayed) { "not stunned (delayed) at t$STUN_CHECK_TICK" }
-            // TODO(item/stun-hit-timing): restore the Wiki "Man" damage-1 check (hp drops by 1 within 2 ticks of the fail); Thieving queues the hit then delays the player, so on main the hit lands only after the stun.
+            // Wiki "Man": 1 damage, landing with the stun and not after it.
+            assertEquals(PLAYER_HP - MAN_DAMAGE, player.hitpoints, "the stun hit's damage")
         }
 
     private fun GameTestScope.spawn(name: String): Npc {
@@ -82,6 +84,7 @@ class NamedManPickpocketTest {
 
     private companion object {
         const val PLAYER_HP = 10
+        const val MAN_DAMAGE = 1
         const val STUN_CHECK_TICK = 6
         const val FAIL_MESSAGE = "You fail to pick the hengel's pocket."
         const val STUNNED = "You have been stunned!"
