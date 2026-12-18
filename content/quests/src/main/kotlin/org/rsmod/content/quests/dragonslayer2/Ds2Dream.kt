@@ -311,11 +311,20 @@ constructor(
             return
         }
         val north = player.coords.z < loc.coords.z
-        telejump(CoordGrid(player.coords.x, if (north) loc.coords.z + 1 else loc.coords.z - 1, loc.coords.level))
-        if (north && state == ROBERT) {
-            val robert = spawns.spawn(player, ROBERT_KEY, Ds2DreamNpcs.robert, ROBERT_AT, ROBERT_LIFETIME, attack = true)
-            robertOwners[robert] = player.ownerKey
+        // Beyond the barrier with the guardian gone (a relog despawns a personal temp npc): the
+        // barrier lets him out again instead of sending the player back. Authored (not Wiki): no
+        // relog rule exists; without it a relogged player is stranded without his fight.
+        if (!north && state == ROBERT && spawns.active(player, ROBERT_KEY) == null) {
+            releaseRobert()
+            return
         }
+        telejump(CoordGrid(player.coords.x, if (north) loc.coords.z + 1 else loc.coords.z - 1, loc.coords.level))
+        if (north && state == ROBERT) releaseRobert()
+    }
+
+    private fun ProtectedAccess.releaseRobert() {
+        val robert = spawns.spawn(player, ROBERT_KEY, Ds2DreamNpcs.robert, ROBERT_AT, ROBERT_LIFETIME, attack = true)
+        robertOwners[robert] = player.ownerKey
     }
 
     @OptIn(InternalApi::class)

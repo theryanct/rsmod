@@ -130,6 +130,9 @@ internal object Pouches {
             "Pirate (Thieving)" to "pirate",
             "Gnome child" to "gnome",
             "Knight of Varlamore" to "knight",
+            // Wiki "Drunken man": pickpocket loot "the same as a normal man"; inferred for the other six named
+            // men (their pages say 3 coins, not how they come).
+            "Man (named)" to "citizen",
         )
 
     /** The pouch obj name a pickpocket target's coins come in, or null to keep plain coins. */

@@ -15,6 +15,7 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
@@ -132,6 +133,14 @@ constructor(
         onPlayerLogout { logout(player) }
         onPlayerLogin { login(player) }
         registerAttacks()
+        // Wiki "Tz-Kih": each attack drains a prayer point. Drained on the attack itself
+        // (NpcAttackHitEvent): the chooser runs every tick, and draining there took a point every
+        // tick in reach, about 4 per attack (rsmod-backlog#17 audit).
+        onEvent<NpcAttackHitEvent> {
+            if (npc.type.internalName in KIH && target.prayerLvl > 0) {
+                target.statSub(stats.prayer, constant = 1, percent = 0)
+            }
+        }
     }
 
     private fun ScriptContext.bindLocOp(loc: LocType, label: String, action: suspend ProtectedAccess.() -> Unit) {
@@ -341,15 +350,6 @@ constructor(
     /* Attacks */
 
     private fun registerAttacks() {
-        for (kih in listOf("${NPC_PREFIX}1a", "${NPC_PREFIX}1b")) {
-            NpcAttackChoosers.register(kih) { npc, target ->
-                // Wiki "Tz-Kih": each attack drains a prayer point.
-                if (NpcAttackChoosers.meleeReach(npc, target) && target.prayerLvl > 0) {
-                    target.statSub(stats.prayer, constant = 1, percent = 0)
-                }
-                NpcAttackChoice.Melee
-            }
-        }
         for (xil in listOf("${NPC_PREFIX}3a", "${NPC_PREFIX}3b")) {
             NpcAttackChoosers.register(xil) { npc, target ->
                 if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee
@@ -368,6 +368,9 @@ constructor(
                     )
             }
         }
+        // Unsourced, tagged: Jad's attack split (melee 1 in 3 when in reach, else ranged/magic
+        // 1 in 2) is not verified against the Wiki or the cache; tracked in
+        // theryanct/rsmod-backlog#1200.
         NpcAttackChoosers.register(JAD) { npc, target ->
             val melee = NpcAttackChoosers.meleeReach(npc, target)
             when {
@@ -446,6 +449,8 @@ constructor(
 
     companion object {
         const val NPC_PREFIX = "tzhaar_fightcave_swarm_"
+        /** Tz-Kih (both wave types). */
+        private val KIH = setOf("${NPC_PREFIX}1a", "${NPC_PREFIX}1b")
         const val KEK = "${NPC_PREFIX}2"
         const val KEK_SPLIT = "${NPC_PREFIX}2spawn"
         const val MEJKOT = "${NPC_PREFIX}4"

@@ -1,5 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
+import org.rsmod.content.travel.desert.ShantayNames
+import org.rsmod.content.travel.desert.Station
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
@@ -23,9 +25,14 @@ internal sealed class TransportEdge {
         val skills: List<Pair<Int, String>>,
         override val cost: Int,
         val name: String,
+        /** An item the real op takes (the Shantay pass): the plan uses the edge only while it is held. */
+        val requires: String? = null,
     ) : TransportEdge() {
         override val desc: String
             get() = "$name ($locId) '$op' $origin -> $dest"
+
+        /** Whether the planner may use this edge holding [held] (internal item names). */
+        fun usableWith(held: Set<String>): Boolean = requires == null || requires in held
     }
 
     /**
@@ -80,7 +87,11 @@ internal class TeleportEdge(
  *   "Take-boat"), and the charter ships (content/travel/charter, "Charter" on the Trader
  *   crewmembers, `charter.tsv` fares).
  */
-internal class TransportGraph(private val real: CollisionFlagMap) {
+internal class TransportGraph(
+    private val real: CollisionFlagMap,
+    /** A loc id's internal name (the walker's loc types), for the item-gated crossings. */
+    private val locName: (Int) -> String? = { null },
+) {
     val edges: List<TransportEdge> by lazy { locEdges() + npcEdges() }
 
     /** Teleports usable from anywhere: standard spellbook spells and teleport jewellery. */
@@ -132,7 +143,14 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
             if (origin == dest) continue
             val skills = SKILL.findAll(p[8]).map { it.groupValues[1].toInt() to it.groupValues[2].lowercase() }.toList()
             val ticks = p.getOrNull(9)?.toIntOrNull() ?: 1
-            out += TransportEdge.Loc(origin, dest, id, op, skills, ticks + OP_COST, p.getOrNull(10) ?: "loc")
+            val label = p.getOrNull(10) ?: "loc"
+            out += TransportEdge.Loc(origin, dest, id, op, skills, ticks + OP_COST, label)
+            // The Shantay gate's rows run north (out of the desert, free); going south takes a pass
+            // (ShantayPass.kt). Plan the way back as the same rows reversed, gated on the pass; the
+            // crossing itself still runs through the real ShantayPass op.
+            if (locName(id) == ShantayNames.DOORWAY) {
+                out += TransportEdge.Loc(dest, origin, id, op, skills, ticks + OP_COST, "$label (south)", ShantayNames.PASS)
+            }
         }
         return out
     }
@@ -147,8 +165,36 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
         for (name in ENTRANA_MONKS) for (s in spawns(name)) out += npcEdge(s, TO_ENTRANA, "Take-boat", emptyList(), 0, "Entrana boat")
         for (name in SARIM_MONKS) for (s in spawns(name)) out += npcEdge(s, TO_PORT_SARIM_ENTRANA, "Take-boat", emptyList(), 0, "Entrana return boat")
         out += charterEdges()
+        out += carpetEdges()
         return out
     }
+
+    /**
+     * Ali Morrisane's magic carpets, as the server implements them (content/travel/desert
+     * MagicCarpets.kt; Wiki "Magic carpet" and Transcript:Rug Merchant for the stops, the 200 coin
+     * fare and the destination options): the Shantay Pass hub to north Pollnivneach, and the south
+     * Pollnivneach hub to Sophanem and back (Sophanem needs Icthlarin's Little Helper, which the
+     * quest under test must have done; edgeUsable does not check it, the real op refuses without it).
+     * Nothing is copied: each station's tile and menu option is [Station]'s own (public in
+     * MagicCarpets.kt), the origin is the Rug Merchant world spawn nearest that station, and the
+     * landing is MagicCarpets' own (the walkable tile next to the destination merchant).
+     * [CARPET_COST] is a planner weight (the real rides take 58 to 72 ticks), not a source value.
+     */
+    private fun carpetEdges(): List<TransportEdge> {
+        val out = ArrayList<TransportEdge>()
+        val sellers = WorldNpcSpawns.all.filter { it.npc.startsWith(CARPET_SELLER) }
+        for (leg in CARPET_LEGS) {
+            fun gap(c: CoordGrid, o: CoordGrid) = maxOf(kotlin.math.abs(c.x - o.x), kotlin.math.abs(c.z - o.z))
+            val spawn =
+                sellers.minByOrNull { gap(it.coords, leg.from.merchant) }
+                    ?.takeIf { gap(it.coords, leg.from.merchant) <= CARPET_RADIUS } ?: continue
+            val dest = nearestWalkable(leg.to.merchant.translate(1, 0))
+            out += TransportEdge.Npc(spawn.coords, dest, spawn.npc, "Travel", listOf(leg.option), CARPET_FARE, CARPET_COST, leg.name)
+        }
+        return out
+    }
+
+    private class CarpetLeg(val from: Station, val to: Station, val option: String, val name: String)
 
     private fun npcEdge(
         s: WorldNpcSpawns.Spawn,
@@ -262,5 +308,17 @@ internal class TransportGraph(private val real: CollisionFlagMap) {
         val TO_PORT_SARIM_KARAMJA = CoordGrid(3029, 3217, 0)
         val TO_ENTRANA = CoordGrid(2834, 3335, 0)
         val TO_PORT_SARIM_ENTRANA = CoordGrid(3048, 3234, 0)
+
+        /** The legs the strict walker may ride (MagicCarpets.kt's menus: its Station texts). */
+        private val CARPET_LEGS =
+            listOf(
+                CarpetLeg(Station.Shantay, Station.PollnivneachNorth, Station.PollnivneachNorth.optionText, "carpet Shantay Pass -> Pollnivneach"),
+                CarpetLeg(Station.PollnivneachSouth, Station.Sophanem, Station.Sophanem.optionText, "carpet Pollnivneach -> Sophanem"),
+                CarpetLeg(Station.Sophanem, Station.PollnivneachSouth, Station.Sophanem.backOption, "carpet Sophanem -> Pollnivneach"),
+            )
+        const val CARPET_SELLER = "magic_carpet_seller"
+        const val CARPET_RADIUS = 12
+        const val CARPET_FARE = 200
+        const val CARPET_COST = 60
     }
 }
