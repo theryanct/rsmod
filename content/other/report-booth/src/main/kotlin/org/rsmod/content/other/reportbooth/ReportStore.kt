@@ -56,7 +56,8 @@ class ReportStore(private val dir: Path) {
     ): Int? {
         val clean = sanitize(text)
         if (clean.isEmpty()) return null
-        return guarded("file a report", null) {
+        // The text goes in the error too, so a report that could not be saved is not lost.
+        return guarded("file the report '$clean' from $player", null) {
             val id = nextId()
             val time = now.truncatedTo(ChronoUnit.SECONDS).toString()
             val row = listOf("$id", time, player, tile, quests, skills, clean)
@@ -234,7 +235,9 @@ class ReportStore(private val dir: Path) {
 
         /**
          * The text of a file: UTF-16 when it starts with a UTF-16 byte order mark, else UTF-8 (a
-         * UTF-8 byte order mark dropped), else Windows-1252 when the bytes are not valid UTF-8.
+         * UTF-8 byte order mark dropped), with each line that is not valid UTF-8 read as
+         * Windows-1252. Line by line: a reply appended in Windows-1252 must not change how the
+         * older ones read, or they would no longer match `delivered.tsv` and show again.
          */
         fun decode(bytes: ByteArray): String {
             fun at(i: Int) = if (i < bytes.size) bytes[i].toInt() and 0xFF else -1
@@ -242,9 +245,20 @@ class ReportStore(private val dir: Path) {
                 at(0) == 0xFF && at(1) == 0xFE -> String(bytes, 2, bytes.size - 2, UTF_16LE)
                 at(0) == 0xFE && at(1) == 0xFF -> String(bytes, 2, bytes.size - 2, UTF_16BE)
                 at(0) == 0xEF && at(1) == 0xBB && at(2) == 0xBF ->
-                    strictUtf8(bytes.copyOfRange(3, bytes.size))
-                else -> strictUtf8(bytes)
+                    byLine(bytes.copyOfRange(3, bytes.size))
+                else -> byLine(bytes)
             }
+        }
+
+        /** Splits at the newline byte, which is the same in UTF-8 and Windows-1252. */
+        private fun byLine(bytes: ByteArray): String = buildString {
+            var start = 0
+            for (i in bytes.indices) {
+                if (bytes[i] != '\n'.code.toByte()) continue
+                append(strictUtf8(bytes.copyOfRange(start, i + 1)))
+                start = i + 1
+            }
+            append(strictUtf8(bytes.copyOfRange(start, bytes.size)))
         }
 
         private fun strictUtf8(bytes: ByteArray): String =

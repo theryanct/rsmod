@@ -88,10 +88,10 @@ constructor(private val locTypes: LocTypeList, private val statTypes: StatTypeLi
                 skills = skills(player),
                 text = text,
             )
-        if (id == null) {
-            mes("Nothing was reported.")
-        } else {
-            mes("Report $id sent to Claude.")
+        when {
+            id != null -> mes("Report $id sent to Claude.")
+            ReportStore.sanitize(text).isEmpty() -> mes("Nothing was reported.")
+            else -> mes(NOT_SAVED)
         }
         deliver(player)
     }
@@ -119,6 +119,7 @@ constructor(private val locTypes: LocTypeList, private val statTypes: StatTypeLi
     private companion object {
         const val PROMPT = "Report to Claude:"
         const val MORE = "Add more?"
+        const val NOT_SAVED = "Your report could not be saved. Please try again."
         const val USE = "Use"
         const val BOOTH_PREFIX = "pollbooth"
         const val DEFAULT_DIR = ".data/reports"

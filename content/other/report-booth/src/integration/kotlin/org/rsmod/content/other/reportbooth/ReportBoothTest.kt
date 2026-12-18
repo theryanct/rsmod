@@ -85,6 +85,18 @@ class ReportBoothTest {
     }
 
     @Test
+    fun GameTestState.`a report that cannot be saved says so`() = withBooth { dir ->
+        // A directory where the inbox should be: writing it fails.
+        Files.createDirectory(dir.resolve(ReportStore.INBOX))
+        type("lost?")
+        more(yes = false)
+        scope.advanceUntil(
+            { sent("Your report could not be saved. Please try again.") },
+            timeoutTicks = 4,
+        )
+    }
+
+    @Test
     fun GameTestState.`a reply shows on the next booth use`() = withBooth { dir ->
         type("first")
         more(yes = false)

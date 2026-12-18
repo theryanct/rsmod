@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets.UTF_16BE
 import java.nio.charset.StandardCharsets.UTF_16LE
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import java.time.Instant
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -96,10 +97,23 @@ class ReportStoreTest {
                 byteArrayOf(0xE9.toByte()) +
                 "\n1\tone\rline\n999999999\tlost\n".toByteArray()
         Files.write(dir.resolve(ReportStore.OUTBOX), bytes)
-        // Not valid UTF-8, so the file reads as Windows-1252: 0xE9 is an e with an acute accent.
+        // Not valid UTF-8, so that line reads as Windows-1252: 0xE9 is an e with an acute accent.
         val cafe = "Reply to report 1: caf" + Char(0xE9)
         assertEquals(listOf(cafe, "Reply to report 1: one line"), store.takeReplies("bob"))
         assertEquals(2, ReportStore(dir).file("bob", "0,0,0", "", "", "next"))
+    }
+
+    @Test
+    fun `a line appended in another encoding does not show old replies again`() {
+        val store = ReportStore(dir)
+        store.file("bob", "0,0,0", "", "", "mine")
+        val accent = Char(0xE9)
+        outbox("1\tcaf$accent\n")
+        assertEquals(listOf("Reply to report 1: caf$accent"), store.takeReplies("bob"))
+        val ansi = "1\tr${accent}sum$accent\n".toByteArray(Charset.forName("windows-1252"))
+        Files.write(dir.resolve(ReportStore.OUTBOX), ansi, StandardOpenOption.APPEND)
+        val next = "Reply to report 1: r${accent}sum$accent"
+        assertEquals(listOf(next), store.takeReplies("bob"))
     }
 
     @Test
