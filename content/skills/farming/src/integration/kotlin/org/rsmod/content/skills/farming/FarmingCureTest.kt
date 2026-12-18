@@ -134,6 +134,55 @@ class FarmingCureTest {
             }
         }
 
+    @Test
+    fun GameTestState.`pruning without secateurs is refused`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val tree = diseasedMaple(deps)
+                player.inv[4] = null
+                opNamed(tree.patch, tree.type, tree.transmit, "Prune")
+                expectMessage("You need a pair of secateurs to prune this.")
+                assertTrue(player.vars[tree.transmit] == 89) { "pruned bare-handed: transmit=${player.vars[tree.transmit]}" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** Wiki "Plant cure" / "Farming" tools: not for trees and bushes; nothing is used up. */
+    @Test
+    fun GameTestState.`a plant cure does nothing to a diseased tree`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val tree = diseasedMaple(deps)
+                player.inv[5] = InvObj(obj("plant_cure"))
+                player.useOnLoc(tree.patch, 5)
+                expectMessage("Nothing interesting happens.")
+                assertTrue(player.vars[tree.transmit] == 89) { "tree changed: transmit=${player.vars[tree.transmit]}" }
+                assertTrue(player.inv.count(obj("plant_cure")) == 1) { "plant cure used up" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
+    /** Wiki "Plant cure": "This will not work on dead plants." Nothing is used up. */
+    @Test
+    fun GameTestState.`a plant cure does not work on a dead herb`() =
+        runInjectedGameTest(Deps::class, null, Farming::class, LocUOpScript::class) { deps ->
+            try {
+                val herbs = diseasedGuam(deps)
+                FarmingClock.skewMinutes += 400
+                FarmingHooks.refresh(player)
+                assertTrue(player.vars[herbs.transmit] == 170) { "not dead: transmit=${player.vars[herbs.transmit]}" }
+                player.inv[5] = InvObj(obj("plant_cure"))
+                player.useOnLoc(herbs.patch, 5)
+                expectMessage("That's not diseased.")
+                assertTrue(player.vars[herbs.transmit] == 170) { "dead guam changed: transmit=${player.vars[herbs.transmit]}" }
+                assertTrue(player.inv.count(obj("plant_cure")) == 1) { "plant cure used up" }
+            } finally {
+                FarmingClock.skewMinutes = 0
+            }
+        }
+
     /** The other side: a roll of 75 leaves the leaves (Wiki's 25% message), still diseased. */
     @Test
     fun GameTestState.`pruning fails on a roll of 75`() =
