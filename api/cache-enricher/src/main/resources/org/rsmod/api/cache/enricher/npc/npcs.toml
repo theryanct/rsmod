@@ -13594,6 +13594,10 @@ examine = 'He speaks no evil.'
 [[config]]
 npc = 'hundred_ilm_snake'
 examine = 'A big snake.'
+attack_type = 'Stab'
+death_anim = 3540
+attack_anim = 3538
+defend_anim = 3539
 
 [[config]]
 npc = 'frisd_iznotking'
