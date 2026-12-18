@@ -10358,6 +10358,8 @@ main	536	15	20	1	2	75	# dragon_bones
 main	1601	10	20	1	2	75	# diamond
 main	1615	2	3	1	1	50	# dragonstone
 main	22118	1	1	0	1	50	# wrath_talisman
+main	5304	1	1	0	1	150	# torstol_seed
+main	5300	1	1	0	1	150	# snapdragon_seed
 sharedref	rdt	1	30
 tertiary	27897	1	1	0	1	10	# scaly_bluehide
 tertiary	21907	1	1	0	1	50	# vorkath_head

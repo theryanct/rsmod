@@ -45,6 +45,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
@@ -93,6 +94,9 @@ internal class Fight(first: Int) {
     var phase = Phase.None
     var spawn: Npc? = null
     val acid = HashSet<CoordGrid>()
+    val pools = ArrayList<LocInfo>()
+    /** The player his icy breath froze: freed when the phase ends, however it ends. */
+    var frozen: Player? = null
     /** Test hook ([VorkathFight.armBomb]): his next ready attack is the dragonfire bomb. */
     var bombNext = false
     var bombs = 0
@@ -270,7 +274,11 @@ constructor(
     private fun clearSpecial(fight: Fight) {
         fight.spawn?.let { if (alive(it)) npcRepo.del(it, Int.MAX_VALUE) }
         fight.spawn = null
+        fight.frozen?.unfreeze(clearImmunity = true)
+        fight.frozen = null
         fight.acid.clear()
+        for (pool in fight.pools) locRepo.del(pool, Int.MAX_VALUE)
+        fight.pools.clear()
         fight.phase = Phase.None
     }
 
@@ -355,7 +363,6 @@ constructor(
             }
         if (done) {
             clearSpecial(fight)
-            if (!run.acid) run.target.unfreeze(clearImmunity = true)
         } else {
             npc.queue(queues.generic_queue1, 1, run)
         }
@@ -364,7 +371,7 @@ constructor(
     private fun StandardNpcAccess.beginZombie(fight: Fight, target: Player) {
         anim(VorkathSeqs.spawn)
         target.mes("Vorkath's icy breath freezes you in place!") // Authored (not Wiki): the Wiki has no message.
-        target.freeze(ZOMBIE_FREEZE_TICKS, source = npc, immunityTicks = 0, range = ARENA_REACH)
+        if (target.freeze(ZOMBIE_FREEZE_TICKS, source = npc, immunityTicks = 0, range = ARENA_REACH)) fight.frozen = target
         val at = spawnTile(npc, target)
         worldRepo.projAnim(npc, at, VorkathSpots.spawn_travel, projanims.magic_spell)
         val spawn = Npc(npcTypes[VorkathNpcs.spawn], at)
@@ -395,7 +402,8 @@ constructor(
         val loc = locTypes[VorkathLocs.acid]
         for (tile in pools) {
             worldRepo.projAnim(npc, tile, VorkathSpots.acid_travel, projanims.magic_spell)
-            locRepo.add(tile, loc, RAPID_TICKS + ACID_EXTRA, LocAngle.West, LocShape.GroundDecor)
+            // The loc lists no shapes, so only a centrepiece is drawn.
+            fight.pools += locRepo.add(tile, loc, RAPID_TICKS + ACID_EXTRA, LocAngle.West, LocShape.CentrepieceStraight)
         }
     }
 

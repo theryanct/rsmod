@@ -33726,6 +33726,7 @@ examine = 'Let sleeping dragons lie.'
 [[config]]
 npc = 'vorkath_sleeping'
 examine = 'Let sleeping dragons lie.'
+death_anim = 7949 # he is spawned in this form and death reads the base type
 
 [[config]]
 npc = 'vorkath_quest'
