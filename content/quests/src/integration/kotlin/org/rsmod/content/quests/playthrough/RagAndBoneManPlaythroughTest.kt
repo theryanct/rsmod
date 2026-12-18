@@ -9,7 +9,8 @@ import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_B
 
 /**
  * Rag and Bone Man I. The eight bones are given raw (their monsters' guaranteed drops are not
- * under test); one is potted from a jug of vinegar, the rest from ready pots of vinegar, then all
+ * under test); each is potted in a pot of vinegar the test makes (a jug of vinegar poured into an
+ * empty pot: the quest's own step, so no ready pot of vinegar is given), then all
  * boiled on a fire by the Odd Old Man and handed in: a partial hand-in, then the rest.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -40,7 +41,11 @@ class RagAndBoneManPlaythroughTest {
                 // The other seven, potted, then one use on the fire cleans them one by one.
                 val rest = listOf("bear", "medium_frog", "ram", "unicorn", "monkey", "giant_rat", "giant_bat")
                 for (bone in rest) {
-                    give("rag_pot_vinegar")
+                    // Each pot of vinegar is made for real: a jug of vinegar into an empty pot.
+                    give("rag_vinegar")
+                    give("pot_empty")
+                    useOnHeld("rag_vinegar", "pot_empty", expectDialogue = false)
+                    expectCarrying("rag_pot_vinegar")
                     give("rag_${bone}_bone")
                     useOnHeld("rag_${bone}_bone", "rag_pot_vinegar", expectDialogue = false)
                 }

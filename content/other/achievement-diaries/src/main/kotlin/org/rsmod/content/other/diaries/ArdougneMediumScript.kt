@@ -35,7 +35,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   missing on the Wiki: an authored box). Staff charges aren't modelled on this server, so his
  *   recharge and repair options aren't offered. Upgrading, or equipping an upgraded staff anywhere,
  *   is "Equip Iban's upgraded staff or upgrade an Iban staff."
- * - Yanille's south wall: GrappleWallsScript. Swordchick: Creature Creation (Tower of Life).
+ * - Yanille's south wall: agility.tsv (Agility, the item-gated grapple rows). Swordchick: Creature
+ *   Creation (Tower of Life).
  */
 class ArdougneMediumScript
 @Inject

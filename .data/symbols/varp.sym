@@ -3592,6 +3592,10 @@
 65331	gotr_points_catalytic
 65332	gotr_searches
 65333	feature_minigame_points
+65334	trail_stash_medium
+65335	trail_stash_hard
+65336	trail_stash_elite
+65337	trail_stash_master
 65541	bf_coffer
 65542	bf_coal
 65543	bf_tin_ore
@@ -3728,6 +3732,7 @@
 65833	wk_kill_score
 65834	clog_sync_cleanup
 65837	dorgesh_agility
+65838	ds2_crypt_riddle
 65598	farming_celastrus_guild_state
 65599	farming_celastrus_guild_time
 65496	farming_calquat_tai_bwo_wannai_state
@@ -3737,6 +3742,7 @@
 65497	fremennik_elite_dks
 65835	nzone_herbbox_day
 65836	nzone_in_dream
+65841	mistmyst_mirror_pushes
 65494	tarn_mutant_slain
 65454	qmko_catchup
 65493	farming_redwood_guild_state
@@ -3744,3 +3750,6 @@
 65491	farming_anima_guild_state
 65490	farming_anima_guild_time
 65489	farming_redwood_guild_sides
+65821	dorgesh_lamps_broken_low
+65822	dorgesh_lamps_broken_high
+65840	wilderness_obelisk_destination

@@ -6,6 +6,7 @@ import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.synths
+import org.rsmod.api.npc.freeze.freeze
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.spells.attack.SpellAttack
@@ -26,8 +27,11 @@ import org.rsmod.game.type.synth.SynthType
 
 /**
  * Ancient Magicks ice spells (Wiki "Ice Rush/Burst/Blitz/Barrage"): fixed max hits 16/22/26/30 and
- * a freeze of 8/16/25/33 ticks on a player target (Castle Wars opponents; npc targets just take the
- * hit). Single target: the 3x3 splash of Burst/Barrage in multicombat is not done yet.
+ * a freeze of 8/16/25/33 ticks on the target (players and npcs; npcs by their Wiki freeze
+ * resistance, see api/npc freeze). Single target: the 3x3 splash of Burst/Barrage in multicombat
+ * is not done yet.
+ *
+ * Known conflict: the Wiki Freeze page gives 8/16/24/32 ticks; the durations here are unchanged.
  *
  * Every landed hit publishes [SpellHitEvent] (Castle Wars reads it for Ardougne Elite's barrage).
  */
@@ -137,7 +141,10 @@ class IceSpells @Inject constructor(private val eventBus: EventBus) : SpellAttac
             )
             manager.giveCombatXp(this, target, attack, damage)
             manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
-            if (target is Player) target.freeze(freezeTicks, source = player)
+            when (target) {
+                is Player -> target.freeze(freezeTicks, source = player)
+                is Npc -> target.freeze(freezeTicks)
+            }
             eventBus.publish(SpellHitEvent(player, target, spell))
             manager.continueCombatIfAutocast(this, target)
         }

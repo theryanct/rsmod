@@ -35,6 +35,7 @@
 1	action	end
 0	section	Child's blanket
 0	section	Entering the stone circle
+1	box	A ladder mysteriously appears.
 0	section	Talking to Brother Omad after retrieving the blanket
 1	line	Player	Hello.
 1	line	Brother Omad	*yawn*...oh, hello again...*yawn*

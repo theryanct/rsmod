@@ -4,6 +4,7 @@ Prints RAIL-ROWS-FIXTURES cases=N ok=K; exit 1 when any case decides wrongly.
 Usage: python3 -I tools/ci/rail_rows_test.py
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -127,6 +128,73 @@ def heads(res):
     return [p.split(":")[0] for p in res[0]]
 
 
+def merged_range_heads():
+    """verify.constituent_rail on a real batch line, called as bundle_check calls it (base = the
+    merge's first parent, head = the merge). Item b is stacked on the line after item a, which grew a
+    shrink-only list; b must not be charged a's row, and item c's own growth must still fail. ->
+    (b's row heads, c's row heads)."""
+    import shutil
+    import subprocess
+    import tempfile
+    import types
+
+    # verify.py imports check_record from ~/.claude/hooks (not in the repo): constituent_rail never
+    # calls it, so a stub keeps this case the same locally and in CI.
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    repo = tempfile.mkdtemp(prefix="rrt-")
+    baseline = "tools/ci/full_runner_gaps_baseline.txt"
+
+    def g(*a):
+        return subprocess.run(["git", "-C", repo, *a], capture_output=True, text=True, check=True,
+                              env=env).stdout.strip()
+
+    def put(path, text, msg):
+        full = os.path.join(repo, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "a", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        g("add", path)
+        g("commit", "-q", "-m", msg)
+
+    def item(name, path, text):
+        g("checkout", "-q", "-b", name, "integ")
+        put(path, text, f"{name}: change")
+        sha = g("rev-parse", "HEAD")
+        g("checkout", "-q", "integ")
+        g("merge", "-q", "--no-ff", "-m", f"merge {name}", name)
+        return sha, g("rev-parse", "HEAD^1"), g("rev-parse", "HEAD")
+
+    class Run:
+        def signals(self, names, prefix):
+            return {n: None for n in names}
+
+    cwd = os.getcwd()
+    try:
+        g("init", "-q", "-b", "main")
+        put(baseline, "row1\nrow2\n", "m0")
+        g("branch", "integ")
+        g("checkout", "-q", "integ")
+        item("a", baseline, "row3\n")  # an earlier constituent grows the list
+        b = item("b", "notes.txt", "b\n")  # stacked on the line after a: no growth of its own
+        c = item("c", baseline, "row4\n")  # its own unexplained growth
+        os.chdir(repo)
+        got_b = heads(verify.constituent_rail(b[0], "", Run(), b[1], b[2]))
+        problems_c = verify.constituent_rail(c[0], "", Run(), c[1], c[2])[0]
+        # c's own row only: the old range (merge-base with main..item) charged a's row too (+2).
+        charged_c = re.findall(r"full_runner_gaps_baseline\.txt \+(\d+)", problems_c[0]) if problems_c else []
+        return got_b, heads((problems_c,)), charged_c
+    finally:
+        os.chdir(cwd)
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+MERGED_B, MERGED_C, CHARGED_C = merged_range_heads()
+
+
 CASES = [
     ("constituent: clean item has no problems and no classes", crow(), ([], {})),
     ("constituent: baseline grew without a reason -> ratchet-guard",
@@ -148,6 +216,11 @@ CASES = [
      crow(messages=["fix(quests): ESC-41 stuck"], kept=[KT], ship=SHIP_NT), ([], {})),
     ("constituent: scenario-test reads the item's SHIP (no-scenario reason)",
      crow([FK], added_paths=[FK], kept=[FK], ship=SHIP_NS), ([], {})),
+    ("constituent range: an item stacked on the batch line is not charged an earlier item's rows",
+     MERGED_B, []),
+    ("constituent range: the item's own unexplained growth (first parent..merge) -> ratchet-guard + ci-rail",
+     MERGED_C, ["ratchet-guard", "ci-rail"]),
+    ("constituent range: the item is charged its own row only (+1, not the line's +2)", CHARGED_C, ["1"]),
     # parse_ship
     ("ship: keys at line start with a reason", rr.parse_ship("ci-rail: x\nno-test: y"), {"ci-rail": "x", "no-test": "y"}),
     ("ship: empty reason does not count", rr.parse_ship("ratchet-guard:   \nci-rail:"), {}),

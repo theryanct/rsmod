@@ -177,8 +177,16 @@ class SleepingGiantsPlaythroughTest {
                 // Quick guide: refine the preform. Hammer hot (two dunks), grind in the middle
                 // band (three rounds, cooled between), polish cold (three rounds, warmed between).
                 for (round in 1..2) {
-                    hold("giants_foundry_lava_pool", "Dunk-preform", "heat 1000") { temp(it) >= 1000 }
+                    // Round 1 also pins the loops' timing: the lava heats every tick, the trip hammer
+                    // hits every HAMMER_INTERVAL ticks (both re-queue their own weak queue).
+                    val heats = mutableListOf<Int>()
+                    hold("giants_foundry_lava_pool", "Dunk-preform", "heat 1000") {
+                        if (round == 1) checkEveryTick(heats, temp(it), "the lava's heat")
+                        temp(it) >= 1000
+                    }
+                    val hits = mutableListOf<Int>()
                     hold("giants_foundry_trip_hammer", "Use", "hammered or cooling past 720", ticks = 100) {
+                        if (round == 1) checkHitGaps(hits, done(it))
                         done(it) >= HAMMERED || temp(it) < 720
                     }
                 }
@@ -232,9 +240,27 @@ class SleepingGiantsPlaythroughTest {
 
     private fun temp(player: org.rsmod.game.entity.Player): Int = player.vars[SgVarBits.temperature]
 
+    /** Once [value] starts changing it must change on every tick (one reading per tick in [seen]). */
+    private fun checkEveryTick(seen: MutableList<Int>, value: Int, what: String) {
+        seen += value
+        val moving = seen.zipWithNext().dropWhile { (a, b) -> a == b }
+        check(moving.none { (a, b) -> a == b }) { "$what stalled a tick: $seen" }
+    }
+
+    /** Ticks between completion changes at the trip hammer must be HAMMER_INTERVAL (readings in [seen]). */
+    private fun checkHitGaps(seen: MutableList<Int>, completion: Int) {
+        seen += completion
+        val changes = seen.indices.drop(1).filter { seen[it] != seen[it - 1] }
+        val gaps = changes.zipWithNext { a, b -> b - a }
+        check(gaps.all { it == HAMMER_INTERVAL }) { "trip hammer hits $gaps ticks apart (want $HAMMER_INTERVAL): $seen" }
+    }
+
     private fun done(player: org.rsmod.game.entity.Player): Int = player.vars[SgVarBits.completion]
 
     private companion object {
+        /** SleepingGiants Tool.Hammer.interval: ticks between trip hammer hits. */
+        const val HAMMER_INTERVAL = 5
+
         /** Completion where the hammer's / grindstone's third ends (1000 / 3 sections). */
         const val HAMMERED = 334
         const val GROUND = 667
