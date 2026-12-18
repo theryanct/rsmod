@@ -12,6 +12,8 @@ import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.prayer.scripts.AltarOffering
+import org.rsmod.content.skills.prayer.scripts.Ectofuntus
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.map.CoordGrid
@@ -82,6 +84,32 @@ class PrayerRepeatCancelTest {
             advance(ticks = 12)
             assertNotEquals(start, player.coords, "the walk click was dropped")
             assertEquals(left, player.count(meal), "worship kept consuming bonemeal after the walk")
+        }
+
+    /**
+     * Filling buckets at the Pool of Slime: one bucket per tick (Ectofuntus.fillSlime). The repeat
+     * re-queues its own weak queue for 1 tick; before rsmod-backlog#1223 the processor counted that
+     * down again in the same tick, so every bucket after the first filled in one tick.
+     */
+    @Test
+    fun GameTestState.`slime fills one bucket per tick`() =
+        runInjectedGameTest(Deps::class, null, Ectofuntus::class, LocUOpScript::class) { deps ->
+            val type = findLocTypes { it.internalName == "ahoy_gloopbubbles" }.first()
+            val pool = placeMapLoc(SQUARE, type)
+            player.teleport(pool.coords.translateX(-1))
+            val bucket = firstObjType { it.internalName == "bucket_empty" }
+            player.clearInv()
+            repeat(BONES) { player.inv[it] = InvObj(bucket) }
+
+            deps.locT.interact(player, pool, type, bucket, components.inv_items, 0)
+            val counts = mutableListOf(player.count(bucket))
+            while (counts.last() > 0 && counts.size < 30) {
+                advance(ticks = 1)
+                counts += player.count(bucket)
+            }
+            assertEquals(0, counts.last(), "the buckets never all filled: $counts")
+            val perTick = counts.zipWithNext { a, b -> a - b }
+            assertTrue(perTick.all { it <= 1 }, "more than one bucket filled in a tick: $counts")
         }
 
     private fun GameTestScope.placeAltar(): Pair<org.rsmod.game.loc.BoundLocInfo, UnpackedLocType> {

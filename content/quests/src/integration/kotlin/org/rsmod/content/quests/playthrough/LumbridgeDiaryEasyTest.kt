@@ -146,6 +146,8 @@ class LumbridgeDiaryEasyTest {
     @Test
     fun GameTestState.`10 baking bread on the lumbridge range`() = task(Cooking::class) {
         setLevel("cooking", 99)
+        // Wiki: only players who have completed Cook's Assistant may use the Cook's range.
+        setVarp("cookquest", 2)
         give("bread_dough")
         standAt(LUMBRIDGE_KITCHEN, teleport = true)
         useOnLoc("bread_dough", "cooksquestrange", near = LUMBRIDGE_KITCHEN, radius = 10)

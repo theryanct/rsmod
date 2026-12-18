@@ -3,6 +3,7 @@ package org.rsmod.content.skills.cooking.scripts
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
@@ -14,6 +15,7 @@ import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
@@ -27,11 +29,15 @@ import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.skills.cooking.configs.ChurnData
+import org.rsmod.content.skills.cooking.configs.ChurnLocs
+import org.rsmod.content.skills.cooking.configs.ChurnRecipe
 import org.rsmod.content.skills.cooking.configs.CookingData
 import org.rsmod.content.skills.cooking.configs.CookingQueues
 import org.rsmod.content.skills.cooking.configs.CookingTimers
 import org.rsmod.content.skills.cooking.configs.DeliberateBurnObjs
 import org.rsmod.content.skills.cooking.configs.cooking_locs
+import org.rsmod.content.skills.cooking.configs.cooking_npcs
 import org.rsmod.content.skills.cooking.configs.cooking_objs
 import org.rsmod.content.skills.cooking.configs.cooking_seqs
 import org.rsmod.events.EventBus
@@ -49,6 +55,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 // stews, unfermented wine), 3+ ingredient recipes on a base item (cake) and wine fermentation.
 // Poison karambwan: Tai Bwo Wannai Trio swaps the karambwan product via CookingOverrides.
 // Gnome cooking: gnome_cooking.tsv (Prepare op = bindPrepare).
+// Dairy churns: ChurningConfigs.kt (bindChurns).
 // Not yet: Hosidius +10% (diary), brewing, fermenting in the bank.
 // Make-X repeats run on a weak queue (like Smelting) so a walk or any click stops them; a delay()
 // loop dropped those clicks until the whole batch was done.
@@ -58,6 +65,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val locRepo: LocRepository,
+    private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val invisibleLvls: InvisibleLevels,
     private val diaries: AchievementDiaries,
@@ -69,25 +77,35 @@ constructor(
         bindCombinations()
         bindMulti()
         bindPrepare()
+        bindChurns()
         onPlayerTimer(CookingTimers.wine_ferment) { ferment() }
         onPlayerQueueWithArgs<CookJob>(CookingQueues.repeat) {
             when (val job = it.args) {
                 is CookJob.Heat -> cookOne(job)
                 is CookJob.Combine -> combineNext(job)
                 is CookJob.Multi -> multiNext(job)
+                is CookJob.Churn -> churnOne(job)
             }
         }
     }
 
-    private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource) {
+    private fun ScriptContext.bindDeliberateBurns(type: UnpackedLocType, heat: HeatSource, bonus: RangeBonus) {
+        // The Cook-o-matic 100 refuses every use before Cook's Assistant ([lumbridgeRangeAllowed]).
+        val gated = bonus == RangeBonus.Lumbridge
         for ((cooked, burnt, noun) in DeliberateBurnObjs.burns) {
             val key = EventBus.composeLongKey(type.id, cooked.id)
             if (eventBus.isClaimed(LocUEvents.Op::class.java, key)) continue
-            onOpLocU(type, cooked) { burnDeliberately(heat, cooked, burnt, noun) }
+            onOpLocU(type, cooked) {
+                if (gated && !lumbridgeRangeAllowed()) return@onOpLocU
+                burnDeliberately(heat, cooked, burnt, noun)
+            }
         }
         val oomlieKey = EventBus.composeLongKey(type.id, cooking_objs.raw_oomlie.id)
         if (!eventBus.isClaimed(LocUEvents.Op::class.java, oomlieKey)) {
-            onOpLocU(type, cooking_objs.raw_oomlie) { burnRawOomlie(heat) }
+            onOpLocU(type, cooking_objs.raw_oomlie) {
+                if (gated && !lumbridgeRangeAllowed()) return@onOpLocU
+                burnRawOomlie(heat)
+            }
         }
     }
 
@@ -147,7 +165,7 @@ constructor(
                 bindCookOp(type, cookOp + 1, heat, bonus)
                 cookOps++
             }
-            bindDeliberateBurns(type, heat)
+            bindDeliberateBurns(type, heat, bonus)
             if (heat == HeatSource.Range) ranges++ else fires++
         }
         logger.info {
@@ -178,6 +196,9 @@ constructor(
         heat: HeatSource,
         bonus: RangeBonus,
     ) {
+        if (bonus == RangeBonus.Lumbridge && !lumbridgeRangeAllowed()) {
+            return
+        }
         val cookable =
             CookingData.heat
                 .filter { (it.fire || heat == HeatSource.Range) && obj(it.raw) in inv }
@@ -232,6 +253,26 @@ constructor(
             else -> null
         }
 
+    /**
+     * The Cook-o-matic 100 (Lumbridge Castle kitchen range). Wiki "Cooking range (Lumbridge
+     * Castle)": "only those who have completed the Cook's Assistant quest may use it. If one tries
+     * before then, the cook will stop them." Transcript:Cook (Lumbridge), "Interacting with the
+     * cooking range in Lumbridge Castle before finishing Cook's Assistant": Cook: "Hey, who said
+     * you could use that?" Completion is the cache `cookquest` varp at 2 (the quest module's
+     * QuestDef `complete = 2`; tools/quest-check/quest_end_states.tsv). Read directly: the quests
+     * module depends on this one, so its quest API is out of reach here.
+     */
+    private suspend fun ProtectedAccess.lumbridgeRangeAllowed(): Boolean {
+        if (vars[varps.cookquest] >= COOKS_ASSISTANT_COMPLETE) {
+            return true
+        }
+        startDialogue {
+            // The angry expression is Authored (not Wiki): the transcript gives only the line.
+            chatNpcSpecific("Cook", cooking_npcs.cook, angry, "Hey, who said you could use that?")
+        }
+        return false
+    }
+
     private fun inHosidiusKitchen(c: CoordGrid): Boolean = c.level == 0 && c.x in 1674..1684 && c.z in 3614..3624
 
     private suspend fun ProtectedAccess.cookAll(
@@ -245,6 +286,9 @@ constructor(
         // The Hosidius Kitchen's two clay ovens (Wiki map 1679,3618); the same type elsewhere is
         // an ordinary range.
         val bonus = if (typeBonus == RangeBonus.Hosidius && !inHosidiusKitchen(loc.coords)) RangeBonus.None else typeBonus
+        if (bonus == RangeBonus.Lumbridge && !lumbridgeRangeAllowed()) {
+            return
+        }
         // Wiki "Hosidius Kitchen": its ranges "require completion of the easy Kourend & Kebos
         // Diary in order to use" (Rada's blessing 1 tier reward).
         if (bonus == RangeBonus.Hosidius && !diaries.tierComplete(player, DiaryRegion.Kourend, DiaryTier.Easy)) {
@@ -603,6 +647,95 @@ constructor(
     }
 
     /**
+     * Dairy churns (OSRS Wiki "Dairy churn", "Churning"): the "Churn" op, or a bucket of milk, pot
+     * of cream or pat of butter used on any churn, opens the product choice (Make-X, added
+     * 26 October 2017). Recipes: [ChurnData].
+     */
+    private fun ScriptContext.bindChurns() {
+        for (churn in ChurnLocs.all) {
+            if (!isLocOpBound(churn, 1)) {
+                onOpLoc1(churn) { churnFrom(it.loc, it.type, input = null) }
+            }
+            for (input in ChurnData.inputs) {
+                onOpLocU(churn, input) { churnFrom(it.loc, it.type, input) }
+            }
+        }
+        logger.info { "Cooking: ${ChurnData.recipes.size} churn recipes on ${ChurnLocs.all.size} churn loc types." }
+    }
+
+    /**
+     * The recipe making [product] from the rawest held input ([only] when an item was used on the
+     * churn). Which input the "Churn" op consumes when several are held is not on the Wiki:
+     * Authored (not Wiki), rawest first (milk, then cream, then butter).
+     */
+    private fun ProtectedAccess.churnRecipe(product: ObjType, only: ObjType?): ChurnRecipe? =
+        ChurnData.recipes.firstOrNull { it.product == product && (only == null || it.input == only) && it.input in inv }
+
+    private suspend fun ProtectedAccess.churnFrom(loc: BoundLocInfo, locType: UnpackedLocType, input: ObjType?) {
+        val products =
+            ChurnData.products.filter { product -> ChurnData.recipes.any { it.product == product && (input == null || it.input == input) } }
+        val recipes = products.map { churnRecipe(it, input) }
+        if (recipes.all { it == null }) {
+            mes("You have nothing to churn.") // Authored (not Wiki).
+            return
+        }
+        val choice =
+            skillMulti(
+                verb = SkillMultiVerb.MAKE,
+                title = "What would you like to make?", // Authored (not Wiki).
+                products =
+                    products.zip(recipes) { product, recipe ->
+                        val type = objTypes[product]
+                        SkillMultiProduct(type, type.name, available = recipe != null && player.cookingLvl >= recipe.level)
+                    },
+                maxQuantity = recipes.filterNotNull().maxOf { invTotal(inv, it.input) },
+            )
+        val product = products[choice.index]
+        val recipe = recipes[choice.index] ?: ChurnData.recipes.first { it.product == product }
+        if (player.cookingLvl < recipe.level) {
+            mes("You need a Cooking level of ${recipe.level} to make that.") // Authored (not Wiki).
+            return
+        }
+        if (recipes[choice.index] == null) {
+            mes("You have nothing to churn.") // Authored (not Wiki).
+            return
+        }
+        churnNext(CookJob.Churn(loc, locType, recipe, choice.quantity))
+    }
+
+    /** Starts the next churn: anim now, the product [ChurnRecipe.ticks] later ([churnOne]). */
+    private fun ProtectedAccess.churnNext(job: CookJob.Churn) {
+        if (job.remaining <= 0 || job.recipe.input !in inv) {
+            return
+        }
+        if (locRepo.findExact(job.loc.coords, job.locType) == null) {
+            return
+        }
+        faceSquare(job.loc.coords)
+        anim(job.recipe.seq)
+        weakQueue(CookingQueues.repeat, job.recipe.ticks, job)
+    }
+
+    /**
+     * One churn. The product takes the input's slot. Milk's empty bucket goes to the inventory or,
+     * when it is full, to the ground: Wiki "Dairy churn" rev 14324272 (2022-09-14), "an empty bucket
+     * will automatically drop on the ground after the desired product has been churned", and "Pat of
+     * butter": "when churning milk with a full inventory the empty buckets will fall to the ground".
+     * The current Dairy churn wording ("the product will ... drop", rev 15209978, 2026-05-12) is an
+     * anonymous, uncited edit and is not followed.
+     */
+    private fun ProtectedAccess.churnOne(job: CookJob.Churn) {
+        val recipe = job.recipe
+        if (recipe.input !in inv || player.cookingLvl < recipe.level) {
+            return
+        }
+        if (invReplace(inv, recipe.input, 1, recipe.product).failure) return
+        recipe.leftover?.let { invAddOrDrop(objRepo, it) }
+        statAdvance(stats.cooking, recipe.xp * xpMods.get(player, stats.cooking))
+        churnNext(job.copy(remaining = job.remaining - 1))
+    }
+
+    /**
      * Wine fermentation: every unfermented jug in the inventory turns into wine (200 xp) or bad
      * wine, rolled on the Wiki "Jug of wine" curve (about 60% at 35, certain from 68).
      */
@@ -649,6 +782,13 @@ constructor(
         class Combine(val combo: CookingData.Combine, val remaining: Int) : CookJob()
 
         class Multi(val recipe: CookingData.Multi, val inputs: List<ObjType>, val remaining: Int) : CookJob()
+
+        data class Churn(
+            val loc: BoundLocInfo,
+            val locType: UnpackedLocType,
+            val recipe: ChurnRecipe,
+            val remaining: Int,
+        ) : CookJob()
     }
 
     private enum class RangeBonus {
@@ -671,5 +811,7 @@ constructor(
         const val FERMENT_TICKS = 20
         /** Rev 243 skillmulti names 18 item slots (`a`-`r`). */
         const val SKILLMULTI_SLOTS = 18
+        /** `cookquest` varp once Cook's Assistant is complete (0 not started, 1 started). */
+        const val COOKS_ASSISTANT_COMPLETE = 2
     }
 }
