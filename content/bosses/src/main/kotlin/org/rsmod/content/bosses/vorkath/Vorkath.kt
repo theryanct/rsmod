@@ -8,7 +8,6 @@ import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.queues
-import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -19,7 +18,6 @@ import org.rsmod.api.player.freeze.unfreeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.vars.typeNpcUidVarp
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -45,7 +43,6 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
-import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -73,15 +70,11 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - Zombified spawn: an icy breath freezes the player, Vorkath takes no damage until the spawn
  *   (38 hp, 10 tiles away) dies or explodes (60 at full health, scaled by its health; none if he
  *   died first). A Crumble Undead that lands always kills it (Wiki "Zombified Spawn": "guaranteed to
- *   instantly kill it"; only a splash, at -64 magic attack or lower, does not).
+ *   instantly kill it"; only a splash, at -64 magic attack or lower, does not). His crater is
+ *   single-way combat: api/combat SingleCombatMinions lets the player attack it while he fights them.
  * - Acid and rapid fire: acid pools are thrown (one on the player's tile), then a fireball every
  *   tick at the player's tile (25-41, ignores protection); he takes 50% damage meanwhile; an acid
  *   tile hurts up to 10, which he heals.
- *
- * His crater is single-way combat, yet the player fighting him must be able to attack the spawn (Wiki
- * "Vorkath/Strategies": "Casting Crumble Undead will instantly kill the spawn"; "Zombified Spawn": it
- * can also be shot dead). So while it walks, it (not he) is the frozen player's marked attacker;
- * otherwise every attack on it is refused ("I'm already under attack."). No other npc is affected.
  *
  * Authored (not Wiki: it gives no numbers): the bomb's share and fuse, how many pools and where,
  * how long the rapid fire runs and the spawn's walk limit.
@@ -98,9 +91,6 @@ internal class Fight {
     var next = 0
     var phase = Phase.None
     var spawn: Npc? = null
-    /** The player the spawn walks to, and the spawn's uid as their marked attacker. */
-    var held: Player? = null
-    var heldBy: NpcUid? = null
     val acid = HashSet<CoordGrid>()
     /** Test hook ([VorkathFight.armBomb]): his next ready attack is the dragonfire bomb. */
     var bombNext = false
@@ -141,8 +131,6 @@ public object VorkathFight {
     internal const val ATTACKS_PER_SPECIAL: Int = 6
 }
 
-private var Player.aggressiveNpc: NpcUid? by typeNpcUidVarp(varps.aggressive_npc)
-
 public class VorkathScript
 @Inject
 constructor(
@@ -177,8 +165,6 @@ constructor(
     private val crumbled: MutableSet<Npc> = java.util.Collections.newSetFromMap(IdentityHashMap())
 
     private val wait = NpcAttackChoice.Special(1) { _, _ -> }
-    /** [wait] while the spawn walks: a special marks him as the attacker, so hand it back to the spawn. */
-    private val hold = NpcAttackChoice.Special(1) { boss, _ -> fights[boss]?.let(::markSpawn) }
     private val ranged by lazy {
         NpcAttackChoice.Ranged(
             maxHit = RANGED_MAX,
@@ -276,22 +262,14 @@ constructor(
     private fun clearSpecial(fight: Fight) {
         fight.spawn?.let { if (alive(it)) npcRepo.del(it, Int.MAX_VALUE) }
         fight.spawn = null
-        fight.held?.let { if (it.aggressiveNpc == fight.heldBy) it.aggressiveNpc = null }
-        fight.held = null
-        fight.heldBy = null
         fight.acid.clear()
         fight.phase = Phase.None
-    }
-
-    private fun markSpawn(fight: Fight) {
-        fight.held?.aggressiveNpc = fight.heldBy
     }
 
     /* Attacks */
 
     private fun choose(npc: Npc, target: Player): NpcAttackChoice? {
         val fight = fights[npc] ?: return null
-        if (fight.phase == Phase.Zombie) return hold
         if (fight.phase != Phase.None) return wait
         val ready = npc.actionDelay <= clock.cycle
         if (ready && fight.bombNext) {
@@ -385,9 +363,6 @@ constructor(
         npcRepo.add(spawn, ZOMBIE_LIFE)
         spawn.opPlayer2(target, aiInteractions)
         fight.spawn = spawn
-        fight.held = target
-        fight.heldBy = spawn.uid
-        markSpawn(fight)
     }
 
     /** True when the zombie phase is over (spawn dead or exploded, target gone, or the walk limit). */

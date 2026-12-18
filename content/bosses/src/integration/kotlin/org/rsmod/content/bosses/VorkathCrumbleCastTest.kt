@@ -111,6 +111,19 @@ class VorkathCrumbleCastTest {
             assertTrue(player.actionDelay > mapClock.cycle) { "no cast on Vorkath went off; messages=$messages; ${state(boss)}" }
         }
 
+    @Test
+    fun GameTestState.`any other undead npc is still refused while vorkath fights the player`() =
+        runCastTest { deps, crumble ->
+            val boss = wake(deps)
+            zombiePhase(boss)
+            val other = spawnNpc(player.coords.translate(0, 3), npcTypes.values.first { it.internalName == "zombie_unarmed" })
+            val hp = other.hitpoints
+            val messages = cast(deps, crumble, other)
+            messages += step()
+            assertTrue(UNDER_ATTACK in messages) { "the cast on another npc was not refused: $messages; ${state(boss)}" }
+            assertTrue(other.hitpoints == hp) { "the other npc was hurt ($hp -> ${other.hitpoints})" }
+        }
+
     /** Arms the zombie special and runs to the first tick its spawn exists. */
     private fun GameTestScope.zombiePhase(boss: Npc): Npc {
         VorkathFight.arm(boss, acid = false)

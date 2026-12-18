@@ -3,6 +3,7 @@ package org.rsmod.api.combat.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.combat.ACTIVE_COMBAT_DELAY
 import org.rsmod.api.combat.PvNCombat
+import org.rsmod.api.combat.SingleCombatMinions
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.combat.commons.styles.AttackStyle
 import org.rsmod.api.combat.manager.MagicRuneManager
@@ -145,7 +146,9 @@ constructor(
             }
 
             if (isInPvnCombat()) {
-                if (aggressiveNpc != null && aggressiveNpc != npc.uid) {
+                val attacker = aggressiveNpc
+                val blocked = attacker != null && attacker != npc.uid
+                if (blocked && !SingleCombatMinions.allows(attacker?.let { findUid(it) }, npc)) {
                     spam("I'm already under attack.")
                     return false
                 }
