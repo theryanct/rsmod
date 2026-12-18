@@ -140,6 +140,16 @@ public class Npc(
     /** Freeze/bind: no regular movement while `currentMapClock < frozenUntil` (api/npc freeze). */
     public var frozenUntil: Int = -1
     public var freezeImmuneUntil: Int = -1
+
+    /**
+     * Nothing may target him before map cycle `untargetableUntil` (api/npc isValidTarget),
+     * as if he were delayed, but his queues still run: hits already in flight land on time.
+     */
+    public var untargetableUntil: Int = -1
+
+    public val isTargetable: Boolean
+        get() = untargetableUntil <= processedMapClock
+
     /** Stun: no movement and no attacks while `currentMapClock < stunnedUntil` (api/npc freeze). */
     public var stunnedUntil: Int = -1
 
@@ -295,6 +305,7 @@ public class Npc(
         copyStats(type)
         frozenUntil = -1
         freezeImmuneUntil = -1
+        untargetableUntil = -1
         stunnedUntil = -1
         clearHeroPoints()
         queueList.clear()

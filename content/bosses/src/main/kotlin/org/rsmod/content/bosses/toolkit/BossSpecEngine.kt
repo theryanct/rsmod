@@ -359,6 +359,9 @@ constructor(
      */
     private fun StandardNpcAccess.stepSpecial(p: PendingSpecial) {
         val now = this@BossSpecEngineScript.mapClock.cycle
+        // It missed a tick (he was delayed): over, as [isRunning] already says. Vet'ion's first form
+        // can die during his lightning; it must not land as his second form rises.
+        if (now - p.lastStep > 1) return abandon(p, now)
         p.lastStep = now
         while (now >= p.waitUntil) {
             p.step =
@@ -422,6 +425,13 @@ constructor(
             "player_teleport" -> playerTeleport(npc, target, resolved)
         }
         return Step.Next
+    }
+
+    /** Drops a stale special: nothing more lands, and he is let go if it still holds him. */
+    private fun StandardNpcAccess.abandon(p: PendingSpecial, now: Int) {
+        if (p.relocates) npc.showAllOps()
+        if (npc.mode == NpcMode.None) return finish(p, now)
+        if (running[npc] === p) running.remove(npc)
     }
 
     /** Ends a special: the boss re-engages his target after a wait, or takes his default mode. */
@@ -509,6 +519,7 @@ constructor(
 
     private fun StandardNpcAccess.land(run: PendingSpecial): Step {
         if (npc.hitpoints <= 0) return Step.Done
+        BossSpecEngine.aoeLandings++
         val radius = (run.resolved.params["radius"] as? Number)?.toInt() ?: 1
         val tiles = HashSet<CoordGrid>()
         for (c in run.landings) for (dx in -radius..radius) for (dz in -radius..radius) tiles += c.translate(dx, dz)
@@ -594,6 +605,7 @@ constructor(
         npc.noneMode()
         npc.hideAllOps()
         run.waitUntil = this@BossSpecEngineScript.mapClock.cycle + (out?.tickDuration ?: 0).coerceAtLeast(1)
+        npc.untargetableUntil = run.waitUntil
         return Step.Surface
     }
 
@@ -711,6 +723,9 @@ public object BossSpecEngine {
      * npc's pending sequence is cleared by the end of the tick, so it can't be read afterwards).
      */
     public val relocationAnims: MutableList<RelocationAnim> = ArrayList()
+
+    /** Every `aoe_target` landing so far (tests: a special cut short must not land). */
+    public var aoeLandings: Int = 0
 
     public data class RelocationAnim(val seq: String?, val at: CoordGrid)
 

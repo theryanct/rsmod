@@ -17,6 +17,7 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -102,6 +103,37 @@ class BossSpecQueuedHitsTest {
                 advance(ticks = 1)
             }
             assertHitOnTime(boss, "giant_mole:burrow (out anim ${down.tickDuration})")
+        }
+
+    /** A cannon or another player must not pick her while she is underground; after, they may. */
+    @Test
+    fun GameTestState.`while she burrows nothing can target her`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val burrow = BossSpecLoader.loadAll().first { it.key == "giant_mole" }.specials.first { it.name == "burrow" }
+            val down = deps.seqTypes.values.first { it.internalName == burrow.params["out_anim"] }
+            for (s in burrow.params["spots"] as List<*>) {
+                val c = (s as List<*>).map { (it as Number).toInt() }
+                allocZoneCollision(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }))
+            }
+            val boss = setUp("mole_giant")
+            boss.hitpoints = boss.baseHitpointsLvl * 40 / 100
+            check(boss.isValidTarget()) { "she was not a valid target before the burrow" }
+            forced("burrow") {
+                boss.queueHit(player, 1, HitType.Melee, 0)
+                awaitFired(boss, "giant_mole:burrow")
+                advance(ticks = 1)
+            }
+            val surface = boss.coords
+            var digging = 0
+            while (boss.coords == surface && digging <= down.tickDuration + 2) {
+                assertTrue(!boss.isValidTarget()) { "a valid target $digging tick(s) into the dig" }
+                advance(ticks = 1)
+                digging++
+            }
+            assertTrue(boss.coords != surface) { "she never surfaced" }
+            check(digging > 1) { "the dig lasted $digging tick(s): too short to tell" }
+            advance(ticks = 1)
+            assertTrue(boss.isValidTarget()) { "still no valid target after surfacing at ${boss.coords}" }
         }
 
     @Test
