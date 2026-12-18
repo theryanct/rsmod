@@ -53,7 +53,7 @@ class UngaelTravelTest {
     }
 
     @Test
-    fun GameTestState.`after the quest torfinn's options go to ungael, over the chunks and back`() =
+    fun GameTestState.`after the quest torfinn's options go to ungael, over the chunks and back (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 afterTheQuest()
@@ -74,7 +74,7 @@ class UngaelTravelTest {
         )
 
     @Test
-    fun GameTestState.`after the quest torfinn offers both trips when talked to`() =
+    fun GameTestState.`after the quest torfinn offers both trips when talked to (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 afterTheQuest()
@@ -93,7 +93,7 @@ class UngaelTravelTest {
         )
 
     @Test
-    fun GameTestState.`after the quest the boats travel both ways`() =
+    fun GameTestState.`after the quest the boats travel both ways (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 afterTheQuest()
@@ -107,7 +107,7 @@ class UngaelTravelTest {
 
     /** Nothing is ever lost to him here (no item retrieval), so he always has nothing. */
     @Test
-    fun GameTestState.`torfinn has nothing to collect at either dock`() =
+    fun GameTestState.`torfinn has nothing to collect at either dock (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 afterTheQuest()
@@ -124,7 +124,7 @@ class UngaelTravelTest {
 
     /** Vorkath beaten (30), the key piece not taken: the player can leave, and come back for it. */
     @Test
-    fun GameTestState.`a quest player who beat vorkath can leave ungael and return`() =
+    fun GameTestState.`a quest player who beat vorkath can leave ungael and return (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 setVarbit("ds2", DragonSlayerII.KEYS)
@@ -140,7 +140,7 @@ class UngaelTravelTest {
 
     /** Wiki: the quick options and the boat unlock after the first trip, before Vorkath is beaten. */
     @Test
-    fun GameTestState.`the first trip unlocks the quick options and the boat`() =
+    fun GameTestState.`the first trip unlocks the quick options and the boat (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 setVarbit("ds2", DragonSlayerII.KEYS)
@@ -163,7 +163,7 @@ class UngaelTravelTest {
 
     /** A save from before the first trip was recorded (`ds2_frem` still 10 on Ungael) isn't stuck. */
     @Test
-    fun GameTestState.`an older save still at 10 on ungael can leave and unlocks the trip next time`() =
+    fun GameTestState.`an older save still at 10 on ungael can leave and unlocks the trip next time (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 setVarbit("ds2", DragonSlayerII.KEYS)
@@ -197,7 +197,7 @@ class UngaelTravelTest {
 
     /** What the client offers at `ds2_frem` 0, 10, 20, 30 and 40: no way over before the first trip. */
     @Test
-    fun GameTestState.`rellekka offers no trip until the first one is made`() =
+    fun GameTestState.`rellekka offers no trip until the first one is made (stage set by hand)`() =
         runInjectedGameTest(Deps::class, null, Ds2Ungael::class) { deps ->
             val frem = cacheTypes.varbits.types.values.first { it.internalName == "ds2_frem" }
             val torfinn = cacheTypes.npcs.values.first { it.internalName == "torfinn_rellekka" }

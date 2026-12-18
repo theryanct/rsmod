@@ -163,7 +163,7 @@ class DragonSlayerIIPlaythroughTest {
         )
 
     @Test
-    fun GameTestState.`dragon slayer ii chapter 2`() {
+    fun GameTestState.`dragon slayer ii chapter 2 (stage set by hand)`() {
         // Solved but for two pieces' turns: slot 0 a quarter left (Rotate-right fixes it), slot 1 a
         // quarter right (Rotate-left).
         Ds2FossilMap.testLayout =
@@ -240,7 +240,7 @@ class DragonSlayerIIPlaythroughTest {
     }
 
     @Test
-    fun GameTestState.`dragon slayer ii chapter 3`() =
+    fun GameTestState.`dragon slayer ii chapter 3 (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 requirements()
@@ -304,7 +304,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Chapter 4 (90 -> 125): Bob, the Sphinx, the Oneiromancer, the potion, the dream and Robert. */
     @Test
-    fun GameTestState.`dragon slayer ii chapter 4`() =
+    fun GameTestState.`dragon slayer ii chapter 4 (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *CH4_SCRIPTS) {
                 combat = true
@@ -415,7 +415,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Tristan's (Morytania) key piece: Reldo, the census, Sarah Corvo, Ava's locator orb, the dig. */
     @Test
-    fun GameTestState.`dragon slayer ii tristan's key piece`() =
+    fun GameTestState.`dragon slayer ii tristan's key piece (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *KEY_SCRIPTS) {
                 requirements()
@@ -469,7 +469,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Camorra's (Kourend) key piece: Amelia, the Shayzien Crypts, the bust riddle (one wrong try), the tomb. */
     @Test
-    fun GameTestState.`dragon slayer ii camorra's key piece`() =
+    fun GameTestState.`dragon slayer ii camorra's key piece (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *CRYPT_SCRIPTS) {
                 requirements()
@@ -519,7 +519,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Robert's Karamjan key piece: the Karamjan Temple's traps, the centre plinth, the way back. */
     @Test
-    fun GameTestState.`dragon slayer ii ungael key piece`() =
+    fun GameTestState.`dragon slayer ii ungael key piece (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *UNGAEL_SCRIPTS) {
                 requirements()
@@ -558,7 +558,7 @@ class DragonSlayerIIPlaythroughTest {
         )
 
     @Test
-    fun GameTestState.`dragon slayer ii karamjan key piece`() =
+    fun GameTestState.`dragon slayer ii karamjan key piece (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *MAZE_SCRIPTS) {
                 requirements()
@@ -594,7 +594,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** Finishing up (205 -> complete): Alec hears everything; Galvek's battle (Ryan's call #3) is staged. */
     @Test
-    fun GameTestState.`dragon slayer ii finishing up`() =
+    fun GameTestState.`dragon slayer ii finishing up (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 requirements()
@@ -607,7 +607,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** A World United (155 -> 170): Roald, the three leaders, the meeting, Bob outside. */
     @Test
-    fun GameTestState.`dragon slayer ii a world united`() =
+    fun GameTestState.`dragon slayer ii a world united (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *LEADER_SCRIPTS) {
                 requirements()
@@ -639,7 +639,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** The forge (ds2 130 -> 135), then the Ultimate Weapon: the Ancient Doors, the vault scene, Bob and Jardric (-> 155). */
     @Test
-    fun GameTestState.`dragon slayer ii forging the key`() =
+    fun GameTestState.`dragon slayer ii forging the key (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *VAULT_SCRIPTS) {
                 requirements()
@@ -700,7 +700,7 @@ class DragonSlayerIIPlaythroughTest {
 
     /** All four pieces (the Ungael one staged: Vorkath is Ryan's call #4): Dallas and Bob send you to forge the key. */
     @Test
-    fun GameTestState.`dragon slayer ii four pieces then forge`() =
+    fun GameTestState.`dragon slayer ii four pieces then forge (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
                 requirements()
