@@ -7,4 +7,5 @@ dependencies {
     implementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.engine.routefinder)
 }

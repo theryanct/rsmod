@@ -54,6 +54,21 @@ constructor(
 
     private val reprieves = java.util.concurrent.CopyOnWriteArrayList<Reprieve>()
 
+    /**
+     * Content state a death ends (e.g. a potion effect the Wiki says resets on death): called for
+     * every registered [Reset] as [player] respawns. Not called when a [Reprieve] spares them.
+     */
+    public fun interface Reset {
+        public fun reset(player: Player)
+    }
+
+    private val resets = java.util.concurrent.CopyOnWriteArrayList<Reset>()
+
+    /** Registers a [Reset] (content startup); every registered one runs on each death. */
+    public fun registerReset(reset: Reset) {
+        resets += reset
+    }
+
     /** Registers a [Reprieve] (content startup); the first that spares the player wins. */
     public fun registerReprieve(reprieve: Reprieve) {
         reprieves += reprieve
@@ -146,6 +161,7 @@ constructor(
         rebuildAppearance()
 
         camReset()
+        for (reset in resets) reset.reset(player)
         statRestoreAll(stats.values)
         minimapReset()
     }

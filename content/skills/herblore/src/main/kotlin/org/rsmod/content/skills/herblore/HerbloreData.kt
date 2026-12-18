@@ -165,8 +165,8 @@ internal object HerbloreData {
             Potion("Extended super antifire", "4dose2antidragon", "crushed_dragon_bones", "4dose4antidragon", 98, 180.0),
         )
 
-    /** Pestle and mortar on [source] grinds it into [product]. */
-    class Grind(val source: String, val product: String)
+    /** Pestle and mortar on [source] grinds it into [amount] [product] (lava scales: [lavaShardRolls]). */
+    class Grind(val source: String, val product: String, val amount: Int = 1)
 
     val grinds: List<Grind> =
         listOf(
@@ -178,7 +178,25 @@ internal object HerbloreData {
             Grind("fairytale2_gorak_claws", "fairytale2_ground_gorak_claws"), // Magic essence
             Grind("huntingbeast_sabreteeth", "huntingbeast_sabreteeth_dust"), // Hunter potion
             Grind("dragon_bones_superior", "crushed_dragon_bones"), // Super antifire
+            // Wiki "Crystal dust": a crystal shard grinds into 10 crystal dust, no xp (divine potions).
+            // The number entered is ground at once (Herblore.grindShards). Needs Song of the Elves
+            // (Wiki), locked until that quest is built (HerbloreQuestHooks).
+            Grind(CRYSTAL_SHARD, CRYSTAL_DUST, amount = 10),
+            // Wiki "Lava scale shard": 3-6 shards a scale, by three Herblore rolls ([lavaShardRolls]), no xp;
+            // auto-crushes every scale carried (Herblore.crushScales).
+            Grind(LAVA_SCALE, LAVA_SHARD),
         )
+
+    const val CRYSTAL_SHARD = "prif_crystal_shard"
+    const val LAVA_SCALE = "lava_scale"
+
+    /**
+     * Wiki Module:Lava shard chart: a ground lava scale gives 3 shards plus one for each of three
+     * Herblore rolls (low/high out of 256) that hits; the Hard Wilderness Diary gives 50% more,
+     * rounded down (Wiki "Lava scale shard": 4, 6, 7 or 9).
+     */
+    val lavaShardRolls: List<Pair<Int, Int>> = listOf(101 to 301, 58 to 251, -14 to 254)
+    const val LAVA_SHARD_BASE = 3
 
     /**
      * Dose mixes (no make-x): [secondary] used on a potion of n doses ([from], 4 doses first)
@@ -293,9 +311,10 @@ internal object HerbloreData {
 
         /**
          * Divine potions (Wiki): the [boosts], held for [ticks] (5 minutes: the boosted stats don't
-         * drain below the boost, then drop to base), for 10 Hitpoints. See Divine.kt.
+         * drain below the boost, then drop to base), for 10 Hitpoints. [timer]: the potion's cache
+         * client timer varbit, set to [ticks]. See Divine.kt.
          */
-        data class Divine(val boosts: List<Boost>, val ticks: Int = 500) : Effect()
+        data class Divine(val boosts: List<Boost>, val timer: String, val ticks: Int = 500) : Effect()
 
         /** Prayer regeneration (Wiki): 1 Prayer point every [interval] ticks, [restores] times. */
         data class PrayerRegen(val restores: Int, val interval: Int) : Effect()
@@ -447,18 +466,39 @@ internal object HerbloreData {
             ),
             // Prayer regeneration: 1 point every 12 ticks for 8 minutes, 66 in all.
             Drink("prayer regeneration potion", doses("1prayer_regeneration"), Effect.PrayerRegen(66, 12)),
-            Drink("divine super attack potion", doses("divineattack"), Effect.Divine(listOf(superAttack))),
-            Drink("divine super strength potion", doses("divinestrength"), Effect.Divine(listOf(superStrength))),
-            Drink("divine super defence potion", doses("divinedefence"), Effect.Divine(listOf(superDefence))),
-            Drink("divine ranging potion", doses("divinerange"), Effect.Divine(listOf(ranging))),
-            Drink("divine magic potion", doses("divinemagic"), Effect.Divine(listOf(magicBoost))),
+            // Timer varbits: the potion's own buff (cache struct_3094..3101, param_1281 = its obj).
+            Drink(
+                "divine super attack potion",
+                doses("divineattack"),
+                Effect.Divine(listOf(superAttack), "divineattack_potion_time"),
+            ),
+            Drink(
+                "divine super strength potion",
+                doses("divinestrength"),
+                Effect.Divine(listOf(superStrength), "divinestrength_potion_time"),
+            ),
+            Drink(
+                "divine super defence potion",
+                doses("divinedefence"),
+                Effect.Divine(listOf(superDefence), "divinedefence_potion_time"),
+            ),
+            Drink("divine ranging potion", doses("divinerange"), Effect.Divine(listOf(ranging), "divinerange_potion_time")),
+            Drink("divine magic potion", doses("divinemagic"), Effect.Divine(listOf(magicBoost), "divinemagic_potion_time")),
             Drink(
                 "divine super combat potion",
                 doses("divinecombat"),
-                Effect.Divine(listOf(superAttack, superStrength, superDefence)),
+                Effect.Divine(listOf(superAttack, superStrength, superDefence), "divinecombat_potion_time"),
             ),
-            Drink("divine bastion potion", doses("divinebastion"), Effect.Divine(listOf(ranging, superDefence))),
-            Drink("divine battlemage potion", doses("divinebattlemage"), Effect.Divine(listOf(magicBoost, superDefence))),
+            Drink(
+                "divine bastion potion",
+                doses("divinebastion"),
+                Effect.Divine(listOf(ranging, superDefence), "divinebastion_potion_time"),
+            ),
+            Drink(
+                "divine battlemage potion",
+                doses("divinebattlemage"),
+                Effect.Divine(listOf(magicBoost, superDefence), "divinebattlemage_potion_time"),
+            ),
         )
 
     /**

@@ -52,6 +52,10 @@ internal object TrailObjs : ObjReferences() {
 
     // STASH unit building.
     val plank = find("woodplank")
+    val oak_plank = find("plank_oak")
+    val teak_plank = find("plank_teak")
+    val mahogany_plank = find("plank_mahogany")
+    val gold_leaf = find("gold_leaf")
     val hammer = find("hammer")
     val saw = find("poh_saw")
     /** Any one metal, ten of it (dragon nails don't work). */
@@ -129,6 +133,11 @@ internal object TrailVarps : VarpReferences() {
     /** STASH units holding their emote outfit: bit = the unit's index among its tier's units. */
     val stash_beginner = find("trail_stash_beginner")
     val stash_easy = find("trail_stash_easy")
+    /** Medium to master STASH units, one bit per unit as above (65334-65337). */
+    val stash_medium = find("trail_stash_medium")
+    val stash_hard = find("trail_stash_hard")
+    val stash_elite = find("trail_stash_elite")
+    val stash_master = find("trail_stash_master")
     val medium_remaining = find("trail_medium_remaining")
     val hard_remaining = find("trail_hard_remaining")
     val elite_remaining = find("trail_elite_remaining")
@@ -164,5 +173,9 @@ internal object TrailVarpBuilder : VarpBuilder() {
         build("trail_master_completed")
         build("trail_box_solved")
         build("trail_master_step")
+        build("trail_stash_medium")
+        build("trail_stash_hard")
+        build("trail_stash_elite")
+        build("trail_stash_master")
     }
 }
