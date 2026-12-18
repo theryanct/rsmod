@@ -7,6 +7,13 @@ plugins {
 allprojects {
     group = "org.rsmod"
     version = "0.0.1"
+
+    // openrs2-crypto -> bcpkix 1.81 asks for bcutil [1.81,1.82): a range, so CI jobs without a fresh
+    // version list asked Maven Central for it and got rate-limited (429). Pinned to what the range
+    // resolves to. This also overrides a newer request: remove it when bcpkix moves off 1.81.
+    configurations.configureEach {
+        resolutionStrategy.force("org.bouncycastle:bcutil-jdk18on:1.81.1")
+    }
 }
 
 dependencies {
