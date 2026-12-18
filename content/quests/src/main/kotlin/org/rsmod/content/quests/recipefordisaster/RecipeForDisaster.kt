@@ -15,15 +15,19 @@ import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.grantQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.framework.showQuestComplete
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
@@ -409,6 +413,16 @@ internal object RfdVarBits : VarBitReferences() {
     val ogre = find("100_ogre_prog")
     val amik = find("chickenquest")
     val monkey = find("hundred_ilm_quest")
+}
+
+/**
+ * Frees a council member: end state, quest point and xp are granted together, before Aris's [lastLine],
+ * so no save can hold the freed member without his reward (the autosave runs during a chat too). The
+ * scroll follows the line, also when the chat is closed.
+ */
+internal suspend fun ProtectedAccess.freeMember(quest: QuestDef, lastLine: suspend ProtectedAccess.() -> Unit) {
+    if (player.grantQuest(quest)) with(QuestRewards) { grant(quest) }
+    commitOnClose({ showQuestComplete(quest) }) { lastLine() }
 }
 
 /** Council members still frozen (of the eight seats; the goblin generals are one). */

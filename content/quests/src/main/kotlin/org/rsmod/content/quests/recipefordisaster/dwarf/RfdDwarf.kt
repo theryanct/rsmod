@@ -8,6 +8,7 @@ import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.DWARF_FREED
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
@@ -31,8 +32,6 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.commitOnClose
-import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -152,8 +151,7 @@ constructor(
     private suspend fun ProtectedAccess.free() {
         if (state != CAKE_MADE || !has(DwarfObjs.cool_cake)) return
         invDel(inv, DwarfObjs.cool_cake, 1)
-        setState(FREED)
-        commitOnClose({ completeQuest(RFD_DWARF) }) {
+        freeMember(RFD_DWARF) {
             section(null, "Freeing the dwarf", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
         }
     }

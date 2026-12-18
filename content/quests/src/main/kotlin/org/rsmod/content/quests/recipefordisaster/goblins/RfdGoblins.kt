@@ -6,6 +6,7 @@ import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.GOBLINS_FREED
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
@@ -23,8 +24,6 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.commitOnClose
-import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -131,8 +130,7 @@ constructor(
     private suspend fun ProtectedAccess.free() {
         if (state != GOB_SLOP || !has(GoblinObjs.slop)) return
         invDel(inv, GoblinObjs.slop, 1)
-        setState(GOB_FREED)
-        commitOnClose({ completeQuest(RFD_GOBLINS) }) {
+        freeMember(RFD_GOBLINS) {
             section(null, "Freeing the Goblin Generals", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
         }
     }
