@@ -17,6 +17,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.pets.PetInsurance
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -45,9 +46,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Tindel Marchant (Transcript:Tindel Marchant): identifies a rusty sword for 100 coins (Wiki
  *   "Rusty sword" outcome table); any result but "nothing" is the task. During One Small Favour
  *   his quest conversation still wins (QuestTalk).
- * - Probita (Transcript:Probita): "Check" / "What pets have I insured?" is the task. Simplified:
- *   the Pet Insurance list isn't sent yet (pets aren't insured server-side), so the interface
- *   isn't opened (backlog).
+ * - Probita (Transcript:Probita): "Check" / "What pets have I insured?" is the task; then the Pet
+ *   Insurance list opens ([PetInsurance]: every pet found is insured; lost ones are reclaimed free).
  * - Combat Training Camp gates (Wiki: needs Biohazard): passing in is the task.
  * - Fishing Trawler: Ryan's rule (team minigames aren't built): boarding is the task; the player
  *   stays on the dock.
@@ -297,6 +297,7 @@ constructor(
             chatNpc(happy, "Here, take a look...")
         }
         diaries.complete(player, DiaryTask.ArdyProbita)
+        PetInsurance.open(this)
     }
 
     /* Combat Training Camp (north of West Ardougne) */
