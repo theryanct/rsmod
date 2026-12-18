@@ -7,8 +7,6 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
-import org.rsmod.content.bosses.toolkit.BossToolkitScript
 
 /**
  * PlayerHitModifiers' list is process-wide: a modifier registered in one game-test world must not
@@ -20,13 +18,13 @@ import org.rsmod.content.bosses.toolkit.BossToolkitScript
 class PlayerHitModifiersWorldResetTest {
     @Test
     fun GameTestState.`a modifier from an earlier test world is gone in the next one`() {
-        runGameTest(BossToolkitScript::class, BossSpecEngineScript::class) {
-            assertTrue(PlayerHitModifiers.snapshot().size > 0) {
-                "the boss scripts registered no modifier: the check means nothing"
-            }
+        runGameTest {
+            // What a script's startup() does.
+            PlayerHitModifiers.register { damage *= 2 }
+            assertEquals(1, PlayerHitModifiers.snapshot().size, "only this world's modifier is registered")
         }
         runGameTest {
-            assertEquals(0, PlayerHitModifiers.snapshot().size, "the earlier world's modifiers are still registered")
+            assertEquals(0, PlayerHitModifiers.snapshot().size, "the earlier world's modifier is still registered")
         }
     }
 
