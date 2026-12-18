@@ -1143,44 +1143,23 @@ loc	30501	op1	Pick	15008	Seaweed
 loc	30501	op1	Rake	15008	Seaweed patch
 loc	30501	op2	Inspect	15008	Seaweed patch
 loc	30501	op4	Guide	15008	Seaweed patch
-loc	30519	op1	Inspect	14652	Rock
-loc	30519	op2	Check count	14652	Rock
-loc	30519	op3	Toggle warning	14652	Rock
 loc	30520	op1	Inspect	14651	Mushroom
-loc	30520	op2	Check count	14651	Mushroom
-loc	30520	op3	Toggle warning	14651	Mushroom
 loc	30521	op1	Inspect	14651	Rock
-loc	30521	op2	Check count	14651	Rock
-loc	30521	op3	Toggle warning	14651	Rock
 loc	30522	op1	Inspect	14651	Rock
-loc	30522	op2	Check count	14651	Rock
-loc	30522	op3	Toggle warning	14651	Rock
 loc	30523	op1	Inspect	14908	Driftwood
-loc	30523	op2	Check count	14908	Driftwood
-loc	30523	op3	Toggle warning	14908	Driftwood
-loc	30532	op1	Attack	14651	Tunnel
-loc	30532	op1	Attack	14652	Tunnel
-loc	30532	op1	Attack	14908	Tunnel
-loc	30532	op2	Search	14651	Tunnel
-loc	30532	op2	Search	14652	Tunnel
-loc	30532	op2	Search	14908	Tunnel
-loc	30533	op1	Inspect	14652	Muddy patch
 loc	30534	op1	Inspect	14652	Mushroom
 loc	30535	op1	Inspect	14652	Smelly mushroom
 loc	30536	op1	Inspect	14652	Muddy patch
-loc	30537	op1	Inspect	14908	Seaweed
 loc	30539	op1	Inspect	14652	Mushroom
 loc	30540	op1	Inspect	14651	Smelly mushroom
 loc	30541	op1	Inspect	14652	Smelly mushroom
 loc	30542	op1	Inspect	14908	Seaweed
 loc	30543	op1	Inspect	14652	Muddy patch
 loc	30544	op1	Inspect	14652	Muddy patch
-loc	30545	op1	Inspect	14652	Smelly mushroom
 loc	30546	op1	Inspect	14652	Muddy patch
 loc	30547	op1	Inspect	14651	Muddy patch
 loc	30549	op1	Inspect	14652	Muddy patch
 loc	30550	op1	Inspect	14908	Seaweed
-loc	30551	op1	Inspect	14652	Seaweed
 loc	30565	op1	Interact	14652	Birdhouse
 loc	30566	op1	Interact	14651	Birdhouse
 loc	30567	op1	Interact	14906	Birdhouse
@@ -5245,9 +5224,6 @@ npc	7783	op3	Pay	15008	Ceto
 npc	7784	op1	Talk-to	15008	Mairin
 npc	7784	op3	Trade	15008	Mairin
 npc	7784	op4	Training	15008	Mairin
-npc	7785	op1	Harvest	14651	Herbiboar
-npc	7785	op1	Harvest	14652	Herbiboar
-npc	7785	op1	Harvest	14908	Herbiboar
 npc	7787	op1	Talk-to	14907	Mattimeo
 npc	7790	op1	Talk-to	14907	John
 npc	7791	op1	Talk-to	14907	David
