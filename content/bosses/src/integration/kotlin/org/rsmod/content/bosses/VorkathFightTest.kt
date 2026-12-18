@@ -45,7 +45,7 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Vorkath (specs/vorkath.toml, hook vorkath): he sleeps until a player who has finished Dragon Slayer
  * II pokes him, wakes as the full-health awake form, and sleeps again (full health) when he dies.
- * The zombified-spawn and acid phases are not covered here.
+ * The real Crumble Undead cast is in VorkathCrumbleCastTest.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class VorkathFightTest {
@@ -71,16 +71,43 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`his death puts him back to sleep at full health`() =
+    fun GameTestState.`he sleeps again at once when he dies and can be woken again`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             finishDs2(deps)
             poke(boss)
             advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he never woke; ${state(boss)}" }
+            // A permanent spawn, as the map's: a test spawn is deleted on death instead.
+            boss.respawns = true
             boss.heroPoints(player, boss.baseHitpointsLvl)
             boss.queueHit(player, 1, HitType.Typeless, boss.baseHitpointsLvl)
             advanceUntil({ boss.visType.internalName == SLEEPING }, timeoutTicks = 40) { "he never slept again; ${state(boss)}" }
+            advance(ticks = 2)
+            assertTrue(boss.isSlotAssigned && boss.isVisible) { "he is gone from the world after his death; ${state(boss)}" }
+            assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "asleep at ${boss.hitpoints}/${boss.baseHitpointsLvl} hp" }
+            poke(boss)
+            advanceUntil({ boss.visType.internalName == AWAKE }, timeoutTicks = 20) { "he could not be woken again; ${state(boss)}" }
             assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "hp ${boss.hitpoints}/${boss.baseHitpointsLvl}" }
+        }
+
+    @Test
+    fun GameTestState.`no dragonfire comes between his sixth attack and the special`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = wake(deps)
+            var breaths = 0
+            // A breath is 1 in 3 per attack: 15 specials without one by luck is under 0.3%.
+            repeat(DUE_ROUNDS) { round ->
+                waitFor({ VorkathFight.phase(boss) == "none" }, SPECIAL_TICKS * 2) { "round $round: the last special never ended; ${state(boss)}" }
+                VorkathFight.arm(boss, acid = true)
+                repeat(SPECIAL_TICKS) {
+                    if (VorkathFight.phase(boss) != "none") return@repeat
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    advance(ticks = 1)
+                    if (runCatching { assertMessageSent(BURNT) }.isSuccess || runCatching { assertMessageSent(RESISTED) }.isSuccess) breaths++
+                }
+                assertTrue(VorkathFight.phase(boss) == "acid") { "round $round: no special; ${state(boss)}" }
+            }
+            assertTrue(breaths == 0) { "$breaths dragonfires while a special was due; ${state(boss)}" }
         }
 
     @Test
@@ -338,6 +365,7 @@ class VorkathFightTest {
         const val RESISTED = "You manage to resist some of the dragon fire!"
         const val FREEZE_TICKS = 200
         const val SPECIAL_TICKS = 60
+        const val DUE_ROUNDS = 15
         const val RAPID_WATCH = 8
         const val RAPID_MIN = 25
         const val RAPID_MAX = 41
