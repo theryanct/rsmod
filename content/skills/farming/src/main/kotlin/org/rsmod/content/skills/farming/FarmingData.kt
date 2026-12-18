@@ -29,13 +29,23 @@ internal object FarmingData {
         SpiritTree("spirit tree patch", 0),
         /** Wiki "Celastrus tree": bark harvested with an axe, no regrowth; then chop and clear. */
         Celastrus("celastrus patch", 0),
+        /**
+         * Wiki "Redwood tree (Farming)": health check, then four sides cut for logs (no stump); a
+         * grown tree is too large to clear, Alexandra removes it for 2,000 coins.
+         */
+        Redwood("redwood tree patch", 0),
+        /** Wiki "Anima seed": kronos, iasor or attas; no crop, 8 x 640 min, then it dies. */
+        Anima("anima patch", 0),
     }
 
     /** Trees chopped for logs (health check, stump that regrows). */
     val woodKinds = setOf(Kind.Tree, Kind.Hardwood, Kind.SpiritTree)
 
     /** Kinds planted from a sapling with a spade. */
-    val saplingKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus)
+    val saplingKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus, Kind.Redwood)
+
+    /** Kinds whose "produce" is not a crop the tool leprechaun notes (logs, or none at all). */
+    val unnotedKinds = woodKinds + Kind.Redwood + Kind.Anima
 
     /** PR3 kinds: health check when grown, then fruit/berries that regrow. */
     val fruitKinds = setOf(Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Celastrus)
@@ -333,9 +343,22 @@ internal object FarmingData {
                 herb("lantadyme", "lantadyme_seed", "unidentified_lantadyme", 73, 134.5, 151.5, 89, 25.4),
                 herb("dwarf_weed", "dwarf_weed_seed", "unidentified_dwarf_weed", 79, 170.5, 192.0, 96, 26.6),
                 herb("torstol", "torstol_seed", "unidentified_torstol", 85, 199.5, 224.5, 103, 28.1),
-                tree("maple", 45, 45.0, 3403.4, 8, 24, 45, 100.0),
+                // Wiki farmer payments: maple 1 basket of oranges, magic 25 coconuts.
+                tree("maple", 45, 45.0, 3403.4, 8, 24, 45, 100.0, payment = "basket_orange_5", paymentCount = 1),
                 tree("yew", 60, 81.0, 7069.9, 10, 35, 60, 175.0),
-                tree("magic", 75, 145.5, 13768.3, 12, 48, 75, 250.0, "plantpot_magic_tree_sapling"),
+                tree(
+                    "magic",
+                    75,
+                    145.5,
+                    13768.3,
+                    12,
+                    48,
+                    75,
+                    250.0,
+                    "plantpot_magic_tree_sapling",
+                    payment = "coconut",
+                    paymentCount = 25,
+                ),
             ) +
             // Wiki "Celastrus tree" / "Special patches": level 85, 204 planting xp (the patch
             // table; the tree infobox says 200), 14,130 check-health, 23.5 per bark, 5 x 160 min,
@@ -396,7 +419,71 @@ internal object FarmingData {
                     payment = "poisonivy_berries",
                     paymentCount = 8,
                 ),
+            ) +
+            // The Farming Guild's redwood and anima patches (2026-12-13), appended after calquat:
+            // the saved crop id is the list index, and these four fill the 6-bit crop field
+            // (ids 1-63): the next crop needs a wider state layout.
+            listOf(
+                // Wiki "Redwood tree (Farming)" Farming info: level 90, 230 planting xp, 22,450
+                // check-health, 10 x 640 min, 6 dragonfruit to protect; Woodcutting 90 for redwood
+                // logs (380 xp: the woodcutting module's redwood tree params). Stage values: the
+                // farming_redwood_tree_patch_0_* multilocs (farming_transmit_i): 8 seedling, 9-17
+                // growing, 37 grown (Check-health), 18 checked (all four sides standing), 40 + mask
+                // with sides cut out ([REDWOOD_SIDE_LOCS] order).
+                Crop(
+                    key = "redwood",
+                    kind = Kind.Redwood,
+                    seed = "plantpot_redwood_tree_sapling",
+                    seedsPer = 1,
+                    produce = "redwood_logs",
+                    level = 90,
+                    plantXp = 230.0,
+                    harvestXp = 0.0,
+                    cycles = 10,
+                    minutesPerCycle = 640,
+                    seedValue = 8,
+                    save1 = 0.0,
+                    save99 = 0.0,
+                    checkXp = 22_450.0,
+                    woodLevel = 90,
+                    logs = "redwood_logs",
+                    woodXp = 380.0,
+                    grownOverride = REDWOOD_GROWN,
+                    checkOverride = REDWOOD_CHECKED,
+                    payment = "dragonfruit",
+                    paymentCount = 6,
+                ),
+                // Wiki "Attas plant" / "Iasor plant" / "Kronos plant" Farming info: level 76, 100
+                // planting xp, 8 x 640 min, no payment, no crop. Stage values: the
+                // farming_anima_patch_1 multiloc (farming_transmit_m): seedling, 3 growing, 3 fully
+                // grown, withering (the cache's `_fullygrown_diseased` child), dead = seed + 8.
+                anima("attas", seedValue = 8),
+                anima("iasor", seedValue = 17),
+                anima("kronos", seedValue = 26),
             )
+
+    init {
+        // The state varp stores crop index + 1 in 6 bits ([Farming] State.pack).
+        check(crops.size <= 63) { "Farming: ${crops.size} crops overflow the 6-bit saved crop id" }
+    }
+
+    /** An anima plant: the seed is its own "produce" (it gives none; never noted or harvested). */
+    private fun anima(key: String, seedValue: Int) =
+        Crop(
+            key = key,
+            kind = Kind.Anima,
+            seed = "${key}_seed",
+            seedsPer = 1,
+            produce = "${key}_seed",
+            level = 76,
+            plantXp = 100.0,
+            harvestXp = 0.0,
+            cycles = 8,
+            minutesPerCycle = 640,
+            seedValue = seedValue,
+            save1 = 0.0,
+            save99 = 0.0,
+        )
 
     /** farming_pr3.tsv: fruit trees and bushes (tools/skills/farming_pr3.py). */
     private object Pr3 {
@@ -451,15 +538,23 @@ internal object FarmingData {
         val patches: List<List<String>> = rows.filter { it[0] == "patch" }
     }
 
-    /** A farming patch: its base loc, the transmit varbit that drives its visuals, its varps. */
+    /**
+     * A farming patch: its base loc, the transmit varbit that drives its visuals, its varps.
+     * [extraLocs]: further base locs of one big patch on the same transmit varbit (the redwood's
+     * nine ground and ten upper locs).
+     */
     class Patch(
         val key: String,
         val kind: Kind,
         val loc: String,
         val transmit: String,
+        val extraLocs: List<String> = emptyList(),
     ) {
         val stateVarp = "farming_${key}_state"
         val timeVarp = "farming_${key}_time"
+
+        val locs: List<String>
+            get() = listOf(loc) + extraLocs
     }
 
     /** A compost bin: its base loc, transmit varbit and varps (state + closed minute). */
@@ -468,11 +563,13 @@ internal object FarmingData {
         val timeVarp = "farming_${key}_time"
     }
 
+    /** [levels]: map levels whose players see it (default: the centre's level only). */
     class Area(
         val key: String,
         val centre: CoordGrid,
         val patches: List<Patch>,
         val bin: Bin? = null,
+        val levels: IntRange = centre.level..centre.level,
     )
 
     private fun area(
@@ -511,12 +608,54 @@ internal object FarmingData {
             Bin("${key}_bin", "farming_compost_bin_$bin", "farming_transmit_e"),
         )
 
-    private fun single(key: String, centre: CoordGrid, kind: Kind, loc: String, transmit: String = "farming_transmit_a") =
-        Area(key, centre, listOf(Patch(key, kind, loc, transmit)))
+    private fun single(
+        key: String,
+        centre: CoordGrid,
+        kind: Kind,
+        loc: String,
+        transmit: String = "farming_transmit_a",
+        extraLocs: List<String> = emptyList(),
+        levels: IntRange = centre.level..centre.level,
+    ) = Area(key, centre, listOf(Patch(key, kind, loc, transmit, extraLocs)), levels = levels)
 
     /** Celastrus bark stages count down: 3 bark at 14, 2 at 15, 1 at [CELASTRUS_ONE_BARK]. */
     const val CELASTRUS_ONE_BARK = 16
     const val CELASTRUS_EMPTY = 17
+
+    /** Redwood stage values (farming_transmit_i): grown waiting for its check, checked and whole. */
+    const val REDWOOD_GROWN = 37
+    const val REDWOOD_CHECKED = 18
+
+    /** A checked redwood with sides cut out shows `40 + mask` (mask bit = index here; 41-55). */
+    const val REDWOOD_SIDES_BASE = 40
+
+    /**
+     * The redwood's four choppable sides (Wiki: "four spaces for chopping"), in mask-bit order: the
+     * cache multilocs show each side's `_empty` child at the values whose `value - 40` has that bit.
+     */
+    val REDWOOD_SIDE_LOCS =
+        listOf(
+            "farming_redwood_tree_patch_1_2",
+            "farming_redwood_tree_patch_1_4",
+            "farming_redwood_tree_patch_1_6",
+            "farming_redwood_tree_patch_1_8",
+        )
+
+    /** Per-side respawn clock for the redwood (see [Farming] redwood sides). */
+    const val REDWOOD_SIDES_VARP = "farming_redwood_guild_sides"
+
+    /** The redwood patch key (Alexandra's patch). */
+    const val REDWOOD_PATCH = "redwood_guild"
+
+    /** The anima patch key (Attas reads it). */
+    const val ANIMA_PATCH = "anima_guild"
+
+    /**
+     * Gardeners who look after one kind of patch in an area with several (Gnome Stronghold, where the
+     * tree and the fruit tree patch share a map region): Bolongo the fruit tree, Prissy Scilla the tree.
+     */
+    val GARDENER_KINDS =
+        mapOf("farming_gardener_fruit_1" to Kind.FruitTree, "farming_gardener_tree_gnome" to Kind.Tree)
 
     val areas: List<Area> =
         listOf(
@@ -543,6 +682,24 @@ internal object FarmingData {
             ),
             // Tai Bwo Wannai's calquat patch (map 2795,3100; varps 65495-65496).
             single("calquat_tai_bwo_wannai", CoordGrid(2796, 3101), Kind.FruitTree, "farming_calquat_tree_patch"),
+            // The Farming Guild's redwood (varps 65489-65493, skilling overflow): one patch drawn by
+            // 19 base locs on farming_transmit_i, a 3 x 3 grid on the ground (1225-1231 x
+            // 3751-3757), nine on the platform (level 1, the four Cut sides among them) and the
+            // crown (level 2). Map tiles: tools/skills/farming_patches.json.
+            single(
+                REDWOOD_PATCH,
+                CoordGrid(1228, 3754),
+                Kind.Redwood,
+                "farming_redwood_tree_patch_0_5",
+                "farming_transmit_i",
+                extraLocs =
+                    (1..9).filter { it != 5 }.map { "farming_redwood_tree_patch_0_$it" } +
+                        (1..9).map { "farming_redwood_tree_patch_1_$it" } +
+                        "farming_redwood_tree_patch_2_1",
+                levels = 0..2,
+            ),
+            // The Farming Guild's anima patch (map 1231,3722, 3 x 3; farming_transmit_m).
+            single(ANIMA_PATCH, CoordGrid(1232, 3723), Kind.Anima, "farming_anima_patch_1", "farming_transmit_m"),
         )
 
     /**
@@ -565,7 +722,7 @@ internal object FarmingData {
                 own += Area(patch.key, coords, listOf(patch))
             }
         }
-        areas.map { a -> extra[a.key]?.let { Area(a.key, a.centre, a.patches + it, a.bin) } ?: a } + own
+        areas.map { a -> extra[a.key]?.let { Area(a.key, a.centre, a.patches + it, a.bin, a.levels) } ?: a } + own
     }
 
     val patches: List<Patch> by lazy { allAreas.flatMap { it.patches } }
@@ -583,7 +740,8 @@ internal object FarmingData {
     val varpNames: List<String> by lazy {
         patches.flatMap { listOf(it.stateVarp, it.timeVarp) } +
             bins.flatMap { listOf(it.stateVarp, it.timeVarp) } +
-            STORE_VARP
+            STORE_VARP +
+            REDWOOD_SIDES_VARP
     }
 
     /** Items a compost bin takes for regular compost (supercompost is not in PR2). */
@@ -660,5 +818,190 @@ internal object FarmingData {
     /** Players within this many tiles of an area's centre see its patch states. */
     const val AREA_RADIUS = 40
 
+    /** Wiki "Redwood tree (Farming)": each log has a 1/11 chance to deplete its side. */
+    const val REDWOOD_DEPLETE_CHANCE = 11
+
+    /**
+     * Wiki "Redwood tree (Farming)": "When a slot is depleted, it will take 200 ticks (2 minutes)
+     * to respawn."
+     */
+    const val REDWOOD_RESPAWN_TICKS = 200
+
+    /** Wiki "Redwood tree (Farming)": Alexandra's fee to remove the tree. */
+    const val REDWOOD_REMOVAL_COINS = 2_000
+
+    /**
+     * Wiki "Attas plant": +5% of the base chance to save a harvest life while it lives ("approximately
+     * 3.5 days (8 x 640 mins)", the benefits remain until it dies).
+     */
+    const val ATTAS_SAVE_MULTIPLIER = 1.05
+
     const val RAKE_XP = 4.0
+
+    /* Disease (Wiki "Disease (Farming)") */
+
+    /**
+     * A crop's disease odds and its diseased/dead stage values.
+     *
+     * [chances]: out of 128, per growth cycle, by the patch's compost (0 none, 1 compost, 2
+     * supercompost, 3 ultracompost): the Wiki table "Disease Chance per Cycle" / "with Compost" /
+     * "with Supercompost" / "with Ultracompost" (which already holds the 1/128 floor).
+     *
+     * [stages]: the growing stages that can turn diseased. The roll is made as the crop ends that
+     * stage's cycle; diseased, it stays at the stage (Wiki: "the crop stops growing and does not
+     * advance to the next stage"). Wiki: never in the first stage (stage 0, the seed) nor once
+     * fully grown.
+     *
+     * Stage values (cache multilocs, rev 243): stage s (1-based) shows [diseasedValue] + s - 1
+     * diseased and [deadValue] + s - 1 dead.
+     */
+    class DiseaseSpec(val chances: List<Int>, val stages: IntRange, val diseasedValue: Int, val deadValue: Int) {
+        init {
+            check(stages.first >= 1 && stages.last <= MAX_DISEASE_STAGE) { "disease stages $stages" }
+        }
+    }
+
+    /**
+     * Wiki "Farming", "Growth timing": the growth tick clocks, "every 5 minutes, every 10 minutes,
+     * every 20 minutes, every 40 minutes, and so on" (the table: 5, 10, 20, 40, 80, 160, 320, 640).
+     */
+    private val GROWTH_TICK_MINUTES = listOf(5, 10, 20, 40, 80, 160, 320, 640)
+
+    /**
+     * Wiki "Disease (Farming)": a diseased crop's cycle is "one tier slower than if it were
+     * healthy". 640 minutes, the slowest tier, has no slower one: unsourced, it stays 640 (no crop
+     * that catches disease here grows on it).
+     */
+    fun diseasedCycleMinutes(minutesPerCycle: Int): Int =
+        GROWTH_TICK_MINUTES.firstOrNull { it > minutesPerCycle } ?: minutesPerCycle
+
+    /**
+     * Wiki "Iasor seed" / "Disease (Farming)" (Mod Ash 12 April 2019): "Iasor reduces the chance
+     * to 20% of what it would otherwise have been", "rounded down to the nearest 1/128th", "to a
+     * minimum chance of 1/128 per growth cycle". The table's "with Ultracompost and Iasor" column
+     * (1/128 for every rated crop) is what this gives with ultracompost; for the other compost
+     * tiers, 20% of the table value rounded down is a reading (the Wiki gives no other column).
+     */
+    fun iasorChance(chance: Int): Int = maxOf(1, chance * 2 / 10)
+
+    /**
+     * Wiki "Disease (Farming)": "Players may treat plants in diseased herb, flower, allotment,
+     * hops, hardwood tree, celastrus, belladonna, cactus, and mushroom patches with plant cure".
+     */
+    val plantCureKinds =
+        setOf(
+            Kind.Herb, Kind.Flower, Kind.Allotment, Kind.Hops, Kind.Hardwood, Kind.Celastrus,
+            Kind.Belladonna, Kind.Cactus, Kind.Mushroom,
+        )
+
+    /**
+     * Wiki "Disease (Farming)": "For diseased trees, fruit trees, spirit trees and bushes, the
+     * player may use secateurs on the plant to trim the diseased branch".
+     */
+    val pruneKinds = setOf(Kind.Tree, Kind.FruitTree, Kind.SpiritTree, Kind.Bush)
+
+    /**
+     * Wiki "Disease (Farming)" (Mod Lenny, 4 June 2021): pruning succeeds 75% of the time ("a
+     * straight 1/4 chance of 'There are still some diseased leaves left.'"), rolled out of 100.
+     */
+    const val PRUNE_SUCCESS_PERCENT = 75
+
+    /**
+     * Patches where a crop can turn diseased (a disease-rated crop grows there and the patch is
+     * not disease-free): their stage locs get the Cure / Prune ops. The calquat patch grows only
+     * the calquat (no Wiki rate).
+     */
+    fun diseaseReachable(patch: Patch): Boolean =
+        patch.key !in diseaseFreePatches &&
+            patch.kind in setOf(Kind.Herb, Kind.FruitTree, Kind.Tree) &&
+            !patch.loc.startsWith("farming_calquat")
+
+    /** The highest stage the 4-bit saved disease stage can hold. */
+    const val MAX_DISEASE_STAGE = 15
+
+    /**
+     * Wiki "Disease (Farming)" table: "All Herbs", 3 cycles with a chance, 27/128, compost 14/128,
+     * supercompost 6/128, ultracompost 3/128. Cache farming_herb_patch_N: diseased stages 1-3 at
+     * 128 + 3 per herb in the multiloc's order (huasca sits at 173, so kwuarm+ follow avantoe),
+     * dead herbs 170-172 for every herb.
+     */
+    private val HERB_CHANCES = listOf(27, 14, 6, 3)
+    private val HERB_DISEASED =
+        mapOf(
+            "guam" to 128,
+            "marrentill" to 131,
+            "tarromin" to 134,
+            "harralander" to 137,
+            "ranarr" to 140,
+            "toadflax" to 143,
+            "irit" to 146,
+            "avantoe" to 149,
+            "kwuarm" to 152,
+            "snapdragon" to 155,
+            "cadantine" to 158,
+            "lantadyme" to 161,
+            "dwarf_weed" to 164,
+            "torstol" to 167,
+        )
+    private const val HERB_DEAD = 170
+
+    /**
+     * Wiki table: "All Fruit trees", 18/128, 9/128, 4/128, 2/128, and "fruit trees can become
+     * diseased in 4 of their 6 growth cycles". Which 4: stages 1-4 is this server's reading (the
+     * cache has diseased variants for stages 1-5). Cache farming_fruit_tree_patch_N: stage s
+     * diseased at seed + 12 + s, dead at seed + 18 + s (e.g. apple 8: 21-25 / 27-31).
+     */
+    private val FRUIT_TREE_CHANCES = listOf(18, 9, 4, 2)
+    private val FRUIT_TREES = listOf("apple", "banana", "orange", "curry", "pineapple", "papaya", "palm", "dragonfruit")
+
+    /**
+     * Wiki table: "Maple Trees" 7 cycles 13/128, 7, 3, 2; "Magic Tree" 11 cycles 9/128, 5, 2, 1.
+     * Cache farming_tree_patch_N: stage s diseased at seed + 64 + s, dead at seed + 128 + s (maple
+     * 24: 89-95 / 153-159; magic 48: 113-123 / 177-187).
+     */
+    private val TREE_CHANCES = mapOf("maple" to listOf(13, 7, 3, 2), "magic" to listOf(9, 5, 2, 1))
+
+    /**
+     * Crops that can catch disease. Every other crop has no Wiki disease rate, so disease stays
+     * off for it (tagged, one line per kind):
+     * - no Wiki disease rate: allotments potato, onion, cabbage, tomato, sweetcorn, strawberry,
+     *   watermelon;
+     * - no Wiki disease rate: flowers marigold, rosemary, nasturtium, woad, limpwurt;
+     * - no Wiki disease rate: hops barley, hammerstone, asgarnian, jute, yanillian;
+     * - no Wiki disease rate: trees oak, willow, yew; the calquat; hardwoods teak, mahogany;
+     *   the spirit tree; celastrus; the redwood;
+     * - no Wiki disease rate: bushes redberry, cadavaberry, dwellberry, jangerberry, whiteberry
+     *   (poison ivy: Wiki "Poison ivy bushes are immune to disease"); cactus, potato cactus;
+     *   belladonna; bittercap;
+     * - no Wiki disease rate: the anima plants attas, iasor, kronos.
+     */
+    val disease: Map<String, DiseaseSpec> by lazy {
+        val byKey = crops.associateBy { it.key }
+        val out = HashMap<String, DiseaseSpec>()
+        for ((key, value) in HERB_DISEASED) {
+            out[key] = DiseaseSpec(HERB_CHANCES, 1..3, value, HERB_DEAD)
+        }
+        for (key in FRUIT_TREES) {
+            val seed = byKey.getValue(key).seedValue
+            out[key] = DiseaseSpec(FRUIT_TREE_CHANCES, 1..4, seed + 13, seed + 19)
+        }
+        for ((key, chances) in TREE_CHANCES) {
+            val crop = byKey.getValue(key)
+            out[key] = DiseaseSpec(chances, 1 until crop.cycles, crop.seedValue + 65, crop.seedValue + 129)
+        }
+        out
+    }
+
+    /**
+     * Wiki "Disease (Farming)", "Eliminating disease risk": the My Arm's herb patch (Troll
+     * Stronghold) and the Harmony Island herb patch are disease-free. (Falador Park's tree patch
+     * after the Falador elite diary: checked in [Farming], it needs the diary.)
+     */
+    val diseaseFreePatches = setOf("herb_troll_stronghold", "herb_harmony")
+
+    /**
+     * Wiki "Farming", "Disease-free patches": "With the elite tier of the Falador Diary complete,
+     * the tree patch in Falador Park will no longer become diseased."
+     */
+    const val FALADOR_PARK_TREE = "tree_falador"
 }

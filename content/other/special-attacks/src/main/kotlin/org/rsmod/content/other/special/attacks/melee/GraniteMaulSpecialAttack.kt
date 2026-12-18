@@ -66,8 +66,8 @@ constructor(
         anim(GraniteMaulSeqs.quick_smash)
         spotanim(GraniteMaulSpots.quick_smash, height = 100, slot = constants.spotanim_slot_combat)
         val damage = manager.rollMeleeDamage(this, target, attack, accuracyMultiplier = 1.0, maxHitMultiplier = 1.0)
-        manager.giveCombatXp(this, target, attack, damage)
-        manager.queueMeleeHit(this, target, damage)
+        val hit = manager.queueMeleeHit(this, target, damage)
+        manager.giveCombatXp(this, target, attack, hit.damage)
         return true
     }
 

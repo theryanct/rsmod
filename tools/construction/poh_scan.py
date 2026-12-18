@@ -21,8 +21,8 @@ from jagcache import Cache  # noqa: E402
 MAPS = 5
 
 # PohHouse.STYLES (content/skills/construction PohEstateAgent.kt): door name -> (dx zones, plane).
-# The unlockable styles (deathly, hosidius, twisted, xmas2020, civitas, canifis, deadman) aren't
-# offered, so they aren't scanned.
+# The event / blueprint styles (deathly .. deadman) are unlocked by default, Ryan 12-13; their
+# (dx, plane) are where the cache places each one's chapel window and door hotspots.
 STYLES = {
     "rimmington": (0, 0),
     "lumbridge": (0, 1),
@@ -30,6 +30,13 @@ STYLES = {
     "rellekka": (0, 3),
     "brimhaven": (8, 0),
     "yanille": (8, 1),
+    "deathly": (8, 2),
+    "twisted": (8, 3),
+    "hosidius": (16, 0),
+    "xmas2020": (16, 1),
+    "civitas": (16, 2),
+    "canifis": (16, 3),
+    "deadman": (24, 0),
 }
 
 

@@ -62,7 +62,7 @@ class SweepingMeleeSpecialAttacks @Inject constructor(private val npcRepo: NpcRe
             accuracy: Double,
             damage: Double,
         ) {
-            val dealt =
+            val rolled =
                 manager.rollMeleeDamage(
                     this,
                     target,
@@ -71,8 +71,8 @@ class SweepingMeleeSpecialAttacks @Inject constructor(private val npcRepo: NpcRe
                     maxHitMultiplier = damage,
                     blockType = MeleeAttackType.Slash,
                 )
-            manager.giveCombatXp(this, target, attack, dealt)
-            manager.queueMeleeHit(this, target, dealt)
+            val queued = manager.queueMeleeHit(this, target, rolled)
+            manager.giveCombatXp(this, target, attack, queued.damage)
         }
     }
 

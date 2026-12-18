@@ -34,9 +34,10 @@ import org.rsmod.map.zone.ZoneKey
  * wall tile of every style's copy; the house swaps it for the style's own window loc
  * ([PohHouse.Style.window], b146) and keeps the placement's wall shape and its angle turned with
  * the room (findAll angle fix, b163). The template placements are read from the booted map (the
- * cache's map, not a copy in this test): each style's parlour zone has 8 window tiles, each one
- * wall loc, shape 0 (WallStraight), nothing else on the wall layer (template scan of the rev 243
- * cache, tools/construction/poh_template_scan.json).
+ * cache's map, not a copy in this test): each style's parlour zone has 8 window tiles (the
+ * Wilderness theme's ruined walls only 4), each one wall loc, shape 0 (WallStraight), nothing
+ * else on the wall layer (template scan of the rev 243 cache,
+ * tools/construction/poh_template_scan.json).
  *
  * One house per style: a garden and four parlours turned 0-3 quarter turns. In every parlour each
  * template window is, at its turned tile, exactly one wall-layer loc: the style's window, the
@@ -65,7 +66,8 @@ class PohWindowWallsTest {
             for (style in PohHouse.STYLES) {
                 val template = templates.getValue(style)
                 val windows = mapLocs.findAll(template).filter { it.id == placeholder.id }.toList()
-                assertEquals(TEMPLATE_WINDOWS, windows.size) {
+                val expected = if (style.door == "deadman") RUINED_WINDOWS else TEMPLATE_WINDOWS
+                assertEquals(expected, windows.size) {
                     "${style.label}: template $template has ${windows.size} poh_dynamic_window"
                 }
                 val window = locType(style.window)
@@ -194,6 +196,9 @@ class PohWindowWallsTest {
 
         /** poh_dynamic_window placements in a parlour template (rev 243 cache map scan). */
         const val TEMPLATE_WINDOWS = 8
+
+        /** The Wilderness theme's (cache deadman set) parlour: 0,2 2,0 2,7 and 5,0 only. */
+        const val RUINED_WINDOWS = 4
 
         /** poh_rooms.tsv basic-wood template zones: parlour 232,887; garden 232,881. */
         const val PARLOUR_X = 232

@@ -213,10 +213,17 @@ spot	chapel	poh_chapel_5_side	4	_side
 spot	chapel	poh_chapel_6	5	
 spot	chapel	poh_chapel_7	6	
 spot	chapel	poh_chapelwindow_hotspot_brimhaven	3	_brimhaven
+spot	chapel	poh_chapelwindow_hotspot_canifis	3	_canifis
+spot	chapel	poh_chapelwindow_hotspot_civitas	3	_civitas
+spot	chapel	poh_chapelwindow_hotspot_deadman	3	_deadman
+spot	chapel	poh_chapelwindow_hotspot_deathly	3	_deathly
+spot	chapel	poh_chapelwindow_hotspot_hosidius	3	_hosidius
 spot	chapel	poh_chapelwindow_hotspot_lumbridge	3	_lumbridge
 spot	chapel	poh_chapelwindow_hotspot_pollnivneach	3	_pollnivneach
 spot	chapel	poh_chapelwindow_hotspot_rellekka	3	_rellekka
 spot	chapel	poh_chapelwindow_hotspot_rimmington	3	_rimmington
+spot	chapel	poh_chapelwindow_hotspot_twisted	3	_twisted
+spot	chapel	poh_chapelwindow_hotspot_xmas2020	3	_xmas2020
 spot	chapel	poh_chapelwindow_hotspot_yanille	3	_yanille
 option	chapel	0	1	Saradomin symbol	48	120	plank_oak:2	0	poh_symbol_saradomin	=poh_icon_1	
 option	chapel	0	2	Zamorak symbol	48	120	plank_oak:2	0	poh_symbol_zamorak	=poh_icon_2	
@@ -240,9 +247,9 @@ option	chapel	2	4	Gold candlesticks	57	46	gold_bar:6,unlit_candle:6	0	poh_candle
 option	chapel	2	5	Incense burners	61	280	plank_oak:4,steel_bar:2	0	poh_incense_burner_oak	=poh_torch_5	
 option	chapel	2	6	Mahogany burners	65	600	plank_mahogany:4,steel_bar:2	0	poh_incense_burner_mahogany	=poh_torch_6	
 option	chapel	2	7	Marble burners	69	1040	marble_block:2,steel_bar:2	0	poh_incense_burner_marble	=poh_torch_7	
-option	chapel	3	1	Shuttered window	49	228	woodplank:8	8	poh_chapel_window_shutters	_brimhaven=poh_brimhaven_window_shutters;_lumbridge=poh_lumbridge_window_shutters;_pollnivneach=poh_pollnivneach_window_shutters;_rellekka=poh_rellekka_window_shutters;_rimmington=poh_rimmington_window_shutters;_yanille=poh_yanille_window_shutters	
-option	chapel	3	2	Decorative window	69	4	molten_glass:8	0	poh_chapel_window_decorative	_brimhaven=poh_brimhaven_window_saradomin;_lumbridge=poh_lumbridge_window_saradomin;_pollnivneach=poh_pollnivneach_window_saradomin;_rellekka=poh_rellekka_window_saradomin;_rimmington=poh_rimmington_window_saradomin;_yanille=poh_yanille_window_saradomin	
-option	chapel	3	3	Stained glass	89	5	molten_glass:16	0	poh_chapel_window_stainedglass	_brimhaven=poh_brimhaven_window_saradomin2;_lumbridge=poh_lumbridge_window_saradomin2;_pollnivneach=poh_pollnivneach_window_saradomin2;_rellekka=poh_rellekka_window_saradomin2;_rimmington=poh_rimmington_window_saradomin2;_yanille=poh_yanille_window_saradomin2	
+option	chapel	3	1	Shuttered window	49	228	woodplank:8	8	poh_chapel_window_shutters	_brimhaven=poh_brimhaven_window_shutters;_canifis=poh_canifis_window_shutters;_civitas=poh_civitas_window_shutters;_deadman=poh_deadman_window_shutters;_deathly=poh_deathly_window_shutters;_hosidius=poh_hosidius_window_shutters;_lumbridge=poh_lumbridge_window_shutters;_pollnivneach=poh_pollnivneach_window_shutters;_rellekka=poh_rellekka_window_shutters;_rimmington=poh_rimmington_window_shutters;_twisted=poh_twisted_window_shutters;_xmas2020=poh_xmas2020_window_shutters;_yanille=poh_yanille_window_shutters	
+option	chapel	3	2	Decorative window	69	4	molten_glass:8	0	poh_chapel_window_decorative	_brimhaven=poh_brimhaven_window_saradomin;_canifis=poh_canifis_window_saradomin;_civitas=poh_civitas_window_saradomin;_deadman=poh_deadman_window_saradomin;_deathly=poh_deathly_window_saradomin;_hosidius=poh_hosidius_window_saradomin;_lumbridge=poh_lumbridge_window_saradomin;_pollnivneach=poh_pollnivneach_window_saradomin;_rellekka=poh_rellekka_window_saradomin;_rimmington=poh_rimmington_window_saradomin;_twisted=poh_twisted_window_saradomin;_xmas2020=poh_xmas2020_window_saradomin;_yanille=poh_yanille_window_saradomin	
+option	chapel	3	3	Stained glass	89	5	molten_glass:16	0	poh_chapel_window_stainedglass	_brimhaven=poh_brimhaven_window_saradomin2;_canifis=poh_canifis_window_saradomin2;_civitas=poh_civitas_window_saradomin2;_deadman=poh_deadman_window_saradomin2;_deathly=poh_deathly_window_saradomin2;_hosidius=poh_hosidius_window_saradomin2;_lumbridge=poh_lumbridge_window_saradomin2;_pollnivneach=poh_pollnivneach_window_saradomin2;_rellekka=poh_rellekka_window_saradomin2;_rimmington=poh_rimmington_window_saradomin2;_twisted=poh_twisted_window_saradomin2;_xmas2020=poh_xmas2020_window_saradomin2;_yanille=poh_yanille_window_saradomin2	
 option	chapel	4	1	Brown rug	2	30	cloth:2	0	poh_rug_1	_corner=poh_rugcorner1;_side=poh_rugside1	
 option	chapel	4	2	Rug	13	60	cloth:4	0	poh_rug_2	_corner=poh_rugcorner2;_side=poh_rugside2	
 option	chapel	4	3	Opulent rug	65	360	cloth:4,gold_leaf:1	0	poh_rug_3	_corner=poh_rugcorner3;_side=poh_rugside3	
@@ -646,6 +653,7 @@ reserve	throne	5	3
 reserve	throne	6	3
 spot	throne	poh_throne_room_1	0	
 spot	throne	poh_throne_room_3_brimhaven	1	_brimhaven
+spot	throne	poh_throne_room_3_deathly	1	_deathly
 spot	throne	poh_throne_room_3_lumbridge	1	_lumbridge
 spot	throne	poh_throne_room_3_pollnivneach	1	_pollnivneach
 spot	throne	poh_throne_room_3_q	2	_q
@@ -663,7 +671,7 @@ option	throne	0	4	Gilded throne	81	2600	plank_mahogany:5,marble_block:2,gold_lea
 option	throne	0	5	Skeleton throne	88	7003.5	poh_magic_crystal:5,marble_block:4,bones:5,skull:2	0	poh_throne_5	=poh_throne_5	
 option	throne	0	6	Crystal throne	95	15000	poh_magic_crystal:15	0	poh_throne_6	=poh_throne_6	
 option	throne	0	7	Demonic throne	99	25000	poh_magic_crystal:25	0	poh_throne_7	=poh_throne_7	
-option	throne	1	1	Floor decoration	61	700	plank_mahogany:5	0	poh_throne_room_cage_1	_brimhaven=poh_floordecor_brimhaven;_lumbridge=poh_floordecor_lumbridge;_pollnivneach=poh_floordecor_pollnivneach;_rellekka=poh_floordecor_rellekka;_rimmington=poh_floordecor_rimmington;_yanille=poh_floordecor_yanille	
+option	throne	1	1	Floor decoration	61	700	plank_mahogany:5	0	poh_throne_room_cage_1	_brimhaven=poh_floordecor_brimhaven;_deathly=poh_floordecor_deathly;_lumbridge=poh_floordecor_lumbridge;_pollnivneach=poh_floordecor_pollnivneach;_rellekka=poh_floordecor_rellekka;_rimmington=poh_floordecor_rimmington;_yanille=poh_floordecor_yanille	
 option	throne	2	1	Oak decoration	16	120	plank_oak:2	0	poh_wall_crest_1	_q=poh_decor_oak_saradomin	
 option	throne	2	2	Teak decoration	36	180	plank_teak:2	0	poh_wall_crest_2	_q=poh_decor_teak_saradomin	
 option	throne	2	3	Gilded decoration	56	1020	plank_mahogany:3,gold_leaf:2	0	poh_wall_crest_3	_q=poh_decor_mahogany_saradomin	
