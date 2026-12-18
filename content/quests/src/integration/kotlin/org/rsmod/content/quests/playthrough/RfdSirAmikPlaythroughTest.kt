@@ -15,7 +15,6 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAG
 import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
 import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
-import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
 /**
@@ -141,9 +140,7 @@ class RfdSirAmikPlaythroughTest {
                 give("raw_chicken")
                 standAt(SHRINE_SIDE, teleport = true)
                 useOnLoc("raw_chicken", "fairy_chicken_shrine", near = SHRINE, radius = 2)
-                server("a full pack") { player ->
-                    for (slot in player.inv.indices) if (player.inv[slot] == null) player.inv[slot] = InvObj(POT, 1)
-                }
+                give("pot_empty", 28) // a full pack: the shrine took the chicken
                 locOp("chickenquest_evil_chicken_nest", "Search", near = RfdAmik.NEST_AT, radius = 1)
                 expectMessage("You don't have enough inventory space.")
                 expectNotCarrying("chickenquest_evil_chicken_egg")
@@ -154,8 +151,6 @@ class RfdSirAmikPlaythroughTest {
         )
 
     private companion object {
-        /** `pot_empty`. */
-        const val POT = 1931
         val STATUE = CoordGrid(1865, 5321, 0)
         val DINING = CoordGrid(1863, 5322, 0)
         val KITCHEN = CoordGrid(3209, 3214, 0)

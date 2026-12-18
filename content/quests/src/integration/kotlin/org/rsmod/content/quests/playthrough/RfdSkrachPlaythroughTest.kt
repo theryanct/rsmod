@@ -17,7 +17,7 @@ import org.rsmod.map.CoordGrid
  * skewered chompy cooked on a fire by it (Cooking), Fycie and Bugs's boat back, the balloon toad,
  * a Jubbly bird (killed where it lands), plucked, cooked on Rantz's spit and used on Skrach.
  *
- * Not driven: making the fire (placed), the iron spit and chompy (given, skewered), the swamp gas
+ * Not driven: making the fire (placed), smithing the spit and hunting the chompy (given), the swamp gas
  * and bloated toad (Big Chompy's, given).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
@@ -60,7 +60,11 @@ class RfdSkrachPlaythroughTest {
                 // Karamja: a fire by Rantz's arrow, the skewered chompy on it (0: the cook succeeds).
                 standAt(BEACH, teleport = true)
                 placeLoc("fire", at = FIRE)
-                give("spit_skewered_chompy")
+                give("spit_iron")
+                give("raw_chompy")
+                useOnHeld("spit_iron", "raw_chompy")
+                idle(3)
+                expectCarrying("spit_skewered_chompy")
                 pinRandom(0)
                 useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
                 idle(6) // one item cooks in 4 ticks
