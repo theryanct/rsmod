@@ -270,7 +270,10 @@ constructor(
     /* Sammy, the arena and the fights */
 
     private suspend fun ProtectedAccess.freeSammy() {
-        if (state != KEYS) return
+        if (state != KEYS) {
+            mes("Nothing interesting happens.") // wrong state: the default reply
+            return
+        }
         runQuestSection(null, dialogue, "Talking to Sammy Servil after getting the keys", speakers = speakers)
         setState(SAMMY_FREE)
         enterArena()

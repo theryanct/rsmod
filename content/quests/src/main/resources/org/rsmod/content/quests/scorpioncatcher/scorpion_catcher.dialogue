@@ -58,7 +58,9 @@
 2	action	above
 1	option	I seek knowledge and power!
 0	section	Attempting to pick up the scorpion
+1	box	The scorpion stings you!
 0	section	Using the scorpion cage on the scorpion
+1	box	You catch a scorpion!
 0	section	Second and third scorpions
 0	section	More help from a seer
 1	line	Seer	Many greetings.

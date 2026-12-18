@@ -769,6 +769,7 @@
 1	line	Player	Don't worry your highness! We'll find it!
 1	action	end
 0	section	Searching a root with no Daconia rocks
+1	box	You search the root but don't find anything.
 0	section	Searching a root with the Daconia rock
 1	box	You've found a Daconia rock!
 1	action	end

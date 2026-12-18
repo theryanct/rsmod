@@ -47,7 +47,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Monster Examine on a troll is hooked in MonsterExamineScript (magic utility).
  *
- * Blocked (logged at startup): the Shayzien Crypts (Dragon Slayer II) aren't built.
+ * "Kill a Zombie in the Shayzien Crypts": one of the crypt's zombies (Dragon Slayer II's `Ds2Crypt`;
+ * spawns in the quests npcs.toml), killed on levels 1-3 inside the crypt's square.
  */
 class KourendHardScript
 @Inject
@@ -63,7 +64,6 @@ constructor(
         onLocOpLabel(locTypes, KourendHardLocs.seed_table, "Search") { seedTable() }
         with(QuestTalk) { default(npcTypes, KourendHardNpcs.khaled) { khaled(it) } }
         onEvent<NpcKilledEvent> { killed(npc, hero) }
-        logger.info { "diary task KourendCryptZombie blocked: the Shayzien Crypts (Dragon Slayer II) aren't built" }
         logger.info { "diary perk Kourend Hard (Mount Karuulm teleports, slayer helm, herb yield, 40 dynamite, ash sanctifier) blocked: not built" }
     }
 
@@ -108,6 +108,9 @@ constructor(
 
     private fun killed(npc: Npc, hero: Player) {
         val c = npc.coords
+        if (c.level in 1..3 && npc.type.internalName in CRYPT_ZOMBIES && c.x in CRYPT_X && c.z in CRYPT_Z) {
+            diaries.complete(hero, DiaryTask.KourendCryptZombie)
+        }
         if (c.level != 0) return
         if (npc.type.name == SHAMAN && c.x in 1289..1333 && c.z in 10067..10100) {
             diaries.complete(hero, DiaryTask.KourendLizardmanShaman)
@@ -136,6 +139,10 @@ constructor(
         const val WYRM = "Wyrm"
         const val HYDRA = "Hydra"
         const val SKOTIZO = "cata_boss"
+        val CRYPT_ZOMBIES = setOf("ds2_zombie_melee", "ds2_zombie_ranged", "ds2_zombie_magic")
+        /** The crypt's map square (23_155), under the Graveyard of Heroes. */
+        val CRYPT_X = 1472..1535
+        val CRYPT_Z = 9920..9983
 
         /** Transcript:Elise, "Hard tasks completed". */
         internal val KOUREND_HARD_CLAIM by lazy {

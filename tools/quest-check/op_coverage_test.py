@@ -7,6 +7,8 @@
   keys): ESC-49 Draynor sewer trapdoor "Open" did nothing; ESC-131 Hairdresser op4 did nothing.
 - fail-closed: a historic key masked by the baseline or the allow list, or its square not built;
   a missing dump (exit 2); an empty dump (exit 2).
+- interceptors: a loc_transports_gated.tsv row (quest / var / item gated transports) claims its op
+  as "transport", like the ungated loc_transports(_hand).tsv rows; not 7 tiles off, not another label.
 
 usage: python3 -I tools/quest-check/op_coverage_test.py
 """
@@ -46,6 +48,27 @@ def run(rows, squares, allow="", baseline="", missing=False):
         with contextlib.redirect_stdout(out):
             code = op_coverage.main(["--runtime", d, "--allow", allow_p, "--baseline", base_p, "--quiet"])
         return code, out.getvalue()
+
+
+GATED_TSV = "resources/org/rsmod/content/generic/locs/transports/loc_transports_gated.tsv"
+
+
+def gated_cover(x, z, label="Board"):
+    """Interceptors over a repo whose only transport file is loc_transports_gated.tsv (one row: loc
+    99002 "Board" at 2510,3494,0): what claims the op at (x, z, 0)? -> (claim, "")."""
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, op_coverage.GL, GATED_TSV)
+        os.makedirs(os.path.dirname(p))
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write("# loc_id\toption\tox\toz\tolevel\tdx\tdz\tdlevel\tskills\tduration\ttarget\tgates\tfare\n"
+                    "99002\tBoard\t2510\t3494\t0\t2512\t3481\t0\t\t1\tLog raft\tquest:Waterfall Quest\t\n")
+        root, op_coverage.ROOT = op_coverage.ROOT, d
+        try:
+            icpt = op_coverage.Interceptors({}, {"loc": {}}, {}, [])
+        finally:
+            op_coverage.ROOT = root
+        t = {"name": "Log raft", "ops": [None, label, None, None, None], "multi": False, "content": None}
+        return icpt.covers(99002, t, label, x, z, 0, 10), ""
 
 
 def check(name, got, want):
@@ -104,6 +127,9 @@ def main():
         check("must-fail: missing dump (exit 2)", run([], built, missing=True), 2),
         check("must-fail: empty dump (exit 2)", run([], built), 2),
         check("must-fail: no built A square (exit 2)", run([keep], [(s, "B") for s, _ in built], baseline=keep_base), 2),
+        check("must-pass: a loc_transports_gated.tsv row covers its op", gated_cover(2511, 3494), "transport"),
+        check("uncovered: a gated row 7 tiles away claims nothing", gated_cover(2517, 3494), None),
+        check("uncovered: a gated row claims only its own label", gated_cover(2511, 3494, "Inspect"), None),
     ]
     print(f"OP-COVERAGE-FIXTURES cases={len(results)} passed={sum(results)}")
     return 0 if all(results) else 1

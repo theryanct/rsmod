@@ -66,11 +66,13 @@
 1	line	Larry	Use the planks on the patch of snow on that ridge. Once you have that constructed, use the spade on the snow to cover the hide.
 1	action	end
 0	section	Building the hideout
+1	box	You create the bird hide structure.
 0	section	With hideout partially built
 1	line	Player	Okay, I've made the structure. Now what?
 1	line	Larry	Not bad... Now you need to cover the bird hide in snow with a spade.
 1	action	end
 0	section	Covering the structure in snow
+1	box	You finish the bird hide.
 0	section	With a fully built hideout
 1	line	Player	Can we start observing the penguins?
 1	line	Larry	Yes. Let's get in and start observing. You should note down anything interesting the penguins do. I'll include it in my, uh, research.
@@ -540,6 +542,8 @@
 1	line	KGP Agent	Once inside, go into the room to the left. You'll be debriefed there. No dawdling!
 1	action	end
 0	section	Upon entering
+1	box	You enter the secret lair.
+1	box	You have unlocked a new music track:
 0	section	Inside the outpost
 0	section	Debriefing
 1	line	KGP Agent	Welcome back agent...
@@ -710,10 +714,12 @@
 1	line	Player	The hide was destroyed. It's too damaged to rebuild, so we can't use it to observe penguins any more.
 1	action	end
 0	section	Trying to manually unequip the penguin suit
+1	box	You appear to be stuck and need Larry's help to get out of the suit.
 0	section	Attempting to speak to "sheep" as a human
 1	line	Player	I can't speak to the penguins when I'm not in my disguise.
 1	action	end
 0	section	Trying to use the shortcut near Fred as a penguin
+1	box	You can't use a stile when in the penguin suit.
 0	section	When caught as a human at the iceberg
 1	action	(a KGP Agent appears)
 1	line	KGP Agent	There's been a breach! Red alert!
@@ -736,4 +742,6 @@
 1	line	Dairy cow	Well why didn't you say so? I've got a ton of these things. Go ahead and take the bell.
 1	action	end
 0	section	Making the bongos
+1	box	You use the leather and plank to create penguin bongos.
 0	section	Trying to leave the Ice lord cage before defeating them
+1	box	The Ice Lords prevent your escape.

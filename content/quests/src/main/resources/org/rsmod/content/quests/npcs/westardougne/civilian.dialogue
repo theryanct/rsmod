@@ -1,0 +1,73 @@
+# Generated from the OSRS Wiki page "Transcript:Civilian" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+0	section	Civilian 1 (blonde short hair)
+1	line	Player	Hello there.
+1	line	Civilian	Oh hello, I'm sorry, I'm a bit worn out.
+1	line	Player	Busy day?
+1	line	Civilian	Oh, It's those mice! They're everywhere! What I really need is a cat. But they're hard to come by nowadays.
+1	cond	If the player does not have a cat with them:
+2	line	Player	No, you're right, you don't see many around.
+2	action	end
+1	cond	If the player has a cat with them:
+2	option	I have a cat that I could sell.
+3	line	Player	I have a cat that I could sell.
+3	line	Civilian	You don't say, is that it ?
+3	line	Player	Say hello to a real mouse killer!
+3	line	Civilian	Hmmm, not bad, not bad at all. Looks like it's a lively one.
+3	line	Player	Erm...kind of...
+3	line	Civilian	I don't have much in the way of money. I do have these!
+3	box	The peasant shows you a sack of Death Runes.
+3	line	Civilian	The dwarves bring them from the mine for us. Tell you what, I'll give you [100/200] Death Runes for the cat.
+3	option	Nope, I'm not parting for that.
+4	line	Player	Nope, I'm not parting for that.
+4	line	Civilian	Well, I'm not giving you anymore!
+4	action	end
+3	option	Ok then, you've got a deal.
+4	line	Player	Ok then, you've got a deal.
+4	line	Civilian	Great! Hand over the cat and I'll give you the runes.
+4	action	end
+2	option	Nope, they're not easy to get hold of.
+3	line	Player	Nope, they're not easy to get hold of.
+3	action	end
+1	cond	If the player has Witch's cat with them:
+2	line	Player	I have a cat...look!
+2	line	Civilian	Hmmm...doesn't look like it's seen daylight in years. That's not going to catch any mice!
+2	action	end
+0	section	Civilian 2 (brown long hair)
+1	line	Player	Hi there.
+1	line	Civilian	Good day to you traveller.
+1	line	Player	What are you up to?
+1	line	Civilian	Chasing mice as usual! It's all I seem to do nowadays.
+1	line	Player	You must waste a lot of time?
+1	line	Civilian	Yes, but what can you do? It's not like there's many cats around here!
+1	cond	If the player does not have a cat with them:
+2	line	Player	No, you're right, you don't see many around.
+2	action	end
+1	cond	If the player has cat with them:
+2	option	I have a cat that I could sell.
+3	action	above
+2	option	Nope, they're not easy to get hold of.
+3	action	above
+1	cond	If the player has Witch's cat with them:
+2	action	above
+0	section	Civilian 3 (bald)
+1	line	Player	Hello there.
+1	line	Civilian	I'm a bit busy to talk right now, sorry.
+1	line	Player	Why? What are you doing?
+1	line	Civilian	Trying to kill these mice! What I really need is a cat!
+1	cond	If the player does not have a cat with them:
+2	line	Player	No, you're right, you don't see many around.
+2	action	end
+1	cond	If the player has cat with them:
+2	option	I have a cat that I could sell.
+3	action	above
+2	option	Nope, they're not easy to get hold of.
+3	action	above
+1	cond	If the player has Witch's cat with them:
+2	action	above
+0	section	Using a cat on the civilian
+1	box	You hand over the cat. You are given [100/200] Death Runes.
+1	action	
+1	line	Civilian	Great, thanks for that!
+1	line	Player	That's ok, take care.
+1	action	end

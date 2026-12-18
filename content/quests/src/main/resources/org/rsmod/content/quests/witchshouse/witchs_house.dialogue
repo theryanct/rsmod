@@ -30,8 +30,11 @@
 0	section	Searching the plant pot for the key
 1	box	You find a key hidden under the flower pot.
 0	section	Searching the plant pot with a key already
+1	box	You don't find anything interesting.
 0	section	Attempting to play the piano
+1	box	You decide not to attract the attention of the witch by playing on the piano.
 0	section	Attempting to search the music stand
+1	box	You can't see anything of interest on the stand.
 0	section	Attempting to open the garden door without unlocking it
 1	box	This door is locked.
 1	line	Player	Strange... I can't see any kind of lock or handle to open this door...
@@ -41,6 +44,7 @@
 0	section	Searching the cupboard for the magnet
 1	box	You find a magnet in the cupboard.
 0	section	Searching the cupboard again with a magnet already
+1	box	You don't find anything interesting.
 0	section	After dropping cheese in front of the mouse hole
 1	box	A mouse runs out of the hole.
 0	section	Using a magnet on the mouse
@@ -50,12 +54,14 @@
 1	box	This doesn't seem to be the right magnet to open this door...
 1	action	end
 0	section	Using a magnet on a mouse while the door is unlocked
+1	box	You have already unlocked this door.
 0	section	Getting past the witch
 0	section	If the player gets caught in her garden
 1	line	Nora T. Hagg	Stop! Thief!
 1	line	Nora T. Hagg	Klarata... Sepptento... Valkan!
 1	action	end
 0	section	Attempting to open the shed door without the key or before using the key on it
+1	box	The shed door is locked.
 0	section	Searching the fountain in the garden
 1	box	You search for the secret compartment mentioned in the diary. Inside it you find a small key. You take the key.
 1	action	end
@@ -67,11 +73,20 @@
 1	action	end
 0	section	The ball
 0	section	Attempting to grab the ball before defeating the experiment
+1	box	The shapeshifter glares at you. You feel slightly weakened.
 0	section	Attempting to grab the ball after the experiment despawns
+1	box	A shapeshifter appears, and knocks you back from the ball!
 0	section	Killing the first form
+1	box	the shapeshifters' body begins to deform!
+1	box	The shapeshifter turns into a spider!
 0	section	Killing the second form
+1	box	The shapeshifters' body begins to twist!
+1	box	The shapeshifter turns into a bear!
 0	section	Killing the third form
+1	box	The shapeshifters' body pulses!
+1	box	The shapeshifter turns into a wolf!
 0	section	Killing the fourth form
+1	box	You finally kill the shapeshifter once and for all.
 0	section	Finishing up
 1	line	Player	Hi, I have got your ball back. It was MUCH harder than I thought it would be.
 1	box	You give the ball back.

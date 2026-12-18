@@ -138,6 +138,8 @@ class KaramjaDiaryMediumTest {
         useOnHeld("tbw_skewer_stick", "village_spider_carcass")
         idle(3)
         expectCarrying("tbw_spider_on_stick_raw")
+        // Wiki: only players who have completed Cook's Assistant may use the Cook's range.
+        setVarp("cookquest", 2)
         standAt(LUMBRIDGE_KITCHEN, teleport = true)
         useOnLoc("tbw_spider_on_stick_raw", "cooksquestrange", near = LUMBRIDGE_KITCHEN, radius = 10)
         idle(10)
