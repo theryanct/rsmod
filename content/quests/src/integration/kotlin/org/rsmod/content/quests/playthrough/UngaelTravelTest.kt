@@ -21,10 +21,16 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.skills.agility.GenericObstacles
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.loc.LocLayerConstants
 
 /**
  * Getting to Vorkath and back (OSRS Wiki "Torfinn", "Transcript:Torfinn", "Ice chunks (Vorkath)",
@@ -196,9 +202,10 @@ class UngaelTravelTest {
             val frem = cacheTypes.varbits.types.values.first { it.internalName == "ds2_frem" }
             val torfinn = cacheTypes.npcs.values.first { it.internalName == "torfinn_rellekka" }
             val boat = findLocTypes { it.internalName == "fremennik_boat_ungael" }.first()
-            allocZoneCollision(BOAT_RELLEKKA)
-            allocZoneCollision(BOAT_RELLEKKA.translateX(6))
-            val placed = placeMapLoc(BOAT_RELLEKKA, boat)
+            // Not placed: test worlds share the booted map's collision, so a placed boat would block
+            // the dock for the landing test below.
+            val entity = LocEntity(boat.id, LocShape.CentrepieceStraight.id, LocAngle.South.id)
+            val placed = BoundLocInfo(LocInfo(LocLayerConstants.of(entity.shape), BOAT_RELLEKKA, entity), boat)
             for ((value, offered) in listOf(0 to false, 10 to false, 20 to true, 30 to true, 40 to true)) {
                 VarPlayerIntMapSetter.set(player, frem, value)
                 val npcOps = (deps.npcs.multiNpc(torfinn, player.vars) ?: torfinn).op.toList()
