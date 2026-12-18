@@ -19,8 +19,6 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.commitOnClose
-import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -32,6 +30,7 @@ import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
@@ -156,8 +155,7 @@ constructor(
     private suspend fun ProtectedAccess.free() {
         if (state != BAKED || !has(GuideObjs.cake)) return
         invDel(inv, GuideObjs.cake, 1)
-        setState(GUIDE_FREED)
-        commitOnClose({ completeQuest(RFD_GUIDE) }) {
+        freeMember(RFD_GUIDE) {
             section(null, "Freeing the Lumbridge Guide", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
         }
     }

@@ -27,8 +27,9 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * Recipe for Disaster: each freed council member pays exactly the OSRS Wiki's rewards, also when
- * the player closes Aris's last line or logs out on it (the item is gone and the end state saved by then, so a
- * skipped reward could never be claimed again). Also Pirate Pete's 31 Cooking (Wiki: boostable).
+ * the player closes Aris's last line, or the game is saved during it and the server then dies (the item is gone
+ * and the end state saved by then, so a skipped reward could never be claimed again; a real logout closes the
+ * chat before it saves). Also Pirate Pete's 31 Cooking (Wiki: boostable).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -41,7 +42,7 @@ class RfdRewardsTest {
     fun GameTestState.`the mountain dwarf pays when the last line is closed`() = free(DWARF, End.Close)
 
     @Test
-    fun GameTestState.`the mountain dwarf pays when the player logs out on the last line`() = free(DWARF, End.Logout)
+    fun GameTestState.`the mountain dwarf has paid in a save taken during the last line`() = free(DWARF, End.Saved)
 
     @Test
     fun GameTestState.`the goblin generals pay 1,000 Cooking, Farming and Crafting`() = free(GOBLINS, End.Read)
@@ -50,7 +51,7 @@ class RfdRewardsTest {
     fun GameTestState.`the goblin generals pay when the last line is closed`() = free(GOBLINS, End.Close)
 
     @Test
-    fun GameTestState.`the goblin generals pay when the player logs out on the last line`() = free(GOBLINS, End.Logout)
+    fun GameTestState.`the goblin generals have paid in a save taken during the last line`() = free(GOBLINS, End.Saved)
 
     @Test
     fun GameTestState.`pirate pete pays 1,000 Cooking, Crafting, Fishing and Smithing`() = free(PIRATE, End.Read)
@@ -59,7 +60,7 @@ class RfdRewardsTest {
     fun GameTestState.`pirate pete pays when the last line is closed`() = free(PIRATE, End.Close)
 
     @Test
-    fun GameTestState.`pirate pete pays when the player logs out on the last line`() = free(PIRATE, End.Logout)
+    fun GameTestState.`pirate pete has paid in a save taken during the last line`() = free(PIRATE, End.Saved)
 
     @Test
     fun GameTestState.`the lumbridge guide pays 2,500 Cooking and Magic`() = free(GUIDE, End.Read)
@@ -68,7 +69,7 @@ class RfdRewardsTest {
     fun GameTestState.`the lumbridge guide pays when the last line is closed`() = free(GUIDE, End.Close)
 
     @Test
-    fun GameTestState.`the lumbridge guide pays when the player logs out on the last line`() = free(GUIDE, End.Logout)
+    fun GameTestState.`the lumbridge guide has paid in a save taken during the last line`() = free(GUIDE, End.Saved)
 
     @Test
     fun GameTestState.`pirate pete needs 31 cooking and a boost counts`() =
@@ -102,7 +103,8 @@ class RfdRewardsTest {
     private enum class End {
         Read,
         Close,
-        Logout,
+        /** Saved as it is and loaded again, the chat never closed (an autosave, then a crash). */
+        Saved,
     }
 
     private fun GameTestState.free(member: Member, end: End) =
@@ -129,7 +131,7 @@ class RfdRewardsTest {
                     radius = 1,
                     expectDialogue = true,
                     closeAt = if (end == End.Close) CloseAt.AfterPages(0) else null,
-                    relogWhen = if (end == End.Logout) ({ it.questState(member.quest) >= member.quest.complete }) else null,
+                    relogWhen = if (end == End.Saved) ({ it.questState(member.quest) >= member.quest.complete }) else null,
                 )
                 expectComplete()
                 expectNotCarrying(member.food)
