@@ -16,7 +16,7 @@ import org.rsmod.map.CoordGrid
  * Mage of Zamorak (Varrock, `rcu_zammy_mage1_edge` base) and the Tea Seller, the Dark Mage and the
  * six runic energies in the Abyss, Sedridor, Traiborn and his apprentices, the basement portal.
  * The Guardians of the Rift tutorial is played as dialogue by the quest (ui owns the minigame), so
- * entering the portal completes it.
+ * entering the portal and reading the sequence to its end completes it.
  *
  * Npcs are the world spawns (multinpc parents: `tote_persten_*_parent`, `tote_*_wizard_tower_parent`,
  * `head_wizard`). Requirements: 10 Runecraft and Enter the Abyss.
@@ -145,6 +145,33 @@ class TempleOfTheEyePlaythroughTest {
                 )
                 expectState(TempleOfTheEye.SEDRIDOR)
                 expectNotCarrying("tote_incantation")
+            }
+        )
+
+    /**
+     * Interruption in the portal sequence (rsmod-backlog#1191, Ryan 2026-12-14): a chat closed
+     * part-way neither completes the quest nor gives its rewards; the portal plays it again (the
+     * replay to completion is the closed-chat sweep's run of the playthrough above).
+     */
+    @Test
+    fun GameTestState.`temple of the eye close in the portal sequence does not complete it`() =
+        runPlaythrough(
+            playthrough(TEMPLE_OF_THE_EYE, TempleOfTheEye::class) {
+                strictTeleportArea(3008..3071, 4800..4863, "Temple of the Eye / the Abyss: quest teleports in and out")
+                requirements()
+                toIncantation()
+                toPortal()
+                // The sweep's way back after its own close, as in the full playthrough.
+                redoFirst { standAt(BASEMENT, teleport = true) }
+                locOp(
+                    "tote_portal_to_gotr_child",
+                    "Enter",
+                    near = BASEMENT,
+                    radius = 12,
+                    closeAt = CloseAt.AfterPages(20),
+                )
+                expectState(TempleOfTheEye.PORTAL)
+                expectNotCarrying("rcu_pouch_medium")
             }
         )
 
