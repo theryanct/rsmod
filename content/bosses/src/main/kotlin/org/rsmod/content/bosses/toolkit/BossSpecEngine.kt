@@ -429,9 +429,10 @@ constructor(
 
     /** Drops a stale special: nothing more lands, and he is let go if it still holds him. */
     private fun StandardNpcAccess.abandon(p: PendingSpecial, now: Int) {
+        if (running[npc] !== p) return // a newer special holds him
         if (p.relocates) npc.showAllOps()
         if (npc.mode == NpcMode.None) return finish(p, now)
-        if (running[npc] === p) running.remove(npc)
+        running.remove(npc)
     }
 
     /** Ends a special: the boss re-engages his target after a wait, or takes his default mode. */

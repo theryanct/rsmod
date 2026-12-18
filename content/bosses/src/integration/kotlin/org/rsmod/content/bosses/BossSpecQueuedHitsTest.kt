@@ -26,6 +26,7 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
@@ -134,6 +135,42 @@ class BossSpecQueuedHitsTest {
             check(digging > 1) { "the dig lasted $digging tick(s): too short to tell" }
             advance(ticks = 1)
             assertTrue(boss.isValidTarget()) { "still no valid target after surfacing at ${boss.coords}" }
+        }
+
+    /** Entering her empty lair resets her; mid-dig, she must not surface elsewhere afterwards. */
+    @Test
+    fun GameTestState.`an arena reset ends a burrow`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            val spec = BossSpecLoader.loadAll().first { it.key == "giant_mole" }
+            val burrow = spec.specials.first { it.name == "burrow" }
+            val down = deps.seqTypes.values.first { it.internalName == burrow.params["out_anim"] }
+            for (s in burrow.params["spots"] as List<*>) {
+                val c = (s as List<*>).map { (it as Number).toInt() }
+                allocZoneCollision(CoordGrid(c[0], c[1], c.getOrElse(2) { 0 }))
+            }
+            for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(MOLE_SPAWN.translate(dx, dz))
+            player.placeAt(MOLE_SPAWN.translate(3, 0))
+            player.setBossAutoPrayer(false)
+            advance(ticks = 2)
+            // Off her spawn tile, so the reset's move back is visible.
+            val boss = spawnNpc(MOLE_SPAWN.translate(4, 0), npcTypes.values.first { it.internalName == "mole_giant" })
+            boss.infoProtocol = ObservedNpcInfo
+            boss.hitpoints = boss.baseHitpointsLvl * 40 / 100
+            forced("burrow") {
+                boss.queueHit(player, 1, HitType.Melee, 0)
+                awaitFired(boss, "giant_mole:burrow")
+                advance(ticks = 1)
+            }
+            check(!boss.isValidTarget()) { "she is not digging" }
+            val anims = BossSpecEngine.relocationAnims.size
+            BossArenas.enter(player, "giant_mole")
+            assertTrue(boss.coords == MOLE_SPAWN) { "not back on her spawn: ${boss.coords}" }
+            assertTrue(boss.hitpoints == boss.baseHitpointsLvl) { "not healed: hp=${boss.hitpoints}" }
+            assertTrue(boss.isValidTarget()) { "still no valid target after the reset" }
+            advance(ticks = down.tickDuration + 2)
+            assertTrue(BossSpecEngine.relocationAnims.size == anims) {
+                "the old burrow still surfaced her: ${BossSpecEngine.relocationAnims.drop(anims)}"
+            }
         }
 
     @Test
@@ -288,6 +325,8 @@ class BossSpecQueuedHitsTest {
 
     private companion object {
         val SPOT = CoordGrid(6400, 6400)
+        /** From specs/giant_mole.toml. */
+        val MOLE_SPAWN = CoordGrid(1759, 5189)
         const val PLAYER_HP = 99
         const val FIGHT_TICKS = 60
         const val HIT = 5
