@@ -44,8 +44,8 @@ class VoidwakerSpecialAttack : SpecialAttackMap {
             val maxHit =
                 manager.calculateMeleeMaxHit(this, target, attack.type, attack.style, multiplier = 1.0)
             val damage = rollDisrupt(maxHit, random.of(0, maxHit))
-            manager.queueMagicHit(this, target, damage, clientDelay = 0, hitDelay = 1)
-            if (damage > 0) statAdvance(stats.magic, damage * XP_PER_DAMAGE)
+            val hit = manager.queueMagicHit(this, target, damage, clientDelay = 0, hitDelay = 1)
+            if (hit.damage > 0) statAdvance(stats.magic, hit.damage * XP_PER_DAMAGE)
             manager.continueCombat(this, target)
         }
     }

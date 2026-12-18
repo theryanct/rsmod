@@ -379,8 +379,9 @@ constructor(
         val maxHit = if (cannon.granite) GRANITE_MAX else STEEL_MAX
         val damage = if (hit) random.of(0, maxHit) else 0
         val delay = max(1, 1 + target.coords.chebyshevDistance(cannon.centre) / 3)
-        target.queueHit(owner, delay, HitType.Ranged, damage, hitModifier)
-        val capped = min(damage, target.hitpoints)
+        // Xp follows the queued hit, after the npc's hit modifiers (an immune npc's hit is 0).
+        val queued = target.queueHit(owner, delay, HitType.Ranged, damage, hitModifier)
+        val capped = min(queued.damage, target.hitpoints)
         if (capped > 0) {
             owner.statAdvance(
                 stats.ranged,
