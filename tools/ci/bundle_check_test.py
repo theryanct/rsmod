@@ -45,7 +45,7 @@ BOOT = ["BOOT OK after 40s", "op_coverage: 0 gaps in area all (types 0, rows 0)"
 RUN = (INFO, JOBS, BOOT)
 
 
-def ok_rail(item, text):
+def ok_rail(item, text, base, head):
     return [], {}
 
 
@@ -259,10 +259,10 @@ def case_record_on_old_sha(repo):  # (vi): the item was amended after its review
 
 # --- (ii) / (iii) ------------------------------------------------------------------------------
 def case_rail_red(repo):
-    return dict(one(repo), rail=lambda i, t: (["ratchet-guard: baseline grew without a reason"], {}))
+    return dict(one(repo), rail=lambda i, t, b, h: (["ratchet-guard: baseline grew without a reason"], {}))
 
 
-def scenario_rail(item, text):
+def scenario_rail(item, text, base, head):
     return [], {"content/x": [SCENARIO]}
 
 
@@ -343,15 +343,96 @@ def case_main_merge_with_edit(repo):  # (b) must not hide an edit made inside th
     return out
 
 
-def strict_rail_case(repo):  # (ii): the rail must get (second parent, its own SHIP text)
+def strict_rail_case(repo):  # (ii): the rail must get (second parent, its own SHIP text, p1, merge)
     item = feature(repo, "feat/a")
     text = hdr(item, body="ratchet-guard: grew for a reason\n")
+    merge = g(repo, "rev-parse", "HEAD")
+    p1 = g(repo, "rev-parse", "HEAD^1")
 
-    def rail(sha, ship_text):
-        if sha != item or ship_text != text:
-            return [f"rail called with {sha[:9]} / wrong text"], {}
+    def rail(sha, ship_text, base, head):
+        if sha != item or ship_text != text or base != p1 or head != merge:
+            return [f"rail called with {sha[:9]} {base[:9]}..{head[:9]} / wrong text"], {}
         return [], {}
     return {"recs": {item: ship(text)}, "rail": rail}
+
+
+# (ii) on real git ranges: a stand-in for ratchet-guard that reads the range bundle_check passes.
+BASELINE = "baseline.txt"
+
+
+def growth_rail(repo):
+    """ratchet-guard in miniature: lines the range adds to BASELINE need `ratchet-guard:` in the SHIP."""
+    def rail(item, text, base, head):
+        stat = g(repo, "diff", "--numstat", base, head, "--", BASELINE)
+        added = int(stat.split()[0]) if stat else 0
+        if added and "ratchet-guard:" not in text:
+            return [f"ratchet-guard: {BASELINE} +{added} without a reason"], {}
+        return [], {}
+    return rail
+
+
+def grow_baseline(repo, lines, top=False):
+    path = os.path.join(repo, BASELINE)
+    with open(path) as f:
+        old = f.read()
+    new = "".join(f"{x}\n" for x in lines)
+    commit(repo, BASELINE, new + old if top else old + new)
+
+
+def stacked(repo, b_grows):
+    """feat/a grows the baseline (with its reason) and merges; feat/b then branches off the batch
+    line, so main..feat/b holds feat/a's growth too, and merges after it. The baseline starts on
+    main (merged into the bundle first, a skipped main merge)."""
+    g(repo, "checkout", "-q", "main")
+    commit(repo, BASELINE, "base\n")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "-m", "Merge main", "main")
+    g(repo, "checkout", "-q", "-b", "feat/a", "main")
+    grow_baseline(repo, ["a1", "a2", "a3"])
+    a = g(repo, "rev-parse", "HEAD")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/a", "feat/a")
+    g(repo, "checkout", "-q", "-b", "feat/b", "integ/b1")
+    if b_grows:
+        grow_baseline(repo, ["b1"])
+    else:
+        commit(repo, "fb")
+    b = g(repo, "rev-parse", "HEAD")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/b", "feat/b")
+    reason = lambda sha: ship(hdr(sha, body="ratchet-guard: a's three rows, sourced\n"))
+    return {"recs": {a: reason, b: GOOD}, "rail": growth_rail(repo)}
+
+
+def case_stacked_clean(repo):  # feat/b adds no rows: feat/a's growth is not charged to it
+    return stacked(repo, b_grows=False)
+
+
+def case_stacked_grows(repo):  # must-fail: feat/b's own new row still needs its reason
+    return stacked(repo, b_grows=True)
+
+
+def off_stage(repo, c_grows):
+    """feat/a grows the baseline and merges; feat/c branches off main (not the batch line)."""
+    out = stacked(repo, b_grows=False)
+    g(repo, "checkout", "-q", "-b", "feat/c", "main")
+    if c_grows:
+        grow_baseline(repo, ["c1"], top=True)  # at the top: merges cleanly beside feat/a's rows
+    else:
+        commit(repo, "fc")
+    c = g(repo, "rev-parse", "HEAD")
+    g(repo, "checkout", "-q", "integ/b1")
+    g(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/c", "feat/c")
+    out["recs"][c] = GOOD
+    return out
+
+
+def case_off_stage_clean(repo):
+    return off_stage(repo, c_grows=False)
+
+
+def case_off_stage_grows(repo):  # must-fail: an off-main item's own growth without a reason
+    return off_stage(repo, c_grows=True)
 
 
 def case_edit_in_merge(repo):
@@ -420,6 +501,10 @@ CASES = [  # (name, builder, expected ok)
     ("fail (v): conflicted merge's delta onto an unreviewed first parent", case_conflict_delta_first_parent, False),
     ("pass (v): conflicted merge's delta onto a first parent with its own SHIP", case_conflict_delta_reviewed_first_parent, True),
     ("fail (b)+(v): an edit inside a main merge", case_main_merge_with_edit, False),
+    ("pass (ii): item stacked on the batch line is not charged earlier items' rows", case_stacked_clean, True),
+    ("fail (ii): item stacked on the batch line, its own row without a reason", case_stacked_grows, False),
+    ("pass (ii): item off main after a growing item", case_off_stage_clean, True),
+    ("fail (ii): item off main, its own row without a reason", case_off_stage_grows, False),
 ]
 
 

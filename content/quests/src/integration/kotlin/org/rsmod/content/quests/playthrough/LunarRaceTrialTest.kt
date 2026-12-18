@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
@@ -96,7 +97,51 @@ class LunarRaceTrialTest {
             }
         )
 
+    /**
+     * A failed hurdle (Wiki: "Failing to jump over them deals 8 damage.") hurts at the shock, not
+     * after the jump's 2-tick delay: a queued hit waited out that delay (the op runs on the first of
+     * the 2 ticks locOp(settle = false) ticks; the queued hit landed on the third at the earliest).
+     */
+    @Test
+    fun GameTestState.`a failed hurdle deals 8 damage at the shock`() =
+        runPlaythrough(
+            playthrough(LD, LunarDiplomacy::class, LunarDreamTestScript::class) {
+                expectLoginRelocation(
+                    1720..1845,
+                    5050..5120,
+                    WAKE,
+                    "Wiki: logging out wakes you",
+                    level = 2,
+                )
+                forceState(LunarHooks.TRIALS)
+                setLevel("agility", 1)
+                setLevel("hitpoints", HP)
+                standAt(ISLAND, teleport = true)
+                talk("lunar_moon_dream_power_game_man", options = listOf("Ok."), at = EXPERT)
+                idle(COUNTDOWN_TICKS)
+                expectVarbit("lunar_skill_intro", 1)
+                // The success roll is the hurdle's first roll: 0.99 fails the ~50% level-1 chance.
+                pinRandom(99)
+                locOp(
+                    "lunar_dream_hurdles",
+                    "Jump-over",
+                    near = HURDLES[0].first,
+                    radius = 1,
+                    from = HURDLES[0].second,
+                    settle = false,
+                )
+                server("the hurdle's 8 damage landed with the shock") { player ->
+                    check(player.hitpoints == HP - FAIL_DAMAGE) {
+                        "hp ${player.hitpoints}, expected ${HP - FAIL_DAMAGE}; delayed=${player.isDelayed}"
+                    }
+                }
+            }
+        )
+
     private companion object {
+        const val HP = 99
+        /** LunarRaceTrial FAIL_DAMAGE (Wiki: "Failing to jump over them deals 8 damage."). */
+        const val FAIL_DAMAGE = 8
         val LD = LunarDreamTestScript.LD
         val WAKE = CoordGrid(2074, 3911, 0)
         val ISLAND = CoordGrid(1786, 5080, 2)

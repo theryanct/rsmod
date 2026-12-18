@@ -121,7 +121,10 @@ class MisthalinMysteryPlaythroughTest {
         expectState(MisthalinMystery.SHOWDOWN)
         // Three pushes of the mirror (simplified fight), then the killer's knife.
         npcOp("mistmyst_mirror", "Push", at = MIRROR, expectDialogue = false)
-        npcOp("mistmyst_mirror", "Push", expectDialogue = false)
+        // The push count is saved (backlog#1094): a relog between pushes keeps it, so the third
+        // push still ends the fight.
+        relogHere(restart = false)
+        npcOp("mistmyst_mirror", "Push", at = MIRROR, expectDialogue = false)
         npcOp("mistmyst_mirror", "Push")
         expectState(MisthalinMystery.ABIGALE_ATTACKABLE)
         expectCarrying("mistmyst_cutscene_knife")

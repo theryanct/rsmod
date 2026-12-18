@@ -9,6 +9,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.blackknights.BlackKnightsFortress.Companion.BLACK_KNIGHTS_FORTRESS
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.makinghistory.MakingHistory
@@ -565,13 +566,12 @@ class UiPlaythroughTest {
     /* Making History */
 
     /**
-     * The whole quest. The chest dig north of Castle Wars isn't driven (the runner has no walk-to
-     * step, and the spade's Dig is SpadeDig's script): the chest is given, as gathering would.
+     * The whole quest, the chest dug up north of Castle Wars with a spade (SpadeDig's Dig).
      */
     @Test
     fun GameTestState.`making history playthrough`() =
         runPlaythroughWith(
-            playthrough(MAKING_HISTORY, MakingHistory::class) {
+            playthrough(MAKING_HISTORY, MakingHistory::class, SpadeDig::class) {
                 mhToLathas()
                 // Reporting back 2: King Lathas, Ardougne Castle 1st floor.
                 talk("kinglathas", at = LATHAS, options = listOf("Talk about the outpost."))
@@ -593,7 +593,7 @@ class UiPlaythroughTest {
     @Test
     fun GameTestState.`making history back out of lathas then hand in`() =
         runPlaythroughWith(
-            playthrough(MAKING_HISTORY, MakingHistory::class) {
+            playthrough(MAKING_HISTORY, MakingHistory::class, SpadeDig::class) {
                 mhToLathas()
                 talk("kinglathas", at = LATHAS, options = listOf("Talk about something else."))
                 expectState(MakingHistory.LETTER)
@@ -631,9 +631,13 @@ class UiPlaythroughTest {
         expectCarrying("makinghistory_key")
         // Feeling it in Ardougne (over 200 tiles from the chest): "It's freezing".
         heldOp("makinghistory_key", "Feel", expectDialogue = true)
-        // The dig north of Castle Wars (not driven, see above), then the key opens the chest.
-        give("makinghistory_chest")
+        // The dig north of Castle Wars (MakingHistory.CHEST_SPOT, 2442,3139): there the key is
+        // "steaming" and a spade digs up the chest; then the key opens it.
+        give("spade")
+        standAt(MH_CHEST_SPOT)
         heldOp("makinghistory_key", "Feel", expectDialogue = true)
+        heldOp("spade", "Dig", expectDialogue = true)
+        expectCarrying("makinghistory_chest")
         useOnHeld("makinghistory_key", "makinghistory_chest", expectDialogue = true)
         expectCarrying("makinghistory_journal")
         expectCarrying("makinghistory_key")
@@ -728,6 +732,8 @@ class UiPlaythroughTest {
 
         /* Making History */
         val LATHAS = coords("1_40_51_18_30")
+        /** `MakingHistory.CHEST_SPOT` (2442,3139): the chest's dig spot north of Castle Wars. */
+        val MH_CHEST_SPOT = coords("0_38_49_10_3")
 
         /** Marks another quest (a requirement) complete. */
         fun GameTestScope.complete(quest: QuestDef) {

@@ -45,7 +45,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   Arclight or Emberlight equipped. Killing an altar disables it; a charged Arclight or Emberlight
  *   disables one in a single hit. A disabled altar can't awaken again for a minute (100 ticks).
  * - Once two thirds of his health is gone he raises three reanimated demon spawns; while an altar
- *   is awake a dark ankou may join (one at a time, 1/`ankou_one_in` a tick: estimate).
+ *   is awake a dark ankou may join (one at a time, 1/`ankou_one_in` a tick; unsourced: Wiki says
+ *   the ankou "may randomly" spawn, no rate, so 1/50 per tick is an estimate).
  * - Ancient shards: one guaranteed roll of 1-5 (75/15/5/4/1 in 100, Mod Ash), dropped here (the
  *   drop tool can't express it).
  * Authored (not Wiki): an altar's timer is re-rolled (50-129) after it awakens or is disabled.

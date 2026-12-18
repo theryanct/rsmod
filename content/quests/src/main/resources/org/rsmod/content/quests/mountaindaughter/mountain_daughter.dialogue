@@ -1,6 +1,8 @@
 # Generated from the OSRS Wiki page "Transcript:Mountain Daughter" by tools/quests/transcript_to_dialogue.py
 # Hand edits (marked "# Authored (not Wiki)"): Fremennik-name placeholders -> {player}, the untemplated Asleif line restored, a {{tmissing}} reply and the post-quest Hamal replies authored. {{mes}} lines live in MountainDaughter.kt.
 0	section	Entering the camp
+1	box	You tie the rope around the boulder and prepare to climb down.
+1	box	You pull on the rope and miraculously, it comes loose.
 0	section	Hamal's Daughter
 1	action	If The Fremennik Trials has been completed, the player will introduce themselves with their Fremennik name, and Hamal will use that name in place of the player's username throughout the quest.
 1	line	Hamal the Chieftain	Greetings, outerlander, I am Hamal. I am the chieftain of this tribe.
@@ -149,10 +151,19 @@
 3	action	end
 0	section	The Shining Pool
 0	section	Listening to the outer shining pools
+1	box	You think you can hear soft singing!
+1	box	The sound seems to be coming from the center of the pool.
 0	section	Attempting to climbing the slippery tree
+1	box	The bark has become slippery with water, you fail to find a suitable hold.
+1	box	Perhaps you could find something to apply to it to make it less slippery.
 0	section	Gathering the mud
+1	box	You dig up some mud with your bare hands. Yuck, now they're all sticky.
 0	section	Using the mud on the tree
+1	box	Great, now the tree bar isn't slippery anymore!
 0	section	Climbing the tree
+1	box	You jump up to grab the bark of the tree...
+1	box	...crawl along the branch...
+1	box	...and jump down to the little island!
 0	section	Jumping across the clump of rocks
 1	cond	If the player doesn't use the broken staff:
 1	cond	If the player uses an appropriate staff:
@@ -227,6 +238,7 @@
 1	option	No.
 2	action	end
 0	section	Attempting to enter the cave
+1	box	What a terrible stench! No one can live there, so you decide not to go either.
 0	section	Speaking with Ragnar again
 1	line	Player	I spoke to Asleif!
 1	line	Ragnar	Really? You found her? Where is she, tell me!
@@ -607,6 +619,7 @@
 1	line	Hamal the Chieftain	Then do not say it again. I appreciate what you've done for us already, but don't try our patience.
 1	action	end
 0	section	Entering the cave
+1	box	You take a very deep breath...
 0	section	The Kendal
 0	section	Attacking him before talking to him
 1	line	The Kendal	Do not attack me, puny mortal {player}!
@@ -614,6 +627,7 @@
 1	line	The Kendal	I did not give you permission to touch that, mortal!
 1	action	end
 0	section	Trying to kill the Kendal if it belongs to another player
+1	box	This bear has no quarrel with you.
 0	section	Talking to him
 1	line	Player	Errr... hello?
 1	line	The Kendal	Who dares to disturb my slumber?
@@ -693,9 +707,13 @@
 1	line	The Kendal	Stay away from there!
 1	action	end
 0	section	Killing the Kendal
+1	box	You collect the helmet from the corpse of the 'bear' as a trophy.
 0	section	Trying to pick up another corpse
+1	box	This must be someone else's corpse, you already have Asleif's corpse.
 0	section	Trying to bury the corpse before talking to Hamal
+1	box	You'd better bring this back to the chieftain instead.
 0	section	Leaving the cave
+1	box	You welcome the fresh air.
 0	section	Talking to Ragnar before Hamal
 1	line	Player	I found the man who murdered Asleif! He was in a cave just by the pool, but I killed him!
 1	line	Ragnar	Do not say such things, outerlander! She is not dead, merely missing.

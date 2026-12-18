@@ -71,7 +71,8 @@ constructor(
      * Ryan: the ladder down to the thieves' hideout was missing. The cache map has no loc at the
      * stone circle's centre (OSRS adds it by script: "When inside the ring, a ladder will
      * appear"), only its pair below (ladder_from_cellar at 2561,9622). This server keeps it there
-     * for good; the generic ladder fallback climbs it down to the hideout and the pair back up.
+     * for good. Climbing down is its recorded transport (TransportFallback); ladder_from_cellar
+     * below climbs back up through its dungeonladder_up handler (DungeonLadderScript).
      */
     private fun placeHideoutLadder() {
         if (locRepo.findExact(HIDEOUT_LADDER, MonksLocs.hideout_ladder) != null) return

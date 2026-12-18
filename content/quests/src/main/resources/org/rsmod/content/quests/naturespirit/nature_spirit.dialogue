@@ -421,6 +421,7 @@
 3	line	Nature Spirit	You'll need this in order to collect together natures bounty. When it contains items, it will bind the Ghast to you until you flee or it is defeated.
 3	action	end
 0	section	Talking to Filliman outside the grotto after he becomes a nature spirit
+1	box	This spirit seems too ethereal to communicate with.
 0	section	Subsequent dialogue with Filliman
 1	line	Nature Spirit	Hello again my friend, have you defeated three Ghasts as I asked you?
 1	line	Player	Not yet.
@@ -474,3 +475,4 @@
 1	line	Nature Spirit	Many thanks my friend, you have completed your quest! I can now change this place into a holy sanctuary! And forever will it now be an Altar of Nature!
 1	line	Nature Spirit	Welcome to my Altar to Nature! Farewell my friend, and keep those Ghasts at bay!
 0	section	Attempting to talk to him again before he disappears
+1	box	This spirit seems to be busy.
