@@ -18,6 +18,7 @@
 0	section	Slicing open the Battered book
 1	cond	If the player has a full inventory:
 0	section	Using an item other than the key on the wall
+1	box	You can't unlock the door with that.
 0	section	Entering the Elemental Workshop
 0	section	Climbing down the Staircase
 1	line	Player	Now to explore this area thoroughly, to find what forgotten secrets it contains.
@@ -31,28 +32,52 @@
 1	action	end
 0	section	Getting the water flowing
 0	section	Turning the handles
+1	box	You turn the handle.
 0	section	Resetting the flow gates
+1	box	You pull the lever.
+1	box	You hear the sound of the flow gates resetting.
 0	section	Activating the water wheel
+1	box	You pull the lever.
+1	box	You hear the sound of a water wheel starting up.
 0	section	De-activating the water wheel
+1	box	You pull the lever.
+1	box	You hear the sound of a water wheel coming to a standstill.
 0	section	Searching the leather crate
+1	box	You find some leather.
 0	section	Fixing the bellows
+1	cond	Without the materials:
+2	box	You need a piece of leather, some thread and a needle to fix this.
+1	cond	With the materials:
+2	box	You stitch the leather over the hole in the bellows.
 0	section	Attempting to fix the bellows again
+1	box	The bellows already look fixed to you.
 0	section	Activating the bellows
 1	cond	If the bellows has not been repaired:
 1	cond	If the bellows has been repaired:
 0	section	Deactivating the bellows
+1	box	You pull the lever.
+1	box	The bellows stop pumping air.
 0	section	Lighting the furnace
 0	section	Using any other item on the furnace
+1	box	The furnace is cold and useless for anything.
 0	section	Using a tinderbox on the furnace
+1	box	The tinderbox cannot make a spark large enough to light this.
 0	section	Filling a stone bowl
+1	box	You fill the bowl with hot lava.
 0	section	Using a stone bowl of lava on the furnace
+1	box	You empty the lava into the furnace.
+1	box	The furnace bursts to life.
 0	section	Forging the bar
 0	section	Using elemental ore on a normal furnace outside the workshop
 1	box	This furnace is not hot enough to smelt elemental ore.
 1	action	end
 0	section	Casting superheat on the elemental ore
+1	box	Even this spell is not hot enough to heat this item.
 0	section	Using the elemental ore on the furnace without enough coal
+1	box	You need four heaps of coal to smelt elemental ore.
 0	section	Using the elemental ore on the furnace with enough coal
+1	box	You place the elemental ore and four heaps of coal into the furnace.
+1	box	You retrieve a bar of elemental metal.
 0	section	Crafting the shield
 0	section	Using the workbench without elemental metal
 1	box	You don't have any suitable metals to use with this workbench.
@@ -64,3 +89,4 @@
 1	box	This workbench is too complicated. You need instructions to follow.
 1	action	end
 0	section	Using the workbench with the proper items
+1	box	Following the instructions in the book, you make an elemental shield.

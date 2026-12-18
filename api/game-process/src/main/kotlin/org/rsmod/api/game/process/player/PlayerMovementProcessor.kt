@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.events.PlayerMovementEvent
 import org.rsmod.api.player.freeze.FROZEN_MESSAGE
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.movement.PlayerStepBarriers
 import org.rsmod.api.player.output.MapFlag.setMapFlag
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.mes
@@ -27,6 +28,7 @@ constructor(
     private val routeFactory: RouteFactory,
     private val stepFactory: StepFactory,
     private val eventBus: EventBus,
+    private val barriers: PlayerStepBarriers = PlayerStepBarriers(),
 ) {
     public fun process(player: Player) {
         player.routeRequest?.let { consumeRequest(player, it) }
@@ -100,6 +102,11 @@ constructor(
 
             val step = validatedStep(current, target)
             if (step == CoordGrid.NULL) {
+                break
+            }
+            // A per-player invisible barrier (PlayerStepBarriers): the route ends here.
+            if (barriers.blocks(this, current, step)) {
+                destination.clear()
                 break
             }
             // Important to set this before `current` is assigned for this iteration. This serves

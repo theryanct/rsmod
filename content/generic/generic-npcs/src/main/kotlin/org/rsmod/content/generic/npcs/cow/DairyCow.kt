@@ -8,7 +8,7 @@ import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
 import org.rsmod.api.player.dialogue.Dialogue
-import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.hit.takeStandardHit
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -115,7 +115,8 @@ class DairyCow @Inject constructor(private val xpMods: XpModifiers) : PluginScri
         }
         mes("You fail to steal a cowbell.")
         mes("The cow kicks you and stuns you!")
-        player.queueHit(1, HitType.Typeless, random.of(1, 2))
+        // Applied now: a queued hit waits out this script's own stun delay and lands after it.
+        takeStandardHit(HitType.Typeless, random.of(1, 2))
         spotanim(spotanims.stunned, height = 100)
         delay(COWBELL_STUN_TICKS)
     }

@@ -728,7 +728,7 @@ class Interceptors:
         self.take_names = set(re.findall(r"\"([^\"]+)\"\s+to\s+\w+", take))
         self.transports = collections.defaultdict(list)
         res = os.path.join(ROOT, GL, "resources/org/rsmod/content/generic/locs/transports")
-        for fn in ("loc_transports.tsv", "loc_transports_hand.tsv"):
+        for fn in ("loc_transports.tsv", "loc_transports_hand.tsv", "loc_transports_gated.tsv"):
             p = os.path.join(res, fn)
             if not os.path.exists(p):
                 continue

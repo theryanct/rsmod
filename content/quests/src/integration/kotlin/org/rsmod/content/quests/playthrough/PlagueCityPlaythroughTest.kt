@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.biohazard.Biohazard
 import org.rsmod.content.quests.framework.SpadeDig
 import org.rsmod.content.quests.plaguecity.PlagueCity
 import org.rsmod.content.quests.plaguecity.PlagueCity.Companion.PLAGUE_CITY
@@ -35,7 +36,8 @@ class PlagueCityPlaythroughTest {
     @Test
     fun GameTestState.`plague city playthrough`() =
         runPlaythrough(
-            playthrough(PLAGUE_CITY, PlagueCity::class, SpadeDig::class) {
+            // Biohazard: Kilron's standard talk is its default for him.
+            playthrough(PLAGUE_CITY, PlagueCity::class, SpadeDig::class, Biohazard::class) {
                 val edmond = coords("0_40_52_8_4") // 2568,3332
                 val alrena = coords("0_40_52_13_5") // 2573,3333
                 val mud = CoordGrid(2566, 3332, 0)
@@ -80,6 +82,11 @@ class PlagueCityPlaythroughTest {
                 wear("gasmask")
                 locOp("plaguesewerpipe_open", "Climb-up", near = pipe)
                 expectVarbit("plaguecity_can_see_edmond_up_top", 0)
+                // Kilron, by the wall on the West Ardougne side (Wiki 2556,3267): a player first
+                // reaches him here, Biohazard not started, so no quest wants him and his Wiki
+                // "Standard dialogue, Before Plague City" plays (Biohazard's default for him).
+                talk("kilron", at = coords("0_39_51_60_3"))
+                expectState(10)
                 // 8: Jethick wants a picture of Elena; it's in Edmond's house.
                 val jethick = coords("0_39_51_44_41") // 2540,3305
                 talk("jethick", at = jethick)
