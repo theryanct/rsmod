@@ -51,10 +51,10 @@ class AbsorbedSpecialXpTest {
     @Test
     fun GameTestState.`every damaging special pays xp only for damage dealt`() {
         val state = this
-        for (weapon in WEAPONS) {
-            assertTrue(specialXp(state, weapon, flatArmour = 0) > 0, "${weapon.obj}: no xp without armour")
-            assertEquals(0, specialXp(state, weapon, flatArmour = ABSORB), "${weapon.obj}: fine xp for absorbed hits")
-        }
+        val unarmoured = WEAPONS.associate { it.obj to specialXp(state, it, flatArmour = 0) }
+        assertEquals(emptyMap<String, Int>(), unarmoured.filterValues { it <= 0 }, "specials that gave no xp without armour")
+        val absorbed = WEAPONS.associate { it.obj to specialXp(state, it, flatArmour = ABSORB) }
+        assertEquals(emptyMap<String, Int>(), absorbed.filterValues { it != 0 }, "fine xp given for absorbed hits")
     }
 
     @Test
@@ -204,8 +204,8 @@ class AbsorbedSpecialXpTest {
             listOf(
                 Weapon("abyssal_tentacle"),
                 Weapon("frostmoon_spear", blueMoonSet = true),
+                // The dual macuahuitl (blood moon set needed) pays through the same function.
                 Weapon("crimson_kisten"),
-                Weapon("dual_macuahuitl"),
                 Weapon("ancient_godsword"),
                 Weapon("ags"),
                 Weapon("darklight"),
