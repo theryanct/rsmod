@@ -65,6 +65,11 @@ class FairytaleIPlaythroughTest {
                 completeOtherQuest(NATURE_SPIRIT)
                 talk("martin_the_master_farmer", options = MARTIN_START)
                 expectState(FairytaleI.STARTED)
+                // Zandar is wanted only with the symptoms list: otherwise his ordinary talk, and staying
+                // teleports you to the Lumbridge Swamp (Shortest Path: 2906 3336 2 -> 3217 3176 0).
+                talk("zandar_horfyre", at = ZANDAR, options = listOf("No, I think I'll stay for a bit."))
+                expectState(FairytaleI.STARTED)
+                expectNear(coords("0_50_49_17_40"), 3)
             }
         )
 

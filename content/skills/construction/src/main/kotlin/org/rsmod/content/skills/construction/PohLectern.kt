@@ -81,10 +81,15 @@ constructor(
                 mes("You need soft clay to make a tablet.") // Authored.
                 return
             }
+            if (!runes.canCastSpell(player, spell)) return
+            anim(PohLecternSeqs.make)
+            // weakDelay: a walk click stops the batch (rsmod-backlog#887). Wiki "Magic tablet": 4
+            // ticks a tablet. Authored (Wiki silent on when materials go): clay and runes are taken
+            // after the wait, so walking away mid-tablet loses nothing.
+            weakDelay(MAKE_TICKS)
+            if (invTotal(inv, PohLecternObjs.softclay) <= 0) return
             if (runes.attemptCast(player, spell) is MagicRuneManager.CastResult.Failure) return
             invDel(inv, PohLecternObjs.softclay, count = 1)
-            anim(PohLecternSeqs.make)
-            delay(MAKE_TICKS)
             invAdd(inv, obj)
             statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
         }

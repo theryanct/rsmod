@@ -6,4 +6,7 @@ plugins {
 dependencies {
     implementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.engine.game)
+    integrationImplementation(projects.engine.map)
 }

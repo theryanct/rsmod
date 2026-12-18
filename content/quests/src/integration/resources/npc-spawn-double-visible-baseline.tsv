@@ -1,0 +1,11 @@
+# NpcSpawnStackSweepTest "no two always-visible npcs share a spawn tile": world-spawn stacks left after the
+# spawn_spread.tsv rule, because no free walkable tile reachable on foot lies within the Wiki area (a LocLine
+# pin: 2 tiles). Placing them further out would invent a tile, so they stay. Shrink-only.
+# coords<TAB>npcs (sorted, comma-joined)
+0_45_83_0_9	godwars_ancient_werewolf1,godwars_bloodveld
+0_45_83_40_46	godwars_ancient_werewolf2,godwars_bloodveld
+0_45_83_47_42	godwars_ancient_werewolf1,godwars_bloodveld
+0_45_83_51_45	godwars_ancient_werewolf2,godwars_bloodveld
+0_45_83_6_11	godwars_ancient_werewolf2,godwars_bloodveld
+1_41_149_37_48	babygreendragon2,babygreendragon2
+1_41_149_42_40	babygreendragon1,babygreendragon2

@@ -1,0 +1,11 @@
+# C1 op coverage allow list (tools/quest-check/op_coverage.py): by-design unbound ops, any square.
+# kind	base	op	label	reason
+loc	9731	op1	Chop down	out of scope: Tutorial Island (Ryan scope rule): newbietree2
+loc	10079	op1	Mine	out of scope: Tutorial Island (Ryan scope rule): newbiecopperrock
+loc	10080	op1	Mine	out of scope: Tutorial Island (Ryan scope rule): newbietinrock
+loc	37944	op1	Mine	out of scope: Tutorial Island (Ryan scope rule): tut2_copperrock
+loc	37945	op1	Mine	out of scope: Tutorial Island (Ryan scope rule): tut2_tinrock
+loc	37959	op1	Use	out of scope: Tutorial Island (Ryan scope rule): tut2_bankbooth
+loc	37965	op1	Chop down	out of scope: Tutorial Island (Ryan scope rule): tut2_tree
+loc	37969	op1	Chop down	out of scope: Tutorial Island (Ryan scope rule): tut2_oak
+loc	37973	op1	Chop down	out of scope: Tutorial Island (Ryan scope rule): tut2_dead_tree2

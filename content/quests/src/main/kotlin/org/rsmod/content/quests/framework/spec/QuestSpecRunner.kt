@@ -234,37 +234,91 @@ constructor(
             }
             return
         }
+        // An item the chat's options already took (consumed): the rule's effects follow even if the
+        // chat is closed part-way, so closing never loses the item and leaves the quest behind.
+        var consumed = false
         val hooks =
             SimpleQuestHooks(
                 conditions = rules.conditions.mapValues { (_, p) -> { test(bound, player, p) } },
-                options = rules.options.mapValues { (_, actions) -> suspend { for (a in actions) act(bound, npc, a) } },
+                options =
+                    rules.options.mapValues { (_, actions) ->
+                        suspend {
+                            for (a in actions) {
+                                // A hand_in consumes before its own chat, so a close inside it counts.
+                                val before = consumed
+                                if (a.startsWith("hand_in")) consumed = true
+                                val took = act(bound, npc, a)
+                                consumed = before || (took && (a.startsWith("take") || a.startsWith("hand_in")))
+                            }
+                        }
+                    },
                 visibility = rules.visible.mapValues { (_, p) -> { test(bound, player, p) } },
             )
         val authored = rule.authored
         val section = rule.section
-        if (authored != null && npc != null) {
-            startDialogue(npc) {
-                val mood =
-                    when (authored.mood) {
-                        "happy" -> happy
-                        "sad" -> sad
-                        "angry" -> angry
-                        "confused" -> confused
-                        "shocked" -> shocked
-                        "laugh" -> laugh
-                        else -> neutral
-                    }
-                chatNpc(mood, authored.text)
+        try {
+            if (authored != null && npc != null) {
+                startDialogue(npc) {
+                    val mood =
+                        when (authored.mood) {
+                            "happy" -> happy
+                            "sad" -> sad
+                            "angry" -> angry
+                            "confused" -> confused
+                            "shocked" -> shocked
+                            "laugh" -> laugh
+                            else -> neutral
+                        }
+                    chatNpc(mood, authored.text)
+                }
+            } else if (section != null) {
+                runQuestSection(npc, bound.dialogue, section, hooks)
             }
-        } else if (section != null) {
-            runQuestSection(npc, bound.dialogue, section, hooks)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            if (consumed) {
+                for (a in rule.then) {
+                    if (a.startsWith("section") || a.startsWith("hand_in")) continue
+                    if (!act(bound, npc, a, hooks)) break
+                }
+            }
+            throw e
         }
-        for (a in rule.then) if (!act(bound, npc, a, hooks)) return
+        if (!runActions(bound, npc, rule.then, hooks)) return
         for (after in rule.after) {
             if (!after.ifAll.all { test(bound, player, it) }) continue
-            for (a in after.actions) if (!act(bound, npc, a, hooks)) return
+            runActions(bound, npc, after.actions, hooks)
             return
         }
+    }
+
+    /**
+     * Runs a rule's actions in order; false when one stops the rule. If the player closes a chat
+     * (`section`) after an earlier action took an item, the rest of the actions still run (minus
+     * their dialogue), so the quest moves with the item (closed mid-chat).
+     */
+    private suspend fun ProtectedAccess.runActions(
+        bound: Bound,
+        npc: Npc?,
+        actions: List<String>,
+        hooks: QuestDialogueHooks,
+    ): Boolean {
+        var took = false
+        for ((i, a) in actions.withIndex()) {
+            try {
+                if (!act(bound, npc, a, hooks)) return false
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                // A hand_in consumes before its own chat, so a close inside it counts too.
+                if (took || a.startsWith("hand_in")) {
+                    for (rest in actions.drop(i + 1)) {
+                        if (rest.startsWith("section") || rest.startsWith("hand_in")) continue
+                        if (!act(bound, npc, rest, hooks)) break
+                    }
+                }
+                throw e
+            }
+            if (a.startsWith("take") || a.startsWith("hand_in")) took = true
+        }
+        return true
     }
 
     private fun meetsRequirements(bound: Bound, player: Player): Boolean {

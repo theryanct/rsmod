@@ -3358,6 +3358,69 @@ coords = '0_39_153_37_51'
 npc = 'dream_birds_eye_jack_multi'
 coords = '0_32_61_51_17'
 
+# Dragon Slayer II: Dallas Jones in Elvarg's lair (ds2 10-19) and the dragonkin laboratory (17-32);
+# Quest Helper's tiles. Musa Point's is a world spawn.
+[[spawn]]
+npc = 'dallas_jones_crandor_lair'
+coords = '0_44_150_40_45'
+
+[[spawn]]
+npc = 'dallas_jones_crandor_lab'
+coords = '0_44_151_52_13'
+
+[[spawn]]
+npc = 'dallas_jones_fossil_island'
+coords = '0_58_60_50_28'
+
+[[spawn]]
+npc = 'jardric_boat'
+coords = '0_57_60_13_11'
+
+[[spawn]]
+npc = 'dallas_jones_fossil_boat'
+coords = '0_57_60_15_9'
+
+[[spawn]]
+npc = 'dallas_jones_dungeon'
+coords = '0_55_162_29_51'
+
+# Dragon Slayer II: the Ancient Cavern orb room's three dragon heads (multinpcs on
+# ds2_dragon_head_*: unlit/lit). The Wiki gives no positions: the west, north and east walls (authored; the north head is on the open floor at 1554,4888, not inside the rock).
+# Dragon Slayer II: Dallas in the Lithkren vault (Quest Helper talkToDallasAfterDoors 1566,5099).
+[[spawn]]
+npc = 'dallas_jones_vault'
+coords = '0_24_79_30_43'
+
+[[spawn]]
+npc = 'ds2_dragon_head_west'
+coords = '0_24_76_12_17'
+
+[[spawn]]
+npc = 'ds2_dragon_head_north'
+coords = '0_24_76_18_24'
+
+[[spawn]]
+npc = 'ds2_dragon_head_east'
+coords = '0_24_76_26_18'
+
+# Dragon Slayer II: Bob by the Oneiromancer (ds2 100-109, a guess beside her), by the Ceremonial
+# Brazier (105-125, Quest Helper 2074,3912), and Bob and Not Bob in Bob's dream (Quest Helper
+# 1824,5209,2; Not Bob beside him, a guess).
+[[spawn]]
+npc = 'death_growncat_black_astral'
+coords = '0_33_60_38_26'
+
+[[spawn]]
+npc = 'death_growncat_black_lunar'
+coords = '0_32_61_26_8'
+
+[[spawn]]
+npc = 'death_growncat_black_dream'
+coords = '2_28_81_32_25'
+
+[[spawn]]
+npc = 'not_bob'
+coords = '2_28_81_34_25'
 # The Ribbiting Tale of a Lily Pad Labour Dispute: the Locus Oasis cast (cache multinpc bases on
 # frog_quest / frog_quest_patch_unlocked; Wiki infobox maps).
 [[spawn]]
@@ -3388,3 +3451,203 @@ coords = '0_26_46_21_59'
 [[spawn]]
 npc = 'digworkman1'
 coords = '0_52_52_42_59'
+
+# Dragon Slayer II: the Shayzien Crypts' zombies (Kourend Hard diary "Kill a Zombie in the Shayzien Crypts").
+# Placed from Wiki map by area, Ryan 12-13: Wiki "Zombie (Shayzien Crypts)" lists 15 / 18 / 15 spawn points
+# for the lower / middle / upper levels, in the Wiki map's own coordinates (they do not match the cache).
+# Each point keeps its relative position within its floor's footprint (Wiki floor extent -> this crypt's
+# connected floor extent) and sits on the nearest free walkable tile. Levels: lower = plane 1, middle = 2,
+# upper = 3. Authored (not Wiki): the melee/ranged/magic variant per spawn (the Wiki gives three types
+# with no spawn split), assigned in rotation.
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_10_54'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_11_45'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_14_30'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_20_59'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_24_10'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_26_21'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_29_34'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_30_55'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_34_50'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_42_33'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_40_38'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_41_18'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '1_23_155_46_54'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '1_23_155_57_28'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '1_23_155_55_43'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_7_18'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_7_46'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_14_16'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_19_21'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_21_7'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_24_29'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_25_61'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_28_13'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_28_44'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_30_21'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_31_31'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_31_52'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_34_3'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_34_11'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_43_20'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '2_23_155_50_42'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '2_23_155_52_24'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '2_23_155_56_12'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_9_37'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_8_41'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_18_7'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_17_17'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_17_45'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_28_40'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_28_52'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_30_16'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_30_31'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_34_23'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_45_16'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_45_46'
+
+[[spawn]]
+npc = 'ds2_zombie_melee'
+coords = '3_23_155_46_8'
+
+[[spawn]]
+npc = 'ds2_zombie_ranged'
+coords = '3_23_155_46_9'
+
+[[spawn]]
+npc = 'ds2_zombie_magic'
+coords = '3_23_155_54_36'

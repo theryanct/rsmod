@@ -5,8 +5,11 @@ import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.config.constants
 import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
+import org.rsmod.api.diaries.DiaryTier
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.PlayerDeath
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.poison.curePoison
@@ -26,17 +29,35 @@ import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.skills.herblore.HerbloreData.Effect
 import org.rsmod.events.EventBus
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * Herblore content gated on quests this server hasn't built: locked until the quest exists (lock on
+ * sight, as `QuestEquipRequirements.UNBUILT_DS2`).
+ */
+public object HerbloreQuestHooks {
+    /**
+     * Song of the Elves complete (Wiki "Crystal dust": grinding crystal shards needs it).
+     * TODO(SotE): the quest isn't built, so this stays `false`; the quest replaces it when built.
+     */
+    public var songOfTheElvesComplete: (Player) -> Boolean = { false }
+
+    /** Authored (not Wiki): the DS2 lock's wording (`QuestEquipRequirements.DS2_MESSAGE`). */
+    public const val SOTE_MESSAGE: String = "You need to complete Song of the Elves to grind crystal shards."
+}
 
 /**
  * Herblore PR1 (Druidic Ritual not required):
@@ -56,6 +77,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val playerDeath: PlayerDeath,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -103,6 +125,20 @@ constructor(
         onPlayerSoftTimer(AntifireTimers.tick) { Antifire.tick(player) }
         onPlayerSoftTimer(PotionTimers.divine) { Divine.tick(player) }
         onPlayerSoftTimer(PotionTimers.prayer_regen) { PrayerRegen.tick(player) }
+        onPlayerLogin {
+            Divine.clearTimers(player)
+            PrayerRegen.clearTimer(player)
+        }
+        // Both effects end on death (Wiki, see Divine.clear / PrayerRegen.clear) and, authored,
+        // at logout: the in-memory holds and their timer varbits end together.
+        playerDeath.registerReset { player ->
+            Divine.clear(player)
+            PrayerRegen.clear(player)
+        }
+        onPlayerLogout {
+            Divine.clear(player)
+            PrayerRegen.clear(player)
+        }
         val pestle = obj(HerbloreData.PESTLE)
         for (grind in HerbloreData.grinds) {
             onOpHeldU(pestle, obj(grind.source)) { grind(grind) }
@@ -302,11 +338,63 @@ constructor(
 
     /* Grinding */
 
-    private fun ProtectedAccess.grind(grind: HerbloreData.Grind) {
-        invDel(inv, obj(grind.source))
-        invAdd(inv, obj(grind.product))
+    private suspend fun ProtectedAccess.grind(grind: HerbloreData.Grind) {
+        when (grind.source) {
+            HerbloreData.CRYSTAL_SHARD -> grindShards(grind)
+            HerbloreData.LAVA_SCALE -> crushScales(grind)
+            else -> grindOne(grind, 1, grind.amount)
+        }
+    }
+
+    /** Wiki "Crystal dust": the number of shards entered is ground at once, 10 dust each. */
+    private suspend fun ProtectedAccess.grindShards(grind: HerbloreData.Grind) {
+        val held = invTotal(inv, obj(grind.source))
+        if (held <= 0) return
+        // Wiki "Crystal dust" Creation: needs Song of the Elves.
+        if (!HerbloreQuestHooks.songOfTheElvesComplete(player)) {
+            mes(HerbloreQuestHooks.SOTE_MESSAGE)
+            return
+        }
+        // Authored (not Wiki): the prompt is the standard "Enter amount:" count dialog.
+        val count = countDialog().coerceAtMost(invTotal(inv, obj(grind.source)))
+        if (count <= 0) return
+        grindOne(grind, count, grind.amount * count)
+    }
+
+    /**
+     * Wiki "Lava scale shard" Creation: auto-crushing "is 0, then 2, then 3 ticks" (read as: the first
+     * scale at once, the second 2 ticks later, every later one 3 ticks after the last) until the
+     * scales or the pestle and mortar run out; each scale rolls its own shards ([lavaShards]).
+     */
+    private suspend fun ProtectedAccess.crushScales(grind: HerbloreData.Grind) {
+        val pestle = obj(HerbloreData.PESTLE)
+        var wait = 0
+        while (true) {
+            // weakDelay: a walk click (or any new op) stops the crushing, as other make-X loops.
+            if (wait > 0) weakDelay(wait)
+            if (invTotal(inv, obj(grind.source)) <= 0 || !player.hasTool(pestle)) return
+            grindOne(grind, 1, lavaShards())
+            wait = if (wait == 0) 2 else 3
+        }
+    }
+
+    private fun ProtectedAccess.grindOne(grind: HerbloreData.Grind, used: Int, made: Int) {
+        invDel(inv, obj(grind.source), used)
+        invAdd(inv, obj(grind.product), made)
         anim(HerbloreSeqs.grind)
+        // Authored (not Wiki): no grind message is on the Wiki for these items.
         mes("You grind the ${objTypes[obj(grind.source)].name.lowercase()} to dust.")
+    }
+
+    /** Wiki "Lava scale shard" / Module:Lava shard chart: 3 + one per Herblore roll hit (3-6). */
+    private fun ProtectedAccess.lavaShards(): Int {
+        var shards = HerbloreData.LAVA_SHARD_BASE
+        for ((low, high) in HerbloreData.lavaShardRolls) {
+            if (statRandom(stats.herblore, low, high, invisibleBoost = 0)) shards++
+        }
+        // Hard Wilderness Diary: 50% more, rounded down (4, 6, 7 or 9).
+        if (diaries.tierComplete(player, DiaryRegion.Wilderness, DiaryTier.Hard)) shards = shards * 3 / 2
+        return shards
     }
 
     /* Drinking */
@@ -368,6 +456,7 @@ constructor(
                         Divine.hold(player, type, boost.constant, boost.percent, effect.ticks)
                     }
                 }
+                Divine.start(player, effect.timer, effect.ticks)
                 statSub(stats.hitpoints, Divine.HITPOINTS_COST, 0)
             }
             is Effect.PrayerRegen -> PrayerRegen.drink(player, effect.restores, effect.interval)
