@@ -11,6 +11,7 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.LocTInteractions
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.skills.cooking.scripts.Cooking
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.comp.ComponentTypeList
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -32,6 +33,28 @@ class CookingRepeatCancelTest {
             advanceUntil({ player.count(raw) == 0 }, timeoutTicks = 40)
         }
 
+    /**
+     * One fish every COOK_TICKS (4) ticks. The repeat re-queues its own weak queue from the handler;
+     * before rsmod-backlog#1223 the processor counted that re-queue down in the same tick, so it
+     * cooked every 3.
+     */
+    @Test
+    fun GameTestState.`cooking takes one fish every cook interval`() =
+        runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
+            val raw = startCooking(deps)
+            val counts = mutableListOf(player.count(raw))
+            while (counts.last() > 0 && counts.size < 40) {
+                advance(ticks = 1)
+                counts += player.count(raw)
+            }
+            val cooks = counts.indices.drop(1).filter { counts[it] < counts[it - 1] }
+            val gaps = cooks.zipWithNext { a, b -> b - a }
+            assertTrue(
+                gaps.isNotEmpty() && gaps.all { it == COOK_TICKS },
+                "fish cooked $gaps ticks apart (want $COOK_TICKS): $counts",
+            )
+        }
+
     @Test
     fun GameTestState.`walking away stops cooking`() =
         runInjectedGameTest(Deps::class, null, Cooking::class, LocUOpScript::class) { deps ->
@@ -50,7 +73,10 @@ class CookingRepeatCancelTest {
 
     /** Uses 5 raw shrimps on a range and picks "cook 5" in the skillmulti. */
     private fun GameTestScope.startCooking(deps: Deps): UnpackedObjType {
-        val type = findLocTypes { it.name.equals("Range", ignoreCase = true) }.first()
+        // Not the Lumbridge Castle range: it is gated behind Cook's Assistant.
+        val type =
+            findLocTypes { it.name.equals("Range", ignoreCase = true) && it.internalName != "cooksquestrange" }
+                .first()
         val range = placeMapLoc(SQUARE, type)
         player.teleport(range.coords.translateX(-1))
         val raw = firstObjType { it.internalName == "raw_shrimp" }
@@ -68,6 +94,8 @@ class CookingRepeatCancelTest {
 
     private companion object {
         const val FISH = 5
+        /** Cooking.COOK_TICKS: ticks between fish in a repeat. */
+        const val COOK_TICKS = 4
         /** `skillmulti` (270) and `skillmulti:a` (270:15), rev 243 symbols. */
         const val SKILLMULTI_INTERFACE = 270
         const val SKILLMULTI_FIRST_PRODUCT = 15

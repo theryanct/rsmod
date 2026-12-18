@@ -65,6 +65,9 @@ class VampyreSlayerPlaythroughTest {
 
     /** Quick guide 1-3: Morgan, the garlic, Dr Harlow (no beer yet). */
     private fun PlaythroughBuilder.toHarlowAsked() {
+        // Declining ("No.") starts nothing: only "Yes." moves the quest (ESC-139).
+        talk("morgan", at = MORGAN, options = listOf("No."))
+        expectState(0)
         // Quick guide 1: Morgan in Draynor Village (the low-combat warning box is clicked through).
         talk(
             "morgan",

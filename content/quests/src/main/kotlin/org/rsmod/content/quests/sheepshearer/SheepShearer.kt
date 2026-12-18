@@ -18,6 +18,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
@@ -100,8 +101,16 @@ constructor(
         }
         if (state == 0) {
             val hooks = Hooks(this, given = 0, remaining = BALLS)
-            startDialogue(npc) {
-                QuestDialogueRunner(hooks).run(this, dialogue.section("Starting off"))
+            // The quest began at "Yes.": the shears come with it even if the chat is closed before
+            // Fred's box (a normal chat gives them at the box, so the commit finds them carried).
+            commitOnClose({
+                if (hooks.startedHere && invTotal(inv, SheepShearerObjs.shears) == 0) {
+                    invAdd(inv, SheepShearerObjs.shears)
+                }
+            }) {
+                startDialogue(npc) {
+                    QuestDialogueRunner(hooks).run(this, dialogue.section("Starting off"))
+                }
             }
             if (hooks.instantHandIn && invTotal(inv, SheepShearerObjs.ball_of_wool) >= BALLS) {
                 invDel(inv, SheepShearerObjs.ball_of_wool, BALLS)
@@ -125,9 +134,9 @@ constructor(
             player.setQuestState(SHEEP_SHEARER, minOf(1 + delivered + given, SHEEP_SHEARER.complete - 1))
         }
         val hooks = Hooks(this, given = given, remaining = BALLS - delivered - given)
-        startDialogue(npc) { QuestDialogueRunner(hooks).run(this, dialogue.section(section)) }
-        if (delivered + given >= BALLS) {
-            finish()
+        // The balls are gone: the quest completes even if the chat is closed (closed mid-chat).
+        commitOnClose({ if (delivered + given >= BALLS) finish() }) {
+            startDialogue(npc) { QuestDialogueRunner(hooks).run(this, dialogue.section(section)) }
         }
     }
 
@@ -142,6 +151,9 @@ constructor(
     ) : QuestDialogueHooks {
         /** The player already carried 20 balls of wool when starting: hand them in at once. */
         var instantHandIn = false
+
+        /** "Yes." started the quest in this chat (Fred's shears are owed if it is closed early). */
+        var startedHere = false
 
         override fun condition(text: String): Boolean {
             val shears = access.invTotal(access.inv, SheepShearerObjs.shears) > 0
@@ -161,6 +173,7 @@ constructor(
         override suspend fun Dialogue.onOption(label: String) {
             if (label == "Yes." && access.player.questState(SHEEP_SHEARER) == 0) {
                 access.player.setQuestState(SHEEP_SHEARER, 1)
+                startedHere = true
             }
         }
 

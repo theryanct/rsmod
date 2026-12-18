@@ -191,6 +191,7 @@
 0	section	Searching the unlocked chest with a full inventory
 1	box	Rantz stores ogre bellows in here, but you don't have space to hold any.
 0	section	Filling the bellows
+1	box	You collect some gas from the swamp.
 0	section	Getting a bloated toad
 1	line	Player	Come here toady!
 0	section	Attempting to place the toad before Rantz tells you where
@@ -222,6 +223,7 @@
 1	action	The camera pans to the chompy area to the south
 1	action	end
 0	section	Attempting to place the bloated frog at any other chompy location
+1	box	This is too far away for Rantz to shoot the chompy bird.
 0	section	Talking to Bugs
 1	line	Bugs	You's better talk to Dad, he might have something for you to do.
 1	action	end
@@ -229,7 +231,9 @@
 1	line	Fycie	You's better talk to Dad, him chasey sneaky chompy.
 1	action	end
 0	section	Placing the bloated toad
+1	box	You carefully place the bloated toad bait.
 0	section	Standing next to the bloated toad when it explodes
+1	box	You're hit by bits of exploding toad!
 0	section	Talking to Rantz after placing the toad
 1	line	Player	There you go, I've placed the bait.
 1	line	Rantz	Goodz, me now waits for da chompy! It shouldn't be long now. Sneaky... sneaky...
@@ -305,6 +309,7 @@
 2	line	Rantz	Well hurry up and get some, we is hungry!
 2	action	end
 0	section	Plucking the chompy
+1	box	You start plucking the chompy bird.
 0	section	Talking to Rantz with a raw chompy
 1	line	Rantz	Hey You! Got da chompy yet?
 1	line	Player	Yep, here's your chompy Bird!

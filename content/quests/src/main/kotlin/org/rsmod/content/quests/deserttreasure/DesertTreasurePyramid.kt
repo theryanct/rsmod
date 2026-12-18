@@ -202,9 +202,11 @@ constructor(
         if (!invDel(inv, column.diamond(), 1).success) return
         VarPlayerIntMapSetter.set(player, column.varbit(), 1)
         val last = columns.all { placed(it) }
+        // The state goes with the diamond and the column, before the chat: closing it must not
+        // leave the last diamond placed but the pyramid still shut (ESC-3).
+        player.setQuestState(DESERT_TREASURE, if (last) INSIDE else PLACING)
         val hooks = SimpleQuestHooks(conditions = mapOf("Replacing the last diamond:" to { last }))
         play(null, "Replacing the diamonds", hooks)
-        player.setQuestState(DESERT_TREASURE, if (last) INSIDE else PLACING)
     }
 
     /* The pyramid */

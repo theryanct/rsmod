@@ -281,7 +281,10 @@
 0	section	Digging in Falador Park
 1	line	Gardener	First moles, now this! Take this, vandal!
 0	section	Digging in Falador Park while being attacked by the Gardener
+1	box	I can't dig up anything with him attacking me!
 0	section	Digging in Falador Park a second time
+1	box	You dig a hole in the ground...
+1	box	and find a little chest of treasure.
 0	section	Using the chest on Redbeard Frank after the quest
 1	line	Player	I have the treasure, would you like a share?
 1	line	Redbeard Frank	No [lad/lass], you got it fair and square.

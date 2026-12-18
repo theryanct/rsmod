@@ -109,6 +109,8 @@ class BoneVoyagePlaythroughTest {
                     talk("fossilquest_lead_navigator", at = LEAD, options = listOf("I'm ready, let's go."))
                     expectState(BoneVoyage.READY)
                     expectVarbit("fossilquest_potion", BoneVoyage.POTION_GIVEN)
+                    // The crew drink it as the voyage starts (Wiki), not at the hand-over.
+                    expectNotCarrying("fossilquest_potion")
                     // The controls (no server{} step while they're open: it closes them). The sails
                     // down a notch, then Abort (state 35, back on the deck).
                     ifButton("fossilquest_sailing:throttle_decrease")
