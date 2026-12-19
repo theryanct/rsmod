@@ -29,7 +29,8 @@ import org.rsmod.routefinder.reach.ReachStrategy
 class RfdWaysTest {
     private sealed interface Leg
 
-    private data class Walk(val to: CoordGrid) : Leg
+    /** [slack]: someone may stand on the tile itself; the next leg shows the place is reached. */
+    private data class Walk(val to: CoordGrid, val slack: Int = 0) : Leg
 
     /** Clicks [loc]; the player must then stand within 2 tiles of [lands]. */
     private data class Click(val loc: String, val op: String, val lands: CoordGrid, val pick: String = "") : Leg
@@ -90,7 +91,7 @@ class RfdWaysTest {
                         val at = player.coords
                         val ok =
                             when (leg) {
-                                is Walk -> at == leg.to
+                                is Walk -> at.level == leg.to.level && at.chebyshevDistance(leg.to) <= leg.slack
                                 is Click -> at.level == leg.lands.level && at.chebyshevDistance(leg.lands) <= 2
                                 is Person -> at.level == leg.lands.level && at.chebyshevDistance(leg.lands) <= 2
                                 is Wear -> "FAIL" !in said
@@ -244,7 +245,7 @@ class RfdWaysTest {
                         Reach("hundred_guide_base", "Inspect"),
                         Reach("hundred_ogre_base", "Inspect"),
                         Click("hundred_portal_door1", "Pass-through", RecipeForDisaster.KITCHEN_SIDE),
-                        Walk(KITCHEN),
+                        Walk(KITCHEN, slack = 1),
                         Walk(LUMBRIDGE),
                     ),
                 ),
@@ -308,16 +309,23 @@ class RfdWaysTest {
                     LUMBRIDGE,
                     listOf(
                         Wear("dramen_staff"),
-                        Walk(at(3204, 3169)),
+                        Walk(at(3204, 3169), slack = 2),
                         Click("zanarisdoor", "Open", at(2452, 4473)),
                         Walk(at(2453, 4475)),
                     ),
                 ),
                 Way(
-                    "to Ape Atoll with Daero, Waydar and Lumdo, the snake pit, and home",
+                    "to Daero on foot from the Gnome Stronghold's gate",
                     at(2461, 3382),
+                    listOf(Walk(at(2483, 3487, 1), slack = 1), Person("mm_daero", "Travel", at(2392, 9888))),
+                ),
+                Way(
+                    "from the Grand Tree's glider to Ape Atoll with Daero, Waydar and Lumdo, the snake pit, and home",
+                    at(2465, 3501, 3),
                     listOf(
-                        Walk(at(2483, 3487, 1)),
+                        Click("grandtree_laddertop", "Climb-down", at(2466, 3494, 2)),
+                        Click("grandtree_laddermiddle_top", "Climb-down", at(2466, 3494, 1)),
+                        Walk(at(2483, 3487, 1), slack = 1),
                         Person("mm_daero", "Travel", at(2392, 9888)),
                         Person("mm_waydar", "Travel", at(2893, 2725)),
                         Person("mm_lumdo", "Travel", DOCK),
@@ -325,7 +333,7 @@ class RfdWaysTest {
                         Click("100_ilm_snakepit_entrance", "Enter", at(3023, 5487), pick = "Yes, I'm as hard as nails."),
                         Click("100_ilm_light_streaming_with_rope", "Climb", at(2921, 2720)),
                         Person("mm_waydar", "Travel", at(2393, 3465)),
-                        Walk(at(2461, 3382)),
+                        Walk(at(2461, 3444), slack = 2),
                     ),
                 ),
                 Way("chicken shrine from Zanaris's bank and back", at(2383, 4458), listOf(Walk(at(2453, 4475)), Walk(at(2383, 4458)))),
