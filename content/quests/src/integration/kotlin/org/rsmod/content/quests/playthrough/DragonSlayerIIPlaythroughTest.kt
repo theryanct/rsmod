@@ -715,7 +715,8 @@ class DragonSlayerIIPlaythroughTest {
                     locNearPlayer("ds2_viking_ship_paste", op = "Take")
                     locNearPlayer("ds2_viking_ship_leak", op = "Fill")
                     expectMessage("You fill the leak.")
-                    relogHere()
+                    // Not relogHere: that puts the player back aboard afterwards.
+                    relog()
                     expectNear(Ds2Ungael.RELLEKKA, radius = 0)
                     expectState(DragonSlayerII.VOYAGE)
                     // The paste is still carried, so three free spaces are enough now.
