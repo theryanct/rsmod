@@ -266,9 +266,7 @@ class BiohazardPlaythroughTest {
                 }
                 // 14: they hand them back at the Dancing Donkey in south-east Varrock. Chancy and Da
                 // Vinci are the Rimmington types there too (rev 243's Varrock ids are invisible); the
-                // runner keeps one npc per name, so the Rimmington copies are despawned first.
-                kill("gambler1", harnessOnly = true)
-                kill("artist1", harnessOnly = true)
+                // tile tells the runner which of the two is meant.
                 talk("gambler1", at = coords("0_51_52_7_60")) // 3271,3388
                 expectCarrying("liquid_honey")
                 talk("artist1", at = coords("0_51_52_8_61")) // 3272,3389

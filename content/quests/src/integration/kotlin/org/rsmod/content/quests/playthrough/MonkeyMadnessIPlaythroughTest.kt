@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -23,11 +22,8 @@ import org.rsmod.map.CoordGrid
  * module's `npcs.toml`); loc coords are the Wiki's (Monkey dentures, Bamboo Gate, Trapdoor
  * (Temple of Marimbo), Wall of flame) or the quest's own arrival pins.
  *
- * - The runner keeps one npc per sym name and teleports the player next to it, but Daero and
- *   Waydar each stand in two places (above ground and in the hangar / Crash Island). The first
- *   copy is removed with `kill` (NpcHitScript applies the hit, NpcDeathScript removes the npc;
- *   the quest's kill handler ignores them) so the next talk spawns the second at its own world
- *   spawn.
+ * - Daero and Waydar each stand in two places (above ground and in the hangar / Crash Island), so
+ *   the first talk at each place names its tile: the runner then takes the npc that stands there.
  * - The sliding puzzle is taken as solved by the quest (one Operate), the bananas are given
  *   (gathering isn't tested), and fights aren't simulated (`npcKilled`).
  * - The quest code wants Awowogei's request before the minder hands over a monkey, so the zoo
@@ -80,11 +76,6 @@ class MonkeyMadnessIPlaythroughTest {
      * get the enchanted bar from Zooknock when talked to again (Wiki: "Talk to Zooknock to get an
      * Enchanted bar and your M'amulet mould back").
      */
-    @Disabled(
-        "MonkeyMadnessI.kt:810 hands the enchanted bar over only at the end of the hand-in; closed " +
-            "at its first box, all three part flags stay set and talkZooknock (:732) never calls " +
-            "amuletDone, so the gold bar, mould and dentures are gone with nothing back."
-    )
     @Test
     fun GameTestState.`monkey madness i close at the gold bar hand-in`() =
         runPlaythrough(
@@ -155,8 +146,7 @@ class MonkeyMadnessIPlaythroughTest {
         expectVarbit("mm_daero", 4)
         expectNotCarrying("mm_narnode_orders")
         expectNear(HANGAR_ARRIVAL, radius = 4)
-        // Talk (not Travel) to Daero inside the hangar (see the class doc for the kill).
-        kill("mm_daero", harnessOnly = true)
+        // Talk (not Travel) to Daero inside the hangar.
         talk("mm_daero", at = DAERO_HANGAR)
         // The reinitialisation panel (the quest takes the sliding puzzle as solved).
         locOp("bunker_controlpanal", "Operate", near = HANGAR_ARRIVAL, radius = 24)
@@ -168,7 +158,6 @@ class MonkeyMadnessIPlaythroughTest {
         expectNear(CRASH_ISLAND, radius = 4)
         // Lumdo refuses; Waydar orders him; Lumdo rows you to Ape Atoll.
         talk("mm_lumdo", at = LUMDO_CRASH)
-        kill("mm_waydar", harnessOnly = true)
         talk(
             "mm_waydar",
             at = WAYDAR_CRASH,
