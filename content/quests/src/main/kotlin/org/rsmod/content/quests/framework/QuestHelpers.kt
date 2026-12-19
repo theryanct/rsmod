@@ -190,7 +190,11 @@ public suspend fun ProtectedAccess.passThroughWall(door: BoundLocInfo) {
  * either tile, and the old distance tie put the player on the door tile on their own side
  * (Melzar's Maze red door: key gone, player not through).
  */
+/** Probe, never merged: blocks stepped through as if they were thin walls. */
+public val THIN_BLOCKS: MutableList<String> = mutableListOf()
+
 public suspend fun ProtectedAccess.stepThroughWall(door: BoundLocInfo): Boolean {
+    if (door.shapeId !in 0..3) THIN_BLOCKS += "${door.id}"
     val (a, b) = wallTiles(door)
     val here = player.coords
     val dest =
