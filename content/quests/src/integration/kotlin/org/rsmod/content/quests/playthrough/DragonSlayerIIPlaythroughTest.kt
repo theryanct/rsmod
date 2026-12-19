@@ -2,6 +2,8 @@ package org.rsmod.content.quests.playthrough
 
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -44,6 +46,7 @@ import org.rsmod.content.travel.desert.MagicCarpets
 import org.rsmod.content.travel.desert.ShantayPass
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.RouteFinding
 
 /**
  * Dragon Slayer II, chapter 1 (Wiki walkthrough "Starting off"): Alec Kincade refuses without the
@@ -704,6 +707,20 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** Open air counts as walkable, so a tile above the deck passes "walkable" but leads everywhere and nowhere. */
+    @Test
+    fun GameTestState.`dragon slayer ii you wake on the wreck's deck beside its first jump`() = runAdvancedGameTest { advanced ->
+        val real = advanced.readOnly.collision
+        val wreck = Ds2Voyage.WRECK
+        check(real.isZoneAllocated(wreck.x, wreck.z, wreck.level)) { "no map at $wreck" }
+        fun walksTo(to: CoordGrid): Boolean {
+            val route = RouteFinding(real).findRoute(level = wreck.level, srcX = wreck.x, srcZ = wreck.z, destX = to.x, destZ = to.z, moveNear = false)
+            return to.level == wreck.level && route.success && !route.alternative
+        }
+        assertTrue(walksTo(BY_FIRST_JUMP)) { "$wreck doesn't lead to $BY_FIRST_JUMP" }
+        assertFalse(walksTo(OFF_THE_WRECK.copy(level = wreck.level))) { "$wreck leads off the ship: it isn't on the deck" }
+    }
+
     /** A logout at sea: ashore by Torfinn at 175, and the next voyage is a whole ship again. */
     @Test
     fun GameTestState.`dragon slayer ii a logout on the voyage starts it over (stage set by hand)`() =
@@ -908,6 +925,9 @@ class DragonSlayerIIPlaythroughTest {
         val LEADER_SCRIPTS = SCRIPTS + arrayOf(Ds2Leaders::class)
         val VOYAGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Ungael::class, Ds2Voyage::class)
         const val TORFINN_NPC = "torfinn_collect_rellekka"
+        /** The deck beside `ds2_agility_jump_1x2` (1692,5665), and the sea past the other side. Cache map. */
+        val BY_FIRST_JUMP = CoordGrid(1694, 5665, 0)
+        val OFF_THE_WRECK = CoordGrid(1700, 5664, 0)
         val ROALD = CoordGrid(3222, 3473, 0) // Quest Helper
         val AMIK = CoordGrid(2962, 3338, 2) // Quest Helper
         val LATHAS = CoordGrid(2578, 3293, 1) // Quest Helper

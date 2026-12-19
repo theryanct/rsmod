@@ -277,8 +277,11 @@ constructor(
     private class Crate(val loc: LocType, val at: CoordGrid, val gives: ObjType, val count: Int, val name: String)
 
     companion object {
-        /** The wrecked ship's deck, where Koschei wakes the player (real map, square 26,88). Authored. */
-        val WRECK: CoordGrid = CoordGrid(1695, 5664, 1)
+        /**
+         * The wrecked ship's deck, where Koschei wakes the player (real map, square 26,88). Authored. The
+         * map draws it on level 1 as a bridge, so the server has it on level 0; level 1 is open air.
+         */
+        val WRECK: CoordGrid = CoordGrid(1695, 5664, 0)
 
         /** Authored: amidships on Brundt's ship. */
         private val DECK = deck(1696, 5536)
