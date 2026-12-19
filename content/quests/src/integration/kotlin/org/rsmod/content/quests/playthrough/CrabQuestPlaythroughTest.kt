@@ -13,7 +13,7 @@ import org.rsmod.map.CoordGrid
  * nine shells, the flotsam and the instrument, the crab hunt and the ceremony.
  *
  * Not driven: picking up the shells and the big fishing net (the quest drops them as the player's
- * own ground objs; the obj take script isn't loaded, so they are given), and the four crabs too
+ * own ground objs; they are given here, and [CrabShellsTest] picks them up), and the four crabs too
  * scared to come out until you've sat down beside them (the "Sit down" emote isn't driven). The
  * six crabs that come out on a plain Investigate are enough leaders for the ceremony.
  */
