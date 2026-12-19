@@ -89,6 +89,38 @@ def filters(args):
     return out
 
 
+XML = {  # what a focused run over these two modules leaves behind
+    "content/bosses/build/test-results/integration/TEST-a.xml": '<testcase name="obor dies()" classname="org.rsmod.content.bosses.OborFightTest" time="1"/>',
+    "content/quests/build/test-results/test/TEST-b.xml":
+        '<testcase name="[1] 5" classname="org.rsmod.content.quests.GolemRulesTest"/>'
+        '<testcase name="off()" classname="org.rsmod.content.quests.OffTest"><skipped/></testcase>',
+}
+BOTH = ":content:bosses:integration :content:quests:test"
+
+
+def ran(modules, tests, xml=None):
+    """focused-integ.yml's "Tests actually ran" step on made-up results -> (passed?, output)."""
+    step = job(focused, "focused").split("- name: Tests actually ran\n")[1].split("\n      - name:")[0]
+    script = textwrap.dedent(step.split("        run: |\n")[1].split("\n\n")[0])
+    with tempfile.TemporaryDirectory() as d:
+        for path, cases in (XML if xml is None else xml).items():
+            os.makedirs(os.path.dirname(os.path.join(d, path)))
+            with open(os.path.join(d, path), "w", encoding="utf-8") as f:
+                f.write(f"<testsuite>{cases}</testsuite>")
+        with open(os.path.join(d, "python3"), "w", encoding="utf-8", newline="\n") as f:  # this Python, this checkout's tools
+            f.write(f"""#!/bin/bash\nexec "{sys.executable.replace(os.sep, "/")}" -I "{HERE.replace(os.sep, "/")}/base_checks.py" "${{@:3}}"\n""")
+        os.chmod(os.path.join(d, "python3"), 0o755)
+        env = dict(os.environ, MODULES=modules, TESTS=tests)
+        r = subprocess.run([b.local_check.find_bash(), "-e", "-c", 'PATH="$PWD:$PATH"\n' + script], cwd=d, env=env, capture_output=True, text=True)
+    return r.returncode == 0, r.stdout + r.stderr
+
+
+def refused(name, modules, tests, xml=None):
+    """The step is red and its error names `name`."""
+    ok, out = ran(modules, tests, xml)
+    return not ok and any(x.startswith("::error::") and name in x for x in out.splitlines())
+
+
 def affected(changed):
     """affected_tests.py on a small made-up repository in which only `changed` differs from the base -> {task: [classes]}."""
     quests, tests = b.QUESTS + "/src/main/kotlin/org/rsmod/content/quests/", b.PLAYTHROUGHS
@@ -160,7 +192,14 @@ CASES = [
      and filters(focused_command(":a:integration :b:test", "")) == {":a:integration": [], ":b:test": []}),
     ("focused command: a pattern without a match in one module is no failure there", "-I" in focused_command(":a:test :b:test", "*Foo*")
      and "filter.failOnNoMatchingTests = false" in job(focused, "focused")),
-    ("wiring: a focused run in which no test ran at all is still refused", 'if [ "$cases" -lt 1 ]; then' in job(focused, "focused")),
+    ("focused result: every pattern found a test and every module ran one", all(ran(BOTH, x)[0] for x in (
+        "*OborFightTest*,*GolemRulesTest*", "OborFightTest, org.rsmod.content.quests.Golem*", "*Obor*.obor dies,*GolemRulesTest.some name", ""))),
+    ("focused result: a misspelled pattern among good ones is refused", refused("*OborFigthTest*", BOTH, "*OborFightTest*,*GolemRulesTest*,*OborFigthTest*")),
+    ("focused result: a misspelled test of a class that ran is refused", refused("OborFightTest.obor flies", BOTH, "OborFightTest.obor flies,*Golem*,*Obor*")),
+    ("focused result: a module in which nothing ran is refused", refused(":content:skills:test", BOTH + " :content:skills:test", "*OborFightTest*,*GolemRulesTest*")
+     and refused(":content:bosses:test", ":content:bosses:test :content:quests:test", "*Golem*")),
+    ("focused result: a switched-off test did not run", refused("*OffTest*", BOTH, "*Obor*,*Golem*,*OffTest*")),
+    ("focused result: no test at all is refused, with and without a filter", refused("*Foo*", ":a:test", "*Foo*", {}) and refused(":a:test", ":a:test", "", {})),
     ("affected: a quest boss's spec runs the boss tests and that quest's, no other quest's",
      affected("content/bosses/specs/flambeed.toml") == {":content:bosses:integration": [], ":content:quests:integration": ["FinaleTest"]}),
     ("affected: any other boss's spec runs the boss tests", affected("content/bosses/specs/obor.toml") == {":content:bosses:integration": []}),
