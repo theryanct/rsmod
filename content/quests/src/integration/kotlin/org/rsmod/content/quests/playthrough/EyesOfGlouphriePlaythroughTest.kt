@@ -44,7 +44,7 @@ class EyesOfGlouphriePlaythroughTest {
                 expectState(EyesOfGlouphrie.STARTED)
 
                 // Look around the next room: the singing bowl, then Oaknock's machine.
-                locOp("eyeglo_singing_bowl", "Inspect", near = BOWL, radius = 1)
+                locOp("eyeglo_singing_bowl", "Inspect", near = BOWL, radius = 1, from = ACROSS_RIFT)
                 expectVarbit("eyeglo_bowl_seen", 1)
                 locOp("eyeglo_gnome_machine_02_multiloc", "Unlock", near = MACHINE, radius = 1)
                 expectState(EyesOfGlouphrie.LOOKED)
@@ -164,6 +164,8 @@ class EyesOfGlouphriePlaythroughTest {
         /** Brimstail's spawn (world-spawns 0_37_153_41_25). */
         val BRIMSTAIL = CoordGrid(2409, 9817, 0)
         val BOWL = CoordGrid(2388, 9813, 0)
+        /** The cave floor east of the rift: as near to the bowl as a player gets during the quest. */
+        val ACROSS_RIFT = CoordGrid(2391, 9813, 0)
         val MACHINE = CoordGrid(2390, 9826, 0)
         val EXCHANGER = CoordGrid(2391, 9826, 0)
         val HAZELMERE = coords("1_41_48_54_14")
