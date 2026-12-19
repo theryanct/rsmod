@@ -269,7 +269,7 @@
 2	line	Player	I've lost the IOU you gave me.
 2	line	Harold	Oh dear.
 1	cond	If the player has not yet read the IOU:
-2	box	Tenzing has given you a map of the secret way!
+2	box	Harold has given you an IOU scribbled on some paper.
 2	action	end
 1	cond	If the player has read the IOU:
 2	box	Harold has given you the IOU, which you know is the combination.

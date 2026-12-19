@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.deathplateau
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
@@ -244,6 +245,30 @@ constructor(
             setState(HAROLD)
             return
         }
+        // Wiki: "you can get a new IOU (or Combination, depending if you've completed the dialogue from
+        // reading the IOU) from Harold if you've lost it"; Denulth asks for it at the very end.
+        if (state in IOU until COMPLETE && !carries(DpObjs.iou) && !carries(DpObjs.combination)) {
+            val hooks =
+                SimpleQuestHooks(
+                    conditions =
+                        mapOf(
+                            "If Harold is not drunk:" to { !hasFlag(DRUNK) },
+                            "If Harold is drunk:" to { hasFlag(DRUNK) },
+                            "If the player has not yet read the IOU:" to { !hasFlag(IOU_READ) },
+                            "If the player has read the IOU:" to { hasFlag(IOU_READ) },
+                        ),
+                    boxes =
+                        mapOf(
+                            "Harold has given you an IOU scribbled on some paper." to { give(DpObjs.iou); false },
+                            "Harold has given you the IOU, which you know is the combination." to {
+                                give(DpObjs.combination)
+                                false
+                            },
+                        ),
+                )
+            runQuestSection(npc, dialogue, "Talking to Harold after losing the IOU", hooks)
+            return
+        }
         // 30: he won't talk until Eohric names his weakness (40); after the equipment room, likewise.
         if (state !in WEAKNESS until EQUIPMENT) {
             runQuestSection(npc, dialogue, "Talking to Harold again")
@@ -276,7 +301,7 @@ constructor(
                         },
                     ),
             )
-        if (carries(DpObjs.iou)) {
+        if (carries(DpObjs.iou) || carries(DpObjs.combination)) {
             runQuestSection(
                 npc,
                 dialogue,
@@ -403,6 +428,16 @@ constructor(
                     )
                 runQuestSection(npc, dialogue, "Talking to Tenzing", hooks)
             }
+            !hasFlag(MAP_GIVEN) && !carries(DpObjs.climbing_boots) && !boots && !spikedBootsBanked() -> {
+                val hooks =
+                    SimpleQuestHooks(
+                        boxes =
+                            mapOf(
+                                "Tenzing has given you some climbing boots." to { give(DpObjs.climbing_boots); false }
+                            )
+                    )
+                runQuestSection(npc, dialogue, "Talking to Tenzing without climbing or spiked boots", hooks)
+            }
             !hasFlag(MAP_GIVEN) && (hasFlag(BOOTS_SPIKED) || boots) -> {
                 val hooks =
                     SimpleQuestHooks(
@@ -442,6 +477,19 @@ constructor(
         }
     }
 
+    /** Wiki: no new pair while one is in the bank (Dunstan "will also hint that you already own a pair"). */
+    private fun ProtectedAccess.spikedBootsBanked(): Boolean =
+        player.invMap[invs.bank]?.let { DpObjs.spiked_boots in it } == true
+
+    /** Dunstan's swap: the boots and an iron bar (and the certificate, if you still have it). */
+    private fun ProtectedAccess.takeSpikedBoots() {
+        if (carries(DpObjs.certificate)) invDel(inv, DpObjs.certificate)
+        invDel(inv, DpObjs.climbing_boots)
+        invDel(inv, DpObjs.iron_bar)
+        give(DpObjs.spiked_boots)
+        setFlag(BOOTS_SPIKED) // QH 70: sub-progress (was our 50 -> 60).
+    }
+
     private suspend fun ProtectedAccess.talkDunstan(npc: Npc) {
         when {
             carries(DpObjs.certificate) -> {
@@ -466,17 +514,26 @@ constructor(
                                     if (!ready) invDel(inv, DpObjs.certificate)
                                     false
                                 },
-                                "Dunstan has given you the spiked boots." to {
-                                    if (carries(DpObjs.certificate)) invDel(inv, DpObjs.certificate)
-                                    invDel(inv, DpObjs.climbing_boots)
-                                    invDel(inv, DpObjs.iron_bar)
-                                    give(DpObjs.spiked_boots)
-                                    setFlag(BOOTS_SPIKED) // QH 70: sub-progress (was our 50 -> 60).
-                                    false
-                                },
+                                "Dunstan has given you the spiked boots." to { takeSpikedBoots(); false },
                             ),
                     )
                 runQuestSection(npc, dialogue, "Talking to Dunstan while holding the certificate", hooks)
+            }
+            // Lost after he spiked them: he has the certificate already, so only the boots and a bar.
+            hasFlag(BOOTS_SPIKED) && !hasFlag(MAP_GIVEN) && !carries(DpObjs.spiked_boots) && !spikedBootsBanked() -> {
+                val hooks =
+                    SimpleQuestHooks(
+                        conditions =
+                            mapOf(
+                                "If the player has neither climbing boots nor iron bar:" to {
+                                    !carries(DpObjs.climbing_boots) && !carries(DpObjs.iron_bar)
+                                },
+                                "If the player does not have the climbing boots:" to { !carries(DpObjs.climbing_boots) },
+                                "If the player does not have an iron bar:" to { !carries(DpObjs.iron_bar) },
+                            ),
+                        boxes = mapOf("Dunstan has given you the spiked boots." to { takeSpikedBoots(); false }),
+                    )
+                runQuestSection(npc, dialogue, "Talking to Dunstan before getting the spiked boots", hooks)
             }
             hasFlag(BOOTS_SPIKED) -> runQuestSection(npc, dialogue, "Talking to Dunstan after getting the spiked boots")
             else -> runQuestSection(npc, dialogue, "Talking to Dunstan")
