@@ -3,7 +3,8 @@
 Called by .github/workflows/base.yml. It only calls checks that exist already; the full run keeps all of
 its own. Written after a full suite went red on something a six-second static check already knew.
 
-  static          tools/rail/questlints.sh, then the Quest Helper check on the sources alone (no tests).
+  static          tools/rail/questlints.sh, which must have run `qh`.
+  qh              the Quest Helper check on the sources alone (no tests). One of questlints.sh's checks, so it runs before a push.
   tasks [base]    the in-game test tasks to run: the quest module, plus every other changed module's own.
   exclude [base]  INTEG_EXCLUDE for that run: the slow sweeps, which only the full run does. A sweep whose own
                   file, or a data file it names, changed is not excluded.
@@ -143,17 +144,23 @@ def read_rows(path):
 
 
 def check_static():
-    red = []
     r = subprocess.run([local_check.find_bash(), "tools/rail/questlints.sh"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     print(r.stdout + r.stderr)
-    ran = len(re.findall(r"^\[\d+\]", r.stdout, re.M))
-    if r.returncode or ran < 8:
-        red.append(f"questlints: exit {r.returncode}, {ran} checks ran")
+    return lint_problems(r.returncode, r.stdout)
+
+
+def lint_problems(code, out):
+    ran = len(re.findall(r"^\[\d+\]", out, re.M))
+    red = [f"questlints: exit {code}, {ran} checks ran"] if code or ran < 8 else []
+    if not re.search(r"^\[\d+\] base_checks\.py: BASE qh: ", out, re.M):
+        red.append("questlints: the Quest Helper check did not run")
+    return red
+
+
+def check_qh():
     _, out = py("tools/quest-check/qh_semantic.py", "--out", ".data/integ/qh-static.tsv")
     bad = qh_problems(out)
-    if bad:
-        red.append("Quest Helper (static): " + ", ".join(bad) + "".join("\n    " + x for x in qh_findings(out)))
-    return red
+    return ["Quest Helper (static): " + ", ".join(bad) + "".join("\n    " + x for x in qh_findings(out))] if bad else []
 
 
 def check_xml(xml):
@@ -219,6 +226,8 @@ def main(argv):
         return 0
     if cmd == "static":
         red = check_static()
+    elif cmd == "qh":
+        red = check_qh()
     elif cmd == "xml" and len(argv) == 2:
         red = check_xml(argv[1])
     else:
