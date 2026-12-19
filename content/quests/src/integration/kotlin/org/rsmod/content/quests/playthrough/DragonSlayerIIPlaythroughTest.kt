@@ -742,15 +742,33 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
-    /** At the docks at 170; Ungael has been visited, so Torfinn shows his after-Vorkath form. */
-    private fun PlaythroughBuilder.voyageStart() {
+    /** One talk short of the fleet (165): Torfinn offers Ungael only, and nobody boards the ship. */
+    @Test
+    fun GameTestState.`dragon slayer ii no voyage before bob's talk (stage set by hand)`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart(stage = DragonSlayerII.MEETING_DONE)
+                talk(TORFINN_NPC, at = TORFINN, options = listOf("Yes please."))
+                expectHeard("Do you want to go to Ungael?")
+                expectNotHeard("Do you want to go to the fleet?")
+                expectState(DragonSlayerII.MEETING_DONE)
+                expectNear(Ds2Ungael.ARRIVAL, radius = 0)
+            }
+        )
+
+    /**
+     * At the docks, at 170 unless [stage] says otherwise, with every prerequisite done. Ungael has
+     * been visited, so Torfinn shows his after-Vorkath form.
+     */
+    private fun PlaythroughBuilder.voyageStart(stage: Int = DragonSlayerII.TO_THE_FLEET) {
         expectLoginRelocation(
             RegionRegistry.START_COORD_X..Int.MAX_VALUE,
             0..Int.MAX_VALUE,
             Ds2Ungael.RELLEKKA,
             "logout on the private ship",
         )
-        setVarbit("ds2", DragonSlayerII.TO_THE_FLEET)
+        with(Ds2Prerequisites) { ds2Prerequisites() }
+        setVarbit("ds2", stage)
         setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
         standAt(TORFINN.translate(0, -1), teleport = true)
     }

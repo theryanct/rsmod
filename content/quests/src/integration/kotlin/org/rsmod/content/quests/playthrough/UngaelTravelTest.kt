@@ -127,6 +127,7 @@ class UngaelTravelTest {
     fun GameTestState.`a quest player who beat vorkath can leave ungael and return (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                with(Ds2Prerequisites) { ds2Prerequisites() }
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 setVarbit("ds2_frem", Ds2Ungael.DEFEATED)
                 standAt(BY_TORFINN_UNGAEL, teleport = true)
@@ -143,6 +144,7 @@ class UngaelTravelTest {
     fun GameTestState.`the first trip unlocks the quick options and the boat (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                with(Ds2Prerequisites) { ds2Prerequisites() }
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 setVarbit("ds2_frem", Ds2Ungael.TALKED)
                 standAt(BY_TORFINN_RELLEKKA, teleport = true)
@@ -166,6 +168,7 @@ class UngaelTravelTest {
     fun GameTestState.`an older save still at 10 on ungael can leave and unlocks the trip next time (stage set by hand)`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER_II, *SCRIPTS) {
+                with(Ds2Prerequisites) { ds2Prerequisites() }
                 setVarbit("ds2", DragonSlayerII.KEYS)
                 setVarbit("ds2_frem", Ds2Ungael.TALKED)
                 standAt(BY_BOAT_UNGAEL, teleport = true)
@@ -227,6 +230,7 @@ class UngaelTravelTest {
         map.isZoneAllocated(c.x, c.z, c.level) && map[c.x, c.z, c.level] and BLOCKING == 0
 
     private fun PlaythroughBuilder.afterTheQuest() {
+        with(Ds2Prerequisites) { ds2Prerequisites() }
         setVarbit("ds2", DragonSlayerII.COMPLETE)
         setVarbit("ds2_frem", FREM_AFTER_QUEST)
     }
