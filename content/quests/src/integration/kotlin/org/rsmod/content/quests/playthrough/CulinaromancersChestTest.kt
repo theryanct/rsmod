@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.interfaces
-import org.rsmod.api.config.refs.objs
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
@@ -118,7 +117,7 @@ class CulinaromancersChestTest {
         use("Buy-items")
         ifButton("shopside:items", sub = 1, op = SELL_ONE, obj = CLEAVER)
         expectNotCarrying(CLEAVER)
-        server("paid in coins") { check(it.inv.count(objs.coins) > 0) { "the cleaver sold for nothing" } }
+        expectCarrying("coins")
     }
 
     /** The generic bank scripts serve the other two ops, from the chest's first stage on. */
