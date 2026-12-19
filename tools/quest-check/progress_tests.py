@@ -5,12 +5,12 @@ review found Pirate Pete). Quests nobody touches need nothing.
 
 Each QuestDef is judged on its own var. Its writes are either all worked out, or the quest is UNREADABLE:
 - Readable: the QuestDef and its var occur only in the forms in READS (also inside the quest's own functions), in
-  `setQuestState(DEF, value)`, and in functions that pass a parameter on to it; and every value is a number, a constant, an if/when of those, a
-  `val` of those, or `real(CONST)` through a plain `when` table. Touched = a number that main didn't write, one it
+  `setQuestState(DEF, value)`, and in functions that pass a parameter on to it and are called in this dir; and every
+  value is a number, a constant, an if/when of those, a `val` of those, or `real(CONST)` through a plain `when` table. Touched = a number that main didn't write, one it
   no longer writes, or a written constant with another number. Needed = a pin for each new or changed number.
 - Unreadable (a local `var`, arithmetic, a property setter, a direct varbit write, ...): touched = any change to
   the quest's code apart from comments, layout and text in quotes. Needed = a pin for EVERY number Quest Helper
-  has for it. Or make the write readable; the message names it.
+  has for it. Better: make the write readable (the message names it), then it stays fixed.
 
 The test: under content/quests/src/test, in the quest's own package, in an @Test function, calls like
 
@@ -24,9 +24,12 @@ nothing. Never needed: 0, and the QuestDef's `complete` (qh_semantic.py's END-ST
 progress_tests_allow.tsv: quest dir or dir@var <TAB> number, or * <TAB> reason (10 characters or more).
     number: Quest Helper has no step for it, or (unreadable quest) we never use it
     *:      Quest Helper doesn't have the quest at all; refused when it does
-baseline_ratchet.py guards the list. A row that a touched quest no longer needs fails.
+baseline_ratchet.py guards the list. A row that a touched quest (in a dir with several: that part) no longer needs fails.
 
-Can't see: whether the pinned step is the right one of several at that number; a right number used at the wrong
+Only the quest's own dir is read. Not seen, so green: a change in ANOTHER dir to a constant this quest writes, or to a
+call of this quest's writer; a write through the varbit's base varp, or through a refs object that isn't a
+`Var..References()` or writes inside itself; a new dir that writes its varbit without any QuestDef; code inside a text ("${..}").
+Can't see either: whether the pinned step is the right one of several at that number; a right number used at the wrong
 moment (the reviewer, and the in-game tests); old saves translated by QuestStateMigrations. Spec files
 (content/quests/specs) are compared with Quest Helper by quest_speclint.py.
 
@@ -62,7 +65,8 @@ HELPERS = {"bigchompy": "bigchompybirdhunting", "blackknights": "blackknightfort
 
 
 def plain(text):
-    """Kotlin without comments (strings kept)."""
+    """Kotlin without comments (strings kept); the character '"' starts no string."""
+    text = re.sub(r"'\\?\"'", "' '", text)
     return re.sub(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', lambda m: m.group(0) if m.group(0)[0] == '"' else " ",
                   text, flags=re.S)
 
@@ -74,6 +78,8 @@ def read_dir(path):
 
 READS = {"register", "default", "questState", "isQuestComplete", "isQuestStarted", "keepItems", "registerExtra",
          "registerDone", "grantUpdate", "grantQuest", "completeQuest", "showQuestComplete", "record", "grant", "door"}
+# After a QuestDef: compared, or a field that can't lead to its var.
+HARMLESS = r"\s*(?:==|!=|\.(?:complete|name|listRow)\b)"
 DEF = re.compile(r"\bval\s+(\w+)\s*(?::\s*QuestDef\s*)?(?:=|by\s+lazy\s*\{)\s*(?:QuestSpecs\.load\(\w+\)\.let\s*\{"
                  r"\s*\w+\s*->\s*)?QuestDef\s*\(")
 
@@ -97,6 +103,8 @@ class Consts:
                 for b, e, n in spans:
                     if b < m.start() < e:
                         self.owner.setdefault((n, m.group(1)), set()).add(v)
+            for m in re.finditer(r"(?<!const )\bval ([A-Z][A-Z_0-9]*)\b", src):
+                self.file.setdefault(f, {}).setdefault(m.group(1), set()).add(None)  # a number it can't vouch for
 
     def value(self, tok, f=None):
         """The value of `12`, `NAME` or `Owner.NAME`; None when unknown or not the same everywhere."""
@@ -108,6 +116,20 @@ class Consts:
         return next(iter(vals)) if len(vals) == 1 else None
 
 
+def expr_end(src, i, stop):
+    """Where the expression that starts at src[i] ends: its line's end, or later when it goes on there."""
+    k, depth = i, 0
+    while k < stop:
+        c = src[k]
+        if not depth and (c in ")]};" or c == "\n" and src[i:k].strip()
+                          and not re.match(r"\s*(?:else\b|\?|\.|:|&&|\|\||\{)", src[k:k + 400])
+                          and not re.search(r"(?:[-+*/%=<>,.(]|&&|\|\||\?:|\belse|\bto)\s*$", src[i:k])):
+            return k
+        depth += (c in "([{") - (c in ")]}")
+        k += 1
+    return stop
+
+
 def functions(src):
     """[(name, [parameter names], start, end)] of a file's functions."""
     out = []
@@ -117,7 +139,7 @@ def functions(src):
         body = re.compile(r"\s*(?::\s*[\w.<>?, ]+?)?\s*([{=])").match(src, close + 1)
         if not body:
             continue
-        end = qs.match_close(src, body.end() - 1, "{", "}") if body.group(1) == "{" else src.find("\n\n", body.end())
+        end = qs.match_close(src, body.end() - 1, "{", "}") if body.group(1) == "{" else expr_end(src, body.end(), len(src))
         out.append((m.group(1), params, m.start(), end if end >= 0 else len(src)))
     return out
 
@@ -199,7 +221,8 @@ class Dir:
         for f, s in self.srcs.items():
             for m in re.finditer(r"(?<!\w)" + const + r"\b", s):
                 before = s[:m.start()]
-                if re.search(r"(\bval\s+|import [\w.]*)$", before[-200:]) or re.match(r"\s*(==|!=|\.\w)", s[m.end():]):
+                if re.search(r"(\bval\s+|import [\w.]*)$", before[-200:]) and not re.match(r"\s+as\b", s[m.end():]) \
+                        or re.match(HARMLESS, s[m.end():]):
                     continue
                 call, at = enclosing(s, m.start())
                 if call == "setQuestState(":
@@ -211,22 +234,47 @@ class Dir:
                             odd.append(w[0])
                         else:
                             writes.setdefault(w[1], set()).add(w[0])
-                elif not (call[-1:] == "(" and (call[:-1] in READS or self.only_reads(call[:-1], s, at, m.start()))):
+                elif not (call[-1:] == "(" and self.reading(call[:-1], s, at, m.start())):
                     odd.append(f"{f}: {const} in `{' '.join(s[max(at - 20, 0):m.end() + 20].split())}`")
             for sym in syms:
                 for m in re.finditer(r"(?<!\w)" + re.escape(sym) + r"\b", s):
                     call, at = enclosing(s, m.start())
                     if call == "{" and re.search(r"\bvar(?:p|bit)\s*=\s*$", s[:at]) or \
                             call == "vars[" and not re.match(r"\s*\]\s*([-+*]?=(?!=)|\+\+|--)", s[m.end():]) or \
-                            call in ("varbit(", "varp(") and re.match(r"\s*\)", s[m.end():]) or \
+                            call in ("varbit(", "varp(") and re.match(r"\s*\)", s[m.end():]) \
+                            and not re.search(r"\bby\s+\w+$", s[:at]) and self.own_reader(call[:-1]) or \
                             call == "listOf(" and self.only_counted(s, at):
                         continue
                     odd.append(f"{f}: {sym} in `{' '.join(s[max(at - 20, 0):m.end() + 20].split())}`")
 
+            for owner in {x.split(".")[0] for x in syms}:  # `with(DemoBits)`, `import a.DemoBits as B`: the var without its name
+                for m in re.finditer(r"(?<![\w.])" + owner + r"\b(?!\s*\.\s*(?!(?:run|let|apply|also)\b)\w|\s*:)|import [\w.]*\b" + owner
+                                     + r"(?:\.\w+)?\s+as\b", s):
+                    odd.append(f"{f}: {owner} in `{' '.join(s[max(m.start() - 20, 0):m.end() + 20].split())}`")
+
+    def own(self, name):
+        """The quest's own functions of that name: [(file, function)]."""
+        return [(g, x) for g in self.srcs for x in self.funcs[g] if x[0] == name]
+
+    def reading(self, name, s, at, pos, seen=frozenset()):
+        """Whether the call name(..) at s[at] only reads or completes the QuestDef at pos. An own function that takes a
+        QuestDef goes by its body, also when it has a framework name."""
+        takes = [1 for g, (_, _, b, _) in self.own(name) if re.search(r":\s*QuestDef\b", self.header(g, name, b))]
+        return self.only_reads(name, s, at, pos, seen) if takes or name not in READS else True
+
+    def header(self, g, name, b):
+        src = self.srcs[g]
+        return src[b:qs.match_close(src, src.index("(", src.index(name, b)))]
+
+    def own_reader(self, name):
+        """No own function called varbit or varp, or only `fun varbit(type: ..): Int = vars[type]`."""
+        return all(params and re.search(r"=\s*(?:player\.)?vars\[" + params[0] + r"\]\s*$", self.srcs[g][b:e])
+                   for g, (_, params, b, e) in self.own(name))
+
     def only_reads(self, name, s, at, pos, seen=frozenset()):
         """Whether the quest's own function `name`, called at s[at] with a QuestDef at pos, only reads or completes it."""
         index = len([a for a in qs.split_args(s[at + 1:pos]) if a.strip()])
-        found = [(g, x) for g in self.srcs for x in self.funcs[g] if x[0] == name]
+        found = self.own(name)
         for g, (_, params, b, e) in found:
             src = self.srcs[g]
             if name in seen or index >= len(params) or re.search(r"\w\s*=\s*$", s[at + 1:pos]):
@@ -234,10 +282,10 @@ class Dir:
             first = qs.match_close(src, src.index("(", src.index(name, b)))
             for m in re.finditer(r"(?<![\w.])" + params[index] + r"\b", src[first:e]):
                 p = first + m.start()
-                if re.match(r"\s*(==|!=|\.\w)", src[first + m.end():]):
+                if re.match(HARMLESS, src[first + m.end():]):
                     continue
                 call, inner = enclosing(src, p)
-                if call[-1:] != "(" or call[:-1] not in READS and not self.only_reads(call[:-1], src, inner, p, seen | {name}):
+                if call[-1:] != "(" or not self.reading(call[:-1], src, inner, p, seen | {name}):
                     return False
         return bool(found)
 
@@ -245,7 +293,11 @@ class Dir:
     def only_counted(s, at):
         """`listOf(VAR to 5, ..).count { (bit, n) -> player.vars[bit] < n }`: the list is read and nothing else."""
         m = re.compile(r"\s*\.(?:count|all|any|none)\s*\{").match(s, qs.match_close(s, at) + 1)
-        return bool(m) and not re.search(r"(?i)set|(?<![=!<>])=(?!=)|\+\+|--", s[m.end():qs.match_close(s, m.end() - 1, "{", "}")])
+        body = s[m.end():qs.match_close(s, m.end() - 1, "{", "}")] if m else ""
+        names = re.match(r"\s*\(?([\w\s,]*)\)?\s*->", body)
+        passed = "|".join(re.findall(r"\w+", names.group(1)) if names else ["it"])
+        return bool(m) and not re.search(r"(?i)set|(?<![=!<>])=(?!=)|\+\+|--", body) \
+            and not re.search(r"\w\([^()]*\b(?:" + passed + r")\b", body)
 
     def real_table(self):
         """`fun real(stage: Int): Int = when (stage) { A, B -> 1; in C..D -> 2; else -> stage }` as a dict; None when
@@ -311,37 +363,46 @@ class Dir:
         if not owner:
             return None
         src, (name, params, b, e) = self.srcs[f], owner
+        if re.search(r"\b" + text + r"\b[\w\s:,)]*->|\bfor\s*\([^)]*\b" + text + r"\b[\w\s:,)]*\bin\b|\bva[lr]\s*\([^)]*\b" + text + r"\b",
+                     src[b:at]):
+            return None  # a lambda's, a loop's or a destructured value of that name
         local = list(re.finditer(r"\bva[lr]\s+" + text + r"\b(?:\s*:\s*Int)?\s*=\s*", src[b:e]))
+        if len(local) != len(re.findall(r"\bva[lr]\s+" + text + r"\b", src[b:e])):
+            return None
         if local:
             if len(local) > 1 or "var" in local[0].group(0)[:3] or b + local[0].end() > at:
                 return None
-            i = k = b + local[0].end()
-            depth = 0
-            while k < e and (depth or src[k] != "\n" or re.match(r"\s*else\b", src[k:]) or not src[i:k].strip()):
-                depth += (src[k] in "([{") - (src[k] in ")]}")
-                k += 1
-            return self.resolve(src[i:k], f, i, seen)
-        if text not in params or re.search(r"\b" + text + r"\b[\w\s:,]*->", src[b:at]):
+            i = b + local[0].end()
+            return self.resolve(src[i:expr_end(src, i, e)], f, i, seen)
+        if text not in params:
             return None
         if (f, name) in seen:
             return []
-        return self.callers(f, name, params.index(text), text, seen | {(f, name)})
+        return self.callers(f, name, params.index(text), text, seen | {(f, name)}) or None  # no caller here: not known
 
     def join(self, values, f, at, seen):
         got = [self.resolve(v, f, at, seen) for v in values]
         return [w for g in got for w in g] if got and None not in got else None
 
     def callers(self, f, name, index, param, seen):
-        """What a writer's callers pass: in its own file, and in files without a function of that name."""
-        out, private = [], re.search(r"\bprivate\s+(?:\w+\s+)*fun\s+(?:[\w.<>?]+\.)?" + name + r"\s*\(", self.srcs[f])
+        """What a writer's callers pass. In another file with its own function of that name, a call is this writer's
+        only when it is made on something (`demo.jump(13)`)."""
+        kind = re.search(r"((?:\w+\s+)*)fun\s+(?:[\w.<>?]+\.)?" + name + r"\s*\(", self.srcs[f])
+        words = kind.group(1).split() if kind else []
+        if "infix" in words or "operator" in words:
+            return None
+        out = []
         for g, s in self.srcs.items():
-            if g != f and (private or any(x[0] == name for x in self.funcs[g])):
+            if g != f and "private" in words:
                 continue
-            for m in re.finditer(r"(?<!\w)" + name + r"\b", s):
+            theirs = g != f and any(x[0] == name for x in self.funcs[g])
+            for m in re.finditer((r"(?<=\.)(?<!this\.)(?<!player\.)(?<!access\.)" if theirs else r"(?<!\w)") + name + r"\b", s):
                 if re.search(r"\bfun\s+(?:<[^>]*>\s*)?[\w.<>?]*$|import [\w.]*$", s[max(0, m.start() - 120):m.start()]):
                     continue
-                where = f"{g}: {' '.join(s[m.start():m.end() + 60].split())}"
-                if s[max(0, m.start() - 2):m.start()] == "::":
+                ref = s[max(0, m.start() - 2):m.start()] == "::"
+                end = qs.match_close(s, m.end()) + 1 if s[m.end():m.end() + 1] == "(" else m.end()
+                where = f"{g}: {' '.join(s[m.start() - 2 * ref:end].split())}"
+                if ref:
                     out.append((where, None))
                 if s[m.end():m.end() + 1] != "(":
                     continue  # a value or property of the same name
@@ -434,7 +495,8 @@ def check(root, base_root, dirs):
     for d in dirs:
         code = Dir(os.path.join(root, qs.QUESTS, d))
         n["quests"] += 1
-        tests, live = None, set()
+        tests, live, touched = None, set(), set()
+        names_here = {f"{d}@{var}" if len(code.parts) > 1 else d for var in code.parts}
         for var, (writes, odd, done) in sorted(code.parts.items()):
             name = f"{d}@{var}" if len(code.parts) > 1 else d
             n["writes"] += sum(len(names) for names in writes.values())
@@ -442,11 +504,15 @@ def check(root, base_root, dirs):
             if odd:
                 unreadable.append(f"{name}: {odd[0]}" + (f" (+{len(odd) - 1})" if len(odd) > 1 else ""))
             had, had_odd, had_code = old.get(var or d, ({}, [], None))
-            was = {c: v for v, names in had.items() for c in names}
-            changed = {v for v, names in writes.items() if v not in had or any(was.get(c, v) != v for c in names)}
+            was = collections.defaultdict(set)
+            for v, names in had.items():
+                for c in names:
+                    was[c].add(v)
+            changed = {v for v, names in writes.items() if v not in had or any(c in was and v not in was[c] for c in names)}
             if code.code == had_code if odd or had_odd else not changed and set(had) <= set(writes) and had_code:
                 continue
             n["touched"] += 1
+            touched.add(name)
             live |= {(name, "*")} | {(name, w) for w in writes}
             group = group_of(d, var, steps)
             if not group:
@@ -485,17 +551,17 @@ def check(root, base_root, dirs):
             n["excused"] += len(excused)
             left = sorted(need - good - excused)
             if odd and left:
-                bad.append(f"{name}: changed, and {len(odd)} of its writes can't be read, so every number needs a pin; "
-                           f"missing {left}. Or make them readable: {'; '.join(odd[:3])}")
+                bad.append(f"{name}: changed, and this lint can't read {'; '.join(odd[:3])}"
+                           f"{f' (+{len(odd) - 3})' if len(odd) > 3 else ''}. Best: make that a plain setQuestState of a constant, "
+                           f"then it stays fixed. Or pin every number; missing {left}")
             for w in left if not odd else []:
                 has = sorted(steps[group].get(w, ()))
                 bad.append(f"{name}: writes {w}, not pinned to a Quest Helper step (has there: "
                            f"{', '.join(has[:4]) or f'nothing; a row in {ALLOW} must say why'})")
-            if not need and not good:
+            if not need and not good and any(w in steps[group] for w in {*writes, *had} - {0, done}):
                 bad.append(f"{name}: its progress writes changed and no test pins any of its numbers")
-        if live:
-            bad += [f"{ALLOW}: {q} {w} isn't needed: drop the row" for q, w in allow
-                    if q.split("@")[0] == d and (q, w) not in live]
+        bad += [f"{ALLOW}: {q} {w} isn't needed: drop the row" for q, w in allow if touched and q.split("@")[0] == d
+                and (q in touched or q not in names_here) and (q, w) not in live]
     return n, bad, unreadable
 
 

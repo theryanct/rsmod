@@ -29,7 +29,7 @@ Can be wrong on right code (so never a merge gate as it is): a guard inside a ra
 whose item belongs to one number only, and another quest's state (`questState(OTHER) == 30`), read as this one's.
 
 The last line counts: `writes` it recognises in the code, `compared` with a step, and `telling`, where at least one
-of the two neighbouring numbers would have looked different (a slip the other way can stay quiet): 53 of 1112 on main 2026-12-19, so quiet mostly means "can't tell".
+of the two neighbouring numbers would have looked different (a slip the other way can stay quiet): 56 of 1154 on main 2026-12-19, so quiet mostly means "can't tell".
 
 Usage (from the repo root): python -I tools/quest-check/qh_whole_step.py [--quest DIR ...] [--out TSV]
                             [--steps TSV] [--strict]

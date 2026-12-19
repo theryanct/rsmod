@@ -104,9 +104,34 @@ HIDDEN = {
     "a sum in a constant": with_write("SUM", more="    object More {\n        const val SUM = 10 + 3\n    }"),
     "one unreadable arm": with_write("if (state == 0) ASKED else next(3)"),
     "a QuestDef it can't read": edit(with_write("10", "other(3)"), ('QuestDef(name = "Demo", varbit = { DemoBits.demo }, complete = DONE)', 'QuestDef("Demo", DemoBits.demo, DONE)')),
+    "a writer nothing here calls": with_write("10", more="    internal fun ProtectedAccess.jump(to: Int) = setState(to)\n    // 3\n    private val y = 3"),
+    "an infix writer": with_write("10", "player goTo 3", "    private infix fun Player.goTo(to: Int) {\n        setQuestState(DEMO, to)\n    }"),
+    "a local val that goes on on the next line": with_write("next", "val next = GEARED\n            .coerceAtLeast(3)"),
+    "a lambda's value named like a local val": with_write("next", "val next = ASKED\n        listOf(3).forEach { next -> setState(next) }"),
+    "a loop's value named like a local val": with_write("next", "val next = ASKED\n        for (next in listOf(3)) setState(next)"),
+    "a loop's value named like a parameter": with_write("10", "hop(10)", "    private fun hop(to: Int) {\n        for (to in listOf(3)) setState(to)\n    }"),
+    "a destructured value named like a parameter": with_write("10", "hop(10)", "    private fun hop(to: Int) {\n        val (a, to) = 1 to 3\n        setState(to)\n    }"),
+    "two local vals of one name": with_write("next", "run { val next = 3 }\n        val next = 10"),
+    "a plain val named like another object's constant": with_write("STEP", more="    private val STEP = 3\n    object More {\n        const val OTHER = 1\n    }")
+    + "object Z {\n    const val STEP = 10\n}\n",
+    "vars[..] +=": with_write("10", "vars[DemoBits.demo] += 3"),
+    "the QuestDef's own var": with_write("10", "player.vars[DEMO.varbit!!()] = 3"),
+    "an own function that writes the QuestDef's var": with_write("10", "putIt(DEMO, 3)", "    private fun putIt(q: QuestDef, to: Int) {\n        player.vars[q.varbit!!()] = to\n    }"),
+    "an own writer with a framework name": with_write("10", "grant(DEMO, 3)", "    private fun grant(q: QuestDef, to: Int) {\n        put(q, to)\n    }"),
+    "a delegate on the var": with_write("10", "stage = 3", "    private var stage by varbit(DemoBits.demo)"),
+    "an own varbit() that writes": with_write("10", "varbit(DemoBits.demo)", "    private fun varbit(type: VarBitType) {\n        put(type, 3)\n    }"),
+    "a list whose var is handed on": with_write("10", "listOf(DemoBits.demo to 5).count { (b, n) -> put(b, 3) }"),
+    "with(the refs object)": with_write("10", "with(DemoBits) { vars[demo] = 3 }"),
+    "the refs object under another name": "import a.DemoBits as DB\n" + with_write("10", "put(DB.demo, 3)"),
     "a real() that is no plain table": with_write("real(ASKED)", more="    private fun real(stage: Int): Int = stage * 3"),
 }
 FREE = "    private fun free(quest: QuestDef) {\n        if (questState(quest) < quest.complete) completeQuest(quest)\n    }"
+JUMP = with_write("10", more="    internal fun ProtectedAccess.jump(to: Int) {\n        setState(to)\n    }")
+CALLER = "class Cal {\n    private fun jump(s: String) = mes(s)\n    fun ProtectedAccess.go() {\n        demo.jump(13)\n    }\n}\n"
+ONE_LINERS = edit(MAIN, ("value)\n\n    private fun ProtectedAccess.talk() {\n",
+                         "value)\n    private fun ProtectedAccess.reach2(value: Int) {\n        if (state < value) setState(value)\n\n"
+                         "        mes()\n    }\n\n    private fun ProtectedAccess.talk() {\n        reach2(25)\n"))
+TWICE = "class B {\n    fun ProtectedAccess.go() = player.setQuestState(DEMO, ASKED)\n\n    companion object {\n        const val ASKED = 20\n    }\n}\n"
 REAL = edit(MAIN, ("setQuestState(DEMO, value)", "setQuestState(DEMO, real(value))"), ("ASKED = 10", "ASKED = 1"), ("GEARED = 20", "GEARED = 2"),
             ("        val DEMO", "        fun real(stage: Int): Int =\n            when (stage) {\n                ASKED -> 10\n"
                                   "                in GEARED..3 -> 20\n                else -> stage\n            }\n\n        val DEMO"))
@@ -126,7 +151,8 @@ CASES = {
     "pins without @Test": (2, 0, NONE, dict(test=edit(TEST, ("@Test", "")))),
     "pins in a disabled test": (2, 0, NONE, dict(test=edit(TEST, ("@Test", "@Disabled\n    @Test")))),
     "pins after @Test @Disabled": (2, 0, NONE, dict(test=edit(TEST, ("@Test", "@Test\n    @Disabled")))),
-    "a disabled test class": (2, 0, NONE, dict(test=edit(TEST, ("class DemoProgressTest", '@Disabled("later")\nclass DemoProgressTest')))),
+    "a disabled test class": (2, 0, NONE, dict(test=edit(
+        TEST, ("class DemoProgressTest {\n", '@Disabled("later")\nclass DemoProgressTest {\n    private val x = 0\n\n')))),
     "commented-out pins": (2, 0, NONE, dict(test=edit(TEST, (PIN, "pinned(GROUP) // " + PIN)))),
     "old numbers in another call": (2, 0, NONE, dict(test=edit(TEST, ("pinned(", "caught(")))),
     "pins for another quest": (2, 0, NONE, dict(test=edit(TEST, ('GROUP = "demo"', 'GROUP = "other"')))),
@@ -140,7 +166,9 @@ CASES = {
     "renumbered, test left as it was": (2, 0, ["is 20, where", "is 25, where", "writes 20", "writes 25"], dict(base=MAIN, main=RENUMBER)),
     "two constants swapped": (2, 0, NONE, dict(base=MAIN, test=None, main=edit(MAIN, ("ASKED = 10", "ASKED = 20"), ("GEARED = 20", "GEARED = 10")))),
     "one number added": (1, 0, ["writes 25"], dict(base=MAIN, main=with_write("25"), test=None)),
-    "a write taken away needs a pin too": (0, 0, ["no test pins any"], dict(base=MAIN, main=edit(MAIN, ("reach(GEARED)", "mes()")), test=None)),
+    "a write taken away needs a pin too": (0, 0, ["no test pins any"], dict(base=MAIN, main=edit(MAIN, ("reach(GEARED)", "reach(ASKED)")), test=None)),
+    "a write taken away that nothing can pin": (0, 0, [], dict(base=MAIN, main=edit(MAIN, ("reach(GEARED)", "reach(ASKED)")), test=None,
+                                                              steps="demo\t0\tstart\tNpcStep\ndemo\t77\tx\tNpcStep\n")),
     "the last number of the quest": (2, 2, [], dict(main=with_write("DONE"))),
     "a number past the last one": (3, 2, ["writes 40"], dict(main=with_write("40"))),
     "number Quest Helper hasn't": (2, 1, ["writes 15, not pinned to a Quest Helper step (has there: nothing"],
@@ -159,6 +187,7 @@ CASES = {
     "if inside the call": (3, 2, ["writes 25"], dict(main=with_write("if (state == 77) ASKED else 25"))),
     "a call in the if's condition": (3, 2, ["writes 25"], dict(main=with_write("if (real(state) == 77) ASKED else 25"))),
     "when inside the call": (3, 2, ["writes 25"], dict(main=with_write("when (state) { 77 -> ASKED; else -> 25 }"))),
+    "after a quote character": (3, 2, ["writes 25"], dict(main=with_write("10", "if (c == '\"') setState(25) // \""))),
     "a named argument": (3, 2, ["writes 25"], dict(main=with_write("value = 25"))),
     "a local val": (2, 2, [], dict(main=LOCAL)),
     "a local val, number changed": (1, 0, ["writes 11"], dict(base=LOCAL, main=edit(LOCAL, ("ASKED = 10", "ASKED = 11")), test=None)),
@@ -166,6 +195,11 @@ CASES = {
     "real() table changed": (1, 0, ["writes 25"], dict(base=REAL, main=edit(REAL, ("3 -> 20", "3 -> 25")), test=None)),
     "real() table, pins of our own numbers": (2, 0, ["is 1, where", "is 2, where", *NONE], dict(main=REAL)),
     "new quest whose writes aren't seen": (0, 0, ["no progress write found"], dict(main=edit(MAIN, ("setQuestState", "put"), ("DEMO, value", "value")))),
+    "a one-line function right above another": (3, 2, ["writes 25"], dict(main=ONE_LINERS)),
+    "the var only counted in a list": (2, 2, [], dict(main=with_write("10", "listOf(DemoBits.demo to 5).count { (b, n) -> player.vars[b] < n }"))),
+    "its own plain varbit()": (2, 2, [], dict(main=with_write("10", "varbit(DemoBits.demo)", "    private fun varbit(type: VarBitType): Int = vars[type]"))),
+    "a framework name on an own function without QuestDef": (2, 2, [], dict(main=with_write(
+        "10", "JournalStages.register(DEMO) { 1 }", "    fun register(owner: String) {\n        put(owner)\n    }"))),
     "its own function that completes it": (2, 2, [], dict(main=with_write("10", "free(DEMO)", FREE))),
     "its own function that writes it": (3, 2, ["missing [25]"], dict(main=with_write("10", "free(DEMO)", edit(FREE, ("completeQuest(quest)", "put(quest, 25)"))))),
     "unreadable, only text changed": (0, 0, [], dict(base=with_write("state + 3", 'mes("a")'), main=with_write("state + 3", 'mes("b") // c'), test=None)),
@@ -174,17 +208,37 @@ CASES = {
 }
 for what, kt in HIDDEN.items():
     CASES[f"unreadable, untouched: {what}"] = (0, 0, [], dict(base=kt, main=kt, test=None))
-    CASES[f"unreadable, number changed: {what}"] = (3, 0, ["can't be read, so every number"], dict(base=kt, main=edit(kt, ("3", "4")), test=None))
+    CASES[f"unreadable, number changed: {what}"] = (3, 0, ["this lint can't read"], dict(base=kt, main=edit(kt, ("3", "4")), test=None))
     CASES[f"unreadable, new quest: {what}"] = (3, 2, ["missing [25]"], dict(main=kt))
 
 
-def parts():
-    """Two quests in one dir, each on its own var and with its own numbers: one right, one without a pin."""
+def two_files(new, old):
+    """Demo.kt and B.kt against their base, without a test -> (needed, problems)."""
+    d = tempfile.mkdtemp(prefix="pt-")
+    try:
+        files = {"new/" + pt.STEPS: STEPS, "new/" + pt.ALLOW: ""}
+        for side, (main, b) in (("new", new), ("old", old)):
+            files.update({f"{side}/{pt.qs.QUESTS}/demo/Demo.kt": main, f"{side}/{pt.qs.QUESTS}/demo/B.kt": b})
+        for path, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+            with open(os.path.join(d, path), "w", encoding="utf-8") as w:
+                w.write(text)
+        n, bad, _ = pt.check(d + "/new", d + "/old", ["demo"])
+        return n["needed"], bad
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def parts(allow="", base=False):
+    """Two quests in one dir, each on its own var and with its own numbers: one right, one without a pin. With `base`,
+    main has both and only the first one changed."""
     d = tempfile.mkdtemp(prefix="pt-")
     try:
         q = f"{d}/new/{pt.qs.QUESTS}/demo"
         other = MAIN.replace("Demo", "Other").replace("DEMO", "OTHER").replace("demo_var", "other_var").replace("ASKED = 10", "ASKED = 5")
-        for path, text in ((q + "/a/Demo.kt", MAIN), (q + "/b/Other.kt", other), (d + "/new/" + pt.ALLOW, ""),
+        for path, text in ((q + "/a/Demo.kt", MAIN), (q + "/b/Other.kt", other), (d + "/new/" + pt.ALLOW, allow),
+                           *([(q.replace("/new/", "/old/") + "/a/Demo.kt", edit(MAIN, ("ASKED = 10", "ASKED = 7"))),
+                              (q.replace("/new/", "/old/") + "/b/Other.kt", other)] if base else []),
                            (d + "/new/" + TEST_DIR + "T.kt", TEST.replace('"demo"', '"demo@demo_var"')),
                            (d + "/new/" + pt.STEPS, STEPS + "".join(
                                ln.replace("demo\t", g + "\t", 1) + "\n" for g in ("demo@demo_var", "demo@other_var") for ln in STEPS.splitlines()))):
@@ -208,8 +262,22 @@ def main():
     good = n["touched"] == 2 and n["pinned"] == 2 and [b.split(",")[0] for b in bad] == ["demo@other_var: writes 5", "demo@other_var: writes 20"]
     ok += good
     print(f"{'ok  ' if good else 'FAIL'} two quests in one dir" + ("" if good else f"  [{dict(n)} {bad}]"))
-    print(f"PROGRESS-TESTS-FIXTURES cases={len(CASES) + 1} ok={ok}")
-    return 0 if ok == len(CASES) + 1 else 1
+    reason = "\t5\tours alone: between two steps\n"
+    more = {
+        "a row of another part that nobody touched": not parts("demo@other_var" + reason, base=True)[1],
+        "a row of the touched part that it doesn't need": [b for b in parts("demo@demo_var" + reason, base=True)[1] if "5 isn't needed" in b],
+        "a row of a part that doesn't exist": [b for b in parts("demo@gone" + reason, base=True)[1] if "5 isn't needed" in b],
+        "a caller whose file has its own function of that name": two_files((JUMP, CALLER.replace("13", "25")), (JUMP, CALLER)) == (
+            1, [b for b in two_files((JUMP, CALLER.replace("13", "25")), (JUMP, CALLER))[1] if "writes 25" in b]),
+        "one name, two numbers, nothing changed": two_files((MAIN, TWICE), (MAIN, TWICE)) == (0, []),
+        "one name, two numbers, other code changed": two_files((edit(MAIN, ("talk()", "chat()")), TWICE), (MAIN, TWICE)) == (0, []),
+    }
+    for name, good in more.items():
+        ok += bool(good)
+        print(f"{'ok  ' if good else 'FAIL'} {name}")
+    total = len(CASES) + 1 + len(more)
+    print(f"PROGRESS-TESTS-FIXTURES cases={total} ok={ok}")
+    return 0 if ok == total else 1
 
 
 if __name__ == "__main__":
