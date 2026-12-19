@@ -24,6 +24,7 @@ import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.scope
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.startFight
 import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
+import org.rsmod.content.quests.recipefordisaster.finale.Karamel
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
 import org.rsmod.game.hit.HitType
 
@@ -98,17 +99,19 @@ class RfdFinaleArenaTest {
 
     /**
      * As a teleport spell: 4 ticks of casting, then the jump. Her hit comes due while the player casts, so it
-     * waits and lands on arrival: within the arena it must, outside it must not.
+     * waits and lands on arrival: within the arena it must, outside it must not. Inside, at most 1 hitpoint
+     * comes back by itself (50 left), and her own spells, at most 3 of 14 in that time, take 42 (57 left
+     * without the hit, and 7 with it).
      */
     @Test
     fun GameTestState.`a hit that comes due during a teleport spell stays in the arena`() =
-        finale(AgrithNaNa::class) {
+        finale(AgrithNaNa::class, Karamel::class) {
             combat = true
             readyForFinale(beaten = 2)
             enterArena()
             server("with real hitpoints") { it.setFeature(Feature.InfiniteHealth, false) }
             for ((to, lands) in listOf(RfdFinale.ARRIVAL to true, RfdFinale.CASTLE_SIDE to false)) {
-                server("cast, with a hit of 40 on its way") { player ->
+                server("cast, with a hit of 50 on its way") { player ->
                     player.restored()
                     val karamel = checkNotNull(FinaleSight.npc("hundred_minion3")) { "no boss" }
                     with(scope) {
@@ -117,13 +120,13 @@ class RfdFinaleArenaTest {
                             telejump(to)
                         }
                     }
-                    player.queueHit(karamel, delay = 2, type = HitType.Magic, damage = 40)
+                    player.queueHit(karamel, delay = 2, type = HitType.Magic, damage = 50)
                 }
                 idle(5)
                 server("arrived") {
                     assertEquals(!lands, !RfdFinale.inArena(it.coords), "out of the arena, at ${it.coords}")
                     if (lands) {
-                        assertTrue(it.hitpoints <= 59, "inside, the hit lands: ${it.hitpoints} hitpoints")
+                        assertTrue(it.hitpoints <= 50, "inside, the hit lands: ${it.hitpoints} hitpoints")
                     } else {
                         assertEquals(99, it.hitpoints, "hitpoints outside")
                     }

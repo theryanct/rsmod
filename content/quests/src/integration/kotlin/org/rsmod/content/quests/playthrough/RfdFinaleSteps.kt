@@ -141,8 +141,10 @@ internal object RfdFinaleSteps {
         for ((index, boss) in BOSSES.withIndex()) {
             startFight()
             expectNpc(boss, near = RfdFinale.BOSS_POST, radius = 12)
-            // The Culinaromancer's Attack level is 10: his melee may never land on this player.
-            beat(boss, maxTicks = 4000, hurts = if (boss == BOSSES.last()) 0 else 3)
+            // The Culinaromancer's Attack level is 10: his melee may never land on this player. Nor does
+            // Flambeed's spell, as a rule: his Magic level is 1.
+            val hurts = mapOf("hundred_minion2" to 1, "hundred_culinaromancer_final" to 0)[boss] ?: 3
+            beat(boss, maxTicks = 4000, hurts = hurts)
             if (boss != BOSSES.last()) expectVarbit("hundred_minionskilled_tally", index + 1)
         }
         idle(5)

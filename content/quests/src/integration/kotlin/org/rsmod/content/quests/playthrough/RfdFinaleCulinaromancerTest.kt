@@ -63,12 +63,13 @@ class RfdFinaleCulinaromancerTest {
                 combat = true
                 readyForFinale(beaten = 5)
                 enterArena()
-                endure(300)
+                // About 100 spells: 1 in 3 lands, and the hardest must be more than his fists can do.
+                endure(800)
                 server("both, about as often") {
                     val swings = hits.of(HitType.Melee)
                     val spells = hits.of(HitType.Magic)
                     val counts = "swings $swings, spells $spells"
-                    assertTrue(swings.size > 15 && spells.size > 15, counts)
+                    assertTrue(swings.size > 60 && spells.size > 60, counts)
                     assertTrue(spells.max() in 12..25, counts)
                     assertEquals(setOf(11), hits.meleeMax(HIM))
                 }

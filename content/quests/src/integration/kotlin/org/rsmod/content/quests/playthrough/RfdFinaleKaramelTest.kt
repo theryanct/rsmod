@@ -92,7 +92,7 @@ class RfdFinaleKaramelTest {
         }
 
     @Test
-    fun GameTestState.`next to her it is mostly the crossbow`() =
+    fun GameTestState.`next to her she uses the crossbow too`() =
         FinaleHits.recorded { hits ->
             finale(Karamel::class) {
                 combat = true
@@ -101,10 +101,11 @@ class RfdFinaleKaramelTest {
                 standAt(RfdFinale.BOSS_POST.translate(-1, 0), teleport = true)
                 server("only what she does from here on") { hits.all.clear() }
                 endure(300)
-                server("both attacks, the crossbow more often") {
+                server("both attacks") {
+                    // The odds are KaramelRulesTest's.
                     val bolts = hits.of(HitType.Ranged)
                     val spells = hits.of(HitType.Magic).size / 2
-                    assertTrue(spells > 0 && bolts.size > spells, "${bolts.size} bolts, $spells spells")
+                    assertTrue(spells > 2 && bolts.size > 2, "${bolts.size} bolts, $spells spells")
                     assertTrue(bolts.max() <= 20, "a bolt hit ${bolts.max()}")
                 }
             }

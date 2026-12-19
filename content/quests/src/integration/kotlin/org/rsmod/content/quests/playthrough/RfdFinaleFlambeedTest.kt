@@ -50,7 +50,8 @@ class RfdFinaleFlambeedTest {
                 give("ice_gloves")
                 wear("ice_gloves")
                 enterArena()
-                beat("hundred_minion2", maxTicks = 3000)
+                // His Magic level is 1, so his spell rarely lands on this player.
+                beat("hundred_minion2", maxTicks = 3000, hurts = 1)
                 server("the whip is still wielded") { assertTrue(it.wields("abyssal_whip")) }
                 server("wiki: 13 at most in melee") { assertEquals(setOf(13), hits.meleeMax("hundred_minion2")) }
                 expectVarbit("hundred_minionskilled_tally", 2)
@@ -72,10 +73,11 @@ class RfdFinaleFlambeedTest {
                 readyForFinale(beaten = 1)
                 enterArena()
                 endure(300)
-                server("both attacks, melee more often") {
+                server("both attacks") {
+                    // The odds are FlambeedRulesTest's.
                     val swings = hits.of(HitType.Melee)
                     val spells = hits.of(HitType.Magic)
-                    assertTrue(spells.size > 2 && swings.size > spells.size, "${swings.size} swings, ${spells.size} spells")
+                    assertTrue(spells.size > 2 && swings.size > 2, "${swings.size} swings, ${spells.size} spells")
                     assertTrue(swings.max() in 1..13 && spells.max() <= 25, "swings $swings, spells $spells")
                 }
             }

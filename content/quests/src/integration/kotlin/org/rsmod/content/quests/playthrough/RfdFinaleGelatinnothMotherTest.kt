@@ -56,11 +56,12 @@ class RfdFinaleGelatinnothMotherTest {
                 combat = true
                 readyForFinale(beaten = 4)
                 enterArena()
-                endure(160)
+                // 100 attacks: about 1 in 4 of her ranged hits lands on this player.
+                endure(400)
                 server("as many of each, and nothing else") {
                     val ranged = hits.of(HitType.Ranged)
                     val magic = hits.of(HitType.Magic)
-                    assertTrue(ranged.size >= 30 && ranged.size == magic.size, "${ranged.size} ranged, ${magic.size} magic")
+                    assertTrue(ranged.size >= 90 && ranged.size == magic.size, "${ranged.size} ranged, ${magic.size} magic")
                     assertEquals(ranged.size + magic.size, hits.all.size, "${hits.all}")
                     // Her magic level is 1, so her magic hardly ever lands on this player: no lower bound.
                     assertTrue(ranged.max() in 10..20 && magic.max() <= 20, "ranged $ranged, magic $magic")
