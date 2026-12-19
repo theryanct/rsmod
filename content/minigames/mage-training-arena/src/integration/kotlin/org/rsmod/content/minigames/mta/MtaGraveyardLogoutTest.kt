@@ -156,7 +156,10 @@ class MtaGraveyardLogoutTest {
         /** In front of the Graveyard portal in the lobby. */
         val LOBBY = CoordGrid(3365, 3318, 0)
 
-        /** A lost connection logs out after a 16 tick grace period. */
-        const val LOGOUT_TICKS = 30
+        /**
+         * A lost connection logs out after a 16 tick grace period. In the room the falling bones'
+         * hits hold that up (each blocks logging out for 16 ticks), for at most 100 more.
+         */
+        const val LOGOUT_TICKS = 130
     }
 }
