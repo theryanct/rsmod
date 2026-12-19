@@ -226,8 +226,9 @@ constructor(
      * Calculates and grants combat experience based on the given [attack], [damage], and the
      * [target]'s predefined combat xp multiplier.
      *
-     * @param damage The damage rolled to be inflicted on [target]. This value is implicitly capped
-     *   to the [target]'s remaining hitpoints.
+     * @param damage The damage the queued hit deals to [target]: the [Hit.damage] returned by the
+     *   queue function (after hit modifiers), so a hit the target is immune to gives no xp. This
+     *   value is implicitly capped to the [target]'s remaining hitpoints.
      */
     public fun giveCombatXp(
         player: Player,
@@ -289,8 +290,9 @@ constructor(
      * Calculates and grants combat experience based on the given [attack], [damage], and the
      * [target]'s predefined combat xp multiplier.
      *
-     * @param damage The damage rolled to be inflicted on [target]. This value is implicitly capped
-     *   to the [target]'s remaining hitpoints.
+     * @param damage The damage the queued hit deals to [target]: the [Hit.damage] returned by the
+     *   queue function (after hit modifiers), so a hit the target is immune to gives no xp. This
+     *   value is implicitly capped to the [target]'s remaining hitpoints.
      */
     public fun giveCombatXp(
         player: Player,
@@ -353,8 +355,9 @@ constructor(
      * Calculates and grants combat experience based on the given [attack], [damage], and the
      * [target]'s predefined combat xp multiplier.
      *
-     * @param damage The damage rolled to be inflicted on [target]. This value is implicitly capped
-     *   to the [target]'s remaining hitpoints.
+     * @param damage The damage the queued hit deals to [target]: the [Hit.damage] returned by the
+     *   queue function (after hit modifiers), so a hit the target is immune to gives no xp. This
+     *   value is implicitly capped to the [target]'s remaining hitpoints.
      */
     public fun giveCombatXp(
         player: Player,
@@ -403,8 +406,9 @@ constructor(
      * Calculates and grants combat experience based on the given [damage] and the [target]'s
      * predefined combat xp multiplier.
      *
-     * @param damage The damage rolled to be inflicted on [target]. This value is implicitly capped
-     *   to the [target]'s remaining hitpoints.
+     * @param damage The damage the queued hit deals to [target]: the [Hit.damage] returned by the
+     *   queue function (after hit modifiers), so a hit the target is immune to gives no xp. This
+     *   value is implicitly capped to the [target]'s remaining hitpoints.
      */
     public fun giveCombatXp(
         player: Player,

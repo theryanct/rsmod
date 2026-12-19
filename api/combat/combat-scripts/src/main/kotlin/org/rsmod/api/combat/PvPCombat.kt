@@ -103,9 +103,12 @@ constructor(
         setPkVars(target)
 
         val damage = manager.rollMeleeDamage(player, target, attack)
-        manager.giveCombatXp(player, target, attack, damage)
         manager.playWeaponFx(player, attack)
-        manager.queueMeleeHit(player, target, damage)
+        // Xp follows the queued hit, after the target's hit modifiers (protection prayers). Wiki
+        // "Combat": "Players gain combat skill experience from dealing damage"; "Protect from
+        // Melee": players "resist ... 40% of melee damage by other players", which is not dealt.
+        val hit = manager.queueMeleeHit(player, target, damage)
+        manager.giveCombatXp(player, target, attack, hit.damage)
         manager.continueCombat(player, target)
     }
 
@@ -231,10 +234,12 @@ constructor(
         }
 
         val damage = manager.rollRangedDamage(player, target, attack)
-        manager.giveCombatXp(player, target, attack, damage)
 
         val hitAmmoObj = if (usingThrown) null else quiverType
-        manager.queueRangedHit(player, target, hitAmmoObj, damage, clientDelay, serverDelay)
+        // Xp follows the queued hit, after protection prayers (see the melee note).
+        val hit =
+            manager.queueRangedHit(player, target, hitAmmoObj, damage, clientDelay, serverDelay)
+        manager.giveCombatXp(player, target, attack, hit.damage)
 
         if (usingThrown && player.righthand == null) {
             mes("That was your last one!")

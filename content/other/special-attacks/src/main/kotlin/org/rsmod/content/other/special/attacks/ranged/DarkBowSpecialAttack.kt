@@ -125,8 +125,6 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
             val hitDelay1 = proj1.serverCycles
             val hitDelay2 = proj2.serverCycles
 
-            manager.giveCombatXp(this, target, attack, damage.total)
-
             ammunition.useQuiverAmmo(
                 player = player,
                 quiverType = quiverType,
@@ -134,7 +132,8 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 dropDelay = hitDelay1,
             )
 
-            manager.queueRangedHit(this, target, quiverType, damage[0], clientDelay2, hitDelay1)
+            val hit1 =
+                manager.queueRangedHit(this, target, quiverType, damage[0], clientDelay2, hitDelay1)
 
             ammunition.useQuiverAmmo(
                 player = player,
@@ -143,7 +142,10 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 dropDelay = hitDelay2,
             )
 
-            manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
+            val hit2 = manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
+
+            // Xp follows the queued (modified) hits.
+            manager.giveCombatXp(this, target, attack, hit1.damage + hit2.damage)
 
             if (player.quiver?.count == 1) {
                 mes("You now have only 1 arrow left in your quiver.")
@@ -182,8 +184,6 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
             val hitDelay1 = proj1.serverCycles
             val hitDelay2 = proj2.serverCycles
 
-            manager.giveCombatXp(this, target, attack, damage.total)
-
             ammunition.useQuiverAmmo(
                 player = player,
                 quiverType = quiverType,
@@ -191,7 +191,8 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 dropDelay = hitDelay1,
             )
 
-            manager.queueRangedHit(this, target, quiverType, damage[0], clientDelay2, hitDelay1)
+            val hit1 =
+                manager.queueRangedHit(this, target, quiverType, damage[0], clientDelay2, hitDelay1)
 
             ammunition.useQuiverAmmo(
                 player = player,
@@ -200,7 +201,10 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 dropDelay = hitDelay2,
             )
 
-            manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
+            val hit2 = manager.queueRangedDamage(this, target, quiverType, damage[1], hitDelay2)
+
+            // Xp follows the queued (modified) hits.
+            manager.giveCombatXp(this, target, attack, hit1.damage + hit2.damage)
 
             if (player.quiver?.count == 1) {
                 mes("You now have only 1 arrow left in your quiver.")
@@ -238,9 +242,6 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
         }
 
         private data class DescentHit(val first: Int, val second: Int) {
-            val total: Int
-                get() = first + second
-
             operator fun get(index: Int): Int =
                 when (index) {
                     0 -> first

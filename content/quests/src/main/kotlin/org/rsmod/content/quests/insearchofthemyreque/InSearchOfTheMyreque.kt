@@ -126,6 +126,7 @@ constructor(
         // in this cache's map, so the old Escape op could never be reached).
         onLocOpLabel(locTypes, MyqLocs.falsewall, "Search") { searchFalseWall() }
         onLocOpLabel(locTypes, MyqLocs.ladder, "Climb-up") { escape() }
+        onLocOpLabel(locTypes, MyqLocs.trapdoor, "Open") { enterBasement() }
         onEvent<NpcKilledEvent> { hellhoundKilled(this) }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
@@ -438,6 +439,19 @@ constructor(
         if (stage == EXIT) advance(ESCAPED) // QH 90 -> 97
     }
 
+    /**
+     * The trapdoor behind the Canifis tavern, the way back in. Wiki "Mort Myre Swamp": the hideout
+     * "can only be accessed for further use after the quest is complete". Both ways out of the
+     * basement are shut before [EXIT], so it must not open then either.
+     */
+    private fun ProtectedAccess.enterBasement() {
+        if (!player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE)) {
+            mes("The trapdoor won't open.") // Authored (not Wiki).
+            return
+        }
+        telejump(BASEMENT)
+    }
+
     private suspend fun ProtectedAccess.talkStranger(npc: Npc) {
         section(npc, "Finishing Up")
         if (player.isQuestComplete(IN_SEARCH_OF_THE_MYREQUE)) return
@@ -530,6 +544,8 @@ constructor(
         /** Map locs: the hideout's cave entrance (back to the tunnels) and the false wall. */
         private val HIDEOUT_CAVE = CoordGrid(3505, 9831, 0)
         private val FALSE_WALL = CoordGrid(3480, 9837, 0)
+        /** Shortest Path: "3495 3465 0 / 3477 9845 0 / Open Trapdoor 5055", beside the ladder. */
+        private val BASEMENT = CoordGrid(3477, 9845, 0)
 
         val IN_SEARCH_OF_THE_MYREQUE =
             QuestDef(
@@ -588,6 +604,7 @@ internal object MyqLocs : LocReferences() {
     val escape = find("route_cavewalltunnel_escape")
     val falsewall = find("thrttavernbasementfalsewall")
     val ladder = find("thrttavernbasementladder")
+    val trapdoor = find("thrt_tavern_trap_door")
 }
 
 internal object MyqObjs : ObjReferences() {

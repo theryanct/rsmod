@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.cooksassistant.CooksAssistant
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
@@ -175,6 +177,29 @@ class InSearchOfTheMyrequePlaythroughTest {
             }
         )
 
+    /**
+     * Backlog #1193: the trapdoor behind the Canifis tavern opens into the basement only once the
+     * quest is complete (Wiki "Mort Myre Swamp"); the ladder there leads back out.
+     */
+    @Test
+    fun GameTestState.`the canifis trapdoor opens only after the quest and the ladder leads out`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, InSearchOfTheMyreque::class) {
+                for (state in listOf(0, InSearchOfTheMyreque.STARTED, InSearchOfTheMyreque.EXIT, InSearchOfTheMyreque.ESCAPED)) {
+                    setOtherQuestState(IN_SEARCH_OF_THE_MYREQUE, state)
+                    standAt(TRAPDOOR_STAND, teleport = true)
+                    locOp("thrt_tavern_trap_door", "Open", near = TRAPDOOR, radius = 1, expectDialogue = false)
+                    expectMessage("The trapdoor won't open.")
+                    expectNear(TRAPDOOR_STAND, radius = 1)
+                }
+                setOtherQuestState(IN_SEARCH_OF_THE_MYREQUE, IN_SEARCH_OF_THE_MYREQUE.complete)
+                locOp("thrt_tavern_trap_door", "Open", near = TRAPDOOR, radius = 1, expectDialogue = false)
+                expectNear(LADDER, radius = 1)
+                locOp("thrttavernbasementladder", "Climb-up", near = LADDER, radius = 1)
+                expectNear(CANIFIS, radius = 1)
+            }
+        )
+
     private fun PlaythroughBuilder.seed() {
         server("seed Curpile's question picks") { seedRolls?.invoke() ?: error("no seeded random") }
     }
@@ -217,6 +242,8 @@ class InSearchOfTheMyrequePlaythroughTest {
         val HIDEOUT_CAVE = CoordGrid(3505, 9831, 0)
         val FALSE_WALL = CoordGrid(3480, 9837, 0)
         val LADDER = CoordGrid(3477, 9846, 0)
+        val TRAPDOOR = CoordGrid(3495, 3464, 0)
+        val TRAPDOOR_STAND = CoordGrid(3495, 3465, 0)
 
         /** InSearchOfTheMyreque's arrival tiles and the hellhound's spawn. */
         val HOLLOWS = CoordGrid(3499, 3380, 0)
