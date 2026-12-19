@@ -26,6 +26,8 @@ import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Shared by the tests of the finale's fights, one file per boss: the arena with that boss's own
@@ -105,10 +107,25 @@ internal object RfdFinaleSteps {
             ?.sumOf { it.count } ?: 0
 }
 
-/** What a boss is doing, by npc name. */
-internal class FinaleSight @Inject constructor(private val npcs: NpcList) : PluginScript() {
+/** What a boss is doing, by npc name; and an arena with nobody in it at the start of every test. */
+internal class FinaleSight @Inject constructor(private val npcs: NpcList, private val collision: CollisionFlagMap) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@FinaleSight
+        emptyArena()
+    }
+
+    /**
+     * Tests share the collision of a map zone: the tile an earlier test's player or boss ended on stays
+     * blocked, with nobody there, and a boss that walks into it never gets any further.
+     */
+    private fun emptyArena() {
+        val level = RfdFinale.BOSS_POST.level
+        for (x in 1889..1910) {
+            for (z in 5345..5366) {
+                if (!collision.isZoneAllocated(x, z, level)) continue
+                collision.remove(x, z, level, CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS)
+            }
+        }
     }
 
     companion object {
