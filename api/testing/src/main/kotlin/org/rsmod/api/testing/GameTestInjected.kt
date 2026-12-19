@@ -8,6 +8,7 @@ import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.StepFactory
 import org.rsmod.events.EventBus
+import org.rsmod.game.map.FloorMap
 import org.rsmod.game.map.xtea.XteaMap
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -17,6 +18,7 @@ internal data class GameTestInjected
 constructor(
     internal val gameCycle: GameCycle,
     internal val collision: CollisionFlagMap,
+    internal val floors: FloorMap,
     internal val routeFactory: RouteFactory,
     internal val rayCastFactory: RayCastFactory,
     internal val stepFactory: StepFactory,

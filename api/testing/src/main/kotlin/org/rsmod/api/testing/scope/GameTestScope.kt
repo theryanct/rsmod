@@ -132,6 +132,7 @@ import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.loc.LocZoneKey
+import org.rsmod.game.map.FloorMap
 import org.rsmod.game.map.LocZoneStorage
 import org.rsmod.game.map.collision.addLoc
 import org.rsmod.game.movement.MoveSpeed
@@ -915,16 +916,17 @@ constructor(
     public class Builder(state: GameTestState, private val scripts: Set<KClass<out PluginScript>>) {
         private val cacheTypes: TypeListMap = state.cacheTypes
         private val collisionMap: CollisionFlagMap = state.collision
+        private val floors: FloorMap = state.floors
 
         internal fun build(): GameTestScope {
-            val module = TestModule(cacheTypes, collisionMap)
+            val module = TestModule(cacheTypes, collisionMap, floors)
             val injector = Guice.createInjector(module)
             bindScriptEvents(injector)
             return injector.getInstance(GameTestScope::class.java)
         }
 
         internal fun buildInjector(optionalChildModule: AbstractModule?): Injector {
-            val module = TestModule(cacheTypes, collisionMap)
+            val module = TestModule(cacheTypes, collisionMap, floors)
             val parentInjector = Guice.createInjector(module)
             val injector =
                 if (optionalChildModule != null) {
@@ -953,6 +955,7 @@ constructor(
     private class TestModule(
         private val cacheTypes: TypeListMap,
         private val gameCollisionMap: CollisionFlagMap,
+        private val floors: FloorMap,
     ) : AbstractModule() {
         override fun configure() {
             bindInstances()
@@ -966,6 +969,9 @@ constructor(
                 gameCollisionMap.flags.copyInto(collision.flags)
                 bind(CollisionFlagMap::class.java).toInstance(collision)
             }
+
+            // Only written while the booted server loads its map: every world can read the same one.
+            bind(FloorMap::class.java).toInstance(floors)
 
             bind(AreaIndex::class.java).`in`(Scopes.SINGLETON)
 

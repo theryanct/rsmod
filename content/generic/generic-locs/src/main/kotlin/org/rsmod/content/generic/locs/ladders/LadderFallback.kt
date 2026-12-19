@@ -14,6 +14,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.map.FloorMap
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.map.CoordGrid
@@ -49,6 +50,7 @@ constructor(
     private val locRepo: LocRepository,
     private val locInteractions: LocInteractions,
     private val collision: CollisionFlagMap,
+    private val floors: FloorMap,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -91,8 +93,8 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.climb(loc: BoundLocInfo, dir: Int) {
-        val here = player.coords
+    /** Where the ladder at [ladder] takes a player who climbs it from [here], or null if it leads nowhere. */
+    public fun destination(here: CoordGrid, ladder: CoordGrid, dir: Int): CoordGrid? {
         val target =
             when {
                 // The Grand Tree's ladders: "Top-Floor" / "Bottom-Floor" go all the way.
@@ -103,9 +105,14 @@ constructor(
                 here.level > 0 -> here.translateLevel(-1)
                 else -> here.translateZ(UNDERGROUND_OFFSET)
             }
-        val dest = target?.let { passThrough(loc.coords, it, dir) }?.let { landing(it, dir) }
+        return target?.let { passThrough(ladder, it, dir) }?.let { landing(it, dir) }
+    }
+
+    private suspend fun ProtectedAccess.climb(loc: BoundLocInfo, dir: Int) {
+        val here = player.coords
+        val dest = destination(here, loc.coords, dir)
         if (dest == null) {
-            logger.info { "LADDER ${loc.coords}: no landing near $target" }
+            logger.info { "LADDER ${loc.coords}: no landing from $here (dir $dir)" }
             mes("This doesn't seem to lead anywhere.")
             return
         }

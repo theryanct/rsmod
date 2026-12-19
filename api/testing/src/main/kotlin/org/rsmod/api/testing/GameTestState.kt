@@ -21,6 +21,7 @@ import org.rsmod.api.testing.scope.BasicGameTestScope
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.testing.util.TestRealmConfig
 import org.rsmod.events.EventBus
+import org.rsmod.game.map.FloorMap
 import org.rsmod.game.map.xtea.XteaMap
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.plugin.scripts.PluginScript
@@ -30,6 +31,7 @@ import org.rsmod.server.app.GameServer
 
 public class GameTestState {
     public val collision: CollisionFlagMap by lazy { injected.collision }
+    public val floors: FloorMap by lazy { injected.floors }
     public val routeFactory: RouteFactory by lazy { injected.routeFactory }
     public val rayCastFactory: RayCastFactory by lazy { injected.rayCastFactory }
     public val stepFactory: StepFactory by lazy { injected.stepFactory }

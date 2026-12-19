@@ -32,6 +32,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.map.FloorMap
 import org.rsmod.game.map.LocZoneStorage
 import org.rsmod.game.map.collision.toggleLoc
 import org.rsmod.game.map.xtea.XteaMap
@@ -56,6 +57,7 @@ public class GameMapDecoder
 constructor(
     @GameCache private val gameCache: Cache,
     private val collision: CollisionFlagMap,
+    private val floors: FloorMap,
     private val locZones: LocZoneStorage,
     private val locTypes: LocTypeList,
     private val areaIndex: AreaIndex,
@@ -119,6 +121,8 @@ constructor(
 
     private fun putSpawns(builder: GameMapBuilder, decodedMaps: List<DecodedMap>) {
         for (decoded in decodedMaps) {
+            putGround(floors, decoded.key, decoded.map)
+            putDecks(floors, locTypes, decoded.key, decoded.map, decoded.locs)
             putLocs(builder, collision, locTypes, decoded.key, decoded.map, decoded.locs)
             decoded.npcs?.let { putNpcs(npcRepo, npcTypes, decoded.key, it) }
             decoded.objs?.let { putObjs(objRepo, objTypes, decoded.key, it) }
@@ -177,6 +181,57 @@ constructor(
                 }
             }
         }
+
+        /** The square's coloured tiles, on the level they really sit on. */
+        public fun putGround(floors: FloorMap, square: MapSquareKey, mapDef: MapTileSimpleDefinition) {
+            floors.load(square)
+            for (level in 0 until CoordGrid.LEVEL_COUNT) {
+                for (x in 0 until MapSquareGrid.LENGTH) {
+                    for (z in 0 until MapSquareGrid.LENGTH) {
+                        if ((mapDef[x, z, level].toInt() and MapTileSimpleDefinition.COLOURED) == 0) {
+                            continue
+                        }
+                        val resolvedLevel = resolveLevel(mapDef, x, z, level)
+                        if (resolvedLevel >= 0) {
+                            floors.add(square.toCoords(resolvedLevel).translate(x, z))
+                        }
+                    }
+                }
+            }
+        }
+
+        /** Every tile under an object that lies on the ground: decks and planks have no ground of their own. */
+        public fun putDecks(
+            floors: FloorMap,
+            locTypes: LocTypeList,
+            square: MapSquareKey,
+            mapDef: MapTileSimpleDefinition,
+            locDef: MapLocListDefinition,
+        ) {
+            for (packedLoc in locDef.spawns.longIterator()) {
+                val loc = MapLocDefinition(packedLoc)
+                if (loc.shape !in GROUND_SHAPES) {
+                    continue
+                }
+                val level = resolveLevel(mapDef, loc.localX, loc.localZ, loc.level)
+                val type = locTypes[loc.id]
+                if (level < 0 || type == null) {
+                    continue
+                }
+                val turned = loc.angle and 1 == 1
+                val width = if (turned) type.length else type.width
+                val length = if (turned) type.width else type.length
+                val base = square.toCoords(level).translate(loc.localX, loc.localZ)
+                for (dx in 0 until width) {
+                    for (dz in 0 until length) {
+                        floors.add(base.translate(dx, dz))
+                    }
+                }
+            }
+        }
+
+        /** Centrepieces (straight and diagonal) and ground decoration. */
+        private val GROUND_SHAPES = setOf(10, 11, 22)
 
         public fun putLocs(
             mapBuilder: GameMapBuilder,
