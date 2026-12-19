@@ -3,30 +3,36 @@
 Quest Helper's steps (the model: RfdProgressTest, 2026-12-18; a full suite found Skrach one step behind, a
 review found Pirate Pete). Quests nobody touches need nothing.
 
-Touched: the numbers a quest writes (constants worked out, so renumbering `AGREED` counts, moving or renaming
-it doesn't) differ from the merge base. Several quests in one dir, each on its own var, are judged apart.
+Each QuestDef is judged on its own var. Its writes are either all worked out, or the quest is UNREADABLE:
+- Readable: the QuestDef and its var occur only in the forms in READS (also inside the quest's own functions), in
+  `setQuestState(DEF, value)`, and in functions that pass a parameter on to it; and every value is a number, a constant, an if/when of those, a
+  `val` of those, or `real(CONST)` through a plain `when` table. Touched = a number that main didn't write, one it
+  no longer writes, or a written constant with another number. Needed = a pin for each new or changed number.
+- Unreadable (a local `var`, arithmetic, a property setter, a direct varbit write, ...): touched = any change to
+  the quest's code apart from comments, layout and text in quotes. Needed = a pin for EVERY number Quest Helper
+  has for it. Or make the write readable; the message names it.
 
-The test: under content/quests/src/test, in an @Test function, calls like
+The test: under content/quests/src/test, in the quest's own package, in an @Test function, calls like
 
     pinned("recipefordisaster@100_ogre_prog", RfdOgre.AGREED to "talkToRantzOnCoast", ...)
 
-The first argument is the quest's group in qh_steps.tsv: its helper's name, `helper@var`, or the var alone. This
-lint doesn't trust the test: it works out each number itself and looks the step up in qh_steps.tsv at that
-number. So a test that compares nothing, or names a step that isn't there, counts for nothing.
-Needed: a pin for every number that is new (all of them in a new quest). Not 0, and not the QuestDef's `complete`
-(qh_semantic.py's END-STATE compares that with the cache).
+The first argument is the quest's group in qh_steps.tsv: its helper's name, `helper@var`, or the var alone. A number
+is a constant of the quest's own code (or `real(CONST)`), never a bare number. This lint works each one out and looks
+the step up in qh_steps.tsv itself, so a test that compares nothing, or names a step that isn't there, counts for
+nothing. Never needed: 0, and the QuestDef's `complete` (qh_semantic.py's END-STATE compares that with the cache).
 
-A number Quest Helper has no step for, or a quest it doesn't have, needs a row in progress_tests_allow.tsv:
-    quest dir or dir@var <TAB> number, or * for all <TAB> reason (10 characters or more)
-A row for a number that a touched quest no longer writes is stale and fails. baseline_ratchet.py guards the list.
+progress_tests_allow.tsv: quest dir or dir@var <TAB> number, or * <TAB> reason (10 characters or more).
+    number: Quest Helper has no step for it, or (unreadable quest) we never use it
+    *:      Quest Helper doesn't have the quest at all; refused when it does
+baseline_ratchet.py guards the list. A row that a touched quest no longer needs fails.
 
-Can't see: whether the pinned step is the right one of several at that number, or a number used at the wrong
-moment with the numbers unchanged (the reviewer, and the in-game tests). Spec-file quests (content/quests/specs)
-are compared with Quest Helper by quest_speclint.py. A changed write it can't work out is red, never skipped.
+Can't see: whether the pinned step is the right one of several at that number; a right number used at the wrong
+moment (the reviewer, and the in-game tests); old saves translated by QuestStateMigrations. Spec files
+(content/quests/specs) are compared with Quest Helper by quest_speclint.py.
 
-Usage: progress_tests.py [--base origin/main] [--root DIR]
-Prints PROGRESS-TESTS quests= writes= unread= touched= needed= pinned= excused= bad=; exit 1 when bad, or when
-no quest was read.
+Usage: progress_tests.py [--base origin/main] [--root DIR] [--list-unreadable]
+Prints PROGRESS-TESTS quests= writes= unreadable= touched= needed= pinned= excused= bad=; exit 1 when bad, or when
+no write was read.
 """
 import argparse
 import collections
@@ -66,18 +72,27 @@ def read_dir(path):
             for f in sorted(glob.glob(os.path.join(path, "**", "*.kt"), recursive=True))}
 
 
+READS = {"register", "default", "questState", "isQuestComplete", "isQuestStarted", "keepItems", "registerExtra",
+         "registerDone", "grantUpdate", "grantQuest", "completeQuest", "showQuestComplete", "record", "grant", "door"}
+DEF = re.compile(r"\bval\s+(\w+)\s*(?::\s*QuestDef\s*)?(?:=|by\s+lazy\s*\{)\s*(?:QuestSpecs\.load\(\w+\)\.let\s*\{"
+                 r"\s*\w+\s*->\s*)?QuestDef\s*\(")
+
+
 class Consts:
-    """The numbers and strings of `const val`s, by file and by owning class or object."""
+    """The numbers and strings of `const val`s, by file and by owning class or object; None = not a plain one."""
 
     def __init__(self, srcs):
         self.file, self.owner, self.any = {}, {}, collections.defaultdict(set)
         for f, src in srcs.items():
-            owners = [(m.start(), src.find("{", m.end()), m.group(1))
-                      for m in re.finditer(r"\b(?:class|object|interface)\s+(\w+)", src)]
-            spans = [(b, qs.match_close(src, b, "{", "}"), n) for _, b, n in owners if b >= 0]
-            for m in re.finditer(r'\bconst val (\w+)(?::\s*\w+)?\s*=\s*(?:(\d+)\b|"([^"]*)")', src):
-                v = int(m.group(2)) if m.group(2) else m.group(3)
-                self.file.setdefault(f, {})[m.group(1)] = v
+            spans = []
+            for m in re.finditer(r"\b(?:class|object|interface)\s+(\w+)", src):
+                b = src.find("{", m.end())
+                if b >= 0:
+                    spans.append((b, qs.match_close(src, b, "{", "}"), m.group(1)))
+            for m in re.finditer(r"\bconst val (\w+)(?::\s*\w+)?\s*=\s*([^\n;}]+)", src):
+                text = m.group(2).strip()
+                v = int(text) if text.isdigit() else text[1:-1] if re.fullmatch(r'"[^"$]*"', text) else None
+                self.file.setdefault(f, {}).setdefault(m.group(1), set()).add(v)
                 self.any[m.group(1)].add(v)
                 for b, e, n in spans:
                     if b < m.start() < e:
@@ -88,9 +103,8 @@ class Consts:
         if tok.isdigit():
             return int(tok)
         parts = tok.split(".")
-        if len(parts) == 1 and tok in self.file.get(f, {}):
-            return self.file[f][tok]
-        vals = self.owner.get((parts[-2], parts[-1]), set()) if len(parts) > 1 else self.any.get(tok, set())
+        vals = self.owner.get((parts[-2], parts[-1]), set()) if len(parts) > 1 else \
+            self.file.get(f, {}).get(tok) or self.any.get(tok, set())
         return next(iter(vals)) if len(vals) == 1 else None
 
 
@@ -99,7 +113,7 @@ def functions(src):
     out = []
     for m in re.finditer(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.<>?]+\.)?(\w+)\s*\(", src):
         close = qs.match_close(src, m.end() - 1)
-        params = [p.split(":")[0].split()[-1] for p in qs.split_args(src[m.end():close]) if ":" in p]
+        params = [re.split(r"\s", p.split(":")[0].strip())[-1] for p in qs.split_args(src[m.end():close]) if ":" in p]
         body = re.compile(r"\s*(?::\s*[\w.<>?, ]+?)?\s*([{=])").match(src, close + 1)
         if not body:
             continue
@@ -108,64 +122,235 @@ def functions(src):
     return out
 
 
-def calls(src, writers):
-    """(position, written argument) of each call of a writer; a declaration is no call."""
-    for m in re.finditer(r"\b(" + "|".join(sorted(writers)) + r"|set\w*(?:State|Stage)|advance(?:To)?)\(", src):
-        if re.search(r"\bfun\s+(?:<[^>]*>\s*)?[\w.<>?]*$", src[max(0, m.start() - 80):m.start()]):
-            continue
-        args = [a for a in qs.split_args(src[m.end():qs.match_close(src, m.end() - 1)]) if a.strip()]
-        at = writers.get(m.group(1), -1)
-        if not args or at >= len(args):
-            continue
-        yield m.start(), re.sub(r"\s+", " ", re.sub(r"^\s*\w+\s*=(?!=)", "", args[at])).strip()
+def enclosing(src, a):
+    """(name, position of the bracket) of the innermost call or bracket around src[a]."""
+    depth, i = 0, a - 1
+    while i >= 0 and (depth or src[i] not in "([{"):
+        depth += (src[i] in ")]}") - (src[i] in "([{")
+        i -= 1
+    m = re.search(r"(\w+)\s*$", src[max(0, i - 80):max(i, 0)])
+    return (m.group(1) if m else "") + src[i:i + 1], i
 
 
-def writers_of(srcs):
-    """{function: index of the parameter it writes}: functions that pass a parameter of theirs on to a writer, under
-    any name (Awowogei's `reach(value)`), also through one another."""
-    out, funcs = {"setQuestState": -1}, {f: functions(src) for f, src in srcs.items()}
-    while True:
-        more = {name: params.index(arg) for f, src in srcs.items() for at, arg in calls(src, out)
-                for name, params, b, e in funcs[f] if b < at < e and arg in params and name not in out}
-        if not more:
-            return out
-        out.update(more)
-
-
-def writes_in(src, f, consts, writers):
-    """[number, or the argument's text when it can't be worked out] for each progress write in a file."""
-    out, funcs = [], functions(src)
-    for at, arg in calls(src, writers):
-        if any(b < at < e and arg in params for _, params, b, e in funcs):
-            continue  # a writer passing its own parameter on: its callers count
-        toks = [arg]
-        if re.match(r"(if|when)\b", arg):  # if (state == A) B else C: B and C are written, A is not
-            rest, was = re.sub(r"[^;{]*?->", " ", arg), None
-            while rest != was:
-                rest, was = re.sub(r"\([^()]*\)", " ", rest), rest
-            toks = re.findall(r"(?<![\w.])(?:" + NAME + r"|\d+)(?![\w(])", rest) or [arg]
-        vals = [consts.value(t, f) if re.fullmatch(NAME + r"|\d+", t) else None for t in toks] or [None]
-        out += [arg if not isinstance(v, int) else v for v in vals]
+def arms(body):
+    """[(condition, value)] of a `when` body; None when it can't be split."""
+    out, i = [], 0
+    while body[i:].strip(" \n;"):
+        j, depth = i, 0
+        while j < len(body) and (depth or body[j:j + 2] != "->"):
+            depth += (body[j] in "([{") - (body[j] in ")]}")
+            j += 1
+        k = j = j + 2
+        while k < len(body) and (depth or body[k] not in "\n;" or not body[j:k].strip()):
+            depth += (body[k] in "([{") - (body[k] in ")]}")
+            k += 1
+        if j > len(body) or depth:
+            return None
+        out.append((body[i:j - 2].strip(" \n;"), body[j:k].strip()))
+        i = k
     return out
 
 
-def parts_of(path):
-    """{"" or var: (Counter of written numbers, {complete values})} for one quest dir; "" = files of no one part."""
-    srcs = read_dir(path)
-    consts, writers = Consts(srcs), writers_of(srcs)
-    defs = [(n, v.split(":")[1], c) for n, v, c, _ in qs.quest_defs(path) if v] if srcs else []
-    split = len({v for _, v, _ in defs}) > 1
-    folder = collections.defaultdict(set)  # folder -> the vars of the QuestDefs in its own files
-    for f, src in srcs.items():
-        folder[os.path.dirname(f)] |= {v for n, v, _ in defs if split and "QuestDef(" in src and f'"{n}"' in src}
-    out = {}
-    for f, src in srcs.items():
-        own = folder[os.path.dirname(f)]
-        key = next(iter(own)) if len(own) == 1 else ""
-        n, done = out.setdefault(key, (collections.Counter(), set()))
-        n.update(writes_in(src, f, consts, writers))
-        done |= {c for _, v, c in defs if key in ("", v) and isinstance(c, int)}
-    return out
+class Dir:
+    """One quest dir's code: its QuestDefs, and for each the numbers it writes, or the places that can't be read."""
+
+    def __init__(self, path):
+        self.raw = read_dir(path)
+        self.srcs = {f: re.sub(r'"(?:\\.|[^"\\\n])*"', '""', s) for f, s in self.raw.items()}
+        self.consts = Consts(self.raw)
+        self.funcs = {f: functions(s) for f, s in self.srcs.items()}
+        self.code = sorted(" ".join(s.split()) for s in self.srcs.values())
+        self.defs, self.parts, loose = {}, {}, []  # defs: constant -> (var name, {symbols}, complete)
+        finds = collections.defaultdict(set)
+        for s in self.raw.values():
+            for o in re.finditer(r"\bobject\s+(\w+)\s*:\s*(?:\w+\.)*Var\w*References\(\)\s*\{", s):
+                for v in re.finditer(r'\bval\s+(\w+)\s*=\s*find\(\s*"([^"]+)"', s[o.end():qs.match_close(s, o.end() - 1, "{", "}")]):
+                    finds[v.group(2)].add(f"{o.group(1)}.{v.group(1)}")
+        for f, s in self.srcs.items():
+            n = 0
+            for m in DEF.finditer(s):
+                body = s[m.end():qs.match_close(s, m.end() - 1)]
+                v = re.search(r"\bvar(?:p|bit)\s*=\s*\{\s*(\w+\.\w+)\s*\}", body)
+                name = next((i for i, syms in finds.items() if v and v.group(1) in syms), None)
+                done = re.search(r"\bcomplete\s*=\s*([\w.]+)", body)
+                if name:
+                    n += 1
+                    self.defs[m.group(1)] = (name, finds[name], self.consts.value(done.group(1), f) if done else None)
+            if len(re.findall(r"(?<!class )\bQuestDef\s*\(", s)) > n:
+                loose.append(f"{f}: a QuestDef it can't read")
+        owned = {n for n, *_ in self.defs.values()}
+        self.parts = {v: ({}, [], done) for v, _, done in self.defs.values()}
+        self.real = self.real_table()
+        for f, s in self.srcs.items():
+            for m in re.finditer(r"\bsetQuestState\(", s):
+                args = qs.split_args(s[m.end():qs.match_close(s, m.end() - 1)])
+                if args and args[0].strip().split(".")[-1] not in self.defs:
+                    loose.append(f"{f}: setQuestState({args[0].strip()}, ..) of a quest that isn't declared here")
+        for const, (var, syms, done) in self.defs.items():
+            self.judge(const, var, syms)
+        if loose:
+            for v in owned or {""}:
+                self.parts.setdefault(v, ({}, [], None))[1].extend(loose)
+        if len(owned) == 1 and "" in self.parts:
+            self.parts.pop("")
+
+    def judge(self, const, var, syms):
+        writes, odd, _ = self.parts[var]
+        for f, s in self.srcs.items():
+            for m in re.finditer(r"(?<!\w)" + const + r"\b", s):
+                before = s[:m.start()]
+                if re.search(r"(\bval\s+|import [\w.]*)$", before[-200:]) or re.match(r"\s*(==|!=|\.\w)", s[m.end():]):
+                    continue
+                call, at = enclosing(s, m.start())
+                if call == "setQuestState(":
+                    args = qs.split_args(s[at + 1:qs.match_close(s, at)])
+                    got = self.resolve(args[1] if len(args) == 2 else "", f, at)
+                    line = " ".join(s[at - 13:qs.match_close(s, at) + 1].split())
+                    for w in got if got is not None else [(f"{f}: {line}", None)]:
+                        if w[1] is None:
+                            odd.append(w[0])
+                        else:
+                            writes.setdefault(w[1], set()).add(w[0])
+                elif not (call[-1:] == "(" and (call[:-1] in READS or self.only_reads(call[:-1], s, at, m.start()))):
+                    odd.append(f"{f}: {const} in `{' '.join(s[max(at - 20, 0):m.end() + 20].split())}`")
+            for sym in syms:
+                for m in re.finditer(r"(?<!\w)" + re.escape(sym) + r"\b", s):
+                    call, at = enclosing(s, m.start())
+                    if call == "{" and re.search(r"\bvar(?:p|bit)\s*=\s*$", s[:at]) or \
+                            call == "vars[" and not re.match(r"\s*\]\s*([-+*]?=(?!=)|\+\+|--)", s[m.end():]) or \
+                            call in ("varbit(", "varp(") and re.match(r"\s*\)", s[m.end():]) or \
+                            call == "listOf(" and self.only_counted(s, at):
+                        continue
+                    odd.append(f"{f}: {sym} in `{' '.join(s[max(at - 20, 0):m.end() + 20].split())}`")
+
+    def only_reads(self, name, s, at, pos, seen=frozenset()):
+        """Whether the quest's own function `name`, called at s[at] with a QuestDef at pos, only reads or completes it."""
+        index = len([a for a in qs.split_args(s[at + 1:pos]) if a.strip()])
+        found = [(g, x) for g in self.srcs for x in self.funcs[g] if x[0] == name]
+        for g, (_, params, b, e) in found:
+            src = self.srcs[g]
+            if name in seen or index >= len(params) or re.search(r"\w\s*=\s*$", s[at + 1:pos]):
+                return False
+            first = qs.match_close(src, src.index("(", src.index(name, b)))
+            for m in re.finditer(r"(?<![\w.])" + params[index] + r"\b", src[first:e]):
+                p = first + m.start()
+                if re.match(r"\s*(==|!=|\.\w)", src[first + m.end():]):
+                    continue
+                call, inner = enclosing(src, p)
+                if call[-1:] != "(" or call[:-1] not in READS and not self.only_reads(call[:-1], src, inner, p, seen | {name}):
+                    return False
+        return bool(found)
+
+    @staticmethod
+    def only_counted(s, at):
+        """`listOf(VAR to 5, ..).count { (bit, n) -> player.vars[bit] < n }`: the list is read and nothing else."""
+        m = re.compile(r"\s*\.(?:count|all|any|none)\s*\{").match(s, qs.match_close(s, at) + 1)
+        return bool(m) and not re.search(r"(?i)set|(?<![=!<>])=(?!=)|\+\+|--", s[m.end():qs.match_close(s, m.end() - 1, "{", "}")])
+
+    def real_table(self):
+        """`fun real(stage: Int): Int = when (stage) { A, B -> 1; in C..D -> 2; else -> stage }` as a dict; None when
+        there is no such plain table."""
+        found = [(f, m) for f, s in self.srcs.items()
+                 for m in re.finditer(r"\bfun real\((\w+): Int\): Int =\s*when \((\w+)\) \{", s)]
+        if len(found) != 1 or sum(len(re.findall(r"\bfun\s+(?:\w+\.)?real\(", s)) for s in self.srcs.values()) != 1:
+            return None
+        f, m = found[0]
+        s, out = self.srcs[f], {}
+        for cond, value in arms(s[m.end():qs.match_close(s, m.end() - 1, "{", "}")]) or [("", "")]:
+            if cond == "else" and value == m.group(1):
+                continue
+            to = self.consts.value(value, f) if re.fullmatch(NAME + r"|\d+", value) else None
+            for key in re.split(r"\s*,\s*", cond):
+                ends = [self.consts.value(k, f) if re.fullmatch(NAME + r"|\d+", k) else None
+                        for k in re.sub(r"^in\s+", "", key).split("..")]
+                if to is None or None in ends or len(ends) != (2 if key.startswith("in ") else 1):
+                    return None
+                for k in range(ends[0], ends[-1] + 1):
+                    out.setdefault(k, to)
+        return out
+
+    def resolve(self, text, f, at, seen=frozenset()):
+        """[(constant, number)] of every value `text` can have at that place; [(place, None)] for one that can't be
+        worked out; None when nothing of it can."""
+        text = re.sub(r"^\s*\w+\s*=(?!=)", "", text).strip()
+        while text[:1] == "(" and qs.match_close(text, 0) == len(text) - 1:
+            text = text[1:-1].strip()
+        if text[:1] == "{" and qs.match_close(text, 0, "{", "}") == len(text) - 1:
+            text = text[1:-1].strip()
+        if text == "return":
+            return []  # an arm that leaves the function writes nothing
+        m = re.fullmatch(r"(?:\w+\.)?(\w+)\.complete", text)
+        if m and m.group(1) in self.defs:
+            v = self.defs[m.group(1)][2]
+            return [(text, v)] if v is not None else None
+        if re.fullmatch(NAME + r"|\d+", text):
+            v = self.consts.value(text, f)
+            return [(text.split(".")[-1], v)] if isinstance(v, int) else None
+        m = re.match(r"(?:\w+\.)?real\(", text)
+        if m and qs.match_close(text, m.end() - 1) == len(text) - 1:
+            got = self.resolve(text[m.end():-1], f, at, seen) if self.real is not None else None
+            return [(n, self.real.get(v, v) if v is not None else None) for n, v in got] if got is not None else None
+        m = re.match(r"(if|when)\b\s*", text)
+        if m:
+            end = qs.match_close(text, m.end()) + 1 if text[m.end():m.end() + 1] == "(" else m.end()
+            rest = text[end:].strip()
+            if m.group(1) == "when":
+                got = arms(rest[1:-1]) if rest[:1] == "{" and qs.match_close(rest, 0, "{", "}") == len(rest) - 1 else None
+                values = [v for _, v in got or []]
+            else:
+                values, depth = [], 0
+                for e in re.finditer(r"[(\[{]|[)\]}]|\belse\b", rest):
+                    depth += (e.group(0) in "([{") - (e.group(0) in ")]}")
+                    if e.group(0) == "else" and not depth:
+                        values = [rest[:e.start()], rest[e.end():]]
+                        break
+            return self.join(values, f, at, seen)
+        if not re.fullmatch(r"[a-z]\w*", text):
+            return None
+        owner = min((x for x in self.funcs[f] if x[2] < at < x[3]), key=lambda x: x[3] - x[2], default=None)
+        if not owner:
+            return None
+        src, (name, params, b, e) = self.srcs[f], owner
+        local = list(re.finditer(r"\bva[lr]\s+" + text + r"\b(?:\s*:\s*Int)?\s*=\s*", src[b:e]))
+        if local:
+            if len(local) > 1 or "var" in local[0].group(0)[:3] or b + local[0].end() > at:
+                return None
+            i = k = b + local[0].end()
+            depth = 0
+            while k < e and (depth or src[k] != "\n" or re.match(r"\s*else\b", src[k:]) or not src[i:k].strip()):
+                depth += (src[k] in "([{") - (src[k] in ")]}")
+                k += 1
+            return self.resolve(src[i:k], f, i, seen)
+        if text not in params or re.search(r"\b" + text + r"\b[\w\s:,]*->", src[b:at]):
+            return None
+        if (f, name) in seen:
+            return []
+        return self.callers(f, name, params.index(text), text, seen | {(f, name)})
+
+    def join(self, values, f, at, seen):
+        got = [self.resolve(v, f, at, seen) for v in values]
+        return [w for g in got for w in g] if got and None not in got else None
+
+    def callers(self, f, name, index, param, seen):
+        """What a writer's callers pass: in its own file, and in files without a function of that name."""
+        out, private = [], re.search(r"\bprivate\s+(?:\w+\s+)*fun\s+(?:[\w.<>?]+\.)?" + name + r"\s*\(", self.srcs[f])
+        for g, s in self.srcs.items():
+            if g != f and (private or any(x[0] == name for x in self.funcs[g])):
+                continue
+            for m in re.finditer(r"(?<!\w)" + name + r"\b", s):
+                if re.search(r"\bfun\s+(?:<[^>]*>\s*)?[\w.<>?]*$|import [\w.]*$", s[max(0, m.start() - 120):m.start()]):
+                    continue
+                where = f"{g}: {' '.join(s[m.start():m.end() + 60].split())}"
+                if s[max(0, m.start() - 2):m.start()] == "::":
+                    out.append((where, None))
+                if s[m.end():m.end() + 1] != "(":
+                    continue  # a value or property of the same name
+                args = [a for a in qs.split_args(s[m.end() + 1:qs.match_close(s, m.end())]) if a.strip()]
+                named = [a for a in args if re.match(r"\s*" + param + r"\s*=(?!=)", a)]
+                arg = named[0] if named else args[index] if index < len(args) else None
+                got = self.resolve(arg, g, m.start(), seen) if arg else None
+                out += got if got is not None else [(where, None)]
+        return out
 
 
 def load_steps(root):
@@ -184,18 +369,19 @@ def group_of(d, var, steps):
     """The quest's group in the table: its part's own, or its helper's; None without one."""
     key = qs.norm(d)
     names = {qs.norm(g): g for g in steps if "@" not in g}
-    qd = next((names[k] for k in (HELPERS.get(d), qs.ALIAS.get(key), key) if k in names), None)
+    qd = next((names[k] for k in (qs.norm(HELPERS.get(d, "")), qs.norm(qs.ALIAS.get(key, "")), key) if k in names), None)
     return f"{qd}@{var}" if f"{qd}@{var}" in steps else qd
 
 
-def pins(root, quest_dir):
-    """[(group or var, number or None, step, "file: text")] of every `pinned(..)` call in an @Test function that
-    isn't @Disabled, for tests in this quest's own package."""
+def pins(root, quest_dir, code):
+    """[(group or var, number or None, step, "file: text")] of every `pinned(..)` call in an @Test function that isn't
+    @Disabled, for tests in this quest's own package. A number is a constant of the quest's code; `code` = its Dir."""
     out = []
-    main = read_dir(os.path.join(root, qs.QUESTS, quest_dir))
     path = os.path.join(root, TESTS, *qs.QUESTS.split("/kotlin/")[1].split("/"), quest_dir)
     for f, src in read_dir(path).items():
-        consts = Consts({**main, "test/" + f: src})
+        if re.search(r"@Disabled\b[^{}]*\bclass\b", src):
+            continue
+        own = Consts({f: src})
         for t in re.finditer(r"@Test\b", src):
             fun = re.compile(r"\bfun\s+(?:`[^`]+`|\w+)\s*\(").search(src, t.end())
             if not fun or "@Disabled" in src[max(0, src.rfind("\n\n", 0, t.start())):fun.start()]:
@@ -206,11 +392,14 @@ def pins(root, quest_dir):
             for m in re.finditer(r"(?<![\w.])pinned\(", body):
                 args = [a.strip() for a in qs.split_args(body[m.end():qs.match_close(body, m.end() - 1)]) if a.strip()]
                 key = args[0] if args else ""
-                key = key[1:-1] if key.startswith('"') else consts.value(key, "test/" + f)
+                key = key[1:-1] if key.startswith('"') else own.value(key, f)
                 for a in args[1:]:
-                    pair = re.fullmatch(r"(" + NAME + r'|\d+)\s+to\s+"([^"]+)"', a)
+                    pair = re.fullmatch(r"((?:\w+\.)?real\()?(" + NAME + r')\)?\s+to\s+"([^"]+)"', a)
                     if pair:
-                        out.append((key, consts.value(pair.group(1), "test/" + f), pair.group(2), f"{f}: {a}"))
+                        v = code.consts.value(pair.group(2))
+                        if pair.group(1):
+                            v = code.real.get(v, v) if code.real is not None else None
+                        out.append((key, v if isinstance(v, int) else None, pair.group(3), f"{f}: {a}"))
     return out
 
 
@@ -230,68 +419,84 @@ def load_allow(root):
 
 
 def check(root, base_root, dirs):
-    """Judge these quest dirs of `root` against the same dirs of `base_root` -> (Counter of numbers, [problems])."""
-    n, bad = collections.Counter(), []
+    """Judge these quest dirs of `root` against `base_root` -> (Counter of numbers, [problems], [unreadable quests])."""
+    n, bad, unreadable = collections.Counter(), [], []
     steps = load_steps(root)
     allow, problems = load_allow(root)
     bad += problems
+    base_quests = os.path.join(base_root, qs.QUESTS)
+    old = {}  # by var, so a renamed or moved quest keeps its base; a dir without a known var goes by its name
+    for d in sorted(os.listdir(base_quests)) if os.path.isdir(base_quests) else []:
+        if d != "framework" and os.path.isdir(os.path.join(base_quests, d)):
+            was = Dir(os.path.join(base_quests, d))
+            for var, (writes, odd, _) in was.parts.items():
+                old[var or d] = (writes, odd, was.code)
     for d in dirs:
-        now = parts_of(os.path.join(root, qs.QUESTS, d))
-        old = parts_of(os.path.join(base_root, qs.QUESTS, d))
+        code = Dir(os.path.join(root, qs.QUESTS, d))
         n["quests"] += 1
-        tests, touched = None, False
-        for var, (writes, done) in sorted(now.items()):
-            n["writes"] += sum(writes.values())
-            n["unread"] += sum(c for w, c in writes.items() if not isinstance(w, int))
-            before = old.get(var, (collections.Counter(), set()))[0]
-            if var not in old and done and not writes and (f"{d}@{var}" if var else d, "*") not in allow:
-                bad.append(f"{d}@{var}: new, and no progress write found: write its numbers with setQuestState")
-                touched = True
+        tests, live = None, set()
+        for var, (writes, odd, done) in sorted(code.parts.items()):
+            name = f"{d}@{var}" if len(code.parts) > 1 else d
+            n["writes"] += sum(len(names) for names in writes.values())
+            n["unreadable"] += bool(odd)
+            if odd:
+                unreadable.append(f"{name}: {odd[0]}" + (f" (+{len(odd) - 1})" if len(odd) > 1 else ""))
+            had, had_odd, had_code = old.get(var or d, ({}, [], None))
+            was = {c: v for v, names in had.items() for c in names}
+            changed = {v for v, names in writes.items() if v not in had or any(was.get(c, v) != v for c in names)}
+            if code.code == had_code if odd or had_odd else not changed and set(had) <= set(writes) and had_code:
                 continue
-            if writes == before:
-                continue
-            touched = True
             n["touched"] += 1
-            name = f"{d}@{var}" if var else d
-            new = {w for w in writes if w not in before}
-            unread = sorted(w for w in writes if not isinstance(w, int) and writes[w] > before[w])
-            if (name, "*") in allow:
-                n["excused"] += 1
-                continue
-            for w in unread:
-                bad.append(f"{name}: can't work out the number in `{w[:80]}`: write it as one constant")
+            live |= {(name, "*")} | {(name, w) for w in writes}
             group = group_of(d, var, steps)
             if not group:
-                bad.append(f"{name}: no Quest Helper match; name its helper in HELPERS, or add `{name}<TAB>*<TAB>reason` to {ALLOW}")
+                if (name, "*") in allow:
+                    n["excused"] += 1
+                else:
+                    bad.append(f"{name}: no Quest Helper match; name its helper in HELPERS, or if Quest Helper doesn't "
+                               f"have the quest add `{name}<TAB>*<TAB>reason` to {ALLOW}")
                 continue
-            tests = pins(root, d) if tests is None else tests
-            mine = [t for t in tests if t[0] in (group, var or group)]
+            if (name, "*") in allow:
+                bad.append(f"{ALLOW}: {name} *: Quest Helper has this quest as {group}; excuse single numbers")
+            if not writes and not odd:
+                bad.append(f"{name}: no progress write found: write its numbers with setQuestState")
+                continue
+            top = done if isinstance(done, int) else max(steps[group], default=0) + 1
+            if odd:
+                live |= {(name, w) for w in steps[group]}
+                need = {w for w in steps[group] if w < top} | set(writes)
+            else:
+                need = set(changed)
+            need -= {0, done}
+            tests = pins(root, d, code) if tests is None else tests
             good = set()
-            for _, v, step, text in mine:
+            for key, v, step, text in tests:
+                if key not in (group, var or group):
+                    continue
                 if v is None:
                     bad.append(f"{name}: can't work out the number in {text}")
                 elif step not in steps[group].get(v, ()):
                     bad.append(f"{name}: {text} is {v}, where Quest Helper has {sorted(steps[group].get(v, ())) or 'nothing'}")
                 else:
                     good.add(v)
-            need = {w for w in new if isinstance(w, int) and w and w not in done}
             n["needed"] += len(need)
-            for w in sorted(need):
-                if w in good:
-                    n["pinned"] += 1
-                elif (name, w) in allow:
-                    n["excused"] += 1
-                else:
-                    has = sorted(steps[group].get(w, ()))
-                    bad.append(f"{name}: writes {w}, not pinned to a Quest Helper step (has there: "
-                               f"{', '.join(has[:4]) or f'nothing; a row in {ALLOW} must say why'})")
+            n["pinned"] += len(need & good)
+            excused = {w for w in need - good if (name, w) in allow}
+            n["excused"] += len(excused)
+            left = sorted(need - good - excused)
+            if odd and left:
+                bad.append(f"{name}: changed, and {len(odd)} of its writes can't be read, so every number needs a pin; "
+                           f"missing {left}. Or make them readable: {'; '.join(odd[:3])}")
+            for w in left if not odd else []:
+                has = sorted(steps[group].get(w, ()))
+                bad.append(f"{name}: writes {w}, not pinned to a Quest Helper step (has there: "
+                           f"{', '.join(has[:4]) or f'nothing; a row in {ALLOW} must say why'})")
             if not need and not good:
                 bad.append(f"{name}: its progress writes changed and no test pins any of its numbers")
-        if touched:
-            live = {(f"{d}@{v}" if v else d, w) for v, (writes, _) in now.items() for w in [*writes, "*"]}
-            bad += [f"{ALLOW}: {q} no longer writes {w}: drop the row" for q, w in allow
+        if live:
+            bad += [f"{ALLOW}: {q} {w} isn't needed: drop the row" for q, w in allow
                     if q.split("@")[0] == d and (q, w) not in live]
-    return n, bad
+    return n, bad, unreadable
 
 
 def git(root, *args):
@@ -302,6 +507,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--root", default=".")
+    ap.add_argument("--list-unreadable", action="store_true")
     a = ap.parse_args(argv)
     root = git(a.root, "rev-parse", "--show-toplevel").decode().strip()
     base = git(root, "merge-base", a.base, "HEAD").decode().strip()
@@ -312,11 +518,13 @@ def main(argv=None):
         git(root, "archive", "-o", tar, base, qs.QUESTS)
         with tarfile.open(tar) as t:
             t.extractall(os.path.join(tmp, "base"), filter="data")
-        n, bad = check(root, os.path.join(tmp, "base"), dirs)
+        n, bad, unreadable = check(root, os.path.join(tmp, "base"), dirs)
+    for x in unreadable if a.list_unreadable else []:
+        print("unreadable " + x)
     for x in bad:
         print("PROGRESS-TEST " + x)
     print("PROGRESS-TESTS " + " ".join(f"{k}={n[k]}" for k in (
-        "quests", "writes", "unread", "touched", "needed", "pinned", "excused")) + f" bad={len(bad)} base={base[:9]}")
+        "quests", "writes", "unreadable", "touched", "needed", "pinned", "excused")) + f" bad={len(bad)} base={base[:9]}")
     return 1 if bad or not n["writes"] else 0
 
 
