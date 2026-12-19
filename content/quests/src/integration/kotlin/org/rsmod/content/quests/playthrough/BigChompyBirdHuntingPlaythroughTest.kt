@@ -16,8 +16,7 @@ import org.rsmod.map.CoordGrid
  * with the rock lift pinned to succeed.
  *
  * Not driven: fletching the ogre arrows (given, with Bugs' and Fycie's tools/feathers skipped);
- * the first bait's 1 in 4 failed lure (forced to "Rantz missed" if it failed); the chompy fight
- * (its kill event is published, combat is not under test); the ingredient picks (all six ingredients are carried, the spit takes the three the
+ * the first bait's 1 in 4 failed lure (forced to "Rantz missed" if it failed); the ingredient picks (all six ingredients are carried, the spit takes the three the
  * player was assigned).
  *
  * Requirements: the quest code only gates the spit-roast on 30 Cooking (Fletching 5 and Ranged 30
@@ -31,6 +30,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     fun GameTestState.`big chompy bird hunting playthrough`() =
         runPlaythrough(
             playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
                 toCook(realLure = true)
                 setLevel("cooking", 30)
                 cookAndHandIn()
@@ -65,6 +65,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     fun GameTestState.`big chompy spit roast needs cooking 30`() =
         runPlaythrough(
             playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
                 toCook()
                 setLevel("cooking", 29)
                 useOnLoc("raw_chompy", "chompybird_spitroast_empty", near = SPIT, radius = 4)
@@ -75,6 +76,34 @@ class BigChompyBirdHuntingPlaythroughTest {
                 cookAndHandIn()
             }
         )
+
+    /** Ogre arrows can "only be fired from ogre bows" (Wiki), and an ogre bow fires no ordinary arrow. */
+    @Test
+    fun GameTestState.`an ogre bow refuses iron arrows`() =
+        runPlaythrough(
+            playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
+                setLevel("ranged", 75)
+                forceState(BigChompy.BOW)
+                give("ogre_bow")
+                wear("ogre_bow")
+                give("iron_arrow", 10)
+                wear("iron_arrow")
+                lureChompy()
+                npcOp("chompybird", "Attack", at = CHOMPY, expectDialogue = false)
+                expectMessage("You can't use that ammo with your bow.")
+            }
+        )
+
+    /** A toad put down in the clearing; the lure's 1 in 4 failure is pinned away. */
+    private fun PlaythroughBuilder.lureChompy() {
+        give("bloated_toad")
+        standAt(BAIT_CENTRE)
+        pinRandom(1)
+        heldOp("bloated_toad", "Drop")
+        idle(6)
+        expectNpc("chompybird", near = CHOMPY)
+    }
 
     /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
     private fun PlaythroughBuilder.toCook(realLure: Boolean = false) {
@@ -129,8 +158,14 @@ class BigChompyBirdHuntingPlaythroughTest {
         expectState(BigChompy.BOW)
         expectCarrying("ogre_bow")
         // Quick guide 9: kill a chompy (ogre bow) and pluck it.
-        npcKilled("chompybird", at = CHOMPY)
+        setLevel("ranged", 75)
+        wear("ogre_bow")
+        give("ogre_arrow", 50)
+        wear("ogre_arrow")
+        lureChompy()
+        fightToDeath("chompybird", at = CHOMPY, spawned = true)
         expectState(BigChompy.KILLED)
+        expectNpc("chompybird_dead", near = CHOMPY)
         npcOp("chompybird_dead", "Pluck", at = CHOMPY, expectDialogue = false)
         expectCarrying("raw_chompy")
         // Quick guide 10: Rantz wants it cooked with the family's ingredients.

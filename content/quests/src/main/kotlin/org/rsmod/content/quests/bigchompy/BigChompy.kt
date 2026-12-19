@@ -36,6 +36,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
@@ -129,6 +130,9 @@ constructor(
         for (bellows in BcObjs.bellows) onOpNpcU(BcNpcs.toad, bellows) { inflateToad(it.npc) }
 
         onOpHeld1(BcObjs.bloated_toad) { placeBait() }
+        // The bird's Attack is op 5 in the cache; combat only listens to op 2.
+        onNpcOpLabel(npcTypes, BcNpcs.chompy, "Attack") { opNpc2(it) }
+        onNpcApLabel(npcTypes, BcNpcs.chompy, "Attack", range = ATTACK_RANGE) { opNpc2(it) }
         onModifyNpcHit(BcNpcs.chompy) { ogreBowsOnly(hit) }
         onEvent<NpcKilledEvent> { chompyKilled(this) }
         onNpcOpLabel(npcTypes, BcNpcs.chompy_dead, "Pluck") { pluck(it) }
@@ -719,6 +723,8 @@ constructor(
         private const val BAIT_WAIT = 4
         private const val MISS_TICKS = 6
         private const val CHOMPY_TICKS = 100
+        /** The furthest a click acts from; the attack itself keeps the weapon's own range. */
+        internal const val ATTACK_RANGE = 10
         private const val CARCASS_TICKS = 100
         private const val COOK_LEVEL = 30
         private const val SPIT_XP = 140.0 // Wiki Cooked chompy recipe: spit-roast 140 xp, 5 ticks.

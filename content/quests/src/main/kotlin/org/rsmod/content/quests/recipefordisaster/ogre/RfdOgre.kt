@@ -17,12 +17,14 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.bigchompy.BigChompy
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -113,6 +115,9 @@ constructor(
         for (rock in OgreLocs.swampRocks) onLocOpLabel(locTypes, rock, "Mine") { mineRock() }
         for (bellows in OgreObjs.chargedBellows) onOpHeldU(bellows, OgreObjs.bloated_toad) { balloonToad(bellows) }
         for (toad in OgreObjs.balloonToads) onOpHeldLabel(objTypes, toad, "Drop") { placeBalloon(toad) }
+        // Op 5 in the cache, like the chompy's.
+        onNpcOpLabel(npcTypes, OgreNpcs.jubbly, "Attack") { opNpc2(it) }
+        onNpcApLabel(npcTypes, OgreNpcs.jubbly, "Attack", range = BigChompy.ATTACK_RANGE) { opNpc2(it) }
         onEvent<NpcKilledEvent> { jubblyKilled(this) }
         onNpcOpLabel(npcTypes, OgreNpcs.jubbly_dead, "Pluck") { pluck(it) }
         onOpLocU(OgreLocs.spit, OgreObjs.jubbly_raw) { cookJubbly() }

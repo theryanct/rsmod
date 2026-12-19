@@ -17,7 +17,7 @@ import org.rsmod.map.CoordGrid
  * Recipe for Disaster: Freeing Skrach Uglogwee, per the OSRS Wiki walkthrough: Inspect Skrach,
  * Rantz at his cave, the tree he kicks over (axe twice into a boat), his arrow on Karamja, a
  * skewered chompy cooked on a fire by it (Cooking), Fycie and Bugs's boat back, the balloon toad,
- * a Jubbly bird (killed where it lands), plucked, cooked on Rantz's spit and used on Skrach.
+ * a Jubbly bird (shot with the ogre bow), plucked, cooked on Rantz's spit and used on Skrach.
  *
  * Not driven: making the fire (placed), smithing the spit and hunting the chompy (given), the swamp gas
  * and bloated toad (Big Chompy's, given).
@@ -30,6 +30,7 @@ class RfdSkrachPlaythroughTest {
     fun GameTestState.`freeing skrach uglogwee playthrough`() =
         runPlaythrough(
             playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                combat = true
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 rfdPrerequisites()
                 skrachSteps()
@@ -40,6 +41,7 @@ class RfdSkrachPlaythroughTest {
     fun GameTestState.`a jubbly the player did not pluck cooks but does not count`() =
         runPlaythrough(
             playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                combat = true
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 setLevel("cooking", 99)
                 forceState(RfdOgre.TOLD_JUBBLY)
@@ -146,7 +148,13 @@ class RfdSkrachPlaythroughTest {
             standAt(HUNT, teleport = true)
             heldOp("100_jubbly_balloon_toad_brown", "Drop")
             idle(12)
-            killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
+            setLevel("ranged", 75)
+            give("ogre_bow")
+            wear("ogre_bow")
+            give("ogre_arrow", 50)
+            wear("ogre_arrow")
+            fightToDeath("100_jubbly_bird", at = HUNT.translate(1, 0), spawned = true)
+            expectNpc("100_jubbly_bird_dead", near = HUNT.translate(1, 0))
             npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
             expectCarrying("100_jubbly_meat_raw")
             expectState(RfdOgre.JUBBLY_PLUCKED)
