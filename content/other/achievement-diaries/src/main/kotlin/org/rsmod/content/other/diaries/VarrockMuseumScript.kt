@@ -52,8 +52,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   has no kudos line; his conversation stays Shield of Arrav's default / the quests' entries.
  *
  * Simplified: the two-quest displays (`vm_staff_of_armadyl` Ikov + Curse of the Empty Lord,
- * `vm_salveknights` Priest in Peril + In Aid of the Myreque) are 2-bit fields; their encoding isn't
- * in the cache dump, so bit 0 is the first quest's (unverified). Temple of Ikov keeps no side after
+ * `vm_salveknights` Priest in Peril + In Aid of the Myreque) are 2-bit fields. Their encoding is in
+ * cs2 1968 `vm_kudos_get_status`: the first quest's entry is value > 0, the second's value == 2;
+ * telling the first sets 1 (the second quests aren't built). Temple of Ikov keeps no side after
  * completion, so Minas hears the Guardians' version. The Dagon'hai history stays with the player
  * (the Wiki doesn't say it's taken). Not built: the information clerk's 51/101/151 kudos xp.
  * Kudos from the cleaning area and the natural history quiz: MuseumCleaningScript /
@@ -328,6 +329,11 @@ constructor(
                         "and I returned it here to get my reward.",
                 )
                 credit()
+                // The shield goes into display case 24 now (Transcript:Historian Minas "I shall
+                // make sure the display is updated at once! Display number 24"; Wiki Shield of
+                // Arrav trivia: on display "after you speak to the curator on the second floor
+                // and tell him how you recovered the shield"): `vm_soa_vis` is case 24's multiloc.
+                VarPlayerIntMapSetter.set(player, MuseumVarBits.soa_vis, 1)
                 chatNpc(
                     happy,
                     "Yes, yes, we were most pleased to have the shield returned - as was the King, I " +
@@ -601,6 +607,8 @@ internal object MuseumVarBits : VarBitReferences() {
     val kudos = find("vm_kudos")
     val silverlight = find("vm_silverlight")
     val soa = find("vm_soa")
+    /** Display case 24's multiloc: 0 the empty case, 1 the shield. */
+    val soa_vis = find("vm_soa_vis")
     val runes = find("vm_runes")
     val observatory = find("vm_observatory")
     val excalibur = find("vm_excalibur")

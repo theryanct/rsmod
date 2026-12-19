@@ -157,6 +157,17 @@ for key, page in REWARD_PETS:
 
 boss_rows(LATE_BOSS_PETS)
 
+# Reward pets added after LATE_BOSS_PETS (saved index order): their content awards them through
+# the pets_award queue (Herbi: Herbiboar harvest, 1/6500).
+LATE_REWARD_PETS = [
+    ("herbi", "Herbi"),
+]
+
+for key, page in LATE_REWARD_PETS:
+    ids = pet_ids(page)
+    if ids:
+        lines.append(["reward", key, *ids])
+
 with open(out_path, "w", encoding="utf-8", newline="\n") as w:
     w.write("# Generated from OSRS Wiki pet pages by tools/pets/pets.py - do not edit.\n")
     for line in lines:

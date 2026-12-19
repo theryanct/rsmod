@@ -283,7 +283,8 @@ internal object ChapelWindows {
      */
     private val GODS =
         listOf("saradomin", "zamorak", "guthix", "saradomin", "zamorak", "guthix", "bob", "gnomechild")
-    private val SARADOMIN = Regex("^(poh_[a-z]+_window)_saradomin(2?)$")
+    /** Style names may hold digits (poh_xmas2020_window_saradomin). */
+    private val SARADOMIN = Regex("^(poh_[a-z0-9]+_window)_saradomin(2?)$")
 
     /** The god of a chapel with icon [iconTier] built (0: none, Saradomin). */
     fun god(iconTier: Int): String = GODS.getOrElse(iconTier - 1) { "saradomin" }

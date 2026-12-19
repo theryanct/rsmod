@@ -44,6 +44,7 @@ import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.stats.levelmod.InvisibleLevels
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.interfaces.skill.guides.SkillGuideIds
 import org.rsmod.content.interfaces.skill.guides.openSkillGuide
@@ -53,10 +54,13 @@ import org.rsmod.content.skills.farming.FarmingData.Kind
 import org.rsmod.content.skills.farming.FarmingData.Patch
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting
 import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.axeWoodcuttingAnim
+import org.rsmod.content.skills.woodcutting.scripts.Woodcutting.Companion.treeXp
 import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.enums.EnumTypeList
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -78,7 +82,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * farming area the player is in (on login and every few seconds).
  *
  * - Rake weeds (4 xp and a weeds item per stage), compost/supercompost (+1/+2 harvest lives),
- *   plant with a seed dibber, water allotments/flowers (visual only: disease is off), harvest
+ *   plant with a seed dibber, water allotments/flowers (visual only: disease is off for them, as
+ *   the Wiki gives no allotment/flower rate and no watering factor), harvest
  *   with Wiki save-a-life chances (flowers give a fixed amount), clear with a spade.
  * - Trees: plant a sapling with a spade, Check-health when grown (Wiki xp), then chop for logs
  *   (axe + Woodcutting level) until it becomes a stump, which regrows; a spade clears it.
@@ -87,8 +92,18 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - Barbarian Training (Otto, content/quests barbariantraining): once taught, seeds plant without a
  *   dibber (`brut_farming_planting`; the first success completes the lesson) and a sapling's empty
  *   pot is smashed (`brut_farming_smashing`; afterwards while `brut_smash_pots_automatically`).
+ * - Farming Guild redwood (Farming 90; Wiki "Redwood tree (Farming)"): 19 base locs on one patch
+ *   across three floors; Check-health, then Cut on its four level-1 sides (each side cuts out
+ *   1/11 per log, back after 200 ticks); Alexandra protects it (6 dragonfruit) or removes it (2,000
+ *   coins); a spade won't clear it once grown. Known gap: no bird nests from it (Wiki "Bird nest":
+ *   "Randomly dropped while Woodcutting"), as with every farmed-tree chop here; the nest table is
+ *   internal to the woodcutting module.
+ * - Farming Guild anima patch (Farming 76; attas/iasor/kronos): one plant at a time (one patch),
+ *   8 x 640 min then dead; attas's and iasor's effects are live (see [animaAlive]).
+ * - Disease (Wiki "Disease (Farming)", [advanceDisease]): live for herbs, fruit trees, maple and
+ *   magic (the crops with a Wiki rate); off for every other crop.
  *
- * Not yet: disease/death, weed regrowth, supercompost, higher tiers. Saplings: [Seedlings].
+ * Not yet: weed regrowth, higher tiers. Saplings: [Seedlings].
  */
 class Farming
 @Inject
@@ -102,11 +117,23 @@ constructor(
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
     private val random: GameRandom,
+    private val enumTypes: EnumTypeList,
+    private val invisibleLvls: InvisibleLevels,
+    /** The map clock (the redwood sides' respawn); not `mapClock`, which ProtectedAccess shadows. */
+    private val clock: MapClock,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
+    /** Every base loc of every patch (the redwood has 19) -> its patch. */
     private val patchesByLoc by lazy {
-        FarmingData.patches.associateBy { FarmingLocs.byName.getValue(it.loc).id }
+        FarmingData.patches
+            .flatMap { patch -> patch.locs.map { FarmingLocs.byName.getValue(it).id to patch } }
+            .toMap()
+    }
+
+    /** The redwood's four Cut side locs -> their bit in the cut-out mask. */
+    private val redwoodSideByLoc by lazy {
+        FarmingData.REDWOOD_SIDE_LOCS.withIndex().associate { (bit, name) -> FarmingLocs.byName.getValue(name).id to bit }
     }
 
     private val binsByLoc by lazy {
@@ -117,12 +144,26 @@ constructor(
         var childOps = 0
         val children = HashSet<Int>()
         for (patch in FarmingData.patches) {
-            val base = FarmingLocs.byName.getValue(patch.loc)
-            bindItems(patch, base)
-            for (child in locTypes[base].multiLoc) {
-                val id = child.toInt() and 0xFFFF
-                if (id == 0xFFFF || !children.add(id)) continue
-                childOps += bindChildOps(locTypes[id] ?: continue)
+            for (name in patch.locs) {
+                val base = FarmingLocs.byName.getValue(name)
+                bindItems(patch, base)
+                for (child in locTypes[base].multiLoc) {
+                    val id = child.toInt() and 0xFFFF
+                    if (id == 0xFFFF || !children.add(id)) continue
+                    childOps += bindChildOps(locTypes[id] ?: continue)
+                }
+            }
+        }
+        // Disease ops ("Cure", "Prune") only where a crop can turn diseased: on any other patch the
+        // diseased stage locs never show.
+        val diseaseChildren = HashSet<Int>()
+        for (patch in FarmingData.patches.filter { FarmingData.diseaseReachable(it) }) {
+            for (name in patch.locs) {
+                for (child in locTypes[FarmingLocs.byName.getValue(name)].multiLoc) {
+                    val id = child.toInt() and 0xFFFF
+                    if (id == 0xFFFF || !diseaseChildren.add(id)) continue
+                    childOps += bindChildOps(locTypes[id] ?: continue) { it in DISEASE_OPS }
+                }
             }
         }
         for (bin in FarmingData.bins) {
@@ -134,6 +175,8 @@ constructor(
                 onOpLocU(base, FarmingObjs.byName.getValue(name)) { fillBin(bin, it.objType.id, superItem = true) }
             }
             onOpLocU(base, FarmingObjs.bucket) { takeCompost(it.loc, bin, 0) }
+            // Wiki "Cure Plant" trivia: cast on a compost bin, "Bins don't often get diseased."
+            onOpLocT(base, CurePlantComps.spell) { mes("Bins don't often get diseased.") }
             for ((index, potion) in FarmingObjs.compost_potions.withIndex()) {
                 val next = FarmingObjs.compost_potions.getOrNull(index - 1) ?: FarmingObjs.vial
                 onOpLocU(base, potion) { compostPotion(bin, potion, next) }
@@ -154,7 +197,7 @@ constructor(
                 5 -> if (!isNpcOpBound(FarmingNpcs.leprechaun, 5)) onOpNpc5(FarmingNpcs.leprechaun) { toolStore(it.npc) }
             }
         }
-        val notable = FarmingData.crops.filter { it.kind !in FarmingData.woodKinds }.map { it.produce }
+        val notable = FarmingData.crops.filter { it.kind !in FarmingData.unnotedKinds }.map { it.produce }
         for (produce in notable.distinct()) {
             val obj = FarmingObjs.byName.getValue(produce)
             onOpNpcU(FarmingNpcs.leprechaun, obj) { noteProduce(it.objType.id) }
@@ -173,6 +216,18 @@ constructor(
                     4 -> onOpNpc4(gardener) { pay(it.npc, which) }
                     5 -> onOpNpc5(gardener) { pay(it.npc, which) }
                 }
+            }
+        }
+        // Alexandra's "Pay (Redwood tree)" (Wiki Transcript:Alexandra, "Pay (Redwood tree) option").
+        val alexandra = RedwoodNpcs.alexandra
+        for ((index, text) in npcTypes[alexandra].op.withIndex()) {
+            if (text?.startsWith("Pay", ignoreCase = true) != true || isNpcOpBound(alexandra, index + 1)) continue
+            when (index + 1) {
+                1 -> onOpNpc1(alexandra) { payAlexandra(it.npc) }
+                2 -> onOpNpc2(alexandra) { payAlexandra(it.npc) }
+                3 -> onOpNpc3(alexandra) { payAlexandra(it.npc) }
+                4 -> onOpNpc4(alexandra) { payAlexandra(it.npc) }
+                5 -> onOpNpc5(alexandra) { payAlexandra(it.npc) }
             }
         }
         bindKeldaPatch()
@@ -204,10 +259,39 @@ constructor(
     private fun ScriptContext.bindItems(patch: Patch, base: LocType) {
         if (patch.kind == Kind.Flower) onOpLocU(base, ScarecrowObjs.scarecrow) { if (vetoed(patch)) return@onOpLocU; placeScarecrow(patch) }
         onOpLocU(base, FarmingObjs.rake) { if (vetoed(patch)) return@onOpLocU; rake(it.loc, patch, opIndex(it.type, "rake")) }
-        onOpLocU(base, FarmingObjs.spade) { if (vetoed(patch)) return@onOpLocU; clear(patch) }
-        onOpLocU(base, FarmingObjs.compost) { if (vetoed(patch)) return@onOpLocU; compost(patch, supercompost = false) }
-        onOpLocU(base, FarmingObjs.supercompost) { if (vetoed(patch)) return@onOpLocU; compost(patch, supercompost = true) }
-        onOpLocT(base, FertileSoilComps.spell) { if (vetoed(patch)) return@onOpLocT; fertileSoil(patch) }
+        // Disease is brought up to now before acting (the refresh can be REFRESH_TICKS stale).
+        onOpLocU(base, FarmingObjs.spade) {
+            if (vetoed(patch)) return@onOpLocU
+            player.advanceDisease(patch)
+            clear(patch)
+        }
+        onOpLocU(base, FarmingObjs.compost) {
+            if (vetoed(patch)) return@onOpLocU
+            player.advanceDisease(patch)
+            compost(patch, supercompost = false)
+        }
+        onOpLocU(base, FarmingObjs.supercompost) {
+            if (vetoed(patch)) return@onOpLocU
+            player.advanceDisease(patch)
+            compost(patch, supercompost = true)
+        }
+        onOpLocT(base, FertileSoilComps.spell) {
+            if (vetoed(patch)) return@onOpLocT
+            player.advanceDisease(patch)
+            fertileSoil(patch)
+        }
+        onOpLocT(base, CurePlantComps.spell) { if (vetoed(patch)) return@onOpLocT; curePlantSpell(patch) }
+        if (!isLocUBound(base, DiseaseObjs.plant_cure)) {
+            onOpLocU(base, DiseaseObjs.plant_cure) { if (vetoed(patch)) return@onOpLocU; plantCure(patch) }
+        }
+        if (patch.kind in FarmingData.pruneKinds && patch.kind != Kind.Tree) {
+            // Trees: the secateurs binding below also cuts willow branches (and prunes first).
+            for (tool in listOf(FarmingObjs.secateurs, FarmingObjs.magic_secateurs)) {
+                if (!isLocUBound(base, tool)) {
+                    onOpLocU(base, tool) { if (vetoed(patch)) return@onOpLocU; prune(patch) }
+                }
+            }
+        }
         onOpLocU(base, SeedlingObjs.empty_pot) { if (vetoed(patch)) return@onOpLocU; fillPot(patch) }
         if (patch.kind.wateredOffset > 0) {
             for (can in FarmingObjs.watering_cans.drop(1)) {
@@ -241,11 +325,14 @@ constructor(
         eventBus.isClaimed(LocUEvents.Op::class.java, EventBus.composeLongKey(loc.id, obj.id))
 
     /** Child (stage) locs are shared by every patch of a kind; the event's base loc picks it. */
-    private fun ScriptContext.bindChildOps(type: UnpackedLocType): Int {
+    private fun ScriptContext.bindChildOps(
+        type: UnpackedLocType,
+        takes: (String) -> Boolean = { it in PATCH_OPS || it.startsWith("pick") },
+    ): Int {
         var bound = 0
         for ((index, text) in type.op.withIndex()) {
             val label = text?.trim()?.lowercase() ?: continue
-            if (label !in PATCH_OPS && !label.startsWith("pick")) continue
+            if (!takes(label)) continue
             val op = index + 1
             val event =
                 when (op) {
@@ -283,6 +370,8 @@ constructor(
             return
         }
         val patch = patchesByLoc[loc.id] ?: return
+        // Act on the patch as it is now (a cycle may have ended since the last refresh).
+        player.advanceDisease(patch)
         when (label) {
             "rake" -> rake(loc, patch, op)
             "harvest",
@@ -290,9 +379,12 @@ constructor(
             "check-health" -> checkHealth(patch)
             "chop",
             "chop down",
-            "chop-down" -> chop(loc, patch, op)
+            "chop-down",
+            "cut" -> chop(loc, patch, op)
             "clear" -> clear(patch)
-            "inspect" -> inspect(patch)
+            "cure" -> plantCure(patch)
+            "prune" -> prune(patch)
+            "inspect" -> if (patch.kind == Kind.Anima) inspectAnima(patch) else inspect(patch)
             "guide" -> openSkillGuide(SkillGuideIds.FARMING, guideTab(patch.kind))
             else -> if (label.startsWith("pick")) harvest(loc, patch, op)
         }
@@ -301,7 +393,13 @@ constructor(
     /* Patch state: [state varp] bits 0-1 weeds (3 = clear), 2-7 crop (index + 1), 8-9 compost,
      * 10 watered (trees: health checked), 11-14 harvest lives, 15 tree stump, 16 protected, 17 a
      * scarecrow stands in the (flower) patch; [time varp] minute
-     * the crop was planted (trees, once checked: minute the tree was cut down). */
+     * the crop was planted (trees, once checked: minute the tree was cut down; the checked redwood:
+     * the sides' respawn base tick, see [redwoodCutSides]).
+     * Disease (Wiki "Disease (Farming)"; bits that older saves hold as 0 = healthy, never rolled):
+     * 18 diseased, 19 dead, 20-23 the stage it caught disease at (frozen there), 24-27 the last
+     * stage whose end-of-cycle disease roll is done (so a roll is never made twice), 28 disease
+     * tracked: set when planted from this build on, so a crop already in an older save is never
+     * rolled for retroactively (it grows on healthy, as it was saved). */
 
     private class State(
         var weeds: Int,
@@ -312,6 +410,11 @@ constructor(
         var stump: Boolean = false,
         var protected: Boolean = false,
         var scarecrow: Boolean = false,
+        var diseased: Boolean = false,
+        var dead: Boolean = false,
+        var diseaseStage: Int = 0,
+        var rolledStage: Int = 0,
+        var tracked: Boolean = false,
     ) {
         fun pack(): Int =
             (weeds and 3) or
@@ -321,7 +424,21 @@ constructor(
                 ((lives and 15) shl 11) or
                 ((if (stump) 1 else 0) shl 15) or
                 ((if (protected) 1 else 0) shl 16) or
-                ((if (scarecrow) 1 else 0) shl 17)
+                ((if (scarecrow) 1 else 0) shl 17) or
+                ((if (diseased) 1 else 0) shl 18) or
+                ((if (dead) 1 else 0) shl 19) or
+                ((diseaseStage and 15) shl 20) or
+                ((rolledStage and 15) shl 24) or
+                ((if (tracked) 1 else 0) shl 28)
+
+        /** A fresh planting: no disease, nothing rolled, rolls from now on. */
+        fun startDisease() {
+            diseased = false
+            dead = false
+            diseaseStage = 0
+            rolledStage = 0
+            tracked = true
+        }
     }
 
     private fun unpack(value: Int): State =
@@ -334,6 +451,11 @@ constructor(
             stump = (value shr 15) and 1 == 1,
             protected = (value shr 16) and 1 == 1,
             scarecrow = (value shr 17) and 1 == 1,
+            diseased = (value shr 18) and 1 == 1,
+            dead = (value shr 19) and 1 == 1,
+            diseaseStage = (value shr 20) and 15,
+            rolledStage = (value shr 24) and 15,
+            tracked = (value shr 28) and 1 == 1,
         )
 
     private fun Player.state(patch: Patch): State =
@@ -353,9 +475,76 @@ constructor(
 
     private fun nowMinutes(): Int = FarmingClock.nowMinutes()
 
-    /** Growth cycles completed (capped at the crop's cycles = fully grown). */
-    private fun Player.stage(patch: Patch, crop: Crop): Int =
+    /**
+     * Growth cycles completed (capped at the crop's cycles = fully grown). A diseased or dead crop
+     * stays at the stage it caught disease at (Wiki: "the crop stops growing").
+     */
+    private fun Player.stage(patch: Patch, crop: Crop): Int {
+        val state = state(patch)
+        if (state.diseased || state.dead) return state.diseaseStage
+        return elapsedCycles(patch, crop)
+    }
+
+    /** Cycles since planting, as if healthy (capped at fully grown). */
+    private fun Player.elapsedCycles(patch: Patch, crop: Crop): Int =
         (max(0, nowMinutes() - planted(patch)) / crop.minutesPerCycle).coerceAtMost(crop.cycles)
+
+    /**
+     * Brings [patch]'s disease up to now, offline time included: one roll (the seeded game random)
+     * for each growing stage whose cycle has ended since the last roll, then death. Saved without
+     * a client refresh (the caller refreshes).
+     *
+     * Wiki "Disease (Farming)": "When a healthy crop ends a growth cycle, there is a chance it may
+     * become diseased"; compost/supercompost/ultracompost lower the chance (the table); a farmer
+     * paid to watch the patch ([State.protected]) prevents it; listed patches are immune.
+     * Death: a crop left uncured dies when its diseased cycle ends, this server's reading of "may
+     * die at the end of the diseased cycle if left uncured" (no odds are given, so it always dies).
+     * The diseased cycle starts as the cycle that turned it diseased ends and lasts one growth tick
+     * tier slower than the crop's (Wiki: "The cycle length of a diseased crop will tend to become
+     * one tier slower than if it were healthy", Mod Ash 3 February 2023).
+     */
+    private fun Player.advanceDisease(patch: Patch) {
+        val state = state(patch)
+        val crop = state.crop ?: return
+        val spec = FarmingData.disease[crop.key] ?: return
+        if (!state.tracked || state.dead || state.stump || state.watered) return
+        val elapsed = elapsedCycles(patch, crop)
+        var changed = false
+        if (!state.diseased && !diseaseFree(patch, state)) {
+            val from = max(state.rolledStage + 1, spec.stages.first)
+            // A stage's roll comes when its cycle has ended (elapsed > stage).
+            val to = minOf(spec.stages.last, elapsed - 1)
+            for (stage in from..to) {
+                state.rolledStage = stage
+                changed = true
+                val base = spec.chances[state.compost.coerceIn(0, spec.chances.lastIndex)]
+                // A living iasor counts as it is now, also for rolls of offline cycles (a reading:
+                // the plant's life is not tracked per cycle).
+                val chance = if (animaAlive("iasor")) FarmingData.iasorChance(base) else base
+                if (random.of(DISEASE_ROLL) < chance) {
+                    state.diseased = true
+                    state.diseaseStage = stage
+                    break
+                }
+            }
+        }
+        val diseasedFrom = (state.diseaseStage + 1) * crop.minutesPerCycle
+        val diesAt = diseasedFrom + FarmingData.diseasedCycleMinutes(crop.minutesPerCycle)
+        if (state.diseased && nowMinutes() - planted(patch) >= diesAt) {
+            state.diseased = false
+            state.dead = true
+            changed = true
+        }
+        if (changed) {
+            VarPlayerIntMapSetter.set(this, FarmingVarps.byName.getValue(patch.stateVarp), state.pack())
+        }
+    }
+
+    /** Wiki "Eliminating disease risk": a paid farmer, the immune patches, Falador Park (elite). */
+    private fun Player.diseaseFree(patch: Patch, state: State): Boolean =
+        state.protected ||
+            patch.key in FarmingData.diseaseFreePatches ||
+            (patch.key == FarmingData.FALADOR_PARK_TREE && diaries.claimed(this, DiaryRegion.Falador, DiaryTier.Elite))
 
     private fun Player.isGrown(patch: Patch, crop: Crop): Boolean =
         (crop.kind in TREE_LIKE && state(patch).watered) || stage(patch, crop) >= crop.cycles
@@ -376,6 +565,15 @@ constructor(
         val state = state(patch)
         if (state.scarecrow) return SCARECROW_VALUE
         val crop = state.crop ?: return state.weeds
+        val disease = FarmingData.disease[crop.key]
+        if (disease != null && (state.diseased || state.dead)) {
+            val base = if (state.dead) disease.deadValue else disease.diseasedValue
+            return base + state.diseaseStage - 1
+        }
+        if (crop.kind == Kind.Redwood && state.watered) {
+            val cut = redwoodCutSides(this)
+            return if (cut == 0) crop.checkedValue else FarmingData.REDWOOD_SIDES_BASE + cut
+        }
         if (crop.kind in FarmingData.woodKinds && state.watered) {
             return if (isStump(patch, state)) crop.stumpValue else crop.checkedValue
         }
@@ -407,12 +605,14 @@ constructor(
         keldaGrow(player)
         FarmingHooks.onRefresh.forEach { it(player) }
         QuestPatches.advance(player, random)
+        // Disease runs for every patch, near or not (crops grow while the player is away).
+        for (patch in FarmingData.patches) player.advanceDisease(patch)
         val coords = player.coords
         // Every area in range; the nearest is written last so it wins a shared transmit letter.
         val inRange =
             FarmingData.allAreas
                 .filter {
-                    coords.level == it.centre.level &&
+                    coords.level in it.levels &&
                         abs(coords.x - it.centre.x) <= FarmingData.AREA_RADIUS &&
                         abs(coords.z - it.centre.z) <= FarmingData.AREA_RADIUS
                 }
@@ -651,6 +851,137 @@ constructor(
         if (patch.key == MORYTANIA_HERB) diaries.complete(player, DiaryTask.MorytaniaFertilizeHerb)
     }
 
+    /* Disease cures (Wiki "Disease (Farming)", "Plant cure", "Secateurs", "Cure Plant") */
+
+    /**
+     * Wiki "Plant cure": on a diseased plant it restores it "to a healthy state so it continues to
+     * grow"; "This will not work on dead plants". Only the Wiki's plant-cure patch kinds
+     * ([FarmingData.plantCureKinds]); trees and bushes are pruned instead. The empty vial stays
+     * (Wiki changes, 6 August 2020: vials "smashed upon use if auto-smashing vials is enabled").
+     * No xp: the Wiki gives none for a plant cure.
+     */
+    private fun ProtectedAccess.plantCure(patch: Patch) {
+        player.advanceDisease(patch)
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null || !state.diseased) {
+            // Authored (not Wiki): the Cure Plant spell's refusal lines, reused for the plant cure.
+            mes(cureRefusal(patch, state, spell = false))
+            return
+        }
+        if (patch.kind !in FarmingData.plantCureKinds) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        if (invTotal(inv, DiseaseObjs.plant_cure) < 1) {
+            mes("You need a plant cure to cure this ${patch.kind.noun}.") // Authored, unsourced.
+            return
+        }
+        if (invDel(inv, DiseaseObjs.plant_cure).failure) return
+        invAdd(inv, DiseaseObjs.vial)
+        anim(DiseaseSeqs.plant_cure)
+        heal(patch, state, crop)
+        // Authored (not Wiki): no Wiki page gives a plant cure success line. Adapted from the quest
+        // line "You treat the diseased grapevines with plant cure ..." (Transcript:Garden of
+        // Tranquillity).
+        mes("You treat the ${patch.kind.noun} with plant cure.") // Authored (not Wiki).
+    }
+
+    /**
+     * Wiki "Disease (Farming)": secateurs (or magic secateurs) prune a diseased tree, fruit tree,
+     * spirit tree or bush; 75% of attempts succeed, each with the Wiki message. A pruned plant
+     * drops 1 leaves: maple and magic trees their own, the rest plain ([DiseaseObjs]). Unsourced: one attempt per click (the
+     * Wiki's attempt time, "randomized ... decreases with Farming level", has no numbers), no xp.
+     */
+    private fun ProtectedAccess.prune(patch: Patch) {
+        player.advanceDisease(patch)
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null || !state.diseased) {
+            // Authored (not Wiki): the Cure Plant spell's refusal lines, reused for secateurs.
+            mes(cureRefusal(patch, state, spell = false))
+            return
+        }
+        if (patch.kind !in FarmingData.pruneKinds) {
+            mes("Nothing interesting happens.")
+            return
+        }
+        val magic = player.hasTool(FarmingObjs.magic_secateurs)
+        if (!magic && !player.hasTool(FarmingObjs.secateurs)) {
+            mes("You need a pair of secateurs to prune this.") // Authored, unsourced.
+            return
+        }
+        anim(if (magic) DiseaseSeqs.prune_magic else DiseaseSeqs.prune)
+        if (random.of(100) >= FarmingData.PRUNE_SUCCESS_PERCENT) {
+            mes("There are still some diseased leaves left.")
+            return
+        }
+        heal(patch, state, crop)
+        val leaves = DiseaseObjs.leaves[crop.key] ?: DiseaseObjs.plain_leaves
+        invAddGatheredOrDrop(objTypes, objRepo, leaves, 1)
+        mes("You have successfully removed all the diseased leaves.")
+    }
+
+    /**
+     * Wiki "Cure Plant" (Lunar, 66 Magic, 1 astral + 8 earth; 60 Magic and 91.5 Farming xp): cures
+     * a diseased patch of any kind. The refusals are the Wiki's trivia lines. No success message:
+     * the Wiki gives none.
+     */
+    private fun ProtectedAccess.curePlantSpell(patch: Patch) {
+        player.advanceDisease(patch)
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null || !state.diseased) {
+            mes(cureRefusal(patch, state, spell = true))
+            return
+        }
+        val spell = spells.getObjSpell(CurePlantObjs.spell) ?: return
+        if (runes.attemptCast(player, spell) is CastResult.Failure) return
+        anim(CurePlantSeqs.cast)
+        spotanim(CurePlantSpots.spot)
+        heal(patch, state, crop)
+        statAdvance(stats.magic, spell.castXp * xpMods.get(player, stats.magic))
+        statAdvance(stats.farming, CURE_PLANT_FARMING_XP * xpMods.get(player, stats.farming))
+    }
+
+    /**
+     * Wiki "Cure Plant" trivia: "It's growing just fine." (a growing, healthy plant), "That's not
+     * diseased." (fully grown), "The weeds are healthy enough already.", "There's nothing there to
+     * cure." and, dead, "It says 'Cure' not 'Resurrect'. ...". Authored (not Wiki): every use with
+     * spell = false (the plant cure and secateurs reuse the spell's lines; the Wiki has none for
+     * those), and "That's not diseased." for a dead plant there.
+     */
+    private fun ProtectedAccess.cureRefusal(patch: Patch, state: State, spell: Boolean): String {
+        val crop = state.crop
+        return when {
+            // Wiki when spell; Authored (not Wiki) when !spell.
+            crop == null && state.weeds < 3 -> "The weeds are healthy enough already."
+            // Wiki when spell; Authored (not Wiki) when !spell.
+            crop == null -> "There's nothing there to cure."
+            state.dead && spell ->
+                "It says 'Cure' not 'Resurrect'. Although death may arise from disease, it is not in " +
+                    "itself a disease and hence cannot be cured. So there."
+            // Authored (not Wiki) for a dead plant (plant cure, secateurs).
+            state.dead -> "That's not diseased."
+            // Wiki when spell; Authored (not Wiki) when !spell.
+            player.isGrown(patch, crop) -> "That's not diseased."
+            // Wiki when spell; Authored (not Wiki) when !spell.
+            else -> "It's growing just fine."
+        }
+    }
+
+    /**
+     * Healthy again at the stage it caught disease at; it grows on from there (Wiki: curing "may
+     * let the crop advance to the next growth stage normally upon the end of the cycle, although
+     * it is possible that it may become diseased again"): the cycle restarts now and that stage's
+     * end-of-cycle roll is due again.
+     */
+    private fun ProtectedAccess.heal(patch: Patch, state: State, crop: Crop) {
+        state.diseased = false
+        state.rolledStage = state.diseaseStage - 1
+        player.save(patch, state, planted = nowMinutes() - state.diseaseStage * crop.minutesPerCycle)
+    }
+
     private fun ProtectedAccess.plant(
         patch: Patch,
         crop: Crop,
@@ -704,6 +1035,7 @@ constructor(
         }
         state.crop = crop
         state.watered = false
+        state.startDisease()
         state.lives = if (crop.fixedYield > 0) 1 else crop.baseLives + state.compost
         state.protected = false
         player.save(patch, state, planted = nowMinutes())
@@ -722,6 +1054,9 @@ constructor(
             when {
                 sapling -> "the ${crop.key} sapling"
                 crop.seedsPer > 1 -> "${crop.seedsPer} ${crop.key} seeds"
+                // "an attas" (the Wiki's own "An Attas plant ..." examine); the line itself is the
+                // framework's authored plant message, like every seed's.
+                crop.key.first() in "aeiou" -> "an ${crop.key} seed"
                 else -> "a ${crop.key} seed"
             }
         mes("You plant $seeds in the ${patch.kind.noun}.")
@@ -870,7 +1205,10 @@ constructor(
             // Wiki "Kandarin Diary" medium reward: "5% increased chance to save a harvest life at
             // the herb patch in Catherby" (once the medium reward is claimed).
             val catherby = patch.key == "catherby_herb" && diaries.claimed(player, DiaryRegion.Kandarin, DiaryTier.Medium)
-            val save = crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0) * (if (catherby) 1.05 else 1.0)
+            // Wiki "Attas plant": a living attas plant adds 5% of the base chance.
+            val attas = if (player.attasAlive()) FarmingData.ATTAS_SAVE_MULTIPLIER else 1.0
+            val save =
+                crop.saveChance(player.farmingLvl) * (if (secateurs) 1.1 else 1.0) * (if (catherby) 1.05 else 1.0) * attas
             if (random.of(10_000) >= (save * 100).toInt()) {
                 state.lives--
             }
@@ -931,7 +1269,9 @@ constructor(
 
     /**
      * Wiki farmer payments: the gardener nearest the patch takes the crop's fee and looks after
-     * it. Disease is off on this server, so protection only changes the inspect text.
+     * it, so a protected crop never catches disease ([advanceDisease]; disease is live for herbs,
+     * fruit trees, maple and magic, off for the rest). A crop already diseased or dead is refused
+     * (Wiki: the farmer will "ensure that it grows to completion", which he cannot promise then).
      */
     private suspend fun ProtectedAccess.pay(npc: Npc, which: Int) {
         if (with(FarmingHooks) { vetoesPay(npc) }) return
@@ -939,7 +1279,11 @@ constructor(
             FarmingData.allAreas.minByOrNull {
                 abs(it.centre.x - npc.coords.x) + abs(it.centre.z - npc.coords.z)
             } ?: return
-        val planted = area.patches.filter { player.state(it).crop != null }
+        // The refresh can be up to REFRESH_TICKS stale: bring disease up to now first.
+        for (patch in area.patches) player.advanceDisease(patch)
+        val ownKind = FarmingData.GARDENER_KINDS[npc.type.internalName]
+        val planted =
+            area.patches.filter { (ownKind == null || it.kind == ownKind) && player.state(it).crop != null }
         val patch = planted.getOrNull(which) ?: planted.firstOrNull()
         if (patch == null) {
             startDialogue(npc) { chatNpc(neutral, "You don't have anything planted that I can look after.") }
@@ -949,6 +1293,11 @@ constructor(
         val crop = state.crop ?: return
         if (state.protected) {
             startDialogue(npc) { chatNpc(happy, "I'm already looking after that patch for you.") }
+            return
+        }
+        if (state.diseased || state.dead) {
+            // Authored, unsourced: no farmer transcript covers a diseased or dead patch.
+            startDialogue(npc) { chatNpc(neutral, "That patch is too far gone for me to look after.") }
             return
         }
         val fee = crop.payment?.let { FarmingObjs.byName.getValue(it) }
@@ -963,7 +1312,7 @@ constructor(
             }
             return
         }
-        invDel(inv, fee, crop.paymentCount)
+        if (invDel(inv, fee, crop.paymentCount).failure) return
         state.protected = true
         player.save(patch, state)
         // Western Provinces Elite: "Have Prissy Scilla protect your Magic tree." (the Gnome Stronghold patch)
@@ -1016,7 +1365,7 @@ constructor(
         mes("You stick the watermelon on top of the spear, finishing your scarecrow.") // Authored (not Wiki).
     }
 
-    /** Wiki "Scarecrow": used on a flower patch; it protects nearby sweetcorn (no disease here). */
+    /** Wiki "Scarecrow": used on a flower patch; it protects nearby sweetcorn (allotment disease is off: no Wiki rate). */
     private fun ProtectedAccess.placeScarecrow(patch: Patch) {
         val state = player.state(patch)
         if (state.crop != null || state.scarecrow || state.weeds < 3) {
@@ -1051,6 +1400,7 @@ constructor(
 
     private fun ProtectedAccess.empty(patch: Patch) {
         val cleared = State(weeds = 3, crop = null, compost = 0, watered = false, lives = 0)
+        if (patch.kind == Kind.Redwood) player.setRedwoodSides(0)
         player.save(patch, cleared, planted = 0)
     }
 
@@ -1063,6 +1413,13 @@ constructor(
         val crop = state.crop
         if (crop == null) {
             mes("There's nothing to dig up in this ${patch.kind.noun}.")
+            return
+        }
+        if (crop.kind == Kind.Redwood && player.isGrown(patch, crop)) {
+            // Wiki "Redwood tree (Farming)" (the page source's quote of the game message): only
+            // Alexandra removes a grown redwood. A still-growing one digs up like any patch
+            // (unsourced: the Wiki only covers the grown tree).
+            mes("Fully grown redwood trees are too large to clear by yourself - Alexandra can clear it for you for a fee.")
             return
         }
         if (!player.hasTool(FarmingObjs.spade)) {
@@ -1111,7 +1468,11 @@ constructor(
             return
         }
         val status =
-            if (player.isGrown(patch, crop)) "is fully grown"
+            // Unsourced, authored like the rest of this framework line: the Wiki "Disease (Farming)"
+            // page gives no Inspect text for a diseased or dead crop.
+            if (state.dead) "has died"
+            else if (state.diseased) "is diseased"
+            else if (player.isGrown(patch, crop)) "is fully grown"
             else {
                 val total = crop.cycles * crop.minutesPerCycle
                 val left = total - (nowMinutes() - player.planted(patch))
@@ -1136,6 +1497,10 @@ constructor(
         } else if (crop.key == "willow") {
             // Branches start growing once the health is checked (Wiki "Willow branch").
             player.save(patch, state, planted = nowMinutes())
+        } else if (crop.kind == Kind.Redwood) {
+            // All four sides standing; the time varp becomes the sides' respawn base.
+            player.setRedwoodSides(0)
+            player.save(patch, state, planted = 0)
         } else {
             player.save(patch, state)
         }
@@ -1165,7 +1530,12 @@ constructor(
      * or the chop that made it a stump: chopping resets the branches).
      */
     private fun ProtectedAccess.cutBranches(patch: Patch) {
+        player.advanceDisease(patch)
         val state = player.state(patch)
+        if (state.diseased) {
+            prune(patch)
+            return
+        }
         val crop = state.crop
         if (crop == null || crop.kind != Kind.Tree || crop.key != "willow") {
             mes("Nothing interesting happens.")
@@ -1201,6 +1571,10 @@ constructor(
     private fun ProtectedAccess.chop(loc: BoundLocInfo, patch: Patch, op: Int) {
         val state = player.state(patch)
         val crop = state.crop ?: return
+        if (crop.kind == Kind.Redwood) {
+            cutRedwood(loc, patch, state, crop, op)
+            return
+        }
         if (crop.kind == Kind.Celastrus && state.watered && !state.stump) {
             // Wiki: the fully harvested tree has "Chop", leaving a stump to "Clear".
             if (player.fruits(patch, state, crop) > 0) return
@@ -1270,6 +1644,205 @@ constructor(
         }
         reop(loc, op)
     }
+
+    /* The Farming Guild's redwood (Wiki "Redwood tree (Farming)") */
+
+    /*
+     * Sides: Wiki "player-grown redwoods have four spaces for chopping, each with a 1/11 chance to be
+     * depleted per log cut. When a slot is depleted, it will take 200 ticks (2 minutes) to respawn."
+     * Kept in game ticks (the Wiki's unit): the redwood's time varp holds a base map-clock tick and
+     * [FarmingData.REDWOOD_SIDES_VARP] one byte per side: 0 standing, n = cut out at base + n - 1.
+     * Every side still out was cut less than 200 ticks ago, and the base moves up to the earliest
+     * of them on each cut, so a byte never passes 200 (read back with `ushr`/`and 0xFF`). The map
+     * clock restarts with the server: a base ahead of it means a restart, and every side is back.
+     */
+
+    private fun Player.redwoodSides(): Int = vars[FarmingVarps.byName.getValue(FarmingData.REDWOOD_SIDES_VARP)]
+
+    private fun Player.setRedwoodSides(value: Int) {
+        VarPlayerIntMapSetter.set(this, FarmingVarps.byName.getValue(FarmingData.REDWOOD_SIDES_VARP), value)
+    }
+
+    /** The mask of sides cut out right now (bit = [FarmingData.REDWOOD_SIDE_LOCS] index). */
+    private fun redwoodCutSides(player: Player): Int {
+        val patch = redwoodPatch
+        val base = player.planted(patch)
+        val bytes = player.redwoodSides()
+        val now = clock.cycle
+        // Restart guard: the map clock started over, so every side has long respawned.
+        if (bytes == 0 || base > now) return 0
+        var mask = 0
+        for (side in 0 until REDWOOD_SIDES) {
+            val n = (bytes ushr (side * 8)) and 0xFF
+            if (n != 0 && now < base + n - 1 + FarmingData.REDWOOD_RESPAWN_TICKS) mask = mask or (1 shl side)
+        }
+        return mask
+    }
+
+    /** Cuts out [side] now: drops respawned sides, re-bases on the earliest still out. */
+    private fun ProtectedAccess.cutOutRedwoodSide(patch: Patch, state: State, side: Int) {
+        val now = clock.cycle
+        val out = redwoodCutSides(player)
+        val oldBase = player.planted(patch)
+        val bytes = player.redwoodSides()
+        val cutAt =
+            IntArray(REDWOOD_SIDES) { s ->
+                if (out and (1 shl s) != 0) oldBase + ((bytes ushr (s * 8)) and 0xFF) - 1 else -1
+            }
+        cutAt[side] = now
+        val base = cutAt.filter { it >= 0 }.min()
+        var packed = 0
+        for (s in 0 until REDWOOD_SIDES) {
+            if (cutAt[s] >= 0) packed = packed or ((cutAt[s] - base + 1) shl (s * 8))
+        }
+        player.setRedwoodSides(packed)
+        player.save(patch, state, planted = base)
+    }
+
+    private val redwoodPatch: Patch by lazy { FarmingData.patches.first { it.key == FarmingData.REDWOOD_PATCH } }
+
+    /**
+     * Cut on one of the checked redwood's four sides (level 1): the woodcutting module's redwood
+     * tree params (Woodcutting 90, 380 xp, the redwood axe success rates) and its messages; each log
+     * cuts the side out with a 1/11 chance. No stump: the tree stays until Alexandra removes it.
+     */
+    private fun ProtectedAccess.cutRedwood(loc: BoundLocInfo, patch: Patch, state: State, crop: Crop, op: Int) {
+        if (!state.watered) return
+        val side = redwoodSideByLoc[loc.id] ?: return
+        if (redwoodCutSides(player) and (1 shl side) != 0) return
+        val axe = Woodcutting.findAxe(player, objTypes)
+        if (axe == null) {
+            mes("You need an axe to chop down this tree.")
+            mes("You do not have an axe which you have the woodcutting level to use.")
+            return
+        }
+        if (player.woodcuttingLvl < crop.woodLevel) {
+            mes("You need a Woodcutting level of ${crop.woodLevel} to chop down this tree.")
+            return
+        }
+        val logs = FarmingObjs.byName.getValue(crop.logs)
+        if (invFullForGathering(objTypes, listOf(logs))) {
+            mes("Your inventory is too full to hold any more ${objTypes[logs].name.lowercase()}.")
+            return
+        }
+        val tree = locTypes[FarmingLocs.guild_redwood]
+        if (skillAnimDelay <= mapClock) {
+            skillAnimDelay = mapClock + 4
+            anim(objTypes[axe].axeWoodcuttingAnim)
+        }
+        if (actionDelay < mapClock) {
+            actionDelay = mapClock + 3
+            spam("You swing your axe at the tree.")
+        } else if (actionDelay == mapClock) {
+            val (low, high) = Woodcutting.cutSuccessRates(tree, axe, enumTypes)
+            if (statRandom(stats.woodcutting, low, high, invisibleLvls)) {
+                invAddGathered(logs)
+                statAdvance(stats.woodcutting, tree.treeXp * xpMods.get(player, stats.woodcutting))
+                spam("You get some ${objTypes[logs].name.lowercase()}.")
+                // Kourend & Kebos Elite: "Chop some Redwood logs."
+                diaries.complete(player, DiaryTask.KourendRedwood)
+                if (random.of(FarmingData.REDWOOD_DEPLETE_CHANCE) == 0) {
+                    resetAnim()
+                    cutOutRedwoodSide(patch, state, side)
+                    return
+                }
+            }
+        }
+        reop(loc, op)
+    }
+
+    /**
+     * Alexandra's "Pay (Redwood tree)" (Wiki Transcript:Alexandra, "Pay (Redwood tree) option"):
+     * 6 dragonfruit to protect a growing redwood; once grown, 2,000 coins to remove it.
+     */
+    private suspend fun ProtectedAccess.payAlexandra(npc: Npc) {
+        val patch = redwoodPatch
+        val state = player.state(patch)
+        val crop = state.crop
+        if (crop == null) {
+            startDialogue(npc) {
+                chatNpc(neutral, "You don't have a sapling planted in that patch. Plant one and I might agree to look after it for you.")
+            }
+            return
+        }
+        if (!player.isGrown(patch, crop)) {
+            if (state.protected) {
+                startDialogue(npc) { chatNpc(neutral, "I'm already looking after that patch for you.") }
+                return
+            }
+            val fee = FarmingObjs.byName.getValue(crop.payment ?: return)
+            if (invTotal(inv, fee) < crop.paymentCount) {
+                startDialogue(npc) { chatNpc(neutral, "I want ${crop.paymentCount} dragonfruit for that.") }
+                return
+            }
+            // Protected only once the fee is really gone.
+            if (invDel(inv, fee, crop.paymentCount).failure) return
+            state.protected = true
+            player.save(patch, state)
+            startDialogue(npc) {
+                chatNpc(happy, "That'll do nicely, sir. Leave it with me - I'll make sure that patch grows for you.")
+            }
+            return
+        }
+        val coins = FarmingData.REDWOOD_REMOVAL_COINS
+        if (invTotal(inv, RedwoodObjs.coins) < coins) {
+            startDialogue(npc) { chatNpc(neutral, "I'll want 2000 Coins to chop down your redwood. These take ages!") }
+            return
+        }
+        val pay = choice2("Yes.", true, "No.", false, title = "Pay 2000 Coins to have your tree chopped down?")
+        if (!pay || invTotal(inv, RedwoodObjs.coins) < coins) return
+        if (invDel(inv, RedwoodObjs.coins, coins).failure) return
+        mes("Alexandra sets to work...")
+        empty(patch)
+    }
+
+    /* The Farming Guild's anima patch (Wiki "Anima seed") */
+
+    /**
+     * Inspect on the anima patch. Unsourced: the Wiki gives no Inspect text for it, so this shows
+     * the plant's Wiki examine line for its stage ("Attas plant" / "Iasor plant" / "Kronos plant"
+     * infoboxes, examine1-7: sapling, growing, grown, withering, dead), or the framework's
+     * empty-patch line.
+     */
+    private fun ProtectedAccess.inspectAnima(patch: Patch) {
+        val crop = player.state(patch).crop
+        if (crop == null) {
+            inspect(patch)
+            return
+        }
+        val name = crop.key.replaceFirstChar { it.uppercase() }
+        val article = if (crop.key.first() in "aeiou") "An" else "A"
+        val stage = player.stage(patch, crop)
+        mes(
+            when {
+                stage == 0 -> "$article $name plant sapling has been planted in this anima patch."
+                stage < ANIMA_GROWN_STAGE -> "$article $name plant is growing in this anima patch."
+                stage < ANIMA_WITHERING_STAGE -> "A fully grown $name plant"
+                stage < crop.cycles -> "This $name plant looks like it is almost out of energy."
+                else -> "This $name plant has died."
+            }
+        )
+    }
+
+    /**
+     * Wiki "Attas plant": while it lives the chance to save a harvest life is raised by 5% of its
+     * base ("the benefits will remain until death": the dead stage comes after 8 x 640 min).
+     *
+     * A living iasor lowers disease odds ([advanceDisease], [FarmingData.iasorChance]).
+     * Deferred: Kronos's chance to skip a growth stage (the Wiki gives no rate, and growth here is
+     * computed from the planting minute, not rolled per cycle). It grows, shows, inspects and
+     * clears like the attas.
+     */
+    private fun Player.attasAlive(): Boolean = animaAlive("attas")
+
+    /** The anima patch holds [key] and it has not died (8 x 640 min). */
+    private fun Player.animaAlive(key: String): Boolean {
+        val patch = animaPatch
+        val crop = state(patch).crop ?: return false
+        return crop.key == key && stage(patch, crop) < crop.cycles
+    }
+
+    private val animaPatch: Patch by lazy { FarmingData.patches.first { it.key == FarmingData.ANIMA_PATCH } }
 
     /* Compost bins: [state varp] bits 0-3 count, 4-5 phase (0 filling, 1 closed, 2 open), 6 super;
      * [time varp] minute the bin was closed. */
@@ -1605,6 +2178,8 @@ constructor(
     private companion object {
         /** Wiki "Fertile Soil": 18 Farming xp per cast. */
         const val FERTILE_SOIL_FARMING_XP = 18.0
+        /** Wiki "Cure Plant": "awards the player with 91.5 Farming experience and 60 Magic". */
+        const val CURE_PLANT_FARMING_XP = 91.5
         /** FarmingData's Morytania herb patch (Port Phasmatys, "morytania" area). */
         const val MORYTANIA_HERB = "morytania_herb"
         /** Wiki "Tree roots (Farming)": at most 4 roots, one more per 8 levels above the tree's. */
@@ -1621,6 +2196,9 @@ constructor(
         const val BARBARIAN_REPORTED = 3
         const val BARBARIAN_MAX_FAILS = 2
 
+        /** The diseased stage locs' ops (cache: herbs "Cure", trees and fruit trees "Prune"). */
+        val DISEASE_OPS = setOf("cure", "prune")
+
         val PATCH_OPS =
             setOf(
                 "rake",
@@ -1634,6 +2212,8 @@ constructor(
                 "chop",
                 "chop down",
                 "chop-down",
+                // The checked redwood's four sides (Wiki "Redwood tree (Farming)": "Cut").
+                "cut",
                 "close",
                 "open",
                 "take",
@@ -1654,12 +2234,29 @@ constructor(
                 Kind.Belladonna,
                 Kind.Mushroom,
                 Kind.SpiritTree,
-                Kind.Celastrus -> 8
+                Kind.Celastrus,
+                // The guide's special tab rows (dbrows skill_feature_farming_special_redwood_logs
+                // and skill_feature_farming_special_anima_*).
+                Kind.Redwood,
+                Kind.Anima -> 8
             }
 
         /** Kinds with a health check once grown. */
         val TREE_LIKE =
-            setOf(Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus)
+            setOf(
+                Kind.Tree, Kind.FruitTree, Kind.Bush, Kind.Cactus, Kind.Hardwood, Kind.SpiritTree, Kind.Celastrus,
+                Kind.Redwood,
+            )
+
+        /** The redwood's choppable sides (Wiki: "four spaces for chopping"). */
+        const val REDWOOD_SIDES = 4
+
+        /**
+         * Anima stages by growth cycles done (cache farming_transmit_m: +0 seedling, +1..+3 growing,
+         * +4..+6 grown, +7 withering, +8 dead; the plant pages' examine1-7 follow the same order).
+         */
+        const val ANIMA_GROWN_STAGE = 4
+        const val ANIMA_WITHERING_STAGE = 7
         const val CHOP_TICKS = 4
         const val STUMP_CHANCE = 8
         const val BRANCH_MINUTES = 5
@@ -1677,6 +2274,9 @@ constructor(
         const val BIN_SUPER_ROTTING = 95
         const val BIN_SUPER_READY = 112
         const val REFRESH_TICKS = 8
+
+        /** Wiki "Disease (Farming)": chances are out of 128 (a roll of 0-127). */
+        const val DISEASE_ROLL = 128
         const val RAKE_TICKS = 4
         const val HARVEST_TICKS = 3
     }

@@ -123,9 +123,9 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
             } else {
                 ammunition.useQuiverAmmo(player, ammo.type, target.coords, dropDelay = proj.serverCycles)
             }
-            manager.giveCombatXp(this, target, attack, damage)
             val hitAmmo: ObjType? = if (ammo.thrown) null else ammo.type
-            manager.queueRangedHit(this, target, hitAmmo, damage, proj.clientCycles, proj.serverCycles)
+            val hit = manager.queueRangedHit(this, target, hitAmmo, damage, proj.clientCycles, proj.serverCycles)
+            manager.giveCombatXp(this, target, attack, hit.damage)
         }
 
         /** A bow-spec hit: 1..max when it lands (as the engine's landed hits), 0 otherwise. */
