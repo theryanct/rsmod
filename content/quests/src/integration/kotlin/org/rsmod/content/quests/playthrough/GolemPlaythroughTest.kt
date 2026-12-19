@@ -71,6 +71,52 @@ class GolemPlaythroughTest {
             }
         )
 
+    /**
+     * The statuette is lost before it's in the alcove: the cabinet key on the empty case gives
+     * another (Wiki). With one in the backpack the case gives none.
+     */
+    @Test
+    fun GameTestState.`the golem a lost statuette is taken from the case again`() =
+        runPlaythrough(
+            playthrough(THE_GOLEM, TheGolem::class) {
+                statuetteLost()
+                cabinetKey()
+                openCase()
+                expectState(STATUETTE)
+                cabinetKey()
+                useOnLoc("golem_statuettekey", "vm_timeline_terracotta_statue", near = MUSEUM_UPSTAIRS, radius = 24)
+                expectMessage("You have already taken the statuette.")
+                expectCarrying("golem_statuette", 1)
+                placeStatuette()
+                expectState(PLACED)
+            }
+        )
+
+    /** The curator after the statuette was lost (Wiki); his menu has no way out, so the chat is closed. */
+    @Test
+    fun GameTestState.`the golem the curator says the lost statuette is back`() =
+        runPlaythrough(
+            playthrough(THE_GOLEM, TheGolem::class) {
+                statuetteLost()
+                talk(
+                    "curator",
+                    at = CURATOR,
+                    options = listOf("I'm looking for a statuette recovered from the city of Uzer."),
+                    closeAt = CloseAt.AfterPages(4),
+                )
+                expectHeard("That statuette was stolen recently, but now it's been returned.")
+            }
+        )
+
+    /** Any save where the statuette was taken from the museum and isn't carried or placed. */
+    private fun PlaythroughBuilder.statuetteLost() {
+        forceState(STATUETTE)
+        setVarbit("golem_clay", 4)
+        setVarbit("golem_b", 3)
+        setVarbit("golem_retrieved_statuette", 1)
+        setLevel("thieving", 25)
+    }
+
     /** Quick guide "Starting the quest": the letter, the golem, four soft clay. */
     private fun PlaythroughBuilder.startAndRepair() {
         setLevel("crafting", 19)
@@ -126,11 +172,22 @@ class GolemPlaythroughTest {
         )
         expectState(REPAIRED)
         expectVarbit("golem_b", 3) // 2-bit varbit: notes read stays the side value
-        // Pickpocketing the curator gives the display cabinet key: the Thieving roll (statRandom)
-        // pinned to succeed (0).
+        cabinetKey()
+        openCase()
+        expectNotCarrying("golem_statuettekey")
+        expectVarbit("golem_retrieved_statuette", 1)
+        expectState(STATUETTE)
+        placeStatuette()
+    }
+
+    /** Pickpocketing the curator: the Thieving roll (statRandom) pinned to succeed (0). */
+    private fun PlaythroughBuilder.cabinetKey() {
         pinRandom(0)
         npcOp("curator", "Pickpocket", at = CURATOR)
         expectCarrying("golem_statuettekey")
+    }
+
+    private fun PlaythroughBuilder.openCase() {
         useOnLoc(
             "golem_statuettekey",
             "vm_timeline_terracotta_statue",
@@ -139,10 +196,10 @@ class GolemPlaythroughTest {
             expectDialogue = true,
         )
         expectCarrying("golem_statuette")
-        expectNotCarrying("golem_statuettekey")
-        expectVarbit("golem_retrieved_statuette", 1)
-        expectState(STATUETTE)
-        // Quick guide "The portal": back under Uzer, the statuette into the empty alcove.
+    }
+
+    /** Quick guide "The portal": back under Uzer, the statuette into the empty alcove. */
+    private fun PlaythroughBuilder.placeStatuette() {
         locOp("golem_insidestairs_top", "Climb-down", near = GOLEM, radius = 24)
         useOnLoc("golem_statuette", "golem_statuetted", near = ALCOVES, radius = 24)
         expectNotCarrying("golem_statuette")
