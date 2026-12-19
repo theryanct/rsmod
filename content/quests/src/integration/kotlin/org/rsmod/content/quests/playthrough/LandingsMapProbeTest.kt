@@ -31,6 +31,7 @@ class LandingsMapProbeTest {
     @Test fun GameTestState.`thorvald`() = dump(2658..2676, 3684..3702, listOf(0), listOf(CoordGrid(2668, 3694, 0), CoordGrid(2666, 3694, 0)))
 
     @Test fun GameTestState.`otto`() = dump(2492..2512, 3480..3498, listOf(0), listOf(CoordGrid(2503, 3489, 0), CoordGrid(2500, 3488, 0)))
+    @Test fun GameTestState.`brimstail`() = dump(2394..2426, 3400..3430, listOf(0), listOf(CoordGrid(2407, 3411, 0), CoordGrid(2402, 3419, 0), CoordGrid(2405, 3419, 0)))
 
     private fun GameTestState.dump(xs: IntRange, zs: IntRange, levels: List<Int>, starts: List<CoordGrid>) {
         val ground = checkNotNull(realCollision()) { "no real map" }
