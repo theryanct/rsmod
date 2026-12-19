@@ -1,5 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -13,6 +15,7 @@ import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.skills.crafting.Crafting
+import org.rsmod.content.skills.mining.scripts.MiningOreOverrides
 import org.rsmod.map.CoordGrid
 
 /**
@@ -166,6 +169,80 @@ class BetweenARockPlaythroughTest {
             }
         )
 
+    /** Every page found and lost again: each turns up where it did the first time. */
+    @Test
+    fun GameTestState.`between a rock lost pages are found again`() =
+        runWithRequirements(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class) {
+                forceState(BetweenARock.PAGES)
+                setVarp("bar_progress", ALL_PAGES_FOUND)
+                pinRandom(0)
+                npcKilled("scorpion", at = MINE_SCORPION)
+                expectCarrying("dwarf_rock_page1")
+                // With the page in the backpack the next scorpion has none.
+                npcKilled("scorpion", at = MINE_SCORPION)
+                expectCarrying("dwarf_rock_page1", 1)
+                pinRandom(0)
+                locOp("dwarfrock_book_cart", "Search", near = BOOK_CART, expectDialogue = true)
+                expectCarrying("dwarf_rock_page2")
+                server("the next rock has page 3") { player ->
+                    assertEquals(PlaythroughNames.obj("dwarf_rock_page3"), MiningOreOverrides.ore(player, MINE_ROCK)?.id)
+                }
+                give("dwarf_rock_page3")
+                server("the rock after it has none") { player -> assertNull(MiningOreOverrides.ore(player, MINE_ROCK)) }
+                talk("dwarfrock_rolad", at = ROLAD, options = listOf("Of course. (lie)"))
+                expectState(BetweenARock.BOOK)
+                expectCarrying("dwarf_rock_book")
+            }
+        )
+
+    /** Rolad wants the three different pages, not three copies of one. */
+    @Test
+    fun GameTestState.`between a rock three copies of one page are one page`() =
+        runWithRequirements(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class) {
+                forceState(BetweenARock.PAGES)
+                give("dwarf_rock_page1", 3)
+                talk("dwarfrock_rolad", at = ROLAD)
+                expectHeard("Well, I found the first page, but I still have two to go.")
+                expectState(BetweenARock.PAGES)
+            }
+        )
+
+    /** All four schematics had and lost: each can be had again, and they still go together. */
+    @Test
+    fun GameTestState.`between a rock lost schematics can be had again`() =
+        runWithRequirements(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class) {
+                forceState(BetweenARock.SCHEMATICS)
+                setVarp("bar_progress", ALL_SCHEMATICS_HAD)
+                setVarbit("dwarfrock_rolad_schematics_heardof", 1)
+                talk("dwarfrock_multi_dondakan", at = DONDAKAN)
+                expectCarrying("dwarf_rock_schematic1")
+                talk("dwarfrock_engineer1", at = ENGINEER)
+                expectCarrying("dwarf_rock_schematic2")
+                talk("dwarfrock_engineer1", at = ENGINEER)
+                expectHeard("Yes, and I already gave a part to you, remember?")
+                expectCarrying("dwarf_rock_schematic2", 1)
+                give("dwarven_stout")
+                useOnNpc("dwarven_stout", "dwarfrock_engineer2", at = KHORVAK)
+                expectCarrying("dwarf_rock_schematic3")
+                // Rolad's was torn out of the book: another copy of the book, and torn out again.
+                talk("dwarfrock_rolad", at = ROLAD)
+                expectHeard("Lucky that I have another copy, isn't it? Please don't lose it again.")
+                heldOp("dwarf_rock_book", "Read", options = listOf("Yes."), expectDialogue = true)
+                expectCarrying("dwarf_rock_base_schematic")
+                talk("dwarfrock_rolad", at = ROLAD)
+                expectHeard("I found your schematics!")
+                heldOp("dwarf_rock_base_schematic", "Assemble")
+                expectState(BetweenARock.ASSEMBLED)
+                expectCarrying("dwarf_rock_schematic_assembled")
+                // Once assembled nobody hands out another part.
+                talk("dwarfrock_engineer1", at = ENGINEER)
+                expectNotCarrying("dwarf_rock_schematic2")
+            }
+        )
+
     /** Without Dwarf Cannon and Fishing Contest Dondakan won't offer the quest. */
     @Test
     fun GameTestState.`between a rock needs its requirements`() =
@@ -202,6 +279,11 @@ class BetweenARockPlaythroughTest {
         val MINE_SCORPION = coords("0_47_153_34_1")
         /** A `dwarfrock_book_cart` in the Dwarven Mine (qh_loc_sites.tsv). */
         val BOOK_CART = CoordGrid(3017, 9845, 0)
+        /** Any tile of the Dwarven Mine stands for a rock there (RockCommon.inDwarvenMine). */
+        val MINE_ROCK = CoordGrid(3030, 9800, 0)
+        // BetweenARock's bar_progress bits: pages 1-3; base torn, engineer gave, Khorvak gave (and the book read).
+        const val ALL_PAGES_FOUND = 0x7
+        const val ALL_SCHEMATICS_HAD = 0x7F
         /** Edgeville's furnace (the quick guide's suggestion). */
         val EDGEVILLE_FURNACE = CoordGrid(3108, 3500, 0)
         /** RockMine: the outer wall of flame west of the landing tile (2344,4958). */
