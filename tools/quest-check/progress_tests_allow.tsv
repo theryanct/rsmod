@@ -1,0 +1,25 @@
+# Progress numbers no test can pin to Quest Helper (progress_tests.py).
+# quest dir or dir@var	number, or * for the whole quest	reason the reviewer agrees with (10 characters or more)
+dreammentor	6	we never set it: feeding and talking take the fallen man from 4 to 10 in one go
+dreammentor	8	we never set it: feeding and talking take the fallen man from 4 to 10 in one go
+dreammentor	22	we no longer set it: the vial moves the player from 20 to 24; old saves at 22 work like 24 (DreamVialTest)
+dragonslayer2	129	all four key pieces: our next step is Dallas and Bob at the Ancient Doors, who set 130; Quest Helper has 129 too, but still lists only the steps for the pieces there
+lunardiplomacy	10	spec lunar_diplomacy.toml: Lokar's "Yes." in Rellekka; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	30	spec lunar_diplomacy.toml: Lokar's trip to Pirates' Cove; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	40	spec lunar_diplomacy.toml: Captain Bentley, sailing in a circle; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	45	spec lunar_diplomacy.toml: the first talk to 'Birds-Eye' Jack; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	50	spec lunar_diplomacy.toml: Captain Bentley, blaming the navigator; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	60	spec lunar_diplomacy.toml: the second talk to 'Birds-Eye' Jack; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	70	spec lunar_diplomacy.toml: the talk to 'Eagle-eye' Shultz; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	80	spec lunar_diplomacy.toml: the talk to 'Beefy' Burns; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	90	spec lunar_diplomacy.toml: the talk to 'Lecherous' Lee; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	100	spec lunar_diplomacy.toml: the talk to First mate 'Davey-boy'; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	110	spec lunar_diplomacy.toml: the cabin boy's lens; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	112	spec lunar_diplomacy.toml: the first symbol rubbed away; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	114	spec lunar_diplomacy.toml: the second symbol rubbed away; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	116	spec lunar_diplomacy.toml: the third symbol rubbed away; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	118	spec lunar_diplomacy.toml: the fourth symbol rubbed away; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	120	spec lunar_diplomacy.toml: the fifth symbol rubbed away; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	135	spec lunar_diplomacy.toml: the first talk to the Oneiromancer; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	140	spec lunar_diplomacy.toml: Baba Yaga's vial; goes when the lint reads specs (rsmod-backlog#1290)
+lunardiplomacy	145	spec lunar_diplomacy.toml: the waking sleep potion handed in; goes when the lint reads specs (rsmod-backlog#1290)

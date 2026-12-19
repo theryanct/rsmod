@@ -263,11 +263,11 @@ constructor(
     companion object {
         const val MINE_ORE = "lunar_mine_lunar_ore"
         const val ARRIVE_ISLE = "lunar_arrive_isle"
-        private const val SEAL_GIVEN = 20
+        internal const val SEAL_GIVEN = 20
         private val SEAL_OPS = setOf("Talk-to", "Bank", "Collect", "Trade")
         private val JACK_BANK_OPS = setOf("Bank", "Collect")
-        private const val ARRIVED = 125
-        private const val IN_TOWN = 130
+        internal const val ARRIVED = 125
+        internal const val IN_TOWN = 130
         private const val TOWN_CHECK = 2
         /** Authored tile: the Lunar Isle pier top by the stairs down (QH boatLunar1). */
         private val PIER = CoordGrid(2130, 3895, 2)
@@ -278,7 +278,7 @@ constructor(
         private val TOWN_X = 2060..2112
         private val TOWN_Z = 3860..3945
         /** Gathering the Lunar equipment (Quest Helper: 155 until the hand-in). */
-        private const val SUIT_STAGE = 155
+        internal const val SUIT_STAGE = 155
         private const val MINING_LEVEL = 60
         /** Wiki: "Dig on the blue flowers to the very south-west of the island". */
         private val RING = CoordGrid(2078, 3863, 0)

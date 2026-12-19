@@ -23,6 +23,7 @@ job = "boot"
 # Each line must appear (a gate that printed nothing did not run).
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
            "CLIMB-PAIRS-FIXTURES cases=", "CLIMB-PAIRS unpaired_types=",
+           "ARRIVAL-FLOORS-FIXTURES cases=", "ARRIVAL-FLOORS tiles=",
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
            "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=", "STAGE-INVISIBLE-NOTES ",
@@ -77,6 +78,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
 "tools/ci/base_checks.py" = ["tools/ci/base_checks_test.py"]
+"tools/rail/questlints.sh" = ["tools/ci/base_checks_test.py"]
+"tools/quest-check/progress_tests.py" = ["tools/quest-check/progress_tests_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
 "tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
@@ -100,6 +103,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/transport_ap_shadow.py" = ["tools/quest-check/quest_check_test.py"]
 # qh_steps.tsv generator: case_qh_step_ids_kept pins the QH id forms and the lost-id refusal.
 "tools/quest-check/qh_semantic.py" = ["tools/quest-check/quest_check_test.py"]
+# A report, not a gate: case_whole_step_* pin what it finds and what it leaves alone.
+"tools/quest-check/qh_whole_step.py" = ["tools/quest-check/quest_check_test.py"]
 # M1 metrics: each script with its own fixtures (cache_prune's live in its --self-test).
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
@@ -109,6 +114,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/rail/prepush.sh" = ["tools/rail/s1_runner_test.py"]
 "tools/ci/special_coverage.py" = ["tools/ci/special_coverage_test.py"]
 "tools/ci/climb_pairs.py" = ["tools/ci/climb_pairs_test.py"]
+"tools/ci/arrival_floors.py" = ["tools/ci/arrival_floors_test.py"]
 "tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
@@ -124,6 +130,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/baseline_ratchet_test.py" = "BASELINE-RATCHET-FIXTURES cases="
 "tools/ci/std_random_test.py" = "STD-RANDOM-FIXTURES cases="
 "tools/ci/base_checks_test.py" = "BASE-CHECKS-FIXTURES cases="
+"tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
@@ -134,6 +141,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/rail/s1_runner_test.py" = "S1-RUNNER-FIXTURES cases="
 "tools/ci/special_coverage_test.py" = "SPECIAL-COVERAGE-FIXTURES cases="
 "tools/ci/climb_pairs_test.py" = "CLIMB-PAIRS-FIXTURES cases="
+"tools/ci/arrival_floors_test.py" = "ARRIVAL-FLOORS-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).
