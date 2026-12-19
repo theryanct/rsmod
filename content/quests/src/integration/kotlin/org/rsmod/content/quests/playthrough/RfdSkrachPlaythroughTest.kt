@@ -1,8 +1,10 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
@@ -30,11 +32,12 @@ class RfdSkrachPlaythroughTest {
             playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 rfdPrerequisites()
-                // Wiki: the levels aren't needed to start, only for the two cooks below.
-                setLevel("cooking", 40)
-                setLevel("firemaking", 19)
 
                 standAt(DINING, teleport = true)
+                // Wiki: the levels aren't needed to start, only for the two cooks below. Set here, after
+                // the strict run's first logins.
+                setLevel("cooking", 40)
+                setLevel("firemaking", 19)
                 locOp(
                     "hundred_ogre_base",
                     "Inspect",
@@ -66,6 +69,7 @@ class RfdSkrachPlaythroughTest {
                 useOnHeld("spit_iron", "raw_chompy")
                 idle(3)
                 expectCarrying("spit_skewered_chompy")
+                server("still 19 Firemaking") { assertEquals(19, it.firemakingLvl) }
                 useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
                 expectMessage("You need a Firemaking level of 20 to cook on an iron spit.")
                 expectState(RfdOgre.ARROW_SHOT)
