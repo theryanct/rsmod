@@ -120,9 +120,9 @@ class SeaSlugPlaythroughTest {
         val BAILEY = coords("0_43_51_12_11")
         /** The world spawns the kennith multinpc (the quest binds kennith_platform). */
         val KENNITH = coords("1_43_51_13_22")
-        val HOLGART_PLATFORM = coords("0_43_51_29_20")
-        val KENT = coords("0_43_51_45_55")
-        val HOLGART_ISLAND = coords("0_43_51_47_53")
+        val HOLGART_PLATFORM = coords("0_43_51_29_10")
+        val KENT = coords("0_43_51_42_58")
+        val HOLGART_ISLAND = coords("0_43_51_49_56")
         /** Damp sticks item spawn (Wiki, lower deck level 0); the ladder is right next to them. */
         val DAMP_STICKS = CoordGrid(2784, 3289, 0)
         /** Badly repaired wall (Wiki map, plane 1). */
