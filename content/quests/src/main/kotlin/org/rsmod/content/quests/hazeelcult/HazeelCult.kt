@@ -508,7 +508,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchHideoutChest() {
-        if (!carnilleanSide || state != SIDED || bit(HcVarBits.found_armour) == 1) {
+        // Quest Helper: drop the armour and the chest has more, until Ceril has it (the Wiki's drop trick).
+        if (!carnilleanSide || state != SIDED || carries(HcObjs.armour)) {
             mes("The chest is empty.")
             return
         }

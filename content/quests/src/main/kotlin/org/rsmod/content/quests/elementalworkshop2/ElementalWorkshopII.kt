@@ -168,10 +168,20 @@ constructor(
 
     private suspend fun ProtectedAccess.searchBookcase() {
         if (stage >= STARTED) {
-            if (!carries(Ew2Objs.beaten_book) && !player.isQuestComplete(ELEMENTAL_WORKSHOP_II)) {
+            val done = player.isQuestComplete(ELEMENTAL_WORKSHOP_II)
+            val book = !done && !carries(Ew2Objs.beaten_book)
+            // Inferred (the Wiki names no way back): the scroll is the book's bookmark, so it's found where
+            // the book is, until it has been read and the machinery can be searched.
+            val scroll = !done && flag(Ew2VarBits.hide_key) == 0 && !carries(Ew2Objs.scroll)
+            if (book) {
                 invAddOrDrop(objRepo, Ew2Objs.beaten_book)
                 mes("You find an old-looking book.")
-            } else {
+            }
+            if (scroll) {
+                invAddOrDrop(objRepo, Ew2Objs.scroll)
+                mes("You find a slip of paper that has been used for a bookmark.")
+            }
+            if (!book && !scroll) {
                 // Authored line (not Wiki).
                 mes("You search the bookcase but find nothing else of interest.")
             }

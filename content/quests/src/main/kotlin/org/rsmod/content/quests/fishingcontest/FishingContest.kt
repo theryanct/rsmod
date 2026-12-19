@@ -212,7 +212,14 @@ constructor(
 
     private suspend fun ProtectedAccess.talkBonzo(npc: Npc) {
         when {
-            state >= TROPHY -> runQuestSection(npc, dialogue, "Talking to Bonzo after winning")
+            state >= TROPHY -> {
+                // The spare is for the dwarves: after the quest they have the trophy, nobody lost it.
+                val lost = state == TROPHY && !carries(FcObjs.trophy)
+                val hooks = SimpleQuestHooks(conditions = mapOf("If the fishing trophy has been lost:" to { lost }))
+                commitOnClose({ if (lost) invAddOrDrop(objRepo, FcObjs.trophy) }) {
+                    runQuestSection(npc, dialogue, "Talking to Bonzo after winning", hooks)
+                }
+            }
             carries(FcObjs.giant_carp) -> handInCarp(npc)
             bit(FcVarBits.paid) -> runQuestSection(npc, dialogue, BONZO_PAID)
             else -> {
