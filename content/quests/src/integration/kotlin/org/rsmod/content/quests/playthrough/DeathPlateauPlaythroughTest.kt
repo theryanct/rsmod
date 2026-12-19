@@ -3,9 +3,11 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.deathplateau.DeathPlateau
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
+import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 
 /**
@@ -15,7 +17,7 @@ import org.rsmod.map.CoordGrid
  * input ("#200", his whole purse) with the test random seeded so his coin flip goes to the player
  * (DeathPlateau.gambleWith: `random.of(1, 2) == 1`). Not covered: the Blurberry special, the
  * stone balls' pick-up around the castle (given), Tenzing's door and chicken pen, walking up the
- * trail, and the lost-item branches (certificate, map).
+ * trail, and losing the certificate or the map.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DeathPlateauPlaythroughTest {
@@ -170,7 +172,118 @@ class DeathPlateauPlaythroughTest {
             random.fill(1, SEEDED_ROLLS)
         }
 
+    /** Wiki: Tenzing has another pair of climbing boots for who lost them. */
+    @Test
+    fun GameTestState.`death plateau lost climbing boots`() =
+        runPlaythrough(
+            playthrough(DEATH_PLATEAU, DeathPlateau::class) {
+                atTheBoots(BOOTS_GIVEN)
+                talk("death_sherpa", at = TENZING)
+                expectHeard("These are expensive, do not lose another pair!")
+                expectCarrying("death_climbingboots")
+                // With them in the backpack he gives no more.
+                talk("death_sherpa", at = TENZING)
+                expectHeard("No, not yet.")
+                expectCarrying("death_climbingboots", 1)
+            }
+        )
+
+    /** Lost after Dunstan spiked them: new boots, and Dunstan spikes those without a certificate. */
+    @Test
+    fun GameTestState.`death plateau lost spiked boots`() =
+        runPlaythrough(
+            playthrough(DEATH_PLATEAU, DeathPlateau::class) {
+                atTheBoots(BOOTS_GIVEN or BOOTS_SPIKED)
+                talk("death_sherpa", at = TENZING)
+                expectCarrying("death_climbingboots")
+                talk("death_smithy", at = DUNSTAN)
+                expectHeard("I don't have the iron bar.")
+                give("iron_bar")
+                talk("death_smithy", at = DUNSTAN)
+                expectCarrying("death_spikedboots")
+                expectNotCarrying("death_climbingboots")
+                expectNotCarrying("iron_bar")
+                give("bread", 10)
+                give("trout", 10)
+                talk("death_sherpa", at = TENZING)
+                expectCarrying("death_secretwaymap")
+            }
+        )
+
+    /** Wiki: with spiked boots in the bank Dunstan makes no other pair, and hints that you own one. */
+    @Test
+    fun GameTestState.`death plateau no second spiked boots while a pair is banked`() =
+        runPlaythrough(
+            playthrough(DEATH_PLATEAU, DeathPlateau::class) {
+                atTheBoots(BOOTS_GIVEN or BOOTS_SPIKED)
+                server("the spiked boots in the bank") { player ->
+                    val bank = player.invMap.getOrPut(cacheTypes.invs[invs.bank])
+                    bank[0] = InvObj(cacheTypes.objs.getValue(PlaythroughNames.obj("death_spikedboots")), 1)
+                }
+                talk("death_sherpa", at = TENZING)
+                expectHeard("I don't have the: Spiked boots. Ten loaves of bread. Ten cooked trout.")
+                expectNotCarrying("death_climbingboots")
+                give("death_climbingboots")
+                give("iron_bar")
+                talk("death_smithy", at = DUNSTAN)
+                expectHeard("I see you've got the spiked boots. Are you going to take them to the Sherpa?")
+                expectNotCarrying("death_spikedboots")
+                expectCarrying("iron_bar")
+            }
+        )
+
+    /** Denulth wants the combination at the end; Harold writes it out again (Wiki). */
+    @Test
+    fun GameTestState.`death plateau lost combination at the end`() =
+        runPlaythrough(
+            playthrough(DEATH_PLATEAU, DeathPlateau::class) {
+                atTheBoots(BOOTS_GIVEN or BOOTS_SPIKED or MAP_GIVEN)
+                give("death_secretwaymap")
+                talk("death_ig_commander", at = DENULTH)
+                expectHeard("I have opened the door but I don't have the combination on me.")
+                expectState(DeathPlateau.EQUIPMENT)
+                talk("death_guard_equiproom", at = HAROLD)
+                expectHeard("I've lost the IOU you gave me.")
+                expectCarrying("death_combination")
+                talk("death_ig_commander", at = DENULTH)
+                expectComplete()
+                expectNotCarrying("death_combination")
+            }
+        )
+
+    /** Not read yet: Harold writes the IOU again, and it can be read as the first one. */
+    @Test
+    fun GameTestState.`death plateau lost IOU before reading it`() =
+        runPlaythrough(
+            playthrough(DEATH_PLATEAU, DeathPlateau::class) {
+                forceState(DeathPlateau.IOU)
+                talk("death_guard_equiproom", at = HAROLD)
+                expectCarrying("death_iou")
+                expectNotHeard("map of the secret way")
+                heldOp("death_iou", "Read", expectDialogue = true)
+                expectState(DeathPlateau.COMBINATION)
+            }
+        )
+
+    /** The equipment room open, the IOU read and Saba talked to, plus [flags]. */
+    private fun PlaythroughBuilder.atTheBoots(flags: Int) {
+        forceState(DeathPlateau.EQUIPMENT)
+        setVarp("dp_progress", IOU_READ or SABA_TALKED or flags)
+    }
+
     private companion object {
+        val DENULTH = CoordGrid(2896, 3528, 0)
+        val HAROLD = CoordGrid(2905, 3539, 1)
+        val TENZING = CoordGrid(2821, 3556, 0)
+        val DUNSTAN = CoordGrid(2919, 3574, 0)
+
+        // DeathPlateau's dp_progress bits.
+        const val IOU_READ = 1 shl 5
+        const val BOOTS_GIVEN = 1 shl 7
+        const val SABA_TALKED = 1 shl 16
+        const val BOOTS_SPIKED = 1 shl 17
+        const val MAP_GIVEN = 1 shl 18
+
         /** The test random's sequence capacity (GameTestScope.VariableGameRandom). */
         const val SEEDED_ROLLS = 128
 
