@@ -563,6 +563,32 @@ def case_ap_shadow_plain_fails():
     return rc == 1 and "loc_transports.tsv:2" in out, out[-300:]
 
 
+
+def case_runtime_spawn_object():
+    """Both quests have a `queen`; only A's stands in the world. B may spawn its own, A may not, whatever the file order."""
+    res = []
+    for first, second in (("a", "b"), ("b", "a")):
+        for used, want in (("ARefs", 1), ("BRefs", 0)):
+            d = tempfile.mkdtemp(prefix="rns-")
+            TMP.append(d)
+            q = os.path.join(d, "content/quests/src/main/kotlin")
+            w = os.path.join(d, "content/areas/misc/world-spawns/src/main/resources")
+            for p in (q, w, os.path.join(d, "tools/wiki-spawns")):
+                os.makedirs(p)
+            with open(os.path.join(q, first + "1.kt"), "w") as f:
+                f.write('object ARefs {\n    val queen = find("world_queen")\n}\n')
+            with open(os.path.join(q, second + "2.kt"), "w") as f:
+                f.write('object BRefs {\n    val queen = find("own_queen")\n}\n')
+            with open(os.path.join(q, "use.kt"), "w") as f:
+                f.write(f"fun go() = Npc(npcTypes[{used}.queen], HERE)\n")
+            with open(os.path.join(w, "s.toml"), "w") as f:
+                f.write("[[spawn]]\nnpc = 'world_queen'\n")
+            open(os.path.join(d, "tools/wiki-spawns/runtime_spawned_npcs.txt"), "w").close()
+            r = subprocess.run([PY, "-I", os.path.join(HERE, "runtime_npc_spawns.py")], cwd=d, capture_output=True, text=True)
+            res.append(r.returncode == want)
+    return all(res), res
+
+
 CASES = [
     ("silent_progress_npcs: a negated wants (!isQuestComplete) is read, state 10 is not a silent window", case_silent_progress_negated_wants),
     ("transport_ap_shadow: pass: the ap-bound loc has no transport row", case_ap_shadow_clean_passes),
@@ -604,6 +630,7 @@ CASES = [
     ("fail: ground spawn duplicated by a quest spawn within 2 tiles", case_ground_dupe_fails),
     ("pass: ground spawn 10 tiles from the quest spawn", case_ground_far_passes),
     ("fail: ground spawn check without a cache", case_ground_no_cache_fails),
+    ("runtime_npc_spawns: a field name shared by two quests is read from the object used", case_runtime_spawn_object),
     ("qh_steps: every QH step id form is kept; a TODO placeholder is reported lost", case_qh_step_ids_kept),
 ]
 
