@@ -237,9 +237,18 @@ constructor(
     private fun leaveOldLanding(player: Player) {
         val at = player.coords
         if (at.level != 0 || at.x !in KITCHEN_SQUARE_X || at.z !in KITCHEN_SQUARE_Z) return
-        val inside = at.x in KITCHENS_X && (at.z in KITCHEN_Z || at.z in BURNT_KITCHEN_Z)
-        if (!inside) player.coords = HUT
+        if (!inKitchen(at.x, at.z - KITCHEN_SOUTH) && !inKitchen(at.x, at.z - BURNT_KITCHEN_SOUTH)) player.coords = HUT
     }
+
+    /** Within the walls of a kitchen, [dz] north of its south wall: both have this shape (cache map). */
+    private fun inKitchen(x: Int, dz: Int): Boolean =
+        when (x) {
+            in 2976..2978 -> dz in 0..7
+            in 2979..2983 -> dz in 0..10
+            in 2984..2987 -> dz in 3..7
+            in 2988..2989 -> dz == 3
+            else -> false
+        }
 
     /* The three ingredients */
 
@@ -281,12 +290,11 @@ constructor(
         private val KITCHEN = CoordGrid(2981, 9915, 0)
         private val BURNT_KITCHEN = CoordGrid(2981, 9875, 0)
 
-        /** The map square that holds nothing but the two kitchens, and the kitchens in it (cache map). */
+        /** The map square that holds nothing but the two kitchens, and the south end of each (cache map). */
         private val KITCHEN_SQUARE_X = 2944..3007
         private val KITCHEN_SQUARE_Z = 9856..9919
-        private val KITCHENS_X = 2976..2989
-        private val KITCHEN_Z = 9906..9916
-        private val BURNT_KITCHEN_Z = 9866..9876
+        private const val KITCHEN_SOUTH = 9906
+        private const val BURNT_KITCHEN_SOUTH = 9866
 
         val RFD_GOBLINS =
             QuestDef(

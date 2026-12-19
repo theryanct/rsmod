@@ -56,7 +56,7 @@ class RfdGoblinKitchenTest {
         )
     }
 
-    /** The way round the old landing: down the ladder, then a teleport to 2981,9908,0. It must work before and after the fix. */
+    /** The way round the old landing: down the ladder, then a teleport to 2981,9908,0. Before the fix only the climb back up failed here. */
     @Test
     fun GameTestState.`a teleport to the goblin cook after the ladder is enough for all his steps`() {
         val real = checkNotNull(realCollision()) { "no real map loaded" }
@@ -95,7 +95,9 @@ class RfdGoblinKitchenTest {
                 forceState(RfdGoblins.GOB_INSPECTED)
                 val old = "a save from when the village ladder led outside the kitchen"
                 expectLoginRelocation(2944..3007, 9856..9919, HUT, old, level = 0)
-                for (at in listOf(CoordGrid(2959, 9905, 0), CoordGrid(2970, 9890, 0))) {
+                // The landing itself, open ground, and three tiles right beside the kitchens' walls.
+                for ((x, z) in listOf(2959 to 9905, 2970 to 9890, 2976 to 9914, 2988 to 9912, 2988 to 9872)) {
+                    val at = CoordGrid(x, z, 0)
                     standAt(at, teleport = true)
                     relog()
                     walksTo(real, HUT, "the village ladder")
@@ -109,7 +111,7 @@ class RfdGoblinKitchenTest {
     fun GameTestState.`a player who logs in inside a kitchen stays there`() =
         runPlaythrough(
             playthrough(RFD_GOBLINS, RfdGoblins::class, RecipeForDisaster::class) {
-                for (at in listOf(KITCHEN, FOOT_OF_LADDER, BURNT_KITCHEN)) {
+                for (at in listOf(KITCHEN, FOOT_OF_LADDER, EAST_END, BURNT_KITCHEN)) {
                     standAt(at, teleport = true)
                     relog()
                     server("still in the kitchen") { check(it.coords == at) { "at ${it.coords}, not $at" } }
@@ -181,6 +183,7 @@ class RfdGoblinKitchenTest {
         val KITCHEN_LADDER = CoordGrid(2981, 9916, 0)
         val FOOT_OF_LADDER = CoordGrid(2981, 9915, 0)
         val KITCHEN = CoordGrid(2981, 9908, 0)
+        val EAST_END = CoordGrid(2989, 9909, 0)
         val COOK = coords("0_46_154_38_53")
         val BURNT_LADDER = CoordGrid(2981, 9876, 0)
         val BURNT_KITCHEN = CoordGrid(2981, 9870, 0)
