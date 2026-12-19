@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.net.rsprot.handlers.OpNpcTHandler
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
@@ -122,10 +123,11 @@ class VorkathCrumbleCastTest {
             zombie.baseHitpointsLvl = 500
             zombie.hitpoints = 500
             zombie.combatXpMultiplier = 1000
-            // Every roll pinned: the cast lands and deals 5.
+            // The zombie fights back: no punch from the player may join the cast's hit.
+            VarPlayerIntMapSetter.set(player, varps.option_nodef, 1)
+            // Every roll pinned: the cast lands and deals 5 (castOnce drops the rest).
             repeat(PINS) { random.next = ROLL }
             val (hits, gained) = castOnce(deps, crumble, zombie)
-            random.clearQueued()
 
             assertTrue(hits == listOf(ROLL)) { "hits queued on the zombie: $hits" }
             assertTrue(zombie.hitpoints == 500 - ROLL) { "the zombie has ${zombie.hitpoints} of 500 hp after one hit of $ROLL" }
@@ -184,6 +186,8 @@ class VorkathCrumbleCastTest {
         cast(deps, crumble, npc)
         for (tick in 1..KILL_TICKS) {
             hits += queuedHits(npc).filter { queued -> hits.none { it === queued } }
+            // The cast has made its rolls: what the npc does next rolls for itself.
+            if (hits.isNotEmpty()) random.clearQueued()
             if (npc.hitpoints <= 0) break
             step()
         }
