@@ -19920,6 +19920,317 @@ creatureoffenkenstrain@fenk_quest	5	talkToMonster	NpcStep	fenk_creature_model	35
 creatureoffenkenstrain@fenk_quest	5	goToMonsterFloor2	ObjectStep	ladder	3548,3554,1	Go up the ladder.	
 creatureoffenkenstrain@fenk_quest	5	openLockedDoor	ObjectStep	fenk_tower_door	3548,3551,1	Use the Tower Key on the door.	
 creatureoffenkenstrain@fenk_quest	6	pickPocketFenkenstrain	NpcStep	fenk_fenkenstrain_model	3551,3548,0	Go back to Dr. Fenkenstrain, instead of talking to him right click and pickpocket him.	
+ragandboneman@rag_quest	0	talkToOddOldMan	NpcStep	rag_odd_old_man	3362,3502,0	Talk to the Odd Old Man east of Varrock.	
+ragandboneman@rag_quest	1	talkToOddOldMan	NpcStep	rag_odd_old_man	3362,3502,0	Talk to the Odd Old Man east of Varrock.	
+ragandboneman@rag_quest	2	(inline)	DetailedQuestStep			Unknown state.	
+ragandboneman@rag_quest	2	pickupBone	ItemStep			Pickup the bone.	
+ragandboneman@rag_quest	2	giveBones	NpcStep	rag_odd_old_man	3362,3502,0	Give the Odd Old Man the bones.	
+ragandboneman@rag_quest	2	placeLogs	ObjectStep	rag_multi_potboiler	3360,3505,0	Place logs under the pot-boiler near the Odd Old Man. If you've already polished all the bones, hand	
+ragandboneman@rag_quest	2	removePot	ObjectStep	rag_multi_potboiler	3360,3505,0	Take the pot from the pot-boiler.	
+ragandboneman@rag_quest	2	waitForCooking	DetailedQuestStep			Wait for the bones to be cleaned. You can hop worlds to make this happen instantly.	
+ragandboneman@rag_quest	2	lightLogs	ObjectStep	rag_multi_potboiler	3360,3505,0	Light the logs under the pot-boiler.	
+ragandboneman@rag_quest	2	useBoneOnBoiler	ObjectStep	rag_multi_potboiler	3360,3505,0	Add a bone to the pot boiler.	
+ragandboneman@rag_quest	2	talkToFortunato	NpcStep	rag_wine_merchant	3085,3251,0	Talk to Fortunato in Draynor Village, and then buy 8 jugs of vinegar from him.	
+ragandboneman@rag_quest	2	useBonesOnVinegar	DetailedQuestStep			Use the bones on the pots of vinegar.	
+ragandboneman@rag_quest	2	makePotOfVinegar	DetailedQuestStep			Use the vinegar on pots for 8 pots of vinegar.	pot_empty,rag_vinegar
+ragandboneman@rag_quest	3	talkToFinish	NpcStep	rag_odd_old_man	3362,3502,0	Talk to the Odd Old Man to finish.	
+ragandboneman@rag_quest	0	finishP1	DetailedQuestStep			Finish Rag and Bone Man I.	
+ragandboneman@rag_quest	1	finishP1	DetailedQuestStep			Finish Rag and Bone Man I.	
+ragandboneman@rag_quest	2	finishP1	DetailedQuestStep			Finish Rag and Bone Man I.	
+ragandboneman@rag_quest	3	finishP1	DetailedQuestStep			Finish Rag and Bone Man I.	
+ragandboneman@rag_quest	4	(inline)	DetailedQuestStep			Unknown state general.	
+ragandboneman@rag_quest	4	pickupBoneStep	ItemStep			Pickup the bone.	
+ragandboneman@rag_quest	4	giveBones	NpcStep	rag_odd_old_man	3362,3502,0	Give the Odd Old Man the bones.	
+ragandboneman@rag_quest	4	placeLogs	ObjectStep	rag_multi_potboiler	3360,3505,0	Place logs under the pot-boiler near the Odd Old Man. If you've already polished all the bones, hand	
+ragandboneman@rag_quest	4	removePot	ObjectStep	rag_multi_potboiler	3360,3505,0	Take the pot from the pot-boiler.	
+ragandboneman@rag_quest	4	waitForCooking	DetailedQuestStep			Wait for the bones to be cleaned. You can hop worlds to make this happen instantly.	
+ragandboneman@rag_quest	4	lightLogs	ObjectStep	rag_multi_potboiler	3360,3505,0	Light the logs under the pot-boiler.	
+ragandboneman@rag_quest	4	useBoneOnBoiler	ObjectStep	rag_multi_potboiler	3360,3505,0	Add a bone to the pot boiler.	
+ragandboneman@rag_quest	4	makePotOfVinegar	DetailedQuestStep			Buy 27 jugs of vinegar from Fortunato in Draynor Village,	pot_empty,rag_vinegar
+ragandboneman@rag_quest	4	useBonesOnVinegar	DetailedQuestStep			Use the bones on the pots of vinegar.	
+ragandboneman@rag_quest	5	talkToFinish	NpcStep	rag_odd_old_man	3362,3502,0	Talk to the Odd Old Man to finish.	
+recipefordisaster@hundred_main_quest_var	0	talkToCook	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook.	ashes,eye_of_newt,fruit_blast,greenmans_ale,rotten_tomato
+recipefordisaster@hundred_main_quest_var	1	useAshesOnFruitBlast	DetailedQuestStep			Use ashes on the fruit blast.	ashes,fruit_blast
+recipefordisaster@hundred_main_quest_var	1	talkToCookAgain	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook with the required items.	eye_of_newt,greenmans_ale,hundred_fruit_blast,rotten_tomato
+recipefordisaster@hundred_main_quest_var	2	enterDiningRoom	ObjectStep	hundred_lumbridge_door	3207,3217,0	Enter the Lumbridge Castle dining room.	
+recipefordisaster@hundred_dwarf_quest	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect	
+recipefordisaster@hundred_dwarf_quest	0	inspectDwarf	ObjectStep	hundred_dwarf_ambassador_base	1862,5321,0	Inspect the dwarf.	
+recipefordisaster@hundred_dwarf_quest	10	talkToKaylee	NpcStep	risingsun_barmaid2	2957,3371,0	Talk to Kaylee in the pub in	
+recipefordisaster@hundred_dwarf_quest	10	talkToOldDwarf	GetRohakDrunk				hundred_dwarf_asgarnian_ale
+recipefordisaster@hundred_dwarf_quest	10	enterTunnels	ObjectStep	tunnelstairstop2	2877,3481,0	Enter the tunnel	bowl_water,bucket_milk,egg,hundred_dwarf_asgarnian_ale,ice_gloves,pot_flour
+recipefordisaster@hundred_dwarf_quest	10	makeAle	DetailedQuestStep			Add coins to asgarnian ale to make 4 asgoldian ale. You can buy ale	asgarnian_ale
+recipefordisaster@hundred_dwarf_quest	20	talkToKaylee	NpcStep	risingsun_barmaid2	2957,3371,0	Talk to Kaylee in the pub in	
+recipefordisaster@hundred_dwarf_quest	20	talkToOldDwarf	GetRohakDrunk				hundred_dwarf_asgarnian_ale
+recipefordisaster@hundred_dwarf_quest	20	enterTunnels	ObjectStep	tunnelstairstop2	2877,3481,0	Enter the tunnel	bowl_water,bucket_milk,egg,hundred_dwarf_asgarnian_ale,ice_gloves,pot_flour
+recipefordisaster@hundred_dwarf_quest	20	makeAle	DetailedQuestStep			Add coins to asgarnian ale to make 4 asgoldian ale. You can buy ale	asgarnian_ale
+recipefordisaster@hundred_dwarf_quest	30	enterTunnels	ObjectStep	tunnelstairstop2	2877,3481,0	Enter the tunnel	bowl_water,bucket_milk,egg,hundred_dwarf_asgarnian_ale,ice_gloves,pot_flour
+recipefordisaster@hundred_dwarf_quest	30	talkToOldDwarfMore	NpcStep	hundred_dwarf_dad_drunk	2865,9876,0	Talk to Rohak more.	bowl_water,bucket_milk,egg,pot_flour
+recipefordisaster@hundred_dwarf_quest	40	enterTunnels	ObjectStep	tunnelstairstop2	2877,3481,0	Enter the tunnel	bowl_water,bucket_milk,egg,hundred_dwarf_asgarnian_ale,ice_gloves,pot_flour
+recipefordisaster@hundred_dwarf_quest	40	talkToOldDwarfWithIngredients	NpcStep	hundred_dwarf_dad_drunk	2865,9876,0	Talk to Rohak more.	bowl_water,bucket_milk,egg,pot_flour
+recipefordisaster@hundred_dwarf_quest	50	pickUpRockCake	ItemStep			Pick up the dwarven rock cake. If you have ice gloves, wear them to pick	hundred_dwarf_hot_rockcake
+recipefordisaster@hundred_dwarf_quest	50	useRockCakeOnDwarf	ObjectStep	hundred_dwarf_ambassador_base	1862,5321,0	Use the dwarven rock cake on the dwarf.	hundred_dwarf_cool_rockcake
+recipefordisaster@hundred_dwarf_quest	50	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the dwarven rock cake on the dwarf.	
+recipefordisaster@hundred_dwarf_quest	50	coolRockCake	NpcStep	godwars_icefiend_1	3008,3471,0	Kill an icefiend to cool the rock cake.	hundred_dwarf_hot_rockcake
+recipefordisaster@100goblin	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect Wartface or Bentnoze.	
+recipefordisaster@100goblin	0	inspectGoblin	ObjectStep	hundred_goblin1_base	1862,5325,0	Inspect Wartface or Bentnoze.	
+recipefordisaster@100goblin	5	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
+recipefordisaster@100goblin	5	talkToCook	NpcStep	goblin_cook	2981,9909,0		
+recipefordisaster@100goblin	10	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
+recipefordisaster@100goblin	10	talkToCook	NpcStep	goblin_cook	2981,9909,0		
+recipefordisaster@100goblin	15	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
+recipefordisaster@100goblin	15	talkToCookAfterChar	NpcStep	goblin_cook_charred	2981,9868,0		
+recipefordisaster@100goblin	30	useWaterOnBread	DetailedQuestStep			Use a bucket of water on some bread.	bread,bucket_water
+recipefordisaster@100goblin	30	goDownToKitchen	ObjectStep	100_goblin_ladder_down	2960,3507,0		
+recipefordisaster@100goblin	30	talkToCookAfterChar	NpcStep	goblin_cook_charred	2981,9868,0		
+recipefordisaster@100goblin	30	spiceBait	DetailedQuestStep			Use spices on the fishing bait.	fishing_bait,spicespot
+recipefordisaster@100goblin	30	dyeOrange	DetailedQuestStep			Use a dye on the sliced orange.	bluedye,orange_slices
+recipefordisaster@100goblin	30	sliceOrange	DetailedQuestStep			Use a knife on an orange and SLICE it.	knife,orange
+recipefordisaster@100goblin	35	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the slop on Wartface or Bentnoze in the Lumbridge Banquet room.	100goblin_compromise_mush
+recipefordisaster@100goblin	35	useSlopOnGoblin	ObjectStep	hundred_goblin1_base	1862,5325,0	Use the slop on Wartface or Bentnoze.	100goblin_compromise_mush
+recipefordisaster@100_pirate_quest_var	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect Pirate Pete.	
+recipefordisaster@100_pirate_quest_var	0	inspectPete	ObjectStep	hundred_pirate_base	1862,5323,0	Inspect Pirate Pete.	
+recipefordisaster@100_pirate_quest_var	10	talkToCook	AskAboutFishCake				
+recipefordisaster@100_pirate_quest_var	10	talkToMurphy	NpcStep	murphy	2664,3160,0	Talk to Murphy in Port Khazard.	fishbowl_empty
+recipefordisaster@100_pirate_quest_var	20	talkToCook	AskAboutFishCake				
+recipefordisaster@100_pirate_quest_var	20	talkToMurphy	NpcStep	murphy	2664,3160,0	Talk to Murphy in Port Khazard.	fishbowl_empty
+recipefordisaster@100_pirate_quest_var	30	talkToMurphyAgain	NpcStep	murphy	2664,3160,0	Talk to Murphy again.	fishbowl_empty
+recipefordisaster@100_pirate_quest_var	40	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
+recipefordisaster@100_pirate_quest_var	40	talkToNung	NpcStep	100_pirate_mogre_nung	2971,9513,1	Talk to Nung in the north of the area.	
+recipefordisaster@100_pirate_quest_var	40	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
+recipefordisaster@100_pirate_quest_var	50	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
+recipefordisaster@100_pirate_quest_var	50	returnToNung	NpcStep	100_pirate_mogre_nung	2971,9513,1	Bring the hides to Nung.	hundred_pirate_mudskipper_hide
+recipefordisaster@100_pirate_quest_var	50	killMudksippers5	NpcStep	hundred_pirate_giant_mudskipper	2951,9526,1	Kill mudskippers for 5 hides.	hundred_pirate_mudskipper_hide
+recipefordisaster@100_pirate_quest_var	50	enterCave	ObjectStep	seabed2_cavewall_mudskipper_caveentrancer	2950,9516,1	Enter the underwater cave entrance.	
+recipefordisaster@100_pirate_quest_var	50	pickUpRocks	DetailedQuestStep		2950,9511,1	Pick up 5 rocks in the west of the area.	hundred_pirate_rock
+recipefordisaster@100_pirate_quest_var	50	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
+recipefordisaster@100_pirate_quest_var	60	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
+recipefordisaster@100_pirate_quest_var	60	talkToNungAgain	NpcStep	100_pirate_mogre_nung	2971,9513,1	Talk to Nung again.	
+recipefordisaster@100_pirate_quest_var	60	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
+recipefordisaster@100_pirate_quest_var	70	goDiving	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	bronzecraftwire,hundred_pirate_diving_backpack,hundred_pirate_diving_helmet,needle
+recipefordisaster@100_pirate_quest_var	70	giveNungWire	NpcStep	100_pirate_mogre_nung	2971,9513,1	Bring bronze wire and a needle to Nung.	bronzecraftwire,needle
+recipefordisaster@100_pirate_quest_var	70	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
+recipefordisaster@100_pirate_quest_var	80	goDivingAgain	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	hundred_pirate_diving_backpack,hundred_pirate_diving_helmet
+recipefordisaster@100_pirate_quest_var	80	useCakeOnPete	ObjectStep	hundred_pirate_base	1862,5323,0	Give the fishcake to Pirate Pete to finish the quest. BE CAREFUL NOT TO EAT IT.	hundred_pirate_fishcake
+recipefordisaster@100_pirate_quest_var	80	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the fishcake to Pirate Pete to finish the quest.	hundred_pirate_fishcake
+recipefordisaster@100_pirate_quest_var	80	cookCake	DetailedQuestStep			Cook the fishcake. It's possible to burn it.	hundred_pirate_raw_fishcake
+recipefordisaster@100_pirate_quest_var	80	climbAnchor	ObjectStep	anchor_middle	2963,9477,1	Climb the anchor to the south to return to the surface.	
+recipefordisaster@100_pirate_quest_var	80	killCrab	NpcStep	hundred_pirate_giant_crab_2	2977,9518,1	Kill the crabs for some crab meat. Get 2-3 to be safe.	hundred_pirate_giant_crab_meat
+recipefordisaster@100_pirate_quest_var	80	pickUpRocksAgain	DetailedQuestStep		2950,9511,1	Pick up 5 rocks so you can kill the crabs.	hundred_pirate_rock
+recipefordisaster@100_pirate_quest_var	80	talkToCookAgain	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook about Pirate Pete again.	hundred_pirate_breadcrumbs,hundred_pirate_ground_cod,hundred_pirate_ground_giant_crab_meat,hundred_pirate_ground_kelp,hundred_pirate_kelp
+recipefordisaster@100_pirate_quest_var	80	useKnifeOnBread	DetailedQuestStep			Use a knife on some bread and make BREADCRUMBS.	bread,knife
+recipefordisaster@100_pirate_quest_var	80	usePestleOnCod	DetailedQuestStep			Use a pestle and mortar on a raw cod.	pestle_and_mortar,raw_cod
+recipefordisaster@100_pirate_quest_var	80	grindKelp	DetailedQuestStep			Use a pestle and mortar on the kelp.	hundred_pirate_kelp,pestle_and_mortar
+recipefordisaster@100_pirate_quest_var	80	grindCrab	DetailedQuestStep			Use a pestle and mortar on the crab.	hundred_pirate_giant_crab_meat,pestle_and_mortar
+recipefordisaster@100_pirate_quest_var	80	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
+recipefordisaster@100_pirate_quest_var	90	goDivingAgain	NpcStep	murphy	2664,3160,0	Talk to Murphy again to go diving.	hundred_pirate_diving_backpack,hundred_pirate_diving_helmet
+recipefordisaster@100_pirate_quest_var	90	useCakeOnPete	ObjectStep	hundred_pirate_base	1862,5323,0	Give the fishcake to Pirate Pete to finish the quest. BE CAREFUL NOT TO EAT IT.	hundred_pirate_fishcake
+recipefordisaster@100_pirate_quest_var	90	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the fishcake to Pirate Pete to finish the quest.	hundred_pirate_fishcake
+recipefordisaster@100_pirate_quest_var	90	cookCake	DetailedQuestStep			Cook the fishcake. It's possible to burn it.	hundred_pirate_raw_fishcake
+recipefordisaster@100_pirate_quest_var	90	climbAnchor	ObjectStep	anchor_middle	2963,9477,1	Climb the anchor to the south to return to the surface.	
+recipefordisaster@100_pirate_quest_var	90	killCrab	NpcStep	hundred_pirate_giant_crab_2	2977,9518,1	Kill the crabs for some crab meat. Get 2-3 to be safe.	hundred_pirate_giant_crab_meat
+recipefordisaster@100_pirate_quest_var	90	pickUpRocksAgain	DetailedQuestStep		2950,9511,1	Pick up 5 rocks so you can kill the crabs.	hundred_pirate_rock
+recipefordisaster@100_pirate_quest_var	90	talkToCookAgain	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook about Pirate Pete again.	hundred_pirate_breadcrumbs,hundred_pirate_ground_cod,hundred_pirate_ground_giant_crab_meat,hundred_pirate_ground_kelp,hundred_pirate_kelp
+recipefordisaster@100_pirate_quest_var	90	useKnifeOnBread	DetailedQuestStep			Use a knife on some bread and make BREADCRUMBS.	bread,knife
+recipefordisaster@100_pirate_quest_var	90	usePestleOnCod	DetailedQuestStep			Use a pestle and mortar on a raw cod.	pestle_and_mortar,raw_cod
+recipefordisaster@100_pirate_quest_var	90	grindKelp	DetailedQuestStep			Use a pestle and mortar on the kelp.	hundred_pirate_kelp,pestle_and_mortar
+recipefordisaster@100_pirate_quest_var	90	grindCrab	DetailedQuestStep			Use a pestle and mortar on the crab.	hundred_pirate_giant_crab_meat,pestle_and_mortar
+recipefordisaster@100_pirate_quest_var	90	pickKelp	ObjectStep	kelp_pickingpoint	2966,9490,1	Pick some kelp. Get 3 or so in case you burn a fishcake or two.	
+recipefordisaster@100_pirate_quest_var	100	useCrabOnKelp	DetailedQuestStep			Use the ingredients together to make the cake.	hundred_pirate_breadcrumbs,hundred_pirate_ground_cod,hundred_pirate_ground_giant_crab_meat,hundred_pirate_ground_kelp,hundred_pirate_kelp
+recipefordisaster@100_pirate_quest_var	100	useCakeOnPete	ObjectStep	hundred_pirate_base	1862,5323,0	Give the fishcake to Pirate Pete to finish the quest. BE CAREFUL NOT TO EAT IT.	hundred_pirate_fishcake
+recipefordisaster@100_pirate_quest_var	100	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the fishcake to Pirate Pete to finish the quest.	hundred_pirate_fishcake
+recipefordisaster@100_pirate_quest_var	100	cookCake	DetailedQuestStep			Cook the fishcake. It's possible to burn it.	hundred_pirate_raw_fishcake
+recipefordisaster@100guide_prog	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect the Lumbridge Guide in the Lumbridge Castle dining room.	
+recipefordisaster@100guide_prog	0	inspectLumbridgeGuide	ObjectStep	hundred_guide_base	1865,5325,0	Inspect the Lumbridge Guide in the Lumbridge Castle dining room.	
+recipefordisaster@100guide_prog	1	goUpToTraiborn	ObjectStep	fai_wiztower_spiralstairs	3104,3160,0	Go talk to Traiborn in the Wizards' Tower.	bucket_milk,cake_tin,egg,pot_flour
+recipefordisaster@100guide_prog	1	talkToTraiborn	QuizSteps				
+recipefordisaster@100guide_prog	2	goUpToTraiborn	ObjectStep	fai_wiztower_spiralstairs	3104,3160,0	Go talk to Traiborn in the Wizards' Tower.	bucket_milk,cake_tin,egg,pot_flour
+recipefordisaster@100guide_prog	2	talkToTraiborn	QuizSteps				
+recipefordisaster@100guide_prog	3	mixIngredients	DetailedQuestStep			Talk to Traiborn for the enchanted ingredients, then mix them in a tin.	
+recipefordisaster@100guide_prog	3	useCakeOnLumbridgeGuide	ObjectStep	hundred_guide_base	1865,5325,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	100guide_guidecake
+recipefordisaster@100guide_prog	3	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	100guide_guidecake
+recipefordisaster@100guide_prog	3	cookCake	DetailedQuestStep			Cook the Guidance Cake.	100guide_guidecake_uncooked
+recipefordisaster@100guide_prog	4	mixIngredients	DetailedQuestStep			Talk to Traiborn for the enchanted ingredients, then mix them in a tin.	
+recipefordisaster@100guide_prog	4	useCakeOnLumbridgeGuide	ObjectStep	hundred_guide_base	1865,5325,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	100guide_guidecake
+recipefordisaster@100guide_prog	4	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Use the Guidance Cake on the Lumbridge Guide to finish the quest.	100guide_guidecake
+recipefordisaster@100guide_prog	4	cookCake	DetailedQuestStep			Cook the Guidance Cake.	100guide_guidecake_uncooked
+recipefordisaster@hundred_dave_main	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect Evil Dave in the Lumbridge Banquet room.	
+recipefordisaster@hundred_dave_main	0	inspectEvilDave	ObjectStep	hundred_dave_base	1865,5323,0	Inspect Evil Dave.	
+recipefordisaster@hundred_dave_main	1	enterBasement	ObjectStep	100_dave_celler_trapdoor_closed	3077,3493,0	Enter Doris's basement in Edgeville.	
+recipefordisaster@hundred_dave_main	1	talkToEvilDave	NpcStep	hundred_evil_dave	3080,9889,0	Talk to Evil Dave.	
+recipefordisaster@hundred_dave_main	2	talkToDoris	NpcStep	hundred_dave_mum	3079,3494,0	Talk to Doris.	
+recipefordisaster@hundred_dave_main	2	goUpToDoris	ObjectStep	100_dave_celler_stairs	3076,9893,0	Go up to Doris.	
+recipefordisaster@hundred_dave_main	3	makeStew	MakeEvilStew				
+recipefordisaster@hundred_dave_main	4	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go use the stew on Evil Dave in the Lumbridge Banquet room.	hundred_dave_stew,stew
+recipefordisaster@hundred_dave_main	4	useStewOnEvilDave	ObjectStep	hundred_dave_base	1865,5323,0	Use the stew on Evil Dave.	hundred_dave_stew,stew
+recipefordisaster@hundred_ilm_quest	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect Awowogei in Lumbridge Castle.	
+recipefordisaster@hundred_ilm_quest	0	inspectAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Inspect Awowogei.	
+recipefordisaster@hundred_ilm_quest	5	talkToAwowogei	ObjectStep	mm_throne	2803,2765,0	Talk to Awowogei on Ape Atoll.	mm_amulet_of_monkey_speak
+recipefordisaster@hundred_ilm_quest	10	talkToWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Talk to the three monkeys sat in the temple.	mm_amulet_of_monkey_speak
+recipefordisaster@hundred_ilm_quest	15	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use a banana on the one of the three monkeys.	banana,mm_amulet_of_monkey_speak
+recipefordisaster@hundred_ilm_quest	15	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	15	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	15	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	15	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	15	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	15	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
+recipefordisaster@hundred_ilm_quest	15	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
+recipefordisaster@hundred_ilm_quest	15	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
+recipefordisaster@hundred_ilm_quest	15	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster@hundred_ilm_quest	15	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster@hundred_ilm_quest	15	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
+recipefordisaster@hundred_ilm_quest	15	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster@hundred_ilm_quest	15	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster@hundred_ilm_quest	15	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
+recipefordisaster@hundred_ilm_quest	15	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster@hundred_ilm_quest	15	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
+recipefordisaster@hundred_ilm_quest	15	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
+recipefordisaster@hundred_ilm_quest	20	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use a banana on the one of the three monkeys.	banana,mm_amulet_of_monkey_speak
+recipefordisaster@hundred_ilm_quest	20	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	20	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	20	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	20	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	20	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	20	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
+recipefordisaster@hundred_ilm_quest	20	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
+recipefordisaster@hundred_ilm_quest	20	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
+recipefordisaster@hundred_ilm_quest	20	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster@hundred_ilm_quest	20	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster@hundred_ilm_quest	20	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
+recipefordisaster@hundred_ilm_quest	20	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster@hundred_ilm_quest	20	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster@hundred_ilm_quest	20	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
+recipefordisaster@hundred_ilm_quest	20	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster@hundred_ilm_quest	20	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
+recipefordisaster@hundred_ilm_quest	20	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
+recipefordisaster@hundred_ilm_quest	30	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use a banana on the one of the three monkeys.	banana,mm_amulet_of_monkey_speak
+recipefordisaster@hundred_ilm_quest	30	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	30	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	30	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	30	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	30	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	30	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
+recipefordisaster@hundred_ilm_quest	30	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
+recipefordisaster@hundred_ilm_quest	30	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
+recipefordisaster@hundred_ilm_quest	30	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster@hundred_ilm_quest	30	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster@hundred_ilm_quest	30	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
+recipefordisaster@hundred_ilm_quest	30	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster@hundred_ilm_quest	30	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster@hundred_ilm_quest	30	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
+recipefordisaster@hundred_ilm_quest	30	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster@hundred_ilm_quest	30	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
+recipefordisaster@hundred_ilm_quest	30	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
+recipefordisaster@hundred_ilm_quest	40	useBananaOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use a banana on the one of the three monkeys.	banana,mm_amulet_of_monkey_speak
+recipefordisaster@hundred_ilm_quest	40	useSnakeOnAwowogei	ObjectStep	hundred_monkey_base	1865,5319,0	Give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	40	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the snake to Awowogei to finish the quest.	hundred_ilm_cooked_stuffed_snake
+recipefordisaster@hundred_ilm_quest	40	cookSnake	ObjectStep	100_ilm_long_hot_rock_multi	3056,5485,0	Go across the hot rocks with the zombie greegree equipped. Cook the stuffed snake on the rock at the end of the room.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	40	enterCookingHole	ObjectStep	100_ilm_zombie_cave_crack	2805,9199,0	Enter the hole just under where you entered.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	40	enterZombieDungeon	ObjectStep	mm_temple_trapdoor_open	2807,2785,0	Enter the trapdoor in the monkey temple.	hundred_ilm_correctly_stuffed_snake,mm_monkey_greegree_for_small_zombie_monkey
+recipefordisaster@hundred_ilm_quest	40	stuffSnake	DetailedQuestStep			Use the paste on the snake to stuff it.	hundred_ilm_sliced_red_banana,hundred_ilm_snake_corpse,hundred_ilm_tchiki_monkey_nut_paste
+recipefordisaster@hundred_ilm_quest	40	sliceBanana	DetailedQuestStep			Use a knife/slash weapon on the red banana. Get more sliced red bananas as desired in case you burn the final meal.	hundred_ilm_red_banana,knife
+recipefordisaster@hundred_ilm_quest	40	grindNuts	DetailedQuestStep			Use a pestle and mortar on the tchiki nuts. Get more tchiki nut paste as desired in case you burn the final meal.	hundred_ilm_tchiki_monkey_nuts,pestle_and_mortar
+recipefordisaster@hundred_ilm_quest	40	takeNuts	ObjectStep	100_ilm_monkey_nut_bush_01	3021,5458,0	Take a nut from the bush.	
+recipefordisaster@hundred_ilm_quest	40	enterNutHole	ObjectStep	100_ilm_vine_hole	2758,2729,0	Go around the monkey agility course until you reach a hole, and go down it.	mm_monkey_greegree_for_small_ninja_monkey
+recipefordisaster@hundred_ilm_quest	40	returnToApeAtoll	NpcStep	mm_lumdo_2ops	2892,2723,0	Travel back to Ape Atoll with Lumdo.	
+recipefordisaster@hundred_ilm_quest	40	leaveSnakeHole	ObjectStep	100_ilm_light_streaming_with_rope	3024,5489,0	Leave the hole.	
+recipefordisaster@hundred_ilm_quest	40	useRopeOnTree	ObjectStep	100_ilm_banana_tree_multiloc	2697,2786,0	Use a rope on the red banana tree on the north west of Ape Atoll as a gorilla.	mm_monkey_greegree_for_normal_gorilla,rope
+recipefordisaster@hundred_ilm_quest	40	killSnake	NpcStep	hundred_ilm_snake	3019,5485,0	Kill a Big Snake for its corpse. Kill a few in case you burn it.	hundred_ilm_snake_corpse
+recipefordisaster@hundred_ilm_quest	40	enterCrashHole	ObjectStep	100_ilm_snakepit_entrance	2922,2722,0	Enter the hole on Crash Island. Protect melee when entering as you'll be attacked straight away by snakes.	
+recipefordisaster@hundred_ilm_quest	40	goToCrashIsland	NpcStep	mm_lumdo_2ops	2802,2706,0	Travel to Crash Island with Lumdo.	
+recipefordisaster@hundred_ilm_quest	40	useNutsOnWiseMonkeys	NpcStep	hundred_ilm_iwazaru	2789,2795,0	Use some monkey nuts on the one of the three monkeys.	mm_amulet_of_monkey_speak,mm_monkey_nuts
+recipefordisaster@chickenquest	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect Sir Amik Varze in Lumbridge Castle.	
+recipefordisaster@chickenquest	0	inspectAmik	ObjectStep	hundred_varze_base	1865,5321,0	Inspect Sir Amik Varze.	
+recipefordisaster@chickenquest	5	talkToCook	NpcStep	cook	3209,3215,0	Talk to the Lumbridge Cook and ask him all the options about Sir Amik Varze.	
+recipefordisaster@chickenquest	5	enterKitchen	ObjectStep	hundred_portal_door1	1861,5316,0	Talk to the Lumbridge Cook.	
+recipefordisaster@chickenquest	10	talkToWom	NpcStep	wise_old_man	3088,3255,0	Talk to the Wise Old Man in Draynor Village about strange beasts and the Evil Chicken.	
+recipefordisaster@chickenquest	10	useBruleeOnVarze	ObjectStep	hundred_varze_base	1865,5321,0	Give the Brulee to Sir Amik Varze to finish the quest.	chickenquest_brulee_mixture_supreme
+recipefordisaster@chickenquest	10	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the Brulee to Sir Amik Varze to finish the quest.	chickenquest_brulee_mixture_supreme
+recipefordisaster@chickenquest	10	useMilkOnCream	DetailedQuestStep			Use a bucket of milk on a pot of cream.	bucket_milk,pot_of_cream
+recipefordisaster@chickenquest	10	rubToken	DetailedQuestStep			Equip your Ice Gloves and rub the dragon token in Lumbridge or Zanaris. Ask the fairy dragon to cook your brulee.	chickenquest_brulee_mixture_cinamon,chickenquest_dragon_coin,ice_gloves
+recipefordisaster@chickenquest	10	useCinnamonOnBrulee	DetailedQuestStep			Use the cinnamon on the brulee.	chickenquest_brulee_mixture_egg,chickenquest_cinamon
+recipefordisaster@chickenquest	10	grindBranch	DetailedQuestStep			Use a pestle and mortar on the dramen branch.	dramen_branch,pestle_and_mortar
+recipefordisaster@chickenquest	10	useEggOnBrulee	DetailedQuestStep			Use the evil chickens egg on the brulee.	chickenquest_brulee_mixture,chickenquest_evil_chicken_egg,pestle_and_mortar
+recipefordisaster@chickenquest	10	addPodToCornflourMixture	DetailedQuestStep			Add a vanilla pod to the cornflour mixture.	chickenquest_cornflour_milky_mixture,chickenquest_vanilla_pod
+recipefordisaster@chickenquest	10	useCornflourOnMilky	DetailedQuestStep			Use cornflour on the milky mixture.	chickenquest_milky_mixture,chickenquest_pot_cornflour
+recipefordisaster@chickenquest	10	enterZanaris	DetailedQuestStep			Travel to Zanaris.	dramen_staff
+recipefordisaster@chickenquest	10	pickUpToken	ItemStep			Pick up the dragon token.	chickenquest_dragon_coin
+recipefordisaster@chickenquest	10	killBlackDragon	NpcStep	black_dragon	2461,4367,0	Kill a black dragon.	
+recipefordisaster@chickenquest	10	pickUpEgg	ItemStep			Pick up the evil chicken egg.	chickenquest_evil_chicken_egg
+recipefordisaster@chickenquest	10	killEvilChicken	NpcStep	chickenquest_evil_chicken	2455,4399,0	Kill the Evil Chicken in the north of the range. Pray protect from magic against it.	
+recipefordisaster@chickenquest	10	useChickenOnShrine	ObjectStep	fairy_chicken_shrine	2453,4477,0	Use a raw chicken on the Chicken Shrine in the north east of Zanaris.	raw_chicken
+recipefordisaster@100_ogre_prog	0	enterDiningRoom	ObjectStep	hundred_lumbridge_doubledoorl	3213,3221,0	Go inspect Skrach Uglogwee in Lumbridge Castle.	
+recipefordisaster@100_ogre_prog	0	inspectSkrach	ObjectStep	hundred_ogre_base	1864,5329,0	Inspect Skrach Uglogwee.	
+recipefordisaster@100_ogre_prog	10	talkToRantz	NpcStep	rantz	2630,2984,0	Talk to Rantz in Feldip Hills.	
+recipefordisaster@100_ogre_prog	20	talkToRantz	NpcStep	rantz	2630,2984,0	Talk to Rantz in Feldip Hills.	
+recipefordisaster@100_ogre_prog	30	talkToRantzOnCoast	NpcStep	100_rantz	2649,2964,0	Talk to Rantz on the east coast of Feldip Hills.	
+recipefordisaster@100_ogre_prog	40	talkToRantzOnCoast	NpcStep	100_rantz	2649,2964,0	Talk to Rantz on the east coast of Feldip Hills.	
+recipefordisaster@100_ogre_prog	50	useAxeOnTree	ObjectStep	100_jubbly_multi_push_tree	2655,2963,0	Use an axe on the old tree near Rantz.	
+recipefordisaster@100_ogre_prog	60	useAxeOnTreeAgain	ObjectStep	100_jubbly_multi_push_tree	2655,2963,0	Use an axe on the old tree near Rantz again.	
+recipefordisaster@100_ogre_prog	70	talkToRantzOnCoastAgain	NpcStep	100_rantz	2649,2964,0	Talk to Rantz again on the east coast of Feldip Hills.	
+recipefordisaster@100_ogre_prog	80	useSpitOnChompy	DetailedQuestStep			Use an iron spit on a chompy.	
+recipefordisaster@100_ogre_prog	80	cookChompy	ObjectStep	fire		Cook the skewered chompy on the fire.	
+recipefordisaster@100_ogre_prog	80	lightFire	DetailedQuestStep		2760,3080,0	Light a fire on karamja's west coast. Afterwards, use your skewered chompy on it.	raw_chompy,spit_skewered_chompy
+recipefordisaster@100_ogre_prog	90	talkToRantzAfterReturn	NpcStep	100_rantz	2649,2964,0	Travel back with Rantz's kids and talk to Rantz again.	
+recipefordisaster@100_ogre_prog	100	talkToRantzAfterReturn	NpcStep	100_rantz	2649,2964,0	Travel back with Rantz's kids and talk to Rantz again.	
+recipefordisaster@100_ogre_prog	110	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
+recipefordisaster@100_ogre_prog	110	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	110	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	110	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster@100_ogre_prog	110	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	110	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	110	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	110	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
+recipefordisaster@100_ogre_prog	110	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	120	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
+recipefordisaster@100_ogre_prog	120	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	120	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	120	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster@100_ogre_prog	120	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	120	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	120	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	120	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
+recipefordisaster@100_ogre_prog	120	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	130	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
+recipefordisaster@100_ogre_prog	130	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	130	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	130	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster@100_ogre_prog	130	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	130	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	130	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	130	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
+recipefordisaster@100_ogre_prog	130	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	140	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
+recipefordisaster@100_ogre_prog	140	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	140	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	140	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster@100_ogre_prog	140	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	140	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	140	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	140	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
+recipefordisaster@100_ogre_prog	140	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	150	fillUpBellows	ObjectStep	swampbubbles	2601,2967,0	Fill some ogre bellows on some swamp bubbles.	empty_ogre_bellows
+recipefordisaster@100_ogre_prog	150	cookJubbly	ObjectStep	multi_chompybird_spitroast_entity	2631,2990,0	Cook the raw jubbly on Rantz's spit.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	150	pickUpRawJubbly	ItemStep			Pick up the raw jubbly.	100_jubbly_meat_raw
+recipefordisaster@100_ogre_prog	150	lootJubbly	NpcStep	100_jubbly_bird_dead		Pluck the jubbly's carcass.	
+recipefordisaster@100_ogre_prog	150	killJubbly	NpcStep	100_jubbly_bird		Kill then pluck jubbly.	ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	150	dropBalloonToad	DetailedQuestStep		2635,2965,0	Drop the balloon toad in the dark area south of Rantz's cave and wait for a Jubbly to arrive.	100_jubbly_balloon_toad_brown,bloated_toad,ogre_arrow,ogre_bow
+recipefordisaster@100_ogre_prog	150	useBellowOnToadInInv	DetailedQuestStep			Use the bellows on your toad with a ball of wool in your inventory.	ball_of_wool,bloated_toad,filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	150	getRock	ObjectStep	swamp_rock1	2567,2960,0	Mine a pile of rocks near the Feldip Hills Fairy Ring for a rock.	
+recipefordisaster@100_ogre_prog	150	getToad	NpcStep	toad	2601,2967,0	Blow up a toad with the bellows.	filled_ogre_bellow1
+recipefordisaster@100_ogre_prog	160	enterDiningRoomAgain	ObjectStep	hundred_lumbridge_door	3207,3217,0	Go give the jubbly to Skrach Uglogwee to finish the quest.	100_jubbly_meat_cooked
+recipefordisaster@100_ogre_prog	160	useJubblyOnSkrach	ObjectStep	hundred_ogre_base	1864,5329,0	Give the jubbly to Skrach Uglogwee to finish the quest.	100_jubbly_meat_cooked
+recipefordisaster@hundred_main_quest_var	4	enterPortal	ObjectStep	hundred_portal_multi	3209,3218,0	Enter the portal in Lumbridge Castle, ready to fight.	
+recipefordisaster@hundred_main_quest_var	4	killCulinaromancer	NpcStep	hundred_culinaromancer_final	1900,5355,2	Kill the Culinaromancer. Try to keep your distance.	
+recipefordisaster@hundred_main_quest_var	4	enterPortalCulinaromancer	ObjectStep	hundred_portal_multi	3209,3218,0	Enter the portal in Lumbridge Castle, ready to fight the Culinaromancer. Try to keep your distance.	
+recipefordisaster@hundred_main_quest_var	4	killMother	NpcStep	hundred_minion5_air	1900,5355,2	Kill the Gelatinnoth mother. You'll need to use air spells when she's white, earth when brown, fire when red and water when blue, melee when orange and ranged when green.	
+recipefordisaster@hundred_main_quest_var	4	enterPortalMother	ObjectStep	hundred_portal_multi	3209,3218,0	Enter the portal in Lumbridge Castle, ready to fight the Gelatinnoth mother. You'll need to use air spells when she's white, earth when brown, fire when red and water when blue.	
+recipefordisaster@hundred_main_quest_var	4	killDessourt	NpcStep	hundred_minion4	1900,5355,2	Kill Dessourt.	
+recipefordisaster@hundred_main_quest_var	4	enterPortalDessourt	ObjectStep	hundred_portal_multi	3209,3218,0	Enter the portal in Lumbridge Castle, ready to fight Dessourt.	
+recipefordisaster@hundred_main_quest_var	4	killKaramel	NpcStep	hundred_minion3	1900,5355,2	Kill Karamel. Stand in melee distance, and bring restore potions to as they drain your stats. Fire spells are especially effective.	
+recipefordisaster@hundred_main_quest_var	4	enterPortalKaramel	ObjectStep	hundred_portal_multi	3209,3218,0	Enter the portal to fight Karamel. Stand in melee distance, and bring restore potions to as they drain your stats. Fire spells are especially effective.	
+recipefordisaster@hundred_main_quest_var	4	killFlambeed	NpcStep	hundred_minion2	1900,5355,2	Equip ice gloves and kill Flambeed. Water spells are especially effective.	
+recipefordisaster@hundred_main_quest_var	4	enterPortalFlambeed	ObjectStep	hundred_portal_multi	3209,3218,0	Enter the portal in Lumbridge Castle, ready to fight kill Flambeed.	
+recipefordisaster@hundred_main_quest_var	4	killAgrith	NpcStep	hundred_minion1	1900,5355,2	Kill Agrith-Na-Na. He uses magic at ranged, and melee up close.	
 shieldofarrav@phoenixgang	0	startQuest	NpcStep	reldo_normal	3210,3494,0	Talk to Reldo in the Varrock Castle library.	
 shieldofarrav@phoenixgang	1	searchBookcase	ObjectStep	questbookcase	3212,3493,0	Search the marked bookcase for a book, then read it.	
 shieldofarrav@phoenixgang	2	talkToReldoAgain	NpcStep	reldo_normal	3210,3494,0	Talk to Reldo again.	

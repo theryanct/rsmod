@@ -116,6 +116,9 @@ tasks.named<Test>("test") {
     }
 }
 
+// RfdProgressTest reads Quest Helper's steps: a regenerated table must rerun it.
+tasks.named<Test>("test") { inputs.file(rootProject.file("tools/quest-check/qh_steps.tsv")) }
+
 // Report files the integration tests write themselves (QuestJournalCoverageTest, SharedNpcTalkTest).
 // Declared as outputs so a build-cache hit restores them with the JUnit XML: on 2026-12-01..06 every
 // scheduled nightly-ci restored `:content:quests:integration` FROM-CACHE without them and the report

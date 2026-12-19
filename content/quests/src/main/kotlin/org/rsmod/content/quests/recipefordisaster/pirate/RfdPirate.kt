@@ -216,19 +216,28 @@ constructor(
             if (state < RECIPE_KNOWN) setState(RECIPE_KNOWN)
             return
         }
-        val asked = { intro: VarBitType -> suspend { setVarbit(intro, 1) } }
+        val asked = { intros: List<VarBitType> -> suspend { for (intro in intros) setVarbit(intro, 1) } }
+        // Transcript: the kelp answer sets both; it guesses the crab answer does too (both name both).
+        val murphys = listOf(PirateVarBits.meat_intro, PirateVarBits.kelp_intro)
         section(
             npc,
             "Talking to the Cook",
             options =
                 mapOf(
-                    "Where do I get Ground Cod?" to asked(PirateVarBits.cod_intro),
-                    "Where do I get Ground Kelp?" to asked(PirateVarBits.kelp_intro),
-                    "Where do I get Ground Giant Crab Meat?" to asked(PirateVarBits.meat_intro),
-                    "Where do I get Breadcrumbs?" to asked(PirateVarBits.crumb_intro),
+                    "Where do I get Ground Cod?" to asked(listOf(PirateVarBits.cod_intro)),
+                    "Where do I get Ground Kelp?" to asked(murphys),
+                    "Where do I get Ground Giant Crab Meat?" to asked(murphys),
+                    "Where do I get Breadcrumbs?" to asked(listOf(PirateVarBits.crumb_intro)),
+                ),
+            // Transcript: 10 -> 20 when he finds the recipe, before any question.
+            boxes =
+                mapOf(
+                    "The Chef checks one of his cookbooks." to {
+                        if (state == PETE_INSPECTED) setState(COOK_TOLD)
+                        false
+                    }
                 ),
         )
-        if (state == PETE_INSPECTED && PirateVarBits.intros.all { varbit(it) == 1 }) setState(COOK_TOLD)
     }
 
     /* Murphy */
@@ -571,5 +580,4 @@ internal object PirateVarBits : VarBitReferences() {
     val kelp_intro = find("hundred_pirate_kelp_intro")
     val meat_intro = find("hundred_pirate_meat_intro")
     val crumb_intro = find("hundred_pirate_crumb_intro")
-    val intros = listOf(cod_intro, kelp_intro, meat_intro, crumb_intro)
 }
