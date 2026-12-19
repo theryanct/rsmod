@@ -117,7 +117,7 @@ class RfdSkrachPlaythroughTest {
     internal companion object {
         private const val SWORD_TICKS = 60
         const val MIN_HITS = 5
-        private const val CASTS = 12
+        private const val CASTS = 9 // More outlast the chompy's 100 ticks.
 
         /** Casts Wind Strike at [npc] [CASTS] times. */
         fun PlaythroughBuilder.windStrikes(npc: String) {
