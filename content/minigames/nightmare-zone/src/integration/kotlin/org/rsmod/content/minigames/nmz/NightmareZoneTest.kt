@@ -7,9 +7,14 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.InputLog
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -17,6 +22,7 @@ import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
@@ -61,6 +67,38 @@ class NightmareZoneTest {
             assertEquals(COUNT_DRAYNOR_POINTS, player.vars[varp("nzone_rewardpoints")])
             assertEquals(0, player.vars[varp("nzone_in_dream")])
             assertTrue(!RegionRegistry.inWorkingArea(player.coords)) { "still in the instance: ${player.coords}" }
+        }
+
+    /** rsmod-backlog#1284. Wiki "Death mechanics": the dream ends and the player keeps all of their items. */
+    @Test
+    fun GameTestState.`dying as the last boss falls is a whole death, and the points and items are kept`() =
+        runInjectedGameTest(Deps::class, null, NmzScript::class, PlayerHitScript::class, PlayerDeathScript::class) { deps ->
+            allocZoneCollision(LUMBRIDGE)
+            player.setBaseLevel(stats.hitpoints, 99)
+            player.setCurrentLevel(stats.hitpoints, 99)
+            var boss = startEndurance(deps)
+            player.clearInv()
+            player.inv[0] = InvObj(obj("shark"), 1)
+            val fallen = HashSet<Npc>()
+            val kills = NmzBosses.unlocked(player).sumOf { it.phases.size }
+            repeat(kills - 1) {
+                fallen += boss
+                eventBus.publish(NpcKilledEvent(boss, player))
+                boss = nextBoss(deps, fallen)
+            }
+            player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
+            advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 5) { "the hit didn't land" }
+            eventBus.publish(NpcKilledEvent(boss, player))
+            val points = player.vars[varbit("nzone_currentpoints")]
+            assertTrue(points > COUNT_DRAYNOR_POINTS) { "points after $kills kills: $points" }
+
+            advance(ticks = 20)
+            assertEquals(99, player.hitpoints)
+            assertEquals(LOBBY, player.coords)
+            assertEquals(points, player.vars[varp("nzone_rewardpoints")])
+            assertEquals(0, player.vars[varbit("nzone_currentpoints")])
+            assertEquals(0, player.vars[varp("nzone_in_dream")])
+            assertEquals(obj("shark").id, player.inv[0]?.id)
         }
 
     @Test
@@ -112,9 +150,14 @@ class NightmareZoneTest {
             "the vial did not move the player into the dream: ${player.coords}"
         }
         assertEquals(1, player.vars[deps.varps.values.first { it.internalName == "nzone_in_dream" }])
+        return nextBoss(deps)
+    }
+
+    /** The dream's next live boss; [fallen] ones stay in the world here, since only their kill is reported. */
+    private fun GameTestScope.nextBoss(deps: Deps, fallen: Set<Npc> = emptySet()): Npc {
         var boss: Npc? = null
-        advanceUntil({ deps.npcs.firstOrNull { it.type.internalName?.endsWith("_normal") == true && RegionRegistry.inWorkingArea(it.coords) }.also { boss = it } != null }, timeoutTicks = 20) {
-            "no boss spawned in the dream"
+        advanceUntil({ deps.npcs.firstOrNull { it !in fallen && it.type.internalName?.endsWith("_normal") == true && RegionRegistry.inWorkingArea(it.coords) }.also { boss = it } != null }, timeoutTicks = 20) {
+            "no boss spawned in the dream after ${fallen.map { it.type.internalName }}"
         }
         return checkNotNull(boss)
     }
@@ -166,5 +209,6 @@ class NightmareZoneTest {
         val CHEST = CoordGrid(2609, 3119, 0)
         val OUTSIDE = CoordGrid(2600, 3110, 0)
         val LOBBY = CoordGrid(2608, 3113, 0)
+        val LUMBRIDGE = CoordGrid(3221, 3218, 0)
     }
 }
