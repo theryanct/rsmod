@@ -20,8 +20,16 @@ Quest Helper number does. Without such a neighbour it says nothing (Quest Helper
 Not seen: the number written (only the one it is written at); a number two steps off; a guard serving several
 numbers of which only some are right; writes whose guard or target can't be read (a computed number, a copy of
 the state in a local); numbers where target, items, action and place are equal on both sides of the step; item
-lists Quest Helper leaves out. A clean result is not proof. The last line counts it: `writes` in the code,
-`compared` with a step, and `telling`, where a neighbouring number would have looked different.
+lists Quest Helper leaves out. Also writes and guards that name a constant with its object (`Demo.GEARED`),
+talks registered with `default(..)` or a quest's own `bind..` wrapper, and the whole quest when one of its numbers
+is not in Quest Helper's ("own numbers"). A quest of several parts needs its `dir@var` rows: with the merged table
+Pirate Pete's old dive at 30 passes. A clean result is not proof.
+
+Can be wrong on right code (so never a merge gate as it is): a guard inside a range guard that it can't read, or
+whose item belongs to one number only, and another quest's state (`questState(OTHER) == 30`), read as this one's.
+
+The last line counts: `writes` it recognises in the code, `compared` with a step, and `telling`, where a
+neighbouring number would have looked different: 53 of 1112 on main 2026-12-19, so quiet mostly means "can't tell".
 
 Usage (from the repo root): python -I tools/quest-check/qh_whole_step.py [--quest DIR ...] [--out TSV]
                             [--steps TSV] [--strict]
