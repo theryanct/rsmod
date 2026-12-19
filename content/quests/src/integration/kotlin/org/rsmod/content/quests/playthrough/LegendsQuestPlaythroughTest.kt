@@ -249,6 +249,9 @@ class LegendsQuestPlaythroughTest {
                 // Ungadulu's spell now lets you walk through the flames.
                 locOp("lqfirewall_straight", "Touch", near = FLAME_WALL_NORTH, radius = 0, expectDialogue = true, from = INSIDE_FLAMES)
                 expectNear(OUTSIDE_FLAMES, 2)
+                // Out by the cave's own exit, which the strict walker's route search doesn't know (run 50482594904).
+                locOp("shaman_entrance_caver", "Walk through", near = CAVE_EXIT, radius = 2)
+                expectNear(LegendsQuest.MOSSY_ROCK_OUTSIDE, 3)
                 // Fresh pure water germinates them; then the pool is found fouled.
                 locOp("tall_reeds", "Take", near = REEDS, radius = 2)
                 useOnLoc("reed_hollow", "sacred_water", near = POOL, radius = 2, expectDialogue = true)
