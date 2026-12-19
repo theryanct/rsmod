@@ -15,8 +15,11 @@ jobs:
     permissions:
       contents: read
     steps:
+      # All history: progress_tests.py compares with the merge base on origin/main.
       - name: Checkout sources
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Base fixtures (must-pass and must-fail)
         run: python3 -I tools/ci/base_checks_test.py
       # questlints.sh calls python, which the runner may only have as python3.
