@@ -386,9 +386,11 @@ def case_tree_walked_once_and_not_kept():
 
 
 
-def gate_run(lines):
-    """main() on a results dir whose one suite prints [lines], in an empty repo (no baseline)."""
+def gate_run(lines, *args, baseline=""):
+    """main() on a results dir whose one suite prints [lines], in a repo with only these baseline rows."""
     r = mkrepo()
+    if baseline:
+        put(r, si.BASELINE.replace(os.sep, "/"), baseline)
     d = os.path.join(r, "xml")
     put(d, "TEST-org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest.xml",
         '<testsuite name="x" tests="1" failures="0" errors="0">\n<system-out><![CDATA['
@@ -400,7 +402,7 @@ def gate_run(lines):
         import io
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            rc = si.main([d])
+            rc = si.main([d, *args])
         return rc, buf.getvalue()
     finally:
         os.chdir(cwd)
@@ -416,7 +418,17 @@ def case_no_instep_error_passes():
     return rc == 0 and "instep_errors=0" in out
 
 
+def case_new_only():
+    """A focused run: an expired note stays quiet, a new row and a broken sampler do not."""
+    noted = "Cold War\t3\t1,1,0\tnearest=x\ta note files=000000000000\n"
+    old, new = "STAGE-INVISIBLE\tCold War\t3\t1,1,0\tnearest=x", "STAGE-INVISIBLE\tCold War\t4\t1,1,0\tnearest=x"
+    rcs = [gate_run(lines, *args, baseline=noted)[0] for lines, args in (
+        ([old], ()), ([old], ("--new-only",)), ([new], ("--new-only",)), (["STAGE-INSTEP-ERROR\tCold War\tx"], ("--new-only",)))]
+    return rcs == [1, 0, 1, 1]
+
+
 CASES += [
+    ("--new-only: no note expiry, but new rows and sampling errors still fail", case_new_only),
     ("fail: a STAGE-INSTEP-ERROR line fails the gate and is counted", case_instep_error_fails),
     ("pass: no STAGE-INSTEP-ERROR (a STAGE-INSTEP credit line is not an error)", case_no_instep_error_passes),
 ]

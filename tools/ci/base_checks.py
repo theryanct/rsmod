@@ -8,6 +8,7 @@ its own. Written after a full suite went red on something a six-second static ch
   tasks [base]    the in-game test tasks to run: the quest module, plus every other changed module's own.
   exclude [base]  INTEG_EXCLUDE for that run: the slow sweeps, which only the full run does. A sweep whose own
                   file, or a data file it names, changed is not excluded.
+  walked <dir>    for a focused run's results: npcs its tests used but a player can't see, and `qh`.
   xml <dir>       the full run's report-job checks on that run's results (JUnit XML also at module paths).
   focused <tasks> <tests>   may this focused run go without base? Prints game=true|false (false = unit tests only).
   strict <filter>           the same for a filtered strict run. Names that reach over a third of the quest classes
@@ -163,6 +164,17 @@ def check_qh():
     return ["Quest Helper (static): " + ", ".join(bad) + "".join("\n    " + x for x in qh_findings(out))] if bad else []
 
 
+def check_walked(xml):
+    red = check_qh()
+    for name, *args in (("step visibility", "tools/ci/step_invisible.py"), ("stage visibility", "tools/ci/stage_invisible.py", "--new-only")):
+        rc, out = py(*args, xml)
+        lines = out.splitlines()
+        print(next((x for x in lines if re.match(r"ST(EP|AGE)-INVISIBLE ", x)), f"{name}: no result"))
+        if rc:
+            red.append(f"{name}: " + ("; ".join(x[9:] for x in lines if x.startswith("::error::")) or out.strip()[-300:]))
+    return red
+
+
 def check_xml(xml):
     red = []
     changed = changed_files()
@@ -228,6 +240,8 @@ def main(argv):
         red = check_static()
     elif cmd == "qh":
         red = check_qh()
+    elif cmd == "walked" and len(argv) == 2:
+        red = check_walked(argv[1])
     elif cmd == "xml" and len(argv) == 2:
         red = check_xml(argv[1])
     else:
