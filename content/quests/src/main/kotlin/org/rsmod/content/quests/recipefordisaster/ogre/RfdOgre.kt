@@ -54,12 +54,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Recipe for Disaster: Freeing Skrach Uglogwee (OSRS Wiki, Transcript:Recipe for
  * Disaster/Freeing Skrach Uglogwee). Cache row `subquest_rfd_ogre`, var `100_ogre_prog`
- * (Quest Helper's values): 10 inspected, 20 Rantz agreed, 30 the tree kicked over, 50 its roots
- * trimmed, 60 hollowed into a boat, 70 Rantz's arrow in the Karamja tree, 80 the chompy cooked by
- * it, 90 back on Fycie and Bugs's boat, 100 Rantz told you about Jubbly, 150 a Jubbly plucked
- * (authored use of a value Quest Helper lists: a bought one doesn't count), 160 it's cooked, 170
- * freed. `100_ogre_jubbly_push_tree` shows the log (5 roots, 3 trimmed, 4 crude boat: authored
- * mapping of the cache's stages).
+ * (Quest Helper's values, each the step you do next there): 10 inspected, 30 Rantz agreed, 50 the
+ * tree kicked over, 60 its roots trimmed, 70 hollowed into a boat, 80 Rantz's arrow in the Karamja
+ * tree, 90 the chompy cooked by it, 100 back on Fycie and Bugs's boat, 110 Rantz told you about
+ * Jubbly, 150 a Jubbly plucked (authored use of a value Quest Helper lists: a bought one doesn't
+ * count), 160 it's cooked, 170 freed. `100_ogre_jubbly_push_tree` shows the log (5 roots, 3
+ * trimmed, 4 crude boat: authored mapping of the cache's stages).
  *
  * Authored simplifications: the boat trip is a teleport (the transcript's boxes), any fire within
  * a few tiles of the arrow tree counts (Cooking tells [CookingOverrides] listeners), the balloon
@@ -342,14 +342,14 @@ constructor(
 
     companion object {
         const val SKRACH_INSPECTED = 10
-        const val AGREED = 20
-        const val TREE_DOWN = 30
-        const val TRIMMED = 50
-        const val HOLLOWED = 60
-        const val ARROW_SHOT = 70
-        const val CHOMPY_COOKED = 80
-        const val RETURNED = 90
-        const val TOLD_JUBBLY = 100
+        const val AGREED = 30
+        const val TREE_DOWN = 50
+        const val TRIMMED = 60
+        const val HOLLOWED = 70
+        const val ARROW_SHOT = 80
+        const val CHOMPY_COOKED = 90
+        const val RETURNED = 100
+        const val TOLD_JUBBLY = 110
         const val JUBBLY_PLUCKED = 150
         const val JUBBLY_COOKED = 160
 

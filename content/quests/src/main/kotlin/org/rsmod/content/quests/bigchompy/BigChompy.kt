@@ -756,7 +756,7 @@ internal object BcNpcs : NpcReferences() {
     /** Children of the `rantz` multi (pre-quest, and post-quest at exactly 65). */
     val rantz_pre = find("rantz_pre_quest")
     val rantz_post = find("rantz_post_quest")
-    val rantzes = listOf(rantz_pre, rantz_post)
+    val rantzes = listOf(find("rantz_pre_quest"), find("rantz_post_quest"))
     val bugs = find("bugs")
     val fycie = find("fycie")
     val toad = find("toad")

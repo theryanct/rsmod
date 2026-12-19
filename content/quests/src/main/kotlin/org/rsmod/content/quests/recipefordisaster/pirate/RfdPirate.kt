@@ -91,8 +91,8 @@ constructor(
         statues.register(RfdLocs.statue_pirate) { inspect() }
         onOpLocU(RfdLocs.statue_pirate, PirateObjs.fishcake) { free() }
         with(QuestTalk) {
-            register(npcTypes, RfdNpcs.cook, RFD_PIRATE, wants = { state in PETE_INSPECTED until COOKED }) {
-                talkCook(it)
+            register(npcTypes, RfdNpcs.cook, RFD_PIRATE, wants = { state in PETE_INSPECTED until FISHCAKE_COOKED }) {
+                askFishcake(it)
             }
             register(npcTypes, PirateNpcs.murphy, RFD_PIRATE, wants = { state in COOK_TOLD until PIRATE_FREED }) {
                 talkMurphy(it)
@@ -178,7 +178,7 @@ constructor(
 
     private suspend fun ProtectedAccess.inspect() {
         when {
-            state >= COOKED && has(PirateObjs.fishcake) -> section(null, "Inspecting Pirate Pete while holding fishcakes")
+            state >= FISHCAKE_COOKED && has(PirateObjs.fishcake) -> section(null, "Inspecting Pirate Pete while holding fishcakes")
             state == 0 -> {
                 // Wiki: 31 Cooking, boostable.
                 if (stat(stats.cooking) < COOKING_LEVEL) {
@@ -193,7 +193,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.free() {
-        if (state != COOKED || !has(PirateObjs.fishcake)) return
+        if (state != FISHCAKE_COOKED || !has(PirateObjs.fishcake)) return
         invDel(inv, PirateObjs.fishcake, 1)
         freeMember(RFD_PIRATE) {
             section(null, "Using the fishcake on Pirate Pete", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
@@ -202,7 +202,7 @@ constructor(
 
     /* The Cook's recipe */
 
-    private suspend fun ProtectedAccess.talkCook(npc: Npc) {
+    private suspend fun ProtectedAccess.askFishcake(npc: Npc) {
         val ready = PirateObjs.ground_parts.all { has(it) }
         if (state >= DIVED && ready) {
             // The second "Talking to the Cook" (the recipe is known: combine, then a range).
@@ -472,7 +472,7 @@ constructor(
         invDel(inv, PirateObjs.raw_fishcake, 1)
         invAdd(inv, PirateObjs.fishcake, 1)
         section(null, "Cooking a fishcake")
-        if (state == RECIPE_KNOWN) setState(COOKED)
+        if (state == RECIPE_KNOWN) setState(FISHCAKE_COOKED)
     }
 
     companion object {
@@ -485,7 +485,7 @@ constructor(
         const val HIDES_DONE = 60
         const val PEN_OPEN = 80
         const val RECIPE_KNOWN = 90
-        const val COOKED = 100
+        const val FISHCAKE_COOKED = 100
 
         private const val COOKING_LEVEL = 31
         private const val ROCKS = 5

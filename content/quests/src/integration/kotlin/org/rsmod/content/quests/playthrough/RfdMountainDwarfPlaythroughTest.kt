@@ -31,7 +31,7 @@ class RfdMountainDwarfPlaythroughTest {
 
                 standAt(DINING, teleport = true)
                 locOp("hundred_dwarf_ambassador_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
-                expectState(RfdDwarf.INSPECTED)
+                expectState(RfdDwarf.DWARF_INSPECTED)
 
                 standAt(RISING_SUN, teleport = true)
                 talk(

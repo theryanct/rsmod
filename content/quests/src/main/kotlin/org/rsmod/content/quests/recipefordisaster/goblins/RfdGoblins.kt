@@ -78,10 +78,10 @@ constructor(
         }
         with(QuestTalk) {
             for (cook in GoblinNpcs.cooks) {
-                register(npcTypes, cook, RFD_GOBLINS, wants = { state in GOB_INSPECTED until GOB_FREED }) { talkCook(it) }
+                register(npcTypes, cook, RFD_GOBLINS, wants = { state in GOB_INSPECTED until GOBLINS_FREED }) { talkGoblinCook(it) }
             }
             for (general in GoblinNpcs.village_generals) {
-                register(npcTypes, general, RFD_GOBLINS, wants = { state in GOB_INSPECTED until GOB_FREED }) {
+                register(npcTypes, general, RFD_GOBLINS, wants = { state in GOB_INSPECTED until GOBLINS_FREED }) {
                     section(it, "Talking to the Generals")
                 }
             }
@@ -139,10 +139,10 @@ constructor(
 
     /** Using an item on him is the same as talking to him, but only during the quest (as Talk-to). */
     private suspend fun ProtectedAccess.useOnCook(npc: Npc) {
-        if (state in GOB_INSPECTED until GOB_FREED) talkCook(npc) else mes("Nothing interesting happens.")
+        if (state in GOB_INSPECTED until GOBLINS_FREED) talkGoblinCook(npc) else mes("Nothing interesting happens.")
     }
 
-    private suspend fun ProtectedAccess.talkCook(npc: Npc) {
+    private suspend fun ProtectedAccess.talkGoblinCook(npc: Npc) {
         when {
             state == GOB_INSPECTED -> {
                 section(npc, "Talking to the goblin cook")
@@ -233,7 +233,6 @@ constructor(
         const val GOB_EXPLODED = 15
         const val GOB_TOLD = 30
         const val GOB_SLOP = 35
-        const val GOB_FREED = GOBLINS_FREED
 
         private const val SKILL_XP = 1000.0
 
@@ -241,7 +240,7 @@ constructor(
             QuestDef(
                 name = "Freeing the Goblin generals",
                 varbit = { GoblinVarBits.quest },
-                complete = GOB_FREED,
+                complete = GOBLINS_FREED,
                 questPoints = 1,
                 rewards = listOf("1,000 Cooking XP", "1,000 Farming XP", "1,000 Crafting XP"),
                 scrollObj = { GoblinObjs.slop },

@@ -103,7 +103,7 @@ constructor(
         onOpLocU(RfdLocs.statue_amik, AmikObjs.brulee_supreme) { free() }
         with(QuestTalk) {
             register(npcTypes, RfdNpcs.cook, RFD_AMIK, wants = { player.questState(RFD_AMIK) == AMIK_INSPECTED }) {
-                talkCook(it)
+                askBrulee(it)
             }
             register(
                 npcTypes,
@@ -195,7 +195,7 @@ constructor(
 
     /* The Cook and the Wise Old Man */
 
-    private suspend fun ProtectedAccess.talkCook(npc: Npc) {
+    private suspend fun ProtectedAccess.askBrulee(npc: Npc) {
         section(npc, "Talking to the Cook", options = mapOf("Protecting Sir Amik Varze" to { if (state == AMIK_INSPECTED) setState(COOK_TOLD) }))
     }
 

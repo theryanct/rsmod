@@ -142,7 +142,7 @@ class RfdPiratePetePlaythroughTest {
                 useOnHeld("hundred_pirate_ground_cod", "hundred_pirate_ground_kelp", expectDialogue = true)
                 expectCarrying("hundred_pirate_raw_fishcake")
                 useOnLoc("hundred_pirate_raw_fishcake", "cooksquestrange", near = RANGE, radius = 2, expectDialogue = true)
-                expectState(RfdPirate.COOKED)
+                expectState(RfdPirate.FISHCAKE_COOKED)
                 expectCarrying("hundred_pirate_fishcake")
 
                 standAt(DINING, teleport = true)
