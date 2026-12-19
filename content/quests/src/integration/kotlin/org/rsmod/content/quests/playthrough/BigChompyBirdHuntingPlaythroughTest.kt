@@ -152,6 +152,7 @@ class BigChompyBirdHuntingPlaythroughTest {
                     server("no hit did damage") {
                         val sent = hits.atNpcs.filter { it.type == type }.map { it.damage }
                         assertTrue(sent.size >= MIN_HITS && sent.all { it == 0 }, "$type hits on the chompy: $sent")
+                        assertTrue(hits.all.isEmpty(), "the chompy fought back: ${hits.all}")
                     }
                 }
             )

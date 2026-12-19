@@ -350,7 +350,7 @@ class ShutInLandingsTest {
     }
 
     private fun PlaythroughBuilder.arm() {
-        setLevel("attack", 40) // To wield the scimitar.
+        setCombatStats(AMBUSHED) // The vampires strike before the fight step.
         give("rune_scimitar")
         wear("rune_scimitar")
     }

@@ -59,7 +59,7 @@ class CombatStatsTest {
                 runPlaythrough(
                     playthrough(IMP_CATCHER, ImpCatcher::class) {
                         combat = true
-                        fightToDeath("greater_demon", weak, at = IMP_SPAWN)
+                        fightToDeath("greater_demon", weak, at = DEMON)
                     }
                 )
             }
@@ -70,5 +70,7 @@ class CombatStatsTest {
     private companion object {
         /** As PlaythroughCombatTest's. */
         val IMP_SPAWN = CoordGrid(3073, 3250, 0)
+        /** A greater demon's own spawn (world-spawns npcs.toml). */
+        val DEMON = CoordGrid(0, 51, 60, 18, 40)
     }
 }

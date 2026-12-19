@@ -1150,6 +1150,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.SetLevel(stat, level)
     }
 
+    /** [stats] ahead of a fight step, which sets them itself: for gear to put on, or for a monster that strikes first. */
+    fun setCombatStats(stats: CombatStats) {
+        for ((stat, level) in stats.levels) setLevel(checkNotNull(stat.internalName), level)
+    }
+
     /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
     fun walkTalk(
         npc: String? = null,

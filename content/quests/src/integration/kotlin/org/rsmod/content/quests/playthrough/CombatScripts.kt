@@ -22,6 +22,8 @@ internal object CombatScripts {
             "org.rsmod.api.specials.scripts.SpecialAttackScript",
             "org.rsmod.api.specials.scripts.SpecialEnergyScript",
             "org.rsmod.content.interfaces.combat.tab.CombatTabScript",
+            // Every combat spell's own attack; without it a cast ends in "nothing happens".
+            "org.rsmod.api.spells.attack.scripts.SpellAttackScript",
             "org.rsmod.api.hit.plugin.PlayerHitScript",
             "org.rsmod.api.hit.plugin.NpcHitScript",
             "org.rsmod.api.death.plugin.NpcDeathScript",
@@ -43,6 +45,9 @@ internal object CombatScripts {
             "org.rsmod.api.combat.CombatModule",
             "org.rsmod.api.specials.SpecialAttackModule",
             "org.rsmod.content.other.special.attacks.SpecialAttackModule",
+            // The spell attacks' registry and its content.
+            "org.rsmod.api.spells.attack.SpellAttackModule",
+            "org.rsmod.content.skills.magic.spell.attacks.SpellAttacksModule",
             // PrayerRepository (the prayer tab's components -> prayers).
             "org.rsmod.content.interfaces.prayer.tab.PrayerModule",
         )
