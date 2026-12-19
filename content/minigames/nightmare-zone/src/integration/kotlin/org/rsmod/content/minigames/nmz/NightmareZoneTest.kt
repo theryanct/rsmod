@@ -100,8 +100,8 @@ class NightmareZoneTest {
         runInjectedGameTest(Deps::class, null, NmzScript::class, PlayerHitScript::class, PlayerDeathScript::class) { deps ->
             fallWithTheLastBoss(deps)
             val leaving = player
-            how(leaving)
-            advanceUntil({ leaving.loggingOut }, timeoutTicks = 130) { "never logged out" }
+            // Every tick: a press within 16 ticks of a hit is refused, not remembered.
+            advanceUntil({ leaving.loggingOut.also { if (!it) how(leaving) } }, timeoutTicks = 130) { "never logged out" }
             // This test's own save and load: the logout handlers have all run by now.
             characterDatabase.save(leaving)
             val saved = characterDatabase.load()

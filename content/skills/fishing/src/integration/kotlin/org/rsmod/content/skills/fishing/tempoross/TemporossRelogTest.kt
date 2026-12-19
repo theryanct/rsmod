@@ -119,8 +119,8 @@ class TemporossRelogTest {
         runGameTest(Tempoross::class, PlayerHitScript::class, PlayerDeathScript::class) {
             dieJustBeforeTheBoat()
             val leaving = player
-            leaving.manualLogout = true
-            advanceUntil({ leaving.loggingOut }, timeoutTicks = 130) { "never logged out" }
+            // Every tick: a press within 16 ticks of a hit is refused, not remembered.
+            advanceUntil({ leaving.loggingOut.also { if (!it) leaving.manualLogout = true } }, timeoutTicks = 130) { "never logged out" }
             characterDatabase.save(leaving)
             val saved = characterDatabase.load()
             assertEquals(99, saved.hitpoints)
