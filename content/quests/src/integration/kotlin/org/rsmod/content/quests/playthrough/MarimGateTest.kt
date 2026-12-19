@@ -88,7 +88,7 @@ class MarimGateTest {
 
     /** Monkey Madness I at [stage], with every walk and click on the real map. */
     private fun GameTestState.walking(stage: Int, block: PlaythroughBuilder.() -> Unit) {
-        val strict = PlaythroughMode.strict
+        PlaythroughMode.reset()
         PlaythroughMode.strict = true
         try {
             runPlaythrough(
@@ -98,7 +98,7 @@ class MarimGateTest {
                 }
             )
         } finally {
-            PlaythroughMode.strict = strict
+            PlaythroughMode.reset() // Also the shared counters: StrictWalkCorsairDeckTest reads them.
         }
     }
 
