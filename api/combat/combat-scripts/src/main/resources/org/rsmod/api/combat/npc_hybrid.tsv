@@ -29,3 +29,5 @@ hybrid	tzhaar_fightcave_swarm_3b	10
 hybrid	tzhaar_fightcave_swarm_5a	10
 hybrid	tzhaar_fightcave_swarm_5b	10
 hybrid	tzhaar_fightcave_swarm_boss	10
+# Recipe for Disaster finale: Agrith-Na-Na, melee when adjacent, magic otherwise (Quest Helper).
+hybrid	hundred_minion1	10

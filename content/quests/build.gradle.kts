@@ -9,6 +9,8 @@ dependencies {
     implementation(projects.api.pluginCommons)
     // Quest specs (content/quests/specs/*.toml, QUEST_SCHEMA.md) are parsed with Jackson TOML.
     implementation(projects.api.parsers.toml)
+    // Recipe for Disaster's finale: bosses that pick melee, ranged or magic (NpcAttackChoosers).
+    implementation(projects.api.combat.combatScripts)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)

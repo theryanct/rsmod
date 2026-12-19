@@ -21707,6 +21707,9 @@ examine = 'A demented evil wizard who specialises in food spells.'
 [[config]]
 npc = 'hundred_minion1'
 examine = 'Big, scary, angry and a good source of energy.'
+attack_anim = 3501
+defend_anim = 3500
+death_anim = 3503
 
 [[config]]
 npc = 'hundred_minion2'
