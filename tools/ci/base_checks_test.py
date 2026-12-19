@@ -58,7 +58,7 @@ CASES = [
     ("pass: enough traces", b.qh_problems(GOOD, 2001) == []),
     ("focused filter: names are fine", all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*Rfd*", "BiohazardPlaythroughTest,Golem*", Q[0], "*RfdSkrach*.some test", ""))),
     ("focused filter: reaching most classes is refused",
-     all(b.scope_problems(":a:integration", x, Q) for x in (",", " ", "*", "*Test", "*quests*", "org.rsmod*", "*s*Test", "*.*", "Rfd*,*", "*Test.*a*", "*.*Test.some test", "Golem*,*Test.A*", "* playthrough", "* *", "golem, * p*"))),
+     all(b.scope_problems(":a:integration", x, Q) for x in (",", " ", "*", "*Test", "*quests*", "org.rsmod*", "*s*Test", "*.*", "Rfd*,*", "*Test.*a*", "*.*Test.some test", "Golem*,*Test.A*", "* playthrough", "* *", "golem, * p*", "*the*", "Golem*,*in*", "*playthrough"))),
     ("focused filter: one class by its short form, or one of its methods, is fine",
      all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*.BiohazardPlaythroughTest", "*.Golem*", "*BiohazardPlaythroughTest.*a*"))),
     ("strict filter: names are fine", all(b.scope_problems("", x, Q, True) == [] for x in ("Rfd", "Rfd,Golem", "Rfd,"))),

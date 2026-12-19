@@ -74,8 +74,8 @@ def reach(text, classes, strict=False):
         return sum(any(p.lower() in c.split(".")[-1].lower() for p in pieces) for c in classes)
     for p in list(pieces):
         head, _, last = p.rpartition(".")
-        if re.search(r"\s", p) and not re.search("[A-Z]", head):
-            return len(classes)  # only method names have spaces, and `* playthrough` is one in most classes
+        if not re.search("[A-Z]", head if re.search(r"\s", p) else p):
+            return len(classes)  # it names no class, so it matches method names: `*the*` is in most classes
         # `*.FooTest` ends in a class. With a class before the dot, or no capital after it, it ends in a method.
         if head and (re.search("[A-Z]", head) or not re.match(r"\W*[A-Z]", last)):
             pieces.append(head)
