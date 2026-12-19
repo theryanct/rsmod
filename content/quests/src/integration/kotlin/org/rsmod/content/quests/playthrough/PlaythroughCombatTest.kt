@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -12,6 +13,7 @@ import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onEvent
+import org.rsmod.game.interact.InteractionOp
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -58,6 +60,34 @@ class PlaythroughCombatTest {
                 trail += "clock=${player.currentMapClock} hp=${npc.hitpoints} actionDelay=${player.actionDelay}"
             }
             assertTrue(npc.hitpoints < hp, "no hit in 30 ticks:\n" + trail.joinToString("\n"))
+        }
+
+    /** The chompy's Attack is option 5 in the cache; its carcass has no Attack at all, only Pluck. */
+    @Test
+    fun GameTestState.`an npc with its Attack on option 5 can be fought and one without Attack cannot`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *CombatScripts.scripts.toTypedArray()) { deps ->
+            for (st in listOf(stats.attack, stats.strength, stats.defence, stats.hitpoints)) {
+                player.setBaseLevel(st, 70)
+                player.setCurrentLevel(st, 70)
+            }
+            advance(ticks = 10)
+            fun fight(name: String): Pair<Int, Set<String>> {
+                val type = cacheTypes.npcs.values.first { it.internalName == name }
+                val npc = spawnNpc(player.coords.translate(-type.size, 0), type)
+                val hp = npc.hitpoints
+                val heard = LinkedHashSet<String>()
+                deps.npcInteractions.interact(player, npc, InteractionOp.Op2)
+                repeat(30) {
+                    advance(ticks = 1)
+                    heard += client.filterIsInstance<MessageGame>().map { it.message }
+                    if (npc.hitpoints < hp) return (hp - npc.hitpoints) to heard
+                }
+                return 0 to heard
+            }
+            val (carcass, refused) = fight("chompybird_dead")
+            assertTrue(carcass == 0 && "You can't attack this npc." in refused, "the carcass lost $carcass health; heard $refused")
+            val (bird, heard) = fight("chompybird")
+            assertTrue(bird > 0, "no hit on the chompy in 30 ticks; heard $heard")
         }
 
     /**

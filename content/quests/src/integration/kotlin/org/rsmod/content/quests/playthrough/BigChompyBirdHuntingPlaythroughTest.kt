@@ -83,10 +83,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         runPlaythrough(
             playthrough(BIG_CHOMPY, BigChompy::class) {
                 combat = true
-                setLevel("ranged", 75)
-                forceState(BigChompy.BOW)
-                give("ogre_bow")
-                wear("ogre_bow")
+                toBow()
                 give("iron_arrow", 10)
                 wear("iron_arrow")
                 lureChompy()
@@ -95,9 +92,10 @@ class BigChompyBirdHuntingPlaythroughTest {
             }
         )
 
-    /** A toad put down in the clearing; the lure's 1 in 4 failure is pinned away. */
+    /** Another toad, put down in the clearing; the lure's 1 in 4 failure is pinned away. */
     private fun PlaythroughBuilder.lureChompy() {
-        give("bloated_toad")
+        npcOp("toad", "Inflate", at = TOAD)
+        expectCarrying("bloated_toad")
         standAt(BAIT_CENTRE)
         pinRandom(1)
         heldOp("bloated_toad", "Drop")
@@ -105,8 +103,8 @@ class BigChompyBirdHuntingPlaythroughTest {
         expectNpc("chompybird", near = CHOMPY)
     }
 
-    /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
-    private fun PlaythroughBuilder.toCook(realLure: Boolean = false) {
+    /** Quick guide up to Rantz lending his ogre bow (state BOW), which is then worn. */
+    private fun PlaythroughBuilder.toBow(realLure: Boolean = false) {
         // Quick guide 1: Rantz, south of Gu'Tanoth.
         talk("rantz", at = RANTZ, options = listOf("Yes."))
         expectState(BigChompy.STARTED)
@@ -157,9 +155,14 @@ class BigChompyBirdHuntingPlaythroughTest {
         )
         expectState(BigChompy.BOW)
         expectCarrying("ogre_bow")
-        // Quick guide 9: kill a chompy (ogre bow) and pluck it.
         setLevel("ranged", 75)
         wear("ogre_bow")
+    }
+
+    /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
+    private fun PlaythroughBuilder.toCook(realLure: Boolean = false) {
+        toBow(realLure)
+        // Quick guide 9: kill a chompy (ogre bow) and pluck it.
         give("ogre_arrow", 50)
         wear("ogre_arrow")
         lureChompy()
