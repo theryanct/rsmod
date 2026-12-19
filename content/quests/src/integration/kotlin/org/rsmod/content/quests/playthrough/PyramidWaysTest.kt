@@ -25,25 +25,35 @@ class PyramidWaysTest {
         bot.talkToAzzanadra()
     }
 
+    /** The tunnel only leads in, so whoever stands in that room must be able to walk out at any stage. */
+    @Test
+    fun GameTestState.`out of azzanadra's room on foot at any stage`() = world { bot ->
+        for (state in listOf(0, INSIDE, quest.complete)) {
+            player.setQuestState(quest, state)
+            bot.run("tele 3233 9313 0")
+            bot.up()
+        }
+    }
+
     @Test
     fun GameTestState.`back out the way you came, without talking to azzanadra`() = world { bot ->
         player.setQuestState(quest, INSIDE)
         bot.down()
-        bot.click("walk 3233 9323", "loc dt_ancient_temple_door_open_mirror Open", CoordGrid(3233, 9325, 0))
-        bot.click("walk 3233 9293", "loc desert_ladder0_1 Climb-up", CoordGrid(2783, 4941, 1))
-        bot.click("walk 2782 4972 1", "loc desert_ladder1_2 Climb-up", CoordGrid(2845, 4973, 2))
-        bot.click("walk 2846 4964 2", "loc desert_ladder2_3 Climb-up", CoordGrid(2909, 4965, 3))
-        bot.click("walk 2913 4954 3", "loc desert_ladder Climb-up", CoordGrid(3233, 2898, 0))
-        bot.click("walk 3233 2898", "loc four_diamonds_door_1 Open", CoordGrid(3233, 2900, 0))
+        bot.up()
     }
 
     @Test
-    fun GameTestState.`the tunnel at the back leads to azzanadra`() = world { bot ->
-        player.setQuestState(quest, INSIDE)
-        bot.run("tele 3233 2905 0")
+    fun GameTestState.`the tunnel at the back opens once the quest is finished`() = world { bot ->
+        for (state in listOf(0, INSIDE)) {
+            player.setQuestState(quest, state)
+            bot.run("tele 3233 2905 0")
+            bot.click("walk 3233 2887", "loc desert_trasure_back_door_skew Enter", CoordGrid(3233, 2887, 0))
+        }
+        player.setQuestState(quest, quest.complete)
         bot.click("walk 3233 2887", "loc desert_trasure_back_door_skew Enter", CoordGrid(3233, 9313, 0))
-        bot.talkToAzzanadra()
-        println("PYRAMID ${bot.run("look 12")}")
+        val portal = locTypes.types.values.first { it.internalName == "dt_portal" }
+        bot.run("loc dt_portal ${portal.op.first { it != null }}")
+        check(player.coords.z < 6400) { "the portal left the player at ${player.coords}" }
     }
 
     @Test
@@ -79,6 +89,15 @@ class PyramidWaysTest {
             click("walk 2845 4973 2", "loc desert_laddertop2_1 Climb-down", CoordGrid(2782, 4972, 1))
             click("walk 2783 4941 1", "loc desert_laddertop1_0 Climb-down", CoordGrid(3233, 9293, 0))
             click("walk 3233 9325", "loc dt_ancient_temple_door_open_mirror Open", CoordGrid(3233, 9323, 0))
+        }
+
+        fun up() {
+            click("walk 3233 9323", "loc dt_ancient_temple_door_open_mirror Open", CoordGrid(3233, 9325, 0))
+            click("walk 3233 9293", "loc desert_ladder0_1 Climb-up", CoordGrid(2783, 4941, 1))
+            click("walk 2782 4972 1", "loc desert_ladder1_2 Climb-up", CoordGrid(2845, 4973, 2))
+            click("walk 2846 4964 2", "loc desert_ladder2_3 Climb-up", CoordGrid(2909, 4965, 3))
+            click("walk 2913 4954 3", "loc desert_ladder Climb-up", CoordGrid(3233, 2898, 0))
+            click("walk 3233 2898", "loc four_diamonds_door_1 Open", CoordGrid(3233, 2900, 0))
         }
 
         fun talkToAzzanadra() {

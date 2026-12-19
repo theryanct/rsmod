@@ -46,6 +46,11 @@
 6553	Open	3234	9323	0	3234	9325	0		1	dt_ancient_temple_door_open
 6553	Open	3234	9325	0	3234	9323	0		1	dt_ancient_temple_door_open
 #
+# The tunnel at the pyramid's back, the one row here that isn't an "Open": once Desert Treasure is
+# finished. Wiki "Desert Treasure I", rewards: "After traversing the pyramid for the first time, you may
+# enter via the back-door of the pyramid to gain a short cut to the altar."
+6481	Enter	3233	2887	0	3233	9313	0		1	desert_trasure_back_door_skew	quest:Desert Treasure I	
+#
 # Ways out: the Myreque hideout's doors to the swamp (their outside is In Search of the Myreque's)
 # and Dorgesh-Kaan's bone door to the caves (its outside is Death to the Dorgeshuun's).
 5056	Open	3500	9811	0	3509	3449	0		1	freedomfighterundergroundentrancel

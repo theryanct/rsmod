@@ -19,7 +19,7 @@ import org.rsmod.map.zone.ZoneKey
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class OpenGatesTest {
-    private class Door(val id: Int, val from: CoordGrid, val to: CoordGrid, val quest: String?)
+    private class Door(val id: Int, val op: String, val from: CoordGrid, val to: CoordGrid, val quest: String?)
 
     @Test
     fun GameTestState.`every listed gate and door takes the player through`() = world { bot ->
@@ -35,7 +35,7 @@ class OpenGatesTest {
     @Test
     fun GameTestState.`a quest door stays shut until its quest is finished`() = world { bot ->
         val gated = doors().filter { it.quest != null }
-        check(gated.map { it.quest }.toSet() == setOf("Biohazard", "The Grand Tree")) { "quest doors: ${gated.map { it.quest }}" }
+        check(gated.map { it.quest }.toSet() == setOf("Biohazard", "The Grand Tree", "Desert Treasure I")) { "quest doors: ${gated.map { it.quest }}" }
         val early = ArrayList<String>()
         for (door in gated) {
             val quest = quest(checkNotNull(door.quest))
@@ -65,12 +65,12 @@ class OpenGatesTest {
     private class Bot(val scope: GameTestScope, val session: BotSession) {
         fun run(line: String): String = session.handle(line).also { repeat(3) { scope.advance() } }
 
-        /** Clicks "Open" on [door]'s own object from its origin; where the player ends up. */
+        /** Clicks the listed op on [door]'s own object from its origin; where the player ends up. */
         fun open(door: Door): CoordGrid {
             session.handle("close")
             session.handle("tele ${door.from.x} ${door.from.z} ${door.from.level}")
             val name = checkNotNull(scope.locTypes.types[door.id]?.internalName) { "no name for ${door.id}" }
-            run("loc $name Open")
+            run("loc $name ${door.op}")
             return scope.player.coords
         }
     }
@@ -98,12 +98,12 @@ class OpenGatesTest {
     private fun doors(): List<Door> {
         val text = checkNotNull(javaClass.classLoader.getResourceAsStream(OPEN)) { "$OPEN not found" }.bufferedReader().use { it.readText() }
         val rows = text.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-        check(rows.size >= 31) { "only ${rows.size} rows in $OPEN" }
+        check(rows.size >= 32) { "only ${rows.size} rows in $OPEN" }
         return rows.map { p ->
             val n = p.subList(2, 8).map { it.toInt() }
             val gate = p.getOrNull(11)?.ifBlank { null }
             check(gate == null || gate.startsWith("quest:")) { "a gate this test doesn't know: $gate" }
-            Door(p[0].toInt(), CoordGrid(n[0], n[1], n[2]), CoordGrid(n[3], n[4], n[5]), gate?.removePrefix("quest:"))
+            Door(p[0].toInt(), p[1], CoordGrid(n[0], n[1], n[2]), CoordGrid(n[3], n[4], n[5]), gate?.removePrefix("quest:"))
         }
     }
 
