@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.BuiltQuests
+import org.rsmod.content.quests.framework.applyCompletionVars
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
@@ -24,7 +25,12 @@ class RfdWaysTest {
     private data class Walk(val to: CoordGrid) : Leg
 
     /** Clicks [loc]; the player must then stand within 2 tiles of [lands]. */
-    private data class Click(val loc: String, val op: String, val lands: CoordGrid) : Leg
+    private data class Click(val loc: String, val op: String, val lands: CoordGrid, val pick: String = "") : Leg
+
+    /** Uses [npc]'s [op]; the player must then stand within 2 tiles of [lands]. */
+    private data class Person(val npc: String, val op: String, val lands: CoordGrid) : Leg
+
+    private data class Wear(val obj: String) : Leg
 
     /** Uses [loc] where it can be reached; the click itself must work. */
     private data class Reach(val loc: String, val op: String) : Leg
@@ -48,7 +54,11 @@ class RfdWaysTest {
                     player.setCurrentLevel(stat, 99)
                 }
                 repeat(16) { advance() }
-                for (quest in BuiltQuests.all) if (quest.name in DONE) player.setQuestState(quest, quest.complete)
+                for (quest in BuiltQuests.all) {
+                    if (quest.name !in DONE) continue
+                    player.setQuestState(quest, quest.complete)
+                    player.applyCompletionVars(quest)
+                }
                 player.setQuestState(BuiltQuests.all.first { it.name == "Legends' Quest" }, 1)
                 player.setQuestState(RecipeForDisaster.RFD_INTRO, RecipeForDisaster.FROZEN)
                 repeat(4) { advance() }
@@ -62,17 +72,21 @@ class RfdWaysTest {
                         val said =
                             when (leg) {
                                 is Walk -> session.handle("walk ${leg.to.x} ${leg.to.z} ${leg.to.level}")
-                                is Click -> session.handle("loc ${leg.loc} \"${leg.op}\"")
+                                is Click -> session.handle("loc ${leg.loc} \"${leg.op}\"" + if (leg.pick.isEmpty()) "" else " \"${leg.pick}\"")
+                                is Person -> session.handle("npc ${leg.npc} ${leg.op}")
+                                is Wear -> session.handle("give ${leg.obj}") + "; " + session.handle("wear ${leg.obj}")
                                 is Reach -> session.handle("loc ${leg.loc} \"${leg.op}\"")
                                 is Cut -> cut(session, leg) { player.coords.z }
                             }.lines().first()
-                        if (leg is Click) repeat(SETTLE) { advance() }
+                        if (leg is Click || leg is Person) repeat(SETTLE) { advance() }
                         if (leg is Reach) session.handle("close")
                         val at = player.coords
                         val ok =
                             when (leg) {
                                 is Walk -> at == leg.to
                                 is Click -> at.level == leg.lands.level && at.chebyshevDistance(leg.lands) <= 2
+                                is Person -> at.level == leg.lands.level && at.chebyshevDistance(leg.lands) <= 2
+                                is Wear -> "FAIL" !in said
                                 is Reach -> said.startsWith("ok")
                                 is Cut -> if (leg.south) at.z < leg.z else at.z > leg.z
                             }
@@ -208,6 +222,31 @@ class RfdWaysTest {
                 ),
                 Way("out of the Evil Chicken's lair", at(2459, 4357), listOf(Click("100_portal_chicken", "Use", at(2453, 4475)))),
                 Way("up from the temple dungeon", at(2807, 9201), listOf(Click("mm_climbing_rope_bottom_temple", "Climb", at(2806, 2785)))),
+                Way(
+                    "into Zanaris by the shed, and to the chicken shrine",
+                    LUMBRIDGE,
+                    listOf(
+                        Wear("dramen_staff"),
+                        Walk(at(3204, 3169)),
+                        Click("zanarisdoor", "Open", at(2452, 4473)),
+                        Walk(at(2453, 4475)),
+                    ),
+                ),
+                Way(
+                    "to Ape Atoll with Daero, Waydar and Lumdo, the snake pit, and home",
+                    at(2461, 3382),
+                    listOf(
+                        Walk(at(2483, 3487, 1)),
+                        Person("mm_daero", "Travel", at(2392, 9888)),
+                        Person("mm_waydar", "Travel", at(2893, 2725)),
+                        Person("mm_lumdo", "Travel", DOCK),
+                        Person("mm_lumdo", "Travel", at(2893, 2725)),
+                        Click("100_ilm_snakepit_entrance", "Enter", at(3023, 5487), pick = "Yes, I'm as hard as nails."),
+                        Click("100_ilm_light_streaming_with_rope", "Climb", at(2921, 2720)),
+                        Person("mm_waydar", "Travel", at(2393, 3465)),
+                        Walk(at(2461, 3382)),
+                    ),
+                ),
                 Way("chicken shrine from Zanaris's bank and back", at(2383, 4458), listOf(Walk(at(2453, 4475)), Walk(at(2383, 4458)))),
                 Way("Skrach's beach from Brimhaven and back", at(2760, 3178), listOf(Walk(at(2760, 3084)), Walk(at(2760, 3178)))),
                 Way("the Jubbly hunt from Yanille and back", at(2606, 3093), listOf(Walk(at(2648, 2968)), Walk(at(2606, 3093)))),

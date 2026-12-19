@@ -123,6 +123,7 @@ internal class BotSession(
                 "closed"
             }
             "give" -> step { give(arg(a, 0, "obj"), a.getOrNull(1)?.toInt() ?: 1) }
+            "wear" -> step { wear(arg(a, 0, "obj")) }
             "inv" -> inv()
             else -> throw IllegalArgumentException("unknown command '$cmd'. $HELP")
         }
