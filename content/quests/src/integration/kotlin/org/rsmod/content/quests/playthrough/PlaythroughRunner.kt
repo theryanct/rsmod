@@ -2131,8 +2131,7 @@ class PlaythroughRunner(
             }
             // drive advances the ticks itself, so the scene's first page/menu is read as it is sent.
             drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
-            // walksTo has already judged where the walk may end (beside a statue's seat, say).
-            if (!step.teleport && player.coords != step.coords) fail("the player stands at ${player.coords}")
+            if (player.coords != step.coords) fail("the player stands at ${player.coords}")
             return
         }
         with(scope) { player.teleport(step.coords) }
