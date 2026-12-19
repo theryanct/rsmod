@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
@@ -40,8 +41,8 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val random: GameRandom,
 ) : PluginScript() {
-    /** Where each player in the cave last stood, and the ticks since the coals last burnt them. */
-    private class Walker(var tile: CoordGrid?, var sinceBurn: Int = BURN_EVERY)
+    /** Where each player in the cave last stood and in which form, and the ticks since the last burn. */
+    private class Walker(var tile: CoordGrid?, var zombie: Boolean = false, var sinceBurn: Int = BURN_EVERY)
 
     // transient: only compares consecutive ticks in the cave; logging in there starts a fresh one.
     private val walkers = HashMap<Int, Walker>()
@@ -51,6 +52,7 @@ constructor(
         onLocOpLabel(locTypes, CaveLocs.cave_crack, "Enter") { squeeze(TEMPLE_SIDE) }
         onPlayerSoftTimer(CaveTimers.coals) { player.tick() }
         onPlayerLogin { if (inCave(player.coords)) player.begin() }
+        onPlayerLogout { walkers.remove(player.uid.packed) }
     }
 
     private suspend fun ProtectedAccess.squeeze(to: CoordGrid) {
@@ -79,13 +81,11 @@ constructor(
             mes("The hot rocks burn your feet.")
             queueHit(delay = 1, type = HitType.Typeless, damage = random.of(1, MAX_BURN))
         }
-        val to = crossing(walker.tile, here, zombie)
-        if (to == null) {
-            walker.tile = here
-            return
-        }
-        // Busy (in a chat, say): the last tile stays, so the next tick tries again.
-        if (launcher.launch(this) { carry(here, to) }) walker.tile = to
+        val to = crossing(walker.tile, here, zombie, turned = zombie && !walker.zombie)
+        // Busy (in a chat, say): the last tile and form stay, so the next tick tries again.
+        if (to != null && !launcher.launch(this) { carry(here, to) }) return
+        walker.tile = to ?: here
+        walker.zombie = zombie
     }
 
     private suspend fun ProtectedAccess.carry(from: CoordGrid, to: CoordGrid) {
@@ -108,7 +108,7 @@ constructor(
         private val CAVE_Z = 5477..5492
 
         /** The `100_ilm_hotcoal_*` tiles (cache map). */
-        private val COALS_X = 3062..3065
+        private val COALS_X = WEST_EDGE..EAST_EDGE
         private val COALS_Z = 5483..5487
 
         private const val BURN_EVERY = 3
@@ -126,15 +126,16 @@ constructor(
         /**
          * Where a player who was at [last] (null: just arrived or logged in) and stands [here] is
          * carried, or null. Only a step onto an edge from its own side crosses, so being set down on
-         * the far edge doesn't send the player back.
+         * the far edge doesn't send the player back; nor need a player stopped on the east edge step off
+         * it again after they [turned] into a zombie monkey there.
          */
-        fun crossing(last: CoordGrid?, here: CoordGrid, zombie: Boolean): CoordGrid? {
+        fun crossing(last: CoordGrid?, here: CoordGrid, zombie: Boolean, turned: Boolean = false): CoordGrid? {
             if (here.z !in COALS_Z) return null
             return when {
                 here.x == WEST_EDGE + 1 -> here.copy(x = EAST_EDGE)
                 last == null -> null
                 here.x == WEST_EDGE && last.x < WEST_EDGE -> here.copy(x = EAST_EDGE)
-                here.x == EAST_EDGE && last.x > EAST_EDGE && zombie -> here.copy(x = WEST_EDGE)
+                here.x == EAST_EDGE && zombie && (last.x > EAST_EDGE || turned) -> here.copy(x = WEST_EDGE)
                 else -> null
             }
         }

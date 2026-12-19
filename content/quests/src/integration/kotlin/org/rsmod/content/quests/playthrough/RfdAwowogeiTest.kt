@@ -406,6 +406,20 @@ class RfdAwowogeiTest {
             expectHeard("Mizaru is singing.")
         }
 
+    /** [atoll] marks Monkey Madness I done without playing it, like the admin command does. */
+    @Test
+    fun GameTestState.`Zooknock makes greegrees for anyone who finished Monkey Madness I`() =
+        atoll(RfdAwowogei.INSPECTED) {
+            standAt(ZOOKNOCK, teleport = true)
+            give("mm_monkey_talisman")
+            give("mm_normal_monkey_bones")
+            useOnNpc("mm_monkey_talisman", "mm_zooknock")
+            useOnNpc("mm_normal_monkey_bones", "mm_zooknock")
+            expectNotCarrying("mm_monkey_talisman")
+            expectNotCarrying("mm_normal_monkey_bones")
+            expectCarrying(KARAMJAN)
+        }
+
     private fun GameTestState.atoll(state: Int, steps: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(
             playthrough(
@@ -469,6 +483,8 @@ class RfdAwowogeiTest {
         useOnLoc(snake, ROCK, near = ROCK_AT, radius = 2, expectDialogue = true)
 
     private companion object {
+        /** A tile beside him (MonkeyMadnessIPlaythroughTest's). */
+        val ZOOKNOCK = CoordGrid(0, 43, 142, 53, 57)
         const val GUARD = "mm_elder_guard_1"
         const val MIZARU = "hundred_ilm_mizaru"
         const val AMULET = "mm_amulet_of_monkey_speak"

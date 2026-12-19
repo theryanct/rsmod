@@ -75,6 +75,21 @@ class HotRocksTest {
         }
 
     @Test
+    fun GameTestState.`a player stopped on the coals crosses as soon as they hold the greegree`() =
+        cave {
+            give(ZOMBIE)
+            stepTo(EAST)
+            stepTo(EAST_EDGE)
+            idle(4)
+            expectNear(EAST_EDGE, radius = 0)
+            heldOp(ZOMBIE, "Hold")
+            idle(4)
+            expectNear(WEST_EDGE, radius = 0, walkable = true)
+            idle(4)
+            expectNear(WEST_EDGE, radius = 0)
+        }
+
+    @Test
     fun GameTestState.`a human by the rock gets back east, burnt`() =
         cave {
             stepTo(WEST)
@@ -107,6 +122,8 @@ class HotRocksTest {
         assertNull(HotRocks.crossing(EAST_EDGE, EAST_EDGE, zombie = true))
         assertNull(HotRocks.crossing(EAST, EAST_EDGE, zombie = false))
         assertNull(HotRocks.crossing(null, EAST_EDGE, zombie = true))
+        assertEquals(WEST_EDGE, HotRocks.crossing(EAST_EDGE, EAST_EDGE, zombie = true, turned = true))
+        assertNull(HotRocks.crossing(WEST_EDGE, WEST_EDGE, zombie = true, turned = true))
         assertEquals(EAST_EDGE, HotRocks.crossing(null, MIDDLE, zombie = false))
     }
 
@@ -177,7 +194,8 @@ class HotRocksTest {
 
         val TEMPLE_CRACK = CoordGrid(2805, 9199, 0)
         val CAVE_CRACK = CoordGrid(3069, 5485, 0)
-        val EAST = CoordGrid(3066, 5485, 0)
+        /** The first tile east of the coals: bare floor (cache map). */
+        val EAST = CoordGrid(HotRocks.EAST_EDGE + 1, 5485, 0)
         val EAST_EDGE = CoordGrid(HotRocks.EAST_EDGE, 5485, 0)
         val MIDDLE = CoordGrid(HotRocks.WEST_EDGE + 1, 5485, 0)
         val WEST_EDGE = CoordGrid(HotRocks.WEST_EDGE, 5485, 0)
