@@ -1004,6 +1004,7 @@ constructor(
                 CoordGrid(3629, 3239, 2) to CoordGrid(3631, 3239, 2),
                 CoordGrid(3630, 3240, 1) to CoordGrid(3628, 3240, 1),
                 CoordGrid(3631, 3240, 1) to CoordGrid(3628, 3240, 1),
+                CoordGrid(3631, 3241, 1) to CoordGrid(3628, 3240, 1),
                 CoordGrid(3626, 3291, 0) to CoordGrid(3626, 3293, 0),
             )
         private val TOWER_X = 2642..2656
