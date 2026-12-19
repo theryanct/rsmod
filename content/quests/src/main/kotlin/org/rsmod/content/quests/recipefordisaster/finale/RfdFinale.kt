@@ -23,21 +23,19 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
-import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.grantQuest
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.showQuestComplete
-import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdVarBits
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
@@ -106,10 +104,10 @@ constructor(
 
     private suspend fun ProtectedAccess.enterPortal() {
         if (player.questState(RFD_FINALE) != PORTAL_OPEN) return
-        if (!player.meetsRequirements()) {
+        if (!meets(RfdRequirements.FINALE)) {
             // Authored (not Wiki): where the requirements are checked, and this message.
             mes(
-                "You need $QUEST_POINTS quest points, and to have completed Desert Treasure I and Horror from the Deep, " +
+                "You need ${RfdRequirements.FINALE.questPoints} quest points, and to have completed Desert Treasure I and Horror from the Deep, " +
                     "to face the Culinaromancer."
             )
             return
@@ -118,9 +116,6 @@ constructor(
         telejump(ARRIVAL)
         player.begin()
     }
-
-    private fun Player.meetsRequirements(): Boolean =
-        questPoints >= QUEST_POINTS && isQuestComplete(DESERT_TREASURE) && isQuestComplete(HORROR_FROM_THE_DEEP)
 
     private fun ProtectedAccess.leave() {
         player.end()
@@ -212,8 +207,6 @@ constructor(
         /** [RfdVarBits.main]: the council is free and the Culinaromancer has fled through his portal. */
         const val PORTAL_OPEN = 4
         const val COMPLETE = 5
-
-        private const val QUEST_POINTS = 175
 
         /** Quest Helper's zone for the arena, the same as its floor in the cache map. */
         fun inArena(at: CoordGrid): Boolean = at.level == 2 && at.x in 1889..1910 && at.z in 5345..5366

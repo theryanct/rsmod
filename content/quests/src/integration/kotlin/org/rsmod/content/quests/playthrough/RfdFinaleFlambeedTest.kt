@@ -10,6 +10,8 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.banked
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.carries
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
@@ -41,23 +43,42 @@ class RfdFinaleFlambeedTest {
 
     @Test
     fun GameTestState.`with ice gloves the weapon stays in the hand until flambeed falls`() =
-        finale(Flambeed::class) {
-            combat = true
-            readyForFinale(beaten = 1)
-            give("ice_gloves")
-            wear("ice_gloves")
-            enterArena()
-            fightToDeath(
-                "hundred_minion2",
-                at = RfdFinale.BOSS_POST,
-                maxTicks = 1500,
-                spawned = true,
-                then = emptyList(),
-            )
-            server("the whip is still wielded") { assertTrue(it.wields("abyssal_whip")) }
-            expectVarbit("hundred_minionskilled_tally", 2)
-            idle(3)
-            expectNpc("hundred_minion3", near = RfdFinale.BOSS_POST, radius = 10)
+        FinaleHits.recorded { hits ->
+            finale(Flambeed::class) {
+                combat = true
+                readyForFinale(beaten = 1)
+                give("ice_gloves")
+                wear("ice_gloves")
+                enterArena()
+                beat("hundred_minion2", maxTicks = 3000)
+                server("the whip is still wielded") { assertTrue(it.wields("abyssal_whip")) }
+                server("wiki: 25 at most in melee") { assertEquals(setOf(25), hits.meleeMax) }
+                expectVarbit("hundred_minionskilled_tally", 2)
+                idle(3)
+                server("five cakes, no bones") {
+                    assertEquals(5, FinaleSight.onFloor("cake"), "cakes")
+                    assertEquals(0, FinaleSight.onFloor("bones"), "bones")
+                }
+                expectNpc("hundred_minion3", near = RfdFinale.BOSS_POST, radius = 10)
+            }
+        }
+
+    /** Wiki: "a fairly strong melee attack and close-range Magic". */
+    @Test
+    fun GameTestState.`next to the player he uses melee, and magic now and then`() =
+        FinaleHits.recorded { hits ->
+            finale(Flambeed::class) {
+                combat = true
+                readyForFinale(beaten = 1)
+                enterArena()
+                endure(300)
+                server("both attacks, melee more often") {
+                    val swings = hits.of(HitType.Melee)
+                    val spells = hits.of(HitType.Magic)
+                    assertTrue(spells.size > 2 && swings.size > spells.size, "${swings.size} swings, ${spells.size} spells")
+                    assertTrue(hits.all.all { it.damage <= 25 }, "${hits.all}")
+                }
+            }
         }
 
     @Test

@@ -1,0 +1,86 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.area.AreaBlocks
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.startFight
+import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
+import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
+import org.rsmod.game.hit.HitType
+
+/**
+ * Agrith-Na-Na, the first boss.
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class RfdFinaleAgrithTest {
+    @Test
+    fun GameTestState.`he can be beaten, and flambeed comes for the player next`() =
+        FinaleHits.recorded { hits ->
+            finale(AgrithNaNa::class) {
+                combat = true
+                readyForFinale()
+                enterArena(firstTime = true)
+                server("no prayers in here") { check(AreaBlocks.prayerBlocked(it)) { "prayers work in the arena" } }
+                expectNpc("hundred_minion1", near = RfdFinale.BOSS_POST, radius = 10)
+                beat("hundred_minion1", maxTicks = 3000, heard = "NOOOooo...")
+                server("wiki: 16 at most in melee") { assertEquals(setOf(16), hits.meleeMax) }
+                expectVarbit("hundred_minionskilled_tally", 1)
+                idle(3)
+                server("one banana, no bones") {
+                    assertEquals(1, FinaleSight.onFloor("banana"), "bananas")
+                    assertEquals(0, FinaleSight.onFloor("bones"), "bones")
+                }
+                expectNpc("hundred_minion2", near = RfdFinale.BOSS_POST, radius = 10)
+                expectNpc("hundred_minion1", near = RfdFinale.BOSS_POST, radius = 12, present = false)
+                // He comes for the player by himself, however soon after the last fight.
+                startFight()
+                idle(10)
+                server("flambeed attacks") {
+                    assertTrue(FinaleSight.attacks("hundred_minion2"), FinaleSight.look(it, "hundred_minion2"))
+                }
+            }
+        }
+
+    @Test
+    fun GameTestState.`from afar he casts, or teleports the player beside him`() =
+        FinaleHits.recorded { hits ->
+            finale(AgrithNaNa::class) {
+                combat = true
+                readyForFinale()
+                enterArena(firstTime = true)
+                val beside = RfdFinale.BOSS_POST.translate(-1, 0)
+                var pulled = 0
+                val seen = ArrayList<String>()
+                repeat(80) {
+                    server("walk away again after a teleport, and restore") {
+                        it.restored()
+                        seen += FinaleSight.look(it, "hundred_minion1")
+                        if (it.coords != RfdFinale.ARRIVAL) {
+                            pulled++
+                            assertEquals(beside, it.coords, "where the teleport ends")
+                            assertEquals(RfdFinale.BOSS_POST, FinaleSight.at("hundred_minion1"), "where he stands")
+                        }
+                    }
+                    standAt(RfdFinale.ARRIVAL, teleport = true)
+                }
+                server("both happened, and nothing else") {
+                    val spells = hits.of(HitType.Magic)
+                    val log = seen.joinToString("\n")
+                    assertTrue(pulled in 2..spells.size, "$pulled teleports, ${spells.size} spells:\n$log")
+                    assertTrue(spells.max() in 1..16, "the hardest spell hit ${spells.max()}")
+                    assertTrue(hits.of(HitType.Melee).isEmpty(), "melee from afar: ${hits.all}")
+                }
+            }
+        }
+}

@@ -10,21 +10,26 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.type.obj.ObjType
 
 /**
- * The death of a finale boss with the Wiki's one drop, or none. The generated drop tables have no row for
+ * The death of a finale boss with the Wiki's drop, or none. The generated drop tables have no row for
  * them, and an npc without a row drops bones. The drop is never noted and sends no loot notification.
  */
 class FinaleDeaths
 @Inject
 constructor(private val death: NpcDeath, private val objRepo: ObjRepository, private val players: PlayerList) {
-    suspend fun die(access: StandardNpcAccess, drop: ObjType? = null) {
+    suspend fun die(access: StandardNpcAccess, drop: ObjType? = null, count: Int = 1) {
         val hero = access.findHero(players)
         val at = access.coords
         death.deathNoDrops(access)
-        if (drop != null && hero != null) objRepo.add(drop, at, constants.lootdrop_duration, hero, 1)
+        if (drop == null || hero == null) return
+        repeat(count) { objRepo.add(drop, at, constants.lootdrop_duration, hero, 1) }
     }
 }
 
 internal object FinaleDrops : ObjReferences() {
+    /** Wiki "Agrith-Na-Na": always. */
+    val banana = find("banana")
+    /** Wiki "Flambeed" and "Culinaromancer": always. */
+    val cake = find("cake")
     /** Wiki "Karamel": always. */
     val choc_ice = find("elid_choc_ice")
     /** Wiki "Dessourt": always. */

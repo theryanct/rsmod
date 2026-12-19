@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import kotlin.reflect.KClass
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
@@ -108,7 +109,13 @@ internal object RfdFinaleSteps {
 }
 
 /** What a boss is doing, by npc name; and an arena with nobody in it at the start of every test. */
-internal class FinaleSight @Inject constructor(private val npcs: NpcList, private val collision: CollisionFlagMap) : PluginScript() {
+internal class FinaleSight
+@Inject
+constructor(
+    private val npcs: NpcList,
+    private val collision: CollisionFlagMap,
+    private val objs: ObjRepository,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@FinaleSight
         emptyArena()
@@ -134,6 +141,15 @@ internal class FinaleSight @Inject constructor(private val npcs: NpcList, privat
         private fun find(name: String) = current.npcs.firstOrNull { it.type.internalName == name }
 
         fun at(name: String): CoordGrid? = find(name)?.coords
+
+        /** How many of [obj] lie on the arena's floor. */
+        fun onFloor(obj: String): Int {
+            val id = PlaythroughNames.obj(obj)
+            val level = RfdFinale.BOSS_POST.level
+            return (1889..1910).sumOf { x ->
+                (5345..5366).sumOf { z -> current.objs.findAll(CoordGrid(x, z, level)).filter { it.type == id }.sumOf { it.count } }
+            }
+        }
 
         fun attacks(name: String): Boolean = find(name)?.mode in setOf(NpcMode.OpPlayer2, NpcMode.ApPlayer2)
 

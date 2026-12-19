@@ -2,15 +2,20 @@ package org.rsmod.content.quests.recipefordisaster.finale
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.combat.NpcAttackChoice
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.player.worn.WornUnequipResult
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
@@ -24,12 +29,37 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Flambeed, the finale's second boss (OSRS Wiki; Quest Helper): melee only, and without ice gloves his
- * heat takes the weapon out of your hand. Authored: the message, and that every attack of his does it,
- * hit or miss.
+ * Flambeed, the finale's second boss.
+ *
+ * OSRS Wiki "Flambeed": "a fairly strong melee attack and close-range Magic", up to 25, every 4 ticks; he can't
+ * attack a player who keeps away. Without ice gloves he takes the weapon out of a player's hand when next to
+ * them (Quest Helper: onto the floor with a full inventory).
+ *
+ * Authored (not Wiki): the message, that every attack of his does it, hit or miss, 1 attack in 3 being the
+ * spell, that the spell reaches 25 too (the page has one max hit for both), and its look (a fire blast).
  */
-class Flambeed @Inject constructor(private val weapons: KnockedWeapons) : PluginScript() {
+class Flambeed
+@Inject
+constructor(
+    private val weapons: KnockedWeapons,
+    private val random: GameRandom,
+    private val deaths: FinaleDeaths,
+) : PluginScript() {
+    private val spell by lazy {
+        NpcAttackChoice.Magic(
+            maxHit = FlambeedRules.MAX_SPELL,
+            speed = FlambeedRules.SPEED,
+            impact = FinaleSpots.fireblast_impact,
+            travel = FinaleSpots.fireblast_travel,
+        )
+    }
+
     override fun ScriptContext.startup() {
+        NpcAttackChoosers.register("hundred_minion2") { npc, target ->
+            val close = NpcAttackChoosers.meleeReach(npc, target)
+            if (FlambeedRules.casts(close) { random.of(it) }) spell else NpcAttackChoice.Melee
+        }
+        onNpcQueue(RfdFinaleNpcs.flambeed, queues.death) { deaths.die(this, FlambeedRules.drop, FlambeedRules.DROP_COUNT) }
         onEvent<NpcAttackHitEvent> {
             if (npc.type.id == RfdFinaleNpcs.flambeed.id && !target.wearsIceGloves()) weapons.knockOut(target)
         }

@@ -60,15 +60,19 @@ internal class FinaleHits : CombatListener {
             repeat(ticks) { server("restore") { it.restored() } }
         }
 
-        /** Beats [npc] with the whip against a boss that fights back to the end. */
-        fun PlaythroughBuilder.beat(npc: String, maxTicks: Int) {
+        /**
+         * Beats [npc] with the whip against a boss that fights back to the end. [heard]: a line of the chat
+         * its death opens. [hurts]: how often it must at least have hurt the player.
+         */
+        fun PlaythroughBuilder.beat(npc: String, maxTicks: Int, heard: String? = null, hurts: Int = 3) {
             var hurt = 0
             fightUntil(npc, "it dies", at = RfdFinale.BOSS_POST, maxTicks = maxTicks, spawned = true, then = emptyList()) { player, boss ->
                 if (player.hitpoints < 99) hurt++
                 player.restored()
                 boss.hitpoints <= 0 || !boss.isSlotAssigned
             }
-            server("it fought back") { assertTrue(hurt > 2, "$npc hurt the player $hurt times") }
+            if (heard != null) expectHeard(heard)
+            server("it fought back") { assertTrue(hurt >= hurts, "$npc hurt the player $hurt times") }
         }
     }
 }

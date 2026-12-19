@@ -2,12 +2,40 @@ package org.rsmod.content.quests.recipefordisaster.finale
 
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.map.CoordGrid
 
 /*
  * The numbers and plain rules of the finale's fights, with no game world. Each boss has its own unit
  * test (KaramelRulesTest, ..) that checks them against the Wiki. Each boss's script names the page of
  * every value, and which ones are authored.
  */
+
+internal object AgrithRules {
+    const val SPEED = 4
+    const val MAX_SPELL = 16
+    const val PULL_ONE_IN = 3
+    val drop: ObjType = FinaleDrops.banana
+
+    /** From afar: he teleports the player to him instead of casting; [roll] gives a number from 0 until its argument. */
+    inline fun pulls(roll: (Int) -> Int): Boolean = roll(PULL_ONE_IN) == 0
+
+    /** The tiles in melee reach of a [size] wide boss at [boss] (its south-west tile), nearest to [from] first. */
+    fun beside(boss: CoordGrid, size: Int, from: CoordGrid): List<CoordGrid> =
+        (0 until size)
+            .flatMap { listOf(boss.translate(-1, it), boss.translate(size, it), boss.translate(it, -1), boss.translate(it, size)) }
+            .sortedBy { it.chebyshevDistance(from) }
+}
+
+internal object FlambeedRules {
+    const val SPEED = 4
+    const val MAX_SPELL = 25
+    const val SPELL_ONE_IN = 3
+    const val DROP_COUNT = 5
+    val drop: ObjType = FinaleDrops.cake
+
+    /** His spell rather than his melee attack, up close only; [roll] gives a number from 0 until its argument. */
+    inline fun casts(close: Boolean, roll: (Int) -> Int): Boolean = close && roll(SPELL_ONE_IN) == 0
+}
 
 internal object KaramelRules {
     const val SPEED = 3
@@ -45,6 +73,16 @@ internal object MotherRules {
     /** 18 seconds. */
     const val COLOUR_TICKS = 30
     val drop: ObjType? = null
+}
+
+internal object CulinaromancerRules {
+    const val SPEED = 4
+    const val MAX_SPELL = 25
+    const val LAND_ONE_IN = 3
+    val drop: ObjType = FinaleDrops.cake
+
+    /** His spell hits, whatever the player wears; [roll] gives a number from 0 until its argument. */
+    inline fun lands(roll: (Int) -> Int): Boolean = roll(LAND_ONE_IN) == 0
 }
 
 internal enum class SpellElement {
