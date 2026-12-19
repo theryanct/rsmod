@@ -157,22 +157,21 @@ class RfdRealFightsTest {
     }
 
     @Test
-    fun GameTestState.`a sword does nothing to the jubbly`() {
+    fun GameTestState.`a sword does nothing to the jubbly`() = play { w ->
+        val bird = lureJubbly(w, "rune_scimitar", null)
+        val full = bird.hitpoints
+        // Inside the world: its own combat log takes the listener's place when it starts.
         FinaleHits.recorded { hits ->
-            play { w ->
-                val bird = lureJubbly(w, "rune_scimitar", null)
-                val full = bird.hitpoints
-                repeat(SWORD_TICKS) {
-                    if (w.player.interaction == null) w.clickNpc(bird, "Attack")
-                    w.tick()
-                }
-                val blows = hits.atNpcs.filter { it.type == HitType.Melee }.map { it.damage }
-                w.say("sword blows at the jubbly: $blows, ${bird.hitpoints} of $full health")
-                check("melee" in hits.landedAtNpcs) { "no blow landed, so none was cut to 0: $blows\n${w.story()}" }
-                check(blows.isNotEmpty() && blows.all { it == 0 }) { "blows at the jubbly: $blows\n${w.story()}" }
-                check(bird.isSlotAssigned && bird.hitpoints == full) { "the jubbly has ${bird.hitpoints} of $full health after the sword" }
+            repeat(SWORD_TICKS) {
+                if (w.player.interaction == null) w.clickNpc(bird, "Attack")
+                w.tick()
             }
+            val blows = hits.atNpcs.filter { it.type == HitType.Melee }.map { it.damage }
+            w.say("sword blows at the jubbly: $blows, ${bird.hitpoints} of $full health")
+            check("melee" in hits.landedAtNpcs) { "no blow landed, so none was cut to 0: $blows\n${w.story()}" }
+            check(blows.isNotEmpty() && blows.all { it == 0 }) { "blows at the jubbly: $blows\n${w.story()}" }
         }
+        check(bird.isSlotAssigned && bird.hitpoints == full) { "the jubbly has ${bird.hitpoints} of $full health after the sword" }
     }
 
     private fun lureJubbly(w: World, weapon: String, arrows: String?): Npc {

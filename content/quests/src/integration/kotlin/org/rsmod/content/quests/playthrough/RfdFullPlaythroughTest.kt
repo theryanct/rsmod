@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.ui.PlayerInterfaceUpdates
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.minigames.teamrewards.TeamRewardsScript
 import org.rsmod.content.other.pets.Pets
@@ -153,7 +154,13 @@ class RfdFullPlaythroughTest {
         fun PlaythroughBuilder.council(quest: QuestDef, steps: PlaythroughBuilder.() -> Unit) =
             part(quest) {
                 steps()
-                server("empty the pack, worn items and bank") { player -> with(RfdFinaleSteps.scope) { player.clearAllInvs() } }
+                server("empty the pack, worn items and bank") { player ->
+                    with(RfdFinaleSteps.scope) {
+                        player.clearAllInvs()
+                        // As taking the weapon off does; else the tab names it until the next login.
+                        PlayerInterfaceUpdates.updateCombatTab(player, objTypes)
+                    }
+                }
             }
     }
 }
