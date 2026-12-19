@@ -203,7 +203,15 @@ constructor(
         val state = player.questState(SHADES_OF_MORTTON)
         if (state !in KILLS until KILLS_DONE) return
         val kills = (state - KILLS) / KILL_STEP + 1
-        player.setQuestState(SHADES_OF_MORTTON, state + KILL_STEP)
+        val next =
+            when (state) {
+                KILLS -> ONE_KILLED
+                ONE_KILLED -> TWO_KILLED
+                TWO_KILLED -> THREE_KILLED
+                THREE_KILLED -> FOUR_KILLED
+                else -> KILLS_DONE
+            }
+        player.setQuestState(SHADES_OF_MORTTON, next)
         player.mes(KILL_MES[kills - 1]) // Wiki {{mes}}
     }
 
@@ -626,7 +634,11 @@ constructor(
         const val KILLS = 15
         const val KILLS_NEEDED = 5
         const val KILL_STEP = 5
-        const val KILLS_DONE = KILLS + KILL_STEP * KILLS_NEEDED
+        const val ONE_KILLED = 20
+        const val TWO_KILLED = 25
+        const val THREE_KILLED = 30
+        const val FOUR_KILLED = 35
+        const val KILLS_DONE = 40
         const val GAVE_RAZMIRE = 45
         const val SHOWED_ULSQUIRE = 47
         const val TEMPLE = 50

@@ -1,10 +1,12 @@
 package org.rsmod.server.app
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.server.services.Service
 import org.rsmod.server.services.ServiceManager
 
 class GameBootstrap @Inject constructor(services: Set<Service>) {
+    private val logger = InlineLogger()
     private val serviceManager = ServiceManager.create(services)
 
     suspend fun startup() {
@@ -23,6 +25,10 @@ class GameBootstrap @Inject constructor(services: Set<Service>) {
         }
     }
 
+    /**
+     * Runs in the JVM's shutdown hook. Java exits as soon as this returns, so it waits until every
+     * player is saved and the database is closed, also when the main thread does that work.
+     */
     private fun shutdown() {
         serviceManager.shutdown()
         serviceManager.awaitShutdownOrThrow()
@@ -30,6 +36,12 @@ class GameBootstrap @Inject constructor(services: Set<Service>) {
 
     private fun ServiceManager.awaitShutdownOrThrow() {
         val result = awaitShutdown()
+        if (result is ServiceManager.ShutdownResult.TimedOut) {
+            logger.error {
+                "SHUTDOWN NOT FINISHED after ${result.limitSecs}s: players may not be saved! " +
+                    "(phase=${result.phase}, still stopping=${result.stopping})"
+            }
+        }
         if (result is ServiceManager.ShutdownResult.Report && result.errors.isNotEmpty()) {
             throw result.errors.first()
         }

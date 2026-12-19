@@ -37,6 +37,7 @@ import org.rsmod.content.quests.framework.blocks.Followers
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.launchWinScene
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -1360,12 +1361,11 @@ constructor(
     }
 
     /** Sigmund "escapes with a ring of life" (Wiki): his death is the escape. */
-    @OptIn(org.rsmod.annotations.InternalApi::class)
     private fun sigmundBeaten(player: Player) {
         if (player.questState(DTTD) != SIGMUND) return
         despawnFight(player)
         player.setQuestState(DTTD, SMASH)
-        launcher.launchLenient(player) {
+        launcher.launchWinScene(player) {
             runQuestSection(null, dialogue, "Defeating Sigmund", speakers = showdownSpeakers)
         }
     }

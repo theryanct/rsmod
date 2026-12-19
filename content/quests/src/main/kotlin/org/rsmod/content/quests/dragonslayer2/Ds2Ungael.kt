@@ -275,7 +275,7 @@ constructor(
         /** Authored, unsourced: inside the lab by its entrance (Wiki: the lever is at 2260,10464). */
         val LAB_IN: CoordGrid = CoordGrid(2257, 10465, 0)
         /** Authored, unsourced: outside the cave entrance (Quest Helper: ungael_lab_entrance 2249,4078). */
-        val LAB_OUT: CoordGrid = CoordGrid(2249, 4076, 0)
+        val LAB_OUT: CoordGrid = CoordGrid(2247, 4077, 0)
 
         /** Wiki "Spider (Ungael)" pins, plane 0. */
         val SPIDER_SPOTS: List<CoordGrid> =

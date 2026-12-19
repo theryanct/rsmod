@@ -1,11 +1,14 @@
 package org.rsmod.server.services
 
+import com.github.michaelbull.logging.InlineLogger
 import java.util.Queue
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
@@ -22,6 +25,8 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeout
 import org.rsmod.server.services.concurrent.ScheduledListenerService
 import org.rsmod.server.services.concurrent.ScheduledService
+import org.rsmod.server.services.util.Deadline
+import org.rsmod.server.services.util.awaitOrInterrupt
 import org.rsmod.server.services.util.safeShutdown
 
 /**
@@ -53,6 +58,8 @@ private constructor(
     private val scheduled: List<ScheduledService>,
     private val scheduledListeners: List<ScheduledListenerService>,
 ) {
+    private val logger = InlineLogger()
+
     private val activeExecutors = mutableListOf<ExecutorService>()
     private val activeScopes = mutableMapOf<ScheduledService, CoroutineScope>()
     private val scheduledErrors = ConcurrentLinkedQueue<Throwable>()
@@ -60,6 +67,10 @@ private constructor(
     private val shutdownLatch = CountDownLatch(1)
     private val shutdownRequest = AtomicBoolean(false)
     private val shutdownInProgress = AtomicBoolean(false)
+    private val shutdownComplete = CountDownLatch(1)
+    private val stoppingServices = ConcurrentLinkedQueue<Service>()
+
+    @Volatile private var shutdownPhase = "not started"
 
     /**
      * Starts all registered [Service] and [ScheduledService] instances.
@@ -160,13 +171,17 @@ private constructor(
      * - Cancel all active [ScheduledService] coroutine jobs.
      * - Shut down all [ScheduledService] executors.
      * - Send the shutdown signal to [ScheduledListenerService] and [ListenerService].
-     * - Call [Service.shutdown] on all registered services concurrently.
+     * - Call [Service.shutdown] on all registered services, one [Service.shutdownStage] after the
+     *   other.
      *
      * If any service throws an exception during its shutdown calls, the error will be captured and
      * returned as part of the resulting [ShutdownResult.Report].
      *
-     * _This method may only be executed once. Subsequent calls will return
-     * [ShutdownResult.AlreadyShutDown]._
+     * The work is done once, on its own thread, whoever asks first. **No caller returns before it is
+     * done**: on a stop request the JVM's shutdown hook and the main thread both call this method, and
+     * Java exits as soon as the hook returns, saved or not. The first caller gets the outcome, later
+     * ones [ShutdownResult.AlreadyShutDown]. If the work takes longer than [limitSecs], every caller
+     * gets [ShutdownResult.TimedOut] instead, so that a stuck service cannot block an exit for ever.
      *
      * @param signalTimeoutSecs the maximum time to wait for active listener services to acknowledge
      *   a shutdown signal. This phase allows services to perform immediate preparations (e.g., a
@@ -175,29 +190,47 @@ private constructor(
      * @param cleanupTimeoutSecs the maximum time to wait for active [ScheduledService] coroutine
      *   jobs to be canceled and their executors to be shut down.
      * @param shutdownTimeoutSecs the maximum time to wait for all registered services to complete
-     *   their [Service.shutdown] logic.
+     *   their [Service.shutdown] logic. Later stages get at least [MIN_STAGE_MILLIS] each.
+     * @param limitSecs the maximum time one caller waits. It must be longer than the three phases
+     *   together, and shorter than the time whoever stops the process allows before killing it.
      * @return [ShutdownResult] representing the outcome of the shutdown process.
      */
     public fun awaitShutdown(
         signalTimeoutSecs: Int = 30,
         cleanupTimeoutSecs: Int = 30,
         shutdownTimeoutSecs: Int = 30,
+        limitSecs: Int = 105,
     ): ShutdownResult {
         shutdownLatch.await()
 
-        val canShutdown = shutdownInProgress.compareAndSet(false, true)
-        if (!canShutdown) {
-            return ShutdownResult.AlreadyShutDown
+        val firstCaller = shutdownInProgress.compareAndSet(false, true)
+        if (firstCaller) {
+            val work = {
+                try {
+                    logNewErrors("before the shutdown", 0)
+                    shutdownPhase("signal") { signalShutdown(signalTimeoutSecs * 1000L) }
+                    shutdownPhase("cleanup") { cleanupThreads(cleanupTimeoutSecs * 1000L) }
+                    shutdownPhase("services") { shutdownServices(shutdownTimeoutSecs * 1000L) }
+                } finally {
+                    shutdownComplete.countDown()
+                }
+            }
+            try {
+                thread(name = SHUTDOWN_THREAD_NAME, isDaemon = true, block = work)
+            } catch (t: Throwable) {
+                // No new thread (out of memory): without the time limit is better than not at all.
+                logger.error(t) { "Could not start the shutdown thread." }
+                work()
+            }
         }
 
-        val signalTimeout = signalTimeoutSecs * 1000L
-        signalShutdown(signalTimeout)
-
-        val cleanupTimeout = cleanupTimeoutSecs * 1000L
-        cleanupThreads(cleanupTimeout)
-
-        val shutdownTimeout = shutdownTimeoutSecs * 1000L
-        shutdownServices(shutdownTimeout)
+        if (!shutdownComplete.await(limitSecs.toLong(), TimeUnit.SECONDS)) {
+            val stopping = stoppingServices.map { it.javaClass.simpleName }
+            return ShutdownResult.TimedOut(limitSecs, shutdownPhase, stopping)
+        }
+        if (!firstCaller) {
+            return ShutdownResult.AlreadyShutDown
+        }
 
         val errors = scheduledErrors
         return if (errors.isNotEmpty()) {
@@ -224,6 +257,27 @@ private constructor(
         val requestShutdown = shutdownRequest.compareAndSet(false, true)
         if (requestShutdown) {
             shutdownLatch.countDown()
+        }
+    }
+
+    /** Runs one phase. Its errors are logged here: Java may exit before a caller can report them. */
+    private fun shutdownPhase(name: String, block: () -> Unit) {
+        shutdownPhase = name
+        val errorsBefore = scheduledErrors.size
+        try {
+            block()
+        } catch (t: Throwable) {
+            scheduledErrors += t
+        }
+        logNewErrors(name, errorsBefore)
+    }
+
+    private fun logNewErrors(phase: String, errorsBefore: Int) {
+        for (error in scheduledErrors.drop(errorsBefore)) {
+            val stopping = stoppingServices.map { it.javaClass.simpleName }
+            logger.error(error) {
+                "SHUTDOWN ERROR, players may not be saved! (phase=$phase, still stopping=$stopping)"
+            }
         }
     }
 
@@ -307,20 +361,45 @@ private constructor(
         val activeScopes = activeScopes.values
         val activeJobs = activeScopes.mapNotNull { it.coroutineContext[Job] }.filter(Job::isActive)
         activeJobs.forEach(::safeCancel)
-        activeExecutors.forEach(::safeShutdown)
+        // One deadline for all executors and jobs together, so that this phase ends in time.
+        val deadline = Deadline(timeoutMillis)
+        activeExecutors.forEach(ExecutorService::shutdown)
+        for (executor in activeExecutors) {
+            executor.awaitOrInterrupt(
+                deadline.remainingMillis().coerceIn(0, EXECUTOR_TIMEOUT_MILLIS)
+            )
+        }
         try {
-            withTimeout(timeoutMillis) { activeJobs.joinAll() }
+            withTimeout(deadline.remainingMillis().coerceAtLeast(1)) { activeJobs.joinAll() }
         } catch (t: TimeoutCancellationException) {
             scheduledErrors += t
         }
     }
 
-    private fun shutdownServices(timeoutMillis: Long) = runBlocking {
+    private fun shutdownServices(timeoutMillis: Long) {
+        val deadline = Deadline(timeoutMillis)
+        val stages = services.groupBy(Service::shutdownStage).toSortedMap()
+        for (stage in stages.values) {
+            shutdownStage(stage, deadline.remainingMillis().coerceAtLeast(MIN_STAGE_MILLIS))
+        }
+    }
+
+    private fun shutdownStage(stage: List<Service>, timeoutMillis: Long) = runBlocking {
+        stoppingServices += stage
         try {
             withTimeout(timeoutMillis) {
                 supervisorScope {
                     try {
-                        val shutdownJobs = services.map { service -> async { service.shutdown() } }
+                        val shutdownJobs = stage.map { service ->
+                            async {
+                                try {
+                                    service.shutdown()
+                                } finally {
+                                    // Stays listed when it was cut off by the timeout.
+                                    if (isActive) stoppingServices.remove(service)
+                                }
+                            }
+                        }
                         shutdownJobs.awaitAll()
                     } catch (t: Throwable) {
                         scheduledErrors += t
@@ -362,11 +441,29 @@ private constructor(
         public data object AlreadyShutDown : ShutdownResult()
 
         public data class Report(val errors: Collection<Throwable>) : ShutdownResult()
+
+        /**
+         * The shutdown was still going on after [limitSecs]: in [phase], with [stopping] the services
+         * that had not stopped. Players may not have been saved.
+         */
+        public data class TimedOut(
+            val limitSecs: Int,
+            val phase: String,
+            val stopping: List<String>,
+        ) : ShutdownResult()
     }
 
     private class CleanupException : CancellationException("Coroutine cancelled by ServiceManager")
 
     public companion object {
+        private const val SHUTDOWN_THREAD_NAME = "ServiceShutdown"
+
+        /** The longest wait for one executor's thread before it is interrupted. */
+        private const val EXECUTOR_TIMEOUT_MILLIS = 15_000L
+
+        /** What a [Service.shutdownStage] gets even when the stages before it used up the time. */
+        private const val MIN_STAGE_MILLIS = 3_000L
+
         /**
          * Creates a new [ServiceManager] with the provided set of [Service] instances.
          *
