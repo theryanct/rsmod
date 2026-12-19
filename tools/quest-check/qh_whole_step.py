@@ -22,14 +22,14 @@ numbers of which only some are right; writes whose guard or target can't be read
 the state in a local); numbers where target, items, action and place are equal on both sides of the step; item
 lists Quest Helper leaves out. Also writes and guards that name a constant with its object (`Demo.GEARED`),
 talks registered with `default(..)` or a quest's own `bind..` wrapper, and the whole quest when one of its numbers
-is not in Quest Helper's ("own numbers"). A quest of several parts needs its `dir@var` rows: with the merged table
+is not in Quest Helper's or it translates them with a `real(..)` ("own numbers"). A quest of several parts needs its `dir@var` rows: with the merged table
 Pirate Pete's old dive at 30 passes. A clean result is not proof.
 
 Can be wrong on right code (so never a merge gate as it is): a guard inside a range guard that it can't read, or
 whose item belongs to one number only, and another quest's state (`questState(OTHER) == 30`), read as this one's.
 
-The last line counts: `writes` it recognises in the code, `compared` with a step, and `telling`, where a
-neighbouring number would have looked different: 53 of 1112 on main 2026-12-19, so quiet mostly means "can't tell".
+The last line counts: `writes` it recognises in the code, `compared` with a step, and `telling`, where at least one
+of the two neighbouring numbers would have looked different (a slip the other way can stay quiet): 53 of 1112 on main 2026-12-19, so quiet mostly means "can't tell".
 
 Usage (from the repo root): python -I tools/quest-check/qh_whole_step.py [--quest DIR ...] [--out TSV]
                             [--steps TSV] [--strict]
@@ -407,6 +407,7 @@ def check(d, q, merged, groups, emit, stats, seen):
             last = known[-1] if 0 < len(known) <= SHORT else None
             for v in dict.fromkeys((vals or [])[:1] + ([last] if last is not None else [])):
                 if var and v not in byv and v < max(byv) and len(vals) == 1:
+                    seen['telling'].add((d, *place))
                     emit('GROUP', var, v, to, targets, f'{v} is not a number in this part\'s own helper')
                     continue
                 if v not in byv or v == to:
@@ -418,6 +419,7 @@ def check(d, q, merged, groups, emit, stats, seen):
                     for n in near if var and all(lf['targets'] for lf in byv[v]) else []:
                         there = same_target(targets, byv[n])
                         if there:
+                            seen['telling'].add((d, *place))
                             emit('TARGET', var, v, to, targets, f'Quest Helper has that at {n} '
                                  f'({"/".join(lf["var"] for lf in there)}), and at {v} '
                                  f'{"/".join(lf["var"] for lf in byv[v])}')
@@ -464,7 +466,10 @@ def main():
     split = {'dirs': qh, 'steps': dict(qs.SPLIT_STEPS)}
     refs = qs.load_refs(qs.QUESTS)
     stats, rows, quests = collections.Counter(), {}, 0
-    seen, skipped, merged_parts = collections.defaultdict(set), [], []
+    seen, skipped, no_helper, merged_parts = collections.defaultdict(set), [], [], []
+    unknown = [d for d in a.quest or [] if not os.path.isdir(os.path.join(qs.QUESTS, d))]
+    if unknown:
+        sys.exit(f'qh_whole_step: no such quest dir: {" ".join(unknown)}')
     for d in sorted(os.listdir(qs.QUESTS)):
         if not os.path.isdir(os.path.join(qs.QUESTS, d)) or d == 'framework' or (a.quest and d not in a.quest):
             continue
@@ -472,6 +477,7 @@ def main():
         ent = qh.get(qd) if qd else None
         if not ent or not ent[0]:
             stats['no-helper'] += 1
+            no_helper.append(d)
             continue
         q = qs.OurQuest(os.path.join(qs.QUESTS, d), refs)
         q.srcs = {f: plain(src) for f, src in q.srcs.items()}
@@ -491,18 +497,23 @@ def main():
         def emit(feature, var, v, to, targets, why, d=d):
             rows.setdefault((d, var or '', v, to, feature), f'{"/".join(targets)[:80]}: {why}')
         check(d, q, ent[0], groups, emit, stats, seen)
-    judged = (f'This check could judge {len(seen["telling"])} of {stats["writes"]} progress writes. About the others it '
-              'says nothing: no finding does not mean the numbers are right.')
+    judged = (f'Of the {stats["writes"]} progress writes this check can read, it could judge {len(seen["telling"])}, many of them '
+              'in one direction only. About the others, and the quests it skips, it says nothing: no finding does not '
+              'mean the numbers are right.')
+    skips = [('skipped, own numbers', skipped), ('skipped, no Quest Helper steps', no_helper),
+             ('several parts compared as one (no `dir@var` rows)', merged_parts)]
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'w', encoding='utf-8', newline='\n') as w:
         w.write('# qh_whole_step.py report, each line a question: quest\tpart var\tfrom\tto\tfeature\tdetail\n')
         w.write(f'# {judged}\n')
+        for label, names in skips:
+            w.write(f'# {label}: {" ".join(names) or "-"}\n')
         for k in sorted(rows):
             w.write('\t'.join(map(str, k)) + f'\t{rows[k]}\n')
     for k in sorted(rows):
         print(f'  {k[4]} {k[0]}{"@" + k[1] if k[1] else ""} {k[2]}->{k[3]}: {rows[k]}')
-    print('skipped, own numbers: ' + (' '.join(skipped) or '-'))
-    print('several parts compared as one (no `dir@var` rows): ' + (' '.join(merged_parts) or '-'))
+    for label, names in skips:
+        print(f'{label}: {" ".join(names) or "-"}')
     print(judged)
     print(f'QH-WHOLE-STEP quests={quests} writes={stats["writes"]} compared={len(seen["compared"])} '
           f'telling={len(seen["telling"])} findings={len(rows)} '

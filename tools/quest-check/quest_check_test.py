@@ -564,7 +564,7 @@ def case_whole_step_right():
     """The same quest on Quest Helper's numbers: both writes compared, nothing found."""
     code, out = whole_step(30, 40, 50)
     return (code == 0 and "writes=2 compared=2 telling=2 findings=0 " in out
-            and "could judge 2 of 2 progress writes" in out), out
+            and "Of the 2 progress writes this check can read, it could judge 2," in out), out
 
 
 # Murphy's talk with another body: 20/30 take the fishbowl, 40 wants the helmet, 45 is a fight with him, 50 is Nung's.
@@ -677,7 +677,8 @@ def case_whole_step_parts():
         files = {"a/Pa.kt": WS_PART_KT % {"p": "a", "npc": "murphy", "body": body},
                  "b/Pb.kt": WS_PART_KT % {"p": "b", "npc": "nungs", "body": "if (state == 10) setState(20)"}}
         code, got, out = ws_run(files, rows)
-        if got != want or code != bool(want):
+        told = int(re.search(r"it could judge (\d+),", out).group(1))
+        if got != want or code != bool(want) or told < len(want):  # a finding is a write it judged
             bad.append(f"{name}: want {want} got {got} {out[-200:]}")
     _, _, out = ws_run(files, "".join(ln + "\n" for ln in rows.split("\n") if ln and "@" not in ln))
     if "rows): demo\n" not in out:
