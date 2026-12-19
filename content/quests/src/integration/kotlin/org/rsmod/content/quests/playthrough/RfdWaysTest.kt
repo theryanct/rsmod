@@ -238,6 +238,9 @@ class RfdWaysTest {
                     KITCHEN,
                     listOf(
                         Click("hundred_lumbridge_door", "Open", RecipeForDisaster.FROM_KITCHEN),
+                        Walk(at(1863, 5320)),
+                        Walk(at(1863, 5322)),
+                        Walk(at(1863, 5327)),
                         Reach("hundred_monkey_base", "Inspect"),
                         Reach("hundred_dwarf_ambassador_base", "Inspect"),
                         Reach("hundred_varze_base", "Inspect"),
@@ -256,6 +259,7 @@ class RfdWaysTest {
                     listOf(
                         Walk(RecipeForDisaster.HALL_SIDE),
                         Click("hundred_lumbridge_doubledoorl", "Open", RecipeForDisaster.FROM_HALL),
+                        Walk(at(1866, 5323)),
                         Click("hundred_portal_door3", "Pass-through", RecipeForDisaster.HALL_SIDE),
                         Walk(LUMBRIDGE),
                     ),
@@ -294,6 +298,11 @@ class RfdWaysTest {
                         Walk(at(2956, 3498)),
                     ),
                     goblins = RfdGoblins.GOB_EXPLODED,
+                ),
+                Way(
+                    "from Traiborn in the Wizards' Tower to the castle kitchen and back",
+                    at(3112, 3157, 1),
+                    listOf(Walk(KITCHEN, slack = 1), Walk(at(3112, 3157, 1), slack = 2)),
                 ),
                 Way("Rising Sun from Falador", at(2964, 3379), listOf(Walk(at(2956, 3370)), Walk(at(2964, 3379)))),
                 Way("Rohak from Taverley and back", at(2896, 3440), listOf(Walk(at(2865, 9875)), Walk(at(2896, 3440)))),
