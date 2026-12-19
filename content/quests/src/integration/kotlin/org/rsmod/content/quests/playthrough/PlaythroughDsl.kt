@@ -901,7 +901,8 @@ class PlaythroughBuilder {
     /**
      * Strict mode: the box [x] x [z] (on [level], any if null) is a quest-only area (an instance, a
      * cutscene map) the quest itself teleports into or out of. A walk that starts or ends in it and
-     * finds no route teleports, logged with [reason] and listed in the strict report.
+     * finds no route teleports, logged with [reason] and counted as a place without a way: it needs a
+     * proof in tools/ci/strict_jumps.tsv before the quest can PASS.
      */
     fun strictTeleportArea(x: IntRange, z: IntRange, reason: String, level: Int? = null) {
         strictTeleports += StrictTeleportArea(x, z, level, reason)
@@ -1539,7 +1540,8 @@ class PlaythroughBuilder {
 /**
  * Whether strict mode lets this step move the player without walking: steps that change no
  * position (state, vars, levels, items), a forced state, server setup, a relog, and a [standAt]
- * marked `teleport = true` (OSRS teleports the player there). Every other step that needs the
+ * marked `teleport = true` (strict walks there first; without a way the place is counted and the quest
+ * can't PASS without a proof in tools/ci/strict_jumps.tsv). Every other step that needs the
  * player somewhere walks there with the real route finder.
  */
 val PlaythroughStep.teleportAllowed: Boolean

@@ -193,8 +193,10 @@ files suffixed `-shard<i>`).
   cutscene map the quest teleports into or out of. A walk from or into it that finds no route
   teleports (logged, listed in the report's "Declared quest-only-area teleports").
 - **Teleport-allowed steps** (`PlaythroughStep.teleportAllowed`): `forceState`, `server`,
-  `relog` (and undoing a declared login relocation), and `standAt(coords, teleport = true)`, a move
-  OSRS itself makes by teleport. Quest scripts that teleport the player still do. Dialogue walks
+  `relog` (and undoing a declared login relocation). **Not a free pass:** for `standAt(coords, teleport = true)`
+  strict walks there first. Finds it no way, or does the test's own code move the player, then the place is
+  counted (`jump_places`), and the quest can't PASS until `tools/ci/strict_jumps.tsv` names another test that
+  takes that way (same for a `strictTeleportArea`). Quest scripts that teleport the player still do. Dialogue walks
   (`walkTalk`) are skipped.
 - **Npcs**: world spawns only (as in plain mode); a quest-spawned npc (`scripted = true`, or no
   world spawn anywhere) is staged beside the player with a WARN.
