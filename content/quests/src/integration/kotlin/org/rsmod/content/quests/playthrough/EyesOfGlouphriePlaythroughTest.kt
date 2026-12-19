@@ -55,6 +55,10 @@ class EyesOfGlouphriePlaythroughTest {
                 expectState(EyesOfGlouphrie.TOLD)
                 expectCarrying("eyeglo_violet_pentagon")
 
+                // Strict walks from Hazelmere to Brimstail's cave in parts: East Ardougne, the stronghold's gate, the cave.
+                if (PlaythroughMode.strict) {
+                    for (stop in listOf(CoordGrid(2661, 3305, 0), CoordGrid(2461, 3382, 0), CoordGrid(2402, 3419, 0))) standAt(stop)
+                }
                 // The sabotage.
                 talk(BRIMSTAIL_NPC, at = BRIMSTAIL, options = listOf("I've visited Hazelmere, he told me all sorts of interesting things."))
                 expectState(EyesOfGlouphrie.SABOTAGED)
