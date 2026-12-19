@@ -152,6 +152,54 @@ class RfdPiratePetePlaythroughTest {
         )
 
     @Test
+    fun GameTestState.`murphy helps once the cook has found the recipe, whatever was asked`() =
+        runPlaythrough(
+            playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class) {
+                rfdPrerequisites()
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdPirate.PETE_INSPECTED)
+                standAt(KITCHEN, teleport = true)
+                talk(
+                    "cook",
+                    at = COOK,
+                    options = listOf("Speak about Freeing Pirate Pete", "Protecting the Pirate", "More...", "Thanks!"),
+                )
+                expectState(RfdPirate.COOK_TOLD)
+                expectVarbit("hundred_pirate_meat_intro", 0)
+                standAt(MURPHY_SIDE, teleport = true)
+                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster."))
+                expectState(RfdPirate.MURPHY_TOLD)
+            }
+        )
+
+    @Test
+    fun GameTestState.`the cook's kelp answer covers the crab too`() =
+        runPlaythrough(
+            playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class) {
+                rfdPrerequisites()
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdPirate.PETE_INSPECTED)
+                standAt(KITCHEN, teleport = true)
+                talk(
+                    "cook",
+                    at = COOK,
+                    options =
+                        listOf(
+                            "Speak about Freeing Pirate Pete",
+                            "Protecting the Pirate",
+                            "Where do I get Ground Cod?",
+                            "Where do I get Ground Kelp?",
+                            "Where do I get Breadcrumbs?",
+                            "More...",
+                            "Thanks!",
+                        ),
+                )
+                expectState(RfdPirate.COOK_TOLD)
+                for (intro in listOf("cod", "kelp", "meat", "crumb")) expectVarbit("hundred_pirate_${intro}_intro", 1)
+            }
+        )
+
+    @Test
     fun GameTestState.`nung keeps count of all five hides when his speech is closed`() =
         runPlaythrough(
             playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class) {

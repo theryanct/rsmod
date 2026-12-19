@@ -1,11 +1,11 @@
 package org.rsmod.content.quests.recipefordisaster
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.opentest4j.AssertionFailedError
-import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei
 import org.rsmod.content.quests.recipefordisaster.awowogei.SnakePit
@@ -18,13 +18,12 @@ import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate
 
 /**
  * Every saved progress number of Recipe for Disaster's parts means what Quest Helper says it means:
- * the step the player does next at that value. No game world. The tables are Quest Helper's own
- * `steps.put(value, step)` lines (077d235), not our constants. A number that is valid but sits on
- * the wrong step fails here (Skrach's and Pirate Pete's ran behind, 2026-12-18).
+ * the step the player does next at that value. No game world.
  *
- * The name to pin is the step that tells the player what our code makes them do next. Where a step
- * branches on what they carry (goTalkToCook, goLearnHowToMakeFishCake, savePete), read the branch:
- * with the ground ingredients in hand, 80 and 90 send them to the Cook and 100 combines.
+ * Which steps Quest Helper has at a value is read from tools/quest-check/qh_steps.tsv (generated
+ * from its source, one `recipefordisaster@<varbit>` group per part). Typed here: the one step that
+ * our code makes the player do next. A valid number on the wrong step fails (Skrach's and Pirate
+ * Pete's ran behind, 2026-12-18).
  *
  * Not pinned: RecipeForDisaster.FROZEN (3), which has no step (every RFD*.java's isCompleted waits
  * for 3 before its part begins); Awowogei's NAMED, EATEN and TREE_*, which are other varbits than
@@ -35,7 +34,7 @@ class RfdProgressTest {
     fun `the first part follows quest helper`() =
         pinned(
             START,
-            RecipeForDisaster.FETCHING to "goGiveCookItems",
+            RecipeForDisaster.FETCHING to "talkToCookAgain",
             RecipeForDisaster.HANDED_IN to "enterDiningRoom",
         )
 
@@ -43,56 +42,56 @@ class RfdProgressTest {
     fun `the mountain dwarf follows quest helper`() =
         pinned(
             DWARF,
-            RfdDwarf.DWARF_INSPECTED to "goGiveAle",
-            RfdDwarf.MET_ROHAK to "goGiveAle",
-            RfdDwarf.DRUNK to "haveCakeMade",
-            RfdDwarf.PAID to "haveCakeMadeP2",
-            RfdDwarf.CAKE_MADE to "giveCakeToDwarf",
+            RfdDwarf.DWARF_INSPECTED to "talkToKaylee",
+            RfdDwarf.MET_ROHAK to "talkToOldDwarf",
+            RfdDwarf.DRUNK to "talkToOldDwarfMore",
+            RfdDwarf.PAID to "talkToOldDwarfWithIngredients",
+            RfdDwarf.CAKE_MADE to "useRockCakeOnDwarf",
         )
 
     @Test
     fun `the goblin generals follow quest helper`() =
         pinned(
             GOBLINS,
-            RfdGoblins.GOB_INSPECTED to "goTalkCook1",
-            RfdGoblins.GOB_CHARCOAL to "goTalkCook2",
-            RfdGoblins.GOB_EXPLODED to "goTalkCook3",
-            RfdGoblins.GOB_TOLD to "goGetIngredients",
-            RfdGoblins.GOB_SLOP to "goGiveSlop",
+            RfdGoblins.GOB_INSPECTED to "talkToCook",
+            RfdGoblins.GOB_CHARCOAL to "talkToCook",
+            RfdGoblins.GOB_EXPLODED to "talkToCookAfterChar",
+            RfdGoblins.GOB_TOLD to "dyeOrange",
+            RfdGoblins.GOB_SLOP to "useSlopOnGoblin",
         )
 
     @Test
     fun `pirate pete follows quest helper`() =
         pinned(
             PIRATE,
-            RfdPirate.PETE_INSPECTED to "goTalkToCook",
-            RfdPirate.COOK_TOLD to "goTalkToCook",
+            RfdPirate.PETE_INSPECTED to "talkToCook",
+            RfdPirate.COOK_TOLD to "talkToMurphy",
             RfdPirate.MURPHY_TOLD to "talkToMurphyAgain",
-            RfdPirate.GEARED to "goTalkToNung",
-            RfdPirate.NUNG_TASK to "goGetHides",
-            RfdPirate.HIDES_DONE to "goBringNungWire",
-            RfdPirate.PEN_OPEN to "goLearnHowToMakeFishCake",
-            RfdPirate.RECIPE_KNOWN to "savePete",
+            RfdPirate.GEARED to "talkToNung",
+            RfdPirate.NUNG_TASK to "returnToNung",
+            RfdPirate.HIDES_DONE to "giveNungWire",
+            RfdPirate.PEN_OPEN to "killCrab",
+            RfdPirate.RECIPE_KNOWN to "useCrabOnKelp",
         )
 
     @Test
     fun `the lumbridge guide follows quest helper`() =
         pinned(
             GUIDE,
-            RfdGuide.GUIDE_INSPECTED to "goTalkToTrailborn",
-            RfdGuide.TOLD to "goTalkToTrailborn",
-            RfdGuide.ENCHANTED to "saveGuide",
-            RfdGuide.BAKED to "saveGuide",
+            RfdGuide.GUIDE_INSPECTED to "talkToTraiborn",
+            RfdGuide.TOLD to "talkToTraiborn",
+            RfdGuide.ENCHANTED to "mixIngredients",
+            RfdGuide.BAKED to "useCakeOnLumbridgeGuide",
         )
 
     @Test
     fun `evil dave follows quest helper`() =
         pinned(
             DAVE,
-            RfdDave.DAVE_INSPECTED to "goTalkToEvilDave",
-            RfdDave.TOLD_STEW to "goTalkToDoris",
+            RfdDave.DAVE_INSPECTED to "talkToEvilDave",
+            RfdDave.TOLD_STEW to "talkToDoris",
             RfdDave.SPICES to "makeStew",
-            RfdDave.CONFIRMED to "goGiveStewToEvilDave",
+            RfdDave.CONFIRMED to "useStewOnEvilDave",
         )
 
     @Test
@@ -104,20 +103,20 @@ class RfdProgressTest {
             RfdOgre.TREE_DOWN to "useAxeOnTree",
             RfdOgre.TRIMMED to "useAxeOnTreeAgain",
             RfdOgre.HOLLOWED to "talkToRantzOnCoastAgain",
-            RfdOgre.ARROW_SHOT to "getChildrenToKaramja",
+            RfdOgre.ARROW_SHOT to "cookChompy",
             RfdOgre.CHOMPY_COOKED to "talkToRantzAfterReturn",
             RfdOgre.RETURNED to "talkToRantzAfterReturn",
-            RfdOgre.TOLD_JUBBLY to "getJubbly",
-            RfdOgre.JUBBLY_PLUCKED to "getJubbly",
-            RfdOgre.JUBBLY_COOKED to "saveSkrach",
+            RfdOgre.TOLD_JUBBLY to "killJubbly",
+            RfdOgre.JUBBLY_PLUCKED to "cookJubbly",
+            RfdOgre.JUBBLY_COOKED to "useJubblyOnSkrach",
         )
 
     @Test
     fun `sir amik varze follows quest helper`() =
         pinned(
             AMIK,
-            RfdAmik.AMIK_INSPECTED to "goAskCook",
-            RfdAmik.COOK_TOLD to "saveAmik",
+            RfdAmik.AMIK_INSPECTED to "talkToCook",
+            RfdAmik.COOK_TOLD to "useBruleeOnVarze",
         )
 
     @Test
@@ -126,159 +125,80 @@ class RfdProgressTest {
             AWOWOGEI,
             RfdAwowogei.INSPECTED to "talkToAwowogei",
             RfdAwowogei.KING_ASKED to "talkToWiseMonkeys",
-            SnakePit.DISH_KNOWN to "prepareMeal",
-            RfdAwowogei.STUFFED to "prepareMeal",
-            RfdAwowogei.COOKING_TOLD to "prepareMeal",
-            RfdAwowogei.COOKED to "prepareMeal",
+            SnakePit.DISH_KNOWN to "stuffSnake",
+            RfdAwowogei.STUFFED to "enterCookingHole",
+            RfdAwowogei.COOKING_TOLD to "cookSnake",
+            RfdAwowogei.COOKED to "useSnakeOnAwowogei",
         )
 
     @Test
-    fun `skrach's old numbers are caught`() {
-        val old =
-            listOf(
-                20 to "talkToRantzOnCoast",
-                30 to "useAxeOnTree",
-                50 to "useAxeOnTreeAgain",
-                60 to "talkToRantzOnCoastAgain",
-                70 to "getChildrenToKaramja",
-                80 to "talkToRantzAfterReturn",
-                100 to "getJubbly",
-            )
-        for (number in old) {
-            assertThrows(AssertionFailedError::class.java, { pinned(OGRE, number) }, "$number")
-        }
-    }
+    fun `skrach's old numbers are caught`() =
+        caught(
+            OGRE,
+            20 to "talkToRantzOnCoast",
+            30 to "useAxeOnTree",
+            50 to "useAxeOnTreeAgain",
+            60 to "talkToRantzOnCoastAgain",
+            70 to "cookChompy",
+            80 to "talkToRantzAfterReturn",
+            100 to "killJubbly",
+        )
 
     @Test
-    fun `pirate pete's old numbers are caught`() {
-        val old =
-            listOf(
-                5 to "goTalkToCook",
-                20 to "talkToMurphyAgain",
-                30 to "goTalkToNung",
-                60 to "goBringNungWire",
-                90 to "savePete",
-            )
+    fun `pirate pete's old numbers are caught`() =
+        caught(
+            PIRATE,
+            5 to "talkToCook",
+            20 to "talkToMurphyAgain",
+            30 to "talkToNung",
+            60 to "giveNungWire",
+            90 to "useCrabOnKelp",
+        )
+
+    private fun caught(part: String, vararg old: Pair<Int, String>) {
         for (number in old) {
-            assertThrows(AssertionFailedError::class.java, { pinned(PIRATE, number) }, "$number")
+            assertThrows(AssertionFailedError::class.java, { pinned(part, number) }, "$part $number")
         }
     }
 
-    private fun pinned(steps: Map<Int, String>, vararg ours: Pair<Int, String>) {
+    private fun pinned(part: String, vararg ours: Pair<Int, String>) {
+        val steps = checkNotNull(QUEST_HELPER[part]) { "no Quest Helper steps for $part" }
         for ((value, step) in ours) {
-            assertEquals(step, steps[value], "Quest Helper's step at $value")
+            val there = steps[value].orEmpty()
+            assertTrue(step in there, "$part at $value: we send the player to $step, Quest Helper to $there")
         }
         val values = ours.map { it.first }
-        assertTrue(values.zipWithNext().all { (a, b) -> a < b }, "progress only goes up: $values")
+        assertEquals(values.distinct().sorted(), values, "$part only goes up")
     }
 
     private companion object {
-        /** RFDStart.java */
-        val START =
-            mapOf(
-                0 to "talkToCook",
-                1 to "goGiveCookItems",
-                2 to "enterDiningRoom",
-            )
+        const val START = "hundred_main_quest_var"
+        const val DWARF = "hundred_dwarf_quest"
+        const val GOBLINS = "100goblin"
+        const val PIRATE = "100_pirate_quest_var"
+        const val GUIDE = "100guide_prog"
+        const val DAVE = "hundred_dave_main"
+        const val OGRE = "100_ogre_prog"
+        const val AMIK = "chickenquest"
+        const val AWOWOGEI = "hundred_ilm_quest"
 
-        /** RFDDwarf.java */
-        val DWARF =
-            mapOf(
-                0 to "goInspectDwarf",
-                10 to "goGiveAle",
-                20 to "goGiveAle",
-                30 to "haveCakeMade",
-                40 to "haveCakeMadeP2",
-                50 to "giveCakeToDwarf",
-            )
+        const val TABLE = "tools/quest-check/qh_steps.tsv"
+        const val GROUP = "recipefordisaster@"
 
-        /** RFDGoblins.java */
-        val GOBLINS =
-            mapOf(
-                0 to "goInspectGoblin",
-                5 to "goTalkCook1",
-                10 to "goTalkCook2",
-                15 to "goTalkCook3",
-                30 to "goGetIngredients",
-                35 to "goGiveSlop",
-            )
-
-        /** RFDPiratePete.java */
-        val PIRATE =
-            mapOf(
-                0 to "goInspectPete",
-                10 to "goTalkToCook",
-                20 to "goTalkToCook",
-                30 to "talkToMurphyAgain",
-                40 to "goTalkToNung",
-                50 to "goGetHides",
-                60 to "goTalkToNungAgain",
-                70 to "goBringNungWire",
-                80 to "goLearnHowToMakeFishCake",
-                90 to "goLearnHowToMakeFishCake",
-                100 to "savePete",
-            )
-
-        /** RFDLumbridgeGuide.java */
-        val GUIDE =
-            mapOf(
-                0 to "goInspectGuide",
-                1 to "goTalkToTrailborn",
-                2 to "goTalkToTrailborn",
-                3 to "saveGuide",
-                4 to "saveGuide",
-            )
-
-        /** RFDEvilDave.java */
-        val DAVE =
-            mapOf(
-                0 to "goInspectEvilDave",
-                1 to "goTalkToEvilDave",
-                2 to "goTalkToDoris",
-                3 to "makeStew",
-                4 to "goGiveStewToEvilDave",
-            )
-
-        /** RFDSkrachUglogwee.java */
-        val OGRE =
-            mapOf(
-                0 to "goInspectSkrach",
-                10 to "talkToRantz",
-                20 to "talkToRantz",
-                30 to "talkToRantzOnCoast",
-                40 to "talkToRantzOnCoast",
-                50 to "useAxeOnTree",
-                60 to "useAxeOnTreeAgain",
-                70 to "talkToRantzOnCoastAgain",
-                80 to "getChildrenToKaramja",
-                90 to "talkToRantzAfterReturn",
-                100 to "talkToRantzAfterReturn",
-                110 to "getJubbly",
-                120 to "getJubbly",
-                130 to "getJubbly",
-                140 to "getJubbly",
-                150 to "getJubbly",
-                160 to "saveSkrach",
-            )
-
-        /** RFDSirAmikVarze.java */
-        val AMIK =
-            mapOf(
-                0 to "goInspectPete",
-                5 to "goAskCook",
-                10 to "saveAmik",
-            )
-
-        /** RFDAwowogei.java */
-        val AWOWOGEI =
-            mapOf(
-                0 to "goInspectSkrach",
-                5 to "talkToAwowogei",
-                10 to "talkToWiseMonkeys",
-                15 to "prepareMeal",
-                20 to "prepareMeal",
-                30 to "prepareMeal",
-                40 to "prepareMeal",
-            )
+        /** Progress varbit -> value -> the names of Quest Helper's steps at that value. */
+        val QUEST_HELPER: Map<String, Map<Int, Set<String>>> by lazy {
+            val start = File(System.getProperty("user.dir")).absoluteFile
+            val table =
+                generateSequence(start) { it.parentFile }.map { File(it, TABLE) }.firstOrNull { it.isFile }
+                    ?: error("no $TABLE above $start")
+            table
+                .readLines()
+                .filter { it.startsWith(GROUP) }
+                .map { it.split('\t') }
+                .groupBy { it[0].removePrefix(GROUP) }
+                .mapValues { (_, rows) ->
+                    rows.groupBy({ it[1].toInt() }, { it[2] }).mapValues { it.value.toSet() }
+                }
+        }
     }
 }
