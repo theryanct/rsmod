@@ -77,14 +77,14 @@ class MudfootPlaythroughTest {
         expectState(MudfootsBigAdventure.CONFRONTED)
         // Quick guide 4: Mudfoot at the windmill starts the ranger's fight.
         npcOp("mba_mudfoot_windmill", "Talk-to", at = MUDFOOT_WINDMILL, expectDialogue = false)
-        npcKilled("mba_outlaw_ranged_combat", at = WINDMILL_OUTLAW, scripted = true)
+        npcKilled("mba_outlaw_ranged_combat", at = WINDMILL_OUTLAW, scripted = true, retalk = "mba_mudfoot_woods", retalkAt = MUDFOOT_WOODS)
         // The kill (14) opens Mudfoot's after-battle talk, which sends you on (Quest Helper 16).
         expectState(MudfootsBigAdventure.MAGE_SENT)
         // Quick guide 5: Mudfoot in the woods, then the mage.
         talk("mba_mudfoot_woods", at = MUDFOOT_WOODS, options = listOf("Where to, Mudfoot?"))
         npcOp("mba_outlaw_magic_woods", "Confront", at = WOODS_OUTLAW, expectDialogue = false)
         expectState(MudfootsBigAdventure.MAGE_FIGHTING) // Quest Helper 18: fight the mage
-        npcKilled("mba_outlaw_magic_combat", at = WOODS_OUTLAW, scripted = true)
+        npcKilled("mba_outlaw_magic_combat", at = WOODS_OUTLAW, scripted = true, retalk = "mba_mudfoot_graveyard")
         expectState(MudfootsBigAdventure.WARRIOR_SENT) // 20, then the after-battle talk: 22
         // Quick guide 6: the armoured warrior in the graveyard.
         npcOp(
@@ -94,7 +94,7 @@ class MudfootPlaythroughTest {
             expectDialogue = false,
         )
         expectState(MudfootsBigAdventure.WARRIOR_FIGHTING) // Quest Helper 24: fight the warrior
-        npcKilled("mba_outlaw_melee_combat", at = GRAVEYARD_OUTLAW, scripted = true)
+        npcKilled("mba_outlaw_melee_combat", at = GRAVEYARD_OUTLAW, scripted = true, retalk = "mba_mudfoot_graveyard")
         expectState(MudfootsBigAdventure.RETURNING) // 26, then the after-battle talk: 28
         expectNotCarrying("mba_lamp")
     }

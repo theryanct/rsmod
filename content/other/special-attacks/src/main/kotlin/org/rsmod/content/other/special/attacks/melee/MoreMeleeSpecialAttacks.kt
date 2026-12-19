@@ -90,10 +90,11 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
         fun ProtectedAccess.roll(target: PathingEntity, attack: CombatAttack.Melee, damage: Double): Int =
             manager.rollMeleeMaxHit(this, target, attack.type, attack.style, damage)
 
-        /** Gives the xp and queues the hit; returns the damage that lands after the target's modifiers. */
+        /** Queues the hit, gives xp for and returns the damage that lands after the target's modifiers. */
         fun ProtectedAccess.land(target: PathingEntity, attack: CombatAttack.Melee, damage: Int): Int {
-            manager.giveCombatXp(this, target, attack, damage)
-            return manager.queueMeleeHit(this, target, damage).damage
+            val dealt = manager.queueMeleeHit(this, target, damage).damage
+            manager.giveCombatXp(this, target, attack, dealt)
+            return dealt
         }
     }
 
@@ -105,8 +106,8 @@ class MoreMeleeSpecialAttacks @Inject constructor(private val objTypes: ObjTypeL
             if (!hit) return
             target.spotanim(MoreMeleeSpots.saradomin_lightning)
             val magic = random.of(1, SARADOMIN_LIGHTNING_MAX)
-            manager.queueMagicHit(this, target, magic, clientDelay = 0, hitDelay = 1)
-            statAdvance(stats.magic, 2.0 * magic)
+            val lightning = manager.queueMagicHit(this, target, magic, clientDelay = 0, hitDelay = 1)
+            statAdvance(stats.magic, 2.0 * lightning.damage)
         }
     }
 

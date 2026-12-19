@@ -164,19 +164,7 @@ loc	11979	op1	Look-into	9552	Viewing orb
 loc	12111	op1	Talk-to	9797	Dairy Cow
 loc	12111	op2	Milk	9797	Dairy Cow
 loc	12111	op4	Steal-cowbell	9797	Dairy Cow
-loc	12137	op1	Study	12853	null
-loc	12137	op1	Study	15692	null
-loc	12138	op1	Study	12853	null
-loc	12138	op1	Study	15692	null
-loc	12139	op1	Study	12853	null
-loc	12139	op1	Study	15692	null
 loc	12202	op5	Look-inside	11828	Mole hill
-loc	12232	op1	Study	13109	null
-loc	12232	op1	Study	15948	null
-loc	12233	op1	Study	13109	null
-loc	12233	op1	Study	15948	null
-loc	12234	op1	Study	12853	null
-loc	12234	op1	Study	15692	null
 loc	12266	op1	Open	12342	Trapdoor
 loc	12266	op2	Close	12342	Open trapdoor
 loc	12308	op4	Buy-food	12950	Chest
@@ -328,10 +316,6 @@ loc	15480	op4	Friend's house	10552	Portal
 loc	15481	op4	Friend's house	11057	Portal
 loc	15482	op4	Friend's house	10032	null
 loc	15482	op4	Friend's house	11593	null
-loc	15484	op1	Study	12853	null
-loc	15484	op1	Study	15692	null
-loc	15485	op1	Study	12853	Display case
-loc	15485	op1	Study	15692	Display case
 loc	15491	op1	Enter	11050	Hole
 loc	15566	op1	Read	12593	Warning sign
 loc	15572	op1	Enter	11562	Pit
@@ -430,7 +414,6 @@ loc	19005	op1	Use	8017	Portal
 loc	19037	op1	Exit	10129	Cave
 loc	19039	op1	Enter	10029	Cave
 loc	19042	op1	Jump-to	14638	Stepping stone
-loc	19147	op1	Prune	9781	Diseased Oak
 loc	19222	op3	Leave	9528	Stile
 loc	19337	op1	Flush	9271	Rabbit hole
 loc	19337	op1	Flush	9272	Rabbit hole
@@ -529,8 +512,6 @@ loc	20885	op1	Buy	12853	Crate
 loc	20885	op1	Buy	13363	Crate
 loc	20885	op1	Buy	15692	Crate
 loc	20885	op1	Buy	6968	Crate
-loc	2107	op1	Read	11064	Danger sign
-loc	2107	op1	Read	13623	Danger sign
 loc	2109	op1	Open	13623	null
 loc	2110	op1	Open	13623	null
 loc	21142	op1	Jump	10559	Snow jump
@@ -596,30 +577,6 @@ loc	24099	op1	Read	12084	Notice board
 loc	24099	op1	Read	5944	Notice board
 loc	24286	op1	Examine	12084	null
 loc	24286	op2	Warm-by	12084	null
-loc	24390	op1	Look-at	12853	Map
-loc	24390	op1	Look-at	13109	Map
-loc	24390	op1	Look-at	15692	Map
-loc	24390	op1	Look-at	15948	Map
-loc	24390	op2	Take	12853	Map
-loc	24390	op2	Take	13109	Map
-loc	24390	op2	Take	15692	Map
-loc	24390	op2	Take	15948	Map
-loc	24391	op1	Look-at	12853	Map
-loc	24391	op1	Look-at	13109	Map
-loc	24391	op1	Look-at	15692	Map
-loc	24391	op1	Look-at	15948	Map
-loc	24391	op2	Take	12853	Map
-loc	24391	op2	Take	13109	Map
-loc	24391	op2	Take	15692	Map
-loc	24391	op2	Take	15948	Map
-loc	24392	op1	Look-at	12853	Map
-loc	24392	op1	Look-at	13109	Map
-loc	24392	op1	Look-at	15692	Map
-loc	24392	op1	Look-at	15948	Map
-loc	24392	op2	Take	12853	Map
-loc	24392	op2	Take	13109	Map
-loc	24392	op2	Take	15692	Map
-loc	24392	op2	Take	15948	Map
 loc	2444	op1	Open	8022	Trapdoor
 loc	2444	op1	Open	9300	Trapdoor
 loc	2444	op1	Open	9782	Trapdoor
@@ -629,12 +586,6 @@ loc	24452	op2	Check Kudos	12853	Information booth
 loc	24452	op2	Check Kudos	15692	Information booth
 loc	2446	op1	Open	8022	Trapdoor
 loc	2446	op1	Open	9782	Trapdoor
-loc	24541	op1	Study	12853	Display case
-loc	24541	op1	Study	15692	Display case
-loc	24544	op1	Study	12853	Display case
-loc	24544	op1	Study	15692	Display case
-loc	24545	op1	Study	12853	Display case
-loc	24545	op1	Study	15692	Display case
 loc	24590	op1	Push	6989	Button
 loc	24591	op1	Push	6989	Button
 loc	24592	op1	Push	6989	Button
@@ -649,76 +600,8 @@ loc	24600	op1	Push	6989	Button
 loc	24601	op1	Push	6989	Button
 loc	24602	op1	Push	6989	Button
 loc	24603	op1	Push	6989	Button
-loc	24620	op1	Study	12853	Painting
-loc	24620	op1	Study	15692	Painting
-loc	24621	op1	Study	12853	Display case
-loc	24621	op1	Study	15692	Display case
-loc	24622	op1	Study	12853	Display case
-loc	24622	op1	Study	15692	Display case
-loc	24623	op1	Study	12853	Display case
-loc	24623	op1	Study	15692	Display case
-loc	24625	op1	Study	12853	Display case
-loc	24625	op1	Study	15692	Display case
-loc	24626	op1	Study	12853	Display case
-loc	24626	op1	Study	15692	Display case
 loc	24626	op2	Open	12853	Display case
 loc	24626	op2	Open	15692	Display case
-loc	24628	op1	Study	12853	Display case
-loc	24628	op1	Study	15692	Display case
-loc	24629	op1	Study	12853	Display case
-loc	24629	op1	Study	15692	Display case
-loc	24632	op1	Study	12853	Display case
-loc	24632	op1	Study	15692	Display case
-loc	24633	op1	Study	12853	Display case
-loc	24633	op1	Study	15692	Display case
-loc	24635	op1	Study	12853	Display case
-loc	24635	op1	Study	15692	Display case
-loc	24636	op1	Study	12853	Display case
-loc	24636	op1	Study	15692	Display case
-loc	24638	op1	Study	12853	Display case
-loc	24638	op1	Study	15692	Display case
-loc	24640	op1	Study	13109	Display case
-loc	24640	op1	Study	15948	Display case
-loc	24641	op1	Study	13109	Display case
-loc	24641	op1	Study	15948	Display case
-loc	24642	op1	Study	12853	Display case
-loc	24642	op1	Study	15692	Display case
-loc	24644	op1	Study	12853	Display case
-loc	24644	op1	Study	15692	Display case
-loc	24645	op1	Study	13109	Display case
-loc	24645	op1	Study	15948	Display case
-loc	24646	op1	Study	12853	Display case
-loc	24646	op1	Study	15692	Display case
-loc	24647	op1	Study	12853	Display case
-loc	24647	op1	Study	15692	Display case
-loc	24648	op1	Study	12853	Display case
-loc	24648	op1	Study	15692	Display case
-loc	24649	op1	Study	12853	Display case
-loc	24649	op1	Study	15692	Display case
-loc	24650	op1	Study	12853	Display case
-loc	24650	op1	Study	15692	Display case
-loc	24651	op1	Study	12853	Display case
-loc	24651	op1	Study	15692	Display case
-loc	24652	op1	Study	12853	Display case
-loc	24652	op1	Study	15692	Display case
-loc	24653	op1	Study	12853	Display case
-loc	24653	op1	Study	15692	Display case
-loc	24655	op1	Study	12853	Display case
-loc	24655	op1	Study	15692	Display case
-loc	24656	op1	Study	13109	Display case
-loc	24656	op1	Study	15948	Display case
-loc	24657	op1	Study	13109	Display case
-loc	24657	op1	Study	15948	Display case
-loc	24658	op1	Study	13109	Display case
-loc	24658	op1	Study	15948	Display case
-loc	24659	op1	Study	12853	Display case
-loc	24659	op1	Study	15692	Display case
-loc	24660	op1	Study	12853	Display case
-loc	24660	op1	Study	15692	Display case
-loc	24661	op1	Study	13109	Display case
-loc	24661	op1	Study	15948	Display case
-loc	24662	op1	Study	12853	Display case
-loc	24662	op1	Study	15692	Display case
 loc	24723	op3	Climb	11830	Drain Pipe
 loc	24799	op1	Enter	9046	Mouse hole
 loc	2481	op1	Inspect	7499	Trawler net
@@ -802,8 +685,6 @@ loc	26504	op3	Peek	11602	Big door
 loc	26505	op1	Open (normal)	11603	Big door
 loc	26505	op2	Open (private)	11603	Big door
 loc	26505	op3	Peek	11603	Big door
-loc	26579	op1	Prune	11103	Diseased apple tree
-loc	26579	op1	Prune	9265	Diseased apple tree
 loc	26618	op1	Enter	7749	Tomb Door
 loc	26619	op1	Enter	7749	Tomb Door
 loc	26620	op1	Enter	7749	Tomb Door
@@ -830,95 +711,6 @@ loc	26749	op1	Use	13645	Viewing orb
 loc	26756	op1	Read	12342	Wilderness Statistics
 loc	26756	op2	Toggle K/D	12342	Wilderness Statistics
 loc	26760	op2	Peek	12605	Gate
-loc	26797	op1	Use	6457	Poll booth
-loc	26809	op1	Use	6461	Poll booth
-loc	26813	op1	Use	10039	Poll booth
-loc	26813	op1	Use	10044	Poll booth
-loc	26813	op1	Use	10284	Poll booth
-loc	26813	op1	Use	10553	Poll booth
-loc	26813	op1	Use	10806	Poll booth
-loc	26813	op1	Use	11088	Poll booth
-loc	26813	op1	Use	11103	Poll booth
-loc	26813	op1	Use	11310	Poll booth
-loc	26813	op1	Use	11569	Poll booth
-loc	26813	op1	Use	11616	Poll booth
-loc	26813	op1	Use	12183	Poll booth
-loc	26813	op1	Use	12338	Poll booth
-loc	26813	op1	Use	12344	Poll booth
-loc	26813	op1	Use	12590	Poll booth
-loc	26813	op1	Use	12597	Poll booth
-loc	26813	op1	Use	13613	Poll booth
-loc	26813	op1	Use	14638	Poll booth
-loc	26813	op1	Use	15436	Poll booth
-loc	26813	op1	Use	4919	Poll booth
-loc	26813	op1	Use	5420	Poll booth
-loc	26813	op1	Use	6191	Poll booth
-loc	26813	op1	Use	6968	Poll booth
-loc	26813	op1	Use	6997	Poll booth
-loc	26813	op1	Use	7070	Poll booth
-loc	26813	op1	Use	7227	Poll booth
-loc	26813	op1	Use	7475	Poll booth
-loc	26813	op1	Use	8028	Poll booth
-loc	26813	op1	Use	8253	Poll booth
-loc	26813	op1	Use	8748	Poll booth
-loc	26813	op1	Use	9265	Poll booth
-loc	26813	op1	Use	9273	Poll booth
-loc	26814	op1	Use	10292	Poll booth
-loc	26814	op1	Use	11057	Poll booth
-loc	26814	op1	Use	12082	Poll booth
-loc	26814	op1	Use	12109	Poll booth
-loc	26814	op1	Use	13358	Poll booth
-loc	26814	op1	Use	5421	Poll booth
-loc	26814	op1	Use	5684	Poll booth
-loc	26814	op1	Use	5944	Poll booth
-loc	26814	op1	Use	5946	Poll booth
-loc	26814	op1	Use	9776	Poll booth
-loc	26815	op1	Use	10033	Poll booth
-loc	26815	op1	Use	10288	Poll booth
-loc	26815	op1	Use	10293	Poll booth
-loc	26815	op1	Use	10547	Poll booth
-loc	26815	op1	Use	11061	Poll booth
-loc	26815	op1	Use	11316	Poll booth
-loc	26815	op1	Use	11571	Poll booth
-loc	26815	op1	Use	11826	Poll booth
-loc	26815	op1	Use	12336	Poll booth
-loc	26815	op1	Use	12598	Poll booth
-loc	26815	op1	Use	12853	Poll booth
-loc	26815	op1	Use	13150	Poll booth
-loc	26815	op1	Use	13404	Poll booth
-loc	26815	op1	Use	15437	Poll booth
-loc	26815	op1	Use	15692	Poll booth
-loc	26815	op1	Use	4922	Poll booth
-loc	26815	op1	Use	5448	Poll booth
-loc	26815	op1	Use	5941	Poll booth
-loc	26815	op1	Use	6198	Poll booth
-loc	26815	op1	Use	6751	Poll booth
-loc	26815	op1	Use	8022	Poll booth
-loc	26815	op1	Use	9275	Poll booth
-loc	26815	op1	Use	9781	Poll booth
-loc	26815	op1	Use	9782	Poll booth
-loc	26816	op1	Use	13875	Poll booth
-loc	26816	op1	Use	13878	Poll booth
-loc	26816	op1	Use	4912	Poll booth
-loc	26816	op1	Use	9541	Poll booth
-loc	26817	op1	Use	13874	Poll booth
-loc	26817	op1	Use	14646	Poll booth
-loc	26818	op1	Use	10057	Poll booth
-loc	26818	op1	Use	10300	Poll booth
-loc	26818	op1	Use	10537	Poll booth
-loc	26818	op1	Use	10835	Poll booth
-loc	26818	op1	Use	11423	Poll booth
-loc	26818	op1	Use	13104	Poll booth
-loc	26818	op1	Use	13105	Poll booth
-loc	26818	op1	Use	13363	Poll booth
-loc	26818	op1	Use	5938	Poll booth
-loc	26818	op1	Use	6448	Poll booth
-loc	26818	op1	Use	6960	Poll booth
-loc	26819	op1	Use	13631	Poll booth
-loc	26819	op1	Use	6458	Poll booth
-loc	26819	op1	Use	9531	Poll booth
-loc	26820	op1	Use	10064	Poll booth
-loc	26820	op1	Use	9808	Poll booth
 loc	26832	op1	View	7257	Nature house
 loc	26868	op1	Read	7257	Pet list
 loc	2687	op2	Search	13203	Gate
@@ -930,19 +722,12 @@ loc	27057	op1	Talk-to	12106	<col=ffff00>The Overseer</col>
 loc	27058	op1	Take	12106	<col=ff9040>Overseer's book</col>
 loc	27060	op1	Chop down	11319	Evergreen tree
 loc	27062	op1	Mine	11319	Rockslide
-loc	27068	op5	Build	7790	Door hotspot
-loc	27068	op5	Build	7791	Door hotspot
-loc	27069	op5	Build	7790	Door hotspot
-loc	27069	op5	Build	7791	Door hotspot
-loc	27070	op5	Build	7790	Window space
-loc	27071	op5	Build	7790	Floor space
 loc	27094	op1	Use	12342	Clan Cup portal
 loc	27111	op1	Cure	6967	Diseased marigold
 loc	27111	op1	Remove	6967	Scarecrow
 loc	27111	op5	Remove	6967	Scarecrow
 loc	27113	op1	Cure	6967	Diseased potatoes
 loc	27114	op1	Cure	6967	Diseased potatoes
-loc	27115	op1	Cure	6967	Diseased guam leaf
 loc	27116	op1	Prune	6711	Diseased Spirit Tree
 loc	27116	op3	Last-destination	6711	Spirit Tree
 loc	27230	op1	Check	5944	Information
@@ -1231,56 +1016,29 @@ loc	30501	op1	Pick	15008	Seaweed
 loc	30501	op1	Rake	15008	Seaweed patch
 loc	30501	op2	Inspect	15008	Seaweed patch
 loc	30501	op4	Guide	15008	Seaweed patch
-loc	30519	op1	Inspect	14652	Rock
-loc	30519	op2	Check count	14652	Rock
-loc	30519	op3	Toggle warning	14652	Rock
 loc	30520	op1	Inspect	14651	Mushroom
-loc	30520	op2	Check count	14651	Mushroom
-loc	30520	op3	Toggle warning	14651	Mushroom
 loc	30521	op1	Inspect	14651	Rock
-loc	30521	op2	Check count	14651	Rock
-loc	30521	op3	Toggle warning	14651	Rock
 loc	30522	op1	Inspect	14651	Rock
-loc	30522	op2	Check count	14651	Rock
-loc	30522	op3	Toggle warning	14651	Rock
 loc	30523	op1	Inspect	14908	Driftwood
-loc	30523	op2	Check count	14908	Driftwood
-loc	30523	op3	Toggle warning	14908	Driftwood
-loc	30532	op1	Attack	14651	Tunnel
-loc	30532	op1	Attack	14652	Tunnel
-loc	30532	op1	Attack	14908	Tunnel
-loc	30532	op2	Search	14651	Tunnel
-loc	30532	op2	Search	14652	Tunnel
-loc	30532	op2	Search	14908	Tunnel
-loc	30533	op1	Inspect	14652	Muddy patch
 loc	30534	op1	Inspect	14652	Mushroom
 loc	30535	op1	Inspect	14652	Smelly mushroom
 loc	30536	op1	Inspect	14652	Muddy patch
-loc	30537	op1	Inspect	14908	Seaweed
 loc	30539	op1	Inspect	14652	Mushroom
 loc	30540	op1	Inspect	14651	Smelly mushroom
 loc	30541	op1	Inspect	14652	Smelly mushroom
 loc	30542	op1	Inspect	14908	Seaweed
 loc	30543	op1	Inspect	14652	Muddy patch
 loc	30544	op1	Inspect	14652	Muddy patch
-loc	30545	op1	Inspect	14652	Smelly mushroom
 loc	30546	op1	Inspect	14652	Muddy patch
 loc	30547	op1	Inspect	14651	Muddy patch
 loc	30549	op1	Inspect	14652	Muddy patch
 loc	30550	op1	Inspect	14908	Seaweed
-loc	30551	op1	Inspect	14652	Seaweed
 loc	30565	op1	Interact	14652	Birdhouse
 loc	30566	op1	Interact	14651	Birdhouse
 loc	30567	op1	Interact	14906	Birdhouse
 loc	30568	op1	Interact	14906	Birdhouse
-loc	30644	op1	Clear	14651	Vines
-loc	30646	op1	Chop	14651	Thick vine
-loc	30648	op1	Chop	14651	Thick vines
 loc	30869	op1	Enter	14907	Cave Entrance
 loc	30919	op2	Dive	14908	Rowboat
-loc	30920	op1	Use	14908	Magic Mushtree
-loc	30924	op1	Use	14652	Magic Mushtree
-loc	30924	op1	Use	14906	Magic Mushtree
 loc	30942	op1	Take tools	14907	Crate
 loc	30944	op1	Investigate	14908	Strange Machine
 loc	30946	op1	Search	14908	Pile of Ancient Books
@@ -1299,12 +1057,6 @@ loc	30987	op1	Open	15008	Fossil Storage
 loc	30987	op1	Open	15163	Fossil Storage
 loc	31031	op1	Climb-down	15163	Volcano Entrance
 loc	31031	op2	Pay	15163	Volcano Entrance
-loc	31423	op1	Cut	14651	Sulliuscep
-loc	31423	op2	Inject	14651	Sulliuscep
-loc	31424	op1	Cut	14651	Sulliuscep
-loc	31424	op2	Inject	14651	Sulliuscep
-loc	31425	op1	Cut	14651	Sulliuscep
-loc	31425	op2	Inject	14651	Sulliuscep
 loc	31428	op1	Use	14907	Fossil cleaning bench
 loc	31433	op1	Harvest	15008	Drift net anchors
 loc	31433	op1	Set up	15008	Drift net anchors
@@ -1362,13 +1114,13 @@ loc	31806	op1	Enter	7821	Cave
 loc	31825	op1	Reminisce	9772	Pool of Dreams
 loc	31826	op1	Read	9772	Dream List
 loc	31826	op2	Reset-time	9772	Dream List
+loc	31842	op1	Climb	14650	Decaying trunk
 loc	31843	op1	Talk-to	15008	<col=ffff00>Annette</col>
 loc	31843	op3	Nets	15008	<col=ffff00>Annette</col>
 loc	31846	op1	Read	14907	Notice board
 loc	31852	op1	Grapple	9777	Rocks
 loc	31952	op1	Chop	13876	Hespori
 loc	31989	op1	Travel	9023	Fremennik Boat
-loc	32138	op1	Use	5179	Poll booth
 loc	32144	op1	Read	6223	Mural
 loc	32145	op1	Inspect	11828	Wanted poster
 loc	32145	op1	Inspect	12084	Wanted poster
@@ -1403,7 +1155,6 @@ loc	3263	op1	Cross	14390	Swamp
 loc	3263	op1	Cross	14645	Swamp
 loc	3263	op1	Cross	14652	Swamp
 loc	3263	op1	Cross	9879	Swamp
-loc	32649	op1	Use	14386	Poll booth
 loc	3265	op1	Climb	9878	Pile of rocks
 loc	32650	op1	Climb-up	14386	Rubble
 loc	32651	op1	Inspect	14387	Broken Fountain
@@ -1456,72 +1207,20 @@ loc	33649	op1	Remove	4922	Scarecrow
 loc	33649	op5	Remove	4922	Scarecrow
 loc	33693	op1	Cure	4922	Diseased potatoes
 loc	33694	op1	Cure	4922	Diseased potatoes
-loc	33732	op1	Prune	4922	Diseased Oak
 loc	33733	op1	Prune	4922	Diseased Spirit Tree
 loc	33733	op3	Last-destination	4922	Spirit Tree
 loc	33761	op1	Cure	4922	Diseased cactus
 loc	3365	op1	Climb	9621	Protruding rocks
-loc	33979	op1	Cure	4922	Diseased guam leaf
-loc	33998	op1	Clear	4922	Dead Attas plant
-loc	33998	op1	Rake	4922	Anima patch
-loc	33998	op2	Inspect	4922	Anima patch
-loc	33998	op4	Guide	4922	Anima patch
 loc	34006	op1	Prune	4922	Diseased redberry bush
-loc	34007	op1	Prune	4922	Diseased apple tree
-loc	34051	op1	Check-health	4922	Redwood tree
-loc	34051	op1	Clear	4922	Redwood tree
 loc	34051	op1	Prune	4922	Diseased Redwood tree
-loc	34051	op1	Rake	4922	Redwood tree patch
-loc	34051	op2	Inspect	4922	Redwood tree patch
-loc	34051	op4	Guide	4922	Redwood tree patch
-loc	34052	op1	Check-health	4922	Redwood tree
-loc	34052	op1	Clear	4922	Redwood tree
 loc	34052	op1	Prune	4922	Diseased Redwood tree
-loc	34052	op1	Rake	4922	Redwood tree patch
-loc	34052	op2	Inspect	4922	Redwood tree patch
-loc	34052	op4	Guide	4922	Redwood tree patch
-loc	34053	op1	Check-health	4922	Redwood tree
-loc	34053	op1	Clear	4922	Redwood tree
 loc	34053	op1	Prune	4922	Diseased Redwood tree
-loc	34053	op1	Rake	4922	Redwood tree patch
-loc	34053	op2	Inspect	4922	Redwood tree patch
-loc	34053	op4	Guide	4922	Redwood tree patch
-loc	34054	op1	Check-health	4922	Redwood tree
-loc	34054	op1	Clear	4922	Redwood tree
 loc	34054	op1	Prune	4922	Diseased Redwood tree
-loc	34054	op1	Rake	4922	Redwood tree patch
-loc	34054	op2	Inspect	4922	Redwood tree patch
-loc	34054	op4	Guide	4922	Redwood tree patch
-loc	34055	op1	Check-health	4922	Redwood tree
-loc	34055	op1	Clear	4922	Dead Redwood tree
 loc	34055	op1	Prune	4922	Diseased Redwood tree
-loc	34055	op1	Rake	4922	Redwood tree patch
-loc	34055	op2	Inspect	4922	Redwood tree patch
-loc	34055	op4	Guide	4922	Redwood tree patch
-loc	34056	op1	Check-health	4922	Redwood tree
-loc	34056	op1	Clear	4922	Redwood tree
 loc	34056	op1	Prune	4922	Diseased Redwood tree
-loc	34056	op1	Rake	4922	Redwood tree patch
-loc	34056	op2	Inspect	4922	Redwood tree patch
-loc	34056	op4	Guide	4922	Redwood tree patch
-loc	34057	op1	Check-health	4922	Redwood tree
-loc	34057	op1	Clear	4922	Redwood tree
 loc	34057	op1	Prune	4922	Diseased Redwood tree
-loc	34057	op1	Rake	4922	Redwood tree patch
-loc	34057	op2	Inspect	4922	Redwood tree patch
-loc	34057	op4	Guide	4922	Redwood tree patch
-loc	34058	op1	Check-health	4922	Redwood tree
-loc	34058	op1	Clear	4922	Redwood tree
 loc	34058	op1	Prune	4922	Diseased Redwood tree
-loc	34058	op1	Rake	4922	Redwood tree patch
-loc	34058	op2	Inspect	4922	Redwood tree patch
-loc	34058	op4	Guide	4922	Redwood tree patch
-loc	34059	op1	Check-health	4922	Redwood tree
-loc	34059	op1	Clear	4922	Redwood tree
 loc	34059	op1	Prune	4922	Diseased Redwood tree
-loc	34059	op1	Rake	4922	Redwood tree patch
-loc	34059	op2	Inspect	4922	Redwood tree patch
-loc	34059	op4	Guide	4922	Redwood tree patch
 loc	34499	op1	Enter	4922	Cave
 loc	34500	op1	Search	4921	Chicken coop
 loc	34501	op1	Search	5178	Bed
@@ -1534,54 +1233,19 @@ loc	34631	op1	Close	4922	Big Compost Bin
 loc	34631	op1	Open	4922	Big Compost Bin
 loc	34631	op1	Take	4922	Big Compost Bin
 loc	34631	op5	Dump	4922	Big Compost Bin
-loc	34632	op1	Check-health	4922	Redwood tree
 loc	34632	op1	Prune	4922	Diseased Redwood tree
-loc	34632	op2	Inspect	4922	Redwood tree
-loc	34632	op4	Guide	4922	Redwood tree
-loc	34633	op1	Check-health	4922	Redwood tree
-loc	34633	op1	Cut	4922	Redwood tree
 loc	34633	op1	Prune	4922	Diseased Redwood tree
-loc	34633	op2	Inspect	4922	Redwood tree
-loc	34633	op4	Guide	4922	Redwood tree
-loc	34634	op1	Check-health	4922	Redwood tree
 loc	34634	op1	Prune	4922	Diseased Redwood tree
-loc	34634	op2	Inspect	4922	Redwood tree
-loc	34634	op4	Guide	4922	Redwood tree
-loc	34635	op1	Check-health	4922	Redwood tree
-loc	34635	op1	Cut	4922	Redwood tree
 loc	34635	op1	Prune	4922	Diseased Redwood tree
-loc	34635	op2	Inspect	4922	Redwood tree
-loc	34635	op4	Guide	4922	Redwood tree
-loc	34636	op1	Check-health	4922	Redwood tree
-loc	34636	op2	Inspect	4922	Redwood tree
-loc	34636	op4	Guide	4922	Redwood tree
-loc	34637	op1	Check-health	4922	Redwood tree
-loc	34637	op1	Cut	4922	Redwood tree
 loc	34637	op1	Prune	4922	Diseased Redwood tree
-loc	34637	op2	Inspect	4922	Redwood tree
-loc	34637	op4	Guide	4922	Redwood tree
-loc	34638	op1	Check-health	4922	Redwood tree
 loc	34638	op1	Prune	4922	Diseased Redwood tree
-loc	34638	op2	Inspect	4922	Redwood tree
-loc	34638	op4	Guide	4922	Redwood tree
-loc	34639	op1	Check-health	4922	Redwood tree
-loc	34639	op1	Cut	4922	Redwood tree
 loc	34639	op1	Prune	4922	Diseased Redwood tree
-loc	34639	op2	Inspect	4922	Redwood tree
-loc	34639	op4	Guide	4922	Redwood tree
-loc	34640	op1	Check-health	4922	Redwood tree
 loc	34640	op1	Prune	4922	Diseased Redwood tree
-loc	34640	op2	Inspect	4922	Redwood tree
-loc	34640	op4	Guide	4922	Redwood tree
-loc	34641	op1	Check-health	4922	Redwood tree
-loc	34641	op2	Inspect	4922	Redwood tree
-loc	34641	op4	Guide	4922	Redwood tree
 loc	34648	op1	Take	5432	<col=ff9040>King worm</col>
 loc	34655	op1	Enter	5279	Mysterious pipe
 loc	34655	op1	Enter	5535	Mysterious pipe
 loc	34662	op1	Unlock	5179	Brimstone chest
 loc	34662	op2	Check	5179	Brimstone chest
-loc	34712	op5	Search	4922	Twisted bush
 loc	34733	op1	Search	6455	<col=ffff00>Strange casket</col>
 loc	34810	op4	Deposit-box	12597	null
 loc	34810	op4	Deposit-box	12853	null
@@ -1816,25 +1480,14 @@ loc	37390	op3	Visit-Last	12894	House Advertisement
 loc	3742	op1	Read	11320	Danger sign
 loc	37432	op1	Travel	10297	Fremennik Boat
 loc	37434	op1	Read	12342	Streak info
-loc	37436	op5	Build	8046	Door hotspot
-loc	37436	op5	Build	8047	Door hotspot
-loc	37437	op5	Build	8046	Door hotspot
-loc	37437	op5	Build	8047	Door hotspot
-loc	37438	op5	Build	8046	Window space
 loc	37548	op1	Take manta ray	13631	Bounty supply crate
 loc	37548	op3	Take anglerfish	13631	Bounty supply crate
-loc	37617	op5	Build	7790	Door hotspot
-loc	37617	op5	Build	7791	Door hotspot
-loc	37618	op5	Build	7790	Door hotspot
-loc	37618	op5	Build	7791	Door hotspot
-loc	37619	op5	Build	7790	Window space
 loc	37989	op1	Chop	14388	Blisterwood tree
 loc	37997	op1	Turn	14388	Valve
 loc	37998	op1	Turn	14388	Valve
 loc	38016	op1	Enter	13977	Cave
 loc	38044	op1	Enter	14484	Portal
 loc	38092	op1	Search	14642	Mud mound
-loc	38101	op1	Use	14388	Poll booth
 loc	3831	op2	Slayer	7492	Kings' ladder
 loc	3831	op3	Private	7492	Kings' ladder
 loc	3831	op4	Peek	7492	Kings' ladder
@@ -1905,11 +1558,6 @@ loc	40766	op1	Repair	7771	Broken Potter's Wheel
 loc	40766	op1	Repair	8491	Broken Potter's Wheel
 loc	40767	op1	Repair	7774	Broken Spinning Wheel
 loc	40767	op1	Repair	8494	Broken Spinning Wheel
-loc	40768	op5	Build	8046	Door hotspot
-loc	40768	op5	Build	8047	Door hotspot
-loc	40769	op5	Build	8046	Door hotspot
-loc	40769	op5	Build	8047	Door hotspot
-loc	40770	op5	Build	8046	Window space
 loc	40892	op1	Take	7777	<col=ff9040>Sled</col>
 loc	40893	op1	Enter	7777	Slope
 loc	40894	op1	Jump	7777	Slope end
@@ -1919,50 +1567,6 @@ loc	40966	op2	Take-5	12076	Buckets
 loc	40966	op3	Take-10	12076	Buckets
 loc	40966	op4	Take-X	12076	Buckets
 loc	41013	op1	Read	10063	Scoreboard
-loc	41024	op5	Build	7535	Pedestal space
-loc	41024	op5	Build	7791	Pedestal space
-loc	41024	op5	Build	8047	Pedestal space
-loc	41024	op5	Build	8303	Pedestal space
-loc	41025	op5	Build	7535	Pedestal space
-loc	41025	op5	Build	7791	Pedestal space
-loc	41025	op5	Build	8047	Pedestal space
-loc	41025	op5	Build	8303	Pedestal space
-loc	41026	op5	Build	7535	Pedestal space
-loc	41026	op5	Build	7791	Pedestal space
-loc	41026	op5	Build	8047	Pedestal space
-loc	41026	op5	Build	8303	Pedestal space
-loc	41027	op5	Build	7535	Trophy case space
-loc	41027	op5	Build	7791	Trophy case space
-loc	41027	op5	Build	8047	Trophy case space
-loc	41027	op5	Build	8303	Trophy case space
-loc	41028	op5	Build	7535	Banner stand space
-loc	41028	op5	Build	7791	Banner stand space
-loc	41028	op5	Build	8047	Banner stand space
-loc	41028	op5	Build	8303	Banner stand space
-loc	41029	op5	Build	7535	Outfit stand space
-loc	41029	op5	Build	7791	Outfit stand space
-loc	41029	op5	Build	8047	Outfit stand space
-loc	41029	op5	Build	8303	Outfit stand space
-loc	41030	op5	Build	7535	Statue space
-loc	41030	op5	Build	7791	Statue space
-loc	41030	op5	Build	8047	Statue space
-loc	41030	op5	Build	8303	Statue space
-loc	41031	op5	Build	7535	Rug space
-loc	41031	op5	Build	7791	Rug space
-loc	41031	op5	Build	8047	Rug space
-loc	41031	op5	Build	8303	Rug space
-loc	41032	op5	Build	7535	Rug space
-loc	41032	op5	Build	7791	Rug space
-loc	41032	op5	Build	8047	Rug space
-loc	41032	op5	Build	8303	Rug space
-loc	41033	op5	Build	7535	Rug space
-loc	41033	op5	Build	7791	Rug space
-loc	41033	op5	Build	8047	Rug space
-loc	41033	op5	Build	8303	Rug space
-loc	41034	op5	Build	7535	Accomplishment scroll space
-loc	41034	op5	Build	7791	Accomplishment scroll space
-loc	41034	op5	Build	8047	Accomplishment scroll space
-loc	41034	op5	Build	8303	Accomplishment scroll space
 loc	41199	op1	Pass	8028	Barrier
 loc	41199	op1	Pass	8748	Barrier
 loc	41200	op1	Pass	8028	Barrier
@@ -2342,7 +1946,6 @@ loc	50522	op1	Pass	14407	Fire trap
 loc	50538	op1	Take-from	14407	Pedestal
 loc	50542	op1	Grapple	14407	Pipe
 loc	50543	op1	Grapple	14407	Pipe
-loc	5055	op1	Open	13878	Trapdoor
 loc	5056	op1	Open	13977	Wooden doors
 loc	5057	op1	Open	13977	Wooden doors
 loc	50583	op1	Enter	11068	Cave
@@ -2390,7 +1993,6 @@ loc	50693	op1	Remove	6192	Scarecrow
 loc	50693	op5	Remove	6192	Scarecrow
 loc	50695	op1	Cure	6192	Diseased potatoes
 loc	50696	op1	Cure	6192	Diseased potatoes
-loc	50697	op1	Cure	6192	Diseased guam leaf
 loc	50721	op1	Set-trap	5680	Young tree
 loc	50747	op1	View	7316	Colosseum scoreboard
 loc	50747	op2	View-stats	7316	Colosseum scoreboard
@@ -2568,16 +2170,6 @@ loc	55986	op3	Quick-start	11925	Tunnel
 loc	55990	op1	Reinvigorate	6714	Book of Eternal Flame
 loc	55992	op1	Reinvigorate	12588	Book of Storms
 loc	56004	op1	Read	11925	Scoreboard
-loc	56141	op5	Build	8046	Window space
-loc	56142	op5	Build	8046	Window space
-loc	56143	op5	Build	8046	Door hotspot
-loc	56143	op5	Build	8047	Door hotspot
-loc	56144	op5	Build	8046	Door hotspot
-loc	56144	op5	Build	8047	Door hotspot
-loc	56145	op5	Build	8046	Door hotspot
-loc	56145	op5	Build	8047	Door hotspot
-loc	56146	op5	Build	8046	Door hotspot
-loc	56146	op5	Build	8047	Door hotspot
 loc	56222	op1	Take-from	11358	Table
 loc	56222	op1	Take-from	9520	Table
 loc	56222	op2	Take-5	11358	Table
@@ -2657,9 +2249,7 @@ loc	56936	op1	Repair	4656	Broken whetstone
 loc	56936	op1	Use	4656	Whetstone
 loc	56941	op1	Repair	4912	Cart
 loc	56945	op1	Search	4656	Workbench
-loc	56953	op1	Prune	5427	Diseased Oak
 loc	56954	op1	Prune	5423	Diseased Calquat
-loc	56955	op1	Prune	5423	Diseased apple tree
 loc	56959	op1	Cure	5423	Diseased marigold
 loc	56959	op1	Remove	5423	Scarecrow
 loc	56959	op5	Remove	5423	Scarecrow
@@ -3148,7 +2738,6 @@ loc	60515	op1	Picklock	6187	Tarnished chest
 loc	60517	op1	Picklock	8758	Reinforced chest
 loc	60518	op1	Picklock	7743	Reinforced chest
 loc	60566	op1	Pet	8234	<col=ffff00>Cat</col>
-loc	60660	op5	Build	8302	Window space
 loc	60766	op1	Read	12851	Scoreboard
 loc	60766	op2	Read (Demonic)	12851	Scoreboard
 loc	60788	op1	Milk	12851	Dairy cow
@@ -3389,14 +2978,6 @@ loc	7849	op5	Remove	10548	Scarecrow
 loc	7850	op1	Cure	14391	Diseased marigold
 loc	7850	op1	Remove	14391	Scarecrow
 loc	7850	op5	Remove	14391	Scarecrow
-loc	7962	op1	Prune	9781	Diseased apple tree
-loc	7963	op1	Prune	9777	Diseased apple tree
-loc	7964	op1	Prune	11058	Diseased apple tree
-loc	7965	op1	Prune	11317	Diseased apple tree
-loc	8150	op1	Cure	12083	Diseased guam leaf
-loc	8151	op1	Cure	11062	Diseased guam leaf
-loc	8152	op1	Cure	10548	Diseased guam leaf
-loc	8153	op1	Cure	14391	Diseased guam leaf
 loc	8173	op1	Cure	10288	Diseased Hammerstone Hops
 loc	8174	op1	Cure	11060	Diseased Hammerstone Hops
 loc	8175	op1	Cure	12851	Diseased Hammerstone Hops
@@ -3409,11 +2990,6 @@ loc	8382	op1	Prune	10300	Diseased Spirit Tree
 loc	8382	op3	Last-destination	10300	Spirit Tree
 loc	8383	op1	Prune	11058	Diseased Spirit Tree
 loc	8383	op3	Last-destination	11058	Spirit Tree
-loc	8388	op1	Prune	11573	Diseased Oak
-loc	8389	op1	Prune	11828	Diseased Oak
-loc	8390	op1	Prune	12854	Diseased Oak
-loc	8390	op1	Prune	15693	Diseased Oak
-loc	8391	op1	Prune	12594	Diseased Oak
 loc	8550	op1	Cure	12083	Diseased potatoes
 loc	8551	op1	Cure	12083	Diseased potatoes
 loc	8552	op1	Cure	11062	Diseased potatoes
@@ -3422,16 +2998,6 @@ loc	8554	op1	Cure	10548	Diseased potatoes
 loc	8555	op1	Cure	10548	Diseased potatoes
 loc	8556	op1	Cure	14391	Diseased potatoes
 loc	8557	op1	Cure	14391	Diseased potatoes
-loc	8720	op1	Use	10545	Poll booth
-loc	8720	op1	Use	10804	Poll booth
-loc	8720	op1	Use	11573	Poll booth
-loc	8720	op1	Use	11828	Poll booth
-loc	8720	op1	Use	12084	Poll booth
-loc	8720	op1	Use	12342	Poll booth
-loc	8720	op1	Use	12850	Poll booth
-loc	8720	op1	Use	14907	Poll booth
-loc	8720	op1	Use	5781	Poll booth
-loc	8720	op1	Use	9772	Poll booth
 loc	8738	op1	Open	10035	Ardougne Wall Door
 loc	8739	op1	Open	10035	Ardougne Wall Door
 loc	8742	op1	Pass	11103	Tree
@@ -3454,7 +3020,6 @@ loc	9088	op1	Collect	7757	Coke
 loc	9089	op1	Read	7757	Temperature gauge
 loc	9090	op1	Operate	7757	Pump
 loc	9097	op1	Pedal	7757	Pedals
-loc	9372	op1	Cure	15148	Diseased guam leaf
 loc	9565	op5	Pick-lock	12081	Door
 loc	9565	op5	Pick-lock	12086	Door
 loc	9568	op1	Search	12081	Bucket
@@ -3564,7 +3129,6 @@ npc	10387	op1	Talk-to	12600	Derse Venator
 npc	10388	op1	Talk-to	12600	Andros Mai
 npc	10440	op3	Assignment	12339	Spria
 npc	10440	op5	Rewards	12339	Spria
-npc	10441	op1	Pet	12083	Rosie
 npc	10477	op1	Talk-to	12853	Thessalia
 npc	10477	op4	Makeover	12853	Thessalia
 npc	10530	op1	Talk-to	8748	Zimberfizz
@@ -3653,7 +3217,6 @@ npc	11097	op3	Pickpocket	6201	Head Guard
 npc	11097	op3	Pickpocket	6969	Head Guard
 npc	11099	op3	Pickpocket	6201	Head Guard
 npc	11099	op3	Pickpocket	6971	Head Guard
-npc	111	op1	Pet	12083	Dog
 npc	11101	op3	Pickpocket	6713	Head Guard
 npc	11101	op3	Pickpocket	6969	Head Guard
 npc	11103	op3	Pickpocket	6201	Head Guard
@@ -3705,7 +3268,6 @@ npc	11560	op4	Commission	13491	Kovac
 npc	11560	op5	Shop	13491	Kovac
 npc	11592	op1	Talk-to	13099	Worker
 npc	11650	op3	Disable-XP	9776	Lanthus
-npc	11651	op1	Pet	6997	Hannibal
 npc	11651	op3	Feed	6997	Hannibal
 npc	11651	op4	Talk	6997	Hannibal
 npc	11658	op1	Talk-to	12341	Gilbert
@@ -4235,7 +3797,6 @@ npc	1552	op1	Talk-to	12081	Guard
 npc	15580	op1	Talk-to	11683	Isles
 npc	15581	op5	Talk-to	11583	Isles
 npc	15581	op5	Talk-to	7475	Isles
-npc	15589	op5	Pet	12852	Sookie
 npc	1560	op1	Talk-to	7757	Ordan
 npc	15601	op1	Talk-to	10037	Kaiquir
 npc	15601	op3	Store-axe	10037	Kaiquir
@@ -4303,7 +3864,6 @@ npc	1770	op1	Talk-to	12082	Squire
 npc	1770	op3	Travel	12082	Squire
 npc	1807	op1	Talk-to	13105	Sorceress
 npc	1808	op1	Talk-to	13105	Apprentice
-npc	1816	op1	Talk-To	15151	Honest Jimmy
 npc	1833	op1	Talk-to	12590	Bandit shopkeeper
 npc	1843	op1	Talk-to	12102	Centaur
 npc	1881	op3	Craft-goods	9275	Thakkrad Sigmundson
@@ -4605,24 +4165,17 @@ npc	3258	op1	Talk-to	11573	Druid
 npc	3258	op1	Talk-to	11574	Druid
 npc	3262	op1	Talk-to	12853	Barbarian
 npc	3263	op1	Talk-to	11828	Drunken man
-npc	3263	op3	Pickpocket	11828	Drunken man
 npc	3275	op1	Talk-to	12084	Gardener
 npc	3276	op1	Talk-to	11828	Gardener
 npc	3276	op1	Talk-to	12084	Gardener
 npc	3277	op1	Talk-to	11828	Apprentice workman
 npc	3278	op1	Talk-to	11828	Workman
 npc	3279	op1	Talk-to	11829	Cuffs
-npc	3279	op3	Pickpocket	11829	Cuffs
 npc	3280	op1	Talk-to	11829	Narf
-npc	3280	op3	Pickpocket	11829	Narf
-npc	3281	op3	Pickpocket	11829	Rusty
 npc	3282	op1	Talk-to	11829	Jeff
-npc	3282	op3	Pickpocket	11829	Jeff
 npc	3283	op1	Talk-to	11829	Guard
 npc	3284	op1	Talk-to	11826	Hengel
-npc	3284	op3	Pickpocket	11826	Hengel
 npc	3285	op1	Talk-to	11826	Anja
-npc	3285	op3	Pickpocket	11826	Anja
 npc	3298	op1	Talk-to	10291	Man
 npc	3306	op1	Talk-to	11826	Henja
 npc	3331	op1	Talk-to	13106	Mubariz
@@ -4812,7 +4365,6 @@ npc	424	op1	Talk-to	11055	Banisoch
 npc	4246	op1	Talk-to	10290	Monk
 npc	4265	op1	Talk-to	10036	Billy Rehnison
 npc	4270	op1	Talk-to	10035	Man
-npc	4290	op1	Pet	8234	Cat
 npc	4335	op1	Talk-to	10806	Guard
 npc	4337	op1	Talk-to	10806	Prosecutor
 npc	4341	op1	Talk-to	11062	null
@@ -5346,7 +4898,6 @@ npc	7758	op4	Pay (south)	15008	Mernia
 npc	776	op1	Talk-to	10300	Greengrocer
 npc	776	op4	Check-Approval	10300	Greengrocer
 npc	7769	op1	Talk-to	14907	Shop keeper
-npc	7771	op1	Pet	14907	Dog
 npc	7772	op1	Talk-to	14907	Peter
 npc	7772	op3	Toggle Fossils	14907	Peter
 npc	7773	op1	Talk-to	14907	Charles
@@ -5362,13 +4913,9 @@ npc	7783	op3	Pay	15008	Ceto
 npc	7784	op1	Talk-to	15008	Mairin
 npc	7784	op3	Trade	15008	Mairin
 npc	7784	op4	Training	15008	Mairin
-npc	7785	op1	Harvest	14651	Herbiboar
-npc	7785	op1	Harvest	14652	Herbiboar
-npc	7785	op1	Harvest	14908	Herbiboar
 npc	7787	op1	Talk-to	14907	Mattimeo
 npc	7790	op1	Talk-to	14907	John
 npc	7791	op1	Talk-to	14907	David
-npc	7802	op3	Stun	14651	Hoop Snake
 npc	7819	op1	Talk-to	13365	Lead Navigator
 npc	7820	op1	Talk-to	13365	Junior Navigator
 npc	7823	op1	Poke	14652	Bobbing fossil
@@ -5392,7 +4939,6 @@ npc	8037	op1	Talk-to	9772	Jack
 npc	8038	op1	Talk-to	9772	Ellen
 npc	8039	op1	Talk-to	9772	Freja
 npc	8040	op1	Talk-to	9772	Lutwidge
-npc	8041	op1	Pet	9772	Dog
 npc	809	op1	Talk-to	10553	Ospak
 npc	810	op1	Talk-to	10553	Styrmir
 npc	811	op1	Talk-to	10553	Torbrund
@@ -5449,7 +4995,6 @@ npc	8534	op3	Pay (tree patch)	4922	Rosie
 npc	8535	op1	Talk-to	4922	Alan
 npc	8535	op3	Pay	4922	Alan
 npc	8536	op1	Talk-to	4922	Alexandra
-npc	8536	op3	Pay (Redwood tree)	4922	Alexandra
 npc	8537	op1	Talk-to	4922	Latlink Fastbell
 npc	8537	op3	Pay (Spirit tree)	4922	Latlink Fastbell
 npc	8546	op1	Talk-to	5947	Thirus
@@ -5477,7 +5022,6 @@ npc	8623	op5	Rewards	5179	Konar quo Maten
 npc	8628	op1	Talk-to	4922	Guildmaster Jane
 npc	8628	op3	Contract	4922	Guildmaster Jane
 npc	8629	op1	Talk-to	4922	Taylor
-npc	8629	op3	Pay (Celastrus tree)	4922	Taylor
 npc	863	op1	Talk-to	9775	Grug
 npc	8631	op1	Talk-to	12078	Seaman Morris
 npc	8631	op3	Port Sarim	12078	Seaman Morris
@@ -5695,6 +5239,5 @@ npc	9732	op1	Talk-to	14644	Vampyre Juvenile
 npc	9743	op1	Talk-to	14388	Werewolf
 npc	9744	op1	Talk-to	14388	Werewolf
 npc	9745	op1	Talk-to	14387	Werewolf
-npc	9749	op1	Pet	14388	Frank
 npc	9823	op1	Talk-to	14899	Carl
 npc	996	op1	Talk-to	13206	Nardok

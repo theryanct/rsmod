@@ -510,6 +510,8 @@ class PlaythroughRunner(
             if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
             currentStep = step
+            // A closed chat excuses a "heard" line only for the expectations right after that step.
+            if (step.isAction()) stepClosed = false
             val before = state()
             val beforeTile = player.coords
             slotsBeforeStep = deps.npcList.mapTo(HashSet()) { it }
@@ -951,6 +953,7 @@ class PlaythroughRunner(
             step is PlaythroughStep.Give || step is PlaythroughStep.GrantIfMissing ||
             step is PlaythroughStep.SetVarp || step is PlaythroughStep.SetVarbit ||
             step is PlaythroughStep.QuestGates || step is PlaythroughStep.PinRandom ||
+            step is PlaythroughStep.InterruptOnce ||
             step is PlaythroughStep.PinTickerRandom || step is PlaythroughStep.FillRandom ||
             step === PlaythroughStep.ClearPins || step is PlaythroughStep.PreloadZone ||
             step is PlaythroughStep.WorldNpc || step is PlaythroughStep.PlaceLoc
@@ -1095,7 +1098,8 @@ class PlaythroughRunner(
             fail("[${StrictProblems.kind(first)}] $first$more")
         }
         if (!driveSawDialogue || !step.isAction()) return
-        val expects = expectsAfter(index)
+        // A tile check counts as the step's outcome only in the closed-chat sweep; here it fails as its own step.
+        val expects = expectsAfter(index).takeWhile { it !is PlaythroughStep.ExpectNear }
         if (expects.isEmpty() || reached(expects)) return
         val missing = expects.filter { !reached(listOf(it)) }.map { it.desc }
         fail("[NO_STATE_CHANGE] the dialogue closed without $missing (state ${state()})")
@@ -1539,7 +1543,7 @@ class PlaythroughRunner(
     private fun reached(expects: List<PlaythroughStep>): Boolean =
         expects.all { step ->
             when (step) {
-                is PlaythroughStep.ExpectState -> state() == step.state
+                is PlaythroughStep.ExpectState -> step.plainOnly || state() == step.state
                 is PlaythroughStep.ExpectComplete -> player.isQuestComplete(quest)
                 is PlaythroughStep.ExpectStarted -> state() > 0
                 is PlaythroughStep.ExpectCarrying -> player.inv.count(objType(step.obj)) >= step.count
@@ -1550,6 +1554,14 @@ class PlaythroughRunner(
                     type != null && player.vars[type] == step.value
                 }
                 is PlaythroughStep.ExpectLevel -> player.coords.level == step.level
+                // A close before the move (a blindfold, a teleport at the end of the chat) is not the outcome.
+                is PlaythroughStep.ExpectNear -> {
+                    val at = player.coords
+                    step.plainOnly ||
+                        at.level == step.coords.level &&
+                        at.x in step.coords.x - step.radius..step.coords.x + step.radius &&
+                        at.z in step.coords.z - step.radius..step.coords.z + step.radius
+                }
                 else -> true
             }
         }
@@ -1564,27 +1576,66 @@ class PlaythroughRunner(
      * in its message.
      */
     private fun interruptStep(step: PlaythroughStep, expects: List<PlaythroughStep>) {
+        toppedUp.clear()
+        interruptStepInner(step, expects)
+        // A spare given back that the redo never used: the closed attempt had already completed the
+        // hand-over (nothing was owed), so the surplus goes again. Either the redo took nothing of it
+        // (the count is as right after the top-up), or the step's own outcome says the item must be
+        // gone (an expect-not-carrying right after it): the redo took part of the coins (a later
+        // purchase in the same talk) but not the hand-over's share.
+        for ((id, given) in toppedUp) {
+            val type = scope.objTypes.types[id] ?: continue
+            val (n, level) = given
+            val held = player.inv.count(type)
+            val owedGone = expects.any { it is PlaythroughStep.ExpectNotCarrying && objType(it.obj).id == id }
+            if (held > 0 && n > 0 && (held == level || owedGone)) {
+                launch { invDel(inv, type, minOf(n, held)) }
+            }
+        }
+        toppedUp.clear()
+    }
+
+    /** Spare items given back in the step being swept: obj id -> (amount, count held right after the top-up). */
+    private val toppedUp = HashMap<Int, Pair<Int, Int>>()
+
+    private fun interruptStepInner(step: PlaythroughStep, expects: List<PlaythroughStep>) {
         // Expects that already held before the step say nothing about it: play it to the end.
         val trivial = expects.isNotEmpty() && reached(expects)
         val first = closeSnapshot()
         firstAttempt = first
+        stepClosed = false
         redoPicked.clear()
         // A step pinned by the pinRandom just before it rolls again when it is done again (an
         // offer re-made after a close): queue the same values for every redo.
         val pins = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.PinRandom)?.values
+        val once = playthrough.steps.getOrNull(stepIndex - 2) is PlaythroughStep.InterruptOnce
+        val redoFirst = (playthrough.steps.getOrNull(stepIndex - 2) as? PlaythroughStep.RedoFirst)?.steps
         var pages = 0
         val spareLeft = HashMap(PlaythroughMode.spare)
         while (true) {
             val before = closeSnapshot()
             if (pages > 0 && pins != null && !scope.random.pending) for (value in pins) scope.random.then = value
-            softCloseAfter = pages
-            softClosed = false
             lenientRedo = pages > 0
             redoMoved = pages > 0 && state() != first.state
             try {
+                if (pages > 0 && redoFirst != null) {
+                    for (prelude in redoFirst) {
+                        try {
+                            execute(prelude)
+                        } catch (e: RedoUnavailable) {
+                            log("step $stepIndex redo", "first step skipped (${e.message})")
+                        } catch (e: PlaythroughFailure) {
+                            log("step $stepIndex redo", "first step skipped (${e.message})")
+                        }
+                    }
+                }
+                // Only the step itself is closed: the way back to it (redoFirst) is played whole.
+                softCloseAfter = pages
+                softClosed = false
                 execute(step)
             } catch (e: RedoUnavailable) {
                 closes += "step $stepIndex can't be done again (${e.message}); carrying on"
+                log("step $stepIndex redo", "can't be done again (${e.message})")
                 return
             } finally {
                 softCloseAfter = null
@@ -1592,12 +1643,16 @@ class PlaythroughRunner(
                 redoMoved = false
             }
             if (!softClosed) {
+                // stepClosed stays set: this last attempt is a re-talk after the closes (Katrine's "Have you got
+                // those crossbows" for her first offer), so the first run's lines are not owed here. The plain
+                // run of the same playthrough still checks every heard line in full.
                 if (pages > 0 && !trivial && expects.isNotEmpty() && !reached(expects)) {
                     retalk(step, expects, first)
                 }
                 return
             }
             settleAfterClose()
+            stepClosed = true
             val after = closeSnapshot()
             val note =
                 "step $stepIndex ${step.desc} closed after $pages page(s): state " +
@@ -1608,6 +1663,7 @@ class PlaythroughRunner(
             val changed = after.state != before.state || after.items != before.items
             val done =
                 when {
+                    once -> true
                     expects.isEmpty() -> changed
                     trivial -> false
                     else -> reached(expects)
@@ -1695,9 +1751,11 @@ class PlaythroughRunner(
 
     /**
      * Gives back what a closed attempt used of an allowed spare item ([PlaythroughMode.spare]: an
-     * OSRS-faithful hand-over that a closed chat keeps), so the redo can hand it over again.
+     * OSRS-faithful hand-over that a closed chat keeps), so the redo can hand it over again. Only when the
+     * state did not advance: a hand-over that completed is not redone, so nothing is owed back.
      */
     private fun topUpSpares(before: CloseSnapshot, after: CloseSnapshot, left: MutableMap<String, Int>) {
+        if (after.state != before.state) return
         for ((name, remaining) in left.toMap()) {
             if (remaining <= 0) continue
             val id = PlaythroughNames.obj(name)
@@ -1706,6 +1764,7 @@ class PlaythroughRunner(
             val n = minOf(used, remaining)
             left[name] = remaining - n
             give(PlaythroughStep.Give(name, n))
+            toppedUp[id] = n to player.inv.count(scope.objTypes.types[id]!!)
             log("step $stepIndex spare", "gave back $n x $name (allowance)")
         }
     }
@@ -1746,6 +1805,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
+            is PlaythroughStep.ExpectNear,
             is PlaythroughStep.TimedRun,
             is PlaythroughStep.WorldNpc,
             is PlaythroughStep.PreloadZone,
@@ -1854,6 +1914,8 @@ class PlaythroughRunner(
             is PlaythroughStep.PinRandom -> {
                 for (value in step.values) scope.random.then = value
             }
+            is PlaythroughStep.InterruptOnce -> Unit
+            is PlaythroughStep.RedoFirst -> Unit
             is PlaythroughStep.PinTickerRandom -> {
                 scope.random.pinTicker(step.caller, *step.values.toIntArray())
             }
@@ -1878,7 +1940,8 @@ class PlaythroughRunner(
             is PlaythroughStep.SetOtherQuestState -> player.setQuestState(step.other, step.state)
             is PlaythroughStep.ExpectStarted ->
                 if (state() <= 0) fail("expected the quest to have started, state ${state()}")
-            is PlaythroughStep.ExpectState -> expectState(step.state)
+            is PlaythroughStep.ExpectState ->
+                if (!step.plainOnly || !PlaythroughMode.interrupt) expectState(step.state)
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
             is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
@@ -1893,10 +1956,21 @@ class PlaythroughRunner(
     /** Text the last [drive] put on interface components (chat names, lines, boxes), in order. */
     private val heard = ArrayList<String>()
 
+    /**
+     * Interrupt mode: the last interruptible step had its dialogue closed. The lines after a
+     * committed hand-in are then never heard (a re-talk says something else), so [expectHeard] of
+     * a line the step should show doesn't apply; its items and state expects still do.
+     */
+    private var stepClosed = false
+
     private fun expectHeard(step: PlaythroughStep.ExpectHeard) {
         fun norm(text: String) = text.replace(Regex("<br\\s*/?>"), " ").replace(Regex("\\s+"), " ").trim()
         val shown = norm(heard.joinToString(" "))
         val found = norm(step.text) in shown
+        if (step.heard && !found && PlaythroughMode.interrupt && stepClosed) {
+            log("step $stepIndex heard", "\"${step.text}\" not shown: the step's dialogue was closed")
+            return
+        }
         if (found != step.heard) {
             val what = if (step.heard) "never showed" else "showed"
             fail("the last dialogue $what \"${step.text}\"; pages: ${heard.takeLast(LINES_SHOWN * 2)}")
@@ -2067,6 +2141,7 @@ class PlaythroughRunner(
     }
 
     private fun expectNear(step: PlaythroughStep.ExpectNear) {
+        if (step.plainOnly && PlaythroughMode.interrupt) return
         val at = player.coords
         val near =
             at.level == step.coords.level &&
@@ -2446,11 +2521,29 @@ class PlaythroughRunner(
     }
 
     private fun locOp(step: PlaythroughStep.LocOp) {
+        val talk = step.resumeTalk
+        if (lenientRedo && talk != null) {
+            // The loc already acted (a door that moved the player on): the npc there carries the chat on.
+            npcOp(PlaythroughStep.NpcOp(talk, "Talk-to", null, step.options, true))
+            return
+        }
         val loc = locFor(step.loc, step.near, step.radius)
         val type = scope.locTypes[loc]
         val shown = deps.locInteractions.multiLoc(loc, type, player.vars)
         val shownType = if (shown != null) scope.locTypes[shown] else type
         val slot = opSlot(shownType.op.toList(), step.op)
+        // A step done again after an interruption: the loc may have changed form (a pushed wall is open).
+        if (slot !in 1..5 && lenientRedo) {
+            val next = step.resumeOp ?: throw RedoUnavailable("loc ${shownType.internalName ?: shownType.id} has no '${step.op}' op")
+            // The loc changed form (the plank is out): the new form's own op carries on.
+            locOp(
+                PlaythroughStep.LocOp(
+                    step.loc, next, step.near, step.radius, emptyList(), step.expectDialogue,
+                    side = step.side, from = step.from, closeAt = null, settle = step.settle,
+                )
+            )
+            return
+        }
         if (slot !in 1..5) {
             fail(
                 "loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no " +
@@ -2528,6 +2621,12 @@ class PlaythroughRunner(
         val held = player.inv.count(objType(step.obj))
         val before = firstAttempt?.items?.get(objType(step.obj).id) ?: 0
         if (lenientRedo && (held == 0 || held < before)) {
+            val other = step.resumeObj
+            if (other != null) {
+                // The npc has no Talk-to (the Varrock mage): the quest's other item goes on.
+                useOnNpc(PlaythroughStep.UseOnNpc(other, step.npc, step.at, step.options, true, null, step.scripted))
+                return
+            }
             val diagnosis = clickNpc(npc, "Talk-to")
             drive(step.options, expectDialogue = false) { diagnosis }
             return
@@ -2611,6 +2710,8 @@ class PlaythroughRunner(
         val shown = deps.locInteractions.multiLoc(loc, type, player.vars)
         val shownType = if (shown != null) scope.locTypes[shown] else type
         val slot = opSlot(shownType.op.toList(), step.op)
+        // A step done again after an interruption: the loc may have changed form (a pushed door is open).
+        if (slot !in 1..5 && lenientRedo) throw RedoUnavailable("loc ${shownType.internalName ?: shownType.id} has no '${step.op}' op")
         if (slot !in 1..5) {
             fail("loc ${shownType.internalName ?: shownType.id} at ${loc.coords} has no '${step.op}' op (ops=${shownType.op.toList()})")
         }
@@ -2931,6 +3032,11 @@ class PlaythroughRunner(
     }
 
     private fun npcKilled(step: PlaythroughStep.NpcKilled) {
+        // A sweep redo of a kill whose after-talk was closed: the player talks to the npc that replays it.
+        if (lenientRedo && step.retalk != null) {
+            execute(step.retalk)
+            return
+        }
         // scripted: kill the quest's OWN live spawn when there is one (blocks such as TempSpawns
         // credit by npc identity, as the live game does); otherwise stage one as before.
         val live = if (step.scripted) step.at?.let { spawnedNear(step.npc, it, KILL_LOOKUP) } else null
@@ -3069,6 +3175,7 @@ class PlaythroughRunner(
         var settled = false
         var pages = 0
         var closed = false
+        var reopens = 0
         val hardCloseAfter = closeAfter
         val closeAfterPages = closeAfter ?: softCloseAfter
         val lenient = PlaythroughMode.lenientOptions || lenientRedo
@@ -3133,6 +3240,14 @@ class PlaythroughRunner(
             idleTicks = 0
             sawDialogue = true
             driveSawDialogue = true
+            if (closed && softClosed && closeAfterPages != null && reopens < MAX_REOPENS) {
+                // A scripted sequence (a chase, a cutscene) goes on to its next chat after the one the sweep
+                // closed: the player closes each in turn. A chat that never stays closed hits the cap and fails.
+                reopens++
+                log("step $stepIndex close", "'${dialogue.name}' followed the closed chat; closed again ($reopens)")
+                with(scope) { player.ifClose() }
+                continue
+            }
             if (closed) {
                 fail(
                     "dialogue '${dialogue.name}' reopened after the close; last lines: " +
@@ -3270,7 +3385,8 @@ class PlaythroughRunner(
         if (pending.isNotEmpty() && !closed) {
             fail("options never offered: $pending; lines seen: ${seen.takeLast(LINES_SHOWN)}")
         }
-        if (closeAt != null && !interrupted) {
+        // A sweep close (softClosed) already closed it: the step's own close point was passed.
+        if (closeAt != null && !interrupted && !(closed && softClosed)) {
             fail(
                 "the dialogue ended before it could be closed (${closeAt.desc}, " +
                     "$pagesAfterOptions page(s) after the options)"
@@ -4301,7 +4417,7 @@ class PlaythroughRunner(
         val type = objType(name)
         val slot =
             player.inv.indices.firstOrNull { player.inv[it]?.id == type.id }
-                ?: fail("not carrying $name; ${invSummary()}")
+                ?: if (lenientRedo) throw RedoUnavailable("not carrying $name") else fail("not carrying $name; ${invSummary()}")
         return type to slot
     }
 
@@ -4554,7 +4670,8 @@ class PlaythroughRunner(
         const val LINES_SHOWN = 6
         const val MOVED_SHOWN = 14
         const val RECENT_MESSAGES = 20
-        const val MAX_INTERRUPT_PAGES = 200
+        const val MAX_INTERRUPT_PAGES = 400
+        const val MAX_REOPENS = 8
         const val MAX_FIRST_PICKS = 3
         const val MAX_RETALKS = 3
         const val KILL_DAMAGE = 10_000

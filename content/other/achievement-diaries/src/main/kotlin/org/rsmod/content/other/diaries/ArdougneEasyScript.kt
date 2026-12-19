@@ -16,6 +16,8 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.other.pets.PetInsurance
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -39,13 +41,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * AltarPraying, WildernessAccess, GenericShopsScript).
  *
  * - Silk merchant (Transcript:Silk merchant): sells all carried silk at the agreed price; the
- *   120 -> 60 haggle is the task.
+ *   120 -> 60 haggle is the task. For 10 minutes after a silk stall theft he only shouts his
+ *   Wiki overheads (rsmod-backlog#886).
  * - Tindel Marchant (Transcript:Tindel Marchant): identifies a rusty sword for 100 coins (Wiki
  *   "Rusty sword" outcome table); any result but "nothing" is the task. During One Small Favour
  *   his quest conversation still wins (QuestTalk).
- * - Probita (Transcript:Probita): "Check" / "What pets have I insured?" is the task. Simplified:
- *   the Pet Insurance list isn't sent yet (pets aren't insured server-side), so the interface
- *   isn't opened (backlog).
+ * - Probita (Transcript:Probita): "Check" / "What pets have I insured?" is the task; then the Pet
+ *   Insurance list opens ([PetInsurance]: every pet found is insured; lost ones are reclaimed free).
  * - Combat Training Camp gates (Wiki: needs Biohazard): passing in is the task.
  * - Fishing Trawler: Ryan's rule (team minigames aren't built): boarding is the task; the player
  *   stays on the dock.
@@ -76,6 +78,15 @@ constructor(
     /* Silk merchant (East Ardougne market) */
 
     private suspend fun ProtectedAccess.silkMerchant(npc: Npc) {
+        if (recentlyStoleSilk()) {
+            // Transcript:Silk merchant, "Overhead dialogue when the player has recently stolen
+            // silk". No conversation, so no sale. Guards aren't called (stall guard aggro isn't
+            // modelled, see Thieving). The 2-tick gap between the lines is Authored (not Wiki).
+            npc.say("You're the one who stole something from me!")
+            delay(2)
+            npc.say("Guards guards!")
+            return
+        }
         val silk = invTotal(inv, ArdyObjs.silk)
         val noted = invTotal(inv, ArdyObjs.silk_noted)
         if (silk == 0) {
@@ -148,6 +159,14 @@ constructor(
         invAdd(inv, ArdyObjs.coins, count * price)
         if (price == SILK_TASK_PRICE) diaries.complete(player, DiaryTask.ArdySilk)
     }
+
+    /**
+     * Wiki "Silk merchant": "Silk cannot be sold to him by players who recently stole from his
+     * stall" (10 minutes of logged-in time; Thieving sets `silk_stall_thief_until` to `playtime` +
+     * 1000 ticks on each silk stall theft).
+     */
+    private fun ProtectedAccess.recentlyStoleSilk(): Boolean =
+        player.vars[ArdyVarps.playtime] < player.vars[ArdyVarps.silk_thief_until]
 
     private suspend fun Dialogue.notedSilk(count: Int) {
         chatPlayer(neutral, "I've got some silk here. Will you buy it?")
@@ -278,6 +297,7 @@ constructor(
             chatNpc(happy, "Here, take a look...")
         }
         diaries.complete(player, DiaryTask.ArdyProbita)
+        PetInsurance.open(this)
     }
 
     /* Combat Training Camp (north of West Ardougne) */
@@ -489,6 +509,13 @@ internal object ArdyObjs : ObjReferences() {
     val hard_lamp = find("diary_hard_lamp")
     val elite_lamp = find("diary_elite_lamp")
     val easy_lamp = find("diary_easy_lamp")
+}
+
+internal object ArdyVarps : VarpReferences() {
+    val playtime = find("playtime")
+
+    /** Server varp (65842, built in Thieving): `playtime` until which the silk merchant refuses. */
+    val silk_thief_until = find("silk_stall_thief_until")
 }
 
 internal object ArdyLocs : LocReferences() {

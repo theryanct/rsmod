@@ -65,8 +65,8 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                     manager.rollMeleeAccuracy(this, target, attack.type, attack.style, attack.type, multiplier = 1.0)
             val max = manager.calculateMeleeMaxHit(this, target, attack.type, attack.style, multiplier = 1.0)
             val damage = if (hit) random.of(0, max) else 0
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage)
+            val queued = manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack, queued.damage)
             drainDefence(target, damage)
             manager.continueCombat(this, target)
             return true
@@ -106,9 +106,9 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
             val max =
                 manager.calculateRangedMaxHit(this, target, attack.type, attack.style, multiplier = 1.0, boltSpecDamage = 0)
             val damage = if (hit) random.of(0, max) else 0
-            manager.giveCombatXp(this, target, attack, damage)
             ammunition.useQuiverAmmo(player = player, quiverType = quiverType, dropCoord = target.coords, dropDelay = proj.serverCycles)
-            manager.queueRangedHit(this, target, quiverType, damage, proj.clientCycles, proj.serverCycles)
+            val queued = manager.queueRangedHit(this, target, quiverType, damage, proj.clientCycles, proj.serverCycles)
+            manager.giveCombatXp(this, target, attack, queued.damage)
             drainDefence(target, damage)
             manager.continueCombat(this, target)
             return true

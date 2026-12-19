@@ -123,9 +123,9 @@ class VirulenceWeapon : WeaponMap {
                 } else {
                     0
                 }
-            manager.giveCombatXp(this, target, attack, damage)
             manager.playWeaponFx(this, attack)
-            manager.queueMeleeHit(this, target, damage)
+            val queued = manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack, queued.damage)
             manager.continueCombat(this, target)
             return true
         }

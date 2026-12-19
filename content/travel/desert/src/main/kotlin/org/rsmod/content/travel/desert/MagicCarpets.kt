@@ -220,7 +220,7 @@ constructor(
  * The stations, at their Rug Merchant's map spawn. [hub] is where a non-hub station flies; its
  * lines and option are Transcript:Rug Merchant's.
  */
-internal enum class Station(
+enum class Station(
     val merchant: CoordGrid,
     val optionText: String,
     val backLine: String = "",

@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.slayer
 
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.invDel
 import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -14,15 +15,28 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Gargoyles (OSRS Wiki): damage can't kill them; once they are at [SMASH_HP] or fewer Hitpoints
- * they must be finished with a rock hammer (or granite hammer) - use it on them. With the
- * Gargoyle Smasher unlock (slayer_unlock bit 0) and a hammer carried, they are smashed
- * automatically as soon as a hit takes them that low. Covers the Slayer Tower / cave gargoyles
- * and the marble gargoyle superior; the Grotesque Guardians boss is not included.
+ * Gargoyles (OSRS Wiki "Gargoyle"): damage can't kill them; "a rock hammer, a rock thrownhammer, or
+ * a granite hammer must be used when they reach 8 or lower Hitpoints" ([USE_HP]). With the
+ * Gargoyle Smasher unlock (slayer_unlock bit 0) and a hammer carried they are smashed automatically
+ * "when it falls to 9 or lower Hitpoints" ([AUTO_HP]), and "the granite hammer will automatically
+ * smash gargoyles even without the perk if it is equipped" (also at [AUTO_HP]: Authored, the Wiki
+ * gives no number for it). The item pages ("Rock hammer", "Rock thrownhammer") say "10 hitpoints or
+ * less"; the monster page's numbers are used.
+ *
+ * Rock thrownhammers "are consumed upon usage": one is used up per smash, by hand or by the perk.
+ * When the perk could use either, a rock hammer or granite hammer is used before a thrownhammer
+ * (Authored). Thrown from a distance (Wiki "Rock thrownhammer") is not built: the Wiki gives no
+ * range, so it is used from melee distance like the rock hammer. A hammer used above [USE_HP] is
+ * not used up (Authored: the Wiki gives no rule).
+ *
+ * Covers the Slayer Tower / cave gargoyles and the marble gargoyle superior; the Grotesque Guardians
+ * boss is not included. The two messages are Authored (no Wiki or cache source found).
  */
 class Gargoyles
 @Inject
@@ -38,26 +52,45 @@ constructor(private val playerList: PlayerList, private val mapClock: MapClock) 
             }
             onNpcHit(gargoyle) {
                 refreshSuperiorLife(npc, mapClock)
-                if (!hit.isFromPlayer || npc.hitpoints > SMASH_HP || npc.hitpoints <= 0) {
+                if (!hit.isFromPlayer || npc.hitpoints > AUTO_HP || npc.hitpoints <= 0) {
                     return@onNpcHit
                 }
                 val player = hit.resolvePlayerSource(playerList) ?: return@onNpcHit
-                if (player.hasSlayerUnlock(GARGOYLE_SMASHER_BIT) && player.hasHammer()) {
-                    smash(npc, player)
-                }
+                autoSmash(npc, player)
             }
             for (hammer in GargoyleObjs.hammers) {
-                onOpNpcU(gargoyle, hammer) { useHammer(it.npc) }
+                onOpNpcU(gargoyle, hammer) { useHammer(it.npc, hammer) }
             }
         }
     }
 
-    private fun ProtectedAccess.useHammer(npc: Npc) {
+    private fun autoSmash(npc: Npc, player: Player) {
+        if (player.wieldsGraniteHammer()) {
+            smash(npc, player)
+            return
+        }
+        if (!player.hasSlayerUnlock(GARGOYLE_SMASHER_BIT)) {
+            return
+        }
+        if (player.hasAnyTool(GargoyleObjs.keptHammers)) {
+            smash(npc, player)
+            return
+        }
+        val thrown = GargoyleObjs.slayer_rock_thrownhammer
+        if (player.inv.any { it?.id == thrown.id } && player.invDel(player.inv, thrown, 1).success) {
+            smash(npc, player)
+        }
+    }
+
+    private fun ProtectedAccess.useHammer(npc: Npc, hammer: ObjType) {
         if (npc.hitpoints <= 0) {
             return
         }
-        if (npc.hitpoints > SMASH_HP) {
+        if (npc.hitpoints > USE_HP) {
             mes("The gargoyle isn't weak enough to be harmed by the hammer.")
+            return
+        }
+        if (hammer.id == GargoyleObjs.slayer_rock_thrownhammer.id && !invDel(inv, hammer, 1).success) {
             return
         }
         smash(npc, player)
@@ -69,11 +102,14 @@ constructor(private val playerList: PlayerList, private val mapClock: MapClock) 
         player.mes("The gargoyle cracks apart.")
     }
 
-    private fun Player.hasHammer(): Boolean = hasAnyTool(GargoyleObjs.hammers)
+    private fun Player.wieldsGraniteHammer(): Boolean =
+        worn[Wearpos.RightHand.slot]?.id == GargoyleObjs.granite_hammer.id
 
     private companion object {
-        /** Wiki: gargoyles can be finished with 9 or fewer Hitpoints. */
-        const val SMASH_HP = 9
+        /** Wiki "Gargoyle": used on them "when they reach 8 or lower Hitpoints". */
+        const val USE_HP = 8
+        /** Wiki "Gargoyle": the perk smashes "when it falls to 9 or lower Hitpoints". */
+        const val AUTO_HP = 9
         /** slayer_unlock "Gargoyle Smasher". */
         const val GARGOYLE_SMASHER_BIT = 0
     }
@@ -85,5 +121,11 @@ internal object GargoyleNpcs : NpcReferences() {
 }
 
 internal object GargoyleObjs : ObjReferences() {
-    val hammers = listOf(find("slayer_rock_hammer"), find("granite_hammer"))
+    val slayer_rock_hammer = find("slayer_rock_hammer") // 4162
+    val granite_hammer = find("granite_hammer") // 21742
+    val slayer_rock_thrownhammer = find("slayer_rock_thrownhammer") // 21754
+
+    /** Hammers that are not used up. */
+    val keptHammers = listOf(slayer_rock_hammer, granite_hammer)
+    val hammers = keptHammers + slayer_rock_thrownhammer
 }

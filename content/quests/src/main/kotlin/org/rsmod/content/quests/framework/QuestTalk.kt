@@ -61,6 +61,7 @@ public object QuestTalk {
         defaultQuests.clear()
         forwarded.clear()
         observers.clear()
+        gates.clear()
     }
     private val defaults = HashMap<Int, suspend ProtectedAccess.(Npc) -> Unit>()
 
@@ -169,6 +170,20 @@ public object QuestTalk {
         observers.getOrPut(npc.id) { ArrayList() } += action
     }
 
+    private val gates = HashMap<Int, suspend ProtectedAccess.(Npc) -> Boolean>()
+
+    /**
+     * A refusal checked before every Talk-to dispatch with [npc] (quest entries, menu, default and
+     * [onTalk] observers alike): when [refuse] returns true it has answered the player itself and no
+     * conversation runs, e.g. a stall owner who won't talk to a recent thief (StallOwnerRefusals).
+     * It binds nothing: the npc's Talk-to comes from its own [register]/[default].
+     */
+    public fun ScriptContext.gate(npc: NpcType, refuse: suspend ProtectedAccess.(Npc) -> Boolean) {
+        sameGame()
+        check(npc.id !in gates) { "QuestTalk: two gates for npc ${npc.id}" }
+        gates[npc.id] = refuse
+    }
+
     /** Observed npc ids with no QuestTalk handler/default bound (must be empty after startup). */
     public fun unboundObservers(): List<Int> = observers.keys.filter { it !in handlers }
 
@@ -225,6 +240,7 @@ public object QuestTalk {
     }
 
     private suspend fun ProtectedAccess.dispatch(npc: Npc, id: Int) {
+        if (gates[id]?.invoke(this, npc) == true) return
         // Each observer is isolated (world review): a diary bug never stops the conversation.
         observers[id]?.forEach { observer ->
             runCatching { observer(this, npc) }

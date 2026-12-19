@@ -66,8 +66,8 @@ class HastaBlessedSwordSpecialAttacks : SpecialAttackMap {
         abstract fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee)
 
         fun ProtectedAccess.land(target: PathingEntity, attack: CombatAttack.Melee, damage: Int) {
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage)
+            val hit = manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack, hit.damage)
         }
     }
 

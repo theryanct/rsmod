@@ -66,8 +66,8 @@ class BloodMoonMeleeSpecialAttacks : SpecialAttackMap {
         abstract fun ProtectedAccess.strike(target: PathingEntity, attack: CombatAttack.Melee): Boolean
 
         fun ProtectedAccess.land(target: PathingEntity, attack: CombatAttack.Melee, damage: Int, delay: Int) {
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage, delay)
+            val hit = manager.queueMeleeHit(this, target, damage, delay)
+            manager.giveCombatXp(this, target, attack, hit.damage)
         }
     }
 

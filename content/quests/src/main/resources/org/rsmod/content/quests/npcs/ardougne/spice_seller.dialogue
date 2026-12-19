@@ -1,0 +1,14 @@
+# Generated from the OSRS Wiki page "Transcript:Spice seller" by tools/quests/transcript_to_dialogue.py
+0	section	Standard dialogue
+1	line	Spice seller	Are you interested in buying or selling spice?
+1	select	Select an Option
+1	option	Yes please.
+2	action	
+1	option	No thanks.
+2	line	Player	No thanks.
+2	action	end
+0	section	When stealing from the spice stall
+1	line	Spice seller	Hey! Get your hands off there!
+0	section	Talking or trading after stealing spice
+1	line	Spice seller	You're the one who stole something from me!
+1	line	Spice seller	Guards guards!
