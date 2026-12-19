@@ -41,12 +41,12 @@ def gate(ref, code, mode, base, full, integ, boot="success"):
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
 
 
-def questlints(code):
-    """questlints.sh in an empty tree whose only lint, progress_tests.py, exits with `code` -> (exit code, output)."""
+def questlints(code, lint="progress_tests", says=None):
+    """questlints.sh in an empty tree whose only lint prints `says` and exits with `code` -> (exit code, output)."""
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "tools/quest-check"))
-        with open(os.path.join(d, "tools/quest-check/progress_tests.py"), "w", encoding="utf-8") as f:
-            f.write(f"print('lint says {code}')\nraise SystemExit({code})\n")
+        with open(os.path.join(d, f"tools/quest-check/{lint}.py"), "w", encoding="utf-8") as f:
+            f.write(f"print({says or f'lint says {code}'!r})\nraise SystemExit({code})\n")
         script = os.path.abspath(os.path.join(HERE, "../rail/questlints.sh")).replace(os.sep, "/")
         r = subprocess.run([b.local_check.find_bash(), script], cwd=d, capture_output=True, text=True)
         return r.returncode, r.stdout
@@ -64,6 +64,7 @@ def own_downloads(name, text):
             if SETUP in body and not set(SHARED_CACHE) <= {x.strip() for x in body.splitlines()}]
 
 
+LINTS = "[0] x.py: ok\n" * 8 + "[0] base_checks.py: BASE qh: green\n"
 S, K, F, C = "success", "skipped", "failure", "cancelled"
 BASE_USES = "    uses: ./.github/workflows/base.yml"
 Q = ["org.rsmod.content.quests.playthrough." + c + "PlaythroughTest" for c in ("Biohazard", "RfdSkrach", "DemonSlayer", "Dwarf", "Golem", "Haunted", "Priest")]
@@ -129,6 +130,13 @@ CASES = [
      "fetch-depth: 0" in job(base, "static").split("- name: Base fixtures")[0]),
     ("questlints: runs the progress-test lint, green", [questlints(0)[0], "[0] progress_tests.py: lint says 0" in questlints(0)[1]] == [0, True]),
     ("questlints: a red progress-test lint is red", [questlints(1)[0], "[1] progress_tests.py: lint says 1" in questlints(1)[1]] == [1, True]),
+    # qh_semantic.py itself exits 0 on a finding; the counts decide.
+    ("questlints: runs the Quest Helper check, green and red", all(
+        (c, True) == (r, f"[{c}] base_checks.py: BASE qh: {word}" in o)
+        for c, word, says in ((0, "green", GOOD), (1, "RED", SKRACH)) for r, o in [questlints(0, "qh_semantic", says)])),
+    ("static: green only when questlints ran the Quest Helper check", b.lint_problems(0, LINTS) == []
+     and b.lint_problems(0, LINTS.replace("base_checks", "other")) != [] and b.lint_problems(1, LINTS) != []
+     and b.lint_problems(0, "[0] base_checks.py: BASE qh: green\n") != []),
     # GitHub takes a skipped required check as passed, so rail-gate must always run.
     ("wiring: rail-gate always runs and reads every job, and the full runs start when due",
      [condition(bb, j) for j in ("rail-gate", "full", "integ")] == ["always()",
