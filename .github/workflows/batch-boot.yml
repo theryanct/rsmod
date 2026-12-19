@@ -40,6 +40,7 @@ jobs:
       contents: read
     outputs:
       code: ${{ steps.scope.outputs.code }}
+      full: ${{ steps.full.outputs.full }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -60,6 +61,18 @@ jobs:
           if [ -n "$files" ] && [ "$other" -eq 0 ]; then code=false; else code=true; fi
           echo "SCOPE code=$code files=$(printf '%s\n' "$files" | grep -c .) non-docs=$other base=$base"
           echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      # Will this push run the full suite? Then `base` goes first. The same test as boot's `mode`.
+      - name: Full suite wanted
+        id: full
+        run: |
+          full=false
+          case "$GITHUB_REF" in
+            refs/heads/main) ;;
+            refs/heads/integ/*) full=true;;
+            *) python3 -I tools/ci/affected_tests.py origin/main | head -1 | grep -q '^mode=full' && full=true;;
+          esac
+          echo "SCOPE full=$full"; echo "full=$full" >> "$GITHUB_OUTPUT"
 
   # At most 2 batch-boot runs per worker (1 running + 1 pending) across all of its branches: a
   # restack of 7 branches no longer takes 7 runners. A newer pending run replaces the older
@@ -477,8 +490,17 @@ jobs:
   # once starved integ/batch140 for 45 min on 2026-12-06). A newer branch's pending full suite
   # replaces an older pending one (that run ends "cancelled": push or re-run the stack head).
   # integ/* and main never take this lane (integ runs it as the `integ` job).
+  # The cheap checks before any full suite (base.yml), next to `boot` (server boot, op coverage, every static
+  # gate). Both must be green before a shard starts.
+  base:
+    needs: scope
+    if: needs.scope.outputs.code == 'true' && needs.scope.outputs.full == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/base.yml
+
   full:
-    needs: boot
+    needs: [boot, base]
     if: needs.boot.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
     concurrency:
       group: branch-full-lane
@@ -486,21 +508,25 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/nightly-ci.yml
+    with:
+      base_done: true
 
-  # integ/** bundles: the full sharded suite, started alongside boot (needs scope only), in the
+  # integ/** bundles: the full sharded suite, started once boot and base are green, in the
   # callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
   integ:
-    needs: scope
+    needs: [scope, boot, base]
     if: startsWith(github.ref, 'refs/heads/integ/')
     permissions:
       contents: read
     uses: ./.github/workflows/nightly-ci.yml
+    with:
+      base_done: true
 
   # The one required check. Never skippable (always()); every need's result is read explicitly, and
   # scope's result is checked before its output (a failed scope leaves `code` empty).
   rail-gate:
     if: always()
-    needs: [scope, boot, full, integ]
+    needs: [scope, boot, base, full, integ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -511,11 +537,12 @@ jobs:
           CODE: ${{ needs.scope.outputs.code }}
           BOOT: ${{ needs.boot.result }}
           MODE: ${{ needs.boot.outputs.mode }}
+          BASE: ${{ needs.base.result }}
           FULL: ${{ needs.full.result }}
           INTEG: ${{ needs.integ.result }}
           REF: ${{ github.ref }}
         run: |
-          echo "RAIL-GATE scope=$SCOPE code=$CODE boot=$BOOT mode=$MODE full=$FULL integ=$INTEG ref=$REF"
+          echo "RAIL-GATE scope=$SCOPE code=$CODE boot=$BOOT mode=$MODE base=$BASE full=$FULL integ=$INTEG ref=$REF"
           fail() { echo "::error::rail-gate: $1"; exit 1; }
           [ "$SCOPE" = success ] || fail "scope $SCOPE"
           case "$CODE" in
@@ -524,6 +551,10 @@ jobs:
             *) fail "scope gave no code output ('$CODE')";;
           esac
           [ "$BOOT" = success ] || fail "boot $BOOT"
+          case "$REF:$MODE" in
+            refs/heads/integ/*|*:full) [ "$BASE" = success ] || fail "a full suite is due but base $BASE";;
+            *) [ "$BASE" = skipped ] || fail "base $BASE";;
+          esac
           if [ "$MODE" = full ]; then
             [ "$FULL" = success ] || fail "mode=full but full $FULL"
           else

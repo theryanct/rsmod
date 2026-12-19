@@ -4,12 +4,14 @@ name: Focused integration
 # "Integration Tests" (6 shards) runs once, right before QUEUE. Not a gate: devops only queues tips
 # with a green full run.
 #   gh workflow run focused-integ.yml --ref <branch> -f module=:content:quests:integration -f tests='*BiohazardPlaythroughTest*'
+# Unit tests alone (a minute or two: no game cache, no server):
+#   gh workflow run focused-integ.yml --ref <branch> -f module=:content:quests:test -f tests='*FooTest*'
 #   several patterns: -f tests='*FooTest*,*BarTest*'   several modules: -f module=':a:integration :b:integration'
 on:
   workflow_dispatch:
     inputs:
       module:
-        description: "Gradle integration task(s), space separated"
+        description: "Gradle test task(s), space separated: <module>:integration (in game) or <module>:test (unit)"
         required: true
         default: ':content:quests:integration'
       tests:
@@ -22,12 +24,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The whole quest module in one piece is a full run: base first (like nightly-ci.yml).
+  base:
+    if: inputs.tests == '' && contains(inputs.module, ':content:quests:integration')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/base.yml
+
   focused:
+    needs: base
+    if: "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
     steps:
+      - name: What to run
+        id: what
+        env:
+          MODULES: ${{ inputs.module }}
+          TESTS: ${{ inputs.tests }}
+        run: |
+          game=false
+          for m in $MODULES; do case "$m" in *:test) ;; *) game=true;; esac; done
+          echo "game=$game" >> "$GITHUB_OUTPUT"
+          # A filter without a name in it would be a full run that skipped base.
+          if [ -n "$TESTS" ] && ! echo "$TESTS" | grep -q '[A-Za-z0-9]'; then echo "::error::the filter names no test"; exit 1; fi
+
       - name: Checkout sources
         uses: actions/checkout@v4
 
@@ -49,9 +72,11 @@ jobs:
           cache-read-only: true
 
       - name: Keep ephemeral ports clear of the game port
+        if: steps.what.outputs.game == 'true'
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
 
       - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        if: steps.what.outputs.game == 'true'
         uses: ./.github/actions/rsmod-install
 
       - name: Run focused tests
@@ -75,8 +100,8 @@ jobs:
         env:
           TESTS: ${{ inputs.tests }}
         run: |
-          files=$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l)
-          cases=$(find . -path '*/build/test-results/integration/TEST-*.xml' -exec grep -ho '<testcase ' {} + | wc -l)
+          files=$(find . -path '*/build/test-results/*/TEST-*.xml' | wc -l)
+          cases=$(find . -path '*/build/test-results/*/TEST-*.xml' -exec grep -ho '<testcase ' {} + | wc -l)
           echo "FOCUSED-EVIDENCE files=$files testcases=$cases filter='$TESTS'"
           if [ "$cases" -lt 1 ]; then
             echo "::error::no test ran for filter '$TESTS' (0 testcases): a green here would be a lie"
@@ -85,14 +110,14 @@ jobs:
 
       # Event evidence: the playthroughs' textshots, one file per class (uploaded below).
       - name: Textshot evidence
-        if: always()
+        if: always() && steps.what.outputs.game == 'true'
         run: |
           mkdir -p focused-xml && find . -path '*/build/test-results/integration/TEST-*.xml' -exec cp {} focused-xml/ \;
           python3 -I tools/ci/textshots.py focused-xml --out focused-textshots
           python3 -I tools/ci/stage_invisible.py focused-xml || echo '::warning::stage visibility: new STAGE-INVISIBLE (gated in Integration)'
 
       - name: Upload textshots
-        if: always()
+        if: always() && steps.what.outputs.game == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}
@@ -106,7 +131,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: focused-xml-${{ github.sha }}-${{ github.run_attempt }}
-          path: '**/build/test-results/integration/TEST-*.xml'
+          path: '**/build/test-results/*/TEST-*.xml'
           retention-days: 7
           if-no-files-found: warn
 
@@ -114,4 +139,4 @@ jobs:
         if: always()
         uses: test-summary/action@v2
         with:
-          paths: '**/test-results/integration/TEST-*.xml'
+          paths: '**/test-results/*/TEST-*.xml'
