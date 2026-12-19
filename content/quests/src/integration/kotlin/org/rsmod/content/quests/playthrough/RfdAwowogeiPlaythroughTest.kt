@@ -12,6 +12,7 @@ import org.rsmod.content.quests.recipefordisaster.awowogei.HotRocks
 import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei
 import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei.Companion.RFD_AWOWOGEI
 import org.rsmod.content.quests.recipefordisaster.awowogei.SnakePit
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.map.CoordGrid
 
 /**
@@ -33,6 +34,7 @@ class RfdAwowogeiPlaythroughTest {
                 RecipeForDisaster::class,
                 MonkeyMadnessI::class,
                 TeamRewardsScript::class,
+                Agility::class,
             ) {
                 // Another Cook's Quest done, the council frozen, Monkey Madness I complete.
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
@@ -74,8 +76,14 @@ class RfdAwowogeiPlaythroughTest {
             talk("hundred_ilm_mizaru", at = MONKEYS)
             expectVarbit("hundred_ilm_banana", RfdAwowogei.NAMED)
 
-            locOp("mm_bamboo_largedoor_left", "Open", near = MARIM_GATE, radius = 3, side = Side.North)
-            expectNear(BEFORE_GATE, radius = 1, walkable = true)
+            // Wiki: over the agility course as a ninja, to the hut right after the rope swing.
+            standAt(COURSE_START)
+            for ((obstacle, end) in COURSE) {
+                val (loc, op, at) = obstacle
+                locOp(loc, op, near = at, radius = 3)
+                idle(8)
+                expectNear(end, radius = 0, walkable = true)
+            }
             standAt(RfdAwowogei.NUT_CAVE_MOUTH)
             locOp("100_ilm_vine_hole", "Enter", near = VINE_HOLE, radius = 1, expectDialogue = true)
             expectNear(RfdAwowogei.NUT_CAVE, radius = 0, walkable = true)
@@ -83,12 +91,22 @@ class RfdAwowogeiPlaythroughTest {
             expectCarrying("hundred_ilm_tchiki_monkey_nuts")
             locOp("100_ilm_light_exit_with_rope", "Climb-up", near = CAVE_ROPE, radius = 1)
             expectNear(RfdAwowogei.NUT_CAVE_MOUTH, radius = 0, walkable = true)
+            locOp("100_ilm_agility_tree_base", "Climb-down", near = COURSE_LAST_TREE, radius = 2)
+            idle(8)
+            expectNear(COURSE_END, radius = 0, walkable = true)
 
             give("rope")
             heldOp(GORILLA, "Hold")
-            standAt(BY_THE_TREE, teleport = true)
+            standAt(BY_THE_TREE)
             useOnLoc("rope", "100_ilm_banana_tree_before", near = TREE, radius = 1)
             expectCarrying("hundred_ilm_red_banana")
+
+            // To Lumdo's boat for Crash Island, and back.
+            locOp("mm_bamboo_largedoor_left", "Open", near = MARIM_GATE, radius = 3, side = Side.North)
+            expectNear(BEFORE_GATE, radius = 1, walkable = true)
+            standAt(APE_ATOLL_DOCK)
+            locOp("mm_bamboo_largedoor", "Open", near = MARIM_GATE, radius = 3, side = Side.South)
+            expectNear(BEHIND_GATE, radius = 1, walkable = true)
 
             // Killed in Crash Island's pit: the real fight and drop are SnakePitTest's.
             give("hundred_ilm_snake_corpse")
@@ -144,6 +162,18 @@ class RfdAwowogeiPlaythroughTest {
         val CAVE_ROPE = CoordGrid(3025, 5457, 0)
         val TREE = CoordGrid(2696, 2785, 0)
         val BY_THE_TREE = CoordGrid(2700, 2784, 0)
+        /** The agility course (WesternDiaryHardTest): each obstacle with where it ends. */
+        val COURSE_START = CoordGrid(2755, 2742, 0)
+        val COURSE =
+            listOf(
+                Triple("100_ilm_stepping_stone", "Jump-to", CoordGrid(2754, 2742, 0)) to CoordGrid(2753, 2742, 0),
+                Triple("100_ilm_climbable_tree", "Climb", CoordGrid(2753, 2741, 0)) to CoordGrid(2752, 2741, 2),
+                Triple("100_ilm_monkeybars_start", "Swing across|Swing Across", CoordGrid(2752, 2741, 2)) to CoordGrid(2747, 2741, 0),
+                Triple("100_ilm_cliff_climb_1", "Climb-up", CoordGrid(2746, 2741, 0)) to CoordGrid(2742, 2741, 0),
+                Triple("100_ilm_rope_swing", "Swing", CoordGrid(2752, 2731, 0)) to CoordGrid(2756, 2731, 0),
+            )
+        val COURSE_LAST_TREE = CoordGrid(2757, 2734, 0)
+        val COURSE_END = CoordGrid(2770, 2747, 0)
         val TRAPDOOR = CoordGrid(2807, 2785, 0)
         val TEMPLE_CRACK = CoordGrid(2805, 9199, 0)
         val ROCK = CoordGrid(3056, 5484, 0)
