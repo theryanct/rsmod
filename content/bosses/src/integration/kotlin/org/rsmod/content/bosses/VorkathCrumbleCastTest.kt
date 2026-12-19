@@ -74,7 +74,7 @@ class VorkathCrumbleCastTest {
     class Deps @Inject constructor(val varbits: VarBitTypeList, val opNpcT: OpNpcTHandler)
 
     @Test
-    fun GameTestState.`one crumble undead cast kills the zombified spawn before it arrives`() =
+    fun GameTestState.`one crumble undead cast kills the zombified spawn before it arrives (stage set by hand)`() =
         runCastTest { deps, crumble ->
             val boss = wake(deps)
             val spawn = zombiePhase(boss)
@@ -97,7 +97,7 @@ class VorkathCrumbleCastTest {
      * gives it no xp bonus). Paying for the spell's own 0-15 roll would be too little.
      */
     @Test
-    fun GameTestState.`the cast that kills the spawn is one hit and pays xp for all its health`() =
+    fun GameTestState.`the cast that kills the spawn is one hit and pays xp for all its health (stage set by hand)`() =
         runCastTest { deps, crumble ->
             val boss = wake(deps)
             val spawn = zombiePhase(boss)
@@ -115,7 +115,7 @@ class VorkathCrumbleCastTest {
 
     /** The same on an undead npc no script watches: one hit for the spell's roll, paid once. */
     @Test
-    fun GameTestState.`a cast on an ordinary undead npc is one hit and pays xp once`() =
+    fun GameTestState.`a cast on an ordinary undead npc is one hit and pays xp once (stage set by hand)`() =
         runCastTest { deps, crumble ->
             prepare(deps)
             val zombie = spawnNpc(player.coords.translate(0, 3), npcTypes.values.first { it.internalName == "zombie_unarmed" })
@@ -133,7 +133,7 @@ class VorkathCrumbleCastTest {
         }
 
     @Test
-    fun GameTestState.`vorkath can be attacked again once the spawn is dead`() =
+    fun GameTestState.`vorkath can be attacked again once the spawn is dead (stage set by hand)`() =
         runCastTest { deps, crumble ->
             val boss = wake(deps)
             val spawn = zombiePhase(boss)
@@ -154,7 +154,7 @@ class VorkathCrumbleCastTest {
         }
 
     @Test
-    fun GameTestState.`any other undead npc is still refused while vorkath fights the player`() =
+    fun GameTestState.`any other undead npc is still refused while vorkath fights the player (stage set by hand)`() =
         runCastTest { deps, crumble ->
             val boss = wake(deps)
             zombiePhase(boss)
