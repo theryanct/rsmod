@@ -59,6 +59,30 @@ class CombatGearTest {
         assertTrue("ghrazi_rapier of 'too good' can't be worn" in text, text)
     }
 
+    @Test fun GameTestState.`a fight step refuses the low magic set`() = fightRefuses(CombatGear.LOW_MAGIC)
+
+    @Test fun GameTestState.`a fight step refuses the medium magic set`() = fightRefuses(CombatGear.MEDIUM_MAGIC)
+
+    @Test fun GameTestState.`a fight step refuses the end game magic set`() = fightRefuses(CombatGear.END_GAME_MAGIC)
+
+    /** The fight step clicks Attack, which would swing the staff; no hit may be sent. */
+    private fun GameTestState.fightRefuses(gear: CombatGear) =
+        FinaleHits.recorded { hits ->
+            val failure =
+                assertThrows(PlaythroughFailure::class.java) {
+                    runPlaythrough(
+                        playthrough(IMP_CATCHER, ImpCatcher::class) {
+                            combat = true
+                            putOn(gear)
+                            fightToDeath("imp", gear.stats, at = IMP_SPAWN)
+                        }
+                    )
+                }
+            val text = failure.message.orEmpty()
+            assertTrue("the fight step can't cast yet; use the cast step" in text && gear.name in text, text)
+            assertTrue(hits.atNpcs.isEmpty(), "hits: ${hits.atNpcs}")
+        }
+
     private fun GameTestState.wornAndUsed(gear: CombatGear, type: HitType) =
         FinaleHits.recorded { hits ->
             runPlaythrough(
