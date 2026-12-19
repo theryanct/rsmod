@@ -80,9 +80,12 @@ class SlugMenacePlaythroughTest {
                 useOnHeld("swamppaste", "slug2_page4a", expectDialogue = true)
                 expectState(SlugMenace.GLUE_KNOWN)
                 // Bailey (the Fishing Platform) makes glue from the dead sea slug: QH 11.
+                // The strict walker doesn't know the boats: out with Jeb, back with Sea Slug's Holgart.
+                if (PlaythroughMode.strict) npcOp("slug2_jeb", "Travel", at = JEB, expectDialogue = true)
                 talk("bailey", at = BAILEY)
                 expectCarrying("slug2_slug_paste")
                 expectState(SlugMenace.GLUE_MADE)
+                if (PlaythroughMode.strict) npcOp("holgartplatform", "Travel", at = HOLGART_PLATFORM, expectDialogue = true)
                 useOnHeld("slug2_slug_paste", "slug2_page4a", expectDialogue = true)
                 expectCarrying("slug2_page3")
                 expectVarbit("slug2_fixed_page", 1)
@@ -127,6 +130,8 @@ class SlugMenacePlaythroughTest {
         val JORRAL = coords("0_38_52_4_18")
         val LOVECRAFT = coords("0_42_51_46_28")
         val BAILEY = coords("0_43_51_12_11")
+        val JEB = coords("0_42_51_33_40")
+        val HOLGART_PLATFORM = coords("0_43_51_29_10")
         val DESK = CoordGrid(2708, 3294, 0)
         val FALSE_WALL = CoordGrid(2701, 9688, 0)
         val DOORS = CoordGrid(2348, 5093, 0)
