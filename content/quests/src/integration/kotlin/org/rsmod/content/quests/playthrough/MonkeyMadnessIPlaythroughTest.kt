@@ -263,6 +263,12 @@ class MonkeyMadnessIPlaythroughTest {
         expectNear(APE_ATOLL, radius = 4)
     }
 
+    /** With the greegree in hand the guards let you through the bamboo gate. */
+    private fun PlaythroughBuilder.throughTheGate() {
+        locOp("mm_bamboo_largedoor", "Open", near = BAMBOO_GATE, radius = 3, side = Side.South)
+        expectNear(BAMBOO_GATE, radius = 3)
+    }
+
     /** Quick guide "Starting out" 3 (a monkey's bones) and "The greegree" 4. */
     private fun PlaythroughBuilder.greegree() {
         npcKilled("monkey", at = KARAMJA_MONKEY)
@@ -281,6 +287,7 @@ class MonkeyMadnessIPlaythroughTest {
         heldOp("mm_monkey_greegree_for_normal_monkey", "Hold") // Greegrees are held, not worn.
         // Held = wielded in the weapon slot: it leaves the pack (Garkor checks it is worn).
         expectNotCarrying("mm_monkey_greegree_for_normal_monkey")
+        throughTheGate()
         // Garkor sees a Karamjan monkey; the Elder Guard; Kruk escorts you to the throne.
         talk("mm_garkor")
         expectState(STATE_DISGUISED)
@@ -296,6 +303,7 @@ class MonkeyMadnessIPlaythroughTest {
         talk("mm_monkey_minder", at = MONKEY_MINDER)
         expectCarrying("mm_monkey_in_backpack")
         backToAtoll()
+        throughTheGate()
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
         expectNotCarrying("mm_monkey_in_backpack")
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
