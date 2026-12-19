@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.baseThievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
@@ -27,6 +28,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
@@ -35,7 +37,6 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
-import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -65,7 +66,9 @@ class DesertTreasureShadow
 constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
+    private val objRegistry: ObjRegistry,
     private val npcRepo: NpcRepository,
+    private val mapClock: MapClock,
     private val random: GameRandom,
     private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
@@ -250,10 +253,17 @@ constructor(
         launcher.launch(player) { play(tough, "Upon defeating his first form") }
     }
 
-    /** Spawns the second form for [player]; null while the one that rose for them still stands. */
+    /**
+     * Spawns the second form for [player] for [ticks]. While the one that rose for them still stands
+     * he stays at least that long instead, and the result is null.
+     */
     private fun raise(player: Player, at: CoordGrid, ticks: Int): Npc? {
         val uuid = player.uuid ?: return null
-        if (risen[uuid]?.isSlotAssigned == true) return null
+        val standing = risen[uuid]?.takeIf { it.isSlotAssigned }
+        if (standing != null) {
+            standing.lifecycleDelCycle = maxOf(standing.lifecycleDelCycle, mapClock + ticks)
+            return null
+        }
         val tough = Npc(npcTypes[DtShadowNpcs.damis_tough], at)
         npcRepo.add(tough, ticks)
         risen[uuid] = tough
@@ -266,24 +276,33 @@ constructor(
         if (player.vars[DtShadowVarBits.shadow] == FIRST_FORM_DOWN && player.wearsRing()) {
             raise(player, DAMIS_SPOT, RETURN_TICKS)
         }
-        if (player.diamondLost() && !diamondOnGround(player)) {
-            objRepo.add(DtShadowObjs.diamond, DAMIS_SPOT, RETURN_TICKS, receiver = player)
+        if (player.diamondLost()) {
+            removeDropped(player)
+            layDiamond(player, DAMIS_SPOT, RETURN_TICKS)
         }
     }
 
     private fun inShadowDungeon(c: CoordGrid): Boolean = c.level == 0 && c.x in 2621..2754 && c.z in 5054..5121
 
-    /** Whether a diamond this player can see already lies in the lair (dropped, or not yet taken). */
-    private fun diamondOnGround(player: Player): Boolean =
-        LAIR_ZONES.any { zone ->
-            objRepo.findAll(zone).any { it.type == DtShadowObjs.diamond.id && it.isVisibleTo(player) }
-        }
+    /** Takes away [player]'s own diamonds still on the ground, wherever they lie: never two of them. */
+    private fun removeDropped(player: Player) {
+        val dropped =
+            objRegistry.objs.entries.values.flatMap { zone ->
+                zone.entries.filter { it.type == DtShadowObjs.diamond.id && it.isOriginalOwner(player) }
+            }
+        for (obj in dropped) objRepo.del(obj)
+    }
+
+    /** Only [player] sees and can take it, for as long as it lies there. */
+    private fun layDiamond(player: Player, at: CoordGrid, ticks: Int) {
+        objRepo.add(DtShadowObjs.diamond, at, ticks, receiver = player, reveal = ticks + 1)
+    }
 
     private fun damisKilled(player: Player, at: CoordGrid) {
         if (player.vars[DtShadowVarBits.shadow] != FIRST_FORM_DOWN) return
         VarPlayerIntMapSetter.set(player, DtShadowVarBits.shadow, KILLED)
         val given = launcher.launch(player) { invAddOrDrop(objRepo, DtShadowObjs.diamond) }
-        if (!given) objRepo.add(DtShadowObjs.diamond, at, DIAMOND_TICKS, receiver = player)
+        if (!given) layDiamond(player, at, DIAMOND_TICKS)
     }
 
     companion object {
@@ -301,9 +320,6 @@ constructor(
 
         /** Damis's own spawn (npcs.toml; QH 2745,5115). */
         private val DAMIS_SPOT = CoordGrid(2745, 5115, 0)
-        /** His lair, the multi-combat zone around him: 2712-2751, 5064-5119. */
-        private val LAIR_ZONES: List<ZoneKey> =
-            (2712..2751 step 8).flatMap { x -> (5064..5119 step 8).map { z -> ZoneKey.from(CoordGrid(x, z, 0)) } }
     }
 }
 
