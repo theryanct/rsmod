@@ -46,8 +46,11 @@ public object BossAttackRules {
 
     private fun number(params: Map<*, *>, key: String): Int? = (params[key] as? Number)?.toInt()
 
-    /** One hit of a `hits` effect; [delay] null = it lands with the projectile. */
-    public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?)
+    /** One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit]. */
+    public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?, val alwaysMax: Boolean)
+
+    /** `from_afar`: how far away he attacks from. */
+    internal fun rangeFromAfar(spec: BossSpec): Int = spec.attacks.filter { reaches(it, close = false) }.maxOf { it.range }
 
     /** The hits of a `hits` effect with these [params]: each has its [attack]'s style and max hit, unless it says otherwise. */
     public fun hits(attack: SpecAttack, params: Map<String, Any?>): List<Hit> =
@@ -58,6 +61,7 @@ public object BossAttackRules {
                 type = checkNotNull(hitType(style)) { "a hit can't be $style" },
                 maxHit = (hit["max_hit"] as? Number)?.toInt() ?: attack.maxHit,
                 delay = (hit["delay"] as? Number)?.toInt(),
+                alwaysMax = hit["always_max"] == true,
             )
         }
 
@@ -93,6 +97,20 @@ public object BossAttackRules {
             }
         }
         if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
+        if (spec.npc.fromAfar != null) problems += fromAfarProblems(spec)
+        return problems
+    }
+
+    private fun fromAfarProblems(spec: BossSpec): List<String> {
+        val problems = ArrayList<String>()
+        val far = spec.attacks.filter { reaches(it, close = false) }
+        if (!spec.questBoss) problems += "from_afar needs a quest_boss: the boss engine doesn't read it"
+        if (far.isEmpty()) problems += "from_afar, but no attack reaches from afar"
+        if (far.map { it.range }.distinct().size > 1) problems += "from_afar needs one range for all attacks from afar"
+        if (spec.npc.fromAfar == BossAttackOrders.ONCE) {
+            // Only these tell when the attack is done.
+            for (attack in far.filter { it.special == null }) problems += "attack ${attack.name}: from_afar once needs an immediate special"
+        }
         return problems
     }
 
@@ -153,12 +171,13 @@ public object BossAttackRules {
             if (hitType(style) == null) problems += "a hit can't be $style"
             if ("max_hit" in hit && hit["max_hit"] !is Number) problems += "a hit's max_hit is a number"
             if ("delay" in hit && hit["delay"] !is Number) problems += "a hit's delay is in ticks"
+            if ("always_max" in hit && hit["always_max"] !is Boolean) problems += "a hit's always_max is true or false"
             if ("delay" !in hit && attack.projectile == null) problems += "a hit without a delay needs the attack's projectile"
         }
         return problems
     }
 
-    private val HIT_KEYS = setOf("style", "max_hit", "delay")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =

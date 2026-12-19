@@ -113,6 +113,7 @@ class BossSpecLoadTest {
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], land_one_in = 3 }" to "land_one_in",
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], lands_one_in = 0 }" to "lands_one_in is",
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2, max_hit = \"7\" }] }" to "max_hit is a number",
+                now + "effect = \"hits\"\nparams = { hits = [{ delay = 2, always_max = 1 }] }" to "always_max is",
                 now + "effect = \"stat_drain\"\nparams = { stat = \"attack\" }" to "stat_drain does nothing without amount or percent",
                 now + "effect = \"energy_drain\"" to "energy_drain does nothing without percent",
                 now + "effect = \"special_energy_drain\"" to "special_energy_drain does nothing without percent",
@@ -127,6 +128,19 @@ class BossSpecLoadTest {
         for ((boss, name) in mapOf(farSwing to "swing", shortSpell to "spell")) {
             check("attack $name: can never be used" in problems(now + bolts, boss)) { "$name: '${problems(now + bolts, boss)}'" }
         }
+
+        // from_afar: not for a listed boss, with one range, and once only with attacks that tell when they are done.
+        val afar = QUEST_BOSS.replace("main = \"x\"\n", "main = \"x\"\nfrom_afar = \"once\"\n")
+        check(problems(now + bolts, afar) == "") { problems(now + bolts, afar) }
+        val twoRanges = afar + "[[attacks]]\nname = \"dart\"\nstyle = \"ranged\"\nmax_hit = 1\nrange = 7\nspeed = 3\n"
+        val badAfar =
+            mapOf(
+                afar.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "from_afar needs a quest_boss",
+                afar.replace("range = 10\n", "") to "no attack reaches from afar",
+                twoRanges to "one range",
+                twoRanges.replace("range = 7", "range = 10") to "attack dart: from_afar once needs an immediate special",
+            )
+        for ((boss, why) in badAfar) check(why in problems(now + bolts, boss)) { "expected '$why': '${problems(now + bolts, boss)}'" }
 
         val listed = runCatching { BossSpecLoader.parseText("quest", "index = 40\n" + QUEST_BOSS + "\n[tips]\nlines = []") }.exceptionOrNull()
         check(listed is BossSpecException && "index" in listed.message!! && "tips" in listed.message!!) { "$listed" }

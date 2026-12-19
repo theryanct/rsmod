@@ -45,6 +45,7 @@ runs the others, doesn't know the boss.
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
+| `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
 
 ## `[stats.normal]` (wiki, exact)
 `hitpoints, attack, strength, defence, magic, ranged, attack_bonus, strength_bonus,
@@ -109,7 +110,7 @@ stored, so Normal stays exact Wiki.
 | `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the base level); `only_above = N`: a level of N or less isn't drained. |
 | `energy_drain` | On the player hit: `percent` of the current run energy. |
 | `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
-| `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay }, ..]`, each with the attack's `style` and `max_hit` unless it has its own, landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land. A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. |
+| `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land. A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. |
 | `hook` | `name`: code of the quest's own, given to `QuestBossFight.start`. An unknown name fails boot. |
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |

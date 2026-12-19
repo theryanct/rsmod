@@ -5,6 +5,7 @@ import org.rsmod.content.bosses.spec.SpecAttack
 import org.rsmod.content.bosses.spec.SpecEffect
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.map.CoordGrid
 
 /*
  * What the rules tests ask of the bosses that have a spec: read from content/bosses/specs, and chosen by the
@@ -27,6 +28,28 @@ internal class SpecRules(key: String) {
 }
 
 internal fun SpecEffect.number(param: String): Int = (params.getValue(param) as Number).toInt()
+
+internal object AgrithRules {
+    private val boss = SpecRules("agrith_na_na")
+    val SPEED = boss.speed
+    val MAX_SPELL = boss.attack("bananas").maxHit
+    val drop: ObjType = FinaleLoot.agrith
+
+    fun pulls(roll: (Int) -> Int): Boolean = boss.uses("teleport", close = false, roll)
+
+    fun beside(boss: CoordGrid, size: Int, from: CoordGrid): List<CoordGrid> = AgrithNaNa.beside(boss, size, from)
+}
+
+internal object DessourtRules {
+    private val boss = SpecRules("dessourt")
+    private val hits = BossAttackRules.hits(boss.attack("bananas"), boss.effect("bananas", "hits").params)
+    val SPEED = boss.speed
+    val BANANA_HIT = hits.onEach { check(it.alwaysMax) { "$it is rolled" } }.map { it.maxHit }.distinct().single()
+    val bananaTypes = hits.map { it.type }
+    val drop: ObjType = FinaleLoot.dessourt
+
+    fun throws(close: Boolean, roll: (Int) -> Int): Boolean = boss.uses("bananas", close, roll)
+}
 
 internal object FlambeedRules {
     private val boss = SpecRules("flambeed")

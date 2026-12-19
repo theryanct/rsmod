@@ -94,7 +94,7 @@ class BossBaselineTest {
      */
     @Test
     fun GameTestState.the_boss_engine_leaves_a_quest_boss_alone() {
-        for (boss in listOf(FLAMBEED, KARAMEL, CULINAROMANCER)) {
+        for (boss in listOf(FLAMBEED, KARAMEL, CULINAROMANCER, AGRITH, DESSOURT)) {
             val series = boss.series.first().short()
             val alone = fight(boss, series)
             val together = fight(boss, series, BossToolkitScript::class, BossSpecEngineScript::class)

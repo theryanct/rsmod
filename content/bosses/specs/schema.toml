@@ -22,6 +22,7 @@ variants = { type = "list", source = "cache" }
 size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
+from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }

@@ -1,0 +1,74 @@
+# Agrith-Na-Na, the first boss of Recipe for Disaster's finale. Format: SCHEMA.md ("Quest bosses"). The quest's part is
+# in content/quests, recipefordisaster/finale/AgrithNaNa.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Agrith-Na-Na": crush and magic, up to 16 with both, every 4 ticks; against a player who keeps away "he will
+# attempt to get into melee range while his teleport wastes one of his attack cycles". Wiki "Agrith-Na-Na (Nightmare
+# Zone)": he "can teleport the player to himself when they are out of melee range". Quest Helper: "He uses magic at
+# ranged, and melee up close".
+# Authored (not Wiki): that he walks up between his attacks and stops for each, from how far (range), 1 attack in 3 from
+# afar being the teleport, the tile it takes the player to (the nearest one beside him), and the spell's look (the
+# cache's own agrith_nana_ranged, landing as a fire blast).
+key = "agrith_na_na"
+quest_boss = true
+display = "Agrith-Na-Na"
+wiki_page = "Agrith-Na-Na"
+
+[npc]
+main = "hundred_minion1"
+size = 3
+aggressive = true
+from_afar = "every_attack"
+
+[stats.normal]
+hitpoints = 200
+attack = 83
+strength = 150
+defence = 82
+magic = 100
+ranged = 100
+attack_bonus = 100
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 100
+def_slash = 100
+def_crush = 60
+def_magic = 100
+def_light = 100
+def_standard = 100
+def_heavy = 60
+
+[[attacks]]
+name = "teleport"
+style = "magic"
+max_hit = 0   # It only moves the player.
+range = 10
+speed = 4
+distance = "far"
+anim = "agrith_nana_ranged_attack"
+special = "teleport"
+
+[[attacks]]
+name = "bananas"
+style = "magic"
+max_hit = 16
+range = 10
+speed = 4
+weight = 2
+distance = "far"
+anim = "agrith_nana_ranged_attack"
+projectile = "agrith_nana_ranged"
+impact_spotanim = "fireblast_impact"
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 16
+speed = 4
+distance = "near"
+
+[[specials]]
+name = "teleport"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hook"
+params = { name = "pull_beside_him" }

@@ -28,6 +28,7 @@ import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.TypeListMap
+import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.seq.SeqTypeList
@@ -58,6 +59,11 @@ constructor(
     private val types: TypeListMap,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
+
+    /** The npc the spec's fight belongs to. */
+    internal fun npcType(spec: BossSpec): UnpackedNpcType =
+        types.npcs.types.values.firstOrNull { it.internalName == spec.npc.main }
+            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '${spec.npc.main}'")
 
     internal val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
     private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
@@ -200,7 +206,12 @@ constructor(
             if (flight != null) target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT) else target.spotanim(spot(it))
         }
         for (hit in BossAttackRules.hits(attack, p)) {
-            val damage = if (lands) random.of(0..hit.maxHit) else 0
+            val damage =
+                when {
+                    !lands -> 0
+                    hit.alwaysMax -> hit.maxHit
+                    else -> random.of(0..hit.maxHit)
+                }
             target.queueHit(npc, hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay), hit.type, damage)
         }
     }
@@ -266,8 +277,13 @@ constructor(
      * `special` runs that `[[specials]]` entry as the attack (Vet'ion's lightning): [start] does, or
      * this class itself if it is `immediate`. The npc also needs its ranged reach in api/combat
      * npc_hybrid.tsv. A boss whose attacks name a `distance` and has none for where he is walks up.
+     * [after] is called when an `immediate` special is done.
      */
-    public fun registerAttacks(spec: BossSpec, start: (npc: Npc, target: Player, special: SpecSpecial) -> Unit) {
+    public fun registerAttacks(
+        spec: BossSpec,
+        after: (npc: Npc, target: Player) -> Unit = { _, _ -> },
+        start: (npc: Npc, target: Player, special: SpecSpecial) -> Unit,
+    ) {
         val choices =
             spec.attacks.map { a ->
                 val seq = a.anim?.let(::seq)
@@ -284,7 +300,12 @@ constructor(
                         special != null ->
                             NpcAttackChoice.Special(a.speed) { npc, target ->
                                 if (a.cooldownAttacks > 0) specialCooldown[npc] = a.cooldownAttacks
-                                if (special.immediate) runNow(spec, a, special, npc, target) else start(npc, target, special)
+                                if (special.immediate) {
+                                    runNow(spec, a, special, npc, target)
+                                    after(npc, target)
+                                } else {
+                                    start(npc, target, special)
+                                }
                             }
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)

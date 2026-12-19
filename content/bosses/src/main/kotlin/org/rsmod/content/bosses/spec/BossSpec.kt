@@ -42,6 +42,8 @@ public data class SpecNpc(
     val size: Int,
     val respawnTicks: Int,
     val aggressive: Boolean,
+    /** `every_attack` or `once`: he stops to attack from where he stands (BossAttackOrders); null = the npc's own way. */
+    val fromAfar: String? = null,
 )
 
 public data class SpecAttack(
@@ -146,7 +148,7 @@ public object BossSpecFiles {
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
-    public val quest: List<String> = listOf("flambeed", "karamel", "culinaromancer")
+    public val quest: List<String> = listOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt")
 }
 
 public class BossSpecException(message: String) : IllegalStateException(message)
@@ -204,6 +206,7 @@ public object BossSpecLoader {
                     size = npc.int("size", 1),
                     respawnTicks = npc.int("respawn_ticks", 0),
                     aggressive = npc["aggressive"] as? Boolean ?: false,
+                    fromAfar = npc["from_afar"] as? String,
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
