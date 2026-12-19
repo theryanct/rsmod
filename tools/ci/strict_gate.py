@@ -257,8 +257,9 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
         print(f"  better than the baseline (run --raise to lock it in): {m}")
     # Places the test put the player without a way (strict_jumps.tsv, beside the baseline).
     listed, unread = strict_jumps.read(os.path.join(os.path.dirname(path), "strict_jumps.tsv"))
-    jump_errors, jump_notes, summary = strict_jumps.judge(rows, listed)
-    jump_errors += [f"strict_jumps.tsv: can't read '{l[:120]}'" for l in unread]
+    repo = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(path)), "..", ".."))
+    problems = [f"strict_jumps.tsv: can't read '{l[:120]}'" for l in unread] + strict_jumps.proof_errors(repo, listed)
+    jump_errors, jump_notes, summary = strict_jumps.judge(rows, listed, problems)
     print(summary)
     for m in jump_errors:
         print(f"::error::strict_gate: {m}")

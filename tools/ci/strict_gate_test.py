@@ -147,21 +147,25 @@ def jump_report(result, seen="-", unseen="-", coverage="whole"):
             f"Alpha\tt\t{result}\t-\t{cls}\twhy\t10\t0\t0\t1\t20\t20\t0\t-\t{n}\t{coverage}\t{seen}\t{unseen}\n")
 
 
-OPEN_1 = "Alpha\t1,2,0\t-\n"
-PROVEN_1 = "Alpha\t1,2,0\tWaysTest: into the cave\n"
+OPEN_1 = "Alpha\t3001,3002,0\t-\n"
+PROVEN_1 = "Alpha\t3001,3002,0\tWaysTest: into the cave\n"
 # (name, strict_jumps.tsv or None, jump_report args, expected exit, must appear in the output)
 JUMP_CASES = [
     ("pass: no jump, no list", None, ("PASS",), 0, "STRICT-JUMPS quests=1 open=0 proven=0 part=0 errors=0"),
-    ("pass: a listed open place in a quest that fails", OPEN_1, ("FAIL", "1,2,0"), 0, "open=1 proven=0"),
-    ("pass: a proven place in a quest that passes", PROVEN_1, ("PASS", "1,2,0"), 0, "open=0 proven=1"),
+    ("pass: a listed open place in a quest that fails", OPEN_1, ("FAIL", "3001,3002,0"), 0, "open=1 proven=0"),
+    ("pass: a proven place in a quest that passes", PROVEN_1, ("PASS", "3001,3002,0"), 0, "open=0 proven=1"),
     ("pass: a place that is walked now is only printed", OPEN_1, ("PASS",), 0, "remove its row"),
     ("pass: a part of a quest is shown", None, ("PASS", "-", "-", "part: never checks that the quest is complete"), 0, "covers part: never checks"),
     ("pass: an area as a place", "Alpha\tarea 1..5,2..9\t-\n", ("FAIL", "area 1..5,2..9"), 0, "open=1"),
-    ("fail: a place that isn't listed", None, ("FAIL", "1,2,0"), 1, "not in tools/ci/strict_jumps.tsv"),
-    ("fail: a second place beside a listed one", OPEN_1, ("FAIL", "1,2,0|3,4,0"), 1, "3,4,0"),
-    ("fail: PASS with an open place", OPEN_1, ("PASS", "1,2,0"), 1, "PASS with 1 unproven place(s)"),
-    ("fail: another quest's row doesn't count", "Bravo\t1,2,0\t-\n", ("FAIL", "1,2,0"), 1, "not in tools/ci/strict_jumps.tsv"),
-    ("fail: an unreadable row", "Alpha 1,2,0 -\n", ("PASS",), 1, "can't read"),
+    ("fail: a place that isn't listed", None, ("FAIL", "3001,3002,0"), 1, "not in tools/ci/strict_jumps.tsv"),
+    ("fail: a second place beside a listed one", OPEN_1, ("FAIL", "3001,3002,0|3003,3004,0"), 1, "3003,3004,0"),
+    ("fail: PASS with an open place", OPEN_1, ("PASS", "3001,3002,0"), 1, "PASS with 1 unproven place(s)"),
+    ("fail: another quest's row doesn't count", "Bravo\t3001,3002,0\t-\n", ("FAIL", "3001,3002,0"), 1, "not in tools/ci/strict_jumps.tsv"),
+    ("fail: PASS on a proof whose test is gone", "Alpha\t3001,3002,0\tRenamedTest: into the cave\n", ("PASS", "3001,3002,0"), 1, "0 test files named RenamedTest.kt"),
+    ("fail: PASS on a proof whose test is empty", "Alpha\t3001,3002,0\tEmptyTest: into the cave\n", ("PASS", "3001,3002,0"), 1, "EmptyTest.kt has no test class"),
+    ("fail: PASS on a proof that names another tile", "Alpha\t3003,3004,0\tWaysTest: into the cave\n", ("PASS", "3003,3004,0"), 1, "WaysTest.kt doesn't name 3003,3004,0"),
+    ("pass: an area whose proof names a tile in it", "Alpha\tarea 3000..3005,3000..3005\tWaysTest: into the cave\n", ("PASS", "area 3000..3005,3000..3005"), 0, "proven=1"),
+    ("fail: an unreadable row", "Alpha 3001,3002,0 -\n", ("PASS",), 1, "can't read"),
 ]
 NOT_PASSING = base(("Alpha", "FAIL", 20, 20))
 # (name, old list or None, new list, strict_gate_baseline.tsv, expected exit, must appear in the output)
@@ -173,11 +177,27 @@ JUMP_DIFF_CASES = [
     ("fail: a new open row", "", OPEN_1, NOT_PASSING, 1, "the list only shrinks"),
     ("fail: a proof taken back", PROVEN_1, OPEN_1, NOT_PASSING, 1, "loses its proof"),
     ("fail: open while the baseline says PASS", None, OPEN_1, base(A_PASS), 1, "PASS in tools/ci/strict_gate_baseline.tsv"),
-    ("fail: a proof by a test that doesn't exist", OPEN_1, "Alpha\t1,2,0\tNoTest: into the cave\n", NOT_PASSING, 1, "0 test files named NoTest.kt"),
-    ("fail: a proof the test doesn't hold", OPEN_1, "Alpha\t1,2,0\tWaysTest: over the sea\n", NOT_PASSING, 1, "doesn't hold 'over the sea'"),
-    ("fail: a proof by a disabled test", OPEN_1, "Alpha\t1,2,0\tOffTest: into the cave\n", NOT_PASSING, 1, "disabled test"),
+    ("fail: a proof by a test that doesn't exist", OPEN_1, "Alpha\t3001,3002,0\tNoTest: into the cave\n", NOT_PASSING, 1, "0 test files named NoTest.kt"),
+    ("fail: a proof the test doesn't hold", OPEN_1, "Alpha\t3001,3002,0\tWaysTest: over the sea\n", NOT_PASSING, 1, "doesn't hold 'over the sea'"),
+    ("fail: a proof by a disabled test", OPEN_1, "Alpha\t3001,3002,0\tOffTest: into the cave\n", NOT_PASSING, 1, "disabled test"),
     ("fail: the same place twice", OPEN_1, OPEN_1 + PROVEN_1, NOT_PASSING, 1, "or twice"),
 ]
+
+
+def write_tests(d):
+    """A small repository in [d] with the tests the proofs name; returns its tools/ci."""
+    ci = os.path.join(d, "tools", "ci")
+    tests = os.path.join(d, "content", "quests", "src", "integration", "kotlin")
+    os.makedirs(ci)
+    os.makedirs(tests)
+    way = 'Way("into the cave", at(3001, 3002))\n'
+    for name, text in {
+        "WaysTest": "class WaysTest {\n    @Test\n    " + way + "}\n",
+        "OffTest": "class OffTest {\n    @Disabled\n    @Test\n    " + way + "}\n",
+        "EmptyTest": "class EmptyTest {\n    // @Test " + way + "}\n",
+    }.items():
+        open(os.path.join(tests, name + ".kt"), "w", encoding="utf-8").write(text)
+    return ci
 
 
 def run(args, cwd=None):
@@ -268,10 +288,11 @@ def main():
     for name, jumps, report, want, has in JUMP_CASES:
         total += 1
         with tempfile.TemporaryDirectory() as d:
-            bp = os.path.join(d, "floor.tsv")
+            ci = write_tests(d)
+            bp = os.path.join(ci, "floor.tsv")
             open(bp, "w", encoding="utf-8").write(base(("Alpha", report[0], 20, 20)))
             if jumps is not None:
-                open(os.path.join(d, "strict_jumps.tsv"), "w", encoding="utf-8").write(jumps)
+                open(os.path.join(ci, "strict_jumps.tsv"), "w", encoding="utf-8").write(jumps)
             rd = os.path.join(d, "report")
             os.makedirs(rd)
             open(os.path.join(rd, "strict-quest-report-shard0.tsv"), "w", encoding="utf-8").write(jump_report(*report))
@@ -283,12 +304,7 @@ def main():
     for name, old, new, baseline, want, has in JUMP_DIFF_CASES:
         total += 1
         with tempfile.TemporaryDirectory() as d:
-            ci = os.path.join(d, "tools", "ci")
-            tests = os.path.join(d, "content", "quests", "src", "integration", "kotlin")
-            os.makedirs(ci)
-            os.makedirs(tests)
-            open(os.path.join(tests, "WaysTest.kt"), "w", encoding="utf-8").write('Way("into the cave", ...)\n')
-            open(os.path.join(tests, "OffTest.kt"), "w", encoding="utf-8").write('@Disabled\nWay("into the cave", ...)\n')
+            ci = write_tests(d)
             open(os.path.join(ci, "strict_gate_baseline.tsv"), "w", encoding="utf-8").write(baseline)
             git(d, "init", "-q", "-b", "main")
             if old is not None:

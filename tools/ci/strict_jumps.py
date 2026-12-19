@@ -8,9 +8,11 @@ way it still goes on, and reports the place in the report's jump_places column.
 strict_jumps.tsv lists those places, one per row: quest, place, proof.
   place  as the report writes it: "x,z,level", or "area x0..x1,z0..z1" for a declared strictTeleports area
   proof  "-"                open: nobody has shown that a player can get there. The quest can't PASS.
-         "<Test>: <text>"   another test takes that way on the real map. The test's source must hold <text>.
+         "<Test>: <text>"   another test takes that way on the real map. Its class must exist, be
+                              enabled, hold <text> and name the place's tile (for an area: a tile in it).
 
-The rules on a report: a reported place must be on the list, and a quest with an open one may not PASS.
+The rules on every strict run: a reported place must be on the list, a quest with an open one may not PASS,
+and every named proof must exist (a renamed or emptied test proves nothing).
 A listed place that is walked now is only printed, so its row can go.
 --check-diff [base-ref] (baseline_ratchet.py runs it when the list changes): an open row may not be added,
 a proof may not be taken back, every named proof must exist, and strict_gate_baseline.tsv may not say PASS
@@ -53,9 +55,9 @@ def places(cell):
     return [] if cell in (None, "", "-") else cell.split("|")
 
 
-def judge(rows, listed):
+def judge(rows, listed, problems=()):
     """(errors, notes, summary line) for a strict report's rows by quest."""
-    errors, notes = [], []
+    errors, notes = list(problems), []
     n_open = n_proven = part = 0
     for quest, row in sorted(rows.items()):
         if "jump_places" not in row:
@@ -82,18 +84,43 @@ def judge(rows, listed):
     return errors, notes, f"STRICT-JUMPS quests={len(rows)} open={n_open} proven={n_proven} part={part} errors={len(errors)}"
 
 
-def proof_problem(root, proof):
-    """Why [proof] doesn't hold, or None."""
+def tiles(code):
+    """The (x, z) tiles a test names: "3078, 9890" as in at(...) and CoordGrid(...), or "0_48_154_6_34"."""
+    found = {(int(x), int(z)) for x, z in re.findall(r"(?<![\d_])(\d{4}), ?(\d{4,5})(?![\d_])", code)}
+    for mx, mz, x, z in re.findall(r"(?<![\d_])\d_(\d+)_(\d+)_(\d+)_(\d+)(?![\d_])", code):
+        found.add((int(mx) * 64 + int(x), int(mz) * 64 + int(z)))
+    return found
+
+
+def proof_problem(root, place, proof):
+    """Why [proof] doesn't hold for [place], or None."""
     m = re.match(r"^(\w+): (.+)$", proof)
     if not m:
         return f"proof '{proof}' isn't '<Test>: <text>'"
-    files = glob.glob(os.path.join(root, "content", "**", "src", "integration", "**", m.group(1) + ".kt"), recursive=True)
+    test = m.group(1)
+    files = glob.glob(os.path.join(root, "content", "**", "src", "integration", "**", test + ".kt"), recursive=True)
     if len(files) != 1:
-        return f"{len(files)} test files named {m.group(1)}.kt"
-    text = open(files[0], encoding="utf-8").read()
-    if m.group(2) not in text:
-        return f"{m.group(1)}.kt doesn't hold '{m.group(2)}'"
-    return f"{m.group(1)}.kt has a disabled test" if "@Disabled" in text else None
+        return f"{len(files)} test files named {test}.kt"
+    # Comments prove nothing: without them an emptied test has no tiles left.
+    code = re.sub(r"/\*.*?\*/|(?<!:)//[^\n]*", "", open(files[0], encoding="utf-8").read(), flags=re.S)
+    if not re.search(r"\bclass " + test + r"\b", code) or "@Test" not in code:
+        return f"{test}.kt has no test class {test}"
+    if "@Disabled" in code:
+        return f"{test}.kt has a disabled test"
+    if m.group(2) not in code:
+        return f"{test}.kt doesn't hold '{m.group(2)}'"
+    n = [int(v) for v in re.findall(r"\d+", place)]
+    if place.startswith("area "):
+        named = any(n[0] <= x <= n[1] and n[2] <= z <= n[3] for x, z in tiles(code))
+    else:
+        named = (n[0], n[1]) in tiles(code)
+    return None if named else f"{test}.kt doesn't name {place}"
+
+
+def proof_errors(root, listed):
+    """Every strict run checks all proofs: a renamed or emptied test must not leave a row looking proven."""
+    checked = [(q, p, proof_problem(root, p, proof)) for (q, p), proof in sorted(listed.items()) if proof != OPEN]
+    return [f"{q}: {p}: {why}" for q, p, why in checked if why]
 
 
 def compare(old, new, passing):
@@ -131,10 +158,7 @@ def check_diff(base_ref):
             if len(v) > 2 and not line.startswith("#") and v[2] == "PASS":
                 passing.add(v[0])
     errors = [f"not '<quest> <place> <proof>' with tabs, or twice: {b[:120]}" for b in bad] + compare(old, new, passing)
-    for (quest, place), proof in sorted(new.items()):
-        why = None if proof == OPEN else proof_problem(root, proof)
-        if why:
-            errors.append(f"{quest}: {place}: {why}")
+    errors += proof_errors(root, new)
     print(f"STRICT-JUMPS-DIFF base={base[:9]} old={'new list' if old is None else len(old)} new={len(new)} "
           f"open={sum(1 for p in new.values() if p == OPEN)} errors={len(errors)}")
     for e in errors:
