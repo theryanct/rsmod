@@ -2,6 +2,7 @@ package org.rsmod.content.quests.recipefordisaster.finale
 
 import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.output.mes
@@ -64,6 +65,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
+    private val weapons: KnockedWeapons,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RfdFinale::class.java, "rfd_finale") }
 
@@ -89,7 +91,10 @@ constructor(
         onLocOpLabel(locTypes, FinaleLocs.exit_portal, "Use") { leave() }
         onPlayerSoftTimer(FinaleTimers.arena) { player.tick() }
         onPlayerLogin { if (inArena(player.coords)) player.begin() }
-        onPlayerLogout { lastWords.remove(player.uid.packed) }
+        onPlayerLogout {
+            lastWords.remove(player.uid.packed)
+            weapons.giveBack(player)
+        }
     }
 
     /* In and out */
@@ -127,6 +132,7 @@ constructor(
         lastWords.remove(uid.packed)
         spawns.despawn(this, BOSS_KEY)
         spawns.despawn(this, HOST_KEY)
+        weapons.giveBack(this)
     }
 
     private fun Player.tick() {
@@ -278,15 +284,21 @@ internal object RfdFinaleNpcs : NpcReferences() {
 internal object FinaleNpcEditor : NpcEditor() {
     private const val CULINAROMANCER_BASE = 3400
     private const val ARENA_SIZE = 22
+    private const val FLAMBEED_STRENGTH = 58
 
     init {
         edit(RfdNpcs.culinaromancer) {
             multiNpc = CompactableIntArray(intArrayOf(-1, -1, -1, CULINAROMANCER_BASE, -1, -1, -1))
         }
-        for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.flambeed, RfdFinaleNpcs.karamel, RfdFinaleNpcs.dessourt)) {
+        for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.karamel, RfdFinaleNpcs.dessourt)) {
             edit(boss) { maxRange = ARENA_SIZE }
         }
         for (form in RfdFinaleNpcs.mother_forms) edit(form) { maxRange = ARENA_SIZE }
+        // Wiki: max hit 25. The cache gives him no strength bonus, which would make it 13.
+        edit(RfdFinaleNpcs.flambeed) {
+            maxRange = ARENA_SIZE
+            param[params.melee_strength] = FLAMBEED_STRENGTH
+        }
         edit(RfdFinaleNpcs.culinaromancer) { maxRange = ARENA_SIZE }
     }
 }

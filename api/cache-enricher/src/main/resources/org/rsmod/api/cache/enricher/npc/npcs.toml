@@ -21699,6 +21699,9 @@ examine = 'A demented evil wizard who specialises in food spells.'
 [[config]]
 npc = 'hundred_culinaromancer_final'
 examine = 'A demented evil wizard who specialises in food spells.'
+attack_anim = 422
+defend_anim = 424
+death_anim = 836
 
 [[config]]
 npc = 'hundred_culinaromancer_dead'
@@ -21714,6 +21717,11 @@ death_anim = 3503
 [[config]]
 npc = 'hundred_minion2'
 examine = 'Will give you a beating as well as indigestion.'
+attack_anim = 1750
+defend_anim = 1751
+death_anim = 1752
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hundred_minion3'
