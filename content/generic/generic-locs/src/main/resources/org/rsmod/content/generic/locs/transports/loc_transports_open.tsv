@@ -1,0 +1,28 @@
+# Hand-kept: gates and doors whose "Open" takes the player through (theryanct/rsmod-backlog#1313).
+# The only file whose "Open" rows count: everywhere else "Open" belongs to the door and container
+# code, and those rows are skipped. The door code only swings wall-shaped doors; these have
+# other shapes, so nothing opened them. Add a door only after a real click shows that nothing
+# handles it, and give a quest door its gate. Columns as in loc_transports_gated.tsv; origins and
+# destinations are the Shortest Path rows of the same loc ids in loc_transports.tsv.
+# loc_id	option	ox	oz	olevel	dx	dz	dlevel	skills	duration	target	gates	fare
+#
+# Gnome Stronghold's gate: free, as its Shortest Path rows have no requirement. During The Grand Tree
+# guards hold it against you after the arrest (transcript: "Glough has placed guards on the front gate to
+# stop you escaping!") and Femi sneaks you back in. Neither is built, so it stays open then (GrandTree.kt).
+190	Open	2461	3385	0	2461	3382	0		1	gnome_areagate
+190	Open	2461	3382	0	2461	3385	0		1	gnome_areagate
+190	Open	2462	3385	0	2461	3382	0		1	gnome_areagate
+190	Open	2460	3382	0	2461	3385	0		1	gnome_areagate
+190	Open	2460	3385	0	2461	3382	0		1	gnome_areagate
+190	Open	2462	3382	0	2461	3385	0		1	gnome_areagate
+#
+# The Grand Tree's doors: free, as their Shortest Path rows have no requirement; the quest starts behind
+# them, with King Narnode.
+1967	Open	2465	3491	0	2465	3493	0		1	treedoorl
+1967	Open	2465	3493	0	2465	3491	0		1	treedoorl
+1967	Open	2464	3491	0	2465	3493	0		1	treedoorl
+1967	Open	2464	3493	0	2465	3491	0		1	treedoorl
+1968	Open	2466	3491	0	2466	3493	0		1	treedoorr
+1968	Open	2466	3493	0	2466	3491	0		1	treedoorr
+1968	Open	2467	3491	0	2466	3493	0		1	treedoorr
+1968	Open	2467	3493	0	2466	3491	0		1	treedoorr
