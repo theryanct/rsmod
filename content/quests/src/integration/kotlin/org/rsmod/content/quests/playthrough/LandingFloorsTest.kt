@@ -11,9 +11,12 @@ import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_T
 import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyBook
+import org.rsmod.content.quests.grandtree.GrandTree
+import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.touristtrap.TouristTrap
@@ -26,7 +29,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 /**
  * Landings that once put the player in open air or inside a rock. Open air counts as walkable, so a "walkable" check
  * passes there: each test uses the real object and then routes, on the real map, from where the player landed to a tile
- * beside the next object. tools/ci/arrival_floors.py checks every other fixed landing on the map alone.
+ * beside the next object. tools/ci/arrival_floors.py checks the fixed landings it can trace on the map alone.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class LandingFloorsTest {
@@ -39,6 +42,39 @@ class LandingFloorsTest {
                 forceState(MerlinsCrystal.KEEP)
                 locOp("merlincrate_empty", "Hide-in", near = CoordGrid(2801, 3442, 0), options = listOf("Yes.", "Yes."), radius = 2, expectDialogue = true)
                 walksTo(real, CoordGrid(2777, 3400, 0), "the store's double doors")
+            }
+        )
+    }
+
+    /** The journal sends the player up on both floors below Mordred's, and not from outside the walls. */
+    @Test
+    fun GameTestState.`merlin's journal knows the player is inside the keep`() {
+        runPlaythrough(
+            playthrough(MERLINS_CRYSTAL, MerlinsCrystal::class) {
+                forceState(MerlinsCrystal.KEEP)
+                for ((at, inside) in listOf(CoordGrid(2778, 3401, 0) to true, CoordGrid(2767, 3403, 1) to true, CoordGrid(2785, 3395, 0) to false)) {
+                    standAt(at, teleport = true)
+                    server("journal at $at, inside the keep: $inside") { player ->
+                        val shown = QuestJournalText.currentText(player, MERLINS_CRYSTAL.listRow)
+                        check(player.coords == at) { "stood at ${player.coords}, not $at" }
+                        check(shown.isNotBlank() && ("Climb to the top floor" in shown) == inside) { "at $at the journal says: $shown" }
+                    }
+                }
+            }
+        )
+    }
+
+    /** Glough's guards: closed on the 7th page or later, in the cell beside Charlie's (2464,3495). Its door has no options. */
+    @Test
+    fun GameTestState.`the grand tree's arrest puts the player in the cell beside charlie`() {
+        runPlaythrough(
+            playthrough(GRAND_TREE, GrandTree::class) {
+                forceState(GrandTree.JOURNAL)
+                give("grandtree_journal")
+                talkAndClose("grandtree_glough", closeAfter = 7)
+                server("in the cell") { player ->
+                    check(player.coords == CoordGrid(2464, 3496, 3)) { "jailed at ${player.coords}, not in the cell at 2464,3496,3" }
+                }
             }
         )
     }
