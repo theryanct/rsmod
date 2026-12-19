@@ -20,7 +20,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 /**
  * The Penguin Agility Course on the real map (rsmod-backlog#1295: its water was put on the wrong level, so nobody could
  * start a lap). After the door out of the base every move is a click on the real ground or a real object, from where the
- * player stands, and the lap's flag isn't set by hand. Only the login tests put the player on a tile: the saved one.
+ * player stands, and the lap's flag isn't set by hand. Only a login (onto the saved tile)
+ * and a talk (beside the npc) put the player on a tile.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PenguinCourseTest {
@@ -129,6 +130,25 @@ class PenguinCourseTest {
             expectVarbit("peng_pong_chat", 1)
         }
 
+    /** The sixth row's east tile is two across from the seventh row's only one, and nothing else leads off it. */
+    @Test
+    fun GameTestState.`every tile of the ice's sixth row leads on, and the instructor sends a full lap to the gate`() =
+        course { real ->
+            out()
+            real.walk(EDGE, ends = WATER_START)
+            fillRandom(0)
+            real.lapFromWater(sixthRow = ICE_EAST.x) {
+                talk("peng_agility_instructor", at = INSTRUCTOR)
+                expectHeard("through the gate")
+                expectState(ColdWar.real(ColdWar.DEBRIEFED))
+            }
+            expectVarbit("peng_pong_chat", 1)
+            // A save from there goes on too.
+            login(ICE_EAST, ICE_EAST)
+            real.click("peng_agility_slippery_glitters07", CoordGrid(2664, 4071, 1), ends = CoordGrid(2664, 4071, 1))
+            clearPins()
+        }
+
     private fun PlaythroughBuilder.login(saved: CoordGrid, ends: CoordGrid) {
         standAt(saved, teleport = true)
         relog()
@@ -165,6 +185,7 @@ class PenguinCourseTest {
         val FAR_SHORE = CoordGrid(2635, 4067, 1)
         val SLIDE = listOf(CoordGrid(2663, 4065, 1), CoordGrid(2662, 4058, 1), CoordGrid(2657, 4044, 1))
         val ICE_END = listOf(CoordGrid(2664, 4069, 1), CoordGrid(2665, 4069, 1))
+        val ICE_EAST = CoordGrid(2666, 4072, 1)
         val PEN = CoordGrid(2653, 4039, 1)
         val GATE = CoordGrid(2652, 4039, 1)
         val GATE_WEST = CoordGrid(2651, 4039, 1)
@@ -214,16 +235,17 @@ internal class PenguinLap(private val ground: CollisionFlagMap, private val mapL
         }
 
     /** From the water, as after a fall or the steps: the stones, four icicle crossings, nine rows of ice, the slide and the gate. */
-    fun lapFromWater() {
+    fun lapFromWater(sixthRow: Int = 2665, beforeGate: () -> Unit = {}) {
         click("peng_agility_crushcourse_stepstone01", PenguinCourseTest.FIRST_STONE, ends = PenguinCourseTest.FAR_SHORE)
         for ((x, z) in listOf(2644 to 4083, 2652 to 4080, 2658 to 4082, 2662 to 4082)) {
             click("peng_iciclepillar_clickzone", CoordGrid(x, z, 1), ends = CoordGrid(x + 1, z, 1))
         }
         walk(CoordGrid(2665, 4078, 1), ends = CoordGrid(2665, 4078, 1))
-        for ((row, x) in listOf(2665, 2665, 2665, 2665, 2665, 2665, 2664, 2664, 2664).withIndex()) {
+        for ((row, x) in listOf(2665, 2665, 2665, 2665, 2665, sixthRow, 2664, 2664, 2664).withIndex()) {
             val at = CoordGrid(x, 4077 - row, 1)
             click("peng_agility_slippery_glitters0${row + 1}", at, ends = if (row == 8) PenguinCourseTest.PEN else at)
         }
+        beforeGate()
         click("peng_agility_fencing_door", PenguinCourseTest.GATE, ends = PenguinCourseTest.GATE_WEST)
     }
 
