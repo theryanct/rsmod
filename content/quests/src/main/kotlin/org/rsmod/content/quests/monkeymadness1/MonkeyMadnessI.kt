@@ -216,8 +216,6 @@ constructor(
         onPlayerTimer(MmTimers.zoo_pen) { penTick() }
         // Logged out in the pen: the check carries on, so taking the greegree off still lets you out.
         onPlayerLogin { if (inPen(player)) player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS) }
-        // Saves from when the bamboo gate left players inside the fence.
-        onPlayerLogin { if (player.coords in INSIDE_FENCE) player.coords = BEFORE_GATE }
         bindTalk(MmNpcs.muruwoi) { npc ->
             if (understands()) {
                 val section = if (flag(MONKEY_DELIVERED)) "Talking to Muruwoi after bringing Awowogei a monkey" else "Talking to Muruwoi"
@@ -784,9 +782,7 @@ constructor(
     private suspend fun ProtectedAccess.bambooGate(gate: BoundLocInfo) {
         val outside = player.coords.z < gate.coords.z
         if (!outside || wearsGreegree() || state >= COMPLETE || state < ATOLL) {
-            // The gate is a block of four tiles, not a thin wall: to the path behind its middle two.
-            telejump(CoordGrid(player.coords.x.coerceIn(GATE_PATH), gate.coords.z + (if (outside) 1 else -1), 0))
-            delay(1)
+            passThroughWall(gate)
             return
         }
         telejump(collision.nearestWalkable(JAIL_CELL, 1))
@@ -1390,10 +1386,6 @@ constructor(
         private val CRASH_ISLAND = CoordGrid(2893, 2725, 0)
         private val GLIDER_HOME = CoordGrid(2393, 3465, 0)
         private val APE_ATOLL = CoordGrid(2801, 2706, 0)
-        /** The bamboo gate (2719..2722, 2766): the two tiles of path that lead to it, and the fence's own tiles. */
-        private val GATE_PATH = 2720..2721
-        private val BEFORE_GATE = CoordGrid(2720, 2765, 0)
-        private val INSIDE_FENCE = (2718..2722).map { CoordGrid(it, 2766, 0) }.toSet()
         private val JAIL_CELL = CoordGrid(2771, 2793, 0)
         private val THRONE_ROOM = CoordGrid(2802, 2763, 0)
         /**
