@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.RFD_GOBLINS
@@ -24,7 +24,7 @@ class RfdGoblinGeneralsPlaythroughTest {
     fun GameTestState.`freeing the goblin generals playthrough`() =
         runPlaythrough(
             playthrough(RFD_GOBLINS, RfdGoblins::class, RecipeForDisaster::class) {
-                completeOtherQuest(GOBLIN_DIPLOMACY)
+                rfdPrerequisites()
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
 

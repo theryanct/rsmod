@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf.Companion.RFD_DWARF
@@ -24,7 +24,7 @@ class RfdMountainDwarfPlaythroughTest {
     fun GameTestState.`freeing the mountain dwarf playthrough`() =
         runPlaythrough(
             playthrough(RFD_DWARF, RfdDwarf::class, RecipeForDisaster::class) {
-                completeOtherQuest(FISHING_CONTEST)
+                rfdPrerequisites()
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 give("coins", 400)

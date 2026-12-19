@@ -4,15 +4,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
-import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
-import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
-import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYSTERY
-import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide.Companion.RFD_GUIDE
-import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.map.CoordGrid
 
 /**
@@ -30,9 +25,7 @@ class RfdLumbridgeGuidePlaythroughTest {
             playthrough(RFD_GUIDE, RfdGuide::class, RecipeForDisaster::class) {
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
-                for (quest in listOf(BIG_CHOMPY, BIOHAZARD, DEMON_SLAYER, MURDER_MYSTERY, NATURE_SPIRIT, WITCHS_HOUSE)) {
-                    completeOtherQuest(quest)
-                }
+                rfdPrerequisites()
                 setLevel("cooking", 40)
 
                 standAt(DINING, teleport = true)

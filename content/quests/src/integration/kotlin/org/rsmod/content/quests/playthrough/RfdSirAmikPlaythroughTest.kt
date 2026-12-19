@@ -5,18 +5,12 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.interfaces.ge.scripts.GrandExchangeScript
-import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
-import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
-import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
-import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.lostcity.Zanaris
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
-import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
-import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
-import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
-import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.map.CoordGrid
 
 /**
@@ -38,11 +32,7 @@ class RfdSirAmikPlaythroughTest {
             playthrough(RFD_AMIK, RfdAmik::class, RecipeForDisaster::class, Zanaris::class, TempSpawnsScript::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 // Recipe for Disaster needs it; from then on the Cook asks which quest to speak about.
-                completeOtherQuest(COOKS_ASSISTANT)
-                for (quest in listOf(FAMILY_CREST, HEROES_QUEST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
-                    completeOtherQuest(quest)
-                }
-                setOtherQuestState(LEGENDS_QUEST, 1)
+                rfdPrerequisites()
 
                 standAt(DINING, teleport = true)
                 // Wiki: 107 quest points as well as the quests.
