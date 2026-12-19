@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.minigames.teamrewards.TeamRewardsScript
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
@@ -25,6 +26,8 @@ class RfdPiratePetePlaythroughTest {
     fun GameTestState.`freeing pirate pete playthrough`() =
         runPlaythrough(
             playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class, TeamRewardsScript::class) {
+                // Recipe for Disaster needs it; from then on the Cook asks which quest to speak about.
+                completeOtherQuest(COOKS_ASSISTANT)
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 setLevel("cooking", 31)
@@ -39,6 +42,7 @@ class RfdPiratePetePlaythroughTest {
                     at = COOK,
                     options =
                         listOf(
+                            "Speak about Freeing Pirate Pete",
                             "Protecting the Pirate",
                             "Where do I get Ground Cod?",
                             "Where do I get Ground Kelp?",
@@ -133,7 +137,7 @@ class RfdPiratePetePlaythroughTest {
                 expectCarrying("hundred_pirate_breadcrumbs")
 
                 standAt(KITCHEN, teleport = true)
-                talk("cook", at = COOK, options = listOf("Protecting the Pirate"))
+                talk("cook", at = COOK, options = listOf("Speak about Freeing Pirate Pete", "Protecting the Pirate"))
                 expectState(RfdPirate.RECIPE_KNOWN)
                 useOnHeld("hundred_pirate_ground_cod", "hundred_pirate_ground_kelp", expectDialogue = true)
                 expectCarrying("hundred_pirate_raw_fishcake")
