@@ -111,6 +111,11 @@ class SlugMenacePlaythroughTest {
                     expectCarrying("slug2_rune_$name")
                     if (PlaythroughMode.strict) locOp("${name}temple_exit_portal", "Use", near = altar, radius = 24)
                 }
+                // Strict walks from the mind altar back to the shrine in parts: Falador, East Ardougne, the false wall.
+                if (PlaythroughMode.strict) {
+                    for (stop in listOf(CoordGrid(2965, 3385, 0), CoordGrid(2661, 3305, 0))) standAt(stop)
+                    locOp("slug2_hidden_entrance", "Enter", near = FALSE_WALL)
+                }
                 // Quick guide 9: the runes on the Imposing Doors; the Slug Prince comes out.
                 for ((index, rune) in RUNES.withIndex()) {
                     val last = index == RUNES.lastIndex
