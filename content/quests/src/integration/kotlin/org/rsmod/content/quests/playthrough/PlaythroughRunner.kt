@@ -2477,6 +2477,7 @@ class PlaythroughRunner(
             tick()
         }
         if (player.coords != stand) fail("could not stand at $stand next to ${describe(npc)}")
+        if (!npc.isSlotAssigned) fail("${step.npc} left or died before '${step.op}' (${npc.hitpoints} of ${npc.type.hitpoints} health left)")
         val spell = step.spell
         val diagnosis = if (spell != null) castOnNpc(npc, spell) else clickNpc(npc, step.op)
         drive(step.options, step.expectDialogue) { diagnosis }
