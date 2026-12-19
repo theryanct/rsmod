@@ -4,7 +4,6 @@ import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -98,9 +97,33 @@ class ServiceManagerShutdownTest {
         val database = RecordingService("database closed", stage = 1, events)
         val manager = ServiceManager.create(linkedSetOf<Service>(saver, database))
         manager.shutdown()
-        val result = AtomicReference(manager.awaitShutdown())
+        val result = manager.awaitShutdown()
         assertEquals(listOf("database closed"), events.toList())
-        assertTrue(result.get() is ServiceManager.ShutdownResult.Report, "got ${result.get()}")
+        assertTrue(result is ServiceManager.ShutdownResult.Report, "got $result")
+    }
+
+    @Test
+    fun `a service that never stops holds nobody longer than the limit`() {
+        val release = CountDownLatch(1)
+        val stuck =
+            object : TestService() {
+                override suspend fun shutdown() {
+                    release.await()
+                }
+            }
+        val manager = ServiceManager.create(setOf(stuck))
+        manager.shutdown()
+        try {
+            val first = manager.awaitShutdown(limitSecs = 1)
+            val second = manager.awaitShutdown(limitSecs = 1)
+            for (result in listOf(first, second)) {
+                assertTrue(result is ServiceManager.ShutdownResult.TimedOut, "got $result")
+                assertEquals("services", (result as ServiceManager.ShutdownResult.TimedOut).phase)
+                assertEquals(1, result.stopping.size, "services named: ${result.stopping}")
+            }
+        } finally {
+            release.countDown()
+        }
     }
 
     private fun awaitParkedOrDone(thread: Thread) {

@@ -2,7 +2,9 @@ package org.rsmod.api.game.process
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import java.util.concurrent.TimeUnit
 import org.rsmod.api.db.gateway.GameDbSynchronizer
+import org.rsmod.api.registry.account.AccountRegistry
 import org.rsmod.events.EventBus
 import org.rsmod.game.GameProcess
 import org.rsmod.game.entity.Player
@@ -15,6 +17,7 @@ constructor(
     private val eventBus: EventBus,
     private val playerList: PlayerList,
     private val dbSync: GameDbSynchronizer,
+    private val accountRegistry: AccountRegistry,
 ) : GameProcess {
     override fun startup() {
         eventBus.publish(GameLifecycle.Startup)
@@ -26,9 +29,12 @@ constructor(
 
     override fun preShutdown() {
         setShutdownFlags()
-        fastForwardServices()
-        fastForwardCycles()
-        logRemainingPlayers()
+        try {
+            fastForwardServices()
+            fastForwardCycles()
+        } finally {
+            saveRemainingPlayers()
+        }
     }
 
     override fun shutdown() {
@@ -48,15 +54,30 @@ constructor(
     }
 
     private fun fastForwardCycles() {
-        repeat(SHUTDOWN_MAX_SIMULATIONS) { cycle() }
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(SHUTDOWN_MAX_SIMULATION_SECS)
+        repeat(SHUTDOWN_MAX_SIMULATIONS) {
+            if (System.nanoTime() - deadline >= 0) return
+            cycle()
+        }
     }
 
-    private fun logRemainingPlayers() {
-        val remaining = playerList.filterNot(Player::loggingOut)
+    private fun saveRemainingPlayers() {
+        val remaining =
+            playerList.forceSaveRemaining { player ->
+                try {
+                    accountRegistry.queueLogout(player)
+                } catch (e: Exception) {
+                    // The others must still be saved.
+                    logger.error(e) { "Could not queue the shutdown save for: $player" }
+                }
+            }
         if (remaining.isNotEmpty()) {
             // Log up to 250 player names to avoid creating excessively large log entries.
             val names = remaining.take(250).joinToString { "'${it.username}'" }
-            logger.error { "${remaining.size} players were unable to logout properly: $names" }
+            logger.error {
+                "${remaining.size} players were unable to logout properly " +
+                    "and are saved as they are: $names"
+            }
         }
     }
 
@@ -69,6 +90,25 @@ constructor(
          * and that players are gracefully logged out before the server shuts down.
          */
         private const val SHUTDOWN_MAX_SIMULATIONS = 1024
+
+        /**
+         * On a slow machine the loop stops early: [saveRemainingPlayers] must run before the
+         * services are stopped, which happens 30 seconds after the shutdown signal at the latest.
+         */
+        private const val SHUTDOWN_MAX_SIMULATION_SECS = 20L
         private val logger = InlineLogger()
     }
+}
+
+/**
+ * Queues a [save] for every player who is still in the game without a logout under way: stuck in a
+ * script, logged in during the shutdown, or left behind by a cycle that failed. Returns them.
+ */
+internal fun Iterable<Player>.forceSaveRemaining(save: (Player) -> Unit): List<Player> {
+    val remaining = filterNot(Player::loggingOut)
+    for (player in remaining) {
+        player.loggingOut = true
+        save(player)
+    }
+    return remaining
 }
