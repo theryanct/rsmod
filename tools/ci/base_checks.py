@@ -64,13 +64,19 @@ def tasks(changed, has_tests):
 
 
 def reach(text, classes, strict=False):
-    """How many of `classes` (qualified names) a comma-separated filter selects: strict = part of the class name,
-    else Gradle's --tests (on the qualified name, or the class name alone; a method may follow)."""
+    """How many of `classes` (qualified names) a comma-separated filter selects: strict = part of the class name in
+    any case (as StrictQuestReportTest), else Gradle's --tests (on the qualified name, or the class name alone). A method
+    may follow: `*PlaythroughTest.*a*` counts as every class before the dot."""
     pieces = [p.strip() for p in text.split(",") if p.strip()]
     if not pieces:
         return len(classes)  # both runners drop empty pieces, and no filter = everything
     if strict:
-        return sum(any(p in c.split(".")[-1] for p in pieces) for c in classes)
+        return sum(any(p.lower() in c.split(".")[-1].lower() for p in pieces) for c in classes)
+    for p in list(pieces):
+        head, _, last = p.rpartition(".")
+        # `*.FooTest` ends in a class. With a class before the dot, or no capital after it, it ends in a method.
+        if head and (re.search("[A-Z]", head) or not re.match(r"\W*[A-Z]", last)):
+            pieces.append(head)
     return sum(any(fnmatch.fnmatchcase(n, p) for p in pieces for n in (c, c + ".m", c.split(".")[-1], c.split(".")[-1] + ".m"))
                for c in classes)
 

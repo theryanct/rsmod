@@ -58,9 +58,11 @@ CASES = [
     ("pass: enough traces", b.qh_problems(GOOD, 2001) == []),
     ("focused filter: names are fine", all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*Rfd*", "BiohazardPlaythroughTest,Golem*", Q[0], "*RfdSkrach*.some test", ""))),
     ("focused filter: reaching most classes is refused",
-     all(b.scope_problems(":a:integration", x, Q) for x in (",", " ", "*", "*Test", "*quests*", "org.rsmod*", "*s*Test", "*.*", "Rfd*,*"))),
+     all(b.scope_problems(":a:integration", x, Q) for x in (",", " ", "*", "*Test", "*quests*", "org.rsmod*", "*s*Test", "*.*", "Rfd*,*", "*Test.*a*", "*.*Test.some test", "Golem*,*Test.A*"))),
+    ("focused filter: one class by its short form, or one of its methods, is fine",
+     all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*.BiohazardPlaythroughTest", "*.Golem*", "*BiohazardPlaythroughTest.*a*"))),
     ("strict filter: names are fine", all(b.scope_problems("", x, Q, True) == [] for x in ("Rfd", "Rfd,Golem", "Rfd,"))),
-    ("strict filter: reaching most classes is refused", all(b.scope_problems("", x, Q, True) for x in (",", "Test", "a", "Play"))),
+    ("strict filter: reaching most classes is refused", all(b.scope_problems("", x, Q, True) for x in (",", "Test", "test", "playthrough", "PLAY", "a", "Play"))),
     ("focused tasks: only spelled-out module tests", all(b.scope_problems(x, "*Rfd*", Q) for x in ("integration", "content:quests:integration", ":a:build", ":a:test --rerun"))),
     ("tasks: docs or CI change still runs the quests", b.tasks([".github/workflows/x.yml", "README.md"], has) == [":content:quests:integration"]),
     ("tasks: changed modules with tests", b.tasks(["api/player/src/main/A.kt", "content/skills/cooking/build.gradle.kts", "api/none/src/main/B.kt", "content/quests/src/main/C.kt"], has)
@@ -93,7 +95,14 @@ CASES = [
      "refs/heads/integ/*) full=true;;" in job(bb, "scope") and "'^mode=full' && full=true;;" in job(bb, "scope")),
     ("wiring: base really runs its checks", "base_checks.py static\n" in job(base, "static") and "./gradlew test " in job(base, "unit")
      and "base_checks.py xml ci-xml\n" in job(base, "ingame") and "--console=plain $tasks\n" in job(base, "ingame")
-     and "static" in needs(base, "ingame") and "continue-on-error" not in base),
+     and "static" in needs(base, "ingame") and "continue-on-error" not in base
+     and '[ "$cases" -ge 1 ] || { echo "::error::no unit test ran"; exit 1; }' in job(base, "unit")),
+    # GitHub takes a skipped required check as passed, so rail-gate must always run.
+    ("wiring: rail-gate always runs and reads every job, and the full runs start when due",
+     [condition(bb, j) for j in ("rail-gate", "full", "integ")] == ["always()",
+        "needs.boot.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')",
+        "startsWith(github.ref, 'refs/heads/integ/')"]
+     and needs(bb, "rail-gate") == {"scope", "boot", "base", "full", "integ"}),
     ("wiring: focused and strict refuse a disguised full run", 'base_checks.py focused "$MODULES" "$TESTS"' in job(focused, "focused")
      and 'base_checks.py strict "$FILTER"' in job(strict, "strict")),
     ("rail-gate passes: main, docs, ordinary branch, full branch, bundle", all((
