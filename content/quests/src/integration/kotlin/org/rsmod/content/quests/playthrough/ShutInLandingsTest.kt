@@ -277,26 +277,9 @@ class ShutInLandingsTest {
         }
     }
 
-    /** DIAGNOSTIC, one run only: the vampires an earlier test left behind block the tiles the next test's vampires need. */
-    @Test
-    fun GameTestState.`diag the vampires stand still right after a test that left two behind`() {
-        val real = realMap()
-        ambush(real) {}
-        `ivan's ambush lets the player walk away`()
-        ambush(real, clean = false) { log ->
-            setLevel("hitpoints", 10)
-            talk("route_ivan_strom", at = IVAN)
-            repeat(40) { server("look") { player -> log.look(player) } }
-            server("nobody moved or bit") { player ->
-                println("DIAG-AMBUSH\n$log")
-                check(player.coords == InAidOfTheMyrequeTrek.AMBUSH && player.hitpoints == 10) { "the vampires did attack\n$log" }
-            }
-        }
-    }
-
     /** The ambush with real fighting and dying, and the vampires as aggressive as on the live server (aggressive_npcs.tsv). */
-    private fun GameTestState.ambush(real: CollisionFlagMap, clean: Boolean = true, block: PlaythroughBuilder.(AmbushLog) -> Unit) {
-        val log = AmbushLog(clean)
+    private fun GameTestState.ambush(real: CollisionFlagMap, block: PlaythroughBuilder.(AmbushLog) -> Unit) {
+        val log = AmbushLog()
         val ids = ArrayList<Int>()
         try {
             runPlaythrough(
@@ -311,7 +294,8 @@ class ShutInLandingsTest {
                         }
                         log.look(player)
                         // Test worlds in one JVM share the map's tiles (GameTestScope.TestModule copies only the list of
-                        // zones), so an earlier test's npcs and players may still block tiles here. Nobody is here yet.
+                        // zones), so an earlier test's npcs still block tiles here: run 50471833078 found three before
+                        // anyone came, and the vampires then stood still (rsmod-backlog#1292). Nobody is here yet.
                         log.clearGround(player)
                         log.look(player)
                     }
@@ -332,7 +316,7 @@ class ShutInLandingsTest {
     }
 
     /** Where the player and the vampires stood, their health, and what each vampire was doing. */
-    private class AmbushLog(private val clean: Boolean) {
+    private class AmbushLog {
         lateinit var scope: GameTestScope
         private val lines = ArrayList<String>()
 
@@ -353,7 +337,6 @@ class ShutInLandingsTest {
         /** Frees the tiles nobody stands on: those an earlier test left blocked, or the runner's logout (live, it frees them). */
         @OptIn(InternalApi::class)
         fun clearGround(player: Player) {
-            if (!clean) return
             for (x in 3420..3432) for (z in 3480..3490) {
                 if (flags.isZoneAllocated(x, z, 0)) flags.remove(x, z, 0, CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS)
             }
