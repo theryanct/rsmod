@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import kotlin.reflect.KClass
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
@@ -23,6 +24,9 @@ internal object RfdFinaleSteps {
     val PORTAL = CoordGrid(3209, 3218, 0)
     val EXIT = CoordGrid(1889, 5355, 2)
 
+    /** The running test's scope (these tests run one at a time): closes a chat as the client does. */
+    private lateinit var scope: GameTestScope
+
     fun GameTestState.finale(vararg scripts: KClass<out PluginScript>, block: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(
             playthrough(
@@ -32,7 +36,9 @@ internal object RfdFinaleSteps {
                 // Logging out is tested on its own (RfdFinaleArenaTest, RfdFinaleFlambeedTest).
                 timedRun("a logout restarts the current fight") { block() }
             }
-        )
+        ) {
+            scope = this
+        }
 
     fun PlaythroughBuilder.readyForFinale(beaten: Int = 0) {
         completeOtherQuest(DESERT_TREASURE)
@@ -58,7 +64,7 @@ internal object RfdFinaleSteps {
     /** Closes the Culinaromancer's chat, which starts the fight. */
     fun PlaythroughBuilder.startFight() {
         idle(3)
-        server("close any chat still open") {}
+        server("close the Culinaromancer's chat") { player -> with(scope) { player.ifClose() } }
         idle(3)
     }
 

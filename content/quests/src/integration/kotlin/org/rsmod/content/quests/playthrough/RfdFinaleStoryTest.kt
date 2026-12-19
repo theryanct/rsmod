@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
@@ -73,6 +74,7 @@ class RfdFinaleStoryTest {
         runPlaythrough(playthrough(RFD_GUIDE, RfdGuide::class, RecipeForDisaster::class, RfdFinale::class, block = block))
 
     private fun PlaythroughBuilder.lastMember() {
+        completeOtherQuest(COOKS_ASSISTANT)
         setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
         for (member in OTHERS) completeOtherQuest(member)
         forceState(RfdGuide.BAKED)
