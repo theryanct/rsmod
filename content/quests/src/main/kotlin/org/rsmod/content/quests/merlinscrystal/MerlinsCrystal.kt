@@ -178,7 +178,7 @@ constructor(
 
     /**
      * The journal snapshot within a stage. [KEEP]: by Arhein's crate, inside Keep Le Faye (its
-     * upper floors), Mordred down (`mc_progress`). [RITUAL]: the Wiki walks candle, Excalibur, the
+     * walls, below the top floor), Mordred down (`mc_progress`). [RITUAL]: the Wiki walks candle, Excalibur, the
      * altar's words, then the star, so the first of those not done picks the step (the Lady of the
      * Lake, the trips and the bat bones leave no trace). `null`: the pins.
      */
@@ -195,7 +195,7 @@ constructor(
                 when {
                     flag(MORDRED_DOWN) -> 9
                     near(MORDRED_SPOT, KEEP_RADIUS) -> 8
-                    near(KEEP_ARRIVAL, KEEP_RADIUS) -> 7
+                    here.level <= 1 && here.x in KEEP_X && here.z in KEEP_Z -> 7
                     near(CATHERBY_CRATE, KEEP_RADIUS) -> 5
                     else -> 4
                 }
@@ -701,9 +701,12 @@ constructor(
         private const val KEEP_RADIUS = 15
         private const val STAR_RADIUS = 4
 
-        /** Arhein's crate in Catherby and its twin inside Keep Le Faye (2779,3401 plane 1). */
+        /** Arhein's crate in Catherby and beside its twin in Keep Le Faye's store (merlincrate_empty2, 2779,3401,0). */
         private val CATHERBY_CRATE = CoordGrid(2801, 3441, 0)
-        private val KEEP_ARRIVAL = CoordGrid(2779, 3402, 1)
+        private val KEEP_ARRIVAL = CoordGrid(2778, 3401, 0)
+        /** Keep Le Faye inside its outer walls (real map), the crate's store included. */
+        private val KEEP_X = 2764..2780
+        private val KEEP_Z = 3395..3409
         private val MORDRED_SPOT = CoordGrid(2770, 3402, 2)
         private val MORGAN_SPOT = CoordGrid(2770, 3404, 2)
         private val BEGGAR_SPOT = CoordGrid(3014, 3247, 0)

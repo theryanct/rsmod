@@ -774,7 +774,8 @@ constructor(
         const val BANK_SPIRIT = 72
 
         val MINE_ENTRANCE = CoordGrid(2335, 10346, 2)
-        val MINE_SIDE = CoordGrid(2335, 10346, 2)
+        /** South of the crack: its own tile is rock, with no step out. */
+        val MINE_SIDE = CoordGrid(2335, 10345, 2)
         // Authored tiles: beside the Oneiromancer (world spawn 2151,3868) and the ceremonial brazier
         // (cache map: lunar_moonclan_brazier_multi 2072,3911, 2x2).
         val BY_ONEIROMANCER = CoordGrid(2152, 3866, 0)

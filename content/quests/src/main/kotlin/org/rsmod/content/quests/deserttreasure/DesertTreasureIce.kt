@@ -291,7 +291,8 @@ constructor(
         private val GATE_EAST = CoordGrid(2839, 3739, 0)
         /** The ice ledge (2837-2838,3804, levels 0 and 1; QH 2837,3804). */
         private val LEDGE_BOTTOM = CoordGrid(2837, 3802, 0)
-        private val LEDGE_TOP = CoordGrid(2839, 3805, 1)
+        /** Below the top ledge's climb (2838,3804,1): its ice floor lies south of it, open air north. */
+        private val LEDGE_TOP = CoordGrid(2838, 3803, 1)
         /** Past the small gate (QH 2854,3811,1) up to the parents' ledge (QH 2826,3808,2). */
         private val PARENTS_LEDGE = CoordGrid(2850, 3809, 2)
         /** The top ledge's Step-off (trollrescue_blankmodel2 2852,3809,2) back to the small gate. */
