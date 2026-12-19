@@ -42,6 +42,7 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.launchWinScene
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.blocks.SharedLocUse
 import org.rsmod.content.quests.framework.blocks.TempSpawns
@@ -611,7 +612,6 @@ constructor(
         if (i == 0) fear.say("Graaaaarrr!") // the transcript's overhead line for The Inadequacy
     }
 
-    @OptIn(InternalApi::class)
     private fun fearKilled(player: Player, i: Int) {
         if (player.questState(quest) != POTION) return
         val ally = spawns.active(player, ALLY_KEY)
@@ -621,10 +621,13 @@ constructor(
             return
         }
         player.setQuestState(quest, CONQUERED)
-        launcher.launchLenient(player) {
-            runQuestSection(ally, dialogue, "Defeating the Illusive")
-            wakeUp()
-        }
+        val scene =
+            launcher.launchWinScene(player) {
+                runQuestSection(ally, dialogue, "Defeating the Illusive")
+                wakeUp()
+            }
+        // Dying: Cyrisus leaves the dream with them all the same.
+        if (!scene) endFight(player)
     }
 
     /** The transcript's "Randomly when courage isn't full" lines, in order. */

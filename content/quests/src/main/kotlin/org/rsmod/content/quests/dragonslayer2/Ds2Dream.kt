@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.dragonslayer2
 
 import jakarta.inject.Inject
-import org.rsmod.annotations.InternalApi
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -29,6 +28,7 @@ import org.rsmod.content.quests.framework.blocks.SharedLocUse
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.launchWinScene
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -327,14 +327,13 @@ constructor(
         robertOwners[robert] = player.ownerKey
     }
 
-    @OptIn(InternalApi::class)
     private fun robertKilled(event: NpcKilledEvent) {
         val hero = event.hero
         if (robertOwners.remove(event.npc) != hero.ownerKey) return
         if (hero.questState(DRAGON_SLAYER_II) != ROBERT) return
         hero.setQuestState(DRAGON_SLAYER_II, ROBERT_KILLED)
         // Authored (not Wiki): you wake by the brazier, where Bob waits (Quest Helper: talk to him there).
-        launcher.launchLenient(hero) { telejump(BY_BRAZIER) }
+        launcher.launchWinScene(hero) { telejump(BY_BRAZIER) }
     }
 
     private fun ProtectedAccess.wearsCatspeak(): Boolean = Ds2DreamObjs.catspeak.any { invTotal(worn, it) > 0 }
