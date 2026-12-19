@@ -1,0 +1,547 @@
+# flambeed: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence, from start 1: 800 attacks in 3197 ticks, 25.02 per 100 ticks
+  Magic: 255 (31.88%), damage in 57.65%, average 7.53, highest 25
+  Melee: 545 (68.13%), damage in 91.93%, average 6.29, highest 13
+  magic accuracy rolls: 152 landed, 103 missed
+  melee accuracy rolls: 539 landed, 6 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (799)
+  anim: rock_attack: 800
+  boss healed: 31
+  effect on player: 131: 152
+  message: The heat makes you let go of your weapon.: 800
+  projectile: 130: 255
+  weapon out of the hand: 800
+near, no defence, from start 2: 800 attacks in 3197 ticks, 25.02 per 100 ticks
+  Magic: 257 (32.13%), damage in 58.75%, average 7.71, highest 25
+  Melee: 543 (67.88%), damage in 92.27%, average 6.28, highest 13
+  magic accuracy rolls: 156 landed, 101 missed
+  melee accuracy rolls: 537 landed, 6 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (799)
+  anim: rock_attack: 800
+  boss healed: 31
+  effect on player: 131: 156
+  message: The heat makes you let go of your weapon.: 800
+  projectile: 130: 257
+  weapon out of the hand: 800
+near, no defence, from start 3: 800 attacks in 3197 ticks, 25.02 per 100 ticks
+  Magic: 257 (32.13%), damage in 59.14%, average 7.84, highest 25
+  Melee: 543 (67.88%), damage in 91.71%, average 6.27, highest 13
+  magic accuracy rolls: 157 landed, 100 missed
+  melee accuracy rolls: 536 landed, 7 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (799)
+  anim: rock_attack: 800
+  boss healed: 31
+  effect on player: 131: 157
+  message: The heat makes you let go of your weapon.: 800
+  projectile: 130: 257
+  weapon out of the hand: 800
+away, no defence, from start 1: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+away, no defence, from start 2: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+away, no defence, from start 3: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+near, rune armour, levels 75: 200 attacks in 797 ticks, 25.09 per 100 ticks
+  Magic: 60 (30.00%), damage in 6.67%, average 1.35, highest 25
+  Melee: 140 (70.00%), damage in 51.43%, average 3.09, highest 13
+  magic accuracy rolls: 4 landed, 56 missed
+  melee accuracy rolls: 76 landed, 64 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (199)
+  anim: rock_attack: 200
+  boss healed: 7
+  effect on player: 131: 4
+  message: The heat makes you let go of your weapon.: 200
+  projectile: 130: 60
+  weapon out of the hand: 200
+near, protection prayers: 200 attacks in 797 ticks, 25.09 per 100 ticks
+  Magic: 68 (34.00%), damage in 0.00%, average 0.00, highest 0
+  Melee: 132 (66.00%), damage in 0.00%, average 0.00, highest 0
+  magic accuracy rolls: 38 landed, 30 missed
+  melee accuracy rolls: 131 landed, 1 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (199)
+  anim: rock_attack: 200
+  boss healed: 7
+  effect on player: 131: 38
+  message: The heat makes you let go of your weapon.: 200
+  projectile: 130: 68
+  weapon out of the hand: 200
+away, protection prayers: 0 attacks in 1200 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 11
+near, the player fights back: 200 attacks in 797 ticks, 25.09 per 100 ticks
+  Magic: 61 (30.50%), damage in 9.84%, average 1.02, highest 22
+  Melee: 139 (69.50%), damage in 72.66%, average 5.10, highest 13
+  magic accuracy rolls: 6 landed, 55 missed
+  melee accuracy rolls: 110 landed, 29 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (199)
+  anim: rock_attack: 200
+  boss healed: 7
+  effect on player: 131: 6
+  message: The heat makes you let go of your weapon.: 200
+  projectile: 130: 61
+  weapon out of the hand: 200
+near, ice gloves: 100 attacks in 397 ticks, 25.19 per 100 ticks
+  Magic: 27 (27.00%), damage in 33.33%, average 4.11, highest 23
+  Melee: 73 (73.00%), damage in 91.78%, average 6.07, highest 12
+  magic accuracy rolls: 10 landed, 17 missed
+  melee accuracy rolls: 73 landed, 0 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (99)
+  anim: rock_attack: 100
+  boss healed: 3
+  effect on player: 131: 10
+  projectile: 130: 27
+near, full inventory: 20 attacks in 77 ticks, 25.97 per 100 ticks
+  Magic: 8 (40.00%), damage in 50.00%, average 6.75, highest 23
+  Melee: 12 (60.00%), damage in 83.33%, average 6.17, highest 12
+  magic accuracy rolls: 4 landed, 4 missed
+  melee accuracy rolls: 12 landed, 0 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (19)
+  anim: rock_attack: 20
+  effect on player: 131: 4
+  message: The heat makes you drop your weapon.: 20
+  projectile: 130: 8
+  weapon out of the hand: 20
+near, full inventory, a weapon that can't lie on the floor: 20 attacks in 77 ticks, 25.97 per 100 ticks
+  Magic: 8 (40.00%), damage in 50.00%, average 6.75, highest 23
+  Melee: 12 (60.00%), damage in 83.33%, average 6.17, highest 12
+  magic accuracy rolls: 4 landed, 4 missed
+  melee accuracy rolls: 12 landed, 0 missed
+  magic max hit: 25
+  melee max hit: 13
+  ticks between attacks: 4 (19)
+  anim: rock_attack: 20
+  effect on player: 131: 4
+  message: The heat makes you let go of your weapon. It has been sent to your bank.: 20
+  projectile: 130: 8
+  weapon out of the hand: 20
+checksums of near, no defence, from start 1: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 5886 events
+  from event 0: 850ef2e183d09325
+  from event 200: d5105cf1d951529f
+  from event 400: f4a7d38d6828a500
+  from event 600: a20873a4db56252a
+  from event 800: fe069e725390d2cd
+  from event 1000: 3077c7864a010f21
+  from event 1200: a332ca9dc02e56b4
+  from event 1400: 9eac31918666ea14
+  from event 1600: fd567f975641c5d1
+  from event 1800: 3c2d7bad2d0d37eb
+  from event 2000: 07ac6f4ecf2dc7ce
+  from event 2200: 59225d12545831b7
+  from event 2400: 4c36b2547f5e3df2
+  from event 2600: 3ffd2f560bcb8c61
+  from event 2800: a486985cfaf18906
+  from event 3000: d444531d85af7da8
+  from event 3200: 88d919ef96a91e9d
+  from event 3400: 601f49f219a00b25
+  from event 3600: 8bdf807d0c5aa965
+  from event 3800: a6e4658ec8eddbe7
+  from event 4000: 14f7ed3eaa9fd08d
+  from event 4200: 4e031f04084b515a
+  from event 4400: ace28413ef59c0ad
+  from event 4600: 41c556435d16672d
+  from event 4800: 73a4c8fee617d1fb
+  from event 5000: 79f33f357f0315d3
+  from event 5200: db387b63da849572
+  from event 5400: 1423c9481eed1485
+  from event 5600: dea04ba510631e48
+  from event 5800: 26fa86a7c3e9ddd5
+checksums of near, no defence, from start 2: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 5896 events
+  from event 0: 2539f3126fc62200
+  from event 200: 0eb001bde3737d20
+  from event 400: 330c154294debe3f
+  from event 600: c0e41bf9559ba64e
+  from event 800: 39ef519a3a44bb4f
+  from event 1000: 3e5632ed9a4acd26
+  from event 1200: 5bf96fd2d6771333
+  from event 1400: e778a79858216580
+  from event 1600: c17b377fef167318
+  from event 1800: 7bdcb5b4c5487bd7
+  from event 2000: d727ccc0a3a0cf3a
+  from event 2200: 9e8d66d4e5281d41
+  from event 2400: 275baecf01adc9b1
+  from event 2600: 55ab951b524319d3
+  from event 2800: bb70024bc055dcff
+  from event 3000: 9fa18b6283a5119a
+  from event 3200: aa07e9f90d521b94
+  from event 3400: c93cd4d4037dfa3a
+  from event 3600: 63be6d6f213a46a6
+  from event 3800: 66d87a87c4f7fe49
+  from event 4000: 157d12c56b0098ec
+  from event 4200: fd3bb7fd62236c56
+  from event 4400: 7dd4dfd7bb9aa89f
+  from event 4600: 968a1111636f579f
+  from event 4800: 9ab97706928ad774
+  from event 5000: f2eeed5ef285a787
+  from event 5200: c0325692ba7ec3f1
+  from event 5400: 2fe6430999a92759
+  from event 5600: 25795420508f2e55
+  from event 5800: 91b20dcabc87c72f
+checksums of near, no defence, from start 3: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 5895 events
+  from event 0: 77cd35bb0038564f
+  from event 200: 2230017117003f2b
+  from event 400: aef1c8ae665caed7
+  from event 600: d257a808380634ae
+  from event 800: 46c5da361b0914b7
+  from event 1000: 474d88ef6e8214ce
+  from event 1200: 897dc26cedd40da8
+  from event 1400: 02d339e950225e42
+  from event 1600: 4d7f9458d9b2ba99
+  from event 1800: 5251b6e70fb8635b
+  from event 2000: 4ee16497e121f071
+  from event 2200: f30d352239f6a6d0
+  from event 2400: f42bce7ea6ae5219
+  from event 2600: dacd12201f04826a
+  from event 2800: e5142724a2708dcb
+  from event 3000: fa3c9bc7cb6b8414
+  from event 3200: d131cb7f41bf8dee
+  from event 3400: cc869b85952b5f12
+  from event 3600: 5b013903abf9810e
+  from event 3800: 7a345bb38eed2951
+  from event 4000: 1b10d9cee0def1f0
+  from event 4200: 690b33b0bea813eb
+  from event 4400: ac7bdeff567cdefa
+  from event 4600: ee8cbc034bb4323c
+  from event 4800: 36e4336cbbbedbf2
+  from event 5000: 0c7c02f27f151c14
+  from event 5200: b95b4e12b19ea17f
+  from event 5400: c3c5089d4de14770
+  from event 5600: 42a95a781e9e655c
+  from event 5800: b1238857a33329a8
+checksums of away, no defence, from start 1: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4847 events
+  from event 0: fd9be89c27de7912
+  from event 200: 0748dc63105d2655
+  from event 400: 647f42f781890c5a
+  from event 600: 5de8ff26e09c07c6
+  from event 800: f3bc55a2a233a2c1
+  from event 1000: 65df4120c3a17c7f
+  from event 1200: 9d6344d0b20283a9
+  from event 1400: 41ce9241f484c9e3
+  from event 1600: d321a7890ab0148d
+  from event 1800: efba64e6890906ea
+  from event 2000: cacc402be6d20fe6
+  from event 2200: 8e70f2398d6f7bf1
+  from event 2400: ee9b88a0632d674f
+  from event 2600: 5e8524f945c17fb4
+  from event 2800: 9a16ad02ae85c8b5
+  from event 3000: 433e8f9bd379ba0a
+  from event 3200: c80fe2d787c8c778
+  from event 3400: a26ca365c32c9f13
+  from event 3600: 01730d81fb0849c5
+  from event 3800: 7b845e1b1402e701
+  from event 4000: 5745da87e76452b1
+  from event 4200: ea1b299b0e9da9ab
+  from event 4400: 58f1845c7bfd0cea
+  from event 4600: b7ede3e444a64073
+  from event 4800: f4d61f71d703e413
+checksums of away, no defence, from start 2: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4847 events
+  from event 0: fd9be89c27de7912
+  from event 200: 0748dc63105d2655
+  from event 400: 647f42f781890c5a
+  from event 600: 5de8ff26e09c07c6
+  from event 800: f3bc55a2a233a2c1
+  from event 1000: 65df4120c3a17c7f
+  from event 1200: 9d6344d0b20283a9
+  from event 1400: 41ce9241f484c9e3
+  from event 1600: d321a7890ab0148d
+  from event 1800: efba64e6890906ea
+  from event 2000: cacc402be6d20fe6
+  from event 2200: 8e70f2398d6f7bf1
+  from event 2400: ee9b88a0632d674f
+  from event 2600: 5e8524f945c17fb4
+  from event 2800: 9a16ad02ae85c8b5
+  from event 3000: 433e8f9bd379ba0a
+  from event 3200: c80fe2d787c8c778
+  from event 3400: a26ca365c32c9f13
+  from event 3600: 01730d81fb0849c5
+  from event 3800: 7b845e1b1402e701
+  from event 4000: 5745da87e76452b1
+  from event 4200: ea1b299b0e9da9ab
+  from event 4400: 58f1845c7bfd0cea
+  from event 4600: b7ede3e444a64073
+  from event 4800: f4d61f71d703e413
+checksums of away, no defence, from start 3: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4847 events
+  from event 0: fd9be89c27de7912
+  from event 200: 0748dc63105d2655
+  from event 400: 647f42f781890c5a
+  from event 600: 5de8ff26e09c07c6
+  from event 800: f3bc55a2a233a2c1
+  from event 1000: 65df4120c3a17c7f
+  from event 1200: 9d6344d0b20283a9
+  from event 1400: 41ce9241f484c9e3
+  from event 1600: d321a7890ab0148d
+  from event 1800: efba64e6890906ea
+  from event 2000: cacc402be6d20fe6
+  from event 2200: 8e70f2398d6f7bf1
+  from event 2400: ee9b88a0632d674f
+  from event 2600: 5e8524f945c17fb4
+  from event 2800: 9a16ad02ae85c8b5
+  from event 3000: 433e8f9bd379ba0a
+  from event 3200: c80fe2d787c8c778
+  from event 3400: a26ca365c32c9f13
+  from event 3600: 01730d81fb0849c5
+  from event 3800: 7b845e1b1402e701
+  from event 4000: 5745da87e76452b1
+  from event 4200: ea1b299b0e9da9ab
+  from event 4400: 58f1845c7bfd0cea
+  from event 4600: b7ede3e444a64073
+  from event 4800: f4d61f71d703e413
+checksums of near, rune armour, levels 75: 200 attacks in 797 ticks, 25.09 per 100 ticks, 1347 events
+  from event 0: 8364cf82477143d1
+  from event 200: ba9781157ef61ea4
+  from event 400: 0463709140276db2
+  from event 600: b65885af8a9d5039
+  from event 800: dcf9f1aff692a813
+  from event 1000: 072adb51ad67b0d9
+  from event 1200: 1105f6f029242709
+checksums of near, protection prayers: 200 attacks in 797 ticks, 25.09 per 100 ticks, 1313 events
+  from event 0: 30d04a8e5467995c
+  from event 200: 2aebfb67dafc5c06
+  from event 400: bf79afbf6b60f00c
+  from event 600: 459e8423dae02ab0
+  from event 800: cef8c4277f5de3e9
+  from event 1000: 0f95504d84bd75cd
+  from event 1200: 6b4a88bcf6718483
+checksums of away, protection prayers: 0 attacks in 1200 ticks, 0.00 per 100 ticks, 1211 events
+  from event 0: fd9be89c27de7912
+  from event 200: 0748dc63105d2655
+  from event 400: 647f42f781890c5a
+  from event 600: 5de8ff26e09c07c6
+  from event 800: f3bc55a2a233a2c1
+  from event 1000: 65df4120c3a17c7f
+  from event 1200: bfcbcce8d844845e
+checksums of near, the player fights back: 200 attacks in 797 ticks, 25.09 per 100 ticks, 1484 events
+  from event 0: 190dc05c60498c27
+  from event 200: 9185f39acdeb36d3
+  from event 400: 3bb25a1c38027336
+  from event 600: d0a23e2a29eb9335
+  from event 800: c4324870604cb889
+  from event 1000: 2c1b81f1f673d37c
+  from event 1200: 213b8e3591489888
+  from event 1400: b4b321745239a479
+checksums of near, ice gloves: 100 attacks in 397 ticks, 25.19 per 100 ticks, 316 events
+  from event 0: 2310753c5c26a6e4
+  from event 200: 91e736ef18cc4d26
+checksums of near, full inventory: 20 attacks in 77 ticks, 25.97 per 100 ticks, 126 events
+  from event 0: 54a203c8df46514a
+checksums of near, full inventory, a weapon that can't lie on the floor: 20 attacks in 77 ticks, 25.97 per 100 ticks, 126 events
+  from event 0: ddcbb058844d6396
+first events
+  0 anim rock_attack delay 0
+  0 hit Melee 1 delay 1
+  1 message The heat makes you let go of your weapon.
+  1 hitpoints: 99 -> 98
+  1 worn: 3:4151x1 -> 
+  1 inventory:  -> 0:4151x1
+  1 the weapon is out of the hand floor 0 bank 0
+  4 anim rock_attack delay 0
+  4 hit Melee 7 delay 1
+  5 message The heat makes you let go of your weapon.
+  5 hitpoints: 99 -> 92
+  5 worn: 3:4151x1 -> 
+  5 inventory:  -> 0:4151x1
+  5 the weapon is out of the hand floor 0 bank 0
+  8 anim rock_attack delay 0
+  8 hit Melee 0 delay 1
+  9 message The heat makes you let go of your weapon.
+  9 worn: 3:4151x1 -> 
+  9 inventory:  -> 0:4151x1
+  9 the weapon is out of the hand floor 0 bank 0
+  12 anim rock_attack delay 0
+  12 hit Melee 3 delay 1
+  13 message The heat makes you let go of your weapon.
+  13 hitpoints: 99 -> 96
+  13 worn: 3:4151x1 -> 
+  13 inventory:  -> 0:4151x1
+  13 the weapon is out of the hand floor 0 bank 0
+  16 anim rock_attack delay 0
+  16 effect 131 on player delay 56 height 124 slot 0
+  16 hit Magic 9 delay 2
+  17 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  17 message The heat makes you let go of your weapon.
+  17 worn: 3:4151x1 -> 
+  17 inventory:  -> 0:4151x1
+  17 the weapon is out of the hand floor 0 bank 0
+  18 hitpoints: 99 -> 90
+  20 anim rock_attack delay 0
+  20 hit Magic 0 delay 2
+  21 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  21 message The heat makes you let go of your weapon.
+  21 worn: 3:4151x1 -> 
+  21 inventory:  -> 0:4151x1
+  21 the weapon is out of the hand floor 0 bank 0
+  24 anim rock_attack delay 0
+  24 effect 131 on player delay 56 height 124 slot 0
+  24 hit Magic 6 delay 2
+  25 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  25 message The heat makes you let go of your weapon.
+  25 worn: 3:4151x1 -> 
+  25 inventory:  -> 0:4151x1
+  25 the weapon is out of the hand floor 0 bank 0
+  26 hitpoints: 99 -> 93
+  28 anim rock_attack delay 0
+  28 hit Melee 0 delay 1
+  29 message The heat makes you let go of your weapon.
+  29 worn: 3:4151x1 -> 
+  29 inventory:  -> 0:4151x1
+  29 the weapon is out of the hand floor 0 bank 0
+  32 anim rock_attack delay 0
+  32 hit Magic 0 delay 2
+  33 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  33 message The heat makes you let go of your weapon.
+  33 worn: 3:4151x1 -> 
+  33 inventory:  -> 0:4151x1
+  33 the weapon is out of the hand floor 0 bank 0
+  36 anim rock_attack delay 0
+  36 hit Melee 10 delay 1
+  37 message The heat makes you let go of your weapon.
+  37 hitpoints: 99 -> 89
+  37 worn: 3:4151x1 -> 
+  37 inventory:  -> 0:4151x1
+  37 the weapon is out of the hand floor 0 bank 0
+  40 anim rock_attack delay 0
+  40 effect 131 on player delay 56 height 124 slot 0
+  40 hit Magic 16 delay 2
+  41 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  41 message The heat makes you let go of your weapon.
+  41 worn: 3:4151x1 -> 
+  41 inventory:  -> 0:4151x1
+  41 the weapon is out of the hand floor 0 bank 0
+  42 hitpoints: 99 -> 83
+  44 anim rock_attack delay 0
+  44 hit Melee 12 delay 1
+  45 message The heat makes you let go of your weapon.
+  45 hitpoints: 99 -> 87
+  45 worn: 3:4151x1 -> 
+  45 inventory:  -> 0:4151x1
+  45 the weapon is out of the hand floor 0 bank 0
+  48 anim rock_attack delay 0
+  48 hit Melee 5 delay 1
+  49 message The heat makes you let go of your weapon.
+  49 hitpoints: 99 -> 94
+  49 worn: 3:4151x1 -> 
+  49 inventory:  -> 0:4151x1
+  49 the weapon is out of the hand floor 0 bank 0
+  52 anim rock_attack delay 0
+  52 effect 131 on player delay 56 height 124 slot 0
+  52 hit Magic 23 delay 2
+  53 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  53 message The heat makes you let go of your weapon.
+  53 worn: 3:4151x1 -> 
+  53 inventory:  -> 0:4151x1
+  53 the weapon is out of the hand floor 0 bank 0
+  54 hitpoints: 99 -> 76
+  56 anim rock_attack delay 0
+  56 hit Melee 12 delay 1
+  57 message The heat makes you let go of your weapon.
+  57 hitpoints: 99 -> 87
+  57 worn: 3:4151x1 -> 
+  57 inventory:  -> 0:4151x1
+  57 the weapon is out of the hand floor 0 bank 0
+  60 anim rock_attack delay 0
+  60 hit Melee 10 delay 1
+  61 message The heat makes you let go of your weapon.
+  61 hitpoints: 99 -> 89
+  61 worn: 3:4151x1 -> 
+  61 inventory:  -> 0:4151x1
+  61 the weapon is out of the hand floor 0 bank 0
+  64 anim rock_attack delay 0
+  64 hit Magic 0 delay 2
+  65 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  65 message The heat makes you let go of your weapon.
+  65 worn: 3:4151x1 -> 
+  65 inventory:  -> 0:4151x1
+  65 the weapon is out of the hand floor 0 bank 0
+  68 anim rock_attack delay 0
+  68 hit Melee 2 delay 1
+  69 message The heat makes you let go of your weapon.
+  69 hitpoints: 99 -> 97
+  69 worn: 3:4151x1 -> 
+  69 inventory:  -> 0:4151x1
+  69 the weapon is out of the hand floor 0 bank 0
+  72 anim rock_attack delay 0
+  72 hit Magic 0 delay 2
+  73 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  73 message The heat makes you let go of your weapon.
+  73 worn: 3:4151x1 -> 
+  73 inventory:  -> 0:4151x1
+  73 the weapon is out of the hand floor 0 bank 0
+  76 anim rock_attack delay 0
+  76 hit Melee 12 delay 1
+  77 message The heat makes you let go of your weapon.
+  77 hitpoints: 99 -> 87
+  77 worn: 3:4151x1 -> 
+  77 inventory:  -> 0:4151x1
+  77 the weapon is out of the hand floor 0 bank 0
+  80 anim rock_attack delay 0
+  80 hit Magic 0 delay 2
+  81 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  81 message The heat makes you let go of your weapon.
+  81 worn: 3:4151x1 -> 
+  81 inventory:  -> 0:4151x1
+  81 the weapon is out of the hand floor 0 bank 0
+  84 anim rock_attack delay 0
+  84 hit Magic 0 delay 2
+  85 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  85 message The heat makes you let go of your weapon.
+  85 worn: 3:4151x1 -> 
+  85 inventory:  -> 0:4151x1
+  85 the weapon is out of the hand floor 0 bank 0
+  88 anim rock_attack delay 0
+  88 hit Melee 11 delay 1
+  89 message The heat makes you let go of your weapon.
+  89 hitpoints: 99 -> 88
+  89 worn: 3:4151x1 -> 
+  89 inventory:  -> 0:4151x1
+  89 the weapon is out of the hand floor 0 bank 0
+  92 anim rock_attack delay 0
+  92 hit Melee 8 delay 1
+  93 message The heat makes you let go of your weapon.
+  93 hitpoints: 99 -> 91
+  93 worn: 3:4151x1 -> 
+  93 inventory:  -> 0:4151x1
+  93 the weapon is out of the hand floor 0 bank 0
+  96 anim rock_attack delay 0
+  96 hit Magic 0 delay 2
+  97 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  97 message The heat makes you let go of your weapon.
+  97 worn: 3:4151x1 -> 
+  97 inventory:  -> 0:4151x1
+  97 the weapon is out of the hand floor 0 bank 0
+  98 boss hitpoints: 180 -> 181
+  100 anim rock_attack delay 0
+  100 hit Melee 6 delay 1
+  101 message The heat makes you let go of your weapon.
+  101 hitpoints: 99 -> 93
+  101 worn: 3:4151x1 -> 
+  101 inventory:  -> 0:4151x1
+  101 the weapon is out of the hand floor 0 bank 0
+  104 anim rock_attack delay 0
+  104 hit Magic 0 delay 2
+  105 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  105 message The heat makes you let go of your weapon.
+  105 worn: 3:4151x1 -> 
+  105 inventory:  -> 0:4151x1
+  105 the weapon is out of the hand floor 0 bank 0
+  108 anim rock_attack delay 0
+  108 hit Melee 11 delay 1
+  109 message The heat makes you let go of your weapon.
+  109 hitpoints: 99 -> 88

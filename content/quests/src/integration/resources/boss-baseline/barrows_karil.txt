@@ -1,0 +1,263 @@
+# barrows_karil: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 400 attacks in 1601 ticks, 24.98 per 100 ticks
+  Ranged: 400 (100.00%), damage in 91.00%, average 9.66, highest 20
+  ranged accuracy rolls: 375 landed, 25 missed
+  ranged max hit: 20
+  ticks between attacks: 4 (399)
+  anim: human_unarmedpunch: 400
+  boss healed: 16
+  levels drained: agility: 1128
+  projectile: 10: 400
+away, no defence: 200 attacks in 811 ticks, 24.66 per 100 ticks
+  Ranged: 200 (100.00%), damage in 90.50%, average 8.92, highest 20
+  ranged accuracy rolls: 188 landed, 12 missed
+  ranged max hit: 20
+  ticks between attacks: 4 (199)
+  anim: human_unarmedpunch: 200
+  boss healed: 9
+  levels drained: agility: 564
+  projectile: 10: 200
+near, levels 75, protection prayers: 200 attacks in 801 ticks, 24.97 per 100 ticks
+  Ranged: 200 (100.00%), damage in 0.00%, average 0.00, highest 0
+  ranged accuracy rolls: 105 landed, 95 missed
+  ranged max hit: 20
+  ticks between attacks: 4 (199)
+  anim: human_unarmedpunch: 200
+  boss healed: 8
+  levels drained: agility: 276
+  projectile: 10: 200
+near, full inventory: 100 attacks in 401 ticks, 24.94 per 100 ticks
+  Ranged: 100 (100.00%), damage in 89.00%, average 9.26, highest 20
+  ranged accuracy rolls: 92 landed, 8 missed
+  ranged max hit: 20
+  ticks between attacks: 4 (99)
+  anim: human_unarmedpunch: 100
+  boss healed: 4
+  levels drained: agility: 264
+  projectile: 10: 100
+checksums of near, no defence: 400 attacks in 1601 ticks, 24.98 per 100 ticks, 1673 events
+  from event 0: 642380a8c4175a2e
+  from event 200: abfcb917beb15726
+  from event 400: 33fa51551cd3c59c
+  from event 600: f12199bcb7d6772e
+  from event 800: 61a587a719831332
+  from event 1000: 21c5be3c69935db6
+  from event 1200: 04fca7b32526de57
+  from event 1400: e7643b3b1eb35c17
+  from event 1600: 048d502509fb9391
+checksums of away, no defence: 200 attacks in 811 ticks, 24.66 per 100 ticks, 842 events
+  from event 0: dc4fc5ed6d1e0aa0
+  from event 200: 7336b5b2ea0e809b
+  from event 400: 11553f59a9d9b27a
+  from event 600: 95d02d75e412afa0
+  from event 800: 34a6d84b5088b441
+checksums of near, levels 75, protection prayers: 200 attacks in 801 ticks, 24.97 per 100 ticks, 631 events
+  from event 0: d97de6ae812f134d
+  from event 200: a2aad24d2f2330fb
+  from event 400: 1d0e8ae4a5929131
+  from event 600: 22245bece48cfbb1
+checksums of near, full inventory: 100 attacks in 401 ticks, 24.94 per 100 ticks, 414 events
+  from event 0: 642380a8c4175a2e
+  from event 200: abfcb917beb15726
+  from event 400: ec74f908ba877314
+first events
+  1 boss hitpoints: 70 -> 71
+  4 anim human_unarmedpunch delay 0
+  4 hit Ranged 3 delay 2
+  5 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  6 hitpoints: 99 -> 96
+  8 anim human_unarmedpunch delay 0
+  8 hit Ranged 6 delay 2
+  9 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  9 agility: 60 -> 48
+  10 hitpoints: 99 -> 93
+  12 anim human_unarmedpunch delay 0
+  12 hit Ranged 0 delay 2
+  13 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  16 anim human_unarmedpunch delay 0
+  16 hit Ranged 18 delay 2
+  17 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  18 hitpoints: 99 -> 81
+  20 anim human_unarmedpunch delay 0
+  20 hit Ranged 7 delay 2
+  21 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  21 agility: 60 -> 48
+  22 hitpoints: 99 -> 92
+  24 anim human_unarmedpunch delay 0
+  24 hit Ranged 7 delay 2
+  25 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  26 hitpoints: 99 -> 92
+  28 anim human_unarmedpunch delay 0
+  28 hit Ranged 12 delay 2
+  29 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  29 agility: 60 -> 48
+  30 hitpoints: 99 -> 87
+  32 anim human_unarmedpunch delay 0
+  32 hit Ranged 12 delay 2
+  33 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  34 hitpoints: 99 -> 87
+  36 anim human_unarmedpunch delay 0
+  36 hit Ranged 7 delay 2
+  37 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  38 hitpoints: 99 -> 92
+  40 anim human_unarmedpunch delay 0
+  40 hit Ranged 20 delay 2
+  41 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  42 hitpoints: 99 -> 79
+  44 anim human_unarmedpunch delay 0
+  44 hit Ranged 19 delay 2
+  45 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  46 hitpoints: 99 -> 80
+  48 anim human_unarmedpunch delay 0
+  48 hit Ranged 8 delay 2
+  49 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  50 hitpoints: 99 -> 91
+  52 anim human_unarmedpunch delay 0
+  52 hit Ranged 0 delay 2
+  53 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  56 anim human_unarmedpunch delay 0
+  56 hit Ranged 20 delay 2
+  57 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  58 hitpoints: 99 -> 79
+  60 anim human_unarmedpunch delay 0
+  60 hit Ranged 9 delay 2
+  61 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  62 hitpoints: 99 -> 90
+  64 anim human_unarmedpunch delay 0
+  64 hit Ranged 10 delay 2
+  65 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  66 hitpoints: 99 -> 89
+  68 anim human_unarmedpunch delay 0
+  68 hit Ranged 8 delay 2
+  69 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  69 agility: 60 -> 48
+  70 hitpoints: 99 -> 91
+  72 anim human_unarmedpunch delay 0
+  72 hit Ranged 20 delay 2
+  73 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  74 hitpoints: 99 -> 79
+  76 anim human_unarmedpunch delay 0
+  76 hit Ranged 7 delay 2
+  77 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  78 hitpoints: 99 -> 92
+  80 anim human_unarmedpunch delay 0
+  80 hit Ranged 15 delay 2
+  81 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  82 hitpoints: 99 -> 84
+  84 anim human_unarmedpunch delay 0
+  84 hit Ranged 17 delay 2
+  85 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  86 hitpoints: 99 -> 82
+  88 anim human_unarmedpunch delay 0
+  88 hit Ranged 20 delay 2
+  89 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  90 hitpoints: 99 -> 79
+  92 anim human_unarmedpunch delay 0
+  92 hit Ranged 18 delay 2
+  93 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  93 agility: 60 -> 48
+  94 hitpoints: 99 -> 81
+  96 anim human_unarmedpunch delay 0
+  96 hit Ranged 7 delay 2
+  97 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  98 hitpoints: 99 -> 92
+  100 anim human_unarmedpunch delay 0
+  100 hit Ranged 20 delay 2
+  101 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  102 boss hitpoints: 70 -> 71
+  102 hitpoints: 99 -> 79
+  104 anim human_unarmedpunch delay 0
+  104 hit Ranged 0 delay 2
+  105 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  108 anim human_unarmedpunch delay 0
+  108 hit Ranged 3 delay 2
+  109 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  110 hitpoints: 99 -> 96
+  112 anim human_unarmedpunch delay 0
+  112 hit Ranged 19 delay 2
+  113 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  114 hitpoints: 99 -> 80
+  116 anim human_unarmedpunch delay 0
+  116 hit Ranged 2 delay 2
+  117 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  118 hitpoints: 99 -> 97
+  120 anim human_unarmedpunch delay 0
+  120 hit Ranged 14 delay 2
+  121 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  121 agility: 60 -> 48
+  122 hitpoints: 99 -> 85
+  124 anim human_unarmedpunch delay 0
+  124 hit Ranged 0 delay 2
+  125 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  128 anim human_unarmedpunch delay 0
+  128 hit Ranged 14 delay 2
+  129 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  129 agility: 60 -> 48
+  130 hitpoints: 99 -> 85
+  132 anim human_unarmedpunch delay 0
+  132 hit Ranged 9 delay 2
+  133 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  134 hitpoints: 99 -> 90
+  136 anim human_unarmedpunch delay 0
+  136 hit Ranged 5 delay 2
+  137 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  138 hitpoints: 99 -> 94
+  140 anim human_unarmedpunch delay 0
+  140 hit Ranged 2 delay 2
+  141 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  142 hitpoints: 99 -> 97
+  144 anim human_unarmedpunch delay 0
+  144 hit Ranged 19 delay 2
+  145 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  146 hitpoints: 99 -> 80
+  148 anim human_unarmedpunch delay 0
+  148 hit Ranged 10 delay 2
+  149 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  149 agility: 60 -> 48
+  150 hitpoints: 99 -> 89
+  152 anim human_unarmedpunch delay 0
+  152 hit Ranged 16 delay 2
+  153 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  154 hitpoints: 99 -> 83
+  156 anim human_unarmedpunch delay 0
+  156 hit Ranged 13 delay 2
+  157 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  157 agility: 60 -> 48
+  158 hitpoints: 99 -> 86
+  160 anim human_unarmedpunch delay 0
+  160 hit Ranged 8 delay 2
+  161 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  161 agility: 60 -> 48
+  162 hitpoints: 99 -> 91
+  164 anim human_unarmedpunch delay 0
+  164 hit Ranged 12 delay 2
+  165 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  166 hitpoints: 99 -> 87
+  168 anim human_unarmedpunch delay 0
+  168 hit Ranged 3 delay 2
+  169 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  169 agility: 60 -> 48
+  170 hitpoints: 99 -> 96
+  172 anim human_unarmedpunch delay 0
+  172 hit Ranged 20 delay 2
+  173 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  174 hitpoints: 99 -> 79
+  176 anim human_unarmedpunch delay 0
+  176 hit Ranged 0 delay 2
+  177 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  180 anim human_unarmedpunch delay 0
+  180 hit Ranged 6 delay 2
+  181 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  182 hitpoints: 99 -> 93
+  184 anim human_unarmedpunch delay 0
+  184 hit Ranged 5 delay 2
+  185 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  186 hitpoints: 99 -> 94
+  188 anim human_unarmedpunch delay 0
+  188 hit Ranged 1 delay 2
+  189 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  189 agility: 60 -> 48
+  190 hitpoints: 99 -> 98
+  192 anim human_unarmedpunch delay 0
+  192 hit Ranged 17 delay 2
+  193 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))

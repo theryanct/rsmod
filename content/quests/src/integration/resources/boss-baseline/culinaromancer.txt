@@ -1,0 +1,433 @@
+# culinaromancer: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence, from start 1: 800 attacks in 3197 ticks, 25.02 per 100 ticks
+  Magic: 385 (48.13%), damage in 28.83%, average 3.78, highest 25
+  Melee: 415 (51.88%), damage in 67.71%, average 3.98, highest 11
+  melee accuracy rolls: 309 landed, 106 missed
+  melee max hit: 11
+  ticks between attacks: 4 (799)
+  anim: human_caststrike: 385
+  anim: human_unarmedpunch: 415
+  boss healed: 31
+  effect on player: 131: 116
+  effect on player: 85: 269
+  projectile: 130: 385
+near, no defence, from start 2: 800 attacks in 3197 ticks, 25.02 per 100 ticks
+  Magic: 382 (47.75%), damage in 28.53%, average 3.72, highest 25
+  Melee: 418 (52.25%), damage in 68.42%, average 4.04, highest 11
+  melee accuracy rolls: 312 landed, 106 missed
+  melee max hit: 11
+  ticks between attacks: 4 (799)
+  anim: human_caststrike: 382
+  anim: human_unarmedpunch: 418
+  boss healed: 31
+  effect on player: 131: 114
+  effect on player: 85: 268
+  projectile: 130: 382
+near, no defence, from start 3: 800 attacks in 3197 ticks, 25.02 per 100 ticks
+  Magic: 383 (47.88%), damage in 28.46%, average 3.75, highest 25
+  Melee: 417 (52.13%), damage in 67.87%, average 4.00, highest 11
+  melee accuracy rolls: 309 landed, 108 missed
+  melee max hit: 11
+  ticks between attacks: 4 (799)
+  anim: human_caststrike: 383
+  anim: human_unarmedpunch: 417
+  boss healed: 31
+  effect on player: 131: 114
+  effect on player: 85: 269
+  projectile: 130: 383
+away, no defence, from start 1: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+away, no defence, from start 2: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+away, no defence, from start 3: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+near, rune armour, levels 75: 200 attacks in 797 ticks, 25.09 per 100 ticks
+  Magic: 106 (53.00%), damage in 25.47%, average 2.82, highest 24
+  Melee: 94 (47.00%), damage in 2.13%, average 0.03, highest 2
+  melee accuracy rolls: 2 landed, 92 missed
+  melee max hit: 11
+  ticks between attacks: 4 (199)
+  anim: human_caststrike: 106
+  anim: human_unarmedpunch: 94
+  boss healed: 7
+  effect on player: 131: 28
+  effect on player: 85: 78
+  projectile: 130: 106
+near, protection prayers: 200 attacks in 797 ticks, 25.09 per 100 ticks
+  Magic: 97 (48.50%), damage in 0.00%, average 0.00, highest 0
+  Melee: 103 (51.50%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 77 landed, 26 missed
+  melee max hit: 11
+  ticks between attacks: 4 (199)
+  anim: human_caststrike: 97
+  anim: human_unarmedpunch: 103
+  boss healed: 7
+  effect on player: 131: 31
+  effect on player: 85: 66
+  projectile: 130: 97
+away, protection prayers: 0 attacks in 1200 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 11
+near, the player fights back: 200 attacks in 797 ticks, 25.09 per 100 ticks
+  Magic: 90 (45.00%), damage in 27.78%, average 3.10, highest 25
+  Melee: 110 (55.00%), damage in 6.36%, average 0.41, highest 9
+  melee accuracy rolls: 9 landed, 101 missed
+  melee max hit: 11
+  ticks between attacks: 4 (199)
+  anim: human_caststrike: 90
+  anim: human_unarmedpunch: 110
+  boss healed: 5
+  effect on player: 131: 26
+  effect on player: 85: 64
+  projectile: 130: 90
+checksums of near, no defence, from start 1: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 2792 events
+  from event 0: ea3790f0f89eb375
+  from event 200: b7c9da48961752d7
+  from event 400: 8af90b0511f77e59
+  from event 600: a65db27d13875a89
+  from event 800: f475277a96022f55
+  from event 1000: 32c5ce02f4263bd6
+  from event 1200: 1cb8122b601594b7
+  from event 1400: 893468eef313acd9
+  from event 1600: afb74441db63c649
+  from event 1800: bce139ccbd7e1fc2
+  from event 2000: 2328cf67350eee1b
+  from event 2200: 83209eb59d808c2d
+  from event 2400: 48724ee5b46bcd1f
+  from event 2600: 292970d4b2eeecfd
+checksums of near, no defence, from start 2: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 2790 events
+  from event 0: e71cd0db01b98a58
+  from event 200: 2dbfecd83459f3a2
+  from event 400: 48bf2323033f14fd
+  from event 600: 86f87be4392cce02
+  from event 800: ccd9322109b3fe39
+  from event 1000: 9968f6cb155af3e2
+  from event 1200: 6fa9ea5d86d0b5c6
+  from event 1400: ff80e20248548bf1
+  from event 1600: 43613784c7725e96
+  from event 1800: 3ca1a2efee5c3481
+  from event 2000: d6f68afc7133a734
+  from event 2200: e5b36b0198aa667b
+  from event 2400: 8bdd84fbb1d2546d
+  from event 2600: 8587816c80f93308
+checksums of near, no defence, from start 3: 800 attacks in 3197 ticks, 25.02 per 100 ticks, 2788 events
+  from event 0: 3be27ed35ade15b0
+  from event 200: 3a9023f3dae6d26b
+  from event 400: 052a39479a8982c6
+  from event 600: 7a9d7c7f3ea74d81
+  from event 800: b1365facf91e4542
+  from event 1000: bbd6812c57e7e1a8
+  from event 1200: 0f29d84452908ac9
+  from event 1400: f3c3d8693a36d52f
+  from event 1600: c8e4f76138ff25ab
+  from event 1800: 7087e09e445058cf
+  from event 2000: 7038ecc5ce8463d8
+  from event 2200: 95347c4365d4791a
+  from event 2400: 3e1708d59b6470f0
+  from event 2600: 7d5448d07a917a2c
+checksums of away, no defence, from start 1: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4847 events
+  from event 0: b162b6527647d4d4
+  from event 200: a32a086a0aaa9ec6
+  from event 400: db233f6981a48c4b
+  from event 600: 07dad47c53f4a158
+  from event 800: 16856a0ec4dfc6c6
+  from event 1000: ca0cc2cf46877982
+  from event 1200: ca55ba4b11e847dc
+  from event 1400: 5e43f145bf40e508
+  from event 1600: 3a41053941f8c38c
+  from event 1800: c9513aca04ba67da
+  from event 2000: 4ca10fa25a36d68c
+  from event 2200: c4eabc4e69043521
+  from event 2400: 5c353076bd60d4c6
+  from event 2600: adc7a5e4467bc85c
+  from event 2800: ee19d1b783582e1d
+  from event 3000: 57f15608dfce0d9e
+  from event 3200: 066e82ac85f2131b
+  from event 3400: a829d5de1ccf0e0c
+  from event 3600: d9ac132373c73143
+  from event 3800: a3e434f2cc7658c5
+  from event 4000: 1f6d557c842c204e
+  from event 4200: ec95c607c44edff6
+  from event 4400: 01bda042761e89a3
+  from event 4600: 5636c219567c0815
+  from event 4800: 23d54df7b0a1d3b9
+checksums of away, no defence, from start 2: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4847 events
+  from event 0: b162b6527647d4d4
+  from event 200: a32a086a0aaa9ec6
+  from event 400: db233f6981a48c4b
+  from event 600: 07dad47c53f4a158
+  from event 800: 16856a0ec4dfc6c6
+  from event 1000: ca0cc2cf46877982
+  from event 1200: ca55ba4b11e847dc
+  from event 1400: 5e43f145bf40e508
+  from event 1600: 3a41053941f8c38c
+  from event 1800: c9513aca04ba67da
+  from event 2000: 4ca10fa25a36d68c
+  from event 2200: c4eabc4e69043521
+  from event 2400: 5c353076bd60d4c6
+  from event 2600: adc7a5e4467bc85c
+  from event 2800: ee19d1b783582e1d
+  from event 3000: 57f15608dfce0d9e
+  from event 3200: 066e82ac85f2131b
+  from event 3400: a829d5de1ccf0e0c
+  from event 3600: d9ac132373c73143
+  from event 3800: a3e434f2cc7658c5
+  from event 4000: 1f6d557c842c204e
+  from event 4200: ec95c607c44edff6
+  from event 4400: 01bda042761e89a3
+  from event 4600: 5636c219567c0815
+  from event 4800: 23d54df7b0a1d3b9
+checksums of away, no defence, from start 3: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4847 events
+  from event 0: b162b6527647d4d4
+  from event 200: a32a086a0aaa9ec6
+  from event 400: db233f6981a48c4b
+  from event 600: 07dad47c53f4a158
+  from event 800: 16856a0ec4dfc6c6
+  from event 1000: ca0cc2cf46877982
+  from event 1200: ca55ba4b11e847dc
+  from event 1400: 5e43f145bf40e508
+  from event 1600: 3a41053941f8c38c
+  from event 1800: c9513aca04ba67da
+  from event 2000: 4ca10fa25a36d68c
+  from event 2200: c4eabc4e69043521
+  from event 2400: 5c353076bd60d4c6
+  from event 2600: adc7a5e4467bc85c
+  from event 2800: ee19d1b783582e1d
+  from event 3000: 57f15608dfce0d9e
+  from event 3200: 066e82ac85f2131b
+  from event 3400: a829d5de1ccf0e0c
+  from event 3600: d9ac132373c73143
+  from event 3800: a3e434f2cc7658c5
+  from event 4000: 1f6d557c842c204e
+  from event 4200: ec95c607c44edff6
+  from event 4400: 01bda042761e89a3
+  from event 4600: 5636c219567c0815
+  from event 4800: 23d54df7b0a1d3b9
+checksums of near, rune armour, levels 75: 200 attacks in 797 ticks, 25.09 per 100 ticks, 648 events
+  from event 0: 750d3058c8338a67
+  from event 200: c34fe9ef3db352e5
+  from event 400: 22ce4439269299fc
+  from event 600: cd4c66ba467a39fd
+checksums of near, protection prayers: 200 attacks in 797 ticks, 25.09 per 100 ticks, 601 events
+  from event 0: 2216ed620777ed43
+  from event 200: aeeb95b246d07c7e
+  from event 400: fa1075edf4b49ea2
+  from event 600: fdb842c3b30ec36a
+checksums of away, protection prayers: 0 attacks in 1200 ticks, 0.00 per 100 ticks, 1211 events
+  from event 0: b162b6527647d4d4
+  from event 200: a32a086a0aaa9ec6
+  from event 400: db233f6981a48c4b
+  from event 600: 07dad47c53f4a158
+  from event 800: 16856a0ec4dfc6c6
+  from event 1000: ca0cc2cf46877982
+  from event 1200: 75fcc0c7fd7bd765
+checksums of near, the player fights back: 200 attacks in 797 ticks, 25.09 per 100 ticks, 806 events
+  from event 0: 2931453c9114fad2
+  from event 200: 61c3fdc54c1be4ad
+  from event 400: f76846ee9cb25ae8
+  from event 600: a98e26164ff5f11b
+  from event 800: d287a997b5c249b1
+first events
+  0 anim human_caststrike delay 0
+  0 effect 131 on player delay 56 height 124 slot 0
+  0 hit Magic 5 delay 2
+  1 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  2 hitpoints: 99 -> 94
+  4 anim human_caststrike delay 0
+  4 effect 85 on player delay 56 height 124 slot 0
+  4 hit Magic 0 delay 2
+  5 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  8 anim human_unarmedpunch delay 0
+  8 hit Melee 10 delay 1
+  9 hitpoints: 99 -> 89
+  12 anim human_caststrike delay 0
+  12 effect 85 on player delay 56 height 124 slot 0
+  12 hit Magic 0 delay 2
+  13 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  16 anim human_caststrike delay 0
+  16 effect 131 on player delay 56 height 124 slot 0
+  16 hit Magic 20 delay 2
+  17 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  18 hitpoints: 99 -> 79
+  20 anim human_unarmedpunch delay 0
+  20 hit Melee 2 delay 1
+  21 hitpoints: 99 -> 97
+  24 anim human_unarmedpunch delay 0
+  24 hit Melee 10 delay 1
+  25 hitpoints: 99 -> 89
+  28 anim human_caststrike delay 0
+  28 effect 85 on player delay 56 height 124 slot 0
+  28 hit Magic 0 delay 2
+  29 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  32 anim human_unarmedpunch delay 0
+  32 hit Melee 0 delay 1
+  36 anim human_unarmedpunch delay 0
+  36 hit Melee 4 delay 1
+  37 hitpoints: 99 -> 95
+  40 anim human_unarmedpunch delay 0
+  40 hit Melee 3 delay 1
+  41 hitpoints: 99 -> 96
+  44 anim human_caststrike delay 0
+  44 effect 85 on player delay 56 height 124 slot 0
+  44 hit Magic 0 delay 2
+  45 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  48 anim human_unarmedpunch delay 0
+  48 hit Melee 11 delay 1
+  49 hitpoints: 99 -> 88
+  52 anim human_caststrike delay 0
+  52 effect 85 on player delay 56 height 124 slot 0
+  52 hit Magic 0 delay 2
+  53 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  56 anim human_caststrike delay 0
+  56 effect 85 on player delay 56 height 124 slot 0
+  56 hit Magic 0 delay 2
+  57 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  60 anim human_caststrike delay 0
+  60 effect 85 on player delay 56 height 124 slot 0
+  60 hit Magic 0 delay 2
+  61 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  64 anim human_unarmedpunch delay 0
+  64 hit Melee 0 delay 1
+  68 anim human_unarmedpunch delay 0
+  68 hit Melee 1 delay 1
+  69 hitpoints: 99 -> 98
+  72 anim human_unarmedpunch delay 0
+  72 hit Melee 0 delay 1
+  76 anim human_caststrike delay 0
+  76 effect 131 on player delay 56 height 124 slot 0
+  76 hit Magic 8 delay 2
+  77 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  78 hitpoints: 99 -> 91
+  80 anim human_unarmedpunch delay 0
+  80 hit Melee 0 delay 1
+  84 anim human_caststrike delay 0
+  84 effect 131 on player delay 56 height 124 slot 0
+  84 hit Magic 25 delay 2
+  85 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  86 hitpoints: 99 -> 74
+  88 anim human_unarmedpunch delay 0
+  88 hit Melee 0 delay 1
+  92 anim human_caststrike delay 0
+  92 effect 85 on player delay 56 height 124 slot 0
+  92 hit Magic 0 delay 2
+  93 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  96 anim human_unarmedpunch delay 0
+  96 hit Melee 4 delay 1
+  97 hitpoints: 99 -> 95
+  98 boss hitpoints: 120 -> 121
+  100 anim human_caststrike delay 0
+  100 effect 85 on player delay 56 height 124 slot 0
+  100 hit Magic 0 delay 2
+  101 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  104 anim human_unarmedpunch delay 0
+  104 hit Melee 0 delay 1
+  108 anim human_caststrike delay 0
+  108 effect 131 on player delay 56 height 124 slot 0
+  108 hit Magic 2 delay 2
+  109 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  110 hitpoints: 99 -> 97
+  112 anim human_caststrike delay 0
+  112 effect 85 on player delay 56 height 124 slot 0
+  112 hit Magic 0 delay 2
+  113 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  116 anim human_caststrike delay 0
+  116 effect 85 on player delay 56 height 124 slot 0
+  116 hit Magic 0 delay 2
+  117 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  120 anim human_unarmedpunch delay 0
+  120 hit Melee 10 delay 1
+  121 hitpoints: 99 -> 89
+  124 anim human_caststrike delay 0
+  124 effect 85 on player delay 56 height 124 slot 0
+  124 hit Magic 0 delay 2
+  125 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  128 anim human_unarmedpunch delay 0
+  128 hit Melee 9 delay 1
+  129 hitpoints: 99 -> 90
+  132 anim human_unarmedpunch delay 0
+  132 hit Melee 8 delay 1
+  133 hitpoints: 99 -> 91
+  136 anim human_caststrike delay 0
+  136 effect 85 on player delay 56 height 124 slot 0
+  136 hit Magic 0 delay 2
+  137 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  140 anim human_caststrike delay 0
+  140 effect 85 on player delay 56 height 124 slot 0
+  140 hit Magic 0 delay 2
+  141 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  144 anim human_caststrike delay 0
+  144 effect 131 on player delay 56 height 124 slot 0
+  144 hit Magic 10 delay 2
+  145 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  146 hitpoints: 99 -> 89
+  148 anim human_caststrike delay 0
+  148 effect 85 on player delay 56 height 124 slot 0
+  148 hit Magic 0 delay 2
+  149 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  152 anim human_caststrike delay 0
+  152 effect 85 on player delay 56 height 124 slot 0
+  152 hit Magic 0 delay 2
+  153 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  156 anim human_caststrike delay 0
+  156 effect 85 on player delay 56 height 124 slot 0
+  156 hit Magic 0 delay 2
+  157 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  160 anim human_caststrike delay 0
+  160 effect 131 on player delay 56 height 124 slot 0
+  160 hit Magic 14 delay 2
+  161 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  162 hitpoints: 99 -> 85
+  164 anim human_caststrike delay 0
+  164 effect 85 on player delay 56 height 124 slot 0
+  164 hit Magic 0 delay 2
+  165 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  168 anim human_unarmedpunch delay 0
+  168 hit Melee 7 delay 1
+  169 hitpoints: 99 -> 92
+  172 anim human_caststrike delay 0
+  172 effect 131 on player delay 56 height 124 slot 0
+  172 hit Magic 22 delay 2
+  173 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  174 hitpoints: 99 -> 77
+  176 anim human_caststrike delay 0
+  176 effect 85 on player delay 56 height 124 slot 0
+  176 hit Magic 0 delay 2
+  177 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  180 anim human_unarmedpunch delay 0
+  180 hit Melee 6 delay 1
+  181 hitpoints: 99 -> 93
+  184 anim human_caststrike delay 0
+  184 effect 85 on player delay 56 height 124 slot 0
+  184 hit Magic 0 delay 2
+  185 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  188 anim human_unarmedpunch delay 0
+  188 hit Melee 3 delay 1
+  189 hitpoints: 99 -> 96
+  192 anim human_unarmedpunch delay 0
+  192 hit Melee 7 delay 1
+  193 hitpoints: 99 -> 92
+  196 anim human_unarmedpunch delay 0
+  196 hit Melee 3 delay 1
+  197 hitpoints: 99 -> 96
+  199 boss hitpoints: 120 -> 121
+  200 anim human_caststrike delay 0
+  200 effect 131 on player delay 56 height 124 slot 0
+  200 hit Magic 15 delay 2
+  201 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=0, zInZone=3, end=CoordGrid(level=2, x=1895, z=5355))
+  202 hitpoints: 99 -> 84
+  204 anim human_unarmedpunch delay 0
+  204 hit Melee 4 delay 1
+  205 hitpoints: 99 -> 95
+  208 anim human_unarmedpunch delay 0
+  208 hit Melee 7 delay 1
+  209 hitpoints: 99 -> 92
+  212 anim human_unarmedpunch delay 0
+  212 hit Melee 5 delay 1
+  213 hitpoints: 99 -> 94
+  216 anim human_unarmedpunch delay 0
+  216 hit Melee 0 delay 1
+  220 anim human_caststrike delay 0
+  220 effect 85 on player delay 56 height 124 slot 0
