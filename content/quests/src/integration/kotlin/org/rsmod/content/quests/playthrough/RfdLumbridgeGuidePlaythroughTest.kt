@@ -46,7 +46,7 @@ class RfdLumbridgeGuidePlaythroughTest {
                 )
                 expectState(RfdGuide.GUIDE_INSPECTED)
 
-                // Out of the time bubble through the hall barrier, then on foot to the Wizards' Tower.
+                // Out of the time bubble through the hall barrier, then travel to the Wizards' Tower.
                 locOp("hundred_portal_door3", "Pass-through", near = HALL_BARRIER, radius = 0)
                 expectNear(RecipeForDisaster.HALL_SIDE, radius = 3)
                 talk("traiborn", at = TRAIBORN, options = listOf("Ask about helping the Lumbridge Guide."))

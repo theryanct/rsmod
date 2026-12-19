@@ -103,13 +103,20 @@ class DoorFallbackTest {
 
     /**
      * The Wizards' Tower staircase room's only door is diagonal: it fills its whole tile, so the
-     * player gets through only if opening it frees that tile. From each side of it, also from the
-     * tile the open leaf lands on.
+     * player gets through only if opening it frees that tile. Going in (from the north, and from the
+     * east, where the open leaf lands) and coming out (from the south and the west).
      */
     @Test
     fun GameTestState.`a diagonal door opens and lets the player through`() {
-        // The tower's door (angle 1), entered from the north and from the east (the leaf's tile).
-        for ((name, dx, dz) in listOf(Triple("north", 0, 1), Triple("east", 1, 0))) {
+        // The tower's door is angle 1: north and east are outside, south and west are inside.
+        val sides =
+            listOf(
+                Triple("north", 0, 1),
+                Triple("east", 1, 0),
+                Triple("south", 0, -1),
+                Triple("west", -1, 0),
+            )
+        for ((name, dx, dz) in sides) {
             runGameTest(DoorFallback::class) {
                 val type = findLocTypes { it.internalName == "fai_wiztower_poor_door" }.first()
                 val open = findLocTypes { it.internalName == "fai_wiztower_poor_door_open" }.first()
@@ -134,9 +141,10 @@ class DoorFallbackTest {
                 player.walk(tile)
                 advance(ticks = 2)
                 assertEquals(tile, player.coords, "could not step into the doorway from the $name")
-                player.walk(tile.translateZ(-1))
+                val farSide = if (name == "north" || name == "east") -1 else 1
+                player.walk(tile.translateZ(farSide))
                 advance(ticks = 2)
-                assertEquals(tile.translateZ(-1), player.coords, "could not leave the doorway")
+                assertEquals(tile.translateZ(farSide), player.coords, "could not leave from the $name")
             }
         }
     }
