@@ -42,7 +42,7 @@ class RfdWaysTest {
 
     @Test
     fun GameTestState.`every place of recipe for disaster can be reached on foot`() {
-        val strict = PlaythroughMode.strict
+        PlaythroughMode.reset()
         val wrong = ArrayList<String>()
         try {
             runBotScope { deps, mapLocs, realCollision ->
@@ -99,7 +99,7 @@ class RfdWaysTest {
                 }
             }
         } finally {
-            PlaythroughMode.strict = strict
+            PlaythroughMode.reset() // Also the shared counters: StrictWalkCorsairDeckTest reads them.
         }
         check(wrong.isEmpty()) { "${wrong.size} of ${WAYS.size} ways wrong:\n" + wrong.joinToString("\n") }
     }
