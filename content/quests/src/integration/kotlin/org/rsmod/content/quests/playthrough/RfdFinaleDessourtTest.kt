@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
@@ -45,12 +46,18 @@ class RfdFinaleDessourtTest {
                 combat = true
                 readyForFinale(beaten = 3)
                 enterArena()
-                endure(60)
+                val seen = ArrayList<String>()
+                repeat(60) {
+                    server("look, and restore") {
+                        seen += "${hits.all.size} hits; ${FinaleSight.look(it, "hundred_minion4")}"
+                        it.restored()
+                    }
+                }
                 server("the bananas, two 5s, came first and melee after") {
                     val first = hits.all.take(2).map { it.type to it.damage }
                     assertEquals(listOf(HitType.Magic to 5, HitType.Ranged to 5), first)
                     val melee = hits.of(HitType.Melee)
-                    assertTrue(melee.size > 2 && melee.max() <= 19, "${melee.size} swings: ${hits.all}")
+                    assertTrue(melee.size > 2 && melee.max() <= 19, "swings $melee:\n${seen.joinToString("\n")}")
                 }
                 expectNpc("hundred_minion4", near = RfdFinale.ARRIVAL, radius = 1)
                 standAt(RfdFinale.ARRIVAL.translate(0, -1), teleport = true)
