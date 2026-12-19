@@ -93,7 +93,7 @@ class LegendsWallsTest {
             val stuck = ArrayList<String>()
             for ((rock, goal) in ROCK_TILES) {
                 standAt(rock, teleport = true)
-                relog()
+                relogHere() // A plain relog counts the move as a loss.
                 server("out of $rock") { player ->
                     if (!reaches(real, player.coords, goal)) stuck += "$rock: at ${player.coords}, no way on foot to $goal"
                 }

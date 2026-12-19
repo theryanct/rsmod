@@ -230,6 +230,7 @@ class LegendsQuestPlaythroughTest {
                 expectCarrying("book_of_binding")
                 expectState(LegendsQuest.PURE_WATER)
                 // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
+                setLevel("hitpoints", 99) // In strict he hits back: at 10 he killed the player first (run 50479829329).
                 standAt(OUTSIDE_FLAMES, teleport = true)
                 // The wall is on the tile's south edge: its own tile is the outside reach tile (useOnLoc's
                 // from= is where the use fires, not an approach start).
