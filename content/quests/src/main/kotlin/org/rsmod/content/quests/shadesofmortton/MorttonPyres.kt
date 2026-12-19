@@ -500,7 +500,7 @@ constructor(
         /** Rev 243 map: the catacombs' arrival room (between the braziers) and its north door. */
         val CATACOMB_ARRIVAL = CoordGrid(3493, 9723, 0)
         val EXIT_DOOR = CoordGrid(3493, 9726, 0)
-        /** Outside the hillside doors (`shadelairentrance*` 3484-3485,3320). */
-        val SURFACE = CoordGrid(3484, 3319, 0)
+        /** Outside the hillside doors (`shadelairentrance*` 3484-3485,3320-3321): north, their only free side. */
+        val SURFACE = CoordGrid(3484, 3322, 0)
     }
 }

@@ -261,6 +261,8 @@ sealed class PlaythroughStep {
          * still runs: a cutscene or sequence cut short by a logout (Corsair Curse 49).
          */
         val relogWhen: ((org.rsmod.game.entity.Player) -> Boolean)? = null,
+        /** With [from]: the use itself moves the player at once (a rope down a cave), so leaving [from] is no walk. */
+        val movesAway: Boolean = false,
     ) : PlaythroughStep() {
         override val desc: String
             get() = "use $obj on $loc${closeAt.suffix()}" + if (relogWhen != null) " (relog mid-action)" else ""
@@ -1029,9 +1031,10 @@ class PlaythroughBuilder {
         closeAt: CloseAt? = null,
         from: CoordGrid? = null,
         relogWhen: ((org.rsmod.game.entity.Player) -> Boolean)? = null,
+        movesAway: Boolean = false,
     ) {
         steps +=
-            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from, relogWhen)
+            PlaythroughStep.UseOnLoc(obj, loc, near, radius, options, expectDialogue, closeAt, from, relogWhen, movesAway)
     }
 
     fun useOnEachLoc(

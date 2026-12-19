@@ -243,8 +243,8 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.placeObj(obj: ObjType, pin: CoordGrid) {
-        val coords = collision.nearestWalkable(pin, 3)
+    /** Exactly at [coords]: "the nearest free tile" counts open water as free and put three shells in the sea. */
+    private fun ProtectedAccess.placeObj(obj: ObjType, coords: CoordGrid) {
         if (objRepo.findAll(coords).any { it.type == obj.id }) return
         objRepo.add(obj, coords, DREAM_TICKS, player)
     }
@@ -806,22 +806,22 @@ constructor(
 
         private val FLOTSAM_ORDER: List<ObjType> by lazy { listOf(CrabObjs.bowstring, CrabObjs.barrel, CrabObjs.plank) }
 
-        /** Authored: shells around Dognose Island's beach (seven good, then the two bad ones). */
+        /** Quest Helper's pickUpShellOne to pickUpShellSeven, then the two bad ones (authored, on the beach). */
         private val SHELL_SPOTS =
             listOf(
-                CoordGrid(3058, 2636, 0),
-                CoordGrid(3052, 2633, 0),
-                CoordGrid(3045, 2634, 0),
-                CoordGrid(3039, 2640, 0),
-                CoordGrid(3038, 2652, 0),
-                CoordGrid(3043, 2657, 0),
-                CoordGrid(3053, 2653, 0),
+                CoordGrid(3059, 2648, 0),
+                CoordGrid(3044, 2652, 0),
+                CoordGrid(3051, 2634, 0),
+                CoordGrid(3036, 2643, 0),
+                CoordGrid(3050, 2655, 0),
+                CoordGrid(3063, 2642, 0),
+                CoordGrid(3040, 2636, 0),
                 CoordGrid(3059, 2646, 0),
                 CoordGrid(3062, 2641, 0),
             )
 
-        /** Authored: the big fishing net, north of the crab on the beach. */
-        private val NET_SPOT = CoordGrid(3054, 2643, 0)
+        /** Quest Helper's pickUpBigFishingNet. */
+        private val NET_SPOT = CoordGrid(3061, 2646, 0)
 
         /** Authored: the practice circle on the beach and the band around it. */
         private val PRACTICE = CoordGrid(3052, 2638, 0)
