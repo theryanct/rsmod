@@ -56,8 +56,8 @@ class DarklightSpecialAttack : SpecialAttackMap {
                 )
             val max = manager.calculateMeleeMaxHit(this, target, attack.type, attack.style, multiplier = 1.0)
             val damage = if (hit) random.of(0, max) else 0
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage)
+            val queued = manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack, queued.damage)
             if (hit) drain(target)
             manager.continueCombat(this, target)
             return true

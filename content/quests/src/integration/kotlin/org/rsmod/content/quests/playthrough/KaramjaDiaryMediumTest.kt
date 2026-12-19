@@ -257,6 +257,9 @@ class KaramjaDiaryMediumTest {
                 idle(20)
                 useOnLoc("plantpot_apple_sapling", "farming_fruit_tree_patch_3", near = FRUIT_PATCH, radius = 2)
                 idle(5)
+                // Disease (Wiki "Disease (Farming)", fruit trees 18/128 in 4 cycles): the four
+                // end-of-cycle rolls read 127, so the apple tree stays healthy.
+                pinRandom(127, 127, 127, 127)
                 server("farming clock +1000 min (apple: 6 stages x 160)") { player ->
                     FarmingClock.skewMinutes += 1000
                     FarmingHooks.refresh(player)
