@@ -145,7 +145,7 @@ public object BossSpecFiles {
             "skotizo",
         )
 
-    /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list, nothing of them is saved. */
+    /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
     public val quest: List<String> = listOf("flambeed", "karamel", "culinaromancer")
 }
 

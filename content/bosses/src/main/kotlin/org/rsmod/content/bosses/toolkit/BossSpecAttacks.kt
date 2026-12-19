@@ -10,6 +10,7 @@ import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.worn.WornUnequipOp
@@ -140,13 +141,11 @@ constructor(
         val p = effect.params
         when (effect.effect) {
             "stat_drain" -> {
-                val amount = (p["amount"] as? Number)?.toInt() ?: 0
-                val percentOf = (p["percent"] as? Number)?.toInt() ?: 0
-                val onlyAbove = (p["only_above"] as? Number)?.toInt()
                 for (name in drainedStats(p)) {
                     val drained: StatType = statsByName.getValue(name)
-                    if (!BossAttackRules.drains(target.stat(drained), onlyAbove)) continue
-                    target.statSub(drained, constant = amount, percent = percentOf)
+                    val level = target.stat(drained)
+                    val after = BossAttackRules.afterDrain(level, target.statBase(drained), p)
+                    if (after < level) target.statSub(drained, constant = level - after, percent = 0)
                 }
                 (p["message"] as? String)?.let { target.mes(it) }
             }

@@ -34,8 +34,17 @@ public object BossAttackRules {
     /** `lands_one_in`; null = always, without a roll. */
     public fun lands(oneIn: Int?, roll: (Int) -> Int): Boolean = oneIn == null || roll(oneIn) == 0
 
-    /** `only_above`: a level at or below it is not drained; null = every level is. */
-    public fun drains(level: Int, onlyAbove: Int?): Boolean = onlyAbove == null || level > onlyAbove
+    /**
+     * A stat's [level] after a `stat_drain` with these [params]: `amount`, or `percent` of its [base] level, less;
+     * not below 0. A level of `only_above` or less stays as it is.
+     */
+    public fun afterDrain(level: Int, base: Int, params: Map<String, Any?>): Int {
+        val onlyAbove = number(params, "only_above")
+        if (onlyAbove != null && level <= onlyAbove) return level
+        return maxOf(0, level - (number(params, "amount") ?: 0) - base * (number(params, "percent") ?: 0) / 100)
+    }
+
+    private fun number(params: Map<*, *>, key: String): Int? = (params[key] as? Number)?.toInt()
 
     /** One hit of a `hits` effect; [delay] null = it lands with the projectile. */
     public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?)
@@ -73,6 +82,12 @@ public object BossAttackRules {
         }
         for (attack in spec.attacks) {
             val special = spec.specials.firstOrNull { it.name == attack.special }
+            if (spec.questBoss && special?.immediate == false) {
+                problems += "attack ${attack.name}: its special ${special.name} isn't immediate, and the boss engine doesn't run a quest_boss"
+            }
+            if (!reaches(attack, close = true) && !reaches(attack, close = false)) {
+                problems += "attack ${attack.name}: can never be used (distance far needs a range above 1 and no melee style)"
+            }
             if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
                 problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
             }
@@ -87,6 +102,10 @@ public object BossAttackRules {
         for (effect in special.effects) {
             val unknown = effect.params.keys - (PARAMS[effect.effect] ?: continue)
             if (unknown.isNotEmpty()) problems += "effect ${effect.effect} has no param $unknown"
+            val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
+            if (needed.isNotEmpty() && needed.none { (number(effect.params, it) ?: 0) > 0 }) {
+                problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
+            }
         }
         when {
             special.immediate -> {
@@ -126,11 +145,13 @@ public object BossAttackRules {
         val hits = (params["hits"] as? List<*>).orEmpty().map { it as? Map<*, *> ?: return listOf("hits needs a list of { .. }") }
         val problems = ArrayList<String>()
         if (hits.isEmpty()) problems += "no hits"
+        if ("lands_one_in" in params && (number(params, "lands_one_in") ?: 0) < 1) problems += "lands_one_in is a number from 1"
         for (hit in hits) {
             val unknown = hit.keys - HIT_KEYS
             if (unknown.isNotEmpty()) problems += "a hit has no key $unknown"
             val style = hit["style"] as? String ?: attack.style
             if (hitType(style) == null) problems += "a hit can't be $style"
+            if ("max_hit" in hit && hit["max_hit"] !is Number) problems += "a hit's max_hit is a number"
             if ("delay" in hit && hit["delay"] !is Number) problems += "a hit's delay is in ticks"
             if ("delay" !in hit && attack.projectile == null) problems += "a hit without a delay needs the attack's projectile"
         }
@@ -148,6 +169,15 @@ public object BossAttackRules {
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
+        )
+
+    /** Without one of these the effect would do nothing, and nobody would see why. */
+    private val NEEDS_ONE_OF =
+        mapOf(
+            "stat_drain" to listOf("amount", "percent"),
+            "energy_drain" to listOf("percent"),
+            "special_energy_drain" to listOf("percent"),
+            "freeze" to listOf("ticks"),
         )
 
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")

@@ -50,8 +50,7 @@ internal object KaramelRules {
 
     fun casts(close: Boolean, roll: (Int) -> Int): Boolean = boss.uses("semolina", close, roll)
 
-    fun drained(level: Int): Int =
-        if (BossAttackRules.drains(level, drain.number("only_above"))) level - drain.number("amount") else level
+    fun drained(level: Int): Int = BossAttackRules.afterDrain(level, base = level, drain.params)
 }
 
 internal object CulinaromancerRules {

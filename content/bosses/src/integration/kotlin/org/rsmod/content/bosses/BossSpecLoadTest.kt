@@ -91,8 +91,10 @@ class BossSpecLoadTest {
 
     @Test
     fun `a quest boss with something nobody runs fails`() {
-        fun special(body: String) = QUEST_BOSS + "\n[[specials]]\nname = \"s\"\n" + body
-        fun problems(body: String) = BossAttackRules.problems(BossSpecLoader.parseText("quest", special(body))).joinToString("; ")
+        fun problems(body: String, boss: String = QUEST_BOSS): String {
+            val spec = BossSpecLoader.parseText("quest", boss + "\n[[specials]]\nname = \"s\"\n" + body)
+            return BossAttackRules.problems(spec).joinToString("; ")
+        }
         val now = "immediate = true\ntrigger = { passive = true }\n"
         val bolts = "effect = \"hits\"\nparams = { hits = [{ delay = 2 }] }"
         check(problems(now + bolts) == "") { problems(now + bolts) }
@@ -109,8 +111,22 @@ class BossSpecLoadTest {
                 now + "unless_worn = [\"ice_gloves\"]\n" + bolts to "unless_worn",
                 now + "effect = \"hits\"\nparams = { hits = [{ style = \"magic\" }] }" to "projectile",
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], land_one_in = 3 }" to "land_one_in",
+                now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], lands_one_in = 0 }" to "lands_one_in is",
+                now + "effect = \"hits\"\nparams = { hits = [{ delay = 2, max_hit = \"7\" }] }" to "max_hit is a number",
+                now + "effect = \"stat_drain\"\nparams = { stat = \"attack\" }" to "stat_drain does nothing without amount or percent",
+                now + "effect = \"energy_drain\"" to "energy_drain does nothing without percent",
+                now + "effect = \"special_energy_drain\"" to "special_energy_drain does nothing without percent",
+                now + "effect = \"freeze\"" to "freeze does nothing without ticks",
+                "trigger = { on_attack_percent = 100 }\neffect = \"unequip\"" to "special s isn't immediate",
             )
         for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
+
+        // An attack for afar that can't reach: with a melee style, or with the range forgotten.
+        val farSwing = QUEST_BOSS.replace("distance = \"near\"", "distance = \"far\"")
+        val shortSpell = QUEST_BOSS.replace("range = 10\n", "distance = \"far\"\n")
+        for ((boss, name) in mapOf(farSwing to "swing", shortSpell to "spell")) {
+            check("attack $name: can never be used" in problems(now + bolts, boss)) { "$name: '${problems(now + bolts, boss)}'" }
+        }
 
         val listed = runCatching { BossSpecLoader.parseText("quest", "index = 40\n" + QUEST_BOSS + "\n[tips]\nlines = []") }.exceptionOrNull()
         check(listed is BossSpecException && "index" in listed.message!! && "tips" in listed.message!!) { "$listed" }

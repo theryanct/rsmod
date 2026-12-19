@@ -24,14 +24,14 @@ an unknown section, key or enum value, so a typo breaks CI instead of silently d
 | `kc_key` | string | wiki | The collection-log kill-count key (the npc name, in lower case). |
 | `wiki_page` | string | person | Wiki page the importer reads. |
 | `hooks` | [string] | person | Named Kotlin hooks (`BossHooks.register(name)`). The same hook is never written twice. |
-
 | `quest_boss` | bool | person | `true`: a quest runs this boss itself, through `QuestBossFight` (see "Quest bosses"). |
 
 ## Quest bosses (`quest_boss = true`)
 A boss that only exists inside a quest. It is in `BossSpecFiles.quest`, not in the boss list: no `index`, no
-`kc_key`, no tips, auto-prayer, difficulty, kill count or extra drop roll, and nothing of it is saved. The quest's
-script injects a `QuestBossFight` and calls `start(this, "<key>", hooks)` in its startup; it keeps the arena, the
-owner, the spawn, the death, the drop and the scenes itself.
+`kc_key`, no tips, auto-prayer, difficulty or extra drop roll, and no kill message of the toolkit. The collection
+log still counts and saves the kill, as for any npc. The quest's script injects a `QuestBossFight` and calls
+`start(this, "<key>", hooks)` in its startup; it keeps the arena, the owner, the spawn, the death, the drop and the
+scenes itself.
 
 `hooks`, `[[phases]]`, `[arena]`, `[drops]`, `[tips]`, `[stats.story]` and `[stats.hard]` are refused: nothing would
 read them. `[[attacks]]` always run. A special has to be `immediate` or `on_attack_percent`: the boss engine, which
@@ -106,7 +106,7 @@ stored, so Normal stays exact Wiki.
 | `unequip` | `max` (items), `slots` (Wearpos names), `message`, `skip_if_inv_full = true` (a spec_attacks special that is never chosen into a full pack: Chaos Elemental's Madness). |
 | `player_teleport` | `min`, `max` (tiles, always farther from the boss), `message`. |
 | `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
-| `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the current level); `only_above = N`: a level of N or less isn't drained. |
+| `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the base level); `only_above = N`: a level of N or less isn't drained. |
 | `energy_drain` | On the player hit: `percent` of the current run energy. |
 | `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
 | `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay }, ..]`, each with the attack's `style` and `max_hit` unless it has its own, landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land. A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. |

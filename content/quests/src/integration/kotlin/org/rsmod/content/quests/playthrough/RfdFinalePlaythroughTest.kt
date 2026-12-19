@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.COUNCIL
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.earnQuestPoints
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.fightKit
