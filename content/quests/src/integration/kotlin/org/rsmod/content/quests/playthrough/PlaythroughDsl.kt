@@ -46,6 +46,10 @@ class Playthrough(
  * that starts or ends inside the box and finds no route teleports instead, logged with [reason].
  */
 class StrictTeleportArea(val x: IntRange, val z: IntRange, val level: Int?, val reason: String) {
+    /** How the strict report and tools/ci/strict_jumps.tsv name this area. */
+    val key: String
+        get() = "area ${x.first}..${x.last},${z.first}..${z.last}"
+
     fun covers(c: CoordGrid): Boolean = (level == null || c.level == level) && c.x in x && c.z in z
 }
 
@@ -383,7 +387,7 @@ sealed class PlaythroughStep {
 
     /**
      * Puts the player on [coords] (travel is not under test): for steps done where no npc or loc
-     * stands, such as a spade dig. Strict mode walks there, unless [teleport]: OSRS itself moves
+     * stands, such as a spade dig. Strict mode walks there, also with [teleport]: that mark says OSRS itself moves
      * the player there (a quest teleport or cutscene the runner can't trigger). [expectDialogue]:
      * arriving opens the quest's dialogue (an `onZone` scene: Writing's on the Wall's war tent),
      * which is then driven like any other step's, picking [options] in order.

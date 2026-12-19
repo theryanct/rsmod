@@ -558,6 +558,7 @@ class PlaythroughRunner(
             }
             if (strict) {
                 strictChecks(step, index)
+                noteTestMoves(step, before, beforeTile)
                 PlaythroughMode.strictStepsDone++
             }
             val after = state()
@@ -1145,6 +1146,45 @@ class PlaythroughRunner(
         closeIdleModal()
         w.walkTo(goal)
         recordStrict()
+    }
+
+    /**
+     * Strict mode, a step that places the player ([PlaythroughStep.StandAt.teleport]): the mark proves
+     * nothing. Until 2026-12-19 strict trusted it, and Freeing King Awowogei passed 114 of 114 past a
+     * gate no player could get through (rsmod-backlog#1328). So the player walks there like anywhere
+     * else. If there is no way, the caller still places them, so the rest of the quest is seen, and
+     * the place is recorded: the quest doesn't PASS.
+     */
+    private fun walksTo(dest: CoordGrid, scene: Boolean = false): Boolean {
+        val from = player.coords
+        val problems = StrictProblems.lines.size
+        val failStep = PlaythroughMode.strictFailStep
+        val why =
+            try {
+                strictWalk(StrictGoal(dest, exact = true))
+                if (scene || player.coords == dest) return true
+                "the walk ends at ${player.coords}"
+            } catch (e: PlaythroughFailure) {
+                e.message.orEmpty().substringBefore("; last closes: ").substringBefore("\n  TRACE")
+            }
+        PlaythroughMode.strictFailStep = failStep
+        while (StrictProblems.lines.size > problems) StrictProblems.lines.removeAt(problems)
+        noteJump(from, dest, why)
+        closeIdleModal()
+        return false
+    }
+
+    private fun noteJump(from: CoordGrid, to: CoordGrid, why: String) {
+        log("step $stepIndex JUMP", "$from -> $to without a way a player has: $why")
+        PlaythroughMode.strictJumps.putIfAbsent(jumpKey(to), "$from -> $to: $why")
+    }
+
+    /** After a strict step the test itself does (no click): a move or a quest stage it made is no player's. */
+    private fun noteTestMoves(step: PlaythroughStep, before: Int, beforeTile: CoordGrid) {
+        val byTest = step is PlaythroughStep.Server || step is PlaythroughStep.Probe || step is PlaythroughStep.ForceState || isSetupStep(step)
+        if (!byTest) return
+        if (player.coords != beforeTile) noteJump(beforeTile, player.coords, "moved by the test step '${step.desc}'")
+        if (state() != before) PlaythroughMode.strictStagesSet += "step $stepIndex ${step.desc}: $before -> ${state()}"
     }
 
     /** A door / ladder / stairs op for the strict walker: the op packet, then its dialogue driven. */
@@ -2051,8 +2091,16 @@ class PlaythroughRunner(
 
     private fun standAt(step: PlaythroughStep.StandAt) {
         closeIdleModal()
-        if (strict && !step.teleport) {
-            strictWalk(StrictGoal(step.coords, exact = true))
+        val walked =
+            when {
+                !strict -> false
+                step.teleport -> walksTo(step.coords, scene = step.expectDialogue)
+                else -> {
+                    strictWalk(StrictGoal(step.coords, exact = true))
+                    true
+                }
+            }
+        if (walked) {
             // A zone scene can stop the walk on the zone's edge: the scene is what's checked then.
             if (step.expectDialogue) {
                 drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
@@ -2475,9 +2523,11 @@ class PlaythroughRunner(
                     deps.objRepo.add(type, step.near, PICKUP_DURATION)
                 }
         closeIdleModal()
-        scope.allocZoneCollision(step.from)
-        with(scope) { player.teleport(step.from) }
-        tick()
+        if (!strict || !walksTo(step.from)) {
+            scope.allocZoneCollision(step.from)
+            with(scope) { player.teleport(step.from) }
+            tick()
+        }
         if (!player.ui.containsOverlay(interfaces.magic_spellbook)) {
             with(scope) { player.ifOpenOverlay(interfaces.magic_spellbook, components.toplevel_target_side6) }
             tick()

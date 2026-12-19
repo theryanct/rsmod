@@ -311,6 +311,7 @@ internal class StrictWalker(
         val line = "$here -> $dest (${goal.desc}): ${area.reason}"
         log("teleport-allowed (quest-only area) $line")
         PlaythroughMode.strictTeleportsUsed += line
+        PlaythroughMode.strictJumps.putIfAbsent(area.key, line)
         return true
     }
 

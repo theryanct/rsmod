@@ -45,6 +45,12 @@ class StrictQuestReportTest {
         val unusedPins: Int = 0,
         /** Random draws per stream, "step/ticker/ambient#hash of the drawn values" (the determinism check compares it). */
         val draws: String = "-",
+        /** Places the test put the player without a way a player has ([PlaythroughMode.strictJumps]). */
+        val jumps: List<String> = emptyList(),
+        /** Places the test marks as a teleport, not reached because the run failed before them. */
+        val jumpsUnseen: List<String> = emptyList(),
+        /** "whole", or "part: why" when the test covers only part of the quest. */
+        val coverage: String = "-",
     )
 
     @Test
@@ -94,18 +100,26 @@ class StrictQuestReportTest {
     private fun GameTestState.runOne(cls: KClass<*>): Row {
         val name = cls.simpleName!!.removeSuffix("PlaythroughTest")
         val main = mainTest(cls) ?: return Row(name, "-", "SKIP", "-", "NO_TEST", "no enabled playthrough test", 0, 0, 0, 0)
-        val total = runCatching { capturePlaythroughs(main) }.getOrDefault(emptyList()).sumOf { it.steps.size }
+        val captured = runCatching { capturePlaythroughs(main) }.getOrDefault(emptyList())
+        val total = captured.sumOf { it.steps.size }
         val started = System.nanoTime()
         PlaythroughMode.reset()
         PlaythroughMode.strict = true
         try {
             invokePlaythroughTest(main)
             val ms = (System.nanoTime() - started) / 1_000_000
+            val jumps = PlaythroughMode.strictJumps
+            val jumped = jumps.isNotEmpty()
+            // Every step worked, but not from where a player would stand: that is no PASS.
             return Row(
-                name, main.name, "PASS", "-", "-", "-", PlaythroughMode.strictTicks,
+                name, main.name, if (jumped) "FAIL" else "PASS", if (jumped) "to ${jumps.keys.first()}" else "-",
+                if (jumped) "UNPROVEN_JUMP" else "-",
+                if (jumped) oneLine("${jumps.size} place(s) without a way a player has: ${jumps.values.joinToString("; ")}") else "-",
+                PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
                 PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
                 PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins, draws(),
+                jumps.keys.toList(), emptyList(), coverage(captured),
             )
         } catch (e: Throwable) {
             val ms = (System.nanoTime() - started) / 1_000_000
@@ -121,10 +135,37 @@ class StrictQuestReportTest {
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
                 PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
                 PlaythroughMode.strictStepsDone, total, PlaythroughMode.strictUnusedPins, draws(),
+                PlaythroughMode.strictJumps.keys.toList(), unseenJumps(captured), coverage(captured),
             )
         } finally {
             PlaythroughMode.reset()
         }
+    }
+
+    /** The places the test marks as a teleport that this (failed) run never proved or disproved. */
+    private fun unseenJumps(captured: List<Playthrough>): List<String> {
+        val steps = captured.flatMap { it.steps }.drop(PlaythroughMode.strictStepsDone)
+        val marked =
+            steps.mapNotNull { step ->
+                when (step) {
+                    is PlaythroughStep.StandAt -> step.coords.takeIf { step.teleport }
+                    is PlaythroughStep.CastOnObjFrom -> step.from
+                    else -> null
+                }
+            }
+        val areas = captured.flatMap { it.strictTeleports }.map { it.key }
+        return (marked.map { jumpKey(it) } + areas).distinct().filter { it !in PlaythroughMode.strictJumps }
+    }
+
+    /** Whether the test plays the quest from its start to "complete", or only a part of it. */
+    private fun coverage(captured: List<Playthrough>): String {
+        val why = ArrayList<String>()
+        if (captured.none { p -> p.steps.any { it is PlaythroughStep.ExpectComplete } }) why += "never checks that the quest is complete"
+        val forced = captured.flatMap { it.steps }.count { it is PlaythroughStep.ForceState }
+        val set = PlaythroughMode.strictStagesSet
+        if (set.isNotEmpty()) why += "the test sets the stage itself (${set.size}x, first ${set.first()})"
+        else if (forced > 0) why += "the test sets the stage itself (${forced}x)"
+        return if (why.isEmpty()) "whole" else oneLine("part: ${why.joinToString("; ")}").take(REASON_CHARS)
     }
 
     /** The enabled test whose (captured) playthrough ends complete with the most steps. */
@@ -152,9 +193,9 @@ class StrictQuestReportTest {
 
     private fun write(rows: List<Row>, suffix: String, hooked: Boolean, total: Int, nanos: Long) {
         val dir = File("build/reports").apply { mkdirs() }
-        val tsv = StringBuilder("quest\ttest\tresult\tfirst_failing_step\tclass\treason\tticks_walked\ttransports\twarns\tms\tsteps_done\tsteps_total\tunused_pins\tdraws\n")
+        val tsv = StringBuilder("quest\ttest\tresult\tfirst_failing_step\tclass\treason\tticks_walked\ttransports\twarns\tms\tsteps_done\tsteps_total\tunused_pins\tdraws\tjumps\tcoverage\tjump_places\tjump_places_unseen\n")
         for (r in rows) {
-            tsv.append(listOf(r.quest, r.test, r.result, r.step, r.kind, r.reason, r.ticks, r.transports, r.warns, r.ms, r.stepsDone, r.stepsTotal, r.unusedPins, r.draws).joinToString("\t") { it.toString().replace('\t', ' ') })
+            tsv.append(listOf(r.quest, r.test, r.result, r.step, r.kind, r.reason, r.ticks, r.transports, r.warns, r.ms, r.stepsDone, r.stepsTotal, r.unusedPins, r.draws, r.jumps.size, r.coverage, r.jumps.joinToString("|").ifEmpty { "-" }, r.jumpsUnseen.joinToString("|").ifEmpty { "-" }).joinToString("\t") { it.toString().replace('\t', ' ') })
             tsv.append('\n')
         }
         File(dir, "strict-quest-report$suffix.tsv").writeText(tsv.toString())
@@ -174,10 +215,10 @@ class StrictQuestReportTest {
         rows.filter { it.result == "FAIL" || it.result == "ERROR" }.groupingBy { it.kind }.eachCount()
             .entries.sortedByDescending { it.value }
             .forEach { (k, n) -> md.append("| $k | $n |\n") }
-        md.append("\n## Quests\n\n| quest | result | first failing step | class | reason | ticks | transports | ms |\n|---|---|---|---|---|---|---|---|\n")
+        md.append("\n## Quests\n\n| quest | result | steps | jumps | covers | first failing step | class | reason | ticks | transports | ms |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
         for (r in rows) {
             val reason = r.reason.take(REASON_CHARS).replace("|", "\\|")
-            md.append("| ${r.quest} | ${r.result} | ${r.step.replace("|", "\\|")} | ${r.kind} | $reason | ${r.ticks} | ${r.transports} | ${r.ms} |\n")
+            md.append("| ${r.quest} | ${r.result} | ${r.stepsDone}/${r.stepsTotal} | ${r.jumps.size} | ${r.coverage.replace("|", "\\|")} | ${r.step.replace("|", "\\|")} | ${r.kind} | $reason | ${r.ticks} | ${r.transports} | ${r.ms} |\n")
         }
         md.append("\n## Strict test-world probe (every live script, one pass)\n\n")
         md.append("- all-modules child module: ${StrictScripts.moduleError ?: "ok"}\n")

@@ -6,6 +6,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.map.CoordGrid
 
 /**
  * Ways a [PlaythroughRunner] can run besides the plain playthrough. Set by [InterruptionTest] and
@@ -104,6 +105,15 @@ object PlaythroughMode {
     /** Strict mode: the declared quest-only-area teleports the last run made ("from -> to: reason"). */
     val strictTeleportsUsed: ArrayList<String> = ArrayList()
 
+    /**
+     * Strict mode: the places the last run was put without a way a player has, key to why ("x,z,level"
+     * or "area x0..x1,z0..z1"). A quest with one doesn't PASS ([StrictQuestReportTest]).
+     */
+    val strictJumps: LinkedHashMap<String, String> = LinkedHashMap()
+
+    /** Strict mode: the steps with which the test itself set the quest's stage (it covers only a part). */
+    val strictStagesSet: ArrayList<String> = ArrayList()
+
     /** Test-only: the strict walker's A* node cap ([StrictWalker.MAX_NODES] unless a fixture lowers it). */
     var strictMaxNodes: Int = StrictWalker.MAX_NODES
 
@@ -129,10 +139,15 @@ object PlaythroughMode {
         strictDrawHash = 0
         strictWarns.clear()
         strictTeleportsUsed.clear()
+        strictJumps.clear()
+        strictStagesSet.clear()
         strictScope = "-"
         strictScopeBuilt = false
     }
 }
+
+/** How the strict report and tools/ci/strict_jumps.tsv name a place a test puts the player. */
+internal fun jumpKey(at: CoordGrid): String = "${at.x},${at.z},${at.level}"
 
 /** The enabled (not `@Disabled`) `@Test` methods of a playthrough test class, in source order. */
 internal fun enabledPlaythroughTests(type: KClass<*>): List<Method> =
