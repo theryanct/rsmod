@@ -211,7 +211,7 @@ internal class PenguinLap(private val ground: CollisionFlagMap, private val mapL
 
     /** One click, then time for the walk and whatever it starts; after that the player stands on [ends], or where they were for null. */
     private fun act(what: String, ends: CoordGrid?, click: GameTestScope.(Player) -> Unit) {
-        lateinit var from: CoordGrid
+        var from = CoordGrid.ZERO
         b.server(what) { player ->
             from = player.coords
             with(scope) { click(player) }
