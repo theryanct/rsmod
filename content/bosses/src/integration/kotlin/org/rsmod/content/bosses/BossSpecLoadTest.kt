@@ -4,18 +4,21 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossAttackRules
 
 /**
  * Static checks on every boss spec: it matches schema.toml (unknown keys/enums fail), every cache
- * name it uses resolves (npcs, seqs), boss indexes are unique, and a typo is rejected. Wiki drift is
+ * name it uses resolves (npcs, seqs, spotanims, objs), boss indexes are unique, and a typo is rejected. Wiki drift is
  * checked by tools/bosses/wiki_boss_spec.py --check --offline in batch-boot.
  */
 class BossSpecLoadTest {
     @Test
     fun GameTestState.`every spec loads and its cache names resolve`() = runGameTest {
-        val specs = BossSpecLoader.loadAll()
+        val specs = BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()
         val npcs = cacheTypes.npcs.values.mapNotNull { it.internalName }.toSet()
         val seqs = cacheTypes.seqs.values.mapNotNull { it.internalName }.toSet()
+        val spots = cacheTypes.spotanims.values.mapNotNull { it.internalName }.toSet()
+        val objs = cacheTypes.objs.values.mapNotNull { it.internalName }.toSet()
         val missing = ArrayList<String>()
         for (spec in specs) {
             for (n in listOf(spec.npc.main) + spec.npc.variants) {
@@ -31,6 +34,11 @@ class BossSpecLoadTest {
                         )
                     }
             for (a in anims) if (a !in seqs) missing += "${spec.key}: seq $a"
+            for (s in spec.attacks.flatMap { listOfNotNull(it.projectile, it.impactSpotanim, it.missSpotanim) }) {
+                if (s !in spots) missing += "${spec.key}: spotanim $s"
+            }
+            for (o in spec.specials.flatMap { it.unlessWorn }) if (o !in objs) missing += "${spec.key}: obj $o"
+            missing += BossAttackRules.problems(spec).map { "${spec.key}: $it" }
         }
         check(missing.isEmpty()) { "unresolved cache names: $missing" }
         // Combat runs off the cache npc type: Normal (exact Wiki) must equal it, or the fight
@@ -56,7 +64,7 @@ class BossSpecLoadTest {
             if (spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
         }
         check(mismatched.isEmpty()) { "spec vs cache npc: $mismatched" }
-        val dupes = specs.groupBy { it.index }.filterValues { it.size > 1 }.keys
+        val dupes = specs.filter { !it.questBoss }.groupBy { it.index }.filterValues { it.size > 1 }.keys
         check(dupes.isEmpty()) { "duplicate boss index: $dupes" }
     }
 
@@ -81,7 +89,56 @@ class BossSpecLoadTest {
         check("on_deth" in error.message!! && "sizee" in error.message!!) { error.message!! }
     }
 
+    @Test
+    fun `a quest boss with something nobody runs fails`() {
+        fun special(body: String) = QUEST_BOSS + "\n[[specials]]\nname = \"s\"\n" + body
+        fun problems(body: String) = BossAttackRules.problems(BossSpecLoader.parseText("quest", special(body))).joinToString("; ")
+        val now = "immediate = true\ntrigger = { passive = true }\n"
+        val bolts = "effect = \"hits\"\nparams = { hits = [{ delay = 2 }] }"
+        check(problems(now + bolts) == "") { problems(now + bolts) }
+        val bad =
+            mapOf(
+                "trigger = { on_hit_chance = 5 }\neffect = \"heal\"" to "needs the boss engine",
+                "trigger = { passive = true }\n" + bolts to "needs the boss engine",
+                "trigger = { after_attacks = [3, 5] }\neffect = \"charge\"" to "needs the boss engine",
+                "trigger = { on_attack_percent = 100, hp_between = [0, 50] }\neffect = \"unequip\"" to "hp_between",
+                "trigger = { on_attack_percent = 100 }\ntelegraph_ticks = 2\neffect = \"unequip\"" to "announced",
+                "trigger = { on_attack_percent = 100 }\n" + bolts to "can't follow an attack",
+                now + "effect = \"burrow\"" to "can't be immediate",
+                now + "telegraph_ticks = 2\n" + bolts to "announced",
+                now + "unless_worn = [\"ice_gloves\"]\n" + bolts to "unless_worn",
+                now + "effect = \"hits\"\nparams = { hits = [{ style = \"magic\" }] }" to "projectile",
+                now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], land_one_in = 3 }" to "land_one_in",
+            )
+        for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
+
+        val listed = runCatching { BossSpecLoader.parseText("quest", "index = 40\n" + QUEST_BOSS + "\n[tips]\nlines = []") }.exceptionOrNull()
+        check(listed is BossSpecException && "index" in listed.message!! && "tips" in listed.message!!) { "$listed" }
+    }
+
+    /** The choice itself, without a world: what a boss's weights and distances come to. */
+    @Test
+    fun `attacks are chosen by weight and distance`() {
+        val spec = BossSpecLoader.parseText("quest", QUEST_BOSS)
+        fun picks(of: Int, close: Boolean) =
+            (0 until of).map { rolled -> BossAttackRules.choose(spec.attacks, spec.byDistance, close) { check(it == of); rolled }?.name }
+        check(picks(of = 3, close = true) == listOf("spell", "swing", "swing")) { "${picks(of = 3, close = true)}" }
+        val far = BossAttackRules.choose(spec.attacks, spec.byDistance, close = false) { error("a roll for one attack") }
+        check(far?.name == "spell") { "$far" }
+        val swings = spec.attacks.filter { it.name == "swing" }
+        check(BossAttackRules.choose(swings, true, close = false) { error("a roll for none") } == null)
+        // Without `distance` one attack is rolled for too: today's bosses always did.
+        var rolls = 0
+        BossAttackRules.choose(swings, false, close = true) { rolls++; 0 }
+        check(rolls == 1) { "$rolls rolls" }
+    }
+
     private companion object {
+        const val QUEST_BOSS =
+            "key = \"quest\"\nquest_boss = true\ndisplay = \"Quest\"\nwiki_page = \"Quest\"\n[npc]\nmain = \"x\"\n" +
+                "[[attacks]]\nname = \"spell\"\nstyle = \"magic\"\nmax_hit = 7\nrange = 10\nspeed = 3\nspecial = \"s\"\n" +
+                "[[attacks]]\nname = \"swing\"\nstyle = \"melee_crush\"\nmax_hit = 5\nspeed = 3\nweight = 2\ndistance = \"near\"\n"
+
         /**
          * Known Wiki-vs-cache differences: the spec keeps the Wiki value (the drift gate checks it
          * against the Wiki snapshot). The Wiki infoboxes give 255; the cache npc has 254.

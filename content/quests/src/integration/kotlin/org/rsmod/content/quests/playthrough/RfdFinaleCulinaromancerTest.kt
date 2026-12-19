@@ -13,6 +13,7 @@ import org.rsmod.api.player.features.skillXpRate
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.other.xplamps.XpLampScript
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat

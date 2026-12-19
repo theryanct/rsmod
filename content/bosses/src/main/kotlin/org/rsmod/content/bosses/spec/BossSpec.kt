@@ -28,7 +28,13 @@ public data class BossSpec(
     val tips: List<String>,
     /** `[estimates]`: numbers the Wiki does not give (source = estimate), by key. */
     val estimates: Map<String, Any> = emptyMap(),
-)
+    /** `quest_boss`: a quest runs it ([BossSpecFiles.quest]); it has no [index] (-1) and no [kcKey] (""). */
+    val questBoss: Boolean = false,
+) {
+    /** Some attack says from where it is used (`distance`). */
+    val byDistance: Boolean
+        get() = attacks.any { it.distance != null }
+}
 
 public data class SpecNpc(
     val main: String,
@@ -55,18 +61,40 @@ public data class SpecAttack(
     val special: String? = null,
     /** After this attack, only plain (non-special) attacks for this many attacks (Wiki cooldowns). */
     val cooldownAttacks: Int = 0,
+    /** `near` (next to the player) or `far` (not next to them): the only place it is used from; null = both. */
+    val distance: String? = null,
+    /** Shown on the player when the attack misses (a special's `hits`). */
+    val missSpotanim: String? = null,
 )
 
 public data class SpecSpecial(
     val name: String,
-    val effect: String,
+    /** What it does, in order: its own `effect`, or every `[[specials.effects]]`. */
+    val effects: List<SpecEffect>,
     val trigger: Map<String, Any?>,
     val weight: Int,
     val telegraphAnim: String?,
     val telegraphText: String?,
     val telegraphTicks: Int,
-    val params: Map<String, Any?>,
-)
+    /** Happens on the tick of the attack that names it, not a tick later. */
+    val immediate: Boolean = false,
+    /** Doesn't happen to a player wearing one of these. */
+    val unlessWorn: List<String> = emptyList(),
+) {
+    /** The only effect, or [SEVERAL]. */
+    val effect: String
+        get() = effects.singleOrNull()?.effect ?: SEVERAL
+
+    /** The only effect's params; empty with several effects. */
+    val params: Map<String, Any?>
+        get() = effects.singleOrNull()?.params.orEmpty()
+
+    public companion object {
+        public const val SEVERAL: String = "several"
+    }
+}
+
+public data class SpecEffect(val effect: String, val params: Map<String, Any?>)
 
 /** Coordinates are (x, z, level). */
 public data class SpecCoord(val x: Int, val z: Int, val level: Int)
@@ -116,6 +144,9 @@ public object BossSpecFiles {
             "calvarion",
             "skotizo",
         )
+
+    /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list, nothing of them is saved. */
+    public val quest: List<String> = listOf("flambeed", "karamel", "culinaromancer")
 }
 
 public class BossSpecException(message: String) : IllegalStateException(message)
@@ -130,6 +161,8 @@ public object BossSpecLoader {
     }
 
     public fun loadAll(): List<BossSpec> = BossSpecFiles.all.map { load(it) }
+
+    public fun loadQuestBosses(): List<BossSpec> = BossSpecFiles.quest.map { load(it) }
 
     public fun load(key: String): BossSpec = parse(key, read("$key.toml"))
 
@@ -152,15 +185,16 @@ public object BossSpecLoader {
         if (errors.isNotEmpty()) {
             throw BossSpecException("boss spec $name:\n  " + errors.joinToString("\n  "))
         }
+        val quest = data["quest_boss"] == true
         val npc = data.table("npc")
         val stats = data.table("stats")
         val arena = data.table("arena")
         val area = arena["area"] as? List<*>
         return BossSpec(
             key = data.str("key"),
-            index = data.int("index"),
+            index = data.int("index", if (quest) -1 else null),
             display = data.str("display"),
-            kcKey = data.str("kc_key"),
+            kcKey = if (quest) "" else data.str("kc_key"),
             wikiPage = data.str("wiki_page"),
             hooks = data.strList("hooks"),
             npc =
@@ -190,6 +224,8 @@ public object BossSpecLoader {
                         whenForm = it["when"] as? String,
                         special = it["special"] as? String,
                         cooldownAttacks = it.int("cooldown_attacks", 0),
+                        distance = it["distance"] as? String,
+                        missSpotanim = it["miss_spotanim"] as? String,
                     )
                 },
             phases = data.tables("phases"),
@@ -197,13 +233,16 @@ public object BossSpecLoader {
                 data.tables("specials").map {
                     SpecSpecial(
                         name = it.str("name"),
-                        effect = it.str("effect"),
+                        effects =
+                            it.tables("effects").ifEmpty { listOf(it) }
+                                .map { e -> SpecEffect(e.str("effect"), e.table("params")) },
                         trigger = it.table("trigger"),
                         weight = it.int("weight", 1),
                         telegraphAnim = it["telegraph_anim"] as? String,
                         telegraphText = it["telegraph_text"] as? String,
                         telegraphTicks = it.int("telegraph_ticks", 0),
-                        params = it.table("params"),
+                        immediate = it["immediate"] == true,
+                        unlessWorn = it.strList("unless_worn"),
                     )
                 },
             arena =
@@ -222,6 +261,7 @@ public object BossSpecLoader {
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
             estimates = data.table("estimates").filterValues { it != null }.mapValues { it.value!! },
+            questBoss = quest,
         )
     }
 
@@ -249,6 +289,11 @@ public object BossSpecLoader {
                             if (x !in keys) errors += "$where.$k: unknown key '$x'"
                         }
                     }
+                    "tables" ->
+                        (v as? List<*>).orEmpty().forEachIndexed { i, t ->
+                            @Suppress("UNCHECKED_CAST")
+                            check(def["section"] as String, t as Map<String, Any?>, "$where.$k[$i]")
+                        }
                 }
             }
         }
@@ -273,8 +318,20 @@ public object BossSpecLoader {
                 }
             }
         }
+        if (data["quest_boss"] == true) {
+            val stats = data.table("stats").keys.map { "stats.$it" }
+            for (k in LISTED_BOSS_ONLY) if (k in data || k in stats) errors += "$k does nothing for a quest_boss"
+        }
+        for (special in data.tables("specials")) {
+            val own = "effect" in special || "params" in special
+            if (own == "effects" in special) errors += "special '${special["name"]}': either effect (with params) or effects"
+        }
         return errors
     }
+
+    /** Keys and sections the toolkit and the arenas read, which know only the bosses of [BossSpecFiles.all]. */
+    private val LISTED_BOSS_ONLY =
+        listOf("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard")
 
     private fun coord(xz: Any?, level: Any? = null): SpecCoord {
         val l = xz as List<*>

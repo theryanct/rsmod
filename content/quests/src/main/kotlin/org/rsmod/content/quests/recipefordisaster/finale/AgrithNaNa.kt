@@ -51,7 +51,7 @@ constructor(
             maxHit = AgrithRules.MAX_SPELL,
             speed = AgrithRules.SPEED,
             anim = FinaleSeqs.agrith_cast,
-            impact = FinaleSpots.fireblast_impact,
+            impact = AgrithSpots.fireblast_impact,
             travel = AgrithSpots.bananas,
         )
     }
@@ -100,4 +100,5 @@ constructor(
 
 internal object AgrithSpots : SpotanimReferences() {
     val bananas = find("agrith_nana_ranged")
+    val fireblast_impact = find("fireblast_impact")
 }

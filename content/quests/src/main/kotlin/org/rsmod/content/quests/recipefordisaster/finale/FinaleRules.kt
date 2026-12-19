@@ -7,8 +7,16 @@ import org.rsmod.map.CoordGrid
 /*
  * The numbers and plain rules of the finale's fights, with no game world. Each boss has its own unit
  * test (KaramelRulesTest, ..) that checks them against the Wiki. Each boss's script names the page of
- * every value, and which ones are authored.
+ * every value, and which ones are authored. Flambeed, Karamel and the Culinaromancer have theirs in
+ * content/bosses/specs: only what they drop is here.
  */
+
+internal object FinaleLoot {
+    val flambeed: ObjType = FinaleDrops.cake
+    const val FLAMBEED_COUNT = 5
+    val karamel: ObjType = FinaleDrops.choc_ice
+    val culinaromancer: ObjType = FinaleDrops.cake
+}
 
 internal object AgrithRules {
     const val SPEED = 4
@@ -24,33 +32,6 @@ internal object AgrithRules {
         (0 until size)
             .flatMap { listOf(boss.translate(-1, it), boss.translate(size, it), boss.translate(it, -1), boss.translate(it, size)) }
             .sortedBy { it.chebyshevDistance(from) }
-}
-
-internal object FlambeedRules {
-    const val SPEED = 4
-    const val MAX_SPELL = 25
-    const val SPELL_ONE_IN = 3
-    const val DROP_COUNT = 5
-    val drop: ObjType = FinaleDrops.cake
-
-    /** His spell rather than his melee attack, up close only; [roll] gives a number from 0 until its argument. */
-    inline fun casts(close: Boolean, roll: (Int) -> Int): Boolean = close && roll(SPELL_ONE_IN) == 0
-}
-
-internal object KaramelRules {
-    const val SPEED = 3
-    const val SPELL_HITS = 2
-    const val MAX_SPELL = 7
-    const val MAX_BOLT = 20
-    const val DRAIN = 3
-    const val CLOSE_SPELL_ONE_IN = 3
-    val drop: ObjType = FinaleDrops.choc_ice
-
-    /** Her spell rather than her crossbow; [roll] gives a number from 0 until its argument. */
-    inline fun casts(close: Boolean, roll: (Int) -> Int): Boolean = !close || roll(CLOSE_SPELL_ONE_IN) == 0
-
-    /** What her spell leaves of a level. */
-    fun drained(level: Int): Int = if (level > DRAIN) level - DRAIN else level
 }
 
 internal object DessourtRules {
@@ -79,20 +60,6 @@ internal object MotherRules {
 
     /** She changes colour early once [damage] has been dealt in the one she has. */
     fun changesEarly(damage: Int): Boolean = damage >= COLOUR_DAMAGE
-}
-
-internal object CulinaromancerRules {
-    const val SPEED = 4
-    const val MAX_SPELL = 25
-    const val LAND_ONE_IN = 3
-    const val SPELL_ONE_IN = 2
-    val drop: ObjType = FinaleDrops.cake
-
-    /** His spell rather than his melee attack, up close only; [roll] gives a number from 0 until its argument. */
-    inline fun casts(close: Boolean, roll: (Int) -> Int): Boolean = close && roll(SPELL_ONE_IN) == 0
-
-    /** His spell hits, whatever the player wears; [roll] gives a number from 0 until its argument. */
-    inline fun lands(roll: (Int) -> Int): Boolean = roll(LAND_ONE_IN) == 0
 }
 
 internal enum class SpellElement {

@@ -1,0 +1,158 @@
+package org.rsmod.content.bosses.toolkit
+
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.SpecAttack
+import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.game.hit.HitType
+
+/**
+ * The plain rules of [BossSpecAttacks], with no game world: unit tests of a boss's spec use the same ones.
+ * Every `roll` gives a number from 0 until its argument.
+ */
+public object BossAttackRules {
+    /** Whether the boss can use [attack] where he is; [close] = next to the player. */
+    public fun reaches(attack: SpecAttack, close: Boolean): Boolean {
+        val upClose = attack.style.startsWith("melee") || attack.range <= 1 || attack.distance == "near"
+        return if (close) attack.distance != "far" else !upClose
+    }
+
+    /**
+     * The boss's next attack: by weight among the [attacks] that reach, or null if none does. With
+     * [byDistance] (BossSpec.byDistance) a single one is taken without a roll.
+     */
+    public fun choose(attacks: List<SpecAttack>, byDistance: Boolean, close: Boolean, roll: (Int) -> Int): SpecAttack? {
+        val usable = attacks.filter { reaches(it, close) }
+        if (usable.isEmpty()) return null
+        if (byDistance && usable.size == 1) return usable.single()
+        var left = roll(usable.sumOf { it.weight.coerceAtLeast(1) })
+        return usable.first {
+            left -= it.weight.coerceAtLeast(1)
+            left < 0
+        }
+    }
+
+    /** `lands_one_in`; null = always, without a roll. */
+    public fun lands(oneIn: Int?, roll: (Int) -> Int): Boolean = oneIn == null || roll(oneIn) == 0
+
+    /** `only_above`: a level at or below it is not drained; null = every level is. */
+    public fun drains(level: Int, onlyAbove: Int?): Boolean = onlyAbove == null || level > onlyAbove
+
+    /** One hit of a `hits` effect; [delay] null = it lands with the projectile. */
+    public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?)
+
+    /** The hits of a `hits` effect with these [params]: each has its [attack]'s style and max hit, unless it says otherwise. */
+    public fun hits(attack: SpecAttack, params: Map<String, Any?>): List<Hit> =
+        (params["hits"] as? List<*>).orEmpty().map {
+            val hit = it as Map<*, *>
+            val style = hit["style"] as? String ?: attack.style
+            Hit(
+                type = checkNotNull(hitType(style)) { "a hit can't be $style" },
+                maxHit = (hit["max_hit"] as? Number)?.toInt() ?: attack.maxHit,
+                delay = (hit["delay"] as? Number)?.toInt(),
+            )
+        }
+
+    private fun hitType(style: String): HitType? =
+        when {
+            style.startsWith("melee") -> HitType.Melee
+            style == "ranged" -> HitType.Ranged
+            style == "magic" -> HitType.Magic
+            style == "typeless" -> HitType.Typeless
+            else -> null
+        }
+
+    /** Happens after an attack of the boss, by chance (`on_attack_percent`). */
+    internal fun followsAttack(special: SpecSpecial): Boolean =
+        "on_attack_percent" in special.trigger && special.effect != "pierce"
+
+    /** What [spec] asks for that would silently do nothing. */
+    public fun problems(spec: BossSpec): List<String> {
+        val problems = ArrayList<String>()
+        for (special in spec.specials) {
+            for (problem in problems(spec, special)) problems += "special ${special.name}: $problem"
+        }
+        for (attack in spec.attacks) {
+            val special = spec.specials.firstOrNull { it.name == attack.special }
+            if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
+                problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
+            }
+        }
+        if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
+        return problems
+    }
+
+    private fun problems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val names = special.effects.map { it.effect }
+        for (effect in special.effects) {
+            val unknown = effect.params.keys - (PARAMS[effect.effect] ?: continue)
+            if (unknown.isNotEmpty()) problems += "effect ${effect.effect} has no param $unknown"
+        }
+        when {
+            special.immediate -> {
+                problems += names.filter { it !in IMMEDIATE_EFFECTS }.map { "effect $it can't be immediate" }
+                if (special.trigger.keys != setOf("passive")) problems += "immediate needs trigger = { passive = true }"
+                if (special.telegraphTicks > 0 || special.telegraphAnim != null) problems += "immediate can't be announced (use the attack's anim)"
+                if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+                val attacks = spec.attacks.filter { it.special == special.name }
+                if (attacks.isEmpty()) problems += "immediate, but no attack names it"
+                for (effect in special.effects.filter { it.effect == "hits" }) {
+                    for (attack in attacks) {
+                        problems += hitProblems(attack, effect.params)
+                    }
+                }
+            }
+            followsAttack(special) -> {
+                problems += names.filter { it !in FOLLOWING_EFFECTS }.map { "effect $it can't follow an attack" }
+                if (spec.questBoss) {
+                    val engineOnly = special.trigger.keys - FOLLOWING_TRIGGERS
+                    if (engineOnly.isNotEmpty()) problems += "trigger $engineOnly needs the boss engine, which doesn't run a quest_boss"
+                    if (special.telegraphTicks > 0 || special.telegraphAnim != null || special.telegraphText != null) {
+                        problems += "an effect that follows an attack can't be announced"
+                    }
+                }
+            }
+            else -> {
+                if (spec.questBoss) problems += "needs the boss engine, which doesn't run a quest_boss: use immediate or on_attack_percent"
+                if (names.size != 1) problems += "several effects need immediate or on_attack_percent"
+                problems += names.filter { it in NEW_WITH_ATTACKS }.map { "effect $it needs immediate or on_attack_percent" }
+                if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+            }
+        }
+        return problems
+    }
+
+    private fun hitProblems(attack: SpecAttack, params: Map<String, Any?>): List<String> {
+        val hits = (params["hits"] as? List<*>).orEmpty().map { it as? Map<*, *> ?: return listOf("hits needs a list of { .. }") }
+        val problems = ArrayList<String>()
+        if (hits.isEmpty()) problems += "no hits"
+        for (hit in hits) {
+            val unknown = hit.keys - HIT_KEYS
+            if (unknown.isNotEmpty()) problems += "a hit has no key $unknown"
+            val style = hit["style"] as? String ?: attack.style
+            if (hitType(style) == null) problems += "a hit can't be $style"
+            if ("delay" in hit && hit["delay"] !is Number) problems += "a hit's delay is in ticks"
+            if ("delay" !in hit && attack.projectile == null) problems += "a hit without a delay needs the attack's projectile"
+        }
+        return problems
+    }
+
+    private val HIT_KEYS = setOf("style", "max_hit", "delay")
+
+    /** A typo in one of these would silently do something else. */
+    private val PARAMS =
+        mapOf(
+            "hits" to setOf("hits", "lands_one_in"),
+            "hook" to setOf("name"),
+            "stat_drain" to setOf("stat", "stats", "amount", "percent", "only_above", "message"),
+            "energy_drain" to setOf("percent", "message"),
+            "special_energy_drain" to setOf("percent", "message"),
+            "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
+        )
+
+    private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
+    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook")
+    private val FOLLOWING_EFFECTS =
+        setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook")
+    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits"
+}

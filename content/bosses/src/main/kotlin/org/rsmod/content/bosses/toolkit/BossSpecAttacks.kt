@@ -3,23 +3,35 @@ package org.rsmod.content.bosses.toolkit
 import jakarta.inject.Inject
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
+import org.rsmod.content.bosses.spec.SpecAttack
+import org.rsmod.content.bosses.spec.SpecEffect
 import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.map.collision.isZoneValid
+import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.type.seq.SeqTypeList
+import org.rsmod.game.type.spot.SpotanimType
+import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -29,8 +41,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * A boss spec's `[[attacks]]` and what its attacks do to the player (`on_attack_percent`).
  *
  * Everyone who runs bosses has an own instance, which knows only the bosses registered with it: the engine
- * script has one for the bosses in [org.rsmod.content.bosses.spec.BossSpecFiles.all]. It listens to nothing
- * itself: its owner passes each attack on once.
+ * script has one for the bosses in [org.rsmod.content.bosses.spec.BossSpecFiles.all], each quest's boss has one
+ * ([QuestBossFight]). It listens to nothing itself: its owner passes each attack on once.
  */
 public class BossSpecAttacks
 @Inject
@@ -40,8 +52,15 @@ constructor(
     private val seqTypes: SeqTypeList,
     private val statTypes: StatTypeList,
     private val unequipOp: WornUnequipOp,
+    private val worldRepo: WorldRepository,
+    // TypeListMap: the test injector doesn't bind every list by itself.
+    private val types: TypeListMap,
 ) {
+    private var Player.specialEnergy by intVarp(varps.sa_energy)
+
     internal val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
+    private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
+    private val objsByName by lazy { types.objs.types.values.associateBy { it.internalName } }
     private val statsByName by lazy { statTypes.values.associateBy { it.internalName } }
 
     /* on_attack_percent: effects on the player each boss attack may apply (Barrows set effects). */
@@ -51,8 +70,28 @@ constructor(
     /** Plain attacks left before a spec_attacks special may be picked again (`cooldown_attacks`). */
     private val specialCooldown = java.util.IdentityHashMap<Npc, Int>()
 
+    private val hooks = HashMap<String, (Npc, Player) -> Unit>()
+
+    /** What the effect `hook` with this [name] does. Before the boss that uses it is registered. */
+    public fun hook(name: String, action: (npc: Npc, target: Player) -> Unit) {
+        check(hooks.put(name, action) == null) { "boss hook '$name' registered twice" }
+    }
+
+    /** Fails if [spec] asks for something that would silently do nothing, or names what doesn't exist. */
+    public fun check(spec: BossSpec) {
+        val problems = ArrayList(BossAttackRules.problems(spec))
+        for (special in spec.specials) {
+            special.unlessWorn.filter { it !in objsByName }.mapTo(problems) { "unknown obj '$it'" }
+            for (e in special.effects) {
+                if (e.effect == "stat_drain") drainedStats(e.params).filter { it !in statsByName }.mapTo(problems) { "unknown stat '$it'" }
+                if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
+            }
+        }
+        if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: " + problems.joinToString("; "))
+    }
+
     public fun registerEffects(spec: BossSpec) {
-        val onAttack = spec.specials.filter { "on_attack_percent" in it.trigger && it.effect != "pierce" }
+        val onAttack = spec.specials.filter(BossAttackRules::followsAttack)
         if (onAttack.isNotEmpty()) attackEffects[spec.npc.main] = spec to onAttack
     }
 
@@ -68,48 +107,114 @@ constructor(
             if (special.trigger["needs_damage"] == true && damage <= 0) continue
             // Wiki "per successful hit": the accuracy roll passed (prayer-blocked and 0 rolls count).
             if (special.trigger["needs_hit"] == true && !accurate) continue
+            if (special.unlessWorn.any { target.wears(it) }) continue
             val percent = (special.trigger["on_attack_percent"] as Number).toInt()
-            if (!BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
-            BossSpecEngine.fired += "${spec.key}:${special.name}"
-            CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
-            val p = special.params
-            when (special.effect) {
-                "stat_drain" -> {
-                    val stat = statsByName[p["stat"]] ?: continue
-                    val amount = (p["amount"] as? Number)?.toInt() ?: 0
-                    val percentOf = (p["percent"] as? Number)?.toInt() ?: 0
-                    target.statSub(stat, constant = amount, percent = percentOf)
-                    (p["message"] as? String)?.let { target.mes(it) }
-                }
-                "energy_drain" -> {
-                    val pct = (p["percent"] as? Number)?.toInt() ?: 0
-                    target.runEnergy = (target.runEnergy - target.runEnergy * pct / 100).coerceAtLeast(0)
-                    (p["message"] as? String)?.let { target.mes(it) }
-                }
-                "heal_by_damage" -> {
-                    if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
-                }
-                // Freeze/bind (api/player PlayerFreeze): params ticks, optional immunity_ticks,
-                // message (sent only when the freeze lands, not during immunity).
-                "freeze" -> {
-                    val ticks = (p["ticks"] as? Number)?.toInt() ?: continue
-                    val immunity = (p["immunity_ticks"] as? Number)?.toInt() ?: FREEZE_IMMUNITY_TICKS
-                    if (target.freeze(ticks, source = npc, immunityTicks = immunity)) {
-                        (p["message"] as? String)?.let { target.mes(it) }
-                    }
-                }
-                "player_teleport" -> playerTeleport(npc, target, special)
-                "unequip" -> unequip(target, special)
-            }
+            // A certain effect rolls nothing.
+            if (percent < 100 && !BossSpecEngine.alwaysTrigger && random.of(1, 100) > percent) continue
+            happens(spec, special, npc)
+            for (effect in special.effects) apply(effect, npc, target, damage, attack = null)
         }
     }
+
+    private fun Player.wears(name: String): Boolean {
+        val id = objsByName.getValue(name).id
+        return (0 until worn.size).any { worn[it]?.id == id }
+    }
+
+    private fun happens(spec: BossSpec, special: SpecSpecial, npc: Npc) {
+        // Only the listed bosses' tests read it, and it is never emptied.
+        if (!spec.questBoss) BossSpecEngine.fired += "${spec.key}:${special.name}"
+        CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
+    }
+
+    /** An `immediate` special: all of it on the tick of the [attack] that names it. */
+    private fun runNow(spec: BossSpec, attack: SpecAttack, special: SpecSpecial, npc: Npc, target: Player) {
+        happens(spec, special, npc)
+        animNamed(npc, attack.anim)
+        special.telegraphText?.let { npc.say(it) }
+        for (effect in special.effects) apply(effect, npc, target, damage = 0, attack)
+    }
+
+    /** One effect on the player. [damage]: of the attack it follows; [attack]: the one that runs it as a special. */
+    private fun apply(effect: SpecEffect, npc: Npc, target: Player, damage: Int, attack: SpecAttack?) {
+        val p = effect.params
+        when (effect.effect) {
+            "stat_drain" -> {
+                val amount = (p["amount"] as? Number)?.toInt() ?: 0
+                val percentOf = (p["percent"] as? Number)?.toInt() ?: 0
+                val onlyAbove = (p["only_above"] as? Number)?.toInt()
+                for (name in drainedStats(p)) {
+                    val drained: StatType = statsByName.getValue(name)
+                    if (!BossAttackRules.drains(target.stat(drained), onlyAbove)) continue
+                    target.statSub(drained, constant = amount, percent = percentOf)
+                }
+                (p["message"] as? String)?.let { target.mes(it) }
+            }
+            "energy_drain" -> {
+                val pct = (p["percent"] as? Number)?.toInt() ?: 0
+                target.runEnergy = (target.runEnergy - target.runEnergy * pct / 100).coerceAtLeast(0)
+                (p["message"] as? String)?.let { target.mes(it) }
+            }
+            "special_energy_drain" -> {
+                val pct = (p["percent"] as? Number)?.toInt() ?: 0
+                target.specialEnergy = (target.specialEnergy - target.specialEnergy * pct / 100).coerceAtLeast(0)
+                (p["message"] as? String)?.let { target.mes(it) }
+            }
+            "heal_by_damage" -> {
+                if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
+            }
+            // Freeze/bind (api/player PlayerFreeze): params ticks, optional immunity_ticks,
+            // message (sent only when the freeze lands, not during immunity).
+            "freeze" -> {
+                val ticks = (p["ticks"] as? Number)?.toInt() ?: return
+                val immunity = (p["immunity_ticks"] as? Number)?.toInt() ?: FREEZE_IMMUNITY_TICKS
+                if (target.freeze(ticks, source = npc, immunityTicks = immunity)) {
+                    if (p["stop_player"] == true) {
+                        target.abortRoute()
+                        target.clearInteraction()
+                    }
+                    (p["message"] as? String)?.let { target.mes(it) }
+                }
+            }
+            "player_teleport" -> playerTeleport(npc, target, p)
+            "unequip" -> unequip(target, p)
+            "hits" -> hits(npc, target, checkNotNull(attack), p)
+            "hook" -> hooks.getValue(p["name"] as String)(npc, target)
+        }
+    }
+
+    private fun drainedStats(p: Map<String, Any?>): List<String> =
+        (p["stats"] as? List<*> ?: listOf(p["stat"])).map { it.toString() }
+
+    /**
+     * `hits`: the attack's projectile, one roll of `lands_one_in` for all of it (no accuracy: without the param
+     * it always lands), what the player sees of it, then each hit. A miss hits 0.
+     */
+    private fun hits(npc: Npc, target: Player, attack: SpecAttack, p: Map<String, Any?>) {
+        val flight =
+            attack.projectile?.let {
+                val path = if (attack.style == "ranged") projanims.arrow else projanims.magic_spell
+                worldRepo.projAnim(npc, target, spot(it), path).durations
+            }
+        val lands = BossAttackRules.lands((p["lands_one_in"] as? Number)?.toInt()) { random.of(it) }
+        (if (lands) attack.impactSpotanim else attack.missSpotanim)?.let {
+            if (flight != null) target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT) else target.spotanim(spot(it))
+        }
+        for (hit in BossAttackRules.hits(attack, p)) {
+            val damage = if (lands) random.of(0..hit.maxHit) else 0
+            target.queueHit(npc, hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay), hit.type, damage)
+        }
+    }
+
+    private fun spot(name: String): SpotanimType = spotsByName[name] ?: throw BossSpecException("unknown spotanim '$name'")
+
+    private fun seq(name: String): SeqType = seqsByName[name] ?: throw BossSpecException("unknown seq '$name'")
 
     /**
      * Chaos Elemental's Confusion: the player lands on a free tile `min`-`max` tiles away, farther
      * from the boss than before (Wiki: "somewhere nearby, away from it").
      */
-    internal fun playerTeleport(npc: Npc, target: Player, special: SpecSpecial) {
-        val p = special.params
+    internal fun playerTeleport(npc: Npc, target: Player, p: Map<String, Any?>) {
         val min = (p["min"] as? Number)?.toInt() ?: 2
         val max = (p["max"] as? Number)?.toInt() ?: 5
         val dest = awayTile(npc, target.coords, min, max) ?: return
@@ -121,8 +226,7 @@ constructor(
      * Chaos Elemental's Madness / Chaos Fanatic's disarm: up to `max` worn items go to free inventory
      * slots; a full inventory blocks it (Wiki strategies: inventory-blocking food).
      */
-    internal fun unequip(target: Player, special: SpecSpecial) {
-        val p = special.params
+    internal fun unequip(target: Player, p: Map<String, Any?>) {
         val max = (p["max"] as? Number)?.toInt() ?: 4
         // Optional `slots`: Wearpos names (e.g. ["RightHand"]) the effect may take from.
         val only = (p["slots"] as? List<*>)?.mapNotNull { n -> Wearpos.entries.firstOrNull { it.name.equals(n as? String, ignoreCase = true) }?.slot }
@@ -160,13 +264,17 @@ constructor(
      * `hooks = ["spec_attacks"]`: the boss fights with its spec `[[attacks]]` (weighted pick per
      * attack; a melee style, or any range-1 attack, only when the player stands in melee reach,
      * which uses the npc's own melee). `when` limits an attack to one form (the shown npc);
-     * `special` runs that `[[specials]]` entry as the attack (Vet'ion's lightning). The npc also
-     * needs its ranged reach in api/combat npc_hybrid.tsv.
+     * `special` runs that `[[specials]]` entry as the attack (Vet'ion's lightning): [start] does, or
+     * this class itself if it is `immediate`. The npc also needs its ranged reach in api/combat
+     * npc_hybrid.tsv. A boss whose attacks name a `distance` and has none for where he is walks up.
      */
     public fun registerAttacks(spec: BossSpec, start: (npc: Npc, target: Player, special: SpecSpecial) -> Unit) {
         val choices =
             spec.attacks.map { a ->
-                val seq = a.anim?.let { seqsByName[it] }
+                val seq = a.anim?.let(::seq)
+                val travel = a.projectile?.let(::spot)
+                val impact = a.impactSpotanim?.let(::spot)
+                a.missSpotanim?.let(::spot)
                 val special =
                     a.special?.let { name ->
                         spec.specials.firstOrNull { it.name == name }
@@ -177,14 +285,14 @@ constructor(
                         special != null ->
                             NpcAttackChoice.Special(a.speed) { npc, target ->
                                 if (a.cooldownAttacks > 0) specialCooldown[npc] = a.cooldownAttacks
-                                start(npc, target, special)
+                                if (special.immediate) runNow(spec, a, special, npc, target) else start(npc, target, special)
                             }
-                        a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq)
-                        a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq)
+                        a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
+                        a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.style.startsWith("melee") -> NpcAttackChoice.Melee
                         else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
                     }
-                Triple(a, choice, a.style.startsWith("melee") || a.range <= 1)
+                a to choice
             }
         // `skip_if_inv_full` specials are never chosen into a full pack (Wiki Chaos Elemental
         // strategies: inventory-blocking food makes it "never use its Madness attack").
@@ -199,16 +307,17 @@ constructor(
             // every tick; the window counts real attacks, see NpcAttackHitEvent).
             val cooling = (specialCooldown[npc] ?: 0) > 0
             val usable =
-                choices.filter {
-                    (!it.third || reach) &&
-                        (it.first.whenForm == null || it.first.whenForm == form) &&
-                        !(cooling && it.first.special != null) &&
-                        !(it.first.name in skipWhenFull && target.inv.freeSpace() == 0)
+                spec.attacks.filter {
+                    BossAttackRules.reaches(it, reach) &&
+                        (it.whenForm == null || it.whenForm == form) &&
+                        !(cooling && it.special != null) &&
+                        !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
-            if (usable.isEmpty()) return@register null
-            BossSpecEngine.forceSpecial?.let { forced -> usable.firstOrNull { it.first.special == forced }?.let { return@register it.second } }
-            var roll = random.of(usable.sumOf { it.first.weight.coerceAtLeast(1) })
-            usable.first { roll -= it.first.weight.coerceAtLeast(1); roll < 0 }.second
+            val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
+            val attack = forced ?: BossAttackRules.choose(usable, spec.byDistance, reach) { random.of(it) }
+            // Melee out of reach isn't swung: he waits there, walking up.
+            if (attack == null) return@register if (spec.byDistance) NpcAttackChoice.Melee else null
+            choices.first { it.first === attack }.second
         }
     }
 
@@ -219,6 +328,7 @@ constructor(
 
     internal companion object {
         private const val AWAY_TRIES = 20
+        private const val IMPACT_HEIGHT = 124
         val BLOCKING =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or
                 CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST

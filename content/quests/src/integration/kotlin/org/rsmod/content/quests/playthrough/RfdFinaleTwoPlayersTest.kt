@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena

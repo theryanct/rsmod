@@ -82,6 +82,20 @@ class BossBaselineTest {
         found.check()
     }
 
+    /**
+     * The boss engine runs along with a quest's boss, as it does live: each listens to the attacks itself, and
+     * neither may do the other's effects, so everything happens once.
+     */
+    @Test
+    fun GameTestState.the_boss_engine_leaves_a_quest_boss_alone() {
+        for (boss in listOf(FLAMBEED, KARAMEL, CULINAROMANCER)) {
+            val series = boss.series.first().short()
+            val alone = fight(boss, series)
+            val together = fight(boss, series, BossToolkitScript::class, BossSpecEngineScript::class)
+            assertEquals(alone.lines, together.lines, boss.name)
+        }
+    }
+
     private class Faults {
         private val faults = ArrayList<String>()
 
@@ -115,9 +129,9 @@ class BossBaselineTest {
     private fun GameTestState.recorded(case: FinaleBossCase) =
         BossBaseline.check(case.name, case.series.map { fight(case, it) })
 
-    private fun GameTestState.fight(case: FinaleBossCase, series: FightSeries): BossFightLog {
+    private fun GameTestState.fight(case: FinaleBossCase, series: FightSeries, vararg more: KClass<out PluginScript>): BossFightLog {
         var log: BossFightLog? = null
-        finale(case.script, FightWorld::class) {
+        finale(case.script, FightWorld::class, *more) {
             combat = true
             readyForFinale(beaten = case.beaten)
             enterArena()

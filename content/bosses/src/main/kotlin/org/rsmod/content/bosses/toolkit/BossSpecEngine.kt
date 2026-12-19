@@ -78,9 +78,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (spec in BossSpecLoader.loadAll()) {
+            attacks.check(spec)
             for (special in spec.specials) {
-                if (special.effect !in BUILT_EFFECTS) {
-                    throw BossSpecException("boss spec ${spec.key}: effect '${special.effect}' is not built yet")
+                for (effect in special.effects) {
+                    if (effect.effect !in BUILT_EFFECTS) {
+                        throw BossSpecException("boss spec ${spec.key}: effect '${effect.effect}' is not built yet")
+                    }
                 }
                 val unbuilt = special.trigger.keys - BUILT_TRIGGERS
                 if (unbuilt.isNotEmpty()) {
@@ -303,8 +306,8 @@ constructor(
                 throwAoe(p, target, now)
                 return Step.Land
             }
-            "unequip" -> attacks.unequip(target, resolved)
-            "player_teleport" -> attacks.playerTeleport(npc, target, resolved)
+            "unequip" -> attacks.unequip(target, resolved.params)
+            "player_teleport" -> attacks.playerTeleport(npc, target, resolved.params)
         }
         return Step.Next
     }
@@ -526,7 +529,7 @@ constructor(
             setOf(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",
                 "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze",
-                "player_teleport", "unequip", "aoe_target",
+                "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook",
             )
         val BUILT_TRIGGERS =
             setOf("on_hit_chance", "hp_between", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive")

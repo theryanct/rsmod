@@ -1,0 +1,60 @@
+# Flambeed, the second boss of Recipe for Disaster's finale. Format: SCHEMA.md ("Quest bosses"). The quest's part is in
+# content/quests, recipefordisaster/finale/Flambeed.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Flambeed": "a fairly strong melee attack and close-range Magic", up to 25, every 4 ticks; he can't attack a
+# player who keeps away. Wiki "Flambeed (Nightmare Zone)": 13 of that is the melee, which is also what his levels and
+# bonuses come to. Without ice gloves he takes the weapon out of a player's hand when next to them.
+# Authored (not Wiki): that every attack of his does it, hit or miss, 1 attack in 3 being the spell, that the 25 is the
+# spell's (the pages name no other attack that could reach it), and its look (a fire blast).
+key = "flambeed"
+quest_boss = true
+display = "Flambeed"
+wiki_page = "Flambeed"
+
+[npc]
+main = "hundred_minion2"
+size = 5
+aggressive = true
+
+[stats.normal]
+hitpoints = 210
+attack = 120
+strength = 120
+defence = 75
+magic = 1
+ranged = 1
+attack_bonus = 100
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 50
+def_slash = 50
+def_crush = 5
+def_magic = 5
+def_light = 50
+def_standard = 50
+def_heavy = 50
+
+# No anim of its own: he uses the same one for both.
+[[attacks]]
+name = "fire_blast"
+style = "magic"
+max_hit = 25
+speed = 4
+distance = "near"
+projectile = "fireblast_travel"
+impact_spotanim = "fireblast_impact"
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 13
+speed = 4
+weight = 2
+distance = "near"
+
+[[specials]]
+name = "hot_weapon"
+trigger = { on_attack_percent = 100 }
+unless_worn = ["ice_gloves", "smithing_uniform_gloves_ice"]   # The smiths gloves (i) work as ice gloves.
+effect = "hook"
+params = { name = "knock_out_weapon" }
