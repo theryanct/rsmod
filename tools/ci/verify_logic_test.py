@@ -29,6 +29,8 @@ def keys(p):
 
 SUITE_JOBS = [("boot", "success"), ("full / shard (1)", "success"), ("full / shard (2)", "success"),
               ("full / report", "success")]
+OWN = [("full / base", "skipped")]
+CALLER = [("base / static", "success"), ("base / unit", "success"), ("base / ingame", "success")]
 FOUND = {"TEXTSHOT-EVIDENCE ": "TEXTSHOT-EVIDENCE ok", "evidence: quests=": "evidence: quests=155"}
 COUNTS = {"ATest": (3, 0), "BTest": (1, 0)}
 
@@ -112,9 +114,16 @@ CASES = [
     ("suite: no artifact", suite(artifact=None), False),
     ("suite: red class", suite(counts={"ATest": (3, 2)}), False),
     ("suite: integ_evidence missing files", suite(ev_rc=1), False),
-    ("suite: the called suite's own base is skipped (the caller ran it)", suite(jobs=SUITE_JOBS + [("full / base", "skipped")]), True),
-    ("suite: its base red", suite(jobs=SUITE_JOBS + [("full / base / static", "failure")]), False),
-    ("suite: a shard skipped", suite(jobs=SUITE_JOBS + [("full / shard (9)", "skipped")]), False),
+    ("suite: its own base skipped, the caller's green", suite(jobs=SUITE_JOBS + OWN + CALLER), True),
+    ("suite: its own base skipped, no caller's base", suite(jobs=SUITE_JOBS + OWN), False),
+    ("suite: its own base skipped, any part of the caller's missing, red or skipped", any(
+        suite(jobs=SUITE_JOBS + OWN + [(n, c) for n, c in CALLER if n != part] + extra)
+        for part, _ in CALLER for extra in ([], [(part, "failure")], [(part, "skipped")], [(part, "cancelled")])), False),
+    ("suite: the caller's base skipped as a whole", suite(jobs=SUITE_JOBS + OWN + [("base", "skipped")]), False),
+    ("suite: a base of another prefix is no excuse", suite(jobs=SUITE_JOBS + OWN + [("integ / " + n, c) for n, c in CALLER]), False),
+    ("suite: its base red", suite(jobs=SUITE_JOBS + CALLER + [("full / base / static", "failure")]), False),
+    ("suite: its base cancelled", suite(jobs=SUITE_JOBS + CALLER + [("full / base", "cancelled")]), False),
+    ("suite: a shard skipped", suite(jobs=SUITE_JOBS + OWN + CALLER + [("full / shard (9)", "skipped")]), False),
     ("suite: bundle prefix green", suite(prefix="integ / ", jobs=[(n.replace("full", "integ"), c) for n, c in SUITE_JOBS]), True),
 ]
 

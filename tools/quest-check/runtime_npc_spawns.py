@@ -21,17 +21,25 @@ ALLOW = {
     "ghast_vis": "Mort Myre ghasts are hidden world multinpcs; the list entry is for their reveal",
     "falador_gardener": "Falador park's gardener is permanent; Pirate's Treasure adds an angry copy at the dig",
     "pilot_digsite": "Captain Errdo's Digsite glider post is permanent; The Grand Tree adds a crash-site copy",
-    "garden_trolley": "KNOWN BUG, rsmod-backlog #1266: the world spawn must go; remove this line with it",
+}
+# One world spawn each that is a known bug: (npc, coords) -> its issue. Only that one copy is let through, and a row
+# that no longer excuses anything is an error, so it goes when the bug does.
+KNOWN = {
+    ("garden_trolley", "0_46_52_21_54"): "rsmod-backlog #1266",
 }
 
 
 def world_spawned():
-    out = {}
+    """{npc: file}, without the KNOWN copies, and the KNOWN rows that stand in the world."""
+    out, known = {}, set()
     for f in glob.glob(WORLD_SPAWNS, recursive=True):
         text = open(f, encoding="utf-8").read()
-        for name in re.findall(r"^npc = '([^']+)'", text, re.M):
-            out.setdefault(name, f.replace("\\", "/"))
-    return out
+        for name, coords in re.findall(r"^npc = '([^']+)'(?:\s*^coords = '([^']+)')?", text, re.M):
+            if (name, coords) in KNOWN and (name, coords) not in known:
+                known.add((name, coords))
+            else:
+                out.setdefault(name, f.replace("\\", "/"))
+    return out, known
 
 
 def runtime_listed():
@@ -69,9 +77,15 @@ def quest_runtime_spawns():
 
 
 def main():
-    ws = world_spawned()
+    ws, known = world_spawned()
     exact, loose = refs_by_object()
     errors = []
+    spawned = {s for k in quest_runtime_spawns() for s in exact.get(k) or loose.get(k[1], ())} | set(runtime_listed())
+    for row, issue in KNOWN.items():
+        if row not in known or row[0] not in spawned:
+            errors.append(f"{row[0]} at {row[1]}: no longer needs its KNOWN row ({issue}): remove the row")
+        else:
+            print(f"known bug, let through: {row[0]} at {row[1]} ({issue})")
     for name in runtime_listed():
         if name in ws and name not in ALLOW:
             errors.append(f"{name}: in {RUNTIME_LIST} but world-spawned in {ws[name]}")

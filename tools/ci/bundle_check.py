@@ -118,8 +118,8 @@ def run_problems(info, jobs, boot_lines):
         out.append(f"run {info.get('databaseId')} still {info.get('status')}")
     elif info.get("conclusion") != "success":
         out.append(f"run {info.get('databaseId')} {info.get('conclusion')}")
-    # Batch boot ran `base` itself (rail-gate reads it), so the called suite's own is skipped: not a job.
-    integ = [(n, c) for n, c in jobs if n.startswith(INTEG_JOB) and (n, c) != (INTEG_JOB + "base", "skipped")]
+    import verify_logic as vl  # noqa: PLC0415 (one rule for the called suite's own skipped base)
+    integ = vl.suite_jobs(jobs, INTEG_JOB)
     if not any(n == INTEG_JOB + "report" for n, _ in integ) or len(integ) < 2:
         out.append(f"no `{INTEG_JOB}*` shards + report jobs ({len(integ)} found)")
     out += [f"{n}={c}" for n, c in integ if c != "success"]

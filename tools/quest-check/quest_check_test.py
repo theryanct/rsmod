@@ -581,11 +581,37 @@ def case_runtime_spawn_object():
                 f.write('object BRefs {\n    val queen = find("own_queen")\n}\n')
             with open(os.path.join(q, "use.kt"), "w") as f:
                 f.write(f"fun go() = Npc(npcTypes[{used}.queen], HERE)\n")
+                # The KNOWN trolley belongs in every world, or its own row is the error.
+                f.write('object KRefs {\n    val trolley = find("garden_trolley")\n}\nfun t() = Npc(npcTypes[KRefs.trolley], HERE)\n')
             with open(os.path.join(w, "s.toml"), "w") as f:
-                f.write("[[spawn]]\nnpc = 'world_queen'\n")
+                f.write("[[spawn]]\nnpc = 'world_queen'\n\n[[spawn]]\nnpc = 'garden_trolley'\ncoords = '0_46_52_21_54'\n")
             open(os.path.join(d, "tools/wiki-spawns/runtime_spawned_npcs.txt"), "w").close()
             r = subprocess.run([PY, "-I", os.path.join(HERE, "runtime_npc_spawns.py")], cwd=d, capture_output=True, text=True)
             res.append(r.returncode == want)
+    return all(res), res
+
+
+def case_runtime_spawn_known():
+    """(world copies, does the quest still spawn it) -> errors"""
+    import runtime_npc_spawns as rns
+    row = ("garden_trolley", "0_46_52_21_54")
+    assert list(rns.KNOWN) == [row]
+    other = ("garden_trolley", "0_50_50_1_1")
+    res = []
+    for copies, used, want in (([row], True, 0), ([row, other], True, 1), ([other], True, 1), ([row, row], True, 1), ([], True, 1), ([row], False, 1)):
+        d = tempfile.mkdtemp(prefix="rns-")
+        TMP.append(d)
+        q = os.path.join(d, "content/quests/src/main/kotlin")
+        w = os.path.join(d, "content/areas/misc/world-spawns/src/main/resources")
+        for p in (q, w, os.path.join(d, "tools/wiki-spawns")):
+            os.makedirs(p)
+        with open(os.path.join(q, "a.kt"), "w") as f:
+            f.write('object ARefs {\n    val trolley = find("garden_trolley")\n}\n' + ("fun go() = Npc(npcTypes[ARefs.trolley], HERE)\n" if used else ""))
+        with open(os.path.join(w, "s.toml"), "w") as f:
+            f.write("".join(f"[[spawn]]\nnpc = '{n}'\ncoords = '{c}'\n\n" for n, c in copies))
+        open(os.path.join(d, "tools/wiki-spawns/runtime_spawned_npcs.txt"), "w").close()
+        r = subprocess.run([PY, "-I", os.path.join(HERE, "runtime_npc_spawns.py")], cwd=d, capture_output=True, text=True)
+        res.append(r.returncode == want)
     return all(res), res
 
 
@@ -631,6 +657,7 @@ CASES = [
     ("pass: ground spawn 10 tiles from the quest spawn", case_ground_far_passes),
     ("fail: ground spawn check without a cache", case_ground_no_cache_fails),
     ("runtime_npc_spawns: a field name shared by two quests is read from the object used", case_runtime_spawn_object),
+    ("runtime_npc_spawns: a KNOWN row excuses its one copy only, and is red once it excuses nothing", case_runtime_spawn_known),
     ("qh_steps: every QH step id form is kept; a TODO placeholder is reported lost", case_qh_step_ids_kept),
 ]
 
