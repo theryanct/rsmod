@@ -10,6 +10,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
@@ -45,7 +46,7 @@ class RfdFinaleKaramelTest {
             enterArena()
             server("full energies") {
                 it.runEnergy = 10_000
-                it.vars[varps.sa_energy] = 1000
+                VarPlayerIntMapSetter.set(it, varps.sa_energy, 1000)
             }
             idle(8)
             server("both energies are gone") {
