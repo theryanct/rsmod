@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.bigchompy
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.categories
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
@@ -21,6 +23,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.editors.obj.ObjEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -814,6 +817,16 @@ internal object BcObjs : ObjReferences() {
     val fycieIngredients = listOf(find("tomato"), find("doogleleaves"))
     val bugsIngredients = listOf(find("equa_leaves"), find("cabbage"))
     val allIngredients = rantzIngredients + fycieIngredients + bugsIngredients
+}
+
+/**
+ * Wiki Ogre bow: "it can fire ogre arrows as well as brutal arrows up to mithril brutals". Both kinds are the
+ * cache's `ogre_arrows` category; adamant and rune brutals need a higher level than the bow's, which combat refuses.
+ */
+internal object BcObjEditor : ObjEditor() {
+    init {
+        edit(BcObjs.ogre_bow) { param[params.required_ammo] = categories.ogre_arrows }
+    }
 }
 
 internal object BcVarps : VarpReferences() {
