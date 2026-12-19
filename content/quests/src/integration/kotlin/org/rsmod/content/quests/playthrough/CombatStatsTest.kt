@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
@@ -28,6 +29,7 @@ class CombatStatsTest {
         assertEquals("hitpoints must be 10 to 99, not 9", refusal(hitpoints = 9))
     }
 
+    @OptIn(InternalApi::class)
     @Test
     fun GameTestState.`a fight starts with exactly its levels, also after a login`() {
         val chosen = CombatStats(attack = 41, strength = 42, defence = 43, hitpoints = 44, ranged = 45, magic = 46, prayer = 47)
