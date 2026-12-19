@@ -1188,7 +1188,8 @@ constructor(
         private const val BARRICADE_Z_MAX = 3049
         private const val SURFACE_Z_MAX = 4000
         private val DUNGEON_ARRIVAL = CoordGrid(2477, 9437, 2)
-        private val SURFACE_ARRIVAL = CoordGrid(2484, 3043, 0)
+        /** East of Jiggig's stairs (2485-2486,3042-3044), their only free side. */
+        private val SURFACE_ARRIVAL = CoordGrid(2487, 3043, 0)
         private val BASH_FLOOR = CoordGrid(2446, 9418, 0)
         private val BASH_UP = CoordGrid(2441, 9418, 2)
         private val BASH_SPAWN = CoordGrid(2479, 9442, 0)

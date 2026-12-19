@@ -223,7 +223,7 @@ constructor(
         const val CRAFTING = 25
         /** Inside the boarded cave (exit 3491,9877) and back out by the boards (3484,9832). */
         val COFFIN_ROOM = CoordGrid(3492, 9876, 0)
-        val OUTSIDE_TOMB = CoordGrid(3485, 9832, 0)
+        val OUTSIDE_TOMB = CoordGrid(3483, 9832, 0)
         val BOARDS = CoordGrid(3483, 9832, 0)
         val ENTRANCE = CoordGrid(3484, 9832, 0)
         val COFFIN = CoordGrid(3511, 9863, 0)

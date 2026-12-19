@@ -63,10 +63,11 @@ constructor(
     }
 
     private suspend fun handlePendingBatch() {
-        for (request in pendingBatch) {
-            handleRequestWithTimeout(request, REQUEST_TIMEOUT_MS)
+        // Each request leaves the batch as it is handled: if this is cancelled halfway, `shutdown`
+        // still finds the rest.
+        while (pendingBatch.isNotEmpty()) {
+            handleRequestWithTimeout(pendingBatch.removeAt(0), REQUEST_TIMEOUT_MS)
         }
-        pendingBatch.clear()
     }
 
     private suspend fun handleRequestWithTimeout(request: AccountSaveRequest, timeoutMillis: Long) {
@@ -121,12 +122,18 @@ constructor(
     override suspend fun shutdown() {
         logger.info { "Attempting to shutdown account saving service." }
         try {
+            requeuePendingBatch()
             handleShutdownRequests()
-            pendingBatch.clear()
             logger.info { "Account saving service successfully shut down." }
         } catch (t: Throwable) {
             logger.error(t) { "Account saving service failed to shut down." }
         }
+    }
+
+    /** Saves that [run] had taken from the queue but not handled when it was cancelled. */
+    private fun requeuePendingBatch() {
+        pendingRequests.addAll(pendingBatch)
+        pendingBatch.clear()
     }
 
     private suspend fun handleShutdownRequests() {
