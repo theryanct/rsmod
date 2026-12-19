@@ -107,6 +107,14 @@ class SeaSlugPlatformTest {
                 walksTo(real, CoordGrid(2696, 9683, 0), "the stairs up")
                 locOp("slug2_dongeon_ruin_exit", "Climb-up", near = CoordGrid(2696, 9682, 0))
                 walksTo(real, CoordGrid(2705, 3285, 0), "Witchaven")
+                // Saves from the old landing and the closed rock round it.
+                val inside = CoordGrid(2696, 9683, 0)
+                expectLoginRelocation(2693..2700, 9681..9683, inside, "a save from when the ruin's stairs landed here", level = 0)
+                for (at in listOf(CoordGrid(2698, 9682, 0), CoordGrid(2693, 9683, 0), CoordGrid(2700, 9683, 0))) {
+                    standAt(at, teleport = true)
+                    relog()
+                    walksTo(real, CoordGrid(2700, 9688, 0), "the false wall")
+                }
             }
         )
     }
