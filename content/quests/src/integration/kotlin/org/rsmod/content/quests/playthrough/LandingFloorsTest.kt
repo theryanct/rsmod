@@ -99,6 +99,9 @@ class LandingFloorsTest {
         val real = realMap()
         runPlaythrough(
             playthrough(MERLINS_CRYSTAL, TransportFallback::class, GangplankFallback::class) {
+                // GangplankFallback looks up the plank's other half, which a test world doesn't hold by itself.
+                preloadZone(CoordGrid(2683, 3265, 0), radius = 2)
+                preloadZone(CoordGrid(2683, 3264, 1), radius = 2)
                 locOp("brimhavenshipplank_on", "Cross", near = CoordGrid(2683, 3265, 0), radius = 1)
                 walksTo(real, CoordGrid(2683, 3263, 1), "the ship's side of the plank")
                 locOp("brimhavenshipplank_off", "Cross", near = CoordGrid(2683, 3264, 1), radius = 1)
