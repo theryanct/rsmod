@@ -12,6 +12,7 @@ import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.leaveArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.startFight
 import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
 
@@ -75,8 +76,11 @@ class RfdFinaleArenaTest {
 
             enterArena()
             expectNotHeard("I must warn you")
+            // In the fight, then again with the Culinaromancer's chat open.
             relogHere()
-            idle(5)
+            idle(3)
+            relogHere()
+            startFight()
             expectVarbit("hundred_minionskilled_tally", 2)
             expectNpc("hundred_minion3", near = RfdFinale.BOSS_POST, radius = 12)
         }

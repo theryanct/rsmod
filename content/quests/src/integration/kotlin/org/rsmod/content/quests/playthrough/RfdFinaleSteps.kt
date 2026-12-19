@@ -26,9 +26,12 @@ internal object RfdFinaleSteps {
     fun GameTestState.finale(vararg scripts: KClass<out PluginScript>, block: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(
             playthrough(
-                RFD_FINALE, RfdFinale::class, RecipeForDisaster::class, TempSpawnsScript::class, *scripts,
-                block = block,
-            )
+                RFD_FINALE, RfdFinale::class, RecipeForDisaster::class, TempSpawnsScript::class, *scripts
+            ) {
+                // The runner logs out by itself when a boss appears, which restarts that fight by design.
+                // Logging out is tested on its own (RfdFinaleArenaTest, RfdFinaleFlambeedTest).
+                timedRun("a logout restarts the current fight") { block() }
+            }
         )
 
     fun PlaythroughBuilder.readyForFinale(beaten: Int = 0) {
@@ -49,6 +52,11 @@ internal object RfdFinaleSteps {
     fun PlaythroughBuilder.enterArena(firstTime: Boolean = false) {
         standAt(RfdFinale.CASTLE_SIDE, teleport = true)
         locOp("hundred_portal_multi", "Use", near = PORTAL, radius = 2, expectDialogue = firstTime)
+        startFight()
+    }
+
+    /** Closes the Culinaromancer's chat, which starts the fight. */
+    fun PlaythroughBuilder.startFight() {
         idle(3)
         server("close any chat still open") {}
         idle(3)

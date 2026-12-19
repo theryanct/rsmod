@@ -160,7 +160,8 @@ constructor(
 
     private fun ProtectedAccess.startFight(boss: FinaleBoss) {
         spawns.despawn(player, HOST_KEY)
-        if (!inArena(player.coords)) return
+        // Gone (logged out with the chat open) or left: no fight to start.
+        if (!player.isSlotAssigned || !inArena(player.coords)) return
         boss.shout?.let { spawns.spawn(player, HOST_KEY, boss.host(), HOST_POST, SHOUT_LIFETIME).say(it) }
         spawns.spawn(player, BOSS_KEY, boss.npc(), BOSS_POST, BOSS_LIFETIME, attack = true, onKilled = { it.killed(boss) })
     }
