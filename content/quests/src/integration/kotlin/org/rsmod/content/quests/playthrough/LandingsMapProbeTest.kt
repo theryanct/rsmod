@@ -33,6 +33,16 @@ class LandingsMapProbeTest {
     @Test fun GameTestState.`otto`() = dump(2492..2512, 3480..3498, listOf(0), listOf(CoordGrid(2503, 3489, 0), CoordGrid(2500, 3488, 0)))
     @Test fun GameTestState.`brimstail`() = dump(2394..2426, 3400..3430, listOf(0), listOf(CoordGrid(2407, 3411, 0), CoordGrid(2402, 3419, 0), CoordGrid(2405, 3419, 0)))
 
+    @Test fun GameTestState.`menaphos ladder`() = dump(3226..3254, 2792..2820, listOf(0, 1), listOf(CoordGrid(3239, 2806, 0), CoordGrid(3239, 2805, 1), CoordGrid(3240, 2805, 1), CoordGrid(3241, 2806, 1)))
+
+    @Test fun GameTestState.`rogues den passage`() = dump(2939..2967, 5047..5075, listOf(2, 1), listOf(CoordGrid(2953, 5062, 2), CoordGrid(2953, 5060, 2), CoordGrid(2953, 5061, 1)))
+
+    @Test fun GameTestState.`fossil island rope`() = dump(3765..3793, 3807..3835, listOf(0, 1), listOf(CoordGrid(3779, 3820, 0), CoordGrid(3778, 3821, 0), CoordGrid(3779, 3821, 1)))
+
+    @Test fun GameTestState.`tower stairs`() = dump(1621..1649, 3207..3235, listOf(0, 1), listOf(CoordGrid(1634, 3220, 0), CoordGrid(1634, 3220, 1), CoordGrid(1638, 3224, 1)))
+
+    @Test fun GameTestState.`chicken chamber`() = dump(2427..2455, 4367..4395, listOf(0, 1), listOf(CoordGrid(2441, 4380, 0), CoordGrid(2441, 4381, 1)))
+
     private fun GameTestState.dump(xs: IntRange, zs: IntRange, levels: List<Int>, starts: List<CoordGrid>) {
         val ground = checkNotNull(realCollision()) { "no real map" }
         val mapLocs = checkNotNull(realMapLocs()) { "no real objects" }
