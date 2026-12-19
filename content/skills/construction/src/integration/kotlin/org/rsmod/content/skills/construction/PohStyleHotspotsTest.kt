@@ -65,11 +65,10 @@ class PohStyleHotspotsTest {
             assertTrue("chapel" to "poh_chapelwindow_hotspot_$door" in spots) {
                 "${style.label}: no chapel window spot poh_chapelwindow_hotspot_$door"
             }
-            assertTrue("throne" to "poh_throne_room_3_$door" in spots) {
-                "${style.label}: no throne room spot poh_throne_room_3_$door"
-            }
+            val floorLoc = "poh_throne_room_3_${THRONE_FLOOR[door] ?: door}"
+            assertTrue("throne" to floorLoc in spots) { "${style.label}: no throne room spot $floorLoc" }
             // Floor space: the cage group (1), not the wall crests (2).
-            val floor = rows.filter { it[0] == "spot" && it[1] == "throne" && it[2] == "poh_throne_room_3_$door" }
+            val floor = rows.filter { it[0] == "spot" && it[1] == "throne" && it[2] == floorLoc }
             assertTrue(floor.isNotEmpty() && floor.all { it[3] == "1" }) {
                 "${style.label}: throne floor space rows $floor, expected group 1"
             }
@@ -171,6 +170,28 @@ class PohStyleHotspotsTest {
             advance(ticks = 4)
             assertTrue(findOrNull(tile, built) != null) { "no $built at $tile ${messages()}" }
             assertTrue(player.inv.objs.none { it?.id == obj(bagged) }) { "the $bagged wasn't used" }
+        }
+
+    /**
+     * Cosy cabin (unlocked by default, Ryan 12-13; the cache's xmas2020 templates, dx 16 plane 1):
+     * its chapel's own window space (poh_chapelwindow_hotspot_xmas2020) builds its decorative
+     * window in the icon's (Zamorak's) version, poh_xmas2020_window_zamorak.
+     */
+    @Test
+    fun GameTestState.`a cosy cabin house builds its own zamorak chapel window`() =
+        inHouse(room = CHAPEL, furniture = ZAMORAK_SYMBOL, door = "xmas2020") { deps, roomSw, contents ->
+            val windowTile = roomSw(4, 5).translate(WINDOW.first, WINDOW.second)
+            val window = find(windowTile, "poh_chapelwindow_hotspot_xmas2020")
+            give(listOf("hammer" to 1, "poh_saw" to 1, "molten_glass" to 8))
+            stand(windowTile)
+            player.opLoc5(window)
+            advance(ticks = 2)
+            // Menu: Shuttered window, Decorative window, Stained glass.
+            resumeFurniture(deps, contents, slot = 2)
+            advance(ticks = 4)
+            assertTrue(findOrNull(windowTile, "poh_xmas2020_window_zamorak") != null) {
+                "no xmas2020 zamorak decorative window at $windowTile ${messages()}"
+            }
         }
 
     /**
@@ -418,6 +439,20 @@ class PohStyleHotspotsTest {
         /** Throne room: a Decoration space tile and the four Floor space tiles. */
         val CREST = 3 to 7
         val FLOOR = listOf(3 to 3, 3 to 4, 4 to 3, 4 to 4)
+        /**
+         * Styles whose throne room template places another style's floor space loc (the cache's
+         * templates, tools/construction/poh_template_scan.json "styles"): only Deathly mansion of
+         * the seven added 12-13 has its own.
+         */
+        val THRONE_FLOOR =
+            mapOf(
+                "twisted" to "deathly",
+                "hosidius" to "rimmington",
+                "xmas2020" to "rimmington",
+                "civitas" to "rimmington",
+                "canifis" to "rellekka",
+                "deadman" to "rimmington",
+            )
         val OCCUPANCY = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
     }
 }

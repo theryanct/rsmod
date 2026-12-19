@@ -32657,6 +32657,7 @@ examine = "There's somefin fishy about her."
 npc = 'fossil_herbiboar_visible'
 examine = 'A hedgehog by any other name.'
 attack_anim = 7696
+defend_anim = 7688
 
 [[config]]
 npc = 'fossil_herbiboar_anim_visible'

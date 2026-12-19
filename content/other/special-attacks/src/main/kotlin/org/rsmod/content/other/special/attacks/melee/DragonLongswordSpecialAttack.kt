@@ -54,8 +54,8 @@ class DragonLongswordSpecialAttack : SpecialAttackMap {
                     maxHitMultiplier = 1.25,
                     blockType = MeleeAttackType.Slash,
                 )
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage)
+            val hit = manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack, hit.damage)
             manager.continueCombat(this, target)
         }
     }

@@ -61,8 +61,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   case accepts its artefact without it being shown first.
  * - One find per click (no auto-repeat), 4 ticks with the brush animation (timing authored).
  * - Crate coins 19-69 (Wiki Storage crate; Uncleaned find says 17-69, both approximate).
- * - Lvl-3 Enchant doesn't check `vm_necklace` yet (MagicUtilityConfigs), and Study on the cases
- *   isn't bound.
+ * - Lvl-3 Enchant doesn't check `vm_necklace` yet (MagicUtilityConfigs). Study on the cases is
+ *   MuseumDisplaysScript.
  */
 class MuseumCleaningScript
 @Inject

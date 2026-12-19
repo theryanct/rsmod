@@ -22,7 +22,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Search empties a nest into its contents plus an empty nest (Wiki seed and ring tables).
  * Not yet: strung rabbit foot, twitcher's gloves, Woodcutting cape +10%, clue nests.
  */
-internal object BirdNestTables {
+object BirdNestTables {
     const val NEST_CHANCE = 256
 
     fun rollNest(random: GameRandom): ObjType {

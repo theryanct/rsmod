@@ -24,13 +24,14 @@ class MinigamePetsTest {
                 .map { it.split('\t') }
         val keys = rows.map { it[1] }
         for (key in REWARD_PETS) check(key in keys) { "$key missing from pets.tsv" }
-        // A row is its saved index: rewards were appended after the bosses, and bosses added since
-        // (tools/pets/pets.py LATE_BOSS_PETS: Skotos) go after the rewards; nothing is inserted.
+        // A row is its saved index: rewards were appended after the bosses, and pets added since
+        // (tools/pets/pets.py LATE_BOSS_PETS: Skotos, then LATE_REWARD_PETS: Herbi) go after the
+        // rewards, in that order; nothing is inserted.
         val firstReward = rows.indexOfFirst { it[0] == "reward" }
-        val lastReward = rows.indexOfLast { it[0] == "reward" }
-        check(rows.subList(firstReward, lastReward + 1).all { it[0] == "reward" }) { "reward pets must stay one block" }
-        check(rows.drop(lastReward + 1).all { it[0] == "boss" }) { "only boss pets are appended after the reward pets" }
-        check(rows.take(firstReward).none { it[1] in LATE_BOSS_PETS }) { "late boss pets must be appended after the rewards" }
+        val lateStart = rows.indexOfFirst { it[1] in LATE_PETS }
+        check(rows.subList(firstReward, lateStart).all { it[0] == "reward" }) { "reward pets must stay one block" }
+        check(rows.drop(lateStart).map { it[1] } == LATE_PETS) { "late pets must be appended in order: $LATE_PETS" }
+        check(rows.take(firstReward).none { it[1] in LATE_PETS }) { "late pets must be appended after the rewards" }
         check(rows.size <= 62) { "${rows.size} pets: more than the two obtained varps hold" }
     }
 
@@ -55,7 +56,8 @@ class MinigamePetsTest {
         PetsObtained.npcs(player).map { it.internalName }
 
     private companion object {
-        val LATE_BOSS_PETS = setOf("skotos")
+        /** Appended after the reward block: LATE_BOSS_PETS, then LATE_REWARD_PETS (pets.py). */
+        val LATE_PETS = listOf("skotos", "herbi")
         val REWARD_PETS =
             listOf(
                 "pet_penance_queen",
