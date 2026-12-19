@@ -1,17 +1,20 @@
 package org.rsmod.content.quests.deserttreasure
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.baseThievingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -25,11 +28,14 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -44,16 +50,25 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - With the ring, the Shadow Dungeon (Kandarin Hard's ladders and visibility) holds Damis
  *   (`fd_damis_normal`); beaten, he rises again stronger (`fd_damis_tougher`); killed -> the
  *   Diamond of Shadow.
+ * - Climbing back down the ladder (the only way in), or logging in down there, brings back what was
+ *   left in his lair: [restore].
+ *   Wiki, the second form: "If you leave after defeating his first form, you do not have to fight
+ *   it again! When you return, you will only have to defeat his second form" ("You must have the
+ *   ring of visibility equipped or he will not appear"). Wiki, the diamond: "If the diamond is
+ *   lost, simply crossing the corridor into the multi-combat zone, the area where Damis spawns,
+ *   will make the diamond reappear on the ground." Simplified: at the ladder, not at his corridor.
  *
  * Simplified: the pick odds and the snap chance are authored (the Wiki gives none); Damis's
- * warning voice ("Approaching Damis") is not played (no area trigger yet).
+ * warning voice ("Approaching Damis") is not played.
  */
 class DesertTreasureShadow
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
+    private val objRegistry: ObjRegistry,
     private val npcRepo: NpcRepository,
+    private val mapClock: MapClock,
     private val random: GameRandom,
     private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
@@ -62,6 +77,10 @@ constructor(
     private val speakers: Map<String, NpcType> by lazy {
         mapOf("Rasolo" to DtShadowNpcs.rasolo, "Hadley" to DtShadowNpcs.hadley, "Damis" to DtShadowNpcs.damis)
     }
+
+    /** Per player (uuid: the same after a relog), the second form that rose for them. */
+    // transient: he despawns on his own timer; coming back to the dungeon raises him again.
+    private val risen = HashMap<Long, Npc>()
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -74,6 +93,8 @@ constructor(
         onOpNpcU(DtShadowNpcs.rasolo, DtShadowObjs.cross) {
             if (shadow == AGREED) talkRasolo(it.npc) else mes("Nothing interesting happens.")
         }
+        onEvent<ShadowDungeonEntered> { restore(player) }
+        onPlayerLogin { if (inShadowDungeon(player.coords)) restore(player) }
         onEvent<NpcKilledEvent> {
             when (npc.type.id) {
                 DtShadowNpcs.damis.id -> firstFormDown(hero, npc.coords)
@@ -93,7 +114,18 @@ constructor(
     }
 
     private fun ProtectedAccess.wantsShadow(): Boolean =
-        state in FIND_DIAMONDS until COMPLETE && shadow < KILLED
+        state in FIND_DIAMONDS until COMPLETE && (shadow < KILLED || player.diamondLost() && ringLost())
+
+    /** Damis is dead, but his diamond is neither held, banked nor on its obelisk. */
+    private fun Player.diamondLost(): Boolean =
+        vars[DtShadowVarBits.shadow] == KILLED &&
+            vars[DtPyramidVarBits.column_shadow] == 0 &&
+            DtShadowObjs.diamond !in inv &&
+            invMap[invs.bank]?.let { DtShadowObjs.diamond in it } != true
+
+    private fun Player.wearsRing(): Boolean = worn[Wearpos.Ring.slot].isType(DtShadowObjs.ring)
+
+    private fun ProtectedAccess.ringLost(): Boolean = !player.wearsRing() && !owns(DtShadowObjs.ring)
 
     private fun ProtectedAccess.owns(obj: ObjType): Boolean = invTotal(inv, obj) + invTotal(bank, obj) > 0
 
@@ -120,7 +152,7 @@ constructor(
             }
             shadow == AGREED -> play(npc, "Talking to Rasolo after agreeing to help him")
             else -> {
-                val lost = !owns(DtShadowObjs.ring)
+                val lost = ringLost()
                 val hooks =
                     SimpleQuestHooks(conditions = mapOf("If the player lost the ring of visibility:" to { lost }))
                 play(npc, "Talking to Rasolo again", hooks)
@@ -214,19 +246,67 @@ constructor(
     /* Damis */
 
     private fun firstFormDown(player: Player, at: CoordGrid) {
-        if (player.vars[DtShadowVarBits.shadow] != RING) return
+        if (player.vars[DtShadowVarBits.shadow] !in RING..FIRST_FORM_DOWN) return
         if (player.questState(DESERT_TREASURE) !in FIND_DIAMONDS until COMPLETE) return
         VarPlayerIntMapSetter.set(player, DtShadowVarBits.shadow, FIRST_FORM_DOWN)
-        val tough = Npc(npcTypes[DtShadowNpcs.damis_tough], at)
-        npcRepo.add(tough, TOUGH_TICKS)
+        val tough = raise(player, at, TOUGH_TICKS) ?: return
         launcher.launch(player) { play(tough, "Upon defeating his first form") }
+    }
+
+    /**
+     * Spawns the second form for [player] for [ticks]. While the one that rose for them still stands
+     * he stays at least that long instead, and the result is null.
+     */
+    private fun raise(player: Player, at: CoordGrid, ticks: Int): Npc? {
+        val uuid = player.uuid ?: return null
+        val standing = risen[uuid]?.takeIf { it.isSlotAssigned }
+        if (standing != null) {
+            standing.lifecycleDelCycle = maxOf(standing.lifecycleDelCycle, mapClock + ticks)
+            return null
+        }
+        val tough = Npc(npcTypes[DtShadowNpcs.damis_tough], at)
+        npcRepo.add(tough, ticks)
+        risen[uuid] = tough
+        return tough
+    }
+
+    /** Puts back in the lair what [player] still has to fetch there: the second form or the diamond. */
+    private fun restore(player: Player) {
+        if (player.questState(DESERT_TREASURE) !in FIND_DIAMONDS until COMPLETE) return
+        if (player.vars[DtShadowVarBits.shadow] == FIRST_FORM_DOWN && player.wearsRing()) {
+            raise(player, DAMIS_SPOT, RETURN_TICKS)
+        }
+        if (player.diamondLost()) {
+            removeDropped(player)
+            layDiamond(player, DAMIS_SPOT, RETURN_TICKS)
+        }
+    }
+
+    private fun inShadowDungeon(c: CoordGrid): Boolean = c.level == 0 && c.x in 2621..2754 && c.z in 5054..5121
+
+    /**
+     * Takes away [player]'s own diamonds still on the ground, wherever they lie: never two of them.
+     * By receiver: a dropped item has no owner id, and keeps its receiver once everyone can see it.
+     */
+    private fun removeDropped(player: Player) {
+        val receiver = player.observerUUID ?: return
+        val dropped =
+            objRegistry.objs.entries.values.flatMap { zone ->
+                zone.entries.filter { it.type == DtShadowObjs.diamond.id && it.nullableReceiverId == receiver }
+            }
+        for (obj in dropped) objRepo.del(obj)
+    }
+
+    /** Only [player] sees and can take it, for as long as it lies there. */
+    private fun layDiamond(player: Player, at: CoordGrid, ticks: Int) {
+        objRepo.add(DtShadowObjs.diamond, at, ticks, receiver = player, reveal = ticks + 1)
     }
 
     private fun damisKilled(player: Player, at: CoordGrid) {
         if (player.vars[DtShadowVarBits.shadow] != FIRST_FORM_DOWN) return
         VarPlayerIntMapSetter.set(player, DtShadowVarBits.shadow, KILLED)
         val given = launcher.launch(player) { invAddOrDrop(objRepo, DtShadowObjs.diamond) }
-        if (!given) objRepo.add(DtShadowObjs.diamond, at, DIAMOND_TICKS, receiver = player)
+        if (!given) layDiamond(player, at, DIAMOND_TICKS)
     }
 
     companion object {
@@ -239,6 +319,11 @@ constructor(
         private const val SNAP_CHANCE = 4
         private const val TOUGH_TICKS = 500
         private const val DIAMOND_TICKS = 300
+        /** Authored: longer than after the fight, as his lair is a long walk from the ladder. */
+        private const val RETURN_TICKS = 1000
+
+        /** Damis's own spawn (npcs.toml; QH 2745,5115). */
+        private val DAMIS_SPOT = CoordGrid(2745, 5115, 0)
     }
 }
 
