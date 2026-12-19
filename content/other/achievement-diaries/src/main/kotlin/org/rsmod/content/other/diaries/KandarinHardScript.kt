@@ -20,6 +20,8 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.deserttreasure.ShadowDungeonEntered
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
@@ -49,7 +51,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   step 1; equipping a granite body after it is step 2 ([AchievementDiaries.COUNTED_SLOTS] 13).
  * - "Kill a Mithril Dragon." (anywhere: they live only in the Ancient Cavern)
  */
-class KandarinHardScript @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
+class KandarinHardScript
+@Inject
+constructor(private val diaries: AchievementDiaries, private val eventBus: EventBus) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1(KandarinHardLocs.courthouse_door_l) { courthouseDoor() }
         onOpLoc1(KandarinHardLocs.courthouse_door_r) { courthouseDoor() }
@@ -86,6 +90,7 @@ class KandarinHardScript @Inject constructor(private val diaries: AchievementDia
         anim(seqs.human_pickupfloor)
         delay(2)
         telejump(SHADOW_DUNGEON_LANDING)
+        eventBus.publish(ShadowDungeonEntered(player))
     }
 
     private suspend fun ProtectedAccess.shadowLadderUp() {

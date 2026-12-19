@@ -818,7 +818,8 @@ constructor(
         const val CAVE_MID_X = 3282
 
         val WINDOW_OUTSIDE = CoordGrid(3282, 3035, 0)
-        val CLIFF_TOP = CoordGrid(3276, 3038, 1)
+        /** A bridged map column: the cliff's floor and its climbs stand on level 0. */
+        val CLIFF_TOP = CoordGrid(3276, 3038, 0)
         val ROCK_FOOT = CoordGrid(3281, 3036, 0)
         val CLIFF_FOOT = CoordGrid(3271, 3040, 0)
         /** The mine doors (3301-3302,3036) and the mine's exit doors (3278-3279,9426). */

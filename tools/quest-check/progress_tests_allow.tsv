@@ -1,0 +1,5 @@
+# Progress numbers no test can pin to Quest Helper (progress_tests.py).
+# quest dir or dir@var	number, or * for the whole quest	reason the reviewer agrees with (10 characters or more)
+dreammentor	6	we never set it: feeding and talking take the fallen man from 4 to 10 in one go
+dreammentor	8	we never set it: feeding and talking take the fallen man from 4 to 10 in one go
+dreammentor	22	we no longer set it: the vial moves the player from 20 to 24; old saves at 22 work like 24 (DreamVialTest)

@@ -358,9 +358,9 @@ class GhostsAhoyPlaythroughTest {
         /** The map holds the island chest on level 0. */
         val ISLAND_CHEST = CoordGrid(3606, 3564, 0)
         val ISLAND_CHEST_SIDE = CoordGrid(3606, 3563, 0)
-        /** Between GhostsAhoyBook's DECK_SIDE (3605,3545) and ROCKS_SIDE (3605,3549). */
+        /** Between GhostsAhoyBook's DECK_SIDE (3605,3545,1) and ROCKS_SIDE (3605,3548,0). */
         val GANGPLANK = CoordGrid(3605, 3547, 1)
-        val ROCKS_SIDE = CoordGrid(3605, 3549, 1)
+        val ROCKS_SIDE = CoordGrid(3605, 3548, 0)
         val ISLAND_LANDING = CoordGrid(3791, 3558, 0)
         val BOOK_SPOT = CoordGrid(3803, 3529, 0)
         /** GhostsAhoyRobes.TOMB_DOOR, the temple's upstairs door. */
