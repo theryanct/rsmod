@@ -21699,6 +21699,12 @@ examine = 'A demented evil wizard who specialises in food spells.'
 [[config]]
 npc = 'hundred_culinaromancer_final'
 examine = 'A demented evil wizard who specialises in food spells.'
+attack_anim = 422
+defend_anim = 424
+death_anim = 836
+defence_light = -10
+defence_standard = -10
+defence_heavy = -10
 
 [[config]]
 npc = 'hundred_culinaromancer_dead'
@@ -21707,42 +21713,104 @@ examine = 'A demented evil wizard who specialises in food spells.'
 [[config]]
 npc = 'hundred_minion1'
 examine = 'Big, scary, angry and a good source of energy.'
+attack_anim = 3501
+defend_anim = 3500
+death_anim = 3503
+attack_melee = 100
+defence_light = 100
+defence_standard = 100
+defence_heavy = 60
 
 [[config]]
 npc = 'hundred_minion2'
 examine = 'Will give you a beating as well as indigestion.'
+attack_anim = 1750
+defend_anim = 1751
+death_anim = 1752
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 50
+attack_melee = 100
+defence_light = 50
+defence_standard = 50
+defence_heavy = 50
 
 [[config]]
 npc = 'hundred_minion3'
 examine = 'Pure evil lightly whipped with a juicy cherry on top.'
+attack_anim = 2075
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
+defence_light = 150
+defence_standard = 150
+defence_heavy = 150
 
 [[config]]
 npc = 'hundred_minion4'
 examine = 'Bad for your teeth...and the rest of your body too.'
+attack_anim = 3508
+defend_anim = 3505
+death_anim = 3509
+attack_melee = 50
 
 [[config]]
 npc = 'hundred_minion5_air'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
+defence_light = 50
+defence_standard = 50
+defence_heavy = 50
 
 [[config]]
 npc = 'hundred_minion5_melee'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
+defence_light = 50
+defence_standard = 50
+defence_heavy = 50
 
 [[config]]
 npc = 'hundred_minion5_water'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
+defence_light = 50
+defence_standard = 50
+defence_heavy = 50
 
 [[config]]
 npc = 'hundred_minion5_fire'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
+defence_light = 50
+defence_standard = 50
+defence_heavy = 50
 
 [[config]]
 npc = 'hundred_minion5_ranged'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
+defence_light = 50
+defence_standard = 50
+defence_heavy = 50
 
 [[config]]
 npc = 'hundred_minion5_earth'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
+defence_light = 50
+defence_standard = 50
+defence_heavy = 50
 
 [[config]]
 npc = 'dwarfrock_dondakan'

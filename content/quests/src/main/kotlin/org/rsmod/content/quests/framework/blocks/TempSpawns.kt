@@ -83,6 +83,9 @@ constructor(
         return live[player.ownerKey to key]?.npc
     }
 
+    /** The [ownerKey] of the player [npc] was spawned for, or null when it isn't a live spawn of ours. */
+    internal fun ownerOf(npc: Npc): Long? = live.values.firstOrNull { it.npc === npc }?.owner
+
     /** Removes [player]'s spawn under [key], if any (idempotent; no onGone). */
     public fun despawn(player: Player, key: String) {
         val entry = live.remove(player.ownerKey to key) ?: return

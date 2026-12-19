@@ -33,78 +33,14 @@ class RfdSirAmikPlaythroughTest {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 // Recipe for Disaster needs it; from then on the Cook asks which quest to speak about.
                 rfdPrerequisites()
-
-                standAt(DINING, teleport = true)
-                // Wiki: 107 quest points as well as the quests.
-                setQuestPoints(106)
-                locOp("hundred_varze_base", "Inspect", near = STATUE, radius = 1)
-                expectMessage("You don't have the requirements to help Sir Amik Varze.")
-                expectState(0)
-                setQuestPoints(107)
-                locOp("hundred_varze_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
-                expectState(RfdAmik.AMIK_INSPECTED)
-
-                standAt(KITCHEN, teleport = true)
-                talk(
-                    "cook",
-                    at = COOK,
-                    options =
-                        listOf(
-                            "Speak about Freeing Sir Amik Varze",
-                            "More...",
-                            "More...",
-                            "Protecting Sir Amik Varze",
-                            "Protecting the Dwarf",
-                        ),
-                )
-                expectState(RfdAmik.COOK_TOLD)
-
-                talk(
-                    "wom_multi",
-                    at = WOM,
-                    options = listOf("I'd just like to ask you something.", "Strange beasts", "The Evil Chicken", "Thanks, maybe some other time."),
-                )
-
-                // The brulee base.
-                give("bucket_milk")
-                give("pot_of_cream")
-                useOnHeld("bucket_milk", "pot_of_cream", expectDialogue = true)
-                expectCarrying("chickenquest_milky_mixture")
-                give("chickenquest_pot_cornflour")
-                useOnHeld("chickenquest_pot_cornflour", "chickenquest_milky_mixture", expectDialogue = true)
-                expectCarrying("chickenquest_cornflour_milky_mixture")
-                standAt(VANILLA_SIDE, teleport = true)
-                locOp("chickenquest_vanilla_plant", "Search", near = VANILLA, radius = 2, expectDialogue = true)
-                expectCarrying("chickenquest_vanilla_pod")
-                useOnHeld("chickenquest_vanilla_pod", "chickenquest_cornflour_milky_mixture", expectDialogue = true)
-                expectCarrying("chickenquest_brulee_mixture")
-
-                // The Evil Chicken's lair: its egg and a black dragon's token.
-                give("raw_chicken")
-                standAt(SHRINE_SIDE, teleport = true)
-                useOnLoc("raw_chicken", "fairy_chicken_shrine", near = SHRINE, radius = 2)
-                killSpawned("chickenquest_evil_chicken", near = CHICKEN)
-                pickUp("chickenquest_evil_chicken_egg", near = CHICKEN)
-                kill("black_dragon", at = DRAGON)
-                pickUp("chickenquest_dragon_coin", near = DRAGON)
-
-                useOnHeld("chickenquest_evil_chicken_egg", "chickenquest_brulee_mixture", expectDialogue = true)
-                give("dramen_branch")
-                give("pestle_and_mortar")
-                useOnHeld("pestle_and_mortar", "dramen_branch", expectDialogue = true)
-                useOnHeld("chickenquest_cinamon", "chickenquest_brulee_mixture_egg", expectDialogue = true)
-                expectCarrying("chickenquest_brulee_mixture_cinamon")
-
-                // K'klik, in the lair (Zanaris), with ice gloves on.
-                give("ice_gloves")
-                wear("ice_gloves")
-                heldOp("chickenquest_dragon_coin", "Rub", options = listOf("Please flambe this creme brulee for me."), expectDialogue = true)
-                expectCarrying("chickenquest_brulee_mixture_supreme")
-                expectNotCarrying("chickenquest_dragon_coin")
-
-                standAt(DINING, teleport = true)
-                useOnLoc("chickenquest_brulee_mixture_supreme", "hundred_varze_base", near = STATUE, radius = 1, expectDialogue = true)
-                expectComplete()
+                amikSteps {
+                    // Wiki: 107 quest points as well as the quests.
+                    setQuestPoints(106)
+                    locOp("hundred_varze_base", "Inspect", near = STATUE, radius = 1)
+                    expectMessage("You don't have the requirements to help Sir Amik Varze.")
+                    expectState(0)
+                    setQuestPoints(107)
+                }
             }
         )
 
@@ -174,7 +110,77 @@ class RfdSirAmikPlaythroughTest {
             }
         )
 
-    private companion object {
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.amikSteps(tooFewPoints: PlaythroughBuilder.() -> Unit = {}) {
+            standAt(DINING, teleport = true)
+            tooFewPoints()
+            locOp("hundred_varze_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
+            expectState(RfdAmik.AMIK_INSPECTED)
+
+            standAt(KITCHEN, teleport = true)
+            talk(
+                "cook",
+                at = COOK,
+                options =
+                    listOf(
+                        "Speak about Freeing Sir Amik Varze",
+                        "More...",
+                        "More...",
+                        "Protecting Sir Amik Varze",
+                        "Protecting the Dwarf",
+                    ),
+            )
+            expectState(RfdAmik.COOK_TOLD)
+
+            talk(
+                "wom_multi",
+                at = WOM,
+                options = listOf("I'd just like to ask you something.", "Strange beasts", "The Evil Chicken", "Thanks, maybe some other time."),
+            )
+
+            // The brulee base.
+            give("bucket_milk")
+            give("pot_of_cream")
+            useOnHeld("bucket_milk", "pot_of_cream", expectDialogue = true)
+            expectCarrying("chickenquest_milky_mixture")
+            give("chickenquest_pot_cornflour")
+            useOnHeld("chickenquest_pot_cornflour", "chickenquest_milky_mixture", expectDialogue = true)
+            expectCarrying("chickenquest_cornflour_milky_mixture")
+            standAt(VANILLA_SIDE, teleport = true)
+            locOp("chickenquest_vanilla_plant", "Search", near = VANILLA, radius = 2, expectDialogue = true)
+            expectCarrying("chickenquest_vanilla_pod")
+            useOnHeld("chickenquest_vanilla_pod", "chickenquest_cornflour_milky_mixture", expectDialogue = true)
+            expectCarrying("chickenquest_brulee_mixture")
+
+            // The Evil Chicken's lair: its egg and a black dragon's token.
+            give("raw_chicken")
+            standAt(SHRINE_SIDE, teleport = true)
+            useOnLoc("raw_chicken", "fairy_chicken_shrine", near = SHRINE, radius = 2)
+            killSpawned("chickenquest_evil_chicken", near = CHICKEN)
+            pickUp("chickenquest_evil_chicken_egg", near = CHICKEN)
+            kill("black_dragon", at = DRAGON)
+            pickUp("chickenquest_dragon_coin", near = DRAGON)
+
+            useOnHeld("chickenquest_evil_chicken_egg", "chickenquest_brulee_mixture", expectDialogue = true)
+            give("dramen_branch")
+            give("pestle_and_mortar")
+            useOnHeld("pestle_and_mortar", "dramen_branch", expectDialogue = true)
+            useOnHeld("chickenquest_cinamon", "chickenquest_brulee_mixture_egg", expectDialogue = true)
+            expectCarrying("chickenquest_brulee_mixture_cinamon")
+
+            // K'klik, in the lair (Zanaris), with ice gloves on.
+            give("ice_gloves")
+            wear("ice_gloves")
+            heldOp("chickenquest_dragon_coin", "Rub", options = listOf("Please flambe this creme brulee for me."), expectDialogue = true)
+            expectCarrying("chickenquest_brulee_mixture_supreme")
+            expectNotCarrying("chickenquest_dragon_coin")
+
+            standAt(DINING, teleport = true)
+            useOnLoc("chickenquest_brulee_mixture_supreme", "hundred_varze_base", near = STATUE, radius = 1, expectDialogue = true)
+            expectComplete()
+        }
+
         /** `chickenquest_pot_cornflour`. */
         const val POT_OF_CORNFLOUR = 7468
         val CLERK = coords("0_49_54_28_32")
