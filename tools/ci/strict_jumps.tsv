@@ -1,0 +1,19 @@
+# quest	place	proof  (places strict finds no way to; tools/ci/strict_jumps.py; '-' = open, the quest can't PASS)
+RfdAwowogei	2801,2706,0	RfdWaysTest: from the Grand Tree's glider to Ape Atoll with Daero, Waydar and Lumdo
+RfdAwowogei	area 3050..3062,5477..5492	HotRocksTest: a zombie monkey is carried over the coals both ways, unhurt
+RfdEvilDave	3078,9890,0	RfdWaysTest: Evil Dave's cellar from Edgeville and back
+RfdFull	1863,5322,0	RfdWaysTest: dining hall by the kitchen door, to every statue, and back
+RfdFull	1866,5323,0	RfdWaysTest: dining hall by the double doors and back
+RfdFull	2453,4475,0	RfdWaysTest: chicken shrine from Zanaris's bank and back
+RfdFull	2801,2706,0	RfdWaysTest: from the Grand Tree's glider to Ape Atoll with Daero, Waydar and Lumdo
+RfdFull	2815,2895,0	RfdWaysTest: vanilla plant from Brimhaven and back
+RfdFull	2981,9870,0	RfdWaysTest: burnt goblin kitchen from the village and back
+RfdFull	2981,9908,0	RfdWaysTest: goblin kitchen from the village and back
+RfdFull	3078,9890,0	RfdWaysTest: Evil Dave's cellar from Edgeville and back
+RfdFull	area 3050..3062,5477..5492	HotRocksTest: a zombie monkey is carried over the coals both ways, unhurt
+RfdGoblinGenerals	1866,5323,0	RfdWaysTest: dining hall by the double doors and back
+RfdGoblinGenerals	2981,9870,0	RfdWaysTest: burnt goblin kitchen from the village and back
+RfdGoblinGenerals	2981,9908,0	RfdWaysTest: goblin kitchen from the village and back
+RfdLumbridgeGuide	1866,5323,0	RfdWaysTest: dining hall by the double doors and back
+RfdSirAmik	2453,4475,0	RfdWaysTest: chicken shrine from Zanaris's bank and back
+RfdSirAmik	2815,2895,0	RfdWaysTest: vanilla plant from Brimhaven and back

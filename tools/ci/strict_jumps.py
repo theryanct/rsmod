@@ -18,8 +18,9 @@ A listed place that is walked now is only printed, so its row can go.
 a proof may not be taken back, every named proof must exist, and strict_gate_baseline.tsv may not say PASS
 for a quest with an open row. The list's first commit is its starting point, not growth.
 
-What it can't see: a move inside a test's `server("...")` block counts only when the player's tile differs
-after that step, and whether a proof really covers the way is for the review to judge.
+What it can't see: a move inside a test's `server("...")` block counts only when the block itself moves the
+player, not when a script does so in the ticks after it, and whether a proof really covers the way is for
+the review to judge.
 """
 import glob
 import os

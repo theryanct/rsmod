@@ -558,7 +558,7 @@ class PlaythroughRunner(
             }
             if (strict) {
                 strictChecks(step, index)
-                noteTestMoves(step, before, beforeTile)
+                noteTestMoves(step, before)
                 PlaythroughMode.strictStepsDone++
             }
             val after = state()
@@ -1162,7 +1162,8 @@ class PlaythroughRunner(
         val why =
             try {
                 strictWalk(StrictGoal(dest, exact = true))
-                if (scene || player.coords == dest) return true
+                // Nobody can stand on a table or a statue: the tile beside it is the place then.
+                if (scene || player.coords == dest || !standable(dest)) return true
                 "the walk ends at ${player.coords}"
             } catch (e: PlaythroughFailure) {
                 e.message.orEmpty().substringBefore("; last closes: ").substringBefore("\n  TRACE")
@@ -1174,16 +1175,23 @@ class PlaythroughRunner(
         return false
     }
 
+    private fun standable(at: CoordGrid): Boolean =
+        (checkNotNull(realCollision)[at.x, at.z, at.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
+
     private fun noteJump(from: CoordGrid, to: CoordGrid, why: String) {
         log("step $stepIndex JUMP", "$from -> $to without a way a player has: $why")
         PlaythroughMode.strictJumps.putIfAbsent(jumpKey(to), "$from -> $to: $why")
     }
 
+    /** Where the test's own code in a [PlaythroughStep.Server] step moved the player; a script that moves them does so in the ticks after it. */
+    private var movedByTest: Pair<CoordGrid, CoordGrid>? = null
+
     /** After a strict step the test itself does (no click): a move or a quest stage it made is no player's. */
-    private fun noteTestMoves(step: PlaythroughStep, before: Int, beforeTile: CoordGrid) {
+    private fun noteTestMoves(step: PlaythroughStep, before: Int) {
         val byTest = step is PlaythroughStep.Server || step is PlaythroughStep.Probe || step is PlaythroughStep.ForceState || isSetupStep(step)
         if (!byTest) return
-        if (player.coords != beforeTile) noteJump(beforeTile, player.coords, "moved by the test step '${step.desc}'")
+        movedByTest?.let { (from, to) -> noteJump(from, to, "moved by the test step '${step.desc}'") }
+        movedByTest = null
         if (state() != before) PlaythroughMode.strictStagesSet += "step $stepIndex ${step.desc}: $before -> ${state()}"
     }
 
@@ -2006,11 +2014,13 @@ class PlaythroughRunner(
             is PlaythroughStep.CastOnLoc -> castOnLoc(step)
             is PlaythroughStep.Server -> {
                 if (!step.keepModal) closeIdleModal()
+                val stood = player.coords
                 try {
                     step.action(player)
                 } catch (e: IllegalStateException) {
                     fail("${e.message}; recent messages: ${recentMessages.toList()}")
                 }
+                if (player.coords != stood) movedByTest = stood to player.coords
                 tick()
             }
             is PlaythroughStep.QuestGates -> player.setFeature(Feature.QuestGates, step.on)
