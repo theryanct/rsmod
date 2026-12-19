@@ -94,6 +94,9 @@ internal object LegendsObjs : ObjReferences() {
     val dark_dagger = find("deathdagger")
     val glowing_dagger = find("deathdaggerdone")
     val holy_force = find("holyforce")
+
+    /** What Echned can be dealt with: without any of them he gives a dagger. */
+    val echned_means = listOf(dark_dagger, glowing_dagger, holy_force)
     val blue_hat = find("viyeldihat")
     val yommi_totem = find("thtotempole")
     val gilded_totem = find("thtotempolegift")

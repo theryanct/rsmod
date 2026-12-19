@@ -1426,7 +1426,10 @@ constructor(
                 mesbox("The spirit's form twists and darkens... Nezikchened stands before you once more!") // Authored (not Wiki).
                 revealNezikchened(echned)
             }
-            state < BARGAINED -> {
+            // Inferred: with neither dagger nor spell left he tells his story again and gives another dagger.
+            // The Wiki only says you "must obtain the dagger again"; its transcript has him ask whether you
+            // still have it in this conversation. Viyeldi dies once, so after that it's for Ungadulu's spell.
+            state < BARGAINED || LegendsObjs.echned_means.none { carries(it) } -> {
                 val hadDagger = carries(LegendsObjs.dark_dagger) || carries(LegendsObjs.glowing_dagger)
                 val hooks =
                     SimpleQuestHooks(
