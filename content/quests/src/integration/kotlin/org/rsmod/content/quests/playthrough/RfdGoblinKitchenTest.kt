@@ -1,13 +1,21 @@
 package org.rsmod.content.quests.playthrough
 
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.generic.locs.ladders.LadderFallback
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.RFD_GOBLINS
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -108,6 +116,47 @@ class RfdGoblinKitchenTest {
                 }
             }
         )
+
+    /**
+     * With the general ladder code loaded, as on the live server, on the real tiles and objects: alone it leads outside the
+     * kitchen (its partner is 21 tiles from where it looks, it looks 20 tiles round); beside the quest's own ladders it isn't used.
+     */
+    @Test
+    fun GameTestState.`the general ladder code leads outside the kitchen and the quest's own ladder to its foot`() {
+        assertEquals(CoordGrid(2959, 9905, 0), climbOnRealMap(LadderFallback::class), "the general code alone")
+        val own = climbOnRealMap(LadderFallback::class, RfdGoblins::class, RecipeForDisaster::class)
+        assertEquals(FOOT_OF_LADDER, own, "with the quest's own ladders")
+    }
+
+    /** Climbs down the village ladder with only [scripts] loaded; where the player stands after. */
+    private fun GameTestState.climbOnRealMap(vararg scripts: KClass<out PluginScript>): CoordGrid {
+        val real = checkNotNull(realCollision()) { "no real map loaded" }
+        val mapLocs = checkNotNull(realMapLocs()) { "no real objects loaded" }
+        var end = HUT
+        runInjectedGameTest(PlaythroughDeps::class, null, *scripts) { deps ->
+            for ((xs, zs) in listOf(2944..2975 to 3488..3519, 2928..3007 to 9872..9935)) {
+                for (x in xs step 8) for (z in zs step 8) copyZone(real, mapLocs, deps.collision, CoordGrid(x, z, 0))
+            }
+            val ladder = findLocs(VILLAGE_LADDER).single { it.coords == VILLAGE_LADDER && it.id == PlaythroughNames.loc("100_goblin_ladder_down") }
+            player.teleport(HUT)
+            advance()
+            player.opLoc1(BoundLocInfo(ladder, locTypes[ladder]))
+            advance(ticks = 6)
+            end = player.coords
+        }
+        return end
+    }
+
+    /** The real tiles and objects of the zone at [base]. */
+    private fun GameTestScope.copyZone(real: CollisionFlagMap, mapLocs: LocRegistry, to: CollisionFlagMap, base: CoordGrid) {
+        if (!real.isZoneAllocated(base.x, base.z, base.level)) return
+        to.allocateIfAbsent(base.x, base.z, base.level)
+        for (loc in mapLocs.findAll(ZoneKey.from(base))) {
+            val type = locTypes.types[loc.id] ?: continue
+            placeMapLoc(loc.coords, type, loc.shape, loc.angle)
+        }
+        for (x in base.x until base.x + 8) for (z in base.z until base.z + 8) to[x, z, base.level] = real[x, z, base.level]
+    }
 
     private fun PlaythroughBuilder.down() {
         standAt(HUT, teleport = true)
