@@ -6,7 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.minigames.teamrewards.TeamRewardsScript
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
-import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.awowogei.HotRocks
 import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei
@@ -37,7 +37,7 @@ class RfdAwowogeiPlaythroughTest {
                 strictTeleportArea(3050..3062, 5477..5492, "behind the coals: the script carries players over them (HotRocksTest)")
                 // Another Cook's Quest done, the council frozen, Monkey Madness I complete.
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
-                completeOtherQuest(MONKEY_MADNESS_I)
+                rfdPrerequisites()
                 setLevel("cooking", 70)
                 // Made in Monkey Madness I or with Zooknock after it.
                 give("mm_amulet_of_monkey_speak")

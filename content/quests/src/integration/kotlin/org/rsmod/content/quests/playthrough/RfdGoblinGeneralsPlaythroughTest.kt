@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.RFD_GOBLINS
@@ -24,7 +24,7 @@ class RfdGoblinGeneralsPlaythroughTest {
     fun GameTestState.`freeing the goblin generals playthrough`() =
         runPlaythrough(
             playthrough(RFD_GOBLINS, RfdGoblins::class, RecipeForDisaster::class) {
-                completeOtherQuest(GOBLIN_DIPLOMACY)
+                rfdPrerequisites()
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
 
@@ -91,7 +91,8 @@ class RfdGoblinGeneralsPlaythroughTest {
     private companion object {
         val BENTNOZE = CoordGrid(1862, 5325, 0)
         val WARTFACE = CoordGrid(1862, 5327, 0)
-        val DINING = CoordGrid(1863, 5326, 0)
+        /** Where the hall doors land you: both generals are in reach on foot (strict walks it). */
+        val DINING = RecipeForDisaster.FROM_HALL
         val COOK = coords("0_46_154_38_53")
         val COOK_SIDE = CoordGrid(2981, 9908, 0)
         val CHARRED = coords("0_46_154_36_15")

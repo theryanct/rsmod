@@ -19,34 +19,28 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
-import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.content.quests.framework.questPoints
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
-import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
-import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.ZanarisHooks
 import org.rsmod.content.quests.recipefordisaster.AMIK_FREED
 import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
-import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
-import org.rsmod.content.quests.undergroundpass.UndergroundPass.Companion.UNDERGROUND_PASS
-import org.rsmod.content.quests.waterfall.WaterfallQuest.Companion.WATERFALL_QUEST
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -103,7 +97,7 @@ constructor(
         onOpLocU(RfdLocs.statue_amik, AmikObjs.brulee_supreme) { free() }
         with(QuestTalk) {
             register(npcTypes, RfdNpcs.cook, RFD_AMIK, wants = { player.questState(RFD_AMIK) == AMIK_INSPECTED }) {
-                talkCook(it)
+                askBrulee(it)
             }
             register(
                 npcTypes,
@@ -166,15 +160,10 @@ constructor(
 
     /* The dining room */
 
-    private fun ProtectedAccess.meetsRequirements(): Boolean =
-        player.questPoints >= QUEST_POINTS &&
-            listOf(FAMILY_CREST, HEROES_QUEST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST).all { player.isQuestComplete(it) } &&
-            player.questState(LEGENDS_QUEST) > 0
-
     private suspend fun ProtectedAccess.inspect() {
         when {
             state == 0 -> {
-                if (!meetsRequirements()) {
+                if (!meets(RfdRequirements.AMIK)) {
                     mes("You don't have the requirements to help Sir Amik Varze.") // Authored (not Wiki).
                     return
                 }
@@ -195,7 +184,7 @@ constructor(
 
     /* The Cook and the Wise Old Man */
 
-    private suspend fun ProtectedAccess.talkCook(npc: Npc) {
+    private suspend fun ProtectedAccess.askBrulee(npc: Npc) {
         section(npc, "Talking to the Cook", options = mapOf("Protecting Sir Amik Varze" to { if (state == AMIK_INSPECTED) setState(COOK_TOLD) }))
     }
 
@@ -332,7 +321,6 @@ constructor(
         const val AMIK_INSPECTED = 5
         const val COOK_TOLD = 10
 
-        private const val QUEST_POINTS = 107
         private const val SKILL_XP = 4000.0
         private const val CHICKEN_KEY = "rfd_evil_chicken"
         private const val CHICKEN_TICKS = 1000

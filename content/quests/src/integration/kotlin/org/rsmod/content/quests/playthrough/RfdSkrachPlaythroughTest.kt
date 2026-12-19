@@ -1,10 +1,12 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
@@ -29,11 +31,13 @@ class RfdSkrachPlaythroughTest {
         runPlaythrough(
             playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
-                completeOtherQuest(BIG_CHOMPY)
-                setLevel("cooking", 99)
-                setLevel("firemaking", 20)
+                rfdPrerequisites()
 
                 standAt(DINING, teleport = true)
+                // Wiki: the levels aren't needed to start, only for the two cooks below. Set here, after
+                // the strict run's first logins.
+                setLevel("cooking", 40)
+                setLevel("firemaking", 19)
                 locOp(
                     "hundred_ogre_base",
                     "Inspect",
@@ -65,6 +69,12 @@ class RfdSkrachPlaythroughTest {
                 useOnHeld("spit_iron", "raw_chompy")
                 idle(3)
                 expectCarrying("spit_skewered_chompy")
+                server("still 19 Firemaking") { assertEquals(19, it.firemakingLvl) }
+                useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
+                expectMessage("You need a Firemaking level of 20 to cook on an iron spit.")
+                expectState(RfdOgre.ARROW_SHOT)
+                setLevel("firemaking", 20)
+                setLevel("cooking", 99)
                 pinRandom(0)
                 useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
                 idle(6) // one item cooks in 4 ticks
@@ -76,6 +86,11 @@ class RfdSkrachPlaythroughTest {
                 expectState(RfdOgre.TOLD_JUBBLY)
 
                 huntJubbly()
+                setLevel("cooking", 40)
+                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4)
+                expectMessage("You need a Cooking level of 41 to cook Jubbly.")
+                expectState(RfdOgre.JUBBLY_PLUCKED)
+                setLevel("cooking", 99)
                 pinRandom(99) // the burn roll: none at 99 Cooking anyway
                 useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
                 expectState(RfdOgre.JUBBLY_COOKED)

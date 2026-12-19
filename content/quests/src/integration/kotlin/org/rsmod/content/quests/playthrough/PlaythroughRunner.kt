@@ -1162,6 +1162,7 @@ class PlaythroughRunner(
             // would be credited to it as its own (InStepSightings).
             if (!warmingUp) runCatching { sampleInStep() }.onFailure { println("STAGE-INSTEP-ERROR\t${quest.name}\t$it") }
             for (m in scope.client.filterIsInstance<MessageGame>()) {
+                PlaythroughMode.messageCounts.merge(m.message, 1, Int::plus)
                 recentMessages.addLast(m.message)
                 if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()
             }

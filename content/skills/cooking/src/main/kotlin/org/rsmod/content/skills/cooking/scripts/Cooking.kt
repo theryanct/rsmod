@@ -12,6 +12,7 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.cookingLvl
+import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.ui.SkillMultiProduct
 import org.rsmod.api.player.ui.SkillMultiVerb
 import org.rsmod.api.repo.loc.LocRepository
@@ -301,6 +302,11 @@ constructor(
         val level = swap?.level ?: recipe.level
         if (player.cookingLvl < level) {
             mes("You need a Cooking level of $level to cook this.")
+            return
+        }
+        // Wiki "Iron spit": "be sure to have at least a Firemaking level of 20".
+        if (recipe.returns == IRON_SPIT && player.firemakingLvl < SPIT_FIREMAKING) {
+            mes("You need a Firemaking level of $SPIT_FIREMAKING to cook on an iron spit.") // Authored (not Wiki).
             return
         }
         val cooked = swap?.obj ?: obj(recipe.cooked)
@@ -814,5 +820,7 @@ constructor(
         const val SKILLMULTI_SLOTS = 18
         /** `cookquest` varp once Cook's Assistant is complete (0 not started, 1 started). */
         const val COOKS_ASSISTANT_COMPLETE = 2
+        const val IRON_SPIT = "spit_iron"
+        const val SPIT_FIREMAKING = 20
     }
 }

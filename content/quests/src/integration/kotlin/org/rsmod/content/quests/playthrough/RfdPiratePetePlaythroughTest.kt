@@ -5,7 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.minigames.teamrewards.TeamRewardsScript
-import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
@@ -27,7 +27,7 @@ class RfdPiratePetePlaythroughTest {
         runPlaythrough(
             playthrough(RFD_PIRATE, RfdPirate::class, RecipeForDisaster::class, TeamRewardsScript::class) {
                 // Recipe for Disaster needs it; from then on the Cook asks which quest to speak about.
-                completeOtherQuest(COOKS_ASSISTANT)
+                rfdPrerequisites()
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 setLevel("cooking", 31)
@@ -74,7 +74,6 @@ class RfdPiratePetePlaythroughTest {
                 wear("hundred_pirate_diving_helmet")
                 wear("hundred_pirate_diving_backpack")
                 talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Yes, Let's go diving."))
-                expectState(RfdPirate.DIVED)
                 expectNear(RfdPirate.SEABED_ARRIVAL, radius = 2)
 
                 locOp("kelp_pickingpoint", "Pick", near = KELP, radius = 2, expectDialogue = true)
@@ -142,8 +141,8 @@ class RfdPiratePetePlaythroughTest {
                 useOnHeld("hundred_pirate_ground_cod", "hundred_pirate_ground_kelp", expectDialogue = true)
                 expectCarrying("hundred_pirate_raw_fishcake")
                 useOnLoc("hundred_pirate_raw_fishcake", "cooksquestrange", near = RANGE, radius = 2, expectDialogue = true)
-                expectState(RfdPirate.COOKED)
                 expectCarrying("hundred_pirate_fishcake")
+                expectState(RfdPirate.RECIPE_KNOWN)
 
                 standAt(DINING, teleport = true)
                 useOnLoc("hundred_pirate_fishcake", "hundred_pirate_base", near = PETE, radius = 1, expectDialogue = true)

@@ -1,15 +1,6 @@
 package org.rsmod.content.quests.recipefordisaster.dwarf
 
 import jakarta.inject.Inject
-import org.rsmod.content.quests.recipefordisaster.RfdNpcs
-import org.rsmod.content.quests.recipefordisaster.RfdObjs
-import org.rsmod.content.quests.recipefordisaster.RfdLocs
-import org.rsmod.content.quests.recipefordisaster.RfdStatues
-import org.rsmod.content.quests.recipefordisaster.varbit
-import org.rsmod.content.quests.recipefordisaster.setVarbit
-import org.rsmod.content.quests.recipefordisaster.councilLeft
-import org.rsmod.content.quests.recipefordisaster.freeMember
-import org.rsmod.content.quests.recipefordisaster.DWARF_FREED
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.hands
@@ -26,22 +17,31 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
-import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.recipefordisaster.DWARF_FREED
+import org.rsmod.content.quests.recipefordisaster.RfdLocs
+import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdObjs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
+import org.rsmod.content.quests.recipefordisaster.RfdStatues
+import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
+import org.rsmod.content.quests.recipefordisaster.setVarbit
+import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.obj.Obj
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -92,7 +92,7 @@ constructor(
                 register(npcTypes, rohak, RFD_DWARF, wants = { true }) { talkRohak(it) }
             }
             for (barmaid in DwarfNpcs.barmaids) {
-                register(npcTypes, barmaid, RFD_DWARF, wants = { state in INSPECTED until FREED }) {
+                register(npcTypes, barmaid, RFD_DWARF, wants = { state in DWARF_INSPECTED until DWARF_FREED }) {
                     talkBarmaid(it)
                 }
             }
@@ -139,11 +139,11 @@ constructor(
 
     private suspend fun ProtectedAccess.inspect() {
         if (state == 0) {
-            if (!player.isQuestComplete(FISHING_CONTEST)) {
+            if (!meets(RfdRequirements.DWARF)) {
                 mes("You need to have completed Fishing Contest to help the dwarf.") // Authored (not Wiki).
                 return
             }
-            setState(INSPECTED)
+            setState(DWARF_INSPECTED)
         }
         section(null, "Inspecting the dwarf")
     }
@@ -228,8 +228,8 @@ constructor(
 
     private suspend fun ProtectedAccess.talkRohak(npc: Npc) {
         when {
-            state < INSPECTED -> section(npc, "Talking to Rohak again")
-            state == INSPECTED -> {
+            state < DWARF_INSPECTED -> section(npc, "Talking to Rohak again")
+            state == DWARF_INSPECTED -> {
                 section(npc, "Talking to \"An old Dwarf\"")
                 setState(MET_ROHAK)
                 setVarbit(DwarfVarBits.multi_dad, ROHAK)
@@ -306,7 +306,7 @@ constructor(
             boxes =
                 mapOf(
                     "You hand over the ingredients and watch the dwarf make the cake." to {
-                        bakeCake()
+                        bakeRockCake()
                         false
                     }
                 ),
@@ -326,7 +326,7 @@ constructor(
             .joinToString(", ")
     }
 
-    private fun ProtectedAccess.bakeCake() {
+    private fun ProtectedAccess.bakeRockCake() {
         for (obj in DwarfObjs.cake_ingredients) invDel(inv, obj, 1)
         val at = collision.nearestWalkable(CAKE_TABLE, 1)
         objRepo.add(DwarfObjs.hot_cake, at, CAKE_TICKS, receiver = player)
@@ -367,12 +367,11 @@ constructor(
     }
 
     companion object {
-        const val INSPECTED = 10
+        const val DWARF_INSPECTED = 10
         const val MET_ROHAK = 20
         const val DRUNK = 30
         const val PAID = 40
         const val CAKE_MADE = 50
-        const val FREED = DWARF_FREED
 
         private const val ROHAK = 1
         private const val ROHAK_DRUNK = 2
@@ -393,7 +392,7 @@ constructor(
             QuestDef(
                 name = "Freeing the Mountain Dwarf",
                 varbit = { DwarfVarBits.quest },
-                complete = FREED,
+                complete = DWARF_FREED,
                 questPoints = 1,
                 rewards = listOf("1,000 Slayer XP", "1,000 Cooking XP"),
                 scrollObj = { DwarfObjs.cool_cake },

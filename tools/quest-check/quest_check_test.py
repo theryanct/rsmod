@@ -532,6 +532,51 @@ def case_silent_progress_negated_wants():
     return "(0 progress," in out and "state 10:" not in out, out[-300:]
 
 
+def silent_vendor_loop(vendors):
+    """silent_progress_npcs on a quest that registers a loop over two barmaids, wanted at 10..19 of
+    0..20 only, with `vendors` as shops.tsv's dialogue vendors."""
+    import glob
+    import shutil
+    d = tempfile.mkdtemp(prefix="sp-fx-")
+    TMP.append(d)
+    tools = os.path.join(d, "tools", "quest-check")
+    os.makedirs(tools)
+    for f in glob.glob(os.path.join(HERE, "*.py")):
+        shutil.copy(f, tools)
+    code = ("package org.rsmod.content.quests.demo\n\nclass Demo {\n    fun startup() {\n        with(QuestTalk) {\n"
+            "            for (maid in DemoNpcs.maids) {\n"
+            "                register(npcTypes, maid, DEMO, wants = { player.questState(DEMO) in 10 until 20 }) { talk(it) }\n"
+            "            }\n        }\n    }\n\n    private suspend fun ProtectedAccess.talk(npc: Npc) {\n"
+            "        startDialogue(npc) { chatNpc(happy, \"Hello there, adventurer.\") }\n    }\n\n"
+            "    companion object {\n        val DEMO =\n            QuestDef(\n                name = \"Demo Quest\",\n"
+            "                varp = { DemoVarps.demo },\n                complete = 20,\n            )\n    }\n}\n\n"
+            "internal object DemoNpcs : NpcReferences() {\n"
+            "    val maids = listOf(find(\"maid_one\"), find(\"maid_two\"))\n}\n")
+    kdir = os.path.join(d, "content", "quests", "src", "main", "kotlin", PKG, "demo")
+    sdir = os.path.join(d, "content", "generic", "generic-shops", "src", "main", "resources", "org", "rsmod",
+                        "content", "generic", "shops")
+    for p in (kdir, sdir):
+        os.makedirs(p)
+    for p, t in ((os.path.join(kdir, "Demo.kt"), code), (os.path.join(sdir, "shops.tsv"), vendors),
+                 (os.path.join(tools, "quest_owners.tsv"), "Demo Quest\tworld\n"),
+                 (os.path.join(tools, "silent_progress_npcs_baseline.tsv"), "# none\n")):
+        open(p, "w", encoding="utf-8", newline="\n").write(t)
+    r = subprocess.run([PY, "-I", os.path.join(tools, "silent_progress_npcs.py"), "--table", d],
+                       capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def case_silent_vendor_loop():
+    """A dialogue vendor (shops.tsv op 1) has a default conversation, also when it is registered
+    through a loop over a list; one npc of the list without it, or on another op, is still silent."""
+    both = "vendor\tmaid_one\t1\tInn\nvendor\tmaid_two\t1\tInn\n"
+    ok, out = silent_vendor_loop(both)
+    one, out1 = silent_vendor_loop("vendor\tmaid_one\t1\tInn\n")
+    op3, out3 = silent_vendor_loop(both.replace("maid_two\t1", "maid_two\t3"))
+    return (ok == 0 and one == 1 and op3 == 1 and "/ maid at state 0,20" in out1 and "/ maid at state 0,20" in out3,
+            f"{ok} {out[-200:]} | {one} {out1[-200:]} | {op3} {out3[-200:]}")
+
+
 TRANSPORTS = "content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/"
 TRANSPORT_HEAD = "# loc_id\toption\tox\toz\tolevel\tdx\tdz\tdlevel\n"
 AP_ROPE_KT = ("package x\nclass Rope {\n    val rope = find(\"demo_guide_rope\")\n"
@@ -565,6 +610,7 @@ def case_ap_shadow_plain_fails():
 
 CASES = [
     ("silent_progress_npcs: a negated wants (!isQuestComplete) is read, state 10 is not a silent window", case_silent_progress_negated_wants),
+    ("silent_progress_npcs: a looped npc list is silent unless every npc is a dialogue vendor", case_silent_vendor_loop),
     ("transport_ap_shadow: pass: the ap-bound loc has no transport row", case_ap_shadow_clean_passes),
     ("transport_ap_shadow: fail: a loc_transports_gated.tsv row shadows an onApLoc", case_ap_shadow_gated_fails),
     ("transport_ap_shadow: fail: a loc_transports.tsv row shadows an onApLoc", case_ap_shadow_plain_fails),

@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.plaguecity.PlagueCity
 
 /**
  * Everything the Wiki's "To complete all chapters of the quest" list on Recipe for Disaster names,
@@ -71,6 +72,8 @@ internal object RfdPrerequisites {
 
     fun PlaythroughBuilder.rfdPrerequisites() {
         for (quest in QUESTS) completeOtherQuest(built(quest))
+        // Its Ardougne scroll read: logging in without the scroll moves a finished Plague City there.
+        setOtherQuestState(built("Plague City"), PlagueCity.SCROLL_READ)
         // Wiki: only started, up to the Kharazi Jungle.
         setOtherQuestState(built("Legends' Quest"), 1)
         for ((stat, level) in LEVELS) setLevel(stat, level)

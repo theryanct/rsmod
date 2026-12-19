@@ -17,13 +17,11 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
-import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -32,6 +30,8 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.recipefordisaster.OGRE_FREED
 import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.freeMember
@@ -54,12 +54,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Recipe for Disaster: Freeing Skrach Uglogwee (OSRS Wiki, Transcript:Recipe for
  * Disaster/Freeing Skrach Uglogwee). Cache row `subquest_rfd_ogre`, var `100_ogre_prog`
- * (Quest Helper's values): 10 inspected, 20 Rantz agreed, 30 the tree kicked over, 50 its roots
- * trimmed, 60 hollowed into a boat, 70 Rantz's arrow in the Karamja tree, 80 the chompy cooked by
- * it, 90 back on Fycie and Bugs's boat, 100 Rantz told you about Jubbly, 150 a Jubbly plucked
- * (authored use of a value Quest Helper lists: a bought one doesn't count), 160 it's cooked, 170
- * freed. `100_ogre_jubbly_push_tree` shows the log (5 roots, 3 trimmed, 4 crude boat: authored
- * mapping of the cache's stages).
+ * (Quest Helper's values, each the step you do next there): 10 inspected, 30 Rantz agreed, 50 the
+ * tree kicked over, 60 its roots trimmed, 70 hollowed into a boat, 80 Rantz's arrow in the Karamja
+ * tree, 90 the chompy cooked by it, 100 back on Fycie and Bugs's boat, 110 Rantz told you about
+ * Jubbly, 150 a Jubbly plucked (authored use of a value Quest Helper lists: a bought one doesn't
+ * count), 160 it's cooked, 170 freed. `100_ogre_jubbly_push_tree` shows the log (5 roots, 3
+ * trimmed, 4 crude boat: authored mapping of the cache's stages).
  *
  * Authored simplifications: the boat trip is a teleport (the transcript's boxes), any fire within
  * a few tiles of the arrow tree counts (Cooking tells [CookingOverrides] listeners), the balloon
@@ -136,16 +136,14 @@ constructor(
 
     /* The dining room */
 
-    private fun ProtectedAccess.meetsRequirements(): Boolean =
-        stat(stats.cooking) >= COOKING_LEVEL && stat(stats.firemaking) >= FIREMAKING_LEVEL && player.isQuestComplete(BIG_CHOMPY)
-
     private suspend fun ProtectedAccess.inspect() {
         if (state > 0) {
             section(null, "Inspecting Skrach Uglogwee again")
             return
         }
-        if (!meetsRequirements()) {
-            mes("You don't have the requirements to help Skrach Uglogwee.") // Authored (not Wiki).
+        // Wiki: 41 Cooking and 20 Firemaking aren't needed to start; the jubbly's spit and the iron spit check them.
+        if (!meets(RfdRequirements.OGRE)) {
+            mes("You need to have completed Big Chompy Bird Hunting to help Skrach Uglogwee.") // Authored (not Wiki).
             return
         }
         val agree: suspend () -> Unit = { setState(SKRACH_INSPECTED) }
@@ -344,14 +342,14 @@ constructor(
 
     companion object {
         const val SKRACH_INSPECTED = 10
-        const val AGREED = 20
-        const val TREE_DOWN = 30
-        const val TRIMMED = 50
-        const val HOLLOWED = 60
-        const val ARROW_SHOT = 70
-        const val CHOMPY_COOKED = 80
-        const val RETURNED = 90
-        const val TOLD_JUBBLY = 100
+        const val AGREED = 30
+        const val TREE_DOWN = 50
+        const val TRIMMED = 60
+        const val HOLLOWED = 70
+        const val ARROW_SHOT = 80
+        const val CHOMPY_COOKED = 90
+        const val RETURNED = 100
+        const val TOLD_JUBBLY = 110
         const val JUBBLY_PLUCKED = 150
         const val JUBBLY_COOKED = 160
 
@@ -359,7 +357,6 @@ constructor(
         private const val LOG_TRIMMED = 3
         private const val LOG_BOAT = 4
         private const val COOKING_LEVEL = 41
-        private const val FIREMAKING_LEVEL = 20
         private const val SKILL_XP = 1500.0
         private const val FIRE_RANGE = 6
         private const val MINE_TICKS = 4

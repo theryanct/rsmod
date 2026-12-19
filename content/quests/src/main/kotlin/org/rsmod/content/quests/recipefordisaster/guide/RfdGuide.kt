@@ -11,29 +11,24 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
-import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
-import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
-import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
-import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYSTERY
-import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.content.quests.recipefordisaster.GUIDE_FREED
 import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
-import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
@@ -116,16 +111,10 @@ constructor(
 
     /* The dining room */
 
-    private fun ProtectedAccess.meetsRequirements(): Boolean =
-        stat(stats.cooking) >= COOKING_LEVEL &&
-            listOf(BIG_CHOMPY, BIOHAZARD, DEMON_SLAYER, MURDER_MYSTERY, NATURE_SPIRIT, WITCHS_HOUSE).all {
-                player.isQuestComplete(it)
-            }
-
     private suspend fun ProtectedAccess.inspect() {
         when {
             state == 0 -> {
-                if (!meetsRequirements()) {
+                if (!meets(RfdRequirements.GUIDE)) {
                     mes("You don't have the requirements to help the Lumbridge Guide.") // Authored (not Wiki).
                     return
                 }
@@ -456,7 +445,6 @@ constructor(
         private const val MILK = 2
         private const val FLOUR = 3
         private const val ROUNDS = 3
-        private const val COOKING_LEVEL = 40
         private const val SKILL_XP = 2500.0
 
         /** The egg quiz's people (the cache's "? ? ? ?" chathead npcs; names per the Wiki table). */
