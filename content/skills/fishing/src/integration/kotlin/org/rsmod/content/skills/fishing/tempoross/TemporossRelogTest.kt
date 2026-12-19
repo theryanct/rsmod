@@ -84,10 +84,10 @@ class TemporossRelogTest {
             player.setBaseLevel(stats.hitpoints, 99)
             player.setCurrentLevel(stats.hitpoints, 99)
             startGame()
-            // Nobody fights: the storm ends the game, and the boat leaves END_DELAY ticks later.
+            // Nobody fights: the storm ends the game, and the boat leaves BOAT_TICKS later.
             advanceUntil({ runCatching { assertMessageSent(STORM) }.isSuccess }, timeoutTicks = 600) { "the storm never won" }
             giveFish()
-            advance(ticks = TemporossTuning.END_DELAY - 6)
+            advance(ticks = BOAT_TICKS - 6)
             player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
             advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 4) { "the hit didn't land" }
             assertTrue(RegionRegistry.inWorkingArea(player.coords)) { "the boat left before the death: ${player.coords}" }
@@ -175,6 +175,8 @@ class TemporossRelogTest {
         val UNKAH_DOCK = CoordGrid(3147, 2841, 0)
         val AL_KHARID = CoordGrid(3271, 3145, 0)
         val LUMBRIDGE = CoordGrid(3221, 3218, 0)
+        /** TemporossTuning.END_DELAY. */
+        const val BOAT_TICKS = 30
         const val STORM = "The storm overwhelms the cove. You are washed back to the Ruins of Unkah."
         const val PERMITS = 65540
         const val KILLS = 2934

@@ -80,8 +80,7 @@ class NightmareZoneTest {
             player.clearInv()
             player.inv[0] = InvObj(obj("shark"), 1)
             val fallen = HashSet<Npc>()
-            val kills = NmzBosses.unlocked(player).sumOf { it.phases.size }
-            repeat(kills - 1) {
+            repeat(DREAM_KILLS - 1) {
                 fallen += boss
                 eventBus.publish(NpcKilledEvent(boss, player))
                 boss = nextBoss(deps, fallen)
@@ -89,13 +88,12 @@ class NightmareZoneTest {
             player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
             advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 5) { "the hit didn't land" }
             eventBus.publish(NpcKilledEvent(boss, player))
-            val points = player.vars[varbit("nzone_currentpoints")]
-            assertTrue(points > COUNT_DRAYNOR_POINTS) { "points after $kills kills: $points" }
+            assertEquals(DREAM_POINTS, player.vars[varbit("nzone_currentpoints")])
 
             advance(ticks = 20)
             assertEquals(99, player.hitpoints)
             assertEquals(LOBBY, player.coords)
-            assertEquals(points, player.vars[varp("nzone_rewardpoints")])
+            assertEquals(DREAM_POINTS, player.vars[varp("nzone_rewardpoints")])
             assertEquals(0, player.vars[varbit("nzone_currentpoints")])
             assertEquals(0, player.vars[varp("nzone_in_dream")])
             assertEquals(obj("shark").id, player.inv[0]?.id)
@@ -205,6 +203,10 @@ class NightmareZoneTest {
     private companion object {
         val QUESTS = listOf("Vampyre Slayer", "Witch's House", "Dragon Slayer I", "Lost City", "Holy Grail")
         const val COUNT_DRAYNOR_POINTS = 224
+
+        /** The bosses of [QUESTS] (Wiki table): the Witch's experiment falls four times, the others once. */
+        const val DREAM_KILLS = 8
+        const val DREAM_POINTS = 224 + 570 + 1385 + 2078 + 2934
         val VIAL = CoordGrid(2605, 3117, 0)
         val CHEST = CoordGrid(2609, 3119, 0)
         val OUTSIDE = CoordGrid(2600, 3110, 0)
