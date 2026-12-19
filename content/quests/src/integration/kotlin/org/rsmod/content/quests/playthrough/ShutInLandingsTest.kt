@@ -4,6 +4,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.plugin.PlayerDeathScript
@@ -350,6 +351,7 @@ class ShutInLandingsTest {
             get() = GameTestScope::class.java.getDeclaredField("collision").apply { isAccessible = true }.get(scope) as CollisionFlagMap
 
         /** Frees the tiles nobody stands on: those an earlier test left blocked, or the runner's logout (live, it frees them). */
+        @OptIn(InternalApi::class)
         fun clearGround(player: Player) {
             if (!clean) return
             for (x in 3420..3432) for (z in 3480..3490) {
