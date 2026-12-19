@@ -81,7 +81,8 @@ class RfdWaysTest {
                             when (leg) {
                                 is Walk -> session.handle("walk ${leg.to.x} ${leg.to.z} ${leg.to.level}")
                                 is Click -> session.handle("loc ${leg.loc} \"${leg.op}\"" + if (leg.pick.isEmpty()) "" else " \"${leg.pick}\"")
-                                is Person -> session.handle("npc ${leg.npc} ${leg.op}")
+                                // A fresh runner takes the person nearest the player, not the last one used.
+                                is Person -> session.handle("quest \"Monkey Madness I\"").let { session.handle("npc ${leg.npc} ${leg.op}") }
                                 is Wear -> session.handle("give ${leg.obj}") + "; " + session.handle("wear ${leg.obj}")
                                 is Reach -> session.handle("loc ${leg.loc} \"${leg.op}\"")
                                 is Cut -> cut(session, wayThrough(map, real, player.coords, leg.to))
