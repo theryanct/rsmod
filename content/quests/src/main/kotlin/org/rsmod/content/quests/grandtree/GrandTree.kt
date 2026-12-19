@@ -11,10 +11,10 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -171,20 +171,16 @@ constructor(
                 mes("You need an Agility level of $AGILITY_LEVEL to climb this tree.") // Authored (not Wiki).
                 return@onLocOpLabel
             }
-            telejump(player.coords.translateLevel(1))
+            telejump(TOWER_LANDING)
         }
-        onLocOpLabel(locTypes, GtLocs.down_tree, "Climb-down") {
-            telejump(player.coords.translateLevel(-1))
-        }
+        onLocOpLabel(locTypes, GtLocs.down_tree, "Climb-down") { telejump(TREE_FOOT) }
+        onPlayerLogin { leaveTheAir(player) }
         onLocOpLabel(locTypes, GtLocs.tower_trapdoor, "Climb-down") { enterTunnel() }
         onLocOpLabel(locTypes, GtLocs.tunnel_ladder, "Climb-up") { climbTunnelLadder(it) }
         for (root in GtLocs.roots) onLocOpLabel(locTypes, root, "Search") { searchRoot(it) }
         for ((index, pillar) in GtLocs.pillars.withIndex()) {
             for ((twigIndex, twig) in GtObjs.twigs.withIndex()) {
                 onOpLocU(pillar, twig) { placeTwig(index, twigIndex) }
-                // Walls on the platform's side close the pillars off in our map, so no tile counts as beside them.
-                // Authored (not Wiki): the twig reaches its pillar from the next tile.
-                onApLocU(pillar, twig) { if (isWithinApRange(it.loc, PILLAR_RANGE)) placeTwig(index, twigIndex) }
             }
         }
         onEvent<NpcKilledEvent> { killed(this) }
@@ -712,6 +708,17 @@ constructor(
 
     /* The watchtower, the tunnel and the demon */
 
+    /**
+     * The tree once led to the level above the climber: the air outside the watchtower's fence, where nothing can be
+     * reached. A save made there is brought onto the platform.
+     */
+    private fun leaveTheAir(player: Player) {
+        val at = player.coords
+        if (at.level != TOWER_LANDING.level || at.x !in 2480..2495 || at.z !in 3456..3471) return
+        if (at.x in 2485..2488 && at.z in 3463..3467) return
+        player.coords = TOWER_LANDING
+    }
+
     private suspend fun ProtectedAccess.placeTwig(pillar: Int, twig: Int) {
         if (state != TWIGS) {
             mes("Nothing interesting happens.") // wrong state: the default reply
@@ -817,7 +824,6 @@ constructor(
 
         /** Wiki: 25 Agility (boostable) to climb the watchtower tree in Glough's house. */
         private const val AGILITY_LEVEL = 25
-        private const val PILLAR_RANGE = 1
 
         private const val GATE_PASSED = 4
         private const val TWIGS_GIVEN = 5
@@ -835,6 +841,10 @@ constructor(
         private val TUNNEL_LADDER = CoordGrid(2492, 9864, 0)
         private val CRASH_SITE = CoordGrid(2917, 3053, 0)
         private val TOWER_TOP = CoordGrid(2486, 3464, 2)
+
+        /** Authored from the map: on the watchtower's platform inside its fence, and in Glough's house by the tree. */
+        private val TOWER_LANDING = CoordGrid(2486, 3465, 2)
+        private val TREE_FOOT = CoordGrid(2483, 3463, 1)
         private val TUNNEL_ARRIVAL = CoordGrid(2491, 9864, 0)
         private val GLOUGH_SPOT = CoordGrid(2484, 9864, 0)
         private val DEMON_SPOT = CoordGrid(2482, 9864, 0)
