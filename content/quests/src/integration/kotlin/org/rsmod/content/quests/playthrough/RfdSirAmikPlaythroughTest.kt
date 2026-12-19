@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.interfaces.ge.scripts.GrandExchangeScript
+import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
@@ -36,6 +37,8 @@ class RfdSirAmikPlaythroughTest {
         runPlaythrough(
             playthrough(RFD_AMIK, RfdAmik::class, RecipeForDisaster::class, Zanaris::class, TempSpawnsScript::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                // Recipe for Disaster needs it; from then on the Cook asks which quest to speak about.
+                completeOtherQuest(COOKS_ASSISTANT)
                 for (quest in listOf(FAMILY_CREST, HEROES_QUEST, SHILO_VILLAGE, UNDERGROUND_PASS, WATERFALL_QUEST)) {
                     completeOtherQuest(quest)
                 }
@@ -52,7 +55,18 @@ class RfdSirAmikPlaythroughTest {
                 expectState(RfdAmik.AMIK_INSPECTED)
 
                 standAt(KITCHEN, teleport = true)
-                talk("cook", at = COOK, options = listOf("More...", "More...", "Protecting Sir Amik Varze", "Protecting the Dwarf"))
+                talk(
+                    "cook",
+                    at = COOK,
+                    options =
+                        listOf(
+                            "Speak about Freeing Sir Amik Varze",
+                            "More...",
+                            "More...",
+                            "Protecting Sir Amik Varze",
+                            "Protecting the Dwarf",
+                        ),
+                )
                 expectState(RfdAmik.COOK_TOLD)
 
                 talk(
