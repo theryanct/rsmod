@@ -73,8 +73,8 @@ class MonkeyMadnessIPlaythroughTest {
 
     /**
      * Interruption: closing at "You hand Zooknock the gold bar." (the last amulet part) must still
-     * get the enchanted bar from Zooknock when talked to again (Wiki: "Talk to Zooknock to get an
-     * Enchanted bar and your M'amulet mould back").
+     * get the enchanted bar and the mould (Wiki: "Talk to Zooknock to get an Enchanted bar and your
+     * M'amulet mould back"). Our quest hands them over at once.
      */
     @Test
     fun GameTestState.`monkey madness i close at the gold bar hand-in`() =
@@ -90,7 +90,6 @@ class MonkeyMadnessIPlaythroughTest {
                 give("gold_bar")
                 useOnNpc("gold_bar", "mm_zooknock", closeAt = CloseAt.Box)
                 expectNotCarrying("gold_bar")
-                talk("mm_zooknock")
                 expectCarrying("mm_enchanted_gold_bar")
                 expectCarrying("mm_monkey_amulet_mould")
             }
@@ -169,12 +168,16 @@ class MonkeyMadnessIPlaythroughTest {
         expectNear(APE_ATOLL, radius = 4)
     }
 
-    /** Quick guide "Ape Atoll" and "Obtaining amulet parts": jail, Garkor, dentures, mould. */
-    private fun PlaythroughBuilder.partsFromTheTown() {
-        // Shot and jailed at the bamboo gate; pick the cell's lock.
+    /** The way into the village without a greegree: shot and jailed at the bamboo gate, then pick the cell's lock. */
+    private fun PlaythroughBuilder.jailedAtTheGate() {
         locOp("mm_bamboo_largedoor", "Open", near = BAMBOO_GATE, radius = 3, side = Side.South)
         expectNear(JAIL_CELL, radius = 2)
         locOp("mm_jail_door", "Pick-lock", near = JAIL_CELL, radius = 4)
+    }
+
+    /** Quick guide "Ape Atoll" and "Obtaining amulet parts": jail, Garkor, dentures, mould. */
+    private fun PlaythroughBuilder.partsFromTheTown() {
+        jailedAtTheGate()
         // Garkor (all his dialogue, or Zooknock won't make the amulet).
         talk("mm_garkor", at = GARKOR)
         // The U-shaped building: the dentures, then the crate over the hole to the mould cavern.
@@ -214,6 +217,8 @@ class MonkeyMadnessIPlaythroughTest {
 
     /** Quick guide "Meeting Zooknock" 7-10: the temple trapdoor, the wall of flame, the wool. */
     private fun PlaythroughBuilder.amulet() {
+        // Zooknock's dungeon opens outside the village.
+        jailedAtTheGate()
         locOp(
             "mm_temple_trapdoor",
             "Open|Climb-down",
