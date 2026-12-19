@@ -117,6 +117,16 @@ class DesertTreasureReturnTest {
         expectNpc("fd_damis_tougher", near = DAMIS, radius = LAIR, present = false)
     }
 
+    /** He still stands, but not for long: coming back gives the time for the walk again. */
+    @Test
+    fun GameTestState.`coming back late leaves the time to walk to damis's second form`() = run {
+        firstFormDown()
+        idle(LATE_TICKS)
+        climbDown()
+        idle(WALK_TICKS)
+        beatSecondForm()
+    }
+
     /** "You must have the ring of visibility equipped or he will not appear." */
     @Test
     fun GameTestState.`without the ring damis does not come back`() = run {
@@ -150,6 +160,33 @@ class DesertTreasureReturnTest {
         climbDown()
         pickUp("fd_dark_diamond", near = DAMIS, placeIfMissing = false)
         expectCarrying("fd_dark_diamond")
+    }
+
+    /** Dropped elsewhere and still there: it moves to the lair, there is never a second one. */
+    @Test
+    fun GameTestState.`a shadow diamond dropped outside the lair moves there`() = run {
+        damisDead()
+        give("fd_dark_diamond")
+        standAt(KandarinHardScript.SHADOW_SURFACE_LANDING, teleport = true)
+        heldOp("fd_dark_diamond", "Drop")
+        climbDown()
+        pickUp("fd_dark_diamond", near = DAMIS, placeIfMissing = false)
+        expectCarrying("fd_dark_diamond")
+        expectNotOnFloor("fd_dark_diamond", near = KandarinHardScript.SHADOW_SURFACE_LANDING)
+    }
+
+    /** The same once everyone can see it (100 ticks): it is still the player's own. */
+    @Test
+    fun GameTestState.`a shadow diamond others can see still moves to the lair`() = run {
+        damisDead()
+        give("fd_dark_diamond")
+        standAt(KandarinHardScript.SHADOW_SURFACE_LANDING, teleport = true)
+        heldOp("fd_dark_diamond", "Drop")
+        idle(REVEAL_TICKS)
+        climbDown()
+        pickUp("fd_dark_diamond", near = DAMIS, placeIfMissing = false)
+        expectCarrying("fd_dark_diamond")
+        expectNotOnFloor("fd_dark_diamond", near = KandarinHardScript.SHADOW_SURFACE_LANDING)
     }
 
     @Test
@@ -325,6 +362,12 @@ class DesertTreasureReturnTest {
         const val LAIR = 60
         /** Past the 500 ticks he and Dessous stay. */
         const val SPAWN_TICKS = 510
+        /** Shortly before the 500 ticks he stays after his first form are over. */
+        const val LATE_TICKS = 450
+        /** Longer than the way from the ladder to him (263 steps, about 132 ticks running). */
+        const val WALK_TICKS = 200
+        /** Past the 100 ticks a dropped item is its owner's alone to see (a drop stays 200). */
+        const val REVEAL_TICKS = 110
         /** Past the 1000 ticks a returned diamond stays on the ground. */
         const val GROUND_TICKS = 1010
 
