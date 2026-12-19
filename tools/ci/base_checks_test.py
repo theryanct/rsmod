@@ -40,6 +40,18 @@ def gate(ref, code, mode, base, full, integ, boot="success"):
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
 
 
+SETUP = "uses: ./.github/actions/rsmod-install"
+SHARED_CACHE = ("GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build", "GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff",
+                "cache-read-only: true")
+
+
+def own_downloads(name, text):
+    """Jobs that set up RS Mod without the shared Gradle cache: each downloads every library, and Maven Central then refuses some."""
+    jobs = re.findall(r"^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)", text.split("\njobs:\n")[-1], re.M | re.S)
+    return [f"{name}: {j}" for j, body in jobs
+            if SETUP in body and not set(SHARED_CACHE) <= {x.strip() for x in body.splitlines()}]
+
+
 S, K, F, C = "success", "skipped", "failure", "cancelled"
 BASE_USES = "    uses: ./.github/workflows/base.yml"
 Q = ["org.rsmod.content.quests.playthrough." + c + "PlaythroughTest" for c in ("Biohazard", "RfdSkrach", "DemonSlayer", "Dwarf", "Golem", "Haunted", "Priest")]
@@ -48,6 +60,7 @@ row = ["content/quests/src/integration/kotlin/x/FooTest.kt", "x.FooTest", "MISSI
 slow = ["content/quests/src/integration/kotlin/x/InterruptionTest.kt", "x.InterruptionTest", "MISSING", "0"]
 far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSING", "0"]
 bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
+WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
     ("pass: clean Quest Helper result", b.qh_problems(GOOD) == []),
     ("fail: Skrach's step numbers", len(b.qh_problems(SKRACH)) == 3),
@@ -105,6 +118,10 @@ CASES = [
      and needs(bb, "rail-gate") == {"scope", "boot", "base", "full", "integ"}),
     ("wiring: focused and strict refuse a disguised full run", 'base_checks.py focused "$MODULES" "$TESTS"' in job(focused, "focused")
      and 'base_checks.py strict "$FILTER"' in job(strict, "strict")),
+    ("wiring: every job that sets up RS Mod uses the shared Gradle cache", sum(SETUP in t for t in WORKFLOWS.values()) >= 5
+     and [x for n, t in WORKFLOWS.items() for x in own_downloads(n, t)] == []),
+    ("wiring: such a job without any one of the three lines is found", all(
+        own_downloads("x", strict.replace(line, "# " + line)) == ["x: strict"] for line in SHARED_CACHE)),
     ("rail-gate passes: main, docs, ordinary branch, full branch, bundle", all((
         gate("main", "true", "none", K, K, K), gate("item/x", "false", "", K, K, K, K), gate("item/x", "true", "affected", K, K, K),
         gate("item/x", "true", "affected", S, K, K), gate("ci/x", "true", "full", S, S, K), gate("integ/b1", "true", "", S, K, S)))),
