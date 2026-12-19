@@ -146,6 +146,10 @@ jobs:
         run: |
           python3 -I tools/quest-check/quest_check_test.py
 
+      # progress_tests.py (quest progress numbers need a test pinned to Quest Helper): its own cases.
+      - name: Progress test lint fixtures
+        run: python3 -I tools/quest-check/progress_tests_test.py
+
       # Wiki {{sic}} residue in quest dialogue (committed reasons snapshot; any hit fails).
       - name: Sic residue check
         run: |
