@@ -253,11 +253,22 @@ class MonkeyMadnessIPlaythroughTest {
         expectCarrying("mm_monkey_talisman")
     }
 
+    /** The way back once the quest has opened it: Daero's hangar, Waydar's glider and Lumdo's boat. */
+    private fun PlaythroughBuilder.backToAtoll() {
+        npcOp("mm_daero", "Travel", at = DAERO_TREE, expectDialogue = false)
+        expectNear(HANGAR_ARRIVAL, radius = 4)
+        npcOp("mm_waydar", "Travel", at = WAYDAR_HANGAR, expectDialogue = false)
+        expectNear(CRASH_ISLAND, radius = 4)
+        npcOp("mm_lumdo", "Travel", at = LUMDO_CRASH, expectDialogue = false)
+        expectNear(APE_ATOLL, radius = 4)
+    }
+
     /** Quick guide "Starting out" 3 (a monkey's bones) and "The greegree" 4. */
     private fun PlaythroughBuilder.greegree() {
         npcKilled("monkey", at = KARAMJA_MONKEY)
         pickUp("mm_normal_monkey_bones", near = KARAMJA_MONKEY, radius = 3)
         expectCarrying("mm_normal_monkey_bones")
+        backToAtoll()
         useOnNpc("mm_monkey_talisman", "mm_zooknock")
         useOnNpc("mm_normal_monkey_bones", "mm_zooknock")
         expectNotCarrying("mm_monkey_talisman")
@@ -284,6 +295,7 @@ class MonkeyMadnessIPlaythroughTest {
         // The zoo's monkey minder; a caged monkey jumps into the backpack.
         talk("mm_monkey_minder", at = MONKEY_MINDER)
         expectCarrying("mm_monkey_in_backpack")
+        backToAtoll()
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
         expectNotCarrying("mm_monkey_in_backpack")
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
