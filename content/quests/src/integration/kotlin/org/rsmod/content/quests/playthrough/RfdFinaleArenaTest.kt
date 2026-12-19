@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -66,6 +67,12 @@ class RfdFinaleArenaTest {
             idle(3)
             expectNpc("hundred_minion2", near = RfdFinale.BOSS_POST, radius = 10)
             expectNpc("hundred_minion1", near = RfdFinale.BOSS_POST, radius = 12, present = false)
+            // He comes for the player by himself, however soon after the last fight.
+            startFight()
+            idle(10)
+            server("flambeed attacks") {
+                assertTrue(FinaleSight.attacks("hundred_minion2"), FinaleSight.look(it, "hundred_minion2"))
+            }
         }
 
     @Test

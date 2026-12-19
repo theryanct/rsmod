@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import jakarta.inject.Inject
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -15,10 +14,6 @@ import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
 import org.rsmod.content.quests.recipefordisaster.finale.CulinaromancerFight
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
-import org.rsmod.game.entity.NpcList
-import org.rsmod.game.entity.Player
-import org.rsmod.plugin.scripts.PluginScript
-import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * The last fight and the end of the quest. His five minions are set as beaten at the start of every
@@ -50,7 +45,7 @@ class RfdFinaleCulinaromancerTest {
 
     @Test
     fun GameTestState.`his spell hurts from afar, never for more than 25`() =
-        finale(CulinaromancerFight::class, FinaleSight::class) {
+        finale(CulinaromancerFight::class) {
             combat = true
             readyForFinale(beaten = 5)
             enterArena()
@@ -61,7 +56,7 @@ class RfdFinaleCulinaromancerTest {
                 server("heal") { it.statMap.setCurrentLevel(stats.hitpoints, 99.toByte()) }
                 repeat(3) {
                     idle(1)
-                    server("look") { seen += FinaleSight.look(it) }
+                    server("look") { seen += FinaleSight.look(it, "hundred_culinaromancer_final") }
                 }
                 server("one spell at most") {
                     val lost = 99 - it.hitpoints
@@ -71,21 +66,4 @@ class RfdFinaleCulinaromancerTest {
             }
             server("some of them landed") { assertTrue(hurt > 0, "no spell landed:\n${seen.joinToString("\n")}") }
         }
-}
-
-/** What the last boss is doing, for a failing test's message. */
-internal class FinaleSight @Inject constructor(private val npcs: NpcList) : PluginScript() {
-    override fun ScriptContext.startup() {
-        current = this@FinaleSight
-    }
-
-    companion object {
-        private lateinit var current: FinaleSight
-
-        fun look(player: Player): String {
-            val boss = current.npcs.firstOrNull { it.type.internalName == "hundred_culinaromancer_final" }
-            return "player ${player.coords} hp ${player.hitpoints}; boss ${boss?.coords} mode ${boss?.mode} " +
-                "reach ${boss?.visType?.attackRange} next ${boss?.actionDelay} now ${boss?.currentMapClock} target ${boss?.interaction}"
-        }
-    }
 }
