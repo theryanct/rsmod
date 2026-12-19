@@ -10,6 +10,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -119,6 +120,8 @@ constructor(
         onLocOpLabel(locTypes, HcLocs.ladder_down, "Climb-down") { telejumpNear(KITCHEN) }
         onLocOpLabel(locTypes, HcLocs.ladder_up, "Climb-up") { telejump(HALL) }
         // The main stairs are left to the general ladder code, which lands beside the other end.
+        // Saves from when they led from their north side into the wall upstairs:
+        onPlayerLogin { if (player.coords in OLD_STAIRS_LANDINGS) player.coords = STAIRS_TOP }
         onLocOpLabel(locTypes, HcLocs.range, "Inspect") { inspectRange() }
         onOpLocU(HcLocs.range, HcObjs.poison) { inspectRange() }
         onLocOpLabel(locTypes, HcLocs.crate, "Search") { searchCrate() }
@@ -606,6 +609,8 @@ constructor(
         private val HIDEOUT = CoordGrid(2606, 9691, 0)
         private val KITCHEN = CoordGrid(2544, 9693, 0)
         private val HALL = CoordGrid(2570, 3266, 0)
+        private val STAIRS_TOP = CoordGrid(2568, 3270, 1)
+        private val OLD_STAIRS_LANDINGS = setOf(CoordGrid(2568, 3271, 1), CoordGrid(2569, 3271, 1))
 
         private const val HENRYETA = 0
         private const val PHILIPE = 1

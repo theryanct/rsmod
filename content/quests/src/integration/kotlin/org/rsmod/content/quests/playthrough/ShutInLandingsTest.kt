@@ -16,6 +16,8 @@ import org.rsmod.content.quests.fremenniktrials.FremennikTrials
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
+import org.rsmod.content.quests.hazeelcult.HazeelCult
+import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTomb
@@ -497,12 +499,53 @@ class ShutInLandingsTest {
         )
     }
 
-    private fun PlaythroughBuilder.loginMoves(real: CollisionFlagMap, old: CoordGrid, to: CoordGrid) {
+    /** The closed spots Meiyerditch's ladders once led to, every tile of each. LadderSidesTest shows that the new landings lead on. */
+    @Test
+    fun GameTestState.`a player who logs in on a closed spot by a meiyerditch ladder is moved to its landing`() {
+        val real = realMap()
+        val moves =
+            listOf(
+                CoordGrid(3614, 3244, 1) to CoordGrid(3612, 3242, 1),
+                CoordGrid(3622, 3308, 1) to CoordGrid(3623, 3309, 1),
+                CoordGrid(3625, 3204, 2) to CoordGrid(3625, 3202, 2),
+                CoordGrid(3629, 3239, 2) to CoordGrid(3631, 3239, 2),
+                CoordGrid(3630, 3240, 1) to CoordGrid(3628, 3240, 1),
+                CoordGrid(3626, 3291, 0) to CoordGrid(3626, 3293, 0),
+            )
+        runPlaythrough(
+            playthrough(TOWER_OF_LIFE, TowerOfLife::class) {
+                for ((old, to) in moves) for (tile in closedSpot(real, old)) loginMoves(real, tile, to, away = false)
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`a player who logs in in the wall by the carnillean stairs is moved to their top`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(HAZEEL_CULT, HazeelCult::class) {
+                for (old in listOf(CoordGrid(2568, 3271, 1), CoordGrid(2569, 3271, 1))) {
+                    for (tile in closedSpot(real, old)) loginMoves(real, tile, to = CoordGrid(2568, 3270, 1), away = false)
+                }
+            }
+        )
+    }
+
+    /** Every tile that can be walked to from [from], which must be few. */
+    private fun closedSpot(real: CollisionFlagMap, from: CoordGrid): List<CoordGrid> {
+        val near = (-AWAY..AWAY).flatMap { dx -> (-AWAY..AWAY).map { dz -> from.translate(dx, dz) } }
+        val spot = near.filter { reaches(real, from, it) }
+        check(spot.size in 1..3) { "SETUP: $from isn't closed: ${spot.size} tiles in reach" }
+        println("CLOSED-SPOT $from: $spot")
+        return spot
+    }
+
+    private fun PlaythroughBuilder.loginMoves(real: CollisionFlagMap, old: CoordGrid, to: CoordGrid, away: Boolean = true) {
         expectLoginRelocation(old.x..old.x, old.z..old.z, to, "a save from before the landing moved", level = old.level)
         standAt(old, teleport = true)
         relog()
-        server("moved to $to") { player -> check(player.coords == to) { "at ${player.coords}, not $to" } }
-        walksOut(real, level = to.level, z = to.z..to.z)
+        server("moved to $to") { player -> check(player.coords == to) { "at ${player.coords}, not $to (from $old)" } }
+        if (away) walksOut(real, level = to.level, z = to.z..to.z)
     }
 
     /** The tower's top ladder: up from the side a player can stand on, then on foot to the broken cage, and back down. */
