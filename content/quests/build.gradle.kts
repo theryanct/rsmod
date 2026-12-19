@@ -105,6 +105,17 @@ tasks.withType<Test>().configureEach {
     providers.gradleProperty("strict").orNull?.let { systemProperty("strict", it) }
 }
 
+// Unit tests: CI logs name each test that ran, and a failure's message (the area and the wrong value).
+tasks.named<Test>("test") {
+    testLogging {
+        events(
+            org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED,
+            org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED,
+        )
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
 // Report files the integration tests write themselves (QuestJournalCoverageTest, SharedNpcTalkTest).
 // Declared as outputs so a build-cache hit restores them with the JUnit XML: on 2026-12-01..06 every
 // scheduled nightly-ci restored `:content:quests:integration` FROM-CACHE without them and the report

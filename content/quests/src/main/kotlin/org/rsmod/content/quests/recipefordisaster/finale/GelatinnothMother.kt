@@ -30,9 +30,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * The Gelatinnoth Mother, the finale's fifth boss.
  *
- * OSRS Wiki "Gelatinnoth Mother": six colours in the order of [MotherColours.ALL], each hurt by one
+ * OSRS Wiki "Gelatinnoth Mother": six colours in the order of [MotherColour], each hurt by one
  * kind of attack only. Wiki "Gelatinnoth Mother (Nightmare Zone)": the next colour comes every 18 seconds
- * (the quest page says 15 to 20); it is her npc timer, [MotherColours.TICKS]. Wiki "Defeating the
+ * (the quest page says 15 to 20); it is her npc timer, [MotherRules.COLOUR_TICKS]. Wiki "Defeating the
  * Culinaromancer": every attack is two hits, one ranged and one magic, up to 20 each; every 4 ticks.
  *
  * Authored (not Wiki): she never uses the melee attack her page lists (the Nightmare Zone page says that
@@ -49,49 +49,37 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val deaths: FinaleDeaths,
 ) : PluginScript() {
-    private val volley by lazy { NpcAttackChoice.Special(SPEED) { npc, target -> volley(npc, target) } }
+    private val volley by lazy { NpcAttackChoice.Special(MotherRules.SPEED) { npc, target -> volley(npc, target) } }
 
     override fun ScriptContext.startup() {
         // By the type she was spawned as, whatever her colour is now.
         NpcAttackChoosers.register("hundred_minion5_air") { _, _ -> volley }
-        for (colour in MotherColours.ALL) {
-            onModifyNpcHit(colour.npc) { if (!colour.hurtBy(hit)) hit.damage = 0 }
-            onAiTimer(colour.npc) { nextColour(npc) }
+        for (colour in MotherColour.entries) {
+            val form = MotherNpcs.byColour.getValue(colour)
+            onModifyNpcHit(form) { if (!colour.hurtBy(hit.type, MotherSpells.element(hit))) hit.damage = 0 }
+            onAiTimer(form) { nextColour(npc, colour) }
             // Wiki: the quest's Gelatinnoth Mother "does not drop anything".
-            onNpcQueue(colour.npc, queues.death) { deaths.die(this) }
+            onNpcQueue(form, queues.death) { deaths.die(this, MotherRules.drop) }
         }
     }
 
-    private fun nextColour(npc: Npc) {
+    private fun nextColour(npc: Npc, now: MotherColour) {
         if (npc.hitpoints <= 0) return
-        val now = MotherColours.ALL.indexOfFirst { it.npc.id == npc.visType.id }
-        val next = MotherColours.ALL[(now + 1) % MotherColours.ALL.size]
-        npc.transmog(npcTypes[next.npc], Int.MAX_VALUE)
+        npc.transmog(npcTypes[MotherNpcs.byColour.getValue(now.next)], Int.MAX_VALUE)
     }
 
     private fun volley(npc: Npc, target: Player) {
         npc.anim(MotherSeqs.volley)
         val (serverDelay, _) = worldRepo.projAnim(npc, target, MotherSpots.volley, projanims.arrow).durations
         val delay = maxOf(1, serverDelay)
-        val ranged = if (accuracy.rollRangedAccuracy(npc, target, random)) random.of(0..MAX_HIT) else 0
-        val magic = if (accuracy.rollMagicAccuracy(npc, target, random)) random.of(0..MAX_HIT) else 0
+        val ranged = if (accuracy.rollRangedAccuracy(npc, target, random)) random.of(0..MotherRules.MAX_HIT) else 0
+        val magic = if (accuracy.rollMagicAccuracy(npc, target, random)) random.of(0..MotherRules.MAX_HIT) else 0
         target.queueHit(npc, delay, HitType.Ranged, ranged)
         target.queueHit(npc, delay, HitType.Magic, magic)
     }
-
-    private companion object {
-        const val SPEED = 4
-        const val MAX_HIT = 20
-    }
 }
 
-/** One of her colours: the npc that shows it and the only attack that hurts it. */
-internal class MotherColour(val npc: NpcType, val hurtBy: (HitBuilder) -> Boolean)
-
-internal object MotherColours {
-    /** 18 seconds. */
-    const val TICKS = 30
-
+internal object MotherSpells {
     private val spells: List<ObjType> by lazy {
         listOf(
             objs.spell_wind_strike, objs.spell_wind_bolt, objs.spell_wind_blast, objs.spell_wind_wave, objs.spell_wind_surge,
@@ -101,20 +89,15 @@ internal object MotherColours {
         )
     }
 
-    private fun spell(isElement: (ObjType) -> Boolean): (HitBuilder) -> Boolean = { hit ->
-        hit.type == HitType.Magic && spells.any { isElement(it) && hit.isSecondaryObj(it) }
-    }
-
-    /** The Wiki's order: white, blue, orange, brown, red, green. */
-    val ALL: List<MotherColour> by lazy {
-        listOf(
-            MotherColour(MotherNpcs.white, spell(MagicSpellChecks::isWindSpell)),
-            MotherColour(MotherNpcs.blue, spell(MagicSpellChecks::isWaterSpell)),
-            MotherColour(MotherNpcs.orange) { it.type == HitType.Melee },
-            MotherColour(MotherNpcs.brown, spell(MagicSpellChecks::isEarthSpell)),
-            MotherColour(MotherNpcs.red, spell(MagicSpellChecks::isFireSpell)),
-            MotherColour(MotherNpcs.green) { it.type == HitType.Ranged },
-        )
+    /** The element of the spell that made [hit]; null for other magic and for every other attack. */
+    fun element(hit: HitBuilder): SpellElement? {
+        val spell = spells.firstOrNull(hit::isSecondaryObj) ?: return null
+        return when {
+            MagicSpellChecks.isWindSpell(spell) -> SpellElement.Air
+            MagicSpellChecks.isWaterSpell(spell) -> SpellElement.Water
+            MagicSpellChecks.isEarthSpell(spell) -> SpellElement.Earth
+            else -> SpellElement.Fire
+        }
     }
 }
 
@@ -125,6 +108,16 @@ internal object MotherNpcs : NpcReferences() {
     val brown = find("hundred_minion5_earth")
     val red = find("hundred_minion5_fire")
     val green = find("hundred_minion5_ranged")
+
+    val byColour: Map<MotherColour, NpcType> =
+        mapOf(
+            MotherColour.White to white,
+            MotherColour.Blue to blue,
+            MotherColour.Orange to orange,
+            MotherColour.Brown to brown,
+            MotherColour.Red to red,
+            MotherColour.Green to green,
+        )
 }
 
 internal object MotherSeqs : SeqReferences() {

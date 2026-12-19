@@ -318,7 +318,7 @@ internal object FinaleNpcEditor : NpcEditor() {
         for (form in RfdFinaleNpcs.mother_forms) {
             edit(form) {
                 maxRange = ARENA_SIZE
-                timer = MotherColours.TICKS
+                timer = MotherRules.COLOUR_TICKS
             }
         }
         // Wiki: max hit 25. The cache gives him no strength bonus, which would make it 13.

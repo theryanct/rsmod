@@ -43,25 +43,28 @@ constructor(private val random: GameRandom, private val deaths: FinaleDeaths) : 
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
     private val crossbow by lazy {
-        NpcAttackChoice.Ranged(maxHit = 20, speed = SPEED, anim = KaramelSeqs.shoot, travel = KaramelSpots.bolt)
+        NpcAttackChoice.Ranged(maxHit = KaramelRules.MAX_BOLT, speed = KaramelRules.SPEED, anim = KaramelSeqs.shoot, travel = KaramelSpots.bolt)
     }
-    private val semolina by lazy { NpcAttackChoice.Special(SPEED) { npc, target -> semolina(npc, target) } }
+    private val semolina by lazy { NpcAttackChoice.Special(KaramelRules.SPEED) { npc, target -> semolina(npc, target) } }
 
     override fun ScriptContext.startup() {
         NpcAttackChoosers.register("hundred_minion3") { npc, target ->
             val close = NpcAttackChoosers.meleeReach(npc, target)
-            if (close && random.of(CLOSE_SPELL_ONE_IN) != 0) crossbow else semolina
+            if (KaramelRules.casts(close) { random.of(it) }) semolina else crossbow
         }
-        onNpcQueue(RfdFinaleNpcs.karamel, queues.death) { deaths.die(this, FinaleDrops.choc_ice) }
+        onNpcQueue(RfdFinaleNpcs.karamel, queues.death) { deaths.die(this, KaramelRules.drop) }
     }
 
     private fun semolina(npc: Npc, target: Player) {
         npc.anim(KaramelSeqs.cast)
         npc.say("Semolina-go!")
         target.spotanim(KaramelSpots.ice)
-        repeat(2) { target.queueHit(npc, HIT_DELAY, HitType.Magic, random.of(0..MAX_SPELL)) }
+        repeat(KaramelRules.SPELL_HITS) {
+            target.queueHit(npc, HIT_DELAY, HitType.Magic, random.of(0..KaramelRules.MAX_SPELL))
+        }
         for (stat in drained) {
-            if (target.stat(stat) > DRAIN) target.statSub(stat, constant = DRAIN, percent = 0)
+            val lost = target.stat(stat) - KaramelRules.drained(target.stat(stat))
+            if (lost > 0) target.statSub(stat, constant = lost, percent = 0)
         }
         target.runEnergy = 0
         target.specialEnergy = 0
@@ -72,12 +75,8 @@ constructor(private val random: GameRandom, private val deaths: FinaleDeaths) : 
     }
 
     private companion object {
-        const val SPEED = 3
-        const val MAX_SPELL = 7
-        const val DRAIN = 3
         const val HIT_DELAY = 2
         const val FREEZE_TICKS = 2
-        const val CLOSE_SPELL_ONE_IN = 3
         val drained by lazy {
             listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic, stats.prayer)
         }

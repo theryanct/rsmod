@@ -21,7 +21,6 @@ import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
-import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -48,7 +47,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val deaths: FinaleDeaths,
 ) : PluginScript() {
-    private val bananas by lazy { NpcAttackChoice.Special(SPEED) { npc, target -> bananas(npc, target) } }
+    private val bananas by lazy { NpcAttackChoice.Special(DessourtRules.SPEED) { npc, target -> bananas(npc, target) } }
 
     // transient: who has thrown and not reached the player since; a boss lives for one fight.
     private val thrown: MutableSet<Npc> = Collections.newSetFromMap(WeakHashMap())
@@ -56,10 +55,10 @@ constructor(
     override fun ScriptContext.startup() {
         NpcAttackChoosers.register("hundred_minion4") { npc, target ->
             val close = NpcAttackChoosers.meleeReach(npc, target)
-            if (close && random.of(CLOSE_THROW_ONE_IN) != 0) NpcAttackChoice.Melee else bananas
+            if (DessourtRules.throws(close) { random.of(it) }) bananas else NpcAttackChoice.Melee
         }
         onAiTimer(RfdFinaleNpcs.dessourt) { chooseOrder(npc) }
-        onNpcQueue(RfdFinaleNpcs.dessourt, queues.death) { deaths.die(this, FinaleDrops.chocolate_dust) }
+        onNpcQueue(RfdFinaleNpcs.dessourt, queues.death) { deaths.die(this, DessourtRules.drop) }
     }
 
     /** Every tick. */
@@ -78,8 +77,8 @@ constructor(
         npc.anim(DessourtSeqs.throw_bananas)
         npc.say("Hssssssssssss")
         val (serverDelay, _) = worldRepo.projAnim(npc, target, DessourtSpots.bananas, projanims.magic_spell).durations
-        for (type in listOf(HitType.Magic, HitType.Ranged)) {
-            target.queueHit(npc, maxOf(1, serverDelay), type, BANANA_HIT)
+        for (type in DessourtRules.bananaTypes) {
+            target.queueHit(npc, maxOf(1, serverDelay), type, DessourtRules.BANANA_HIT)
         }
         if (!NpcAttackChoosers.meleeReach(npc, target)) {
             thrown += npc
@@ -88,9 +87,6 @@ constructor(
     }
 
     private companion object {
-        const val SPEED = 3
-        const val BANANA_HIT = 5
-        const val CLOSE_THROW_ONE_IN = 5
         const val THROW_REACH = 10
     }
 }
