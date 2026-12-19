@@ -31,6 +31,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocZoneKey
 import org.rsmod.game.map.LocZoneStorage
 import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -124,6 +125,28 @@ class AgilityCourseRunnerTest {
     @Disabled("not built: Ape Atoll Agility Course (Monkey Madness I) has no agility.tsv rows")
     @Test
     fun GameTestState.`ape atoll course`() = runCourse("apeatoll")
+
+    /** Wiki: "level 48 Agility (cannot be boosted)"; "Your Agility boost won't help you here." */
+    @Test
+    fun GameTestState.`a boost does not open the ape atoll course`() {
+        val result = attemptFirst("apeatoll", base = 47, current = 52, greegree = true)
+        assertEquals(listOf("Your Agility boost won't help you here."), result.messages)
+        assertEquals(result.from, result.to, "moved on a boost")
+        assertEquals(0, result.xp, "xp on a boost")
+    }
+
+    @Test
+    fun GameTestState.`a real level 48 crosses the first ape atoll obstacle`() {
+        val result = attemptFirst("apeatoll", base = 48, current = 48, greegree = true)
+        check(result.xp > 0 && result.to != result.from) { "level 48 did not cross: $result" }
+    }
+
+    /** Only Ape Atoll refuses boosts: elsewhere one still opens the obstacle. */
+    @Test
+    fun GameTestState.`a boost still opens the seers course`() {
+        val result = attemptFirst("seers", base = 59, current = 60, greegree = false)
+        check(result.xp > 0 && result.to != result.from) { "boosted 60 did not climb: $result" }
+    }
 
     @Disabled("not built: Werewolf Agility Course has no agility.tsv rows")
     @Test
@@ -241,6 +264,18 @@ class AgilityCourseRunnerTest {
         }
     }
 
+    private fun GameTestState.attemptFirst(key: String, base: Int, current: Int, greegree: Boolean): CourseAttempt {
+        val mapLocs = realMapLocs()
+        val map = collision
+        val types = cacheLocs(this)
+        var result: CourseAttempt? = null
+        runGameTest(Agility::class, GenericObstacles::class) {
+            if (greegree) player.worn[Wearpos.RightHand.slot] = InvObj(AgilityObjs.ninja_greegrees.first())
+            result = CourseRun(this, map, mapLocs, key, types).attemptFirst(base, current)
+        }
+        return checkNotNull(result)
+    }
+
     private fun locIdsByName(state: GameTestState): Map<String, Int> =
         state.cacheTypes.locs.values.filter { it.internalName != null }.associate { it.internalName!! to it.id }
 
@@ -254,6 +289,9 @@ class AgilityCourseRunnerTest {
         return checkNotNull(registry)
     }
 }
+
+/** One click on a course's first obstacle at a given level: what the player saw, and what it did. */
+private data class CourseAttempt(val messages: List<String>, val from: CoordGrid, val to: CoordGrid, val xp: Int)
 
 /** One course's lap (or a single obstacle) through the real op path. */
 private class CourseRun(
@@ -316,6 +354,25 @@ private class CourseRun(
             say("PASS ${course.title}: ${rows.size} obstacles")
             print(log)
         }
+
+    /** Clicks the first obstacle with Agility [base], boosted to [current]; nothing is asserted here. */
+    fun attemptFirst(base: Int, current: Int): CourseAttempt {
+        with(scope) {
+            player.stats[stats.agility] = base
+            player.setCurrentLevel(stats.agility, current)
+        }
+        val row = rows.first()
+        placeBeside(row)
+        val from = player.coords
+        val before = player.statMap.getFineXP(stats.agility)
+        val messages = ArrayList<String>()
+        op(locFor(row))
+        repeat(ATTEMPT_TICKS) {
+            scope.advance()
+            messages += scope.client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        return CourseAttempt(messages, from, player.coords, player.statMap.getFineXP(stats.agility) - before)
+    }
 
     fun zipline() =
         traced {
@@ -610,6 +667,7 @@ private class CourseRun(
 
     private companion object {
         const val MAX_TICKS = 60
+        const val ATTEMPT_TICKS = 12
         const val MOVE_TICKS = 3
         const val LADDER_TICKS = 4
         const val LOC_RADIUS = 20

@@ -1162,6 +1162,7 @@ class PlaythroughRunner(
             // would be credited to it as its own (InStepSightings).
             if (!warmingUp) runCatching { sampleInStep() }.onFailure { println("STAGE-INSTEP-ERROR\t${quest.name}\t$it") }
             for (m in scope.client.filterIsInstance<MessageGame>()) {
+                PlaythroughMode.messageCounts.merge(m.message, 1, Int::plus)
                 recentMessages.addLast(m.message)
                 if (recentMessages.size > RECENT_MESSAGES) recentMessages.removeFirst()
             }
@@ -1801,6 +1802,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectStarted,
             is PlaythroughStep.ExpectCarrying,
             is PlaythroughStep.ExpectNotCarrying,
+            is PlaythroughStep.ExpectNotOnFloor,
             is PlaythroughStep.ExpectVarbit,
             is PlaythroughStep.ExpectHeard,
             is PlaythroughStep.ExpectMessage,
@@ -1945,6 +1947,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectComplete -> expectComplete()
             is PlaythroughStep.ExpectCarrying -> expectCarrying(step)
             is PlaythroughStep.ExpectNotCarrying -> expectNotCarrying(step)
+            is PlaythroughStep.ExpectNotOnFloor -> expectNotOnFloor(step)
             is PlaythroughStep.ExpectNear -> expectNear(step)
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
             is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
@@ -2138,6 +2141,11 @@ class PlaythroughRunner(
     private fun expectNotCarrying(step: PlaythroughStep.ExpectNotCarrying) {
         val held = player.inv.count(objType(step.obj))
         if (held > 0) fail("expected not to carry ${step.obj}, carrying $held; ${invSummary()}")
+    }
+
+    private fun expectNotOnFloor(step: PlaythroughStep.ExpectNotOnFloor) {
+        val found = floorObj(objType(step.obj).id, step.near, step.radius)
+        if (found) fail("expected no ${step.obj} on the floor within ${step.radius} of ${step.near}")
     }
 
     private fun expectNear(step: PlaythroughStep.ExpectNear) {

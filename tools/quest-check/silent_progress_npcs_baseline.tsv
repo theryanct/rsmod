@@ -1,7 +1,6 @@
 # silent_progress_npcs.py baseline: known silent Talk-to cases (world). quest, npc, states, why, class.
 # Shrinks as cases are fixed (--write-baseline); a case outside these rows fails batch-boot.
 # A Tail of Two Cats: Bob is a personal spawn only while he's being looked for (15/30/60 and after); Unferth has no pre-DS2 post-quest talk on the Wiki.
-# False positive: generic-shops gives route_veliaf_hurtz a vendor Talk-to default (shops.tsv), which this lint doesn't see.
 # Alfred Grimhand's Barcrawl: `bar.npc()` is the per-bar loop in Barcrawl.kt (wantsBar(bar) per bartender); the lint can't expand it, each real bartender has a registration.
 # Holy Grail (Wiki-checked 12-13): king_arthur is covered by wantsArthur()/talkArthur (all states); fisher_king, grail_fisherman and king_percival are only reachable in the Fisher Realm after the High Priest (state >= PRIEST) or after Percival is brought home, and the transcript has no earlier dialogue; merlin2 has only "Talking to Merlin" (state STARTED), the Wiki gives no later Merlin lines.
 # Merlin's Crystal: Morgan Le Faye and the Lake beggar are runtime-only per-player spawns registered only while spawned (wantsMorgan/wantsBeggar, MerlinsCrystal.kt); the Wiki has no other dialogue for them.
@@ -25,7 +24,6 @@ Alfred Grimhand's Barcrawl	bar.npc()	0,2	window: no registration wants this stat
 Alfred Grimhand's Barcrawl	bar.npc()	1	window: no registration wants this state and no default	progress
 Big Chompy Bird Hunting	bugs	65	window: no registration wants this state and no default	cosmetic
 Big Chompy Bird Hunting	fycie	65	window: no registration wants this state and no default	cosmetic
-Big Chompy Bird Hunting	rantz	65	window: no registration wants this state and no default	cosmetic
 Biohazard	elena2_vis	0	empty: branch shows nothing (when !player.isQuestComplete(PLAGUE_CITY))	cosmetic
 Biohazard	guidor	0	window: no registration wants this state and no default	cosmetic
 Biohazard	guidor	1-7	window: no registration wants this state and no default	progress
@@ -55,7 +53,6 @@ Holy Grail	king_percival	0	window: no registration wants this state and no defau
 Holy Grail	king_percival	2-4,8	window: no registration wants this state and no default	progress
 Holy Grail	merlin2	0,10	window: no registration wants this state and no default	cosmetic
 Holy Grail	merlin2	3-4,8-9	window: no registration wants this state and no default	progress
-In Aid of the Myreque	route_veliaf_hurtz	0,430	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	king_arthur	7	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	lake_beggar	0,7	window: no registration wants this state and no default	cosmetic
 Merlin's Crystal	lake_beggar	1-6	window: no registration wants this state and no default	progress
@@ -91,7 +88,7 @@ The Feud	feud_bandit_boss	0,28	no-branch: when has no branch for this state	cosm
 The Feud	feud_bandit_boss	24	no-branch: when has no branch for this state	progress
 The Feud	feud_menap_boss	0,28	no-branch: when has no branch for this state	cosmetic
 The Feud	feud_menap_boss	24,26	no-branch: when has no branch for this state	progress
-The Grand Tree	errdo	0,160	window: no registration wants this state and no default	cosmetic
+The Grand Tree	errdo	160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	grandtree_foreman	0,160	window: no registration wants this state and no default	cosmetic
 The Grand Tree	grandtree_foreman	10,20,30,40,50,60,70	window: no registration wants this state and no default	progress
 The Grand Tree	king	160	window: no registration wants this state and no default	cosmetic

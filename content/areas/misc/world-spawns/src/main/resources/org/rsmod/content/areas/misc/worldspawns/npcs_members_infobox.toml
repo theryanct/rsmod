@@ -8393,7 +8393,7 @@ coords = '0_45_90_45_50'
 # Nung
 [[spawn]]
 npc = '100_pirate_mogre_nung'
-coords = '0_46_148_31_40'
+coords = '1_46_148_31_40' # level 1: the seabed (its locs, Quest Helper)
 
 # Pusskins
 [[spawn]]
@@ -8751,9 +8751,9 @@ coords = '0_48_154_3_24'
 npc = 'hundred_dave_bigrat'
 coords = '0_48_154_6_45'
 
-# Evil Dave
+# Evil Dave (his mum's basement: the Talk-to Dave, not the frozen dining-room one)
 [[spawn]]
-npc = 'hundred_dave_frozen'
+npc = 'hundred_evil_dave'
 coords = '0_48_154_8_34'
 
 # Guppa
@@ -13576,3 +13576,138 @@ coords = '0_49_150_48_10'
 [[spawn]]
 npc = 'wint_brewma'
 coords = '0_25_62_35_18'
+
+# Recipe for Disaster dining room (main var 3-4): Aris beside the frozen Culinaromancer
+# (Wiki map 1863,5317; Aris authored one tile east of him).
+[[spawn]]
+npc = 'hundred_culinaromancer'
+coords = '0_29_83_7_5'
+
+[[spawn]]
+npc = 'hundred_aris'
+coords = '0_29_83_9_5'
+
+# Authored: drunk Rohak (hundred_dwarf_multi_dad=2) on Rohak's tile (RFD Mountain Dwarf).
+[[spawn]]
+npc = 'hundred_dwarf_drunk_multi'
+coords = '0_44_154_49_21'
+
+# RFD Freeing Pirate Pete: the seabed off Mudskipper Point is map level 1 (the Wiki pins say plane 0).
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_4_50'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_5_53'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_5_56'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_7_50'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_8_53'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_8_56'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_9_51'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_mudskipper'
+coords = '1_46_148_10_58'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_28_44'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_28_47'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_31_46'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_32_44'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_33_48'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_33_50'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_34_46'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_37_45'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_39_47'
+
+[[spawn]]
+npc = 'hundred_pirate_giant_crab'
+coords = '1_46_148_40_44'
+
+# Authored: Mogre Guards either side of the Pen Door (no Wiki pins).
+[[spawn]]
+npc = '100_pirate_mogre_guard'
+coords = '1_46_148_29_41'
+
+[[spawn]]
+npc = '100_pirate_mogre_guard'
+coords = '1_46_148_32_41'
+
+# Rantz by the large tree (Recipe for Disaster: Skrach; Quest Helper 2649,2964)
+[[spawn]]
+npc = '100_rantz_multi_npc'
+coords = '0_41_46_25_20'
+
+# Evil Chicken's Lair black dragons (Recipe for Disaster: Sir Amik Varze; OSRS instances the lair; authored tiles near Quest Helper's 2461,4367)
+[[spawn]]
+npc = 'black_dragon'
+coords = '0_38_68_30_20'
+
+[[spawn]]
+npc = 'black_dragon'
+coords = '0_38_68_29_16'
+
+[[spawn]]
+npc = 'black_dragon'
+coords = '0_38_68_28_22'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_5_30'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_10_30'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_6_38'
+
+# Hell-Rat (authored: the Wiki's basement is full of them)
+[[spawn]]
+npc = 'hundred_dave_hellrat'
+coords = '0_48_154_11_37'

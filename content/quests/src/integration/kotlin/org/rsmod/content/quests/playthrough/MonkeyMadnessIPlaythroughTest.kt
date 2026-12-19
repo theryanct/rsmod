@@ -352,7 +352,7 @@ class MonkeyMadnessIPlaythroughTest {
         val APE_ATOLL = CoordGrid(2801, 2706, 0)
         val JAIL_CELL = CoordGrid(2771, 2793, 0)
         val THRONE_ROOM = CoordGrid(2802, 2763, 0)
-        val TEMPLE_DUNGEON = CoordGrid(2807, 9185, 0)
+        val TEMPLE_DUNGEON = CoordGrid(2807, 9201, 0)
         val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
         /** The amulet mould crate (map: 2782,9172; the runner names it). */
         val MOULD_CRATE = CoordGrid(2782, 9172, 0)

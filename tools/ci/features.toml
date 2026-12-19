@@ -92,6 +92,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/ground_spawn_quest_items.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/transient_state.py" = ["tools/quest-check/quest_check_test.py"]
 # silent_progress_npcs: case_silent_progress_negated_wants pins the negated-wants window logic.
+# case_silent_vendor_loop pins the vendor defaults (shops.tsv) and loops over npc lists.
 "tools/quest-check/silent_progress_npcs.py" = ["tools/quest-check/quest_check_test.py"]
 # Generic transport rows (plain + gated) vs quest onApLoc binds: case_ap_shadow_* pin both files.
 "tools/quest-check/transport_ap_shadow.py" = ["tools/quest-check/quest_check_test.py"]

@@ -8558,6 +8558,9 @@ examine = 'Leader of the White Knights.'
 [[config]]
 npc = 'chickenquest_evil_chicken'
 examine = 'A fowl beast.'
+attack_anim = 2299
+defend_anim = 2298
+death_anim = 2301
 
 [[config]]
 npc = 'chickenquest_baby_black_dragon'
@@ -13594,6 +13597,10 @@ examine = 'He speaks no evil.'
 [[config]]
 npc = 'hundred_ilm_snake'
 examine = 'A big snake.'
+attack_type = 'Stab'
+death_anim = 3540
+attack_anim = 3538
+defend_anim = 3539
 
 [[config]]
 npc = 'frisd_iznotking'
@@ -21444,18 +21451,30 @@ examine = 'A fat, angry Ogre in a highly amusing hat.'
 [[config]]
 npc = 'hundred_pirate_giant_crab_2'
 examine = 'Nice claw!'
+attack_anim = 3428
+defend_anim = 3429
+death_anim = 3430
 
 [[config]]
 npc = 'hundred_pirate_giant_mudskipper'
 examine = 'Not the most beautiful fish in the sea.'
+attack_anim = 3433
+defend_anim = 3434
+death_anim = 3435
 
 [[config]]
 npc = 'hundred_pirate_giant_mudskipper_2'
 examine = 'Not the most beautiful fish in the sea.'
+attack_anim = 3433
+defend_anim = 3434
+death_anim = 3435
 
 [[config]]
 npc = 'hundred_pirate_giant_crab'
 examine = 'Nice claw!'
+attack_anim = 3428
+defend_anim = 3429
+death_anim = 3430
 
 [[config]]
 npc = '100_pirate_fish_fantail'
@@ -21580,6 +21599,9 @@ examine = 'An important looking ogre.'
 [[config]]
 npc = '100_rantz'
 examine = 'A large dim looking humanoid.'
+attack_anim = 359
+defend_anim = 360
+death_anim = 361
 
 [[config]]
 npc = '100_rantz1'
@@ -21614,6 +21636,9 @@ examine = 'A quickly deflating balloon toad.'
 [[config]]
 npc = '100_jubbly_bird'
 examine = 'A large boisterous bird, a delicacy for ogres.'
+attack_anim = 6800
+defend_anim = 6802
+death_anim = 6801
 
 [[config]]
 npc = '100_jubbly_bird_dead'

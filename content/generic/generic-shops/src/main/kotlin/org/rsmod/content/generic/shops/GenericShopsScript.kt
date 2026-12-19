@@ -141,7 +141,11 @@ constructor(
         val DIARY_BUYS =
             mapOf(
                 // Kandarin Easy: "Buy a candle from the candle maker in Catherby."
-                ("candleshop" to "unlit_candle") to DiaryTask.KandarinCandle
+                ("candleshop" to "unlit_candle") to DiaryTask.KandarinCandle,
+                // Lumbridge & Draynor Hard: "Purchase some Barrows gloves from the Lumbridge bank
+                // chest" (only the full stock has them: the quest complete).
+                ("hundred_rewardchest10" to "hundred_gauntlets_level_10") to
+                    DiaryTask.LumbBarrowsGloves,
             )
     }
 

@@ -1,0 +1,532 @@
+# Generated from the OSRS Wiki page "Transcript:Recipe for Disaster/Freeing King Awowogei" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Inspecting King Awowogei
+1	line	Aris	You will need to feed King Awowogei his favourite dish.
+1	line	Player	What's that then?
+1	line	Aris	I have to admit I'm not sure, maybe you should ask him?
+1	line	Player	Ask the version of him on Ape Atoll?
+1	line	Aris	Yes, of course.
+1	action	end
+0	section	Talking to the cook
+1	line	Player	Can we talk about what happened in the dining room?
+1	line	Cook	Wow! You were incredible! The way you defeated the Culinaromancer, you made it seem so easy!
+1	line	Player	So... I don't suppose you can remember how I defeated him can you?
+1	line	Cook	Of course! Which bit can't you remember doing?
+1	select	Select an Option
+1	option	Protecting the Dwarf
+1	option	Protecting the Goblins
+1	option	Protecting the Pirate
+1	option	Protecting the Lumbridge Guide
+1	option	Protecting Evil Dave
+1	option	Protecting the Ogre
+1	option	Protecting the Sir Amik Varze
+1	option	Protecting the Monkey
+2	line	Player	The monkey king... However did I save him from the culinaromancer...?
+2	line	Cook	Well, it was something that sounded ABSOLUTELY DISGUSTING that you picked up on Ape Atoll...
+2	line	Player	Oh yeah... I remember now...
+2	line	Cook	Did you want a reminder on any other of your brave exploits?
+2	action	previous
+1	option	Defeating the Culinaromancer
+0	section	Ape Atoll
+0	section	Three Wise Monkeys
+1	box	These monkeys are too busy arguing with each other to notice you.
+1	action	end
+0	section	King Awowogei
+1	line	King Awowogei	Hello stranger, what can I do for you?
+1	line	Player	Do you have a particular favourite dish?
+1	line	King Awowogei	What? No. Definitely not.
+1	line	Player	Are you sure?...
+1	line	King Awowogei	Absolutely, I can't let you have sensitive information like that...
+1	line	Player	So you do have a favourite dish, but you don't want to tell me.
+1	line	King Awowogei	I won't tell you anything - and neither will the three monkeys, I made sure of that. I can't have any monkey knowing about it.
+1	line	Player	So if I talk with these three monkeys they'll tell me all about it?
+1	line	King Awowogei	NO! Now go away and leave me in peace.
+1	action	end
+0	section	Talking to Awowogei again
+1	line	King Awowogei	Go away, I have nothing further to say to you!
+1	action	end
+0	section	Talking to the three wise monkeys
+1	line	Kikazaru	What? eh? Did you say something?
+1	line	Mizaru	Who's there? Hello?
+1	line	Iwazaru	mmmmghmhhmh
+1	line	Player	Hello?
+1	line	Kikazaru	Who are you?
+1	box	It doesn't look like this monkey can hear you.
+1	line	Mizaru	Is there somebody there?
+1	box	It doesn't look like this monkey can see you.
+1	line	Iwazaru	mmmmghhh mhhhh
+1	box	It doesn't look like this monkey can... you get the idea...
+1	line	Player	There's something familiar about you guys...
+1	select	So, Mr Monkeys ...
+1	option	Who are you?
+2	line	Mizaru	I'm Mizaru - This is Iwazaru
+2	line	Iwazaru	mmhggmmmhh
+2	line	Mizaru	He says hello, and this is Kikazaru
+2	line	Kikazaru	...
+2	line	Mizaru	Oi, you, pay attention!
+2	box	Mizaru gives Kikazaru a slap.
+2	line	Kikazaru	What? Oh, Hello who are you? I'm Kikazaru.
+2	line	Mizaru	I've already said that.
+2	line	Kikazaru	What? Oh, This is Mizaru and Kikazaru.
+2	box	Mizaru turns and stares at Kikazaru.
+2	line	Mizaru	I'VE ALREADY SAID THAT.
+2	line	Mizaru	Not very bright that one.
+2	line	Iwazaru	ggmmhhmm
+2	box	Iwazaru waves his hands around at Kikazaru in a way that might be monkey sign language.
+2	line	Kikazaru	(sarcastically) Yeah, while you're the clever monkey around here aren't you?
+2	line	Iwazaru	(Iwazaru waves his arms again. Whatever he said it wasn't very polite.)
+2	line	Kikazaru	Hee Hee Hee, you're so rude.
+2	line	Mizaru	Grrr. Do you have any other questions?
+2	select	So, Mr Monkeys ...
+2	option	So What exactly are you doing here?
+3	line	Player	So What exactly are you doing here?
+3	line	Mizaru	Oh, just monkeying around.
+3	line	Iwazaru	(Iwazaru slaps his forehead)
+3	line	Mizaru	You look trustworthy, I'll tell you a secret.
+3	line	Mizaru	(whispers) We're on a top secret mission, given to us by the King...
+3	line	Mizaru	We are the exalted Guardians of one of the King's biggest secrets.
+3	line	Mizaru	Can't say any more than that or the King would go Ape on us.
+3	line	Player	Oh go on...
+3	line	Mizaru	No. We will protect the recipe with our lives...
+3	line	Iwazaru	grrmmh fffhmmm (Iwazaru looks disgruntled)
+3	line	Kikazaru	Yeah, I agree with Iwazaru. The king CURSED us!
+3	line	Player	How did he curse you?
+3	line	Iwazaru	hmhmhhhh mmgghh
+3	line	Kikazaru	I know, I know, I'll tell him
+3	line	Mizaru	NO!, I forbid you to tell this stranger anything!
+3	line	Kikazaru	I can't hear you...
+3	line	Mizaru	Yeah, well hear this gnome-brain! (He slaps Kikazaru)
+3	line	Kikazaru	Ow! There was this recipe right.
+3	line	Mizaru	Stop it!
+3	box	Mizaru slaps Iwazaru. Iwazaru slaps Mizaru back. They start to fight.
+3	line	Kikazaru	(Oof!) He liked it so much he married the cook! YEAH? Have some of this! (poke!)
+3	line	Mizaru	AARGH not in the eye! (kick)
+3	line	Kikazaru	(Oof!) The King thought it was magic and AAAIEEE! He got a priest to curse us to keep quiet. (headbutt!)
+3	box	Mizaru slumps to the floor and rolls about in pain.
+3	line	Kikazaru	Ha! Serves you right! Anyway, The priest only had enough ingredients for one curse, so when he tried to keep us all from telling anyone the recipe, each of us only got part of the curse. That's why I can't hear
+3	line	Kikazaru	anything now.
+3	line	Iwazaru	mmmmghhh (he nods his head)
+3	line	Player	Can you tell me what this recipe is then?
+3	line	Mizaru	How do you know about that - It's top secret information you know.
+3	line	Player	Well, I am also on a top secret mission.
+3	line	Mizaru	Ah I see, can you tell me what the mission is?
+3	line	Player	Well, it's on a strict need to know basis. I'm sure you understand.
+3	line	Mizaru	Of course, of course.
+3	line	Player	However, I think I can trust you with sensitive material.
+3	line	Iwazaru	(Iwazaru raises an eyebrow dubiously. You give him a wink.)
+3	line	Player	(You whisper in Mizaru's ear) I've been charged with organising a secret party to celebrate the king's birthday, keep it quiet though, don't let a single monkey know.
+3	line	Mizaru	Well, in that case, you definitely do need to know the recipe.
+2	option	Do you know anything about Awowogei's favourite dish?
+2	option	What's... wrong with you?
+3	line	Iwazaru	hmhmhhhh mmgghh
+3	line	Kikazaru	I know, I know, I'll tell him
+3	line	Mizaru	NO!, I forbid you to tell this stranger anything!
+3	line	Kikazaru	I can't hear you...
+3	line	Mizaru	Yeah, well hear this gnome-brain! (He slaps Kikazaru)
+3	line	Kikazaru	Ow! There was this recipe right.
+3	line	Mizaru	Stop it!
+2	option	That's all for the moment.
+1	option	What are you doing here?
+2	line	Player	So What exactly are you doing here?
+2	line	Mizaru	Oh, just monkeying around.
+2	line	Iwazaru	(Iwazaru slaps his forehead)
+2	line	Mizaru	You look trustworthy, I'll tell you a secret.
+2	line	Mizaru	(whispers) We're on a top secret mission, given to us by the King...
+2	line	Mizaru	We are the exalted Guardians of one of the King's biggest secrets.
+2	line	Mizaru	Can't say any more than that or the King would go Ape on us.
+2	line	Player	Oh go on...
+2	line	Mizaru	No. We will protect the recipe with our lives...
+2	line	Iwazaru	grrmmh fffhmmm (Iwazaru looks disgruntled)
+2	line	Kikazaru	Yeah, I agree with Iwazaru. The king CURSED us!
+2	line	Player	How did he curse you?
+2	line	Iwazaru	hmhmhhhh mmgghh
+2	line	Kikazaru	I know, I know, I'll tell him
+2	line	Mizaru	NO!, I forbid you to tell this stranger anything!
+2	line	Kikazaru	I can't hear you...
+2	line	Mizaru	Yeah, well hear this gnome-brain! (He slaps Kikazaru)
+2	line	Kikazaru	Ow! There was this recipe right.
+2	line	Mizaru	Stop it!
+2	box	Mizaru slaps Iwazaru. Iwazaru slaps Mizaru back. They start to fight.
+2	line	Kikazaru	(Oof!) He liked it so much he married the cook! YEAH? Have some of this! (poke!)
+2	line	Mizaru	AARGH not in the eye! (kick)
+2	line	Kikazaru	(Oof!) The King thought it was magic and AAAIEEE! He got a priest to curse us to keep quiet. (headbutt!)
+2	box	Mizaru slumps to the floor and rolls about in pain.
+2	line	Kikazaru	Ha! Serves you right! Anyway, The priest only had enough ingredients for one curse, so when he tried to keep us all from telling anyone the recipe, each of us only got part of the curse. That's why I can't hear
+2	line	Kikazaru	anything now.
+2	line	Iwazaru	mmmmghhh (he nods his head)
+2	line	Player	Can you tell me what this recipe is then?
+2	line	Mizaru	How do you know about that - It's top secret information you know.
+2	line	Player	Well, I am also on a top secret mission.
+2	line	Mizaru	Ah I see, can you tell me what the mission is?
+2	line	Player	Well, it's on a strict need to know basis. I'm sure you understand.
+2	line	Mizaru	Of course, of course.
+2	line	Player	However, I think I can trust you with sensitive material.
+2	line	Iwazaru	(Iwazaru raises an eyebrow dubiously. You give him a wink.)
+2	line	Player	(You whisper in Mizaru's ear) I've been charged with organising a secret party to celebrate the king's birthday, keep it quiet though, don't let a single monkey know.
+2	line	Mizaru	Well, in that case, you definitely do need to know the recipe.
+2	line	Mizaru	The King has a real soft spot for Roasted Giant Snake stuffed with sliced banana and monkey nut paste.
+2	line	Iwazaru	GGHHMM! (Iwazaru starts jumping up and down)
+2	line	Mizaru	Yup, you need to find some bananas, and some monkey nuts and stuff a Giant snake with them, It's as simple as that. Stop hassling me Iwazaru.
+2	line	Player	Where do I find this stuff then?
+2	line	Mizaru	Every monkey knows where to get hold of nuts and bananas, but I believe that the snakes live on a nearby island. Never seen one myself.
+2	action	end
+1	option	Do you know anything about the King's favourite dish?
+0	section	Talking to the monkeys again without bananas or nuts
+1	line	Player	What am I looking for again?
+1	line	Mizaru	Some monkey nuts, a banana and a snake to stuff them into.
+1	line	Player	Where do I find this stuff then?
+1	line	Mizaru	I've heard that there are snakes on a small island just to the east of here. Nuts and bananas? Just check out the normal places.
+1	line	Iwazaru	gghmnmmn !!!
+1	line	Mizaru	Stop making such a fuss Iwazaru.
+1	line	Player	Are you sure he's not trying to say something important....
+1	line	Mizaru	No, no, no. Always looking to be the centre of attention that one. Don't let him worry you.
+1	line	Player	...If you say so...
+1	action	end
+0	section	Snake dungeon
+1	select	It looks dangerous, are you sure you wish to enter?
+1	option	No, I'm going to run away and cry
+2	action	end
+1	option	Yes, I'm as hard as nails.
+0	section	Standing near the walls of the dungeon
+1	action	end
+0	section	Leaving the dungeon
+1	box	You climb up the rope and out of the pit.
+1	action	end
+0	section	Red banana tree
+0	section	Picking from it as a human
+1	box	The tree is too spikey for even a monket to climb.
+1	box	It looks like you'll need to find a way to bring the bananas within reach.
+1	action	end
+0	section	Using rope on it as a human
+1	box	You are not monkey enough to bend that tree!
+1	action	end
+0	section	Using rope on it as a non-gorilla monkey
+1	box	You're just not that great an ape!
+1	action	end
+0	section	No bananas
+1	box	There are no bananas on the tree right now.
+1	action	end
+0	section	Tchiki nuts
+1	box	You scamper through the vine choked hole...
+1	box	...and find yourself in front of a magnificent Monkey Nut bush.
+1	action	end
+0	section	Nutless bush
+1	box	There are no nuts on the bush right now.
+1	action	end
+0	section	Talking to the wise monkeys without an amulet
+1	line	Player	Hello?
+1	line	Iwazaru	Ook Ah Ook! Ah! Ook! Ook Ah Ook!
+1	line	Mizaru	Ook. Ah Ah! Ah Uh Ah! Ook. Ook.
+1	line	Mizaru	Ah Ah! Ook. Ook Ah Ook! Ook Ah Uh!
+1	box	You don't understand a word. Maybe you've forgotten to wear something...
+1	action	end
+0	section	Talking to the wise monkeys with a snake
+1	line	Player	Is this the right kind of snake, Iwazaru?
+1	line	Iwazaru	Iwazaru looks at the snake, sniffs it and nods sagely.
+1	line	Player	Thanks.
+1	action	end
+0	section	Entering/exiting the cave to cook the snake
+1	box	You squeeze through the gap.
+1	action	end
+0	section	Standing on the rockets without being a zombie monkey
+1	box	The hot rocks burn your feet.
+1	action	end
+0	section	Attempting to cook the snake unstuffed
+1	box	The snake isn't ready for cooking yet.
+1	action	end
+0	section	Showing the wise monkeys the wrong ingredients
+0	section	Monkey nuts
+1	line	Mizaru	Ah, monkey nuts. Good work
+1	line	Iwazaru	(Iwazaru is hysterically trying to get your attention)
+1	line	Mizaru	Stop playing around Iwazaru.
+1	line	Iwazaru	(Iwazaru grabs you by the arm)
+1	line	Iwazaru	(He shakes his head vigourously)
+1	line	Player	I think Iwazaru is trying to say something.
+1	line	Mizaru	Oh ignore him.
+1	line	Iwazaru	mmmh!! (He quickly makes some signs at Kikazaru)
+1	line	Kikazaru	Ah, I see...
+1	line	Kikazaru	Iwazaru says that you have the wrong kind of monkey nuts. Ordinary Monkeys nuts just won't do.
+1	line	Kikazaru	There is a special type of monkey nut that grows on the island and has a subtle and distinctive flavour that is highly valued by all monkeys with a sophisticated palate.
+1	line	Kikazaru	They are called Tchiki monkey nuts and require a very particular combination of soil and climate.
+1	line	Kikazaru	They need the minerals and dampness found in hill caves, but they also cannot grow without sunlight.
+1	line	Kikazaru	Myth and Legend shrouds the History of the Tchiki Monkey Nut.
+1	line	Kikazaru	Some say that it is the nut that gave monkeys their superior intelligence!
+1	line	Kikazaru	Others say Tchiki Monkey nuts are the food of the Monkey Gods.
+1	line	Kikazaru	Either way, you will have to find a path through treacherous undergrowth to harvest the Nut of Kings.
+1	line	Player	... He said all that?
+1	line	Kikazaru	Yup
+1	line	Player	I never realised monkey sign language was so...concise. Anyway, where do I find this plant then?
+1	line	Iwazaru	(Iwazaru nods enthusiastically and points South)
+1	line	Kikazaru	Look to the hills, south of here.
+1	line	Player	Right! I'd better start looking for this Tchiki Monkey Nut Bush then...
+1	action	end
+0	section	Banana
+1	line	Mizaru	This feels like the banana, this should do the job.
+1	line	Iwazaru	(Iwazaru Jumps up and down waving his arms and legs about wildly)
+1	line	Mizaru	Quiet! Iwazaru.
+1	line	Iwazaru	(Iwazaru grabs you by the arm)
+1	line	Iwazaru	(He shakes his head vigourously)
+1	line	Player	I think your friend wants to tell me something.
+1	line	Mizaru	Oh ignore him, he's clueless.
+1	line	Mizaru	GGGRRRMMHHGG!!
+1	line	Iwazaru	(Iwazaru makes what you suspect was a very rude gesture to Mizaru)
+1	line	Iwazaru	(Iwazaru starts gesturing at Kikazaru)
+1	line	Kikazaru	hmmm...
+1	line	Iwazaru	(Iwazaru gestures some more)
+1	line	Kikazaru	Really?
+1	line	Iwazaru	(Iwazaru waves his arms about yet more)
+1	line	Kikazaru	Oh that's very interesting.
+1	line	Player	....
+1	line	Player	Well....
+1	line	Iwazaru	(Iwazaru sighs. And points to you.)
+1	line	Kikazaru	What, eh, oh right.
+1	line	Kikazaru	Iwazaru says that you have the wrong type of banana.
+1	line	Kikazaru	You need a red one.
+1	line	Player	(sigh), I should have guessed that it wouldn't be that easy. A red banana. Don't all bananas taste the same?
+1	line	Iwazaru	(Iwazaru looks shocked)
+1	line	Kikazaru	(Mizaru looks astounded)
+1	line	Kikazaru	(Kikazaru looks blankly over your shoulder)
+1	line	Kikazaru	How can a monkey say such a thing!
+1	line	Player	Oh, you mean RED bananas, yes, of course, I've heard that they are the tastiest. Much tastier than blue bananas. How could I forget. Bah, only a fake monkey wouldn't know that. Ahem.
+1	line	Kikazaru	Blue bananas? There's no such thing. Hey, wait a second where did you say you came from?
+1	line	Player	Errm I'm not from round here, anyway, moving quickly on, is there a red banana tree nearby?
+1	line	Iwazaru	(Iwazaru nods enthusiastically and points West)
+1	line	Mizaru	Iwazaru says that there is a tree in the West of the Island.
+1	line	Player	Right! I'd better start looking for a red banana tree.
+1	action	end
+0	section	Talking to them again
+1	line	Player	Where's this tchiki monkey nut bush again?
+1	line	Mizaru	Iwazaru says that there is a bush in a cave somewhere in the hills just south of the village.
+1	line	Player	Thanks.
+1	action	end
+0	section	Tchiki nut bush
+0	section	Trying to enter the tchiki cave as gorilla or zombie monkey
+1	box	Only the stealthiest and most agile monkey can use this!
+1	action	end
+0	section	Entering as a human
+1	box	You slip climbing down the hole and land hard on the floor.
+1	action	end
+0	section	No inventory room
+1	box	You do not have space in your inventory for that item.
+1	action	end
+0	section	Taking nuts
+1	box	You take some Tchiki Nuts from the bush.
+1	action	end
+0	section	Taking nuts after having them previously stolen by Mizaru
+1	box	You take some Tchiki Nuts from the bush.
+1	box	I hope Mizaru doesn't find this one!
+1	action	end
+0	section	Trying to take more nuts
+1	box	You already have one Tchiki Monkey Nut, better not take another.
+1	action	end
+0	section	Grinding nuts
+1	box	You grind the tchiki monkey nuts into a smooth sticky paste.
+1	action	end
+0	section	Eating nuts
+1	box	You eat the Tchiki monkey nuts. They taste nutty.
+1	action	end
+0	section	Eating nut paste
+1	box	You eat the tchiki nut paste. It sticks to the roof of your mouth.
+1	action	end
+0	section	Showing the Tchiki monkey nuts or paste to the wise monkeys
+1	line	Player	I think I've got some Tchiki monkey nuts.
+1	box	Mizaru snatches the nuts from your grasp in an eye blink.
+1	line	Player	Don't eat them...
+1	line	Iwazaru	(Iwazaru shrugs apologetically!)
+1	line	Mizaru	Mmm these are very tasty. Tchiki Monkey nuts really are the best nuts I've ever tasted.
+1	line	Kikazaru	But I'm afraid you're going to have to get some more.
+1	action	end
+0	section	Showing them the nuts again
+1	line	Player	So these are definitely Tchiki Monkey nuts then?
+1	box	Mizaru tries to snatch the nuts from your grip. You slap his wrists.
+1	line	Player	Oi. I need these.
+1	line	Iwazaru	Iwazaru nods and gives you the thumbs up.
+1	line	Player	Thanks.
+1	action	end
+0	section	Talking to them again
+1	line	Player	Where's this red banana tree again?
+1	line	Mizaru	Iwazaru says that there is a tree in the West of the Island.
+1	line	Player	Thanks.
+1	action	end
+0	section	Red banana tree
+0	section	Using rope on tree with a full inventory
+1	box	You do not have space in your inventory for that item.
+1	action	end
+0	section	Taking banana after it was previously stolen by Miazure
+1	box	I hope Mizaru doesn't find this one!
+1	action	end
+0	section	Trying to take another red banana
+1	box	You already have one Red Banana, better not take another.
+1	action	end
+0	section	Eating the red banana
+1	box	You eat the red banana. They're tastier than your average banana.
+1	action	end
+0	section	Cutting the red banana
+1	box	You deftly chop the red banana into slices.
+1	action	end
+0	section	Eating sliced red banana
+1	box	You eat the sliced red banana. Yum.
+1	action	end
+0	section	Showing the red banana to the wise monkeys
+1	line	Player	Is this the red banana I'm looking for?
+1	box	Mizaru grabs the banana surprisingly quickly for a blind monkey.
+1	line	Player	Wait! I need that, you don't have to eat...
+1	line	Iwazaru	(Iwazaru slaps his forehead!)
+1	line	Kikazaru	Too late...
+1	line	Mizaru	Hmmm, oh yes very tasty.
+1	line	Player	Well... is that the right one?
+1	line	Mizaru	Oh yes, I'd recognise the taste of red anywhere.
+1	line	Player	Really... I suppose I'd better get another one now.
+1	action	end
+0	section	Showing them a red banana again
+1	line	Player	This is the right one?
+1	box	You hold on to the red banana tightly.
+1	line	Iwazaru	Iwazaru nods and gives you the thumbs up.
+1	line	Player	Thanks.
+1	action	end
+0	section	Stuffing the snake
+1	box	You carefully stuff the ingredients into the snake corpse. Ewww!
+1	action	end
+0	section	Talking to the wise monkeys without a stuffed snake after making one
+1	line	Mizaru	Have you cooked the snake yet?
+1	select	I haven't cooked the snake yet.
+1	option	I've lost the snake
+2	line	Player	I'm afraid I've lost it.
+2	line	Mizaru	That was a bit careless wasn't it? You'd better go and make another one then.
+2	select	Select an Option
+2	option	What do I need again?
+3	line	Player	Err what am I doing again?
+3	line	Mizaru	Get a red banana, some tchiki monkey nuts, and the snake corpse. Prepare the ingredients and stuff them into the snake. Simple. Even Kikazaru could do it.
+3	line	Player	Thanks.
+3	action	end
+2	option	So how do I cook it again?
+3	line	Player	How do I cook this thing, it's huge! It's not going to fit in an oven or on a spit?
+3	line	Mizaru	A very good question. Anyone know?
+3	line	Iwazaru	(Iwazaru nods) He looks at Kikazaru to translate for him.
+3	line	Kikazaru	Zzzzzzzzzzzzzzz
+3	line	Iwazaru	(Iwazaru prods Kikazaru)
+3	line	Kikazaru	Zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+3	line	Iwazaru	(Iwazaru sighs, and then points to the floor directly beneath him, then acts like a zombie.
+3	line	Iwazaru	He then points at you and falls over and plays dead, gets up and then shrugs.)
+3	line	Player	Hmmm, somewhere underneath here, with zombies?
+3	line	Iwazaru	(Iwazaru nods)
+3	line	Iwazaru	(He then wipes his forehead as if it were hot and points at the sacrificial pyre in the east of the temple.)
+3	line	Player	Somewhere hot, nearby? What's this business about me dying though - that's not so cool.
+3	line	Iwazaru	(Iwazaru shrugs)
+3	line	Player	Well, I suppose I'd better have a look.
+3	action	end
+1	option	So how do I cook it again?
+2	action	above
+0	section	Talking to the monkeys with a stuffed snake
+1	line	Player	I've stuffed the snake.
+1	line	Mizaru	You'd better cook it now then.
+1	line	Player	How do I cook this thing, it's huge! It's not going to fit in an oven or on a spit?
+1	line	Mizaru	A very good question. Anyone know?
+1	line	Iwazaru	(Iwazaru nods) He looks at Kikazaru to translate for him.
+1	line	Kikazaru	Zzzzzzzzzzzzzzz
+1	line	Iwazaru	(Iwazaru prods Kikazaru)
+1	line	Kikazaru	Zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+1	line	Iwazaru	(Iwazaru sighs, and then points to the floor directly beneath him, then acts like a zombie.
+1	line	Iwazaru	He then points at you and falls over and plays dead, gets up and then shrugs.)
+1	line	Player	Hmmm, somewhere underneath here, with zombies?
+1	line	Iwazaru	(Iwazaru nods)
+1	line	Iwazaru	(He then wipes his forehead as if it were hot and points at the sacrificial pyre in the east of the temple.)
+1	line	Player	Somewhere hot, nearby? What's this business about me dying though - that's not so cool.
+1	line	Iwazaru	(Iwazaru shrugs)
+1	line	Player	Well, I suppose I'd better have a look.
+1	action	end
+0	section	Cooking the snake
+0	section	Trying to cook odd stuffed snake
+1	box	The snake isn't ready for cooking yet.
+1	action	end
+0	section	Trying to cook stuffed snake in a gnome cooker
+1	box	You try to stuff the snake into the oven but it just won't fit!
+1	box	You can't cook that.
+1	action	end
+0	section	Cooking the stuffed snake
+1	box	You cook the stuffed snake to perfection.
+1	action	end
+0	section	Burning the stuffed snake
+1	box	You burn the stuffed snake.
+1	action	end
+0	section	Eating stuffed snake
+1	select	Are you sure you want to eat the cooked snake?
+1	option	Yes
+2	box	You eat the stuffed snake - it's quite a meal! It tastes like chicken.
+2	action	end
+1	option	No
+2	action	end
+0	section	Finishing up
+0	section	Talking to wise monkeys after cooking without the cooked snake in inventory
+1	line	Mizaru	You still here? You haven't lost the royal dish have you?
+1	line	Player	Errr I'm afraid I have.
+1	line	Mizaru	You'd better make another one then... You know what to do.
+1	action	end
+0	section	Talking to wise monkeys with cooked snake
+1	line	Mizaru	Mmmm, something smells good...
+1	line	Player	Yup, it's all cooked and ready to go, or at least I think it is.
+1	line	Mizaru	Maybe the King wouldn't notice if we had a little bit?
+1	line	Kikazaru	Just a little taste.
+1	line	Iwazaru	Iwazaru slaps both of the other monkeys on the back of the head!
+1	line	Player	Yeah, listen to Iwazaru - stay away from my stuffed snake! I'm not making another one. There was more than enough monkey business involved in making this one.
+1	line	Mizaru	Take that thing away from us. It will only fill us with unfulfilled longing...
+1	line	Player	Thanks for your help guys! I've had more fun than a barrel of monkeys doing this.
+1	line	Player	Though I wish I'd realised earlier on that Iwazaru was the monkey with brains...
+1	line	Mizaru	Ooh. You cheeky monkey!
+1	line	Iwazaru	(Iwazaru mimes a crown on his head.)
+1	line	Player	Heh, time to serve this to the king...
+1	action	end
+0	section	Talking without m'speak amulet to wise monkeys with cooked snake
+1	line	Mizaru	Ook Ah Uh! Ook Ah Uh! Ah Ah!
+1	line	Player	Yup, it's all cooked and ready to go, or at least I think it is.
+1	line	Mizaru	Ook! Ah Uh Ah! Ook. Ook Ook! Ook.
+1	line	Kikazaru	Ah Uh Ah! Ah Uh Ah! Ook Ah Uh!
+1	line	Iwazaru	Ook Ook! Ook Ah Ook! Ook! Ah! Ah!
+1	line	Player	Yeah, listen to Iwazaru - stay away from my stuffed snake! I'm not making another one. There was more than enough monkey business involved in making this one.
+1	line	Mizaru	Ook Ah Ook! Ah Uh Ah! Ook Ah Ook!
+1	line	Player	Thanks for your help guys! I've had more fun than a barrel of monkeys doing this.
+1	line	Player	Though I wish I'd realised earlier on that Iwazaru was the monkey with brains...
+1	line	Mizaru	Ah Uh Ah! Ook Ah Ook! Ook. Ook.
+1	line	Iwazaru	Ook Ah Uh! Ook Ah Ook! Ah Ah!
+1	line	Player	Heh, time to serve this to the king...
+1	action	end
+0	section	Trying to feed King Awowogei without wearing m'speak amulet
+1	box	Maybe you should wear your amulet of Monkeyspeak before talking to the Monkey King...
+1	action	end
+0	section	Feeding King Awowogei
+1	line	King Awowogei	Err Where am I? Ooh! Roasted Stuffed Snake, lovely.
+1	line	King Awowogei	Mmmm, I'm sure I can detect the delicate aroma of Tchiki Monkey nuts, and the sweet perfume of Red Bananas, all slowly caramelised on hot rocks.
+1	box	King Awowogei tucks into his roasted snake.
+1	line	King Awowogei	*munch* Who are you?
+1	line	Player	I'm just a wandering chef, travelling from town to town saving peoples lives.
+1	line	King Awowogei	*gorge* You're a bit odd, aren't you?
+1	line	Player	Yet again, my heroic work goes unappreciated, I suppose that is the fate of a true hero.
+1	line	Player	So ... I've heard that this dish makes you more cooperative.
+1	line	King Awowogei	*stuff* That's a lie, no definitely not. Well maybe.
+1	line	Player	Well, getting to Ape Atoll is quite a pain. Do you have a way of making it easier to get there?
+1	line	King Awowogei	N, Nnnnn..... nghghghnmnmn ... Yes there is a spell.
+1	line	Player	Will you let me know how to cast it?
+1	line	King Awowogei	Absolutely No... Nerrrrnnnn...Oh, go on then.
+1	line	Player	So, what do I need to know?
+1	line	King Awowogei	Well, it will take a while to explain...
+1	line	Player	Ah I see, so the banana actually has the crucial effect on the teleportation matrix.
+1	line	King Awowogei	Yes, yes, of course.
+1	line	Player	I'm sorry I forced you to tell me the spell.
+1	line	King Awowogei	Oh that's alright - it could have been worse - you could have asked me to marry you.
+1	line	Player	Yes - that would have been a lot worse.
+1	line	King Awowogei	Anyway, it seems you have done me a favour. Though I'm a bit confused about what went on here.
+1	line	Player	You're confused? Get a ticket and join the queue, Your Monkeyness.
+1	line	Aris	Good work adventurer, I've teleported them away to safety! You only have [X] council member[s] left to protect!
+1	action	end
+0	section	Trying to get more red bananas or tchiki monkey nuts
+1	box	You have already made the King's meal, you dont need any more of these.
+1	action	end
+0	section	Talking to the wise old monkeys
+1	box	Mizaru is singing.
+1	line	Mizaru	Born from an egg on a mountain top,
+1	line	Mizaru	The punkiest Monkey that ever popped,
+1	line	Player	What are you singing?
+1	line	Mizaru	It's an old Monkey Legend.
+1	line	Player	Sounds like a fun story.
+1	line	Mizaru	All monkey stories are fun. Maybe I'll tell it to you some time...
+1	action	end

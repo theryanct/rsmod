@@ -921,6 +921,9 @@ main	9418	2	2	0	3	128	# xbows_grapple_tip_bolt_mithril
 main	1637	1	1	0	1	64	# sapphire_ring
 sharedref	gem	1	64
 
+table	2978	# Big Snake
+always	526	1	1	0	# bones
+
 table	109,115	# Big Wolf
 always	2859	1	1	0	# wolf_bones
 
@@ -5894,6 +5897,14 @@ table	5275	# Monkey Guard
 always	3181	1	1	0	# mm_normal_gorilla_monkey_bones
 always	3182	1	1	0	# mm_bearded_gorilla_monkey_bones
 tertiary	13450	1	1	0	1	35	# arceuus_corpse_monkey_initial
+
+table	5283	# Monkey Zombie / Level 82
+always	3185	1	1	0	# mm_small_zombie_monkey_bones
+tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
+
+table	5281,5282	# Monkey Zombie / Level 98, 129
+always	3186	1	1	0	# mm_large_zombie_monkey_bones
+tertiary	6807	1	1	0	1	5000	# champions_challenge_zombie
 
 table	13030	# Moonlight Cockatrice
 always	526	1	1	0	# bones
