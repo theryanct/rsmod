@@ -11,6 +11,7 @@ import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.putAt
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.startFight
 import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
@@ -34,7 +35,7 @@ class RfdFinaleAgrithTest {
                 server("no prayers in here") { check(AreaBlocks.prayerBlocked(it)) { "prayers work in the arena" } }
                 expectNpc("hundred_minion1", near = RfdFinale.BOSS_POST, radius = 10)
                 beat("hundred_minion1", maxTicks = 3000, heard = "NOOOooo...")
-                server("wiki: 16 at most in melee") { assertEquals(setOf(16), hits.meleeMax) }
+                server("wiki: 16 at most in melee") { assertEquals(setOf(16), hits.meleeMax("hundred_minion1")) }
                 expectVarbit("hundred_minionskilled_tally", 1)
                 idle(3)
                 server("one banana, no bones") {
@@ -62,7 +63,7 @@ class RfdFinaleAgrithTest {
                 val beside = RfdFinale.BOSS_POST.translate(-1, 0)
                 var pulled = 0
                 val seen = ArrayList<String>()
-                repeat(80) {
+                repeat(160) {
                     server("walk away again after a teleport, and restore") {
                         it.restored()
                         seen += FinaleSight.look(it, "hundred_minion1")
@@ -70,9 +71,9 @@ class RfdFinaleAgrithTest {
                             pulled++
                             assertEquals(beside, it.coords, "where the teleport ends")
                             assertEquals(RfdFinale.BOSS_POST, FinaleSight.at("hundred_minion1"), "where he stands")
+                            it.putAt(RfdFinale.ARRIVAL)
                         }
                     }
-                    standAt(RfdFinale.ARRIVAL, teleport = true)
                 }
                 server("both happened, and nothing else") {
                     val spells = hits.of(HitType.Magic)

@@ -40,7 +40,7 @@ class RfdFinaleCulinaromancerTest {
                 beat("hundred_culinaromancer_final", maxTicks = 1500, hurts = 0)
                 server("he swung to the end, wiki: 11 at most") {
                     assertTrue(hits.of(HitType.Melee).size > 5, "${hits.of(HitType.Melee).size} swings")
-                    assertEquals(setOf(11), hits.meleeMax)
+                    assertEquals(setOf(11), hits.meleeMax("hundred_culinaromancer_final"))
                 }
                 idle(5)
                 expectComplete()

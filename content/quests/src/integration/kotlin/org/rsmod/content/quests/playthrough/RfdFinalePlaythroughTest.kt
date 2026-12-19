@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.COUNCIL
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.earnQuestPoints
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.fightKit
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.sixFights
@@ -25,7 +26,8 @@ import org.rsmod.map.CoordGrid
  * Recipe for Disaster: Defeating the Culinaromancer, the short playthrough: from freeing the last council
  * member to the final scroll, with all six fights against bosses that fight back.
  *
- * Set by hand at the start, not played: every prerequisite quest, level and quest point (RfdPrerequisites);
+ * Set by hand at the start, not played: every prerequisite quest and level (RfdPrerequisites), and
+ * more quests for the 175 quest points;
  * the main quest at 3, the council frozen; seven members freed; the Goblin Generals' part at its last step,
  * with the slop of compromise carried; level 99 combat stats, a whip and ice gloves. Nothing after that.
  *
@@ -45,6 +47,7 @@ class RfdFinalePlaythroughTest {
             CulinaromancerFight::class,
         ) {
             combat = true
+            earnQuestPoints()
             rfdPrerequisites()
             for (member in COUNCIL) if (member != RFD_GOBLINS) completeOtherQuest(member)
             setOtherQuestState(RFD_GOBLINS, RfdGoblins.GOB_SLOP)

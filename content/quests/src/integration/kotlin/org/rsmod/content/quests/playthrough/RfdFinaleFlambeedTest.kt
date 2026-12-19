@@ -52,7 +52,7 @@ class RfdFinaleFlambeedTest {
                 enterArena()
                 beat("hundred_minion2", maxTicks = 3000)
                 server("the whip is still wielded") { assertTrue(it.wields("abyssal_whip")) }
-                server("wiki: 25 at most in melee") { assertEquals(setOf(25), hits.meleeMax) }
+                server("wiki: 25 at most in melee") { assertEquals(setOf(25), hits.meleeMax("hundred_minion2")) }
                 expectVarbit("hundred_minionskilled_tally", 2)
                 idle(3)
                 server("five cakes, no bones") {

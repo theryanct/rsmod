@@ -63,7 +63,7 @@ class RfdFinaleDessourtTest {
                     val melee = hits.of(HitType.Melee)
                     assertTrue(melee.size > 2 && melee.max() <= 19, "swings $melee:\n${seen.joinToString("\n")}")
                 }
-                server("wiki: 19 at most in melee") { assertEquals(setOf(19), hits.meleeMax) }
+                server("wiki: 19 at most in melee") { assertEquals(setOf(19), hits.meleeMax("hundred_minion4")) }
                 server("he stands east of the player, so one tile south is diagonal") {
                     assertEquals(RfdFinale.ARRIVAL.translate(1, 0), FinaleSight.at("hundred_minion4"))
                 }

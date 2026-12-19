@@ -7,6 +7,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
 import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
@@ -39,6 +40,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
 internal object RfdFinaleSteps {
     val PORTAL = CoordGrid(3209, 3218, 0)
     val EXIT = CoordGrid(1889, 5355, 2)
+    private val NOT_FOR_POINTS = setOf("Legends' Quest", "Dragon Slayer II")
     private val BOSSES =
         listOf(
             "hundred_minion1",
@@ -78,6 +80,17 @@ internal object RfdFinaleSteps {
         allButTheFinale()
         if (beaten > 0) setVarbit("hundred_minionskilled_tally", beaten)
         fightKit()
+    }
+
+    /**
+     * Completes every other built quest worth 2 points or more, so that the player has the finale's 175
+     * points by quests: finishing any quest counts the points again from the completed ones. Not Legends'
+     * Quest, which the prerequisites leave started, nor Dragon Slayer II, which needs it.
+     */
+    fun PlaythroughBuilder.earnQuestPoints() {
+        for (quest in BuiltQuests.all) {
+            if (quest.questPoints >= 2 && quest.name !in NOT_FOR_POINTS) completeOtherQuest(quest)
+        }
     }
 
     /** Level 99 combat stats and a whip. */
@@ -129,6 +142,9 @@ internal object RfdFinaleSteps {
         idle(2)
         expectNear(RfdFinale.CASTLE_SIDE, radius = 2)
     }
+
+    /** Puts the player on [tile] at once, inside a `server` step. */
+    fun Player.putAt(tile: CoordGrid) = with(scope) { placeAt(tile) }
 
     fun Player.wields(obj: String): Boolean = worn[Wearpos.RightHand.slot]?.id == PlaythroughNames.obj(obj)
 

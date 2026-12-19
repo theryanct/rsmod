@@ -16,8 +16,10 @@ import org.rsmod.game.hit.HitType
 internal class FinaleHits : CombatListener {
     val all = ArrayList<Hit>()
 
-    /** The max hit the game worked out for each melee swing of an npc at the player. */
-    val meleeMax = HashSet<Int>()
+    private val swings = HashSet<Pair<String, Int>>()
+
+    /** The max hits the game worked out for [npc]'s melee swings at the player. */
+    fun meleeMax(npc: String): Set<Int> = swings.filter { it.first == npc }.map { it.second }.toSet()
 
     fun of(type: HitType): List<Int> = all.filter { it.type == type }.map { it.damage }
 
@@ -28,7 +30,7 @@ internal class FinaleHits : CombatListener {
     override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
 
     override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
-        if (source is Npc && target is Player && style == "melee") meleeMax += max
+        if (source is Npc && target is Player && style == "melee") swings += source.type.internalName to max
     }
 
     override fun attackDelay(player: Player, cycles: Int) = Unit
