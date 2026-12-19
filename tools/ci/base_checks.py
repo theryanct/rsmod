@@ -79,6 +79,8 @@ def reach(text, classes, strict=False):
         # `*.FooTest` ends in a class. With a class before the dot, or no capital after it, it ends in a method.
         if head and (re.search("[A-Z]", head) or not re.match(r"\W*[A-Z]", last)):
             pieces.append(head)
+    # Gradle's * also runs on from the class into the method name: `*Test*a*` is most tests, so each * may end the class.
+    pieces += [p[:i + 1] for p in list(pieces) for i, ch in enumerate(p) if ch == "*" and re.search("[A-Z]", p[:i])]
     return sum(any(fnmatch.fnmatchcase(n, p) for p in pieces for n in (c, c + ".m", c.split(".")[-1], c.split(".")[-1] + ".m"))
                for c in classes)
 
@@ -90,6 +92,11 @@ def scope_problems(tasks_text, tests, classes, strict=False):
     if n * 3 > len(classes):
         bad.append(f"the filter reaches {n} of {len(classes)} quest classes. Name fewer, or leave it empty: then base runs first")
     return bad
+
+
+def unknown_modules(tasks_text, exists=os.path.isdir):
+    """Gradle takes shortened project names: `:content:quest:integration` would be the whole quest module, unseen by base."""
+    return [f"{t!r}: no such module; spell its name out" for t in tasks_text.split() if not exists(t.rpartition(":")[0].strip(":").replace(":", "/"))]
 
 
 def quest_classes():
@@ -199,6 +206,8 @@ def main(argv):
     if cmd in ("focused", "strict") and len(argv) == (3 if cmd == "focused" else 2):
         classes = [c for c in quest_classes() if cmd == "focused" or c.endswith("PlaythroughTest")]
         bad = scope_problems(argv[1] if cmd == "focused" else "", argv[-1], classes, cmd == "strict")
+        if cmd == "focused":
+            bad += unknown_modules(argv[1])
         for x in bad:
             print("::error::" + x, file=sys.stderr)
         if cmd == "focused" and not bad:

@@ -71,12 +71,15 @@ CASES = [
     ("pass: enough traces", b.qh_problems(GOOD, 2001) == []),
     ("focused filter: names are fine", all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*Rfd*", "BiohazardPlaythroughTest,Golem*", Q[0], "*RfdSkrach*.some test", ""))),
     ("focused filter: reaching most classes is refused",
-     all(b.scope_problems(":a:integration", x, Q) for x in (",", " ", "*", "*Test", "*quests*", "org.rsmod*", "*s*Test", "*.*", "Rfd*,*", "*Test.*a*", "*.*Test.some test", "Golem*,*Test.A*", "* playthrough", "* *", "golem, * p*", "*the*", "Golem*,*in*", "*playthrough"))),
+     all(b.scope_problems(":a:integration", x, Q) for x in (",", " ", "*", "*Test", "*quests*", "org.rsmod*", "*s*Test", "*.*", "Rfd*,*", "*Test.*a*", "*.*Test.some test", "Golem*,*Test.A*", "* playthrough", "* *", "golem, * p*", "*the*", "Golem*,*in*", "*playthrough", "*Test*a*", "*Test*e*", "*T*the*", "*Playthrough*a*"))),
     ("focused filter: one class by its short form, or one of its methods, is fine",
-     all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*.BiohazardPlaythroughTest", "*.Golem*", "*BiohazardPlaythroughTest.*a*"))),
+     all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*.BiohazardPlaythroughTest", "*.Golem*", "*BiohazardPlaythroughTest.*a*", "*RfdSkrach*a*"))),
     ("strict filter: names are fine", all(b.scope_problems("", x, Q, True) == [] for x in ("Rfd", "Rfd,Golem", "Rfd,"))),
     ("strict filter: reaching most classes is refused", all(b.scope_problems("", x, Q, True) for x in (",", "Test", "test", "playthrough", "PLAY", "a", "Play"))),
     ("focused tasks: only spelled-out module tests", all(b.scope_problems(x, "*Rfd*", Q) for x in ("integration", "content:quests:integration", ":a:build", ":a:test --rerun"))),
+    ("focused tasks: a shortened module name is refused, real ones are not", len(b.unknown_modules(":content:quest:integration :c:q:integration", {"content/quests"}.__contains__)) == 2
+     and b.unknown_modules(":content:quests:integration :content:quests:test", {"content/quests"}.__contains__) == []),
+    ("wiring: the focused command asks for real module names", "bad += unknown_modules(argv[1])" in open(os.path.join(HERE, "base_checks.py"), encoding="utf-8").read()),
     ("tasks: docs or CI change still runs the quests", b.tasks([".github/workflows/x.yml", "README.md"], has) == [":content:quests:integration"]),
     ("tasks: changed modules with tests", b.tasks(["api/player/src/main/A.kt", "content/skills/cooking/build.gradle.kts", "api/none/src/main/B.kt", "content/quests/src/main/C.kt"], has)
      == [":content:quests:integration", ":api:player:integration", ":content:skills:cooking:integration"]),
