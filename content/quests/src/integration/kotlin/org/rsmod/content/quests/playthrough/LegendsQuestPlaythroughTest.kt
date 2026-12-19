@@ -291,6 +291,13 @@ class LegendsQuestPlaythroughTest {
                 pinRandom(1)
                 locOp("lg_winchdown_rope", "Climb-down", near = WINCH, radius = 2, expectDialogue = true, options = listOf("I'm not scared. Let's go!"))
                 expectNear(LegendsQuest.VIYELDI_LANDING, 3)
+                // Down the rocky path, rock by rock (the strict walker only finds the first one, run 50490336912).
+                for ((rock, landing) in ROCKY_PATH) {
+                    pinRandom(0)
+                    val answer = if (rock.first.startsWith("rocky")) "Yes, I can think of nothing more exciting!" else "Yes, I want to climb over the rocks."
+                    locOp(rock.first, "Climb-over", near = rock.second, radius = 1, expectDialogue = true, options = listOf(answer))
+                    expectNear(landing, 1)
+                }
                 // Part D3: three warriors' crystals, the furnace, the dragon's eye and the field.
                 setLevel("crafting", 50)
                 for ((warrior, piece) in WARRIORS) {
@@ -432,6 +439,16 @@ class LegendsQuestPlaythroughTest {
         val FLAME_WALL_NORTH = CoordGrid(2790, 9333, 0)
         val MAGIC_GATE = CoordGrid(2762, 9313, 0)
         val WINCH = CoordGrid(2759, 9329, 0)
+        /** The six rocks on the way down (Wiki "Rocky Ledge") and the ground behind each. */
+        val ROCKY_PATH =
+            listOf(
+                ("rocky_ledge" to CoordGrid(2377, 4717, 0)) to CoordGrid(2376, 4717, 0),
+                ("rocky_ledge1" to CoordGrid(2377, 4728, 0)) to CoordGrid(2378, 4729, 0),
+                ("rocky_ledge2" to CoordGrid(2382, 4729, 0)) to CoordGrid(2382, 4728, 0),
+                ("viycaves_climbrock1" to CoordGrid(2387, 4728, 0)) to CoordGrid(2388, 4728, 0),
+                ("viycaves_climbrock2" to CoordGrid(2390, 4724, 0)) to CoordGrid(2390, 4723, 0),
+                ("viycaves_climbrock3" to CoordGrid(2390, 4718, 0)) to CoordGrid(2390, 4717, 0),
+            )
         /** One spawn of each (Wiki LocLines) and the crystal each leaves. */
         val WARRIORS =
             listOf(
