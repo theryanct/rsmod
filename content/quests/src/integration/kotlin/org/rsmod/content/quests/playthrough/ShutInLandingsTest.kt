@@ -471,8 +471,38 @@ class ShutInLandingsTest {
                 locOp("viking_warrior_ladder_up", "Climb-up", near = BATTLEGROUND_LADDER, radius = 0)
                 server("in the hut") { player -> check(player.coords.level == 0 && player.coords.z in 3600..3800) { "SETUP: at ${player.coords}" } }
                 walksBeside(real, THORVALD)
+                walksOut(real, level = 0, z = 3600..3800)
             }
         )
+    }
+
+    /** Saves from before the two landings above moved. */
+    @Test
+    fun GameTestState.`a player who logs in in the nook by thorvald's ladder can go on`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(FREMENNIK_TRIALS, FremennikTrials::class) {
+                for (old in listOf(CoordGrid(2668, 3694, 0), CoordGrid(2668, 3695, 0), CoordGrid(2667, 3695, 0))) {
+                    loginMoves(real, old, to = CoordGrid(2666, 3694, 0))
+                }
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`a player who logs in in the wall of the tower of life's top floor can go on`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(TOWER_OF_LIFE, TowerOfLife::class) { loginMoves(real, CoordGrid(2646, 3221, 3), to = CoordGrid(2648, 3221, 3)) }
+        )
+    }
+
+    private fun PlaythroughBuilder.loginMoves(real: CollisionFlagMap, old: CoordGrid, to: CoordGrid) {
+        expectLoginRelocation(old.x..old.x, old.z..old.z, to, "a save from before the landing moved", level = old.level)
+        standAt(old, teleport = true)
+        relog()
+        server("moved to $to") { player -> check(player.coords == to) { "at ${player.coords}, not $to" } }
+        walksOut(real, level = to.level, z = to.z..to.z)
     }
 
     /** The tower's top ladder: up from the side a player can stand on, then on foot to the broken cage, and back down. */

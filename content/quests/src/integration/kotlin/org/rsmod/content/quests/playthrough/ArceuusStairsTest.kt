@@ -37,6 +37,18 @@ class ArceuusStairsTest {
         }
     }
 
+    /** Saves from when the left flights led into the wall. */
+    @Test
+    fun GameTestState.`a player who logs in in the wall at the foot of the stairs can go on`() = houses {
+        for (z in listOf(3783, 3801)) {
+            val to = CoordGrid(1678, z + 1, 0)
+            expectLoginRelocation(1678..1678, z..z, to, "a save from when the stairs led into the wall", level = 0)
+            standAt(CoordGrid(1678, z, 0), teleport = true)
+            relog()
+            server("moved to $to") { check(it.coords == to) { "at ${it.coords}, not $to" } }
+        }
+    }
+
     private fun GameTestState.down(stairs: String, z: Int, door: String, doorZ: Int) = houses {
         locOp(stairs, "Climb", near = CoordGrid(1681, z, 1), radius = 0, from = CoordGrid(1685, doorZ, 1))
         walksTo(CoordGrid(1678, doorZ, 0))

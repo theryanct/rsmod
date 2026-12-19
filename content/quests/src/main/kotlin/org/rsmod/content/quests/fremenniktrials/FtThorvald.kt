@@ -8,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.runQuestSection
@@ -43,6 +44,8 @@ internal class FtThorvald(private val ft: FtContext) {
             with(ft) { cond(it.npc, "Talking to Thorvald again (3)", "If the player attempts to use a raw sardine on Thorvald:") }
         }
         onEvent<NpcKilledEvent> { koscheiKilled(this) }
+        // Saves from when the ladder up landed in the nook.
+        onPlayerLogin { if (player.coords in OLD_NOOK) player.coords = TOP }
     }
 
     suspend fun ProtectedAccess.talk(npc: Npc) {
@@ -163,6 +166,8 @@ internal class FtThorvald(private val ft: FtContext) {
         val ARENA_LADDER = CoordGrid(2672, 10099, 2)
         /** In the hut, on the ladder's west side; its east side is a closed nook outside the wall. */
         val TOP = CoordGrid(2666, 3694, 0)
+        /** That nook: three tiles with no way out. */
+        val OLD_NOOK = setOf(CoordGrid(2668, 3694, 0), CoordGrid(2668, 3695, 0), CoordGrid(2667, 3695, 0))
 
         val FORBIDDEN_WEARPOS =
             setOf(
