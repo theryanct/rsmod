@@ -34,8 +34,10 @@ class StrongholdToApeAtollTest {
         bot.person("mm_waydar", CRASH_ISLAND)
         bot.person("mm_lumdo", CoordGrid(2801, 2706, 0))
         bot.person("mm_lumdo", CRASH_ISLAND)
+        bot.walk(PIT_MOUTH)
         bot.click("loc 100_ilm_snakepit_entrance Enter \"Yes, I'm as hard as nails.\"", CoordGrid(3023, 5487, 0))
-        bot.click("loc 100_ilm_light_streaming_with_rope Climb", CoordGrid(2921, 2720, 0))
+        bot.click("loc 100_ilm_light_streaming_with_rope Climb", PIT_MOUTH)
+        bot.walk(CRASH_ISLAND)
         bot.person("mm_waydar", CoordGrid(2393, 3465, 0))
         bot.walk(CoordGrid(2461, 3385, 0))
         bot.click("loc gnome_areagate Open", CoordGrid(2461, 3382, 0))
@@ -74,7 +76,7 @@ class StrongholdToApeAtollTest {
         private fun expect(said: String, line: String, to: CoordGrid, slack: Int) {
             val at = scope.player.coords
             println("APE-ATOLL $line: at $at")
-            check(at.level == to.level && at.chebyshevDistance(to) <= slack) { "$line: at $at, not $to: $said" }
+            check(at.level == to.level && at.chebyshevDistance(to) <= slack) { "$line: at $at, not $to: $said\n${session.handle("look 8")}" }
         }
     }
 
@@ -95,5 +97,6 @@ class StrongholdToApeAtollTest {
 
     private companion object {
         val CRASH_ISLAND = CoordGrid(2893, 2725, 0)
+        val PIT_MOUTH = CoordGrid(2921, 2720, 0)
     }
 }
