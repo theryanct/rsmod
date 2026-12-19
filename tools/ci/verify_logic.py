@@ -94,11 +94,21 @@ def junit(classes, counts, name):
     return (not bad), lines, f"{len(classes)} class(es) from {name}" + (f"; not run/red: {bad}" if bad else "")
 
 
+BASE_PARTS = ("base / static", "base / unit", "base / ingame")
+
+
+def suite_jobs(jobs, prefix):
+    """The called suite's jobs. It lists its own `base` as skipped when Batch boot already ran base: that one row
+    is left out, but only when every part of Batch boot's own base succeeded in this same run (so on this sha)."""
+    ran = all([c for n, c in jobs if n == p] == ["success"] for p in BASE_PARTS)
+    return [(n, c) for n, c in jobs if n.startswith(prefix) and not (ran and (n, c) == (prefix + "base", "skipped"))]
+
+
 def suite(run_id, event, conclusion, prefix, jobs, found, artifact, counts, ev_rc, ev_summary):
     """The whole suite as a called job of the run (`full / *` worker, `integ / *` bundle).
     jobs: [(name, conclusion)] of the run; found: signals in the prefix jobs' logs; artifact: the
     junit-xml name or None when it did not download; counts: xml counts; ev_rc: integ_evidence rc."""
-    jobs = [(n, c) for n, c in jobs if n.startswith(prefix)]
+    jobs = suite_jobs(jobs, prefix)
     lines = [f"run {run_id} {BB} event={event} conclusion={conclusion}"] + [f"job {n}: {c}" for n, c in jobs]
     problems = []
     if conclusion != "success":
