@@ -112,7 +112,11 @@ jobs:
         run: |
           mkdir -p focused-xml && find . -path '*/build/test-results/integration/TEST-*.xml' -exec cp {} focused-xml/ \;
           python3 -I tools/ci/textshots.py focused-xml --out focused-textshots
-          python3 -I tools/ci/stage_invisible.py focused-xml || echo '::warning::stage visibility: new STAGE-INVISIBLE (gated in Integration)'
+
+      # What only the full run's report used to fail on, judged for the tests this run ran.
+      - name: Npcs the tests used but a player can't see, and Quest Helper
+        if: always() && steps.what.outputs.game == 'true'
+        run: python3 -I tools/ci/base_checks.py walked focused-xml
 
       - name: Upload textshots
         if: always() && steps.what.outputs.game == 'true'

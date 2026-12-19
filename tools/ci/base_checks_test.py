@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Must-pass and must-fail cases for base_checks.py, and for the wiring that makes base come first."""
+import contextlib
+import io
 import os
 import re
 import subprocess
@@ -10,6 +12,7 @@ import textwrap
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import base_checks as b  # noqa: E402
+import stage_invisible  # noqa: E402
 
 GOOD = "QH-SEMANTIC quests=150 coord=0 meaning=0 trace=9 endstate=0 multivar=45\n"
 SKRACH = "QH-SEMANTIC quests=150 coord=2 meaning=11 trace=0 endstate=2 multivar=45\n"  # f4cf72ff3
@@ -17,6 +20,27 @@ SKRACH = "QH-SEMANTIC quests=150 coord=2 meaning=11 trace=0 endstate=2 multivar=
 
 def wf(name):
     return open(os.path.join(HERE, "..", "..", ".github", "workflows", name), encoding="utf-8").read().replace("\r\n", "\n")
+
+
+def walked(line="", qh=None, silent="-", noted="", ran=True):
+    """What `walked` finds, on a run whose only test printed `line`. qh: the Quest Helper check's output. silent: a tool
+    that says nothing and exits 0. noted: a stage visibility row accepted earlier. ran=False: no test ran."""
+    real, here = b.py, os.getcwd()
+    b.py = lambda *a: (0, qh or GOOD) if "qh_semantic" in a[0] else (0, "") if silent in a[0] else real(os.path.join(HERE, "../..", a[0]), *a[1:])
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "TEST-x.xml"), "w", encoding="utf-8") as f:
+            f.write(f"<testsuite>{'<testcase />' if ran else ''}<system-out>{line}</system-out></testsuite>")
+        if noted:
+            os.makedirs(os.path.join(d, os.path.dirname(stage_invisible.BASELINE)))
+            with open(os.path.join(d, stage_invisible.BASELINE), "w", encoding="utf-8") as f:
+                f.write(noted)
+        try:
+            os.chdir(d)  # an empty tree: no row is accepted
+            with contextlib.redirect_stdout(io.StringIO()):
+                return b.check_walked(d)
+        finally:
+            os.chdir(here)
+            b.py = real
 
 
 def job(text, name):
@@ -41,12 +65,15 @@ def gate(ref, code, mode, base, full, integ, boot="success"):
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
 
 
-def questlints(code):
-    """questlints.sh in an empty tree whose only lint, progress_tests.py, exits with `code` -> (exit code, output)."""
+def questlints(code, lint="progress_tests", says=None, cache=False):
+    """questlints.sh in an empty tree whose only lint prints `says` and exits with `code` -> (exit code, output)."""
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "tools/quest-check"))
-        with open(os.path.join(d, "tools/quest-check/progress_tests.py"), "w", encoding="utf-8") as f:
-            f.write(f"print('lint says {code}')\nraise SystemExit({code})\n")
+        if cache:
+            os.makedirs(os.path.join(d, ".data/cache/vanilla"))
+            open(os.path.join(d, ".data/cache/vanilla/main_file_cache.dat2"), "w").close()
+        with open(os.path.join(d, f"tools/quest-check/{lint}.py"), "w", encoding="utf-8") as f:
+            f.write(f"print({says or f'lint says {code}'!r})\nraise SystemExit({code})\n")
         script = os.path.abspath(os.path.join(HERE, "../rail/questlints.sh")).replace(os.sep, "/")
         r = subprocess.run([b.local_check.find_bash(), script], cwd=d, capture_output=True, text=True)
         return r.returncode, r.stdout
@@ -64,6 +91,7 @@ def own_downloads(name, text):
             if SETUP in body and not set(SHARED_CACHE) <= {x.strip() for x in body.splitlines()}]
 
 
+LINTS = "[0] x.py: ok\n" * 8 + "[0] base_checks.py: BASE qh: green\n"
 S, K, F, C = "success", "skipped", "failure", "cancelled"
 BASE_USES = "    uses: ./.github/workflows/base.yml"
 Q = ["org.rsmod.content.quests.playthrough." + c + "PlaythroughTest" for c in ("Biohazard", "RfdSkrach", "DemonSlayer", "Dwarf", "Golem", "Haunted", "Priest")]
@@ -129,6 +157,27 @@ CASES = [
      "fetch-depth: 0" in job(base, "static").split("- name: Base fixtures")[0]),
     ("questlints: runs the progress-test lint, green", [questlints(0)[0], "[0] progress_tests.py: lint says 0" in questlints(0)[1]] == [0, True]),
     ("questlints: a red progress-test lint is red", [questlints(1)[0], "[1] progress_tests.py: lint says 1" in questlints(1)[1]] == [1, True]),
+    # qh_semantic.py itself exits 0 on a finding; the counts decide.
+    ("questlints: runs the Quest Helper check, green and red", all(
+        (c, True) == (r, f"[{c}] base_checks.py: BASE qh: {word}" in o)
+        for c, word, says in ((0, "green", GOOD), (1, "RED", SKRACH)) for r, o in [questlints(0, "qh_semantic", says)])),
+    ("static: green only when questlints ran the Quest Helper check", b.lint_problems(0, LINTS) == []
+     and b.lint_problems(0, LINTS.replace("base_checks", "other")) != [] and b.lint_problems(1, LINTS) != []
+     and b.lint_problems(0, "[0] base_checks.py: BASE qh: green\n") != []),
+    ("questlints: a check without its game cache is named and counted, and runs when the cache is there", all(
+        (named, f"{n} checks skipped" in o) == (not cache, True) for cache, n in ((False, 2), (True, 1))
+        for o in [questlints(0, "varbit_width", cache=cache)[1]]
+        for named in ["[skip] varbit_width.py: no game cache" in o and "[0] varbit_width.py" not in o])),
+    ("walked: green on a clean run", walked() == []),
+    ("walked: red on a step that uses an npc nobody sees", "Talk-to" in "".join(walked("STEP-INVISIBLE\tFoo\tfoo_npc\tTalk-to\tno model\n"))),
+    ("walked: red on a stage where nothing can be seen", "Foo at value 3" in "".join(walked("STAGE-INVISIBLE\tFoo\t3\t1,2,0\tnearest=x\n"))),
+    ("walked: a noted row whose quest was edited stays quiet (Batch boot judges the notes)",
+     walked("STAGE-INVISIBLE\tFoo\t3\t1,2,0\tnearest=x\n", noted="Foo\t3\t1,2,0\tnearest=x\ta note files=000000000000\n") == []),
+    ("walked: red when a check says nothing", [len(walked(silent=s)) for s in ("step_invisible", "stage_invisible")] == [1, 1]),
+    ("walked: red when no test ran", len(walked(ran=False)) == 1),
+    ("walked: red on a Quest Helper finding", len(walked(qh=SKRACH)) == 1),
+    ("wiring: the focused run fails on what `walked` finds", "run: python3 -I tools/ci/base_checks.py walked focused-xml\n" in job(focused, "focused")
+     and "continue-on-error" not in focused and "::warning::" not in focused),
     # GitHub takes a skipped required check as passed, so rail-gate must always run.
     ("wiring: rail-gate always runs and reads every job, and the full runs start when due",
      [condition(bb, j) for j in ("rail-gate", "full", "integ")] == ["always()",
