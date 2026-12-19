@@ -86,7 +86,7 @@ constructor(
                 register(npcTypes, golem, THE_GOLEM, wants = { true }) { talkGolem(it) }
             }
             register(npcTypes, GolemNpcs.elissa, THE_GOLEM, wants = { state in 2 until 10 }) { talkElissa(it) }
-            register(npcTypes, GolemNpcs.curator, THE_GOLEM, wants = { notesRead() && state < PLACED && !retrieved() }) {
+            register(npcTypes, GolemNpcs.curator, THE_GOLEM, wants = { notesRead() && state < PLACED && !carries(GolemObjs.statuette) }) {
                 talkCurator(it)
             }
         }
@@ -271,7 +271,8 @@ constructor(
     private suspend fun ProtectedAccess.talkCurator(npc: Npc) {
         // golem_b is 2 bits (cache: 0-3), so Quest Helper's questSideState 4 (Curator asked) can't be
         // stored: the Curator, pickpocket and case gates key off notes read (3).
-        runQuestSection(npc, dialogue, "Talking to Curator Haig in the Varrock Museum")
+        val section = if (retrieved()) "Talking to Curator Haig after losing the statuette" else "Talking to Curator Haig in the Varrock Museum"
+        runQuestSection(npc, dialogue, section)
     }
 
     /** Pickpocketing the curator during the quest gives the display cabinet key. */
@@ -297,10 +298,18 @@ constructor(
         }
     }
 
+    /**
+     * Wiki "The Golem": "If you lose the statuette, you can use the display cabinet key on the empty
+     * display cabinet to receive a new one." Once it's in the alcove (PLACED) it can't be lost.
+     */
     private suspend fun ProtectedAccess.openCase() {
         val asked = state == REPAIRED && side() >= SIDE_NOTES
-        if ((state != STATUETTE && !asked) || retrieved()) {
+        if (state != STATUETTE && !asked) {
             mes("There's nothing in this case you need.")
+            return
+        }
+        if (carries(GolemObjs.statuette)) {
+            mes("You have already taken the statuette.")
             return
         }
         if (inv.isFull()) {
