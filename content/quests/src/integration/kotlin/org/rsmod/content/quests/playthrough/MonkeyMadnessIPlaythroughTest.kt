@@ -226,7 +226,7 @@ class MonkeyMadnessIPlaythroughTest {
             radius = 3,
         )
         expectNear(TEMPLE_DUNGEON, radius = 4)
-        useOnLoc("mm_enchanted_gold_bar", "mm_iban_firewall_straight", near = FLAME_WALL, radius = 10)
+        useOnLoc("mm_enchanted_gold_bar", "mm_iban_firewall_straight", near = FLAME_WALL, radius = 0)
         expectNotCarrying("mm_enchanted_gold_bar")
         expectCarrying("mm_amulet_of_monkey_speak_without_string")
         give("ball_of_wool")
@@ -356,6 +356,6 @@ class MonkeyMadnessIPlaythroughTest {
         val BAMBOO_GATE = CoordGrid(2720, 2766, 0)
         val DENTURE_CRATE = CoordGrid(2767, 2770, 0)
         val TEMPLE_TRAPDOOR = CoordGrid(2807, 2785, 0)
-        val FLAME_WALL = CoordGrid(2811, 9191, 0)
+        val FLAME_WALL = CoordGrid(2809, 9191, 0)
     }
 }
