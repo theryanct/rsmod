@@ -34,10 +34,15 @@ class KaramelRulesTest {
     /** Wiki "Karamel": in melee distance "she will prioritise using her ranged attack instead". */
     @Test
     fun `spell from afar, mostly crossbow up close`() {
-        assertTrue(KaramelRules.casts(close = false) { 1 }, "Karamel: from afar she did not cast")
-        val casts = (0 until 3).map { rolled -> KaramelRules.casts(close = true) { rolled } }
+        assertTrue(KaramelRules.casts(close = false) { error("Karamel: a roll from afar") }, "Karamel: from afar she did not cast")
         // Authored: the Wiki gives no odds; ours are 1 in 3.
-        assertEquals(3, KaramelRules.CLOSE_SPELL_ONE_IN, "Karamel: one spell in this many close attacks")
+        val casts =
+            (0 until 3).map { rolled ->
+                KaramelRules.casts(close = true) { oneIn ->
+                    assertEquals(3, oneIn, "Karamel: one spell in this many close attacks")
+                    rolled
+                }
+            }
         assertEquals(listOf(true, false, false), casts, "Karamel: casts up close, for each roll")
     }
 

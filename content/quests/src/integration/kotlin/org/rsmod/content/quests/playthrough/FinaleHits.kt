@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
@@ -15,7 +16,7 @@ import org.rsmod.game.hit.HitType
 internal class FinaleHits : CombatListener {
     val all = ArrayList<Hit>()
 
-    /** The max hit the game worked out for each of the bosses' melee swings. */
+    /** The max hit the game worked out for each melee swing of an npc at the player. */
     val meleeMax = HashSet<Int>()
 
     fun of(type: HitType): List<Int> = all.filter { it.type == type }.map { it.damage }
@@ -27,7 +28,7 @@ internal class FinaleHits : CombatListener {
     override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
 
     override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
-        if (target is Player && style == "melee") meleeMax += max
+        if (source is Npc && target is Player && style == "melee") meleeMax += max
     }
 
     override fun attackDelay(player: Player, cycles: Int) = Unit
