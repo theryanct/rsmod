@@ -1,8 +1,10 @@
 package org.rsmod.content.quests.playthrough
 
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
@@ -16,6 +18,7 @@ import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIR
 import org.rsmod.content.quests.watchtower.Watchtower
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -151,6 +154,93 @@ class ShutInLandingsTest {
         )
     }
 
+    /** The Wiki's way: from the river's east bank ("above the waterfall"); the root's own ledge can't be reached on foot. */
+    @Test
+    fun GameTestState.`elid's rope works from the bank and the cave leads to the water spirits`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(SPIRITS_OF_THE_ELID, SpiritsOfTheElid::class) {
+                for (obj in listOf("rope", "elid_key", "elid_robetop", "elid_robebottoms")) give(obj)
+                wear("elid_robetop")
+                wear("elid_robebottoms")
+                for (channel in listOf("thieving", "mining", "ranging")) setVarbit("elid_${channel}channel", 1)
+                standAt(CoordGrid(3377, 3122, 0), teleport = true)
+                walksTo(real, ELID_BANK)
+                useOnLoc("rope", "desert_water_cave_root", near = CoordGrid(3369, 3132, 0), radius = 1, from = ELID_BANK)
+                walksTo(real, ELID_ROBE_DOOR)
+                useOnLoc("elid_key", "elid_underground_robe_door", near = ELID_ROBE_DOOR, radius = 1, from = ELID_ROBE_DOOR, expectDialogue = true)
+                walksTo(real, ELID_LAKE_DOOR)
+                locOp("elid_underground_lake_door", "Open", near = ELID_LAKE_DOOR, radius = 1, from = ELID_LAKE_DOOR)
+                walksBeside(real, ELID_SPIRITS)
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`the haunted mine's stairs lead to the crystals`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(HAUNTED_MINE, HauntedMine::class) {
+                setLevel("crafting", 35)
+                for (obj in listOf("glowing_fungus", "hauntedmine_reward_key", "chisel")) give(obj)
+                locOp("hauntedmine_dark_stairs_top", "Walk-down", near = CoordGrid(2692, 4436, 0), radius = 1)
+                walksTo(real, MINE_DOORS_NORTH)
+                locOp("hauntedmine_rewarddoor_l", "Open", near = CoordGrid(2773, 4450, 0), radius = 0, from = MINE_DOORS_NORTH)
+                walksBeside(real, MINE_CRYSTALS)
+                locOp("largecrystals", "Cut", near = MINE_CRYSTALS, radius = 0, expectDialogue = true)
+                expectCarrying("crystalshard_necklace_unstrung")
+            }
+        )
+    }
+
+    /** A real fight: each vampire can walk to the player and back, they bite, and both die by the player's own hits. */
+    @Test
+    fun GameTestState.`ivan's ambush can be fought and won on foot`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeTrek::class) {
+                combat = true
+                for (stat in listOf("attack", "strength", "hitpoints")) setLevel(stat, 99)
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
+                talk("route_ivan_strom", at = CoordGrid(3507, 9840, 0))
+                expectState(InAidOfTheMyreque.TREKKING)
+                server("both vampires and the player can walk to each other") { player ->
+                    for (vampire in InAidOfTheMyrequeTrek.AMBUSHERS) {
+                        check(reaches(real, player.coords, vampire)) { "no way on foot from the player at ${player.coords} to the vampire at $vampire" }
+                        check(reaches(real, vampire, player.coords)) { "no way on foot from the vampire at $vampire to the player at ${player.coords}" }
+                    }
+                }
+                idle(60)
+                server("a vampire bit the player") { player -> check(player.hitpoints < 99) { "not hurt after 60 ticks at ${player.coords}" } }
+                fightToDeath("burgh_ivan_temple_vampire_juve_1", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
+                expectState(InAidOfTheMyreque.TREKKING)
+                fightToDeath("burgh_ivan_temple_vampire_juve_2", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
+                expectState(InAidOfTheMyreque.AT_TEMPLE)
+                idle(3) // Ivan's thanks open.
+            }
+        )
+    }
+
+    /** A player saved on the old tile, inside the rock under the Haunted Mine's stairs, still gets out by the home teleport. */
+    @Test
+    fun GameTestState.`the home teleport works from inside the rock`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(HAUNTED_MINE, HauntedMine::class, homeTeleport()) {
+                standAt(MINE_OLD_LANDING, teleport = true)
+                server("shut in, as players were") { player -> check(wayOut(real, player.coords) == null) { "${player.coords} isn't shut in" } }
+                ifButton("magic_spellbook:teleport_home_standard")
+                idle(30)
+                expectNear(CoordGrid(3221, 3218, 0), radius = 1)
+            }
+        )
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun homeTeleport(): KClass<out PluginScript> =
+        (Class.forName("org.rsmod.content.skills.magic.teleports.HomeTeleportScript") as Class<out PluginScript>).kotlin
+
     private fun GameTestState.realMap(): CollisionFlagMap = checkNotNull(realCollision()) { "no real map loaded" }
 
     /** The object moved the player to [level] and a z in [z] (so the click did work), and some tile [AWAY] off is in reach. */
@@ -158,20 +248,43 @@ class ShutInLandingsTest {
         server("can walk away") { player ->
             val at = player.coords
             check(at.level == level && at.z in z) { "SETUP: at $at, not moved to z $z" }
-            val routes = RouteFinding(real)
-            val ring =
-                (-AWAY..AWAY).flatMap { dx -> (-AWAY..AWAY).map { dz -> at.translate(dx, dz) } }
-                    .filter { it.chebyshevDistance(at) == AWAY }
-            val out =
-                ring.firstOrNull {
-                    val route = routes.findRoute(level = level, srcX = at.x, srcZ = at.z, destX = it.x, destZ = it.z, moveNear = false)
-                    route.success && !route.alternative
-                }
+            val out = wayOut(real, at)
             check(out != null) { "shut in at $at: no way on foot to any tile $AWAY away" }
+        }
+    }
+
+    /** The first tile [AWAY] off that can be walked to from [at], or null if the player is shut in. */
+    private fun wayOut(real: CollisionFlagMap, at: CoordGrid): CoordGrid? =
+        (-AWAY..AWAY)
+            .flatMap { dx -> (-AWAY..AWAY).map { dz -> at.translate(dx, dz) } }
+            .firstOrNull { it.chebyshevDistance(at) == AWAY && reaches(real, at, it) }
+
+    private fun reaches(real: CollisionFlagMap, from: CoordGrid, to: CoordGrid): Boolean {
+        if (from.level != to.level) return false
+        if (from == to) return true
+        val route = RouteFinding(real).findRoute(level = from.level, srcX = from.x, srcZ = from.z, destX = to.x, destZ = to.z, moveNear = false)
+        return route.success && !route.alternative
+    }
+
+    private fun PlaythroughBuilder.walksTo(real: CollisionFlagMap, to: CoordGrid) {
+        server("can walk to $to") { player -> check(reaches(real, player.coords, to)) { "no way on foot from ${player.coords} to $to" } }
+    }
+
+    private fun PlaythroughBuilder.walksBeside(real: CollisionFlagMap, target: CoordGrid) {
+        val sides = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).map { (dx, dz) -> target.translate(dx, dz) }
+        server("can walk up to $target") { player ->
+            check(sides.any { reaches(real, player.coords, it) }) { "no way on foot from ${player.coords} to the side of $target" }
         }
     }
 
     private companion object {
         const val AWAY = 4
+        val ELID_BANK = CoordGrid(3372, 3130, 0)
+        val ELID_ROBE_DOOR = CoordGrid(3353, 9544, 0)
+        val ELID_LAKE_DOOR = CoordGrid(3354, 9558, 0)
+        val ELID_SPIRITS = CoordGrid(3367, 9586, 0)
+        val MINE_DOORS_NORTH = CoordGrid(2773, 4451, 0)
+        val MINE_CRYSTALS = CoordGrid(2788, 4428, 0)
+        val MINE_OLD_LANDING = CoordGrid(2757, 4452, 0)
     }
 }
