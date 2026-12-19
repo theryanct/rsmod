@@ -35,7 +35,6 @@ class LadderFloorsTest {
         val map = mapLocs()
         val stairs = map.findAll(ZoneKey.from(TOWER_STAIRS)).first { it.coords == TOWER_STAIRS && typeOf(it)?.internalName == "vmq3_tower_stairs_start" }
         val type = checkNotNull(typeOf(stairs))
-        val stand = sides(collision, stairs, type).first { !floors.hasFloor(it.translateLevel(1)) }
         for (dx in -4..4) for (dz in -4..4) {
             val up = TOWER_STAIRS.translate(dx, dz, 1)
             if (floors.hasFloor(up)) println("LADDER-TOWER floor at $up flags=${collision[up.x, up.z, up.level]}")
@@ -44,6 +43,9 @@ class LadderFloorsTest {
             val over = typeOf(loc)
             println("LADDER-TOWER object ${over?.internalName} ${loc.coords} shape=${loc.shapeId} size=${over?.width}x${over?.length}")
         }
+        val stands = sides(collision, stairs, type)
+        println("LADDER-TOWER stands=$stands")
+        val stand = stands.first { !floors.hasFloor(it.translateLevel(1)) }
         runGameTest(LadderFallback::class) {
             val loc = placeMapLoc(stairs.coords, type, stairs.shape, stairs.angle)
             player.teleport(stand)

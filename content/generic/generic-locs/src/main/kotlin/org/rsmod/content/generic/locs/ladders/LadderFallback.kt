@@ -100,6 +100,8 @@ constructor(
                 // The Grand Tree's ladders: "Top-Floor" / "Bottom-Floor" go all the way.
                 dir == TOP -> if (here.level >= MAX_LEVEL) null else here.translateLevel(MAX_LEVEL - here.level)
                 dir == BOTTOM -> if (here.level == 0) null else here.translateLevel(-here.level)
+                // No surface that close to the map's edge, and the search around it would leave the map and throw.
+                dir == UP && here.level == 0 && here.z in UNDERGROUND_OFFSET until UNDERGROUND_OFFSET + EDGE -> null
                 dir == UP && here.level == 0 && here.z >= UNDERGROUND_OFFSET -> here.translateZ(-UNDERGROUND_OFFSET)
                 dir == UP -> if (here.level >= MAX_LEVEL) null else here.translateLevel(1)
                 here.level > 0 -> here.translateLevel(-1)
@@ -274,6 +276,8 @@ constructor(
         const val MAX_LEVEL = 3
         const val UNDERGROUND_OFFSET = 6400
         const val PAIR_RADIUS = 20
+        /** Tiles [nearbyLocs] can look past its target: three zones. */
+        const val EDGE = 24
         const val FREE_RADIUS = 3
         const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
         val CLIMBABLE_WORDS = listOf("ladder", "stair", "steps", "trapdoor", "hatch", "manhole", "rope", "vine")
