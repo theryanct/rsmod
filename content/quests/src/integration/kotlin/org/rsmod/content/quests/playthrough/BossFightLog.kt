@@ -34,7 +34,7 @@ import org.rsmod.map.CoordGrid
 
 /**
  * One stretch of a fight to record. The player stands next to the boss ([near]) or keeps away from it, for
- * [attacks] attacks (at most 8 ticks each). [start] moves the seeded random numbers on, so that the same
+ * [attacks] attacks (at most 12 ticks each). [start] moves the seeded random numbers on, so that the same
  * stretch can be recorded from several starting points.
  */
 internal class FightSeries(
@@ -45,8 +45,8 @@ internal class FightSeries(
     val start: Int = 0,
     /** Wear positions to object names. */
     val worn: Map<Wearpos, String> = mapOf(Wearpos.RightHand to "abyssal_whip"),
-    /** The weapon carries a charge, so it can't lie on the floor. */
-    val chargedWeapon: Boolean = false,
+    /** The charge the weapon carries. */
+    val charge: Int = 0,
     val fullInventory: Boolean = false,
     /** Every protection prayer is on. Set by hand every tick: an arena may refuse to turn them on. */
     val protected: Boolean = false,
@@ -61,8 +61,8 @@ internal class FightSeries(
  * hit with its type and delay, levels, energies, freezes, route, equipment, inventory, floor, bank and
  * messages, tick by tick. Not recorded: how the game comes to it (no random numbers, no spec names).
  *
- * Both stay alive and unchanged: after every tick the player and the boss get their hitpoints back, and the
- * player their levels, energies, equipment and inventory.
+ * Both stay alive and unchanged: after every tick the player gets their hitpoints, levels, energies,
+ * equipment and inventory back, and the boss its hitpoints, a little short of full so that healing shows.
  */
 internal class BossFightLog(
     private val scope: GameTestScope,
@@ -76,6 +76,9 @@ internal class BossFightLog(
     /** Sends the boss at the player again after [IDLE_TICKS] ticks without a hit; null: something else does. */
     private val engage: (() -> Unit)? = null,
 ) : CombatListener, AnimListener {
+    val nextToTheBoss: Boolean
+        get() = series.near
+
     private val player = scope.player
     val lines = ArrayList<String>()
     val table = BossFightTable(series.name)
@@ -98,7 +101,7 @@ internal class BossFightLog(
 
     private val worn: Map<Int, InvObj> by lazy {
         series.worn.entries.associate { (pos, name) ->
-            val charge = if (series.chargedWeapon && pos == Wearpos.RightHand) 1 else 0
+            val charge = if (pos == Wearpos.RightHand) series.charge else 0
             pos.slot to InvObj(objNamed(name), vars = charge)
         }
     }
@@ -107,6 +110,9 @@ internal class BossFightLog(
         val oldCombat = CombatHooks.listener
         val oldAnims = AnimHooks.listener
         val oldInfo = boss.infoProtocol
+        val watching = StrictProblems.installed
+        check(StrictProblems.install()) { "script errors can't be noticed" }
+        val problems = StrictProblems.lines.size
         prepare()
         CombatHooks.listener = this
         AnimHooks.listener = this
@@ -123,7 +129,11 @@ internal class BossFightLog(
             CombatHooks.listener = oldCombat
             AnimHooks.listener = oldAnims
             boss.infoProtocol = oldInfo
+            if (!watching) StrictProblems.uninstall()
         }
+        // The game logs a script's error and goes on.
+        val broken = StrictProblems.lines.drop(problems).filter { it.startsWith("SCRIPT_ERROR") }
+        if (broken.isNotEmpty()) throw AssertionError("${series.name}: ${broken.size} script errors, first ${broken.first()}")
         errors.firstOrNull()?.let { throw AssertionError("the recording of ${series.name} failed: $it", it) }
         table.ticks = tick
         return this
@@ -132,7 +142,7 @@ internal class BossFightLog(
     private fun prepare() {
         player.setFeature(Feature.InfiniteRun, false)
         player.setFeature(Feature.InfiniteHealth, false)
-        with(scope) { for ((stat, level) in series.levels.levels) player.setBaseLevel(stat, level) }
+        with(scope) { for ((stat, level) in series.levels.levels + (stats.agility to AGILITY)) player.setBaseLevel(stat, level) }
         repeat(series.start) { scope.random.nextBoolean }
         zones.clear()
         restore(levels = true)
@@ -221,6 +231,7 @@ internal class BossFightLog(
         val shown = LinkedHashMap<String, String>()
         shown["boss at"] = boss.coords.text()
         shown["boss form"] = boss.visType.internalName.orEmpty()
+        shown["boss hitpoints"] = boss.hitpoints.toString()
         shown["player at"] = player.coords.text()
         shown["hitpoints"] = player.hitpoints.toString()
         for ((name, stat) in LEVELS) shown[name] = level(stat).toString()
@@ -248,6 +259,10 @@ internal class BossFightLog(
             val lost = state.getValue(name).toInt() - now.getValue(name).toInt()
             if (lost > 0) table.add("levels drained: $name", lost)
         }
+        val healed = now.getValue("boss hitpoints").toInt() - state.getValue("boss hitpoints").toInt()
+        if (healed > 0) table.add("boss healed")
+        val tired = state.getValue("run energy").toInt() - now.getValue("run energy").toInt()
+        if (tired > 0) table.add("run energy lost")
         if (now["run energy"] == "0" && state["run energy"] != "0") table.add("run energy to 0")
         if (now["special energy"] == "0" && state["special energy"] != "0") table.add("special energy to 0")
         if (player.frozenUntil > frozenUntil && player.frozenUntil > scope.mapClock.cycle) {
@@ -264,9 +279,9 @@ internal class BossFightLog(
 
     private fun restore(levels: Boolean) =
         with(scope) {
-            boss.hitpoints = boss.baseHitpointsLvl
+            boss.hitpoints = boss.baseHitpointsLvl - SHORT_OF_FULL
             player.setCurrentLevel(stats.hitpoints, series.levels.hitpoints)
-            if (levels) for ((stat, level) in series.levels.levels) player.setCurrentLevel(stat, level)
+            if (levels) for ((stat, level) in series.levels.levels + (stats.agility to AGILITY)) player.setCurrentLevel(stat, level)
             player.runEnergy = FULL_RUN_ENERGY
             player.setVarp(varps.sa_energy, FULL_SPECIAL_ENERGY)
             for (slot in 0 until player.worn.size) player.worn[slot] = worn[slot]
@@ -318,8 +333,10 @@ internal class BossFightLog(
 
     companion object {
         const val IDLE_TICKS = 12
-        private const val TICKS_PER_ATTACK = 8
+        private const val TICKS_PER_ATTACK = 12
         private const val AWAY = 5
+        private const val SHORT_OF_FULL = 30
+        private const val AGILITY = 60
         private const val FULL_RUN_ENERGY = 10_000
         private const val FULL_SPECIAL_ENERGY = 1_000
         private val COUNTDOWNS = setOf("frozen for", "can't be frozen for")
@@ -332,6 +349,7 @@ internal class BossFightLog(
                 "ranged" to stats.ranged,
                 "magic" to stats.magic,
                 "prayer" to stats.prayer,
+                "agility" to stats.agility,
             )
         }
 

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -93,7 +94,7 @@ class BossBaselineTest {
             println("$boss: ${once.sumOf { it.table.ticks }} ticks in $seconds s")
             val again = record()
             if (once.map { it.lines } != again.map { it.lines }) faults += "$boss: the second recording differs"
-            if (once.sumOf { it.table.attacks } == 0) faults += "$boss: no attacks"
+            for (fight in once) if (fight.nextToTheBoss && fight.table.attacks < SHORT) faults += "$boss: ${fight.table.print().first()}"
             if (once.sumOf { it.table.count("anim: ") } == 0) faults += "$boss: no animations"
             if (boss in THROWERS && once.sumOf { it.table.count("projectile: ") } == 0) faults += "$boss: no projectiles"
         }
@@ -122,8 +123,9 @@ class BossBaselineTest {
             enterArena()
             server("record ${series.name}") {
                 val boss = checkNotNull(FinaleSight.npc(case.npc)) { "${case.name} isn't here" }
+                val weapon = series.worn.getValue(Wearpos.RightHand)
                 val weaponAt = { player: org.rsmod.game.entity.Player ->
-                    "floor ${FinaleSight.onFloor(WHIP)} bank ${player.banked(WHIP)}"
+                    "floor ${FinaleSight.onFloor(weapon)} bank ${player.banked(weapon)}"
                 }
                 log = BossFightLog(RfdFinaleSteps.scope, boss, FightWorld.repo, series, ARENA_CORNERS, weaponAt).record()
             }
@@ -150,6 +152,8 @@ class BossBaselineTest {
             player.placeAt(FIELD)
             player.setBossDifficulty(BossDifficulty.Normal)
             player.setBossAutoPrayer(false)
+            // Auto Retaliate off: only the boss fights.
+            player.setVarp(varps.option_nodef, 1)
             advance(ticks = 5)
             val type = npcTypes.values.first { it.internalName == npc }
             val boss = spawnNpc(FIELD.translate(2, 0), type)
@@ -174,6 +178,7 @@ class BossBaselineTest {
     }
 
     private companion object {
+        const val SHORT = 8
         const val WHIP = "abyssal_whip"
         val FIELD = CoordGrid(6400, 6400)
         val ARENA_CORNERS = listOf(1893 to 5348, 1907 to 5348, 1893 to 5362, 1907 to 5362).map { (x, z) -> CoordGrid(x, z, 2) }
@@ -192,6 +197,7 @@ class BossBaselineTest {
         val LEVEL_TWELVE = CombatStats(attack = 12, strength = 12, defence = 12, hitpoints = 99, ranged = 12, magic = 12, prayer = 12)
 
         val BARE = mapOf(Wearpos.RightHand to WHIP)
+        val CHARGED = mapOf(Wearpos.RightHand to "toxic_blowpipe_loaded")
         val RUNE =
             mapOf(
                 Wearpos.Hat to "rune_full_helm",
@@ -223,7 +229,7 @@ class BossBaselineTest {
                         listOf(
                             FightSeries("near, ice gloves", near = true, attacks = 100, levels = LOW_DEFENCE, worn = BARE + (Wearpos.Hands to "ice_gloves")),
                             FightSeries("near, full inventory", near = true, attacks = 20, levels = LOW_DEFENCE, fullInventory = true),
-                            FightSeries("near, full inventory, a weapon that can't lie on the floor", near = true, attacks = 20, levels = LOW_DEFENCE, fullInventory = true, chargedWeapon = true),
+                            FightSeries("near, full inventory, a weapon that can't lie on the floor", near = true, attacks = 20, levels = LOW_DEFENCE, fullInventory = true, worn = CHARGED, charge = 1),
                         ),
             )
 
@@ -246,7 +252,7 @@ class BossBaselineTest {
 
         fun FightSeries.short() =
             FightSeries(
-                name, near, attacks = 8, levels = levels, start = start, worn = worn, chargedWeapon = chargedWeapon,
+                name, near, attacks = SHORT, levels = levels, start = start, worn = worn, charge = charge,
                 fullInventory = fullInventory, protected = protected, restoreLevels = restoreLevels, fightsBack = fightsBack,
             )
     }
