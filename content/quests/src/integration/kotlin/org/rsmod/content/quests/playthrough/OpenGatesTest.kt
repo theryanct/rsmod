@@ -101,7 +101,7 @@ class OpenGatesTest {
         check(rows.size >= 31) { "only ${rows.size} rows in $OPEN" }
         return rows.map { p ->
             val n = p.subList(2, 8).map { it.toInt() }
-            val gate = p[11].ifBlank { null }
+            val gate = p.getOrNull(11)?.ifBlank { null }
             check(gate == null || gate.startsWith("quest:")) { "a gate this test doesn't know: $gate" }
             Door(p[0].toInt(), CoordGrid(n[0], n[1], n[2]), CoordGrid(n[3], n[4], n[5]), gate?.removePrefix("quest:"))
         }
