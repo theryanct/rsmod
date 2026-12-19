@@ -56,7 +56,9 @@ class RfdAwowogeiPlaythroughTest {
 
             wear("mm_amulet_of_monkey_speak")
             heldOp(NINJA, "Hold")
-            standAt(MARIM, teleport = true)
+            standAt(APE_ATOLL_DOCK, teleport = true) // Lumdo's boat; from there on foot through Marim's gate.
+            locOp("mm_bamboo_largedoor", "Open", near = MARIM_GATE, radius = 3, side = Side.South)
+            expectNear(BEHIND_GATE, radius = 1, walkable = true)
             talk("mm_elder_guard_1", at = GUARD)
             expectNear(THRONE_ROOM, radius = 2, walkable = true)
             locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
@@ -72,7 +74,9 @@ class RfdAwowogeiPlaythroughTest {
             talk("hundred_ilm_mizaru", at = MONKEYS)
             expectVarbit("hundred_ilm_banana", RfdAwowogei.NAMED)
 
-            standAt(RfdAwowogei.NUT_CAVE_MOUTH, teleport = true)
+            locOp("mm_bamboo_largedoor_left", "Open", near = MARIM_GATE, radius = 3, side = Side.North)
+            expectNear(BEFORE_GATE, radius = 1, walkable = true)
+            standAt(RfdAwowogei.NUT_CAVE_MOUTH)
             locOp("100_ilm_vine_hole", "Enter", near = VINE_HOLE, radius = 1, expectDialogue = true)
             expectNear(RfdAwowogei.NUT_CAVE, radius = 0, walkable = true)
             locOp("100_ilm_monkey_nut_bush_01", "Pick", near = BUSH, radius = 1, expectDialogue = true)
@@ -129,7 +133,10 @@ class RfdAwowogeiPlaythroughTest {
         val DINING = CoordGrid(1863, 5320, 0)
         val STATUE = CoordGrid(1865, 5319, 0)
         val GUARD = coords("0_43_43_50_7")
-        val MARIM = CoordGrid(2802, 2756, 0)
+        val APE_ATOLL_DOCK = CoordGrid(2801, 2706, 0)
+        val MARIM_GATE = CoordGrid(2720, 2766, 0)
+        val BEHIND_GATE = CoordGrid(2720, 2767, 0)
+        val BEFORE_GATE = CoordGrid(2720, 2765, 0)
         val THRONE_ROOM = CoordGrid(2802, 2763, 0)
         val MONKEYS = CoordGrid(2788, 2795, 0)
         val VINE_HOLE = CoordGrid(2758, 2729, 0)
