@@ -205,10 +205,8 @@ internal class BossFightLog(
         for (zone in zones.updatedZones.values) {
             for (update in zone) {
                 if (update !is MapProjAnimV2) continue
-                sent +=
-                    "projectile ${update.id} heights ${update.startHeight}-${update.endHeight} " +
-                        "times ${update.startTime}-${update.endTime} angle ${update.angle} " +
-                        "progress ${update.progress} to ${update.endX},${update.endZ},${update.endLevel}"
+                // Every field: its look, heights, times, angle, and from where to where.
+                sent += "projectile $update"
                 table.add("projectile: ${update.id}")
             }
         }
