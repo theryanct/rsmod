@@ -62,6 +62,26 @@ class FishingContestPlaythroughTest {
             }
         )
 
+    /** The trophy lost on the way back: Bonzo has a spare, one at a time, and Vestri takes it. */
+    @Test
+    fun GameTestState.`fishing contest bonzo has a spare trophy`() =
+        runPlaythrough(
+            playthrough(FISHING_CONTEST, FishingContest::class) {
+                forceState(FishingContest.TROPHY)
+                talk("bonzo", at = BONZO)
+                expectHeard("Is that all chump? Don't worry, I have a spare!")
+                expectCarrying("hemenster_fishing_trophy", 1)
+                talk("bonzo", at = BONZO)
+                expectHeard("So any hints on how to fish?")
+                expectCarrying("hemenster_fishing_trophy", 1)
+                talk("tunnel_dwarf1", at = VESTRI)
+                expectComplete()
+                // The trophy is the dwarves' now: no spare after the quest.
+                talk("bonzo", at = BONZO)
+                expectNotCarrying("hemenster_fishing_trophy")
+            }
+        )
+
     /** Requirement: at 9 Fishing Vestri won't trust you (state 0, no pass). */
     @Test
     fun GameTestState.`fishing contest needs 10 fishing`() =

@@ -67,6 +67,33 @@ class HazeelCultPlaythroughTest {
             }
         )
 
+    /** The armour lost on the way back: Alomone's chest has another, one at a time, and Ceril takes it. */
+    @Test
+    fun GameTestState.`hazeel cult lost armour is in the chest again`() =
+        runPlaythrough(
+            playthrough(HAZEEL_CULT, HazeelCult::class) {
+                hazeelStart()
+                talk(
+                    "clivet_hazeel_cultist",
+                    at = CLIVET,
+                    options = listOf("Alright, I've made my decision.", "I won't help you."),
+                )
+                expectState(4)
+                setVarbit("hazeelcult_alomone_met", 1)
+                setVarbit("hazeelcult_found_armour", 1)
+                locOp("hazeel_chest_closed", "Search", near = HIDEOUT, radius = 20)
+                expectCarrying("carnillean_armour", 1)
+                locOp("hazeel_chest_closed", "Search", near = HIDEOUT, radius = 20)
+                expectCarrying("carnillean_armour", 1)
+                talk("sir_ceril_carnillean", at = CERIL)
+                expectState(7)
+                expectNotCarrying("carnillean_armour")
+                // Handed in: the chest stays empty.
+                locOp("hazeel_chest_closed", "Search", near = HIDEOUT, radius = 20)
+                expectNotCarrying("carnillean_armour")
+            }
+        )
+
     @Test
     fun GameTestState.`hazeel cult hazeel side`() =
         runPlaythrough(

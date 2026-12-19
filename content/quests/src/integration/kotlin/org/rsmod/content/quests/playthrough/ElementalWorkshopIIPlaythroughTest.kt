@@ -57,6 +57,40 @@ class ElementalWorkshopIIPlaythroughTest {
     fun GameTestState.`elemental workshop ii close at the workbench completion`() =
         runPlaythrough(playthrough(ELEMENTAL_WORKSHOP_II, *SCRIPTS) { quest(Close.WORKBENCH) })
 
+    /** The scroll lost before it's read: the bookcase has it again, with the book or without. */
+    @Test
+    fun GameTestState.`elemental workshop ii lost scroll is in the bookcase`() =
+        runPlaythrough(
+            playthrough(ELEMENTAL_WORKSHOP_II, *SCRIPTS) {
+                forceState(ElementalWorkshopII.BOOK_READ)
+                give("elemental_workshop_helm_book")
+                locOp("elemental_workshop_2_bookcase", "Search", near = BOOKCASE, radius = 3)
+                expectCarrying("elemental_workshop_2_note", 1)
+                expectCarrying("elemental_workshop_helm_book", 1)
+                // With both in the backpack there's nothing more.
+                locOp("elemental_workshop_2_bookcase", "Search", near = BOOKCASE, radius = 3)
+                expectCarrying("elemental_workshop_2_note", 1)
+                expectCarrying("elemental_workshop_helm_book", 1)
+                heldOp("elemental_workshop_2_note", READ, expectDialogue = true)
+                expectState(ElementalWorkshopII.SCROLL_READ)
+                locOp("elemental_workshop_2_boiler_for_key", "Search", near = MACHINERY, radius = 3, expectDialogue = true)
+                expectCarrying("elemental_workshop_2_key")
+            }
+        )
+
+    /** Once it's read the scroll has done its work: the bookcase gives no more of them. */
+    @Test
+    fun GameTestState.`elemental workshop ii read scroll stays gone`() =
+        runPlaythrough(
+            playthrough(ELEMENTAL_WORKSHOP_II, *SCRIPTS) {
+                forceState(ElementalWorkshopII.SCROLL_READ)
+                setVarbit("elemental_quest_2_hide_key", 1)
+                locOp("elemental_workshop_2_bookcase", "Search", near = BOOKCASE, radius = 3)
+                expectCarrying("elemental_workshop_helm_book", 1)
+                expectNotCarrying("elemental_workshop_2_note")
+            }
+        )
+
     private enum class Close {
         CLAW,
         PRIMED_BAR,
