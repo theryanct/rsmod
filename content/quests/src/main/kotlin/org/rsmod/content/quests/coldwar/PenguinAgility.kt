@@ -6,8 +6,12 @@ import org.rsmod.api.config.Constants
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onApLoc1
+import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.coldwar.ColdWar.Companion.COLD_WAR
 import org.rsmod.content.quests.coldwar.ColdWar.Companion.COURSE_DONE
@@ -20,6 +24,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
@@ -32,7 +37,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The Penguin Agility Course (OSRS Wiki "Penguin Agility Course" and its obstacle pages), on the
  * iceberg behind the KGP base. Open once Cold War's debriefing is done (and after the quest), only
  * inside the clockwork suit, 30 Agility (boostable). A lap, in order:
- * - Ice steps down into the water and past the crushers (55 xp, given on climbing the first stone).
+ * - Ice steps down into the water and past the crushers (55 xp, given on climbing the first stone). The
+ *   water, its steps and the first stone are on level 0, the rest of the course on level 1.
  * - Stepping stones: climb the first, then seven jumps (one per tick) to the far shore (80 xp);
  *   success 155-308/256 by level (Mod Ash), the first jump never fails, a failure drops you into
  *   the water for a little damage. Clicking a stone continues from the one you stand on.
@@ -41,6 +47,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   failure deals 2 and slides you back to the top. Then the snow jumps carry you to the finish.
  * - The gate out of the finish pen: 65 xp when the lap was done in order (540 a lap in all).
  * The first lap during the quest lets the Agility Instructor sign you off.
+ *
+ * Authored: stopping on the tile at the top of the steps leads down them (Quest Helper sends the player to
+ * that tile too), since a player can't click the steps from the level above; the steps lead back up for
+ * anyone, so nobody is shut in the water.
  *
  * Simplified: the crushers don't move or push (their xp comes with the stones); the ice's failure
  * rate isn't published, so it uses the icicles' rate; the slide is a short telejump sequence rather
@@ -52,17 +62,24 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
+    private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(ColdWar::class.java, "cold_war") }
 
     /** Obstacles done this lap (bits below), per player. */
     private val laps = HashMap<Int, Int>()
 
+    // transient: who has been led (or refused) at the top of the steps since stepping onto that tile.
+    private val atEdge = HashSet<Int>()
+
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, CwNpcs.instructor, COLD_WAR, wants = { true }) { talkInstructor(it) }
         }
-        onLocOpLabel(locTypes, CwLocs.steps, "Climb") { steps() }
+        onPlayerLogin { enter(player) }
+        onPlayerLogout { atEdge.remove(player.uid.packed) }
+        onPlayerSoftTimer(CwTimers.course) { watchEdge(player) }
+        onLocOpLabel(locTypes, CwLocs.steps, "Climb") { climbOut() }
         onLocOpLabel(locTypes, CwLocs.first_stone, "Climb") { climbStone() }
         for (zone in CwLocs.stone_zones) {
             onLocOpLabel(locTypes, zone, "Jump") { continueStones() }
@@ -72,7 +89,7 @@ constructor(
         onApLoc1(CwLocs.icicles) { if (isWithinApRange(it.loc, 1)) icicles(it.loc) }
         for (ice in CwLocs.ice) {
             onLocOpLabel(locTypes, ice, "Cross") { crossIce(it) }
-            onApLoc1(ice) { if (isWithinApRange(it.loc, 1)) crossIce(it.loc) }
+            onApLoc1(ice) { if (isWithinApRange(it.loc, iceReach(it.loc))) crossIce(it.loc) }
         }
         onLocOpLabel(locTypes, CwLocs.gate, "Open") { gate(it) }
     }
@@ -117,6 +134,39 @@ constructor(
     }
 
     /* Ice steps and stepping stones */
+
+    /**
+     * A login on the course: off the tiles a save could be shut in on, and watch the steps again. The lap isn't saved,
+     * so what the place itself proves counts again: down the steps (in the water), down the slide (moved to its end).
+     */
+    private fun enter(player: Player) {
+        val id = player.uid.packed
+        SHUT_IN[player.coords]?.let {
+            player.coords = it
+            if (it == SLIDE.last()) laps[id] = (laps[id] ?: 0) or SLID
+        }
+        if (!onCourse(player.coords)) return
+        if (player.coords.level == WATER_START.level) laps[id] = (laps[id] ?: 0) or STEPS
+        player.softTimer(CwTimers.course, 1)
+    }
+
+    private fun watchEdge(player: Player) {
+        val id = player.uid.packed
+        if (!onCourse(player.coords)) player.clearSoftTimer(CwTimers.course)
+        if (player.coords != EDGE) {
+            atEdge.remove(id)
+            return
+        }
+        // Only a player who stops here goes down, not one walking by. Busy (in a chat, say): the next tick tries again.
+        if (id in atEdge || player.isBusy2 || player.isAccessProtected) return
+        if (launcher.launch(player) { steps() }) atEdge.add(id)
+    }
+
+    private suspend fun ProtectedAccess.climbOut() {
+        anim(CwSeqs.jump)
+        delay(1)
+        telejump(SHORE)
+    }
 
     private suspend fun ProtectedAccess.steps() {
         if (!canRun()) return
@@ -194,10 +244,13 @@ constructor(
 
     /* Ice */
 
+    /** From the row above, the next tile may be [ICE_REACH] across; from anywhere else the player first walks up to it. */
+    private fun ProtectedAccess.iceReach(loc: BoundLocInfo): Int = if (player.coords.z == loc.coords.z + 1) ICE_REACH else 1
+
     private suspend fun ProtectedAccess.crossIce(loc: BoundLocInfo) {
         if (!canRun()) return
         val c = player.coords
-        if (c.level != loc.coords.level || c.z != loc.coords.z + 1 || abs(c.x - loc.coords.x) > 1) {
+        if (c.level != loc.coords.level || c.z != loc.coords.z + 1 || abs(c.x - loc.coords.x) > ICE_REACH) {
             mes("You need to cross the ice one step at a time, from the top.") // Authored (not Wiki).
             return
         }
@@ -235,6 +288,7 @@ constructor(
         passThroughWall(gate)
         if (!inside) return
         if ((lap and FULL_LAP) != FULL_LAP) {
+            if (lap != 0) mes("That wasn't a full lap. Start again down the steps by the water.") // Authored (not Wiki).
             laps.remove(player.uid.packed)
             return
         }
@@ -251,6 +305,9 @@ constructor(
                 runQuestSection(npc, dialogue, "Finishing the agility course")
                 player.setCwState(COURSE_DONE)
             }
+            // The slide ends beside him, but the lap only counts at the gate.
+            state == DEBRIEFED && ((laps[player.uid.packed] ?: 0) and FULL_LAP) == FULL_LAP ->
+                startDialogue(npc) { chatNpc(neutral, "Nearly there, soldier! Out through the gate to finish the lap.") } // Authored (not Wiki).
             state == DEBRIEFED ->
                 startDialogue(npc) { chatNpc(neutral, "Get going on the course, soldier! Down the steps by the water.") } // Authored (not Wiki).
             else ->
@@ -290,9 +347,12 @@ constructor(
         const val FULL_LAP = CRUSHERS or STONES_DONE or 8 or 16 or 32 or 64 or ICE_DONE or SLID
 
         /* Positions from the rev 243 map (tools/agility/maplocs.py) and its tile flags. */
-        /** In the water below the ice steps (2635,4054); the whole course is on level 1 (plane 0 is not loaded here: QUEST CHECK batch 68). */
-        val WATER_START = CoordGrid(2634, 4054, 1)
-        val WATER_FALL = CoordGrid(2629, 4056, 1)
+        /** At the top of the ice steps (2635,4054), and the tile beside it where climbing out leads. */
+        val EDGE = CoordGrid(2636, 4054, 1)
+        val SHORE = CoordGrid(2637, 4054, 1)
+        /** In the water at the foot of the steps, and beside the first stone (level 0, as both objects are). */
+        val WATER_START = CoordGrid(2634, 4054, 0)
+        val WATER_FALL = CoordGrid(2629, 4056, 0)
         /** The stone tops (the jump clickzones, level 1), then the far shore. */
         val STONES =
             listOf(
@@ -310,6 +370,8 @@ constructor(
         val ICICLE_XS = listOf(2644, 2652, 2658, 2662)
         val ICE_TOP = CoordGrid(2665, 4078, 1)
         const val ICE_BOTTOM_Z = 4069
+        /** The sixth row's east tile (2666,4072) is two across from the seventh's only one (2664,4071). */
+        const val ICE_REACH = 2
         /** The snow jumps (2662,4064 / 2661,4057 / 2656,4043) to the finish pen by the gate (2652,4039). */
         val SLIDE =
             listOf(
@@ -318,5 +380,18 @@ constructor(
                 CoordGrid(2657, 4044, 1),
                 CoordGrid(2653, 4039, 1),
             )
+
+        /** The ice's last row, where the slide starts: the way back up and the snow below are both shut. */
+        val ICE_END = listOf(CoordGrid(2664, ICE_BOTTOM_Z, 1), CoordGrid(2665, ICE_BOTTOM_Z, 1))
+
+        /**
+         * Solid or closed in on foot: the water as it was on level 1, and the ice's last row and halfway down the slide (a
+         * save made by a hard stop).
+         */
+        val SHUT_IN =
+            mapOf(WATER_START.copy(level = 1) to WATER_START, WATER_FALL.copy(level = 1) to WATER_FALL) +
+                (ICE_END + SLIDE.dropLast(1)).associateWith { SLIDE.last() }
+
+        fun onCourse(at: CoordGrid): Boolean = at.x in 2624..2671 && at.z in 4032..4091
     }
 }

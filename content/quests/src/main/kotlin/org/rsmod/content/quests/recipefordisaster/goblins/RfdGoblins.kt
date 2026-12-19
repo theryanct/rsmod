@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.recipefordisaster.goblins
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -8,7 +9,9 @@ import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
@@ -17,6 +20,7 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -30,9 +34,13 @@ import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -49,6 +57,7 @@ class RfdGoblins
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
+    private val locTypes: LocTypeList,
     private val xpMods: XpModifiers,
     private val statues: RfdStatues,
 ) : PluginScript() {
@@ -93,6 +102,9 @@ constructor(
         for (dye in GoblinObjs.dyes) onOpHeldU(dye, GoblinObjs.orange_slices) { dyeOranges(dye) }
         onOpHeldU(GoblinObjs.spice, GoblinObjs.fishing_bait) { spiceMaggots() }
         onOpHeldU(GoblinObjs.bucket_water, GoblinObjs.bread) { soakBread() }
+        onLocOpLabel(locTypes, GoblinLocs.ladder_down, "Climb-down") { climbDown(it) }
+        for (ladder in GoblinLocs.ladders_up) onLocOpLabel(locTypes, ladder, "Climb-up") { climbUp() }
+        onPlayerLogin { leaveOldLanding(player) }
     }
 
     private val ProtectedAccess.state: Int
@@ -203,6 +215,41 @@ constructor(
 
     private fun ProtectedAccess.hasSlop(): Boolean = has(GoblinObjs.slop) || invTotal(bank, GoblinObjs.slop) > 0
 
+    /* The kitchen's ladders: too far apart for the general ladder code (rsmod-backlog#1086) */
+
+    private suspend fun ProtectedAccess.climbDown(ladder: BoundLocInfo) {
+        // The same ladder also stands in another copy of the village, with nothing below it.
+        if (ladder.coords != VILLAGE_LADDER) return mes("This doesn't seem to lead anywhere.")
+        anim(seqs.human_pickupfloor)
+        delay(1)
+        // Quest Helper sends the player down this one ladder at every step: to the burnt cook from the explosion on.
+        // That the kitchen stays burnt after the quest is our choice.
+        telejump(if (state >= GOB_EXPLODED) BURNT_KITCHEN else KITCHEN)
+    }
+
+    private suspend fun ProtectedAccess.climbUp() {
+        anim(seqs.human_reachforladder)
+        delay(1)
+        telejump(HUT)
+    }
+
+    /** The village ladder once led outside the kitchen walls: a save made there is brought back up to the ladder. */
+    private fun leaveOldLanding(player: Player) {
+        val at = player.coords
+        if (at.level != 0 || at.x !in KITCHEN_SQUARE_X || at.z !in KITCHEN_SQUARE_Z) return
+        if (!inKitchen(at.x, at.z - KITCHEN_SOUTH) && !inKitchen(at.x, at.z - BURNT_KITCHEN_SOUTH)) player.coords = HUT
+    }
+
+    /** Within the walls of a kitchen, [dz] north of its south wall: both have this shape (cache map). */
+    private fun inKitchen(x: Int, dz: Int): Boolean =
+        when (x) {
+            in 2976..2978 -> dz in 0..7
+            in 2979..2983 -> dz in 0..10
+            in 2984..2987 -> dz in 3..7
+            in 2988..2989 -> dz == 3
+            else -> false
+        }
+
     /* The three ingredients */
 
     private fun ProtectedAccess.dyeOranges(dye: ObjType) {
@@ -236,6 +283,19 @@ constructor(
 
         private const val SKILL_XP = 1000.0
 
+        private val VILLAGE_LADDER = CoordGrid(2960, 3507, 0)
+        /** The one tile the village ladder is used from. */
+        private val HUT = CoordGrid(2960, 3506, 0)
+        /** At the foot of each kitchen's ladder. */
+        private val KITCHEN = CoordGrid(2981, 9915, 0)
+        private val BURNT_KITCHEN = CoordGrid(2981, 9875, 0)
+
+        /** The map square that holds nothing but the two kitchens, and the south end of each (cache map). */
+        private val KITCHEN_SQUARE_X = 2944..3007
+        private val KITCHEN_SQUARE_Z = 9856..9919
+        private const val KITCHEN_SOUTH = 9906
+        private const val BURNT_KITCHEN_SOUTH = 9866
+
         val RFD_GOBLINS =
             QuestDef(
                 name = "Freeing the Goblin generals",
@@ -256,6 +316,11 @@ internal object GoblinNpcs : NpcReferences() {
     val wartface = find("general_wartface_green")
     val bentnoze = find("general_bentnoze_red")
     val village_generals = listOf(wartface, bentnoze)
+}
+
+internal object GoblinLocs : LocReferences() {
+    val ladder_down = find("100_goblin_ladder_down")
+    val ladders_up = listOf(find("100_goblin_ladder_up"), find("100_goblin_ladder_up_charred"))
 }
 
 internal object GoblinObjs : ObjReferences() {

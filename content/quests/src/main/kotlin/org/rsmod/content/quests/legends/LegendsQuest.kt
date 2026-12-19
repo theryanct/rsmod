@@ -31,6 +31,7 @@ import org.rsmod.api.script.onOpLocT
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onOpObj3
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
@@ -132,6 +133,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        onPlayerLogin { outOfTheRock(player) }
         for (guard in LegendsNpcs.guards) {
             bindTalk(guard) { talkGuard(it, viaGate = false) }
         }
@@ -1350,7 +1352,14 @@ constructor(
                 val stat = trainingStat(name)
                 statAdvance(stat, TRAINING_XP * xpMods.get(player, stat))
                 mesbox("The training increases your $name experience.")
-                setState(state + TRAINING_STEP)
+                setState(
+                    when (state) {
+                        IN_GUILD -> TRAINED_ONCE
+                        TRAINED_ONCE -> TRAINED_TWICE
+                        TRAINED_TWICE -> TRAINED_THRICE
+                        else -> TRAINED
+                    }
+                )
             }
             chatNpc(neutral, "Right, that's all the training I can offer you. I hope you're happy with your new skills. Do feel free to explore the rest of the building.")
         }
@@ -1668,7 +1677,25 @@ constructor(
             player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(JAGGED_DAMAGE, player.hitpoints - 1).coerceAtLeast(0))
             return
         }
-        telejump(collision.nearestWalkable(across(wall.coords), 1))
+        telejump(if (northWestOfJaggedWalls(player.coords)) JAGGED_SOUTH_EAST else JAGGED_NORTH_WEST)
+    }
+
+    /** The two jagged walls stand on one diagonal line, 2789,9295 to 2790,9296. */
+    private fun northWestOfJaggedWalls(at: CoordGrid): Boolean = at.z - at.x > JAGGED_WALL.z - JAGGED_WALL.x
+
+    /** The marked wall's two faces are two objects, each in reach from its own side only. */
+    private fun ProtectedAccess.throughMarkedWall(wall: BoundLocInfo) {
+        telejump(if (wall.coords == MARKED_WALL_OUTSIDE) MARKED_WALL_INNER_LANDING else MARKED_WALL_OUTER_LANDING)
+    }
+
+    /**
+     * Until rsmod-backlog#1303 the walls could put a player on one of three tiles inside the solid rock. Whoever was
+     * saved there comes out on the side they were going to (at the jagged wall, reached from both sides: further in).
+     * Nobody can walk to these tiles.
+     */
+    private fun outOfTheRock(player: Player) {
+        val out = ROCK_EXITS[player.coords] ?: return
+        if (player.questState(LEGENDS_QUEST) >= STARTED) player.coords = out
     }
 
     /** The tile one step beyond a diagonal loc from the player's side. */
@@ -1692,7 +1719,7 @@ constructor(
             return
         }
         talk(null, "Using the marked wall after inserting all the runes")
-        telejump(collision.nearestWalkable(across(wall.coords), 1))
+        throughMarkedWall(wall)
     }
 
     private suspend fun ProtectedAccess.searchMarkedWall(wall: BoundLocInfo) {
@@ -1714,7 +1741,7 @@ constructor(
         val placed = runesPlaced
         if (placed >= RUNE_ORDER.size) {
             talk(null, "Using the marked wall after inserting all the runes")
-            telejump(collision.nearestWalkable(across(wall.coords), 1))
+            throughMarkedWall(wall)
             return
         }
         if (rune.id != RUNE_ORDER[placed].id) {
@@ -1740,7 +1767,7 @@ constructor(
                 actions = mapOf("below" to { go = true }),
             )
         talk(null, RUNE_SECTIONS[placed], hooks)
-        if (go) telejump(collision.nearestWalkable(across(wall.coords), 1))
+        if (go) throughMarkedWall(wall)
     }
 
     /** Each carved rock takes one gem, in order of Crafting level (Quest Helper's rock tiles). */
@@ -1888,6 +1915,9 @@ constructor(
         /** In the guild; each training pick +5 (QH 50-65 talkToRadimusInGuild). */
         const val IN_GUILD = 50
         const val TRAINING_STEP = 5
+        const val TRAINED_ONCE = 55
+        const val TRAINED_TWICE = 60
+        const val TRAINED_THRICE = 65
         /** All four trainings taken (QH 70 talkToRadimusInGuildAgain). */
         const val TRAINED = 70
         /** The source cleansed: the pool runs pure again (QH 22 saveTheSource done). */
@@ -2062,6 +2092,22 @@ constructor(
         /** Behind the easternmost bookcase (QH caveRoom1P2) and the tunnel past it (caveRoom2P2). */
         val BEHIND_BOOKCASE = CoordGrid(2795, 9338, 0)
         val TUNNEL = CoordGrid(2800, 9340, 0)
+        /** The marked wall's face in the cave, and the open tile right by each of its two faces (from the game's map). */
+        val MARKED_WALL_OUTSIDE = CoordGrid(2779, 9305, 0)
+        val MARKED_WALL_OUTER_LANDING = CoordGrid(2780, 9305, 0)
+        val MARKED_WALL_INNER_LANDING = CoordGrid(2775, 9303, 0)
+        /** One of the two jagged walls, and the open tile on each side of them. */
+        val JAGGED_WALL = CoordGrid(2789, 9295, 0)
+        val JAGGED_NORTH_WEST = CoordGrid(2789, 9296, 0)
+        val JAGGED_SOUTH_EAST = CoordGrid(2790, 9295, 0)
+        /** Solid tiles the walls used to land on, and where a player saved there comes out. */
+        val ROCK_EXITS =
+            mapOf(
+                CoordGrid(2778, 9304, 0) to MARKED_WALL_INNER_LANDING,
+                CoordGrid(2777, 9304, 0) to MARKED_WALL_OUTER_LANDING,
+                CoordGrid(2791, 9297, 0) to JAGGED_NORTH_WEST,
+            )
+
         /** The middle of the carved-rock cavern, where the binding book appears. */
         val GEM_ROOM_MIDDLE = CoordGrid(2769, 9297, 0)
 
