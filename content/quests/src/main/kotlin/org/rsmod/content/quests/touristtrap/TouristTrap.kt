@@ -52,21 +52,21 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * plus the cache varbits in `tourtrap_qip_var` that drive the multinpcs/multilocs (Irena happy,
  * Ana gone from the mine, the escaping slave, the bent cell bars, the winch-side barrel, Ana on the
  * wooden cart, Ana at the Shantay Pass), and our server varp `tourist_trap_progress` (side
- * branches: Al Zaba Bhasim, the evictions, the bet, Ana talked to). The stages are ours:
+ * branches: Al Zaba Bhasim, the evictions, the bet, Ana talked to). The stages are Quest Helper's:
  * - Irena (Shantay Pass) asks you to find her daughter Ana (1).
  * - The Mercenary Captain: "It's a funny captain who can't fight his own battles!" (or the Al Zaba
- *   Bhasim errand) makes him fight (2); killing him gives the metal gate key (3).
+ *   Bhasim errand) makes him fight (2); killing him gives the metal gate key (4).
  * - Inside the camp (no weapons or armour): the male slave by the mine doors wants his chains off
- *   (4), the lock clicks (5), desert clothes traded for his slave robes (6).
- * - In the mine, the cave guard wants a Tenti pineapple (7). Al Shabim (Bedabin Camp) gives the
- *   chest key (8); Captain Siad, distracted ("the cut of your jib"), loses his technical plans (9);
- *   Al Shabim lets you use the experimental anvil (10): bronze bar -> prototype dart tip (Smithing
+ *   (5), the lock clicks (6), desert clothes traded for his slave robes (8).
+ * - In the mine, the cave guard wants a Tenti pineapple (10). Al Shabim (Bedabin Camp) gives the
+ *   chest key (11); Captain Siad, distracted ("the cut of your jib"), loses his technical plans (12);
+ *   Al Shabim lets you use the experimental anvil (13): bronze bar -> prototype dart tip (Smithing
  *   20), + 10 feathers -> prototype dart (Fletching 10); the dart buys the pineapple, six bronze
- *   darts and dart smithing (11). The pineapple gets you past the cave guard (12).
- * - Ana in a barrel (13), down the mine cart (14), out of the full barrel (15), onto the winch
- *   bucket with a "gregarious" guard (16), winched up (17), picked up (18), onto the wooden cart
- *   (19), the cart driver talked round (20), out of the camp on the cart (21).
- * - Irena: Ana gives the wrought iron key (22), the first reward skill (25), the second (30):
+ *   darts and dart smithing (16). The pineapple gets you past the cave guard (17).
+ * - Ana in a barrel (18), down the mine cart (19), out of the full barrel (20), onto the winch
+ *   bucket with a "gregarious" guard (21), winched up (22), picked up (23), onto the wooden cart
+ *   (24), the cart driver talked round (25), out of the camp on the cart (26).
+ * - Irena: Ana gives the wrought iron key (28), the first reward skill (29), the second (30):
  *   2 QP, 4,650 xp in each pick of Agility/Fletching/Smithing/Thieving (Wiki; same skill twice is
  *   allowed).
  *

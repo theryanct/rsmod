@@ -207,7 +207,20 @@ class BetweenARockPlaythroughTest {
                 expectVarbit("dwarfrock_fired_gold_cannonball", 1)
                 expectNotCarrying("dwarf_rock_cannonball_gold")
                 expectNotCarrying("dwarf_rock_schematic1")
-                // Back later: he goes on from the shot, without another cannonball.
+                server("journal sends you back to Dondakan") { player ->
+                    val page = QuestJournalText.render(player, BETWEEN_A_ROCK.listRow)
+                    check(page.any { "ball is fired: talk to" in it }) { "no line about the shot in $page" }
+                }
+                // Another cannonball isn't used up: he goes on from the shot, as when you talk to him.
+                give("dwarf_rock_cannonball_gold")
+                useOnNpc(
+                    "dwarf_rock_cannonball_gold",
+                    "dwarfrock_multi_dondakan",
+                    options = listOf("My head's spinning, I have to go for a bit."),
+                )
+                expectState(BetweenARock.FIRED)
+                expectCarrying("dwarf_rock_cannonball_gold")
+                // Back later, without another cannonball.
                 talk(
                     "dwarfrock_multi_dondakan",
                     options =

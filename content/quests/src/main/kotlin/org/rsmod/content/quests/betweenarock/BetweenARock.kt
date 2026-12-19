@@ -95,6 +95,8 @@ constructor(
     override fun ScriptContext.startup() {
         QuestStateMigrations.register(BETWEEN_A_ROCK, bit = 4, OLD_TO_REAL) { player, _ -> keepCannonball(player) }
         JournalStages.register(BETWEEN_A_ROCK) { journalStep(it) }
+        // Authored (not Wiki): its step here still asks for the cannonball you've already fired.
+        JournalStages.registerExtra(BETWEEN_A_ROCK) { if (it.rockState == FIRED) listOf(FIRED_JOURNAL) else emptyList() }
         with(QuestTalk) {
             for (don in RockNpcs.dondakans) {
                 register(npcTypes, don, BETWEEN_A_ROCK, wants = { true }) { talkDondakan(it) }
@@ -238,6 +240,8 @@ constructor(
     private suspend fun ProtectedAccess.usedOnDondakan(npc: Npc, obj: ObjType) {
         when {
             obj.id == RockObjs.gold_cannonball.id && state == GOLD -> cannonballOnDondakan(npc)
+            // A second ball after the shot: he goes on from the first one, and you keep this one.
+            obj.id == RockObjs.gold_cannonball.id && state == FIRED -> resumeFiring(npc)
             obj.id == RockObjs.perfect_gold_bar.id || obj.id == RockObjs.perfect_gold_ore.id ->
                 section(npc, "Using 'perfect' gold on Dondakan")
             obj.id == RockObjs.gold_ore.id || obj.id == RockObjs.gold_bar.id ->
@@ -721,6 +725,8 @@ constructor(
         const val READ = 50
         const val GOLD = 60
         const val FIRED = 70
+        private const val FIRED_JOURNAL =
+            "<col=000080>The golden cannon ball is fired: talk to <col=800000>Dondakan</col> again.</col>"
         const val SCHEMATICS = 80
         const val ASSEMBLED = 90
         const val DEFEATED = 100

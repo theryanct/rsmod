@@ -4,7 +4,10 @@ import org.junit.jupiter.api.Test
 import org.rsmod.content.quests.framework.caught
 import org.rsmod.content.quests.framework.pinned
 
-/** Every saved progress number of The Tourist Trap means what Quest Helper says it means. */
+/**
+ * Every saved progress number of The Tourist Trap means what Quest Helper says it means. Quest
+ * Helper has the same steps at 13-15 and at 17-26, so a shift inside either range isn't seen here.
+ */
 class TouristTrapProgressTest {
     @Test
     fun `the tourist trap follows quest helper`() =
