@@ -53,10 +53,13 @@ class RfdFinaleKaramelTest {
                 assertTrue(it.runEnergy < 1000, "run energy ${it.runEnergy}")
                 assertTrue(it.vars[varps.sa_energy] < 1000, "special energy ${it.vars[varps.sa_energy]}")
             }
-            idle(140)
+            val seen = ArrayList<String>()
+            repeat(140) {
+                server("look") { seen += "attack ${it.stat(stats.attack)}; ${FinaleSight.look(it, "hundred_minion3")}" }
+            }
             server("the combat stats are nearly gone, and never 0") {
                 for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.magic)) {
-                    assertTrue(it.stat(stat) in 1..6, "a 99 stat is at ${it.stat(stat)}")
+                    assertTrue(it.stat(stat) in 1..6, "a 99 stat is at ${it.stat(stat)}:\n${seen.joinToString("\n")}")
                 }
             }
         }
