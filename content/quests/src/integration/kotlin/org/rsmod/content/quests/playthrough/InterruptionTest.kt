@@ -290,6 +290,7 @@ class InterruptionTest {
             PorcineOfInterestPlaythroughTest::class,
             RagAndBoneManPlaythroughTest::class,
             RagAndBoneManIIPlaythroughTest::class,
+            hazards = mapOf(NatureSpiritPlaythroughTest::class to listOf(GHAST_POUCH)),
         )
 
     @Test
@@ -329,12 +330,13 @@ class InterruptionTest {
     private fun GameTestState.sweepAll(
         vararg types: KClass<*>,
         spare: Map<KClass<*>, List<SpareItem>> = emptyMap(),
+        hazards: Map<KClass<*>, List<HazardSpend>> = emptyMap(),
     ) {
         val failures = ArrayList<String>()
         for (type in types) {
             if (enabledPlaythroughTests(type).isEmpty()) continue
             try {
-                sweep(type, spare = spare[type].orEmpty())
+                sweep(type, spare = spare[type].orEmpty(), hazards = hazards[type].orEmpty())
             } catch (e: AssertionError) {
                 failures += e.message ?: type.simpleName.orEmpty()
             }
@@ -351,6 +353,7 @@ class InterruptionTest {
         skip: Map<String, String> = emptyMap(),
         mayLose: Set<String> = emptySet(),
         spare: List<SpareItem> = emptyList(),
+        hazards: List<HazardSpend> = emptyList(),
     ) {
         val tests = enabledPlaythroughTests(type).filter { it.name !in skip }
         check(tests.isNotEmpty()) { "${type.simpleName} has no enabled playthrough test" }
@@ -359,9 +362,11 @@ class InterruptionTest {
         var closes = 0
         for (test in tests) {
             PlaythroughMode.reset()
+            var plainMessages: Map<String, Int> = emptyMap()
             val plain =
                 try {
                     invokePlaythroughTest(test)
+                    plainMessages = PlaythroughMode.messageCounts.toMap()
                     PlaythroughMode.finalItems
                 } catch (e: Throwable) {
                     baselineFailed += test.name
@@ -375,7 +380,16 @@ class InterruptionTest {
                 invokePlaythroughTest(test)
                 val after = PlaythroughMode.finalItems
                 closes += PlaythroughMode.lines.count { " interrupt: " in it }
-                val lost = lostItems(plain, after) - mayLose.map(PlaythroughNames::obj).toSet()
+                for (hazard in hazards) {
+                    val id = PlaythroughNames.obj(hazard.item)
+                    val missing = (plain?.get(id) ?: 0) - (after?.get(id) ?: 0)
+                    val plainSpends = plainMessages[hazard.message] ?: 0
+                    val spends = PlaythroughMode.messageCounts[hazard.message] ?: 0
+                    println("HAZARD-SPEND ${test.name}: ${hazard.item} missing $missing; spent $plainSpends plain, $spends interrupted")
+                    hazard.mismatch(missing, plainSpends, spends)?.let { failures += "[${test.name}] $it" }
+                }
+                val accounted = hazards.map { PlaythroughNames.obj(it.item) }.toSet()
+                val lost = lostItems(plain, after) - mayLose.map(PlaythroughNames::obj).toSet() - accounted
                 if (lost.isNotEmpty()) {
                     failures += "[${test.name}] the interrupted run ends without $lost (obj id x count)"
                 }
@@ -408,3 +422,33 @@ class InterruptionTest {
         }.toMap()
     }
 }
+
+/**
+ * Closed-chat sweep only: an item the world itself spends at random times, saying [message] once per
+ * item spent. Not an allowance: [mismatch] wants the items missing from the interrupted run to equal
+ * exactly the extra times that message came, so an item lost to a closed chat still fails.
+ */
+internal class HazardSpend(val item: String, val message: String, cite: String) {
+    init {
+        require(cite.startsWith("Wiki ") && cite.length > 12) { "$item: a hazard spend needs a Wiki cite" }
+    }
+
+    /** Null when [missing] (plain minus interrupted) is exactly what the hazard took, else the failure. */
+    fun mismatch(missing: Int, plainSpends: Int, interruptedSpends: Int): String? {
+        val extra = interruptedSpends - plainSpends
+        if (missing == extra) return null
+        return "$missing $item missing after the interrupted run, but \"$message\" came $extra more time(s) " +
+            "($plainSpends plain, $interruptedSpends interrupted)"
+    }
+}
+
+/**
+ * Mort Myre's ghasts roll to attack every 8 ticks, and a charged pouch spends one charge on each, so a
+ * run can meet more (or fewer) ghasts than the other. [GhastPouchSpendTest] forces one.
+ */
+internal val GHAST_POUCH =
+    HazardSpend(
+        item = "druid_pouch",
+        message = "Your druid pouch reveals a ghast!",
+        cite = "Wiki Druid pouch: \"When a ghast attacks, or when the pouch is used on one, it will activate\"",
+    )
