@@ -129,8 +129,8 @@ class DesertDiaryEliteTest {
         val BEDABIN = CoordGrid(3171, 3035, 0)
         /** poh_taxidermist spawn (construction taxidermist_npcs.toml, Wiki map 3479,3484). */
         val TAXIDERMIST = CoordGrid(3479, 3484, 0)
-        /** An open tile in Lumbridge for the placed trophy display. */
-        val KQ_HEAD = CoordGrid(3222, 3218, 0)
+        /** Open desert: the trophy stays on the real map for the tests after this one (rsmod-backlog#1101), so nobody may walk here. */
+        val KQ_HEAD = CoordGrid(3358, 2874, 0)
         /** contact_high_priest_temple_altar (cache map). */
         val SOPHANEM_ALTAR = CoordGrid(3280, 2774, 0)
     }
