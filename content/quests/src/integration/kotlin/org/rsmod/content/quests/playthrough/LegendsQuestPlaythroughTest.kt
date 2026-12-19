@@ -221,7 +221,7 @@ class LegendsQuestPlaythroughTest {
                     expectDialogue = true,
                     options = listOf("Yes, I'll go through!"),
                 )
-                expectNear(INSIDE_MARKED_WALL, 2)
+                expectNear(LegendsQuest.MARKED_WALL_INNER_LANDING, 0)
                 // "Ordered in stature": each gem on its carved rock; the binding book appears.
                 for ((gem, rock) in GEMS) {
                     useOnLoc(gem, "lg_gemplacerock", near = rock, radius = 1, expectDialogue = true)
@@ -451,7 +451,6 @@ class LegendsQuestPlaythroughTest {
         val INSIDE_FLAMES = CoordGrid(2790, 9332, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)
-        val INSIDE_MARKED_WALL = CoordGrid(2778, 9304, 0)
         /** Quest Helper's carved-rock tiles per gem. */
         val GEMS =
             linkedMapOf(

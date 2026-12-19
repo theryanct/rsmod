@@ -46,7 +46,7 @@ class LegendsWallsTest {
             for (rune in listOf("soulrune", "mindrune", "earthrune")) give(rune)
             give("lawrune", 2)
             for (gem in GEMS.keys) give(gem)
-            val start = CoordGrid(2780, 9306, 0)
+            val start = OUTSIDE_LANDING // A useOnLoc's `from` is the tile the use itself fires from.
             for (rune in listOf("soulrune", "mindrune", "earthrune", "lawrune")) {
                 useOnLoc(rune, "lgancientwalldoor", near = MARKED_WALL_FACE, radius = 0, expectDialogue = true, from = start)
             }
@@ -62,16 +62,17 @@ class LegendsWallsTest {
             server("stayed outside") { player -> check(reaches(real, player.coords, OUTSIDE_CAVE)) { "at ${player.coords}" } }
             expectNotCarrying("lawrune")
             locOp("lgancientwalldoor", "Use", near = MARKED_WALL_FACE, radius = 0, expectDialogue = true, from = start)
-            var landed = start
-            server("inside") { player ->
-                landed = player.coords
-                check(reaches(real, landed, OPAL_SIDE)) { "no way on foot from $landed to the carved rocks" }
+            expectNear(INSIDE_LANDING, radius = 0)
+            server("every carved rock can be walked up to") { player ->
+                for ((gem, rock) in GEMS) {
+                    val beside = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).map { (dx, dz) -> rock.translate(dx, dz) }
+                    check(beside.any { reaches(real, player.coords, it) }) { "no way on foot from ${player.coords} to the $gem rock at $rock" }
+                }
             }
             for ((gem, rock) in GEMS) {
-                useOnLoc(gem, "lg_gemplacerock", near = rock, radius = 0, expectDialogue = true, from = INSIDE_LANDING)
+                useOnLoc(gem, "lg_gemplacerock", near = rock, radius = 0, expectDialogue = true)
                 expectNotCarrying(gem)
             }
-            server("the steps above start where the wall puts the player") { check(landed == INSIDE_LANDING) { "landed at $landed" } }
             pickUp("book_of_binding", near = LegendsQuest.GEM_ROOM_MIDDLE, radius = 4, placeIfMissing = false)
             expectCarrying("book_of_binding")
             locOp("lgancientwalldoor", "Use", near = MARKED_WALL_BACK, radius = 0, expectDialogue = true, from = OPAL_SIDE)
