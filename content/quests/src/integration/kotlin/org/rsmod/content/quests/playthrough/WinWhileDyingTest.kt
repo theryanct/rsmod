@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.timers
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -14,6 +16,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.stats.plugin.StatRegenScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
@@ -105,16 +108,35 @@ class WinWhileDyingTest {
             expectState(DragonSlayerII.ROBERT_KILLED)
         }
 
+    /** rsmod-backlog#1288: the player's next hitpoint comes during the death, just before the boss falls. */
+    @Test
+    fun GameTestState.`dragon slayer ii, robert the strong, with a hitpoint regained`() =
+        fight(DRAGON_SLAYER_II, DragonSlayerII::class, Ds2Dream::class, StatRegenScript::class) {
+            forceState(DragonSlayerII.ROBERT)
+            standAt(Ds2Dream.DREAM_ENTRY, teleport = true)
+            locOp("ds2_dream_barrier", "Pass-through", near = DREAM_BARRIER, radius = 10)
+            bothFall("dream_robert_combat", regained = true)
+            expectState(DragonSlayerII.ROBERT_KILLED)
+        }
+
     /** A lethal hit on the player; once their death is running, [boss] is reported killed by them. */
-    private fun PlaythroughBuilder.bothFall(boss: String) {
+    private fun PlaythroughBuilder.bothFall(boss: String, regained: Boolean = false) {
         var fell = false
+        var due = false
         server("a lethal hit", keepModal = true) {
             it.setFeature(Feature.InfiniteHealth, false)
             it.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
         }
         repeat(DEATH_TICKS) {
             server("$boss falls during the death", keepModal = true) {
-                if (!fell && it.hitpoints <= 0 && it.isDelayed) {
+                if (regained && !due && it.hitpoints <= 0 && it.isDelayed) {
+                    due = true
+                    it.softTimer(timers.health_regen, 1)
+                    return@server
+                }
+                val dying = if (regained) due && it.hitpoints in 1..5 else it.hitpoints <= 0
+                if (!fell && dying && it.isDelayed) {
+                    if (regained) it.softTimer(timers.health_regen, constants.health_regen_interval)
                     KillSight.killed(boss, it)
                     fell = true
                 }
