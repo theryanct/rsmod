@@ -107,8 +107,15 @@ object PlaythroughMode {
     /** Test-only: the strict walker's A* node cap ([StrictWalker.MAX_NODES] unless a fixture lowers it). */
     var strictMaxNodes: Int = StrictWalker.MAX_NODES
 
+    /**
+     * false: a walk never uses a teleport the player was not given (spells and jewellery handed out on long
+     * legs, declared quest-only areas), so one that arrives is a way on foot, by real ladders, doors and boats.
+     */
+    var walkTeleports: Boolean = true
+
     fun reset() {
         strictMaxNodes = StrictWalker.MAX_NODES
+        walkTeleports = true
         interrupt = false
         spare = emptyMap()
         lenientOptions = false

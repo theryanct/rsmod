@@ -108,7 +108,7 @@ class RfdAwowogeiPlaythroughTest {
             locOp("mm_bamboo_largedoor", "Open", near = MARIM_GATE, radius = 3, side = Side.South)
             expectNear(BEHIND_GATE, radius = 1, walkable = true)
 
-            // Killed in Crash Island's pit: the real fight and drop are SnakePitTest's.
+            // Killed in Crash Island's pit: the drop is SnakePitTest's (by one test hit), the real fight RfdRealFightsTest's.
             give("hundred_ilm_snake_corpse")
             give("pestle_and_mortar")
             give("knife")

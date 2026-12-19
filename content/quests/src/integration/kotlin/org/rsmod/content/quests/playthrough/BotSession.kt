@@ -108,6 +108,8 @@ internal class BotSession(
                 }
             }
             "loc" -> step { locOp(arg(a, 0, "loc"), arg(a, 1, "op"), near = player.coords, options = a.drop(2), radius = LOOK_LOC_RADIUS) }
+            // The one at x z, from where the player stands.
+            "locat" -> step { locOp(arg(a, 0, "loc"), arg(a, 1, "op"), near = coords(a.drop(2)), radius = 0) }
             "use" -> {
                 val obj = arg(a, 0, "obj")
                 when (arg(a, 1, "npc|loc")) {
@@ -123,6 +125,7 @@ internal class BotSession(
                 "closed"
             }
             "give" -> step { give(arg(a, 0, "obj"), a.getOrNull(1)?.toInt() ?: 1) }
+            "wear" -> step { wear(arg(a, 0, "obj")) }
             "inv" -> inv()
             else -> throw IllegalArgumentException("unknown command '$cmd'. $HELP")
         }
