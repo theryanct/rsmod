@@ -56,6 +56,32 @@ class MtaGraveyardLogoutTest {
             assertLeavingSaves(fruit = 0) { it.manualLogout = true }
         }
 
+    /** An open chat holds up the room's own pass, so the fruit is still held cycles after leaving. */
+    @Test
+    fun GameTestState.`logging out while the room still has to take its fruit takes it`() =
+        runGameTest(MtaGraveyardScript::class, PlayerHitScript::class) {
+            enterRoomWithFruit()
+            player.teleport(LOBBY)
+            player.withProtectedAccess { mesbox("Still talking.") }
+            advance(ticks = 3)
+            assertFruit(player, 1)
+            assertLeavingSaves(fruit = 0) { it.manualLogout = true }
+        }
+
+    @Test
+    fun GameTestState.`logging out elsewhere pays owed runes and keeps your own fruit`() =
+        runGameTest(MtaGraveyardScript::class, PlayerHitScript::class) {
+            allocZoneCollision(LOBBY)
+            player.teleport(LOBBY)
+            player.clearInv()
+            giveFruit()
+            player.setVarBit(cacheTypes.varbits.getValue(OWED_RUNES_VARBIT), 3)
+            advance(ticks = 2)
+            val saved = assertLeavingSaves(fruit = 1) { it.manualLogout = true }
+            assertEquals(3, RUNES.sumOf { held(saved, it) })
+            assertEquals(0, saved.vars[cacheTypes.varbits.getValue(OWED_RUNES_VARBIT)])
+        }
+
     @Test
     fun GameTestState.`a relog in the tick you leave the room takes its fruit`() =
         runGameTest(MtaGraveyardScript::class, PlayerHitScript::class) {
@@ -115,7 +141,7 @@ class MtaGraveyardLogoutTest {
         advanceUntil({ leaving.loggingOut }, timeoutTicks = LOGOUT_TICKS) {
             "never logged out in $LOGOUT_TICKS ticks"
         }
-        // The server saves right after the logout handlers, which have all run by now.
+        // This test's own save and load: the logout handlers have all run by now.
         characterDatabase.save(leaving)
         val saved = characterDatabase.load()
         assertFruit(saved, fruit)
@@ -124,10 +150,15 @@ class MtaGraveyardLogoutTest {
 
     private fun GameTestScope.assertFruit(of: Player, count: Int) {
         for (name in FRUIT) {
-            val type = obj(name)
-            val held = of.invMap.values.sumOf { inv -> inv.objs.count { it?.id == type.id } }
+            val held = held(of, name)
             assertTrue(held == count) { "$name: $held held, expected $count" }
         }
+    }
+
+    /** Counted over every inventory: a loaded character's `inv` isn't set until it logs in. */
+    private fun GameTestScope.held(of: Player, name: String): Int {
+        val type = obj(name)
+        return of.invMap.values.sumOf { inv -> inv.objs.sumOf { if (it?.id == type.id) it.count else 0 } }
     }
 
     private fun GameTestScope.enterRoomWithFruit() {
@@ -149,6 +180,10 @@ class MtaGraveyardLogoutTest {
 
     private companion object {
         val FRUIT = listOf("banana", "peach")
+        val RUNES = listOf("waterrune", "earthrune", "naturerune", "deathrune", "bloodrune")
+
+        /** magictraining_grave_bone1count: the low bits of the runes the room still owes. */
+        const val OWED_RUNES_VARBIT = 1500
 
         /** In the Creature Graveyard (level 1), as MtaGraveyardTest. */
         val ROOM = CoordGrid(3363, 9636, 1)
