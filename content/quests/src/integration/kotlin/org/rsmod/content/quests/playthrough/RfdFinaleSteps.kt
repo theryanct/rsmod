@@ -19,6 +19,7 @@ import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.R
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide.Companion.RFD_GUIDE
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
@@ -26,6 +27,7 @@ import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Shared by the tests of the finale's fights, one file per boss: the arena with that boss's own
@@ -106,7 +108,7 @@ internal object RfdFinaleSteps {
 }
 
 /** What a boss is doing, by npc name. */
-internal class FinaleSight @Inject constructor(private val npcs: NpcList) : PluginScript() {
+internal class FinaleSight @Inject constructor(private val npcs: NpcList, private val flags: CollisionFlagMap) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@FinaleSight
     }
@@ -118,10 +120,20 @@ internal class FinaleSight @Inject constructor(private val npcs: NpcList) : Plug
 
         fun attacks(name: String): Boolean = find(name)?.mode in setOf(NpcMode.OpPlayer2, NpcMode.ApPlayer2)
 
+        private fun moves(boss: Npc): String {
+            val at = boss.coords
+            val west = (-5..boss.size).map { current.flags[at.x + it, at.z, at.level].toString(16) }
+            val near = current.npcs.filter { it.coords.level == at.level && it.coords.chebyshevDistance(at) <= 6 }
+            return "op ${boss.interaction?.hasOpTrigger} size ${boss.size} range ${boss.visType.attackRange}/${boss.type.maxRange} " +
+                "spawn ${boss.spawnCoords} chase ${boss.visType.giveChase} timer ${boss.aiTimer} delay ${boss.delay} " +
+                "processed ${boss.processedMapClock} moved ${boss.lastMovement} route ${boss.routeDestination.peekFirst()} " +
+                "speed ${boss.moveSpeed} restrict ${boss.moveRestrict} west $west near ${near.map { "${it.type.internalName}@${it.coords}" }}"
+        }
+
         fun look(player: Player, name: String): String {
             val boss = find(name)
             return "player ${player.coords} hp ${player.hitpoints}; boss ${boss?.coords} mode ${boss?.mode} " +
-                "next ${boss?.actionDelay} now ${boss?.currentMapClock} target ${boss?.interaction}"
+                "next ${boss?.actionDelay} now ${boss?.currentMapClock} " + (boss?.let(::moves) ?: "")
         }
     }
 }
