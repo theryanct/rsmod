@@ -269,7 +269,7 @@ internal object RfdFinaleNpcs : NpcReferences() {
     val flambeed = find("hundred_minion2")
     val karamel = find("hundred_minion3")
     val dessourt = find("hundred_minion4")
-    /** White, orange, blue, red, green, brown; the fight starts white. */
+    /** In npc id order (white, orange, blue, red, green, brown), not the order she cycles in; the fight starts white. */
     val mother_forms = listOf("air", "melee", "water", "fire", "ranged", "earth").map { find("hundred_minion5_$it") }
     val culinaromancer = find("hundred_culinaromancer_final")
     /** With a book, one form per minion he calls. */
