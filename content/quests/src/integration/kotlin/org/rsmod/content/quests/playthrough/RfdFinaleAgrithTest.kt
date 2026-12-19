@@ -63,7 +63,11 @@ class RfdFinaleAgrithTest {
                 enterArena(firstTime = true)
                 val beside = RfdFinale.BOSS_POST.translate(-1, 0)
                 var pulled = 0
-                repeat(600) {
+                server("start from afar: he may have teleported the player already") {
+                    it.putAt(RfdFinale.ARRIVAL)
+                    hits.all.clear()
+                }
+                repeat(160) {
                     server("walk away again after a teleport, and restore") {
                         it.restored()
                         if (it.coords != RfdFinale.ARRIVAL) {
@@ -74,14 +78,12 @@ class RfdFinaleAgrithTest {
                         }
                     }
                 }
-                server("every attack is one or the other, 1 in 3 a teleport") {
+                server("every attack is one or the other, and both happen") {
                     val spells = hits.of(HitType.Magic)
                     val counts = "$pulled teleports, ${spells.size} spells"
-                    println("AGRITH-FROM-AFAR $counts")
-                    // One attack every 4 ticks, and a few on the way in.
-                    assertTrue(pulled + spells.size in 148..154, counts)
-                    // 50 of 150 expected, give or take 4 standard deviations of 5.8.
-                    assertTrue(pulled in 27..73, counts)
+                    // One attack every 4 ticks. The odds are AgrithRulesTest's.
+                    assertTrue(pulled + spells.size in 39..41, counts)
+                    assertTrue(pulled > 0 && spells.isNotEmpty(), counts)
                     assertTrue(spells.max() in 1..16, "the hardest spell hit ${spells.max()}")
                     assertTrue(hits.of(HitType.Melee).isEmpty(), "melee from afar: ${hits.all}")
                 }

@@ -3,6 +3,7 @@ package org.rsmod.content.quests.recipefordisaster.finale
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.api.random.DefaultGameRandom
 import org.rsmod.map.CoordGrid
 
 /** Agrith-Na-Na without a game world. Expected values are written out from the OSRS Wiki page named beside each. */
@@ -27,6 +28,14 @@ class AgrithRulesTest {
                 }
             }
         assertEquals(listOf(true, false, false), pulls, "Agrith-Na-Na: teleports, for each roll")
+    }
+
+    /** The game's own generator, fixed seed: 10,000 of 30,000 expected, give or take 4 standard deviations of 82. */
+    @Test
+    fun `a third of many attacks from afar are the teleport`() {
+        val random = DefaultGameRandom(seed = 1)
+        val pulls = (1..30_000).count { AgrithRules.pulls { oneIn -> random.of(oneIn) } }
+        assertTrue(pulls in 9_672..10_328, "Agrith-Na-Na: $pulls teleports in 30000 attacks from afar")
     }
 
     /** Authored: the nearest tile he can hit in melee, so never a corner. */
