@@ -14,18 +14,20 @@ import org.rsmod.map.zone.ZoneKey
 /**
  * No way through is dead: the travel code skips the "Open" rows of `loc_transports.tsv` and leaves them to
  * the door code, so each of those doors is clicked here for real, with every live script loaded
- * (theryanct/rsmod-backlog#1313: nothing opened the Gnome Stronghold's gate). From at least one of its rows'
- * tiles a door must do something a player sees. It doesn't count when nothing handles the click, the click does
- * nothing, or the door can't be reached. Rows with no such door near them are counted too. Fix such a door
- * (often a `loc_transports_open.tsv` row) or list it in [DEAD] or [NOT_ON_MAP] with the reason. A quest door of
+ * (theryanct/rsmod-backlog#1313: nothing opened the Gnome Stronghold's gate). From every tile its rows name a
+ * door must do something a player sees. It doesn't count when nothing handles the click, the click does nothing,
+ * or the door can't be reached. A click that fails is tried once more when every door has swung shut again,
+ * because the click from the other side may have left it open. Every row must have its door on our map. Fix
+ * a dead door (often a `loc_transports_open.tsv` row) or list it in [DEAD] with the reason. A quest door of
  * `loc_transports_open.tsv` refuses silently here, as its quest isn't done: OpenGatesTest opens those.
  *
- * It can't see: a door without an "Open" row, one that answers but leads nowhere, or a side that stays shut
- * when another side works.
+ * It can't see: a door without an "Open" row, or one that answers but leads nowhere.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DeadDoorsTest {
     private class Row(val id: Int, val from: CoordGrid, val gated: Boolean)
+
+    private class Click(val row: Row, val loc: LocInfo, val door: String)
 
     @Test
     fun GameTestState.`every door with a travel row does something when it is opened`() {
@@ -35,41 +37,43 @@ class DeadDoorsTest {
                 val real = checkNotNull(mapLocs) { "no real objects" }
                 val session = BotSession(this, deps, real, realCollision, File("."))
                 repeat(16) { advance() }
-                val works = HashSet<String>()
-                val failed = sortedMapOf<String, MutableList<String>>()
-                val missing = sortedSetOf<Int>()
                 val questDoors = rows(OPEN_TSV).filter { it.gated }.map { it.id }.toSet()
-                var clicked = 0
                 check(StrictProblems.install()) { "can't listen for refused and silent clicks" }
-                for (row in rows(TSV)) {
-                    val loc = nearest(real, row)
-                    if (loc == null) {
-                        missing += row.id
-                        continue
+                val missing = sortedSetOf<Int>()
+                val clicks =
+                    rows(TSV).mapNotNull { row ->
+                        val loc = nearest(real, row)
+                        if (loc == null) missing += row.id
+                        loc?.let { Click(row, it, "${row.id} ${locTypes[it].internalName} at ${it.coords.x},${it.coords.z},${it.coords.level}") }
                     }
-                    val name = locTypes[loc].internalName
+                fun fails(click: Click): String? {
+                    val from = click.row.from
                     session.handle("close")
-                    session.handle("tele ${row.from.x} ${row.from.z} ${row.from.level}")
+                    session.handle("tele ${from.x} ${from.z} ${from.level}")
                     // A new runner has heard nothing yet; otherwise the same message twice shows only once.
                     session.handle("quest Desert Treasure I")
                     StrictProblems.lines.clear()
                     StrictProblems.clearDedupe()
-                    val said = session.handle("loc $name Open")
+                    val said = session.handle("loc ${locTypes[click.loc].internalName} Open")
                     repeat(3) { advance() }
-                    val door = "${row.id} $name at ${loc.coords.x},${loc.coords.z},${loc.coords.level}"
-                    val why = problem(said, StrictProblems.lines.toList(), row.id in questDoors)
-                    if (why == null) works += door else failed.getOrPut(door) { ArrayList() } += "from ${row.from.x},${row.from.z}: $why"
-                    clicked++
+                    return problem(said, StrictProblems.lines.toList(), click.row.id in questDoors)
                 }
-                val dead = failed - works
-                println("DEAD-DOORS clicked=$clicked work=${works.size} dead=${dead.size} missing=$missing")
-                for ((door, why) in failed) println("DEAD-DOORS ${if (door in works) "one side only" else "DEAD"} $door: $why")
-                check(clicked >= 300) { "only $clicked doors clicked" }
-                val new = dead.filterKeys { it.substringBefore(' ').toInt() !in DEAD }
+                val again = clicks.filter { fails(it) != null }
+                session.handle("close")
+                session.handle("tele 3222 3218 0")
+                repeat(SHUT_AGAIN) { advance() }
+                val dead = sortedMapOf<String, MutableList<String>>()
+                for (click in again) {
+                    val why = fails(click) ?: continue
+                    dead.getOrPut(click.door) { ArrayList() } += "from ${click.row.from.x},${click.row.from.z}: $why"
+                }
+                println("DEAD-DOORS clicked=${clicks.size} again=${again.size} missing=$missing dead=$dead")
+                check(clicks.size >= 300) { "only ${clicks.size} doors clicked" }
+                check(missing.isEmpty()) { "rows without a door near them: $missing" }
+                val new = dead - DEAD.keys
                 check(new.isEmpty()) { "${new.size} doors do nothing:\n" + new.entries.joinToString("\n") { "${it.key}: ${it.value}" } }
-                val fixed = DEAD.keys - dead.keys.map { it.substringBefore(' ').toInt() }.toSet()
+                val fixed = DEAD.keys - dead.keys
                 check(fixed.isEmpty()) { "no longer dead, take them off the list: $fixed" }
-                check(missing == NOT_ON_MAP.keys) { "rows without a door near them: $missing, listed: ${NOT_ON_MAP.keys}" }
             }
         } finally {
             StrictProblems.uninstall()
@@ -97,7 +101,13 @@ class DeadDoorsTest {
         (-8..8 step 8)
             .flatMap { dx -> (-8..8 step 8).map { dz -> ZoneKey.from(row.from.translate(dx, dz)) } }
             .flatMap { locs.findAll(it).toList() }
-            .filter { it.id == row.id || locTypes[it].multiLoc.any { child -> child.toInt() == row.id } }
+            .filter { loc ->
+                val type = locTypes[loc]
+                loc.id == row.id ||
+                    type.multiLoc.any { it.toInt() == row.id } ||
+                    type.multiLocDefault == row.id ||
+                    OTHER_NUMBER[row.id]?.let { it == type.internalName } == true
+            }
             .filter { it.coords.chebyshevDistance(row.from) <= NEAR }
             .minByOrNull { it.coords.chebyshevDistance(row.from) }
 
@@ -108,10 +118,18 @@ class DeadDoorsTest {
         const val CANT_REACH = "I can't reach that!"
         const val NEAR = 6
 
-        /** Doors that still do nothing, by loc id, and why. */
-        val DEAD = mapOf(22119 to "brain_mon_entrance_door_multi: The Great Brain Robbery isn't built")
+        /** A door stays open for 500 ticks (DoorConstants.DURATION). */
+        const val SHUT_AGAIN = 510
 
-        /** Rows whose door doesn't stand near their tile on our map, by loc id, and why. */
-        val NOT_ON_MAP = mapOf<Int, String>()
+        /** Doors that can't be used, and why. */
+        val DEAD =
+            mapOf(
+                "12350 hundred_lumbridge_doubledoorr at 1868,5323,0" to
+                    "Recipe for Disaster's dining room: magic barriers stand before this door and are the way out",
+                "22119 brain_mon_entrance_door_multi at 3805,2844,0" to "The Great Brain Robbery isn't built",
+            )
+
+        /** Rows whose loc id is another object in our cache, and the door that stands there. */
+        val OTHER_NUMBER = mapOf(4384 to "horror_mid_left_door", 20391 to "sophanem_gate_left")
     }
 }
