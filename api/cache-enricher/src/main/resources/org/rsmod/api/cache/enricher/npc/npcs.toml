@@ -21726,34 +21726,58 @@ elemental_weakness_percent = 50
 [[config]]
 npc = 'hundred_minion3'
 examine = 'Pure evil lightly whipped with a juicy cherry on top.'
+attack_anim = 2075
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 40
 
 [[config]]
 npc = 'hundred_minion4'
 examine = 'Bad for your teeth...and the rest of your body too.'
+attack_anim = 3508
+defend_anim = 3505
+death_anim = 3509
 
 [[config]]
 npc = 'hundred_minion5_air'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
 
 [[config]]
 npc = 'hundred_minion5_melee'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
 
 [[config]]
 npc = 'hundred_minion5_water'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
 
 [[config]]
 npc = 'hundred_minion5_fire'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
 
 [[config]]
 npc = 'hundred_minion5_ranged'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
 
 [[config]]
 npc = 'hundred_minion5_earth'
 examine = 'Deadly AND fruity!'
+attack_anim = 1341
+defend_anim = 1340
+death_anim = 1342
 
 [[config]]
 npc = 'dwarfrock_dondakan'

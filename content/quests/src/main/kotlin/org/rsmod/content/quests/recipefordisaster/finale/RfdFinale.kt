@@ -294,7 +294,12 @@ internal object FinaleNpcEditor : NpcEditor() {
         for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.karamel, RfdFinaleNpcs.dessourt)) {
             edit(boss) { maxRange = ARENA_SIZE }
         }
-        for (form in RfdFinaleNpcs.mother_forms) edit(form) { maxRange = ARENA_SIZE }
+        for (form in RfdFinaleNpcs.mother_forms) {
+            edit(form) {
+                maxRange = ARENA_SIZE
+                timer = MotherColours.TICKS
+            }
+        }
         // Wiki: max hit 25. The cache gives him no strength bonus, which would make it 13.
         edit(RfdFinaleNpcs.flambeed) {
             maxRange = ARENA_SIZE

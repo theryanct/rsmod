@@ -1,0 +1,86 @@
+package org.rsmod.content.quests.recipefordisaster.finale
+
+import jakarta.inject.Inject
+import org.rsmod.api.combat.NpcAttackChoice
+import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
+import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.stat
+import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.api.type.refs.spot.SpotanimReferences
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * Karamel, the finale's third boss.
+ *
+ * OSRS Wiki "Karamel": from afar her magic hits twice for up to 7, drains stats, briefly stuns and
+ * empties run and special attack energy, with the shout "Semolina-go!". Next to her she mostly uses her
+ * ranged attack instead, up to 20, with the animation of Karil's crossbow. Both every 3 ticks.
+ * Wiki "Karamel (Nightmare Zone)": the drain is 3 levels. Wiki "Nightmare Zone": it stops at 3 or less.
+ * Wiki "Defeating the Culinaromancer": the freeze stops the player's attack.
+ *
+ * Authored (not Wiki): which stats (all the combat ones and Prayer), that the spell always takes
+ * effect, the 2-tick freeze, 1 attack in 3 being the spell next to her, and the spell's look.
+ */
+class Karamel @Inject constructor(private val random: GameRandom) : PluginScript() {
+    private var Player.specialEnergy by intVarp(varps.sa_energy)
+
+    private val crossbow by lazy {
+        NpcAttackChoice.Ranged(maxHit = 20, speed = SPEED, anim = KaramelSeqs.shoot, travel = KaramelSpots.bolt)
+    }
+    private val semolina by lazy { NpcAttackChoice.Special(SPEED) { npc, target -> semolina(npc, target) } }
+
+    override fun ScriptContext.startup() {
+        NpcAttackChoosers.register("hundred_minion3") { npc, target ->
+            val close = NpcAttackChoosers.meleeReach(npc, target)
+            if (close && random.of(CLOSE_SPELL_ONE_IN) != 0) crossbow else semolina
+        }
+    }
+
+    private fun semolina(npc: Npc, target: Player) {
+        npc.anim(KaramelSeqs.cast)
+        npc.say("Semolina-go!")
+        target.spotanim(KaramelSpots.ice)
+        repeat(2) { target.queueHit(npc, HIT_DELAY, HitType.Magic, random.of(0..MAX_SPELL)) }
+        for (stat in drained) {
+            if (target.stat(stat) > DRAIN) target.statSub(stat, constant = DRAIN, percent = 0)
+        }
+        target.runEnergy = 0
+        target.specialEnergy = 0
+        if (target.freeze(FREEZE_TICKS, source = npc)) {
+            target.abortRoute()
+            target.clearInteraction()
+        }
+    }
+
+    private companion object {
+        const val SPEED = 3
+        const val MAX_SPELL = 7
+        const val DRAIN = 3
+        const val HIT_DELAY = 2
+        const val FREEZE_TICKS = 2
+        const val CLOSE_SPELL_ONE_IN = 3
+        val drained by lazy {
+            listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic, stats.prayer)
+        }
+    }
+}
+
+internal object KaramelSeqs : SeqReferences() {
+    val shoot = find("barrows_repeating_crossbow_fire")
+    val cast = find("zaros_vertical_casting")
+}
+
+internal object KaramelSpots : SpotanimReferences() {
+    val bolt = find("karamel_ranged")
+    val ice = find("ice_barrage_impact")
+}

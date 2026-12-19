@@ -11,6 +11,8 @@ dependencies {
     implementation(projects.api.parsers.toml)
     // Recipe for Disaster's finale: bosses that pick melee, ranged or magic (NpcAttackChoosers).
     implementation(projects.api.combat.combatScripts)
+    // The Gelatinnoth Mother rolls a ranged and a magic hit in one attack (AccuracyFormulae).
+    implementation(projects.api.combat.combatFormulas)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
