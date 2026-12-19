@@ -55,7 +55,10 @@ class RfdFinaleKaramelTest {
             }
             val seen = ArrayList<String>()
             repeat(140) {
-                server("look") { seen += "attack ${it.stat(stats.attack)}; ${FinaleSight.look(it, "hundred_minion3")}" }
+                server("look, and heal: she stops when the player dies") {
+                    seen += "attack ${it.stat(stats.attack)}; ${FinaleSight.look(it, "hundred_minion3")}"
+                    it.statMap.setCurrentLevel(stats.hitpoints, 99.toByte())
+                }
             }
             server("the combat stats are nearly gone, and never 0") {
                 for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.magic)) {
