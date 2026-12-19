@@ -74,7 +74,7 @@ class SpiritsOfTheElidPlaythroughTest {
 
                 // The Golems 1-2: the rope on the root over the waterfall cave.
                 give("rope")
-                useOnLoc("rope", "desert_water_cave_root", near = ROOT, radius = 2, from = BANK)
+                useOnLoc("rope", "desert_water_cave_root", near = ROOT, radius = 2, from = BANK, movesAway = true)
                 expectState(SpiritsOfTheElid.IN_CAVE)
                 expectNear(CAVE_INSIDE, radius = 1)
                 relog()

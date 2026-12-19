@@ -39,6 +39,7 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Landings on a solid tile with solid tiles all around (rsmod-backlog#1287): the player would be shut in. Each test uses
@@ -249,7 +250,7 @@ class ShutInLandingsTest {
     @Test
     fun GameTestState.`ivan's ambush can be fought and won on foot`() {
         val real = realMap()
-        ambush { log ->
+        ambush(real) { log ->
             arm()
             winAmbush(real, log)
         }
@@ -259,10 +260,11 @@ class ShutInLandingsTest {
     @Test
     fun GameTestState.`a player who dies in ivan's ambush can come back and win`() {
         val real = realMap()
-        ambush { log ->
+        ambush(real) { log ->
             setLevel("hitpoints", 10)
             talk("route_ivan_strom", at = IVAN)
             expectState(InAidOfTheMyreque.TREKKING)
+            repeat(20) { server("look") { player -> log.look(player) } }
             repeat(60) {
                 idle(4)
                 server("look") { player -> log.look(player) }
@@ -277,7 +279,7 @@ class ShutInLandingsTest {
     }
 
     /** The ambush with real fighting and dying, and the vampires as aggressive as on the live server (aggressive_npcs.tsv). */
-    private fun GameTestState.ambush(block: PlaythroughBuilder.(AmbushLog) -> Unit) {
+    private fun GameTestState.ambush(real: CollisionFlagMap, block: PlaythroughBuilder.(AmbushLog) -> Unit) {
         val log = AmbushLog()
         val ids = ArrayList<Int>()
         try {
@@ -286,12 +288,15 @@ class ShutInLandingsTest {
                     combat = true
                     completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
                     setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
-                    // Only a fight step loads the ground round an npc: here the vampires walk up before there is one.
+                    // Live, all ground is loaded at boot (GameServer, GameMapDecoder), whoever arrives: [real] is that map.
                     server("the ground at the ambush") { player ->
-                        log.look(player)
-                        for (dx in -8..8 step 8) for (dz in -8..8 step 8) {
-                            log.scope.allocZoneCollision(InAidOfTheMyrequeTrek.AMBUSH.translate(dx, dz))
+                        for (tile in InAidOfTheMyrequeTrek.AMBUSHERS + InAidOfTheMyrequeTrek.AMBUSH) {
+                            check(real.isZoneAllocated(tile.x, tile.z, tile.level)) { "the server's own map has no ground at $tile" }
                         }
+                        log.look(player)
+                        // Test worlds in one JVM share the map's tiles (GameTestScope.TestModule copies only the list of
+                        // zones), so an earlier test's npcs and players may still block tiles here. Nobody is here yet.
+                        log.clearGround()
                         log.look(player)
                     }
                     block(log)
@@ -323,9 +328,16 @@ class ShutInLandingsTest {
         }
 
         /** The test world's own flags on the tiles between the player and the vampires, south row first. */
-        private fun ground(): String {
-            val flags = GameTestScope::class.java.getDeclaredField("collision").apply { isAccessible = true }.get(scope) as CollisionFlagMap
-            return (3484..3485).joinToString(" | ") { z -> (3424..3428).joinToString(" ") { x -> flags[x, z, 0].toString(16) } }
+        private fun ground(): String =
+            (3484..3485).joinToString(" | ") { z -> (3424..3428).joinToString(" ") { x -> flags[x, z, 0].toString(16) } }
+
+        private val flags: CollisionFlagMap
+            get() = GameTestScope::class.java.getDeclaredField("collision").apply { isAccessible = true }.get(scope) as CollisionFlagMap
+
+        fun clearGround() {
+            for (x in 3420..3432) for (z in 3480..3490) {
+                if (flags.isZoneAllocated(x, z, 0)) flags.remove(x, z, 0, CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS)
+            }
         }
 
         override fun toString(): String = lines.joinToString("\n")
@@ -339,6 +351,7 @@ class ShutInLandingsTest {
 
     private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap, log: AmbushLog) {
         talk("route_ivan_strom", at = IVAN)
+        setLevel("hitpoints", 99) // The runner logs out and in during the talk: only the second pair's bites count.
         expectState(InAidOfTheMyreque.TREKKING)
         server("both vampires and the player can walk to each other") { player ->
             for (vampire in InAidOfTheMyrequeTrek.AMBUSHERS) {
@@ -407,7 +420,7 @@ class ShutInLandingsTest {
         )
     }
 
-    /** Every charter port: the tile Charter.kt picks (the free one nearest the port's pin) isn't a closed gap. */
+    /** Every charter port: from the tile Charter.kt picks (the free one nearest the port's pin) the ship's crew is in reach. */
     @Test
     fun GameTestState.`no charter port shuts the player in`() {
         val real = realMap()
@@ -417,9 +430,11 @@ class ShutInLandingsTest {
         val shut =
             ports.mapNotNull { port ->
                 val at = real.nearestWalkable(CoordGrid(port[3].toInt(), port[4].toInt(), 0))
-                if (wayOut(real, at) == null) "${port[2]}: lands on $at" else null
+                val crew = WorldNpcSpawns.all.filter { it.npc.startsWith(CHARTER_CREW) && it.coords.level == 0 && it.coords.chebyshevDistance(at) <= 32 }
+                val met = crew.any { spawn -> (-1..1).any { dx -> (-1..1).any { dz -> reaches(real, at, spawn.coords.translate(dx, dz)) } } }
+                if (met) null else "${port[2]}: lands on $at, crew at ${crew.map { it.coords }}"
             }
-        check(shut.isEmpty()) { "no way on foot to any tile $AWAY away:\n${shut.joinToString("\n")}" }
+        check(shut.isEmpty()) { "no way on foot to the charter's crew:\n${shut.joinToString("\n")}" }
     }
 
     /** The Penguin Agility Course is walked on level 1, and a click only finds objects on the player's own level. */
@@ -480,6 +495,7 @@ class ShutInLandingsTest {
 
     private companion object {
         const val AWAY = 4
+        const val CHARTER_CREW = "sailing_transport_trader_stan_crew"
         val SHIPYARD_CREW = CoordGrid(3001, 3033, 0)
         val PANDEMONIUM_JIM = CoordGrid(3058, 2981, 0)
         val ELID_BANK = CoordGrid(3372, 3130, 0)

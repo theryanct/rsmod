@@ -312,6 +312,9 @@ constructor(
             "Invalid `slotId` for player: $player"
         }
         val slot = player.slotId
+        // As PlayerRegistry.del does: a logged-out player no longer blocks the tile.
+        val at = player.coords
+        if (collision.isZoneAllocated(at.x, at.z, at.level)) player.removeBlockWalkCollision(collision, at)
         player.slotId = -1
         player.clearUid()
         player.destroy()
