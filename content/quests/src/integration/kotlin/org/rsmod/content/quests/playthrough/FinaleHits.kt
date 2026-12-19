@@ -17,6 +17,9 @@ internal class FinaleHits : CombatListener {
     val all = ArrayList<Hit>()
     val atNpcs = ArrayList<Hit>()
 
+    /** The style ("melee", "ranged", "magic") of every player attack on an npc that landed, whatever damage was left of it. */
+    val landedAtNpcs = ArrayList<String>()
+
     private val swings = HashSet<Pair<String?, Int>>()
 
     /** The max hits the game worked out for [npc]'s melee swings at the player. */
@@ -29,7 +32,9 @@ internal class FinaleHits : CombatListener {
         if (target is Npc) atNpcs += hit
     }
 
-    override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
+    override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
+        if (success && source is Player && target is Npc) landedAtNpcs += style
+    }
 
     override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
         if (source is Npc && target is Player && style == "melee") swings += source.type.internalName to max

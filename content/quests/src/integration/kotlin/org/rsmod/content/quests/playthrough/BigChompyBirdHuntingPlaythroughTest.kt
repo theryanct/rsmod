@@ -123,8 +123,8 @@ class BigChompyBirdHuntingPlaythroughTest {
     @Test
     fun GameTestState.`a sword does not hurt a chompy`() =
         againstChompy(HitType.Melee) {
-            give("bronze_sword")
-            wear("bronze_sword")
+            toBow()
+            putOn(CombatGear.LOW_MELEE)
             lureChompy()
             var ticks = 0
             fightUntil("chompybird", "$SWORD_TICKS ticks of the sword are over", CombatStats.LOW, at = CHOMPY, spawned = true) { _, _ ->
@@ -135,7 +135,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     @Test
     fun GameTestState.`a spell does not hurt a chompy, not even with the ogre bow in hand`() =
         againstChompy(HitType.Magic) {
-            setLevel("magic", CombatStats.LOW.magic)
+            toBow(gear = CombatGear.LOW_MAGIC)
             lureChompy()
             windStrikes("chompybird")
         }
@@ -146,12 +146,12 @@ class BigChompyBirdHuntingPlaythroughTest {
             runPlaythrough(
                 playthrough(BIG_CHOMPY, BigChompy::class) {
                     combat = true
-                    toBow()
                     attack()
                     expectNpc("chompybird", near = CHOMPY)
                     server("no hit did damage") {
                         val sent = hits.atNpcs.filter { it.type == type }.map { it.damage }
                         assertTrue(sent.size >= MIN_HITS && sent.all { it == 0 }, "$type hits on the chompy: $sent")
+                        assertTrue(type.name.lowercase() in hits.landedAtNpcs, "no $type attack landed, so none was cut to 0")
                         assertTrue(hits.all.isEmpty(), "the chompy fought back: ${hits.all}")
                     }
                 }
@@ -170,7 +170,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     }
 
     /** Quick guide up to Rantz lending his ogre bow (state BOW), which is then worn. */
-    private fun PlaythroughBuilder.toBow(realLure: Boolean = false) {
+    private fun PlaythroughBuilder.toBow(realLure: Boolean = false, gear: CombatGear = CombatGear.LOW_RANGED) {
         // Quick guide 1: Rantz, south of Gu'Tanoth.
         talk("rantz", at = RANTZ, options = listOf("Yes."))
         expectState(BigChompy.STARTED)
@@ -221,8 +221,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         )
         expectState(BigChompy.BOW)
         expectCarrying("ogre_bow")
-        setLevel("ranged", CombatStats.LOW.ranged) // To wield the bow.
-        wear("ogre_bow")
+        putOn(gear, weapon = "ogre_bow")
     }
 
     /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
@@ -270,7 +269,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     private companion object {
         /** The test random's sequence capacity (GameTestScope.VariableGameRandom). */
         const val SEEDED_ROLLS = 128
-        const val SWORD_TICKS = 40
+        const val SWORD_TICKS = 60
 
         /** npcs_members_infobox.toml (Wiki 2630,2981). */
         val RANTZ = coords("0_41_46_6_37")

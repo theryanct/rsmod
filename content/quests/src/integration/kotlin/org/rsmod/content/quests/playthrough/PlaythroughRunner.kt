@@ -75,6 +75,7 @@ import org.rsmod.game.type.inv.InvScope
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.UnpackedObjType
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.varp.VarpSaveRules
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -2377,6 +2378,10 @@ class PlaythroughRunner(
 
     private fun fight(step: PlaythroughStep.Fight) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
+        // Attack would swing the staff: a mage's fight that never casts a spell.
+        val held = player.worn[Wearpos.RightHand.slot]?.id
+        val mage = CombatGear.ALL.firstOrNull { it.spell != null && PlaythroughNames.obj(it.weapon) == held }
+        if (mage != null) fail("${mage.weapon} of '$mage' is in hand: the fight step can't cast yet; use the cast step")
         for ((stat, level) in step.stats.levels) {
             with(scope) {
                 player.setBaseLevel(stat, level)
@@ -2472,6 +2477,7 @@ class PlaythroughRunner(
             tick()
         }
         if (player.coords != stand) fail("could not stand at $stand next to ${describe(npc)}")
+        if (!npc.isSlotAssigned) fail("${step.npc} left or died before '${step.op}' (${npc.hitpoints} of ${npc.type.hitpoints} health left)")
         val spell = step.spell
         val diagnosis = if (spell != null) castOnNpc(npc, spell) else clickNpc(npc, step.op)
         drive(step.options, step.expectDialogue) { diagnosis }

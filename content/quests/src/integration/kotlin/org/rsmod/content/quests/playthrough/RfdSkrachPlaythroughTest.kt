@@ -66,9 +66,7 @@ class RfdSkrachPlaythroughTest {
     /** Wiki: "Jubblies have to be killed with a Ogre Bow or Comp Ogre Bow". */
     @Test
     fun GameTestState.`a sword does not hurt a jubbly`() =
-        againstJubbly(HitType.Melee) {
-            give("bronze_sword")
-            wear("bronze_sword")
+        againstJubbly(HitType.Melee, gearUp = { putOn(CombatGear.LOW_MELEE) }) {
             var ticks = 0
             fightUntil("100_jubbly_bird", "$SWORD_TICKS ticks of the sword are over", CombatStats.LOW, at = HUNT.translate(1, 0), spawned = true) { _, _ ->
                 ++ticks >= SWORD_TICKS
@@ -77,22 +75,29 @@ class RfdSkrachPlaythroughTest {
 
     @Test
     fun GameTestState.`a spell does not hurt a jubbly, not even with the ogre bow in hand`() =
-        againstJubbly(HitType.Magic) {
-            setLevel("ranged", CombatStats.LOW.ranged)
-            setLevel("magic", CombatStats.LOW.magic)
-            give("ogre_bow")
-            wear("ogre_bow")
+        againstJubbly(
+            HitType.Magic,
+            gearUp = {
+                give("ogre_bow")
+                putOn(CombatGear.LOW_MAGIC, weapon = "ogre_bow")
+            },
+        ) {
             windStrikes("100_jubbly_bird")
         }
 
     /** A lured Jubbly is still whole after [attack], which sent it several hits of [type]. */
-    private fun GameTestState.againstJubbly(type: HitType, attack: PlaythroughBuilder.() -> Unit) =
+    private fun GameTestState.againstJubbly(
+        type: HitType,
+        gearUp: PlaythroughBuilder.() -> Unit,
+        attack: PlaythroughBuilder.() -> Unit,
+    ) =
         FinaleHits.recorded { hits ->
             runPlaythrough(
                 playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
                     combat = true
                     setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                     forceState(RfdOgre.TOLD_JUBBLY)
+                    gearUp()
                     give("100_jubbly_balloon_toad_brown")
                     standAt(HUNT, teleport = true)
                     heldOp("100_jubbly_balloon_toad_brown", "Drop")
@@ -102,6 +107,7 @@ class RfdSkrachPlaythroughTest {
                     server("no hit did damage") {
                         val sent = hits.atNpcs.filter { it.type == type }.map { it.damage }
                         assertTrue(sent.size >= MIN_HITS && sent.all { it == 0 }, "$type hits on the Jubbly: $sent")
+                        assertTrue(type.name.lowercase() in hits.landedAtNpcs, "no $type attack landed, so none was cut to 0")
                         assertTrue(hits.all.isEmpty(), "the Jubbly fought back: ${hits.all}")
                     }
                 }
@@ -109,14 +115,15 @@ class RfdSkrachPlaythroughTest {
         }
 
     internal companion object {
-        private const val SWORD_TICKS = 40
+        private const val SWORD_TICKS = 60
         const val MIN_HITS = 5
+        private const val CASTS = 9 // More outlast the chompy's 100 ticks.
 
-        /** Casts Wind Strike at [npc] eight times. */
+        /** Casts Wind Strike at [npc] [CASTS] times. */
         fun PlaythroughBuilder.windStrikes(npc: String) {
-            give("airrune", 8)
-            give("mindrune", 8)
-            repeat(8) {
+            give("airrune", CASTS)
+            give("mindrune", CASTS)
+            repeat(CASTS) {
                 castOnNpcFrom("magic_spellbook:wind_strike", npc, dx = -3, dz = 0)
                 idle(5)
             }
@@ -206,14 +213,12 @@ class RfdSkrachPlaythroughTest {
             useOnHeld("filled_ogre_bellow3", "bloated_toad")
             expectCarrying("100_jubbly_balloon_toad_brown")
             expectNotCarrying("swamprocks1")
+            give("ogre_bow")
+            give("ogre_arrow", 50)
+            putOn(CombatGear.LOW_RANGED, weapon = "ogre_bow", ammo = "ogre_arrow")
             standAt(HUNT, teleport = true)
             heldOp("100_jubbly_balloon_toad_brown", "Drop")
             idle(12)
-            setLevel("ranged", CombatStats.LOW.ranged) // To wield the bow.
-            give("ogre_bow")
-            wear("ogre_bow")
-            give("ogre_arrow", 50)
-            wear("ogre_arrow")
             fightToDeath("100_jubbly_bird", CombatStats.LOW, at = HUNT.translate(1, 0), spawned = true)
             server("the Jubbly never fought back") { assertEquals(CombatStats.LOW.hitpoints, it.hitpoints) }
             expectNpc("100_jubbly_bird_dead", near = HUNT.translate(1, 0))

@@ -301,6 +301,7 @@ internal class StrictWalker(
      * goal (teleport-allowed, logged and listed in the report). False if no area covers it.
      */
     private fun declaredTeleport(start: CoordGrid, goal: StrictGoal): Boolean {
+        if (!PlaythroughMode.walkTeleports) return false
         val here = player.coords
         val area = teleportAreas.firstOrNull { it.covers(here) || it.covers(start) || it.covers(goal.target) } ?: return false
         val dest = arrival(goal)
@@ -751,7 +752,7 @@ internal class StrictWalker(
             }
             edges[key]?.forEach { edge -> if (edgeUsable(edge)) relax(TransportGraph.key(edge.dest), cost + edge.cost, edge) }
             // Long legs: a teleport a real player would use, from where the walk starts.
-            if (transports && key == startKey && longLeg(from, goal.target) && walkTeleports < MAX_TELEPORTS) {
+            if (transports && PlaythroughMode.walkTeleports && key == startKey && longLeg(from, goal.target) && walkTeleports < MAX_TELEPORTS) {
                 for (edge in graph.teleports) if (edgeUsable(edge)) relax(TransportGraph.key(edge.dest), cost + edge.cost, edge)
             }
         }
