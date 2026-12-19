@@ -328,7 +328,14 @@ class RfdWaysTest {
                 Way(
                     "to Daero on foot from the Gnome Stronghold's gate",
                     at(2461, 3382),
-                    listOf(Walk(at(2483, 3487, 1), slack = 1), Person("mm_daero", "Travel", at(2392, 9888))),
+                    listOf(
+                        Click("gnome_areagate", "Open", at(2461, 3385)),
+                        Walk(at(2465, 3491), slack = 1),
+                        Click("treedoorl", "Open", at(2465, 3493)),
+                        Click("grandtree_ladderbottom", "Climb-up", at(2466, 3494, 1)),
+                        Walk(at(2483, 3487, 1), slack = 1),
+                        Person("mm_daero", "Travel", at(2392, 9888)),
+                    ),
                 ),
                 Way(
                     "from the Grand Tree's glider to Ape Atoll with Daero, Waydar and Lumdo, the snake pit, and home",

@@ -111,8 +111,10 @@ RagAndBoneManII	rag and bone man ii playthrough	PASS	120	120	-	-
 Ratcatchers	part 3 hooknosed jack, the poisoned rat holes, pox and the king rat	FAIL	15	41	NO_ROUTE	use ratcatchers_poisonedcheese on ratcatchers_rathole1
 Regicide	regicide playthrough	FAIL	5	92	NO_ROUTE	Talk-to regicide_good_elf1
 Relog	cooks assistant survives a relog mid-quest	PASS	16	16	-	-
-RfdAwowogei	freeing king awowogei playthrough	PASS	114	114	-	-
+RfdAwowogei	freeing king awowogei playthrough	PASS	140	140	-	-
 RfdEvilDave	freeing evil dave playthrough	PASS	87	87	-	-
+RfdFinale	defeating the culinaromancer playthrough	PASS	192	192	-	-
+RfdFull	recipe for disaster from the cook to the culinaromancer playthrough	PASS	643	643	-	-
 RfdGoblinGenerals	freeing the goblin generals playthrough	PASS	86	86	-	-
 RfdLumbridgeGuide	freeing the lumbridge guide playthrough	PASS	86	86	-	-
 RfdMountainDwarf	freeing the mountain dwarf playthrough	PASS	94	94	-	-
