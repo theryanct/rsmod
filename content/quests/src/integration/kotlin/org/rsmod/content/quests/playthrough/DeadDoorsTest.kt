@@ -77,6 +77,7 @@ class DeadDoorsTest {
             }
         } finally {
             StrictProblems.uninstall()
+            PlaythroughMode.reset()
             PlaythroughMode.strict = strict
         }
     }

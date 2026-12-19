@@ -129,6 +129,7 @@ class GrandTreePillarsTest {
                 body(bot)
             }
         } finally {
+            PlaythroughMode.reset()
             PlaythroughMode.strict = strict
         }
     }

@@ -109,6 +109,7 @@ class PyramidWaysTest {
                 body(Bot(this, session))
             }
         } finally {
+            PlaythroughMode.reset()
             PlaythroughMode.strict = strict
         }
     }
