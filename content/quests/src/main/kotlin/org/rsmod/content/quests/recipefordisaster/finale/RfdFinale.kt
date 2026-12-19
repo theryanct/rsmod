@@ -3,11 +3,14 @@ package org.rsmod.content.quests.recipefordisaster.finale
 import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onPlayerLogin
@@ -37,6 +40,7 @@ import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HO
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
 import org.rsmod.content.quests.recipefordisaster.RfdVarBits
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.util.CompactableIntArray
@@ -66,6 +70,7 @@ constructor(
     private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
     private val weapons: KnockedWeapons,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RfdFinale::class.java, "rfd_finale") }
 
@@ -142,7 +147,17 @@ constructor(
             questState(RFD_FINALE) != PORTAL_OPEN -> launcher.launch(this) { leave() }
             // Busy (in a chat, dying): the next tick tries again.
             spawns.active(this, BOSS_KEY) == null -> launcher.launch(this) { nextFight() }
+            else -> keepFighting()
         }
+    }
+
+    /**
+     * An npc drops its attack for good while the player is still in combat with something else, as right
+     * after killing the last boss: the order is given again until it holds.
+     */
+    private fun Player.keepFighting() {
+        val boss = spawns.active(this, BOSS_KEY) ?: return
+        if (hitpoints > 0 && boss.hitpoints > 0 && boss.mode !in ATTACKING) boss.opPlayer2(this, aiInteractions)
     }
 
     /* The fights */
@@ -218,6 +233,8 @@ constructor(
         private const val SHOUT_LIFETIME = 5
         private const val DEATH_LIFETIME = 10
 
+        private val ATTACKING = setOf(NpcMode.OpPlayer2, NpcMode.ApPlayer2)
+
         val RFD_FINALE =
             QuestDef(
                 name = "Defeating the Culinaromancer",
@@ -269,7 +286,7 @@ internal object RfdFinaleNpcs : NpcReferences() {
     val flambeed = find("hundred_minion2")
     val karamel = find("hundred_minion3")
     val dessourt = find("hundred_minion4")
-    /** White, orange, blue, red, green, brown; the fight starts white. */
+    /** In npc id order (white, orange, blue, red, green, brown), not the order she cycles in; the fight starts white. */
     val mother_forms = listOf("air", "melee", "water", "fire", "ranged", "earth").map { find("hundred_minion5_$it") }
     val culinaromancer = find("hundred_culinaromancer_final")
     /** With a book, one form per minion he calls. */

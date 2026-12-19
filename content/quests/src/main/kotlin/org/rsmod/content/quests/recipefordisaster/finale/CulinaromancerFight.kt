@@ -34,10 +34,10 @@ constructor(private val random: GameRandom, private val worldRepo: WorldReposito
     private fun cast(npc: Npc, target: Player) {
         npc.anim(seqs.human_caststrike)
         val (serverDelay, clientDelay) =
-            worldRepo.projAnim(npc, target, CulinaromancerSpots.travel, projanims.magic_spell).durations
+            worldRepo.projAnim(npc, target, FinaleSpots.fireblast_travel, projanims.magic_spell).durations
         val lands = random.of(LAND_ONE_IN) == 0
         val damage = if (lands) random.of(0..MAX_SPELL) else 0
-        target.spotanim(if (lands) CulinaromancerSpots.impact else CulinaromancerSpots.splash, delay = clientDelay, height = 124)
+        target.spotanim(if (lands) FinaleSpots.fireblast_impact else FinaleSpots.splash, delay = clientDelay, height = 124)
         target.queueHit(npc, maxOf(1, serverDelay), HitType.Magic, damage)
     }
 
@@ -47,8 +47,8 @@ constructor(private val random: GameRandom, private val worldRepo: WorldReposito
     }
 }
 
-internal object CulinaromancerSpots : SpotanimReferences() {
-    val travel = find("fireblast_travel")
-    val impact = find("fireblast_impact")
+internal object FinaleSpots : SpotanimReferences() {
+    val fireblast_travel = find("fireblast_travel")
+    val fireblast_impact = find("fireblast_impact")
     val splash = find("failedspell_impact")
 }

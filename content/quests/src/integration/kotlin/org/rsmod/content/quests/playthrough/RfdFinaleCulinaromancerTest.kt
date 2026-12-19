@@ -50,16 +50,20 @@ class RfdFinaleCulinaromancerTest {
             readyForFinale(beaten = 5)
             enterArena()
             var hurt = 0
+            val seen = ArrayList<String>()
             server("real hitpoints") { it.setFeature(Feature.InfiniteHealth, false) }
             repeat(20) {
                 server("heal") { it.statMap.setCurrentLevel(stats.hitpoints, 99.toByte()) }
-                idle(3)
+                repeat(3) {
+                    idle(1)
+                    server("look") { seen += FinaleSight.look(it, "hundred_culinaromancer_final") }
+                }
                 server("one spell at most") {
                     val lost = 99 - it.hitpoints
                     assertTrue(lost <= 25, "lost $lost in one spell")
                     hurt += lost
                 }
             }
-            server("some of them landed") { assertTrue(hurt > 0, "no spell landed") }
+            server("some of them landed") { assertTrue(hurt > 0, "no spell landed:\n${seen.joinToString("\n")}") }
         }
 }

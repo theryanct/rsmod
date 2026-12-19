@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
 import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei.Companion.RFD_AWOWOGEI
@@ -39,11 +39,11 @@ class RfdFinaleStoryTest {
             expectNear(RfdFinale.CASTLE_SIDE, radius = 2)
 
             // Time runs again: the doors lead out of and into the castle's own room.
-            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2)
+            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2, from = RecipeForDisaster.INSIDE_KITCHEN_DOOR)
             expectNear(RecipeForDisaster.KITCHEN_SIDE, radius = 1)
             talk("cook", at = COOK)
             expectHeard("You jumped in right behind him and fought him to the death!")
-            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2)
+            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2, from = KITCHEN_DOOR)
             expectNear(RecipeForDisaster.INSIDE_KITCHEN_DOOR, radius = 1)
             talk("hundred_aris2")
             expectHeard("Follow him into the portal and make sure he never leaves again!")
@@ -74,7 +74,7 @@ class RfdFinaleStoryTest {
         runPlaythrough(playthrough(RFD_GUIDE, RfdGuide::class, RecipeForDisaster::class, RfdFinale::class, block = block))
 
     private fun PlaythroughBuilder.lastMember() {
-        completeOtherQuest(COOKS_ASSISTANT)
+        rfdPrerequisites()
         setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
         for (member in OTHERS) completeOtherQuest(member)
         forceState(RfdGuide.BAKED)

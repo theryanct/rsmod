@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -8,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.PORTAL
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.allButTheFinale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.leaveArena
@@ -27,13 +29,16 @@ class RfdFinaleArenaTest {
     @Test
     fun GameTestState.`the portal wants 175 quest points and both quests`() =
         finale(AgrithNaNa::class) {
-            forceState(RfdFinale.PORTAL_OPEN)
-            setQuestPoints(175)
-            completeOtherQuest(DESERT_TREASURE)
+            allButTheFinale()
             standAt(RfdFinale.CASTLE_SIDE, teleport = true)
-            locOp("hundred_portal_multi", "Use", near = PORTAL, radius = 2)
-            expectMessage(REFUSED)
-            completeOtherQuest(HORROR_FROM_THE_DEEP)
+            // One short each time, everything else done.
+            for (quest in listOf(DESERT_TREASURE, HORROR_FROM_THE_DEEP)) {
+                setOtherQuestState(quest, quest.complete - 1)
+                locOp("hundred_portal_multi", "Use", near = PORTAL, radius = 2)
+                expectMessage(REFUSED)
+                expectNear(RfdFinale.CASTLE_SIDE, radius = 2)
+                completeOtherQuest(quest)
+            }
             setQuestPoints(174)
             locOp("hundred_portal_multi", "Use", near = PORTAL, radius = 2)
             expectMessage(REFUSED)
@@ -62,6 +67,12 @@ class RfdFinaleArenaTest {
             idle(3)
             expectNpc("hundred_minion2", near = RfdFinale.BOSS_POST, radius = 10)
             expectNpc("hundred_minion1", near = RfdFinale.BOSS_POST, radius = 12, present = false)
+            // He comes for the player by himself, however soon after the last fight.
+            startFight()
+            idle(10)
+            server("flambeed attacks") {
+                assertTrue(FinaleSight.attacks("hundred_minion2"), FinaleSight.look(it, "hundred_minion2"))
+            }
         }
 
     @Test
