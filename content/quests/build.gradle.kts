@@ -83,6 +83,8 @@ dependencies {
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.objPlugin)
+    // RegenWhileDyingTest: StatRegenScript.
+    integrationImplementation(projects.api.statsPlugin)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.registry)
