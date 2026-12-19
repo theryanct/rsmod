@@ -106,7 +106,7 @@ class DeadDoorsTest {
                 loc.id == row.id ||
                     type.multiLoc.any { it.toInt() == row.id } ||
                     type.multiLocDefault == row.id ||
-                    OTHER_NUMBER[row.id]?.let { it == type.internalName } == true
+                    type.internalName in OTHER_NUMBER[row.id].orEmpty()
             }
             .filter { it.coords.chebyshevDistance(row.from) <= NEAR }
             .minByOrNull { it.coords.chebyshevDistance(row.from) }
@@ -129,7 +129,12 @@ class DeadDoorsTest {
                 "22119 brain_mon_entrance_door_multi at 3805,2844,0" to "The Great Brain Robbery isn't built",
             )
 
-        /** Rows whose loc id is another object in our cache, and the door that stands there. */
-        val OTHER_NUMBER = mapOf(4384 to "horror_mid_left_door", 20391 to "sophanem_gate_left")
+        /** Rows whose loc id is another object in our cache, and the doors that stand there. */
+        val OTHER_NUMBER =
+            mapOf(
+                // The strange wall's outer panels open; the middle ones are studied.
+                4384 to setOf("horror_far_left_door", "horror_far_right_door"),
+                20391 to setOf("sophanem_gate_left", "sophanem_gate_right"),
+            )
     }
 }
