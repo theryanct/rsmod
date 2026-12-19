@@ -478,6 +478,86 @@ def case_qh_step_ids_kept():
     return got == want and lost == [("ivan", "QH_TODO")], f"got={got} lost={lost}"
 
 
+WHOLE_STEP_KT = """package org.rsmod.content.quests.demo
+
+class Demo {
+    fun startup() {
+        with(QuestTalk) {
+            register(npcTypes, DemoNpcs.murphy, DEMO) { talkMurphy(it) }
+        }
+    }
+
+    private val ProtectedAccess.state: Int
+        get() = player.questState(DEMO)
+
+    private fun ProtectedAccess.setState(value: Int) {
+        player.setQuestState(DEMO, value)
+    }
+
+    private suspend fun ProtectedAccess.talkMurphy(npc: Npc) {
+        when (state) {
+            ASKED -> {
+                invDel(inv, DemoObjs.fishbowl)
+                setState(GEARED)
+            }
+            GEARED -> {
+                if (!player.worn.contains(DemoObjs.diving_helmet)) return
+                setState(DIVED)
+            }
+        }
+    }
+
+    companion object {
+        const val ASKED = %d
+        const val GEARED = %d
+        const val DIVED = %d
+        val DEMO: QuestDef = QuestDef(name = "Demo", complete = 60)
+    }
+}
+
+object DemoNpcs : NpcReferences() {
+    val murphy = find("murphy")
+}
+
+object DemoObjs : ObjReferences() {
+    val fishbowl = find("fishbowl_empty")
+    val diving_helmet = find("diving_helmet")
+}
+"""
+WHOLE_STEP_TSV = ("demo\t20\ttalkToMurphy\tNpcStep\tmurphy\t1,1,0\tTalk to Murphy.\tfishbowl_empty\n"
+                  "demo\t30\ttalkToMurphyAgain\tNpcStep\tmurphy\t1,1,0\tTalk to Murphy again.\tfishbowl_empty\n"
+                  "demo\t40\tgoDiving\tNpcStep\tmurphy\t1,1,0\tTalk to Murphy to dive.\tdiving_helmet\n"
+                  "demo\t50\ttalkToNung\tNpcStep\tnung\t1,1,0\tTalk to Nung.\t\n")
+
+
+def whole_step(asked, geared, dived):
+    """qh_whole_step.py --strict on a demo quest with these numbers -> (exit code, output)."""
+    d = tempfile.mkdtemp(prefix="ws-fx-")
+    TMP.append(d)
+    q = os.path.join(d, "content/quests/src/main/kotlin", PKG, "demo")
+    os.makedirs(q)
+    with open(os.path.join(q, "Demo.kt"), "w", encoding="utf-8") as f:
+        f.write(WHOLE_STEP_KT % (asked, geared, dived))
+    steps = os.path.join(d, "steps.tsv")
+    with open(steps, "w", encoding="utf-8") as f:
+        f.write(WHOLE_STEP_TSV)
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "qh_whole_step.py"), "--steps", steps, "--strict"],
+                       cwd=d, capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr[-300:]
+
+
+def case_whole_step_early():
+    """The dive needs the helmet at 40; ours does it at 30 (Pirate Pete, rsmod-backlog#1264): a finding."""
+    code, out = whole_step(20, 30, 40)
+    return code == 1 and "ITEM demo 30->40" in out and "findings=1 " in out, out
+
+
+def case_whole_step_right():
+    """The same quest on Quest Helper's numbers: both writes compared, nothing found."""
+    code, out = whole_step(30, 40, 50)
+    return code == 0 and "writes=2 findings=0 " in out, out
+
+
 def case_importer_exports():
     """Every name other tools take from quest_check must exist (a removed QUESTDEF crashed the Quest
     transcript diff step): transcript_diff's `qc.<name>` uses, plus every `from quest_check import ...`
@@ -605,6 +685,8 @@ CASES = [
     ("pass: ground spawn 10 tiles from the quest spawn", case_ground_far_passes),
     ("fail: ground spawn check without a cache", case_ground_no_cache_fails),
     ("qh_steps: every QH step id form is kept; a TODO placeholder is reported lost", case_qh_step_ids_kept),
+    ("qh_whole_step: an item used one number early is found", case_whole_step_early),
+    ("qh_whole_step: the same quest on the right numbers is quiet", case_whole_step_right),
 ]
 
 
