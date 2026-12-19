@@ -767,6 +767,10 @@ constructor(
         public const val MEETING_DONE: Int = 165
         /** To the fleet at Rellekka (Quest Helper takeBoatToUngael). */
         public const val TO_THE_FLEET: Int = 170
+        /** Aboard Brundt's ship (Quest Helper keepShipAfloat). */
+        public const val VOYAGE: Int = 175
+        /** Shipwrecked: the Assault starts here (Quest Helper getToMainShip). */
+        public const val WRECKED: Int = 180
         /** Galvek dead, the battle won: tell Alec (Quest Helper talkToAlecToFinish 205/210). */
         public const val FINISHING: Int = 205
 

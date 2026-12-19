@@ -27,8 +27,11 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
+import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
+import org.rsmod.content.quests.fremenniktrials.fremennikName
+import org.rsmod.content.quests.fremenniktrials.ftComplete
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
@@ -43,10 +46,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Dragon Slayer II: the Fremennik key piece under Ungael, `ds2_frem` (Quest Helper
- * gettingTheFremennikKey): 10 Brundt told, 30 Vorkath defeated, 35 the piece taken (40, the
- * mithril door, is Ds2Forge's).
+ * gettingTheFremennikKey): 10 Brundt told, 20 been to Ungael, 30 Vorkath defeated, 35 the piece
+ * taken (40, the mithril door, is Ds2Forge's).
  * - Brundt (Rellekka) is asked about "the dragonkin fortress" (10); Torfinn on the docks takes
  *   you to Ungael (Wiki "Torfinn"; the Wiki's 100,000 coin fee is dropped, Ryan's no-entry-cost rule).
+ * - Torfinn and the Rellekka boat are multis on `ds2_frem`: Talk-to only below 20, then "Ungael" and
+ *   the boat's "Travel" (Wiki: they "unlock after travelling to the Ungael for the first time"), and
+ *   from 25 on, so for good after the quest, his "collect" forms. Items are never lost to him here,
+ *   so "Collect" always has nothing (Transcript:Torfinn, `torfinn.dialogue`).
  * - The quest version of Vorkath is on the island from the first step ("will wake up and start
  *   attacking immediately", Wiki). TODO(Vorkath item): its real fight; until the engine lands
  *   the cache's `vorkath_quest` fights with its stats alone.
@@ -69,6 +76,7 @@ constructor(
     private val locRepo: LocRepository,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "dragon_slayer_ii") }
+    private val torfinnDialogue by lazy { QuestDialogue.load(DragonSlayerII::class.java, "torfinn") }
 
     private val speakers by lazy {
         mapOf("Brundt the Chieftain" to Ds2UngaelNpcs.brundt, "Torfinn" to Ds2UngaelNpcs.torfinn)
@@ -88,12 +96,24 @@ constructor(
     override fun ScriptContext.startup() {
         with(QuestTalk) {
             register(npcTypes, Ds2UngaelNpcs.brundt, DRAGON_SLAYER_II, wants = { fremWanted() }) { talkBrundt(it) }
-            for (torfinn in Ds2UngaelNpcs.torfinns) {
+            for (torfinn in Ds2UngaelNpcs.torfinns_rellekka) {
                 // Past the piece too: a lost piece or key is fetched again (Wiki: "you will need to return").
                 register(npcTypes, torfinn, DRAGON_SLAYER_II, wants = { ds2 in KEYS until FORGE && frem >= TALKED }) { talkTorfinn(it) }
+                default(npcTypes, torfinn) { greetTorfinn(it) }
             }
-            register(npcTypes, Ds2UngaelNpcs.torfinn_ungael, DRAGON_SLAYER_II, wants = { ds2 >= KEYS }) { backToRellekka(it) }
+            for (torfinn in Ds2UngaelNpcs.torfinns_ungael) default(npcTypes, torfinn) { talkTorfinnOnUngael(it) }
         }
+        for (torfinn in Ds2UngaelNpcs.torfinns_rellekka - Ds2UngaelNpcs.torfinn) {
+            check(onNpcOpLabel(npcTypes, torfinn, "Ungael") { travelToUngael() }) { "DS2: Torfinn has no Ungael op" }
+        }
+        for (torfinn in Ds2UngaelNpcs.torfinns_ungael) {
+            check(onNpcOpLabel(npcTypes, torfinn, "Rellekka") { backToRellekka() }) { "DS2: Torfinn has no Rellekka op" }
+        }
+        for (torfinn in Ds2UngaelNpcs.torfinns_collect) {
+            check(onNpcOpLabel(npcTypes, torfinn, "Collect") { collect(it) }) { "DS2: Torfinn has no Collect op" }
+        }
+        check(bindFirstOp(Ds2UngaelLocs.boat_rellekka) { travelToUngael() }) { "DS2: the Rellekka boat has no op" }
+        check(bindFirstOp(Ds2UngaelLocs.boat_ungael) { backToRellekka() }) { "DS2: the Ungael boat has no op" }
         // A multiloc's base has no ops (its children do): bind whichever of each pair carries one.
         check(bindFirstOp(Ds2UngaelLocs.lab_entrance) { enterLab() }) { "DS2: ungael_lab_entrance has no op" }
         bindFirstOp(Ds2UngaelLocs.lab_exit) { leaveLab() }
@@ -139,6 +159,7 @@ constructor(
                 // Exile is the Fremennik Trials' (Brundt's banishment): not tracked for this piece.
                 conditions = mapOf("If the player is exiled:" to { false }),
                 options = mapOf("Ask about the dragonkin fortress." to { if (frem < TALKED) setFrem(TALKED) }),
+                rewrites = fremennikNamed(),
             )
         runQuestSection(npc, dialogue, section, hooks, speakers)
     }
@@ -150,12 +171,56 @@ constructor(
             SimpleQuestHooks(
                 conditions = mapOf("If the player is not exiled:" to { true }, "If the player is exiled:" to { false }),
                 options = mapOf("I'm ready." to { go = true }, "Yes please." to { go = true }),
+                rewrites = fremennikNamed(),
             )
         runQuestSection(npc, dialogue, if (first) "Talking to Torfinn" else "Talking to Torfinn again", hooks, speakers)
         if (go) travelToUngael()
     }
 
+    private fun ProtectedAccess.fremennikNamed(): (String) -> String {
+        val name = player.fremennikName
+        return { it.replace("[Fremennik name]", name) }
+    }
+
+    /** Torfinn in Rellekka when the key piece doesn't want him: the trip once made before, else a greeting. */
+    private suspend fun ProtectedAccess.greetTorfinn(npc: Npc) {
+        when {
+            frem >= TRAVELLED -> if (offeredTrip(npc, "After Dragon Slayer II - Rellekka")) travelToUngael()
+            player.ftComplete ->
+                runTorfinn(npc, "After The Fremennik Trials but before Dragon Slayer II")
+            else -> runTorfinn(npc, "Before The Fremennik Trials")
+        }
+    }
+
+    /** At any stage: nobody is left on Ungael without a way back. */
+    private suspend fun ProtectedAccess.talkTorfinnOnUngael(npc: Npc) {
+        if (offeredTrip(npc, "After Dragon Slayer II - Ungael")) backToRellekka()
+    }
+
+    private suspend fun ProtectedAccess.offeredTrip(npc: Npc, section: String): Boolean {
+        var go = false
+        runTorfinn(npc, section, mapOf("Yes please." to suspend { go = true }))
+        return go
+    }
+
+    private suspend fun ProtectedAccess.collect(npc: Npc) = runTorfinn(npc, "Right-click Collect")
+
+    private suspend fun ProtectedAccess.runTorfinn(
+        npc: Npc,
+        section: String,
+        options: Map<String, suspend () -> Unit> = emptyMap(),
+    ) {
+        val hooks =
+            SimpleQuestHooks(
+                conditions = mapOf("If the player does not have items in Torfinn's collection:" to { true }),
+                options = options,
+                rewrites = fremennikNamed(),
+            )
+        runQuestSection(npc, torfinnDialogue, section, hooks, speakers)
+    }
+
     private fun ProtectedAccess.travelToUngael() {
+        if (frem in TALKED until TRAVELLED) setFrem(TRAVELLED)
         telejump(ARRIVAL)
         if (frem < DEFEATED) spawnVorkath(player)
     }
@@ -179,8 +244,7 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.backToRellekka(npc: Npc) {
-        mes("Torfinn takes you back to Rellekka.") // Authored (not Wiki): the Wiki has no transcript of the return trip.
+    private fun ProtectedAccess.backToRellekka() {
         spawns.despawn(player, VORKATH_KEY)
         telejump(RELLEKKA)
     }
@@ -252,6 +316,8 @@ constructor(
 
     companion object {
         const val TALKED = 10
+        /** The first value the cache shows Torfinn's and the boat's travel options at. */
+        const val TRAVELLED = 20
         const val DEFEATED = 30
         const val PIECE = 35
         private const val OPENED_DOOR = 40
@@ -270,8 +336,8 @@ constructor(
         val VORKATH_AT: CoordGrid = CoordGrid(2273, 4065, 0)
         /** Wiki Torfinn's Ungael pins (2278,4034); the exact tile is authored. */
         val ARRIVAL: CoordGrid = CoordGrid(2278, 4034, 0)
-        /** Wiki Torfinn's Rellekka pin (2641,3697); the exact tile is authored. */
-        val RELLEKKA: CoordGrid = CoordGrid(2641, 3696, 0)
+        /** The dock beside Torfinn and the boat (Shortest Path boats.tsv "Rellekka, Ungael"). */
+        val RELLEKKA: CoordGrid = CoordGrid(2640, 3697, 0)
         /** Authored, unsourced: inside the lab by its entrance (Wiki: the lever is at 2260,10464). */
         val LAB_IN: CoordGrid = CoordGrid(2257, 10465, 0)
         /** Authored, unsourced: outside the cave entrance (Quest Helper: ungael_lab_entrance 2249,4078). */
@@ -299,13 +365,19 @@ internal object Ds2UngaelNpcs : NpcReferences() {
     val brundt = find("viking_brundt_child")
     val torfinn = find("torfinn_no_travel")
     val torfinn_rellekka = find("torfinn_travel_rellekka")
+    val torfinn_rellekka_collect = find("torfinn_collect_rellekka")
     val torfinn_ungael = find("torfinn_travel_ungael")
+    val torfinn_ungael_collect = find("torfinn_collect_ungael")
     val vorkath = find("vorkath_quest")
     val spider = find("laboratory_spider_aggressive")
-    val torfinns = listOf(torfinn, torfinn_rellekka)
+    val torfinns_rellekka = listOf(torfinn, torfinn_rellekka, torfinn_rellekka_collect)
+    val torfinns_ungael = listOf(torfinn_ungael, torfinn_ungael_collect)
+    val torfinns_collect = listOf(torfinn_rellekka_collect, torfinn_ungael_collect)
 }
 
 internal object Ds2UngaelLocs : LocReferences() {
+    val boat_rellekka = find("fremennik_boat_ungael_travel")
+    val boat_ungael = find("ungael_boat")
     val lab_entrance = find("ungael_lab_entrance")
     val lab_exit = find("ungael_lab_exit")
     val lever_off = find("ungael_lab_lever_off")

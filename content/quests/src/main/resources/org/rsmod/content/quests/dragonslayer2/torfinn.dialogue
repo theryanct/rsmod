@@ -1,0 +1,44 @@
+# From the OSRS Wiki page "Transcript:Torfinn" (2026-12-18). Section titles made unique ("<parent> - <title>"),
+# its "(above)" branches written out.
+0	section	Before The Fremennik Trials
+1	line	Torfinn	Watch yourself, outerlander.
+1	action	end
+0	section	After The Fremennik Trials but before Dragon Slayer II
+1	line	Torfinn	Good day to you, [Fremennik name].
+1	action	end
+0	section	After Dragon Slayer II - Rellekka
+1	line	Torfinn	Good day to you [Fremennik name]. Do you want to go to Ungael?
+1	option	Yes please.
+2	line	Player	Yes please.
+2	action	end
+1	option	Do you have any of my items?
+2	line	Player	Do you have any of my items?
+2	cond	If the player has items in Torfinn's collection:
+3	line	Torfinn	I do have some of your items here [Fremennik name]. Try not to lose them next time.
+3	action	end
+2	cond	If the player does not have items in Torfinn's collection:
+3	line	Torfinn	I'm afraid not [Fremennik name]. If I did have any of your items, but you died before collecting them, they'll now be lost.
+3	action	end
+1	option	No thank you.
+2	line	Player	No thank you.
+2	action	end
+0	section	After Dragon Slayer II - Ungael
+1	line	Torfinn	Well met [Fremennik name]. Do you want to return to Rellekka?
+1	option	Yes please.
+2	line	Player	Yes please.
+2	action	end
+1	option	Do you have any of my items?
+2	line	Player	Do you have any of my items?
+2	cond	If the player has items in Torfinn's collection:
+3	line	Torfinn	I do have some of your items here [Fremennik name]. Try not to lose them next time.
+3	action	end
+2	cond	If the player does not have items in Torfinn's collection:
+3	line	Torfinn	I'm afraid not [Fremennik name]. If I did have any of your items, but you died before collecting them, they'll now be lost.
+3	action	end
+1	option	No thank you.
+2	line	Player	No thank you.
+2	action	end
+0	section	Right-click Collect
+1	cond	If the player does not have items in Torfinn's collection:
+2	line	Torfinn	I'm afraid I don't have anything for you [Fremennik name]. If I did have any of your items, but you died before collecting them, they'll now be lost.
+2	action	end
