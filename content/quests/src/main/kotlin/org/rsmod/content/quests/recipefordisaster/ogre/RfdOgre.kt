@@ -136,16 +136,14 @@ constructor(
 
     /* The dining room */
 
-    private fun ProtectedAccess.meetsRequirements(): Boolean =
-        stat(stats.cooking) >= COOKING_LEVEL && stat(stats.firemaking) >= FIREMAKING_LEVEL && player.isQuestComplete(BIG_CHOMPY)
-
     private suspend fun ProtectedAccess.inspect() {
         if (state > 0) {
             section(null, "Inspecting Skrach Uglogwee again")
             return
         }
-        if (!meetsRequirements()) {
-            mes("You don't have the requirements to help Skrach Uglogwee.") // Authored (not Wiki).
+        // Wiki: 41 Cooking and 20 Firemaking aren't needed to start; the jubbly's spit and the iron spit check them.
+        if (!player.isQuestComplete(BIG_CHOMPY)) {
+            mes("You need to have completed Big Chompy Bird Hunting to help Skrach Uglogwee.") // Authored (not Wiki).
             return
         }
         val agree: suspend () -> Unit = { setState(SKRACH_INSPECTED) }
@@ -359,7 +357,6 @@ constructor(
         private const val LOG_TRIMMED = 3
         private const val LOG_BOAT = 4
         private const val COOKING_LEVEL = 41
-        private const val FIREMAKING_LEVEL = 20
         private const val SKILL_XP = 1500.0
         private const val FIRE_RANGE = 6
         private const val MINE_TICKS = 4

@@ -113,7 +113,7 @@ class RfdRefusalsTest {
             "hundred_ogre_base",
             at = CoordGrid(1864, 5329, 0),
             from = CoordGrid(1863, 5327, 0),
-            message = "You don't have the requirements to help Skrach Uglogwee.",
+            message = "You need to have completed Big Chompy Bird Hunting to help Skrach Uglogwee.",
             quests = listOf("Big Chompy Bird Hunting"),
         )
 
