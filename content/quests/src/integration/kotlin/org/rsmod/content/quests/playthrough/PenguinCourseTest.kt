@@ -123,6 +123,9 @@ class PenguinCourseTest {
                 setLevel("hitpoints", 50)
                 setVarbit("peng_transmog", 1)
                 forceState(ColdWar.real(ColdWar.DEBRIEFED))
+                // What every real player at this stage has: each stage change sets them (ColdWar.syncVars).
+                setVarbit("peng_multi_hide", 3)
+                setVarbit("peng_multi_kgp", 1)
                 real.b = this
                 steps(real)
             }
