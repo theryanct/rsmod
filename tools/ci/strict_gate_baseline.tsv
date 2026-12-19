@@ -2,7 +2,7 @@
 AnimalMagnetism	animal magnetism playthrough	PASS	115	115	-	-
 AnotherCooksQuest	another cook's quest playthrough	PASS	27	27	-	-
 AscentOfArceuus	ascent of arceuus playthrough	FAIL	50	64	NO_ROUTE	Talk-to tasakaal_xil
-BarbarianTraining	barbarian training playthrough	FAIL	27	80	NO_ROUTE	Dive in brut_whirlpool
+BarbarianTraining	barbarian training playthrough	PASS	80	80
 Barcrawl	barcrawl close the hand-in then talk again	FAIL	5	22	NO_ROUTE	Talk-to blurberry
 BearYourSoul	bear your soul aretha beside the altar	FAIL	12	19	NO_ROUTE	Talk-to keeper_of_keys, close after 2 page(s)
 BetweenARock	between a rock playthrough	FAIL	2	69	NO_ROUTE	Talk-to dwarfrock_engineer1
