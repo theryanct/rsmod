@@ -138,4 +138,3 @@ recipefordisaster	MEANING-MISMATCH	10->20	the Mountain Dwarf part: QH 077d235 re
 recipefordisaster	MEANING-MISMATCH	20->30	the Mountain Dwarf part: same step set as 10 (QH 077d235 recipefordisaster/RFDDwarf.java:91); GetRohakDrunk.java:44,46 names the three Rohak ids
 recipefordisaster	MEANING-MISMATCH	50->60	the Skrach part: QH 077d235 recipefordisaster/RFDSkrachUglogwee.java:93,202 (value 50) uses an axe on 100_jubbly_multi_push_tree; ours binds its cache children 100_jubbly_tree_stage2..6
 recipefordisaster	MEANING-MISMATCH	60->70	the Skrach part: QH 077d235 recipefordisaster/RFDSkrachUglogwee.java:94,204 (value 60) uses the axe on the same tree again (see 50->60)
-recipefordisaster	MEANING-MISMATCH	90->100	the Pirate Pete part: QH 077d235 recipefordisaster/RFDPiratePete.java:124,135 (value 90) has cookCake, and :185,268 cooks HUNDRED_PIRATE_RAW_FISHCAKE; the parser kept only the Guide part's step of the same name

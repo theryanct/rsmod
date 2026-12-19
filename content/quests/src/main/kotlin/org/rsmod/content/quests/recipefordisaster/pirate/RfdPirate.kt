@@ -50,10 +50,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Recipe for Disaster: Freeing Pirate Pete (OSRS Wiki, Transcript:Recipe for Disaster/Freeing
- * Pirate Pete). Cache row `subquest_rfd_pirate`, var `100_pirate_quest_var` (Quest Helper values):
- * 5 Pete inspected, 10 the Cook's fishcake recipe, 20 Murphy's diving plan, 30 diving gear made, 40
- * first dive, 50 Nung's hide task, 60 the five hides given, 80 needle and wire given (the crab pen),
- * 90 the Cook knows how to make fishcakes, 100 a fishcake cooked, 110 freed.
+ * Pirate Pete). Cache row `subquest_rfd_pirate`, var `100_pirate_quest_var` (Quest Helper's values,
+ * each the step you do next there; the transcript's "Varbit 1895 changed" notes agree): 10 Pete
+ * inspected, 20 the Cook told the ingredients, 30 Murphy's diving plan, 40 diving gear made, 50
+ * Nung's hide task, 70 the five hides given and wire wanted, 80 needle and wire given (the crab
+ * pen), 100 the Cook told how to make the fishcake, 110 freed.
+ *
+ * Not used: 60, only during Nung's speech between the fifth hide and the wire (we set 70 before the
+ * speech, so closing it can't leave him asking for hides); 90, a crab killed, the same step as 80.
  *
  * The seabed off Mudskipper Point is level 1 of the map (its locs, Quest Helper's tiles). Pockets
  * of rocks (`hundred_pirate_rocks`) let you stand on the floor: the cavern and the crab pen.
@@ -93,7 +97,7 @@ constructor(
         statues.register(RfdLocs.statue_pirate) { inspect() }
         onOpLocU(RfdLocs.statue_pirate, PirateObjs.fishcake) { free() }
         with(QuestTalk) {
-            register(npcTypes, RfdNpcs.cook, RFD_PIRATE, wants = { state in PETE_INSPECTED until FISHCAKE_COOKED }) {
+            register(npcTypes, RfdNpcs.cook, RFD_PIRATE, wants = { state in PETE_INSPECTED until PIRATE_FREED }) {
                 askFishcake(it)
             }
             register(npcTypes, PirateNpcs.murphy, RFD_PIRATE, wants = { state in COOK_TOLD until PIRATE_FREED }) {
@@ -180,7 +184,7 @@ constructor(
 
     private suspend fun ProtectedAccess.inspect() {
         when {
-            state >= FISHCAKE_COOKED && has(PirateObjs.fishcake) -> section(null, "Inspecting Pirate Pete while holding fishcakes")
+            state >= RECIPE_KNOWN && has(PirateObjs.fishcake) -> section(null, "Inspecting Pirate Pete while holding fishcakes")
             state == 0 -> {
                 // Wiki: 31 Cooking, boostable.
                 if (!meets(RfdRequirements.PIRATE)) {
@@ -195,7 +199,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.free() {
-        if (state != FISHCAKE_COOKED || !has(PirateObjs.fishcake)) return
+        if (state != RECIPE_KNOWN || !has(PirateObjs.fishcake)) return
         invDel(inv, PirateObjs.fishcake, 1)
         freeMember(RFD_PIRATE) {
             section(null, "Using the fishcake on Pirate Pete", rewrites = { it.replace("[number]", councilLeft(player).toString()) })
@@ -206,7 +210,7 @@ constructor(
 
     private suspend fun ProtectedAccess.askFishcake(npc: Npc) {
         val ready = PirateObjs.ground_parts.all { has(it) }
-        if (state >= DIVED && ready) {
+        if (state >= PEN_OPEN && ready) {
             // The second "Talking to the Cook" (the recipe is known: combine, then a range).
             section(npc, "Talking to the Cook (2)")
             if (state < RECIPE_KNOWN) setState(RECIPE_KNOWN)
@@ -307,7 +311,6 @@ constructor(
                 mapOf(
                     "(Cutscene plays of Murphy taking the player out on a boat.)" to {
                         telejump(SEABED_ARRIVAL)
-                        if (state == GEARED) setState(DIVED)
                     }
                 ),
         )
@@ -397,8 +400,8 @@ constructor(
 
     private suspend fun ProtectedAccess.talkNung(npc: Npc) {
         when {
-            state < DIVED -> section(npc, "Talking to Nung again")
-            state == DIVED -> {
+            state < GEARED -> section(npc, "Talking to Nung again")
+            state == GEARED -> {
                 section(npc, "Talking to Nung", actions = mapOf("(Cutscene highlighting the Underwater Cavern Entrance plays.)" to {}))
                 setState(NUNG_TASK)
             }
@@ -474,20 +477,17 @@ constructor(
         invDel(inv, PirateObjs.raw_fishcake, 1)
         invAdd(inv, PirateObjs.fishcake, 1)
         section(null, "Cooking a fishcake")
-        if (state == RECIPE_KNOWN) setState(FISHCAKE_COOKED)
     }
 
     companion object {
-        const val PETE_INSPECTED = 5
-        const val COOK_TOLD = 10
-        const val MURPHY_TOLD = 20
-        const val GEARED = 30
-        const val DIVED = 40
+        const val PETE_INSPECTED = 10
+        const val COOK_TOLD = 20
+        const val MURPHY_TOLD = 30
+        const val GEARED = 40
         const val NUNG_TASK = 50
-        const val HIDES_DONE = 60
+        const val HIDES_DONE = 70
         const val PEN_OPEN = 80
-        const val RECIPE_KNOWN = 90
-        const val FISHCAKE_COOKED = 100
+        const val RECIPE_KNOWN = 100
 
         private const val ROCKS = 5
         private const val HIDES = 5

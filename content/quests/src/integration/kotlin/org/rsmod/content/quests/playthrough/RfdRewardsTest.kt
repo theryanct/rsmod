@@ -255,7 +255,7 @@ class RfdRewardsTest {
                 Member(
                     RFD_PIRATE,
                     RfdPirate::class,
-                    RfdPirate.FISHCAKE_COOKED,
+                    RfdPirate.RECIPE_KNOWN,
                     "hundred_pirate_fishcake",
                     "hundred_pirate_base",
                     CoordGrid(1862, 5323, 0),

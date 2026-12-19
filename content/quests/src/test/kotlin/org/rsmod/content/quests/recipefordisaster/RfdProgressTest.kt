@@ -20,10 +20,15 @@ import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate
  * Every saved progress number of Recipe for Disaster's parts means what Quest Helper says it means:
  * the step the player does next at that value. No game world. The tables are Quest Helper's own
  * `steps.put(value, step)` lines (077d235), not our constants. A number that is valid but sits on
- * the wrong step fails here (Skrach's ran one step behind, 2026-12-18).
+ * the wrong step fails here (Skrach's and Pirate Pete's ran behind, 2026-12-18).
  *
- * Not pinned: RfdPirate.PETE_INSPECTED (5), a value Quest Helper has no step for, and each part's
- * end value, which the Quest Helper check compares with the cache (endstate).
+ * The name to pin is the step that tells the player what our code makes them do next. Where a step
+ * branches on what they carry (goTalkToCook, goLearnHowToMakeFishCake, savePete), read the branch:
+ * with the ground ingredients in hand, 80 and 90 send them to the Cook and 100 combines.
+ *
+ * Not pinned: RecipeForDisaster.FROZEN (3), which has no step (every RFD*.java's isCompleted waits
+ * for 3 before its part begins); Awowogei's NAMED, EATEN and TREE_*, which are other varbits than
+ * his progress; and each part's end value, which the Quest Helper check compares with the cache.
  */
 class RfdProgressTest {
     @Test
@@ -60,15 +65,14 @@ class RfdProgressTest {
     fun `pirate pete follows quest helper`() =
         pinned(
             PIRATE,
+            RfdPirate.PETE_INSPECTED to "goTalkToCook",
             RfdPirate.COOK_TOLD to "goTalkToCook",
-            RfdPirate.MURPHY_TOLD to "goTalkToCook",
-            RfdPirate.GEARED to "talkToMurphyAgain",
-            RfdPirate.DIVED to "goTalkToNung",
+            RfdPirate.MURPHY_TOLD to "talkToMurphyAgain",
+            RfdPirate.GEARED to "goTalkToNung",
             RfdPirate.NUNG_TASK to "goGetHides",
-            RfdPirate.HIDES_DONE to "goTalkToNungAgain",
+            RfdPirate.HIDES_DONE to "goBringNungWire",
             RfdPirate.PEN_OPEN to "goLearnHowToMakeFishCake",
-            RfdPirate.RECIPE_KNOWN to "goLearnHowToMakeFishCake",
-            RfdPirate.FISHCAKE_COOKED to "savePete",
+            RfdPirate.RECIPE_KNOWN to "savePete",
         )
 
     @Test
@@ -142,6 +146,21 @@ class RfdProgressTest {
             )
         for (number in old) {
             assertThrows(AssertionFailedError::class.java, { pinned(OGRE, number) }, "$number")
+        }
+    }
+
+    @Test
+    fun `pirate pete's old numbers are caught`() {
+        val old =
+            listOf(
+                5 to "goTalkToCook",
+                20 to "talkToMurphyAgain",
+                30 to "goTalkToNung",
+                60 to "goBringNungWire",
+                90 to "savePete",
+            )
+        for (number in old) {
+            assertThrows(AssertionFailedError::class.java, { pinned(PIRATE, number) }, "$number")
         }
     }
 
