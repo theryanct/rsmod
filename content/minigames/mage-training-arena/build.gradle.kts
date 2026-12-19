@@ -9,6 +9,7 @@ dependencies {
     implementation(projects.content.skills.magic.utility)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
+    integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.content.skills.magic.utility)
     integrationImplementation(projects.api.spells)
