@@ -11,6 +11,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
@@ -181,6 +182,9 @@ constructor(
         for ((index, pillar) in GtLocs.pillars.withIndex()) {
             for ((twigIndex, twig) in GtObjs.twigs.withIndex()) {
                 onOpLocU(pillar, twig) { placeTwig(index, twigIndex) }
+                // Walls on the platform's side close the pillars off in our map, so no tile counts as beside them.
+                // Authored (not Wiki): the twig reaches its pillar from the next tile.
+                onApLocU(pillar, twig) { if (isWithinApRange(it.loc, PILLAR_RANGE)) placeTwig(index, twigIndex) }
             }
         }
         onEvent<NpcKilledEvent> { killed(this) }
@@ -813,6 +817,7 @@ constructor(
 
         /** Wiki: 25 Agility (boostable) to climb the watchtower tree in Glough's house. */
         private const val AGILITY_LEVEL = 25
+        private const val PILLAR_RANGE = 1
 
         private const val GATE_PASSED = 4
         private const val TWIGS_GIVEN = 5
