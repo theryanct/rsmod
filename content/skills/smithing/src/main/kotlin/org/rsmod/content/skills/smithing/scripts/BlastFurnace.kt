@@ -444,7 +444,8 @@ constructor(
         val BASEMENT_Z = 4928..4991
         // Not in the cache: stair landing tiles (check in-game).
         val BASEMENT_ARRIVAL = CoordGrid(1940, 4958, 0)
-        val RAIL_TERMINUS = CoordGrid(2930, 10198, 0)
+        /** Beside the factory's stairs (2930,10196). */
+        val RAIL_TERMINUS = CoordGrid(2931, 10196, 0)
 
         const val TICK_INTERVAL = 10
         const val COFFER_PER_TICK = 12

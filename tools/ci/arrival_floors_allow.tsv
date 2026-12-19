@@ -21,3 +21,64 @@
 2568,5186,0	Death to the Dorgeshuun storeroom: nearestWalkable goes to the drawn floor beside the ladder
 # Minor, known.
 1523,3563,1	Shayzien stairs 27201: inside the stairs, but never used: the row from 1524,3563 is always nearer
+# Solid with no free side (rsmod-backlog#1287), and meant, or never where a player ends up.
+2656,3297,3	Ardougne rooftop course: the end of the wall crossing; the next gap is beside it
+2759,9562,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2761,9551,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2766,9546,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2766,9556,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2766,9557,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2766,9558,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2766,9579,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2766,9590,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2771,9573,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2772,9562,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2777,9545,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2783,9584,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2788,9544,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2788,9568,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2788,9592,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2793,9562,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2794,9551,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2794,9584,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2799,9546,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2799,9589,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2799,9590,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2799,9591,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2805,9551,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+2805,9573,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
+1944,2751,0	Charter ship port: nearestWalkable in Charter.kt takes the nearest free tile of the dock
+3187,2365,0	Charter ship port: nearestWalkable in Charter.kt takes the nearest free tile of the dock
+2629,4056,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: in the water on the wrong level, shut in; nobody gets here, the course can't be started
+2630,4057,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2631,4057,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2631,4059,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2633,4059,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2634,4054,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: in the water on the wrong level, shut in; nobody gets here, the course can't be started
+2635,4059,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2635,4061,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2635,4063,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+3038,2652,0	Crab Quest: where a seashell lies, not where a player lands
+3043,2657,0	Crab Quest: where a seashell lies, not where a player lands
+3045,2634,0	Crab Quest: where a seashell lies, not where a player lands
+2140,5522,3	Grim Tales beanstalk top: walkableNear takes the nearest free cloud tile
+2795,2940,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2795,2941,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2798,2940,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2799,2939,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2799,2941,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2816,2938,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2819,2938,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2821,2938,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2932,2940,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2933,2939,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2933,2941,0	Kharazi jungle: the middle of a two-deep hedge; the next bush beside it can be cut
+2570,9668,0	Ladder 17384, loc_transports.tsv: no such ladder on our map, can't be clicked
+2571,9667,0	Ladder 17384, loc_transports.tsv: no such ladder on our map, can't be clicked
+3605,3163,1	Meiyerditch boat rocks: on the rock itself; the next rock is the way on (ShutInLandingsTest)
+3362,2998,2	Pollnivneach rooftop course: the treetop; the next line can be used from two tiles off
+2913,3221,0	Ship's ladder 9745, loc_transports.tsv: no such ladder on our map, can't be clicked
+2464,3496,3	The Grand Tree: the jail cell beside Charlie's; the same talk lets the player out (closing the chat or logging out leaves them in the cell; teleports work)
+3271,3040,0	Tourist Trap cliff foot: jumpTo in TtCommon.kt takes the nearest free tile
+3036,10158,0	Wilderness God Wars crevice: enterMain uses telejumpNear, radius 3
+3062,10132,0	Wilderness God Wars crevice: enterMain uses telejumpNear, radius 3
