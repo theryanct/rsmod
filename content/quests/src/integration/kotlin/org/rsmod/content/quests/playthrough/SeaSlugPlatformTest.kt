@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.familycrest.FamilyCrest
 import org.rsmod.content.quests.seaslug.SeaSlug
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
 import org.rsmod.content.quests.slugmenace.SlugMenace
@@ -87,6 +88,25 @@ class SeaSlugPlatformTest {
                 talk("holgartplatform", at = HOLGART_PLATFORM)
                 expectState(SeaSlug.SAILED)
                 island(real)
+            }
+        )
+    }
+
+    /** The old ruin's stairs put the player in the rock outside the dungeon, with the false wall out of reach. */
+    @Test
+    fun GameTestState.`witchaven's ruin leads to the false wall and back up`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(SLUG_MENACE, SlugMenace::class, FamilyCrest::class) {
+                completeOtherQuest(SEA_SLUG)
+                forceState(SlugMenace.SHRINE)
+                locOp("slug2_ruin_entrance", "Climb-down", near = CoordGrid(2696, 3283, 0))
+                walksTo(real, CoordGrid(2700, 9688, 0), "the false wall")
+                // Family Crest's part of the same dungeon.
+                walksTo(real, CoordGrid(2721, 9700, 0), "the rest of the dungeon")
+                walksTo(real, CoordGrid(2696, 9683, 0), "the stairs up")
+                locOp("slug2_dongeon_ruin_exit", "Climb-up", near = CoordGrid(2696, 9682, 0))
+                walksTo(real, CoordGrid(2705, 3285, 0), "Witchaven")
             }
         )
     }
