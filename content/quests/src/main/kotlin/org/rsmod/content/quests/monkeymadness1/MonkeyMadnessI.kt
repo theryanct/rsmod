@@ -872,13 +872,17 @@ constructor(
         }
     }
 
+    /** Told about the disguise; a finished quest counts, also one finished by an admin command. */
+    private fun ProtectedAccess.zooknockHelps(): Boolean =
+        state >= COMPLETE || (state >= ATOLL && flag(ZOOK_BRIEFED))
+
     private fun ProtectedAccess.resetHandIns() {
         setFlag(TALISMAN_GIVEN, false)
         remainsGiven = null
     }
 
     private suspend fun ProtectedAccess.handToZooknock(npc: Npc, obj: ObjType) {
-        if (state < ATOLL || !flag(ZOOK_BRIEFED)) {
+        if (!zooknockHelps()) {
             startDialogue(npc) { chatNpc(neutral, "What would I want with that, human?") } // Authored (not Wiki).
             return
         }
@@ -939,7 +943,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.remainsToZooknock(npc: Npc, remains: MonkeyRemains) {
-        if (state < ATOLL || !flag(ZOOK_BRIEFED)) {
+        if (!zooknockHelps()) {
             startDialogue(npc) { chatNpc(neutral, "What would I want with that, human?") } // Authored (not Wiki).
             return
         }
