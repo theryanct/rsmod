@@ -182,6 +182,7 @@ internal class StrictWalker(
     private val scopeSteps = StepValidator(deps.collision)
     private val blockedDoors = HashSet<Int>()
     private val doorCache = HashMap<Int, Set<Int>>()
+    private val diagonalDoorCache = HashMap<Int, Set<Int>>()
 
     private val player
         get() = scope.player
@@ -587,6 +588,25 @@ internal class StrictWalker(
         return tileKey(x, z) in doors
     }
 
+    /**
+     * Whether a closed diagonal door (shape 9) fills this tile. Unlike a straight door, which only
+     * blocks an edge, it blocks the whole tile until it swings off it (the Wizards' Tower staircase
+     * room has no other way in), so the planner may step onto it, at a door's cost.
+     */
+    private fun isDiagonalDoor(x: Int, z: Int, level: Int): Boolean {
+        if (tileKey(x, z) in blockedDoors) return false
+        if ((real[x, z, level] and CollisionFlag.BLOCK_WALK) != 0) return false
+        val zone = ZoneKey.fromAbsolute(x, z, level)
+        val doors =
+            diagonalDoorCache.getOrPut(zone.packed) {
+                mapLocs.findAll(zone)
+                    .filter { it.shapeId == DIAGONAL_WALL && doorSlot(it) > 0 }
+                    .map { tileKey(it.coords.x, it.coords.z) }
+                    .toHashSet()
+            }
+        return tileKey(x, z) in doors
+    }
+
     private fun doorSlot(loc: LocInfo): Int {
         val type = scope.locTypes.types[loc.id] ?: return 0
         val index = type.op.indexOfFirst { op -> op != null && DOOR_OPS.any { it.equals(op, ignoreCase = true) } }
@@ -797,6 +817,7 @@ internal class StrictWalker(
         if (!real.isZoneAllocated(x + dx, z + dz, level)) return -1
         if (realSteps.canTravel(level, x, z, dx, dz)) return 1
         if (dx != 0 && dz != 0) return -1
+        if (isDiagonalDoor(x + dx, z + dz, level)) return DOOR_COST
         if (!walkable(x + dx, z + dz, level)) return -1
         return if (isDoor(x, z, level) || isDoor(x + dx, z + dz, level)) DOOR_COST else -1
     }
@@ -996,7 +1017,8 @@ internal class StrictWalker(
         const val RUN_KEY = 1
         const val MASK = 0xFFFFFFFFL
         val OCCUPANCY = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
-        val WALL_SHAPES = setOf(0, 1, 2, 3, 9)
+        const val DIAGONAL_WALL = 9
+        val WALL_SHAPES = setOf(0, 1, 2, 3, DIAGONAL_WALL)
         val DIRECTIONS =
             listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
         val DOOR_OPS = listOf("Open", "Walk-through", "Go-through", "Pass-through", "Push", "Pass")

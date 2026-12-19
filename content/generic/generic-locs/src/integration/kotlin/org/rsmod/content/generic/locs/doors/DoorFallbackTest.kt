@@ -101,6 +101,54 @@ class DoorFallbackTest {
             swapCurtain(shut, tentShut, tentOpen)
         }
 
+    /**
+     * The Wizards' Tower staircase room's only door is diagonal: it fills its whole tile, so the
+     * player gets through only if opening it frees that tile. Going in (from the north, and from the
+     * east, where the open leaf lands) and coming out (from the south and the west).
+     */
+    @Test
+    fun GameTestState.`a diagonal door opens and lets the player through`() {
+        // The tower's door is angle 1: north and east are outside, south and west are inside.
+        val sides =
+            listOf(
+                Triple("north", 0, 1),
+                Triple("east", 1, 0),
+                Triple("south", 0, -1),
+                Triple("west", -1, 0),
+            )
+        for ((name, dx, dz) in sides) {
+            runGameTest(DoorFallback::class) {
+                val type = findLocTypes { it.internalName == "fai_wiztower_poor_door" }.first()
+                val open = findLocTypes { it.internalName == "fai_wiztower_poor_door_open" }.first()
+                val tile = CoordGrid(0, 50, 53, 24, 35)
+                val door = placeMapLoc(tile, type, LocShape.WallDiagonal, LocAngle.North)
+                player.teleport(tile.translate(dx, dz))
+
+                player.walk(tile)
+                advance(ticks = 3)
+                assertNotEquals(tile, player.coords, "walked onto the shut door from the $name")
+
+                player.teleport(tile.translate(dx, dz))
+                player.opLoc1(door)
+                var ticks = 0
+                while (locExists(door) && ticks < 5) {
+                    advance(ticks = 1)
+                    ticks++
+                }
+                assertFalse(locExists(door), "the diagonal door did not open from the $name")
+                assertTrue(locExists(tile.translateX(1), open), "the open leaf is not beside the doorway")
+
+                player.walk(tile)
+                advance(ticks = 2)
+                assertEquals(tile, player.coords, "could not step into the doorway from the $name")
+                val farSide = if (name == "north" || name == "east") -1 else 1
+                player.walk(tile.translateZ(farSide))
+                advance(ticks = 2)
+                assertEquals(tile.translateZ(farSide), player.coords, "could not leave from the $name")
+            }
+        }
+    }
+
     /** Clicks [curtain] and asserts it became [into] on the same tile, angle and shape. */
     private fun GameTestScope.swapCurtain(
         curtain: BoundLocInfo,
