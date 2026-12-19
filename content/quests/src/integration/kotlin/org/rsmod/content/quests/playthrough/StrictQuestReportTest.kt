@@ -109,12 +109,14 @@ class StrictQuestReportTest {
             invokePlaythroughTest(main)
             val ms = (System.nanoTime() - started) / 1_000_000
             val jumps = PlaythroughMode.strictJumps
-            val jumped = jumps.isNotEmpty()
+            // A place whose way another test proves (tools/ci/strict_jumps.tsv) doesn't stop a PASS; the gate counts it.
+            val open = jumps.filterKeys { it !in provenPlaces(name) }
+            val jumped = open.isNotEmpty()
             // Every step worked, but not from where a player would stand: that is no PASS.
             return Row(
-                name, main.name, if (jumped) "FAIL" else "PASS", if (jumped) "to ${jumps.keys.first()}" else "-",
+                name, main.name, if (jumped) "FAIL" else "PASS", if (jumped) "to ${open.keys.first()}" else "-",
                 if (jumped) "UNPROVEN_JUMP" else "-",
-                if (jumped) oneLine("${jumps.size} place(s) without a way a player has: ${jumps.values.joinToString("; ")}") else "-",
+                if (jumped) oneLine("${open.size} place(s) without a way a player has: ${open.values.joinToString("; ")}") else "-",
                 PlaythroughMode.strictTicks,
                 PlaythroughMode.strictTransports, PlaythroughMode.strictWarns.size, ms,
                 PlaythroughMode.strictTeleportsUsed.toList(), PlaythroughMode.strictScope,
@@ -156,6 +158,15 @@ class StrictQuestReportTest {
         val areas = captured.flatMap { it.strictTeleports }.map { it.key }
         return (marked.map { jumpKey(it) } + areas).distinct().filter { it !in PlaythroughMode.strictJumps }
     }
+
+    /** The places of [quest] whose way another test proves: rows "quest, place, proof" whose proof isn't "-". */
+    private fun provenPlaces(quest: String): Set<String> =
+        File("tools/ci/strict_jumps.tsv").takeIf { it.exists() }?.readLines().orEmpty()
+            .filter { !it.startsWith("#") }
+            .map { it.split('\t') }
+            .filter { it.size == 3 && it[0] == quest && it[2].trim() != "-" }
+            .map { it[1] }
+            .toSet()
 
     /** Whether the test plays the quest from its start to "complete", or only a part of it. */
     private fun coverage(captured: List<Playthrough>): String {

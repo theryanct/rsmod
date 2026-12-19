@@ -136,6 +136,50 @@ DIFF_CASES = [
 ]
 
 
+JUMPS = os.path.join(os.path.dirname(GATE), "strict_jumps.py")
+
+
+def jump_report(result, seen="-", unseen="-", coverage="whole"):
+    """A report row for Alpha with the jump columns: places the test put the player on, and those it never got to."""
+    n = 0 if seen == "-" else len(seen.split("|"))
+    cls = "-" if result == "PASS" else "UNPROVEN_JUMP"
+    return (HEAD + "\tunused_pins\tdraws\tjumps\tcoverage\tjump_places\tjump_places_unseen\n"
+            f"Alpha\tt\t{result}\t-\t{cls}\twhy\t10\t0\t0\t1\t20\t20\t0\t-\t{n}\t{coverage}\t{seen}\t{unseen}\n")
+
+
+OPEN_1 = "Alpha\t1,2,0\t-\n"
+PROVEN_1 = "Alpha\t1,2,0\tWaysTest: into the cave\n"
+# (name, strict_jumps.tsv or None, jump_report args, expected exit, must appear in the output)
+JUMP_CASES = [
+    ("pass: no jump, no list", None, ("PASS",), 0, "STRICT-JUMPS quests=1 open=0 proven=0 part=0 errors=0"),
+    ("pass: a listed open place in a quest that fails", OPEN_1, ("FAIL", "1,2,0"), 0, "open=1 proven=0"),
+    ("pass: a proven place in a quest that passes", PROVEN_1, ("PASS", "1,2,0"), 0, "open=0 proven=1"),
+    ("pass: a place that is walked now is only printed", OPEN_1, ("PASS",), 0, "remove its row"),
+    ("pass: a part of a quest is shown", None, ("PASS", "-", "-", "part: never checks that the quest is complete"), 0, "covers part: never checks"),
+    ("pass: an area as a place", "Alpha\tarea 1..5,2..9\t-\n", ("FAIL", "area 1..5,2..9"), 0, "open=1"),
+    ("fail: a place that isn't listed", None, ("FAIL", "1,2,0"), 1, "not in tools/ci/strict_jumps.tsv"),
+    ("fail: a second place beside a listed one", OPEN_1, ("FAIL", "1,2,0|3,4,0"), 1, "3,4,0"),
+    ("fail: PASS with an open place", OPEN_1, ("PASS", "1,2,0"), 1, "PASS with 1 unproven place(s)"),
+    ("fail: another quest's row doesn't count", "Bravo\t1,2,0\t-\n", ("FAIL", "1,2,0"), 1, "not in tools/ci/strict_jumps.tsv"),
+    ("fail: an unreadable row", "Alpha 1,2,0 -\n", ("PASS",), 1, "can't read"),
+]
+NOT_PASSING = base(("Alpha", "FAIL", 20, 20))
+# (name, old list or None, new list, strict_gate_baseline.tsv, expected exit, must appear in the output)
+JUMP_DIFF_CASES = [
+    ("pass: a new list", None, OPEN_1, NOT_PASSING, 0, "old=new list new=1 open=1 errors=0"),
+    ("pass: a row goes", OPEN_1, "", NOT_PASSING, 0, "errors=0"),
+    ("pass: an open row gets its proof", OPEN_1, PROVEN_1, base(A_PASS), 0, "open=0 errors=0"),
+    ("pass: a new row with a proof", "", PROVEN_1, base(A_PASS), 0, "errors=0"),
+    ("fail: a new open row", "", OPEN_1, NOT_PASSING, 1, "the list only shrinks"),
+    ("fail: a proof taken back", PROVEN_1, OPEN_1, NOT_PASSING, 1, "loses its proof"),
+    ("fail: open while the baseline says PASS", None, OPEN_1, base(A_PASS), 1, "PASS in tools/ci/strict_gate_baseline.tsv"),
+    ("fail: a proof by a test that doesn't exist", OPEN_1, "Alpha\t1,2,0\tNoTest: into the cave\n", NOT_PASSING, 1, "0 test files named NoTest.kt"),
+    ("fail: a proof the test doesn't hold", OPEN_1, "Alpha\t1,2,0\tWaysTest: over the sea\n", NOT_PASSING, 1, "doesn't hold 'over the sea'"),
+    ("fail: a proof by a disabled test", OPEN_1, "Alpha\t1,2,0\tOffTest: into the cave\n", NOT_PASSING, 1, "disabled test"),
+    ("fail: the same place twice", OPEN_1, OPEN_1 + PROVEN_1, NOT_PASSING, 1, "or twice"),
+]
+
+
 def run(args, cwd=None):
     r = subprocess.run([sys.executable, "-I", GATE] + args, capture_output=True, text=True, cwd=cwd)
     return r.returncode, r.stdout + r.stderr
@@ -221,6 +265,46 @@ def main():
         ok += 1
     else:
         failures.append(f"raise '--drop with a bad reason must exit 2': exit {code}\n{out}")
+    for name, jumps, report, want, has in JUMP_CASES:
+        total += 1
+        with tempfile.TemporaryDirectory() as d:
+            bp = os.path.join(d, "floor.tsv")
+            open(bp, "w", encoding="utf-8").write(base(("Alpha", report[0], 20, 20)))
+            if jumps is not None:
+                open(os.path.join(d, "strict_jumps.tsv"), "w", encoding="utf-8").write(jumps)
+            rd = os.path.join(d, "report")
+            os.makedirs(rd)
+            open(os.path.join(rd, "strict-quest-report-shard0.tsv"), "w", encoding="utf-8").write(jump_report(*report))
+            code, out = run([rd, "--baseline", bp])
+        if code == want and has in out:
+            ok += 1
+        else:
+            failures.append(f"jumps '{name}': exit {code}, wanted {want}, and '{has}' in\n{out}")
+    for name, old, new, baseline, want, has in JUMP_DIFF_CASES:
+        total += 1
+        with tempfile.TemporaryDirectory() as d:
+            ci = os.path.join(d, "tools", "ci")
+            tests = os.path.join(d, "content", "quests", "src", "integration", "kotlin")
+            os.makedirs(ci)
+            os.makedirs(tests)
+            open(os.path.join(tests, "WaysTest.kt"), "w", encoding="utf-8").write('Way("into the cave", ...)\n')
+            open(os.path.join(tests, "OffTest.kt"), "w", encoding="utf-8").write('@Disabled\nWay("into the cave", ...)\n')
+            open(os.path.join(ci, "strict_gate_baseline.tsv"), "w", encoding="utf-8").write(baseline)
+            git(d, "init", "-q", "-b", "main")
+            if old is not None:
+                open(os.path.join(ci, "strict_jumps.tsv"), "w", encoding="utf-8").write(old)
+            git(d, "add", ".")
+            git(d, "commit", "-q", "-m", "old")
+            git(d, "branch", "base")
+            open(os.path.join(ci, "strict_jumps.tsv"), "w", encoding="utf-8").write(new)
+            git(d, "add", ".")
+            git(d, "commit", "-q", "--allow-empty", "-m", "new")
+            r = subprocess.run([sys.executable, "-I", JUMPS, "--check-diff", "base"], capture_output=True, text=True, cwd=d)
+            out = r.stdout + r.stderr
+        if r.returncode == want and has in out:
+            ok += 1
+        else:
+            failures.append(f"jumps check-diff '{name}': exit {r.returncode}, wanted {want}, and '{has}' in\n{out}")
     for f in failures:
         print(f"::error::strict_gate fixture: {f}")
     print(f"STRICT-GATE-FIXTURES cases={total} ok={ok}")

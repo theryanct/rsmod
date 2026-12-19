@@ -17,6 +17,8 @@ class + step seen when the row was last raised (information only). The rules:
     a renamed class or a lost artifact is not a pass);
   * a quest not in the baseline that FAILs fails (add its row; check-diff wants a trailer);
     a new PASS is reported for --raise;
+  * a place the test puts the player on without a way a player has must be in strict_jumps.tsv, and a
+    quest with an open one may not PASS (strict_jumps.py);
   * every failure class is recorded (OPTIONS, NO_ROUTE, RELOG_LOSS, CRASH, ...); none is exempt.
     The ~100 quests failing on 12-11 block nothing: their rows are the baseline and only improve.
 
@@ -57,6 +59,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import strict_jumps  # noqa: E402
 BASELINE = os.path.join(HERE, "strict_gate_baseline.tsv")
 REL = "tools/ci/strict_gate_baseline.tsv"
 HEADER = ("# quest\ttest\tresult\tfloor\ttotal\tclass\tstep\tdropped  (strict progress ratchet; tools/ci/strict_gate.py;"
@@ -251,7 +255,16 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
         print(f"  new quest passes strict (run --raise to record it): {q}")
     for m in raised:
         print(f"  better than the baseline (run --raise to lock it in): {m}")
-    return 1 if (regressed or missing or new_fail or lost_shards) else 0
+    # Places the test put the player without a way (strict_jumps.tsv, beside the baseline).
+    listed, unread = strict_jumps.read(os.path.join(os.path.dirname(path), "strict_jumps.tsv"))
+    jump_errors, jump_notes, summary = strict_jumps.judge(rows, listed)
+    jump_errors += [f"strict_jumps.tsv: can't read '{l[:120]}'" for l in unread]
+    print(summary)
+    for m in jump_errors:
+        print(f"::error::strict_gate: {m}")
+    for m in jump_notes:
+        print(f"  {m}")
+    return 1 if (regressed or missing or new_fail or lost_shards or jump_errors) else 0
 
 
 def git(*args):

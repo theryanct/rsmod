@@ -51,7 +51,8 @@ EXEMPT = {"tools/ci/dod_done_baseline.txt", "tools/ci/dod_journal_baseline.txt"}
 # Lists whose direction is not "rows only shrink" check themselves; this script runs their checker
 # and fails with it (same Baseline-Grow trailer). strict_gate_baseline.tsv is a per-quest progress
 # floor: a risen floor rewrites its line, which the row rule here would read as growth.
-DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py"}
+DELEGATE = {"tools/ci/strict_gate_baseline.tsv": "tools/ci/strict_gate.py",
+            "tools/ci/strict_jumps.tsv": "tools/ci/strict_jumps.py"}
 TRAILER = re.compile(r"^Baseline-Grow:\s*(\S+?):\s*(.{10,})$", re.M)
 RESTAMP_FILE = "tools/quest-check/stage_invisible_baseline.tsv"
 RESTAMP_TRAILER = re.compile(r"^Note-Restamp:[ \t]*([^\t\n]+?):[ \t]+(\S.{9,})$", re.M)
