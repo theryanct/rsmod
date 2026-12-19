@@ -64,7 +64,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Authored (not Wiki): the requirement check's place and message, the arrival tile, where the
  * Culinaromancer stands while he talks, that a normal death follows the server's usual rules, that a boss
  * belongs to one player ([FinaleOwner]), how long the lamp waits on the castle's floor, and that a player
- * who falls together with the Culinaromancer has won: they die as usual, and see the scroll after it.
+ * still dying when the Culinaromancer falls has won: they die as usual, and see the scroll after it. (If
+ * their death takes them out of the arena before he has fallen, he is gone and the fight isn't won.)
  */
 class RfdFinale
 @Inject
@@ -96,7 +97,9 @@ constructor(
         for (boss in RfdFinaleNpcs.single_forms) onModifyNpcHit(boss) { owner.refuse(npc, hit) }
         // Wiki: "your prayers will not work at all". Teleporting out is allowed.
         AreaBlocks.register(
-            AreaBlocks.Block("Culinaromancer's arena", teleport = false, prayer = true) { inArena(it.coords) }
+            AreaBlocks.Block("Culinaromancer's arena", teleport = false, prayer = true, npcHitsStayIn = ::inArena) {
+                inArena(it.coords)
+            }
         )
         onLocOpLabel(locTypes, FinaleLocs.portal, "Use") { enterPortal() }
         onLocOpLabel(locTypes, FinaleLocs.exit_portal, "Use") { leave() }
@@ -136,7 +139,10 @@ constructor(
         softTimer(FinaleTimers.arena, 1)
     }
 
-    /** Wiki (changes, 16 May 2013): the arena's hits no longer follow a player out of it. */
+    /**
+     * Wiki (changes, 16 May 2013): the arena's hits no longer follow a player out of it. Those due on the
+     * tick a teleport ends come before this, and are stopped by the arena's [AreaBlocks.Block].
+     */
     private fun Player.end() {
         combatClearQueue()
         clearSoftTimer(FinaleTimers.arena)

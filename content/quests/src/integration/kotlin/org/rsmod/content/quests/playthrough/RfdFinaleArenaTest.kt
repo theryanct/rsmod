@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -20,6 +21,7 @@ import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.jumpTo
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.leaveArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.scope
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.startFight
 import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
@@ -92,6 +94,59 @@ class RfdFinaleArenaTest {
             server("out") { it.restored() }
             idle(40)
             server("unhurt") { assertEquals(99, it.hitpoints, "hitpoints") }
+        }
+
+    /**
+     * As a teleport spell: 4 ticks of casting, then the jump. Her hit comes due while the player casts, so it
+     * waits and lands on arrival: within the arena it must, outside it must not.
+     */
+    @Test
+    fun GameTestState.`a hit that comes due during a teleport spell stays in the arena`() =
+        finale(AgrithNaNa::class) {
+            combat = true
+            readyForFinale(beaten = 2)
+            enterArena()
+            server("with real hitpoints") { it.setFeature(Feature.InfiniteHealth, false) }
+            for ((to, lands) in listOf(RfdFinale.ARRIVAL to true, RfdFinale.CASTLE_SIDE to false)) {
+                server("cast, with a hit of 40 on its way") { player ->
+                    player.restored()
+                    val karamel = checkNotNull(FinaleSight.npc("hundred_minion3")) { "no boss" }
+                    with(scope) {
+                        player.withProtectedAccess {
+                            delay(4)
+                            telejump(to)
+                        }
+                    }
+                    player.queueHit(karamel, delay = 2, type = HitType.Magic, damage = 40)
+                }
+                idle(5)
+                server("arrived") {
+                    assertEquals(!lands, !RfdFinale.inArena(it.coords), "out of the arena, at ${it.coords}")
+                    if (lands) {
+                        assertTrue(it.hitpoints <= 59, "inside, the hit lands: ${it.hitpoints} hitpoints")
+                    } else {
+                        assertEquals(99, it.hitpoints, "hitpoints outside")
+                    }
+                }
+            }
+        }
+
+    /** Wiki, each boss's infobox; a bonus of 0 isn't written in npcs.toml. */
+    @Test
+    fun GameTestState.`the bosses have the wiki's attack bonus and ranged defences`() =
+        finale(AgrithNaNa::class) {
+            server("melee attack, then defence against light, standard and heavy ranged") {
+                val mother = listOf("air", "melee", "water", "fire", "ranged", "earth").map { form -> "hundred_minion5_$form" }
+                val wiki =
+                    mapOf(
+                        "hundred_minion1" to listOf(100, 100, 100, 60),
+                        "hundred_minion2" to listOf(100, 50, 50, 50),
+                        "hundred_minion3" to listOf(0, 150, 150, 150),
+                        "hundred_minion4" to listOf(50, 0, 0, 0),
+                        "hundred_culinaromancer_final" to listOf(0, -10, -10, -10),
+                    ) + mother.associateWith { listOf(0, 50, 50, 50) }
+                assertEquals(wiki, wiki.mapValues { (boss, _) -> FinaleSight.bonuses(boss) })
+            }
         }
 
     private companion object {

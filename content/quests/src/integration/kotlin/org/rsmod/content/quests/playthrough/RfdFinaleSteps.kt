@@ -3,6 +3,7 @@ package org.rsmod.content.quests.playthrough
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
@@ -31,6 +32,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionPlayer
+import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -181,6 +183,7 @@ constructor(
     private val objs: ObjRepository,
     private val hitModifier: NpcHitModifier,
     private val varBits: VarBitTypeList,
+    private val npcTypes: NpcTypeList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@FinaleSight
@@ -207,6 +210,14 @@ constructor(
         private fun find(name: String) = current.npcs.firstOrNull { it.type.internalName == name }
 
         fun npc(name: String): Npc? = find(name)
+
+        /** Melee attack bonus, then defence against light, standard and heavy ranged weapons. */
+        fun bonuses(name: String): List<Int> {
+            val type = checkNotNull(current.npcTypes.types[PlaythroughNames.npc(name)]) { "no npc $name" }
+            return listOf(params.attack_melee, params.defence_light, params.defence_standard, params.defence_heavy).map {
+                type.paramOrNull(it) ?: 0
+            }
+        }
 
         fun at(name: String): CoordGrid? = find(name)?.coords
 

@@ -72,7 +72,8 @@ import org.rsmod.content.skills.cooking.scripts.Cooking
  * - what the parts' tests give: things bought or made elsewhere, and three of Evil Dave's four spices, his cat
  *   and hell-rat, the stuffed snake's corpse and King Awowogei's greegrees and amulet;
  * - a whip and ice gloves for the fights.
- * Between parts the pack, worn items and bank are emptied, and most travel is a teleport (`standAt`).
+ * Between parts the pack, worn items and bank are emptied, and most travel is a teleport (`standAt`). The
+ * arena starts without what an earlier test left in it (FinaleSight).
  *
  * Sir Amik comes before the dwarf: his steps ask the Cook about a dwarf nobody has inspected yet.
  *
