@@ -91,7 +91,8 @@ class RfdGoblinGeneralsPlaythroughTest {
     private companion object {
         val BENTNOZE = CoordGrid(1862, 5325, 0)
         val WARTFACE = CoordGrid(1862, 5327, 0)
-        val DINING = CoordGrid(1863, 5326, 0)
+        /** Where the hall doors land you: both generals are in reach on foot (strict walks it). */
+        val DINING = RecipeForDisaster.FROM_HALL
         val COOK = coords("0_46_154_38_53")
         val COOK_SIDE = CoordGrid(2981, 9908, 0)
         val CHARRED = coords("0_46_154_36_15")

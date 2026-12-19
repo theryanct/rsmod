@@ -46,6 +46,9 @@ class RfdLumbridgeGuidePlaythroughTest {
                 )
                 expectState(RfdGuide.GUIDE_INSPECTED)
 
+                // Out of the time bubble through the hall barrier, then on foot to the Wizards' Tower.
+                locOp("hundred_portal_door3", "Pass-through", near = HALL_BARRIER, radius = 0)
+                expectNear(RecipeForDisaster.HALL_SIDE, radius = 3)
                 talk("traiborn", at = TRAIBORN, options = listOf("Ask about helping the Lumbridge Guide."))
                 expectState(RfdGuide.TOLD)
 
@@ -89,7 +92,9 @@ class RfdLumbridgeGuidePlaythroughTest {
 
     private companion object {
         val GUIDE = CoordGrid(1865, 5325, 0)
-        val DINING = CoordGrid(1863, 5322, 0)
+        /** Where the hall doors land you. */
+        val DINING = RecipeForDisaster.FROM_HALL
+        val HALL_BARRIER = CoordGrid(1867, 5323, 0)
         val TRAIBORN = coords("1_48_49_40_21")
         val KITCHEN = CoordGrid(3209, 3214, 0)
         val RANGE = CoordGrid(3212, 3215, 0)
