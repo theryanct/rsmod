@@ -47,7 +47,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * A multiloc's rows are keyed by the child that shows the op (the tool expands Shortest Path's base
  * id), so the child the player sees is looked up when the placed type has no row.
  *
- * "Open"/"Close" stay with the door and container fallbacks (they swap the loc instead). Runs as a
+ * "Open"/"Close" stay with the door and container fallbacks (they swap the loc instead), except the
+ * gates and doors listed in `loc_transports_open.tsv`: no wall shape, so no fallback opens them. Runs as a
  * guarded [OpInterceptors.LocOp] like the door fallback, before the ladder fallback's guesswork
  * (which defers to these rows). Each use logs a `TRANSPORT` line.
  */
@@ -255,15 +256,16 @@ internal object LocTransports {
             else -> l
         }
 
-    private fun usable(label: String?): Boolean =
-        label != null && !label.equals("Open", ignoreCase = true) && !label.equals("Close", ignoreCase = true)
+    /** "Open" and "Close" belong to the door and container code, except the doors [OPEN_FILE] lists. */
+    private fun counts(file: String, label: String): Boolean =
+        file == OPEN_FILE || !label.equals("Open", ignoreCase = true) && !label.equals("Close", ignoreCase = true)
 
-    fun has(id: Int, label: String?): Boolean = usable(label) && rows.containsKey(key(id, label!!))
+    fun has(id: Int, label: String?): Boolean = label != null && rows.containsKey(key(id, label))
 
     /** Some row for this loc op whose origin is near the loc at [at], or null. */
     fun near(id: Int, label: String?, at: CoordGrid): LocTransport? {
-        if (!usable(label)) return null
-        val list = rows[key(id, label!!)] ?: return null
+        if (label == null) return null
+        val list = rows[key(id, label)] ?: return null
         return list.firstOrNull { it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS }
     }
 
@@ -276,9 +278,9 @@ internal object LocTransports {
      * when the data lists alternative requirements for one move.
      */
     fun candidates(id: Int, label: String?, at: CoordGrid, player: CoordGrid): List<LocTransport> {
-        if (!usable(label)) return emptyList()
+        if (label == null) return emptyList()
         val list =
-            rows[key(id, label!!)]?.filter {
+            rows[key(id, label)]?.filter {
                 it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS
             } ?: return emptyList()
         val closest = list.minOfOrNull { it.origin.chebyshevDistance(player) } ?: return emptyList()
@@ -295,7 +297,7 @@ internal object LocTransports {
                 for (line in lines) {
                     if (line.isBlank() || line.startsWith("#")) continue
                     val p = line.split('\t')
-                    if (p.size < 9) continue
+                    if (p.size < 9 || !counts(file, p[1])) continue
                     val id = p[0].toIntOrNull() ?: continue
                     val n = p.subList(2, 8).map { it.toIntOrNull() }
                     if (n.any { it == null }) continue
@@ -318,8 +320,11 @@ internal object LocTransports {
         return out
     }
 
-    /** Resources read by [load]: the generated rows, the hand-kept ones, then the gated ones. */
-    val FILES: List<String> = listOf("loc_transports.tsv", "loc_transports_hand.tsv", "loc_transports_gated.tsv")
+    /** Gates and doors whose "Open" takes the player through. */
+    private const val OPEN_FILE = "loc_transports_open.tsv"
+
+    /** Resources read by [load]: the generated rows, the hand-kept ones, the gated ones, then the doors. */
+    val FILES: List<String> = listOf("loc_transports.tsv", "loc_transports_hand.tsv", "loc_transports_gated.tsv", OPEN_FILE)
 }
 
 /** The Mining Guild's entry level (its door and ladders in loc_transports.tsv). */

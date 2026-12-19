@@ -131,11 +131,15 @@ internal class TransportGraph(
 
     private fun locEdges(): List<TransportEdge> {
         val out = ArrayList<TransportEdge>()
-        for (p in LOC_TRANSPORTS.flatMap { resourceRows(it) }) {
+        // "Open" and "Close" are the walker's door handling, except the free doors of LOC_OPEN.
+        val rows =
+            LOC_TRANSPORTS.flatMap { resourceRows(it) }
+                .filterNot { it.getOrNull(1).equals("Open", ignoreCase = true) || it.getOrNull(1).equals("Close", ignoreCase = true) } +
+                resourceRows(LOC_OPEN).filter { it.getOrNull(11).isNullOrBlank() }
+        for (p in rows) {
             if (p.size < 9) continue
             val id = p[0].toIntOrNull() ?: continue
             val op = p[1]
-            if (op.equals("Open", ignoreCase = true) || op.equals("Close", ignoreCase = true)) continue
             val n = p.subList(2, 8).map { it.toIntOrNull() }
             if (n.any { it == null }) continue
             val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
@@ -151,6 +155,9 @@ internal class TransportGraph(
             if (locName(id) == ShantayNames.DOORWAY) {
                 out += TransportEdge.Loc(dest, origin, id, op, skills, ticks + OP_COST, "$label (south)", ShantayNames.PASS)
             }
+        }
+        for ((id, op, from, to) in GRAND_TREE_LADDER) {
+            out += TransportEdge.Loc(LADDER_TILE.copy(level = from), LADDER_TILE.copy(level = to), id, op, emptyList(), 1 + OP_COST, "Grand Tree ladder")
         }
         return out
     }
@@ -293,6 +300,23 @@ internal class TransportGraph(
                 "org/rsmod/content/generic/locs/transports/loc_transports.tsv",
                 "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv",
             )
+        private data class Rung(val id: Int, val op: String, val from: Int, val to: Int)
+
+        /**
+         * The Grand Tree's ladder, which the general ladder code climbs: the travel data has it under other ids (16683,
+         * 16684, 2884, 16679) than our map, so the planner found no way up to Charlie. The climb itself is the real op.
+         */
+        private val GRAND_TREE_LADDER =
+            listOf(
+                Rung(4458, "Top-Floor", 0, 3), Rung(4458, "Climb-up", 0, 1),
+                Rung(56233, "Climb-up", 1, 2), Rung(56233, "Climb-down", 1, 0),
+                Rung(56232, "Climb-up", 2, 3), Rung(56232, "Climb-down", 2, 1),
+                Rung(56229, "Climb-down", 3, 2), Rung(56229, "Bottom-Floor", 3, 0),
+            )
+        private val LADDER_TILE = CoordGrid(2466, 3494, 0)
+
+        /** Gates and doors whose "Open" takes the player through; the ones with a quest gate are left out. */
+        const val LOC_OPEN = "org/rsmod/content/generic/locs/transports/loc_transports_open.tsv"
         const val CHARTER = "org/rsmod/content/travel/charter/charter.tsv"
         const val CHARTER_CREW = "sailing_transport_trader_stan_crew_"
         const val PORT_RADIUS = 32

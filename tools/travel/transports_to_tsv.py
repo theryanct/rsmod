@@ -97,12 +97,14 @@ EXCLUDED_OPS = {
     (11728, "pick-lock"): "lockpick door: Wiki fail chance and inside exit not modelled",
 }
 
-# Ungated rows left out: the landing isn't on our map, by (loc id, SP option) -> why.
+# Ungated rows left out: the landing isn't on our map, or SP misses a quest gate, by (loc id, SP option) -> why.
 STALE_OPS = {
     # Our map has the plank at 2683,3264-3265; SP's rows are for 2683,3268-3271 and land in open air past the
     # deck. Without a row, GangplankFallback crosses by the plank's own two halves.
     (2085, "cross"): "Ardougne gangplank: SP's tiles are off our ship",
     (2086, "cross"): "Ardougne gangplank: SP's tiles are off our ship",
+    # Kept by hand in loc_transports_open.tsv, with its quest.
+    (6481, "enter"): "Jaldraocht Pyramid's back door: only after Desert Treasure I",
 }
 
 # Directions SP quest-gates that the game leaves free, by (loc id, SP option, origin x, z) -> why.

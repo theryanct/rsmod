@@ -13,7 +13,7 @@ for line in open('.data/symbols/loc.sym', encoding='utf-8'):
         sym[p[1]] = p[0]
 D = 'content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/'
 rows = {}
-for T in ('loc_transports.tsv', 'loc_transports_gated.tsv'):
+for T in ('loc_transports.tsv', 'loc_transports_gated.tsv', 'loc_transports_open.tsv'):
     for n, line in enumerate(open(D + T, encoding='utf-8'), 1):
         p = line.split('\t')
         if p and p[0].isdigit():

@@ -728,7 +728,7 @@ class Interceptors:
         self.take_names = set(re.findall(r"\"([^\"]+)\"\s+to\s+\w+", take))
         self.transports = collections.defaultdict(list)
         res = os.path.join(ROOT, GL, "resources/org/rsmod/content/generic/locs/transports")
-        for fn in ("loc_transports.tsv", "loc_transports_hand.tsv", "loc_transports_gated.tsv"):
+        for fn in ("loc_transports.tsv", "loc_transports_hand.tsv", "loc_transports_gated.tsv", "loc_transports_open.tsv"):
             p = os.path.join(res, fn)
             if not os.path.exists(p):
                 continue
@@ -738,6 +738,8 @@ class Interceptors:
                 c = line.rstrip("\n").split("\t")
                 if len(c) < 9 or not c[0].isdigit():
                     continue
+                if c[1].strip().lower() in ("open", "close") and fn != "loc_transports_open.tsv":
+                    continue  # the door and container code's, as LocTransports.counts
                 try:
                     ox, oz, ol = int(c[2]), int(c[3]), int(c[4])
                     int(c[5]); int(c[6]); int(c[7])
@@ -795,7 +797,7 @@ class Interceptors:
         return opens, closes
 
     def _near(self, tid, label, x, z, lv):
-        if label is None or label.strip().lower() in ("open", "close"):
+        if label is None:
             return False
         for ox, oz, ol in self.transports.get(f"{tid}:{self._normal(label)}", ()):
             if ol == lv and max(abs(ox - x), abs(oz - z)) <= 6:
