@@ -563,7 +563,8 @@ def case_whole_step_range_end():
 def case_whole_step_right():
     """The same quest on Quest Helper's numbers: both writes compared, nothing found."""
     code, out = whole_step(30, 40, 50)
-    return code == 0 and "writes=2 compared=2 telling=2 findings=0 " in out, out
+    return (code == 0 and "writes=2 compared=2 telling=2 findings=0 " in out
+            and "could judge 2 of 2 progress writes" in out), out
 
 
 # Murphy's talk with another body: 20/30 take the fishbowl, 40 wants the helmet, 45 is a fight with him, 50 is Nung's.

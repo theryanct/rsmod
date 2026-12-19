@@ -491,15 +491,19 @@ def main():
         def emit(feature, var, v, to, targets, why, d=d):
             rows.setdefault((d, var or '', v, to, feature), f'{"/".join(targets)[:80]}: {why}')
         check(d, q, ent[0], groups, emit, stats, seen)
+    judged = (f'This check could judge {len(seen["telling"])} of {stats["writes"]} progress writes. About the others it '
+              'says nothing: no finding does not mean the numbers are right.')
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'w', encoding='utf-8', newline='\n') as w:
         w.write('# qh_whole_step.py report, each line a question: quest\tpart var\tfrom\tto\tfeature\tdetail\n')
+        w.write(f'# {judged}\n')
         for k in sorted(rows):
             w.write('\t'.join(map(str, k)) + f'\t{rows[k]}\n')
     for k in sorted(rows):
         print(f'  {k[4]} {k[0]}{"@" + k[1] if k[1] else ""} {k[2]}->{k[3]}: {rows[k]}')
     print('skipped, own numbers: ' + (' '.join(skipped) or '-'))
     print('several parts compared as one (no `dir@var` rows): ' + (' '.join(merged_parts) or '-'))
+    print(judged)
     print(f'QH-WHOLE-STEP quests={quests} writes={stats["writes"]} compared={len(seen["compared"])} '
           f'telling={len(seen["telling"])} findings={len(rows)} '
           f'in-quests={len({k[0] for k in rows})} own-numbers={stats["own-numbers"]} '
