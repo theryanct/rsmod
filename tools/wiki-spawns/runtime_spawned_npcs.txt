@@ -13,6 +13,7 @@ delrith_weakened
 falador_gardener
 farming_tools_leprechaun
 filliman_tarlock_spirit
+fossil_hoopsnake_stunned  # Tar Swamp: a world-spawned fossil_hoopsnake transmogs into it when stunned (HoopSnakes)
 ghast_vis
 giant_lobster
 skull_skeleton

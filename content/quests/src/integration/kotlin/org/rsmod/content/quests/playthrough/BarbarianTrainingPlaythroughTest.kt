@@ -99,7 +99,14 @@ class BarbarianTrainingPlaythroughTest {
                 talk(OTTO, options = listOf(TRAINING, SMASHING, NO_MORE))
                 expectVarbit("brut_farming_smashing", 1)
                 setVarbit("brut_farming_smashing", 2)
-                talk(OTTO, options = listOf(TRAINING, "I've smashed a pot whilst farming!", NO_MORE))
+                // The toggle is set after the player's first line: a close before it leaves the lesson
+                // reported and the toggle off. Not stuck: Otto's menu then offers to turn it back on
+                // (the closed-chat sweep's re-talk picks that).
+                talk(
+                    OTTO,
+                    options = listOf(TRAINING, "I've smashed a pot whilst farming!", NO_MORE),
+                    resume = listOf("I'd like to smash my pots when planting trees again."),
+                )
                 expectState(7)
                 expectVarbit("brut_smash_pots_automatically", 1)
 

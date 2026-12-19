@@ -87,8 +87,8 @@ class TumekensShadowWeapons @Inject constructor(private val charges: CombatCharg
                     hitSpotHeight = 124,
                     hitSound = synths.contact_darkness_impact,
                 )
-                manager.giveCombatXp(this, target, attack, damage)
-                manager.queueMagicHit(this, target, damage, clientDelay, serverDelay)
+                val hit = manager.queueMagicHit(this, target, damage, clientDelay, serverDelay)
+                manager.giveCombatXp(this, target, attack, hit.damage)
             }
 
             if (chargeResult.fullyUncharged) {

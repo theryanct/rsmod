@@ -42,7 +42,7 @@ constructor(
 
         val npc = npcList[message.index]
 
-        if (npc == null || npc.isDelayed) {
+        if (npc == null || npc.isDelayed || !npc.isTargetable) {
             player.clearMapFlag()
             player.clearPendingAction(eventBus)
             return

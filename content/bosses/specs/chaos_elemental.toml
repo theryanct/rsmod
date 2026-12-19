@@ -4,7 +4,7 @@
 # from it; Madness unequips up to four worn items. The three are alternative attacks, one per
 # attack, and a full inventory makes it "never use its Madness attack" (Discord and Confusion "in
 # turn" instead), so madness has skip_if_inv_full.
-# Authored: the Wiki gives no weights. From range Discord 4 (magic 2 + ranged 2; melee 2 more when
+# Authored, unsourced (rsmod-backlog#17 audit): the Wiki gives no weights. From range Discord 4 (magic 2 + ranged 2; melee 2 more when
 # adjacent), confusion 1, madness 1: each special 1 in 6 attacks, never on top of a Discord (Ryan
 # 2026-12-07 via the manager: they were rolled on top of every Discord, too often).
 key = "chaos_elemental"

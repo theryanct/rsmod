@@ -1957,18 +1957,24 @@ attack_anim = 227
 slayer_req = 10
 defend_anim = 226
 
+# Kurask (skeleton 810): defend = kursk_parry (1514, first frame on skel 810), not kursk_ready
+# (1511, the idle pose the gate's defend regex fell back to; it doesn't match "parry").
 [[config]]
 npc = 'slayer_kursk_1'
 examine = 'Large, heavy, with sharp things attached to its head.'
 death_anim = 1513
 attack_anim = 1512
 slayer_req = 70
-defend_anim = 1511
+defend_anim = 1514
 
+# Same skeleton (810, kursk_ready) as slayer_kursk_1: its anims.
 [[config]]
 npc = 'slayer_kursk_2'
 examine = 'Larger, heavier, with sharper things attached to its head.'
+death_anim = 1513
+attack_anim = 1512
 slayer_req = 70
+defend_anim = 1514
 
 [[config]]
 npc = 'slayer_gargoyle_1'
@@ -2041,9 +2047,13 @@ attack_anim = 1567
 defend_anim = 1565
 slayer_req = 20
 
+# Same skeleton (812, rockslug_ready) as slayer_rockslug: its anims (the gate's fix).
 [[config]]
 npc = 'slayer_rockslug_baby'
 examine = 'The slime of evil.'
+death_anim = 1568
+attack_anim = 1567
+defend_anim = 1565
 slayer_req = 20
 
 [[config]]
@@ -2062,19 +2072,29 @@ examine = 'Spawn of Darkness.'
 npc = 'slayer_turoth'
 examine = "He's one leg short!"
 
+# Turoth dad/mum/child: same skeleton (816, turoth_ready) as slayer_turoth_baby: its anims (the gate's fix).
 [[config]]
 npc = 'slayer_turoth_dad'
 examine = "He's one big leg short!"
+death_anim = 1597
+attack_anim = 1595
+defend_anim = 1596
 slayer_req = 55
 
 [[config]]
 npc = 'slayer_turoth_mum'
 examine = "She's one leg short!"
+death_anim = 1597
+attack_anim = 1595
+defend_anim = 1596
 slayer_req = 55
 
 [[config]]
 npc = 'slayer_turoth_child'
 examine = "It's one leg short!"
+death_anim = 1597
+attack_anim = 1595
+defend_anim = 1596
 slayer_req = 55
 
 [[config]]
@@ -2288,9 +2308,13 @@ attack_anim = 2776
 defend_anim = 2777
 slayer_req = 22
 
+# Same skeleton (814, slayer_lizard_ready) as slayer_lizard_small1_green: its anims (the gate's fix).
 [[config]]
 npc = 'slayer_lizard_small2_sandy'
 examine = 'A small cold-blooded creature, partial to warmth.'
+death_anim = 2778
+attack_anim = 2776
+defend_anim = 2777
 slayer_req = 22
 
 [[config]]
@@ -31203,9 +31227,14 @@ npc = 'superior_dustdevil'
 examine = 'Hold your breath!'
 slayer_req = 65
 
+# King kurask: its own skeleton (974, harmless_island_jungle_horror_ready), not the kurask's (810):
+# that family's attack/block/death. Authored (no Wiki source): the skeleton checker's pick by rig.
 [[config]]
 npc = 'superior_kurask'
 examine = 'Head honcho for the Kurask.'
+death_anim = 4233
+attack_anim = 4234
+defend_anim = 4232
 slayer_req = 70
 
 [[config]]
@@ -32624,6 +32653,7 @@ examine = "There's somefin fishy about her."
 npc = 'fossil_herbiboar_visible'
 examine = 'A hedgehog by any other name.'
 attack_anim = 7696
+defend_anim = 7688
 
 [[config]]
 npc = 'fossil_herbiboar_anim_visible'
@@ -40176,9 +40206,13 @@ examine = 'An ancient warrior.'
 npc = 'gh_warrior_3'
 examine = 'An ancient warrior.'
 
+# Spiked Turoth: same skeleton (816, turoth_ready) as slayer_turoth_baby: its anims (the gate's fix).
 [[config]]
 npc = 'superior_turoth'
 examine = "He's one huge leg short!"
+death_anim = 1597
+attack_anim = 1595
+defend_anim = 1596
 slayer_req = 55
 
 [[config]]
@@ -48231,9 +48265,14 @@ npc = 'league_superior_dustdevil'
 examine = 'Hold your breath!'
 slayer_req = 65
 
+# As superior_kurask (skeleton 974): the jungle horror family's attack/block/death. Authored (no
+# Wiki source): the skeleton checker's pick by rig.
 [[config]]
 npc = 'league_superior_kurask'
 examine = 'Head honcho for the Kurask.'
+death_anim = 4233
+attack_anim = 4234
+defend_anim = 4232
 slayer_req = 70
 
 [[config]]
@@ -48266,9 +48305,13 @@ npc = 'league_superior_nechryael'
 examine = 'The arch demon of death.'
 slayer_req = 80
 
+# As superior_turoth (skeleton 816): slayer_turoth_baby's anims (the gate's fix).
 [[config]]
 npc = 'league_superior_turoth'
 examine = "He's one huge leg short!"
+death_anim = 1597
+attack_anim = 1595
+defend_anim = 1596
 slayer_req = 55
 
 [[config]]

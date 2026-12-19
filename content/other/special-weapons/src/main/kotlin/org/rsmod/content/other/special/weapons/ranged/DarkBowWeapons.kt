@@ -114,8 +114,8 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
             )
 
             val damage = manager.rollRangedDamage(this, target, attack)
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueRangedHit(this, target, quiverType, damage, clientDelay, serverDelay)
+            val hit = manager.queueRangedHit(this, target, quiverType, damage, clientDelay, serverDelay)
+            manager.giveCombatXp(this, target, attack, hit.damage)
         }
 
         private fun ProtectedAccess.shootDoubleArrow(
@@ -143,10 +143,9 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
 
             val damage1 = manager.rollRangedDamage(this, target, attack)
             val damage2 = manager.rollRangedDamage(this, target, attack)
-            val totalDamage = damage1 + damage2
 
-            manager.giveCombatXp(this, target, attack, totalDamage)
-            manager.queueRangedHit(this, target, quiverType, damage1, proj2.clientCycles, hitDelay1)
+            val hit1 =
+                manager.queueRangedHit(this, target, quiverType, damage1, proj2.clientCycles, hitDelay1)
 
             ammunition.useQuiverAmmo(
                 player = player,
@@ -155,7 +154,10 @@ constructor(private val objTypes: ObjTypeList, private val ammunition: RangedAmm
                 dropDelay = hitDelay2,
             )
 
-            manager.queueRangedDamage(this, target, quiverType, damage2, hitDelay2)
+            val hit2 = manager.queueRangedDamage(this, target, quiverType, damage2, hitDelay2)
+
+            // Xp follows the queued (modified) hits.
+            manager.giveCombatXp(this, target, attack, hit1.damage + hit2.damage)
 
             if (player.quiver?.count == 1) {
                 mes("You now have only 1 arrow left in your quiver.")

@@ -16,8 +16,20 @@ public class NpcQueueList {
     public val isNotEmpty: Boolean
         get() = size > 0
 
+    /**
+     * While a queue entry's handler runs, its queue id ([holdId]), the map cycle ([holdCycle]) and
+     * whether that entry was itself added this cycle ([holdAll]). An entry added meanwhile is held
+     * for the rest of the cycle (see NpcQueueProcessor) if it is of that same queue (a self-requeue)
+     * or [holdAll] (a chain: an entry added this cycle adding another). [holdId] is -1 when no
+     * handler runs ([holdCycle] is then stale and unread).
+     */
+    public var holdId: Int = -1
+    public var holdCycle: Int = -1
+    public var holdAll: Boolean = false
+
     public fun add(type: QueueType, remainingCycles: Int, args: Any? = null) {
         val queue = Queue(type.id, remainingCycles, args)
+        if (holdId != -1 && (holdAll || type.id == holdId)) queue.heldCycle = holdCycle
         val node = Node(queue, prev = last)
         add(node)
     }
@@ -106,7 +118,10 @@ public class NpcQueueList {
         public var remainingCycles: Int,
         public val args: Any?,
         public var processedCycle: Int = -1,
-    )
+    ) {
+        /** The map cycle this entry may not count down in (a self-requeue: [holdId]). */
+        public var heldCycle: Int = -1
+    }
 
     public fun iterator(): QueueIterator? {
         if (isEmpty) {
