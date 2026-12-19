@@ -10,8 +10,13 @@ tables. A landing fails when its tile, at the level the server uses, has neither
 when a player can walk from it onto such a tile within STEPS steps (an invisible overlay, or a deck with an open edge).
 Accepted tiles sit in tools/ci/arrival_floors_allow.tsv: x,z,level<TAB>reason. A row that no longer fails must go.
 
-What it can't see, and prints as untraced: tiles computed at run time are not counted at all; literals it can't follow
-to a teleport (npc tiles, cameras, or a landing passed some other way) are counted and not judged.
+telejumpNear moves a player off a blocked tile to the first free one, so there the tile it picks is judged.
+
+What it can't see:
+  untraced=  literals it can't follow to a teleport (npc tiles, cameras, or a landing passed some other way): not judged.
+  blocked=   landings on a blocked tile by a plain teleport, so a player could be shut in: counted, not judged. Many are
+             meant (stepping stones, cells). A tile another nearest-tile helper moves the player off counts here too.
+  Not counted at all: tiles computed at run time, and landings in files outside TABLES (the boss specs' `land`).
 
 Levels (GameMapDecoder.resolveLevel): where a column's level-1 tile has LINK_BELOW, terrain and objects sit one lower.
 
@@ -33,6 +38,7 @@ import loc_clickable_check as L  # noqa: E402
 
 ALLOW = "tools/ci/arrival_floors_allow.tsv"
 STEPS = 15
+NEAR = 3  # telejumpNear's default radius
 MIN_TILES, MIN_ARRIVALS = 8000, 7000  # 2026-12-19: 8578 read, 7276 arrivals. Far fewer = the scan broke.
 SIDE = {0: (-1, 0), 1: (0, 1), 2: (1, 0), 3: (0, -1)}
 # Real tiles whose answer is known. The first is the Dragon Slayer II wreck landing, one level above its deck.
@@ -221,6 +227,21 @@ class World:
         i, raw = self.raw(s[0], x, z, lv)
         return raw < 4 and bool(s[0][(raw << 12) | i] & M.BLOCK)
 
+    def load_around(self, x, z):
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                self.square((x >> 6) + dx, (z >> 6) + dz)
+
+    def near(self, x, z, lv):
+        """Where telejumpNear (ProtectedAccess.kt) puts the player: the tile, else the first free one in its order."""
+        self.load_around(x, z)
+        for r in range(NEAR + 1):
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if max(abs(dx), abs(dz)) == r and not self.blocked(x + dx, z + dz, lv):
+                        return x + dx, z + dz, lv
+        return x, z, lv
+
     def bad(self, x, z, lv):
         """Why a player can't land here, or None."""
         what = self.floor(x, z, lv)
@@ -230,9 +251,7 @@ class World:
             return "no such map square"
         if what == "air":
             return "open air: no ground and no object"
-        for dx in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                self.square((x >> 6) + dx, (z >> 6) + dz)
+        self.load_around(x, z)
         seen, queue = {(x, z)}, collections.deque([(x, z, 0)])
         while queue:
             a, b, d = queue.popleft()
@@ -253,7 +272,10 @@ class World:
 
 # ---------------------------------------------------------------- the content
 
+NEARBY = re.compile(r"\btelejumpNear\s*\(")
 ARRIVE = re.compile(r"(?:\b\w*(?:[tT]ele(?:jump|port)|[cC]limbTo|moveTo|forceMove|exactMove|[rR]espawn)\w*\s*\(|\bcoords\s*=(?!=))")
+PLAIN = re.compile(ARRIVE.pattern.replace(r"(?:\b\w*", r"(?:\b(?!telejumpNear\b)\w*", 1))
+AT, NEAR_KIND = "at", "near"
 LITERAL = re.compile(r"\bCoordGrid\(([^()]*)\)")
 SHORT = re.compile(r"fun (\w+)\(([^()]*)\)\s*(?::\s*CoordGrid\s*)?=\s*CoordGrid\(([^()]*)\)")
 DECL = re.compile(r"\b(?:val|var)\s+(\w+)[^=\n]*?(?:=|\bby\b)")
@@ -349,11 +371,20 @@ def find_helpers(src):
 
 
 def scan_kotlin(src):
-    """(is it an arrival, file, line, name, tile) of every numeric CoordGrid in `src` (file -> cleaned text)."""
-    helpers, spans, qualified, rows = find_helpers(src), {}, set(), []
+    """(kind, file, line, name, tile) of every numeric CoordGrid in `src` (file -> cleaned text). The kind is AT, NEAR
+    (it goes straight to telejumpNear, and to no other teleport) or None (untraced)."""
+    at = trace(src, find_helpers(src), ARRIVE)
+    near = {r[:4] for r in trace(src, collections.defaultdict(set), NEARBY) if r[4]}
+    plain = {r[:4] for r in trace(src, find_helpers(src), PLAIN) if r[4]}
+    return [((NEAR_KIND if r[:4] in near and r[:4] not in plain else AT) if r[4] else None, r[0], r[1], r[2], r[3]) for r in at]
+
+
+def trace(src, helpers, calls):
+    """(file, line, name, tile, whether it reaches one of `calls` or a helper) of every numeric CoordGrid."""
+    spans, qualified, rows = {}, set(), []
     for f, s in src.items():
         pat = calls_of(helpers[f] | helpers[os.path.dirname(f)])
-        spans[f] = arg_spans(s, [*ARRIVE.finditer(s), *(pat.finditer(s) if pat else ())])
+        spans[f] = arg_spans(s, [*calls.finditer(s), *(pat.finditer(s) if pat else ())])
         for a, b in spans[f]:
             qualified |= set(re.findall(r"\b(\w+)\.(\w+)\b", s[a:b]))
     for f, s in src.items():
@@ -375,7 +406,7 @@ def scan_kotlin(src):
             owner = [n for a, b, n in decls if a <= at < b]
             arrival = (any(a <= at < b for a, b in spans[f])
                        or any(n in words or any((c, n) in qualified for c in types) for n in owner))
-            rows.append((arrival, f, s.count("\n", 0, at) + 1, owner[0] if owner else "-", t))
+            rows.append((f, s.count("\n", 0, at) + 1, owner[0] if owner else "-", t, arrival))
     return rows
 
 
@@ -412,7 +443,7 @@ def read_content(root):
                     found.add(f)
                     for i, ln in enumerate(io.open(os.path.join(d, f), encoding="utf-8"), 1):
                         if ln.strip() and not ln.startswith("#"):
-                            rows += [(True, rel + f, i, f, t) for t in TABLES[f](ln.rstrip("\r\n").split("\t"))]
+                            rows += [(AT, rel + f, i, f, t) for t in TABLES[f](ln.rstrip("\r\n").split("\t"))]
     return src, rows, sorted(set(TABLES) - found)
 
 
@@ -436,9 +467,9 @@ def read_allow(path):
 def judge(world, rows, allow):
     """(errors, number accepted by the list)."""
     where = collections.defaultdict(list)
-    for arrival, f, line, name, t in rows:
-        if arrival:
-            where[t].append(f"{f}:{line} {name}")
+    for kind, f, line, name, t in rows:
+        if kind:
+            where[world.near(*t) if kind == NEAR_KIND else t].append(f"{f}:{line} {name}")
     errors, used = [], set()
     for t in sorted(where):
         why = world.bad(*t)
@@ -468,14 +499,15 @@ def main(argv):
     rows = scan_kotlin(src) + rows
     allow, errors = read_allow(os.path.join(root, ALLOW))
     errors += known_problems(world) + [f"table {t} not found" for t in missing]
-    arrivals = sum(r[0] for r in rows)
+    arrivals = sum(bool(r[0]) for r in rows)
     if len(rows) < MIN_TILES or arrivals < MIN_ARRIVALS:
         errors.append(f"only {len(rows)} tiles and {arrivals} arrivals read (need {MIN_TILES} and {MIN_ARRIVALS}): the scan broke")
     bad, accepted = judge(world, rows, allow)
     errors += bad
+    blocked = len({r[4] for r in rows if r[0] == AT and world.blocked(*r[4])})
     for e in errors:
         print("::error::arrival_floors: " + e)
-    print(f"ARRIVAL-FLOORS tiles={len(rows)} arrivals={arrivals} untraced={len(rows) - arrivals} accepted={accepted} errors={len(errors)}")
+    print(f"ARRIVAL-FLOORS tiles={len(rows)} arrivals={arrivals} untraced={len(rows) - arrivals} blocked={blocked} accepted={accepted} errors={len(errors)}")
     return 1 if errors else 0
 
 
