@@ -260,7 +260,7 @@ class BarbarianTrainingPlaythroughTest {
         const val GOODBYE = "I'd better get going."
 
         /** Otto's world spawn (npcs_members_infobox.toml). */
-        val OTTO_AT = coords("0_39_54_6_33")
+        val OTTO_AT = coords("0_39_54_4_32")
         /** Wiki "Whirlpool (Baxtorian Falls)" map: 2512,3509. */
         val WHIRLPOOL = CoordGrid(2512, 3509, 0)
         /** Wiki "Funeral pyre (Barbarian)" pyre sites: 2503,3498-3499 (by Otto's Grotto). */

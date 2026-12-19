@@ -5302,6 +5302,11 @@ coords = '0_39_54_10_37'
 npc = '0_39_54_brut_fishing_spot'
 coords = '0_39_54_24_62'
 
+# Otto Godblessed
+[[spawn]]
+npc = 'brut_otto'
+coords = '0_39_54_4_32'
+
 # Fishing spot (barbarian)
 [[spawn]]
 npc = '0_39_54_brut_fishing_spot'
@@ -5311,11 +5316,6 @@ coords = '0_39_54_4_50'
 [[spawn]]
 npc = '0_39_54_brut_fishing_spot'
 coords = '0_39_54_4_56'
-
-# Otto Godblessed
-[[spawn]]
-npc = 'brut_otto'
-coords = '0_39_54_6_33'
 
 # Peaceful barbarian spirit
 # Fishing spot (barbarian)
