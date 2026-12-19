@@ -131,11 +131,15 @@ internal class TransportGraph(
 
     private fun locEdges(): List<TransportEdge> {
         val out = ArrayList<TransportEdge>()
-        for (p in LOC_TRANSPORTS.flatMap { resourceRows(it) }) {
+        // "Open" and "Close" are the walker's door handling, except the free doors of LOC_OPEN.
+        val rows =
+            LOC_TRANSPORTS.flatMap { resourceRows(it) }
+                .filterNot { it.getOrNull(1).equals("Open", ignoreCase = true) || it.getOrNull(1).equals("Close", ignoreCase = true) } +
+                resourceRows(LOC_OPEN).filter { it.getOrNull(11).isNullOrBlank() }
+        for (p in rows) {
             if (p.size < 9) continue
             val id = p[0].toIntOrNull() ?: continue
             val op = p[1]
-            if (op.equals("Open", ignoreCase = true) || op.equals("Close", ignoreCase = true)) continue
             val n = p.subList(2, 8).map { it.toIntOrNull() }
             if (n.any { it == null }) continue
             val origin = CoordGrid(n[0]!!, n[1]!!, n[2]!!)
@@ -293,6 +297,8 @@ internal class TransportGraph(
                 "org/rsmod/content/generic/locs/transports/loc_transports.tsv",
                 "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv",
             )
+        /** Gates and doors whose "Open" takes the player through; the ones with a quest gate are left out. */
+        const val LOC_OPEN = "org/rsmod/content/generic/locs/transports/loc_transports_open.tsv"
         const val CHARTER = "org/rsmod/content/travel/charter/charter.tsv"
         const val CHARTER_CREW = "sailing_transport_trader_stan_crew_"
         const val PORT_RADIUS = 32
