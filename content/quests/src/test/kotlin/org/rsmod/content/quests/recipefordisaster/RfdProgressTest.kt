@@ -11,6 +11,8 @@ import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei
 import org.rsmod.content.quests.recipefordisaster.awowogei.SnakePit
 import org.rsmod.content.quests.recipefordisaster.dave.RfdDave
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf
+import org.rsmod.content.quests.recipefordisaster.finale.FinaleBosses
+import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre
@@ -130,6 +132,27 @@ class RfdProgressTest {
             RfdAwowogei.COOKING_TOLD to "cookSnake",
             RfdAwowogei.COOKED to "useSnakeOnAwowogei",
         )
+
+    @Test
+    fun `the finale follows quest helper`() = pinned(START, RfdFinale.PORTAL_OPEN to "enterPortal")
+
+    /**
+     * RFDFinal.java, hundred_minionskilled_tally: 1 is killedAgrith, 2 killedFlambeed, .. 5 killedMother (one
+     * of her six forms; she starts white, the air one).
+     */
+    @Test
+    fun `the finale's bosses come in quest helper's order`() {
+        val order =
+            listOf(
+                "hundred_minion1",
+                "hundred_minion2",
+                "hundred_minion3",
+                "hundred_minion4",
+                "hundred_minion5_air",
+                "hundred_culinaromancer_final",
+            )
+        assertEquals(order, FinaleBosses.ALL.map { it.npc().internalName }, "the next boss, by number beaten")
+    }
 
     @Test
     fun `skrach's old numbers are caught`() =

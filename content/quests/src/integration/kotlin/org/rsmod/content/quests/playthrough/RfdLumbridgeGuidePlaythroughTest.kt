@@ -27,63 +27,67 @@ class RfdLumbridgeGuidePlaythroughTest {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 rfdPrerequisites()
                 setLevel("cooking", 40)
-
-                standAt(DINING, teleport = true)
-                locOp(
-                    "hundred_guide_base",
-                    "Inspect",
-                    near = GUIDE,
-                    radius = 1,
-                    options = listOf("Yes, I'm sure I can make a cake."),
-                    expectDialogue = true,
-                )
-                expectState(RfdGuide.GUIDE_INSPECTED)
-
-                // Out of the time bubble through the hall barrier, then travel to the Wizards' Tower.
-                locOp("hundred_portal_door3", "Pass-through", near = HALL_BARRIER, radius = 0)
-                expectNear(RecipeForDisaster.HALL_SIDE, radius = 3)
-                talk("traiborn", at = TRAIBORN, options = listOf("Ask about helping the Lumbridge Guide."))
-                expectState(RfdGuide.TOLD)
-
-                give("egg")
-                give("bucket_milk")
-                give("pot_flour")
-                // Each quiz rolls its question per round: 0 is Reldo, the goblins' level, the 'm' item.
-                pinRandom(0, 0, 0)
-                talk(
-                    "traiborn",
-                    at = TRAIBORN,
-                    options = listOf("Ask about helping the Lumbridge Guide.", "Okay. Let's start!", "Reldo", "Reldo", "Reldo"),
-                )
-                expectVarbit("100guide_eggdone", 1)
-                pinRandom(0, 0, 0)
-                talk("traiborn", at = TRAIBORN, options = listOf("Ask about helping the Lumbridge Guide.", "Okay. I'm ready!", "2", "2", "2"))
-                expectVarbit("100guide_milkdone", 1)
-                pinRandom(0, 0, 0)
-                talk(
-                    "traiborn",
-                    at = TRAIBORN,
-                    options = listOf("Ask about helping the Lumbridge Guide.", "Quiz me!", "Mind Talisman", "Mind Talisman", "Mind Talisman"),
-                )
-                expectState(RfdGuide.ENCHANTED)
-                expectCarrying("100guide_egg")
-                expectCarrying("100guide_bucket_milk")
-                expectCarrying("100guide_pot_flour")
-
-                give("cake_tin")
-                useOnHeld("100guide_egg", "cake_tin")
-                expectCarrying("100guide_guidecake_uncooked")
-                standAt(KITCHEN, teleport = true)
-                useOnLoc("100guide_guidecake_uncooked", "cooksquestrange", near = RANGE, radius = 2)
-                expectState(RfdGuide.BAKED)
-
-                standAt(DINING, teleport = true)
-                useOnLoc("100guide_guidecake", "hundred_guide_base", near = GUIDE, radius = 1, expectDialogue = true)
-                expectComplete()
+                guideSteps()
             }
         )
 
-    private companion object {
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.guideSteps() {
+            standAt(DINING, teleport = true)
+            locOp(
+                "hundred_guide_base",
+                "Inspect",
+                near = GUIDE,
+                radius = 1,
+                options = listOf("Yes, I'm sure I can make a cake."),
+                expectDialogue = true,
+            )
+            expectState(RfdGuide.GUIDE_INSPECTED)
+
+            // Out of the time bubble through the hall barrier, then travel to the Wizards' Tower.
+            locOp("hundred_portal_door3", "Pass-through", near = HALL_BARRIER, radius = 0)
+            expectNear(RecipeForDisaster.HALL_SIDE, radius = 3)
+            talk("traiborn", at = TRAIBORN, options = listOf("Ask about helping the Lumbridge Guide."))
+            expectState(RfdGuide.TOLD)
+
+            give("egg")
+            give("bucket_milk")
+            give("pot_flour")
+            // Each quiz rolls its question per round: 0 is Reldo, the goblins' level, the 'm' item.
+            pinRandom(0, 0, 0)
+            talk(
+                "traiborn",
+                at = TRAIBORN,
+                options = listOf("Ask about helping the Lumbridge Guide.", "Okay. Let's start!", "Reldo", "Reldo", "Reldo"),
+            )
+            expectVarbit("100guide_eggdone", 1)
+            pinRandom(0, 0, 0)
+            talk("traiborn", at = TRAIBORN, options = listOf("Ask about helping the Lumbridge Guide.", "Okay. I'm ready!", "2", "2", "2"))
+            expectVarbit("100guide_milkdone", 1)
+            pinRandom(0, 0, 0)
+            talk(
+                "traiborn",
+                at = TRAIBORN,
+                options = listOf("Ask about helping the Lumbridge Guide.", "Quiz me!", "Mind Talisman", "Mind Talisman", "Mind Talisman"),
+            )
+            expectState(RfdGuide.ENCHANTED)
+            expectCarrying("100guide_egg")
+            expectCarrying("100guide_bucket_milk")
+            expectCarrying("100guide_pot_flour")
+
+            give("cake_tin")
+            useOnHeld("100guide_egg", "cake_tin")
+            expectCarrying("100guide_guidecake_uncooked")
+            standAt(KITCHEN, teleport = true)
+            useOnLoc("100guide_guidecake_uncooked", "cooksquestrange", near = RANGE, radius = 2)
+            expectState(RfdGuide.BAKED)
+
+            standAt(DINING, teleport = true)
+            useOnLoc("100guide_guidecake", "hundred_guide_base", near = GUIDE, radius = 1, expectDialogue = true)
+            expectComplete()
+        }
+
         val GUIDE = CoordGrid(1865, 5325, 0)
         /** Where the hall doors land you. */
         val DINING = RecipeForDisaster.FROM_HALL

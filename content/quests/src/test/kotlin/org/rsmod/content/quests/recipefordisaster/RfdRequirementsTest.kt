@@ -52,6 +52,10 @@ class RfdRequirementsTest {
     @Test
     fun `king awowogei`() = wants(RfdRequirements.AWOWOGEI, listOf("Monkey Madness I"))
 
+    @Test
+    fun `the culinaromancer`() =
+        wants(RfdRequirements.FINALE, listOf("Desert Treasure I", "Horror from the Deep"), points = 175)
+
     private fun wants(
         part: RfdRequirement,
         quests: List<String>,

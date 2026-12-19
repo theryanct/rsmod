@@ -316,7 +316,12 @@ class PlaythroughRunner(
     /** The real map's collision ([realCollision]); null: approach tiles are not checked against it. */
     private val realCollision: CollisionFlagMap? = null,
 ) {
-    private val quest = playthrough.quest
+    /** The quest being played: the playthrough's own, or the current [PlaythroughStep.Part]'s. */
+    private var quest = playthrough.quest
+
+    /** Every quest this playthrough plays; more than one only with [PlaythroughStep.Part]. */
+    private val partQuests =
+        (playthrough.steps.mapNotNull { (it as? PlaythroughStep.Part)?.quest } + playthrough.quest).distinct()
     private val player: Player
         get() = scope.player
 
@@ -487,6 +492,7 @@ class PlaythroughRunner(
             it += playthrough
             return
         }
+        qhSplitVars = readQhSplitVars()
         with(scope) {
             player.clearAllInvs()
             // A real login sets this; player-owned ground objs need it (Recruitment Drive,
@@ -510,6 +516,11 @@ class PlaythroughRunner(
             if (index == warmUpAt) warmUpRelog(index)
             stepIndex = index + 1
             currentStep = step
+            if (step is PlaythroughStep.Part) {
+                execute(step)
+                if (strict) PlaythroughMode.strictStepsDone++
+                continue
+            }
             // A closed chat excuses a "heard" line only for the expectations right after that step.
             if (step.isAction()) stepClosed = false
             val before = state()
@@ -524,6 +535,7 @@ class PlaythroughRunner(
             traceKill = null
             traceOffered = null
             val splitBefore = qhSplitVars.map { it.second() }
+            val othersBefore = partQuests.filter { it != quest }.map { it to player.questState(it) }
             if (strict) {
                 StrictProblems.lines.clear()
                 StrictProblems.clearDedupe()
@@ -555,6 +567,11 @@ class PlaythroughRunner(
                 val now = split.second()
                 if (now != splitBefore[i]) qhTrace(step, splitBefore[i], now, beforeTile, "${quest.name}@${split.first}")
             }
+            // A step of one part can move another's state: two may share a var (RFD's first and last).
+            for ((other, otherBefore) in othersBefore) {
+                val now = player.questState(other)
+                if (now != otherBefore && otherBefore < other.complete) qhTrace(step, otherBefore, now, beforeTile, other.name)
+            }
             // Not after a forced state: it skips the quest's own derived vars (Cold War's login
             // sync re-derives peng_var bits a real state change would already have set).
             if (after != before && step !is PlaythroughStep.Relog && step !is PlaythroughStep.ForceState) {
@@ -569,7 +586,7 @@ class PlaythroughRunner(
         }
         PlaythroughMode.finalItems = items()
         if (strict) noteUnusedPins("at the end of the run")
-        if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
+        reportStageJudged()
         recordStrict()
         log("done", "state ${state()} (complete=${player.isQuestComplete(quest)}; mid-sequence relogs: $midRelogs)")
         if (collected.isNotEmpty()) {
@@ -731,8 +748,25 @@ class PlaythroughRunner(
         }
     }
 
-    /** Quest Helper npc-step points [stageVisibility] judged this run (STAGE-JUDGED: proof it ran). */
+    /** Quest Helper npc-step points [stageVisibility] judged for this [quest] (STAGE-JUDGED: proof it ran). */
     private var stageJudged = 0
+
+    private fun reportStageJudged() {
+        if (qhNpcSteps[qhKey(quest.name)] != null) println("STAGE-JUDGED\t${quest.name}\t$stageJudged")
+        stageJudged = 0
+    }
+
+    /** Switches [quest]; what was recorded per state value belongs to the one before. */
+    private fun startPart(step: PlaythroughStep.Part) {
+        reportStageJudged()
+        quest = step.quest ?: playthrough.quest
+        lastActionState = null
+        visibleDuring.clear()
+        spawnsVisibleDuring.clear()
+        inStep = InStepSightings()
+        qhSplitVars = readQhSplitVars()
+        log("step $stepIndex", "${step.desc}, state ${state()}")
+    }
 
     /** Tiles of npcs a client showed (form with models + an op) while the quest was at each value. */
     private val visibleDuring = HashMap<Int, MutableSet<CoordGrid>>()
@@ -747,7 +781,7 @@ class PlaythroughRunner(
      * a step, and may be gone by its end (PT 3: the Gardener spawns, attacks and dies inside the dig).
      * Sampled after every tick of a running step ([sampleInStep]); credited per [InStepSightings].
      */
-    private val inStep = InStepSightings()
+    private var inStep = InStepSightings()
 
     /** After each tick of a running step: the step's own spawns, alive and shown, for [inStep]. */
     private fun sampleInStep() {
@@ -802,7 +836,9 @@ class PlaythroughRunner(
      * The vars Quest Helper keys this quest's helpers on instead of our QuestDef var
      * (tools/quest-check/qh_helper_vars.tsv, e.g. Shield of Arrav's gang varps): name + reader.
      */
-    private val qhSplitVars: List<Pair<String, () -> Int>> by lazy {
+    private var qhSplitVars: List<Pair<String, () -> Int>> = emptyList()
+
+    private fun readQhSplitVars(): List<Pair<String, () -> Int>> =
         qhHelperVars.filter { it.first == quest.name }.mapNotNull { (_, v) ->
             val name = v.substringAfter(':')
             runCatching {
@@ -815,7 +851,6 @@ class PlaythroughRunner(
                 }
             }.getOrNull()
         }
-    }
 
     /* Strict mode */
 
@@ -1840,6 +1875,7 @@ class PlaythroughRunner(
 
     private fun execute(step: PlaythroughStep) {
         when (step) {
+            is PlaythroughStep.Part -> startPart(step)
             is PlaythroughStep.Give -> give(step)
             is PlaythroughStep.GrantIfMissing -> {
                 val type = objType(step.obj)

@@ -8,6 +8,7 @@ import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.synths
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.isFeatureOn
@@ -84,14 +85,17 @@ public object StandardPlayerHitProcessor : QueuedPlayerHitProcessor {
         if (!isFromNpc) {
             return true
         }
-        // Only melee-based hits can be invalidated here.
+        val npc = access.findHitNpcSource(this)
+        if (npc != null && AreaBlocks.hitLeftBehind(npc, access.player)) {
+            return false
+        }
+        // Only melee-based hits can be invalidated by the npc's own state.
         if (type != HitType.Melee) {
             return true
         }
         // If the npc that dealt the hit can no longer be found, the hit is invalidated. This can
         // occur when the npc's internal `uid` is reassigned (e.g., due to transmogrification).
-        val npc = access.findHitNpcSource(this) ?: return false
-        return npc.hitpoints > 0
+        return npc != null && npc.hitpoints > 0
     }
 
     private fun ProtectedAccess.playDefendSound(hit: Hit, random: GameRandom) {

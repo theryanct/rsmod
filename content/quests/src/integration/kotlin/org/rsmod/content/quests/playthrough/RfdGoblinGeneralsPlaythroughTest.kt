@@ -27,50 +27,7 @@ class RfdGoblinGeneralsPlaythroughTest {
                 rfdPrerequisites()
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
-
-                standAt(DINING, teleport = true)
-                locOp("hundred_goblin1_base", "Inspect", near = BENTNOZE, radius = 1, expectDialogue = true)
-                expectState(RfdGoblins.GOB_INSPECTED)
-
-                standAt(COOK_SIDE, teleport = true)
-                talk(
-                    "goblin_cook",
-                    at = COOK,
-                    options = listOf("I need your help...", "What do you need? Maybe I can get it for you."),
-                )
-                expectState(RfdGoblins.GOB_CHARCOAL)
-                // Bought on Karamja or cut from burnt trees: not this quest's content.
-                give("charcoal")
-                talk("goblin_cook", at = COOK, options = listOf("I've got the charcoal you were after."))
-                expectState(RfdGoblins.GOB_EXPLODED)
-                expectNotCarrying("charcoal")
-
-                standAt(CHARRED_SIDE, teleport = true)
-                talk("goblin_cook_charred", at = CHARRED, options = listOf("I need your help..."))
-                expectState(RfdGoblins.GOB_TOLD)
-                for (item in listOf("orange_slices", "bluedye", "spicespot", "fishing_bait", "bucket_water", "bread")) {
-                    give(item)
-                }
-                useOnHeld("bluedye", "orange_slices")
-                useOnHeld("spicespot", "fishing_bait")
-                useOnHeld("bucket_water", "bread")
-                expectCarrying("100goblin_dyed_oranges")
-                expectCarrying("100goblin_spicey_maggots")
-                expectCarrying("100goblin_soggy_bread")
-                talk("goblin_cook_charred", at = CHARRED, options = listOf("I've got the ingredients we need..."))
-                expectState(RfdGoblins.GOB_SLOP)
-                expectCarrying("100goblin_compromise_mush")
-
-                standAt(DINING, teleport = true)
-                useOnLoc(
-                    "100goblin_compromise_mush",
-                    "hundred_goblin2_base",
-                    near = WARTFACE,
-                    radius = 1,
-                    expectDialogue = true,
-                )
-                expectComplete()
-                expectNotCarrying("100goblin_compromise_mush")
+                goblinSteps()
             }
         )
 
@@ -88,7 +45,54 @@ class RfdGoblinGeneralsPlaythroughTest {
             }
         )
 
-    private companion object {
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.goblinSteps() {
+            standAt(DINING, teleport = true)
+            locOp("hundred_goblin1_base", "Inspect", near = BENTNOZE, radius = 1, expectDialogue = true)
+            expectState(RfdGoblins.GOB_INSPECTED)
+
+            standAt(COOK_SIDE, teleport = true)
+            talk(
+                "goblin_cook",
+                at = COOK,
+                options = listOf("I need your help...", "What do you need? Maybe I can get it for you."),
+            )
+            expectState(RfdGoblins.GOB_CHARCOAL)
+            // Bought on Karamja or cut from burnt trees: not this quest's content.
+            give("charcoal")
+            talk("goblin_cook", at = COOK, options = listOf("I've got the charcoal you were after."))
+            expectState(RfdGoblins.GOB_EXPLODED)
+            expectNotCarrying("charcoal")
+
+            standAt(CHARRED_SIDE, teleport = true)
+            talk("goblin_cook_charred", at = CHARRED, options = listOf("I need your help..."))
+            expectState(RfdGoblins.GOB_TOLD)
+            for (item in listOf("orange_slices", "bluedye", "spicespot", "fishing_bait", "bucket_water", "bread")) {
+                give(item)
+            }
+            useOnHeld("bluedye", "orange_slices")
+            useOnHeld("spicespot", "fishing_bait")
+            useOnHeld("bucket_water", "bread")
+            expectCarrying("100goblin_dyed_oranges")
+            expectCarrying("100goblin_spicey_maggots")
+            expectCarrying("100goblin_soggy_bread")
+            talk("goblin_cook_charred", at = CHARRED, options = listOf("I've got the ingredients we need..."))
+            expectState(RfdGoblins.GOB_SLOP)
+            expectCarrying("100goblin_compromise_mush")
+
+            standAt(DINING, teleport = true)
+            useOnLoc(
+                "100goblin_compromise_mush",
+                "hundred_goblin2_base",
+                near = WARTFACE,
+                radius = 1,
+                expectDialogue = true,
+            )
+            expectComplete()
+            expectNotCarrying("100goblin_compromise_mush")
+        }
+
         val BENTNOZE = CoordGrid(1862, 5325, 0)
         val WARTFACE = CoordGrid(1862, 5327, 0)
         /** Where the hall doors land you: both generals are in reach on foot (strict walks it). */

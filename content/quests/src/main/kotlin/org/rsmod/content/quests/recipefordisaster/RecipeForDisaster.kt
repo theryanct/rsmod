@@ -28,6 +28,8 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.showQuestComplete
+import org.rsmod.content.quests.recipefordisaster.finale.FinaleScenes
+import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
 import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -52,7 +54,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Main var (Quest Helper RFDStart): 0 not started, 1 fetching the ingredients, 2 handed over
  * (Another Cook's Quest complete), 3 the council frozen (the subquests open), 4 the final fight, 5
- * complete (chapter C).
+ * complete ([RfdFinale]).
  */
 class RecipeForDisaster
 @Inject
@@ -99,9 +101,9 @@ constructor(
         for (obj in RfdObjs.ingredients) onOpNpcU(RfdNpcs.cook, obj) { talkCook(it.npc) }
         onOpHeldU(RfdObjs.ashes, RfdObjs.fruit_blast) { makeDirtyBlast() }
         onHeldOpLabel(objTypes, RfdObjs.dirty_blast, "Drink") { section(null, "Attempting to drink the dirty blast") }
-        onLocOpLabel(locTypes, RfdLocs.kitchen_door, "Open") { enterDiningRoom(FROM_KITCHEN) }
-        onLocOpLabel(locTypes, RfdLocs.hall_door_left, "Open") { enterDiningRoom(FROM_HALL) }
-        onLocOpLabel(locTypes, RfdLocs.hall_door_right, "Open") { enterDiningRoom(FROM_HALL) }
+        onLocOpLabel(locTypes, RfdLocs.kitchen_door, "Open") { throughKitchenDoor() }
+        onLocOpLabel(locTypes, RfdLocs.hall_door_left, "Open") { throughHallDoor() }
+        onLocOpLabel(locTypes, RfdLocs.hall_door_right, "Open") { throughHallDoor() }
         onLocOpLabel(locTypes, RfdLocs.barrier_kitchen, "Pass-through") { telejumpNear(KITCHEN_SIDE) }
         for (barrier in RfdLocs.barriers_hall) {
             onLocOpLabel(locTypes, barrier, "Pass-through") { telejumpNear(HALL_SIDE) }
@@ -136,6 +138,7 @@ constructor(
             }
             state == FETCHING -> talkCookMissing(npc)
             state == HANDED_IN -> section(npc, "Talking to the Cook again")
+            state == RfdFinale.PORTAL_OPEN -> with(FinaleScenes) { cookDuringTheFinale(npc) }
             else -> talkRecipeForSuccess(npc)
         }
     }
@@ -217,6 +220,23 @@ constructor(
 
     /* The dining room */
 
+    /** Time runs again from main var 4: the doors lead into the castle's own room, and back out. */
+    private suspend fun ProtectedAccess.throughKitchenDoor() {
+        when {
+            state < RfdFinale.PORTAL_OPEN -> enterDiningRoom(FROM_KITCHEN)
+            player.coords.z > KITCHEN_DOOR_Z -> telejumpNear(KITCHEN_SIDE)
+            else -> telejumpNear(INSIDE_KITCHEN_DOOR)
+        }
+    }
+
+    private suspend fun ProtectedAccess.throughHallDoor() {
+        when {
+            state < RfdFinale.PORTAL_OPEN -> enterDiningRoom(FROM_HALL)
+            player.coords.x < HALL_DOOR_X -> telejumpNear(HALL_SIDE)
+            else -> telejumpNear(INSIDE_HALL_DOOR)
+        }
+    }
+
     private suspend fun ProtectedAccess.enterDiningRoom(landing: CoordGrid) {
         when {
             state < HANDED_IN -> mes("The door won't open.") // Authored (not Wiki): before the feast.
@@ -225,12 +245,20 @@ constructor(
                 section(null, "The Lumbridge Secret Council", conditions = COUNCIL_CONDITIONS)
                 player.setQuestState(RFD_INTRO, FROZEN)
             }
-            else -> telejumpNear(landing)
+            else -> {
+                telejumpNear(landing)
+                // Everyone was freed before this part existed, or the server stopped in between.
+                if (councilLeft(player) == 0) with(FinaleScenes) { restartTime() }
+            }
         }
     }
 
     private suspend fun ProtectedAccess.talkAris(npc: Npc) {
-        section(npc, "Talking to Aris")
+        when {
+            state == RfdFinale.PORTAL_OPEN -> with(FinaleScenes) { arisByThePortal(npc) }
+            state == FROZEN && councilLeft(player) == 0 -> with(FinaleScenes) { restartTime() }
+            else -> section(npc, "Talking to Aris")
+        }
     }
 
     private suspend fun ProtectedAccess.inspect(statue: LocType) {
@@ -267,6 +295,11 @@ constructor(
         /** Back out: the kitchen side of its door / the hall side of the double doors. */
         val KITCHEN_SIDE = CoordGrid(3207, 3216, 0)
         val HALL_SIDE = CoordGrid(3214, 3222, 0)
+        /** The castle's own dining room, just inside its two doors (cache map). */
+        val INSIDE_KITCHEN_DOOR = CoordGrid(3207, 3218, 0)
+        val INSIDE_HALL_DOOR = CoordGrid(3212, 3222, 0)
+        private const val KITCHEN_DOOR_Z = 3217
+        private const val HALL_DOOR_X = 3213
 
         val RFD_INTRO =
             QuestDef(
@@ -415,11 +448,16 @@ internal object RfdVarBits : VarBitReferences() {
 /**
  * Frees a council member: end state, quest point and xp are granted together, before Aris's [lastLine],
  * so no save can hold the freed member without his reward (the autosave runs during a chat too). The
- * scroll follows the line, also when the chat is closed.
+ * scroll follows the line, also when the chat is closed. Freeing the last one restarts time first
+ * (main var 4).
  */
 internal suspend fun ProtectedAccess.freeMember(quest: QuestDef, lastLine: suspend ProtectedAccess.() -> Unit) {
     if (player.grantQuest(quest)) with(QuestRewards) { grant(quest) }
-    commitOnClose({ showQuestComplete(quest) }) { lastLine() }
+    if (councilLeft(player) > 0 || player.questState(RecipeForDisaster.RFD_INTRO) != RecipeForDisaster.FROZEN) {
+        commitOnClose({ showQuestComplete(quest) }) { lastLine() }
+        return
+    }
+    with(FinaleScenes) { restartTime(before = lastLine) { showQuestComplete(quest) } }
 }
 
 /** Council members still frozen (of the eight seats; the goblin generals are one). */
