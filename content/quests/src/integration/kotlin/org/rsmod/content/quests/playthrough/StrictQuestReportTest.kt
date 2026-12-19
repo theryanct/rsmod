@@ -51,6 +51,8 @@ class StrictQuestReportTest {
         val jumpsUnseen: List<String> = emptyList(),
         /** "whole", or "part: why" when the test covers only part of the quest. */
         val coverage: String = "-",
+        /** [jumps] again, with where the player stood and why strict found no way. */
+        val jumpReasons: List<String> = PlaythroughMode.strictJumps.values.toList(),
     )
 
     @Test
@@ -231,6 +233,8 @@ class StrictQuestReportTest {
             val reason = r.reason.take(REASON_CHARS).replace("|", "\\|")
             md.append("| ${r.quest} | ${r.result} | ${r.stepsDone}/${r.stepsTotal} | ${r.jumps.size} | ${r.coverage.replace("|", "\\|")} | ${r.step.replace("|", "\\|")} | ${r.kind} | $reason | ${r.ticks} | ${r.transports} | ${r.ms} |\n")
         }
+        md.append("\n## Places without a way (proofs: tools/ci/strict_jumps.tsv)\n\n")
+        for (r in rows) for (why in r.jumpReasons) md.append("- ${r.quest}: ${oneLine(why)}\n")
         md.append("\n## Strict test-world probe (every live script, one pass)\n\n")
         md.append("- all-modules child module: ${StrictScripts.moduleError ?: "ok"}\n")
         md.append("- scripts left out: ${StrictScripts.probeFailures.size} (static exclusions: ${StrictScripts.EXCLUDED.size} scripts, ${StrictScripts.EXCLUDED_MODULES.size} modules)\n")

@@ -238,9 +238,10 @@ class RfdWaysTest {
                     KITCHEN,
                     listOf(
                         Click("hundred_lumbridge_door", "Open", RecipeForDisaster.FROM_KITCHEN),
-                        Walk(at(1863, 5320)),
-                        Walk(at(1863, 5322)),
-                        Walk(at(1863, 5327)),
+                        // Nobody can stand on a statue's seat: the walk ends beside it.
+                        Walk(at(1863, 5320), slack = 1),
+                        Walk(at(1863, 5322), slack = 1),
+                        Walk(at(1863, 5327), slack = 1),
                         Reach("hundred_monkey_base", "Inspect"),
                         Reach("hundred_dwarf_ambassador_base", "Inspect"),
                         Reach("hundred_varze_base", "Inspect"),
