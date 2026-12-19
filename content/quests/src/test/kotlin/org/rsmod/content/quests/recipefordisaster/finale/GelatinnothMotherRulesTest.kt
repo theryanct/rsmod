@@ -19,6 +19,11 @@ class GelatinnothMotherRulesTest {
     @Test
     fun `colour time`() = assertEquals(18_000, MotherRules.COLOUR_TICKS * 600, "Mother: milliseconds a colour lasts")
 
+    /** Wiki "Gelatinnoth Mother": "after a certain amount of damage/hits". Authored: 60, a quarter of her 240. */
+    @Test
+    fun `damage changes the colour too`() =
+        assertEquals(listOf(false, false, true, true), listOf(0, 59, 60, 61).map(MotherRules::changesEarly), "Mother: 0, 59, 60, 61 damage")
+
     /** Wiki "Gelatinnoth Mother": the table has "her colours in the order she cycles through them". */
     @Test
     fun `colour order`() {

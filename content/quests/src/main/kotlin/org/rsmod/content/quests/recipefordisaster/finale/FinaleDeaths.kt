@@ -12,6 +12,7 @@ import org.rsmod.game.type.obj.ObjType
 /**
  * The death of a finale boss with the Wiki's drop, or none. The generated drop tables have no row for
  * them, and an npc without a row drops bones. The drop is never noted and sends no loot notification.
+ * Like the boss it is its owner's only ([FinaleOwner]): nobody else ever sees it.
  */
 class FinaleDeaths
 @Inject
@@ -21,7 +22,8 @@ constructor(private val death: NpcDeath, private val objRepo: ObjRepository, pri
         val at = access.coords
         death.deathNoDrops(access)
         if (drop == null || hero == null) return
-        repeat(count) { objRepo.add(drop, at, constants.lootdrop_duration, hero, 1) }
+        val ticks = constants.lootdrop_duration
+        repeat(count) { objRepo.add(drop, at, ticks, hero, 1, reveal = ticks * 2) }
     }
 }
 

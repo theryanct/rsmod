@@ -52,7 +52,7 @@ class RfdFinaleFlambeedTest {
                 enterArena()
                 beat("hundred_minion2", maxTicks = 3000)
                 server("the whip is still wielded") { assertTrue(it.wields("abyssal_whip")) }
-                server("wiki: 25 at most in melee") { assertEquals(setOf(25), hits.meleeMax("hundred_minion2")) }
+                server("wiki: 13 at most in melee") { assertEquals(setOf(13), hits.meleeMax("hundred_minion2")) }
                 expectVarbit("hundred_minionskilled_tally", 2)
                 idle(3)
                 server("five cakes, no bones") {
@@ -76,7 +76,7 @@ class RfdFinaleFlambeedTest {
                     val swings = hits.of(HitType.Melee)
                     val spells = hits.of(HitType.Magic)
                     assertTrue(spells.size > 2 && swings.size > spells.size, "${swings.size} swings, ${spells.size} spells")
-                    assertTrue(hits.all.all { it.damage <= 25 }, "${hits.all}")
+                    assertTrue(swings.max() in 1..13 && spells.max() <= 25, "swings $swings, spells $spells")
                 }
             }
         }

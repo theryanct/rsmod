@@ -29,7 +29,10 @@ import org.rsmod.map.CoordGrid
  * Set by hand at the start, not played: every prerequisite quest and level (RfdPrerequisites), and
  * more quests for the 175 quest points;
  * the main quest at 3, the council frozen; seven members freed; the Goblin Generals' part at its last step,
- * with the slop of compromise carried; level 99 combat stats, a whip and ice gloves. Nothing after that.
+ * with the slop of compromise carried; level 99 combat stats, a whip, and Auto Retaliate off.
+ * By hand after that: ice gloves before the portal, and in the fights Hitpoints, Attack, Strength and Defence
+ * set back to 99 every tick in place of food and potions. The chat before each fight is closed from the
+ * server's side, and the runner doesn't log out by itself (RfdFinaleArenaTest does). No quest state is set.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */

@@ -12,7 +12,7 @@ import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
-import org.rsmod.content.quests.playthrough.RfdFinaleSteps.putAt
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.jumpTo
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.startFight
 import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
@@ -54,36 +54,45 @@ class RfdFinaleAgrithTest {
             }
         }
 
+    /** The player keeps away: to the other side of the arena whenever he has come close. */
     @Test
-    fun GameTestState.`from afar he casts, or teleports the player beside him`() =
+    fun GameTestState.`from afar he casts or teleports the player beside him, and walks up in between`() =
         FinaleHits.recorded { hits ->
             finale(AgrithNaNa::class) {
                 combat = true
                 readyForFinale()
                 enterArena(firstTime = true)
-                val beside = RfdFinale.BOSS_POST.translate(-1, 0)
+                val west = RfdFinale.ARRIVAL
+                val east = RfdFinale.BOSS_POST.translate(6, 0)
+                var spot = west
                 var pulled = 0
-                server("start from afar: he may have teleported the player already") {
-                    it.putAt(RfdFinale.ARRIVAL)
-                    hits.all.clear()
-                }
+                var cameClose = 0
+                server("start from afar") { it.jumpTo(spot) }
+                server("count from here") { hits.all.clear() }
                 repeat(160) {
-                    server("walk away again after a teleport, and restore") {
+                    server("get away again, and restore") {
                         it.restored()
-                        if (it.coords != RfdFinale.ARRIVAL) {
+                        val boss = checkNotNull(FinaleSight.at("hundred_minion1")) { "he is gone" }
+                        // He is 3 tiles wide.
+                        val gap = maxOf(boss.x - it.coords.x, it.coords.x - (boss.x + 2))
+                        if (it.coords != spot) {
                             pulled++
-                            assertEquals(beside, it.coords, "where the teleport ends")
-                            assertEquals(RfdFinale.BOSS_POST, FinaleSight.at("hundred_minion1"), "where he stands")
-                            it.putAt(RfdFinale.ARRIVAL)
+                            assertTrue(gap <= 1, "the teleport ends at ${it.coords}, he is at $boss")
+                        } else if (gap <= 3) {
+                            cameClose++
+                        }
+                        if (gap <= 3) {
+                            spot = if (boss.x - west.x > east.x - boss.x) west else east
+                            it.jumpTo(spot)
                         }
                     }
                 }
                 server("every attack is one or the other, and both happen") {
                     val spells = hits.of(HitType.Magic)
-                    val counts = "$pulled teleports, ${spells.size} spells"
+                    val counts = "$pulled teleports, ${spells.size} spells, came close $cameClose times"
                     // One attack every 4 ticks. The odds are AgrithRulesTest's.
-                    assertTrue(pulled + spells.size in 39..41, counts)
-                    assertTrue(pulled > 0 && spells.isNotEmpty(), counts)
+                    assertTrue(pulled + spells.size in 38..41, counts)
+                    assertTrue(pulled > 0 && spells.isNotEmpty() && cameClose > 0, counts)
                     assertTrue(spells.max() in 1..16, "the hardest spell hit ${spells.max()}")
                     assertTrue(hits.of(HitType.Melee).isEmpty(), "melee from afar: ${hits.all}")
                 }

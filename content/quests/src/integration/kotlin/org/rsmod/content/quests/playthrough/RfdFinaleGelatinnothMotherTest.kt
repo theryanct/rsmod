@@ -98,6 +98,27 @@ class RfdFinaleGelatinnothMotherTest {
             assertEquals(List(6) { 30 }, seen.zipWithNext { a, b -> b.second - a.second }, "ticks between colours")
         }
 
+    /** Wiki: she "will switch colours after a certain amount of damage/hits is dealt". Authored: after 60. */
+    @Test
+    fun GameTestState.`enough damage changes her colour early, and the next one gets its full time`() =
+        mother { deps ->
+            val npc = spawn("hundred_minion5_air")
+            val strike = objTypes.values.first { it.internalName == "01_wind_strike" }
+            fun hit(damage: Int) {
+                npc.queueHit(player, 1, HitType.Magic, damage, deps.modifier, sourceSecondary = strike)
+                advance(ticks = 2)
+            }
+            advance(ticks = 10)
+            hit(59)
+            assertEquals("hundred_minion5_air", npc.visType.internalName, "after 59 damage")
+            hit(1)
+            assertEquals("hundred_minion5_water", npc.visType.internalName, "after 60 damage")
+            advance(ticks = 26)
+            assertEquals("hundred_minion5_water", npc.visType.internalName, "the blue form's time isn't up")
+            advance(ticks = 6)
+            assertEquals("hundred_minion5_melee", npc.visType.internalName, "the blue form's time is up")
+        }
+
     private fun GameTestState.mother(block: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(
             Deps::class,

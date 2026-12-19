@@ -3,7 +3,10 @@ package org.rsmod.content.quests.playthrough
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
 import org.rsmod.api.config.refs.invs
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -22,10 +25,15 @@ import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.R
 import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide.Companion.RFD_GUIDE
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -34,8 +42,10 @@ import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Shared by the tests of the finale's fights, one file per boss: the arena with that boss's own
- * [scripts]. The main quest's stage, the required quests, the quest points and the bosses already
- * beaten are set at the start ([readyForFinale]); RfdFinalePlaythroughTest sets no stage by hand.
+ * [scripts]. Set by hand in all of them: the main quest's stage, the required quests, the quest points, the
+ * bosses already beaten ([readyForFinale]), level 99 combat stats and no Auto Retaliate ([fightKit]), and an
+ * arena without what an earlier test left in it ([FinaleSight]). The runner doesn't log out by itself, and
+ * the chat before a fight is closed from the server's side.
  */
 internal object RfdFinaleSteps {
     val PORTAL = CoordGrid(3209, 3218, 0)
@@ -119,8 +129,8 @@ internal object RfdFinaleSteps {
 
     /**
      * Through the portal for the first time and all six fights, each boss fighting back to the end, until the
-     * last scene has put the player back in the castle. Hitpoints and stats are restored every tick in place
-     * of food and potions.
+     * last scene has put the player back in the castle. Given or done by hand: ice gloves; Hitpoints, Attack,
+     * Strength and Defence are set back to 99 every tick in place of food and potions.
      */
     fun PlaythroughBuilder.sixFights() {
         give("ice_gloves")
@@ -146,6 +156,9 @@ internal object RfdFinaleSteps {
     /** Puts the player on [tile] at once, inside a `server` step. */
     fun Player.putAt(tile: CoordGrid) = with(scope) { placeAt(tile) }
 
+    /** Moves the player to [tile] as a teleport does, the tile they leave free again; they are there next tick. */
+    fun Player.jumpTo(tile: CoordGrid) = with(scope) { telejump(tile) }
+
     fun Player.wields(obj: String): Boolean = worn[Wearpos.RightHand.slot]?.id == PlaythroughNames.obj(obj)
 
     fun Player.carries(obj: String): Int = inv.count { it?.id == PlaythroughNames.obj(obj) }
@@ -166,6 +179,8 @@ constructor(
     private val npcs: NpcList,
     private val collision: CollisionFlagMap,
     private val objs: ObjRepository,
+    private val hitModifier: NpcHitModifier,
+    private val varBits: VarBitTypeList,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         current = this@FinaleSight
@@ -191,14 +206,38 @@ constructor(
 
         private fun find(name: String) = current.npcs.firstOrNull { it.type.internalName == name }
 
+        fun npc(name: String): Npc? = find(name)
+
         fun at(name: String): CoordGrid? = find(name)?.coords
 
-        /** How many of [obj] lie on the arena's floor. */
-        fun onFloor(obj: String): Int {
+        /** The player it is attacking. */
+        fun target(name: String): Player? = (find(name)?.interaction as? InteractionPlayer)?.target
+
+        /** A hit of [by]'s that lands next tick, as any attack's does in the end: the boss's own rules apply. */
+        fun hit(name: String, by: Player, damage: Int, type: HitType = HitType.Melee) {
+            val npc = checkNotNull(find(name)) { "$name isn't here" }
+            val hit = npc.queueHit(by, 1, type, damage, current.hitModifier)
+            npc.heroPoints(by, minOf(hit.damage, npc.hitpoints))
+        }
+
+        private fun varBit(name: String): VarBitType = checkNotNull(current.varBits.types[PlaythroughNames.varbit(name)])
+
+        fun progress(player: Player, varbit: String): Int = player.vars[varBit(varbit)]
+
+        fun setProgress(player: Player, varbit: String, value: Int) =
+            VarPlayerIntMapSetter.set(player, varBit(varbit), value)
+
+        /** How many of [obj] lie on the arena's floor; with [seenBy], for that player. */
+        fun onFloor(obj: String, seenBy: Player? = null): Int {
             val id = PlaythroughNames.obj(obj)
             val level = RfdFinale.BOSS_POST.level
             return (1889..1910).sumOf { x ->
-                (5345..5366).sumOf { z -> current.objs.findAll(CoordGrid(x, z, level)).filter { it.type == id }.sumOf { it.count } }
+                (5345..5366).sumOf { z ->
+                    current.objs
+                        .findAll(CoordGrid(x, z, level))
+                        .filter { it.type == id && (seenBy == null || it.isVisibleTo(seenBy)) }
+                        .sumOf { it.count }
+                }
             }
         }
 

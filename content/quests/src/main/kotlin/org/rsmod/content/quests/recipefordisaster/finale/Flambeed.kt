@@ -32,11 +32,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Flambeed, the finale's second boss.
  *
  * OSRS Wiki "Flambeed": "a fairly strong melee attack and close-range Magic", up to 25, every 4 ticks; he can't
- * attack a player who keeps away. Without ice gloves he takes the weapon out of a player's hand when next to
+ * attack a player who keeps away. Wiki "Flambeed (Nightmare Zone)": 13 of that is the melee, which is also what
+ * his levels and bonuses come to. Without ice gloves he takes the weapon out of a player's hand when next to
  * them (Quest Helper: onto the floor with a full inventory).
  *
  * Authored (not Wiki): the message, that every attack of his does it, hit or miss, 1 attack in 3 being the
- * spell, that the spell reaches 25 too (the page has one max hit for both), and its look (a fire blast).
+ * spell, that the 25 is the spell's (the pages name no other attack that could reach it), and its look (a fire
+ * blast).
  */
 class Flambeed
 @Inject
@@ -75,7 +77,7 @@ constructor(
  * The weapon Flambeed knocks out of a player's hand: into the inventory or, when that is full, onto the
  * floor for its owner only. Nothing is lost: a weapon still on the arena's floor is given back when its
  * owner leaves, dies or logs out ([giveBack]). What the floor can't hold as it was (charges, a stack)
- * goes to the bank instead.
+ * goes to the bank instead. Authored (not Wiki): the giving back and the bank.
  */
 @Singleton
 class KnockedWeapons
@@ -134,8 +136,8 @@ constructor(
     private companion object {
         val HAND = Wearpos.RightHand.slot
 
-        /** An hour; never shown to anyone else. */
-        const val FLOOR_TICKS = 6_000
+        /** A day, so no fight outlasts it; never shown to anyone else. */
+        const val FLOOR_TICKS = 144_000
     }
 }
 

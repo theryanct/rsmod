@@ -65,8 +65,9 @@ import org.rsmod.content.skills.cooking.scripts.Cooking
  *   quest points;
  * - in Skrach's part, Cooking and Firemaking: below what its two cooks need, for their refusals, then
  *   enough; both are put back after it;
- * - before the fights, level 99 combat stats and Auto Retaliate off; in them, hitpoints and stats are
- *   restored every tick in place of food and potions.
+ * - before the fights, level 99 combat stats and Auto Retaliate off; in them, Hitpoints, Attack, Strength
+ *   and Defence are set back to 99 every tick in place of food and potions, and the chat before each fight
+ *   is closed from the server's side.
  * Given, not earned:
  * - what the parts' tests give: things bought or made elsewhere, and three of Evil Dave's four spices, his cat
  *   and hell-rat, the stuffed snake's corpse and King Awowogei's greegrees and amulet;

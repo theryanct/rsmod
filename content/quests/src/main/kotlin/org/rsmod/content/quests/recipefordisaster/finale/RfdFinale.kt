@@ -2,10 +2,11 @@ package org.rsmod.content.quests.recipefordisaster.finale
 
 import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
-import org.rsmod.api.config.refs.params
+import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.area.AreaBlocks
+import org.rsmod.api.player.combatClearQueue
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -13,6 +14,7 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -37,8 +39,10 @@ import org.rsmod.content.quests.recipefordisaster.RfdNpcs
 import org.rsmod.content.quests.recipefordisaster.RfdRequirements
 import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdVarBits
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.util.CompactableIntArray
@@ -58,7 +62,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * cleans up, so a closed chat, a login, a death or a teleport can't leave the player without a boss.
  *
  * Authored (not Wiki): the requirement check's place and message, the arrival tile, where the
- * Culinaromancer stands while he talks, and that a normal death follows the server's usual rules.
+ * Culinaromancer stands while he talks, that a normal death follows the server's usual rules, that a boss
+ * belongs to one player ([FinaleOwner]), how long the lamp waits on the castle's floor, and that a player
+ * who falls together with the Culinaromancer has won: they die as usual, and see the scroll after it.
  */
 class RfdFinale
 @Inject
@@ -68,6 +74,7 @@ constructor(
     private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
     private val weapons: KnockedWeapons,
+    private val owner: FinaleOwner,
     private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RfdFinale::class.java, "rfd_finale") }
@@ -80,12 +87,13 @@ constructor(
     // transient: the boss whose "Upon killing" line is still to be said; lost with a logout, like any chat.
     private val lastWords = HashMap<Int, FinaleBoss>()
 
+    // transient: who died as they won and still has to see the quest's scroll; lost with a logout.
+    private val scrollOwed = HashSet<Int>()
+
     override fun ScriptContext.startup() {
-        QuestRewards.register(RFD_FINALE) {
-            // Never onto the arena's floor: the player is about to leave it.
-            val at = if (inArena(player.coords)) CASTLE_SIDE else player.coords
-            invAddOrDrop(objRepo, FinaleObjs.lamp, coords = at)
-        }
+        QuestRewards.register(RFD_FINALE) { player.giveLamp() }
+        // The Gelatinnoth Mother's forms have their own rule for hits, which asks the owner too.
+        for (boss in RfdFinaleNpcs.single_forms) onModifyNpcHit(boss) { owner.refuse(npc, hit) }
         // Wiki: "your prayers will not work at all". Teleporting out is allowed.
         AreaBlocks.register(
             AreaBlocks.Block("Culinaromancer's arena", teleport = false, prayer = true) { inArena(it.coords) }
@@ -96,6 +104,7 @@ constructor(
         onPlayerLogin { if (inArena(player.coords)) player.begin() }
         onPlayerLogout {
             lastWords.remove(player.uid.packed)
+            scrollOwed.remove(player.uid.packed)
             weapons.giveBack(player)
         }
     }
@@ -127,7 +136,9 @@ constructor(
         softTimer(FinaleTimers.arena, 1)
     }
 
+    /** Wiki (changes, 16 May 2013): the arena's hits no longer follow a player out of it. */
     private fun Player.end() {
+        combatClearQueue()
         clearSoftTimer(FinaleTimers.arena)
         lastWords.remove(uid.packed)
         spawns.despawn(this, BOSS_KEY)
@@ -137,7 +148,9 @@ constructor(
 
     private fun Player.tick() {
         when {
-            !inArena(coords) -> end()
+            !inArena(coords) -> if (uid.packed in scrollOwed) showOwedScroll() else end()
+            // Dying: that script takes the player out, and nothing here may cut it short.
+            hitpoints <= 0 -> Unit
             // Beaten and still here (a logout during the last scene): out. Busy in that scene: not yet.
             questState(RFD_FINALE) != PORTAL_OPEN -> launcher.launch(this) { leave() }
             // Busy (in a chat, dying): the next tick tries again.
@@ -146,14 +159,25 @@ constructor(
         }
     }
 
+    private fun Player.showOwedScroll() {
+        // Refused while the death is still running: the next tick tries again.
+        if (!launcher.launch(this) { showQuestComplete(RFD_FINALE) }) return
+        scrollOwed.remove(uid.packed)
+        end()
+    }
+
     /**
      * An npc drops its attack for good while the player is still in combat with something else, as right
-     * after killing the last boss: the order is given again until it holds.
+     * after killing the last boss: the order is given again until it holds. Also if it went for someone else.
      */
     private fun Player.keepFighting() {
         val boss = spawns.active(this, BOSS_KEY) ?: return
-        if (hitpoints > 0 && boss.hitpoints > 0 && boss.mode !in ATTACKING) boss.opPlayer2(this, aiInteractions)
+        owner.claim(boss, this)
+        if (hitpoints > 0 && boss.hitpoints > 0 && !boss.attacks(this)) boss.opPlayer2(this, aiInteractions)
     }
+
+    private fun Npc.attacks(player: Player): Boolean =
+        mode in ATTACKING && (interaction as? InteractionPlayer)?.target === player
 
     /* The fights */
 
@@ -187,11 +211,20 @@ constructor(
         win()
     }
 
-    /** The quest and its reward are granted at once, before the last scene, so no logout can split them. */
+    /**
+     * The quest and its reward are granted at once, before the last scene, so no logout can split them. A
+     * player who is dying has no scene: starting one would cut the death short and leave them at 0 hitpoints.
+     */
     @OptIn(InternalApi::class)
     private fun Player.win() {
+        if (grantQuest(RFD_FINALE)) giveLamp()
+        if (hitpoints <= 0) {
+            scrollOwed += uid.packed
+            return
+        }
+        // He is gone: what he had already thrown doesn't land in the scene.
+        combatClearQueue()
         launcher.launchLenient(this) {
-            if (player.grantQuest(RFD_FINALE)) with(QuestRewards) { grant(RFD_FINALE) }
             val here = inArena(player.coords)
             if (here) spawns.spawn(player, HOST_KEY, RfdFinaleNpcs.dead, BOSS_POST, DEATH_LIFETIME).anim(FinaleSeqs.inflate)
             commitOnClose({
@@ -201,6 +234,16 @@ constructor(
                 runQuestSection(null, dialogue, "Upon killing the Culinaromancer", speakers = speakers)
             }
         }
+    }
+
+    /**
+     * Wiki "Antique lamp": with a full inventory it "will drop at your feet when you return to the Lumbridge
+     * castle". So it lies where [leave] puts the player, for them only, long enough to outlast the scene.
+     */
+    private fun Player.giveLamp() {
+        if (invAdd(inv, FinaleObjs.lamp, 1).success) return
+        val at = if (inArena(coords)) CASTLE_SIDE else coords
+        objRepo.add(FinaleObjs.lamp, at, LAMP_TICKS, this, reveal = LAMP_TICKS * 2)
     }
 
     companion object {
@@ -225,6 +268,9 @@ constructor(
         private const val BOSS_LIFETIME = 10_000
         private const val SHOUT_LIFETIME = 5
         private const val DEATH_LIFETIME = 10
+
+        /** Authored: an hour. */
+        private const val LAMP_TICKS = 6_000
 
         private val ATTACKING = setOf(NpcMode.OpPlayer2, NpcMode.ApPlayer2)
 
@@ -282,6 +328,8 @@ internal object RfdFinaleNpcs : NpcReferences() {
     /** In npc id order (white, orange, blue, red, green, brown), not the order she cycles in; the fight starts white. */
     val mother_forms = listOf("air", "melee", "water", "fire", "ranged", "earth").map { find("hundred_minion5_$it") }
     val culinaromancer = find("hundred_culinaromancer_final")
+    /** Every boss but the Gelatinnoth Mother. */
+    val single_forms = listOf(agrith, flambeed, karamel, dessourt, culinaromancer)
     /** With a book, one form per minion he calls. */
     val hosts = (1..5).map { find("hundred_culinaromancer_book$it") }
     val dead = find("hundred_culinaromancer_dead")
@@ -295,18 +343,20 @@ internal object RfdFinaleNpcs : NpcReferences() {
 internal object FinaleNpcEditor : NpcEditor() {
     private const val CULINAROMANCER_BASE = 3400
     private const val ARENA_SIZE = 22
-    private const val FLAMBEED_STRENGTH = 58
 
     init {
         edit(RfdNpcs.culinaromancer) {
             multiNpc = CompactableIntArray(intArrayOf(-1, -1, -1, CULINAROMANCER_BASE, -1, -1, -1))
         }
-        for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.karamel)) {
+        for (boss in listOf(RfdFinaleNpcs.flambeed, RfdFinaleNpcs.karamel, RfdFinaleNpcs.culinaromancer)) {
             edit(boss) { maxRange = ARENA_SIZE }
         }
-        edit(RfdFinaleNpcs.dessourt) {
-            maxRange = ARENA_SIZE
-            timer = 1
+        // These two choose between walking up and attacking from where they stand, every tick.
+        for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.dessourt)) {
+            edit(boss) {
+                maxRange = ARENA_SIZE
+                timer = 1
+            }
         }
         for (form in RfdFinaleNpcs.mother_forms) {
             edit(form) {
@@ -314,12 +364,6 @@ internal object FinaleNpcEditor : NpcEditor() {
                 timer = MotherRules.COLOUR_TICKS
             }
         }
-        // Wiki: max hit 25. The cache gives him no strength bonus, which would make it 13.
-        edit(RfdFinaleNpcs.flambeed) {
-            maxRange = ARENA_SIZE
-            param[params.melee_strength] = FLAMBEED_STRENGTH
-        }
-        edit(RfdFinaleNpcs.culinaromancer) { maxRange = ARENA_SIZE }
     }
 }
 

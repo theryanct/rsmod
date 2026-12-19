@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 
 /** Flambeed without a game world. Expected values are written out from the OSRS Wiki page named beside each. */
 class FlambeedRulesTest {
-    /** Wiki "Flambeed": "max hit = 25", for "Crush, Magic" both. RfdFinaleFlambeedTest checks the melee in game. */
+    /** Wiki "Flambeed": "max hit = 25"; the Nightmare Zone page has 13 for the melee, checked in game by RfdFinaleFlambeedTest. */
     @Test
     fun `max hit`() = assertEquals(25, FlambeedRules.MAX_SPELL, "Flambeed: spell max hit")
 

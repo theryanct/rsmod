@@ -72,14 +72,24 @@ internal object MotherRules {
 
     /** 18 seconds. */
     const val COLOUR_TICKS = 30
+
+    /** A quarter of her 240 hitpoints. */
+    const val COLOUR_DAMAGE = 60
     val drop: ObjType? = null
+
+    /** She changes colour early once [damage] has been dealt in the one she has. */
+    fun changesEarly(damage: Int): Boolean = damage >= COLOUR_DAMAGE
 }
 
 internal object CulinaromancerRules {
     const val SPEED = 4
     const val MAX_SPELL = 25
     const val LAND_ONE_IN = 3
+    const val SPELL_ONE_IN = 2
     val drop: ObjType = FinaleDrops.cake
+
+    /** His spell rather than his melee attack, up close only; [roll] gives a number from 0 until its argument. */
+    inline fun casts(close: Boolean, roll: (Int) -> Int): Boolean = close && roll(SPELL_ONE_IN) == 0
 
     /** His spell hits, whatever the player wears; [roll] gives a number from 0 until its argument. */
     inline fun lands(roll: (Int) -> Int): Boolean = roll(LAND_ONE_IN) == 0

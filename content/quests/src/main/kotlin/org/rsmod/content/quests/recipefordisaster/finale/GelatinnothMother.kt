@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.recipefordisaster.finale
 
 import jakarta.inject.Inject
+import java.util.WeakHashMap
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.magic.MagicSpellChecks
@@ -13,6 +14,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -32,10 +34,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * OSRS Wiki "Gelatinnoth Mother": six colours in the order of [MotherColour], each hurt by one
  * kind of attack only. Wiki "Gelatinnoth Mother (Nightmare Zone)": the next colour comes every 18 seconds
- * (the quest page says 15 to 20); it is her npc timer, [MotherRules.COLOUR_TICKS]. Wiki "Defeating the
+ * (the quest page says 15 to 20); it is her npc timer, [MotherRules.COLOUR_TICKS]. Her own page: she also
+ * "will switch colours after a certain amount of damage/hits is dealt". Wiki "Defeating the
  * Culinaromancer": every attack is two hits, one ranged and one magic, up to 20 each; every 4 ticks.
  *
- * Authored (not Wiki): she never uses the melee attack her page lists (the Nightmare Zone page says that
+ * Authored (not Wiki): how much damage that is ([MotherRules.COLOUR_DAMAGE], counted afresh for each colour)
+ * and that the next colour then gets its full time; she never uses the melee attack her page lists (the Nightmare Zone page says that
  * version can't), her reach (npc_hybrid.tsv), damage that is neither melee, ranged nor a spell (recoil,
  * poison) does nothing, and the colour that counts is the one she has when the attack is made, not when
  * it lands.
@@ -48,22 +52,39 @@ constructor(
     private val worldRepo: WorldRepository,
     private val npcTypes: NpcTypeList,
     private val deaths: FinaleDeaths,
+    private val owner: FinaleOwner,
 ) : PluginScript() {
     private val volley by lazy { NpcAttackChoice.Special(MotherRules.SPEED) { npc, target -> volley(npc, target) } }
+
+    // transient: the damage dealt in her colour so far; a boss lives for one fight.
+    private val dealt = WeakHashMap<Npc, Int>()
 
     override fun ScriptContext.startup() {
         // By the type she was spawned as, whatever her colour is now.
         NpcAttackChoosers.register("hundred_minion5_air") { _, _ -> volley }
         for (colour in MotherColour.entries) {
             val form = MotherNpcs.byColour.getValue(colour)
-            onModifyNpcHit(form) { if (!colour.hurtBy(hit.type, MotherSpells.element(hit))) hit.damage = 0 }
+            onModifyNpcHit(form) {
+                if (!colour.hurtBy(hit.type, MotherSpells.element(hit))) hit.damage = 0
+                owner.refuse(npc, hit)
+            }
+            onNpcHit(form) { hurt(npc, colour, hit.damage) }
             onAiTimer(form) { nextColour(npc, colour) }
             // Wiki: the quest's Gelatinnoth Mother "does not drop anything".
             onNpcQueue(form, queues.death) { deaths.die(this, MotherRules.drop) }
         }
     }
 
+    private fun hurt(npc: Npc, now: MotherColour, damage: Int) {
+        val total = (dealt[npc] ?: 0) + damage
+        dealt[npc] = total
+        if (!MotherRules.changesEarly(total)) return
+        nextColour(npc, now)
+        npc.aiTimer(MotherRules.COLOUR_TICKS)
+    }
+
     private fun nextColour(npc: Npc, now: MotherColour) {
+        dealt.remove(npc)
         if (npc.hitpoints <= 0) return
         npc.transmog(npcTypes[MotherNpcs.byColour.getValue(now.next)], Int.MAX_VALUE)
     }

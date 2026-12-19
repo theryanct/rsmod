@@ -18,9 +18,13 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * The Culinaromancer himself, the finale's last boss (OSRS Wiki): melee up to 11 next to you, and
- * from afar a spell of up to 25 that lands one time in three whatever you wear. Authored: the spell's
- * look (a fire blast) and its speed, the same as his melee.
+ * The Culinaromancer himself, the finale's last boss (OSRS Wiki): melee up to 11, and a spell of up to 25
+ * that lands one time in three whatever you wear. "He won't be able to hit you if you keep your distance":
+ * he comes after the player and does both only next to them.
+ *
+ * Authored (not Wiki): 1 attack in 2 being the spell, its look (a fire blast) and its speed, the same as
+ * his melee. Wiki, about his cake: "you are unable to pick it up". It falls as the last scene opens, and
+ * whatever ends that scene takes the player out of the arena.
  */
 class CulinaromancerFight
 @Inject
@@ -35,7 +39,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         NpcAttackChoosers.register("hundred_culinaromancer_final") { npc, target ->
-            if (NpcAttackChoosers.meleeReach(npc, target)) NpcAttackChoice.Melee else spell
+            val close = NpcAttackChoosers.meleeReach(npc, target)
+            if (CulinaromancerRules.casts(close) { random.of(it) }) spell else NpcAttackChoice.Melee
         }
         onNpcQueue(RfdFinaleNpcs.culinaromancer, queues.death) { deaths.die(this, CulinaromancerRules.drop) }
     }

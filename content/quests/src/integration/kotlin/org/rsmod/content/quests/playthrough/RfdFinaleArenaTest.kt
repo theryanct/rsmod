@@ -1,20 +1,29 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.features.Feature
+import org.rsmod.api.player.features.setFeature
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.EXIT
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.PORTAL
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.allButTheFinale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
+import org.rsmod.content.quests.playthrough.RfdFinaleSteps.jumpTo
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.leaveArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.startFight
 import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
+import org.rsmod.game.hit.HitType
 
 /**
  * The Culinaromancer's arena: who may enter, what starts a fight, and what leaving keeps. The main
@@ -62,6 +71,27 @@ class RfdFinaleArenaTest {
             startFight()
             expectVarbit("hundred_minionskilled_tally", 2)
             expectNpc("hundred_minion3", near = RfdFinale.BOSS_POST, radius = 12)
+        }
+
+    /** Wiki (changes, 16 May 2013). */
+    @Test
+    fun GameTestState.`a hit still in the air doesn't follow the player out`() =
+        finale(AgrithNaNa::class) {
+            combat = true
+            readyForFinale(beaten = 2)
+            enterArena()
+            server("by the way out, with real hitpoints") {
+                it.setFeature(Feature.InfiniteHealth, false)
+                it.jumpTo(EXIT.translate(2, 0))
+            }
+            server("a hit that takes a while to land") {
+                it.restored()
+                it.queueHit(delay = 30, type = HitType.Typeless, damage = 40)
+            }
+            leaveArena()
+            server("out") { it.restored() }
+            idle(40)
+            server("unhurt") { assertEquals(99, it.hitpoints, "hitpoints") }
         }
 
     private companion object {
