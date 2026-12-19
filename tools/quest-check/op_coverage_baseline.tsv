@@ -165,8 +165,6 @@ loc	12111	op1	Talk-to	9797	Dairy Cow
 loc	12111	op2	Milk	9797	Dairy Cow
 loc	12111	op4	Steal-cowbell	9797	Dairy Cow
 loc	12202	op5	Look-inside	11828	Mole hill
-loc	12308	op4	Buy-food	12950	Chest
-loc	12308	op5	Buy-items	12950	Chest
 loc	12354	op1	Use	12850	Portal
 loc	12356	op1	Use	7507	Portal
 loc	12598	op1	Check-health	7223	Grape vine
