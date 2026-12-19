@@ -234,7 +234,7 @@ class WritingsOnTheWallPlaythroughTest {
             "Remove-plank",
             near = CELL_WALL,
             radius = 1,
-            from = CELL_WALL,
+            from = CELL,
             options = listOf("Climb through the gap."),
             expectDialogue = true,
             resumeOp = "Climb-over",

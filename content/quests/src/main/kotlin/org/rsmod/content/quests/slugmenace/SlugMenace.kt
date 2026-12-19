@@ -41,6 +41,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.takeAll
 import org.rsmod.content.quests.recruitmentdrive.TempleKnightArmoury
+import org.rsmod.content.quests.seaslug.SeaSlug
 import org.rsmod.content.quests.seaslug.SeaSlug.Companion.SEA_SLUG
 import org.rsmod.content.quests.wanted.Wanted.Companion.WANTED
 import org.rsmod.game.entity.Npc
@@ -933,8 +934,7 @@ constructor(
         /** The Prince's chamber around [PRINCE_SPAWN] (a relog here brings him back). */
         private const val PRINCE_ROOM_RADIUS = 12
 
-        /** Sea Slug's Fishing Platform landing. */
-        private val PLATFORM = CoordGrid(2782, 3284, 0)
+        private val PLATFORM = SeaSlug.PLATFORM
 
         /** Beside Sir Tiffy's bench in Falador Park (Recruitment Drive's PARK). */
         private val PARK = CoordGrid(2997, 3375, 0)

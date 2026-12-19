@@ -14,7 +14,7 @@ BoneVoyage	bone voyage playthrough	FAIL	80	85	UNHANDLED_RESUME	Travel fossil_row
 ChildrenOfTheSun	children of the sun playthrough	PASS	24	24	-	-
 ClientOfKourend	client of kourend playthrough	FAIL	3	36	RELOG_LOSS	set varbit veos_pisc_vis = 2
 ClockTower	clock tower close the reward then talk again	PASS	32	32	-	-
-ColdWar	cold war playthrough	FAIL	131	171	NO_ROUTE	Talk-to peng_agility_instructor
+ColdWar	cold war playthrough	FAIL	197	235	NO_ROUTE	Talk-to peng_larry_ice
 Contact	contact playthrough	FAIL	24	41	NO_ROUTE	Talk-to contact_maisa_multi
 CorsairCurse	corsair curse playthrough	FAIL	9	59	REACH_REFUSED	Talk-to corscurs_thief_sick
 CrabQuest	crab quest playthrough	PASS	64	64	-	-

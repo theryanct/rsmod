@@ -21,6 +21,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
@@ -149,6 +150,9 @@ constructor(
         // Piscarilius
         onLocOpLabel(locTypes, WotwLocs.cell_wall_blocked, "Remove-plank") { removePlank() }
         onLocOpLabel(locTypes, WotwLocs.cell_wall_open, "Climb-over") { climbCellWall() }
+        // The wall stands one tile beyond the cell's floor, on ground nobody can stand on: from inside it's used from there.
+        onLocApLabel(locTypes, WotwLocs.cell_wall_blocked, "Remove-plank") { removePlank() }
+        onLocApLabel(locTypes, WotwLocs.cell_wall_open, "Climb-over") { climbCellWall() }
         for (ladder in WotwLocs.pisc_ladders_up) onLocOpLabel(locTypes, ladder, "Climb") { climb(+1) }
         for (ladder in WotwLocs.pisc_ladders_down) onLocOpLabel(locTypes, ladder, "Climb") { climb(-1) }
         onLocOpLabel(locTypes, WotwLocs.jensen, "Inspect") { inspectJensen() }
