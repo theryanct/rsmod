@@ -896,7 +896,8 @@ def qh_helper_vars(qh_path, symdir):
         syms = _sym(kind, symdir)
         for m in re.finditer(r'^\s*([A-Z][A-Z0-9_]*)\(\s*(?:(\d+)|(?:VarbitID|VarPlayerID)\.([A-Z0-9_]+))\s*\)',
                              read(os.path.join(base, 'questinfo', fn)), re.M):
-            name = syms.get(m.group(2)) if m.group(2) else m.group(3).lower()
+            # A gameval can't start with a digit in Java: VarbitID._100GOBLIN is our 100goblin.
+            name = syms.get(m.group(2)) if m.group(2) else re.sub(r'^_(?=\d)', '', m.group(3).lower())
             if name:
                 consts[(kind, m.group(1))] = f'{kind}:{name}'
     files = {os.path.splitext(f)[0]: os.path.join(r, f) for r, _, fs in os.walk(os.path.join(base, 'helpers'))
@@ -921,15 +922,20 @@ def regen_helper_vars(qh_path):
     steps = load_steps() if os.path.exists(STEPS_TSV) else {}
     qh_names = sorted({h for h, *_ in hv} | set(steps))
     rows, split = [], []
-    for d in sorted(os.listdir(QUESTS)):
-        if not os.path.isdir(os.path.join(QUESTS, d)) or d == 'framework':
-            continue
-        defs = [(n, v) for n, v, _, _ in quest_defs(os.path.join(QUESTS, d)) if v]
+    dirs = [d for d in sorted(os.listdir(QUESTS)) if os.path.isdir(os.path.join(QUESTS, d)) and d != 'framework']
+    all_defs = {d: [(n, v) for n, v, _, _ in quest_defs(os.path.join(QUESTS, d)) if v] for d in dirs}
+    for d in dirs:
+        defs = all_defs[d]
         ours = {v for _, v in defs}
+        others = {v for o in dirs if o != d for _, v in all_defs[o]}  # dragonslayer2 is not on Dragon Slayer I's var
         qd = qd_for(d, {h: 1 for h in qh_names})
         for h, cls, var, f in hv:
-            if h == qd and ours and var not in ours:
+            if h == qd and ours and var not in ours | others:
                 rows.append((d, defs[0][0], ','.join(sorted(ours)), h, cls, var))
+                split.append((h, cls, var, f))
+            # Several quests of ours in one dir, each on its own var (Recipe for Disaster's parts): each class alone
+            # too, or one part's step hides another's wrong number. Rows only, read by RfdProgressTest.
+            elif h == qd and len(ours) > 1 and var in ours:
                 split.append((h, cls, var, f))
     with open(HELPER_VARS_TSV, 'w', encoding='utf-8', newline='\n') as w:
         w.write('\n'.join(HELPER_VARS_HEADER) + '\n')

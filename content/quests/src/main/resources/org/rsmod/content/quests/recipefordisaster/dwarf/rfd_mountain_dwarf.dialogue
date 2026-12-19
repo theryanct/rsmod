@@ -1,0 +1,257 @@
+# Generated from the OSRS Wiki page "Transcript:Recipe for Disaster/Freeing the Mountain Dwarf" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Inspecting the dwarf
+1	line	Player	How do I protect you I wonder....
+1	line	Aris	To protect our short angry friend from the culinaromancer's magics, I suggest that you seek out his father within the mountain tunnel that he guards.
+1	line	Aris	His fondness for rock cakes could prove key in freeing him.
+1	action	end
+0	section	Talking to the cook
+1	line	Player	Can we talk about what happened in the dining room?
+1	line	Cook	Wow! You were incredible! The way you defeated the Culinaromancer, you made it seem so easy!
+1	line	Player	So... I don't suppose you can remember how I defeated him can you?
+1	line	Cook	Of course! Which bit can't you remember doing?
+1	select	Select an Option
+1	option	Protecting the Dwarf
+2	line	Player	That dwarf... I somehow can't remember how I managed to save him...
+2	line	Cook	The dwarf? Oh, yeah, I think that was an easy one, didn't you say?
+2	line	Player	I did? Er, I did.
+2	line	Cook	You went to see his dad in the tunnels under white wolf mountain, and then got some rock cakes, if I remember rightly.
+2	line	Player	Oh yeah... I remember now...
+2	line	Cook	Did you want a reminder on any other of your brave exploits?
+2	action	previous
+1	option	Protecting the Goblins
+1	option	Protecting the Pirate
+1	option	Protecting the Lumbridge Guide
+1	option	Protecting Evil Dave
+1	option	Protecting the Ogre
+1	option	Protecting the Sir Amik Varze
+1	option	Protecting the Monkey
+1	option	Defeating the Culinaromancer
+0	section	Below White Wolf Mountain
+0	section	Talking to "An old Dwarf"
+1	line	Player	...son...time bubble...culinaromancer...freeze...rockcakes!
+1	line	An old Dwarf	...
+1	line	An old Dwarf	I have absolutely no clue what you are on about. Sit down, catch your breath and explain please!
+1	line	Player	Ok. Your son, the one who guards the tunnel entrance?
+1	line	An old Dwarf	Oh aye. Good lad he is.
+1	line	Player	Well he's at a special meeting and he's frozen by the culinaromancer!
+1	line	An old Dwarf	Ok... you lost me again. I just got back from visitin' him up top, he's fine.
+1	line	Player	He's in a TIME BUBBLE!
+1	line	An old Dwarf	Oh that. No no, he's quite ok. That was last week.
+1	line	Player	I need your rock cakes to free him from it.
+1	line	Rohak	You're delusional. Never would old Rohak give away his special recipe, not for all the golden nectar from the Rising Sun!
+1	action	end
+0	section	Talking to Rohak again
+1	line	Rohak	I would never give away me special rock cake recipe, not for all the golden nectar from the Rising Sun!
+1	action	end
+0	section	The "golden nectar"
+0	section	Talking to Emily
+1	line	Emily	Heya! What can I get you?
+1	select	Select an option
+1	option	What ales are you serving?
+1	option	What can you tell me about dwarves and ale?
+2	line	Player	What can you tell me about dwarves and ale?
+2	line	Emily	Erm... they like it?
+2	line	Player	No no no... I mean what kind of ale do they drink?
+2	line	Emily	Well I know for sure that they enjoy my special recipe.
+2	line	Player	Oh? Would you tell me?
+2	line	Emily	And lose money? I think not!
+2	select	Select an option
+2	option	I could offer you some in return, how about 100 gold?
+3	line	Player	I could offer you some in return, how about 100 gold?
+3	cond	If the player does not have a chocolate bar or a plain pizza in backpack:
+4	line	Emily	Sorry, no deal, that wouldn't even cover my expenses.
+4	action	end
+3	cond	If the player has a chocolate bar in their backpack:
+4	line	Emily	You have CHOCOLATE in your pack, I can smell it! 50 gold and chocolate and the secret is yours!!
+4	select	Select an Option
+4	option	You have a deal.
+4	cond	If the player does not have enough money:
+5	line	Player	Oh, I don't have enough money on me.
+5	action	end
+4	cond	If the player has enough money:
+5	line	Player	You have a deal. Here you go...
+5	box	You hand over the chocolate and money.
+5	line	Emily	Mmmmm... the secret is in the gold. Drop a gold coin into asgarnian ale and you'll get this weird golden ale that the dwarves seem to love, I think they're genetically attracted to gold.
+5	action	end
+4	option	Sorry, that chocolate is mine.
+5	line	Player	Sorry, no deal.
+5	line	Emily	Your loss! Next customer please!
+5	action	end
+3	cond	If the player has a plain pizza in their backpack:
+4	line	Emily	Welll... maybe... look.. I'm on duty here at the bar so I can't get anything to eat, I could murder a pizza.
+4	line	Player	I just happen to have some on me.
+4	line	Emily	Pizza and 100 gold and the secret is yours!
+4	select	Select an Option
+4	option	You have a deal.
+4	cond	If the player does not have enough money:
+5	line	Player	Oh, I don't have enough money on me.
+5	action	end
+4	cond	If the player has enough money:
+5	line	Player	You have a deal. Here you go...
+5	box	You hand over the pizza and money.
+5	action	end
+4	option	Sorry, that pizza is mine.
+5	line	Player	Sorry, no deal.
+5	action	end
+2	option	I could offer you some in return, how about 200 gold?
+3	cond	If the player does not have enough money:
+4	line	Player	But I don't have the money on me. I'll have to come back.
+4	action	end
+3	cond	If the player has enough money and does not have the Ring of Charos(a) equipped:
+4	line	Player	I could offer you some in return, how about 200 gold?
+4	line	Emily	You sure you haven't got anymore?
+4	line	Player	Just 200... honest!
+4	line	Emily	Hand it over then and I'll tell you the secret.
+4	box	You hand over 200 gold.
+4	line	Emily	Mmmmm... the secret is in the gold. Drop a gold coin into asgarnian ale and you'll get this weird golden ale that the dwarves seem to love, I think they're genetically attracted to gold.
+4	action	end
+3	cond	If the player has enough money and the Ring of Charos(a) equipped:
+4	line	Player	I could offer you some in return, how about 200 gold?
+4	line	Emily	You're a good person... for you, 150 and you have a deal.
+4	box	You hand over 150 gold.
+4	line	Emily	Mmmmm... the secret is in the gold. Drop a gold coin into asgarnian ale and you'll get this weird golden ale that the dwarves seem to love, I think they're genetically attracted to gold.
+4	action	end
+2	option	(Persuade)I'm really quite trustworthy once you get to know me.
+3	line	Player	Oh go on, I'm really quite trustworthy once you get to know me.
+3	line	Emily	Mmmmm... the secret is in the gold. Drop a gold coin into asgarnian ale and you'll get this weird golden ale that the dwarves seem to love. I think they're genetically attracted to gold.
+3	line	Player	Thanks.
+3	line	Emily	What...what am I saying? I just gave you the secret!
+3	action	end
+0	section	Talking to Kaylee
+1	line	Kaylee	Heya! What can I get you?
+1	select	Select an option
+1	option	What ales are you serving?
+1	option	What can you tell me about dwarves and ale?
+2	action	above
+0	section	Talking to Tina
+1	line	Tina	Heya! What can I get you?
+1	select	Select an option
+1	option	What ales are you serving?
+1	option	What can you tell me about dwarves and ale?
+2	action	above
+0	section	Talking to Emily again
+1	line	Emily	Heya! What can I get you?
+1	select	Select an option
+1	option	What ales are you serving?
+1	option	What can you tell me about dwarves and ale?
+2	line	Player	What can you tell me about dwarves and ale?
+2	line	Emily	Oh it's you again. Forgotten the secret already?
+2	line	Player	No... I just... misplaced it.
+2	line	Emily	Mmmmm... the secret is in the gold. Drop a gold coin into asgarnian ale and you'll get this weird golden ale that the dwarves seem to love, I think they're genetically attracted to gold.
+2	line	Player	Thanks, I won't forg...err... misplace it, this time.
+2	action	end
+0	section	Talking to Kaylee again
+1	line	Kaylee	Heya! What can I get you?
+1	select	Select an option
+1	option	What ales are you serving?
+1	option	What can you tell me about dwarves and ale?
+2	action	above
+0	section	Talking to Tina again
+1	line	Tina	Heya! What can I get you?
+1	select	Select an option
+1	option	What ales are you serving?
+1	option	What can you tell me about dwarves and ale?
+2	action	above
+0	section	Getting the recipe
+0	section	Talking to Rohak with Asgoldian ale in inventory
+1	line	Player	Here, have a drink.
+1	box	You hand the ale to the dwarf who slurps it with a noise of a thousand seals celebrating a rain of fish.
+1	line	Rohak	Is that what I think it is?
+1	line	Player	Maybe!
+1	line	Rohak	That's from the Rising Sun, the barmaid there will never tell me the recipe she uses. It's divine!
+1	line	Player	Speaking of recipes....
+1	line	Rohak	No! I shwears I'll never tell...
+1	box	The dwarf nurses the very last drops of the pint as if he'd really like more.
+0	section	Talking to Rohak with a second Asgoldian ale in inventory
+1	line	Player	Here, have another.
+1	line	Rohak	Don't mind if I do!
+1	action	end
+0	section	Talking to Rohak with a third Asgoldian ale in inventory
+1	line	Player	I think you deserve another pint.
+1	line	Rohak	Don't mind if I do!
+1	action	end
+0	section	Talking to Rohak with a fourth Asgoldian ale in inventory
+1	line	Player	I'm sure another pint will go down nicely.
+1	line	Rohak	Don't mind if I do!
+1	box	Several beers later....
+1	action	end
+0	section	Talking to Rohak again once he is sufficiently drunk
+1	line	Rohak	Ahhh, yer me besht mate... mate.
+1	line	Player	You're a good friend Rohak, do you think you could do me a favour?
+1	line	Rohak	Fer you {player}? Fer you I'd... I'd... shlide down a shlope of thishtlesh wif no 'elmet on!
+1	line	Player	I don't need you to do that ... friend. Just something as simple as baking me some of your wonderful rock cakes. Hmm? For your good friend?
+1	line	Rohak	Fer you! Anyfin'! Fer a price of course!
+1	line	Player	Good. I'm sure I have some gold somewhere!
+1	action	end
+0	section	Talking to a sober Rohak
+1	line	Player	How much gold do you want to make the cake?
+1	line	Rohak	WHAT?! That wasn't a dream? Oh my aching head...
+1	line	Player	No, not a dream, you agreed to make me your special rock cake, for a fee.
+1	line	Rohak	Oh.
+1	line	Rohak	100 gold, no less!
+1	cond	If the player doesn't have enough money
+2	line	Player	Maybe I should have some more money with me, he did say he'd want payment...
+2	action	end
+1	cond	If the player has enough money
+2	line	Rohak	Also... you'll need to get the ingredients too. Milk, flour, egg and bowl of water, mind it's a bowl and not a dirty bucket.
+2	box	You hand over 100 gold.
+2	line	Player	You didn't say I'd have to run around... but ok! Milk, flour, egg, bowl of water....I'll be back!
+2	action	end
+0	section	Talking to Rohak again
+1	cond	If the player has none of the items
+2	line	Rohak	Have you forgotten the ingredients list? I'll need an egg, a pot of flour, a bucket of milk and a bowl of water to make these cakes for you.
+2	line	Player	Ok, I'll see about getting them.
+2	action	end
+1	cond	If the player only has some of the items
+2	line	Player	I have found some of the things you asked for:
+2	action	The following dialogue will change depending on what items the player has:
+2	line	Player	[I have the egg/I don't have an egg, I'll look for some chickens], [I have a pot of flour/I don't have a pot of flour, but I'll investigate the windmills], [I have the bucket of milk/I don't have any milk but I'll check out the cows], [I have the bowl of water!/I don't have a bowl of water].
+2	line	Rohak	That's all well and good...but come back when you have all the ingredients. You're lucky Dwarves stick to their word else I might not make these cakes for you.
+2	line	Player	Okay okay I'll get right on it! Keep your beard on!
+2	line	Rohak	What did you say?
+2	line	Player	N..n...nothing honest!
+2	action	end
+1	cond	If the player has all the items
+2	line	Player	I have all the items you asked for...is that it? I could make these!
+2	line	Rohak	No you couldn't, there's a special ingredient, but I'm not going to tell you what it is!
+2	line	Player	Well... here's the ingredients anyway.
+2	box	You hand over the ingredients and watch the dwarf make the cake.
+2	box	Rohak places the cake on the table.
+2	line	Rohak	There, as good as my word. Hot rock cakes to my special recipe.
+2	action	end
+0	section	Talking to Rohak after he has made the rock cake
+1	line	Rohak	Got any use out of that rock cake I made you {player}?
+1	cond	If the player still has the rock cake
+2	line	Player	Not yet but I will. I'm going to save your son.
+2	line	Rohak	I keep tellin you, he's fine!
+2	action	end
+1	cond	If the player has lost the rock cake
+2	line	Player	I appear to have lost it somewhere, can you make me another?
+2	line	Rohak	I suppose so, but you'll need all the ingredients like last time.
+2	cond	If the player has none of the items
+3	line	Rohak	Have you forgotten the ingredients list? I'll need an egg, a pot of flour, a bucket of milk and a bowl of water to make these cakes for you.
+3	line	Player	Ok, I'll see about getting them.
+3	action	end
+2	cond	If the player only has some of the items
+3	line	Player	I have found some of the things you asked for:
+3	action	above
+2	cond	If the player has all the items
+3	line	Player	I lost the rock cake! But I have more ingredients, will you make me some more please?
+3	line	Rohak	Oh... I suppose so. Give me the ingredients.
+3	box	You hand over the ingredients and watch the dwarf make the cake.
+3	action	above
+0	section	Attempting to free the dwarf with a hot rock cake
+1	line	Aris	STOP! What do you think you're doing!
+1	line	Aris	You can't feed him red hot rock cakes! You'll kill him! Find a way to cool them down.
+1	line	Player	Oh, ok, I'll find a way to cool them down then.
+1	line	Aris	I hear there's a rather chilly reception on top of a rather icey mountain.
+1	action	end
+0	section	Cooling the rock cake by killing an icefiend
+1	box	The dying breath of the icefiend cools your hot rock cake.
+0	section	Cooling the rock cake by wearing ice gloves
+1	box	Your ice gloves cool the hot rock cake as you pick it up.
+0	section	Finishing up
+0	section	Freeing the dwarf
+1	line	Aris	Good work adventurer, I've teleported them away to safety! You only have [number] council members left to protect!
+1	action	end

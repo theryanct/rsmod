@@ -733,10 +733,32 @@ def npc_name(pkg, expr):
     return e
 
 
+def loop_npcs(pkg, path, var):
+    """The internal names behind a loop variable: `for (var in Obj.list)` in this file, with
+    `val list = listOf(find("a"), find("b"))` in the package. [] when it can't be read."""
+    m = re.findall(r"for\s*\(\s*" + re.escape(var) + r"\s+in\s+(\w+)\.(\w+)\s*\)", pkg.files[path][1])
+    if len(set(m)) != 1:
+        return []
+    obj, field = m[0]
+    for text, code in pkg.files.values():
+        o = re.search(r"object\s+" + obj + r"\s*:\s*NpcReferences\(\)\s*\{", code)
+        if not o:
+            continue
+        a, b = o.end(), match_close(code, o.end() - 1)
+        f = re.search(r"val\s+" + field + r"\s*=\s*listOf\(", code[a:b])
+        if f:
+            lo = a + f.end()
+            items = [text[x:y].strip() for x, y in split_top(code, lo, match_close(code, lo - 1))]
+            names = [re.fullmatch(r"find\(\"([^\"]+)\"\)", i) for i in items if i]
+            return [n.group(1) for n in names] if names and all(names) else []
+    return []
+
+
 def scan(pkg, owner_of, defaulted, others):
     cases = []
     sections = {}
-    for d in (os.path.join(RES, pkg.pkg),):
+    # Sub-packages too: a subquest keeps its .dialogue beside its own script (recipefordisaster/awowogei).
+    for d, _, _ in os.walk(os.path.join(RES, pkg.pkg)):
         sections.update(dialogue_sections(d))
     hs = handlers(pkg)
     by_npc = {}
@@ -759,6 +781,9 @@ def scan(pkg, owner_of, defaulted, others):
             uses_state = False
             name = npc_name(pkg, npc)
             has_default = any(h[0] == "default" for h in hl) or name in defaulted
+            if not has_default and re.fullmatch(r"[a-z]\w*", npc):
+                looped = [loop_npcs(pkg, h[4], npc) for h in hl]
+                has_default = all(ns and all(n in defaulted for n in ns) for ns in looped)
             for s in states:
                 if cache_hidden(pkg, q, name, s):
                     continue
@@ -845,12 +870,41 @@ def main():
         pkgs.append(Pkg(pkg, files))
     # npcs that have a QuestTalk.default anywhere (by internal name or expression)
     defaulted, others = set(), {}
+    # The shared npc talk (content/quests/.../npcs) isn't a quest, but its defaults count (the
+    # Wise Old Man's Draynor conversation answers when no quest wants him).
+    shared = {}
+    for dp, _, fs in os.walk(os.path.join(KT, "npcs")):
+        for f in sorted(fs):
+            if f.endswith(".kt"):
+                p = os.path.join(dp, f)
+                t = read(p)
+                shared[p] = (t, strip_code(t))
+    if shared:
+        sp = Pkg("npcs", shared)
+        for h in handlers(sp):
+            if h[0] == "default":
+                defaulted.add(npc_name(sp, h[1]))
     for p in pkgs:
         for h in handlers(p):
             n = npc_name(p, h[1])
             if h[0] == "default":
                 defaulted.add(n)
             others.setdefault(n, set()).add(p.pkg)
+    # Data-driven QuestTalk.default: team-rewards vendors whose shop op is Talk-to (rewards.tsv).
+    rewards = os.path.join(ROOT, "content/minigames/team-rewards/src/main/resources/org/rsmod/content/minigames/teamrewards/rewards.tsv")
+    if os.path.exists(rewards):
+        for line in read(rewards).splitlines():
+            cols = line.split("	")
+            if len(cols) >= 4 and cols[0] == "shop" and cols[3].strip().lower() == "talk-to":
+                defaulted.add(cols[2].strip())
+    # Also data-driven: GenericShopsScript gives a dialogue vendor (a bartender) on op 1 a
+    # QuestTalk.default (shops.tsv: vendor, npc, op, title).
+    shops = os.path.join(ROOT, "content/generic/generic-shops/src/main/resources/org/rsmod/content/generic/shops/shops.tsv")
+    if os.path.exists(shops):
+        for line in read(shops).splitlines():
+            cols = line.split("\t")
+            if len(cols) >= 3 and cols[0] == "vendor" and cols[2].strip() == "1":
+                defaulted.add(cols[1].strip())
     grouped = {}
     unscanned = []
     for p in pkgs:

@@ -1,0 +1,249 @@
+# Generated from the OSRS Wiki page "Transcript:Recipe for Disaster/Freeing the Goblin generals" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Inspecting the Goblin Generals
+1	line	Player	Which one of these am I actually meant to be saving?
+1	line	Aris	Hmmm... neither of them were at the previous council meeting.
+1	line	Aris	The goblins get through leaders so fast I find it hard to keep track. I heard the last leader died during a game of pin the tail on the basilisk.
+1	line	Aris	Well, no worries. I'm sure if you just find something that they'll both eat then that should work. I hope.
+1	line	Player	Remembering the last time I dealt with these two, that may be easier said than done.
+1	line	Aris	Well you could try asking some of the other goblins in their village for ideas. You should be able to find it just to the North of Falador, unless they've decided the sky is the wrong colour there or something.
+1	action	end
+0	section	Talking to the cook
+1	line	Player	Can we talk about what happened in the dining room?
+1	line	Cook	Wow! You were incredible! The way you defeated the Culinaromancer, you made it seem so easy!
+1	line	Player	So... I don't suppose you can remember how I defeated him can you?
+1	line	Cook	Of course! Which bit can't you remember doing?
+1	select	Select an Option
+1	option	Protecting the Dwarf
+1	option	Protecting the Goblins
+2	line	Player	Those bickering goblins... How did I protect them again?
+2	line	Cook	Well, that was a weird one alright, you told me that they couldn't agree on what food they liked, so you ended up just mushing a bunch of stuff together somehow which seemed to do the trick.
+2	line	Player	Oh yeah... I remember now...
+2	line	Cook	Did you want a reminder on any other of your brave exploits?}}
+2	action	previous
+1	option	Protecting the Pirate
+1	option	Protecting the Lumbridge Guide
+1	option	Protecting Evil Dave
+1	option	Protecting the Ogre
+1	option	Protecting the Sir Amik Varze
+1	option	Protecting the Monkey
+1	option	Defeating the Culinaromancer
+0	section	Asking around Goblin Village
+0	section	Talking to the Generals
+1	select	Select an option
+1	option	Can I ask about what food you like?
+2	line	Player	Can I ask about what food you like?
+2	line	General Wartface	What? Why?
+2	select	Select an option
+2	option	I need to save you from the Culinaromancer's spell.
+3	line	Player	I need to save you from the Culinaromancer's spell.
+3	line	General Bentnoze	From who's what?
+3	line	Player	At the council meeting in Lumbridge, there was a Culinaromancer who tried to cast an evil spell on you!
+3	line	General Wartface	Lumbridge...?
+3	line	General Wartface	Oh yeah. Me remember. Me was goblin representy thingy.
+3	line	General Bentnoze	No you weren't! That was me!
+3	line	Player	Never mind that, don't you remember the spell?
+3	line	General Bentnoze	All me remember is Wartface stealin' chair!
+3	line	General Wartface	Weren't your chair. You shouldn' even've been there!
+3	line	Player	But...
+3	line	General Bentnoze	I there before you were. So I get chair...
+3	line	Player	Never mind.
+3	action	end
+2	option	Market research.
+3	line	Player	Market research.
+3	line	General Wartface	But us never use your markets.
+3	line	Player	Exactly. That's why we need to find out what goblins eat, so we can better cater to your needs.
+3	line	General Bentnoze	Go away human, we busy.
+3	line	Player	But it'll only take a minute of your time.
+3	line	General Bentnoze	I said we busy!
+3	action	end
+2	option	Erm... no particular reason.
+3	line	Player	Erm... no particular reason.
+3	line	General Wartface	Me see no particular reason to answer you then.
+3	action	end
+2	option	So how is life for the goblins?
+0	section	Talking to a Goblin Village goblin
+1	line	Player	Hey, I need your help. Wartface and Bentnoze have been cursed!
+1	line	Goblin	What that got to do with me?
+1	line	Player	I need to find a meal they'd both eat.
+1	line	Goblin	Me no chef, ask village cook instead.
+1	action	end
+0	section	Talking to the goblin cook
+1	line	Goblin Cook	Go away human, me's busy here!
+1	line	Player	Busy doing what?
+1	line	Goblin Cook	Me's working on new way of cooking. Will be most famous-est goblin cook ever.
+1	select	Select an option
+1	option	What is this new way of cooking?
+2	line	Player	What is this new way of cooking?
+2	line	Goblin Cook	Got the idea from the dwarves. Saw them playing with something. They called it a malty canned nun or summat. Used lotsa heat and bright light.
+2	line	Goblin Cook	Wouldn't tell Mudknuckles how it worked of course. But I figured it out. Mudknuckles is smarter than them. Now I'm gonna be able to cook better'n anyone. And faster too, yes.
+2	select	Select an option
+2	option	I need your help...
+3	action	below
+2	option	Well, good luck with that.
+3	line	Player	Well, good luck with that.
+3	line	Goblin Cook	No luck. Will work cos Mudknuckles destined for great things.
+3	action	end
+1	option	I need your help...
+2	line	Player	I need your help. Wartface and Bentnoze have been trapped by a terrible curse!
+2	line	Goblin Cook	Oh, maybe that why Mudknuckles not been shouted at recently.
+2	line	Goblin Cook	Hmmm, s'pose me should help. But first Mudknuckles must finish experiment. Unfortunately is missing one vital ingredient.
+2	select	Select an option
+2	option	What do you need? Maybe I can get it for you.
+3	line	Player	What do you need? Maybe I can get it for you.
+3	line	Goblin Cook	Is called charcoal. Mudknuckles hear you can get it from shops on Karamja, but the customs officers, they no like goblins any more.
+3	line	Goblin Cook	Burnt trees, they good too. Smash 'em up with axes. But Mudknuckles only knows of burnt trees in the wilderness, and Mudknuckles too afraid to go there.
+3	line	Player	Ok, I'll see what I can do.
+3	action	end
+2	option	I guess I'll come back later then.
+3	line	Player	I guess I'll come back later then.
+3	action	end
+1	option	Well, I guess I'll leave you to it.
+2	line	Player	Well, I guess I'll leave you to it.
+2	line	Goblin Cook	Yes, Mudknuckles too busy to talk.
+2	action	end
+0	section	Talking to the goblin cook again with charcoal in inventory
+1	line	Goblin Cook	Go away human, me's busy here!
+1	line	Player	Busy doing what?
+1	line	Goblin Cook	Me's working on new way of cooking. Will be most famous-est goblin cook ever.
+1	select	Select an option
+1	option	I've got the charcoal you were after.
+2	line	Player	I've got the charcoal you were after.
+2	line	Goblin Cook	Really? Then no time to lose. Mudknuckles already have everything else. Sulphur 'n stuff.
+2	line	Player	Sulphur? Er...
+2	line	Goblin Cook	Must be moving. Follow me.
+2	line	Player	Are you sure this is a good idea?
+2	line	Goblin Cook	Absolutely, best idea Mudknuckles ever had.
+2	line	Player	I'm really not convinced that...
+2	line	Player	Should it shake like that?
+2	line	Goblin Cook	It fine, it...
+2	line	Goblin 1	What that noise?
+2	line	Goblin 1	You just hear that?
+2	line	Goblin 2	Hear what?
+2	line	Goblin 1	Now there shaking too!
+2	line	Goblin 1	Ah. That'd be Mudknuckles again then.
+2	line	Player	Mudknuckles?
+2	line	Goblin Cook	It...
+2	line	Goblin Cook	It worked!
+2	line	Player	It did... ?!
+2	action	end
+1	option	What is this new way of cooking?
+2	action	above
+1	option	I need your help...
+2	action	above
+1	option	Well, I guess I'll leave you to it.
+2	action	above
+0	section	Discovering the recipe
+0	section	Talking to the burnt goblin cook
+1	line	Goblin Cook	You the human who helped me. Mudknuckles is very grateful, will be famous real soon now. Is just collecting results. And so many results! On walls, on ceiling, everywhere!
+1	line	Goblin Cook	I thinking of calling it fast food, 'cos of how fast it goes from raw to burnt, see?
+1	select	Select an option
+1	option	That sounds like a great idea.
+2	line	Player	That sounds like a great idea.
+2	line	Goblin Cook	You think so? Everyone else think Mudknuckles crazy. Seem think explosive cooking might be dangerous or summat.
+2	line	Goblin Cook	Can't see why. Not like you gonna get food poisoning. Food is very well cooked.
+2	line	Player	Er... yes... I'm sure food poisoning was what they were worried about.
+2	action	end
+1	option	Do you think that will sell?
+2	line	Player	Do you think that will sell? Like you said, it's burnt.
+2	line	Goblin Cook	So maybe some imperfections, but fast food will sell. People buy anything when in hurry, even if does taste like sawdust.
+2	action	end
+1	option	I need your help...
+2	line	Player	I need your help...
+2	line	Goblin Cook	Yes, yes, Mudknuckles very grateful, how can I help?
+2	line	Player	Your leaders, Wartface and Bentnoze, have been trapped by a terrible curse!
+2	line	Goblin Cook	So that's why Mudknuckles not been shouted at recently. But how can I be helping? Cooking and magic no mix.
+2	line	Goblin Cook	Tried that before, Mudknuckles had some very angry wizards at door after trying to burn staffs to cook on.
+2	line	Player	I need to create a dish that both of the Generals would eat to save them from the curse.
+2	line	Goblin Cook	Oh...
+2	line	Player	What?
+2	line	Goblin Cook	Is impossible. Mudknuckles try it before, but their requests, they make no sense.
+2	line	Player	Why, what did they want?
+2	line	Goblin Cook	Well Bentnoze wanted fruit in the dish. But Wartface, only fruit he eat is sliced oranges.
+2	line	Player	That doesn't sound too bad.
+2	line	Goblin Cook	Maybe, but Bentnoze objects to the colour.
+2	line	Player	Anything else?
+2	line	Goblin Cook	Wartface, he want some nice juicy maggots.
+2	line	Player	Where can I get maggots?
+2	line	Goblin Cook	Humans use them all the time for fishing. Mudknuckles think this a crazy waste of maggots mind, but each to their own.
+2	line	Player	Each to their own indeed, but what's the problem?
+2	line	Goblin Cook	Bentnoze not like maggots, say they're too bland. Would only eat them if they spicier.
+2	line	Player	Ok, is there anything other than orange slices and maggots?
+2	line	Goblin Cook	Bentnoze asked for some bread in the mix.
+2	line	Player	Let me guess, Wartface complained right?
+2	line	Goblin Cook	Yep, Wartface think bread too crunchy. He prefer slimier soggier food, like the maggots.
+2	line	Player	So let me get this straight. I need orange slices which aren't orange, maggots that aren't bland, and bread which isn't crunchy?
+2	line	Goblin Cook	Yep, 'bout sums it up. Bring 'em all to me and Mudknuckles will make suitable dish.
+2	line	Player	Wonderful. Well, I guess I'll have to see what I can do.
+2	action	end
+1	option	I'll leave you to your experimentation then.
+2	line	Player	I'll leave you to your experimentation then.
+2	action	end
+0	section	Talking to the burnt goblin cook again
+1	line	Goblin Cook	You the human who helped me. Mudknuckles is very grateful, will be famous real soon now. Is just collecting results. And so many results! On walls, on ceiling, everywhere!
+1	line	Goblin Cook	I thinking of calling it fast food, 'cos of how fast it goes from raw to burnt, see?
+1	select	Select an option
+1	option	That sounds like a great idea.
+2	action	above
+1	option	Do you think that will sell?
+2	action	above
+1	option	I need your help...
+2	line	Player	I need your help. About that dish that both Wartface and Bentnoze would eat...
+2	select	Select an option
+2	option	What was the problem with the orange slices?
+3	line	Player	What was the problem with the orange slices?
+3	line	Goblin Cook	Well Bentnoze wanted fruit in the dish. But Wartface, only fruit he eat is sliced oranges, and Bentnoze object to the colour of them.
+3	action	end
+2	option	Why did Bentnoze object to the maggots?
+3	line	Player	Why did Bentnoze object to the maggots?
+3	line	Goblin Cook	Bentnoze not like maggots, say they're too bland. Would only eat them if they spicier.
+3	action	end
+2	option	What did Wartface have against bread?
+3	line	Player	What did Wartface have against bread?
+3	line	Goblin Cook	Wartface think bread too crunchy. He prefer his food to be soggier.
+3	action	end
+1	option	I'll leave you to your experimentation then.
+2	action	above
+0	section	Finishing up
+0	section	Talking to the burnt goblin cook with all three ingredients in inventory
+1	line	Goblin Cook	You the human who helped me. Mudknuckles is very grateful, will be famous real soon now. Is just collecting results. And so many results! On walls, on ceiling, everywhere!
+1	line	Goblin Cook	I thinking of calling it fast food, 'cos of how fast it goes from raw to burnt, see?
+1	select	Select an option
+1	option	That sounds like a great idea.
+2	action	above
+1	option	Do you think that will sell?
+2	action	above
+1	option	I've got the ingredients we need...
+2	line	Player	I've got the ingredients we need to make a meal for Wartface and Bentnoze.
+2	line	Goblin Cook	Mudknuckles is confused. Ingredients make no sense. But give 'em here and Mudknuckles make what you need.
+2	line	Goblin Cook	There you go, but don't go blaming Mudknuckles if doesn't work.
+2	box	The goblin hands you a bowl containing some kind of indescribable grey mush.
+2	action	
+2	line	Player	Great, thanks!
+2	action	end
+1	option	I'll leave you to your experimentation then.
+2	action	above
+0	section	Talking to the burnt goblin cook after receiving the slop of compromise
+1	line	Goblin Cook	You the human who helped me. Mudknuckles is very grateful, will be famous real soon now. Is just collecting results. And so many results! On walls, on ceiling, everywhere!
+1	line	Goblin Cook	I thinking of calling it fast food, 'cos of how fast it goes from raw to burnt, see?
+1	select	Select an option
+1	option	That sounds like a great idea.
+2	action	above
+1	option	Do you think that will sell?
+2	action	above
+1	option	I need your help...
+2	cond	If the player still has the slop of compromise
+3	line	Player	I need your help. Are you sure Wartface and Bentnoze will both eat this dish we've made?
+3	line	Goblin Cook	Highly unlikely, but is best Mudknuckles can come up with am afraid.
+3	action	end
+2	cond	If the player has lost the slop of compromise
+3	line	Player	I need your help. I lost the dish you gave to me to save Wartface and Bentnoze.
+3	line	Goblin Cook	Is ok, Mudknuckles make plenty. Take some more.
+3	box	The goblin hands you another bowl of the appealing grey mush.
+3	action	
+3	action	end
+1	option	I'll leave you to your experimentation then.
+2	action	above
+0	section	Freeing the Goblin Generals
+1	line	Aris	Good work adventurer, I've teleported them away to safety! You only have [number] council members left to protect!
+1	action	end

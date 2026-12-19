@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.lostcity
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -18,13 +20,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Not done: dragon dagger/longsword wield requirements (Lost City), the lair's rope to the baby
  * black dragon.
  */
-class Zanaris @Inject constructor(private val locTypes: LocTypeList) : PluginScript() {
+class Zanaris @Inject constructor(private val locTypes: LocTypeList, private val hooks: ZanarisHooks) :
+    PluginScript() {
     override fun ScriptContext.startup() {
         onOpLocU(ZanarisLocs.chicken_shrine, ZanarisObjs.raw_chicken) {
             invDel(inv, ZanarisObjs.raw_chicken)
             mes("You place the raw chicken on the shrine...")
             mes("...and are whisked away to the Evil Chicken's Lair!")
             telejump(LAIR)
+            hooks.enteredLair?.invoke(this)
         }
         onOpLocU(ZanarisLocs.chicken_shrine, ZanarisObjs.egg) {
             mes("Nice idea, but nothing interesting happens.")
@@ -46,4 +50,14 @@ internal object ZanarisLocs : LocReferences() {
 internal object ZanarisObjs : ObjReferences() {
     val raw_chicken = find("raw_chicken")
     val egg = find("egg")
+}
+
+/**
+ * Hooks into the Zanaris extras for quests that build on them (Recipe for Disaster: Sir Amik
+ * Varze spawns the Evil Chicken). A per-world singleton (injected), like GolemHooks.
+ */
+@Singleton
+class ZanarisHooks @Inject constructor() {
+    /** Runs after the Chicken Shrine whisks the player into the Evil Chicken's Lair. */
+    @Volatile var enteredLair: (suspend ProtectedAccess.() -> Unit)? = null
 }

@@ -88,6 +88,8 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(BigChompy::class.java, "big_chompy") }
 
+    private val postDialogue by lazy { QuestDialogue.load(BigChompy::class.java, "rantz_post_quest") }
+
     private val speakers: Map<String, NpcType> by lazy {
         mapOf("Rantz" to BcNpcs.rantzes.first(), "Bugs" to BcNpcs.bugs, "Fycie" to BcNpcs.fycie)
     }
@@ -106,6 +108,9 @@ constructor(
                 // Using a hand-in item on the npc runs the same conversation (OSRS takes it either way).
                 onOpNpcU(rantz, BcObjs.seasoned_chompy) { questTalk(it.npc, rantz) }
             }
+            // After the quest (and outside RFD Skrach's window): Transcript:Rantz.
+            default(npcTypes, BcNpcs.rantz_pre) { talkRantzAfter(it) }
+            default(npcTypes, BcNpcs.rantz_post) { talkRantzAfter(it) }
             register(npcTypes, BcNpcs.bugs, BIG_CHOMPY, wants = { state < COMPLETE }) { talkBugs(it) }
             register(npcTypes, BcNpcs.fycie, BIG_CHOMPY, wants = { state < COMPLETE }) { talkFycie(it) }
         }
@@ -194,6 +199,31 @@ constructor(
     }
 
     /* Rantz */
+
+    /**
+     * Transcript:Rantz "After Big Chompy Bird Hunting": the chompy hats. Hat claims need a chompy
+     * kill count, not built yet, so "Can I have a hat please?" takes the "already claimed all
+     * newly claimable hats" branch. "How do I get a hat?" replaces "What are the hats like?" after
+     * the first pick (the Wiki's `cond=After choosing one dialogue option`).
+     */
+    private suspend fun ProtectedAccess.talkRantzAfter(npc: Npc) {
+        // Before completion Big Chompy's own registration (state < COMPLETE) always answers.
+        var picked = false
+        val bow = carries(BcObjs.ogre_bow)
+        val hooks =
+            SimpleQuestHooks(
+                conditions =
+                    mapOf(
+                        "If the player does not have the bow:" to { !bow },
+                        "If the player has an ogre bow:" to { bow },
+                        "If the player has already claimed all newly claimable hats:" to { true },
+                    ),
+                options = HAT_TALK.associateWith<String, suspend () -> Unit> { { picked = true } },
+                visibility =
+                    mapOf("What are the hats like?" to { !picked }, "How do I get a hat?" to { picked }),
+            )
+        runQuestSection(npc, postDialogue, "After Big Chompy Bird Hunting", hooks, speakers)
+    }
 
     private suspend fun ProtectedAccess.talkRantz(npc: Npc) {
         when (state) {
@@ -646,6 +676,15 @@ constructor(
     }
 
     companion object {
+        /** Rantz's after-quest options that reveal "How do I get a hat?". */
+        private val HAT_TALK =
+            listOf(
+                "What are the hats like?",
+                "Can you show me the hats please?",
+                "How do I get a hat?",
+                "How many chompies do I have to stick?",
+            )
+
         /* Quest Helper's values: 5 make the arrows, 20 the bellows and a bloated toad to Rantz, 25
          * drop the toad, 40 talk to Rantz for the bow, 45 kill a chompy, 50 pluck it and take it to
          * Rantz, 55 the ingredients and the
@@ -715,6 +754,8 @@ constructor(
 
 internal object BcNpcs : NpcReferences() {
     /** Children of the `rantz` multi (pre-quest, and post-quest at exactly 65). */
+    val rantz_pre = find("rantz_pre_quest")
+    val rantz_post = find("rantz_post_quest")
     val rantzes = listOf(find("rantz_pre_quest"), find("rantz_post_quest"))
     val bugs = find("bugs")
     val fycie = find("fycie")
