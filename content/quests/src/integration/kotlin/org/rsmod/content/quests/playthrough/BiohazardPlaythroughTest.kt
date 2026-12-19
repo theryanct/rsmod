@@ -209,6 +209,8 @@ class BiohazardPlaythroughTest {
                 talk("mourner_armed_guard", at = coords("0_39_52_55_2")) // 2551,3330
                 expectState(Biohazard.GOWN)
                 // 9: the sickest mourner upstairs attacks; he drops the gate key.
+                // (Enough hitpoints to outlast him until the one-hit kill.)
+                setLevel("hitpoints", 99)
                 val sick = coords("1_39_51_53_59") // 2549,3323,1
                 talk(
                     "mournerstew2",
