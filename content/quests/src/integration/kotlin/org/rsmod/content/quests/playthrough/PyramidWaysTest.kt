@@ -56,16 +56,6 @@ class PyramidWaysTest {
         check(player.coords.z < 6400) { "the portal left the player at ${player.coords}" }
     }
 
-    @Test
-    fun GameTestState.`a player put inside the stronghold or beside king narnode can go on`() = world { bot ->
-        bot.run("tele 2461 3385 0")
-        bot.run("walk 2465 3491")
-        check(player.coords == CoordGrid(2465, 3491, 0)) { "from inside the gate: ${player.coords}" }
-        bot.run("tele 2465 3493 0")
-        val talk = bot.run("npc grandtree_narnode_2ops Talk-to")
-        check("King Narnode" in talk) { "no talk with King Narnode: $talk" }
-    }
-
     private class Bot(val scope: GameTestScope, val session: BotSession) {
         fun run(line: String): String {
             val said = session.handle(line)

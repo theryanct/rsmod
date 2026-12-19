@@ -1,12 +1,14 @@
 # Hand-kept: gates and doors whose "Open" takes the player through (theryanct/rsmod-backlog#1313).
 # The only file whose "Open" rows count: everywhere else "Open" belongs to the door and container
-# code, and those rows are skipped. The door code only swings wall-shaped doors; these are
-# centrepieces, so nothing opened them. Add a door only after a real click shows that nothing
+# code, and those rows are skipped. The door code only swings wall-shaped doors; these have
+# other shapes, so nothing opened them. Add a door only after a real click shows that nothing
 # handles it, and give a quest door its gate. Columns as in loc_transports_gated.tsv; origins and
 # destinations are the Shortest Path rows of the same loc ids in loc_transports.tsv.
 # loc_id	option	ox	oz	olevel	dx	dz	dlevel	skills	duration	target	gates	fare
 #
-# Gnome Stronghold's gate.
+# Gnome Stronghold's gate: free, as its Shortest Path rows have no requirement. During The Grand Tree
+# guards hold it against you after the arrest (transcript: "Glough has placed guards on the front gate to
+# stop you escaping!") and Femi sneaks you back in. Neither is built, so it stays open then (GrandTree.kt).
 190	Open	2461	3385	0	2461	3382	0		1	gnome_areagate
 190	Open	2461	3382	0	2461	3385	0		1	gnome_areagate
 190	Open	2462	3385	0	2461	3382	0		1	gnome_areagate
@@ -14,7 +16,8 @@
 190	Open	2460	3385	0	2461	3382	0		1	gnome_areagate
 190	Open	2462	3382	0	2461	3385	0		1	gnome_areagate
 #
-# The Grand Tree's doors.
+# The Grand Tree's doors: free, as their Shortest Path rows have no requirement; the quest starts behind
+# them, with King Narnode.
 1967	Open	2465	3491	0	2465	3493	0		1	treedoorl
 1967	Open	2465	3493	0	2465	3491	0		1	treedoorl
 1967	Open	2464	3491	0	2465	3493	0		1	treedoorl
@@ -24,7 +27,9 @@
 1968	Open	2467	3491	0	2466	3493	0		1	treedoorr
 1968	Open	2467	3493	0	2466	3491	0		1	treedoorr
 #
-# The Grand Tree's trapdoor to the tunnels: once The Grand Tree is finished.
+# The Grand Tree's trapdoor to the tunnels: once The Grand Tree is finished. The gate is ours, from the
+# Wiki: "The Grand Tree" rewards access to the mine under the Grand Tree, and in the transcript King
+# Narnode calls it a "secret mine". (The Shortest Path row has no requirement.)
 2446	Open	2464	3497	0	2464	9897	0		1	grandtree_trapdoorunder	quest:The Grand Tree
 #
 # West Ardougne's wall doors. Wiki "Biohazard", rewards: "The ability to travel freely through the
@@ -52,7 +57,8 @@
 6481	Enter	3233	2887	0	3233	9313	0		1	desert_trasure_back_door_skew	quest:Desert Treasure I	
 #
 # Ways out: the Myreque hideout's doors to the swamp (their outside is In Search of the Myreque's)
-# and Dorgesh-Kaan's bone door to the caves (its outside is Death to the Dorgeshuun's).
+# and Dorgesh-Kaan's bone door to the caves (its outside is Death to the Dorgeshuun's). Free, as their
+# Shortest Path rows have no requirement: whoever is inside may leave.
 5056	Open	3500	9811	0	3509	3449	0		1	freedomfighterundergroundentrancel
 5057	Open	3501	9811	0	3509	3449	0		1	freedomfighterundergroundentrancer
 22945	Open	2747	5374	0	3317	9603	0		1	dorgesh_bonedoor_entrance

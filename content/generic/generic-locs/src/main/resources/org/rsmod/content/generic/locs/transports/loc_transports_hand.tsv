@@ -194,14 +194,3 @@
 50509	Climb-down	2854	3868	0	2810	10267	0		1	mah3_cellar_stairs_down
 50508	Climb-up	2811	10267	0	2856	3868	0		1	mah3_cellar_stairs
 10560	Climb-up	3190	9758	0	3190	3356	0		1	champions_ladderup
-#
-# The Grand Tree's ladder: the plugin's rows are for other ids (16683, 16684, 2884, 16679) than our map's.
-# Origins and landings are the same tiles as those rows; the general ladder code already lands there.
-4458	Top-Floor	2466	3494	0	2466	3494	3		2	grandtree_ladderbottom
-4458	Climb-up	2466	3494	0	2466	3494	1		2	grandtree_ladderbottom
-56233	Climb-up	2466	3494	1	2466	3494	2		2	grandtree_laddermiddle_bottom
-56233	Climb-down	2466	3494	1	2466	3494	0		2	grandtree_laddermiddle_bottom
-56232	Climb-up	2466	3494	2	2466	3494	3		2	grandtree_laddermiddle_top
-56232	Climb-down	2466	3494	2	2466	3494	1		2	grandtree_laddermiddle_top
-56229	Climb-down	2466	3494	3	2466	3494	2		2	grandtree_laddertop
-56229	Bottom-Floor	2466	3494	3	2466	3494	0		2	grandtree_laddertop
