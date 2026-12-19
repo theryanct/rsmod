@@ -47,18 +47,17 @@
 2799,9591,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
 2805,9551,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
 2805,9573,0	Brimhaven arena fall: land() in BrimhavenArena.kt takes the nearest free tile of the pit
-1871,3314,0	Charter ship port: nearestWalkable in Charter.kt takes the nearest free tile of the dock
 1944,2751,0	Charter ship port: nearestWalkable in Charter.kt takes the nearest free tile of the dock
 3187,2365,0	Charter ship port: nearestWalkable in Charter.kt takes the nearest free tile of the dock
-2629,4056,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2630,4057,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2631,4057,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2631,4059,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2633,4059,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2634,4054,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2635,4059,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2635,4061,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
-2635,4063,1	Cold War penguin course: in the water or on a stepping stone; the script or the next stone moves the player on
+2629,4056,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: in the water on the wrong level, shut in; nobody gets here, the course can't be started
+2630,4057,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2631,4057,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2631,4059,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2633,4059,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2634,4054,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: in the water on the wrong level, shut in; nobody gets here, the course can't be started
+2635,4059,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2635,4061,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
+2635,4063,1	Cold War penguin course, known fault theryanct/rsmod-backlog#1295: a stepping stone nobody can reach, the course can't be started; from here the next stone can be clicked
 3038,2652,0	Crab Quest: where a seashell lies, not where a player lands
 3043,2657,0	Crab Quest: where a seashell lies, not where a player lands
 3045,2634,0	Crab Quest: where a seashell lies, not where a player lands

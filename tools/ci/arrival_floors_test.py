@@ -185,6 +185,12 @@ def cases():
     out.append(("judge: an accepted tile passes", af.judge(w, landing, {sky: "a reason"}) == ([], 1)))
     out.append(("judge: an accepted tile that is fine now must go",
                 len(af.judge(w, [(af.AT, "V.kt", 7, "W", deck)], {deck: "a reason"})[0]) == 1))
+    fault, both = "known fault a/b#7: not yet", landing + [(af.AT, "V.kt", 7, "W", deck)]
+    out.append(("judge: must fail: a known fault's other row outlives the fix",
+                len(af.judge(w, both, {sky: fault, deck: fault})[0]) == 2))
+    out.append(("judge: must pass: a known fault that isn't fixed yet", af.judge(w, landing, {sky: fault}) == ([], 1)))
+    out.append(("judge: another issue's fix leaves a known fault alone",
+                len(af.judge(w, both, {sky: fault, deck: "known fault a/b#8: not yet"})[0]) == 1))
     out.append(("judge: an untraced tile is not judged", af.judge(w, [(None, "V.kt", 7, "CAM", sky)], {}) == ([], 0)))
     c = "2085\tCross\t2683\t3271\t0\t2683\t3268\t1\t\t3\tGangplank".split("\t")
     out.append(("table: a transport row gives its destination", af.TABLES["loc_transports.tsv"](c) == [(2683, 3268, 1)]))

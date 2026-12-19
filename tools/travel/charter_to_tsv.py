@@ -12,9 +12,12 @@ import re, sys
 
 ship_path, fares_path, out_path = sys.argv[1:4]
 
-# The Wiki's pin is on the moored ship, and the free tile nearest to it is a gap in the ship's side that nobody can
-# walk out of (rsmod-backlog#1287): the pier beside the ship instead.
-PINS = {"the_pandemonium": ("3060", "3000", "3064", "3000")}
+# The Wiki's pin is on the moored ship, and the free tile nearest to it is no way to the port (rsmod-backlog#1287): a gap
+# in the ship's side at The Pandemonium, open sea at Port Roberts. The pier beside the ship instead.
+PINS = {
+    "the_pandemonium": ("3060", "3000", "3064", "3000"),
+    "port_roberts": ("1871", "3314", "1871", "3311"),
+}
 
 
 def key(name):

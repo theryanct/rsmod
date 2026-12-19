@@ -11,6 +11,8 @@ when a player can walk from it onto such a tile within STEPS steps (an invisible
 It also fails when the tile is blocked and so is every side of it: the player can't take a step (thirteen live landings
 until 2026-12-19, two of them on a quest's only way on: rsmod-backlog#1287).
 Accepted tiles sit in tools/ci/arrival_floors_allow.tsv: x,z,level<TAB>reason. A row that no longer fails must go.
+A reason with "known fault <repo>#<n>" is a fault still to be fixed: once one row of that issue must go, its other rows
+need a new reason or must go too.
 
 telejumpNear moves a player off a blocked tile to the first free one, so there the tile it picks is judged.
 
@@ -463,6 +465,8 @@ def read_content(root):
 
 # ---------------------------------------------------------------- the verdict
 
+FAULT = re.compile(r"known fault (\S+#\d+)")
+
 
 def read_allow(path):
     """tile -> reason, and what is wrong with the list itself."""
@@ -496,6 +500,11 @@ def judge(world, rows, allow):
         errors.append(f"{'; '.join(where[t][:3])}: lands on {','.join(map(str, t))}: {why}"
                       + (f" (a floor on level {', '.join(map(str, there))})" if there else ""))
     errors += [f"{ALLOW}: {','.join(map(str, t))} is fine now or no longer used: remove its row" for t in sorted(set(allow) - used)]
+    fixed = {m.group(1) for t in set(allow) - used for m in [FAULT.search(allow[t])] if m}
+    for t in sorted(used):
+        m = FAULT.search(allow[t])
+        if m and m.group(1) in fixed:
+            errors.append(f"{ALLOW}: {','.join(map(str, t))}: another row of {m.group(1)} is fine now, so this reason is out of date")
     return errors, len(used)
 
 

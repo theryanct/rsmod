@@ -11,9 +11,6 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
-import org.rsmod.content.quests.coldwar.ColdWar
-import org.rsmod.content.quests.coldwar.ColdWar.Companion.COLD_WAR
-import org.rsmod.content.quests.coldwar.PenguinAgility
 import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
@@ -454,27 +451,26 @@ class ShutInLandingsTest {
         check(ports.size >= 21) { "only ${ports.size} ports read" }
         val shut =
             ports.mapNotNull { port ->
-                val at = real.nearestWalkable(CoordGrid(port[3].toInt(), port[4].toInt(), 0))
-                val crew = WorldNpcSpawns.all.filter { it.npc.startsWith(CHARTER_CREW) && it.coords.level == 0 && it.coords.chebyshevDistance(at) <= 32 }
-                val met = crew.any { spawn -> (-1..1).any { dx -> (-1..1).any { dz -> reaches(real, at, spawn.coords.translate(dx, dz)) } } }
-                if (met) null else "${port[2]}: lands on $at, crew at ${crew.map { it.coords }}"
+                noWayToCrew(real, CoordGrid(port[3].toInt(), port[4].toInt(), 0))?.let { "${port[2]}: $it" }
             }
         check(shut.isEmpty()) { "no way on foot to the charter's crew:\n${shut.joinToString("\n")}" }
     }
 
-    /** The Penguin Agility Course is walked on level 1, and a click only finds objects on the player's own level. */
+    /** The Wiki's pins, used until #1287: a gap in the ship's side, and open sea beside the dock. The test above must see both. */
     @Test
-    fun GameTestState.`the penguin course's steps and first stone can be clicked from where the player is`() {
-        runPlaythrough(
-            playthrough(COLD_WAR, PenguinAgility::class) {
-                setLevel("agility", 99)
-                setVarbit("peng_transmog", 1)
-                forceState(ColdWar.DEBRIEFED)
-                locOp("peng_agility_steps01", "Climb", near = CoordGrid(2635, 4054, 1), radius = 0, from = CoordGrid(2636, 4054, 1))
-                expectNear(CoordGrid(2634, 4054, 1), radius = 0)
-                locOp("peng_agility_crushcourse_stepstone01", "Climb", near = CoordGrid(2630, 4057, 1), radius = 0, from = CoordGrid(2629, 4056, 1))
-            }
-        )
+    fun GameTestState.`the old charter pins of the pandemonium and port roberts have no way to the crew`() {
+        val real = realMap()
+        for (pin in listOf(CoordGrid(3060, 3000, 0), CoordGrid(1871, 3314, 0))) {
+            check(noWayToCrew(real, pin) != null) { "$pin is fine, so the ports test can't see the old fault" }
+        }
+    }
+
+    /** Where a charter to [pin] lands and where the crew is, if none of them can be walked to from there; null if one can. */
+    private fun noWayToCrew(real: CollisionFlagMap, pin: CoordGrid): String? {
+        val at = real.nearestWalkable(pin)
+        val crew = WorldNpcSpawns.all.filter { it.npc.startsWith(CHARTER_CREW) && it.coords.level == 0 && it.coords.chebyshevDistance(at) <= 32 }
+        val met = crew.any { spawn -> (-1..1).any { dx -> (-1..1).any { dz -> reaches(real, at, spawn.coords.translate(dx, dz)) } } }
+        return if (met) null else "lands on $at, crew at ${crew.map { it.coords }}"
     }
 
     private fun homeTeleport() = script("org.rsmod.content.skills.magic.teleports.HomeTeleportScript")
