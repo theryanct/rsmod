@@ -2,6 +2,7 @@ package org.rsmod.api.combat.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.combat.BrutalDragons
 import org.rsmod.api.combat.Dragonfire
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
@@ -35,6 +36,7 @@ constructor(
     private val rangedMagic by lazy { NpcRangedMagicData.attacks.associateBy { it.npc } }
 
     override fun ScriptContext.startup() {
+        BrutalDragons.register()
         onDefaultAiOpPlayer2 { attemptCombatOp(it.target) }
         // Ranged/magic attackers fight through ap (see AiPlayerModeProcessor).
         onDefaultAiApPlayer2 { attemptCombatOp(it.target) }

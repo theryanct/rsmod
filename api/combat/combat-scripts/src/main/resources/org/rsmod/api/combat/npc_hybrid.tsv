@@ -38,3 +38,12 @@ hybrid	hundred_minion5_melee	10
 hybrid	hundred_minion5_earth	10
 hybrid	hundred_minion5_fire	10
 hybrid	hundred_minion5_ranged	10
+# Brutal dragons (Wiki): melee next to the player, magic otherwise (BrutalDragons.kt). 10 = the casters' range.
+hybrid	brut_green_dragon	10
+hybrid	kourend_blue_dragon	10
+hybrid	brutal_blue_dragon_tapoyauik	10
+hybrid	kourend_red_dragon	10
+hybrid	kourend_black_dragon	10
+hybrid	ds2_brut_green_dragon	10
+hybrid	ds2_brut_red_dragon	10
+hybrid	ds2_brut_black_dragon	10

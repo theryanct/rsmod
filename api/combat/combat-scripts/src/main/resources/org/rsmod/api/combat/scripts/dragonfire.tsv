@@ -1,5 +1,6 @@
 # Npcs that breathe dragonfire (api/combat/combat-scripts Dragonfire.kt). OSRS Wiki "Dragonfire".
-# npc<TAB>family  -  family = chromatic | metallic | elvarg | kbd (max hits per protection in Dragonfire.kt).
+# npc<TAB>family[<TAB>wiki page<TAB>max hit without protection]
+# family = chromatic | metallic | frost | elvarg | kbd (max hits per protection in Dragonfire.kt).
 green_dragon	chromatic
 green_dragon2	chromatic
 green_dragon3	chromatic
@@ -44,3 +45,37 @@ nzone_elvarg_normal	elvarg
 nzone_elvarg_hard	elvarg
 elvarg_alive	elvarg
 king_dragon	kbd
+# Catacombs of Kourend, Ancient Cavern, Tapoyauik: the brutal dragons (their magic: BrutalDragons.kt).
+brut_green_dragon	chromatic	Brutal green dragon	50
+kourend_blue_dragon	chromatic	Brutal blue dragon	50
+brutal_blue_dragon_tapoyauik	chromatic	Brutal blue dragon	50
+kourend_red_dragon	chromatic	Brutal red dragon	50
+kourend_black_dragon	chromatic	Brutal black dragon	50
+# Catacombs of Kourend metal dragons.
+kourend_bronze_dragon	metallic	Bronze dragon	50
+kourend_iron_dragon	metallic	Iron dragon	50
+kourend_steel_dragon	metallic	Steel dragon	50
+# Other dragons with the chromatic table (Wiki "Dragonfire", note F).
+blue_dragon_tapoyauik_1	chromatic	Blue dragon	50
+blue_dragon_tapoyauik_2	chromatic	Blue dragon	50
+wild_cave_black_dragon	chromatic	Black dragon	50
+wild_cave_black_dragon2	chromatic	Black dragon	50
+wild_cave_black_dragon3	chromatic	Black dragon	50
+wild_cave_green_dragon	chromatic	Green dragon	50
+wild_cave_green_dragon2	chromatic	Green dragon	50
+wild_cave_green_dragon3	chromatic	Green dragon	50
+lava_dragon	chromatic	Lava dragon	50
+frost_dragon	frost	Frost dragon	50
+# Dragon Slayer II's dragons (npc types of the cache; nothing spawns them yet).
+ds2_green_dragon	chromatic	Green dragon	50
+ds2_blue_dragon	chromatic	Blue dragon	50
+ds2_red_dragon	chromatic	Red dragon	50
+ds2_black_dragon	chromatic	Black dragon	50
+ds2_brut_green_dragon	chromatic	Brutal green dragon	50
+ds2_brut_red_dragon	chromatic	Brutal red dragon	50
+ds2_brut_black_dragon	chromatic	Brutal black dragon	50
+ds2_iron_dragon	metallic	Iron dragon	50
+ds2_steel_dragon	metallic	Steel dragon	50
+ds2_mithril_dragon	metallic	Mithril dragon	50
+ds2_adamant_dragon	metallic	Adamant dragon	50
+ds2_rune_dragon	metallic	Rune dragon	50

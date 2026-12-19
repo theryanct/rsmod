@@ -54,8 +54,11 @@ import org.rsmod.game.type.obj.ObjTypeList
  *
  * Antifire potions (herblore, cache varbits `antifire_potion` / `super_antifire_potion`): regular
  * caps the breath at 70% (35 for chromatics) and with a shield blocks it; super antifire blocks
- * it. Not done: long-range breath (metallic dragons / Elvarg breathe from melee distance here,
- * like chromatics).
+ * it. Not done: long-range breath (metallic and brutal dragons / Elvarg breathe from melee distance
+ * here, like chromatics; rsmod-backlog#1283).
+ *
+ * Frost dragons: the chromatic numbers, and the breath freezes unless it is blocked by a shield with
+ * an antifire, or by a super antifire alone ([Family.freezes]).
  */
 internal class Dragonfire
 @Inject
@@ -84,6 +87,9 @@ constructor(
      */
     fun shouldBreathe(access: StandardNpcAccess, target: Player): Boolean {
         val family = family(access.npc, target) ?: return false
+        // An npc that also attacks from a distance (the brutal dragons) gets here out of melee reach too.
+        val npc = access.npc
+        if (npc.visType.attackRange > 1 && !NpcAttackChoosers.meleeReach(npc, target)) return false
         return access.random.of(1, family.chance) <= family.breaths
     }
 
@@ -102,7 +108,8 @@ constructor(
 
             val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
             val magicPrayer = target.vars[varbits.protect_from_magic] == 1
-            val max = family.maxHit(shield, magicPrayer, antifire(target))
+            val antifire = antifire(target)
+            val max = family.maxHit(shield, magicPrayer, antifire)
             val damage = random.of(0..max)
             val resisted = accuracy.rollMagicAccuracy(npc, target, random)
             target.mes(
@@ -114,6 +121,9 @@ constructor(
             )
             if (family.drainsPrayer) {
                 target.statSub(stats.prayer, constant = 0, percent = PRAYER_DRAIN_PERCENT)
+            }
+            if (family.freezes(shield, antifire)) {
+                target.freeze(ICE_FREEZE_TICKS, source = npc)
             }
 
             npc.lastAttack = mapClock
@@ -230,9 +240,18 @@ constructor(
         /** Rolls of `of(1, chance)` that breathe (1 = one in [chance]). */
         val breaths: Int = 1,
         val drainsPrayer: Boolean = false,
+        /** Icy dragonfire (frost dragons): see [freezes]. */
+        val icy: Boolean = false,
         /** The King Black Dragon's four breaths ([kbdBreathe]) instead of these max hits. */
         val kbd: Boolean = false,
     ) {
+        /**
+         * Wiki "Dragonfire": the freeze "can be blocked with an anti-dragon shield or its variants
+         * combined with an antifire potion, or with a super antifire potion alone".
+         */
+        fun freezes(shield: Boolean, antifire: Antifire): Boolean =
+            icy && antifire != Antifire.Super && !(shield && antifire == Antifire.Regular)
+
         fun maxHit(shield: Boolean, prayer: Boolean, antifire: Antifire): Int {
             val usePrayer = prayer && magicPrayer != null
             val base =
@@ -257,6 +276,11 @@ constructor(
         const val KBD_POISON = 8
         /** Wiki: "ice dragonfire freezes the player for 10 ticks (6.0 seconds)". */
         const val KBD_ICE_FREEZE_TICKS = 10
+        /**
+         * Frost dragons. Authored: the Wiki only says "briefly", so this is the King Black Dragon's icy
+         * dragonfire.
+         */
+        const val ICE_FREEZE_TICKS = KBD_ICE_FREEZE_TICKS
         const val KBD_SHOCK_DRAIN = 2
         /** Wiki KBD Strategies: a special's effect "50% chance upon a successful hit". */
         const val KBD_EFFECT_ONE_IN = 2
@@ -311,6 +335,33 @@ public enum class KbdBreath(public val unprotected: String) {
     }
 }
 
+/** Read-only view of `dragonfire.tsv` and its families, for tests. */
+public object DragonfireRules {
+    /** npc -> family name, in file order. */
+    public val rows: Map<String, String>
+        get() = DragonfireData.names
+
+    /** The highest hit of [npc]'s breath; not for the King Black Dragon (see [KbdBreath]). */
+    public fun maxHit(
+        npc: String,
+        shield: Boolean = false,
+        prayer: Boolean = false,
+        regularAntifire: Boolean = false,
+        superAntifire: Boolean = false,
+    ): Int =
+        DragonfireData.families.getValue(npc).maxHit(shield, prayer, antifire(regularAntifire, superAntifire))
+
+    public fun freezes(npc: String, shield: Boolean, regularAntifire: Boolean, superAntifire: Boolean): Boolean =
+        DragonfireData.families.getValue(npc).freezes(shield, antifire(regularAntifire, superAntifire))
+
+    private fun antifire(regular: Boolean, superior: Boolean): Dragonfire.Antifire =
+        when {
+            superior -> Dragonfire.Antifire.Super
+            regular -> Dragonfire.Antifire.Regular
+            else -> Dragonfire.Antifire.None
+        }
+}
+
 /** dragonfire.tsv, loaded once. */
 internal object DragonfireData {
     private val CHROMATIC =
@@ -320,6 +371,16 @@ internal object DragonfireData {
             magicPrayer = 10,
             shieldAndPrayer = 5,
             chance = 6,
+        )
+    /** Wiki "Dragonfire": "plain dragonfire like common chromatic dragons", but it can freeze. */
+    private val FROST =
+        Dragonfire.Family(
+            unprotected = 50,
+            shield = 5,
+            magicPrayer = 10,
+            shieldAndPrayer = 5,
+            chance = 6,
+            icy = true,
         )
     private val METALLIC =
         Dragonfire.Family(
@@ -356,7 +417,7 @@ internal object DragonfireData {
             drainsPrayer = true,
         )
 
-    val families: Map<String, Dragonfire.Family> by lazy {
+    val names: Map<String, String> by lazy {
         val stream =
             checkNotNull(Dragonfire::class.java.getResourceAsStream("scripts/dragonfire.tsv")) {
                 "dragonfire.tsv missing"
@@ -365,16 +426,20 @@ internal object DragonfireData {
             lines
                 .filter { it.isNotBlank() && !it.startsWith("#") }
                 .map { it.split('\t') }
-                .associate { (npc, family) ->
-                    npc to
-                        when (family) {
-                            "chromatic" -> CHROMATIC
-                            "metallic" -> METALLIC
-                            "elvarg" -> ELVARG
-                            "kbd" -> KBD
-                            else -> error("dragonfire.tsv: unknown family '$family' for $npc")
-                        }
-                }
+                .associate { (npc, family) -> npc to family }
+        }
+    }
+
+    val families: Map<String, Dragonfire.Family> by lazy {
+        names.mapValues { (npc, family) ->
+            when (family) {
+                "chromatic" -> CHROMATIC
+                "metallic" -> METALLIC
+                "frost" -> FROST
+                "elvarg" -> ELVARG
+                "kbd" -> KBD
+                else -> error("dragonfire.tsv: unknown family '$family' for $npc")
+            }
         }
     }
 }
