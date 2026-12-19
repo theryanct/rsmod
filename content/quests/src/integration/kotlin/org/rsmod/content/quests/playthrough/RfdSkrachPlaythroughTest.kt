@@ -32,72 +32,7 @@ class RfdSkrachPlaythroughTest {
             playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 rfdPrerequisites()
-
-                standAt(DINING, teleport = true)
-                // Wiki: the levels aren't needed to start, only for the two cooks below. Set here, after
-                // the strict run's first logins.
-                setLevel("cooking", 40)
-                setLevel("firemaking", 19)
-                locOp(
-                    "hundred_ogre_base",
-                    "Inspect",
-                    near = STATUE,
-                    radius = 1,
-                    options = listOf("Yes, I'm sure I can get some Jubbly Chompy.", "Oh Ok then, I guess I'll talk to Rantz."),
-                    expectDialogue = true,
-                )
-                expectState(RfdOgre.SKRACH_INSPECTED)
-
-                talk("rantz", at = RANTZ, options = listOf("I'm trying to free Skrach, can you help?", "Ok, I'll do it."))
-                expectState(RfdOgre.AGREED)
-
-                talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, here I am...I guess this is the watery place? What now?"))
-                expectState(RfdOgre.TREE_DOWN)
-                give("bronze_axe")
-                useOnLoc("bronze_axe", "100_jubbly_multi_push_tree", near = TREE, radius = 3, expectDialogue = true)
-                expectState(RfdOgre.TRIMMED)
-                useOnLoc("bronze_axe", "100_jubbly_multi_push_tree", near = TREE, radius = 3, expectDialogue = true)
-                expectState(RfdOgre.HOLLOWED)
-                talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, the boat's ready, now tell me how to get a Jubbly?"))
-                expectState(RfdOgre.ARROW_SHOT)
-
-                // Karamja: a fire by Rantz's arrow, the skewered chompy on it (0: the cook succeeds).
-                standAt(BEACH, teleport = true)
-                placeLoc("fire", at = FIRE)
-                give("spit_iron")
-                give("raw_chompy")
-                useOnHeld("spit_iron", "raw_chompy")
-                idle(3)
-                expectCarrying("spit_skewered_chompy")
-                server("still 19 Firemaking") { assertEquals(19, it.firemakingLvl) }
-                useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
-                expectMessage("You need a Firemaking level of 20 to cook on an iron spit.")
-                expectState(RfdOgre.ARROW_SHOT)
-                setLevel("firemaking", 20)
-                setLevel("cooking", 99)
-                pinRandom(0)
-                useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
-                idle(6) // one item cooks in 4 ticks
-                expectState(RfdOgre.CHOMPY_COOKED)
-                npcOp("100_jubbly_multi_boat_karamja", "Board", at = BOAT, options = listOf("Yes please, I'll get a lift back with you."))
-                expectState(RfdOgre.RETURNED)
-
-                talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, now tell me how to get Jubbly!"))
-                expectState(RfdOgre.TOLD_JUBBLY)
-
-                huntJubbly()
-                setLevel("cooking", 40)
-                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4)
-                expectMessage("You need a Cooking level of 41 to cook Jubbly.")
-                expectState(RfdOgre.JUBBLY_PLUCKED)
-                setLevel("cooking", 99)
-                pinRandom(99) // the burn roll: none at 99 Cooking anyway
-                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
-                expectState(RfdOgre.JUBBLY_COOKED)
-
-                standAt(DINING, teleport = true)
-                useOnLoc("100_jubbly_meat_cooked", "hundred_ogre_base", near = STATUE, radius = 1, expectDialogue = true)
-                expectComplete()
+                skrachSteps()
             }
         )
 
@@ -123,31 +58,100 @@ class RfdSkrachPlaythroughTest {
             }
         )
 
-    /** Mines the rock, makes the balloon toad, kills the Jubbly bird it lures and plucks it. */
-    private fun PlaythroughBuilder.huntJubbly() {
-        locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
-        expectMessage("You need a pickaxe to mine this rock.")
-        give("bronze_pickaxe")
-        locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
-        idle(5)
-        expectCarrying("swamprocks1")
-        give("filled_ogre_bellow3")
-        give("bloated_toad")
-        give("ball_of_wool")
-        pinRandom(0) // the brown balloon toad
-        useOnHeld("filled_ogre_bellow3", "bloated_toad")
-        expectCarrying("100_jubbly_balloon_toad_brown")
-        expectNotCarrying("swamprocks1")
-        standAt(HUNT, teleport = true)
-        heldOp("100_jubbly_balloon_toad_brown", "Drop")
-        idle(12)
-        killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
-        npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
-        expectCarrying("100_jubbly_meat_raw")
-        expectState(RfdOgre.JUBBLY_PLUCKED)
-    }
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.skrachSteps() {
+            standAt(DINING, teleport = true)
+            // Wiki: the levels aren't needed to start, only for the two cooks below. Set here, after
+            // the strict run's first logins.
+            setLevel("cooking", 40)
+            setLevel("firemaking", 19)
+            locOp(
+                "hundred_ogre_base",
+                "Inspect",
+                near = STATUE,
+                radius = 1,
+                options = listOf("Yes, I'm sure I can get some Jubbly Chompy.", "Oh Ok then, I guess I'll talk to Rantz."),
+                expectDialogue = true,
+            )
+            expectState(RfdOgre.SKRACH_INSPECTED)
 
-    private companion object {
+            talk("rantz", at = RANTZ, options = listOf("I'm trying to free Skrach, can you help?", "Ok, I'll do it."))
+            expectState(RfdOgre.AGREED)
+
+            talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, here I am...I guess this is the watery place? What now?"))
+            expectState(RfdOgre.TREE_DOWN)
+            give("bronze_axe")
+            useOnLoc("bronze_axe", "100_jubbly_multi_push_tree", near = TREE, radius = 3, expectDialogue = true)
+            expectState(RfdOgre.TRIMMED)
+            useOnLoc("bronze_axe", "100_jubbly_multi_push_tree", near = TREE, radius = 3, expectDialogue = true)
+            expectState(RfdOgre.HOLLOWED)
+            talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, the boat's ready, now tell me how to get a Jubbly?"))
+            expectState(RfdOgre.ARROW_SHOT)
+
+            // Karamja: a fire by Rantz's arrow, the skewered chompy on it (0: the cook succeeds).
+            standAt(BEACH, teleport = true)
+            placeLoc("fire", at = FIRE)
+            give("spit_iron")
+            give("raw_chompy")
+            useOnHeld("spit_iron", "raw_chompy")
+            idle(3)
+            expectCarrying("spit_skewered_chompy")
+            server("still 19 Firemaking") { assertEquals(19, it.firemakingLvl) }
+            useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
+            expectMessage("You need a Firemaking level of 20 to cook on an iron spit.")
+            expectState(RfdOgre.ARROW_SHOT)
+            setLevel("firemaking", 20)
+            setLevel("cooking", 99)
+            pinRandom(0)
+            useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
+            idle(6) // one item cooks in 4 ticks
+            expectState(RfdOgre.CHOMPY_COOKED)
+            npcOp("100_jubbly_multi_boat_karamja", "Board", at = BOAT, options = listOf("Yes please, I'll get a lift back with you."))
+            expectState(RfdOgre.RETURNED)
+
+            talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, now tell me how to get Jubbly!"))
+            expectState(RfdOgre.TOLD_JUBBLY)
+
+            huntJubbly()
+            setLevel("cooking", 40)
+            useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4)
+            expectMessage("You need a Cooking level of 41 to cook Jubbly.")
+            expectState(RfdOgre.JUBBLY_PLUCKED)
+            setLevel("cooking", 99)
+            pinRandom(99) // the burn roll: none at 99 Cooking anyway
+            useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
+            expectState(RfdOgre.JUBBLY_COOKED)
+
+            standAt(DINING, teleport = true)
+            useOnLoc("100_jubbly_meat_cooked", "hundred_ogre_base", near = STATUE, radius = 1, expectDialogue = true)
+            expectComplete()
+        }
+
+        /** Mines the rock, makes the balloon toad, kills the Jubbly bird it lures and plucks it. */
+        private fun PlaythroughBuilder.huntJubbly() {
+            locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+            expectMessage("You need a pickaxe to mine this rock.")
+            give("bronze_pickaxe")
+            locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+            idle(5)
+            expectCarrying("swamprocks1")
+            give("filled_ogre_bellow3")
+            give("bloated_toad")
+            give("ball_of_wool")
+            pinRandom(0) // the brown balloon toad
+            useOnHeld("filled_ogre_bellow3", "bloated_toad")
+            expectCarrying("100_jubbly_balloon_toad_brown")
+            expectNotCarrying("swamprocks1")
+            standAt(HUNT, teleport = true)
+            heldOp("100_jubbly_balloon_toad_brown", "Drop")
+            idle(12)
+            killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
+            npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
+            expectCarrying("100_jubbly_meat_raw")
+            expectState(RfdOgre.JUBBLY_PLUCKED)
+        }
+
         val STATUE = CoordGrid(1864, 5329, 0)
         val DINING = CoordGrid(1863, 5327, 0)
         val RANTZ = coords("0_41_46_6_37")

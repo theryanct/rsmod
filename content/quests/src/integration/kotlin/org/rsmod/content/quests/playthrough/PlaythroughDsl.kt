@@ -667,6 +667,15 @@ sealed class PlaythroughStep {
     }
 
     /**
+     * From here on the playthrough's state is [quest]'s (null: the playthrough's own quest again).
+     * See [PlaythroughBuilder.part].
+     */
+    class Part(val quest: QuestDef?) : PlaythroughStep() {
+        override val desc: String
+            get() = "part: ${quest?.name ?: "the playthrough's own quest"}"
+    }
+
+    /**
      * Loads the real map locs (and collision) of every zone within [radius] tiles of [at] into
      * the test world before the next step, so a step can op a loc in a zone the player hasn't
      * walked into yet (instead of priming it with a dummy op). See [PlaythroughBuilder.preloadZone].
@@ -1344,6 +1353,16 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.TimedRun(true, reason)
         block()
         steps += PlaythroughStep.TimedRun(false, reason)
+    }
+
+    /**
+     * Plays [block] as [quest]: its state steps, trace and journal are that quest's. For one playthrough
+     * of a quest the cache splits into several (Recipe for Disaster).
+     */
+    fun part(quest: QuestDef, block: PlaythroughBuilder.() -> Unit) {
+        steps += PlaythroughStep.Part(quest)
+        block()
+        steps += PlaythroughStep.Part(null)
     }
 
     /** Loads the real locs of the zones around [at] (test-only; replaces dummy-op priming). */

@@ -54,7 +54,7 @@ internal object RfdFinaleSteps {
         listOf(RFD_DWARF, RFD_GOBLINS, RFD_PIRATE, RFD_DAVE, RFD_OGRE, RFD_AMIK, RFD_AWOWOGEI, RFD_GUIDE)
 
     /** The running test's scope (these tests run one at a time): closes a chat as the client does. */
-    private lateinit var scope: GameTestScope
+    lateinit var scope: GameTestScope
 
     fun GameTestState.finale(vararg scripts: KClass<out PluginScript>, block: PlaythroughBuilder.() -> Unit) =
         runPlaythrough(
