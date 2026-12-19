@@ -15,6 +15,10 @@ class + step seen when the row was last raised (information only). The rules:
     length, steps left (total - done) may not grow;
   * a baselined quest missing from the report, or reported ERROR / SKIP, fails (a crashed shard,
     a renamed class or a lost artifact is not a pass);
+  * the walked test must be the one the row names. The report walks a quest's longest complete test,
+    so a new, longer test can take the main walk's place and leave the rest unwalked while the steps
+    look better (The Hand in the Sand, run 50482631145). A row's test changes only by hand, with a
+    'Strict-Test-Change: <Quest>: <why>' trailer in the same change; --raise keeps such a row;
   * a quest not in the baseline that FAILs fails (add its row; check-diff wants a trailer);
     a new PASS is reported for --raise;
   * every failure class is recorded (OPTIONS, NO_ROUTE, RELOG_LOSS, CRASH, ...); none is exempt.
@@ -70,6 +74,8 @@ TRAILER = re.compile(r"^Baseline-Grow:\s*(\S+?):\s*(.{10,})$", re.M)
 DROP_LINE = re.compile(r"^Strict-Pass-Drop:(.*)$", re.M)
 DROP_BODY = re.compile(r"^\s*([A-Za-z0-9_]+):\s*([a-z-]+)\s*(?::\s*(.*))?$")
 DROP_REASONS = ("false-pass", "runner-fix")
+# One quest per line: why its row names another test now.
+TEST_CHANGE = re.compile(r"^Strict-Test-Change:\s*([A-Za-z0-9_]+):\s*(\S.{9,})$", re.M)
 
 
 def num(v):
@@ -142,6 +148,14 @@ def held_by_steps_left(old, new):
     return old[0] is not None and new[0] is not None and new[0] < old[0] and not went_back(old, new)
 
 
+def other_test(b, r):
+    """The walked test when it isn't the one the row names (a row that names none isn't judged), else None."""
+    walked = r.get("test") or "-"
+    if r.get("result") in ("ERROR", "SKIP") or b["test"] in ("", "-") or walked == b["test"]:
+        return None
+    return walked
+
+
 def strip_step(s):
     return re.sub(r"^step \d+\s*", "", s or "").strip()
 
@@ -168,6 +182,10 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
         old, new = (b["floor"], b["total"]), (done, total)
         if res in ("ERROR", "SKIP") and b["result"] not in ("ERROR", "SKIP"):
             regressed.append(f"{q}: {res} ({r.get('class', '-')}: {r.get('reason', '')[:160]}); baseline {b['result']}")
+        elif other_test(b, r):
+            regressed.append(f"{q}: walked another test: '{other_test(b, r)}' ({res} {done}/{total}), its row names "
+                             f"'{b['test']}' ({b['result']} {b['floor']}/{b['total']}); make the new test shorter or not "
+                             f"complete, or change the row with a 'Strict-Test-Change: {q}: <why>' trailer")
         elif b["result"] == "PASS" and res != "PASS":
             regressed.append(f"{q}: PASS -> {res}, {where} ({done}/{total} steps)")
         elif went_back(old, new):
@@ -203,6 +221,8 @@ def gate(root, path, raise_mode, only=None, shards=None, drops=None):
                 continue  # outside --filter: never rewrite a row this run did not gate
             if b is None:
                 out[q] = fresh
+            elif other_test(b, r):
+                continue  # another test's steps say nothing about this row
             elif b["result"] == "PASS" and res != "PASS" and (drops or {}).get(q) in DROP_REASONS:
                 fresh["dropped"] = drops[q]  # --drop: the PR also needs the Strict-Pass-Drop trailer
                 out[q] = fresh
@@ -274,6 +294,14 @@ def check_diff(base_ref, path, rel):
             hard.append(f"Strict-Pass-Drop: {d.group(1)}: reason '{d.group(2)}' is not one of {', '.join(DROP_REASONS)}")
         else:
             drops[d.group(1)] = d.group(2)
+    log = git("log", "--format=%B", f"{merge_base}..HEAD")
+    changes = {m.group(1): m.group(2) for m in TEST_CHANGE.finditer(log)}
+    renamed = {q for q, o in old.items() if q in new and o["test"] not in ("", "-") and new[q]["test"] != o["test"]}
+    for q in sorted(renamed - set(changes)):
+        hard.append(f"{q}: its row names another test ('{old[q]['test']}' -> '{new[q]['test']}') without a "
+                    f"'Strict-Test-Change: {q}: <why>' trailer")
+    for q in sorted(set(changes) - renamed):
+        hard.append(f"Strict-Test-Change: {q}: names no row whose test this diff changes")
     used = set()
     for q, o in sorted(old.items()):
         n = new.get(q)
@@ -307,6 +335,8 @@ def check_diff(base_ref, path, rel):
           f"pass_excused={len(excused_drops)} loosened={len(bad)} excused={'yes' if (bad and excuse) else 'no'}")
     for m in excused_drops:
         print(f"  pass drop excused: {m}")
+    for q in sorted(renamed & set(changes)):
+        print(f"  test changed: {q}: '{old[q]['test']}' -> '{new[q]['test']}': {changes[q]}")
     for m in hard:
         print(f"::error::strict_gate --check-diff: {m}")
     for m in bad:
