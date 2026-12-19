@@ -494,6 +494,7 @@ CASES = [  # (name, builder, expected ok)
     ("fail (iv): run from a non-integ branch", run_case(info={"headBranch": "feat/a"}), False),
     ("fail (iv): an integ shard red", run_case(jobs=jobs_with("integ / shard 2", "failure")), False),
     ("pass (iv): the suite's own base skipped, Batch boot's green", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE), True),
+    ("fail (iv): the suite's own base red beside Batch boot's green one", run_case(jobs=JOBS + [("integ / base", "failure")] + CALLER_BASE), False),
     ("fail (iv): the suite's own base skipped, Batch boot's missing", run_case(jobs=JOBS + OWN_BASE), False),
     ("fail (iv): the suite's own base skipped, Batch boot's red", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + [("base / ingame", "failure")]), False),
     ("fail (iv): the suite's own base skipped, Batch boot's partly skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + [("base / ingame", "skipped")]), False),

@@ -119,6 +119,8 @@ CASES = [
     ("suite: its own base skipped, any part of the caller's missing, red or skipped", any(
         suite(jobs=SUITE_JOBS + OWN + [(n, c) for n, c in CALLER if n != part] + extra)
         for part, _ in CALLER for extra in ([], [(part, "failure")], [(part, "skipped")], [(part, "cancelled")])), False),
+    ("suite: its own base skipped, a part of the caller's listed twice", any(
+        suite(jobs=SUITE_JOBS + OWN + x) for x in ([("base / unit", "failure")] + CALLER, CALLER + [("base / unit", "skipped")])), False),
     ("suite: the caller's base skipped as a whole", suite(jobs=SUITE_JOBS + OWN + [("base", "skipped")]), False),
     ("suite: a base of another prefix is no excuse", suite(jobs=SUITE_JOBS + OWN + [("integ / " + n, c) for n, c in CALLER]), False),
     ("suite: its base red", suite(jobs=SUITE_JOBS + CALLER + [("full / base / static", "failure")]), False),

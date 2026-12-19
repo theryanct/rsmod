@@ -100,8 +100,7 @@ BASE_PARTS = ("base / static", "base / unit", "base / ingame")
 def suite_jobs(jobs, prefix):
     """The called suite's jobs. It lists its own `base` as skipped when Batch boot already ran base: that one row
     is left out, but only when every part of Batch boot's own base succeeded in this same run (so on this sha)."""
-    named = dict(jobs)
-    ran = all(named.get(p) == "success" for p in BASE_PARTS)
+    ran = all([c for n, c in jobs if n == p] == ["success"] for p in BASE_PARTS)
     return [(n, c) for n, c in jobs if n.startswith(prefix) and not (ran and (n, c) == (prefix + "base", "skipped"))]
 
 
