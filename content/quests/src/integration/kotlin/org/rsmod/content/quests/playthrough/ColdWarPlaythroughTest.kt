@@ -17,8 +17,11 @@ import org.rsmod.plugin.scripts.PluginScript
  *
  * Seeded, not driven:
  * - the clockwork suit (Crafting table 3 in the POH, construction content), the cowbell (dairy
- *   cow thieving) and the agility course laps (random fails): items given / `peng_pong_chat` set.
+ *   cow thieving): items given.
  * - the boats' sailing: the runner teleports to each Larry.
+ *
+ * The agility course is a real lap on the real map ([PenguinLap]); its rolls are set to pass, its falls are
+ * PenguinCourseTest's.
  *
  * The bird hide observation and the war room capture are cutscenes the runner drives in line.
  */
@@ -26,7 +29,8 @@ import org.rsmod.plugin.scripts.PluginScript
 class ColdWarPlaythroughTest {
     /** 0 to complete: the guide's sections back to back, Larry at the zoo to the reward. */
     @Test
-    fun GameTestState.`cold war playthrough`() =
+    fun GameTestState.`cold war playthrough`() {
+        val course = PenguinLap(checkNotNull(realCollision()) { "no real map" }, checkNotNull(realMapLocs()) { "no real objects" })
         runPlaythrough(
             playthrough(COLD_WAR, *SCRIPTS) {
                 // Requirements: 10 Hunter, 30 Agility, 30 Crafting, 34 Construction, 15 Thieving.
@@ -198,9 +202,16 @@ class ColdWarPlaythroughTest {
                 expectNotCarrying("peng_report_3")
                 // Still in the suit from the base (one run: no re-suit here).
                 expectVarbit("peng_transmog", 1)
-                // The course's obstacles fail at random: the first lap's flag is seeded.
-                setVarbit("peng_pong_chat", 1)
-                talk("peng_agility_instructor", at = INSTRUCTOR)
+                course.b = this
+                timedRun("a logout ends the lap") {
+                    with(PenguinCourseTest) { out() }
+                    course.walk(PenguinCourseTest.EDGE, ends = PenguinCourseTest.WATER_START)
+                    fillRandom(0)
+                    course.lapFromWater()
+                    clearPins()
+                }
+                expectVarbit("peng_pong_chat", 1)
+                course.instructor()
                 expectState(ColdWar.real(ColdWar.COURSE_DONE))
                 talk("peng_larry_ice")
                 expectVarbit("peng_transmog", 0)
@@ -248,7 +259,10 @@ class ColdWarPlaythroughTest {
                 talk("peng_larry_ice", at = LARRY_ICE)
                 expectComplete()
             }
-        )
+        ) {
+            course.load(this)
+        }
+    }
 
     /** Turning Larry down leaves the quest unstarted. */
     @Test
@@ -285,7 +299,6 @@ class ColdWarPlaythroughTest {
         val KGP = coords("1_41_62_16_41")
         val NOODLE = coords("1_41_62_14_42")
         val DEBRIEF = coords("0_41_162_23_16")
-        val INSTRUCTOR = coords("1_41_63_30_8")
         val BOOTH_AGENT = coords("0_41_162_31_38")
         val PING = coords("0_41_162_46_27")
         val ICELORD = coords("0_41_162_17_58")
