@@ -11,7 +11,7 @@ import org.rsmod.game.type.obj.ObjType
 
 /**
  * The death of a finale boss with the Wiki's one drop, or none. The generated drop tables have no row for
- * them, and an npc without a row drops bones.
+ * them, and an npc without a row drops bones. The drop is never noted and sends no loot notification.
  */
 class FinaleDeaths
 @Inject

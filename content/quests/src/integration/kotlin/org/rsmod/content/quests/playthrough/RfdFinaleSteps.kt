@@ -133,6 +133,8 @@ internal class FinaleSight @Inject constructor(private val npcs: NpcList, privat
 
         private fun find(name: String) = current.npcs.firstOrNull { it.type.internalName == name }
 
+        fun at(name: String): CoordGrid? = find(name)?.coords
+
         fun attacks(name: String): Boolean = find(name)?.mode in setOf(NpcMode.OpPlayer2, NpcMode.ApPlayer2)
 
         fun look(player: Player, name: String): String {

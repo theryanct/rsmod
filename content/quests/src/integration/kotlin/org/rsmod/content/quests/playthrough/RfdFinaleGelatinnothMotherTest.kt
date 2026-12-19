@@ -62,7 +62,8 @@ class RfdFinaleGelatinnothMotherTest {
                     val magic = hits.of(HitType.Magic)
                     assertTrue(ranged.size >= 30 && ranged.size == magic.size, "${ranged.size} ranged, ${magic.size} magic")
                     assertEquals(ranged.size + magic.size, hits.all.size, "${hits.all}")
-                    assertTrue(ranged.max() in 10..20 && magic.max() in 10..20, "ranged $ranged, magic $magic")
+                    // Her magic level is 1, so her magic hardly ever lands on this player: no lower bound.
+                    assertTrue(ranged.max() in 10..20 && magic.max() <= 20, "ranged $ranged, magic $magic")
                 }
             }
         }

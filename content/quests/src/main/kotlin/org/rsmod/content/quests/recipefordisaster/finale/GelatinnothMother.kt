@@ -36,8 +36,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Culinaromancer": every attack is two hits, one ranged and one magic, up to 20 each; every 4 ticks.
  *
  * Authored (not Wiki): she never uses the melee attack her page lists (the Nightmare Zone page says that
- * version can't), damage that is neither melee, ranged nor a spell (recoil, poison) does nothing, and the
- * colour that counts is the one she has when the attack is made, not when it lands.
+ * version can't), her reach (npc_hybrid.tsv), damage that is neither melee, ranged nor a spell (recoil,
+ * poison) does nothing, and the colour that counts is the one she has when the attack is made, not when
+ * it lands.
  */
 class GelatinnothMother
 @Inject

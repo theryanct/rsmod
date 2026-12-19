@@ -100,7 +100,7 @@ class RfdFinaleKaramelTest {
                 enterArena()
                 standAt(RfdFinale.BOSS_POST.translate(-1, 0), teleport = true)
                 server("only what she does from here on") { hits.all.clear() }
-                endure(150)
+                endure(300)
                 server("both attacks, the crossbow more often") {
                     val bolts = hits.of(HitType.Ranged)
                     val spells = hits.of(HitType.Magic).size / 2

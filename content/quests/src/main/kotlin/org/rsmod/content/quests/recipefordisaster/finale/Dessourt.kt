@@ -34,7 +34,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * quest's, they are a magic and a ranged attack at once, each hitting 5.
  *
  * Authored (not Wiki): when he throws them (once as you get away from him, before he comes after you,
- * and 1 attack in 5 next to you), that they always hit, and which projectile they are.
+ * and 1 attack in 5 next to you), from how far ([THROW_REACH]), that they always hit, and which
+ * projectile they are. Between that one throw and reaching you he does nothing, so he can be kept away.
  *
  * He has two attack orders: the normal one ([opPlayer2]) walks up to the player and swings; the other
  * ([apPlayer2]) attacks from where he stands, and is given for one throw only.

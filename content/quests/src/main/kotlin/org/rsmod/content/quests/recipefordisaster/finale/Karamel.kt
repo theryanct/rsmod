@@ -27,12 +27,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  * OSRS Wiki "Karamel": from afar her magic hits twice for up to 7, drains stats, briefly stuns and
  * empties run and special attack energy, with the shout "Semolina-go!". Next to her she mostly uses her
  * ranged attack instead, up to 20, with the animation of Karil's crossbow. Both every 3 ticks.
- * Wiki "Karamel (Nightmare Zone)": the drain is 3 levels. Wiki "Nightmare Zone": it stops at 3 or less.
+ * Wiki "Karamel (Nightmare Zone)": the drain is 3 levels. Wiki "Nightmare Zone": for Prayer, it stops at
+ * 3 or less.
  * Wiki "Defeating the Culinaromancer": the freeze stops the player's attack.
  *
- * Authored (not Wiki): which stats (all the combat ones and Prayer), that the spell always takes
- * effect (the quest page calls her "incredibly inaccurate", without saying with what), the 2-tick freeze,
- * 1 attack in 3 being the spell next to her, and the spell's look.
+ * Authored (not Wiki): which stats (all the combat ones and Prayer), that each stops at 3 or less as
+ * Prayer does, that the stun also holds the player still (the Nightmare Zone page says that version's
+ * doesn't), the spell's hits landing after 2 ticks, her reach (npc_hybrid.tsv), that the spell always takes
+ * effect (the Wiki calls her ranged attack "very inaccurate", and her "incredibly inaccurate" without
+ * saying with what), the 2-tick freeze, 1 attack in 3 being the spell next to her, and the spell's look.
  */
 class Karamel
 @Inject

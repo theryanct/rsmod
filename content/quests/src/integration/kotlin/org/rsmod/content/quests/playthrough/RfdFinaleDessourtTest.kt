@@ -47,19 +47,25 @@ class RfdFinaleDessourtTest {
                 readyForFinale(beaten = 3)
                 enterArena()
                 val seen = ArrayList<String>()
+                var fromAfar = 0
                 repeat(60) {
                     server("look, and restore") {
                         seen += "${hits.all.size} hits; ${FinaleSight.look(it, "hundred_minion4")}"
+                        val away = FinaleSight.at("hundred_minion4")?.chebyshevDistance(it.coords) ?: 0
+                        if (away > 1) fromAfar = hits.all.size
                         it.restored()
                     }
                 }
                 server("the bananas, two 5s, came first and melee after") {
                     val first = hits.all.take(2).map { it.type to it.damage }
                     assertEquals(listOf(HitType.Magic to 5, HitType.Ranged to 5), first)
+                    assertEquals(2, fromAfar, "hits before he reached the player:\n${seen.joinToString("\n")}")
                     val melee = hits.of(HitType.Melee)
                     assertTrue(melee.size > 2 && melee.max() <= 19, "swings $melee:\n${seen.joinToString("\n")}")
                 }
-                expectNpc("hundred_minion4", near = RfdFinale.ARRIVAL, radius = 1)
+                server("he stands east of the player, so one tile south is diagonal") {
+                    assertEquals(RfdFinale.ARRIVAL.translate(1, 0), FinaleSight.at("hundred_minion4"))
+                }
                 standAt(RfdFinale.ARRIVAL.translate(0, -1), teleport = true)
                 server("only what he does from here on") { hits.all.clear() }
                 endure(45)

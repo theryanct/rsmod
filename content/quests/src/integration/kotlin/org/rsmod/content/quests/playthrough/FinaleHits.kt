@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
@@ -54,10 +56,13 @@ internal class FinaleHits : CombatListener {
 
         /** Beats [npc] with the whip against a boss that fights back to the end. */
         fun PlaythroughBuilder.beat(npc: String, maxTicks: Int) {
+            var hurt = 0
             fightUntil(npc, "it dies", at = RfdFinale.BOSS_POST, maxTicks = maxTicks, spawned = true, then = emptyList()) { player, boss ->
+                if (player.hitpoints < 99) hurt++
                 player.restored()
                 boss.hitpoints <= 0 || !boss.isSlotAssigned
             }
+            server("it fought back") { assertTrue(hurt > 2, "$npc hurt the player $hurt times") }
         }
     }
 }
