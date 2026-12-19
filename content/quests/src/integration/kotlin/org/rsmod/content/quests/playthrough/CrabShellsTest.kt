@@ -52,6 +52,8 @@ class CrabShellsTest {
             canStart()
             setVarbit("crab_seashell_1", 1)
             forceState(CrabQuest.SHELLS)
+            // A real save has the quest's copy of its state too.
+            setVarbit("crab_main_temp", CrabQuest.SHELLS)
             relog()
             server("nothing lies on the island") {
                 val left = (SHELLS + BAD_SHELLS).filter { scope.onIsland(it) != null }
