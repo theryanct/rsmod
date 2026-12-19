@@ -39,11 +39,11 @@ class RfdFinaleStoryTest {
             expectNear(RfdFinale.CASTLE_SIDE, radius = 2)
 
             // Time runs again: the doors lead out of and into the castle's own room.
-            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2)
+            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2, from = RecipeForDisaster.INSIDE_KITCHEN_DOOR)
             expectNear(RecipeForDisaster.KITCHEN_SIDE, radius = 1)
             talk("cook", at = COOK)
             expectHeard("You jumped in right behind him and fought him to the death!")
-            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2)
+            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2, from = KITCHEN_DOOR)
             expectNear(RecipeForDisaster.INSIDE_KITCHEN_DOOR, radius = 1)
             talk("hundred_aris2")
             expectHeard("Follow him into the portal and make sure he never leaves again!")
