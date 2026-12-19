@@ -478,7 +478,8 @@ constructor(
         /** The map holds the rock island's chest on level 0 (it was keyed on level 1: no scrap). */
         val ISLAND_CHEST = CoordGrid(3606, 3564, 0)
         val LOBSTER_CHEST = CoordGrid(3618, 3542, 0)
-        val ROCKS_SIDE = CoordGrid(3605, 3549, 1)
+        /** The gangplank's lower end (ahoy_gangplank_shipwreck_off 3605,3547,0): the rocks are on level 0. */
+        val ROCKS_SIDE = CoordGrid(3605, 3548, 0)
         val DECK_SIDE = CoordGrid(3605, 3545, 1)
         val ISLAND_LANDING = CoordGrid(3791, 3558, 0)
         val DOCK_LANDING = CoordGrid(3703, 3487, 0)

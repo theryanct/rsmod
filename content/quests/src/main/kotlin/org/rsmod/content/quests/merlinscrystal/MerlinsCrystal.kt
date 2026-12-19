@@ -701,9 +701,9 @@ constructor(
         private const val KEEP_RADIUS = 15
         private const val STAR_RADIUS = 4
 
-        /** Arhein's crate in Catherby and its twin inside Keep Le Faye (2779,3401 plane 1). */
+        /** Arhein's crate in Catherby and beside its twin in Keep Le Faye's store (merlincrate_empty2, 2779,3401,0). */
         private val CATHERBY_CRATE = CoordGrid(2801, 3441, 0)
-        private val KEEP_ARRIVAL = CoordGrid(2779, 3402, 1)
+        private val KEEP_ARRIVAL = CoordGrid(2778, 3401, 0)
         private val MORDRED_SPOT = CoordGrid(2770, 3402, 2)
         private val MORGAN_SPOT = CoordGrid(2770, 3404, 2)
         private val BEGGAR_SPOT = CoordGrid(3014, 3247, 0)
