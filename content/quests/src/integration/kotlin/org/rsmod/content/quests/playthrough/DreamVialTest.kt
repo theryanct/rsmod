@@ -97,6 +97,7 @@ class DreamVialTest {
                 for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
                 give("lunar_seal_of_passage")
                 forceState(state)
+                relog() // a save comes in by a login, which puts Cyrisus by the brazier
                 steps()
             }
         )
