@@ -54,6 +54,8 @@ internal class FightSeries(
     val restoreLevels: Boolean = true,
     /** The player attacks the boss. */
     val fightsBack: Boolean = false,
+    /** Above 0: after this many ticks the player goes from next to the boss to away from it, then back, and so on. */
+    val switchEvery: Int = 0,
 )
 
 /**
@@ -298,9 +300,10 @@ internal class BossFightLog(
     /** Next to the boss, or away from it; the player is only moved when they aren't. */
     private fun place() {
         val distance = distance(player.coords)
+        val switched = series.switchEvery > 0 && tick / series.switchEvery % 2 == 1
         val to =
             when {
-                series.near -> if (distance == 1) return else boss.coords.translate(-1, 0)
+                series.near != switched -> if (distance == 1) return else boss.coords.translate(-1, 0)
                 distance >= AWAY -> return
                 else -> away.maxBy(::distance)
             }

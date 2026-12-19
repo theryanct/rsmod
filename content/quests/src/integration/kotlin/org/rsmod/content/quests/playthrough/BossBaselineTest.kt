@@ -20,7 +20,9 @@ import org.rsmod.content.quests.playthrough.RfdFinaleSteps.banked
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
+import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
 import org.rsmod.content.quests.recipefordisaster.finale.CulinaromancerFight
+import org.rsmod.content.quests.recipefordisaster.finale.Dessourt
 import org.rsmod.content.quests.recipefordisaster.finale.Flambeed
 import org.rsmod.content.quests.recipefordisaster.finale.Karamel
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -50,6 +52,10 @@ class BossBaselineTest {
 
     @Test fun GameTestState.culinaromancer_fights_as_recorded() = recorded(CULINAROMANCER)
 
+    @Test fun GameTestState.agrith_na_na_fights_as_recorded() = recorded(AGRITH)
+
+    @Test fun GameTestState.dessourt_fights_as_recorded() = recorded(DESSOURT)
+
     @Test fun GameTestState.chaos_elemental_fights_as_recorded() = recorded("chaoselemental")
 
     @Test fun GameTestState.chaos_fanatic_fights_as_recorded() = recorded("chaos_fanatic")
@@ -74,7 +80,7 @@ class BossBaselineTest {
     @Test
     fun GameTestState.quick_recording_is_the_same_twice() {
         val found = Faults()
-        for (boss in listOf(FLAMBEED, KARAMEL, CULINAROMANCER)) {
+        for (boss in listOf(FLAMBEED, KARAMEL, CULINAROMANCER, AGRITH, DESSOURT)) {
             found.compare(boss.name) { boss.series.map { fight(boss, it.short()) } }
         }
         for (name in ENGINE_BOSSES) found.compare(name) { ENGINE_SERIES.map { fight(name, null, it.short()) } }
@@ -204,7 +210,7 @@ class BossBaselineTest {
             )
 
         /** Bosses known to throw or shoot something the player sees. */
-        val THROWERS = setOf("flambeed", "karamel", "culinaromancer")
+        val THROWERS = setOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt")
 
         val LOW_DEFENCE = CombatStats(attack = 60, strength = 60, defence = 1, hitpoints = 99, ranged = 60, magic = 1, prayer = 60)
         val ARMOURED = CombatStats(attack = 75, strength = 75, defence = 75, hitpoints = 99, ranged = 75, magic = 75, prayer = 75)
@@ -256,6 +262,18 @@ class BossBaselineTest {
         val CULINAROMANCER =
             FinaleBossCase("culinaromancer", "hundred_culinaromancer_final", CulinaromancerFight::class, beaten = 5, series = COMMON)
 
+        /**
+         * [COMMON] from starts a million random numbers apart (a stretch uses a few thousand), so these are
+         * separate stretches, and one in which the player keeps coming close and going away.
+         */
+        val APART =
+            COMMON.map { if (it.start == 0) it else it.from(it.start / 101 * 1_000_000) } +
+                FightSeries("near and away by turns", near = true, attacks = 300, levels = LOW_DEFENCE, switchEvery = 12)
+
+        val AGRITH = FinaleBossCase("agrith_na_na", "hundred_minion1", AgrithNaNa::class, beaten = 0, series = APART)
+
+        val DESSOURT = FinaleBossCase("dessourt", "hundred_minion4", Dessourt::class, beaten = 3, series = APART)
+
         val ENGINE_SERIES =
             listOf(
                 FightSeries("near, no defence", near = true, attacks = 400, levels = LOW_DEFENCE, worn = RUNE),
@@ -264,10 +282,15 @@ class BossBaselineTest {
                 FightSeries("near, full inventory", near = true, attacks = 100, levels = LOW_DEFENCE, worn = RUNE, fullInventory = true),
             )
 
-        fun FightSeries.short() =
+        fun FightSeries.short() = copy(attacks = SHORT)
+
+        fun FightSeries.from(start: Int) = copy(start = start)
+
+        private fun FightSeries.copy(attacks: Int = this.attacks, start: Int = this.start) =
             FightSeries(
-                name, near, attacks = SHORT, levels = levels, start = start, worn = worn, charge = charge,
+                name, near, attacks = attacks, levels = levels, start = start, worn = worn, charge = charge,
                 fullInventory = fullInventory, protected = protected, restoreLevels = restoreLevels, fightsBack = fightsBack,
+                switchEvery = switchEvery,
             )
     }
 }
