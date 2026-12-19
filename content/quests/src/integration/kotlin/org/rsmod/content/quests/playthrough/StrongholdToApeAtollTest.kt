@@ -59,6 +59,25 @@ class StrongholdToApeAtollTest {
         bot.click("loc gnome_areagate Open", CoordGrid(2461, 3382, 0))
     }
 
+    /** Every row of the table for these three, each from its own tile. */
+    @Test
+    fun GameTestState.`the gate and the tree's doors open from every side they list`() = world { bot ->
+        val text = checkNotNull(this@StrongholdToApeAtollTest.javaClass.classLoader.getResourceAsStream(OPEN)) { "no $OPEN" }.bufferedReader().use { it.readText() }
+        val rows = text.lines().map { it.split('\t') }.filter { it[0] in setOf("190", "1967", "1968") }
+        check(rows.size == 14) { "${rows.size} rows, not 14" }
+        val shut =
+            rows.mapNotNull { row ->
+                val n = row.subList(2, 8).map { it.toInt() }
+                val from = CoordGrid(n[0], n[1], n[2])
+                val to = CoordGrid(n[3], n[4], n[5])
+                bot.run("close")
+                bot.run("tele ${from.x} ${from.z} ${from.level}")
+                val said = bot.run("loc ${row[10]} ${row[1]}")
+                if (player.coords == to) null else "${row[10]} from $from: at ${player.coords}, not $to: $said"
+            }
+        check(shut.isEmpty()) { "${shut.size} stay shut:\n" + shut.joinToString("\n") }
+    }
+
     private class Bot(private val scope: GameTestScope, private val session: BotSession) {
         fun run(line: String): String = session.handle(line).also { repeat(4) { scope.advance() } }
 
@@ -98,5 +117,6 @@ class StrongholdToApeAtollTest {
     private companion object {
         val CRASH_ISLAND = CoordGrid(2893, 2725, 0)
         val PIT_MOUTH = CoordGrid(2921, 2720, 0)
+        const val OPEN = "org/rsmod/content/generic/locs/transports/loc_transports_open.tsv"
     }
 }
