@@ -284,11 +284,15 @@ constructor(
 
     private fun inShadowDungeon(c: CoordGrid): Boolean = c.level == 0 && c.x in 2621..2754 && c.z in 5054..5121
 
-    /** Takes away [player]'s own diamonds still on the ground, wherever they lie: never two of them. */
+    /**
+     * Takes away [player]'s own diamonds still on the ground, wherever they lie: never two of them.
+     * By receiver: a dropped item has no owner id, and keeps its receiver once everyone can see it.
+     */
     private fun removeDropped(player: Player) {
+        val receiver = player.observerUUID ?: return
         val dropped =
             objRegistry.objs.entries.values.flatMap { zone ->
-                zone.entries.filter { it.type == DtShadowObjs.diamond.id && it.isOriginalOwner(player) }
+                zone.entries.filter { it.type == DtShadowObjs.diamond.id && it.nullableReceiverId == receiver }
             }
         for (obj in dropped) objRepo.del(obj)
     }

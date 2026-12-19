@@ -127,6 +127,19 @@ class DesertTreasureReturnTest {
         beatSecondForm()
     }
 
+    /** The same shortly before the end of the longer time a login in the dungeon gave him. */
+    @Test
+    fun GameTestState.`coming back late after a login there leaves the time to walk too`() = run {
+        firstFormDown()
+        relogHere(restart = false)
+        standAt(AWAY, teleport = true)
+        idle(LATE_RETURN_TICKS)
+        expectNpc("fd_damis_tougher", near = DAMIS)
+        climbDown()
+        idle(WALK_TICKS)
+        beatSecondForm()
+    }
+
     /** "You must have the ring of visibility equipped or he will not appear." */
     @Test
     fun GameTestState.`without the ring damis does not come back`() = run {
@@ -295,8 +308,9 @@ class DesertTreasureReturnTest {
         wear("fd_ring_visibility")
     }
 
+    /** The runner relogs by itself once he rises: a login in the dungeon, so he has [GROUND_TICKS]. */
     private fun PlaythroughBuilder.waitOutSecondForm() {
-        idle(SPAWN_TICKS)
+        idle(GROUND_TICKS)
         expectNpc("fd_damis_tougher", near = DAMIS, radius = LAIR, present = false)
         expectVarbit("fd_shadowwarrior_quest", DesertTreasureShadow.FIRST_FORM_DOWN)
     }
@@ -360,15 +374,17 @@ class DesertTreasureReturnTest {
         val BY_DAMIS = CoordGrid(2742, 5115, 0)
         /** Covers his lair, for "he is nowhere here". */
         const val LAIR = 60
-        /** Past the 500 ticks he and Dessous stay. */
+        /** Past the 500 ticks Dessous stays. */
         const val SPAWN_TICKS = 510
         /** Shortly before the 500 ticks he stays after his first form are over. */
         const val LATE_TICKS = 450
+        /** Shortly before the 1000 ticks he stays after a return are over. */
+        const val LATE_RETURN_TICKS = 900
         /** Longer than the way from the ladder to him (263 steps, about 132 ticks running). */
         const val WALK_TICKS = 200
         /** Past the 100 ticks a dropped item is its owner's alone to see (a drop stays 200). */
         const val REVEAL_TICKS = 110
-        /** Past the 1000 ticks a returned diamond stays on the ground. */
+        /** Past the 1000 ticks the second form or the diamond stays after a return. */
         const val GROUND_TICKS = 1010
 
         val AWAY = CoordGrid(2531, 3424, 0)
