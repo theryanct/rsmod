@@ -64,6 +64,68 @@ def own_downloads(name, text):
             if SETUP in body and not set(SHARED_CACHE) <= {x.strip() for x in body.splitlines()}]
 
 
+def focused_command(modules, tests):
+    """What focused-integ.yml's own script hands to Gradle, run with a stand-in for gradlew that prints its arguments."""
+    step = job(focused, "focused").split("- name: Run focused tests\n")[1].split("\n      - name:")[0]
+    script = textwrap.dedent(step.split("        run: |\n")[1].split("\n\n")[0])
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "gradlew"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("#!/bin/bash\nprintf 'ARG %s\\n' \"$@\"\n")
+        os.chmod(os.path.join(d, "gradlew"), 0o755)
+        env = dict(os.environ, MODULES=modules, TESTS=tests, RUNNER_TEMP=d.replace(os.sep, "/"))
+        r = subprocess.run([b.local_check.find_bash(), "-e", "-c", script], cwd=d, env=env, capture_output=True, text=True)
+    return [x[4:] for x in r.stdout.splitlines() if x.startswith("ARG ")]
+
+
+def filters(args):
+    """Gradle's reading of that command: a --tests belongs to the task before it -> {task: [patterns]}."""
+    out, task = {}, None
+    for i, a in enumerate(args):
+        if a.startswith(":"):
+            task = a
+            out[task] = []
+        elif a == "--tests":
+            out.setdefault(task, []).append(args[i + 1])
+    return out
+
+
+def affected(changed):
+    """affected_tests.py on a small made-up repository in which only `changed` differs from the base -> {task: [classes]}."""
+    quests, tests = b.QUESTS + "/src/main/kotlin/org/rsmod/content/quests/", b.PLAYTHROUGHS
+    files = {
+        "content/bosses/specs/flambeed.toml": 'key = "flambeed"\n',
+        "content/bosses/specs/obor.toml": 'key = "obor"\n',
+        "content/bosses/specs/SCHEMA.md": "words\n",
+        "content/bosses/src/main/kotlin/Engine.kt": "package org.rsmod.content.bosses.toolkit\n",
+        "content/bosses/src/integration/kotlin/OborFightTest.kt": "package org.rsmod.content.bosses\nclass OborFightTest\n",
+        quests + "finale/Flambeed.kt": 'package org.rsmod.content.quests.finale\nval fight = QuestBossFight("flambeed")\n',
+        quests + "golem/Golem.kt": "package org.rsmod.content.quests.golem\n",
+        tests + "FinaleTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.finale.Flambeed\nclass FinaleTest\n",
+        tests + "GolemTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.golem.Golem\nclass GolemTest\n",
+    }
+    with tempfile.TemporaryDirectory() as d:
+        def git(*a):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *a],
+                           cwd=d, check=True, capture_output=True)
+
+        def write(path, text):
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+            with open(os.path.join(d, path), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+
+        for path, text in files.items():
+            write(path, text)
+        git("init", "-q", "-b", "base")
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        git("checkout", "-q", "-b", "work")
+        write(changed, files[changed] + "# changed\n")
+        git("commit", "-q", "-a", "-m", "change")
+        subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), "base"], cwd=d, check=True, capture_output=True)
+        with open(os.path.join(d, ".data/ci/affected-tests.txt"), encoding="utf-8") as f:
+            return {x.split()[0]: [c.split(".")[-1] for c in x.split()[2::2]] for x in f if x.strip()}
+
+
 S, K, F, C = "success", "skipped", "failure", "cancelled"
 BASE_USES = "    uses: ./.github/workflows/base.yml"
 Q = ["org.rsmod.content.quests.playthrough." + c + "PlaythroughTest" for c in ("Biohazard", "RfdSkrach", "DemonSlayer", "Dwarf", "Golem", "Haunted", "Priest")]
@@ -92,6 +154,19 @@ CASES = [
     ("focused tasks: a shortened module name is refused, real ones are not", len(b.unknown_modules(":content:quest:integration :c:q:integration", {"content/quests"}.__contains__)) == 2
      and b.unknown_modules(":content:quests:integration :content:quests:test", {"content/quests"}.__contains__) == []),
     ("wiring: the focused command asks for real module names", "bad += unknown_modules(argv[1])" in open(os.path.join(HERE, "base_checks.py"), encoding="utf-8").read()),
+    ("focused command: every module gets every pattern, a test name with spaces too",
+     filters(focused_command(":a:integration :b:c:integration", "*Foo*, *Bar*.some test")) == {t: ["*Foo*", "*Bar*.some test"] for t in (":a:integration", ":b:c:integration")}),
+    ("focused command: one module, and whole modules without a filter", filters(focused_command(":a:integration", "*Foo*")) == {":a:integration": ["*Foo*"]}
+     and filters(focused_command(":a:integration :b:test", "")) == {":a:integration": [], ":b:test": []}),
+    ("focused command: a pattern without a match in one module is no failure there", "-I" in focused_command(":a:test :b:test", "*Foo*")
+     and "filter.failOnNoMatchingTests = false" in job(focused, "focused")),
+    ("wiring: a focused run in which no test ran at all is still refused", 'if [ "$cases" -lt 1 ]; then' in job(focused, "focused")),
+    ("affected: a quest boss's spec runs the boss tests and that quest's, no other quest's",
+     affected("content/bosses/specs/flambeed.toml") == {":content:bosses:integration": [], ":content:quests:integration": ["FinaleTest"]}),
+    ("affected: any other boss's spec runs the boss tests", affected("content/bosses/specs/obor.toml") == {":content:bosses:integration": []}),
+    ("affected: the specs' documentation runs nothing", affected("content/bosses/specs/SCHEMA.md") == {}),
+    ("tasks: a changed boss spec runs the boss tests in base", b.tasks(["content/bosses/specs/obor.toml"], {"content/bosses"}.__contains__)
+     == [":content:quests:integration", ":content:bosses:integration"]),
     ("tasks: docs or CI change still runs the quests", b.tasks([".github/workflows/x.yml", "README.md"], has) == [":content:quests:integration"]),
     ("tasks: changed modules with tests", b.tasks(["api/player/src/main/A.kt", "content/skills/cooking/build.gradle.kts", "api/none/src/main/B.kt", "content/quests/src/main/C.kt"], has)
      == [":content:quests:integration", ":api:player:integration", ":content:skills:cooking:integration"]),

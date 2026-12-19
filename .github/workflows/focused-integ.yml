@@ -7,6 +7,7 @@ name: Focused integration
 # Unit tests alone (a minute or two: no game cache, no server):
 #   gh workflow run focused-integ.yml --ref <branch> -f module=:content:quests:test -f tests='*FooTest*'
 #   several patterns: -f tests='*FooTest*,*BarTest*'   several modules: -f module=':a:integration :b:integration'
+#   (every pattern goes to every module; it may match nothing in some of them, but not in all)
 on:
   workflow_dispatch:
     inputs:
@@ -88,8 +89,12 @@ jobs:
           args=()
           IFS=',' read -ra pats <<< "$TESTS"
           for p in "${pats[@]}"; do p=$(echo "$p" | xargs); [ -n "$p" ] && args+=(--tests "$p"); done
-          # shellcheck disable=SC2086
-          ./gradlew $MODULES --continue --console=plain "${args[@]}"
+          # Gradle gives --tests only to the task before it: behind the last module, the others ran whole (12-19).
+          run=()
+          for m in $MODULES; do run+=("$m" "${args[@]}"); done
+          # Unit test tasks fail when a pattern matches nothing in them; the next step counts over all modules.
+          echo 'allprojects { tasks.withType(Test).configureEach { filter.failOnNoMatchingTests = false } }' > "$RUNNER_TEMP/focused.init.gradle"
+          ./gradlew -I "$RUNNER_TEMP/focused.init.gradle" "${run[@]}" --continue --console=plain
 
       # False-green guard (trust pyramid #3): the suite sets failOnNoMatchingTests=false (CI shards
       # need it), so a filter that matches nothing passes. A focused run must have run >= 1 test.
