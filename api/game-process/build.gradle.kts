@@ -35,6 +35,7 @@ dependencies {
     implementation(projects.engine.interact)
     implementation(projects.engine.map)
     implementation(projects.engine.routefinder)
+    implementation(projects.server.services)
     integrationImplementation(libs.fastutil)
     integrationImplementation(libs.rsprot.api)
     integrationImplementation(projects.api.combat.combatCommons)

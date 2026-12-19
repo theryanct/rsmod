@@ -2,7 +2,6 @@ package org.rsmod.api.game.process
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
-import java.util.concurrent.TimeUnit
 import org.rsmod.api.db.gateway.GameDbSynchronizer
 import org.rsmod.api.game.process.player.PlayerLogoutProcessor
 import org.rsmod.api.registry.account.AccountRegistry
@@ -10,6 +9,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.GameProcess
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.server.services.util.Deadline
 
 public class MainGameProcess
 @Inject
@@ -33,7 +33,7 @@ constructor(
     }
 
     override fun preShutdown() {
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(PRE_SHUTDOWN_MAX_SECS)
+        val deadline = Deadline(PRE_SHUTDOWN_MAX_MILLIS)
         setShutdownFlags()
         try {
             fastForwardServices()
@@ -66,11 +66,11 @@ constructor(
         dbSync.blockingFastForwardShutdown()
     }
 
-    private fun fastForwardCycles(deadline: Long) {
+    private fun fastForwardCycles(deadline: Deadline) {
         repeat(SHUTDOWN_MAX_SIMULATIONS) {
             // At least one: that is where players normally log out.
             cycle()
-            if (System.nanoTime() - deadline >= 0) return
+            if (deadline.remainingMillis() <= 0) return
         }
     }
 
@@ -109,7 +109,7 @@ constructor(
          * On a slow machine the fast-forwarded cycles stop after this long, so that [preShutdown] can
          * end within the 30 seconds that the service manager waits for it.
          */
-        private const val PRE_SHUTDOWN_MAX_SECS = 20L
+        private const val PRE_SHUTDOWN_MAX_MILLIS = 20_000L
         private val logger = InlineLogger()
     }
 }

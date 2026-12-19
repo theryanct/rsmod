@@ -25,6 +25,7 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeout
 import org.rsmod.server.services.concurrent.ScheduledListenerService
 import org.rsmod.server.services.concurrent.ScheduledService
+import org.rsmod.server.services.util.Deadline
 import org.rsmod.server.services.util.awaitOrInterrupt
 import org.rsmod.server.services.util.safeShutdown
 
@@ -361,25 +362,25 @@ private constructor(
         val activeJobs = activeScopes.mapNotNull { it.coroutineContext[Job] }.filter(Job::isActive)
         activeJobs.forEach(::safeCancel)
         // One deadline for all executors and jobs together, so that this phase ends in time.
-        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
-        fun remainingMillis() = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+        val deadline = Deadline(timeoutMillis)
         activeExecutors.forEach(ExecutorService::shutdown)
         for (executor in activeExecutors) {
-            executor.awaitOrInterrupt(remainingMillis().coerceIn(0, EXECUTOR_TIMEOUT_MILLIS))
+            executor.awaitOrInterrupt(
+                deadline.remainingMillis().coerceIn(0, EXECUTOR_TIMEOUT_MILLIS)
+            )
         }
         try {
-            withTimeout(remainingMillis().coerceAtLeast(1)) { activeJobs.joinAll() }
+            withTimeout(deadline.remainingMillis().coerceAtLeast(1)) { activeJobs.joinAll() }
         } catch (t: TimeoutCancellationException) {
             scheduledErrors += t
         }
     }
 
     private fun shutdownServices(timeoutMillis: Long) {
-        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis)
+        val deadline = Deadline(timeoutMillis)
         val stages = services.groupBy(Service::shutdownStage).toSortedMap()
         for (stage in stages.values) {
-            val remaining = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
-            shutdownStage(stage, remaining.coerceAtLeast(MIN_STAGE_MILLIS))
+            shutdownStage(stage, deadline.remainingMillis().coerceAtLeast(MIN_STAGE_MILLIS))
         }
     }
 
