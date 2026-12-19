@@ -1141,10 +1141,10 @@ class PlaythroughRunner(
         fail("[NO_STATE_CHANGE] the dialogue closed without $missing (state ${state()})")
     }
 
-    private fun strictWalk(goal: StrictGoal) {
+    private fun strictWalk(goal: StrictGoal, guess: Boolean = true, scene: Boolean = false) {
         val w = walker ?: fail("[SETUP] strict mode needs the booted server's real map")
         closeIdleModal()
-        w.walkTo(goal)
+        w.walkTo(goal, guess = guess, scene = scene)
         recordStrict()
     }
 
@@ -1161,9 +1161,8 @@ class PlaythroughRunner(
         val failStep = PlaythroughMode.strictFailStep
         val why =
             try {
-                strictWalk(StrictGoal(dest, exact = true))
-                // Nobody can stand on a table or a statue: the tile beside it is the place then.
-                if (scene || player.coords == dest || !standable(dest)) return true
+                strictWalk(StrictGoal(dest, exact = true), guess = false, scene = scene)
+                if (scene || player.coords == dest) return true
                 "the walk ends at ${player.coords}"
             } catch (e: PlaythroughFailure) {
                 e.message.orEmpty().substringBefore("; last closes: ").substringBefore("\n  TRACE")
@@ -1174,9 +1173,6 @@ class PlaythroughRunner(
         closeIdleModal()
         return false
     }
-
-    private fun standable(at: CoordGrid): Boolean =
-        (checkNotNull(realCollision)[at.x, at.z, at.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
 
     private fun noteJump(from: CoordGrid, to: CoordGrid, why: String) {
         log("step $stepIndex JUMP", "$from -> $to without a way a player has: $why")
@@ -2116,8 +2112,7 @@ class PlaythroughRunner(
                 drive(step.options, expectDialogue = true) { "arriving at ${step.coords}" }
                 return
             }
-            // walksTo has already judged where the walk may end (beside a statue's seat, say).
-            if (!step.teleport && player.coords != step.coords) fail("the player stands at ${player.coords}")
+            if (player.coords != step.coords) fail("the player stands at ${player.coords}")
             return
         }
         prepareZone(step.coords)

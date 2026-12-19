@@ -241,8 +241,13 @@ internal class StrictWalker(
      * Walks to [goal] (see the class doc); returns once a tile [StrictGoal.reached] accepts is
      * stood on, or the nearest walkable tile within [NEAR] of the target when none reaches it (a
      * counter: the step's click then decides, as the engine's interaction route does live).
+     *
+     * Without [guess] only a route planned in full is walked: no trying of nearby stairs and ladders, so an
+     * attempt that finds no way leaves the player and the quest as they were. With [scene] the walk ends where
+     * a dialogue opens on the way, and leaves it open.
      */
-    fun walkTo(goal: StrictGoal, transports: Boolean = true) {
+    fun walkTo(goal: StrictGoal, transports: Boolean = true, guess: Boolean = true, scene: Boolean = false) {
+        stopAtScene = scene
         loadAround(goal.target, CORRIDOR)
         val start = player.coords
         val startTicks = ticks
@@ -252,6 +257,7 @@ internal class StrictWalker(
         var hops = 0
         var transportTries = 0
         while (true) {
+            if (sceneOpen()) return
             settle()
             val here = player.coords
             if (goal.reached(deps.collision, here.x, here.z, here.level) || (goal.exact && here == goal.target)) return
@@ -286,7 +292,7 @@ internal class StrictWalker(
                 }
                 continue
             }
-            if (!transports || transportTries++ >= MAX_TRANSPORTS || !transportHop(goal, tried)) {
+            if (!transports || !guess || transportTries++ >= MAX_TRANSPORTS || !transportHop(goal, tried)) {
                 if (transports && declaredTeleport(start, goal)) return
                 fail(
                     "[NO_ROUTE] no route from $start to ${goal.desc} (at ${player.coords}, ${transportsUsed} transport(s) used)" +
@@ -329,6 +335,10 @@ internal class StrictWalker(
         }
         return t
     }
+
+    private var stopAtScene = false
+
+    private fun sceneOpen(): Boolean = stopAtScene && player.ui.modals.isNotEmpty()
 
     /** Closes an idle modal and lets a delay run out (a click is ignored while delayed). */
     private fun settle() {
@@ -551,6 +561,7 @@ internal class StrictWalker(
 
     /** One client click to [dest]; true once the player stands on it. */
     private fun walkHop(dest: CoordGrid): Boolean {
+        if (sceneOpen()) return false
         if (player.coords == dest) return true
         settle()
         with(scope) { player.moveGameClick(dest, RUN_KEY) }
