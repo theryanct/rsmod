@@ -547,7 +547,7 @@ constructor(
     private suspend fun ProtectedAccess.arrest(npc: Npc) {
         runQuestSection(npc, dialogue, "Suspicions", speakers = speakers)
         // OSRS stays at 70 in the cell (QH: Charlie, then the King outside it) until he frees you.
-        telejumpNear(CELL)
+        telejump(CELL)
         runQuestSection(null, dialogue, "Imprisoned", speakers = speakers)
         // The cell door has no ops in the cache: the King lets you out at the end of his apology.
         telejump(CELL_EXIT)
@@ -824,7 +824,8 @@ constructor(
         private const val KING_TICKS = 3000
         private const val DROP_TICKS = 200
 
-        private val CELL = CoordGrid(2463, 3496, 3)
+        /** The cell beside Charlie's (2464,3495). Its floor is blocked, so a near search leaves the tree. */
+        private val CELL = CoordGrid(2464, 3496, 3)
         private val CELL_EXIT = CoordGrid(2466, 3496, 3)
         private val TUNNEL_LADDER = CoordGrid(2492, 9864, 0)
         private val CRASH_SITE = CoordGrid(2917, 3053, 0)

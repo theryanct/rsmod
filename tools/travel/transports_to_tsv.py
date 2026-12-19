@@ -97,6 +97,14 @@ EXCLUDED_OPS = {
     (11728, "pick-lock"): "lockpick door: Wiki fail chance and inside exit not modelled",
 }
 
+# Ungated rows left out: the landing isn't on our map, by (loc id, SP option) -> why.
+STALE_OPS = {
+    # Our map has the plank at 2683,3264-3265; SP's rows are for 2683,3268-3271 and land in open air past the
+    # deck. Without a row, GangplankFallback crosses by the plank's own two halves.
+    (2085, "cross"): "Ardougne gangplank: SP's tiles are off our ship",
+    (2086, "cross"): "Ardougne gangplank: SP's tiles are off our ship",
+}
+
 # Directions SP quest-gates that the game leaves free, by (loc id, SP option, origin x, z) -> why.
 QUEST_FREE_DIRECTIONS = {
     # Arandar.wiki: "Prior to completion, the huge gate is a one-way exit, leading to the forest
@@ -169,6 +177,9 @@ def write_ungated(src, out):
         if not origin or not dest or not m:
             continue
         option, target, loc_id = m.group(1), m.group(2), m.group(3)
+        if (int(loc_id), option.lower()) in STALE_OPS:
+            skipped += 1
+            continue
         if any(p[i].strip() for i in (4, 5, 6, 7)):  # items, quests, varbits, varps
             skipped += 1
             continue

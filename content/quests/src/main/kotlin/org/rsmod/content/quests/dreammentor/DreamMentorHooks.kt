@@ -526,9 +526,10 @@ constructor(
     // ------------------------------------------------------------------ the Oneiromancer and the potion
 
     /**
-     * "Cyrisus." in her menu: at 20 the transcript's "I shall give you a vial" (stage 22, Cyrisus
-     * moves to the brazier); later, a replacement for a lost vial ("Now that wasn't difficult, was
-     * it?") unless the player has no space.
+     * "Cyrisus." in her menu: at 20 the transcript's "I shall give you a vial" (stage 24, Cyrisus
+     * moves to the brazier); later, a replacement for a lost vial or potion ("Now that wasn't
+     * difficult, was it?"). The vial and the stage go together: no space, neither. After the first
+     * dream there's no need ("a little potion left in the bottle").
      */
     private fun ProtectedAccess.giveVial(npc: Npc?) {
         val state = player.questState(quest)
@@ -540,13 +541,15 @@ constructor(
             completeQuest(quest)
             return
         }
-        if (state != RESTORED && state != LEFT_CAVE && state != MAKING) return
-        if (state == MAKING && DreamObjs.vials.any { invTotal(inv, it) > 0 || invTotal(bank, it) > 0 }) return
+        if (state !in RESTORED..POTION) return
+        val again = state >= MAKING
+        if (again && player.vars[DreamVarbits.cutscene_seen] != 0) return
+        if (again && DreamObjs.vials.any { invTotal(inv, it) > 0 || invTotal(bank, it) > 0 }) return
         if (inv.freeSpace() == 0) return
         invAdd(inv, DreamObjs.vial_empty)
-        if (state != MAKING) {
-            player.setQuestState(quest, MAKING)
-            // The brazier is shared with Lunar Diplomacy's dream: DM starts it unlit (lit by the player at step 22).
+        player.setQuestState(quest, POTION)
+        if (!again) {
+            // The brazier is shared with Lunar Diplomacy's dream: DM starts it unlit (the player lights it).
             set(DreamVarbits.brazier_lit, 0)
             showCyrisus(player)
         }
@@ -571,6 +574,7 @@ constructor(
             // The first entry uses the potion; after that "there is a little potion left in the bottle".
             if (invTotal(inv, DreamObjs.vial_full) == 0) return
             invDel(inv, DreamObjs.vial_full, count = 1)
+            if (player.questState(quest) == MAKING) player.setQuestState(quest, POTION) // an old save: the fight counts at 24
         }
         telejump(ARENA_ENTRY)
         val cyrisus = startFight()
@@ -746,8 +750,8 @@ constructor(
         const val ARMAMENT = 16
         const val RESTORED = 18
         const val LEFT_CAVE = 20 // Quest Helper 20: he waits by the Oneiromancer
-        const val MAKING = 22 // the dream vial given; journal: "Fill the vial with water, add a goutweed"
-        const val POTION = 24 // the potion made; journal: "Light the Ceremonial Brazier ... Talk to Cyrisus"
+        const val MAKING = 22 // old saves only (the vial given, until 2026-12-19); works like 24
+        const val POTION = 24 // Quest Helper 24: the vial given, the potion, the brazier and the fights
         const val CONQUERED = 26 // Quest Helper 26: the Illusive beaten, back to the Oneiromancer
 
         // dream_combattype, in the order of the cache's dream_cyrisus_outsidemulti (1 melee, 2 caster, 3 ranger).
@@ -777,7 +781,8 @@ constructor(
         const val BANK_SPIRIT = 72
 
         val MINE_ENTRANCE = CoordGrid(2335, 10346, 2)
-        val MINE_SIDE = CoordGrid(2335, 10346, 2)
+        /** South of the crack: its own tile is rock, with no step out. */
+        val MINE_SIDE = CoordGrid(2335, 10345, 2)
         // Authored tiles: beside the Oneiromancer (world spawn 2151,3868) and the ceremonial brazier
         // (cache map: lunar_moonclan_brazier_multi 2072,3911, 2x2).
         val BY_ONEIROMANCER = CoordGrid(2152, 3866, 0)
