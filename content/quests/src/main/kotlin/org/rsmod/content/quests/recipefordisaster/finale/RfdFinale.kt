@@ -308,8 +308,12 @@ internal object FinaleNpcEditor : NpcEditor() {
         edit(RfdNpcs.culinaromancer) {
             multiNpc = CompactableIntArray(intArrayOf(-1, -1, -1, CULINAROMANCER_BASE, -1, -1, -1))
         }
-        for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.karamel, RfdFinaleNpcs.dessourt)) {
+        for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.karamel)) {
             edit(boss) { maxRange = ARENA_SIZE }
+        }
+        edit(RfdFinaleNpcs.dessourt) {
+            maxRange = ARENA_SIZE
+            timer = 1
         }
         for (form in RfdFinaleNpcs.mother_forms) {
             edit(form) {

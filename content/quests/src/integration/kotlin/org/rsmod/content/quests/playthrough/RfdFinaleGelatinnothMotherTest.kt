@@ -6,15 +6,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
-import org.rsmod.api.player.features.Feature
-import org.rsmod.api.player.features.setFeature
-import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
@@ -44,31 +42,29 @@ class RfdFinaleGelatinnothMotherTest {
             combat = true
             readyForFinale(beaten = 4)
             enterArena()
-            fightToDeath("hundred_minion5_air", at = RfdFinale.BOSS_POST, maxTicks = 4000, spawned = true, then = emptyList())
+            beat("hundred_minion5_air", maxTicks = 4000)
             expectVarbit("hundred_minionskilled_tally", 5)
             idle(3)
             expectNpc("hundred_culinaromancer_final", near = RfdFinale.BOSS_POST, radius = 10)
+            expectNotOnFloor("bones", near = RfdFinale.BOSS_POST, radius = 14)
         }
 
-    /** Two ticks at a time, so no more than one of her attacks (one every 4 ticks) lands in each. */
     @Test
-    fun GameTestState.`she hurts from afar, never for more than two 20s`() =
-        finale(GelatinnothMother::class) {
-            combat = true
-            readyForFinale(beaten = 4)
-            enterArena()
-            var hurt = 0
-            server("real hitpoints") { it.setFeature(Feature.InfiniteHealth, false) }
-            repeat(40) {
-                server("heal") { it.statMap.setCurrentLevel(stats.hitpoints, 99.toByte()) }
-                idle(1)
-                server("one attack at most") {
-                    val lost = 99 - it.hitpoints
-                    assertTrue(lost <= 40, "lost $lost in one attack")
-                    hurt += lost
+    fun GameTestState.`each of her attacks is one ranged and one magic hit of up to 20`() =
+        FinaleHits.recorded { hits ->
+            finale(GelatinnothMother::class) {
+                combat = true
+                readyForFinale(beaten = 4)
+                enterArena()
+                endure(160)
+                server("as many of each, and nothing else") {
+                    val ranged = hits.of(HitType.Ranged)
+                    val magic = hits.of(HitType.Magic)
+                    assertTrue(ranged.size >= 30 && ranged.size == magic.size, "${ranged.size} ranged, ${magic.size} magic")
+                    assertEquals(ranged.size + magic.size, hits.all.size, "${hits.all}")
+                    assertTrue(ranged.max() in 10..20 && magic.max() in 10..20, "ranged $ranged, magic $magic")
                 }
             }
-            server("some of them landed") { assertTrue(hurt > 0, "no attack landed") }
         }
 
     @Test

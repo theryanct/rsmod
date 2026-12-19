@@ -35,8 +35,6 @@ hybrid	hundred_minion1	10
 hybrid	hundred_culinaromancer_final	10
 # Karamel: her crossbow when adjacent, her spell otherwise (Wiki).
 hybrid	hundred_minion3	10
-# Dessourt: melee when adjacent, bananas as you get away from him (Wiki; Dessourt.kt).
-hybrid	hundred_minion4	10
 # The Gelatinnoth Mother: her volley at any distance (Wiki), in all six colours.
 hybrid	hundred_minion5_air	10
 hybrid	hundred_minion5_water	10

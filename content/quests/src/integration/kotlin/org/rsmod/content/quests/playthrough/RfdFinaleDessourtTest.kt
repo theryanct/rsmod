@@ -1,18 +1,19 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.player.features.Feature
-import org.rsmod.api.player.features.setFeature
-import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
 import org.rsmod.content.quests.recipefordisaster.finale.Dessourt
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
+import org.rsmod.game.hit.HitType
 
 /**
  * Dessourt. The three bosses before him are set as beaten at the start of every test here.
@@ -27,26 +28,37 @@ class RfdFinaleDessourtTest {
             combat = true
             readyForFinale(beaten = 3)
             enterArena()
-            fightToDeath("hundred_minion4", at = RfdFinale.BOSS_POST, maxTicks = 1500, spawned = true, then = emptyList())
+            beat("hundred_minion4", maxTicks = 1500)
             expectVarbit("hundred_minionskilled_tally", 4)
             idle(3)
             expectNpc("hundred_minion5_air", near = RfdFinale.BOSS_POST, radius = 10)
+            expectNotOnFloor("bones", near = RfdFinale.BOSS_POST, radius = 14)
+            pickUp("chocolate_dust", near = RfdFinale.BOSS_POST, radius = 14, placeIfMissing = false)
+            expectCarrying("chocolate_dust")
         }
 
+    /** Then diagonally: he can't swing from there, so he has to step round to a side first. */
     @Test
-    fun GameTestState.`he throws bananas for two 5s from afar, then comes to the player`() =
-        finale(Dessourt::class) {
-            combat = true
-            readyForFinale(beaten = 3)
-            server("real hitpoints") { it.setFeature(Feature.InfiniteHealth, false) }
-            enterArena()
-            var first = 0
-            repeat(8) {
-                server("hitpoints lost so far") { if (first == 0) first = 99 - it.hitpoints }
+    fun GameTestState.`he throws once from afar, then comes over to fight, diagonally too`() =
+        FinaleHits.recorded { hits ->
+            finale(Dessourt::class) {
+                combat = true
+                readyForFinale(beaten = 3)
+                enterArena()
+                endure(60)
+                server("the bananas, two 5s, came first and melee after") {
+                    val first = hits.all.take(2).map { it.type to it.damage }
+                    assertEquals(listOf(HitType.Magic to 5, HitType.Ranged to 5), first)
+                    val melee = hits.of(HitType.Melee)
+                    assertTrue(melee.size > 2 && melee.max() <= 19, "${melee.size} swings: ${hits.all}")
+                }
+                expectNpc("hundred_minion4", near = RfdFinale.ARRIVAL, radius = 1)
+                standAt(RfdFinale.ARRIVAL.translate(0, -1), teleport = true)
+                server("only what he does from here on") { hits.all.clear() }
+                endure(45)
+                server("he still fights in melee") {
+                    assertTrue(hits.of(HitType.Melee).size > 2, "${hits.of(HitType.Melee).size} swings: ${hits.all}")
+                }
             }
-            server("the bananas came first") { assertEquals(10, first, "the first hitpoints lost") }
-            server("invulnerable again") { it.setFeature(Feature.InfiniteHealth, true) }
-            idle(10)
-            expectNpc("hundred_minion4", near = RfdFinale.ARRIVAL, radius = 3)
         }
 }

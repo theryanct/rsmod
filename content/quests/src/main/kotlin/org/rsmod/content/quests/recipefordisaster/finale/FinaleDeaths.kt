@@ -1,0 +1,32 @@
+package org.rsmod.content.quests.recipefordisaster.finale
+
+import jakarta.inject.Inject
+import org.rsmod.api.config.constants
+import org.rsmod.api.death.NpcDeath
+import org.rsmod.api.npc.access.StandardNpcAccess
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.type.obj.ObjType
+
+/**
+ * The death of a finale boss with the Wiki's one drop, or none. The generated drop tables have no row for
+ * them, and an npc without a row drops bones.
+ */
+class FinaleDeaths
+@Inject
+constructor(private val death: NpcDeath, private val objRepo: ObjRepository, private val players: PlayerList) {
+    suspend fun die(access: StandardNpcAccess, drop: ObjType? = null) {
+        val hero = access.findHero(players)
+        val at = access.coords
+        death.deathNoDrops(access)
+        if (drop != null && hero != null) objRepo.add(drop, at, constants.lootdrop_duration, hero, 1)
+    }
+}
+
+internal object FinaleDrops : ObjReferences() {
+    /** Wiki "Karamel": always. */
+    val choc_ice = find("elid_choc_ice")
+    /** Wiki "Dessourt": always. */
+    val chocolate_dust = find("chocolate_dust")
+}

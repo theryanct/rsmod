@@ -1,0 +1,63 @@
+package org.rsmod.content.quests.playthrough
+
+import org.rsmod.api.config.refs.stats
+import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
+
+/** Every hit a finale boss has sent at the player, in order, misses (0) included. */
+internal class FinaleHits : CombatListener {
+    val all = ArrayList<Hit>()
+
+    fun of(type: HitType): List<Int> = all.filter { it.type == type }.map { it.damage }
+
+    override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+        if (target is Player && hit.isFromNpc) all += hit
+    }
+
+    override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
+
+    override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) = Unit
+
+    override fun attackDelay(player: Player, cycles: Int) = Unit
+
+    override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) = Unit
+
+    companion object {
+        /** Runs [test], a whole playthrough, with its hits recorded. */
+        fun recorded(test: (FinaleHits) -> Unit) {
+            val hits = FinaleHits()
+            val previous = CombatHooks.listener
+            CombatHooks.listener = hits
+            try {
+                test(hits)
+            } finally {
+                CombatHooks.listener = previous
+            }
+        }
+
+        private val RESTORED by lazy { listOf(stats.hitpoints, stats.attack, stats.strength, stats.defence) }
+
+        /** Stands in for food and restore potions: a boss stops fighting a player at 0 hitpoints. */
+        fun Player.restored() {
+            for (stat in RESTORED) statMap.setCurrentLevel(stat, 99.toByte())
+        }
+
+        /** [ticks] ticks of standing there, restored at each. */
+        fun PlaythroughBuilder.endure(ticks: Int) {
+            repeat(ticks) { server("restore") { it.restored() } }
+        }
+
+        /** Beats [npc] with the whip against a boss that fights back to the end. */
+        fun PlaythroughBuilder.beat(npc: String, maxTicks: Int) {
+            fightUntil(npc, "it dies", at = RfdFinale.BOSS_POST, maxTicks = maxTicks, spawned = true, then = emptyList()) { player, boss ->
+                player.restored()
+                boss.hitpoints <= 0 || !boss.isSlotAssigned
+            }
+        }
+    }
+}

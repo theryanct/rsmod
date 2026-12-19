@@ -6,17 +6,19 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
-import org.rsmod.api.player.features.Feature
-import org.rsmod.api.player.features.setFeature
-import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.readyForFinale
 import org.rsmod.content.quests.recipefordisaster.finale.Karamel
 import org.rsmod.content.quests.recipefordisaster.finale.RfdFinale
+import org.rsmod.game.hit.HitType
 
 /**
  * Karamel. The two bosses before her are set as beaten at the start of every test here.
@@ -31,10 +33,13 @@ class RfdFinaleKaramelTest {
             combat = true
             readyForFinale(beaten = 2)
             enterArena()
-            fightToDeath("hundred_minion3", at = RfdFinale.BOSS_POST, maxTicks = 1500, spawned = true, then = emptyList())
+            beat("hundred_minion3", maxTicks = 3000)
             expectVarbit("hundred_minionskilled_tally", 3)
             idle(3)
             expectNpc("hundred_minion4", near = RfdFinale.BOSS_POST, radius = 10)
+            expectNotOnFloor("bones", near = RfdFinale.BOSS_POST, radius = 14)
+            pickUp("elid_choc_ice", near = RfdFinale.BOSS_POST, radius = 14, placeIfMissing = false)
+            expectCarrying("elid_choc_ice")
         }
 
     /** Both checks allow for the little that comes back by itself between two spells. */
@@ -43,6 +48,8 @@ class RfdFinaleKaramelTest {
         finale(Karamel::class) {
             combat = true
             readyForFinale(beaten = 2)
+            setLevel("ranged", 99)
+            setLevel("prayer", 99)
             enterArena()
             server("full energies") {
                 it.runEnergy = 10_000
@@ -61,30 +68,60 @@ class RfdFinaleKaramelTest {
                 }
             }
             server("the combat stats are nearly gone, and never 0") {
-                for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.magic)) {
+                for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.magic, stats.prayer)) {
                     assertTrue(it.stat(stat) in 1..6, "a 99 stat is at ${it.stat(stat)}:\n${seen.joinToString("\n")}")
                 }
             }
         }
 
-    /** Two ticks at a time, so no more than one of her spells (one every 3 ticks) lands in each. */
     @Test
-    fun GameTestState.`her spell from afar hurts, never for more than two 7s`() =
+    fun GameTestState.`her spell from afar is two hits of up to 7`() =
+        FinaleHits.recorded { hits ->
+            finale(Karamel::class) {
+                combat = true
+                readyForFinale(beaten = 2)
+                enterArena()
+                endure(100)
+                server("only the spell, in pairs") {
+                    val spell = hits.of(HitType.Magic)
+                    assertTrue(hits.of(HitType.Ranged).isEmpty() && hits.of(HitType.Melee).isEmpty(), "${hits.all}")
+                    assertTrue(spell.size >= 50 && spell.size % 2 == 0, "${spell.size} hits")
+                    assertTrue(spell.max() in 5..7, "the hardest hit was ${spell.max()}")
+                }
+            }
+        }
+
+    @Test
+    fun GameTestState.`next to her it is mostly the crossbow`() =
+        FinaleHits.recorded { hits ->
+            finale(Karamel::class) {
+                combat = true
+                readyForFinale(beaten = 2)
+                enterArena()
+                standAt(RfdFinale.BOSS_POST.translate(-1, 0), teleport = true)
+                server("only what she does from here on") { hits.all.clear() }
+                endure(150)
+                server("both attacks, the crossbow more often") {
+                    val bolts = hits.of(HitType.Ranged)
+                    val spells = hits.of(HitType.Magic).size / 2
+                    assertTrue(spells > 0 && bolts.size > spells, "${bolts.size} bolts, $spells spells")
+                    assertTrue(bolts.max() <= 20, "a bolt hit ${bolts.max()}")
+                }
+            }
+        }
+
+    @Test
+    fun GameTestState.`her spell freezes the player and stops their attack`() =
         finale(Karamel::class) {
             combat = true
             readyForFinale(beaten = 2)
             enterArena()
-            var hurt = 0
-            server("real hitpoints") { it.setFeature(Feature.InfiniteHealth, false) }
-            repeat(30) {
-                server("heal") { it.statMap.setCurrentLevel(stats.hitpoints, 99.toByte()) }
-                idle(1)
-                server("one spell at most") {
-                    val lost = 99 - it.hitpoints
-                    assertTrue(lost <= 14, "lost $lost in one spell")
-                    hurt += lost
-                }
+            var attacking = false
+            fightUntil("hundred_minion3", "the attack is stopped", at = RfdFinale.BOSS_POST, maxTicks = 100, spawned = true) { player, _ ->
+                player.restored()
+                val stopped = attacking && player.interaction == null && player.isFrozen()
+                attacking = player.interaction != null
+                stopped
             }
-            server("some of them landed") { assertTrue(hurt > 0, "no spell landed") }
         }
 }

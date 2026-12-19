@@ -3,6 +3,7 @@ package org.rsmod.content.quests.recipefordisaster.finale
 import jakarta.inject.Inject
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.freeze.freeze
@@ -11,6 +12,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.game.entity.Npc
@@ -29,9 +31,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Wiki "Defeating the Culinaromancer": the freeze stops the player's attack.
  *
  * Authored (not Wiki): which stats (all the combat ones and Prayer), that the spell always takes
- * effect, the 2-tick freeze, 1 attack in 3 being the spell next to her, and the spell's look.
+ * effect (the quest page calls her "incredibly inaccurate", without saying with what), the 2-tick freeze,
+ * 1 attack in 3 being the spell next to her, and the spell's look.
  */
-class Karamel @Inject constructor(private val random: GameRandom) : PluginScript() {
+class Karamel
+@Inject
+constructor(private val random: GameRandom, private val deaths: FinaleDeaths) : PluginScript() {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
     private val crossbow by lazy {
@@ -44,6 +49,7 @@ class Karamel @Inject constructor(private val random: GameRandom) : PluginScript
             val close = NpcAttackChoosers.meleeReach(npc, target)
             if (close && random.of(CLOSE_SPELL_ONE_IN) != 0) crossbow else semolina
         }
+        onNpcQueue(RfdFinaleNpcs.karamel, queues.death) { deaths.die(this, FinaleDrops.choc_ice) }
     }
 
     private fun semolina(npc: Npc, target: Player) {

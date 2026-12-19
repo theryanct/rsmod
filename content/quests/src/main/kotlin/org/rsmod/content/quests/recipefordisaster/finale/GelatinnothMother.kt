@@ -7,11 +7,13 @@ import org.rsmod.api.combat.commons.magic.MagicSpellChecks
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
@@ -34,7 +36,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Culinaromancer": every attack is two hits, one ranged and one magic, up to 20 each; every 4 ticks.
  *
  * Authored (not Wiki): she never uses the melee attack her page lists (the Nightmare Zone page says that
- * version can't), and damage that is neither melee, ranged nor a spell (recoil, poison) does nothing.
+ * version can't), damage that is neither melee, ranged nor a spell (recoil, poison) does nothing, and the
+ * colour that counts is the one she has when the attack is made, not when it lands.
  */
 class GelatinnothMother
 @Inject
@@ -43,6 +46,7 @@ constructor(
     private val accuracy: AccuracyFormulae,
     private val worldRepo: WorldRepository,
     private val npcTypes: NpcTypeList,
+    private val deaths: FinaleDeaths,
 ) : PluginScript() {
     private val volley by lazy { NpcAttackChoice.Special(SPEED) { npc, target -> volley(npc, target) } }
 
@@ -52,6 +56,8 @@ constructor(
         for (colour in MotherColours.ALL) {
             onModifyNpcHit(colour.npc) { if (!colour.hurtBy(hit)) hit.damage = 0 }
             onAiTimer(colour.npc) { nextColour(npc) }
+            // Wiki: the quest's Gelatinnoth Mother "does not drop anything".
+            onNpcQueue(colour.npc, queues.death) { deaths.die(this) }
         }
     }
 
