@@ -157,6 +157,8 @@ internal object CwVarBits : VarBitReferences() {
 internal object CwTimers : TimerReferences() {
     /** Custom timer (65525): Larry's spell breaks away from his areas. */
     val suit = find("cold_war_suit")
+    /** Custom timer (65526, never saved): watches the top of the agility course's steps. */
+    val course = find("cold_war_course")
 }
 
 internal object CwVarps : VarpReferences() {

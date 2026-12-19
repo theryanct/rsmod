@@ -983,6 +983,7 @@ constructor(
             return
         }
         telejump(AGILITY_OUTSIDE)
+        softTimer(CwTimers.course, 1)
         if (state == DEBRIEFED && bit(CwVarBits.first_lap) == 0) armyScene()
     }
 

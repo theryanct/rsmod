@@ -557,7 +557,7 @@ coords = '0_42_51_30_37'
 
 [[spawn]]
 npc = 'holgartplatform'
-coords = '0_43_51_29_20'
+coords = '0_43_51_29_10'
 
 [[spawn]]
 npc = 'seaslug'
@@ -573,11 +573,11 @@ coords = '1_43_51_13_22'
 
 [[spawn]]
 npc = 'holgartoutwater'
-coords = '0_43_51_47_53'
+coords = '0_43_51_49_56'
 
 [[spawn]]
 npc = 'kent'
-coords = '0_43_51_45_55'
+coords = '0_43_51_42_58'
 
 # Tree Gnome Village: the village and maze entrance, the battlefield, the trackers, the warlord.
 [[spawn]]
