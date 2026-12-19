@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.BrutalDragons
+import org.rsmod.api.combat.DragonfireRules
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -41,6 +42,8 @@ import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Dragonfire and the brutal dragons' magic in real fights, read from the hits the player is sent. The
@@ -48,7 +51,9 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DragonfireFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val varBits: VarBitTypeList)
+    class Deps
+    @Inject
+    constructor(val ai: AiPlayerInteractions, val varBits: VarBitTypeList, val collision: CollisionFlagMap)
 
     @Test
     fun GameTestState.`every live dragon that lacked it breathes fire next to the player, of up to 50`() {
@@ -105,6 +110,66 @@ class DragonfireFightTest {
     }
 
     @Test
+    fun GameTestState.`a brutal dragon comes into range by itself, and attacks from there`() {
+        for (name in BrutalDragons.magicMaxHits.keys) {
+            if (name !in LIVE) continue
+            fight(name, gap = 12, attacks = 20, engageOnce = true, after = { dragon, start ->
+                val walked = dragon.coords.x - start.x
+                check(walked in 1..4) { "$name walked $walked tiles; it starts 2 or 3 out of range" }
+            }) { hits ->
+                check(hits.of(HitType.Magic).size == hits.all.size) { "$name: ${hits.all.map { it.type to it.damage }}" }
+            }
+        }
+    }
+
+    /** The obstacle goes up and away again instead of the player walking: the dragon's view is the same. */
+    @Test
+    fun GameTestState.`behind an obstacle a brutal dragon can't hit the player, and goes on when they come out`() {
+        for (name in BrutalDragons.magicMaxHits.keys) {
+            if (name !in LIVE) continue
+            lateinit var hits: Hits
+            var tick = 0
+            var before = 0
+            var behind = 0
+            fight(
+                name,
+                gap = 5,
+                attacks = 30,
+                engageOnce = true,
+                recorder = { hits = it },
+                protect = { deps ->
+                    when (tick) {
+                        40 -> {
+                            before = hits.all.size
+                            obstacle(deps.collision::add)
+                        }
+                        80 -> {
+                            behind = hits.all.size - before
+                            obstacle(deps.collision::remove)
+                        }
+                    }
+                    tick++
+                },
+                minAttacks = 15,
+                after = { dragon, _ -> check(dragon.interaction != null) { "$name lost its target" } },
+            ) {
+                // One spell may already be on its way when the obstacle goes up.
+                check(before >= 8 && behind <= 1) { "$name: $before attacks before the obstacle, $behind behind it" }
+                check(hits.all.size - before - behind >= 7) { "$name: ${hits.all.size} attacks, $before before, $behind behind" }
+            }
+        }
+    }
+
+    /** Ids whose reach is 1 tile never get to the new range check or to a chooser: nothing changed for them. */
+    @Test
+    fun GameTestState.`only the brutal dragons of the table attack from a distance`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val types = npcTypes.values.associateBy { it.internalName }
+            val far = DragonfireRules.rows.keys.filter { types.getValue(it).attackRange > 1 }.toSet()
+            check(far == BrutalDragons.magicMaxHits.keys) { "$far" }
+        }
+
+    @Test
     fun GameTestState.`protect from magic stops a brutal dragon's magic`() =
         fight("kourend_blue_dragon", gap = 5, attacks = 60, { pray() }) { hits ->
             val magic = hits.of(HitType.Magic)
@@ -135,7 +200,8 @@ class DragonfireFightTest {
 
     /**
      * [name] attacks the player, [gap] tiles away, about [attacks] times. [protect] runs before each tick:
-     * prayer and potions run out. The player doesn't hit back, and both are kept alive.
+     * prayer and potions run out. The player doesn't hit back, and is kept alive. With [engageOnce] the
+     * dragon has to hold on to its target by itself.
      */
     private fun GameTestState.fight(
         name: String,
@@ -144,10 +210,13 @@ class DragonfireFightTest {
         protect: GameTestScope.(Deps) -> Unit = {},
         eachTick: GameTestScope.() -> Unit = {},
         after: (Npc, CoordGrid) -> Unit = { _, _ -> },
+        engageOnce: Boolean = false,
+        recorder: (Hits) -> Unit = {},
+        minAttacks: Int = attacks * 3 / 4,
         verify: (Hits) -> Unit,
     ) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
+            for (dx in -24..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
             player.placeAt(SPOT)
             player.setVarp(varps.option_nodef, 1)
             for (stat in listOf(stats.hitpoints, stats.prayer)) {
@@ -160,11 +229,12 @@ class DragonfireFightTest {
             val dragon = spawnNpc(start, type)
             dragon.infoProtocol = ObservedNpcInfo
             val hits = Hits(dragon, player)
+            recorder(hits)
             val previous = CombatHooks.listener
             CombatHooks.listener = hits
             try {
                 repeat(attacks * TICKS_PER_ATTACK) { tick ->
-                    if (tick % REENGAGE == 0) dragon.opPlayer2(player, deps.ai)
+                    if (tick == 0 || !engageOnce && tick % REENGAGE == 0) dragon.opPlayer2(player, deps.ai)
                     protect(deps)
                     advance(ticks = 1)
                     eachTick()
@@ -174,10 +244,17 @@ class DragonfireFightTest {
             } finally {
                 CombatHooks.listener = previous
             }
-            check(hits.all.size >= attacks * 3 / 4) { "$name attacked ${hits.all.size} times of $attacks; it is at ${dragon.coords}" }
+            check(hits.all.size >= minAttacks) { "$name attacked ${hits.all.size} times of $attacks; it is at ${dragon.coords}" }
             after(dragon, start)
             verify(hits)
         }
+
+    /** A wall right beside the player, between them and the dragon, too long to see or cast around. */
+    private fun GameTestScope.obstacle(change: (Int, Int, Int, Int) -> Unit) {
+        for (dz in -8..8) {
+            change(SPOT.x - 1, SPOT.z + dz, SPOT.level, CollisionFlag.LOC or CollisionFlag.LOC_PROJ_BLOCKER)
+        }
+    }
 
     private fun GameTestScope.wearShield() {
         val shield = objTypes.values.first { it.internalName == "antidragonbreathshield" }

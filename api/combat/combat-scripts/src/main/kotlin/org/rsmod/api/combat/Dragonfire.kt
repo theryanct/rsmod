@@ -277,8 +277,8 @@ constructor(
         /** Wiki: "ice dragonfire freezes the player for 10 ticks (6.0 seconds)". */
         const val KBD_ICE_FREEZE_TICKS = 10
         /**
-         * Frost dragons. Authored: the Wiki only says "briefly", so this is the King Black Dragon's icy
-         * dragonfire.
+         * Frost dragons. Our choice, not the Wiki's, which only says "briefly": the same as the King Black
+         * Dragon's icy dragonfire, the one icy dragonfire it gives a length for.
          */
         const val ICE_FREEZE_TICKS = KBD_ICE_FREEZE_TICKS
         const val KBD_SHOCK_DRAIN = 2
