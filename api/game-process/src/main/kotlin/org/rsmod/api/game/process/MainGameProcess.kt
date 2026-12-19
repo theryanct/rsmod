@@ -4,6 +4,7 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import java.util.concurrent.TimeUnit
 import org.rsmod.api.db.gateway.GameDbSynchronizer
+import org.rsmod.api.game.process.player.PlayerLogoutProcessor
 import org.rsmod.api.registry.account.AccountRegistry
 import org.rsmod.events.EventBus
 import org.rsmod.game.GameProcess
@@ -18,6 +19,7 @@ constructor(
     private val playerList: PlayerList,
     private val dbSync: GameDbSynchronizer,
     private val accountRegistry: AccountRegistry,
+    private val logoutProcessor: PlayerLogoutProcessor,
 ) : GameProcess {
     override fun startup() {
         eventBus.publish(GameLifecycle.Startup)
@@ -28,16 +30,21 @@ constructor(
     }
 
     override fun preShutdown() {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(PRE_SHUTDOWN_MAX_SECS)
         setShutdownFlags()
         try {
             fastForwardServices()
-            fastForwardCycles()
+            fastForwardCycles(deadline)
         } finally {
-            saveRemainingPlayers()
+            // On the game thread, so this is a full logout: the scripts' logout handlers run too.
+            saveRemainingPlayers(logoutProcessor::process)
         }
     }
 
     override fun shutdown() {
+        // Normally nobody is left. If the game thread hung, [preShutdown] did not get to the saves:
+        // save those players as they are, as the autosave does, without running game scripts here.
+        saveRemainingPlayers(accountRegistry::queueLogout)
         eventBus.publish(GameLifecycle.Shutdown)
     }
 
@@ -53,22 +60,22 @@ constructor(
         dbSync.blockingFastForwardShutdown()
     }
 
-    private fun fastForwardCycles() {
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(SHUTDOWN_MAX_SIMULATION_SECS)
+    private fun fastForwardCycles(deadline: Long) {
         repeat(SHUTDOWN_MAX_SIMULATIONS) {
-            if (System.nanoTime() - deadline >= 0) return
+            // At least one: that is where players normally log out.
             cycle()
+            if (System.nanoTime() - deadline >= 0) return
         }
     }
 
-    private fun saveRemainingPlayers() {
+    private fun saveRemainingPlayers(save: (Player) -> Unit) {
         val remaining =
             playerList.forceSaveRemaining { player ->
                 try {
-                    accountRegistry.queueLogout(player)
+                    save(player)
                 } catch (e: Exception) {
                     // The others must still be saved.
-                    logger.error(e) { "Could not queue the shutdown save for: $player" }
+                    logger.error(e) { "Could not queue the shutdown save for '${player.username}'." }
                 }
             }
         if (remaining.isNotEmpty()) {
@@ -92,10 +99,10 @@ constructor(
         private const val SHUTDOWN_MAX_SIMULATIONS = 1024
 
         /**
-         * On a slow machine the loop stops early: [saveRemainingPlayers] must run before the
-         * services are stopped, which happens 30 seconds after the shutdown signal at the latest.
+         * On a slow machine the fast-forwarded cycles stop after this long, so that [preShutdown] can
+         * end within the 30 seconds that the service manager waits for it.
          */
-        private const val SHUTDOWN_MAX_SIMULATION_SECS = 20L
+        private const val PRE_SHUTDOWN_MAX_SECS = 20L
         private val logger = InlineLogger()
     }
 }

@@ -1,5 +1,6 @@
 package org.rsmod.server.services
 
+import com.github.michaelbull.logging.InlineLogger
 import java.util.Queue
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -56,6 +57,8 @@ private constructor(
     private val scheduled: List<ScheduledService>,
     private val scheduledListeners: List<ScheduledListenerService>,
 ) {
+    private val logger = InlineLogger()
+
     private val activeExecutors = mutableListOf<ExecutorService>()
     private val activeScopes = mutableMapOf<ScheduledService, CoroutineScope>()
     private val scheduledErrors = ConcurrentLinkedQueue<Throwable>()
@@ -201,19 +204,22 @@ private constructor(
 
         val firstCaller = shutdownInProgress.compareAndSet(false, true)
         if (firstCaller) {
-            thread(name = SHUTDOWN_THREAD_NAME, isDaemon = true) {
+            val work = {
                 try {
-                    shutdownPhase = "signal"
-                    signalShutdown(signalTimeoutSecs * 1000L)
-                    shutdownPhase = "cleanup"
-                    cleanupThreads(cleanupTimeoutSecs * 1000L)
-                    shutdownPhase = "services"
-                    shutdownServices(shutdownTimeoutSecs * 1000L)
-                } catch (t: Throwable) {
-                    scheduledErrors += t
+                    logNewErrors("before the shutdown", 0)
+                    shutdownPhase("signal") { signalShutdown(signalTimeoutSecs * 1000L) }
+                    shutdownPhase("cleanup") { cleanupThreads(cleanupTimeoutSecs * 1000L) }
+                    shutdownPhase("services") { shutdownServices(shutdownTimeoutSecs * 1000L) }
                 } finally {
                     shutdownComplete.countDown()
                 }
+            }
+            try {
+                thread(name = SHUTDOWN_THREAD_NAME, isDaemon = true, block = work)
+            } catch (t: Throwable) {
+                // No new thread (out of memory): without the time limit is better than not at all.
+                logger.error(t) { "Could not start the shutdown thread." }
+                work()
             }
         }
 
@@ -250,6 +256,27 @@ private constructor(
         val requestShutdown = shutdownRequest.compareAndSet(false, true)
         if (requestShutdown) {
             shutdownLatch.countDown()
+        }
+    }
+
+    /** Runs one phase. Its errors are logged here: Java may exit before a caller can report them. */
+    private fun shutdownPhase(name: String, block: () -> Unit) {
+        shutdownPhase = name
+        val errorsBefore = scheduledErrors.size
+        try {
+            block()
+        } catch (t: Throwable) {
+            scheduledErrors += t
+        }
+        logNewErrors(name, errorsBefore)
+    }
+
+    private fun logNewErrors(phase: String, errorsBefore: Int) {
+        for (error in scheduledErrors.drop(errorsBefore)) {
+            val stopping = stoppingServices.map { it.javaClass.simpleName }
+            logger.error(error) {
+                "SHUTDOWN ERROR, players may not be saved! (phase=$phase, still stopping=$stopping)"
+            }
         }
     }
 
@@ -364,8 +391,12 @@ private constructor(
                     try {
                         val shutdownJobs = stage.map { service ->
                             async {
-                                service.shutdown()
-                                stoppingServices.remove(service)
+                                try {
+                                    service.shutdown()
+                                } finally {
+                                    // Stays listed when it was cut off by the timeout.
+                                    if (isActive) stoppingServices.remove(service)
+                                }
                             }
                         }
                         shutdownJobs.awaitAll()

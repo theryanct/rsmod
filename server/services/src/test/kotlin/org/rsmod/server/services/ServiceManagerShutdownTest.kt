@@ -104,23 +104,29 @@ class ServiceManagerShutdownTest {
 
     @Test
     fun `a service that never stops holds nobody longer than the limit`() {
+        val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
         val stuck =
             object : TestService() {
                 override suspend fun shutdown() {
+                    entered.countDown()
                     release.await()
                 }
             }
         val manager = ServiceManager.create(setOf(stuck))
         manager.shutdown()
+        var first: ServiceManager.ShutdownResult? = null
+        val firstCaller = thread(isDaemon = true) { first = manager.awaitShutdown(limitSecs = 1) }
         try {
-            val first = manager.awaitShutdown(limitSecs = 1)
+            assertTrue(entered.await(WAIT_SECS, TimeUnit.SECONDS), "the first caller stops services")
             val second = manager.awaitShutdown(limitSecs = 1)
-            for (result in listOf(first, second)) {
-                assertTrue(result is ServiceManager.ShutdownResult.TimedOut, "got $result")
-                assertEquals("services", (result as ServiceManager.ShutdownResult.TimedOut).phase)
-                assertEquals(1, result.stopping.size, "services named: ${result.stopping}")
-            }
+            firstCaller.join(TimeUnit.SECONDS.toMillis(WAIT_SECS))
+
+            assertTrue(first is ServiceManager.ShutdownResult.TimedOut, "first got $first")
+            assertTrue(second is ServiceManager.ShutdownResult.TimedOut, "second got $second")
+            val timedOut = second as ServiceManager.ShutdownResult.TimedOut
+            assertEquals("services", timedOut.phase)
+            assertEquals(1, timedOut.stopping.size, "services named: ${timedOut.stopping}")
         } finally {
             release.countDown()
         }
