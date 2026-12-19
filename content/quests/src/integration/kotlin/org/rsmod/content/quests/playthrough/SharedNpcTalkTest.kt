@@ -250,6 +250,10 @@ class SharedNpcTalkTest {
             val problems = ArrayList<String>()
             val notes = ArrayList<String>()
             var anySection = false
+            // Q's own sections reached before completion: at a complete state, a section never
+            // reached earlier is post-completion dialogue whatever its Wiki heading (Another
+            // Cook's Quest's "Talking to the Cook again", the banquet nag after the hand-in).
+            val preComplete = HashSet<Pair<QuestDialogue, String>>()
             for (state in states) {
                 val restore = { setState(quest, state); restOn.forEach { setState(it, it.complete) } }
                 reset()
@@ -273,7 +277,11 @@ class SharedNpcTalkTest {
                         d.origin == quest.definedIn || d.origin.startsWith(quest.definedIn + ".")
                     }
                 if (own.isNotEmpty()) anySection = true
-                val post = own.filter { (d, title) -> isPostQuest(quest, d, title) }
+                if (state < quest.complete) preComplete += own
+                val post =
+                    own.filter { (d, title) ->
+                        isPostQuest(quest, d, title) || (state >= quest.complete && (d to title) !in preComplete)
+                    }
                 // A lost-item reclaim ("... after losing the map") is stage dialogue too.
                 val stage = own.filter { (it !in post || LOST.containsMatchIn(it.second.lowercase())) && !isSmallTalk(it.second) }
                 // Proof this npc starts Q: a "Start the Q quest?" menu / "Q is started." action.

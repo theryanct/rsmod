@@ -830,6 +830,11 @@ sealed class PlaythroughStep {
             get() = "expect not carrying $obj"
     }
 
+    class ExpectNotOnFloor(val obj: String, val near: CoordGrid, val radius: Int) : PlaythroughStep() {
+        override val desc: String
+            get() = "expect no $obj on the floor within $radius of $near"
+    }
+
     /**
      * [walkable]: the player's tile must also be walkable in the real map's collision. [plainOnly]: a
      * teleport a closed chat skips (the player walks there instead), so only the plain run checks it.
@@ -1466,6 +1471,11 @@ class PlaythroughBuilder {
     /** Asserts none of [obj] is in the inventory (a hand-in took it). */
     fun expectNotCarrying(obj: String) {
         steps += PlaythroughStep.ExpectNotCarrying(obj)
+    }
+
+    /** Asserts no [obj] lies within [radius] tiles of [near] (a kill did not drop it). */
+    fun expectNotOnFloor(obj: String, near: CoordGrid, radius: Int = 12) {
+        steps += PlaythroughStep.ExpectNotOnFloor(obj, near, radius)
     }
 
     /**

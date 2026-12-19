@@ -165,14 +165,8 @@ loc	12111	op1	Talk-to	9797	Dairy Cow
 loc	12111	op2	Milk	9797	Dairy Cow
 loc	12111	op4	Steal-cowbell	9797	Dairy Cow
 loc	12202	op5	Look-inside	11828	Mole hill
-loc	12239	op1	Search	11309	Vanilla plant
-loc	12266	op1	Open	12342	Trapdoor
-loc	12266	op2	Close	12342	Open trapdoor
-loc	12308	op4	Buy-food	12950	Chest
-loc	12308	op5	Buy-items	12950	Chest
 loc	12354	op1	Use	12850	Portal
-loc	12564	op1	Mine	10286	Pile of Rock
-loc	12564	op1	Mine	10542	Pile of Rock
+loc	12356	op1	Use	7507	Portal
 loc	12598	op1	Check-health	7223	Grape vine
 loc	12598	op1	Clear	7223	Dead vine
 loc	12598	op1	Dig	7223	Vine patch
@@ -4425,7 +4419,6 @@ npc	4755	op1	Talk-to	13613	Kazemde
 npc	4761	op1	Talk-to	13613	Rokuh
 npc	4777	op1	Talk-to	12086	Black Knight Captain
 npc	4789	op4	Shop	10803	Ezekial Lovecraft
-npc	4848	op1	Talk-to	12850	Aris
 npc	4896	op1	Talk-to	11422	Dwarven Ferryman
 npc	4897	op1	Talk-to	11422	Dwarven Ferryman
 npc	4899	op1	Talk-to	11422	Miodvetnir
@@ -4638,10 +4631,6 @@ npc	6247	op1	Talk-to	10803	null
 npc	6248	op1	Talk-to	10803	null
 npc	6249	op1	Talk-to	10803	null
 npc	6250	op1	Talk-to	10803	null
-npc	6253	op1	Inspect	12442	Evil Dave
-npc	6254	op1	Talk-to	11418	An old Dwarf
-npc	6260	op1	Board	10542	Ogre boat
-npc	6261	op1	Board	11056	Ogre boat
 npc	6263	op1	Talk-to	11422	Dwarven Boatman
 npc	6278	op1	Talk-to	12593	Sergeant Mossfists
 npc	6279	op1	Talk-to	12593	Sergeant Slimetoes

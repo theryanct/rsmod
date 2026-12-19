@@ -108,6 +108,15 @@ import org.rsmod.content.quests.queenofthieves.QueenOfThieves.Companion.QUEEN_OF
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManI.Companion.RAG_AND_BONE_MAN_I
 import org.rsmod.content.quests.ragandboneman.RagAndBoneManII.Companion.RAG_AND_BONE_MAN_II
 import org.rsmod.content.quests.ratcatchers.Ratcatchers.Companion.RATCATCHERS
+import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster.Companion.RFD_INTRO
+import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf.Companion.RFD_DWARF
+import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins.Companion.RFD_GOBLINS
+import org.rsmod.content.quests.recipefordisaster.dave.RfdDave.Companion.RFD_DAVE
+import org.rsmod.content.quests.recipefordisaster.guide.RfdGuide.Companion.RFD_GUIDE
+import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei.Companion.RFD_AWOWOGEI
+import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
+import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
+import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
 import org.rsmod.content.quests.recruitmentdrive.RecruitmentDrive.Companion.RECRUITMENT_DRIVE
 import org.rsmod.content.quests.regicide.Regicide.Companion.REGICIDE
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
@@ -272,6 +281,15 @@ public object BuiltQuests {
             RAG_AND_BONE_MAN_I,
             RAG_AND_BONE_MAN_II,
             RATCATCHERS,
+            RFD_INTRO,
+            RFD_DWARF,
+            RFD_GOBLINS,
+            RFD_PIRATE,
+            RFD_GUIDE,
+            RFD_AWOWOGEI,
+            RFD_DAVE,
+            RFD_OGRE,
+            RFD_AMIK,
             RECRUITMENT_DRIVE,
             RESTLESS_GHOST,
             RIBBITING_TALE,

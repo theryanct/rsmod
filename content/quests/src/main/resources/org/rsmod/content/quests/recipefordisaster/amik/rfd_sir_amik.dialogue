@@ -1,0 +1,218 @@
+# Generated from the OSRS Wiki page "Transcript:Recipe for Disaster/Freeing Sir Amik Varze" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Inspecting Sir Amik Varze
+1	line	Aris	To protect this noble knight from the magic of the culinaromancer, you will have to give him a creme brulee.
+1	line	Aris	Not just any creme brulee mind you, but a creme brulee supreme!
+1	line	Player	Well that doesn't sound too hard. What's so supreme about a creme brulee supreme?
+1	line	Aris	Are you going to constantly ask me questions?
+1	line	Aris	I am a fortune-teller, not a cook, and again I would suggest you speak to the cook next door who will be much more helpful on such culinary matters.
+1	line	Aris	Although I happen to know that one of the ingredients is the egg of the evil chicken.
+1	line	Player	The evil chicken? Great. He only ever seems to show up when I don't want him to.
+1	line	Aris	I believe the wise old man in Draynor has studied the Evil Chicken.
+1	line	Aris	I would suggest you speak to him to get you on the right track. And tell him Bubbykins says hi.
+1	line	Player	Er... Bubbykins?
+1	line	Aris	That is not important right now. Go! Protect Sir Amik from the magic that threatens his life, my spell will only hold so long!
+1	line	Player	Just give me 5 minutes and I'll be back!
+1	action	end
+0	section	Inspecting Sir Amik Varze again
+1	line	Player	Could you give me that recipe again, please?
+1	line	Aris	Certainly, forgetful hero.
+1	line	Aris	To protect this noble knight from the magic of the culinaromancer, you will have to give him a creme brulee.
+1	line	Player	Well that doesn't sound too hard. What's so supreme about a creme brulee supreme?
+1	line	Aris	Are you going to constantly ask me questions?
+1	line	Aris	I am a fortune-teller, not a cook, and again I would suggest you speak to the cook next door who will be much more helpful on such culinary matters.
+1	line	Player	The evil chicken? Great. He only ever seems to show up when I don't want him to.
+1	line	Aris	I believe the wise old man in Draynor has studied the Evil Chicken.
+1	line	Aris	I would suggest you speak to him to get you on the right track. And tell him Bubbykins says hi.
+1	line	Player	Er... Bubbykins?
+1	line	Aris	That is not important right now. Go! Protect Sir Amik from the magic that threatens his life, my spell will only hold so long!
+1	line	Player	Just give me 5 minutes and I'll be back!
+1	action	end
+0	section	Talking to the Cook
+1	line	Player	Can we talk about what happened in the dining room?
+1	line	Cook	Wow! You were incredible! The way you defeated the Culinaromancer, you made it seem so easy!
+1	line	Player	So... I don't suppose you can remember exactly how I defeated him can you?
+1	line	Cook	Of course! Which bit can't you remember doing?
+1	select	Select an Option
+1	option	Protecting the Dwarf
+1	option	Protecting the Goblins
+1	option	Protecting the Pirate
+1	option	More...
+2	select	Select an Option
+2	option	Previous...
+2	option	Protecting the Lumbridge Guide
+2	option	Protecting Evil Dave
+2	option	Protecting the Ogre
+2	option	More...
+3	select	Select an Option
+3	option	Previous...
+3	option	Protecting Sir Amik Varze
+4	line	Player	That white knight... Sir Amik Varze... I can't quite remember how I saved him...
+4	line	Player	but it was something to do with creme brulee supreme...
+4	line	Cook	Ah yes! Why, I was so impressed with that recipe you created that I memorised it!
+4	line	Player	Ah, you did, did you? I don't suppose you could refresh my memory about that?
+4	line	Cook	But of course! It was an unusual dish, an unusual dish indeed! First you blend together, in a pot, some milk and some cream. Then add cornflour to the mixture.
+4	line	Player	Cornflour? How do I... er, how DID I make that then?
+4	line	Cook	Oh, you told me you used sweetcorn in a mill!
+4	line	Player	Really? Weird. Okay, what did I do then?
+4	line	Cook	Then you travelled to the Kharazi Jungle and searched the plants there until you found a vanilla stick, which was then added to the mixture.
+4	line	Cook	After that you told me that you sought out and killed the fearsome Evil Chicken, to get one of his eggs, which was then mixed with the other ingredients.
+4	line	Cook	Finally you made some cinnamon by grinding the branch of a Dramen Tree and sprinkled it on top of the creme brulee.
+4	line	Player	Sounds easy enough so far. Er, I mean it was easy enough up to that point.
+4	line	Cook	Yes, but then came the impressive part!
+4	line	Cook	Apparently, a creme brulee supreme needs to be flambed at exactly the right temperature, and the only fire that is hot enough to do this is the breath of a dragon. Luckily, while killing black dragons near the Evil
+4	line	Cook	Chicken's lair, you came across a method of forcing a dragon to your will so that it would complete the dish, which you then used to protect Sir Amik!
+4	line	Player	I definitely said that I had to kill some black dragons to do that?
+4	line	Cook	Oh yes. You were quite adamant about it. Specifically black dragons. Specifically near the Evil Chicken's lair.
+4	line	Player	Oh yeah... I remember now...
+4	line	Cook	Did you want a reminder on any other of your brave exploits?
+4	select	Select an Option
+4	option	Protecting the Dwarf
+4	option	Protecting the Goblins
+4	option	Protecting the Pirate
+4	option	More...
+3	option	Protecting the Monkey
+3	option	Defeating the Culinaromancer
+0	section	Karamja Jungle
+0	section	Searching the vanilla plant
+1	box	You search through the leaves of the vanilla plant.
+1	cond	If the player has no inventory space:
+2	box	You need to make some space in your inventory to do that.
+2	action	end
+1	box	You pick a vanilla pod.
+1	action	end
+0	section	Finding the lair
+0	section	Talking to the Wise Old Man
+1	line	Wise Old Man	Greetings, {player}.
+1	select	What would you like to say?
+1	option	Could I have some free stuff, please?
+1	option	I'd just like to ask you something.
+2	line	Player	I'd just like to ask you something.
+2	line	Wise Old Man	Please do!
+2	select	Pick a topic
+2	option	Distant lands
+2	option	Strange beasts
+3	select	Pick a topic
+3	option	Biggest & Baddest
+3	option	Poison and how to survive it
+3	option	Wealth through slaughter
+3	option	Random events
+3	option	The Evil Chicken
+4	line	Player	Could you tell me about the Evil Chicken, please?
+4	line	Wise Old Man	The Evil Chicken! Many are the myths and legends surrounding this foul bird. Some say that it is the result of a mad mage's attempt to summon a demon, others say that it was once a
+4	line	Wise Old Man	normal chicken that realised how limited its farmyard life was. It threw off its chains and attempted to unite the other chickens in revenge against their human captors.
+4	line	Wise Old Man	When that failed the Evil Chicken grew angry with its brethren and swore to kill any human or chicken that it ever encountered again!
+4	line	Wise Old Man	It is whispered that there is a coven of witches that meet, on the night of the full moon in the fabled fairy kingdom, to worship this bird and that they can summon it to do their twisted will!
+4	line	Player	Right, so if you were looking for the chicken where would you go?
+4	line	Wise Old Man	I would start in the lands of the fairies, possibly there is some truth in the rumours of summoning the chicken there. Actually, I've done further research, it may be around
+4	line	Wise Old Man	here somewhere, if you're really thinking of going there you should be extremely careful, it's claimed that the chicken has forced some very powerful creatures to guard his lair.
+4	line	Wise Old Man	Is there anything else you'd like to ask?
+4	select	What would you like to say?
+4	option	Yes please.
+5	line	Player	Yes please.
+5	select	Pick a topic
+5	option	Distant lands
+5	option	Strange beasts
+5	option	Days gone by
+5	option	Gods and demons
+5	option	Your hat!
+4	option	Thanks, maybe some other time.
+5	line	Player	Thanks, maybe some other time.
+5	line	Wise Old Man	As you wish. Farewell, {player}.
+5	action	end
+2	option	Days gone by
+2	option	Gods and demons
+2	option	Your hat!
+1	option	Is there anything I can do for you?
+1	option	Could you check my items for junk, please?
+1	option	Thanks, maybe some other time.
+0	section	Using an egg on the Chicken Shrine in Zanaris
+1	box	Nice idea, but nothing interesting happens.
+1	action	end
+0	section	Searching Evil Chicken's nest after losing the egg
+1	box	You take an egg from the Evil Chicken's nest.
+1	action	end
+0	section	Rubbing Dragon token while not in Zanaris or Lumbridge
+1	box	The dragon's token doesn't seem to work here. Try it in Lumbridge town or Zanaris.
+1	action	end
+0	section	Rubbing Dragon token while in Zanaris or Lumbridge
+1	box	The world begins to fade...
+1	line	Player	What happened? I rubbed that coin and everything went black!
+1	line	K'klik	Who are you? You're not the hero I gave my token to!
+1	line	K'klik	How did you get that coin you used to summon me?
+1	line	Player	I took it from the dead body of a black dragon.
+1	line	Player	I didn't realise what it would do if I rubbed it.
+1	line	Player	Who, or what, are you anyway?
+1	line	K'klik	My name is K'klik. I am a Fairy Dragon.
+1	line	K'klik	One of the last surviving members of my race, I fear.
+1	line	K'klik	Enough of that: you summoned me, so how can I help?
+1	line	Player	I'm afraid I don't understand.
+1	line	K'klik	The person who holds my token can summon me by rubbing it.
+1	line	K'klik	They then have the right to request one thing of me before returning my token.
+1	line	Player	So I can ask one thing of you?
+1	line	K'klik	That's right. What do you want?
+1	select	What will you ask for?
+1	option	Please flambe this creme brulee for me.
+2	line	Player	Please flambe this creme brulee for me.
+2	line	K'klik	Sure, that's easy.
+2	cond	If the player is not wearing ice gloves:
+3	line	K'klik	I think you need to wear some sort of protective gloves, otherwise I'll flambé your arm.
+3	select	Select an Option
+3	option	Go ahead, I'll be fine.
+4	line	Player	Go ahead, I'll be fine.
+4	line	K'klik	Okay, if you're sure.
+4	cond	If the player is wearing an anti-dragon shield:
+5	box	Your shield absorbs most of the dragon fire!
+4	box	The dragon's token has vanished from your backpack.
+4	action	end
+3	option	What gloves do you have in mind?
+4	line	Player	What gloves do you have in mind?
+4	line	K'klik	A pair of ice gloves should do the trick.
+4	select	Select an Option
+4	option	Go ahead, I'll be fine.
+5	action	above
+4	option	I'll go fetch them then.
+5	line	Player	I'll go fetch them then.
+5	action	end
+2	action	end
+1	option	Could I just keep your token for when I really need it, please?
+2	line	Player	Could I just keep your token for when I really need it, please?
+2	line	K'klik	I suppose that seems fair. Alright, just call me when you need me.
+2	action	end
+1	option	Can I wish for some xp?
+2	line	Player	Can I wish for some xp?
+2	line	K'klik	Sorry, can't help. You'll have to ask the genie for that.
+2	action	previous
+1	option	I'd like a horse, please.
+2	line	Player	I'd like a horse, please.
+2	line	K'klik	No horses in Gielinor. Try again.
+2	action	previous
+0	section	Assembling the brulee
+0	section	Using milk with a pot of cream
+1	box	You mix the pot of cream and the milk together.
+1	action	end
+0	section	Using cournflour on milky mixture
+1	box	You mix the cornflour into the milk and cream mixture.
+1	action	end
+0	section	Using vanilla pod cornflour mixture
+1	box	You add the vanilla pod to the brulee mixture.
+1	action	end
+0	section	Using evil egg on brulee
+1	box	You mix in the Evil Chicken's egg.
+1	action	end
+0	section	Using pestle and mortar on a dramen branch
+1	box	You grind the branch into powder.
+1	action	end
+0	section	Using cinnamon on brulee
+1	box	You sprinkle cinnamon on top of the brulee mixture. Now it just needs flambeing.
+1	action	end
+0	section	Emptying the brulee
+1	select	Are you sure you want to empty that pot?
+1	option	Yes
+2	box	You empty the contents of the pot onto the floor.
+1	option	No
+2	action	end
+0	section	Finishing up
+0	section	Using the brulee supreme on Sir Amik Varze
+1	box	Congratulations, you have saved Sir Amik Varze.
+1	action	(Continues with Aris dialogue after freeing a council member.)

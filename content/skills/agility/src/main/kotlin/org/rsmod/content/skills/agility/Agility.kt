@@ -14,6 +14,7 @@ import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.agilityLvl
+import org.rsmod.api.player.stat.baseAgilityLvl
 import org.rsmod.api.player.stat.rangedLvl
 import org.rsmod.api.player.stat.strengthLvl
 import org.rsmod.api.repo.obj.ObjRepository
@@ -149,6 +150,11 @@ constructor(
             }
         if (player.agilityLvl < obstacle.level) {
             mes("You need an Agility level of ${obstacle.level} to attempt this.")
+            return
+        }
+        // Wiki "Ape Atoll Agility Course": "level 48 Agility (cannot be boosted)", with this message.
+        if (obstacle.course == APE_ATOLL && player.baseAgilityLvl < obstacle.level) {
+            mes("Your Agility boost won't help you here.")
             return
         }
         // Wiki "Ape Atoll Agility Course": only a ninja monkey (small/medium) or Kruk greegree can

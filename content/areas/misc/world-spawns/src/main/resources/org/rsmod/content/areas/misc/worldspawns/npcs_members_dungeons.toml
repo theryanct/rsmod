@@ -1862,6 +1862,26 @@ npc = 'abyssal_leech'
 coords = '0_47_76_9_46'
 
 [[spawn]]
+npc = 'hundred_ilm_snake'
+coords = '0_47_85_12_44'
+
+[[spawn]]
+npc = 'hundred_ilm_snake'
+coords = '0_47_85_13_51'
+
+[[spawn]]
+npc = 'hundred_ilm_snake'
+coords = '0_47_85_17_44'
+
+[[spawn]]
+npc = 'hundred_ilm_snake'
+coords = '0_47_85_17_51'
+
+[[spawn]]
+npc = 'hundred_ilm_snake'
+coords = '0_47_85_18_48'
+
+[[spawn]]
 npc = 'bat'
 coords = '0_53_150_18_32'
 

@@ -98,7 +98,10 @@ constructor(
         onPlayerLogout {
             // The 2024 change: logging out inside keeps your progress (items and owed runes).
             if (!MtaGraveyard.inRoom(player.coords)) {
-                MtaGraveyard.settle(player, bankOf(player), random, takeItems = true)
+                // The room's fruit is the ordinary banana and peach: take it only from someone who
+                // just left the room, or every logout elsewhere would cost players their own.
+                val justLeft = player in inside || player in pending
+                MtaGraveyard.settle(player, bankOf(player), random, takeItems = justLeft)
             }
             forget(player)
             MtaGraveyard.hudClosed(player)
