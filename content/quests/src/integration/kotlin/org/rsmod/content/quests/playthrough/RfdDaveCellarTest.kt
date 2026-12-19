@@ -34,6 +34,24 @@ class RfdDaveCellarTest {
         )
     }
 
+    /** The way round the old landing: down the trapdoor, then a teleport to 3077,9893,0. It must work before and after the fix. */
+    @Test
+    fun GameTestState.`a teleport to the foot of the stairs after the trapdoor leads to evil dave and back up`() {
+        val real = checkNotNull(realCollision()) { "no real map loaded" }
+        runPlaythrough(
+            playthrough(RFD_DAVE, RfdDave::class, RecipeForDisaster::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                forceState(RfdDave.DAVE_INSPECTED)
+                locOp("100_dave_celler_trapdoor_closed", "Open", near = TRAPDOOR, radius = 0, expectDialogue = false)
+                locOp("100_dave_celler_trapdoor_open", "Go-down", near = TRAPDOOR, radius = 0, expectDialogue = false)
+                standAt(FOOT_OF_STAIRS, teleport = true)
+                cellar(real)
+                locOp("100_dave_celler_stairs", "Climb", near = STAIRS, radius = 0, expectDialogue = false)
+                walksTo(real, CoordGrid(3079, 3493, 0), "Doris's house")
+            }
+        )
+    }
+
     /** Saves from before the landing moved. */
     @Test
     fun GameTestState.`a player who logs in behind the cellar wall can go on`() {
