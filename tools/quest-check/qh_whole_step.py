@@ -16,7 +16,7 @@ Quest Helper number does. Without such a neighbour it says nothing (Quest Helper
           Parts are compared with their own group (`dir@var` rows), never with the merged table.
   TARGET  such a part again: who or what, as qh_semantic does for single quests, with the neighbour rule.
 
-Not seen: a range guard (`state in A..B`) of which only some numbers are right; writes whose guard or target can't be read; numbers where target, items, action and place are equal
+Not seen: a range guard wrong only between its first and last number, or wrong at its first; writes whose guard or target can't be read; numbers where target, items, action and place are equal
 on both sides of the step; item lists Quest Helper leaves out. A clean result is not proof.
 
 Usage (from the repo root): python -I tools/quest-check/qh_whole_step.py [--quest DIR ...] [--out TSV]
@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qh_semantic as qs  # noqa: E402
 
 PLACE_NEAR, PLACE_FAR = 8, 20
+SHORT = 6  # Quest Helper numbers in a range guard whose last one is compared too; a longer one is a whole quest phase
 KILL = re.compile(r'\b(kill|defeat|fight|slay)\b', re.I)
 WARNING = re.compile(r'\b(be|get|come)?\s*(prepared?|ready)\s+(to|for)\s+(a\s+)?fight\b', re.I)  # not the step itself
 TALK = re.compile(r'^\W*(talk|speak|ask|return|tell|go talk|go back|bring|give|show|deliver|report)\b', re.I)
@@ -78,11 +79,22 @@ def arms(src, b, e):
     return [(src[a:b2], b2 + 2, heads[i + 1][0] if i + 1 < len(heads) else e) for i, (a, b2) in enumerate(heads)]
 
 
+BELOW = re.compile(qs.STATE_VAR + r'\s*(<=?)\s*([A-Z][A-Z_0-9]*|\d+)\b')
+
+
+def guard_in(q, text):
+    """qh_semantic's guard (`==`, `in A..B`), or `state < X` / `state <= X` as the numbers up to it."""
+    vals = qs.guard_in(q, text)
+    m = None if vals or '||' in text else BELOW.search(text)
+    top = q.val(m.group(2)) if m else None
+    return vals if top is None else list(range(0, top + (m.group(1) == '<='))) or None
+
+
 def guard_region(q, src, start, end, pos):
     """(values, region start, region end) of the innermost state guard around pos, or None."""
     line = src.rfind('\n', start, pos) + 1
     seg = src[max(line, start):pos]
-    same = qs.guard_in(q, seg)
+    same = guard_in(q, seg)
     for b in reversed(match_open(src, start, pos)):
         e = qs.match_close(src, b, '{', '}')
         head = src[src.rfind('\n', 0, b) + 1:b]
@@ -90,12 +102,12 @@ def guard_region(q, src, start, end, pos):
             on_state = re.search(r'when\s*\(\s*' + qs.STATE_VAR + r'\s*\)\s*$', head)
             for cond, s, t in arms(src, b, e):
                 if s <= pos < t:
-                    vals = qs.guard_in(q, cond)
+                    vals = guard_in(q, cond)
                     if not vals and on_state:
                         vals = [q.val(x) for x in re.findall(r'[A-Z][A-Z_0-9]*|\d+', cond)]
                     if vals and all(v is not None for v in vals):
                         return same or vals, s, t
-        vals = qs.guard_in(q, head)
+        vals = guard_in(q, head)
         if vals:
             return same or vals, b, e
     return (same, None, None) if same else None
@@ -109,8 +121,12 @@ def walk(q, f, start, end, inherited, texts, depth, seen, out):
         g = guard_region(q, src, start, end, pos)
         if not g:
             return inherited, texts + [(f, start, end)]
+        if inherited and len(g[0]) > 1:  # a range inside the caller's guard: only the numbers both allow
+            g = ([v for v in g[0] if v in inherited], g[1], g[2])
+            if not g[0]:
+                return [], []
         if g[1] is None:  # `if (state == X) setState(Y)`: the whole function, when it is about that number only
-            others = {tuple(v) for v in (qs.guard_in(q, ln) for ln in src[start:end].split('\n')) if v}
+            others = {tuple(v) for v in (guard_in(q, ln) for ln in src[start:end].split('\n')) if v}
             return g[0], ([(f, start, end)] if len(others) == 1 else []) + (texts if inherited == g[0] else [])
         return g[0], [(f, g[1], g[2])]
 
@@ -118,14 +134,15 @@ def walk(q, f, start, end, inherited, texts, depth, seen, out):
         to = q.val(m.group(1))
         if to is not None:
             vals, where = context(m.start())
-            out.append((vals, to, where))
+            if vals != []:  # []: can't run under the caller's guard
+                out.append((vals, to, where))
     if depth >= 4:
         return
     for m in re.finditer(r'(?<![.\w])([a-z]\w*)\s*\(', src[start:end]):
         name = m.group(1)
         if name in q.funcs and name not in seen and name not in q.writers:
             vals, where = context(start + m.start())
-            for ff, _, b, e in q.funcs[name]:
+            for ff, _, b, e in q.funcs[name] if vals != [] else []:
                 walk(q, ff, b, e, vals, where, depth + 1, seen | {name}, out)
 
 
@@ -213,7 +230,10 @@ def check(d, q, merged, groups, emit, stats):
             continue
         action = 'kill' if 'Kill' in label else 'talk' if re.match(r'register|onOpNpc', label) else None
         for vals, to, where in out:
-            for v in (vals or [])[:1]:  # a range guard: its first number
+            # a range guard: its first number, and its last when it is a short one (the number it ends on)
+            known = [w for w in vals or [] if w in byv]
+            last = known[-1] if 0 < len(known) <= SHORT else None
+            for v in dict.fromkeys((vals or [])[:1] + ([last] if last is not None else [])):
                 if var and v not in byv and v < max(byv):
                     emit('GROUP', var, v, to, targets, f'{v} is not a number in this part\'s own helper')
                     continue
@@ -236,7 +256,8 @@ def check(d, q, merged, groups, emit, stats):
                 for feature, mine in ours.items():
                     if not mine or fit(feature, mine, here) is not False:
                         continue
-                    if any(fit(feature, mine, same_target(targets, byv[w])) for w in vals[1:] if w in byv):
+                    if v != last and any(
+                            fit(feature, mine, same_target(targets, byv[w])) for w in vals if w in byv):
                         continue  # `state in A..B`: the branch serves several numbers, and one of them has it
                     for n in near:
                         there = same_target(targets, byv[n])

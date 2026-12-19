@@ -530,14 +530,14 @@ WHOLE_STEP_TSV = ("demo\t20\ttalkToMurphy\tNpcStep\tmurphy\t1,1,0\tTalk to Murph
                   "demo\t50\ttalkToNung\tNpcStep\tnung\t1,1,0\tTalk to Nung.\t\n")
 
 
-def whole_step(asked, geared, dived):
+def whole_step(asked, geared, dived, kt=None):
     """qh_whole_step.py --strict on a demo quest with these numbers -> (exit code, output)."""
     d = tempfile.mkdtemp(prefix="ws-fx-")
     TMP.append(d)
     q = os.path.join(d, "content/quests/src/main/kotlin", PKG, "demo")
     os.makedirs(q)
     with open(os.path.join(q, "Demo.kt"), "w", encoding="utf-8") as f:
-        f.write(WHOLE_STEP_KT % (asked, geared, dived))
+        f.write((kt or WHOLE_STEP_KT) % (asked, geared, dived))
     steps = os.path.join(d, "steps.tsv")
     with open(steps, "w", encoding="utf-8") as f:
         f.write(WHOLE_STEP_TSV)
@@ -550,6 +550,14 @@ def case_whole_step_early():
     """The dive needs the helmet at 40; ours does it at 30 (Pirate Pete, rsmod-backlog#1264): a finding."""
     code, out = whole_step(20, 30, 40)
     return code == 1 and "ITEM demo 30->40" in out and "findings=1 " in out, out
+
+
+def case_whole_step_range_end():
+    """`state <= X` ending one number late (Fight Arena 4: the brew is still handed over there): a finding."""
+    kt = WHOLE_STEP_KT.replace("when (state) {\n            ASKED ->", "when {\n            state <= ASKED ->").replace(
+        "            GEARED -> {", "            state == GEARED -> {")
+    code, out = whole_step(40, 50, 60, kt)
+    return code == 1 and "ITEM demo 40->50" in out and "we use fishbowl_empty" in out, out
 
 
 def case_whole_step_right():
@@ -686,6 +694,7 @@ CASES = [
     ("fail: ground spawn check without a cache", case_ground_no_cache_fails),
     ("qh_steps: every QH step id form is kept; a TODO placeholder is reported lost", case_qh_step_ids_kept),
     ("qh_whole_step: an item used one number early is found", case_whole_step_early),
+    ("qh_whole_step: a `<=` guard that ends one number late is found", case_whole_step_range_end),
     ("qh_whole_step: the same quest on the right numbers is quiet", case_whole_step_right),
 ]
 
