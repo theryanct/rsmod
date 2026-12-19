@@ -23,6 +23,7 @@ job = "boot"
 # Each line must appear (a gate that printed nothing did not run).
 signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases=",
            "CLIMB-PAIRS-FIXTURES cases=", "CLIMB-PAIRS unpaired_types=",
+           "ARRIVAL-FLOORS-FIXTURES cases=", "ARRIVAL-FLOORS tiles=",
            "BUNDLE-CHECK-FIXTURES cases=", "VERIFY-MODES-FIXTURES cases=",
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
            "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=", "STAGE-INVISIBLE-NOTES ",
@@ -113,6 +114,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/rail/prepush.sh" = ["tools/rail/s1_runner_test.py"]
 "tools/ci/special_coverage.py" = ["tools/ci/special_coverage_test.py"]
 "tools/ci/climb_pairs.py" = ["tools/ci/climb_pairs_test.py"]
+"tools/ci/arrival_floors.py" = ["tools/ci/arrival_floors_test.py"]
 "tools/ci/boot-test.sh" = ["content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt"]
 
 # fixture -> the line it prints in the Batch boot log (the row checks it on the head's run).
@@ -139,6 +141,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/rail/s1_runner_test.py" = "S1-RUNNER-FIXTURES cases="
 "tools/ci/special_coverage_test.py" = "SPECIAL-COVERAGE-FIXTURES cases="
 "tools/ci/climb_pairs_test.py" = "CLIMB-PAIRS-FIXTURES cases="
+"tools/ci/arrival_floors_test.py" = "ARRIVAL-FLOORS-FIXTURES cases="
 "content/other/commands/src/main/kotlin/org/rsmod/content/other/commands/C1BootFixture.kt" = "C1 FIXTURE OK: "
 
 # Override example: shared quest resources also need the spawn sweeps (affected_tests adds them).

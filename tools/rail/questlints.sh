@@ -11,6 +11,9 @@ for t in bound_npc_spawns give_shortcuts handin_use_on inline_rewards real_state
 done
 [ -f $Q/transcript_diff.py ] && run $Q/transcript_diff.py --baseline $Q/transcript_baseline.tsv
 [ -f $Q/loc_clickable_check.py ] && [ -d .data/cache/vanilla ] && run $Q/loc_clickable_check.py .data/cache/vanilla
+# Landings on open air: the fixtures need no game cache, the check itself does.
+[ -f tools/ci/arrival_floors_test.py ] && run tools/ci/arrival_floors_test.py
+[ -f tools/ci/arrival_floors.py ] && [ -f .data/cache/vanilla/main_file_cache.dat2 ] && run tools/ci/arrival_floors.py
 # Quest specs: every content/quests/specs/*.toml through speclint.
 SL=$Q/quest_speclint.py
 if [ -f $SL ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then run $SL --all --repo .; fi
