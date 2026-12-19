@@ -37,8 +37,8 @@ import org.rsmod.routefinder.reach.ReachStrategy
  * - down: level - 1, or from the surface's level 0 underground (y + 6400, the OSRS convention).
  * A bare "Climb" asks up or down. On arrival it looks for the paired loc (one that climbs back the
  * other way) within [PAIR_RADIUS] tiles of that spot and lands on a free tile beside it; failing
- * that, the spot itself or the nearest free tile. If nothing is walkable there it says so and
- * doesn't move the player.
+ * that, the spot itself or the nearest free tile. Open air is never a landing, though the collision
+ * map calls it walkable ([FloorMap]). With nowhere to stand it says so and doesn't move the player.
  *
  * Runs as an [OpInterceptors.LocOp] whose claim checks that nothing else would handle the op, like
  * the door fallback.
@@ -237,10 +237,11 @@ constructor(
         return null
     }
 
-    /** Walkable, and (with [facing]) no wall on the tile's side that faces the loc. */
+    /** Walkable with a floor (open air has no collision flags), and (with [facing]) no wall on the tile's side that faces the loc. */
     private fun CoordGrid.isFree(facing: Int = 0): Boolean {
         // Unallocated zones are outside any loaded map square.
         if (!collision.isZoneAllocated(x, z, level)) return false
+        if (!floors.hasFloor(this)) return false
         return collision[x, z, level] and (BLOCKED or facing) == 0
     }
 
