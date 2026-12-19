@@ -21,6 +21,9 @@ constructor(
     private val accountRegistry: AccountRegistry,
     private val logoutProcessor: PlayerLogoutProcessor,
 ) : GameProcess {
+    /** Stays false when the game thread hung during [preShutdown]. */
+    @Volatile private var preShutdownDone = false
+
     override fun startup() {
         eventBus.publish(GameLifecycle.Startup)
     }
@@ -37,14 +40,17 @@ constructor(
             fastForwardCycles(deadline)
         } finally {
             // On the game thread, so this is a full logout: the scripts' logout handlers run too.
-            saveRemainingPlayers(logoutProcessor::process)
+            saveRemainingPlayers(includeLeaving = false, logoutProcessor::process)
         }
+        preShutdownDone = true
     }
 
     override fun shutdown() {
         // Normally nobody is left. If the game thread hung, [preShutdown] did not get to the saves:
         // save those players as they are, as the autosave does, without running game scripts here.
-        saveRemainingPlayers(accountRegistry::queueLogout)
+        // That includes players whose logout had begun: it may be their logout handler that hung,
+        // before their save was queued. Saving a player twice does no harm.
+        saveRemainingPlayers(includeLeaving = !preShutdownDone, accountRegistry::queueLogout)
         eventBus.publish(GameLifecycle.Shutdown)
     }
 
@@ -68,9 +74,11 @@ constructor(
         }
     }
 
-    private fun saveRemainingPlayers(save: (Player) -> Unit) {
+    private fun saveRemainingPlayers(includeLeaving: Boolean, save: (Player) -> Unit) {
+        // Slot by slot: the list's iterator can throw if a game thread that hung wakes up now.
+        val players = (0 until playerList.capacity).mapNotNull { playerList[it] }
         val remaining =
-            playerList.forceSaveRemaining { player ->
+            players.forceSaveRemaining(includeLeaving) { player ->
                 try {
                     save(player)
                 } catch (e: Exception) {
@@ -82,8 +90,7 @@ constructor(
             // Log up to 250 player names to avoid creating excessively large log entries.
             val names = remaining.take(250).joinToString { "'${it.username}'" }
             logger.error {
-                "${remaining.size} players were unable to logout properly " +
-                    "and are saved as they are: $names"
+                "${remaining.size} players were unable to logout properly, saving them now: $names"
             }
         }
     }
@@ -110,9 +117,14 @@ constructor(
 /**
  * Queues a [save] for every player who is still in the game without a logout under way: stuck in a
  * script, logged in during the shutdown, or left behind by a cycle that failed. Returns them.
+ *
+ * @param includeLeaving also save the players whose logout is under way.
  */
-internal fun Iterable<Player>.forceSaveRemaining(save: (Player) -> Unit): List<Player> {
-    val remaining = filterNot(Player::loggingOut)
+internal fun List<Player>.forceSaveRemaining(
+    includeLeaving: Boolean,
+    save: (Player) -> Unit,
+): List<Player> {
+    val remaining = filter { includeLeaving || !it.loggingOut }
     for (player in remaining) {
         player.loggingOut = true
         save(player)
