@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.enterArena
 import org.rsmod.content.quests.playthrough.RfdFinaleSteps.finale
@@ -46,7 +47,7 @@ class RfdFinaleAgrithTest {
                 expectNpc("hundred_minion1", near = RfdFinale.BOSS_POST, radius = 12, present = false)
                 // He comes for the player by himself, however soon after the last fight.
                 startFight()
-                idle(10)
+                endure(10)
                 server("flambeed attacks") {
                     assertTrue(FinaleSight.attacks("hundred_minion2"), FinaleSight.look(it, "hundred_minion2"))
                 }
@@ -62,11 +63,9 @@ class RfdFinaleAgrithTest {
                 enterArena(firstTime = true)
                 val beside = RfdFinale.BOSS_POST.translate(-1, 0)
                 var pulled = 0
-                val seen = ArrayList<String>()
-                repeat(160) {
+                repeat(600) {
                     server("walk away again after a teleport, and restore") {
                         it.restored()
-                        seen += FinaleSight.look(it, "hundred_minion1")
                         if (it.coords != RfdFinale.ARRIVAL) {
                             pulled++
                             assertEquals(beside, it.coords, "where the teleport ends")
@@ -75,10 +74,14 @@ class RfdFinaleAgrithTest {
                         }
                     }
                 }
-                server("both happened, and nothing else") {
+                server("every attack is one or the other, 1 in 3 a teleport") {
                     val spells = hits.of(HitType.Magic)
-                    val log = seen.joinToString("\n")
-                    assertTrue(pulled in 2..spells.size, "$pulled teleports, ${spells.size} spells:\n$log")
+                    val counts = "$pulled teleports, ${spells.size} spells"
+                    println("AGRITH-FROM-AFAR $counts")
+                    // One attack every 4 ticks, and a few on the way in.
+                    assertTrue(pulled + spells.size in 148..154, counts)
+                    // 50 of 150 expected, give or take 4 standard deviations of 5.8.
+                    assertTrue(pulled in 27..73, counts)
                     assertTrue(spells.max() in 1..16, "the hardest spell hit ${spells.max()}")
                     assertTrue(hits.of(HitType.Melee).isEmpty(), "melee from afar: ${hits.all}")
                 }
