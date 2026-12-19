@@ -29,6 +29,8 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.recipefordisaster.PIRATE_FREED
 import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.freeMember
@@ -36,8 +38,8 @@ import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.obj.Obj
-import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -181,8 +183,8 @@ constructor(
             state >= FISHCAKE_COOKED && has(PirateObjs.fishcake) -> section(null, "Inspecting Pirate Pete while holding fishcakes")
             state == 0 -> {
                 // Wiki: 31 Cooking, boostable.
-                if (stat(stats.cooking) < COOKING_LEVEL) {
-                    mes("You need level $COOKING_LEVEL Cooking to help Pirate Pete.") // Authored (not Wiki).
+                if (!meets(RfdRequirements.PIRATE)) {
+                    mes("You need level ${RfdRequirements.PIRATE.cooking} Cooking to help Pirate Pete.") // Authored (not Wiki).
                     return
                 }
                 section(null, "Inspecting Pirate Pete")
@@ -487,7 +489,6 @@ constructor(
         const val RECIPE_KNOWN = 90
         const val FISHCAKE_COOKED = 100
 
-        private const val COOKING_LEVEL = 31
         private const val ROCKS = 5
         private const val HIDES = 5
         private const val WIRES = 3

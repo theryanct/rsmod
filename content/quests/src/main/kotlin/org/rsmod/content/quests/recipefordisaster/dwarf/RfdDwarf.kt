@@ -1,15 +1,6 @@
 package org.rsmod.content.quests.recipefordisaster.dwarf
 
 import jakarta.inject.Inject
-import org.rsmod.content.quests.recipefordisaster.RfdNpcs
-import org.rsmod.content.quests.recipefordisaster.RfdObjs
-import org.rsmod.content.quests.recipefordisaster.RfdLocs
-import org.rsmod.content.quests.recipefordisaster.RfdStatues
-import org.rsmod.content.quests.recipefordisaster.varbit
-import org.rsmod.content.quests.recipefordisaster.setVarbit
-import org.rsmod.content.quests.recipefordisaster.councilLeft
-import org.rsmod.content.quests.recipefordisaster.freeMember
-import org.rsmod.content.quests.recipefordisaster.DWARF_FREED
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.hands
@@ -26,22 +17,31 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
-import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.recipefordisaster.DWARF_FREED
+import org.rsmod.content.quests.recipefordisaster.RfdLocs
+import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdObjs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
+import org.rsmod.content.quests.recipefordisaster.RfdStatues
+import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
+import org.rsmod.content.quests.recipefordisaster.setVarbit
+import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.obj.Obj
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
@@ -139,7 +139,7 @@ constructor(
 
     private suspend fun ProtectedAccess.inspect() {
         if (state == 0) {
-            if (!player.isQuestComplete(FISHING_CONTEST)) {
+            if (!meets(RfdRequirements.DWARF)) {
                 mes("You need to have completed Fishing Contest to help the dwarf.") // Authored (not Wiki).
                 return
             }

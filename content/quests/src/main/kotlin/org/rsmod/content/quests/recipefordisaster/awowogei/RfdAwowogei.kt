@@ -21,7 +21,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -30,11 +29,12 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.monkeymadness1.AwowogeiAudience
 import org.rsmod.content.quests.monkeymadness1.MmObjs
-import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.monkeymadness1.MonkeyRemains
 import org.rsmod.content.quests.recipefordisaster.MONKEY_FREED
 import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.RfdVarBits
 import org.rsmod.content.quests.recipefordisaster.awowogei.SnakePit.Companion.DISH_KNOWN
@@ -163,7 +163,7 @@ constructor(
     /* The dining room */
 
     private suspend fun ProtectedAccess.inspect() {
-        if (!player.isQuestComplete(MONKEY_MADNESS_I)) {
+        if (!meets(RfdRequirements.AWOWOGEI)) {
             mes("You need to complete Monkey Madness I to help King Awowogei.") // Authored (not Wiki).
             return
         }

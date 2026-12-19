@@ -11,6 +11,8 @@ import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster.Companion.RFD_INTRO
+import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
+import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
 import org.rsmod.content.quests.recipefordisaster.dave.RfdDave
 import org.rsmod.content.quests.recipefordisaster.dave.RfdDave.Companion.RFD_DAVE
 import org.rsmod.content.quests.recipefordisaster.dwarf.RfdDwarf
@@ -27,7 +29,7 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * Parts of Recipe for Disaster refuse to start with any one of their Wiki requirements missing and
  * everything else done ([RfdPrerequisites]). Pirate Pete's refusal is in [RfdRewardsTest], Sir Amik's
- * in [RfdSirAmikPlaythroughTest] and King Awowogei's in [RfdAwowogeiTest].
+ * quest points in [RfdSirAmikPlaythroughTest] and King Awowogei's in [RfdAwowogeiTest].
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -117,7 +119,20 @@ class RfdRefusalsTest {
             quests = listOf("Big Chompy Bird Hunting"),
         )
 
-    /** Inspects [statue] with each of [quests] one step short, then one [cooking] level short. */
+    @Test
+    fun GameTestState.`sir amik varze wants each of his quests`() =
+        refuses(
+            RFD_AMIK,
+            RfdAmik::class,
+            "hundred_varze_base",
+            at = CoordGrid(1865, 5321, 0),
+            from = CoordGrid(1863, 5322, 0),
+            message = "You don't have the requirements to help Sir Amik Varze.",
+            quests = listOf("Family Crest", "Heroes' Quest", "Shilo Village", "Underground Pass", "Waterfall Quest"),
+            started = listOf("Legends' Quest"),
+        )
+
+    /** Inspects [statue] with each of [quests] one step short, each of [started] not begun, then one [cooking] level short. */
     private fun GameTestState.refuses(
         part: QuestDef,
         script: KClass<out PluginScript>,
@@ -126,6 +141,7 @@ class RfdRefusalsTest {
         from: CoordGrid,
         message: String,
         quests: List<String>,
+        started: List<String> = emptyList(),
         cooking: Int? = null,
     ) =
         runPlaythrough(
@@ -140,6 +156,14 @@ class RfdRefusalsTest {
                     expectMessage(message)
                     expectState(0)
                     completeOtherQuest(quest)
+                }
+                for (name in started) {
+                    val quest = BuiltQuests.all.first { it.name == name }
+                    setOtherQuestState(quest, 0)
+                    locOp(statue, "Inspect", near = at, radius = 1)
+                    expectMessage(message)
+                    expectState(0)
+                    setOtherQuestState(quest, 1)
                 }
                 if (cooking != null) {
                     setLevel("cooking", cooking - 1)

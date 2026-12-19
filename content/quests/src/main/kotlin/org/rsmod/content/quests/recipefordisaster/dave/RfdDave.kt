@@ -26,16 +26,16 @@ import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
-import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.recipefordisaster.DAVE_FREED
 import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
-import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -116,13 +116,10 @@ constructor(
 
     /* The dining room */
 
-    private fun ProtectedAccess.meetsRequirements(): Boolean =
-        player.isQuestComplete(GERTRUDES_CAT) && player.isQuestComplete(SHADOW_OF_THE_STORM)
-
     private suspend fun ProtectedAccess.inspect() {
         when {
             state == 0 -> {
-                if (!meetsRequirements()) {
+                if (!meets(RfdRequirements.DAVE)) {
                     mes("You don't have the requirements to help Evil Dave.") // Authored (not Wiki).
                     return
                 }

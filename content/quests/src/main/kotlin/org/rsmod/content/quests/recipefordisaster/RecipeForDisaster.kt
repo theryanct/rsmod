@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.baseCookingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
@@ -29,6 +28,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.showQuestComplete
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocType
@@ -140,12 +140,9 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.meetsRequirements(): Boolean =
-        player.isQuestComplete(COOKS_ASSISTANT) && player.baseCookingLvl >= COOKING_LEVEL
-
     private fun ProtectedAccess.start() {
-        if (!meetsRequirements()) {
-            mes("You need level $COOKING_LEVEL Cooking to start Recipe for Disaster.") // Authored (not Wiki).
+        if (!meets(RfdRequirements.INTRO)) {
+            mes("You need level ${RfdRequirements.INTRO.cooking} Cooking to start Recipe for Disaster.") // Authored (not Wiki).
             return
         }
         player.setQuestState(RFD_INTRO, FETCHING)
@@ -247,7 +244,6 @@ constructor(
         /** The council frozen in the time bubble: the subquests open (QH: main var >= 3). */
         const val FROZEN = 3
 
-        private const val COOKING_LEVEL = 10
         private const val EXPENSES = 100
 
         /** Beneath Cursed Sands isn't built: Osman is still the Emir's spymaster. */

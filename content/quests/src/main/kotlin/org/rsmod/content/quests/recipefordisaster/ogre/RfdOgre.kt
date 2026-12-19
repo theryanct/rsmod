@@ -17,13 +17,11 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
-import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -32,6 +30,8 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.recipefordisaster.OGRE_FREED
 import org.rsmod.content.quests.recipefordisaster.RfdLocs
 import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
 import org.rsmod.content.quests.recipefordisaster.RfdStatues
 import org.rsmod.content.quests.recipefordisaster.councilLeft
 import org.rsmod.content.quests.recipefordisaster.freeMember
@@ -142,7 +142,7 @@ constructor(
             return
         }
         // Wiki: 41 Cooking and 20 Firemaking aren't needed to start; the jubbly's spit and the iron spit check them.
-        if (!player.isQuestComplete(BIG_CHOMPY)) {
+        if (!meets(RfdRequirements.OGRE)) {
             mes("You need to have completed Big Chompy Bird Hunting to help Skrach Uglogwee.") // Authored (not Wiki).
             return
         }

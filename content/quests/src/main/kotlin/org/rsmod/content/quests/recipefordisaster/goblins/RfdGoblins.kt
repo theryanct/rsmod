@@ -1,13 +1,6 @@
 package org.rsmod.content.quests.recipefordisaster.goblins
 
 import jakarta.inject.Inject
-import org.rsmod.content.quests.recipefordisaster.RfdNpcs
-import org.rsmod.content.quests.recipefordisaster.RfdLocs
-import org.rsmod.content.quests.recipefordisaster.RfdStatues
-import org.rsmod.content.quests.recipefordisaster.varbit
-import org.rsmod.content.quests.recipefordisaster.councilLeft
-import org.rsmod.content.quests.recipefordisaster.freeMember
-import org.rsmod.content.quests.recipefordisaster.GOBLINS_FREED
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -24,11 +17,18 @@ import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.isQuestComplete
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
-import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
+import org.rsmod.content.quests.recipefordisaster.GOBLINS_FREED
+import org.rsmod.content.quests.recipefordisaster.RfdLocs
+import org.rsmod.content.quests.recipefordisaster.RfdNpcs
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements
+import org.rsmod.content.quests.recipefordisaster.RfdRequirements.meets
+import org.rsmod.content.quests.recipefordisaster.RfdStatues
+import org.rsmod.content.quests.recipefordisaster.councilLeft
+import org.rsmod.content.quests.recipefordisaster.freeMember
+import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -118,7 +118,7 @@ constructor(
 
     private suspend fun ProtectedAccess.inspect() {
         if (state == 0) {
-            if (!player.isQuestComplete(GOBLIN_DIPLOMACY)) {
+            if (!meets(RfdRequirements.GOBLINS)) {
                 mes("You need to have completed Goblin Diplomacy to help the generals.") // Authored (not Wiki).
                 return
             }
