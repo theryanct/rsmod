@@ -111,6 +111,7 @@ constructor(private val objTypes: ObjTypeList, private val eventBus: EventBus) :
             eventBus.publish(SpellHitEvent(player, target, spell))
             val hit = manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
             manager.giveCombatXp(this, target, attack, hit.damage)
+            manager.giveCombatXp(this, target, attack, hit.damage)
             manager.continueCombatIfAutocast(this, target)
         }
     }
