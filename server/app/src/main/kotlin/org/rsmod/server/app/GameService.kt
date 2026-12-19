@@ -17,6 +17,9 @@ import org.rsmod.server.services.concurrent.ScheduledListenerService
 class GameService @Inject constructor(private val process: GameProcess) : ScheduledListenerService {
     private val logger = InlineLogger()
 
+    /** Before the saving service: the game may still hand it players who were not logged out. */
+    override val shutdownStage: Int = -1
+
     private var excessCycleNanos = 0L
     private var lastSlowWarnNanos = 0L
     private val shutdownSignaled = AtomicBoolean(false)

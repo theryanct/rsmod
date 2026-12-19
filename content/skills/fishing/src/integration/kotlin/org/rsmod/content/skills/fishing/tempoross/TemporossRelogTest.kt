@@ -2,10 +2,15 @@ package org.rsmod.content.skills.fishing.tempoross
 
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.obj.UnpackedObjType
@@ -71,6 +76,18 @@ class TemporossRelogTest {
             assertEquals(0, player.vars[cacheTypes.varps.getValue(IN_GAME)])
         }
 
+    /** rsmod-backlog#1284: the trip back to the dock must not cut the player's death short. */
+    @Test
+    fun GameTestState.`dying as the game ends is a whole death`() =
+        runGameTest(Tempoross::class, PlayerHitScript::class, PlayerDeathScript::class) {
+            dieJustBeforeTheBoat()
+            advance(ticks = 20)
+            assertEquals(99, player.hitpoints)
+            assertTrue(player.coords.chebyshevDistance(LUMBRIDGE) <= 2) { "at ${player.coords}" }
+            assertNoFish()
+            assertEquals(0, player.vars[cacheTypes.varps.getValue(IN_GAME)])
+        }
+
     @Test
     fun GameTestState.`a crash-login from a mid-game save lands on the Unkah dock`() =
         runGameTest(Tempoross::class) {
@@ -96,6 +113,34 @@ class TemporossRelogTest {
             val varp = cacheTypes.varps.getValue(IN_GAME)
             assertTrue(varp.scope == VarpLifetime.Perm) { "varp ${varp.id} (${varp.internalName}) is ${varp.scope}" }
         }
+
+    @Test
+    fun GameTestState.`logging out while dying as the game ends saves a whole player outside the cove`() =
+        runGameTest(Tempoross::class, PlayerHitScript::class, PlayerDeathScript::class) {
+            dieJustBeforeTheBoat()
+            val leaving = player
+            // Every tick: a press within 16 ticks of a hit is refused, not remembered.
+            advanceUntil({ leaving.loggingOut.also { if (!it) leaving.manualLogout = true } }, timeoutTicks = 130) { "never logged out" }
+            characterDatabase.save(leaving)
+            val saved = characterDatabase.load()
+            assertEquals(99, saved.hitpoints)
+            assertTrue(!RegionRegistry.inWorkingArea(saved.coords)) { "still in the cove: ${saved.coords}" }
+            assertEquals(0, saved.vars[cacheTypes.varps.getValue(IN_GAME)])
+        }
+
+    private fun GameTestScope.dieJustBeforeTheBoat() {
+        allocZoneCollision(LUMBRIDGE)
+        player.setBaseLevel(stats.hitpoints, 99)
+        player.setCurrentLevel(stats.hitpoints, 99)
+        startGame()
+        // Nobody fights: the storm ends the game, and the boat leaves BOAT_TICKS later.
+        advanceUntil({ runCatching { assertMessageSent(STORM) }.isSuccess }, timeoutTicks = 600) { "the storm never won" }
+        giveFish()
+        advance(ticks = BOAT_TICKS - 6)
+        player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
+        advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 4) { "the hit didn't land" }
+        assertTrue(RegionRegistry.inWorkingArea(player.coords)) { "the boat left before the death: ${player.coords}" }
+    }
 
     private fun GameTestScope.startGame() {
         player.setBaseLevel(stats.fishing, 99)
@@ -146,6 +191,10 @@ class TemporossRelogTest {
         val LADDER = CoordGrid(3135, 2840, 0)
         val UNKAH_DOCK = CoordGrid(3147, 2841, 0)
         val AL_KHARID = CoordGrid(3271, 3145, 0)
+        val LUMBRIDGE = CoordGrid(3221, 3218, 0)
+        /** TemporossTuning.END_DELAY. */
+        const val BOAT_TICKS = 30
+        const val STORM = "The storm overwhelms the cove. You are washed back to the Ruins of Unkah."
         const val PERMITS = 65540
         const val KILLS = 2934
         const val REWARD_PERMITS = 11936

@@ -13,6 +13,7 @@ import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.righthand
 import org.rsmod.api.player.stat.baseConstructionLvl
 import org.rsmod.api.player.stat.baseFishingLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.registry.region.RegionRegistry
@@ -409,6 +410,8 @@ constructor(
         }
         game.ticks += TemporossTuning.LOOP_TICKS
         if (game.over) {
+            // Dying: the boat would cut the death short. The respawn ends the game ([leftCove]).
+            if (player.hitpoints <= 0) return
             game.endTicks -= TemporossTuning.LOOP_TICKS
             if (game.endTicks <= 0) leave(player)
             return

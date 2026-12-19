@@ -12,6 +12,13 @@ import re, sys
 
 ship_path, fares_path, out_path = sys.argv[1:4]
 
+# The Wiki's pin is on the moored ship, and the free tile nearest to it is no way to the port (rsmod-backlog#1287): a gap
+# in the ship's side at The Pandemonium, open sea at Port Roberts. The pier beside the ship instead.
+PINS = {
+    "the_pandemonium": ("3060", "3000", "3064", "3000"),
+    "port_roberts": ("1871", "3314", "1871", "3311"),
+}
+
 
 def key(name):
     name = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", name)
@@ -24,7 +31,11 @@ names = {}
 for m in re.finditer(r"\|x:(\d+),y:(\d+),title:(\[\[.*?\]\]|[^,|]+)", ship):
     k, n = key(m.group(3))
     names[k] = n
-    rows.append(f"dest\t{k}\t{n}\t{m.group(1)}\t{m.group(2)}")
+    x, z = m.group(1), m.group(2)
+    if k in PINS:
+        assert (x, z) == PINS[k][:2], f"the Wiki moved {k}'s pin to {x},{z}: check PINS"
+        x, z = PINS[k][2:]
+    rows.append(f"dest\t{k}\t{n}\t{x}\t{z}")
 
 fares = open(fares_path, encoding="utf-8").read()
 header, _, body = fares.partition("! rowspan=")

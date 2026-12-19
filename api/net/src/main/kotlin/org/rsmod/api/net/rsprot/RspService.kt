@@ -10,6 +10,9 @@ import org.rsmod.server.services.Service
 class RspService @Inject constructor(private val service: NetworkService<Player>) : Service {
     private val logger = InlineLogger()
 
+    /** Last: a deploy takes a free game port to mean that the server is done with its files. */
+    override val shutdownStage: Int = 2
+
     override suspend fun startup() {
         service.start()
     }
