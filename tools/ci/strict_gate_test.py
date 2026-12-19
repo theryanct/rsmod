@@ -38,6 +38,12 @@ def rep_old(*rows):
     return "\n".join(out) + "\n"
 
 
+def named(text, quest, test):
+    """The same baseline or report, with [quest]'s test called [test] (the others stay "t")."""
+    assert f"\n{quest}\tt\t" in text
+    return text.replace(f"\n{quest}\tt\t", f"\n{quest}\t{test}\t")
+
+
 # Extra checks on a case: (args, must appear in the output, must not appear, must appear in the
 # baseline after --raise).
 def x(args=(), has=(), lacks=(), kept=()):
@@ -46,6 +52,9 @@ def x(args=(), has=(), lacks=(), kept=()):
 
 A_PASS = ("Alpha", "PASS", 20, 20)
 B_FAIL = ("Bravo", "FAIL", 7, 30)
+# rsmod-backlog#792, run 50482631145: a new test from stage 70 on was two steps longer than the main walk.
+SAND = named(base(("HandInTheSand", "PASS", 118, 118)), "HandInTheSand", "hand in the sand playthrough")
+SAND_LOSING = "hand in the sand can be finished after losing the water, the juice, the dye and the lens"
 
 # (name, baseline, report text or None for an empty report dir, expected exit)
 GATE_CASES = [
@@ -93,6 +102,17 @@ GATE_CASES = [
     ("fail: a lost shard is one error, not one per quest", base(A_PASS, B_FAIL, ("Charlie", "FAIL", 1, 5)),
      rep(("Alpha", "PASS", "-", 20, 20)), 1,
      x(["--shards", "2"], has=["shard(s) [1] wrote no report", "2 baselined quests unreported"], lacks=["not in the report (crashed"])),
+    ("fail: a longer new test took the main walk's place, and --raise keeps the row", SAND,
+     named(rep(("HandInTheSand", "PASS", "-", 120, 120)), "HandInTheSand", SAND_LOSING), 1,
+     x(has=["HandInTheSand: walked another test", "regressed=1", "raised=0"],
+       kept=["HandInTheSand\thand in the sand playthrough\tPASS\t118\t118"])),
+    ("pass: the main walk itself", SAND,
+     named(rep(("HandInTheSand", "PASS", "-", 118, 118)), "HandInTheSand", "hand in the sand playthrough"), 0),
+    ("fail: a failing quest got further, but in another test", base(A_PASS, B_FAIL),
+     named(rep(("Alpha", "PASS", "-", 20, 20), ("Bravo", "FAIL", "NO_ROUTE", 12, 30)), "Bravo", "another"), 1,
+     x(has=["Bravo: walked another test"], kept=["Bravo\tt\tFAIL\t7\t30"])),
+    ("pass: a row that names no test isn't judged", named(base(B_FAIL), "Bravo", "-"),
+     rep(("Bravo", "FAIL", "NO_ROUTE", 7, 30)), 0),
 ]
 
 # (name, old baseline, new baseline, trailer or "", expected exit)
@@ -132,6 +152,14 @@ DIFF_CASES = [
     ("fail: two quests on one Strict-Pass-Drop line", base(A_PASS, ("Bravo", "PASS", 30, 30)),
      base(("Alpha", "FAIL", 19, 20, "NO_ROUTE", "runner-fix"), ("Bravo", "FAIL", 3, 30, "NO_ROUTE", "runner-fix")),
      "Strict-Pass-Drop: Alpha, Bravo: runner-fix", 1, ["not '<Quest>: <reason>'"]),
+    ("fail: a row names another test, no trailer", base(A_PASS, B_FAIL), named(base(A_PASS, B_FAIL), "Alpha", "longer"), "", 1,
+     ["Alpha: its row names another test ('t' -> 'longer')"]),
+    ("fail: a row names another test, Baseline-Grow isn't enough", base(A_PASS, B_FAIL), named(base(A_PASS, B_FAIL), "Alpha", "longer"),
+     "Baseline-Grow: floor.tsv: Alpha has a longer test now", 1),
+    ("pass: a row names another test, with its reason", base(A_PASS, B_FAIL), named(base(A_PASS, B_FAIL), "Alpha", "longer"),
+     "Strict-Test-Change: Alpha: the main walk was renamed, same steps", 0, ["test changed: Alpha: 't' -> 'longer'"]),
+    ("fail: the reason names another quest", base(A_PASS, B_FAIL), named(base(A_PASS, B_FAIL), "Alpha", "longer"),
+     "Strict-Test-Change: Bravo: the main walk was renamed, same steps", 1, ["Bravo: names no row whose test"]),
     ("fail: PASS -> FAIL without a trailer, even with the dropped column set", base(A_PASS, B_FAIL), base(("Alpha", "FAIL", 19, 20, "NO_ROUTE", "runner-fix"), B_FAIL), "", 1),
 ]
 

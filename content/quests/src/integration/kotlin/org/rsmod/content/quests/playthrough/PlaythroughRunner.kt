@@ -172,6 +172,17 @@ private const val PRAY_TICKS = 3
 private val REGEN_VARPS = setOf("sa_energy")
 
 /**
+ * Whether [stat] is hitpoints and its `base/current/xp` only rose by the one point a player regains on their own: in
+ * strict mode the real regeneration runs, also on the relog's own tick (Legends' Quest 61 -> 62, run 50481644357). A
+ * drop, a bigger rise, a rise above the level, or a changed level or xp still fails (RelogHitpointTest).
+ */
+internal fun regainedOneHitpoint(stat: String, before: String, after: String?): Boolean {
+    if (stat != "hitpoints") return false
+    val (base, current, xp) = before.split('/')
+    return current.toInt() < base.toInt() && after == "$base/${current.toInt() + 1}/$xp"
+}
+
+/**
  * Clocks the login/tick scripts advance (the strict runner loads them): a relog's tick may see them
  * rise. Before 2026-12-10 they failed 108 of 117 strict runs at their first relog (trust pyramid #4).
  */
@@ -2241,6 +2252,7 @@ class PlaythroughRunner(
         }
         for ((stat, value) in before.stats) {
             val now = after.stats[stat]
+            if (strict && regainedOneHitpoint(stat, value, now)) continue
             if (now != value) lost += "stat $stat $value -> $now"
         }
         val relocation =

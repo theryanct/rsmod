@@ -30,7 +30,7 @@ DoricsQuest	dorics quest playthrough	PASS	11	11	-	-
 DragonSlayerII	dragon slayer ii chapter 4	PASS	92	92	-	-
 DreamMentor	dream mentor playthrough	FAIL	16	118	NO_ROUTE	Crawl-through dream_cave_wall_entrance
 DruidicRitual	druidic ritual playthrough	PASS	23	23	-	-
-DwarfCannon	dwarf cannon playthrough	FAIL	11	44	RELOG_LOSS	Inspect mcannonrailing6 until carrying 0 x mcannonrailing1_obj
+DwarfCannon	dwarf cannon playthrough	PASS	44	44	-	-
 EadgarsRuse	eadgars ruse playthrough	FAIL	6	71	OTHER	Talk-to troll_eadgar
 EaglesPeak	eagles peak playthrough	FAIL	13	116	NO_ROUTE	Take eaglepeak_feather_pile
 ElementalWorkshopI	elemental workshop i playthrough	PASS	56	56	-	-
@@ -156,7 +156,7 @@ TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	3	38	NO_R
 Ui	recruitment drive playthrough	FAIL	0	36	CRASH	-
 UndergroundPass	underground pass close at each hand-in	FAIL	4	168	NO_ROUTE	Talk-to caveguide1
 VampyreSlayer	vampyre slayer playthrough	FAIL	15	20	OTHER	Open vampcoffin
-Wanted	wanted playthrough	FAIL	83	120	RELOG_LOSS	relog
+Wanted	wanted playthrough	FAIL	94	120	SCRIPT_ERROR	Scan wanted_crystal_ball (inventory)
 Watchtower	watchtower playthrough	FAIL	148	220	NO_ROUTE	Climb-up towerladder
 WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_waterfall_quest
 WhatLiesBelow	what lies below full playthrough	FAIL	97	110	OTHER	expect surok_king near CoordGrid(0_50_54_12_38)	false-pass
