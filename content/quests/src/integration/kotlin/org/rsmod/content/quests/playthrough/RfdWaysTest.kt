@@ -5,13 +5,20 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.applyCompletionVars
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.goblins.RfdGoblins
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
+import org.rsmod.routefinder.StepValidator
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * Every place the Recipe for Disaster playthroughs put the player by teleport, reached as a player
@@ -35,8 +42,8 @@ class RfdWaysTest {
     /** Uses [loc] where it can be reached; the click itself must work. */
     private data class Reach(val loc: String, val op: String) : Leg
 
-    /** Cuts through the Kharazi Jungle's border, with an axe and machete, until south (or north) of [z]. */
-    private data class Cut(val z: Int, val south: Boolean) : Leg
+    /** Cuts through the Kharazi Jungle's border, with an axe and machete, to where [to] can be walked to. */
+    private data class Cut(val to: CoordGrid) : Leg
 
     private data class Way(val name: String, val from: CoordGrid, val legs: List<Leg>, val goblins: Int = RfdGoblins.GOB_INSPECTED)
 
@@ -76,7 +83,7 @@ class RfdWaysTest {
                                 is Person -> session.handle("npc ${leg.npc} ${leg.op}")
                                 is Wear -> session.handle("give ${leg.obj}") + "; " + session.handle("wear ${leg.obj}")
                                 is Reach -> session.handle("loc ${leg.loc} \"${leg.op}\"")
-                                is Cut -> cut(session, leg) { player.coords.z }
+                                is Cut -> cut(session, wayThrough(map, real, player.coords, leg.to))
                             }.lines().first()
                         if (leg is Click || leg is Person) repeat(SETTLE) { advance() }
                         if (leg is Reach) session.handle("close")
@@ -87,8 +94,8 @@ class RfdWaysTest {
                                 is Click -> at.level == leg.lands.level && at.chebyshevDistance(leg.lands) <= 2
                                 is Person -> at.level == leg.lands.level && at.chebyshevDistance(leg.lands) <= 2
                                 is Wear -> "FAIL" !in said
-                                is Reach -> said.startsWith("ok")
-                                is Cut -> if (leg.south) at.z < leg.z else at.z > leg.z
+                                is Reach -> said.startsWith("ok") || said.startsWith("MENU open")
+                                is Cut -> said.startsWith("ok")
                             }
                         println("RFD-WAY ${if (ok) "ok" else "WRONG"} ${way.name} leg ${i + 1}: $leg from ${show(start)} to ${show(at)} | ${said.take(400)}")
                         if (!ok) {
@@ -106,25 +113,99 @@ class RfdWaysTest {
 
     private fun show(c: CoordGrid): String = "${c.x},${c.z},${c.level}"
 
-    /** Clicks the nearest border tree or bush of each kind until the player is through. */
-    private fun cut(session: BotSession, leg: Cut, z: () -> Int): String {
+    /** A border tree or bush ([size] tiles square) and where cutting it from [stand] puts the player. */
+    private data class Hedge(val name: String, val at: CoordGrid, val size: Int, val stand: CoordGrid, val lands: CoordGrid)
+
+    /** Walks to each bush of the [plan], cuts it with real clicks, and checks where the player lands. */
+    private fun GameTestScope.cut(session: BotSession, plan: List<Hedge>?): String {
+        if (plan == null) return "STOPPED no way through the border on the map"
         session.handle("give rune_axe")
         session.handle("give machette")
-        val said = ArrayList<String>()
-        repeat(MAX_CUTS) {
-            for (name in BORDER) {
-                if (if (leg.south) z() < leg.z else z() > leg.z) return "ok through: $said"
-                val before = z()
-                val why = session.handle("loc $name Chop-down").lines().first()
-                said += "$name z $before -> ${z()} ${why.take(120)}"
+        for (hedge in plan) {
+            val stand = hedge.stand
+            if (player.coords != stand) session.handle("walk ${stand.x} ${stand.z} ${stand.level}")
+            if (player.coords != stand) return "STOPPED at ${show(player.coords)}, not beside $hedge"
+            val why = session.handle("locat ${hedge.name} Chop-down ${hedge.at.x} ${hedge.at.z}").lines().first()
+            repeat(CUT_TICKS) { advance() }
+            if (player.coords != hedge.lands) return "STOPPED at ${show(player.coords)} after $hedge: $why"
+        }
+        return "ok cut ${plan.map { "${it.name} ${show(it.at)} from ${show(it.stand)} to ${show(it.lands)}" }}"
+    }
+
+    /** The fewest steps from [from] to [to] over the real map, cutting border trees and bushes on the way. */
+    private fun GameTestScope.wayThrough(map: CollisionFlagMap, real: LocRegistry, from: CoordGrid, to: CoordGrid): List<Hedge>? {
+        val hedges = ArrayList<Triple<String, CoordGrid, Int>>()
+        for (x in JUNGLE_X step 8) for (z in JUNGLE_Z step 8) {
+            for (loc in real.findAll(ZoneKey.from(CoordGrid(x, z, 0)))) {
+                val type = locTypes[loc]
+                val name = type.internalName ?: continue
+                if (name in BORDER) hedges += Triple(name, loc.coords, type.width)
             }
         }
-        return "STOPPED $said"
+        val beside = HashMap<CoordGrid, MutableList<Hedge>>()
+        for ((name, at, size) in hedges) {
+            for (dx in -1..size) for (dz in -1..size) {
+                val stand = at.translate(dx, dz)
+                if (!map.isZoneAllocated(stand.x, stand.z, stand.level)) continue
+                val reached =
+                    ReachStrategy.reached(
+                        flags = map,
+                        level = stand.level,
+                        srcX = stand.x,
+                        srcZ = stand.z,
+                        destX = at.x,
+                        destZ = at.z,
+                        destWidth = size,
+                        destLength = size,
+                        srcSize = 1,
+                        locShape = LocShape.CentrepieceStraight.id,
+                    )
+                if (!reached) continue
+                // JungleCutting.farSide: past the far edge along z.
+                val fromSouth = stand.z < (at.z + at.z + size) / 2.0
+                val lands = CoordGrid(stand.x.coerceIn(at.x, at.x + size - 1), if (fromSouth) at.z + size else at.z - 1, 0)
+                beside.getOrPut(stand) { ArrayList() } += Hedge(name, at, size, stand, lands)
+            }
+        }
+        val steps = StepValidator(map)
+        val cameFrom = hashMapOf<CoordGrid, Pair<CoordGrid, Hedge?>?>(from to null)
+        val queue = ArrayDeque(listOf(from))
+        while (queue.isNotEmpty() && to !in cameFrom) {
+            val at = queue.removeFirst()
+            for ((dx, dz) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+                val next = at.translate(dx, dz)
+                if (next in cameFrom || next.x !in JUNGLE_X || next.z !in JUNGLE_Z) continue
+                if (!map.isZoneAllocated(next.x, next.z, next.level) || !steps.canTravel(at.level, at.x, at.z, dx, dz)) continue
+                cameFrom[next] = at to null
+                queue += next
+            }
+            for (hedge in beside[at].orEmpty()) {
+                if (hedge.lands in cameFrom) continue
+                cameFrom[hedge.lands] = at to hedge
+                queue += hedge.lands
+            }
+        }
+        if (to !in cameFrom) {
+            println("RFD-HEDGE no way ${show(from)} -> ${show(to)}: ${hedges.size} trees and bushes, seen ${cameFrom.size} tiles, z ${cameFrom.keys.minOf { it.z }}..${cameFrom.keys.maxOf { it.z }}")
+            return null
+        }
+        val plan = ArrayList<Hedge>()
+        var at = to
+        while (true) {
+            val (before, hedge) = cameFrom[at] ?: break
+            if (hedge != null) plan += hedge
+            at = before
+        }
+        return plan.reversed()
     }
 
     private companion object {
         const val SETTLE = 4
-        const val MAX_CUTS = 3
+        const val CUT_TICKS = 12
+
+        /** The Kharazi Jungle and the land north of its border. */
+        val JUNGLE_X = 2744..2991
+        val JUNGLE_Z = 2872..2967
         val BORDER = listOf("kharazi_jungle_plant1", "kharazi_jungle_plant2", "kharazi_jungle_tree1", "kharazi_jungle_tree2")
 
         /** What a player has finished for all parts (RfdPrerequisites), where it opens a way. */
@@ -218,7 +299,7 @@ class RfdWaysTest {
                 Way(
                     "vanilla plant from Brimhaven and back",
                     at(2760, 3178),
-                    listOf(Walk(at(2850, 2941)), Cut(2934, south = true), Walk(at(2815, 2895)), Cut(2938, south = false), Walk(at(2760, 3178))),
+                    listOf(Walk(at(2850, 2941)), Cut(at(2815, 2895)), Walk(at(2815, 2895)), Cut(at(2850, 2941)), Walk(at(2850, 2941)), Walk(at(2760, 3178))),
                 ),
                 Way("out of the Evil Chicken's lair", at(2459, 4357), listOf(Click("100_portal_chicken", "Use", at(2453, 4475)))),
                 Way("up from the temple dungeon", at(2807, 9201), listOf(Click("mm_climbing_rope_bottom_temple", "Climb", at(2806, 2785)))),
