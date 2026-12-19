@@ -127,7 +127,51 @@ class HandInTheSandPlaythroughTest {
                 expectNotCarrying("handsand_sand")
                 relog()
 
-                fromSerumToEnd()
+                // Sandy Truth-Be-Told 1: distract Sandy (seeded: the roll succeeds), the serum in
+                // his coffee.
+                server("seed the distraction roll") { seedRolls?.invoke() ?: error("no seeded random") }
+                talk("handsand_sandy", at = SANDY, options = listOf(HERRING))
+                expectState(HandInTheSand.DISTRACTED)
+                relog()
+                useOnLoc("handsand_truthserum", "handsand_coffee", near = COFFEE, radius = 2, expectDialogue = true)
+                expectState(HandInTheSand.POURED)
+                expectNotCarrying("handsand_truthserum")
+                relog()
+                // 2: activate the orb, then every question.
+                heldOp("handsand_orb_storage", "Activate", expectDialogue = true)
+                expectState(HandInTheSand.ORB_ACTIVE)
+                relog()
+                talk("handsand_sandy", options = QUESTIONS)
+                expectState(HandInTheSand.RECORDED)
+                expectCarrying("handsand_orb_recording")
+                expectNotCarrying("handsand_orb_storage")
+                relog()
+
+                // Drat-foiled again 1: the bell: the orb's recording.
+                locOp("zogre_outdoor_bell", "Ring", near = BELL, radius = 2, options = listOf(SANDY_PROBLEM))
+                expectState(HandInTheSand.TOLD_STORY)
+                expectNotCarrying("handsand_orb_recording")
+                relog()
+                // 2: 5 earth runes and a bucket of sand: the cutscene.
+                give("earthrune", 5)
+                give("bucket_sand")
+                locOp("zogre_outdoor_bell", "Ring", near = BELL, radius = 2, options = listOf(SANDY_PROBLEM))
+                expectHeard("I've brought what you wanted")
+                expectState(HandInTheSand.SANDPIT)
+                expectNotCarrying("earthrune")
+                expectNotCarrying("bucket_sand")
+                relog()
+                // 3: Mazion at the Entrana sandpit: the wizard's head.
+                talk("handsand_naziom", at = MAZION)
+                expectState(HandInTheSand.HEAD)
+                expectCarrying("handsand_wizhead")
+                relog()
+                // 4: the bell: the head to Zavistic.
+                locOp("zogre_outdoor_bell", "Ring", near = BELL, radius = 2, expectDialogue = true)
+                expectComplete()
+                expectNotCarrying("handsand_wizhead")
+                relog()
+                expectComplete()
             }
         ) {
             val scope = this
@@ -135,11 +179,12 @@ class HandInTheSandPlaythroughTest {
         }
 
     /**
-     * Each thing made from Betty's bottle is lost in turn, also after she put the vial on her counter, and the quest is
-     * still finished (rsmod-backlog#792). The Wiki's destroy notes send the player back to Betty for another bottle.
+     * Each thing made from Betty's bottle is lost in turn, also after she put the vial on her counter, and the serum is
+     * still made (rsmod-backlog#792). The Wiki's destroy notes send the player back to Betty for another bottle. It
+     * stops at the serum: the strict report walks a quest's longest complete test, which has to stay the one above.
      */
     @Test
-    fun GameTestState.`hand in the sand can be finished after losing the water, the juice, the dye and the lens`() =
+    fun GameTestState.`the truth serum can be made after losing the water, the juice, the dye and the lens`() =
         runPlaythrough(
             playthrough(HAND_IN_THE_SAND, HandInTheSand::class) {
                 atBettys()
@@ -168,12 +213,8 @@ class HandInTheSandPlaythroughTest {
                 anotherBottle()
                 makeLens()
                 makeSerum()
-                fromSerumToEnd()
             }
-        ) {
-            val scope = this
-            seedRolls = { scope.random.fill(0, SEEDED_ROLLS) }
-        }
+        )
 
     /** A save from before the fix: Betty's bottle was given, and nothing made from it is left. */
     @Test
@@ -270,55 +311,6 @@ class HandInTheSandPlaythroughTest {
         expectCarrying("handsand_truthserum")
         talk("betty", options = listOf(HITS))
         expectState(HandInTheSand.SERUM_DONE)
-    }
-
-    /** From the finished truth serum to the end of the quest. */
-    private fun PlaythroughBuilder.fromSerumToEnd() {
-        // Sandy Truth-Be-Told 1: distract Sandy (seeded: the roll succeeds), the serum in
-        // his coffee.
-        server("seed the distraction roll") { seedRolls?.invoke() ?: error("no seeded random") }
-        talk("handsand_sandy", at = SANDY, options = listOf(HERRING))
-        expectState(HandInTheSand.DISTRACTED)
-        relog()
-        useOnLoc("handsand_truthserum", "handsand_coffee", near = COFFEE, radius = 2, expectDialogue = true)
-        expectState(HandInTheSand.POURED)
-        expectNotCarrying("handsand_truthserum")
-        relog()
-        // 2: activate the orb, then every question.
-        heldOp("handsand_orb_storage", "Activate", expectDialogue = true)
-        expectState(HandInTheSand.ORB_ACTIVE)
-        relog()
-        talk("handsand_sandy", options = QUESTIONS)
-        expectState(HandInTheSand.RECORDED)
-        expectCarrying("handsand_orb_recording")
-        expectNotCarrying("handsand_orb_storage")
-        relog()
-
-        // Drat-foiled again 1: the bell: the orb's recording.
-        locOp("zogre_outdoor_bell", "Ring", near = BELL, radius = 2, options = listOf(SANDY_PROBLEM))
-        expectState(HandInTheSand.TOLD_STORY)
-        expectNotCarrying("handsand_orb_recording")
-        relog()
-        // 2: 5 earth runes and a bucket of sand: the cutscene.
-        give("earthrune", 5)
-        give("bucket_sand")
-        locOp("zogre_outdoor_bell", "Ring", near = BELL, radius = 2, options = listOf(SANDY_PROBLEM))
-        expectHeard("I've brought what you wanted")
-        expectState(HandInTheSand.SANDPIT)
-        expectNotCarrying("earthrune")
-        expectNotCarrying("bucket_sand")
-        relog()
-        // 3: Mazion at the Entrana sandpit: the wizard's head.
-        talk("handsand_naziom", at = MAZION)
-        expectState(HandInTheSand.HEAD)
-        expectCarrying("handsand_wizhead")
-        relog()
-        // 4: the bell: the head to Zavistic.
-        locOp("zogre_outdoor_bell", "Ring", near = BELL, radius = 2, expectDialogue = true)
-        expectComplete()
-        expectNotCarrying("handsand_wizhead")
-        relog()
-        expectComplete()
     }
 
     private companion object {
