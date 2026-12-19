@@ -156,6 +156,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         expectState(BigChompy.BOW)
         expectCarrying("ogre_bow")
         setLevel("ranged", 75)
+        setLevel("hitpoints", 75) // The bird hits back; a new player's 10 health can run out.
         wear("ogre_bow")
     }
 

@@ -149,6 +149,7 @@ class RfdSkrachPlaythroughTest {
             heldOp("100_jubbly_balloon_toad_brown", "Drop")
             idle(12)
             setLevel("ranged", 75)
+            setLevel("hitpoints", 75) // The bird hits back; a new player's 10 health can run out.
             give("ogre_bow")
             wear("ogre_bow")
             give("ogre_arrow", 50)
