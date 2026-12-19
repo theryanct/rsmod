@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.interfaces.ge.scripts.GrandExchangeScript
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
@@ -137,6 +138,7 @@ class RfdSirAmikPlaythroughTest {
                 forceState(RfdAmik.COOK_TOLD)
                 setVarbit("chickenquest_wom_warning", 1)
                 setVarbit("chickenquest_chicken_dead", 1)
+                preloadZone(RfdAmik.NEST_AT, radius = 2) // the empty nest on the real map
                 give("raw_chicken")
                 standAt(SHRINE_SIDE, teleport = true)
                 useOnLoc("raw_chicken", "fairy_chicken_shrine", near = SHRINE, radius = 2)
@@ -150,7 +152,28 @@ class RfdSirAmikPlaythroughTest {
             }
         )
 
+    /** Nothing mills sweetcorn here, so the pot the recipe needs must be for sale. */
+    @Test
+    fun GameTestState.`the grand exchange sells a pot of cornflour`() =
+        runPlaythrough(
+            playthrough(RFD_AMIK, RfdAmik::class, RecipeForDisaster::class, GrandExchangeScript::class) {
+                give("coins", 100_000)
+                // The last offer, so Repeat Offer sets it up without the client's item search.
+                setVarp("ge_last_offer_item", POT_OF_CORNFLOUR)
+                setVarp("ge_last_offer_quantity", 1)
+                npcOp("ge_clerk_1", "Exchange", at = CLERK, expectDialogue = false)
+                ifButton("ge_offers:collectall", sub = 1) // Repeat Offer
+                ifButton("ge_offers:setup_confirm")
+                expectMessage("Grand Exchange: Finished buying 1 x Pot of cornflour.")
+                ifButton("ge_offers:collectall", sub = 0)
+                expectCarrying("chickenquest_pot_cornflour")
+            }
+        )
+
     private companion object {
+        /** `chickenquest_pot_cornflour`. */
+        const val POT_OF_CORNFLOUR = 7468
+        val CLERK = coords("0_49_54_28_32")
         val STATUE = CoordGrid(1865, 5321, 0)
         val DINING = CoordGrid(1863, 5322, 0)
         val KITCHEN = CoordGrid(3209, 3214, 0)

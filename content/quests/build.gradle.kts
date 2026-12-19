@@ -57,6 +57,7 @@ dependencies {
     integrationImplementation(projects.content.areas.misc.worldSpawns)
     // Quest list "Show on map" opens the world map (QuestShowOnMapTest).
     integrationImplementation(projects.content.interfaces.gameframe)
+    integrationImplementation(projects.content.interfaces.grandExchange)
     // Falador Easy duck kill through the Ducks death queue (FaladorDiaryEasyTest).
     integrationImplementation(projects.content.generic.genericNpcs)
     // Ides of Milk: the pen gate is the Brutus boss arena's entry (IdesOfMilkPlaythroughTest).
