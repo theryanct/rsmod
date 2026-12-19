@@ -796,8 +796,7 @@ def ap_shadow(plain="", gated=""):
     40001) and the two transport files hold `plain` / `gated` rows."""
     d = repo(code=AP_ROPE_KT, files={".data/symbols/loc.sym": "40001\tdemo_guide_rope\n40002\tdemo_bridge\n",
                                      TRANSPORTS + "loc_transports.tsv": TRANSPORT_HEAD + plain,
-                                     TRANSPORTS + "loc_transports_gated.tsv": TRANSPORT_HEAD + gated,
-                                     TRANSPORTS + "loc_transports_open.tsv": TRANSPORT_HEAD})
+                                     TRANSPORTS + "loc_transports_gated.tsv": TRANSPORT_HEAD + gated})
     r = subprocess.run([PY, "-I", os.path.join(HERE, "transport_ap_shadow.py")], cwd=d, capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 

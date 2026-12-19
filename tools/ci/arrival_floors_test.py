@@ -194,8 +194,6 @@ def cases():
     out.append(("judge: an untraced tile is not judged", af.judge(w, [(None, "V.kt", 7, "CAM", sky)], {}) == ([], 0)))
     c = "2085\tCross\t2683\t3271\t0\t2683\t3268\t1\t\t3\tGangplank".split("\t")
     out.append(("table: a transport row gives its destination", af.TABLES["loc_transports.tsv"](c) == [(2683, 3268, 1)]))
-    c = "190\tOpen\t2461\t3382\t0\t2461\t3385\t0\t\t3\tGate".split("\t")
-    out.append(("table: an opened gate's row gives its destination", af.TABLES["loc_transports_open.tsv"](c) == [(2461, 3385, 0)]))
     c = "obstacle\tgnome\t2\tnet\t1\t10\tclimb\tanim\t2\t*,3424,1\t2473,3420,2".split("\t")
     out.append(("table: an agility row gives its fixed tiles only", af.TABLES["agility.tsv"](c) == [(2473, 3420, 2)]))
     d = tempfile.mkdtemp(prefix="floors-")

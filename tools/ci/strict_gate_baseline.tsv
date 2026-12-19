@@ -2,7 +2,7 @@
 AnimalMagnetism	animal magnetism playthrough	PASS	115	115	-	-
 AnotherCooksQuest	another cook's quest playthrough	PASS	27	27	-	-
 AscentOfArceuus	ascent of arceuus playthrough	FAIL	50	64	NO_ROUTE	Talk-to tasakaal_xil
-BarbarianTraining	barbarian training playthrough	PASS	80	80
+BarbarianTraining	barbarian training playthrough	FAIL	27	80	NO_ROUTE	Dive in brut_whirlpool
 Barcrawl	barcrawl close the hand-in then talk again	FAIL	5	22	NO_ROUTE	Talk-to blurberry
 BearYourSoul	bear your soul aretha beside the altar	FAIL	12	19	NO_ROUTE	Talk-to keeper_of_keys, close after 2 page(s)
 BetweenARock	between a rock playthrough	FAIL	2	69	NO_ROUTE	Talk-to dwarfrock_engineer1
@@ -61,7 +61,7 @@ GhostsAhoy	ghosts ahoy playthrough	FAIL	50	108	NO_ROUTE	stand at CoordGrid(0_56_
 GiantDwarf	giant dwarf playthrough	PASS	84	84	-	-
 GoblinDiplomacy	goblin diplomacy armour by talk-to	PASS	16	16	-	-
 Golem	the golem playthrough	FAIL	42	89	NO_ROUTE	Climb-down golem_insidestairs_top
-GrandTree	grand tree close at the daconia hand-in	PASS	75	75	-	-
+GrandTree	grand tree close at the daconia hand-in	FAIL	9	71	NO_ROUTE	Talk-to grandtree_narnode_2ops
 GrimTales	parts 3 and 4 the pendant, the helmet, the beans, glod and the stalk	FAIL	8	81	NO_ROUTE	Talk-to grim_miazrqa
 HandInTheSand	hand in the sand playthrough	PASS	118	118	-	-
 HauntedMine	haunted mine playthrough	FAIL	10	39	NO_ROUTE	Pick glowing_mushroom
@@ -71,7 +71,7 @@ HolyGrail	holy grail playthrough	FAIL	5	58	NO_ROUTE	kill sir_mordred
 HorrorFromTheDeep	horror from the deep playthrough	FAIL	3	72	NO_ROUTE	Talk-to gunnjorn
 IcthlarinsLittleHelper	icthlarins little helper playthrough	FAIL	14	88	NO_ROUTE	Open icthalarins_ancient_temple_door_1
 IdesOfMilk	ides of milk playthrough	PASS	38	38	-	-
-InAidOfTheMyreque	part 8 ivandis' tomb, the rod and veliaf	PASS	37	37	-	-
+InAidOfTheMyreque	part 8 ivandis' tomb, the rod and veliaf	FAIL	14	37	NO_ROUTE	use hammer on burgh_ivandis_boardedupdoor
 InSearchOfTheMyreque	in search of the myreque playthrough	FAIL	32	81	NO_ROUTE	Talk-to route_curpile_fyod_child
 JunglePotion	jungle potion playthrough	PASS	40	40	-	-
 KnightsSword	knights sword playthrough	PASS	29	29	-	-
@@ -148,7 +148,7 @@ TempleOfTheEye	temple of the eye playthrough	PASS	64	64	-	-
 TheFeud	the feud playthrough	FAIL	10	116	NO_ROUTE	use beer on feud_drunken_ali_multi
 ThroneOfMiscellania	throne of miscellania playthrough	PASS	84	84	-	-
 TouristTrap	tourist trap playthrough	FAIL	4	85	NO_ROUTE	kill desertminingcaptain
-TowerOfLife	tower of life full playthrough	PASS	123	123	-	-
+TowerOfLife	tower of life full playthrough	FAIL	60	123	NO_ROUTE	Fix tol_cage_broken
 TreeGnomeVillage	tree gnome village playthrough	FAIL	14	60	OTHER	kill the spawned khazard_warlord_combat
 TribalTotem	tribal totem playthrough	PASS	23	23	-	-
 TrollRomance	troll romance playthrough	FAIL	40	70	NO_ROUTE	Enter trollromance_caveentrance
@@ -162,7 +162,7 @@ WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_wate
 WhatLiesBelow	what lies below full playthrough	FAIL	97	110	OTHER	expect surok_king near CoordGrid(0_50_54_12_38)	false-pass
 WitchsHouse	witchs house close before the hand-in then talk again	PASS	42	42	-	-
 WitchsPotion	witchs potion close the hand-in then talk again	PASS	18	18	-	-
-WritingsOnTheWall	writings on the wall full playthrough	PASS	127	127	-	-
+WritingsOnTheWall	writings on the wall full playthrough	FAIL	72	127	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked
 XMarksTheSpot	x marks the spot playthrough	PASS	34	34	-	-
 XpLamp	rubbing a lamp and confirming fishing uses the lamp	PASS	24	24	-	-
 ZogreFleshEaters	zogre flesh eaters playthrough	FAIL	18	83	NO_ROUTE	Search zogre_lecturn

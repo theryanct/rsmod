@@ -35,8 +35,6 @@ Usage: python3 -I tools/ci/stage_invisible.py [results root, default .]
               quests-module case is listed in tools/quest-check/stage_invisible_skip_allow.tsv (a
               crashed or skipped test would look like cleared rows and drop rows and notes).
          [--notes-only]   note expiry + citations only (no XML needed).
-         [--new-only]   new rows only, no note expiry: for a focused run, where a quest's notes expire with every edit
-              (Batch boot and the ticket judge the notes).
          [--stamp <quest>]   re-stamp that quest's notes after re-adjudication (a reviewed change).
 """
 import hashlib
@@ -446,12 +444,11 @@ def main(argv):
         return 0
     new = sorted(seen - set(base))
     gone = sorted(set(base) - seen)
-    bad_notes = [] if "--new-only" in argv else note_errors(base)
+    bad_notes = note_errors(base)
     print(f"STAGE-INVISIBLE seen={len(seen)} baseline={len(base)} new={len(new)} not_seen={len(gone)} "
           f"via_world_spawn={spawned} quests_with_qh={len(judged)} quests_judged={sum(1 for n in judged.values() if n)} "
-          f"points_judged={sum(judged.values())} bad_notes={'not_judged' if '--new-only' in argv else len(bad_notes)} instep_errors={len(errors)}")
-    if "--new-only" not in argv:
-        qh_report(base)
+          f"points_judged={sum(judged.values())} bad_notes={len(bad_notes)} instep_errors={len(errors)}")
+    qh_report(base)
     for line in errors:
         print(f"::error::{line.strip()} (in-step sampling raised: fix the runner, the evidence is incomplete)")
     for k in new:

@@ -436,7 +436,6 @@ def transport(c):
 
 TABLES = {
     "loc_transports.tsv": transport, "loc_transports_gated.tsv": transport, "loc_transports_hand.tsv": transport,
-    "loc_transports_open.tsv": transport,
     "jewellery.tsv": lambda c: [(int(c[4]), int(c[5]), int(c[6]))] if c[0] == "DEST" and c[4].isdigit() else [],
     "agility.tsv": lambda c: triples(c[7:] if c[0] == "obstacle" else c[6:] if c[0] == "shortcut" else []),
     "brimhaven.tsv": lambda c: triples(c[3:]),

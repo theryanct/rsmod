@@ -404,6 +404,7 @@ loc	18884	op1	Look at	13103	Footprints
 loc	18884	op1	Look at	13104	Footprints
 loc	18884	op2	Search	13103	Footprints
 loc	18884	op2	Search	13104	Footprints
+loc	190	op1	Open	9780	Gate
 loc	19005	op1	Use	8017	Portal
 loc	19037	op1	Exit	10129	Cave
 loc	19039	op1	Enter	10029	Cave
@@ -431,7 +432,9 @@ loc	19430	op2	Attack	13616	Disturbed sand
 loc	19526	op1	Inspect	13616	Burrow
 loc	19552	op1	Inspect	13616	Burrow
 loc	1967	op1	Open	8022	Tree Door
+loc	1967	op1	Open	9782	Tree Door
 loc	1968	op1	Open	8022	Tree Door
+loc	1968	op1	Open	9782	Tree Door
 loc	19785	op1	Inspect	9270	null
 loc	19787	op1	Inspect	9270	null
 loc	19788	op1	Inspect	9270	null
@@ -534,6 +537,7 @@ loc	22490	op1	Add-bottom	15248	Crate
 loc	22493	op1	Empty	15148	Flour bin
 loc	22667	op1	Climb-down	10833	Rocks
 loc	22730	op1	Grab	10834	Wire
+loc	22945	op1	Open	10835	Bone door
 loc	23042	op1	Take	10834	Tools
 loc	23043	op1	Take	10834	Tools
 loc	23045	op1	Take	10834	Tools
@@ -576,6 +580,7 @@ loc	24452	op1	Look at	15692	Information booth
 loc	24452	op2	Check Kudos	12853	Information booth
 loc	24452	op2	Check Kudos	15692	Information booth
 loc	2446	op1	Open	8022	Trapdoor
+loc	2446	op1	Open	9782	Trapdoor
 loc	24590	op1	Push	6989	Button
 loc	24591	op1	Push	6989	Button
 loc	24592	op1	Push	6989	Button
@@ -1936,6 +1941,8 @@ loc	50522	op1	Pass	14407	Fire trap
 loc	50538	op1	Take-from	14407	Pedestal
 loc	50542	op1	Grapple	14407	Pipe
 loc	50543	op1	Grapple	14407	Pipe
+loc	5056	op1	Open	13977	Wooden doors
+loc	5057	op1	Open	13977	Wooden doors
 loc	50583	op1	Enter	11068	Cave
 loc	50662	op1	Inspect	13110	Plant
 loc	50662	op1	Inspect	15949	Plant
@@ -2888,6 +2895,10 @@ loc	6514	op1	Search	12945	Sarcophagus
 loc	6515	op1	Search	12945	Sarcophagus
 loc	6516	op1	Search	12945	Sarcophagus
 loc	6517	op1	Search	12945	Sarcophagus
+loc	6545	op1	Open	12845	Pyramid entrance
+loc	6547	op1	Open	12845	Pyramid entrance
+loc	6553	op1	Open	12945	Doorway
+loc	6555	op1	Open	12945	Doorway
 loc	6567	op1	Read	6455	Treasure Trail Statistics
 loc	6579	op1	Inspect	13612	Pillar
 loc	6588	op1	Open	13099	null
@@ -2982,6 +2993,8 @@ loc	8554	op1	Cure	10548	Diseased potatoes
 loc	8555	op1	Cure	10548	Diseased potatoes
 loc	8556	op1	Cure	14391	Diseased potatoes
 loc	8557	op1	Cure	14391	Diseased potatoes
+loc	8738	op1	Open	10035	Ardougne Wall Door
+loc	8739	op1	Open	10035	Ardougne Wall Door
 loc	8742	op1	Pass	11103	Tree
 loc	8742	op1	Pass	11616	Tree
 loc	8742	op1	Pass	9265	Tree
