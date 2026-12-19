@@ -9,6 +9,8 @@
   a missing dump (exit 2); an empty dump (exit 2).
 - interceptors: a loc_transports_gated.tsv row (quest / var / item gated transports) claims its op
   as "transport", like the ungated loc_transports(_hand).tsv rows; not 7 tiles off, not another label.
+  An "Open" op is claimed by a loc_transports_open.tsv row only: those of the other files are the
+  door code's.
 
 usage: python3 -I tools/quest-check/op_coverage_test.py
 """
@@ -50,18 +52,18 @@ def run(rows, squares, allow="", baseline="", missing=False):
         return code, out.getvalue()
 
 
-GATED_TSV = "resources/org/rsmod/content/generic/locs/transports/loc_transports_gated.tsv"
+TRANSPORTS = "resources/org/rsmod/content/generic/locs/transports/"
 
 
-def gated_cover(x, z, label="Board"):
-    """Interceptors over a repo whose only transport file is loc_transports_gated.tsv (one row: loc
-    99002 "Board" at 2510,3494,0): what claims the op at (x, z, 0)? -> (claim, "")."""
+def gated_cover(x, z, label="Board", file="loc_transports_gated.tsv", option="Board"):
+    """Interceptors over a repo whose only transport file is [file] (one row: loc 99002 [option] at
+    2510,3494,0): what claims the op at (x, z, 0)? -> (claim, "")."""
     with tempfile.TemporaryDirectory() as d:
-        p = os.path.join(d, op_coverage.GL, GATED_TSV)
+        p = os.path.join(d, op_coverage.GL, TRANSPORTS + file)
         os.makedirs(os.path.dirname(p))
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write("# loc_id\toption\tox\toz\tolevel\tdx\tdz\tdlevel\tskills\tduration\ttarget\tgates\tfare\n"
-                    "99002\tBoard\t2510\t3494\t0\t2512\t3481\t0\t\t1\tLog raft\tquest:Waterfall Quest\t\n")
+                    f"99002\t{option}\t2510\t3494\t0\t2512\t3481\t0\t\t1\tLog raft\tquest:Waterfall Quest\t\n")
         root, op_coverage.ROOT = op_coverage.ROOT, d
         try:
             icpt = op_coverage.Interceptors({}, {"loc": {}}, {}, [])
@@ -130,6 +132,10 @@ def main():
         check("must-pass: a loc_transports_gated.tsv row covers its op", gated_cover(2511, 3494), "transport"),
         check("uncovered: a gated row 7 tiles away claims nothing", gated_cover(2517, 3494), None),
         check("uncovered: a gated row claims only its own label", gated_cover(2511, 3494, "Inspect"), None),
+        check("must-pass: a loc_transports_open.tsv row covers its Open op",
+              gated_cover(2511, 3494, "Open", "loc_transports_open.tsv", "Open"), "transport"),
+        check("uncovered: an Open row of loc_transports.tsv claims nothing (the door code's)",
+              gated_cover(2511, 3494, "Open", "loc_transports.tsv", "Open"), None),
     ]
     print(f"OP-COVERAGE-FIXTURES cases={len(results)} passed={sum(results)}")
     return 0 if all(results) else 1
