@@ -74,7 +74,7 @@ class SpiritsOfTheElidPlaythroughTest {
 
                 // The Golems 1-2: the rope on the root over the waterfall cave.
                 give("rope")
-                useOnLoc("rope", "desert_water_cave_root", near = ROOT, radius = 2)
+                useOnLoc("rope", "desert_water_cave_root", near = ROOT, radius = 2, from = BANK)
                 expectState(SpiritsOfTheElid.IN_CAVE)
                 expectNear(CAVE_INSIDE, radius = 1)
                 relog()
@@ -226,6 +226,7 @@ class SpiritsOfTheElidPlaythroughTest {
         /** Real map locs. */
         val CUPBOARD = CoordGrid(3420, 2930, 0)
         val ROOT = CoordGrid(3369, 3132, 0)
+        val BANK = CoordGrid(3372, 3130, 0)
         /** The robe door's own tile: its wall is on the north edge (the entrance side is here). */
         val ROBE_DOOR = CoordGrid(3353, 9544, 0)
         /** North-edge wall: the corridor is north of it, the Thieving room south. */
@@ -242,7 +243,7 @@ class SpiritsOfTheElidPlaythroughTest {
         val PLINTH = CoordGrid(3426, 2930, 0)
 
         /** SpiritsOfTheElid's arrival tiles. */
-        val CAVE_INSIDE = CoordGrid(3348, 9535, 0)
+        val CAVE_INSIDE = CoordGrid(3349, 9536, 0)
         val CREVICE_INSIDE = CoordGrid(3373, 9307, 0)
     }
 }

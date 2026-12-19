@@ -277,9 +277,21 @@ class ShutInLandingsTest {
         )
     }
 
+    /** Meant to be solid all around (arrival_floors_allow.tsv): the player stands on a rock, and the next rock is the way on. */
+    @Test
+    fun GameTestState.`the rock by the meiyerditch boat leads on to the next rock`() {
+        runPlaythrough(
+            playthrough(IN_SEARCH_OF_THE_MYREQUE, script("org.rsmod.content.generic.locs.transports.TransportFallback")) {
+                locOp("sang_boat_wall_climb_up_rock", "Climb-up", near = BOAT_ROCK, radius = 0, from = BOAT_ROCK)
+                expectNear(CoordGrid(3601, 3163, 1), radius = 0)
+            }
+        )
+    }
+
+    private fun homeTeleport() = script("org.rsmod.content.skills.magic.teleports.HomeTeleportScript")
+
     @Suppress("UNCHECKED_CAST")
-    private fun homeTeleport(): KClass<out PluginScript> =
-        (Class.forName("org.rsmod.content.skills.magic.teleports.HomeTeleportScript") as Class<out PluginScript>).kotlin
+    private fun script(name: String): KClass<out PluginScript> = (Class.forName(name) as Class<out PluginScript>).kotlin
 
     private fun GameTestState.realMap(): CollisionFlagMap = checkNotNull(realCollision()) { "no real map loaded" }
 
@@ -326,5 +338,6 @@ class ShutInLandingsTest {
         val MINE_DOORS_NORTH = CoordGrid(2773, 4451, 0)
         val MINE_CRYSTALS = CoordGrid(2788, 4428, 0)
         val MINE_OLD_LANDING = CoordGrid(2757, 4452, 0)
+        val BOAT_ROCK = CoordGrid(3605, 3163, 1)
     }
 }

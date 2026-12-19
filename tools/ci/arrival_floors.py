@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ARRIVAL FLOORS: no fixed landing puts a player on open air.
+"""ARRIVAL FLOORS: no fixed landing puts a player on open air, or shuts them in.
 
 Open air counts as walkable on the server, so a "walkable" test passes there. Six live landings did this until
 2026-12-19 (Keep Le Faye's crate, Desert Treasure's ledge, Ghosts Ahoy's plank...). This reads the map itself.
@@ -8,14 +8,18 @@ What it reads: CoordGrid literals in main Kotlin code that reach a teleport (in 
 a helper that hands its CoordGrid on), and the destination columns of the transport, jewellery, agility and charter
 tables. A landing fails when its tile, at the level the server uses, has neither drawn ground nor an object, and also
 when a player can walk from it onto such a tile within STEPS steps (an invisible overlay, or a deck with an open edge).
+It also fails when the tile is blocked and so is every side of it: the player can't take a step (thirteen live landings
+until 2026-12-19, two of them on a quest's only way on: rsmod-backlog#1287).
 Accepted tiles sit in tools/ci/arrival_floors_allow.tsv: x,z,level<TAB>reason. A row that no longer fails must go.
 
 telejumpNear moves a player off a blocked tile to the first free one, so there the tile it picks is judged.
 
 What it can't see:
   untraced=  literals it can't follow to a teleport (npc tiles, cameras, or a landing passed some other way): not judged.
-  blocked=   landings on a blocked tile by a plain teleport, so a player could be shut in: counted, not judged. Many are
-             meant (stepping stones, cells). A tile another nearest-tile helper moves the player off counts here too.
+  blocked=   landings on a blocked tile by a plain teleport that do have a free side: counted, not judged.
+  Small closed spaces: one free side is enough to pass, even if the player can't get further than that. Elid's root
+             (a ledge of four tiles nobody can walk to) is such a place; only a played walk finds those.
+  Other nearest-tile helpers: their set tile is judged, not the one they pick (such tiles are in the list by name).
   Not counted at all: tiles computed at run time, and landings in files outside TABLES (the boss specs' `land`).
 
 Levels (GameMapDecoder.resolveLevel): where a column's level-1 tile has LINK_BELOW, terrain and objects sit one lower.
@@ -43,6 +47,8 @@ MIN_TILES, MIN_ARRIVALS = 8000, 7000  # 2026-12-19: 8578 read, 7276 arrivals. Fa
 SIDE = {0: (-1, 0), 1: (0, 1), 2: (1, 0), 3: (0, -1)}
 # Real tiles whose answer is known. The first is the Dragon Slayer II wreck landing, one level above its deck.
 KNOWN = (((1695, 5664, 1), True), ((1695, 5664, 0), False), ((1631, 5713, 2), False), ((3222, 3218, 0), False))
+# The old bottom of the Haunted Mine's stairs, and the tile beside them.
+SHUT = (((2757, 4452, 0), True), ((2758, 4453, 0), False))
 
 
 # ---------------------------------------------------------------- the map
@@ -266,6 +272,13 @@ class World:
                     queue.append((*t, d + 1))
         return None
 
+    def shut(self, x, z, lv):
+        """Whether a player set down here can't take a step: a blocked tile with every side blocked or walled off. (A
+        diagonal step needs both sides beside it free, so the four sides decide.)"""
+        self.load_around(x, z)
+        return self.blocked(x, z, lv) and all(
+            (x, z, lv, dx, dz) in self.walls or self.blocked(x + dx, z + dz, lv) for dx, dz in SIDE.values())
+
     def levels(self, x, z, lv):
         return [o for o in range(4) if o != lv and self.floor(x, z, o) in ("ground", "object")]
 
@@ -472,7 +485,7 @@ def judge(world, rows, allow):
             where[world.near(*t) if kind == NEAR_KIND else t].append(f"{f}:{line} {name}")
     errors, used = [], set()
     for t in sorted(where):
-        why = world.bad(*t)
+        why = world.bad(*t) or ("solid, and so is every side of it: the player is shut in" if world.shut(*t) else None)
         if not why:
             continue
         if t in allow:
@@ -486,7 +499,8 @@ def judge(world, rows, allow):
 
 
 def known_problems(world):
-    return [f"the map reader is wrong: {t} should {'fail' if want else 'pass'}" for t, want in KNOWN if bool(world.bad(*t)) != want]
+    out = [f"the map reader is wrong: {t} should {'fail' if want else 'pass'}" for t, want in KNOWN if bool(world.bad(*t)) != want]
+    return out + [f"the map reader is wrong: {t} should {'' if want else 'not '}be shut in" for t, want in SHUT if world.shut(*t) != want]
 
 
 def main(argv):
