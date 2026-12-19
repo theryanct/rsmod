@@ -112,6 +112,9 @@ CASES = [
     ("suite: no artifact", suite(artifact=None), False),
     ("suite: red class", suite(counts={"ATest": (3, 2)}), False),
     ("suite: integ_evidence missing files", suite(ev_rc=1), False),
+    ("suite: the called suite's own base is skipped (the caller ran it)", suite(jobs=SUITE_JOBS + [("full / base", "skipped")]), True),
+    ("suite: its base red", suite(jobs=SUITE_JOBS + [("full / base / static", "failure")]), False),
+    ("suite: a shard skipped", suite(jobs=SUITE_JOBS + [("full / shard (9)", "skipped")]), False),
     ("suite: bundle prefix green", suite(prefix="integ / ", jobs=[(n.replace("full", "integ"), c) for n, c in SUITE_JOBS]), True),
 ]
 

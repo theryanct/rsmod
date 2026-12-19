@@ -39,24 +39,18 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      # Refuses what would be a full run that skipped base; unit tests alone need no game cache.
       - name: What to run
         id: what
         env:
           MODULES: ${{ inputs.module }}
-        run: |
-          game=false
-          for m in $MODULES; do case "$m" in *:test) ;; *) game=true;; esac; done
-          echo "game=$game" >> "$GITHUB_OUTPUT"
-
-      - name: Checkout sources
-        uses: actions/checkout@v4
-
-      # A filter that matches every class would be a full run that skipped base.
-      - name: Filter names a test
-        if: inputs.tests != ''
-        env:
           TESTS: ${{ inputs.tests }}
-        run: python3 -I tools/ci/base_checks.py filter "$TESTS"
+        run: |
+          out=$(python3 -I tools/ci/base_checks.py focused "$MODULES" "$TESTS")
+          echo "$out" | tee -a "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v4

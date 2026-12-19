@@ -98,7 +98,8 @@ def suite(run_id, event, conclusion, prefix, jobs, found, artifact, counts, ev_r
     """The whole suite as a called job of the run (`full / *` worker, `integ / *` bundle).
     jobs: [(name, conclusion)] of the run; found: signals in the prefix jobs' logs; artifact: the
     junit-xml name or None when it did not download; counts: xml counts; ev_rc: integ_evidence rc."""
-    jobs = [(n, c) for n, c in jobs if n.startswith(prefix)]
+    # The caller ran `base` itself (rail-gate reads it), so the called suite's own is skipped: not a job.
+    jobs = [(n, c) for n, c in jobs if n.startswith(prefix) and (n, c) != (prefix + "base", "skipped")]
     lines = [f"run {run_id} {BB} event={event} conclusion={conclusion}"] + [f"job {n}: {c}" for n, c in jobs]
     problems = []
     if conclusion != "success":

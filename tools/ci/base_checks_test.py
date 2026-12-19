@@ -2,7 +2,9 @@
 """Must-pass and must-fail cases for base_checks.py, and for the wiring that makes base come first."""
 import os
 import re
+import subprocess
 import sys
+import textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -26,11 +28,26 @@ def needs(text, name):
     return set(re.findall(r"[\w-]+", m.group(1))) if m else set()
 
 
+def condition(text, name):
+    m = re.search(r"^    if: (.*)$", job(text, name), re.M)
+    return m.group(1).strip('"') if m else ""
+
+
+def gate(ref, code, mode, base, full, integ, boot="success"):
+    """Run rail-gate's own script on these results: does it pass?"""
+    script = textwrap.dedent(job(bb, "rail-gate").split("        run: |\n")[1])
+    env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref)
+    return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
+
+
+S, K, F, C = "success", "skipped", "failure", "cancelled"
+BASE_USES = "    uses: ./.github/workflows/base.yml"
+Q = ["org.rsmod.content.quests.playthrough." + c + "PlaythroughTest" for c in ("Biohazard", "RfdSkrach", "DemonSlayer", "Dwarf", "Golem", "Haunted", "Priest")]
 has = {"api/player", "content/skills/cooking"}.__contains__
 row = ["content/quests/src/integration/kotlin/x/FooTest.kt", "x.FooTest", "MISSING", "0"]
 slow = ["content/quests/src/integration/kotlin/x/InterruptionTest.kt", "x.InterruptionTest", "MISSING", "0"]
 far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSING", "0"]
-bb, full, strict, focused = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml"))
+bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
 CASES = [
     ("pass: clean Quest Helper result", b.qh_problems(GOOD) == []),
     ("fail: Skrach's step numbers", len(b.qh_problems(SKRACH)) == 3),
@@ -39,8 +56,12 @@ CASES = [
     ("fail: nothing compared", b.qh_problems(GOOD.replace("150", "0")) != []),
     ("fail: too few traces", b.qh_problems(GOOD, 2000) != []),
     ("pass: enough traces", b.qh_problems(GOOD, 2001) == []),
-    ("filter: names are fine", b.too_wide("Rfd, *BiohazardPlaythroughTest*,org.x.FooTest") == []),
-    ("filter: match-everything pieces are refused", all(b.too_wide(x) for x in (",", " ", "*", "Test", "*PlaythroughTest*", "Rfd,", "*.*Test"))),
+    ("focused filter: names are fine", all(b.scope_problems(":a:integration", x, Q) == [] for x in ("*Rfd*", "BiohazardPlaythroughTest,Golem*", Q[0], "*RfdSkrach*.some test", ""))),
+    ("focused filter: reaching most classes is refused",
+     all(b.scope_problems(":a:integration", x, Q) for x in (",", " ", "*", "*Test", "*quests*", "org.rsmod*", "*s*Test", "*.*", "Rfd*,*"))),
+    ("strict filter: names are fine", all(b.scope_problems("", x, Q, True) == [] for x in ("Rfd", "Rfd,Golem", "Rfd,"))),
+    ("strict filter: reaching most classes is refused", all(b.scope_problems("", x, Q, True) for x in (",", "Test", "a", "Play"))),
+    ("focused tasks: only spelled-out module tests", all(b.scope_problems(x, "*Rfd*", Q) for x in ("integration", "content:quests:integration", ":a:build", ":a:test --rerun"))),
     ("tasks: docs or CI change still runs the quests", b.tasks([".github/workflows/x.yml", "README.md"], has) == [":content:quests:integration"]),
     ("tasks: changed modules with tests", b.tasks(["api/player/src/main/A.kt", "content/skills/cooking/build.gradle.kts", "api/none/src/main/B.kt", "content/quests/src/main/C.kt"], has)
      == [":content:quests:integration", ":api:player:integration", ":content:skills:cooking:integration"]),
@@ -56,7 +77,32 @@ CASES = [
     ("wiring: batch boot's full and integ wait for base and boot", all({"base", "boot"} <= needs(bb, j) for j in ("full", "integ"))),
     ("wiring: rail-gate reads base", "base" in needs(bb, "rail-gate") and "needs.base.result" in job(bb, "rail-gate")),
     ("wiring: shards, strict and whole-module runs wait for base",
-     all("base" in needs(t, j) and "needs.base.result == 'success'" in job(t, j) for t, j in ((full, "shard"), (strict, "strict"), (focused, "focused")))),
+     all("base" in needs(t, j) for t, j in ((full, "shard"), (strict, "strict"), (focused, "focused")))),
+    ("wiring: who may start without base", [condition(full, "shard"), condition(strict, "strict"), condition(focused, "focused")] == [
+        "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)",
+        "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.filter != '')",
+        "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"]),
+    ("wiring: when base runs", [condition(t, "base") for t in (bb, full, strict, focused)] == [
+        "needs.scope.outputs.code == 'true' && needs.scope.outputs.full == 'true'",
+        "github.event_name != 'schedule' && !inputs.base_done", "github.event_name != 'schedule' && inputs.filter == ''",
+        "inputs.tests == '' && contains(inputs.module, ':content:quests:integration')"]
+     and all(BASE_USES in job(t, "base") for t in (bb, full, strict, focused))),
+    ("wiring: base_done is off unless the caller says so", "default: false" in full.split("base_done:")[1].split("concurrency:")[0]
+     and all("      base_done: true" in job(bb, j) for j in ("full", "integ"))),
+    ("wiring: scope asks for base on every integ push and every mode=full branch",
+     "refs/heads/integ/*) full=true;;" in job(bb, "scope") and "'^mode=full' && full=true;;" in job(bb, "scope")),
+    ("wiring: base really runs its checks", "base_checks.py static\n" in job(base, "static") and "./gradlew test " in job(base, "unit")
+     and "base_checks.py xml ci-xml\n" in job(base, "ingame") and "--console=plain $tasks\n" in job(base, "ingame")
+     and "static" in needs(base, "ingame") and "continue-on-error" not in base),
+    ("wiring: focused and strict refuse a disguised full run", 'base_checks.py focused "$MODULES" "$TESTS"' in job(focused, "focused")
+     and 'base_checks.py strict "$FILTER"' in job(strict, "strict")),
+    ("rail-gate passes: main, docs, ordinary branch, full branch, bundle", all((
+        gate("main", "true", "none", K, K, K), gate("item/x", "false", "", K, K, K, K), gate("item/x", "true", "affected", K, K, K),
+        gate("item/x", "true", "affected", S, K, K), gate("ci/x", "true", "full", S, S, K), gate("integ/b1", "true", "", S, K, S)))),
+    ("rail-gate fails: base or the full run red, skipped or cancelled when one is due", not any(
+        gate("ci/x", "true", "full", r, S, K) or gate("ci/x", "true", "full", S, r, K) or gate("integ/b1", "true", "", r, K, S)
+        or gate("integ/b1", "true", "", S, K, r) for r in (K, F, C))),
+    ("rail-gate fails: a red base on any branch", not any(gate("item/x", "true", "affected", r, K, K) for r in (F, C))),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 
@@ -65,7 +111,7 @@ def main():
     bad = [n for n, ok in CASES if not ok]
     for n in bad:
         print("FAIL " + n)
-    print(f"base_checks_test: {len(CASES) - len(bad)}/{len(CASES)} pass")
+    print(f"BASE-CHECKS-FIXTURES cases={len(CASES)} ok={len(CASES) - len(bad)}")
     return 1 if bad else 0
 
 

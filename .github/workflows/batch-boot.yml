@@ -365,6 +365,10 @@ jobs:
       - name: Seeded random fixtures
         run: python3 -I tools/ci/std_random_test.py
 
+      # The base that must be green before any full run (base.yml), and the wiring that enforces it.
+      - name: Base fixtures
+        run: python3 -I tools/ci/base_checks_test.py
+
       - name: Seeded random
         run: python3 -I tools/ci/std_random.py
 
@@ -553,7 +557,7 @@ jobs:
           [ "$BOOT" = success ] || fail "boot $BOOT"
           case "$REF:$MODE" in
             refs/heads/integ/*|*:full) [ "$BASE" = success ] || fail "a full suite is due but base $BASE";;
-            *) [ "$BASE" = skipped ] || fail "base $BASE";;
+            *) case "$BASE" in skipped|success) ;; *) fail "base $BASE";; esac;;
           esac
           if [ "$MODE" = full ]; then
             [ "$FULL" = success ] || fail "mode=full but full $FULL"

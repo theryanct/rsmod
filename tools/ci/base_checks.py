@@ -8,9 +8,12 @@ its own. Written after a full suite went red on something a six-second static ch
   exclude [base]  INTEG_EXCLUDE for that run: the slow sweeps, which only the full run does. A sweep whose own
                   file, or a data file it names, changed is not excluded.
   xml <dir>       the full run's report-job checks on that run's results (JUnit XML also at module paths).
-  filter <text>   is this test or quest filter narrow? One that matches every class would be a full run without base.
+  focused <tasks> <tests>   may this focused run go without base? Prints game=true|false (false = unit tests only).
+  strict <filter>           the same for a filtered strict run. Names that reach over a third of the quest classes
+                            would be a full run without base: refused.
 Exit 1 on any red check, on no tests, and on no quests compared.
 """
+import fnmatch
 import os
 import re
 import subprocess
@@ -18,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import affected_tests  # noqa: E402
+import local_check  # noqa: E402
 
 # 2026-12-18 timings: these were about 400 of the quest module's 528 s of test time.
 SLOW = ("DialogueTreeWalkTest", "InterruptionTest", "SharedNpcTalkTest", "SpecPlayerTest",
@@ -59,9 +63,29 @@ def tasks(changed, has_tests):
     return [":" + m.replace("/", ":") + ":integration" for m in [QUESTS, *mods]]
 
 
-def too_wide(text):
-    """The pieces of a comma-separated filter that match every quest class ('', '*', 'Test', '*PlaythroughTest*')."""
-    return [p for p in text.split(",") if p.strip(" *.").lower() in "playthroughtest"]
+def reach(text, classes, strict=False):
+    """How many of `classes` (qualified names) a comma-separated filter selects: strict = part of the class name,
+    else Gradle's --tests (on the qualified name, or the class name alone; a method may follow)."""
+    pieces = [p.strip() for p in text.split(",") if p.strip()]
+    if not pieces:
+        return len(classes)  # both runners drop empty pieces, and no filter = everything
+    if strict:
+        return sum(any(p in c.split(".")[-1] for p in pieces) for c in classes)
+    return sum(any(fnmatch.fnmatchcase(n, p) for p in pieces for n in (c, c + ".m", c.split(".")[-1], c.split(".")[-1] + ".m"))
+               for c in classes)
+
+
+def scope_problems(tasks_text, tests, classes, strict=False):
+    bad = [f"{t!r} is not <:module:path>:integration or :test" for t in tasks_text.split()
+           if not re.fullmatch(r"(:[\w-]+)+:(integration|test)", t)]
+    n = reach(tests, classes, strict) if tests else 0
+    if n * 3 > len(classes):
+        bad.append(f"the filter reaches {n} of {len(classes)} quest classes. Name fewer, or leave it empty: then base runs first")
+    return bad
+
+
+def quest_classes():
+    return [f"{pkg}.{c}" for _, pkg, cls, _, _ in affected_tests.quest_test_classes() for c in cls if c.endswith("Test")]
 
 
 def changed_files(base="origin/main"):
@@ -72,6 +96,10 @@ def left_out(changed, read=lambda c: open(PLAYTHROUGHS + c + ".kt", encoding="ut
     """The sweeps base leaves to the full run: all but those whose own file or named data file changed."""
     data = {os.path.basename(c) for c in changed if not c.endswith((".kt", ".kts"))}
     return [c for c in SLOW if PLAYTHROUGHS + c + ".kt" not in changed and not any(d in read(c) for d in data)]
+
+
+def has_tests(module):
+    return os.path.isdir(os.path.join(module, "src", "integration"))
 
 
 def evidence_problems(rows, ran_modules, skipped=SLOW):
@@ -101,7 +129,7 @@ def read_rows(path):
 
 def check_static():
     red = []
-    r = subprocess.run([os.environ.get("S1_BASH") or "bash", "tools/rail/questlints.sh"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run([local_check.find_bash(), "tools/rail/questlints.sh"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     print(r.stdout + r.stderr)
     ran = len(re.findall(r"^\[\d+\]", r.stdout, re.M))
     if r.returncode or ran < 8:
@@ -115,11 +143,13 @@ def check_static():
 
 def check_xml(xml):
     red = []
-    skipped = left_out(changed_files())
+    changed = changed_files()
+    skipped, wanted = left_out(changed), tasks(changed, has_tests)
     cases, traces, modules = count_xml(xml)
     print(f"BASE-EVIDENCE testcases={cases} QH-TRACE={traces} modules={len(modules)}")
-    if cases < 1 or QUESTS not in modules:
-        return [f"{cases} test cases ran, quest module {'ran' if QUESTS in modules else 'did not run'}"]
+    missing = [t for t in wanted if t[1:].rsplit(":", 1)[0].replace(":", "/") not in modules]
+    if cases < 1 or missing:
+        return [f"{cases} test cases ran; no results from {missing}"]
 
     def tool(name, *args, gate=True):
         rc, out = py(*args)
@@ -158,14 +188,17 @@ def main(argv):
     if cmd == "exclude":
         print(",".join("*." + c for c in left_out(changed_files(*argv[1:2]))))
         return 0
-    if cmd == "filter" and len(argv) == 2:
-        wide = too_wide(argv[1])
-        if wide:
-            print(f"::error::{wide} in the filter matches every class. Name the classes, or leave the filter empty for everything")
-        return 1 if wide else 0
+    if cmd in ("focused", "strict") and len(argv) == (3 if cmd == "focused" else 2):
+        classes = [c for c in quest_classes() if cmd == "focused" or c.endswith("PlaythroughTest")]
+        bad = scope_problems(argv[1] if cmd == "focused" else "", argv[-1], classes, cmd == "strict")
+        for x in bad:
+            print("::error::" + x, file=sys.stderr)
+        if cmd == "focused" and not bad:
+            print("game=" + ("false" if argv[1].split() and all(t.endswith(":test") for t in argv[1].split()) else "true"))
+        return 1 if bad else 0
     if cmd == "tasks":
         changed = changed_files(*argv[1:2])
-        print(" ".join(tasks(changed, lambda m: os.path.isdir(os.path.join(m, "src", "integration")))))
+        print(" ".join(tasks(changed, has_tests)))
         return 0
     if cmd == "static":
         red = check_static()

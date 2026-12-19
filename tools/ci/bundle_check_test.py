@@ -489,6 +489,8 @@ CASES = [  # (name, builder, expected ok)
     ("fail (iv): dispatched run", run_case(info={"event": "workflow_dispatch"}), False),
     ("fail (iv): run from a non-integ branch", run_case(info={"headBranch": "feat/a"}), False),
     ("fail (iv): an integ shard red", run_case(jobs=jobs_with("integ / shard 2", "failure")), False),
+    ("pass (iv): the called suite's own base skipped", run_case(jobs=JOBS + [("integ / base", "skipped")]), True),
+    ("fail (iv): a shard skipped", run_case(jobs=JOBS + [("integ / shard 9", "skipped")]), False),
     ("fail (iv): no integ report job", run_case(jobs=[j for j in JOBS if j[0] != "integ / report"]), False),
     ("fail (iv): boot red", run_case(jobs=jobs_with("boot", "failure")), False),
     ("fail (iv): rail-gate red", run_case(jobs=jobs_with("rail-gate", "failure")), False),

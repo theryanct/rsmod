@@ -66,12 +66,12 @@ jobs:
       - name: Checkout sources
         uses: actions/checkout@v4
 
-      # A filter that matches every quest would be a full run that skipped base.
+      # A filter that reaches most quests would be a full run that skipped base.
       - name: Filter names a quest
         if: inputs.filter != ''
         env:
           FILTER: ${{ inputs.filter }}
-        run: python3 -I tools/ci/base_checks.py filter "$FILTER"
+        run: python3 -I tools/ci/base_checks.py strict "$FILTER"
 
       - name: Set up Java
         uses: actions/setup-java@v4
