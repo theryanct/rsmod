@@ -13,10 +13,15 @@ import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTomb
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyrequeTrek
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
+import org.rsmod.content.quests.shadesofmortton.MorttonPyres
+import org.rsmod.content.quests.shadesofmortton.ShadesOfMortton.Companion.SHADES_OF_MORTTON
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
 import org.rsmod.content.quests.watchtower.Watchtower
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
+import org.rsmod.content.quests.zogre.ZogreFleshEaters
+import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
+import org.rsmod.content.skills.smithing.scripts.BlastFurnace
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.RouteFinding
@@ -154,6 +159,40 @@ class ShutInLandingsTest {
         )
     }
 
+    @Test
+    fun GameTestState.`jiggig's stairs let the player walk away outside`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(ZOGRE, ZogreFleshEaters::class) {
+                locOp("ogre_stairs", "Climb-up", near = CoordGrid(2478, 9437, 2), radius = 0)
+                walksOut(real, level = 0, z = 3000..3100)
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`the shade catacombs' door lets the player walk away outside`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(SHADES_OF_MORTTON, MorttonPyres::class) {
+                locOp("shadelair_bronzedoor", "Open", near = CoordGrid(3493, 9726, 0), radius = 0)
+                walksOut(real, level = 0, z = 3300..3340)
+            }
+        )
+    }
+
+    /** The factory room is small: its own door (2930,10195) is the way out. */
+    @Test
+    fun GameTestState.`the blast furnace's stairs lead to the factory's door`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(HAUNTED_MINE, BlastFurnace::class) {
+                locOp("blast_furnace_stairs_up", "Climb-up", near = CoordGrid(1939, 4956, 0), radius = 0)
+                walksTo(real, CoordGrid(2930, 10195, 0))
+            }
+        )
+    }
+
     /** The Wiki's way: from the river's east bank ("above the waterfall"); the root's own ledge can't be reached on foot. */
     @Test
     fun GameTestState.`elid's rope works from the bank and the cave leads to the water spirits`() {
@@ -230,6 +269,7 @@ class ShutInLandingsTest {
             playthrough(HAUNTED_MINE, HauntedMine::class, homeTeleport()) {
                 standAt(MINE_OLD_LANDING, teleport = true)
                 server("shut in, as players were") { player -> check(wayOut(real, player.coords) == null) { "${player.coords} isn't shut in" } }
+                idle(20) // A new world's clock starts near 0, which reads as "in combat a moment ago".
                 ifButton("magic_spellbook:teleport_home_standard")
                 idle(30)
                 expectNear(CoordGrid(3221, 3218, 0), radius = 1)
