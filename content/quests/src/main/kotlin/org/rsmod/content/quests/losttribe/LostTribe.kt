@@ -51,7 +51,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 1 Sigmund (Lumbridge Castle) wants to know what happened in the cellar; one of the castle folk
  *   (the Cook, Hans, Bob, Father Aereck, Donie or Gee: random, server varp `lt_progress` bits 0-2)
  *   saw a goblin (2); 3 the Duke agrees to an investigation; 4 a pickaxe on the cellar rubble
- *   reopens the tunnel and turns up a brooch; 5 the Duke sends you to Reldo; 6 Reldo's bookcase
+ *   reopens the tunnel, where a brooch lies (objs.toml); 5 the Duke sends you to Reldo; 6 Reldo's bookcase
  *   has 'A History of the Goblin Race' (the Dorgeshuun symbol); 7 the goblin generals teach the
  *   old greetings; 8 the Goblin Bow greets Mistag in the mines (9). Still at 9: the Duke learns of
  *   them and says the silverware is missing (lt_progress bit 4); castle Sigmund's pickpocketed key
@@ -357,14 +357,14 @@ constructor(
             return
         }
         runQuestSection(null, dialogue, "Opening the tunnel")
-        // Authored line (not Wiki): the brooch is found in the cleared rubble.
-        mes("You clear the rubble, revealing a tunnel. Something glints among the stones: a brooch.")
-        give(LtObjs.brooch)
+        // Authored line (not Wiki). The brooch lies a little way into the tunnel (objs.toml).
+        mes("You clear the rubble, revealing a tunnel.")
         setState(TUNNEL)
     }
 
     private suspend fun ProtectedAccess.squeezeCellar(hole: CoordGrid) {
-        telejump(if (player.coords.x < hole.x) TUNNEL_SIDE else CELLAR_SIDE)
+        // By the hole's side of the wall: the player can stand on the hole's own tile.
+        telejump(if (hole.x < TUNNEL_HOLE_X) TUNNEL_SIDE else CELLAR_SIDE)
     }
 
     private suspend fun ProtectedAccess.searchBookcase() {
@@ -474,7 +474,10 @@ constructor(
         /** The Duke has told you about the missing silverware (still stage 9). */
         private const val INFORMED = 1 shl 4
 
-        /** Either side of the cellar's hole (3220,9618). */
+        /** The cellar's hole is two locs: 3219,9618 in the cellar wall, 3221,9618 in the cave's. */
+        private const val TUNNEL_HOLE_X = 3221
+
+        /** Either side of it. */
         private val CELLAR_SIDE = CoordGrid(3218, 9618, 0)
         private val TUNNEL_SIDE = CoordGrid(3222, 9618, 0)
 

@@ -36,6 +36,11 @@ coords = '0_54_48_23_20'
 obj = 'golem_golemkey'
 coords = '0_42_76_25_49'
 
+# The Lost Tribe: the brooch on the floor of the tunnel behind the cellar (Quest Helper: 3230,9610).
+[[spawn]]
+obj = 'lost_tribe_brooch'
+coords = '0_50_150_30_10'
+
 # Mountain Daughter: Asleif's corpse, south-east of the Kendal's pillar.
 [[spawn]]
 obj = 'mdaughter_daughter_corpse'
