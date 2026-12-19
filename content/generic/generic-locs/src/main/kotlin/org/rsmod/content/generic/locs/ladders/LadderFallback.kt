@@ -103,6 +103,8 @@ constructor(
                 dir == UP && here.level == 0 && here.z >= UNDERGROUND_OFFSET -> here.translateZ(-UNDERGROUND_OFFSET)
                 dir == UP -> if (here.level >= MAX_LEVEL) null else here.translateLevel(1)
                 here.level > 0 -> here.translateLevel(-1)
+                // Underground already: another step down would look past the edge of the map and throw.
+                here.z >= UNDERGROUND_OFFSET -> null
                 else -> here.translateZ(UNDERGROUND_OFFSET)
             }
         return target?.let { passThrough(ladder, it, dir) }?.let { landing(it, dir) }
