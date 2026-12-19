@@ -4,9 +4,13 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.huntmodes
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
@@ -23,7 +27,10 @@ import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.zogre.ZogreFleshEaters
 import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 import org.rsmod.content.skills.smithing.scripts.BlastFurnace
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -237,36 +244,72 @@ class ShutInLandingsTest {
     @Test
     fun GameTestState.`ivan's ambush can be fought and won on foot`() {
         val real = realMap()
-        runPlaythrough(
-            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeTrek::class) {
-                combat = true
-                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
-                setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
-                arm()
-                winAmbush(real)
-            }
-        )
+        ambush { log ->
+            arm()
+            winAmbush(real, log)
+        }
     }
 
     /** The vampires kill the player for real; Ivan then starts the fight again, with two new vampires only, and it can be won. */
     @Test
     fun GameTestState.`a player who dies in ivan's ambush can come back and win`() {
         val real = realMap()
-        runPlaythrough(
-            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeTrek::class, PlayerDeathScript::class) {
-                combat = true
-                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
-                setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
-                setLevel("hitpoints", 10)
-                talk("route_ivan_strom", at = IVAN)
-                expectState(InAidOfTheMyreque.TREKKING)
-                idle(300)
-                expectNear(CoordGrid(3221, 3218, 0), radius = 2) // Killed by the vampires, and back in Lumbridge.
-                expectState(InAidOfTheMyreque.TREKKING)
-                arm()
-                winAmbush(real)
+        ambush { log ->
+            setLevel("hitpoints", 10)
+            talk("route_ivan_strom", at = IVAN)
+            expectState(InAidOfTheMyreque.TREKKING)
+            repeat(60) {
+                idle(4)
+                server("look") { player -> log.look(player) }
             }
-        )
+            server("killed by the vampires, and back in Lumbridge") { player ->
+                check(player.coords.chebyshevDistance(RESPAWN) <= 2 && player.coords.level == 0) { "at ${player.coords}, not at $RESPAWN\n$log" }
+            }
+            expectState(InAidOfTheMyreque.TREKKING)
+            arm()
+            winAmbush(real, log)
+        }
+    }
+
+    /** The ambush with real fighting and dying, and the vampires as aggressive as on the live server (aggressive_npcs.tsv). */
+    private fun GameTestState.ambush(block: PlaythroughBuilder.(AmbushLog) -> Unit) {
+        val log = AmbushLog()
+        val ids = ArrayList<Int>()
+        try {
+            runPlaythrough(
+                playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeTrek::class, PlayerDeathScript::class) {
+                    combat = true
+                    completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                    setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
+                    block(log)
+                }
+            ) {
+                log.scope = this
+                val aggressive = WikiAggression.load().map { it.first }
+                for (type in npcTypes.values.filter { it.internalName in VAMPIRES }) {
+                    check(type.internalName in aggressive) { "${type.internalName} isn't in aggressive_npcs.tsv" }
+                    NpcHuntRules.setHunt(type.id, huntmodes.constant_melee.id, type.huntRange)
+                    ids += type.id
+                }
+            }
+        } finally {
+            ids.forEach(NpcHuntRules::clearHunt)
+        }
+    }
+
+    /** Where the player and the vampires stood, their health, and what each vampire was doing. */
+    private class AmbushLog {
+        lateinit var scope: GameTestScope
+        private val lines = ArrayList<String>()
+
+        fun look(player: Player) {
+            val npcs = scope.npcRepo.findAll(ZoneKey.from(InAidOfTheMyrequeTrek.AMBUSH), 2).filter { it.type.internalName in VAMPIRES }
+            lines +=
+                "clock ${scope.mapClock.cycle} player ${player.coords} hp ${player.hitpoints} last fight ${player.vars[varps.lastcombat]}: " +
+                    npcs.joinToString { "${it.type.internalName} ${it.coords} hp ${it.hitpoints} ${it.mode}" }
+        }
+
+        override fun toString(): String = lines.joinToString("\n")
     }
 
     private fun PlaythroughBuilder.arm() {
@@ -275,7 +318,7 @@ class ShutInLandingsTest {
         wear("rune_scimitar")
     }
 
-    private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap) {
+    private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap, log: AmbushLog) {
         talk("route_ivan_strom", at = IVAN)
         expectState(InAidOfTheMyreque.TREKKING)
         server("both vampires and the player can walk to each other") { player ->
@@ -284,14 +327,17 @@ class ShutInLandingsTest {
                 check(reaches(real, vampire, player.coords)) { "no way on foot from the vampire at $vampire to the player at ${player.coords}" }
             }
         }
-        idle(60)
-        server("a vampire bit the player") { player -> check(player.hitpoints < 99) { "not hurt after 60 ticks at ${player.coords}" } }
+        server("look") { player -> log.look(player) }
         fightToDeath("burgh_ivan_temple_vampire_juve_1", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
         expectState(InAidOfTheMyreque.TREKKING)
         fightToDeath("burgh_ivan_temple_vampire_juve_2", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
         expectState(InAidOfTheMyreque.AT_TEMPLE)
+        server("a vampire bit the player") { player ->
+            log.look(player)
+            check(player.hitpoints < 99) { "not hurt in the whole fight\n$log" }
+        }
         idle(3) // Ivan's thanks open.
-        for (vampire in listOf("burgh_ivan_temple_vampire_juve_1", "burgh_ivan_temple_vampire_juve_2")) {
+        for (vampire in VAMPIRES) {
             expectNpc(vampire, near = InAidOfTheMyrequeTrek.AMBUSH, present = false) // None left over from an earlier try.
         }
     }
@@ -374,6 +420,8 @@ class ShutInLandingsTest {
         val MINE_CRYSTALS = CoordGrid(2788, 4428, 0)
         val MINE_OLD_LANDING = CoordGrid(2757, 4452, 0)
         val IVAN = CoordGrid(3507, 9840, 0)
+        val VAMPIRES = listOf("burgh_ivan_temple_vampire_juve_1", "burgh_ivan_temple_vampire_juve_2")
+        val RESPAWN = CoordGrid(3221, 3218, 0)
         val BOAT_ROCK = CoordGrid(3605, 3163, 1)
     }
 }
