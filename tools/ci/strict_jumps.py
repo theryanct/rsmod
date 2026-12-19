@@ -13,7 +13,8 @@ strict_jumps.tsv lists those places, one per row: quest, place, proof.
 
 The rules on every strict run: a reported place must be on the list, a quest with an open one may not PASS,
 and every named proof must exist (a renamed or emptied test proves nothing).
-A listed place that is walked now is only printed, so its row can go.
+A listed place is not tried again (a broken-off attempt can change the quest): the test places the player
+there as before. To see whether strict can walk it by now, take its row out and run the quest.
 --check-diff [base-ref] (baseline_ratchet.py runs it when the list changes): an open row may not be added,
 a proof may not be taken back, every named proof must exist, and strict_gate_baseline.tsv may not say PASS
 for a quest with an open row. The list's first commit is its starting point, not growth.
@@ -78,7 +79,7 @@ def judge(rows, listed, problems=()):
         waiting = places(row.get("jump_places_unseen"))
         for q, p in sorted(listed):
             if q == quest and p not in seen and p not in waiting and row.get("result") not in ("ERROR", "SKIP"):
-                notes.append(f"{quest}: {p} is walked now, or gone from the test: remove its row")
+                notes.append(f"{quest}: {p} wasn't used in this run (gone from the test, or the run stopped before it)")
         if seen or row.get("coverage", "").startswith("part"):
             notes.append(f"{quest}: {row.get('result')} {row.get('steps_done')}/{row.get('steps_total')} steps, "
                          f"{len(opened)} open and {len(seen) - len(opened)} proven place(s), covers {row.get('coverage')}")

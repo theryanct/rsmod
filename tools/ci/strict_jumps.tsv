@@ -1,4 +1,25 @@
 # quest	place	proof  (places strict finds no way to; tools/ci/strict_jumps.py; '-' = open, the quest can't PASS)
+BoneVoyage	1623,3499,0	-
+BoneVoyage	3364,3454,1	-
+BoneVoyage	3724,3805,0	-
+DeathToTheDorgeshuun	3210,3220,0	-
+DeathToTheDorgeshuun	3210,3221,1	-
+DeathToTheDorgeshuun	3212,3220,0	-
+DeathToTheDorgeshuun	3215,3219,0	-
+DreamMentor	2335,10347,2	-
+GiantDwarf	2837,10226,0	-
+GrimTales	2968,3471,0	-
+InAidOfTheMyreque	3495,9628,0	-
+LegendsQuest	2780,9306,0	-
+LegendsQuest	2790,9334,0	-
+LegendsQuest	2791,2917,0	-
+LegendsQuest	2795,9338,0	-
+LegendsQuest	2852,2915,0	-
+LunarDice	1752,5081,2	-
+LunarMimic	1774,5069,2	-
+LunarNumbers	1767,5081,2	-
+MisthalinMystery	area 1600..1663,4800..4863	-
+Ratcatchers	3268,3380,1	-
 RfdAwowogei	1863,5320,0	RfdWaysTest: dining hall by the kitchen door, to every statue, and back
 RfdAwowogei	2801,2706,0	RfdWaysTest: from the Grand Tree's glider to Ape Atoll with Daero, Waydar and Lumdo
 RfdAwowogei	area 3050..3062,5477..5492	HotRocksTest: a zombie monkey is carried over the coals both ways, unhurt
@@ -11,6 +32,7 @@ RfdFull	1866,5323,0	RfdWaysTest: dining hall by the double doors and back
 RfdFull	2453,4475,0	RfdWaysTest: chicken shrine from Zanaris's bank and back
 RfdFull	2801,2706,0	RfdWaysTest: from the Grand Tree's glider to Ape Atoll with Daero, Waydar and Lumdo
 RfdFull	2815,2895,0	RfdWaysTest: vanilla plant from Brimhaven and back
+RfdFull	2865,9875,0	RfdWaysTest: Rohak from Taverley and back
 RfdFull	2981,9870,0	RfdWaysTest: burnt goblin kitchen from the village and back
 RfdFull	2981,9908,0	RfdWaysTest: goblin kitchen from the village and back
 RfdFull	3078,9890,0	RfdWaysTest: Evil Dave's cellar from Edgeville and back
@@ -22,6 +44,7 @@ RfdGoblinGenerals	2981,9908,0	RfdWaysTest: goblin kitchen from the village and b
 RfdLumbridgeGuide	1866,5323,0	RfdWaysTest: dining hall by the double doors and back
 RfdLumbridgeGuide	3209,3214,0	RfdWaysTest: from Traiborn in the Wizards' Tower to the castle kitchen and back
 RfdMountainDwarf	1863,5320,0	RfdWaysTest: dining hall by the kitchen door, to every statue, and back
+RfdMountainDwarf	2865,9875,0	RfdWaysTest: Rohak from Taverley and back
 RfdPiratePete	1863,5322,0	RfdWaysTest: dining hall by the kitchen door, to every statue, and back
 RfdPiratePete	3209,3214,0	RfdWaysTest: from Traiborn in the Wizards' Tower to the castle kitchen and back
 RfdSirAmik	1863,5322,0	RfdWaysTest: dining hall by the kitchen door, to every statue, and back
@@ -29,3 +52,6 @@ RfdSirAmik	2453,4475,0	RfdWaysTest: chicken shrine from Zanaris's bank and back
 RfdSirAmik	2815,2895,0	RfdWaysTest: vanilla plant from Brimhaven and back
 RfdSirAmik	3209,3214,0	RfdWaysTest: from Traiborn in the Wizards' Tower to the castle kitchen and back
 RfdSkrach	1863,5327,0	RfdWaysTest: dining hall by the kitchen door, to every statue, and back
+RumDeal	area 2112..2175,5056..5183	-
+TarnsLair	3185,4601,0	-
+TarnsLair	3195,4570,0	-

@@ -154,7 +154,7 @@ JUMP_CASES = [
     ("pass: no jump, no list", None, ("PASS",), 0, "STRICT-JUMPS quests=1 open=0 proven=0 part=0 errors=0"),
     ("pass: a listed open place in a quest that fails", OPEN_1, ("FAIL", "3001,3002,0"), 0, "open=1 proven=0"),
     ("pass: a proven place in a quest that passes", PROVEN_1, ("PASS", "3001,3002,0"), 0, "open=0 proven=1"),
-    ("pass: a place that is walked now is only printed", OPEN_1, ("PASS",), 0, "remove its row"),
+    ("pass: a listed place this run didn't use is only printed", OPEN_1, ("PASS",), 0, "wasn't used in this run"),
     ("pass: a part of a quest is shown", None, ("PASS", "-", "-", "part: never checks that the quest is complete"), 0, "covers part: never checks"),
     ("pass: an area as a place", "Alpha\tarea 1..5,2..9\t-\n", ("FAIL", "area 1..5,2..9"), 0, "open=1"),
     ("fail: a place that isn't listed", None, ("FAIL", "3001,3002,0"), 1, "not in tools/ci/strict_jumps.tsv"),

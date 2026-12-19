@@ -1154,9 +1154,16 @@ class PlaythroughRunner(
      * gate no player could get through (rsmod-backlog#1328). So the player walks there like anywhere
      * else. If there is no way, the caller still places them, so the rest of the quest is seen, and
      * the place is recorded: the quest doesn't PASS.
+     *
+     * A place on the quest's list (tools/ci/strict_jumps.tsv) is not tried again: an attempt that breaks off
+     * halfway has used ladders and doors, and a quest can notice (Zanik went home in Death to the Dorgeshuun).
      */
     private fun walksTo(dest: CoordGrid, scene: Boolean = false): Boolean {
         val from = player.coords
+        if (jumpKey(dest) in PlaythroughMode.strictListed) {
+            noteJump(from, dest, "on the list, not tried")
+            return false
+        }
         val problems = StrictProblems.lines.size
         val failStep = PlaythroughMode.strictFailStep
         val why =

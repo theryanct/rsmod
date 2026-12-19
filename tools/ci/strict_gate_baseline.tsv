@@ -58,7 +58,7 @@ GardenOfTranquillity	garden of tranquillity playthrough	FAIL	123	217	NOOP	Big-pu
 GertrudesCat	gertrudes cat playthrough	FAIL	23	35	NO_ROUTE	use seasoned_sardine on gertrudescat
 GettingAhead	getting ahead playthrough	PASS	51	51	-	-
 GhostsAhoy	ghosts ahoy playthrough	FAIL	50	108	NO_ROUTE	stand at CoordGrid(0_56_55_22_43)
-GiantDwarf	giant dwarf playthrough	PASS	84	84	-	-
+GiantDwarf	giant dwarf playthrough	FAIL	84	84	UNPROVEN_JUMP	to 2837,10226,0	false-pass
 GoblinDiplomacy	goblin diplomacy armour by talk-to	PASS	16	16	-	-
 Golem	the golem playthrough	FAIL	42	89	NO_ROUTE	Climb-down golem_insidestairs_top
 GrandTree	grand tree close at the daconia hand-in	FAIL	9	71	NO_ROUTE	Talk-to grandtree_narnode_2ops
@@ -80,15 +80,15 @@ LegendsQuest	legends quest - start to finish	FAIL	118	223	NO_ROUTE	use opal on l
 LostCity	lost city playthrough	FAIL	21	22	RELOG_LOSS	Open zanarisdoor
 LostLover	lost lover playthrough	PASS	8	8	-	-
 LostTribe	lost tribe playthrough	FAIL	23	41	NO_ROUTE	Talk-to lost_tribe_mistag
-LunarDice	five numbers from the dice send you back to the centre	PASS	28	28	-	-
+LunarDice	five numbers from the dice send you back to the centre	FAIL	28	28	UNPROVEN_JUMP	to 1752,5081,2	false-pass
 LunarDream	brazier and kindling take you into the dream, the being starts the trials	PASS	36	36	-	-
 LunarMe	the being sends you to fight me, me's defeat moves the quest to 180	FAIL	3	9	NO_ROUTE	Talk-to lunar_moon_dream_man
 LunarMimic	copy the mimic's five emotes and go back to the centre	FAIL	3	42	NO_ROUTE	Talk-to lunar_moon_dream_music_game_man
-LunarNumbers	six number sequences finish the Numerator's trial	PASS	57	57	-	-
+LunarNumbers	six number sequences finish the Numerator's trial	FAIL	57	57	UNPROVEN_JUMP	to 1767,5081,2	false-pass
 LunarTrees	chop and deposit twenty logs before the Ethereal Perceptive	PASS	15	15	-	-
 MageArena	mage arena i playthrough	FAIL	3	28	NO_ROUTE	Talk-to arenamage1
 MerlinsCrystal	merlins crystal playthrough	FAIL	14	45	NO_ROUTE	kill sir_mordred
-MisthalinMystery	misthalin mystery playthrough	PASS	70	70	-	-
+MisthalinMystery	misthalin mystery playthrough	FAIL	70	70	UNPROVEN_JUMP	to area 1600..1663,4800..4863	false-pass
 MonkeyMadnessI	monkey madness i playthrough	FAIL	8	107	NO_ROUTE	Talk-to grandtree_narnode_2ops
 MonksFriend	monks friend playthrough	PASS	26	26	-	-
 MountainDaughter	mountain daughter playthrough	FAIL	18	77	NO_ROUTE	Talk-to mdaughter_hamal
@@ -122,7 +122,7 @@ RfdSkrach	freeing skrach uglogwee playthrough	PASS	122	122	-	-
 RibbitingTale	the ribbiting tale playthrough	PASS	67	67	-	-
 RomeoAndJuliet	romeo and juliet close the message hand-in then talk again	PASS	21	21	-	-
 RuffSituation	a ruff situation full playthrough	PASS	92	92	-	-
-RumDeal	rum deal playthrough	PASS	78	78	-	-
+RumDeal	rum deal playthrough	FAIL	78	78	UNPROVEN_JUMP	to area 2112..2175,5056..5183	false-pass
 ScorpionCatcher	scorpion catcher close the hand-in then talk again	FAIL	8	26	NO_ROUTE	Talk-to velrak_the_explorer
 SeaSlug	sea slug close the reward then talk again	FAIL	12	46	NO_ROUTE	Talk-to bailey
 ShadesOfMortton	shades of mortton playthrough	PASS	138	138	-	-
@@ -140,7 +140,7 @@ SwanSong	swan song playthrough	FAIL	20	123	OTHER	expect within 1 of CoordGrid(0_
 TaiBwoWannaiTrio	tai bwo wannai trio playthrough	FAIL	63	65	NO_ROUTE	Talk-to tbwt_timfraku
 TailOfTwoCats	a tail of two cats playthrough	FAIL	12	89	MID_RELOG	Talk-to death_growncat_black
 TaleOfTheRighteous	tale of the righteous playthrough	FAIL	30	77	NO_ROUTE	Enter shayzienquest_prison_portal
-TarnsLair	lair of tarn razorlor playthrough	PASS	32	32	-	-
+TarnsLair	lair of tarn razorlor playthrough	FAIL	32	32	UNPROVEN_JUMP	to 3195,4570,0	false-pass
 TearsOfGuthix	tears of guthix playthrough	PASS	27	27	-	-
 TeleportJewellery	clicking Rub on a glory in the inventory teleports to Edgeville	PASS	5	5	-	-
 TempleOfIkov	temple of ikov good path playthrough	FAIL	10	34	NO_ROUTE	Open ikov_dooroffearl

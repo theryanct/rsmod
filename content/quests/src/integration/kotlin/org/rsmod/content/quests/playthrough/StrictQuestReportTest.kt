@@ -107,12 +107,13 @@ class StrictQuestReportTest {
         val started = System.nanoTime()
         PlaythroughMode.reset()
         PlaythroughMode.strict = true
+        PlaythroughMode.strictListed += listedPlaces(name).keys
         try {
             invokePlaythroughTest(main)
             val ms = (System.nanoTime() - started) / 1_000_000
             val jumps = PlaythroughMode.strictJumps
             // A place whose way another test proves (tools/ci/strict_jumps.tsv) doesn't stop a PASS; the gate counts it.
-            val open = jumps.filterKeys { it !in provenPlaces(name) }
+            val open = jumps.filterKeys { listedPlaces(name)[it].let { proof -> proof == null || proof == "-" } }
             val jumped = open.isNotEmpty()
             // Every step worked, but not from where a player would stand: that is no PASS.
             return Row(
@@ -161,14 +162,13 @@ class StrictQuestReportTest {
         return (marked.map { jumpKey(it) } + areas).distinct().filter { it !in PlaythroughMode.strictJumps }
     }
 
-    /** The places of [quest] whose way another test proves: rows "quest, place, proof" whose proof isn't "-". */
-    private fun provenPlaces(quest: String): Set<String> =
+    /** The places of [quest] in tools/ci/strict_jumps.tsv (rows "quest, place, proof") with their proof, "-" for an open one. */
+    private fun listedPlaces(quest: String): Map<String, String> =
         File("tools/ci/strict_jumps.tsv").takeIf { it.exists() }?.readLines().orEmpty()
             .filter { !it.startsWith("#") }
             .map { it.split('\t') }
-            .filter { it.size == 3 && it[0] == quest && it[2].trim() != "-" }
-            .map { it[1] }
-            .toSet()
+            .filter { it.size == 3 && it[0] == quest }
+            .associate { it[1] to it[2].trim() }
 
     /** Whether the test plays the quest from its start to "complete", or only a part of it. */
     private fun coverage(captured: List<Playthrough>): String {

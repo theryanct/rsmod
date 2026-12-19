@@ -111,6 +111,9 @@ object PlaythroughMode {
      */
     val strictJumps: LinkedHashMap<String, String> = LinkedHashMap()
 
+    /** Strict mode: this quest's places in tools/ci/strict_jumps.tsv: known to have no way, so never tried again. */
+    val strictListed: HashSet<String> = HashSet()
+
     /** Strict mode: the steps with which the test itself set the quest's stage (it covers only a part). */
     val strictStagesSet: ArrayList<String> = ArrayList()
 
@@ -140,6 +143,7 @@ object PlaythroughMode {
         strictWarns.clear()
         strictTeleportsUsed.clear()
         strictJumps.clear()
+        strictListed.clear()
         strictStagesSet.clear()
         strictScope = "-"
         strictScopeBuilt = false
