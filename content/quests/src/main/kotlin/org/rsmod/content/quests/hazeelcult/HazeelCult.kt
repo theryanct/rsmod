@@ -118,12 +118,7 @@ constructor(
         // The Carnillean mansion
         onLocOpLabel(locTypes, HcLocs.ladder_down, "Climb-down") { telejumpNear(KITCHEN) }
         onLocOpLabel(locTypes, HcLocs.ladder_up, "Climb-up") { telejump(HALL) }
-        onLocOpLabel(locTypes, HcLocs.stairs, "Climb-up") {
-            telejump(player.coords.translateLevel(1))
-        }
-        onLocOpLabel(locTypes, HcLocs.stairs_top, "Climb-down") {
-            telejump(player.coords.translateLevel(-1))
-        }
+        // The main stairs are left to the general ladder code, which lands beside the other end.
         onLocOpLabel(locTypes, HcLocs.range, "Inspect") { inspectRange() }
         onOpLocU(HcLocs.range, HcObjs.poison) { inspectRange() }
         onLocOpLabel(locTypes, HcLocs.crate, "Search") { searchCrate() }
@@ -716,8 +711,6 @@ internal object HcLocs : LocReferences() {
     val hideout_chest = find("hazeel_chest_closed")
     val ladder_down = find("carnillean_ladder_down")
     val ladder_up = find("carnillean_ladder_up")
-    val stairs = find("carnillean_stairs")
-    val stairs_top = find("carnillean_stairstop")
     val range = find("carnilleanrange")
     val crate = find("carnilleancrate")
 

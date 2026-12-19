@@ -114,10 +114,6 @@ constructor(
         onLocOpLabel(locTypes, TolLocs.door, "Open") { useDoor(it) }
         onLocOpLabel(locTypes, TolLocs.stairs_up, "Climb-up") { climb(1) }
         onLocOpLabel(locTypes, TolLocs.stairs_down, "Climb-down") { climb(-1) }
-        // These ladder types are reused elsewhere (Meiyerditch); outside the tower they just
-        // change level, as the generic ladders do.
-        onLocOpLabel(locTypes, TolLocs.ladder_up, "Climb-up") { climbLadderUp() }
-        onLocOpLabel(locTypes, TolLocs.ladder_down, "Climb-down") { climb(-1) }
         for (crate in TolLocs.crates) {
             onLocOpLabel(locTypes, crate, "Search") { searchCrate(TolObjs.crateMaterial[crate]) }
         }
@@ -128,6 +124,29 @@ constructor(
         onLocOpLabel(locTypes, TolLocs.trapdoor_open, "Climb-down") { enterBasement() }
         onLocOpLabel(locTypes, TolLocs.trapdoor_open, "Close") { setVarbit(TolVarbits.trapdoor_open, 0) }
         OpInterceptors.register(TolClaims())
+        OpInterceptors.register(TowerLadders())
+    }
+
+    /**
+     * The tower's and its basement's ladders only. Meiyerditch is full of the same two types: bound
+     * here they would hide its travel rows, so those stay with the general transport and ladder code.
+     */
+    private inner class TowerLadders : OpInterceptors.LocOp {
+        override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean =
+            climbs(loc, op) != 0 && (inTower(loc.coords) || inBasement(loc.coords))
+
+        override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
+            if (climbs(loc, op) > 0) climbLadderUp() else climb(-1)
+        }
+
+        private fun climbs(loc: BoundLocInfo, op: InteractionOp): Int {
+            val label = locTypes[loc].op.getOrNull(op.slot - 1)
+            return when {
+                loc.id == TolLocs.ladder_up.id && label == "Climb-up" -> 1
+                loc.id == TolLocs.ladder_down.id && label == "Climb-down" -> -1
+                else -> 0
+            }
+        }
     }
 
     private val ProtectedAccess.state: Int
@@ -414,18 +433,19 @@ constructor(
         anim(seqs.human_reachforladder)
         delay(1)
         telejump(player.coords.translateLevel(levels))
-        if (player.coords.level == TOP_FLOOR && inTower() && state == TOLD_EFFIGY) {
+        if (player.coords.level == TOP_FLOOR && inTower(player.coords) && state == TOLD_EFFIGY) {
             delay(1)
             section(null, "Going to the top of the tower")
             setState(CREATED)
         }
     }
 
-    private fun ProtectedAccess.inTower(): Boolean =
-        player.coords.x in TOWER_X && player.coords.z in TOWER_Z
+    private fun inTower(at: CoordGrid): Boolean = at.x in TOWER_X && at.z in TOWER_Z
+
+    private fun inBasement(at: CoordGrid): Boolean = at.z >= BASEMENT_MIN_Z && at.x in BASEMENT_X
 
     private suspend fun ProtectedAccess.climbLadderUp() {
-        if (player.coords.z >= BASEMENT_MIN_Z && player.coords.x in BASEMENT_X) {
+        if (inBasement(player.coords)) {
             anim(seqs.human_reachforladder)
             delay(1)
             telejump(TRAPDOOR_TOP)
