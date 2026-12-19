@@ -231,7 +231,8 @@ constructor(
 
     private fun ProtectedAccess.travelHolgartLand() {
         if (state < BOAT_FIXED) return
-        // The stage is saved as the boat leaves, so a player can be off the island without having found Kent.
+        // The stage is saved as the boat leaves, so a player can be off the island without having found Kent (QH 5:
+        // Travel from the mainland leads to him).
         if (state == SAILED) {
             mes("You arrive on a small island.")
             telejump(ISLAND)
@@ -245,8 +246,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkHolgartPlatform(npc: Npc) {
         when (state) {
-            KENNITH,
-            SAILED -> {
+            KENNITH -> {
                 runQuestSection(npc, dialogue, "Talking to Holgart after talking to Kennith")
                 setState(SAILED)
                 telejump(ISLAND)

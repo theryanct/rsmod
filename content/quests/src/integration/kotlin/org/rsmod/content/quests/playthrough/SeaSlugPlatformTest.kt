@@ -84,10 +84,27 @@ class SeaSlugPlatformTest {
                 forceState(SeaSlug.SAILED)
                 npcOp("holgartland", "Travel", at = HOLGART_LAND, expectDialogue = false)
                 island(real)
-                // From the platform too.
-                talk("holgartplatform", at = HOLGART_PLATFORM)
+            }
+        )
+    }
+
+    /** On the platform before finding Kent: Holgart rows back to Witchaven, and from there to the island, Kent and back. */
+    @Test
+    fun GameTestState.`a player on the platform before finding kent can get to him and back`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(SEA_SLUG, SeaSlug::class) {
+                forceState(SeaSlug.SAILED)
+                standAt(CoordGrid(2782, 3274, 0), teleport = true)
+                talk("holgartplatform", at = HOLGART_PLATFORM, options = listOf("Okay, let's go back."))
                 expectState(SeaSlug.SAILED)
+                server("back in Witchaven") { check(it.coords == WITCHAVEN) { "at ${it.coords}, not $WITCHAVEN" } }
+                npcOp("holgartland", "Travel", at = HOLGART_LAND, expectDialogue = false)
                 island(real)
+                talk("kent", at = KENT)
+                expectState(SeaSlug.KENT)
+                talk("holgartoutwater", at = HOLGART_ISLAND)
+                platform(real)
             }
         )
     }
@@ -177,6 +194,7 @@ class SeaSlugPlatformTest {
 
     private companion object {
         val HOLGART_LAND = coords("0_42_51_35_40")
+        val WITCHAVEN = CoordGrid(2722, 3302, 0)
         val JEB = CoordGrid(2721, 3304, 0)
         val HOLGART_PLATFORM = CoordGrid(2781, 3274, 0)
         val HOLGART_ISLAND = CoordGrid(2801, 3320, 0)
