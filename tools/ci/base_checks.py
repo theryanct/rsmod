@@ -8,6 +8,7 @@ its own. Written after a full suite went red on something a six-second static ch
   exclude [base]  INTEG_EXCLUDE for that run: the slow sweeps, which only the full run does. A sweep whose own
                   file, or a data file it names, changed is not excluded.
   xml <dir>       the full run's report-job checks on that run's results (JUnit XML also at module paths).
+  filter <text>   is this test or quest filter narrow? One that matches every class would be a full run without base.
 Exit 1 on any red check, on no tests, and on no quests compared.
 """
 import os
@@ -56,6 +57,11 @@ def tasks(changed, has_tests):
     mods = {affected_tests.module_of(c) or (os.path.dirname(c) if c.endswith("build.gradle.kts") else "") for c in changed}
     mods = sorted(m for m in mods if m and m != QUESTS and has_tests(m))
     return [":" + m.replace("/", ":") + ":integration" for m in [QUESTS, *mods]]
+
+
+def too_wide(text):
+    """The pieces of a comma-separated filter that match every quest class ('', '*', 'Test', '*PlaythroughTest*')."""
+    return [p for p in text.split(",") if p.strip(" *.").lower() in "playthroughtest"]
 
 
 def changed_files(base="origin/main"):
@@ -152,6 +158,11 @@ def main(argv):
     if cmd == "exclude":
         print(",".join("*." + c for c in left_out(changed_files(*argv[1:2]))))
         return 0
+    if cmd == "filter" and len(argv) == 2:
+        wide = too_wide(argv[1])
+        if wide:
+            print(f"::error::{wide} in the filter matches every class. Name the classes, or leave the filter empty for everything")
+        return 1 if wide else 0
     if cmd == "tasks":
         changed = changed_files(*argv[1:2])
         print(" ".join(tasks(changed, lambda m: os.path.isdir(os.path.join(m, "src", "integration")))))

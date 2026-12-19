@@ -63,15 +63,15 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3]
     steps:
-      # A filter that names nothing would be a full run that skipped base.
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      # A filter that matches every quest would be a full run that skipped base.
       - name: Filter names a quest
         if: inputs.filter != ''
         env:
           FILTER: ${{ inputs.filter }}
-        run: echo "$FILTER" | grep -q '[A-Za-z0-9]' || { echo "::error::the filter names no quest"; exit 1; }
-
-      - name: Checkout sources
-        uses: actions/checkout@v4
+        run: python3 -I tools/ci/base_checks.py filter "$FILTER"
 
       - name: Set up Java
         uses: actions/setup-java@v4

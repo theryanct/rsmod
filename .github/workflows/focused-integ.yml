@@ -43,16 +43,20 @@ jobs:
         id: what
         env:
           MODULES: ${{ inputs.module }}
-          TESTS: ${{ inputs.tests }}
         run: |
           game=false
           for m in $MODULES; do case "$m" in *:test) ;; *) game=true;; esac; done
           echo "game=$game" >> "$GITHUB_OUTPUT"
-          # A filter without a name in it would be a full run that skipped base.
-          if [ -n "$TESTS" ] && ! echo "$TESTS" | grep -q '[A-Za-z0-9]'; then echo "::error::the filter names no test"; exit 1; fi
 
       - name: Checkout sources
         uses: actions/checkout@v4
+
+      # A filter that matches every class would be a full run that skipped base.
+      - name: Filter names a test
+        if: inputs.tests != ''
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: python3 -I tools/ci/base_checks.py filter "$TESTS"
 
       - name: Set up Java
         uses: actions/setup-java@v4

@@ -39,6 +39,8 @@ CASES = [
     ("fail: nothing compared", b.qh_problems(GOOD.replace("150", "0")) != []),
     ("fail: too few traces", b.qh_problems(GOOD, 2000) != []),
     ("pass: enough traces", b.qh_problems(GOOD, 2001) == []),
+    ("filter: names are fine", b.too_wide("Rfd, *BiohazardPlaythroughTest*,org.x.FooTest") == []),
+    ("filter: match-everything pieces are refused", all(b.too_wide(x) for x in (",", " ", "*", "Test", "*PlaythroughTest*", "Rfd,", "*.*Test"))),
     ("tasks: docs or CI change still runs the quests", b.tasks([".github/workflows/x.yml", "README.md"], has) == [":content:quests:integration"]),
     ("tasks: changed modules with tests", b.tasks(["api/player/src/main/A.kt", "content/skills/cooking/build.gradle.kts", "api/none/src/main/B.kt", "content/quests/src/main/C.kt"], has)
      == [":content:quests:integration", ":api:player:integration", ":content:skills:cooking:integration"]),
