@@ -8,6 +8,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.beat
 import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
@@ -38,7 +39,16 @@ import org.rsmod.routefinder.flag.CollisionFlag
 internal object RfdFinaleSteps {
     val PORTAL = CoordGrid(3209, 3218, 0)
     val EXIT = CoordGrid(1889, 5355, 2)
-    private val COUNCIL =
+    private val BOSSES =
+        listOf(
+            "hundred_minion1",
+            "hundred_minion2",
+            "hundred_minion3",
+            "hundred_minion4",
+            "hundred_minion5_air",
+            "hundred_culinaromancer_final",
+        )
+    val COUNCIL =
         listOf(RFD_DWARF, RFD_GOBLINS, RFD_PIRATE, RFD_DAVE, RFD_OGRE, RFD_AMIK, RFD_AWOWOGEI, RFD_GUIDE)
 
     /** The running test's scope (these tests run one at a time): closes a chat as the client does. */
@@ -67,6 +77,11 @@ internal object RfdFinaleSteps {
     fun PlaythroughBuilder.readyForFinale(beaten: Int = 0) {
         allButTheFinale()
         if (beaten > 0) setVarbit("hundred_minionskilled_tally", beaten)
+        fightKit()
+    }
+
+    /** Level 99 combat stats and a whip. */
+    fun PlaythroughBuilder.fightKit() {
         for (stat in listOf("attack", "strength", "defence", "hitpoints", "magic")) setLevel(stat, 99)
         // Auto Retaliate off: the chat steps wait for the player to be idle, so a whole fight would
         // pass inside the step that enters the arena.
@@ -87,6 +102,26 @@ internal object RfdFinaleSteps {
         idle(3)
         server("close the Culinaromancer's chat") { player -> with(scope) { player.ifClose() } }
         idle(3)
+    }
+
+    /**
+     * Through the portal for the first time and all six fights, each boss fighting back to the end, until the
+     * last scene has put the player back in the castle. Hitpoints and stats are restored every tick in place
+     * of food and potions.
+     */
+    fun PlaythroughBuilder.sixFights() {
+        give("ice_gloves")
+        wear("ice_gloves")
+        locOp("hundred_portal_multi", "Use", near = PORTAL, radius = 2, expectDialogue = true)
+        for ((index, boss) in BOSSES.withIndex()) {
+            startFight()
+            expectNpc(boss, near = RfdFinale.BOSS_POST, radius = 12)
+            // The Culinaromancer's Attack level is 10: his melee may never land on this player.
+            beat(boss, maxTicks = 4000, hurts = if (boss == BOSSES.last()) 0 else 3)
+            if (boss != BOSSES.last()) expectVarbit("hundred_minionskilled_tally", index + 1)
+        }
+        idle(5)
+        expectNear(RfdFinale.CASTLE_SIDE, radius = 2)
     }
 
     fun PlaythroughBuilder.leaveArena() {
