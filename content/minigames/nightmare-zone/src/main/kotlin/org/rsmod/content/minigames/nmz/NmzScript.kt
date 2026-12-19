@@ -9,6 +9,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.features.minigamePoints
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.registry.region.RegionRegistry
@@ -434,6 +435,8 @@ constructor(
             return
         }
         if (state.endIn >= 0) {
+            // Dying: the wake-up would cut the death short. The respawn ends the dream ([leftArena]).
+            if (player.hitpoints <= 0) return
             state.endIn -= LOOP_TICKS
             if (state.endIn < 0) wakeUp(player, won = true)
             return

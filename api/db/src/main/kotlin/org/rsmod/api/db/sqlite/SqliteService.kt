@@ -20,6 +20,9 @@ constructor(
 
     private var databaseConnected = false
 
+    /** After the services that save: the last logouts are written while those stop. */
+    override val shutdownStage: Int = 1
+
     override suspend fun startup() {
         createNecessaryPaths()
         executeMigrations()
