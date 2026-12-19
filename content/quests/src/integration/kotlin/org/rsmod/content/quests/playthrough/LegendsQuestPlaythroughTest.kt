@@ -295,7 +295,7 @@ class LegendsQuestPlaythroughTest {
                 for ((rock, landing) in ROCKY_PATH) {
                     pinRandom(0)
                     val answer = if (rock.first.startsWith("rocky")) "Yes, I can think of nothing more exciting!" else "Yes, I want to climb over the rocks."
-                    locOp(rock.first, "Climb-over", near = rock.second, radius = 1, expectDialogue = true, options = listOf(answer))
+                    locOp(rock.first, "Climb-over", near = rock.second, radius = 1, expectDialogue = true, options = listOf(answer), from = ROCK_FROM[rock.first])
                     expectNear(landing, 1)
                 }
                 // Part D3: three warriors' crystals, the furnace, the dragon's eye and the field.
@@ -448,6 +448,14 @@ class LegendsQuestPlaythroughTest {
                 ("viycaves_climbrock1" to CoordGrid(2387, 4728, 0)) to CoordGrid(2388, 4728, 0),
                 ("viycaves_climbrock2" to CoordGrid(2390, 4724, 0)) to CoordGrid(2390, 4723, 0),
                 ("viycaves_climbrock3" to CoordGrid(2390, 4718, 0)) to CoordGrid(2390, 4717, 0),
+            )
+        /** The near side of the rocks a climb can also cross the other way. */
+        val ROCK_FROM =
+            mapOf(
+                "rocky_ledge" to CoordGrid(2378, 4717, 0),
+                "rocky_ledge2" to CoordGrid(2382, 4730, 0),
+                "viycaves_climbrock2" to CoordGrid(2390, 4725, 0),
+                "viycaves_climbrock3" to CoordGrid(2390, 4719, 0),
             )
         /** One spawn of each (Wiki LocLines) and the crystal each leaves. */
         val WARRIORS =
