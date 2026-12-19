@@ -80,18 +80,7 @@ class TemporossRelogTest {
     @Test
     fun GameTestState.`dying as the game ends is a whole death`() =
         runGameTest(Tempoross::class, PlayerHitScript::class, PlayerDeathScript::class) {
-            allocZoneCollision(LUMBRIDGE)
-            player.setBaseLevel(stats.hitpoints, 99)
-            player.setCurrentLevel(stats.hitpoints, 99)
-            startGame()
-            // Nobody fights: the storm ends the game, and the boat leaves BOAT_TICKS later.
-            advanceUntil({ runCatching { assertMessageSent(STORM) }.isSuccess }, timeoutTicks = 600) { "the storm never won" }
-            giveFish()
-            advance(ticks = BOAT_TICKS - 6)
-            player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
-            advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 4) { "the hit didn't land" }
-            assertTrue(RegionRegistry.inWorkingArea(player.coords)) { "the boat left before the death: ${player.coords}" }
-
+            dieJustBeforeTheBoat()
             advance(ticks = 20)
             assertEquals(99, player.hitpoints)
             assertTrue(player.coords.chebyshevDistance(LUMBRIDGE) <= 2) { "at ${player.coords}" }
@@ -124,6 +113,34 @@ class TemporossRelogTest {
             val varp = cacheTypes.varps.getValue(IN_GAME)
             assertTrue(varp.scope == VarpLifetime.Perm) { "varp ${varp.id} (${varp.internalName}) is ${varp.scope}" }
         }
+
+    @Test
+    fun GameTestState.`logging out while dying as the game ends saves a whole player outside the cove`() =
+        runGameTest(Tempoross::class, PlayerHitScript::class, PlayerDeathScript::class) {
+            dieJustBeforeTheBoat()
+            val leaving = player
+            leaving.manualLogout = true
+            advanceUntil({ leaving.loggingOut }, timeoutTicks = 130) { "never logged out" }
+            characterDatabase.save(leaving)
+            val saved = characterDatabase.load()
+            assertEquals(99, saved.hitpoints)
+            assertTrue(!RegionRegistry.inWorkingArea(saved.coords)) { "still in the cove: ${saved.coords}" }
+            assertEquals(0, saved.vars[cacheTypes.varps.getValue(IN_GAME)])
+        }
+
+    private fun GameTestScope.dieJustBeforeTheBoat() {
+        allocZoneCollision(LUMBRIDGE)
+        player.setBaseLevel(stats.hitpoints, 99)
+        player.setCurrentLevel(stats.hitpoints, 99)
+        startGame()
+        // Nobody fights: the storm ends the game, and the boat leaves BOAT_TICKS later.
+        advanceUntil({ runCatching { assertMessageSent(STORM) }.isSuccess }, timeoutTicks = 600) { "the storm never won" }
+        giveFish()
+        advance(ticks = BOAT_TICKS - 6)
+        player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
+        advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 4) { "the hit didn't land" }
+        assertTrue(RegionRegistry.inWorkingArea(player.coords)) { "the boat left before the death: ${player.coords}" }
+    }
 
     private fun GameTestScope.startGame() {
         player.setBaseLevel(stats.fishing, 99)

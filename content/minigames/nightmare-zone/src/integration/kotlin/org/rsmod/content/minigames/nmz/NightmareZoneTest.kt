@@ -22,6 +22,7 @@ import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
@@ -73,23 +74,7 @@ class NightmareZoneTest {
     @Test
     fun GameTestState.`dying as the last boss falls is a whole death, and the points and items are kept`() =
         runInjectedGameTest(Deps::class, null, NmzScript::class, PlayerHitScript::class, PlayerDeathScript::class) { deps ->
-            allocZoneCollision(LUMBRIDGE)
-            player.setBaseLevel(stats.hitpoints, 99)
-            player.setCurrentLevel(stats.hitpoints, 99)
-            var boss = startEndurance(deps)
-            player.clearInv()
-            player.inv[0] = InvObj(obj("shark"), 1)
-            val fallen = HashSet<Npc>()
-            repeat(DREAM_KILLS - 1) {
-                fallen += boss
-                eventBus.publish(NpcKilledEvent(boss, player))
-                boss = nextBoss(deps, fallen)
-            }
-            player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
-            advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 5) { "the hit didn't land" }
-            eventBus.publish(NpcKilledEvent(boss, player))
-            assertEquals(DREAM_POINTS, player.vars[varbit("nzone_currentpoints")])
-
+            fallWithTheLastBoss(deps)
             advance(ticks = 20)
             assertEquals(99, player.hitpoints)
             assertEquals(LOBBY, player.coords)
@@ -97,7 +82,55 @@ class NightmareZoneTest {
             assertEquals(0, player.vars[varbit("nzone_currentpoints")])
             assertEquals(0, player.vars[varp("nzone_in_dream")])
             assertEquals(obj("shark").id, player.inv[0]?.id)
+            // Over for good: nothing banks a second time or moves them again.
+            advance(ticks = 20)
+            assertEquals(DREAM_POINTS, player.vars[varp("nzone_rewardpoints")])
+            assertEquals(LOBBY, player.coords)
         }
+
+    @Test
+    fun GameTestState.`logging out while dying as the last boss falls saves the points once, outside the dream`() =
+        leaveWhileDying { it.manualLogout = true }
+
+    @Test
+    fun GameTestState.`a lost connection while dying as the last boss falls saves the points once, outside the dream`() =
+        leaveWhileDying { it.clientDisconnected.set(true) }
+
+    private fun GameTestState.leaveWhileDying(how: (Player) -> Unit) =
+        runInjectedGameTest(Deps::class, null, NmzScript::class, PlayerHitScript::class, PlayerDeathScript::class) { deps ->
+            fallWithTheLastBoss(deps)
+            val leaving = player
+            how(leaving)
+            advanceUntil({ leaving.loggingOut }, timeoutTicks = 130) { "never logged out" }
+            // This test's own save and load: the logout handlers have all run by now.
+            characterDatabase.save(leaving)
+            val saved = characterDatabase.load()
+            assertEquals(DREAM_POINTS, saved.vars[varp("nzone_rewardpoints")])
+            assertEquals(0, saved.vars[varbit("nzone_currentpoints")])
+            assertEquals(0, saved.vars[varp("nzone_in_dream")])
+            assertEquals(99, saved.hitpoints)
+            assertEquals(LOBBY, saved.coords)
+        }
+
+    /** Beats the whole dream; the player's death is already running when the last boss falls. */
+    private fun GameTestScope.fallWithTheLastBoss(deps: Deps) {
+        allocZoneCollision(LUMBRIDGE)
+        player.setBaseLevel(stats.hitpoints, 99)
+        player.setCurrentLevel(stats.hitpoints, 99)
+        var boss = startEndurance(deps)
+        player.clearInv()
+        player.inv[0] = InvObj(firstObjType { it.internalName == "shark" }, 1)
+        val fallen = HashSet<Npc>()
+        repeat(DREAM_KILLS - 1) {
+            fallen += boss
+            eventBus.publish(NpcKilledEvent(boss, player))
+            boss = nextBoss(deps, fallen)
+        }
+        player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
+        advanceUntil({ player.hitpoints == 0 }, timeoutTicks = 5) { "the hit didn't land" }
+        eventBus.publish(NpcKilledEvent(boss, player))
+        assertEquals(DREAM_POINTS, player.vars[deps.varbits.values.first { it.internalName == "nzone_currentpoints" }])
+    }
 
     @Test
     fun GameTestState.`the chest imbues a salve amulet for 800k points`() =
