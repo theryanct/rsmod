@@ -18,11 +18,11 @@ hooks = ["dream_inspect", "dream_spirit", "dream_gear", "dream_jack_bank", "drea
 
 # Kotlin-side state changes, for the grader's progression walk (devops' format: "A->B" edges).
 # Feeding / talking advance 4 -> 10 -> 12 -> 14 -> 16 -> 18 at the health/spirit marks
-# (DreamMentorHooks.advance); crawling out restored sets 20; the vial sets 22.
+# (DreamMentorHooks.advance); crawling out restored sets 20; the vial sets 24.
 [quest.hook_states]
 dream_spirit = [10, 12, 14, 16, 18]
 dream_gear = [18]
-dream_vial = [22, "complete"]
+dream_vial = [24, "complete"]
 "kotlin:feed" = ["2->4", "4->10", "10->12", "12->14", "14->16", "16->18"]
 "kotlin:crawl" = ["18->20"]
 # The Illusive, the last of his fears, dies in the dream (DreamMentorHooks.fearKilled).
@@ -38,6 +38,29 @@ food = ["shark", "cabbage", "potato", "onion"]  # the Quest Helper foods; the Wi
 dream_vials = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed", "dream_vial_full"]
 dream_vial_parts = ["dream_vial_empty", "dream_vial_water", "dream_vial_weed"]
 required = ["dream_vial_empty", "dream_vial_weed", "dream_vial_water", "dream_groundastral", "dream_chest", "astralrune", "dream_astral_shards", "eadgar_goutweed_herb", "tinderbox", "lunar_seal_of_passage", "hammer", "gauntlet_pestle", "pestle_and_mortar", "cabbage", "potato", "onion", "imcando_hammer", "tots_charged", "shark", "set_supercombat_potion"]  # Generated guess: check. (Quest details items + Quest Helper)
+
+# 24 runs from the vial to the last fight (Quest Helper), so what the player has picks the page: no herb in
+# the vial yet, the rune still to grind, or the last mix. With the potion made the stage's own pages show.
+# 22 is the same stage in old saves (the vial came with 22 until 2026-12-19).
+[[journal]]
+when = ["state>=22", "state<=24", "not_flag:dream_cutscene_seen", "!owns:dream_vial_full", "!owns:dream_vial_weed"]
+step = 18
+
+[[journal]]
+when = ["state>=22", "state<=24", "not_flag:dream_cutscene_seen", "!owns:dream_vial_full", "!owns:dream_groundastral"]
+step = 19
+
+[[journal]]
+when = ["state>=22", "state<=24", "not_flag:dream_cutscene_seen", "!owns:dream_vial_full"]
+step = 20
+
+[[journal]]
+when = ["state=22", "not_flag:lunar_brazier_lit"]
+step = 22
+
+[[journal]]
+when = ["state=22"]
+step = 23
 
 [[talk]]
 npcs = ["dream_cyrisus_unconscious", "dream_cyrisus_barely_conscious", "dream_cyrisus_sitting", "dream_cyrisus", "dream_cyrisus_melee", "dream_cyrisus_caster", "dream_cyrisus_ranger"]
@@ -91,7 +114,7 @@ then = ["hook:dream_gear"]
 when = ["state=18"]
 section = "Talking to Cyrisus again (2)"
 
-# Out of the cave (hooks spawn him: by the Oneiromancer at 20, by the brazier from 22: "See you at the brazier!").
+# Out of the cave (hooks spawn him: by the Oneiromancer at 20, by the brazier once the vial is given: "See you at the brazier!").
 [[talk.rules]]
 when = ["state=20"]
 section = "Talking to Cyrisus next to the Oneiromancer first"
@@ -170,19 +193,19 @@ when = ["state>=18", "state<=20"]
 section = "Dream Mentoring"
 
 [[talk.rules]]
-when = ["state=22", "!owns:dream_vial_empty", "!owns:dream_vial_water", "!owns:dream_vial_weed", "!owns:dream_vial_full"]
-section = "Getting a new dream vial if lost"
-
-[[talk.rules]]
-when = ["state=22"]
-section = "Talking to the Oneiromancer again"
-
-[[talk.rules]]
 when = ["state=24", "flag:dream_cutscene_seen"]
 section = "Talking to the Oneiromancer after entering the dream"
 
 [[talk.rules]]
-when = ["state=24"]
+when = ["state>=22", "state<=24", "!owns:dream_vial_empty", "!owns:dream_vial_water", "!owns:dream_vial_weed", "!owns:dream_vial_full"]
+section = "Getting a new dream vial if lost"
+
+[[talk.rules]]
+when = ["state>=22", "state<=24", "!owns:dream_vial_full"]
+section = "Talking to the Oneiromancer again"
+
+[[talk.rules]]
+when = ["state>=22", "state<=24"]
 section = "Talking to the Oneiromancer after making the potion"
 
 # 26, his fears conquered: "Cyrisus." ends the quest (hook:dream_vial completes it when there's room).
@@ -191,7 +214,8 @@ when = ["state=26"]
 section = "Talking to the Oneiromancer"
 
 [talk.conditions]
-"If the player has no inventory space:" = "!inv_space"
+# Asked after the option's hook: the vial may just have taken the last slot, so "no space" = no vial came.
+"If the player has no inventory space:" = "carries_none:dream_vials"
 "If the player's inventory is full:" = "!inv_space"
 
 # "Cyrisus." hands over the dream vial (first time, or a lost one) when there's room.
@@ -233,7 +257,7 @@ obj = "dream_vial_weed"
 use = ["dream_groundastral"]
 
 [[interact.rules]]
-when = ["state=22"]
+when = ["state=22"]  # an old save moves on to 24
 then = ["take:dream_vial_weed", "take:dream_groundastral", "give:dream_vial_full", "set_state:24", "mes:You add the ground astral rune: the Potion of Shared Dreaming is ready."]  # Authored (not Wiki).
 
 [[interact.rules]]
