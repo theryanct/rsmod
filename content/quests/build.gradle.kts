@@ -9,6 +9,10 @@ dependencies {
     implementation(projects.api.pluginCommons)
     // Quest specs (content/quests/specs/*.toml, QUEST_SCHEMA.md) are parsed with Jackson TOML.
     implementation(projects.api.parsers.toml)
+    // Recipe for Disaster's finale: bosses that pick melee, ranged or magic (NpcAttackChoosers).
+    implementation(projects.api.combat.combatScripts)
+    // The Gelatinnoth Mother rolls a ranged and a magic hit in one attack (AccuracyFormulae).
+    implementation(projects.api.combat.combatFormulas)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
@@ -99,6 +103,17 @@ dependencies {
 // Strict quest report (StrictQuestReportTest): `-Pstrict=true` turns it on (or env STRICT_QUESTS=1).
 tasks.withType<Test>().configureEach {
     providers.gradleProperty("strict").orNull?.let { systemProperty("strict", it) }
+}
+
+// Unit tests: CI logs name each test that ran, and a failure's message (the area and the wrong value).
+tasks.named<Test>("test") {
+    testLogging {
+        events(
+            org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED,
+            org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED,
+        )
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
 
 // RfdProgressTest reads Quest Helper's steps: a regenerated table must rerun it.

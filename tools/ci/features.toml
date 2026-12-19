@@ -89,6 +89,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/questdefs.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/ci/quest_dod.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/sic_residue.py" = ["tools/quest-check/quest_check_test.py"]
+"tools/quest-check/runtime_npc_spawns.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/ground_spawn_quest_items.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/transient_state.py" = ["tools/quest-check/quest_check_test.py"]
 # silent_progress_npcs: case_silent_progress_negated_wants pins the negated-wants window logic.

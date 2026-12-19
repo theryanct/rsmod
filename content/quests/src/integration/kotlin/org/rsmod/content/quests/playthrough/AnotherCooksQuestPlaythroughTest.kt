@@ -27,49 +27,56 @@ class AnotherCooksQuestPlaythroughTest {
             playthrough(RFD_INTRO, RecipeForDisaster::class, CooksAssistant::class, RfdAwowogei::class) {
                 completeOtherQuest(COOKS_ASSISTANT)
                 setLevel("cooking", 10)
-                talk(
-                    "cook",
-                    at = COOK,
-                    options =
-                        listOf(
-                            "Do you have any other quests for me?",
-                            "Angry! It makes me angry!",
-                            "What seems to be the problem?",
-                            "Yes.",
-                        ),
-                )
-                expectState(RecipeForDisaster.FETCHING)
-                expectCarrying("coins", 100)
-                // Bought / made elsewhere (Betty's, the Dragon Inn, a Pelters' stall, the Gnome
-                // Stronghold): not this quest's content.
-                for (item in listOf("eye_of_newt", "greenmans_ale", "rotten_tomato", "fruit_blast", "ashes")) give(item)
-                // Without the dirty blast yet: the Cook says what's still missing.
-                talk("cook", at = COOK, options = listOf("Okay then."))
-                expectState(RecipeForDisaster.FETCHING)
-                useOnHeld("ashes", "fruit_blast", expectDialogue = true)
-                expectCarrying("hundred_fruit_blast")
-                talk("cook", at = COOK)
-                expectComplete()
-                expectNotCarrying("hundred_fruit_blast")
-
-                // "Enter the dining room": the council's cutscene, then the room in the time bubble.
-                locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2, expectDialogue = true)
-                expectVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
-                expectNear(RecipeForDisaster.FROM_KITCHEN, radius = 3)
-                // Six options: "Nothing thanks." is on the menu's second page.
-                talk("hundred_aris", at = ARIS, options = listOf("More...", "Nothing thanks."))
-                // Monkey Madness I isn't needed for this part: without it, his own part refuses to start.
-                locOp("hundred_monkey_base", "Inspect", near = AWOWOGEI, radius = 1)
-                expectMessage("You need to complete Monkey Madness I to help King Awowogei.")
-                expectVarbit("hundred_ilm_quest", 0)
-                locOp("hundred_portal_door1", "Pass-through", near = RecipeForDisaster.FROM_KITCHEN, radius = 2)
-                expectNear(RecipeForDisaster.KITCHEN_SIDE, radius = 3)
-                // The Cook outside the bubble remembers it all (the first time).
-                talk("cook", at = COOK)
+                introSteps {
+                    // Monkey Madness I isn't needed for this part: without it, his own part refuses to start.
+                    locOp("hundred_monkey_base", "Inspect", near = AWOWOGEI, radius = 1)
+                    expectMessage("You need to complete Monkey Madness I to help King Awowogei.")
+                    expectVarbit("hundred_ilm_quest", 0)
+                }
             }
         )
 
-    private companion object {
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.introSteps(inTheRoom: PlaythroughBuilder.() -> Unit = {}) {
+            talk(
+                "cook",
+                at = COOK,
+                options =
+                    listOf(
+                        "Do you have any other quests for me?",
+                        "Angry! It makes me angry!",
+                        "What seems to be the problem?",
+                        "Yes.",
+                    ),
+            )
+            expectState(RecipeForDisaster.FETCHING)
+            expectCarrying("coins", 100)
+            // Bought / made elsewhere (Betty's, the Dragon Inn, a Pelters' stall, the Gnome
+            // Stronghold): not this quest's content.
+            for (item in listOf("eye_of_newt", "greenmans_ale", "rotten_tomato", "fruit_blast", "ashes")) give(item)
+            // Without the dirty blast yet: the Cook says what's still missing.
+            talk("cook", at = COOK, options = listOf("Okay then."))
+            expectState(RecipeForDisaster.FETCHING)
+            useOnHeld("ashes", "fruit_blast", expectDialogue = true)
+            expectCarrying("hundred_fruit_blast")
+            talk("cook", at = COOK)
+            expectComplete()
+            expectNotCarrying("hundred_fruit_blast")
+
+            // "Enter the dining room": the council's cutscene, then the room in the time bubble.
+            locOp("hundred_lumbridge_door", "Open", near = KITCHEN_DOOR, radius = 2, expectDialogue = true)
+            expectVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+            expectNear(RecipeForDisaster.FROM_KITCHEN, radius = 3)
+            // Six options: "Nothing thanks." is on the menu's second page.
+            talk("hundred_aris", at = ARIS, options = listOf("More...", "Nothing thanks."))
+            inTheRoom()
+            locOp("hundred_portal_door1", "Pass-through", near = RecipeForDisaster.FROM_KITCHEN, radius = 2)
+            expectNear(RecipeForDisaster.KITCHEN_SIDE, radius = 3)
+            // The Cook outside the bubble remembers it all (the first time).
+            talk("cook", at = COOK)
+        }
+
         val COOK = coords("0_50_50_8_15")
         val KITCHEN_DOOR = CoordGrid(3207, 3217, 0)
         val ARIS = coords("0_29_83_9_5")

@@ -27,61 +27,66 @@ class RfdMountainDwarfPlaythroughTest {
                 rfdPrerequisites()
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
-                give("coins", 400)
-
-                standAt(DINING, teleport = true)
-                locOp("hundred_dwarf_ambassador_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
-                expectState(RfdDwarf.DWARF_INSPECTED)
-
-                standAt(RISING_SUN, teleport = true)
-                talk(
-                    "risingsun_barmaid",
-                    at = EMILY,
-                    options =
-                        listOf(
-                            "What can you tell me about dwarves and ale?",
-                            "I could offer you some in return, how about 200 gold?",
-                        ),
-                )
-                expectVarbit("hundred_dwarf_beer", 1)
-                expectCarrying("coins", 200)
-                // Bought at the bar: not this quest's content.
-                give("asgarnian_ale", 4)
-                repeat(4) { useOnHeld("coins", "asgarnian_ale") }
-                expectCarrying("hundred_dwarf_asgarnian_ale", 4)
-
-                standAt(ROHAK_SIDE, teleport = true)
-                talk("hundred_dwarf_dad", at = ROHAK)
-                expectState(RfdDwarf.MET_ROHAK)
-                repeat(4) { talk("hundred_dwarf_dad_rohak", at = ROHAK) }
-                expectState(RfdDwarf.DRUNK)
-                expectNotCarrying("hundred_dwarf_asgarnian_ale")
-                talk("hundred_dwarf_dad_drunk", at = ROHAK)
-                // Sober again: "100 gold, no less!"
-                talk("hundred_dwarf_dad_rohak", at = ROHAK)
-                expectState(RfdDwarf.PAID)
-                for (item in listOf("egg", "pot_flour", "bucket_milk", "bowl_water")) give(item)
-                talk("hundred_dwarf_dad_rohak", at = ROHAK)
-                expectState(RfdDwarf.CAKE_MADE)
-                give("ice_gloves")
-                wear("ice_gloves")
-                pickUp("hundred_dwarf_hot_rockcake", near = RfdDwarf.CAKE_TABLE, radius = 3)
-                expectCarrying("hundred_dwarf_cool_rockcake")
-
-                standAt(DINING, teleport = true)
-                useOnLoc(
-                    "hundred_dwarf_cool_rockcake",
-                    "hundred_dwarf_ambassador_base",
-                    near = STATUE,
-                    radius = 1,
-                    expectDialogue = true,
-                )
-                expectComplete()
-                expectNotCarrying("hundred_dwarf_cool_rockcake")
+                dwarfSteps()
             }
         )
 
-    private companion object {
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.dwarfSteps() {
+            give("coins", 400)
+
+            standAt(DINING, teleport = true)
+            locOp("hundred_dwarf_ambassador_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
+            expectState(RfdDwarf.DWARF_INSPECTED)
+
+            standAt(RISING_SUN, teleport = true)
+            talk(
+                "risingsun_barmaid",
+                at = EMILY,
+                options =
+                    listOf(
+                        "What can you tell me about dwarves and ale?",
+                        "I could offer you some in return, how about 200 gold?",
+                    ),
+            )
+            expectVarbit("hundred_dwarf_beer", 1)
+            expectCarrying("coins", 200)
+            // Bought at the bar: not this quest's content.
+            give("asgarnian_ale", 4)
+            repeat(4) { useOnHeld("coins", "asgarnian_ale") }
+            expectCarrying("hundred_dwarf_asgarnian_ale", 4)
+
+            standAt(ROHAK_SIDE, teleport = true)
+            talk("hundred_dwarf_dad", at = ROHAK)
+            expectState(RfdDwarf.MET_ROHAK)
+            repeat(4) { talk("hundred_dwarf_dad_rohak", at = ROHAK) }
+            expectState(RfdDwarf.DRUNK)
+            expectNotCarrying("hundred_dwarf_asgarnian_ale")
+            talk("hundred_dwarf_dad_drunk", at = ROHAK)
+            // Sober again: "100 gold, no less!"
+            talk("hundred_dwarf_dad_rohak", at = ROHAK)
+            expectState(RfdDwarf.PAID)
+            for (item in listOf("egg", "pot_flour", "bucket_milk", "bowl_water")) give(item)
+            talk("hundred_dwarf_dad_rohak", at = ROHAK)
+            expectState(RfdDwarf.CAKE_MADE)
+            give("ice_gloves")
+            wear("ice_gloves")
+            pickUp("hundred_dwarf_hot_rockcake", near = RfdDwarf.CAKE_TABLE, radius = 3)
+            expectCarrying("hundred_dwarf_cool_rockcake")
+
+            standAt(DINING, teleport = true)
+            useOnLoc(
+                "hundred_dwarf_cool_rockcake",
+                "hundred_dwarf_ambassador_base",
+                near = STATUE,
+                radius = 1,
+                expectDialogue = true,
+            )
+            expectComplete()
+            expectNotCarrying("hundred_dwarf_cool_rockcake")
+        }
+
         val STATUE = CoordGrid(1862, 5321, 0)
         val DINING = CoordGrid(1863, 5320, 0)
         val RISING_SUN = CoordGrid(2956, 3370, 0)

@@ -34,89 +34,94 @@ class RfdAwowogeiPlaythroughTest {
                 MonkeyMadnessI::class,
                 TeamRewardsScript::class,
             ) {
-                strictTeleportArea(3050..3062, 5477..5492, "behind the coals: the script carries players over them (HotRocksTest)")
                 // Another Cook's Quest done, the council frozen, Monkey Madness I complete.
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 rfdPrerequisites()
                 setLevel("cooking", 70)
-                // Made in Monkey Madness I or with Zooknock after it.
-                give("mm_amulet_of_monkey_speak")
-                for (greegree in listOf(NINJA, GORILLA, ZOMBIE)) give(greegree)
-
-                standAt(DINING, teleport = true)
-                locOp("hundred_monkey_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
-                expectState(RfdAwowogei.INSPECTED)
-
-                wear("mm_amulet_of_monkey_speak")
-                heldOp(NINJA, "Hold")
-                standAt(MARIM, teleport = true)
-                talk("mm_elder_guard_1", at = GUARD)
-                expectNear(THRONE_ROOM, radius = 2, walkable = true)
-                locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
-                expectState(RfdAwowogei.KING_ASKED)
-                talk("hundred_ilm_mizaru", at = MONKEYS, options = listOf("What are you doing here?"))
-                expectState(SnakePit.DISH_KNOWN)
-
-                // Picked on the island, as anywhere: not this quest's content.
-                give("mm_monkey_nuts")
-                give("banana")
-                talk("hundred_ilm_mizaru", at = MONKEYS)
-                expectVarbit("hundred_ilm_nuts", RfdAwowogei.NAMED)
-                talk("hundred_ilm_mizaru", at = MONKEYS)
-                expectVarbit("hundred_ilm_banana", RfdAwowogei.NAMED)
-
-                standAt(RfdAwowogei.NUT_CAVE_MOUTH, teleport = true)
-                locOp("100_ilm_vine_hole", "Enter", near = VINE_HOLE, radius = 1, expectDialogue = true)
-                expectNear(RfdAwowogei.NUT_CAVE, radius = 0, walkable = true)
-                locOp("100_ilm_monkey_nut_bush_01", "Pick", near = BUSH, radius = 1, expectDialogue = true)
-                expectCarrying("hundred_ilm_tchiki_monkey_nuts")
-                locOp("100_ilm_light_exit_with_rope", "Climb-up", near = CAVE_ROPE, radius = 1)
-                expectNear(RfdAwowogei.NUT_CAVE_MOUTH, radius = 0, walkable = true)
-
-                give("rope")
-                heldOp(GORILLA, "Hold")
-                standAt(BY_THE_TREE, teleport = true)
-                useOnLoc("rope", "100_ilm_banana_tree_before", near = TREE, radius = 1)
-                expectCarrying("hundred_ilm_red_banana")
-
-                // Killed in Crash Island's pit: the real fight and drop are SnakePitTest's.
-                give("hundred_ilm_snake_corpse")
-                give("pestle_and_mortar")
-                give("knife")
-                useOnHeld("pestle_and_mortar", "hundred_ilm_tchiki_monkey_nuts", expectDialogue = true)
-                useOnHeld("knife", "hundred_ilm_red_banana", expectDialogue = true)
-                useOnHeld("hundred_ilm_sliced_red_banana", "hundred_ilm_snake_corpse", expectDialogue = true)
-                expectCarrying("hundred_ilm_correctly_stuffed_snake")
-                expectState(RfdAwowogei.STUFFED)
-                talk("hundred_ilm_mizaru", at = MONKEYS)
-                expectState(RfdAwowogei.COOKING_TOLD)
-
-                locOp("mm_temple_trapdoor", "Open", near = TRAPDOOR, radius = 1)
-                expectNear(MonkeyMadnessI.TEMPLE_DUNGEON, radius = 0, walkable = true)
-                locOp("100_ilm_zombie_cave_crack", "Enter", near = TEMPLE_CRACK, radius = 1, expectDialogue = true)
-                expectNear(HotRocks.CAVE_SIDE, radius = 0, walkable = true)
-                heldOp(ZOMBIE, "Hold")
-                standAt(ROCK_SIDE, teleport = true)
-                pinRandom(0) // The cooking roll: it can burn.
-                useOnLoc(
-                    "hundred_ilm_correctly_stuffed_snake",
-                    "100_ilm_long_hot_rock_empty",
-                    near = ROCK,
-                    radius = 2,
-                    expectDialogue = true,
-                )
-                expectCarrying("hundred_ilm_cooked_stuffed_snake")
-                expectState(RfdAwowogei.COOKED)
-
-                standAt(DINING, teleport = true)
-                useOnLoc("hundred_ilm_cooked_stuffed_snake", "hundred_monkey_base", near = STATUE, radius = 1, expectDialogue = true)
-                expectComplete()
-                expectState(50)
-                expectNotCarrying("hundred_ilm_cooked_stuffed_snake")
+                awowogeiSteps()
             }
         )
 
-    private companion object {
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.awowogeiSteps() {
+            strictTeleportArea(3050..3062, 5477..5492, "behind the coals: the script carries players over them (HotRocksTest)")
+            // Made in Monkey Madness I or with Zooknock after it.
+            give("mm_amulet_of_monkey_speak")
+            for (greegree in listOf(NINJA, GORILLA, ZOMBIE)) give(greegree)
+
+            standAt(DINING, teleport = true)
+            locOp("hundred_monkey_base", "Inspect", near = STATUE, radius = 1, expectDialogue = true)
+            expectState(RfdAwowogei.INSPECTED)
+
+            wear("mm_amulet_of_monkey_speak")
+            heldOp(NINJA, "Hold")
+            standAt(MARIM, teleport = true)
+            talk("mm_elder_guard_1", at = GUARD)
+            expectNear(THRONE_ROOM, radius = 2, walkable = true)
+            locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
+            expectState(RfdAwowogei.KING_ASKED)
+            talk("hundred_ilm_mizaru", at = MONKEYS, options = listOf("What are you doing here?"))
+            expectState(SnakePit.DISH_KNOWN)
+
+            // Picked on the island, as anywhere: not this quest's content.
+            give("mm_monkey_nuts")
+            give("banana")
+            talk("hundred_ilm_mizaru", at = MONKEYS)
+            expectVarbit("hundred_ilm_nuts", RfdAwowogei.NAMED)
+            talk("hundred_ilm_mizaru", at = MONKEYS)
+            expectVarbit("hundred_ilm_banana", RfdAwowogei.NAMED)
+
+            standAt(RfdAwowogei.NUT_CAVE_MOUTH, teleport = true)
+            locOp("100_ilm_vine_hole", "Enter", near = VINE_HOLE, radius = 1, expectDialogue = true)
+            expectNear(RfdAwowogei.NUT_CAVE, radius = 0, walkable = true)
+            locOp("100_ilm_monkey_nut_bush_01", "Pick", near = BUSH, radius = 1, expectDialogue = true)
+            expectCarrying("hundred_ilm_tchiki_monkey_nuts")
+            locOp("100_ilm_light_exit_with_rope", "Climb-up", near = CAVE_ROPE, radius = 1)
+            expectNear(RfdAwowogei.NUT_CAVE_MOUTH, radius = 0, walkable = true)
+
+            give("rope")
+            heldOp(GORILLA, "Hold")
+            standAt(BY_THE_TREE, teleport = true)
+            useOnLoc("rope", "100_ilm_banana_tree_before", near = TREE, radius = 1)
+            expectCarrying("hundred_ilm_red_banana")
+
+            // Killed in Crash Island's pit: the real fight and drop are SnakePitTest's.
+            give("hundred_ilm_snake_corpse")
+            give("pestle_and_mortar")
+            give("knife")
+            useOnHeld("pestle_and_mortar", "hundred_ilm_tchiki_monkey_nuts", expectDialogue = true)
+            useOnHeld("knife", "hundred_ilm_red_banana", expectDialogue = true)
+            useOnHeld("hundred_ilm_sliced_red_banana", "hundred_ilm_snake_corpse", expectDialogue = true)
+            expectCarrying("hundred_ilm_correctly_stuffed_snake")
+            expectState(RfdAwowogei.STUFFED)
+            talk("hundred_ilm_mizaru", at = MONKEYS)
+            expectState(RfdAwowogei.COOKING_TOLD)
+
+            locOp("mm_temple_trapdoor", "Open", near = TRAPDOOR, radius = 1)
+            expectNear(MonkeyMadnessI.TEMPLE_DUNGEON, radius = 0, walkable = true)
+            locOp("100_ilm_zombie_cave_crack", "Enter", near = TEMPLE_CRACK, radius = 1, expectDialogue = true)
+            expectNear(HotRocks.CAVE_SIDE, radius = 0, walkable = true)
+            heldOp(ZOMBIE, "Hold")
+            standAt(ROCK_SIDE, teleport = true)
+            pinRandom(0) // The cooking roll: it can burn.
+            useOnLoc(
+                "hundred_ilm_correctly_stuffed_snake",
+                "100_ilm_long_hot_rock_empty",
+                near = ROCK,
+                radius = 2,
+                expectDialogue = true,
+            )
+            expectCarrying("hundred_ilm_cooked_stuffed_snake")
+            expectState(RfdAwowogei.COOKED)
+
+            standAt(DINING, teleport = true)
+            useOnLoc("hundred_ilm_cooked_stuffed_snake", "hundred_monkey_base", near = STATUE, radius = 1, expectDialogue = true)
+            expectComplete()
+            expectState(50)
+            expectNotCarrying("hundred_ilm_cooked_stuffed_snake")
+        }
+
         const val NINJA = "mm_monkey_greegree_for_small_ninja_monkey"
         const val GORILLA = "mm_monkey_greegree_for_normal_gorilla"
         const val ZOMBIE = "mm_monkey_greegree_for_small_zombie_monkey"

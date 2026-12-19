@@ -31,123 +31,7 @@ class RfdPiratePetePlaythroughTest {
                 // Another Cook's Quest done and the council frozen (the dining room's cutscene).
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 setLevel("cooking", 31)
-
-                standAt(DINING, teleport = true)
-                locOp("hundred_pirate_base", "Inspect", near = PETE, radius = 1, expectDialogue = true)
-                expectState(RfdPirate.PETE_INSPECTED)
-
-                standAt(KITCHEN, teleport = true)
-                talk(
-                    "cook",
-                    at = COOK,
-                    options =
-                        listOf(
-                            "Speak about Freeing Pirate Pete",
-                            "Protecting the Pirate",
-                            "Where do I get Ground Cod?",
-                            "Where do I get Ground Kelp?",
-                            "Where do I get Ground Giant Crab Meat?",
-                            "Where do I get Breadcrumbs?",
-                            // Six options: the menu pages them, "Thanks!" is on the second page.
-                            "More...",
-                            "Thanks!",
-                        ),
-                )
-                expectState(RfdPirate.COOK_TOLD)
-
-                standAt(MURPHY_SIDE, teleport = true)
-                // Murphy's menu (Transcript "Select an Option"): "Talk about something else." is his own
-                // conversation (Transcript:Murphy) and leaves the quest where it was.
-                talk(
-                    "murphy",
-                    at = MURPHY,
-                    options = listOf("Talk about something else.", "Could I help?", "Actually, I think I'll leave it."),
-                )
-                expectHeard("Well hello my brave adventurer.")
-                expectState(RfdPirate.COOK_TOLD)
-                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster."))
-                expectState(RfdPirate.MURPHY_TOLD)
-                // Bought or blown elsewhere: not this quest's content.
-                give("fishbowl_empty")
-                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Not just yet."))
-                expectState(RfdPirate.GEARED)
-                wear("hundred_pirate_diving_helmet")
-                wear("hundred_pirate_diving_backpack")
-                talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Yes, Let's go diving."))
-                expectNear(RfdPirate.SEABED_ARRIVAL, radius = 2)
-
-                locOp("kelp_pickingpoint", "Pick", near = KELP, radius = 2, expectDialogue = true)
-                expectCarrying("hundred_pirate_kelp")
-                talk("100_pirate_mogre_nung", at = NUNG)
-                expectState(RfdPirate.NUNG_TASK)
-
-                repeat(5) { pickUp("hundred_pirate_rock", near = ROCKS, radius = 4) }
-                expectVarbit("hundred_pirate_rocks", 5)
-                locOp(
-                    "seabed2_cavewall_mudskipper_caveentrancel",
-                    "Enter",
-                    near = CAVE_ENTRANCE,
-                    radius = 2,
-                    expectDialogue = true,
-                    from = RfdPirate.CAVE_OUTSIDE,
-                )
-                expectNear(RfdPirate.CAVE_INSIDE, radius = 1)
-                for (at in MUDSKIPPERS) {
-                    kill("hundred_pirate_giant_mudskipper", at = at)
-                    pickUp("hundred_pirate_mudskipper_hide", near = at, radius = 2)
-                }
-                expectCarrying("hundred_pirate_mudskipper_hide", 5)
-                locOp(
-                    "seabed2_cavewall_mudskipper_caveexitl",
-                    "Exit",
-                    near = CAVE_EXIT,
-                    radius = 2,
-                    expectDialogue = true,
-                    from = RfdPirate.CAVE_INSIDE,
-                )
-                expectNear(RfdPirate.CAVE_OUTSIDE, radius = 1)
-                talk("100_pirate_mogre_nung", at = NUNG)
-                expectState(RfdPirate.HIDES_DONE)
-                expectNotCarrying("hundred_pirate_mudskipper_hide")
-                give("needle")
-                give("bronzecraftwire", 3)
-                talk("100_pirate_mogre_nung", at = NUNG)
-                expectState(RfdPirate.PEN_OPEN)
-
-                locOp("pen_wall_doorl", "Open", near = PEN_DOOR, radius = 2, expectDialogue = true, from = RfdPirate.PEN_OUTSIDE)
-                expectNear(RfdPirate.PEN_INSIDE, radius = 1)
-                kill("hundred_pirate_giant_crab", at = CRAB)
-                pickUp("hundred_pirate_giant_crab_meat", near = CRAB, radius = 2)
-                locOp("pen_wall_doorl", "Open", near = PEN_DOOR, radius = 2, expectDialogue = true, from = RfdPirate.PEN_INSIDE)
-                expectNear(RfdPirate.PEN_OUTSIDE, radius = 1)
-                locOp("anchor_middle", "Climb", near = ANCHOR, radius = 2, expectDialogue = true)
-                expectNear(RfdPirate.PORT_KHAZARD, radius = 2)
-                expectVarbit("hundred_pirate_rocks", 0)
-
-                // Bought elsewhere: the cod, bread and tools.
-                for (item in listOf("pestle_and_mortar", "knife", "raw_cod", "bread")) give(item)
-                useOnHeld("pestle_and_mortar", "raw_cod", expectDialogue = true)
-                useOnHeld("pestle_and_mortar", "hundred_pirate_kelp", expectDialogue = true)
-                useOnHeld("pestle_and_mortar", "hundred_pirate_giant_crab_meat", expectDialogue = true)
-                useOnHeld("knife", "bread", expectDialogue = true)
-                expectCarrying("hundred_pirate_ground_cod")
-                expectCarrying("hundred_pirate_ground_kelp")
-                expectCarrying("hundred_pirate_ground_giant_crab_meat")
-                expectCarrying("hundred_pirate_breadcrumbs")
-
-                standAt(KITCHEN, teleport = true)
-                talk("cook", at = COOK, options = listOf("Speak about Freeing Pirate Pete", "Protecting the Pirate"))
-                expectState(RfdPirate.RECIPE_KNOWN)
-                useOnHeld("hundred_pirate_ground_cod", "hundred_pirate_ground_kelp", expectDialogue = true)
-                expectCarrying("hundred_pirate_raw_fishcake")
-                useOnLoc("hundred_pirate_raw_fishcake", "cooksquestrange", near = RANGE, radius = 2, expectDialogue = true)
-                expectCarrying("hundred_pirate_fishcake")
-                expectState(RfdPirate.RECIPE_KNOWN)
-
-                standAt(DINING, teleport = true)
-                useOnLoc("hundred_pirate_fishcake", "hundred_pirate_base", near = PETE, radius = 1, expectDialogue = true)
-                expectComplete()
-                expectNotCarrying("hundred_pirate_fishcake")
+                peteSteps()
             }
         )
 
@@ -213,7 +97,127 @@ class RfdPiratePetePlaythroughTest {
             }
         )
 
-    private companion object {
+    internal companion object {
+        /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
+        fun PlaythroughBuilder.peteSteps() {
+            standAt(DINING, teleport = true)
+            locOp("hundred_pirate_base", "Inspect", near = PETE, radius = 1, expectDialogue = true)
+            expectState(RfdPirate.PETE_INSPECTED)
+
+            standAt(KITCHEN, teleport = true)
+            talk(
+                "cook",
+                at = COOK,
+                options =
+                    listOf(
+                        "Speak about Freeing Pirate Pete",
+                        "Protecting the Pirate",
+                        "Where do I get Ground Cod?",
+                        "Where do I get Ground Kelp?",
+                        "Where do I get Ground Giant Crab Meat?",
+                        "Where do I get Breadcrumbs?",
+                        // Six options: the menu pages them, "Thanks!" is on the second page.
+                        "More...",
+                        "Thanks!",
+                    ),
+            )
+            expectState(RfdPirate.COOK_TOLD)
+
+            standAt(MURPHY_SIDE, teleport = true)
+            // Murphy's menu (Transcript "Select an Option"): "Talk about something else." is his own
+            // conversation (Transcript:Murphy) and leaves the quest where it was.
+            talk(
+                "murphy",
+                at = MURPHY,
+                options = listOf("Talk about something else.", "Could I help?", "Actually, I think I'll leave it."),
+            )
+            expectHeard("Well hello my brave adventurer.")
+            expectState(RfdPirate.COOK_TOLD)
+            talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster."))
+            expectState(RfdPirate.MURPHY_TOLD)
+            // Bought or blown elsewhere: not this quest's content.
+            give("fishbowl_empty")
+            talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Not just yet."))
+            expectState(RfdPirate.GEARED)
+            wear("hundred_pirate_diving_helmet")
+            wear("hundred_pirate_diving_backpack")
+            talk("murphy", at = MURPHY, options = listOf("Talk about Recipe for Disaster.", "Yes, Let's go diving."))
+            expectNear(RfdPirate.SEABED_ARRIVAL, radius = 2)
+
+            locOp("kelp_pickingpoint", "Pick", near = KELP, radius = 2, expectDialogue = true)
+            expectCarrying("hundred_pirate_kelp")
+            talk("100_pirate_mogre_nung", at = NUNG)
+            expectState(RfdPirate.NUNG_TASK)
+
+            repeat(5) { pickUp("hundred_pirate_rock", near = ROCKS, radius = 4) }
+            expectVarbit("hundred_pirate_rocks", 5)
+            locOp(
+                "seabed2_cavewall_mudskipper_caveentrancel",
+                "Enter",
+                near = CAVE_ENTRANCE,
+                radius = 2,
+                expectDialogue = true,
+                from = RfdPirate.CAVE_OUTSIDE,
+            )
+            expectNear(RfdPirate.CAVE_INSIDE, radius = 1)
+            for (at in MUDSKIPPERS) {
+                kill("hundred_pirate_giant_mudskipper", at = at)
+                pickUp("hundred_pirate_mudskipper_hide", near = at, radius = 2)
+            }
+            expectCarrying("hundred_pirate_mudskipper_hide", 5)
+            locOp(
+                "seabed2_cavewall_mudskipper_caveexitl",
+                "Exit",
+                near = CAVE_EXIT,
+                radius = 2,
+                expectDialogue = true,
+                from = RfdPirate.CAVE_INSIDE,
+            )
+            expectNear(RfdPirate.CAVE_OUTSIDE, radius = 1)
+            talk("100_pirate_mogre_nung", at = NUNG)
+            expectState(RfdPirate.HIDES_DONE)
+            expectNotCarrying("hundred_pirate_mudskipper_hide")
+            give("needle")
+            give("bronzecraftwire", 3)
+            talk("100_pirate_mogre_nung", at = NUNG)
+            expectState(RfdPirate.PEN_OPEN)
+
+            locOp("pen_wall_doorl", "Open", near = PEN_DOOR, radius = 2, expectDialogue = true, from = RfdPirate.PEN_OUTSIDE)
+            expectNear(RfdPirate.PEN_INSIDE, radius = 1)
+            kill("hundred_pirate_giant_crab", at = CRAB)
+            pickUp("hundred_pirate_giant_crab_meat", near = CRAB, radius = 2)
+            locOp("pen_wall_doorl", "Open", near = PEN_DOOR, radius = 2, expectDialogue = true, from = RfdPirate.PEN_INSIDE)
+            expectNear(RfdPirate.PEN_OUTSIDE, radius = 1)
+            locOp("anchor_middle", "Climb", near = ANCHOR, radius = 2, expectDialogue = true)
+            expectNear(RfdPirate.PORT_KHAZARD, radius = 2)
+            expectVarbit("hundred_pirate_rocks", 0)
+
+            // Bought elsewhere: the cod, bread and tools.
+            for (item in listOf("pestle_and_mortar", "knife", "raw_cod", "bread")) give(item)
+            useOnHeld("pestle_and_mortar", "raw_cod", expectDialogue = true)
+            useOnHeld("pestle_and_mortar", "hundred_pirate_kelp", expectDialogue = true)
+            useOnHeld("pestle_and_mortar", "hundred_pirate_giant_crab_meat", expectDialogue = true)
+            useOnHeld("knife", "bread", expectDialogue = true)
+            expectCarrying("hundred_pirate_ground_cod")
+            expectCarrying("hundred_pirate_ground_kelp")
+            expectCarrying("hundred_pirate_ground_giant_crab_meat")
+            expectCarrying("hundred_pirate_breadcrumbs")
+
+            standAt(KITCHEN, teleport = true)
+            talk("cook", at = COOK, options = listOf("Speak about Freeing Pirate Pete", "Protecting the Pirate"))
+            expectState(RfdPirate.RECIPE_KNOWN)
+            useOnHeld("hundred_pirate_ground_cod", "hundred_pirate_ground_kelp", expectDialogue = true)
+            expectCarrying("hundred_pirate_raw_fishcake")
+            useOnLoc("hundred_pirate_raw_fishcake", "cooksquestrange", near = RANGE, radius = 2, expectDialogue = true)
+            expectCarrying("hundred_pirate_fishcake")
+            expectState(RfdPirate.RECIPE_KNOWN)
+
+            standAt(DINING, teleport = true)
+            useOnLoc("hundred_pirate_fishcake", "hundred_pirate_base", near = PETE, radius = 1, expectDialogue = true)
+            expectComplete()
+            expectNotCarrying("hundred_pirate_fishcake")
+        }
+
         val PETE = CoordGrid(1862, 5323, 0)
         val DINING = CoordGrid(1863, 5322, 0)
         val KITCHEN = CoordGrid(3209, 3214, 0)

@@ -1,0 +1,66 @@
+# Generated from the OSRS Wiki page "Transcript:Recipe for Disaster/Defeating the Culinaromancer" by tools/quests/transcript_to_dialogue.py; the bosses' overhead lines are in FinaleBosses.
+0	section	Starting off
+1	line	Aris	Now you've freed them all, I'll restart time so you can deal with the culinaromancer.
+1	line	Player	If you're sure...
+1	line	Aris	TEMPUS PROCEDIT!
+1	line	Culinaromancer	What was that?
+1	line	Aris	We have broken your feeble spell! Begone!
+1	line	Culinaromancer	You DARED to meddle?
+1	line	Culinaromancer	But you cannot defeat me! I'LL BE BACK!
+1	line	Player	Hooray - he's gone!
+1	line	Aris	One day he'll return. You must go through the portal and finish him off.
+1	action	end
+0	section	Talking to Aris again
+1	line	Player	Hi.
+1	line	Aris	Adventurer, you must hurry! You have freed the members of the secret council, but we must ensure that the Culinaromancer is defeated once and for all!
+1	line	Aris	Follow him into the portal and make sure he never leaves again!
+1	action	end
+0	section	Talking to the Cook
+1	line	Player	So... You don't happen to remember what I did after the Culinaromancer escaped into that magic portal thingy do you?
+1	line	Cook	Of course I do! It was amazing!
+1	line	Cook	You jumped in right behind him and fought him to the death!
+1	line	Player	...Oh yeah, that's right. And it was a really easy fight wasn't it...?
+1	line	Cook	Oh no! You told me it was really hard, and that you had to defeat a string of monsters without any prayer!
+1	line	Player	Oh. I did, did I? Oh.
+1	action	end
+0	section	Facing the Culinaromancer
+0	section	Entering the portal for the first time
+1	line	Aris	{player}, I must warn you, inside that dimension you will have no assistance from the gods, and your prayers will not work at all!
+1	line	Aris	Also be aware that he will use his powers to draw upon the might of foes you have fought before, and that dimensional instability means that your lost items will be irretrievable should you die...
+1	line	Aris	Take care, I suspect the Culinaromancer will not give up so easily!
+1	action	end
+0	section	Fighting Agrith-Na-Na
+1	line	Culinaromancer	You DARE come HERE?!?!
+1	action	end
+0	section	Upon killing Agrith-Na-Na
+1	line	Culinaromancer	NOOOooo...
+1	action	end
+0	section	Fighting Flambeed
+1	line	Culinaromancer	You will regret following me!
+1	action	end
+0	section	Upon killing Flambeed
+1	line	Culinaromancer	NOOOooo...
+1	action	end
+0	section	Fighting Karamel
+1	line	Culinaromancer	You should not meddle in affairs that do not concern you!
+1	action	end
+0	section	Upon killing Karamel
+1	line	Culinaromancer	NOOOooo...
+1	action	end
+0	section	Fighting Dessourt
+1	line	Culinaromancer	This will be your death!
+1	action	end
+0	section	Upon killing Dessourt
+1	line	Culinaromancer	NOOOooo...
+1	action	end
+0	section	Fighting the Gelatinnoth Mother
+1	line	Culinaromancer	I still have a few tricks left!
+1	action	end
+0	section	Upon killing the Gelatinnoth Mother
+1	line	Culinaromancer	You have caused me enough grief! I guess I'll have to finish you off myself!
+1	action	end
+0	section	Fighting the Culinaromancer
+1	line	Culinaromancer	It seems I will have to deal with you myself!
+1	action	end
+0	section	Upon killing the Culinaromancer
+1	line	Aris	Good work {player}! I think that will be the last we'll see of him! You'd better come back now.

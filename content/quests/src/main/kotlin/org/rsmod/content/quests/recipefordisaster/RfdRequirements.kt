@@ -7,6 +7,7 @@ import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.biohazard.Biohazard.Companion.BIOHAZARD
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
+import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
@@ -15,6 +16,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.gertrudescat.GertrudesCat.Companion.GERTRUDES_CAT
 import org.rsmod.content.quests.goblindiplomacy.GoblinDiplomacy.Companion.GOBLIN_DIPLOMACY
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.murdermystery.MurderMystery.Companion.MURDER_MYSTERY
@@ -62,6 +64,7 @@ internal object RfdRequirements {
             questPoints = 107,
         )
     val AWOWOGEI = RfdRequirement(quests = listOf(MONKEY_MADNESS_I))
+    val FINALE = RfdRequirement(quests = listOf(DESERT_TREASURE, HORROR_FROM_THE_DEEP), questPoints = 175)
 
     fun ProtectedAccess.meets(wanted: RfdRequirement): Boolean {
         val cooking = if (wanted.boostable) stat(stats.cooking) else player.baseCookingLvl
