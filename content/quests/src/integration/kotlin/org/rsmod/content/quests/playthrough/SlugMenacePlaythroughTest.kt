@@ -93,14 +93,21 @@ class SlugMenacePlaythroughTest {
                 // Quick guide 8: shape the five runes from the pages, empower each at its altar.
                 give("chisel")
                 give("blankrune", RUNES.size)
+                // The strict walker doesn't know the ruins: in with the talisman, out by the portal.
+                if (PlaythroughMode.strict) setVarp("runemysteries", 6)
                 for ((label, page, altar) in RUNES) {
                     val name = label.lowercase()
                     pinRandom(1)
                     heldOp(page, "Shape-$label", expectDialogue = true)
                     expectCarrying("slug2_rune_${name}_blank")
+                    if (PlaythroughMode.strict) {
+                        give("${name}_talisman")
+                        useOnLoc("${name}_talisman", "${name}temple_ruined", near = RUINS.getValue(label), radius = 8)
+                    }
                     pinRandom(1)
                     useOnLoc("slug2_rune_${name}_blank", "${name}_altar", near = altar, expectDialogue = true)
                     expectCarrying("slug2_rune_$name")
+                    if (PlaythroughMode.strict) locOp("${name}temple_exit_portal", "Use", near = altar, radius = 24)
                 }
                 // Quick guide 9: the runes on the Imposing Doors; the Slug Prince comes out.
                 for ((index, rune) in RUNES.withIndex()) {
@@ -137,6 +144,16 @@ class SlugMenacePlaythroughTest {
         val DOORS = CoordGrid(2348, 5093, 0)
         val SLUG = CoordGrid(2352, 5095, 0)
         val PRINCE_SPAWN = CoordGrid(2349, 5097, 0)
+
+        /** Beside each altar's ruins (RunecraftData's way out). */
+        val RUINS =
+            mapOf(
+                "Air" to CoordGrid(2983, 3288, 0),
+                "Earth" to CoordGrid(3304, 3472, 0),
+                "Fire" to CoordGrid(3310, 3252, 0),
+                "Water" to CoordGrid(3183, 3162, 0),
+                "Mind" to CoordGrid(2980, 3511, 0),
+            )
 
         /** Rune, the page that shapes it, its altar (inside each altar's ruins). */
         val RUNES =
