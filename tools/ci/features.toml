@@ -78,6 +78,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
 "tools/ci/base_checks.py" = ["tools/ci/base_checks_test.py"]
+"tools/rail/questlints.sh" = ["tools/ci/base_checks_test.py"]
+"tools/quest-check/progress_tests.py" = ["tools/quest-check/progress_tests_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
 "tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
@@ -101,6 +103,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/transport_ap_shadow.py" = ["tools/quest-check/quest_check_test.py"]
 # qh_steps.tsv generator: case_qh_step_ids_kept pins the QH id forms and the lost-id refusal.
 "tools/quest-check/qh_semantic.py" = ["tools/quest-check/quest_check_test.py"]
+# A report, not a gate: case_whole_step_* pin what it finds and what it leaves alone.
+"tools/quest-check/qh_whole_step.py" = ["tools/quest-check/quest_check_test.py"]
 # M1 metrics: each script with its own fixtures (cache_prune's live in its --self-test).
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
@@ -126,6 +130,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/baseline_ratchet_test.py" = "BASELINE-RATCHET-FIXTURES cases="
 "tools/ci/std_random_test.py" = "STD-RANDOM-FIXTURES cases="
 "tools/ci/base_checks_test.py" = "BASE-CHECKS-FIXTURES cases="
+"tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="

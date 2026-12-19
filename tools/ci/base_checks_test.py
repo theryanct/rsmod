@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +39,17 @@ def gate(ref, code, mode, base, full, integ, boot="success"):
     script = textwrap.dedent(job(bb, "rail-gate").split("        run: |\n")[1])
     env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref)
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
+
+
+def questlints(code):
+    """questlints.sh in an empty tree whose only lint, progress_tests.py, exits with `code` -> (exit code, output)."""
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "tools/quest-check"))
+        with open(os.path.join(d, "tools/quest-check/progress_tests.py"), "w", encoding="utf-8") as f:
+            f.write(f"print('lint says {code}')\nraise SystemExit({code})\n")
+        script = os.path.abspath(os.path.join(HERE, "../rail/questlints.sh")).replace(os.sep, "/")
+        r = subprocess.run([b.local_check.find_bash(), script], cwd=d, capture_output=True, text=True)
+        return r.returncode, r.stdout
 
 
 SETUP = "uses: ./.github/actions/rsmod-install"
@@ -113,6 +125,10 @@ CASES = [
      and "base_checks.py xml ci-xml\n" in job(base, "ingame") and "--console=plain $tasks\n" in job(base, "ingame")
      and "static" in needs(base, "ingame") and "continue-on-error" not in base
      and '[ "$cases" -ge 1 ] || { echo "::error::no unit test ran"; exit 1; }' in job(base, "unit")),
+    ("wiring: the static job has the history the progress-test lint compares with",
+     "fetch-depth: 0" in job(base, "static").split("- name: Base fixtures")[0]),
+    ("questlints: runs the progress-test lint, green", [questlints(0)[0], "[0] progress_tests.py: lint says 0" in questlints(0)[1]] == [0, True]),
+    ("questlints: a red progress-test lint is red", [questlints(1)[0], "[1] progress_tests.py: lint says 1" in questlints(1)[1]] == [1, True]),
     # GitHub takes a skipped required check as passed, so rail-gate must always run.
     ("wiring: rail-gate always runs and reads every job, and the full runs start when due",
      [condition(bb, j) for j in ("rail-gate", "full", "integ")] == ["always()",

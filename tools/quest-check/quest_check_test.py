@@ -478,6 +478,214 @@ def case_qh_step_ids_kept():
     return got == want and lost == [("ivan", "QH_TODO")], f"got={got} lost={lost}"
 
 
+WHOLE_STEP_KT = """package org.rsmod.content.quests.demo
+
+class Demo {
+    fun startup() {
+        with(QuestTalk) {
+            register(npcTypes, DemoNpcs.murphy, DEMO) { talkMurphy(it) }
+        }
+    }
+
+    private val ProtectedAccess.state: Int
+        get() = player.questState(DEMO)
+
+    private fun ProtectedAccess.setState(value: Int) {
+        player.setQuestState(DEMO, value)
+    }
+
+    private suspend fun ProtectedAccess.talkMurphy(npc: Npc) {
+        when (state) {
+            ASKED -> {
+                invDel(inv, DemoObjs.fishbowl)
+                setState(GEARED)
+            }
+            GEARED -> {
+                if (!player.worn.contains(DemoObjs.diving_helmet)) return
+                setState(DIVED)
+            }
+        }
+    }
+
+    companion object {
+        const val ASKED = %d
+        const val GEARED = %d
+        const val DIVED = %d
+        val DEMO: QuestDef = QuestDef(name = "Demo", complete = 60)
+    }
+}
+
+object DemoNpcs : NpcReferences() {
+    val murphy = find("murphy")
+}
+
+object DemoObjs : ObjReferences() {
+    val fishbowl = find("fishbowl_empty")
+    val diving_helmet = find("diving_helmet")
+}
+"""
+WHOLE_STEP_TSV = ("demo\t20\ttalkToMurphy\tNpcStep\tmurphy\t1,1,0\tTalk to Murphy.\tfishbowl_empty\n"
+                  "demo\t30\ttalkToMurphyAgain\tNpcStep\tmurphy\t1,1,0\tTalk to Murphy again.\tfishbowl_empty\n"
+                  "demo\t40\tgoDiving\tNpcStep\tmurphy\t1,1,0\tTalk to Murphy to dive.\tdiving_helmet\n"
+                  "demo\t50\ttalkToNung\tNpcStep\tnung\t1,1,0\tTalk to Nung.\t\n")
+
+
+def whole_step(asked, geared, dived, kt=None):
+    """qh_whole_step.py --strict on a demo quest with these numbers -> (exit code, output)."""
+    d = tempfile.mkdtemp(prefix="ws-fx-")
+    TMP.append(d)
+    q = os.path.join(d, "content/quests/src/main/kotlin", PKG, "demo")
+    os.makedirs(q)
+    with open(os.path.join(q, "Demo.kt"), "w", encoding="utf-8") as f:
+        f.write((kt or WHOLE_STEP_KT) % (asked, geared, dived))
+    steps = os.path.join(d, "steps.tsv")
+    with open(steps, "w", encoding="utf-8") as f:
+        f.write(WHOLE_STEP_TSV)
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "qh_whole_step.py"), "--steps", steps, "--strict"],
+                       cwd=d, capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr[-300:]
+
+
+def case_whole_step_early():
+    """The dive needs the helmet at 40; ours does it at 30 (Pirate Pete, rsmod-backlog#1264): a finding."""
+    code, out = whole_step(20, 30, 40)
+    return code == 1 and "ITEM demo 30->40" in out and "findings=1 " in out, out
+
+
+def case_whole_step_range_end():
+    """`state <= X` ending one number late (Fight Arena 4: the brew is still handed over there): a finding."""
+    kt = WHOLE_STEP_KT.replace("when (state) {\n            ASKED ->", "when {\n            state <= ASKED ->").replace(
+        "            GEARED -> {", "            state == GEARED -> {")
+    code, out = whole_step(40, 50, 60, kt)
+    return code == 1 and "ITEM demo 40->50" in out and "we use fishbowl_empty" in out, out
+
+
+def case_whole_step_right():
+    """The same quest on Quest Helper's numbers: both writes compared, nothing found."""
+    code, out = whole_step(30, 40, 50)
+    return (code == 0 and "writes=2 compared=2 telling=2 findings=0 " in out
+            and "Of the 2 progress writes this check can read, it could judge 2," in out), out
+
+
+# Murphy's talk with another body: 20/30 take the fishbowl, 40 wants the helmet, 45 is a fight with him, 50 is Nung's.
+WS_HELMET = "if (!carries(DemoObjs.diving_helmet)) return\n"
+WS_BOWL = "invDel(inv, DemoObjs.fishbowl)\n"
+WS_TSV = WHOLE_STEP_TSV + ("demo\t10\tbringRope\tNpcStep\tmurphy\t1,1,0\tBring Murphy a rope.\trope\n"
+                           "demo\t45\tfightMurphy\tNpcStep\tmurphy\t1500,1500,0\tKill Murphy.\t\n"
+                           "demo\t55\tmurphyAtSea\tNpcStep\tmurphy\t1500,1500,0\tTalk to Murphy at sea.\t\n"
+                           "demo\t57\tmurphyAtHome\tNpcStep\tmurphy\t2500,2500,0\tTalk to Murphy at home.\t\n")
+# name -> (findings wanted, as "FEATURE from->to"; the talk's body)
+WS_BODIES = {
+    "early return": (["ITEM 30->50"], "if (state != 30) return\n" + WS_HELMET + "setState(50)"),
+    "early return block": (["ITEM 30->50"], "if (state != 30) {\nmes(\"no\")\nreturn\n}\n" + WS_HELMET + "setState(50)"),
+    "until leaves its end out": (["ITEM 30->50"], "when (state) {\nin 30 until 40 -> {\n" + WS_HELMET + "setState(50)\n}\n}"),
+    "a range with the right number in it": ([], "if (state in 20..40) {\n" + WS_HELMET + "setState(50)\n}"),
+    ">= and <": (["ITEM 30->50"], "if (state >= 30 && state < 40) {\n" + WS_HELMET + "setState(50)\n}"),
+    "|| reads both numbers": ([], "if (state == 40 || state == 30) {\n" + WS_HELMET + "setState(50)\n}"),
+    "negated guard": ([], "if (!(state == 30)) {\n" + WS_HELMET + "setState(50)\n}"),
+    "!in": ([], "when (state) {\n!in 20..30 -> {\n" + WS_HELMET + "setState(50)\n}\n}"),
+    "else branch": ([], "if (state <= 30) {\nmes(\"x\")\n} else if (state < 45) {\n" + WS_HELMET + "setState(50)\n}"),
+    "item in the arm's condition": (["ITEM 30->50"], "when {\nstate == 30 && carries(DemoObjs.diving_helmet) -> setState(50)\n}"),
+    "inner guard in another number's arm": ([], "when (state) {\n40 -> {\n" + WS_HELMET + "feed()\nif (state == 30) setState(50)\n}\n}"),
+    "one-line guard": (["ITEM 30->50"], WS_HELMET + "if (state == 30) setState(50)"),
+    "helper function's item": (["ITEM 30->50"], "if (state == 30) {\nif (!geared()) return\nsetState(50)\n}\n}\n"
+                               "private fun ProtectedAccess.geared(): Boolean {\nreturn carries(DemoObjs.diving_helmet)"),
+    "caller's range narrowed": (["ITEM 30->50"], "if (state == 30) dive()\n}\nprivate fun ProtectedAccess.dive() {\n"
+                                "if (state in 20..40) {\n" + WS_HELMET + "setState(50)\n}"),
+    "handed out over several lines": ([], "if (state == 30) {\nhandOut(\nDemoObjs.diving_helmet,\n)\nsetState(50)\n}"),
+    "a lost item replaced still counts": (["ITEM 30->50"], "if (state == 30) {\nif (lost) invAdd(inv, DemoObjs.diving_helmet)\n"
+                                          + WS_HELMET + "setState(50)\n}"),
+    "talk where the step is a fight": (["ACTION 45->50"], "if (state == 45) setState(50)"),
+    "place of the next step": (["PLACE 55->58"], "if (state == 55) {\nif (npc.coords != HOME) return\nsetState(58)\n}"),
+    "spawn tile is no place": ([], "if (state == 55) {\nspawns.spawn(player, HOME)\nsetState(58)\n}"),
+    "kill callback": ([], "if (state == 30) {\nspawns.spawn(player, onKilled = { beaten() })\n}\n}\n"
+                      "private fun ProtectedAccess.beaten() {\n" + WS_HELMET + "setState(50)"),
+    "commented-out write": ([], "/*\nif (state == 30) {\n" + WS_HELMET + "setState(50)\n}\n*/"),
+    "an item the branch itself hands out": ([], "if (state == 30) {\nval had = carries(DemoObjs.diving_helmet)\n"
+                                            "invAdd(inv, DemoObjs.diving_helmet)\nsetState(50)\n}"),
+    "plain else": (["ITEM 20->50"], "if (state >= 30) {\nmes(\"x\")\n} else {\nif (state < 20) return\n"
+                   "invDel(inv, DemoObjs.rope)\nsetState(50)\n}"),
+}
+
+
+def ws_run(files, rows):
+    """qh_whole_step.py --strict on these demo files -> (exit code, sorted "FEATURE from->to", output)."""
+    d = tempfile.mkdtemp(prefix="ws-fx-")
+    TMP.append(d)
+    for name, kt in files.items():
+        path = os.path.join(d, "content/quests/src/main/kotlin", PKG, "demo", name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(kt)
+    steps = os.path.join(d, "steps.tsv")
+    with open(steps, "w", encoding="utf-8") as f:
+        f.write(rows)
+    r = subprocess.run([PY, "-I", os.path.join(HERE, "qh_whole_step.py"), "--steps", steps, "--strict"],
+                       cwd=d, capture_output=True, text=True)
+    return r.returncode, sorted(" ".join(m) for m in re.findall(r"^  ([A-Z]+) demo\S* (\S+):", r.stdout, re.M)), \
+        r.stdout + r.stderr[-300:]
+
+
+def case_whole_step_guards():
+    """One small quest per way of writing a guard or using an item; each names the findings it must give."""
+    a, b = WHOLE_STEP_KT.index("        when (state) {"), WHOLE_STEP_KT.index("    companion object {")
+    bad = []
+    for name, (want, body) in WS_BODIES.items():
+        kt = WHOLE_STEP_KT[:a] + body + "\n    }\n\n" + WHOLE_STEP_KT[b:].replace(
+            "        const val ASKED", "        private val HOME = CoordGrid(2500, 2500, 0)\n        const val ASKED").replace(
+            "    val fishbowl =", "    val rope = find(\"rope\")\n    val fishbowl =")
+        code, got, out = ws_run({"Demo.kt": kt % (1, 2, 3)}, WS_TSV)
+        if got != want or code != bool(want) or "QH-WHOLE-STEP quests=1 " not in out:
+            bad.append(f"{name}: want {want} got {got} {out[-200:] if 'Traceback' in out else ''}")
+    return not bad, "; ".join(bad)
+
+
+WS_PART_KT = """class P%(p)s {
+    fun startup() {
+        with(QuestTalk) {
+            register(npcTypes, N%(p)s.who, DEMO%(p)s, wants = { player.questState(DEMO%(p)s) in 10 until 60 }) { talk%(p)s(it) }
+        }
+    }
+    private suspend fun ProtectedAccess.talk%(p)s(npc: Npc) {
+        %(body)s
+    }
+    companion object {
+        val DEMO%(p)s: QuestDef = QuestDef(name = "Demo%(p)s", varbit = { V%(p)s.v }, complete = 60)
+    }
+}
+object N%(p)s : NpcReferences() {
+    val who = find("%(npc)s")
+}
+object V%(p)s : VarBitReferences() {
+    val v = find("var_%(p)s")
+}
+"""
+
+
+def case_whole_step_parts():
+    """Two quests in one dir, each on its own var: compared with their own helper's numbers and targets."""
+    rows = ""
+    for v in range(0, 70, 10):
+        who = "murphy" if v in (10, 20, 30) else "cook"
+        rows += (f"demo@var_a\t{v}\ta{v}\tNpcStep\t{who}\t\tTalk to {who}.\t\ndemo@var_b\t{v}\tb{v}\tNpcStep\tnungs\t\tTalk.\t\n"
+                 f"demo\t{v}\tm{v}\tNpcStep\t{who},nungs\t\tTalk.\t\n")
+    bad = []
+    for name, want, body in (("right", [], "if (state == 20) setState(30)"),
+                             ("another npc's number", ["TARGET 40->50"], "if (state == 40) setState(50)"),
+                             ("no number of this part", ["GROUP 25->40"], "if (state == 25) setState(40)"),
+                             ("the trigger's wants", [], "if (state >= 30) return\nsetState(30)")):
+        files = {"a/Pa.kt": WS_PART_KT % {"p": "a", "npc": "murphy", "body": body},
+                 "b/Pb.kt": WS_PART_KT % {"p": "b", "npc": "nungs", "body": "if (state == 10) setState(20)"}}
+        code, got, out = ws_run(files, rows)
+        told = int(re.search(r"it could judge (\d+),", out).group(1))
+        if got != want or code != bool(want) or told < len(want):  # a finding is a write it judged
+            bad.append(f"{name}: want {want} got {got} {out[-200:]}")
+    _, _, out = ws_run(files, "".join(ln + "\n" for ln in rows.split("\n") if ln and "@" not in ln))
+    if "rows): demo\n" not in out:
+        bad.append(f"parts without own rows aren't named: {out[-200:]}")
+    return not bad, "; ".join(bad)
+
+
 def case_importer_exports():
     """Every name other tools take from quest_check must exist (a removed QUESTDEF crashed the Quest
     transcript diff step): transcript_diff's `qc.<name>` uses, plus every `from quest_check import ...`
@@ -705,6 +913,11 @@ CASES = [
     ("runtime_npc_spawns: a field name shared by two quests is read from the object used", case_runtime_spawn_object),
     ("runtime_npc_spawns: a KNOWN row excuses its one copy only, and is red once it excuses nothing", case_runtime_spawn_known),
     ("qh_steps: every QH step id form is kept; a TODO placeholder is reported lost", case_qh_step_ids_kept),
+    ("qh_whole_step: an item used one number early is found", case_whole_step_early),
+    ("qh_whole_step: a `<=` guard that ends one number late is found", case_whole_step_range_end),
+    ("qh_whole_step: the same quest on the right numbers is quiet", case_whole_step_right),
+    ("qh_whole_step: each way to write a guard or use an item is read right", case_whole_step_guards),
+    ("qh_whole_step: several quests in one dir are compared each with its own helper", case_whole_step_parts),
 ]
 
 
