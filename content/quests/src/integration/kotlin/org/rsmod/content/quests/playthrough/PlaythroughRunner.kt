@@ -2377,13 +2377,27 @@ class PlaythroughRunner(
 
     private fun fight(step: PlaythroughStep.Fight) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
+        for ((stat, level) in step.stats.levels) {
+            with(scope) {
+                player.setBaseLevel(stat, level)
+                player.setCurrentLevel(stat, level)
+            }
+        }
+        log("step $stepIndex fight", "${step.npc} with ${step.stats}")
         var npc = fightTarget(step)
         clickNpc(npc, "Attack")
         var clicks = 1
         var eats = 0
         for (t in 1..step.maxTicks) {
             tick()
-            if (step.until(player, npc)) {
+            val held = step.until(player, npc)
+            if (player.hitpoints <= 0) {
+                fail(
+                    "the player died after $t tick(s) of fighting ${step.npc} (${npc.hitpoints} of ${npc.type.hitpoints} health left), " +
+                        "with ${step.stats} and $eats eat(s); recent messages: ${recentMessages.toList()}"
+                )
+            }
+            if (held) {
                 log("step $stepIndex fight", "${step.untilDesc} after $t tick(s), $clicks Attack click(s), $eats eat(s)")
                 // NpcKilledEvent (the quest's kill hook, and a kill's dialogue) fires when the death
                 // sequence ends, ticks after hp reaches 0 on the killing hit: wait for the npc to go,

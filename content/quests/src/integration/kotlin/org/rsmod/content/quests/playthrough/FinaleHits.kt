@@ -12,9 +12,10 @@ import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 
-/** Every hit a finale boss has sent at the player, in order, misses (0) included. */
+/** Every hit a finale boss has sent at the player ([all]) and every hit sent at an npc ([atNpcs]), in order, misses (0) included. */
 internal class FinaleHits : CombatListener {
     val all = ArrayList<Hit>()
+    val atNpcs = ArrayList<Hit>()
 
     private val swings = HashSet<Pair<String?, Int>>()
 
@@ -25,6 +26,7 @@ internal class FinaleHits : CombatListener {
 
     override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
         if (target is Player && hit.isFromNpc) all += hit
+        if (target is Npc) atNpcs += hit
     }
 
     override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
@@ -68,7 +70,7 @@ internal class FinaleHits : CombatListener {
          */
         fun PlaythroughBuilder.beat(npc: String, maxTicks: Int, heard: String? = null, hurts: Int = 3) {
             var hurt = 0
-            fightUntil(npc, "it dies", at = RfdFinale.BOSS_POST, maxTicks = maxTicks, spawned = true, then = emptyList()) { player, boss ->
+            fightUntil(npc, "it dies", CombatStats.END_GAME, at = RfdFinale.BOSS_POST, maxTicks = maxTicks, spawned = true, then = emptyList()) { player, boss ->
                 if (player.hitpoints < 99) hurt++
                 player.restored()
                 boss.hitpoints <= 0 || !boss.isSlotAssigned

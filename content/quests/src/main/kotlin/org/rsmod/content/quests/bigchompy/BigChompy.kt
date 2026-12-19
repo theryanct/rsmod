@@ -3,6 +3,7 @@ package org.rsmod.content.quests.bigchompy
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.categories
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
@@ -17,6 +18,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -48,6 +50,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -136,7 +139,8 @@ constructor(
         // The bird's Attack is op 5 in the cache; combat only listens to op 2.
         onNpcOpLabel(npcTypes, BcNpcs.chompy, "Attack") { opNpc2(it) }
         onNpcApLabel(npcTypes, BcNpcs.chompy, "Attack", range = ATTACK_RANGE) { opNpc2(it) }
-        onModifyNpcHit(BcNpcs.chompy) { ogreBowsOnly(hit) }
+        onModifyNpcHit(BcNpcs.chompy) { ogreBowShotsOnly(hit) }
+        onNpcQueue(BcNpcs.chompy, queues.com_retaliate_player) {} // Wiki: it never fights back.
         onEvent<NpcKilledEvent> { chompyKilled(this) }
         onNpcOpLabel(npcTypes, BcNpcs.chompy_dead, "Pluck") { pluck(it) }
 
@@ -582,12 +586,6 @@ constructor(
         }
     }
 
-    private fun ogreBowsOnly(hit: HitBuilder) {
-        if (hit.isFromPlayer && BcObjs.ogreBows.none { hit.isRighthandObj(it) }) {
-            hit.damage = 0
-        }
-    }
-
     private fun chompyKilled(event: NpcKilledEvent) {
         if (event.npc.type.id != BcNpcs.chompy.id) return
         val player = event.hero
@@ -728,6 +726,15 @@ constructor(
         private const val CHOMPY_TICKS = 100
         /** The furthest a click acts from; the attack itself keeps the weapon's own range. */
         internal const val ATTACK_RANGE = 10
+
+        /**
+         * Wiki: chompies "cannot be killed with melee or Magic", only with an ogre bow or comp ogre bow; Jubblies
+         * "have to be killed with" one too. A spell's hit carries the bow worn while casting, so its type counts as well.
+         */
+        internal fun ogreBowShotsOnly(hit: HitBuilder) {
+            if (!hit.isFromPlayer) return
+            if (hit.type != HitType.Ranged || BcObjs.ogreBows.none { hit.isRighthandObj(it) }) hit.damage = 0
+        }
         private const val CARCASS_TICKS = 100
         private const val COOK_LEVEL = 30
         private const val SPIT_XP = 140.0 // Wiki Cooked chompy recipe: spit-roast 140 xp, 5 ticks.
@@ -820,12 +827,12 @@ internal object BcObjs : ObjReferences() {
 }
 
 /**
- * Wiki Ogre bow: "it can fire ogre arrows as well as brutal arrows up to mithril brutals". Both kinds are the
- * cache's `ogre_arrows` category; adamant and rune brutals need a higher level than the bow's, which combat refuses.
+ * Wiki: ogre arrows "can only be fired from ogre bows or composite ogre bows". The `ogre_arrows` category holds the
+ * brutal arrows too, but those can't be fired from any bow yet: they have no projectile travel.
  */
 internal object BcObjEditor : ObjEditor() {
     init {
-        edit(BcObjs.ogre_bow) { param[params.required_ammo] = categories.ogre_arrows }
+        for (bow in BcObjs.ogreBows) edit(bow) { param[params.required_ammo] = categories.ogre_arrows }
     }
 }
 

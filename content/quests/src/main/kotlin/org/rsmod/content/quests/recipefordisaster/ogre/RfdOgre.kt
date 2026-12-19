@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.recipefordisaster.ogre
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.output.mes
@@ -9,6 +10,8 @@ import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -118,6 +121,8 @@ constructor(
         // Op 5 in the cache, like the chompy's.
         onNpcOpLabel(npcTypes, OgreNpcs.jubbly, "Attack") { opNpc2(it) }
         onNpcApLabel(npcTypes, OgreNpcs.jubbly, "Attack", range = BigChompy.ATTACK_RANGE) { opNpc2(it) }
+        onModifyNpcHit(OgreNpcs.jubbly) { BigChompy.ogreBowShotsOnly(hit) }
+        onNpcQueue(OgreNpcs.jubbly, queues.com_retaliate_player) {} // Wiki: "They do not actually attack players".
         onEvent<NpcKilledEvent> { jubblyKilled(this) }
         onNpcOpLabel(npcTypes, OgreNpcs.jubbly_dead, "Pluck") { pluck(it) }
         onOpLocU(OgreLocs.spit, OgreObjs.jubbly_raw) { cookJubbly() }

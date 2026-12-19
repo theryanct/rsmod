@@ -101,7 +101,7 @@ class RibbitingTalePlaythroughTest {
                 expectNotCarrying("frog_quest_plushy")
 
                 // Cuthbert, Lord of Dread: a real fight.
-                fightToDeath("frog_quest_cuthbert_combat", at = RibbitingTale.CUTHBERT_SPAWN, spawned = true)
+                fightToDeath("frog_quest_cuthbert_combat", CombatStats.LOW, at = RibbitingTale.CUTHBERT_SPAWN, spawned = true)
                 expectState(RibbitingTale.CUTHBERT_DEAD)
                 talk(MARCELLUS, at = MARCELLUS_AT)
                 expectState(RibbitingTale.DEAL)

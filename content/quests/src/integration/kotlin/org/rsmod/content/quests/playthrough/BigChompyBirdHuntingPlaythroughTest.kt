@@ -1,12 +1,18 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.bigchompy.BigChompy
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.playthrough.RfdSkrachPlaythroughTest.Companion.MIN_HITS
+import org.rsmod.content.quests.playthrough.RfdSkrachPlaythroughTest.Companion.windStrikes
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -92,6 +98,65 @@ class BigChompyBirdHuntingPlaythroughTest {
             }
         )
 
+    /** Wiki: the comp ogre bow fires ogre arrows too; here it refuses an iron arrow and then kills the bird with ogre arrows. */
+    @Test
+    fun GameTestState.`a comp ogre bow refuses iron arrows and kills a chompy with ogre arrows`() =
+        runPlaythrough(
+            playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
+                toBow()
+                give("zogre_bow")
+                wear("zogre_bow")
+                give("iron_arrow", 10)
+                wear("iron_arrow")
+                lureChompy()
+                npcOp("chompybird", "Attack", at = CHOMPY, expectDialogue = false)
+                expectMessage("You can't use that ammo with your bow.")
+                give("ogre_arrow", 50)
+                wear("ogre_arrow")
+                fightToDeath("chompybird", CombatStats.LOW, at = CHOMPY, spawned = true)
+                expectState(BigChompy.KILLED)
+            }
+        )
+
+    /** Wiki: "They cannot be killed with melee or Magic." */
+    @Test
+    fun GameTestState.`a sword does not hurt a chompy`() =
+        againstChompy(HitType.Melee) {
+            give("bronze_sword")
+            wear("bronze_sword")
+            lureChompy()
+            var ticks = 0
+            fightUntil("chompybird", "$SWORD_TICKS ticks of the sword are over", CombatStats.LOW, at = CHOMPY, spawned = true) { _, _ ->
+                ++ticks >= SWORD_TICKS
+            }
+        }
+
+    @Test
+    fun GameTestState.`a spell does not hurt a chompy, not even with the ogre bow in hand`() =
+        againstChompy(HitType.Magic) {
+            setLevel("magic", CombatStats.LOW.magic)
+            lureChompy()
+            windStrikes("chompybird")
+        }
+
+    /** The chompy is still whole after [attack], which sent it several hits of [type]. */
+    private fun GameTestState.againstChompy(type: HitType, attack: PlaythroughBuilder.() -> Unit) =
+        FinaleHits.recorded { hits ->
+            runPlaythrough(
+                playthrough(BIG_CHOMPY, BigChompy::class) {
+                    combat = true
+                    toBow()
+                    attack()
+                    expectNpc("chompybird", near = CHOMPY)
+                    server("no hit did damage") {
+                        val sent = hits.atNpcs.filter { it.type == type }.map { it.damage }
+                        assertTrue(sent.size >= MIN_HITS && sent.all { it == 0 }, "$type hits on the chompy: $sent")
+                    }
+                }
+            )
+        }
+
     /** Another toad, put down in the clearing; the lure's 1 in 4 failure is pinned away. */
     private fun PlaythroughBuilder.lureChompy() {
         npcOp("toad", "Inflate", at = TOAD)
@@ -155,8 +220,7 @@ class BigChompyBirdHuntingPlaythroughTest {
         )
         expectState(BigChompy.BOW)
         expectCarrying("ogre_bow")
-        setLevel("ranged", 75)
-        setLevel("hitpoints", 75) // The bird hits back; a new player's 10 health can run out.
+        setLevel("ranged", CombatStats.LOW.ranged) // To wield the bow.
         wear("ogre_bow")
     }
 
@@ -167,7 +231,8 @@ class BigChompyBirdHuntingPlaythroughTest {
         give("ogre_arrow", 50)
         wear("ogre_arrow")
         lureChompy()
-        fightToDeath("chompybird", at = CHOMPY, spawned = true)
+        fightToDeath("chompybird", CombatStats.LOW, at = CHOMPY, spawned = true)
+        server("the chompy never fought back") { assertEquals(CombatStats.LOW.hitpoints, it.hitpoints) }
         expectState(BigChompy.KILLED)
         expectNpc("chompybird_dead", near = CHOMPY)
         npcOp("chompybird_dead", "Pluck", at = CHOMPY, expectDialogue = false)
@@ -204,6 +269,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     private companion object {
         /** The test random's sequence capacity (GameTestScope.VariableGameRandom). */
         const val SEEDED_ROLLS = 128
+        const val SWORD_TICKS = 40
 
         /** npcs_members_infobox.toml (Wiki 2630,2981). */
         val RANTZ = coords("0_41_46_6_37")

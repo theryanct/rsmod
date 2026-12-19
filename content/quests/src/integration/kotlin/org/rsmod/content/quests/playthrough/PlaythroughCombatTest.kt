@@ -30,8 +30,7 @@ class PlaythroughCombatTest {
         runPlaythrough(
             playthrough(IMP_CATCHER, ImpCatcher::class) {
                 combat = true
-                for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 70)
-                fightUntil("imp", "the imp took a real hit", at = IMP_SPAWN, maxTicks = 100) { _, npc -> npc.hitpoints < npc.type.hitpoints }
+                fightUntil("imp", "the imp took a real hit", CombatStats.LOW, at = IMP_SPAWN, maxTicks = 100) { _, npc -> npc.hitpoints < npc.type.hitpoints }
             }
         )
     }
@@ -123,8 +122,7 @@ class PlaythroughCombatTest {
         runPlaythrough(
             playthrough(IMP_CATCHER, ImpCatcher::class, KillFinaleScript::class) {
                 combat = true
-                for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 99)
-                fightToDeath("imp", at = IMP_SPAWN, maxTicks = KILL_TICKS, then = emptyList())
+                fightToDeath("imp", CombatStats.LOW, at = IMP_SPAWN, maxTicks = KILL_TICKS, then = emptyList())
                 expectHeard(KillFinaleScript.FINALE)
             }
         )
@@ -137,8 +135,7 @@ class PlaythroughCombatTest {
         runPlaythrough(
             playthrough(IMP_CATCHER, ImpCatcher::class) {
                 combat = true
-                for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 99)
-                fightToDeath("imp", at = IMP_SPAWN, maxTicks = KILL_TICKS, spawned = true)
+                fightToDeath("imp", CombatStats.LOW, at = IMP_SPAWN, maxTicks = KILL_TICKS, spawned = true)
                 server("the game's own imp died") { _ ->
                     val imp = checkNotNull(gameImp) { "setup spawned no imp" }
                     check(imp.hitpoints <= 0 || !imp.isSlotAssigned) { "the game's imp is alive (hp ${imp.hitpoints}): the fight hit another npc" }
@@ -183,9 +180,8 @@ class PlaythroughCombatTest {
         runPlaythrough(
             playthrough(IMP_CATCHER, ImpCatcher::class) {
                 combat = true
-                for (s in listOf("attack", "strength", "defence", "hitpoints")) setLevel(s, 99)
                 give("shark")
-                fightToDeath("imp", at = IMP_SPAWN, maxTicks = KILL_TICKS, food = "shark", eatBelow = 101)
+                fightToDeath("imp", CombatStats.LOW, at = IMP_SPAWN, maxTicks = KILL_TICKS, food = "shark", eatBelow = 101)
                 expectNotCarrying("shark")
             }
         )

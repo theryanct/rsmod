@@ -118,7 +118,7 @@ class RfdFinaleKaramelTest {
             readyForFinale(beaten = 2)
             enterArena()
             var attacking = false
-            fightUntil("hundred_minion3", "the attack is stopped", at = RfdFinale.BOSS_POST, maxTicks = 100, spawned = true) { player, _ ->
+            fightUntil("hundred_minion3", "the attack is stopped", CombatStats.END_GAME, at = RfdFinale.BOSS_POST, maxTicks = 100, spawned = true) { player, _ ->
                 player.restored()
                 val stopped = attacking && player.interaction == null && player.isFrozen()
                 attacking = player.interaction != null
