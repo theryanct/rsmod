@@ -32,7 +32,7 @@ import org.rsmod.map.CoordGrid
  * round (the transcript's conversations in order, the positive answer each time) through Quest
  * Helper's stages 4 -> 10 -> 12 -> 14 -> 16; 'Bird's-Eye' Jack's chest carries his armour (melee:
  * max stats make him a melee fighter); fully restored he is 18. Out of the cave (20), the
- * Oneiromancer's dream vial (22), the Potion of Shared Dreaming (24), the brazier, the dream: his four
+ * Oneiromancer's dream vial and the Potion of Shared Dreaming (24), the brazier, the dream: his four
  * fears killed in turn (26), and the Oneiromancer's ending.
  *
  * Requirements (Wiki): Lunar Diplomacy and its own chain, completed as prereqs.
@@ -113,7 +113,7 @@ class DreamMentorPlaythroughTest {
         expectState(DreamMentorHooks.LEFT_CAVE)
         standAt(BY_ONEIROMANCER, teleport = true)
         talk("lunar_oneiromancer", at = ONEIROMANCER, options = listOf("Cyrisus."))
-        expectState(DreamMentorHooks.MAKING)
+        expectState(DreamMentorHooks.POTION) // Quest Helper 24: from filling the vial to the last fight
         expectCarrying("dream_vial_empty")
         // Any water source fills it (WaterSources): the sink in the Moonclan houses.
         standAt(BY_SINK, teleport = true)
