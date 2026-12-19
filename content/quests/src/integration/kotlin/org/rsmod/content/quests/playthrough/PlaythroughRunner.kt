@@ -2241,6 +2241,7 @@ class PlaythroughRunner(
         }
         for ((stat, value) in before.stats) {
             val now = after.stats[stat]
+            if (strict && stat == "hitpoints" && healedByOne(value, now)) continue
             if (now != value) lost += "stat $stat $value -> $now"
         }
         val relocation =
@@ -2276,6 +2277,16 @@ class PlaythroughRunner(
                 (if (dropped.isEmpty()) "" else "; temp varps dropped (by design): $dropped") +
                 (if (tempInvs.isEmpty()) "" else "; temp invs dropped (by design): $tempInvs")
         )
+    }
+
+    /**
+     * Whether `base/current/xp` only rose by the one hitpoint a player regains on their own: in strict mode the real
+     * regeneration runs, also on the relog's own tick (Legends' Quest 61 -> 62, run 50481644357). A drop, a bigger
+     * rise, or a changed level or xp still fails.
+     */
+    private fun healedByOne(before: String, after: String?): Boolean {
+        val (base, current, xp) = before.split('/')
+        return current.toInt() < base.toInt() && after == "$base/${current.toInt() + 1}/$xp"
     }
 
     private class Snapshot(
