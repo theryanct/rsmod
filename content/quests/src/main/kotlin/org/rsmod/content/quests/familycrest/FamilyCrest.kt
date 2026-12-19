@@ -13,6 +13,7 @@ import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -145,6 +146,11 @@ constructor(
             for (j in i + 1 until pieces.size) onOpHeldU(pieces[i], pieces[j]) { assembleCrest() }
         }
 
+        // The stairs used to land in the closed rock beside them: a save from there goes on inside.
+        onPlayerLogin {
+            val at = player.coords
+            if (at.level == 0 && at.x in OLD_ARRIVE_X && at.z in OLD_ARRIVE_Z) player.coords = DUNGEON_ARRIVE
+        }
         onLocOpLabel(locTypes, CrestLocs.ruin_entrance, "Climb-down") { telejump(DUNGEON_ARRIVE) }
         onLocOpLabel(locTypes, CrestLocs.ruin_exit, "Climb-up") { telejump(RUIN_ARRIVE) }
         for ((index, lever) in CrestLocs.levers.withIndex()) {
@@ -736,8 +742,10 @@ constructor(
         private val GOLD_ROOM_X = 2728..2760
         private val GOLD_ROOM_Z = 9660..9710
 
-        /** Authored arrival tiles (Ryan-test). */
-        private val DUNGEON_ARRIVE = CoordGrid(2698, 9682, 0)
+        /** Shortest-path's tile for the stairs back up; the tile above is authored (Ryan-test). */
+        private val DUNGEON_ARRIVE = CoordGrid(2696, 9683, 0)
+        private val OLD_ARRIVE_X = 2693..2700
+        private val OLD_ARRIVE_Z = 9681..9683
         private val RUIN_ARRIVE = CoordGrid(2698, 3283, 0)
 
         private val REQUIREMENTS by lazy {
