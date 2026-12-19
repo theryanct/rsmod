@@ -140,6 +140,7 @@ class RfdFinaleFlambeedTest {
         fightUntil(
             "hundred_minion2",
             "the whip leaves the hand",
+            CombatStats.END_GAME,
             at = RfdFinale.BOSS_POST,
             maxTicks = 100,
             spawned = true,

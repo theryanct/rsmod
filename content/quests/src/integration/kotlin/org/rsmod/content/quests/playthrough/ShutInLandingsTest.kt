@@ -350,7 +350,7 @@ class ShutInLandingsTest {
     }
 
     private fun PlaythroughBuilder.arm() {
-        for (stat in listOf("attack", "strength", "hitpoints")) setLevel(stat, 99)
+        setCombatStats(AMBUSHED) // The vampires strike before the fight step.
         give("rune_scimitar")
         wear("rune_scimitar")
     }
@@ -358,7 +358,7 @@ class ShutInLandingsTest {
     private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap, log: AmbushLog) {
         talk("route_ivan_strom", at = IVAN)
         server("free the ground after the runner's logout") { player -> log.clearGround(player) }
-        setLevel("hitpoints", 99) // The runner logs out and in during the talk: only the second pair's bites count.
+        var bites = 0
         expectState(InAidOfTheMyreque.TREKKING)
         server("both vampires and the player can walk to each other") { player ->
             for (vampire in InAidOfTheMyrequeTrek.AMBUSHERS) {
@@ -367,13 +367,15 @@ class ShutInLandingsTest {
             }
         }
         server("look") { player -> log.look(player) }
-        fightToDeath("burgh_ivan_temple_vampire_juve_1", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
+        fightToDeath("burgh_ivan_temple_vampire_juve_1", AMBUSHED, at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
+        server("the first vampire's bites") { player -> bites += AMBUSHED.hitpoints - player.hitpoints }
         expectState(InAidOfTheMyreque.TREKKING)
-        fightToDeath("burgh_ivan_temple_vampire_juve_2", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
+        fightToDeath("burgh_ivan_temple_vampire_juve_2", AMBUSHED, at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
         expectState(InAidOfTheMyreque.AT_TEMPLE)
         server("a vampire bit the player") { player ->
             log.look(player)
-            check(player.hitpoints < 99) { "not hurt in the whole fight\n$log" }
+            bites += AMBUSHED.hitpoints - player.hitpoints
+            check(bites > 0) { "not hurt in the whole fight\n$log" }
         }
         idle(3) // Ivan's thanks open.
         for (vampire in VAMPIRES) {
@@ -501,6 +503,8 @@ class ShutInLandingsTest {
 
     private companion object {
         const val AWAY = 4
+        /** Strong enough for two level 75 vampires, lightly armoured enough to be bitten. */
+        val AMBUSHED = CombatStats(attack = 85, strength = 85, defence = 40, hitpoints = 85, ranged = 40, magic = 40, prayer = 43)
         const val CHARTER_CREW = "sailing_transport_trader_stan_crew"
         val SHIPYARD_CREW = CoordGrid(3001, 3033, 0)
         val PANDEMONIUM_JIM = CoordGrid(3058, 2981, 0)

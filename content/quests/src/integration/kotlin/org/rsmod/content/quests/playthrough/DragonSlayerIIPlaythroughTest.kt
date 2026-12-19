@@ -136,17 +136,14 @@ class DragonSlayerIIPlaythroughTest {
                 expectHeard("You find some notes next to the machinery.")
                 expectCarrying("ds2_crandor_notes")
 
-                // The mural lets the Spawn out of the strange egg; killed, the mural again.
+                // The mural lets the Spawn out of the strange egg, and it strikes first; killed, the mural again.
+                setCombatStats(CombatStats.END_GAME)
+                give("dragon_scimitar")
+                wear("dragon_scimitar")
                 locOp("crandor_lab_birthing_pool_mural", "Investigate", near = MURAL)
                 expectState(DragonSlayerII.SPAWN)
                 // The real fight (b229): the game's own Spawn, fought to death.
-                setLevel("attack", 99)
-                setLevel("strength", 99)
-                setLevel("defence", 99)
-                setLevel("hitpoints", 99)
-                give("dragon_scimitar")
-                wear("dragon_scimitar")
-                fightToDeath("strange_spawn", at = DragonSlayerII.SPAWN_AT, spawned = true)
+                fightToDeath("strange_spawn", CombatStats.END_GAME, at = DragonSlayerII.SPAWN_AT, spawned = true)
                 expectState(DragonSlayerII.SPAWN_KILLED)
                 talk("dallas_jones_crandor_lab", at = DALLAS_LAB)
                 expectHeard("What was that creature?")
@@ -391,13 +388,13 @@ class DragonSlayerIIPlaythroughTest {
                 expectHeard("Pass through the barrier and defeat the guardian.")
                 locOp("ds2_dream_barrier", "Pass-through", near = BARRIER, radius = 10)
                 // The real fight: Protect from Missiles (his ranged max hit is 34, Wiki), sharks below half.
-                for (stat in listOf("attack", "strength", "defence", "hitpoints", "prayer")) setLevel(stat, 99)
+                setCombatStats(CombatStats.END_GAME)
                 // An abyssal whip: no quest needed (the dragon scimitar wants Monkey Madness I).
                 give("abyssal_whip")
                 wear("abyssal_whip")
                 give("shark", 20)
                 pray("protect_from_missiles")
-                fightToDeath("dream_robert_combat", at = Ds2Dream.ROBERT_AT, maxTicks = 1500, spawned = true, food = "shark", eatBelow = 50)
+                fightToDeath("dream_robert_combat", CombatStats.END_GAME, at = Ds2Dream.ROBERT_AT, maxTicks = 1500, spawned = true, food = "shark", eatBelow = 50)
                 // No dialogue on his death (the kill hook wakes you by the brazier): let the death sequence end.
                 idle(10)
                 expectState(DragonSlayerII.ROBERT_KILLED)

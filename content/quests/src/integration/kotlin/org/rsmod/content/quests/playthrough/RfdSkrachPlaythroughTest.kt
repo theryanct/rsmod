@@ -1,23 +1,26 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.stat.firemakingLvl
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.playthrough.RfdPrerequisites.rfdPrerequisites
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
 import org.rsmod.content.skills.cooking.scripts.Cooking
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 
 /**
  * Recipe for Disaster: Freeing Skrach Uglogwee, per the OSRS Wiki walkthrough: Inspect Skrach,
  * Rantz at his cave, the tree he kicks over (axe twice into a boat), his arrow on Karamja, a
  * skewered chompy cooked on a fire by it (Cooking), Fycie and Bugs's boat back, the balloon toad,
- * a Jubbly bird (killed where it lands), plucked, cooked on Rantz's spit and used on Skrach.
+ * a Jubbly bird (shot with the ogre bow), plucked, cooked on Rantz's spit and used on Skrach.
  *
  * Not driven: making the fire (placed), smithing the spit and hunting the chompy (given), the swamp gas
  * and bloated toad (Big Chompy's, given).
@@ -30,6 +33,7 @@ class RfdSkrachPlaythroughTest {
     fun GameTestState.`freeing skrach uglogwee playthrough`() =
         runPlaythrough(
             playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                combat = true
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 rfdPrerequisites()
                 skrachSteps()
@@ -40,6 +44,7 @@ class RfdSkrachPlaythroughTest {
     fun GameTestState.`a jubbly the player did not pluck cooks but does not count`() =
         runPlaythrough(
             playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                combat = true
                 setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
                 setLevel("cooking", 99)
                 forceState(RfdOgre.TOLD_JUBBLY)
@@ -58,7 +63,65 @@ class RfdSkrachPlaythroughTest {
             }
         )
 
+    /** Wiki: "Jubblies have to be killed with a Ogre Bow or Comp Ogre Bow". */
+    @Test
+    fun GameTestState.`a sword does not hurt a jubbly`() =
+        againstJubbly(HitType.Melee) {
+            give("bronze_sword")
+            wear("bronze_sword")
+            var ticks = 0
+            fightUntil("100_jubbly_bird", "$SWORD_TICKS ticks of the sword are over", CombatStats.LOW, at = HUNT.translate(1, 0), spawned = true) { _, _ ->
+                ++ticks >= SWORD_TICKS
+            }
+        }
+
+    @Test
+    fun GameTestState.`a spell does not hurt a jubbly, not even with the ogre bow in hand`() =
+        againstJubbly(HitType.Magic) {
+            setLevel("ranged", CombatStats.LOW.ranged)
+            setLevel("magic", CombatStats.LOW.magic)
+            give("ogre_bow")
+            wear("ogre_bow")
+            windStrikes("100_jubbly_bird")
+        }
+
+    /** A lured Jubbly is still whole after [attack], which sent it several hits of [type]. */
+    private fun GameTestState.againstJubbly(type: HitType, attack: PlaythroughBuilder.() -> Unit) =
+        FinaleHits.recorded { hits ->
+            runPlaythrough(
+                playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                    combat = true
+                    setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                    forceState(RfdOgre.TOLD_JUBBLY)
+                    give("100_jubbly_balloon_toad_brown")
+                    standAt(HUNT, teleport = true)
+                    heldOp("100_jubbly_balloon_toad_brown", "Drop")
+                    idle(12)
+                    attack()
+                    expectNpc("100_jubbly_bird", near = HUNT.translate(1, 0))
+                    server("no hit did damage") {
+                        val sent = hits.atNpcs.filter { it.type == type }.map { it.damage }
+                        assertTrue(sent.size >= MIN_HITS && sent.all { it == 0 }, "$type hits on the Jubbly: $sent")
+                        assertTrue(hits.all.isEmpty(), "the Jubbly fought back: ${hits.all}")
+                    }
+                }
+            )
+        }
+
     internal companion object {
+        private const val SWORD_TICKS = 40
+        const val MIN_HITS = 5
+
+        /** Casts Wind Strike at [npc] eight times. */
+        fun PlaythroughBuilder.windStrikes(npc: String) {
+            give("airrune", 8)
+            give("mindrune", 8)
+            repeat(8) {
+                castOnNpcFrom("magic_spellbook:wind_strike", npc, dx = -3, dz = 0)
+                idle(5)
+            }
+        }
+
         /** The whole part, with its prerequisites done; also played by RfdFullPlaythroughTest. */
         fun PlaythroughBuilder.skrachSteps() {
             standAt(DINING, teleport = true)
@@ -146,7 +209,14 @@ class RfdSkrachPlaythroughTest {
             standAt(HUNT, teleport = true)
             heldOp("100_jubbly_balloon_toad_brown", "Drop")
             idle(12)
-            killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
+            setLevel("ranged", CombatStats.LOW.ranged) // To wield the bow.
+            give("ogre_bow")
+            wear("ogre_bow")
+            give("ogre_arrow", 50)
+            wear("ogre_arrow")
+            fightToDeath("100_jubbly_bird", CombatStats.LOW, at = HUNT.translate(1, 0), spawned = true)
+            server("the Jubbly never fought back") { assertEquals(CombatStats.LOW.hitpoints, it.hitpoints) }
+            expectNpc("100_jubbly_bird_dead", near = HUNT.translate(1, 0))
             npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
             expectCarrying("100_jubbly_meat_raw")
             expectState(RfdOgre.JUBBLY_PLUCKED)

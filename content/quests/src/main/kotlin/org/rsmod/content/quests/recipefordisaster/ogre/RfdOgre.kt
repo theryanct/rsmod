@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.recipefordisaster.ogre
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.output.mes
@@ -9,6 +10,8 @@ import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -17,12 +20,14 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.quests.bigchompy.BigChompy
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.onLocOpLabel
+import org.rsmod.content.quests.framework.onNpcApLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
@@ -113,6 +118,11 @@ constructor(
         for (rock in OgreLocs.swampRocks) onLocOpLabel(locTypes, rock, "Mine") { mineRock() }
         for (bellows in OgreObjs.chargedBellows) onOpHeldU(bellows, OgreObjs.bloated_toad) { balloonToad(bellows) }
         for (toad in OgreObjs.balloonToads) onOpHeldLabel(objTypes, toad, "Drop") { placeBalloon(toad) }
+        // Op 5 in the cache, like the chompy's.
+        onNpcOpLabel(npcTypes, OgreNpcs.jubbly, "Attack") { opNpc2(it) }
+        onNpcApLabel(npcTypes, OgreNpcs.jubbly, "Attack", range = BigChompy.ATTACK_RANGE) { opNpc2(it) }
+        onModifyNpcHit(OgreNpcs.jubbly) { BigChompy.ogreBowShotsOnly(hit) }
+        onNpcQueue(OgreNpcs.jubbly, queues.com_retaliate_player) {} // Wiki: "They do not actually attack players".
         onEvent<NpcKilledEvent> { jubblyKilled(this) }
         onNpcOpLabel(npcTypes, OgreNpcs.jubbly_dead, "Pluck") { pluck(it) }
         onOpLocU(OgreLocs.spit, OgreObjs.jubbly_raw) { cookJubbly() }

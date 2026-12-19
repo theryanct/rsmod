@@ -1,12 +1,18 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.bigchompy.BigChompy
 import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.playthrough.RfdSkrachPlaythroughTest.Companion.MIN_HITS
+import org.rsmod.content.quests.playthrough.RfdSkrachPlaythroughTest.Companion.windStrikes
+import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -16,8 +22,7 @@ import org.rsmod.map.CoordGrid
  * with the rock lift pinned to succeed.
  *
  * Not driven: fletching the ogre arrows (given, with Bugs' and Fycie's tools/feathers skipped);
- * the first bait's 1 in 4 failed lure (forced to "Rantz missed" if it failed); the chompy fight
- * (its kill event is published, combat is not under test); the ingredient picks (all six ingredients are carried, the spit takes the three the
+ * the first bait's 1 in 4 failed lure (forced to "Rantz missed" if it failed); the ingredient picks (all six ingredients are carried, the spit takes the three the
  * player was assigned).
  *
  * Requirements: the quest code only gates the spit-roast on 30 Cooking (Fletching 5 and Ranged 30
@@ -31,6 +36,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     fun GameTestState.`big chompy bird hunting playthrough`() =
         runPlaythrough(
             playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
                 toCook(realLure = true)
                 setLevel("cooking", 30)
                 cookAndHandIn()
@@ -65,6 +71,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     fun GameTestState.`big chompy spit roast needs cooking 30`() =
         runPlaythrough(
             playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
                 toCook()
                 setLevel("cooking", 29)
                 useOnLoc("raw_chompy", "chompybird_spitroast_empty", near = SPIT, radius = 4)
@@ -76,8 +83,94 @@ class BigChompyBirdHuntingPlaythroughTest {
             }
         )
 
-    /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
-    private fun PlaythroughBuilder.toCook(realLure: Boolean = false) {
+    /** Ogre arrows can "only be fired from ogre bows" (Wiki), and an ogre bow fires no ordinary arrow. */
+    @Test
+    fun GameTestState.`an ogre bow refuses iron arrows`() =
+        runPlaythrough(
+            playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
+                toBow()
+                give("iron_arrow", 10)
+                wear("iron_arrow")
+                lureChompy()
+                npcOp("chompybird", "Attack", at = CHOMPY, expectDialogue = false)
+                expectMessage("You can't use that ammo with your bow.")
+            }
+        )
+
+    /** Wiki: the comp ogre bow fires ogre arrows too; here it refuses an iron arrow and then kills the bird with ogre arrows. */
+    @Test
+    fun GameTestState.`a comp ogre bow refuses iron arrows and kills a chompy with ogre arrows`() =
+        runPlaythrough(
+            playthrough(BIG_CHOMPY, BigChompy::class) {
+                combat = true
+                toBow()
+                give("zogre_bow")
+                wear("zogre_bow")
+                give("iron_arrow", 10)
+                wear("iron_arrow")
+                lureChompy()
+                npcOp("chompybird", "Attack", at = CHOMPY, expectDialogue = false)
+                expectMessage("You can't use that ammo with your bow.")
+                give("ogre_arrow", 50)
+                wear("ogre_arrow")
+                fightToDeath("chompybird", CombatStats.LOW, at = CHOMPY, spawned = true)
+                expectState(BigChompy.KILLED)
+            }
+        )
+
+    /** Wiki: "They cannot be killed with melee or Magic." */
+    @Test
+    fun GameTestState.`a sword does not hurt a chompy`() =
+        againstChompy(HitType.Melee) {
+            give("bronze_sword")
+            wear("bronze_sword")
+            lureChompy()
+            var ticks = 0
+            fightUntil("chompybird", "$SWORD_TICKS ticks of the sword are over", CombatStats.LOW, at = CHOMPY, spawned = true) { _, _ ->
+                ++ticks >= SWORD_TICKS
+            }
+        }
+
+    @Test
+    fun GameTestState.`a spell does not hurt a chompy, not even with the ogre bow in hand`() =
+        againstChompy(HitType.Magic) {
+            setLevel("magic", CombatStats.LOW.magic)
+            lureChompy()
+            windStrikes("chompybird")
+        }
+
+    /** The chompy is still whole after [attack], which sent it several hits of [type]. */
+    private fun GameTestState.againstChompy(type: HitType, attack: PlaythroughBuilder.() -> Unit) =
+        FinaleHits.recorded { hits ->
+            runPlaythrough(
+                playthrough(BIG_CHOMPY, BigChompy::class) {
+                    combat = true
+                    toBow()
+                    attack()
+                    expectNpc("chompybird", near = CHOMPY)
+                    server("no hit did damage") {
+                        val sent = hits.atNpcs.filter { it.type == type }.map { it.damage }
+                        assertTrue(sent.size >= MIN_HITS && sent.all { it == 0 }, "$type hits on the chompy: $sent")
+                        assertTrue(hits.all.isEmpty(), "the chompy fought back: ${hits.all}")
+                    }
+                }
+            )
+        }
+
+    /** Another toad, put down in the clearing; the lure's 1 in 4 failure is pinned away. */
+    private fun PlaythroughBuilder.lureChompy() {
+        npcOp("toad", "Inflate", at = TOAD)
+        expectCarrying("bloated_toad")
+        standAt(BAIT_CENTRE)
+        pinRandom(1)
+        heldOp("bloated_toad", "Drop")
+        idle(6)
+        expectNpc("chompybird", near = CHOMPY)
+    }
+
+    /** Quick guide up to Rantz lending his ogre bow (state BOW), which is then worn. */
+    private fun PlaythroughBuilder.toBow(realLure: Boolean = false) {
         // Quick guide 1: Rantz, south of Gu'Tanoth.
         talk("rantz", at = RANTZ, options = listOf("Yes."))
         expectState(BigChompy.STARTED)
@@ -128,9 +221,21 @@ class BigChompyBirdHuntingPlaythroughTest {
         )
         expectState(BigChompy.BOW)
         expectCarrying("ogre_bow")
+        setLevel("ranged", CombatStats.LOW.ranged) // To wield the bow.
+        wear("ogre_bow")
+    }
+
+    /** Quick guide up to Rantz asking for the chompy cooked (state COOK, raw chompy carried). */
+    private fun PlaythroughBuilder.toCook(realLure: Boolean = false) {
+        toBow(realLure)
         // Quick guide 9: kill a chompy (ogre bow) and pluck it.
-        npcKilled("chompybird", at = CHOMPY)
+        give("ogre_arrow", 50)
+        wear("ogre_arrow")
+        lureChompy()
+        fightToDeath("chompybird", CombatStats.LOW, at = CHOMPY, spawned = true)
+        server("the chompy never fought back") { assertEquals(CombatStats.LOW.hitpoints, it.hitpoints) }
         expectState(BigChompy.KILLED)
+        expectNpc("chompybird_dead", near = CHOMPY)
         npcOp("chompybird_dead", "Pluck", at = CHOMPY, expectDialogue = false)
         expectCarrying("raw_chompy")
         // Quick guide 10: Rantz wants it cooked with the family's ingredients.
@@ -165,6 +270,7 @@ class BigChompyBirdHuntingPlaythroughTest {
     private companion object {
         /** The test random's sequence capacity (GameTestScope.VariableGameRandom). */
         const val SEEDED_ROLLS = 128
+        const val SWORD_TICKS = 40
 
         /** npcs_members_infobox.toml (Wiki 2630,2981). */
         val RANTZ = coords("0_41_46_6_37")

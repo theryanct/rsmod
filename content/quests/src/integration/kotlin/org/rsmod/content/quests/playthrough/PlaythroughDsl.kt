@@ -523,6 +523,8 @@ sealed class PlaythroughStep {
      */
     class Fight(
         val npc: String,
+        /** Set by the runner right before the fight, with full health and prayer. */
+        val stats: CombatStats,
         val at: CoordGrid?,
         val untilDesc: String,
         val maxTicks: Int,
@@ -1148,6 +1150,11 @@ class PlaythroughBuilder {
         steps += PlaythroughStep.SetLevel(stat, level)
     }
 
+    /** [stats] ahead of a fight step, which sets them itself: for gear to put on, or for a monster that strikes first. */
+    fun setCombatStats(stats: CombatStats) {
+        for ((stat, level) in stats.levels) setLevel(checkNotNull(stat.internalName), level)
+    }
+
     /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
     fun walkTalk(
         npc: String? = null,
@@ -1234,6 +1241,7 @@ class PlaythroughBuilder {
     fun fightUntil(
         npc: String,
         untilDesc: String,
+        stats: CombatStats,
         at: CoordGrid? = null,
         maxTicks: Int = 500,
         spawned: Boolean = false,
@@ -1242,7 +1250,7 @@ class PlaythroughBuilder {
         eatBelow: Int = 50,
         until: (org.rsmod.game.entity.Player, org.rsmod.game.entity.Npc) -> Boolean,
     ) {
-        steps += PlaythroughStep.Fight(npc, at, untilDesc, maxTicks, until, spawned, then, food, eatBelow)
+        steps += PlaythroughStep.Fight(npc, stats, at, untilDesc, maxTicks, until, spawned, then, food, eatBelow)
     }
 
     /**
@@ -1251,6 +1259,7 @@ class PlaythroughBuilder {
      */
     fun fightToDeath(
         npc: String,
+        stats: CombatStats,
         at: CoordGrid? = null,
         maxTicks: Int = 500,
         spawned: Boolean = false,
@@ -1260,7 +1269,7 @@ class PlaythroughBuilder {
     ) {
         steps +=
             PlaythroughStep.Fight(
-                npc, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then, food, eatBelow,
+                npc, stats, at, "it dies", maxTicks, { _, n -> n.hitpoints <= 0 || !n.isSlotAssigned }, spawned, then, food, eatBelow,
             )
     }
 
