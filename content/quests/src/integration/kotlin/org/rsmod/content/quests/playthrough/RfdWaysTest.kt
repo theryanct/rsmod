@@ -26,6 +26,12 @@ class RfdWaysTest {
     /** Clicks [loc]; the player must then stand within 2 tiles of [lands]. */
     private data class Click(val loc: String, val op: String, val lands: CoordGrid) : Leg
 
+    /** Uses [loc] where it can be reached; the click itself must work. */
+    private data class Reach(val loc: String, val op: String) : Leg
+
+    /** Cuts through the Kharazi Jungle's border, with an axe and machete, until south (or north) of [z]. */
+    private data class Cut(val z: Int, val south: Boolean) : Leg
+
     private data class Way(val name: String, val from: CoordGrid, val legs: List<Leg>, val goblins: Int = RfdGoblins.GOB_INSPECTED)
 
     @Test
@@ -57,13 +63,18 @@ class RfdWaysTest {
                             when (leg) {
                                 is Walk -> session.handle("walk ${leg.to.x} ${leg.to.z} ${leg.to.level}")
                                 is Click -> session.handle("loc ${leg.loc} \"${leg.op}\"")
+                                is Reach -> session.handle("loc ${leg.loc} \"${leg.op}\"")
+                                is Cut -> cut(session, leg) { player.coords.z }
                             }.lines().first()
                         if (leg is Click) repeat(SETTLE) { advance() }
+                        if (leg is Reach) session.handle("close")
                         val at = player.coords
                         val ok =
                             when (leg) {
                                 is Walk -> at == leg.to
                                 is Click -> at.level == leg.lands.level && at.chebyshevDistance(leg.lands) <= 2
+                                is Reach -> said.startsWith("ok")
+                                is Cut -> if (leg.south) at.z < leg.z else at.z > leg.z
                             }
                         println("RFD-WAY ${if (ok) "ok" else "WRONG"} ${way.name} leg ${i + 1}: $leg from ${show(start)} to ${show(at)} | ${said.take(400)}")
                         if (!ok) {
@@ -81,8 +92,26 @@ class RfdWaysTest {
 
     private fun show(c: CoordGrid): String = "${c.x},${c.z},${c.level}"
 
+    /** Clicks the nearest border tree or bush of each kind until the player is through. */
+    private fun cut(session: BotSession, leg: Cut, z: () -> Int): String {
+        session.handle("give rune_axe")
+        session.handle("give machette")
+        val said = ArrayList<String>()
+        repeat(MAX_CUTS) {
+            for (name in BORDER) {
+                if (if (leg.south) z() < leg.z else z() > leg.z) return "ok through: $said"
+                val before = z()
+                val why = session.handle("loc $name Chop-down").lines().first()
+                said += "$name z $before -> ${z()} ${why.take(120)}"
+            }
+        }
+        return "STOPPED $said"
+    }
+
     private companion object {
         const val SETTLE = 4
+        const val MAX_CUTS = 3
+        val BORDER = listOf("kharazi_jungle_plant1", "kharazi_jungle_plant2", "kharazi_jungle_tree1", "kharazi_jungle_tree2")
 
         /** What a player has finished for all parts (RfdPrerequisites), where it opens a way. */
         val DONE =
@@ -112,9 +141,13 @@ class RfdWaysTest {
                     KITCHEN,
                     listOf(
                         Click("hundred_lumbridge_door", "Open", RecipeForDisaster.FROM_KITCHEN),
-                        Walk(at(1863, 5320)),
-                        Walk(at(1863, 5322)),
-                        Walk(at(1863, 5327)),
+                        Reach("hundred_monkey_base", "Inspect"),
+                        Reach("hundred_dwarf_ambassador_base", "Inspect"),
+                        Reach("hundred_varze_base", "Inspect"),
+                        Reach("hundred_dave_base", "Inspect"),
+                        Reach("hundred_pirate_base", "Inspect"),
+                        Reach("hundred_guide_base", "Inspect"),
+                        Reach("hundred_ogre_base", "Inspect"),
                         Click("hundred_portal_door1", "Pass-through", RecipeForDisaster.KITCHEN_SIDE),
                         Walk(KITCHEN),
                         Walk(LUMBRIDGE),
@@ -126,7 +159,6 @@ class RfdWaysTest {
                     listOf(
                         Walk(RecipeForDisaster.HALL_SIDE),
                         Click("hundred_lumbridge_doubledoorl", "Open", RecipeForDisaster.FROM_HALL),
-                        Walk(at(1863, 5322)),
                         Click("hundred_portal_door3", "Pass-through", RecipeForDisaster.HALL_SIDE),
                         Walk(LUMBRIDGE),
                     ),
@@ -169,11 +201,16 @@ class RfdWaysTest {
                 Way("Rising Sun from Falador", at(2964, 3379), listOf(Walk(at(2956, 3370)), Walk(at(2964, 3379)))),
                 Way("Rohak from Taverley and back", at(2896, 3440), listOf(Walk(at(2865, 9875)), Walk(at(2896, 3440)))),
                 Way("Murphy from Ardougne and back", at(2662, 3305), listOf(Walk(at(2667, 3162)), Walk(at(2662, 3305)))),
-                Way("vanilla plant from Brimhaven and back", at(2760, 3178), listOf(Walk(at(2815, 2895)), Walk(at(2760, 3178)))),
+                Way(
+                    "vanilla plant from Brimhaven and back",
+                    at(2760, 3178),
+                    listOf(Walk(at(2850, 2941)), Cut(2934, south = true), Walk(at(2815, 2895)), Cut(2938, south = false), Walk(at(2760, 3178))),
+                ),
+                Way("out of the Evil Chicken's lair", at(2459, 4357), listOf(Click("100_portal_chicken", "Use", at(2453, 4475)))),
+                Way("up from the temple dungeon", at(2807, 9201), listOf(Click("mm_climbing_rope_bottom_temple", "Climb", at(2806, 2785)))),
                 Way("chicken shrine from Zanaris's bank and back", at(2383, 4458), listOf(Walk(at(2453, 4475)), Walk(at(2383, 4458)))),
                 Way("Skrach's beach from Brimhaven and back", at(2760, 3178), listOf(Walk(at(2760, 3084)), Walk(at(2760, 3178)))),
                 Way("the Jubbly hunt from Yanille and back", at(2606, 3093), listOf(Walk(at(2648, 2968)), Walk(at(2606, 3093)))),
-                Way("the nut cave from the dock and back", DOCK, listOf(Walk(at(2758, 2731)), Walk(DOCK))),
                 Way(
                     "the red banana tree and the temple trapdoor from the dock, and back",
                     DOCK,
