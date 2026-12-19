@@ -264,6 +264,7 @@ class ShutInLandingsTest {
             setLevel("hitpoints", 10)
             talk("route_ivan_strom", at = IVAN)
             expectState(InAidOfTheMyreque.TREKKING)
+            server("free the ground after the runner's logout") { player -> log.clearGround(player) }
             repeat(20) { server("look") { player -> log.look(player) } }
             repeat(60) {
                 idle(4)
@@ -278,9 +279,26 @@ class ShutInLandingsTest {
         }
     }
 
+    /** DIAGNOSTIC, one run only: the vampires an earlier test left behind block the tiles the next test's vampires need. */
+    @Test
+    fun GameTestState.`diag the vampires stand still right after a test that left two behind`() {
+        val real = realMap()
+        ambush(real) {}
+        `ivan's ambush lets the player walk away`()
+        ambush(real, clean = false) { log ->
+            setLevel("hitpoints", 10)
+            talk("route_ivan_strom", at = IVAN)
+            repeat(40) { server("look") { player -> log.look(player) } }
+            server("nobody moved or bit") { player ->
+                println("DIAG-AMBUSH\n$log")
+                check(player.coords == InAidOfTheMyrequeTrek.AMBUSH && player.hitpoints == 10) { "the vampires did attack\n$log" }
+            }
+        }
+    }
+
     /** The ambush with real fighting and dying, and the vampires as aggressive as on the live server (aggressive_npcs.tsv). */
-    private fun GameTestState.ambush(real: CollisionFlagMap, block: PlaythroughBuilder.(AmbushLog) -> Unit) {
-        val log = AmbushLog()
+    private fun GameTestState.ambush(real: CollisionFlagMap, clean: Boolean = true, block: PlaythroughBuilder.(AmbushLog) -> Unit) {
+        val log = AmbushLog(clean)
         val ids = ArrayList<Int>()
         try {
             runPlaythrough(
@@ -296,7 +314,7 @@ class ShutInLandingsTest {
                         log.look(player)
                         // Test worlds in one JVM share the map's tiles (GameTestScope.TestModule copies only the list of
                         // zones), so an earlier test's npcs and players may still block tiles here. Nobody is here yet.
-                        log.clearGround()
+                        log.clearGround(player)
                         log.look(player)
                     }
                     block(log)
@@ -316,7 +334,7 @@ class ShutInLandingsTest {
     }
 
     /** Where the player and the vampires stood, their health, and what each vampire was doing. */
-    private class AmbushLog {
+    private class AmbushLog(private val clean: Boolean) {
         lateinit var scope: GameTestScope
         private val lines = ArrayList<String>()
 
@@ -334,9 +352,15 @@ class ShutInLandingsTest {
         private val flags: CollisionFlagMap
             get() = GameTestScope::class.java.getDeclaredField("collision").apply { isAccessible = true }.get(scope) as CollisionFlagMap
 
-        fun clearGround() {
+        /** Frees the tiles nobody stands on: those an earlier test left blocked, or the runner's logout (live, it frees them). */
+        fun clearGround(player: Player) {
+            if (!clean) return
             for (x in 3420..3432) for (z in 3480..3490) {
                 if (flags.isZoneAllocated(x, z, 0)) flags.remove(x, z, 0, CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS)
+            }
+            player.addBlockWalkCollision(flags, player.coords)
+            for (npc in scope.npcRepo.findAll(ZoneKey.from(InAidOfTheMyrequeTrek.AMBUSH), 2)) {
+                if (!npc.hidden) npc.addBlockWalkCollision(flags, npc.coords)
             }
         }
 
@@ -351,6 +375,7 @@ class ShutInLandingsTest {
 
     private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap, log: AmbushLog) {
         talk("route_ivan_strom", at = IVAN)
+        server("free the ground after the runner's logout") { player -> log.clearGround(player) }
         setLevel("hitpoints", 99) // The runner logs out and in during the talk: only the second pair's bites count.
         expectState(InAidOfTheMyreque.TREKKING)
         server("both vampires and the player can walk to each other") { player ->
