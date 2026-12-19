@@ -30,13 +30,13 @@ class StrongholdToApeAtollTest {
         bot.click("loc treedoorl Open", CoordGrid(2465, 3493, 0))
         bot.click("loc grandtree_ladderbottom Climb-up", CoordGrid(2466, 3494, 1), slack = 2) // Straight up, from whichever side.
         bot.walk(CoordGrid(2483, 3487, 1))
-        bot.click("npc mm_daero Travel", CoordGrid(2392, 9888, 0))
-        bot.click("npc mm_waydar Travel", CRASH_ISLAND)
-        bot.click("npc mm_lumdo Travel", CoordGrid(2801, 2706, 0))
-        bot.click("npc mm_lumdo Travel", CRASH_ISLAND)
+        bot.person("mm_daero", CoordGrid(2392, 9888, 0))
+        bot.person("mm_waydar", CRASH_ISLAND)
+        bot.person("mm_lumdo", CoordGrid(2801, 2706, 0))
+        bot.person("mm_lumdo", CRASH_ISLAND)
         bot.click("loc 100_ilm_snakepit_entrance Enter \"Yes, I'm as hard as nails.\"", CoordGrid(3023, 5487, 0))
         bot.click("loc 100_ilm_light_streaming_with_rope Climb", CoordGrid(2921, 2720, 0))
-        bot.click("npc mm_waydar Travel", CoordGrid(2393, 3465, 0))
+        bot.person("mm_waydar", CoordGrid(2393, 3465, 0))
         bot.walk(CoordGrid(2461, 3385, 0))
         bot.click("loc gnome_areagate Open", CoordGrid(2461, 3382, 0))
     }
@@ -64,6 +64,12 @@ class StrongholdToApeAtollTest {
         fun walk(to: CoordGrid) = expect(run("walk ${to.x} ${to.z} ${to.level}"), "walk to $to", to, slack = 1)
 
         fun click(line: String, lands: CoordGrid, slack: Int = 0) = expect(run(line), line, lands, slack)
+
+        /** Naming a quest again makes a fresh runner, which takes the [npc] nearest the player and not the last one used. */
+        fun person(npc: String, lands: CoordGrid) {
+            run("quest \"Monkey Madness I\"")
+            click("npc $npc Travel", lands)
+        }
 
         private fun expect(said: String, line: String, to: CoordGrid, slack: Int) {
             val at = scope.player.coords
