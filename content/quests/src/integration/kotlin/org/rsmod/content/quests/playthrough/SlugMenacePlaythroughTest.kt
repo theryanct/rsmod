@@ -101,6 +101,8 @@ class SlugMenacePlaythroughTest {
                     heldOp(page, "Shape-$label", expectDialogue = true)
                     expectCarrying("slug2_rune_${name}_blank")
                     if (PlaythroughMode.strict) {
+                        // Not by Edgeville: the runner would walk into the Wilderness warning.
+                        if (name == "mind") standAt(CoordGrid(2965, 3385, 0))
                         give("${name}_talisman")
                         useOnLoc("${name}_talisman", "${name}temple_ruined", near = RUINS.getValue(label), radius = 8)
                     }
