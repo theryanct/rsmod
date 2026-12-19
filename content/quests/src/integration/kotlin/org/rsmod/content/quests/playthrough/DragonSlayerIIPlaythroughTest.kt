@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
@@ -21,6 +22,7 @@ import org.rsmod.content.quests.dragonslayer2.Ds2Ungael
 import org.rsmod.content.quests.dragonslayer2.Ds2Leaders
 import org.rsmod.content.quests.dragonslayer2.Ds2Maze
 import org.rsmod.content.quests.dragonslayer2.Ds2Vault
+import org.rsmod.content.quests.dragonslayer2.Ds2Voyage
 import org.rsmod.content.quests.dragonslayer2.Ds2Keys
 import org.rsmod.content.quests.animalmagnetism.AnimalMagnetism
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyRobes
@@ -637,6 +639,127 @@ class DragonSlayerIIPlaythroughTest {
             }
         )
 
+    /** The voyage (170 -> 180): Torfinn, the crates, four rounds of damage, the crash; then back to the wreck. */
+    @Test
+    fun GameTestState.`dragon slayer ii the voyage to ungael (stage set by hand)`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                // Saying no, or closing the chat before answering, leaves you on the dock.
+                talk(TORFINN_NPC, at = TORFINN, options = listOf("No thank you."))
+                expectHeard("Do you want to go to the fleet?")
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                talkAndClose(TORFINN_NPC, closeAfter = 1, at = TORFINN)
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                timedRun("the voyage starts over after a logout") {
+                    talk(TORFINN_NPC, at = TORFINN, options = listOf("Yes please."))
+                    expectHeard("Alert!")
+                    expectState(DragonSlayerII.VOYAGE)
+                    expectAboard()
+                    // Nothing is fixed without its tool.
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You need some swamp paste to fill the leak.")
+                    locNearPlayer("ds2_viking_ship_hammers", op = "Take")
+                    expectCarrying("hammer")
+                    locNearPlayer("ds2_viking_ship_water", op = "Take")
+                    expectCarrying("ds2_water_container")
+                    locNearPlayer("ds2_viking_ship_paste", op = "Take")
+                    expectCarrying("ds2_swamppaste")
+                    locNearPlayer("ds2_viking_ship_potions", op = "Take")
+                    expectCarrying("ds2_potion")
+                    // Round 1, by the click and by using the item.
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
+                    locNearPlayer("ds2_viking_ship_fire", use = "ds2_water_container")
+                    expectMessage("You douse the fire.")
+                    expectCarrying("ds2_water_container")
+                    // Round 2.
+                    locNearPlayer("ds2_viking_ship_mast_broken", op = "Repair")
+                    expectMessage("You repair the mast.")
+                    locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
+                    expectMessage("You heal the warrior.")
+                    // Round 3.
+                    locNearPlayer("ds2_viking_ship_leak", use = "ds2_swamppaste")
+                    locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+                    locNearPlayer("ds2_viking_ship_soldier_hurt_m", use = "ds2_potion")
+                    // Round 4: still at sea until the last one.
+                    locNearPlayer("ds2_viking_ship_mast_broken", use = "hammer")
+                    locNearPlayer("ds2_viking_ship_fire", op = "Douse")
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectState(DragonSlayerII.VOYAGE)
+                    locNearPlayer("ds2_viking_ship_soldier_hurt", op = "Heal")
+                    expectHeard("Time to wake up")
+                    expectHeard("I'll cover the rear.")
+                    expectState(DragonSlayerII.WRECKED)
+                    expectNear(Ds2Voyage.WRECK, radius = 0, walkable = true)
+                }
+                // The wreck is a checkpoint: a logout keeps you there, and Torfinn takes you back to it.
+                relogHere()
+                expectState(DragonSlayerII.WRECKED)
+                expectNear(Ds2Voyage.WRECK, radius = 0)
+                standAt(TORFINN.translate(0, -1), teleport = true)
+                talk(TORFINN_NPC, at = TORFINN, options = listOf("Yes please."))
+                expectNear(Ds2Voyage.WRECK, radius = 0)
+                expectState(DragonSlayerII.WRECKED)
+            }
+        )
+
+    /** A logout at sea: ashore by Torfinn at 175, and the next voyage is a whole ship again. */
+    @Test
+    fun GameTestState.`dragon slayer ii a logout on the voyage starts it over (stage set by hand)`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                timedRun("the voyage starts over after a logout") {
+                    talk(TORFINN_NPC, at = TORFINN, options = listOf("Yes please."))
+                    locNearPlayer("ds2_viking_ship_paste", op = "Take")
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
+                    relogHere()
+                    expectNear(Ds2Ungael.RELLEKKA, radius = 0)
+                    expectState(DragonSlayerII.VOYAGE)
+                    // The paste is still carried, so three free spaces are enough now.
+                    talk(TORFINN_NPC, at = TORFINN, options = listOf("Yes please."))
+                    expectAboard()
+                    locNearPlayer("ds2_viking_ship_leak", op = "Fill")
+                    expectMessage("You fill the leak.")
+                }
+            }
+        )
+
+    /** Wiki: "you need 4 free inventory spaces". */
+    @Test
+    fun GameTestState.`dragon slayer ii no voyage without four free spaces (stage set by hand)`() =
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER_II, *VOYAGE_SCRIPTS) {
+                voyageStart()
+                give("logs", 25)
+                talk(TORFINN_NPC, at = TORFINN, options = listOf("Yes please."))
+                expectMessage("You need 4 free inventory spaces to join the fleet.")
+                expectState(DragonSlayerII.TO_THE_FLEET)
+                expectNear(TORFINN, radius = 2)
+            }
+        )
+
+    /** At the docks at 170; Ungael has been visited, so Torfinn shows his after-Vorkath form. */
+    private fun PlaythroughBuilder.voyageStart() {
+        expectLoginRelocation(
+            RegionRegistry.START_COORD_X..Int.MAX_VALUE,
+            0..Int.MAX_VALUE,
+            Ds2Ungael.RELLEKKA,
+            "logout on the private ship",
+        )
+        setVarbit("ds2", DragonSlayerII.TO_THE_FLEET)
+        setVarbit("ds2_frem", Ds2Forge.DOOR_OPENED)
+        standAt(TORFINN.translate(0, -1), teleport = true)
+    }
+
+    private fun PlaythroughBuilder.expectAboard() {
+        server("the player is on a private ship") { player ->
+            check(RegionRegistry.inWorkingArea(player.coords)) { "not on a private ship: ${player.coords}" }
+        }
+    }
+
     /** The forge (ds2 130 -> 135), then the Ultimate Weapon: the Ancient Doors, the vault scene, Bob and Jardric (-> 155). */
     @Test
     fun GameTestState.`dragon slayer ii forging the key (stage set by hand)`() =
@@ -764,6 +887,8 @@ class DragonSlayerIIPlaythroughTest {
         val FORGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class)
         val VAULT_SCRIPTS = SCRIPTS + arrayOf(Ds2Forge::class, Ds2Vault::class)
         val LEADER_SCRIPTS = SCRIPTS + arrayOf(Ds2Leaders::class)
+        val VOYAGE_SCRIPTS = SCRIPTS + arrayOf(Ds2Ungael::class, Ds2Voyage::class)
+        const val TORFINN_NPC = "torfinn_collect_rellekka"
         val ROALD = CoordGrid(3222, 3473, 0) // Quest Helper
         val AMIK = CoordGrid(2962, 3338, 2) // Quest Helper
         val LATHAS = CoordGrid(2578, 3293, 1) // Quest Helper
