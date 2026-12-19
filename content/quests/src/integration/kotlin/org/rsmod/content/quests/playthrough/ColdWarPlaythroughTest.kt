@@ -8,6 +8,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.coldwar.ColdWar
 import org.rsmod.content.quests.coldwar.ColdWar.Companion.COLD_WAR
 import org.rsmod.content.quests.coldwar.PenguinAgility
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -213,16 +214,21 @@ class ColdWarPlaythroughTest {
                 expectVarbit("peng_pong_chat", 1)
                 course.instructor()
                 expectState(ColdWar.real(ColdWar.COURSE_DONE))
+                // Back out through the cliff door and the base's own door: both teleport, the strict walker doesn't know them.
+                locOp("peng_cliffwall_door_mid", "Open", near = CLIFF_DOOR, radius = 2)
+                locOp("peng_base_double_door_mid", "Open", near = BASE_DOOR, radius = 6)
                 talk("peng_larry_ice")
                 expectVarbit("peng_transmog", 0)
                 talk("peng_larry_ice")
                 expectState(ColdWar.real(ColdWar.FIND_ROOM))
                 npcOp("peng_larry_ice", "Tuxedo-time", at = LARRY_ICE)
                 expectVarbit("peng_transmog", 1)
+                locOp("peng_aval_l", "Use", near = AVALANCHE)
                 talk("peng_multi_kgp_booth", at = BOOTH_AGENT)
                 expectState(ColdWar.real(ColdWar.FIND_ROOM))
                 talk("peng_ping", at = PING)
                 expectState(ColdWar.real(ColdWar.INSTRUMENTS))
+                locOp("peng_base_double_door_mid", "Open", near = BASE_DOOR, radius = 6)
                 // Back to Larry, out of the suit; the bongos from a mahogany plank and leather.
                 talk("peng_larry_ice")
                 expectVarbit("peng_transmog", 0)
@@ -235,6 +241,7 @@ class ColdWarPlaythroughTest {
                 give("peng_cowbell")
                 npcOp("peng_larry_ice", "Tuxedo-time")
                 expectVarbit("peng_transmog", 1)
+                locOp("peng_aval_l", "Use", near = AVALANCHE)
                 talk("peng_ping", options = listOf("Yes."))
                 expectState(ColdWar.real(ColdWar.DISTRACTED))
                 expectNotCarrying("peng_bongos")
@@ -306,5 +313,7 @@ class ColdWarPlaythroughTest {
         /** The quest's hide (2665,3991,1) and avalanche (2638,4011,1) tiles (ColdWar.kt). */
         val HIDE = coords("1_41_62_41_23")
         val AVALANCHE = coords("1_41_62_14_43")
+        val CLIFF_DOOR = CoordGrid(2643, 4032, 1)
+        val BASE_DOOR = CoordGrid(2658, 10372, 0)
     }
 }
