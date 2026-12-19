@@ -4,6 +4,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.hauntedmine.HauntedMine
@@ -232,33 +233,67 @@ class ShutInLandingsTest {
         )
     }
 
-    /** A real fight: each vampire can walk to the player and back, they bite, and both die by the player's own hits. */
+    /** A real fight with a sword: each vampire can walk to the player and back, they bite, and both die by the player's own hits. */
     @Test
     fun GameTestState.`ivan's ambush can be fought and won on foot`() {
         val real = realMap()
         runPlaythrough(
             playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeTrek::class) {
                 combat = true
-                for (stat in listOf("attack", "strength", "hitpoints")) setLevel(stat, 99)
                 completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
                 setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
-                talk("route_ivan_strom", at = CoordGrid(3507, 9840, 0))
-                expectState(InAidOfTheMyreque.TREKKING)
-                server("both vampires and the player can walk to each other") { player ->
-                    for (vampire in InAidOfTheMyrequeTrek.AMBUSHERS) {
-                        check(reaches(real, player.coords, vampire)) { "no way on foot from the player at ${player.coords} to the vampire at $vampire" }
-                        check(reaches(real, vampire, player.coords)) { "no way on foot from the vampire at $vampire to the player at ${player.coords}" }
-                    }
-                }
-                idle(60)
-                server("a vampire bit the player") { player -> check(player.hitpoints < 99) { "not hurt after 60 ticks at ${player.coords}" } }
-                fightToDeath("burgh_ivan_temple_vampire_juve_1", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
-                expectState(InAidOfTheMyreque.TREKKING)
-                fightToDeath("burgh_ivan_temple_vampire_juve_2", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
-                expectState(InAidOfTheMyreque.AT_TEMPLE)
-                idle(3) // Ivan's thanks open.
+                arm()
+                winAmbush(real)
             }
         )
+    }
+
+    /** The vampires kill the player for real; Ivan then starts the fight again, with two new vampires only, and it can be won. */
+    @Test
+    fun GameTestState.`a player who dies in ivan's ambush can come back and win`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(IN_AID_OF_THE_MYREQUE, InAidOfTheMyreque::class, InAidOfTheMyrequeTrek::class, PlayerDeathScript::class) {
+                combat = true
+                completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
+                setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
+                setLevel("hitpoints", 10)
+                talk("route_ivan_strom", at = IVAN)
+                expectState(InAidOfTheMyreque.TREKKING)
+                idle(300)
+                expectNear(CoordGrid(3221, 3218, 0), radius = 2) // Killed by the vampires, and back in Lumbridge.
+                expectState(InAidOfTheMyreque.TREKKING)
+                arm()
+                winAmbush(real)
+            }
+        )
+    }
+
+    private fun PlaythroughBuilder.arm() {
+        for (stat in listOf("attack", "strength", "hitpoints")) setLevel(stat, 99)
+        give("rune_scimitar")
+        wear("rune_scimitar")
+    }
+
+    private fun PlaythroughBuilder.winAmbush(real: CollisionFlagMap) {
+        talk("route_ivan_strom", at = IVAN)
+        expectState(InAidOfTheMyreque.TREKKING)
+        server("both vampires and the player can walk to each other") { player ->
+            for (vampire in InAidOfTheMyrequeTrek.AMBUSHERS) {
+                check(reaches(real, player.coords, vampire)) { "no way on foot from the player at ${player.coords} to the vampire at $vampire" }
+                check(reaches(real, vampire, player.coords)) { "no way on foot from the vampire at $vampire to the player at ${player.coords}" }
+            }
+        }
+        idle(60)
+        server("a vampire bit the player") { player -> check(player.hitpoints < 99) { "not hurt after 60 ticks at ${player.coords}" } }
+        fightToDeath("burgh_ivan_temple_vampire_juve_1", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
+        expectState(InAidOfTheMyreque.TREKKING)
+        fightToDeath("burgh_ivan_temple_vampire_juve_2", at = InAidOfTheMyrequeTrek.AMBUSH, spawned = true)
+        expectState(InAidOfTheMyreque.AT_TEMPLE)
+        idle(3) // Ivan's thanks open.
+        for (vampire in listOf("burgh_ivan_temple_vampire_juve_1", "burgh_ivan_temple_vampire_juve_2")) {
+            expectNpc(vampire, near = InAidOfTheMyrequeTrek.AMBUSH, present = false) // None left over from an earlier try.
+        }
     }
 
     /** A player saved on the old tile, inside the rock under the Haunted Mine's stairs, still gets out by the home teleport. */
@@ -282,7 +317,7 @@ class ShutInLandingsTest {
     fun GameTestState.`the rock by the meiyerditch boat leads on to the next rock`() {
         runPlaythrough(
             playthrough(IN_SEARCH_OF_THE_MYREQUE, script("org.rsmod.content.generic.locs.transports.TransportFallback")) {
-                locOp("sang_boat_wall_climb_up_rock", "Climb-up", near = BOAT_ROCK, radius = 0, from = BOAT_ROCK)
+                locOp("sang_boat_wall_climb_up_rock", "Climb-up", near = BOAT_ROCK, radius = 1, from = BOAT_ROCK)
                 expectNear(CoordGrid(3601, 3163, 1), radius = 0)
             }
         )
@@ -338,6 +373,7 @@ class ShutInLandingsTest {
         val MINE_DOORS_NORTH = CoordGrid(2773, 4451, 0)
         val MINE_CRYSTALS = CoordGrid(2788, 4428, 0)
         val MINE_OLD_LANDING = CoordGrid(2757, 4452, 0)
+        val IVAN = CoordGrid(3507, 9840, 0)
         val BOAT_ROCK = CoordGrid(3605, 3163, 1)
     }
 }

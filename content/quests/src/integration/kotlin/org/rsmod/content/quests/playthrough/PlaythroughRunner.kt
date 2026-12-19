@@ -2733,9 +2733,11 @@ class PlaythroughRunner(
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)
         if (from != null) {
             // Used from a distance: the ap trigger fires where the player stands; walking off
-            // [from] means the op path was taken instead (no ap trigger fired).
+            // [from] means the op path was taken instead (no ap trigger fired). A tick walks two tiles
+            // at most: further off, or on another level, the trigger itself moved the player (Elid's rope).
             tick()
-            if (player.coords != from) {
+            val at = player.coords
+            if (at != from && at.level == from.level && at.chebyshevDistance(from) <= 2) {
                 fail(
                     "use $obj on ${type.internalName ?: type.id} at ${loc.coords} from $from: the " +
                         "player walked to ${player.coords} (no ap trigger fired)"

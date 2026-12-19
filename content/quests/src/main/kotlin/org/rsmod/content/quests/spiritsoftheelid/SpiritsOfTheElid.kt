@@ -115,7 +115,8 @@ constructor(
         }
 
         onOpLocU(ElidLocs.root, ElidObjs.rope) { enterCave() }
-        // The root's own ledge can't be walked to: the rope goes over from the east bank (Wiki), two tiles off.
+        // The root hangs over the waterfall: the free tiles beside it are falling water, with no way onto them. Players
+        // stand on the east bank (Wiki). Authored (not Wiki): the rope reaches the root from two tiles away.
         onApLocU(ElidLocs.root, ElidObjs.rope) { if (isWithinApRange(it.loc, ROOT_RANGE)) enterCave() }
         onLocOpLabel(locTypes, ElidLocs.cave_exit, "Leave") { telejump(CAVE_OUTSIDE) }
         for (door in ElidLocs.robe_doors) {
