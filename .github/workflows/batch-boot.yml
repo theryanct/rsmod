@@ -274,6 +274,14 @@ jobs:
       - name: Climb pairs fixtures
         run: python3 -I tools/ci/climb_pairs_test.py
 
+      # Open air counts as walkable: every fixed landing in the code and the transport tables must have a
+      # floor on the real map. Prints how many tiles it couldn't trace to a teleport.
+      - name: Arrival floors
+        run: python3 -I tools/ci/arrival_floors.py
+
+      - name: Arrival floors fixtures
+        run: python3 -I tools/ci/arrival_floors_test.py
+
       # Multinpc/multiloc vars a later quest or the world depends on, and mid-quest unlocks, must be
       # in the quest's completionVars (so ::questcomplete sets them), or allowlisted (world).
       - name: Completion vars check

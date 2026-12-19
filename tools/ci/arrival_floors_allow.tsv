@@ -1,0 +1,24 @@
+# Landings tools/ci/arrival_floors.py accepts: x,z,level<TAB>reason. A row that no longer fails must be removed.
+# Rows the player can't use: the transport's object isn't on our map within 6 tiles (TransportFallback's radius).
+1561,3592,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
+1562,3592,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
+1579,3586,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
+1580,3586,1	Shayzien stairs 27201, loc_transports.tsv: no such stairs on our map, can't be clicked
+3267,9220,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
+3268,9228,2	Sophanem tunnels ladder 20286, loc_transports.tsv: no such ladder on our map, can't be clicked
+3270,9274,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
+3317,9225,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
+3317,9249,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
+3323,9242,2	Sophanem tunnels ladder 20284, loc_transports.tsv: no such ladder on our map, can't be clicked
+# Real floors beside an open edge of the map itself.
+2145,4716,1	Underground Pass collapsed bridge: lands on the ledge; one bare tile beside it leads nowhere
+2145,4720,1	Underground Pass collapsed bridge: lands on the ledge; a bare tile on the same ledges is the map's own
+2157,4724,1	Underground Pass collapsed bridge: lands on the ledge; a bare tile on the same ledges is the map's own
+2591,2851,1	Corsair Cove ship: lands on the plank itself, with the deck beside it
+2655,3670,3	Rellekka rooftop course: lands on the marked roof tile; the bare tile is past the roof's far edge
+2722,5257,1	Dorgesh-Kaan stairs: lands at the top of the stairs, beside the drawn floor
+# The set tile is blocked and the code moves the player to the nearest free one, which has a floor.
+2514,9736,0	Plague City sewer pipe: telejumpNear goes to the drawn sewer floor at 2513,9738
+2568,5186,0	Death to the Dorgeshuun storeroom: nearestWalkable goes to the drawn floor beside the ladder
+# Minor, known.
+1523,3563,1	Shayzien stairs 27201: lands on the stairs' own top, inside the building
