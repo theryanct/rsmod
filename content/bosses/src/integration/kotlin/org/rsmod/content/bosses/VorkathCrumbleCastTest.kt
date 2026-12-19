@@ -44,6 +44,7 @@ import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.category.CategoryTypeList
 import org.rsmod.game.type.clientscript.ClientScriptTypeList
@@ -90,6 +91,47 @@ class VorkathCrumbleCastTest {
             assertTrue(spawn.hitpoints <= 0) { "one cast left the spawn at ${spawn.hitpoints} hp; messages=$messages; ${state(boss)}" }
         }
 
+    /**
+     * The cast queues one hit, for all of the spawn's health, and pays for that damage: 24.5 for the
+     * cast, then 2 Magic and 1.33 Hitpoints xp per damage (Wiki "Magic", "Combat"; the spawn's page
+     * gives it no xp bonus). Paying for the spell's own 0-15 roll would be too little.
+     */
+    @Test
+    fun GameTestState.`the cast that kills the spawn is one hit and pays xp for all its health`() =
+        runCastTest { deps, crumble ->
+            val boss = wake(deps)
+            val spawn = zombiePhase(boss)
+            // AiSpawnScript (not loaded here) sets this at spawn.
+            spawn.combatXpMultiplier = 1000
+            val health = spawn.hitpoints
+            assertTrue(health == SPAWN_HEALTH) { "the spawn has $health hp, not the Wiki's $SPAWN_HEALTH" }
+
+            val (hits, gained) = castOnce(deps, crumble, spawn)
+
+            assertTrue(hits == listOf(health)) { "hits queued on the spawn: $hits; ${state(boss)}" }
+            assertTrue(spawn.hitpoints <= 0) { "the hit left the spawn at ${spawn.hitpoints} hp; ${state(boss)}" }
+            assertTrue(gained == xpFor(health)) { "fine Magic and Hitpoints xp $gained, expected ${xpFor(health)} for $health damage" }
+        }
+
+    /** The same on an undead npc no script watches: one hit for the spell's roll, paid once. */
+    @Test
+    fun GameTestState.`a cast on an ordinary undead npc is one hit and pays xp once`() =
+        runCastTest { deps, crumble ->
+            prepare(deps)
+            val zombie = spawnNpc(player.coords.translate(0, 3), npcTypes.values.first { it.internalName == "zombie_unarmed" })
+            zombie.baseHitpointsLvl = 500
+            zombie.hitpoints = 500
+            zombie.combatXpMultiplier = 1000
+            // Every roll pinned: the cast lands and deals 5.
+            repeat(PINS) { random.next = ROLL }
+            val (hits, gained) = castOnce(deps, crumble, zombie)
+            random.clearQueued()
+
+            assertTrue(hits == listOf(ROLL)) { "hits queued on the zombie: $hits" }
+            assertTrue(zombie.hitpoints == 500 - ROLL) { "the zombie has ${zombie.hitpoints} of 500 hp after one hit of $ROLL" }
+            assertTrue(gained == xpFor(ROLL)) { "fine Magic and Hitpoints xp $gained, expected ${xpFor(ROLL)} for $ROLL damage" }
+        }
+
     @Test
     fun GameTestState.`vorkath can be attacked again once the spawn is dead`() =
         runCastTest { deps, crumble ->
@@ -134,6 +176,29 @@ class VorkathCrumbleCastTest {
         return VorkathFight.spawn(boss) ?: error("no zombie phase; ${state(boss)}")
     }
 
+    /** One cast, run until it has landed: every hit it queued on [npc], and the fine Magic and Hitpoints xp. */
+    private fun GameTestScope.castOnce(deps: Deps, crumble: UnpackedComponentType, npc: Npc): Pair<List<Int>, Pair<Int, Int>> {
+        val magic = player.statMap.getFineXP(stats.magic)
+        val hitpoints = player.statMap.getFineXP(stats.hitpoints)
+        val hits = ArrayList<Hit>()
+        cast(deps, crumble, npc)
+        for (tick in 1..KILL_TICKS) {
+            hits += queuedHits(npc).filter { queued -> hits.none { it === queued } }
+            if (npc.hitpoints <= 0) break
+            step()
+        }
+        val xp = player.statMap.getFineXP(stats.magic) - magic to player.statMap.getFineXP(stats.hitpoints) - hitpoints
+        return hits.map { it.damage } to xp
+    }
+
+    /** Fine xp (xp x 10, floored) for one cast that deals [damage]. */
+    private fun xpFor(damage: Int): Pair<Int, Int> = CAST_FINE_XP + damage * 20 to damage * 133 / 10
+
+    private fun queuedHits(npc: Npc): List<Hit> {
+        val queue = npc.queueList.iterator() ?: return emptyList()
+        return buildList { while (queue.hasNext()) (queue.next().args as? Hit)?.let { add(it) } }
+    }
+
     /** One tick with the player topped up; returns the messages sent in it. */
     private fun GameTestScope.step(): List<String> {
         client.clearOutgoing()
@@ -147,8 +212,8 @@ class VorkathCrumbleCastTest {
         return step().toMutableList()
     }
 
-    /** A woken Vorkath; every warm-up is before the Poke, so the fight itself is not waited out. */
-    private fun GameTestScope.wake(deps: Deps): Npc {
+    /** The player ready to cast, past the first ticks that read "in combat". */
+    private fun GameTestScope.prepare(deps: Deps) {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         player.setBossDifficulty(BossDifficulty.Normal)
@@ -163,6 +228,11 @@ class VorkathCrumbleCastTest {
         }
         // A fresh world's combat clocks read "in combat" for the first ticks.
         advance(ticks = WORLD_WARMUP_TICKS)
+    }
+
+    /** A woken Vorkath; every warm-up is before the Poke, so the fight itself is not waited out. */
+    private fun GameTestScope.wake(deps: Deps): Npc {
+        prepare(deps)
         val type = npcTypes.values.first { it.internalName == "vorkath_sleeping" }
         val boss = spawnNpc(player.coords.translate(-type.size - GAP, 0), type)
         boss.infoProtocol = ObservedNpcInfo
@@ -262,6 +332,12 @@ class VorkathCrumbleCastTest {
         const val GAP = 3
         /** Wiki: Crumble Undead's own max hit, far under the spawn's 38 hp. */
         const val SPELL_MAX = 15
+        /** Wiki "Zombified Spawn", post-quest. */
+        const val SPAWN_HEALTH = 38
+        /** Wiki "Crumble Undead" `exp = 24.5`, in fine xp (xp x 10). */
+        const val CAST_FINE_XP = 245
+        const val ROLL = 5
+        const val PINS = 64
         const val WORLD_WARMUP_TICKS = 20
         const val SPECIAL_TICKS = 60
         const val KILL_TICKS = 8
