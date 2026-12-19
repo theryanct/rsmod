@@ -426,7 +426,8 @@ constructor(
                 player.setRockBit(RockVarBits.met_engineer, 1)
                 if (state == STARTED) setState(ROLAD)
             }
-            player.rockFlag(RockFlags.ENGINEER_GAVE) ->
+            // RuneHQ: a lost one is had by talking to the Dwarven Engineer again.
+            player.rockFlag(RockFlags.ENGINEER_GAVE) && !lost(RockObjs.schematic_engineer) ->
                 section(npc, "Talking to the Dwarven Engineer again with the schematic")
             else -> {
                 val hooks = handOut(RockObjs.schematic_engineer) { player.setRockFlag(RockFlags.ENGINEER_GAVE) }
@@ -437,9 +438,18 @@ constructor(
 
     /* Rolad */
 
-    private fun ProtectedAccess.pagesHeld(): Int =
-        invTotal(inv, RockObjs.page1) + invTotal(inv, RockObjs.page2) + invTotal(inv, RockObjs.page3) +
-            2 * invTotal(inv, RockObjs.pages2) + 3 * invTotal(inv, RockObjs.pages3)
+    /** How many of the three different pages [player] has: a page can be found twice, if one was lost. */
+    private fun pagesHeld(player: Player): Int {
+        val single = listOf(RockObjs.page1, RockObjs.page2, RockObjs.page3).count { it in player.inv }
+        return when {
+            RockObjs.pages3 in player.inv -> PAGES_NEEDED
+            RockObjs.pages2 in player.inv -> single.coerceAtLeast(2)
+            else -> single
+        }
+    }
+
+    /** A schematic that was handed out, isn't in the backpack and is still needed: it can be had again. */
+    private fun ProtectedAccess.lost(piece: ObjType): Boolean = state == SCHEMATICS && !carries(piece)
 
     private suspend fun ProtectedAccess.talkRolad(npc: Npc) {
         when {
@@ -460,7 +470,9 @@ constructor(
                 section(npc, "Back to Rolad")
                 player.setRockBit(RockVarBits.rolad_schematics_heardof, 1)
             }
-            player.rockFlag(RockFlags.BASE_TORN) -> section(npc, "Talking to Rolad after finding the schematic")
+            // Inferred: a lost base schematic comes back the way it came, from another copy of the book.
+            player.rockFlag(RockFlags.BASE_TORN) && !lost(RockObjs.base_schematic) ->
+                section(npc, "Talking to Rolad after finding the schematic")
             !carries(RockObjs.book) -> {
                 section(npc, "Talking to Rolad while having lost the dwarven lore book")
                 give(RockObjs.book)
@@ -470,7 +482,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.roladPages(npc: Npc) {
-        val held = pagesHeld()
+        val held = pagesHeld(player)
         val hooks =
             SimpleQuestHooks(
                 conditions =
@@ -499,7 +511,8 @@ constructor(
     /* Khorvak */
 
     private suspend fun ProtectedAccess.talkKhorvak(npc: Npc) {
-        if (player.rockFlag(RockFlags.KHORVAK_GAVE)) {
+        // Inferred (as the engineer's, and Dondakan's in the Wiki): a lost one is handed out again.
+        if (player.rockFlag(RockFlags.KHORVAK_GAVE) && !lost(RockObjs.schematic_khorvak)) {
             section(npc, "Talking to Khorvak after receiving his schematic")
             return
         }
@@ -508,7 +521,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.stoutOnKhorvak(npc: Npc) {
-        if (state !in SCHEMATICS until COMPLETE || player.rockFlag(RockFlags.KHORVAK_GAVE)) {
+        val had = player.rockFlag(RockFlags.KHORVAK_GAVE) && !lost(RockObjs.schematic_khorvak)
+        if (state !in SCHEMATICS until COMPLETE || had) {
             talkKhorvakOrNothing(npc)
             return
         }
@@ -530,7 +544,7 @@ constructor(
                 player.setRockFlag(RockFlags.BOOK_READ)
                 setState(READ)
             }
-            state >= SCHEMATICS && !player.rockFlag(RockFlags.BASE_TORN) -> {
+            state >= SCHEMATICS && (!player.rockFlag(RockFlags.BASE_TORN) || lost(RockObjs.base_schematic)) -> {
                 var tear = false
                 val hooks =
                     SimpleQuestHooks(
@@ -570,16 +584,16 @@ constructor(
         mes("That's it! It all makes sense now! If you were a dwarf, that is...")
     }
 
-    /* Rolad's pages */
+    /* Rolad's pages: each is found where the Wiki says whenever it isn't in the backpack (inferred: the
+       Wiki doesn't say how a lost page is had again). */
 
     private suspend fun ProtectedAccess.searchCart() {
-        if (state != PAGES || player.rockFlag(RockFlags.PAGE2) || random.of(0, 2) != 0) {
+        if (state != PAGES || carries(RockObjs.page2) || random.of(0, 2) != 0) {
             mes("You search the mine cart but find nothing of interest.") // Authored (not Wiki).
             return
         }
         val full = inv.freeSpace() == 0
         give(RockObjs.page2)
-        player.setRockFlag(RockFlags.PAGE2)
         mesbox(
             if (full) {
                 "At the bottom of the cart you find a missing page of Rolad's book! Unfortunately, you can't carry it and are forced to drop it on the ground."
@@ -593,11 +607,10 @@ constructor(
     private fun scorpionKilled(event: NpcKilledEvent) {
         if (event.npc.type.id != RockNpcs.scorpion.id) return
         val player = event.hero
-        if (player.rockState != PAGES || player.rockFlag(RockFlags.PAGE1)) return
+        if (player.rockState != PAGES || RockObjs.page1 in player.inv) return
         if (!event.npc.coords.inDwarvenMine() || random.of(0, 3) != 0) return
         val full = player.inv.freeSpace() == 0
         player.invAddOrDrop(objRepo, RockObjs.page1, coords = event.npc.coords)
-        player.setRockFlag(RockFlags.PAGE1)
         player.mes("You turn over the corpse of the scorpion and find a missing page of Rolad's book!")
         if (full) player.mes("Unfortunately, you can't carry it and are forced to drop it on the ground.")
         allPagesNote(player)
@@ -605,22 +618,23 @@ constructor(
 
     /**
      * Page 3 comes from the next rock mined in the Dwarven Mine: the ore override hands out the page
-     * as that rock's product; once it's in the pack the flag is set and the Wiki line shown.
+     * as that rock's product; once it's in the pack the Wiki line is shown, once per page found ([RockFlags.PAGE3]).
      */
     private fun minedInDwarvenMine(player: Player, rock: CoordGrid): ObjType? {
-        if (player.rockState != PAGES || player.rockFlag(RockFlags.PAGE3) || !rock.inDwarvenMine()) return null
+        if (player.rockState != PAGES || !rock.inDwarvenMine()) return null
         if (RockObjs.page3 in player.inv) {
+            if (player.rockFlag(RockFlags.PAGE3)) return null
             player.setRockFlag(RockFlags.PAGE3)
             player.mes("You see something lying just behind the rock you just mined... it's a missing page of Rolad's book!")
             allPagesNote(player)
             return null
         }
+        player.setRockFlag(RockFlags.PAGE3, on = false)
         return RockObjs.page3
     }
 
     private fun allPagesNote(player: Player) {
-        val all = RockFlags.PAGE1 or RockFlags.PAGE2 or RockFlags.PAGE3
-        if ((player.vars[RockVarps.progress] and all) == all) {
+        if (pagesHeld(player) == PAGES_NEEDED) {
             player.mes("You've found all three of Rolad's missing pages. Return them to him so he can put them back in his book.")
         }
     }

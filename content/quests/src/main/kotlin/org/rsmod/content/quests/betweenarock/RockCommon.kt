@@ -26,8 +26,7 @@ internal fun Player.setRockBit(varbit: VarBitType, value: Int) {
 }
 
 internal object RockFlags {
-    const val PAGE1 = 1 shl 0
-    const val PAGE2 = 1 shl 1
+    // Bits 0 and 1 were "page 1 / page 2 found" (older saves still have them); the backpack says it now.
     const val PAGE3 = 1 shl 2
     const val BOOK_READ = 1 shl 3
     const val BASE_TORN = 1 shl 4
