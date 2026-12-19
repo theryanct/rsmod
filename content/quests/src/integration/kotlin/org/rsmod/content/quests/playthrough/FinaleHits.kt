@@ -16,7 +16,7 @@ import org.rsmod.game.hit.HitType
 internal class FinaleHits : CombatListener {
     val all = ArrayList<Hit>()
 
-    private val swings = HashSet<Pair<String, Int>>()
+    private val swings = HashSet<Pair<String?, Int>>()
 
     /** The max hits the game worked out for [npc]'s melee swings at the player. */
     fun meleeMax(npc: String): Set<Int> = swings.filter { it.first == npc }.map { it.second }.toSet()
