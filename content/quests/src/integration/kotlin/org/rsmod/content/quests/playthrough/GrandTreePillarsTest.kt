@@ -68,6 +68,55 @@ class GrandTreePillarsTest {
             assertTrue(player.coords.z > UNDERGROUND)
         }
 
+    /** Probe (red branch only): the walled part round the pillars and the trapdoor, every object and every way in. */
+    @Test
+    fun GameTestState.`box map of the watchtower top`() {
+        runBotScope { _, mapLocs, realCollision ->
+            val real = checkNotNull(realCollision)
+            val steps = org.rsmod.routefinder.StepValidator(real)
+            fun flood(start: CoordGrid): Set<CoordGrid> {
+                val seen = linkedSetOf(start)
+                val queue = ArrayDeque(listOf(start))
+                while (queue.isNotEmpty()) {
+                    val at = queue.removeFirst()
+                    for (dx in -1..1) for (dz in -1..1) {
+                        if (dx == 0 && dz == 0) continue
+                        val to = at.translate(dx, dz)
+                        if (to in seen || to.chebyshevDistance(start) > 25) continue
+                        if (steps.canTravel(at.level, at.x, at.z, dx, dz)) {
+                            seen += to
+                            queue += to
+                        }
+                    }
+                }
+                return seen
+            }
+            for (level in 1..2) {
+                val outside = flood(CoordGrid(2484, 3463, level))
+                val inside = flood(CoordGrid(2487, 3466, level))
+                println("BOX level $level outside=${outside.size} inside=${inside.size} same=${outside == inside}")
+                for (z in 3474 downTo 3454) {
+                    val row =
+                        (2476..2498).joinToString(" ") { x ->
+                            val at = CoordGrid(x, z, level)
+                            val mark = if (at in outside) "o" else if (at in inside) "i" else "."
+                            mark + "%06x".format(real[x, z, level] and 0xffffff)
+                        }
+                    println("BOX $level $z $row")
+                }
+                val locs =
+                    (2472..2500 step 8).flatMap { x ->
+                        (3448..3480 step 8).flatMap { z -> checkNotNull(mapLocs).findAll(org.rsmod.map.zone.ZoneKey.from(CoordGrid(x, z, level))).toList() }
+                    }
+                for (loc in locs.distinctBy { Triple(it.coords, it.id, it.shapeId) }) {
+                    if (loc.coords.x !in 2478..2496 || loc.coords.z !in 3456..3472) continue
+                    val type = locTypes[loc]
+                    println("BOXLOC $level ${type.internalName}(${loc.id}) ${loc.coords.x},${loc.coords.z} shape=${loc.shapeId} angle=${loc.angleId} size=${type.width}x${type.length} blockWalk=${type.blockWalk} ops=${type.op.filterNotNull()}")
+                }
+            }
+        }
+    }
+
     private fun GameTestState.onTheWatchtower(stage: Int, body: GameTestScope.(Bot) -> Unit) {
         val strict = PlaythroughMode.strict
         try {
