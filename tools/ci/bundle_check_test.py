@@ -285,6 +285,10 @@ def run_case(info=None, jobs=None, boot=None, drop=False):
     return build
 
 
+OWN_BASE = [("integ / base", "skipped")]
+CALLER_BASE = [("base / static", "success"), ("base / unit", "success"), ("base / ingame", "success")]
+
+
 def jobs_with(name, conclusion):
     return [(n, conclusion if n == name else c) for n, c in JOBS]
 
@@ -489,6 +493,13 @@ CASES = [  # (name, builder, expected ok)
     ("fail (iv): dispatched run", run_case(info={"event": "workflow_dispatch"}), False),
     ("fail (iv): run from a non-integ branch", run_case(info={"headBranch": "feat/a"}), False),
     ("fail (iv): an integ shard red", run_case(jobs=jobs_with("integ / shard 2", "failure")), False),
+    ("pass (iv): the suite's own base skipped, Batch boot's green", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE), True),
+    ("fail (iv): the suite's own base red beside Batch boot's green one", run_case(jobs=JOBS + [("integ / base", "failure")] + CALLER_BASE), False),
+    ("fail (iv): the suite's own base skipped, Batch boot's missing", run_case(jobs=JOBS + OWN_BASE), False),
+    ("fail (iv): the suite's own base skipped, Batch boot's red", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + [("base / ingame", "failure")]), False),
+    ("fail (iv): the suite's own base skipped, Batch boot's partly skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + [("base / ingame", "skipped")]), False),
+    ("fail (iv): the suite's own base skipped, Batch boot's skipped", run_case(jobs=JOBS + OWN_BASE + [("base", "skipped")]), False),
+    ("fail (iv): a shard skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE + [("integ / shard 9", "skipped")]), False),
     ("fail (iv): no integ report job", run_case(jobs=[j for j in JOBS if j[0] != "integ / report"]), False),
     ("fail (iv): boot red", run_case(jobs=jobs_with("boot", "failure")), False),
     ("fail (iv): rail-gate red", run_case(jobs=jobs_with("rail-gate", "failure")), False),

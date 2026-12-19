@@ -9,6 +9,12 @@ on:
   workflow_dispatch:
   # batch-boot's `full` job (worker branch changing core code) and `integ` job (integ/** bundles).
   workflow_call:
+    inputs:
+      base_done:
+        description: 'The caller already needs a green base (base.yml), so it is not run twice'
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: integration-${{ github.ref }}
@@ -19,7 +25,17 @@ concurrency:
 # report-only strict runner is its own workflow, strict-quests.yml), then one report job that merges every shard's JUnit XML and applies the
 # gate. Each job downloads + packs the game cache itself (never cached or uploaded: public repo).
 jobs:
+  # The cheap checks first: the shards never start on a red base. Only the scheduled run on main goes
+  # ahead without it, as the safety net.
+  base:
+    if: github.event_name != 'schedule' && !inputs.base_done
+    permissions:
+      contents: read
+    uses: ./.github/workflows/base.yml
+
   shard:
+    needs: base
+    if: "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:

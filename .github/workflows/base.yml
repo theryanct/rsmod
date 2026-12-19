@@ -1,0 +1,121 @@
+name: Base
+
+# The wide base of the trust pyramid (Ryan 2026-12-18): the full run is a formality, never the alarm.
+# Called before every full suite, full strict run and whole quest-module run; those jobs need it, so they
+# never start on a red base. What each part does: tools/ci/base_checks.py.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  # Cheapest first: no Java, no game cache.
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - name: Base fixtures (must-pass and must-fail)
+        run: python3 -I tools/ci/base_checks_test.py
+      # questlints.sh calls python, which the runner may only have as python3.
+      - name: Static checks
+        run: |
+          command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
+          python3 -I tools/ci/base_checks.py static
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Unit tests
+        run: ./gradlew test --continue --console=plain
+      - name: Unit tests actually ran
+        if: always()
+        run: |
+          cases=$(find . -path '*/build/test-results/test/TEST-*.xml' -exec grep -ho '<testcase ' {} + | wc -l)
+          echo "BASE-EVIDENCE unit testcases=$cases"
+          [ "$cases" -ge 1 ] || { echo "::error::no unit test ran"; exit 1; }
+
+  ingame:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Keep ephemeral ports clear of the game port
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
+      - name: In-game tests (the quests without the untouched slow sweeps, and each changed module's own)
+        timeout-minutes: 25
+        run: |
+          tasks=$(python3 -I tools/ci/base_checks.py tasks origin/main)
+          INTEG_EXCLUDE=$(python3 -I tools/ci/base_checks.py exclude origin/main)
+          export INTEG_EXCLUDE
+          echo "BASE tasks: $tasks"; echo "BASE left to the full run: $INTEG_EXCLUDE"
+          # shellcheck disable=SC2086
+          ./gradlew --continue --console=plain $tasks
+      - name: Collect JUnit XML
+        if: always()
+        run: |
+          mkdir -p ci-xml
+          find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
+            | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
+      - name: The full run's report checks on these results
+        run: python3 -I tools/ci/base_checks.py xml ci-xml
+      - name: Upload JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-xml-${{ github.sha }}-${{ github.run_id }}
+          path: ci-xml
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-report-${{ github.sha }}-${{ github.run_id }}
+          path: .data/integ/*
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
