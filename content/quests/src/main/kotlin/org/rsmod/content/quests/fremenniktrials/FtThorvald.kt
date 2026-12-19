@@ -161,7 +161,8 @@ internal class FtThorvald(private val ft: FtContext) {
 
         /** The arena's ladder up (map level resolved at runtime) and the hut's ladder. */
         val ARENA_LADDER = CoordGrid(2672, 10099, 2)
-        val TOP = CoordGrid(2668, 3694, 0)
+        /** In the hut, on the ladder's west side; its east side is a closed nook outside the wall. */
+        val TOP = CoordGrid(2666, 3694, 0)
 
         val FORBIDDEN_WEARPOS =
             setOf(

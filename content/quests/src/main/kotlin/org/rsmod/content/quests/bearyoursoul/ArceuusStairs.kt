@@ -9,6 +9,8 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * The ornate Arceuus stairs (library, church and houses): each flight is a "lower" loc (3 long)
@@ -18,8 +20,11 @@ import org.rsmod.plugin.scripts.ScriptContext
  * ahead (rot 2/3) of the lower's origin, so:
  * - climbing a lower lands one tile past the top of its upper, a floor up;
  * - climbing an upper lands one tile before the foot of its lower, a floor down.
+ * A flight's outer row can end in the building's wall (the houses at 1679,3783 and 1679,3801): then it's the inner row.
  */
-class ArceuusStairs @Inject constructor(private val locTypes: LocTypeList) : PluginScript() {
+class ArceuusStairs
+@Inject
+constructor(private val locTypes: LocTypeList, private val collision: CollisionFlagMap) : PluginScript() {
     override fun ScriptContext.startup() {
         for (stairs in ArceuusStairLocs.lower) onLocOpLabel(locTypes, stairs, "Climb") { climb(it, up = true) }
         for (stairs in ArceuusStairLocs.upper) onLocOpLabel(locTypes, stairs, "Climb") { climb(it, up = false) }
@@ -36,9 +41,13 @@ class ArceuusStairs @Inject constructor(private val locTypes: LocTypeList) : Plu
                 else -> if (up) at.translate(-4, 0, 1) else at.translate(6, 0, -1)
             }
         if (dest.level !in 0..3) return
-        telejump(dest)
+        val inner = if (loc.angleId and 1 == 1) dest.translateZ(1) else dest.translateX(1)
+        telejump(if (dest.isSolid() && !inner.isSolid()) inner else dest)
         delay(1)
     }
+
+    private fun CoordGrid.isSolid(): Boolean =
+        collision.isZoneAllocated(x, z, level) && collision[x, z, level] and (CollisionFlag.BLOCK_WALK or CollisionFlag.LOC) != 0
 }
 
 internal object ArceuusStairLocs : LocReferences() {

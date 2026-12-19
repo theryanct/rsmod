@@ -410,10 +410,10 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.climb(levels: Int) {
+    private suspend fun ProtectedAccess.climb(levels: Int, to: CoordGrid = player.coords.translateLevel(levels)) {
         anim(seqs.human_reachforladder)
         delay(1)
-        telejump(player.coords.translateLevel(levels))
+        telejump(to)
         if (player.coords.level == TOP_FLOOR && inTower() && state == TOLD_EFFIGY) {
             delay(1)
             section(null, "Going to the top of the tower")
@@ -431,7 +431,8 @@ constructor(
             telejump(TRAPDOOR_TOP)
             return
         }
-        climb(1)
+        // The top floor is narrower: only the ladder's east side is open there.
+        if (inTower() && player.coords.level == TOP_FLOOR - 1) climb(1, to = TOP_FLOOR_LANDING) else climb(1)
     }
 
     private fun ProtectedAccess.openTrapdoor() {
@@ -970,6 +971,7 @@ constructor(
                 ),
             )
 
+        private val TOP_FLOOR_LANDING = CoordGrid(2648, 3221, 3)
         private val TOWER_X = 2642..2656
         private val TOWER_Z = 3211..3225
         private val BASEMENT_X = 3000..3080
