@@ -89,7 +89,7 @@ constructor(
         onApLoc1(CwLocs.icicles) { if (isWithinApRange(it.loc, 1)) icicles(it.loc) }
         for (ice in CwLocs.ice) {
             onLocOpLabel(locTypes, ice, "Cross") { crossIce(it) }
-            onApLoc1(ice) { if (isWithinApRange(it.loc, 1)) crossIce(it.loc) }
+            onApLoc1(ice) { if (isWithinApRange(it.loc, iceReach(it.loc))) crossIce(it.loc) }
         }
         onLocOpLabel(locTypes, CwLocs.gate, "Open") { gate(it) }
     }
@@ -244,10 +244,13 @@ constructor(
 
     /* Ice */
 
+    /** From the row above, the next tile may be [ICE_REACH] across; from anywhere else the player first walks up to it. */
+    private fun ProtectedAccess.iceReach(loc: BoundLocInfo): Int = if (player.coords.z == loc.coords.z + 1) ICE_REACH else 1
+
     private suspend fun ProtectedAccess.crossIce(loc: BoundLocInfo) {
         if (!canRun()) return
         val c = player.coords
-        if (c.level != loc.coords.level || c.z != loc.coords.z + 1 || abs(c.x - loc.coords.x) > 1) {
+        if (c.level != loc.coords.level || c.z != loc.coords.z + 1 || abs(c.x - loc.coords.x) > ICE_REACH) {
             mes("You need to cross the ice one step at a time, from the top.") // Authored (not Wiki).
             return
         }
@@ -302,6 +305,9 @@ constructor(
                 runQuestSection(npc, dialogue, "Finishing the agility course")
                 player.setCwState(COURSE_DONE)
             }
+            // The slide ends beside him, but the lap only counts at the gate.
+            state == DEBRIEFED && ((laps[player.uid.packed] ?: 0) and FULL_LAP) == FULL_LAP ->
+                startDialogue(npc) { chatNpc(neutral, "Nearly there, soldier! Out through the gate to finish the lap.") } // Authored (not Wiki).
             state == DEBRIEFED ->
                 startDialogue(npc) { chatNpc(neutral, "Get going on the course, soldier! Down the steps by the water.") } // Authored (not Wiki).
             else ->
@@ -364,6 +370,8 @@ constructor(
         val ICICLE_XS = listOf(2644, 2652, 2658, 2662)
         val ICE_TOP = CoordGrid(2665, 4078, 1)
         const val ICE_BOTTOM_Z = 4069
+        /** The sixth row's east tile (2666,4072) is two across from the seventh's only one (2664,4071). */
+        const val ICE_REACH = 2
         /** The snow jumps (2662,4064 / 2661,4057 / 2656,4043) to the finish pen by the gate (2652,4039). */
         val SLIDE =
             listOf(
