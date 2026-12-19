@@ -49,7 +49,7 @@ class DemoProgressTest {
 STEPS = "demo\t0\tstart\tNpcStep\ndemo\t10\ttalkToBob\tNpcStep\ndemo\t20\tdive\tNpcStep\ndemo\t25\tsurface\tNpcStep\n"
 
 
-def judge(main=MAIN, test=TEST, base=None, allow="", steps=STEPS, quest="demo"):
+def judge(main=MAIN, test=TEST, base=None, allow="", steps=STEPS, quest="demo", spec=None):
     """The problems and counts for a quest on a branch; base = the same quest on main, None = it is new there."""
     d = tempfile.mkdtemp(prefix="pt-")
     try:
@@ -57,6 +57,7 @@ def judge(main=MAIN, test=TEST, base=None, allow="", steps=STEPS, quest="demo"):
                  "new/" + TEST_DIR.replace("/demo/", f"/{quest}/") + "DemoProgressTest.kt": test}
         if base is not None:
             files[f"old/{pt.qs.QUESTS}/{quest}/Demo.kt"] = base
+        files["new/" + pt.SPECS + "/demo.toml"] = spec
         for path, text in files.items():
             if text is not None:
                 os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
@@ -223,6 +224,29 @@ CASES = {
     "unreadable, only text changed": (0, 0, [], dict(base=with_write("state + 3", 'mes("a")'), main=with_write("state + 3", 'mes("b") // c'), test=None)),
     "unreadable, every number pinned": (3, 3, [], dict(main=with_write("state + 3", more=WET), test=edit(ALL, ("Demo.WET", "More.WET")))),
     "unreadable, one number never used": (3, 2, [], dict(main=with_write("state + 3"), allow="demo\t25\tskipped: we surface by itself\n")),
+}
+# a number the quest's spec sets: excused only while the quest can't be read and the spec really sets it
+ODD = with_write("state + 3")
+SPEC = '[[talk]]\nthen = ["take:coins", "set_state:25"]  # "set_state:99"\nsection = "set_state:98 is text"\n'
+SPEC_ROW = "demo\t25\tspec demo.toml: the talk sets it\n"
+CASES |= {
+    "spec row, the spec sets it": (3, 2, [], dict(main=ODD, allow=SPEC_ROW, spec=SPEC)),
+    "spec row, the spec sets it, untouched": (0, 0, [], dict(base=ODD, main=ODD, test=None, allow=SPEC_ROW, spec=SPEC)),
+    "spec row, the spec sets another number, untouched": (
+        0, 0, ["doesn't set 25"], dict(base=ODD, main=ODD, test=None, allow=SPEC_ROW, spec=edit(SPEC, ("set_state:25", "set_state:20")))),
+    "spec row, only in a comment": (
+        0, 0, ["doesn't set 99"], dict(base=ODD, main=ODD, test=None, allow=edit(SPEC_ROW, ("25", "99")), spec=SPEC)),
+    "spec row, only in other text": (
+        0, 0, ["doesn't set 98"], dict(base=ODD, main=ODD, test=None, allow=edit(SPEC_ROW, ("25", "98")), spec=SPEC)),
+    "spec row, no such spec": (0, 0, ["no such spec"], dict(base=ODD, main=ODD, test=None, allow=SPEC_ROW)),
+    "spec row, no file named": (
+        0, 0, ["no such spec"], dict(base=ODD, main=ODD, test=None, allow="demo\t25\tspec sets it in a talk\n", spec=SPEC)),
+    "spec row left behind, untouched": (
+        0, 0, ["can read the quest now"], dict(base=MAIN, main=MAIN, test=None, allow=SPEC_ROW, spec=SPEC)),
+    "spec row left behind when the quest became readable": (
+        0, 0, ["can read the quest now", "25 isn't needed", "no test pins any"], dict(base=ODD, main=MAIN, test=None, allow=SPEC_ROW, spec=SPEC)),
+    "spec row of a quest that is gone": (
+        0, 0, ["no such quest"], dict(base=MAIN, main=MAIN, test=None, allow=edit(SPEC_ROW, ("demo\t", "gone\t")), spec=SPEC)),
 }
 for what, kt in HIDDEN.items():
     CASES[f"unreadable, untouched: {what}"] = (0, 0, [], dict(base=kt, main=kt, test=None))

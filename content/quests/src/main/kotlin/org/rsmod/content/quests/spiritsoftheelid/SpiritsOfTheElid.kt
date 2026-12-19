@@ -15,6 +15,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -114,6 +115,9 @@ constructor(
         }
 
         onOpLocU(ElidLocs.root, ElidObjs.rope) { enterCave() }
+        // The root hangs over the waterfall: the free tiles beside it are falling water, with no way onto them. Players
+        // stand on the east bank (Wiki). Authored (not Wiki): the rope reaches the root from two tiles away.
+        onApLocU(ElidLocs.root, ElidObjs.rope) { if (isWithinApRange(it.loc, ROOT_RANGE)) enterCave() }
         onLocOpLabel(locTypes, ElidLocs.cave_exit, "Leave") { telejump(CAVE_OUTSIDE) }
         for (door in ElidLocs.robe_doors) {
             onLocOpLabel(locTypes, door, "Open") { openRobeDoor(it) }
@@ -482,8 +486,10 @@ constructor(
         private val MAYOR_HOUSE_Z = 2905..2922
 
         /** Authored arrival tiles (Ryan-test). */
-        private val CAVE_INSIDE = CoordGrid(3348, 9535, 0)
-        private val CAVE_OUTSIDE = CoordGrid(3372, 3133, 0)
+        private const val ROOT_RANGE = 2
+        /** Beside the way out (3347,9533), and on the east bank by the root (3369,3132). */
+        private val CAVE_INSIDE = CoordGrid(3349, 9536, 0)
+        private val CAVE_OUTSIDE = CoordGrid(3372, 3130, 0)
         private val CREVICE_INSIDE = CoordGrid(3373, 9307, 0)
         private val CREVICE_OUTSIDE = CoordGrid(3375, 2905, 0)
 

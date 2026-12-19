@@ -1352,13 +1352,15 @@ constructor(
         private val GREW_ISLAND = CoordGrid(2507, 3087, 0)
         private val GREW_NORTH_SHORE = CoordGrid(2511, 3095, 0)
         private val TOBAN_ISLAND = CoordGrid(2576, 3029, 0)
-        private val TOBAN_HOLE = CoordGrid(2499, 2991, 0)
+        /** Beside the hole (2499,2989) the player went in by. */
+        private val TOBAN_HOLE = CoordGrid(2499, 2988, 0)
         private val NW_GATE_PUSHED = CoordGrid(2500, 3063, 0)
         private val GAP_NORTH = CoordGrid(2530, 3030, 0)
         private val GAP_SOUTH = CoordGrid(2530, 3025, 0)
         private val YANILLE_HOLE = CoordGrid(2589, 3107, 0)
         private val ENCLAVE_INSIDE = CoordGrid(2588, 9412, 0)
-        private val ENCLAVE_EXIT = CoordGrid(2522, 3066, 0)
+        /** Beside the guarded way in (2504,3037), the enclave's only entrance. */
+        private val ENCLAVE_EXIT = CoordGrid(2506, 3038, 0)
 
         /** Inside each skavid cave (by its exit, cave1exit-cave6exit) and outside its entrance. */
         private val CAVE_INSIDE =
@@ -1373,11 +1375,11 @@ constructor(
         private val CAVE_OUTSIDE =
             listOf(
                 CoordGrid(2560, 3021, 0),
-                CoordGrid(2522, 3067, 0),
-                CoordGrid(2539, 3051, 0),
-                CoordGrid(2552, 3051, 0),
+                CoordGrid(2523, 3070, 0),
+                CoordGrid(2540, 3054, 0),
+                CoordGrid(2552, 3054, 0),
                 CoordGrid(2553, 3032, 0),
-                CoordGrid(2527, 3010, 0),
+                CoordGrid(2529, 3012, 0),
             )
 
         val WATCHTOWER =

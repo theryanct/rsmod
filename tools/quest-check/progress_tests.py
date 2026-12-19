@@ -25,6 +25,9 @@ constant that moves to one of the two is red.
 progress_tests_allow.tsv: quest dir or dir@var <TAB> number, or * <TAB> reason (10 characters or more).
     number: Quest Helper has no step for it, or (unreadable quest) we never use it
     *:      Quest Helper doesn't have the quest at all; refused when it does
+    reason `spec FILE.toml: ..`: (unreadable quest) the quest's spec sets the number, so the code has no constant for it.
+            Checked on every run, also when nobody touched the quest: red when that spec doesn't set the number, and
+            red once the quest can be read.
 baseline_ratchet.py guards the list. A row that a touched quest (in a dir with several: that part) no longer needs fails.
 
 Only the quest's own dir is read. Not seen, so green: a change in ANOTHER dir to a constant this quest writes, or to a
@@ -48,6 +51,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qh_semantic as qs  # noqa: E402
@@ -55,6 +59,7 @@ import qh_semantic as qs  # noqa: E402
 TESTS = "content/quests/src/test/kotlin"
 ALLOW = "tools/quest-check/progress_tests_allow.tsv"
 STEPS = "tools/quest-check/qh_steps.tsv"
+SPECS = "content/quests/specs"
 NAME = r"(?:\w+\.)*[A-Z][A-Z_0-9]*"
 # Our dir -> Quest Helper's, where the names differ and qh_semantic.ALIAS hasn't the pair. qh_semantic guesses by the
 # first ten letters, which gives dragonslayer2 Dragon Slayer I's helper; here a guess is never taken.
@@ -482,6 +487,23 @@ def load_allow(root):
     return rows, bad
 
 
+def spec_sets(root, reason):
+    """The numbers the spec named in a `spec FILE.toml: ..` reason sets with `set_state:N`; none without such a file."""
+    name = re.match(r"spec ([\w-]+\.toml):", reason)
+    path = os.path.join(root, SPECS, name.group(1)) if name else ""
+    if not os.path.isfile(path):
+        return set()
+    with open(path, "rb") as f:
+        left, found = [tomllib.load(f)], set()
+    while left:
+        x = left.pop()
+        if isinstance(x, (dict, list)):
+            left += x.values() if isinstance(x, dict) else x
+        elif isinstance(x, str) and re.fullmatch(r"set_state:\d+", x):
+            found.add(int(x.split(":")[1]))
+    return found
+
+
 def check(root, base_root, dirs):
     """Judge these quest dirs of `root` against `base_root` -> (Counter of numbers, [problems], [unreadable quests])."""
     n, bad, unreadable = collections.Counter(), [], []
@@ -495,6 +517,7 @@ def check(root, base_root, dirs):
             was = Dir(os.path.join(base_quests, d))
             for var, (writes, odd, done) in was.parts.items():
                 old[var or d] = (writes, odd, was.code, done)
+    spec_rows = {k: reason for k, reason in allow.items() if reason.startswith("spec ")}
     for d in dirs:
         code = Dir(os.path.join(root, qs.QUESTS, d))
         n["quests"] += 1
@@ -506,6 +529,12 @@ def check(root, base_root, dirs):
             n["unreadable"] += bool(odd)
             if odd:
                 unreadable.append(f"{name}: {odd[0]}" + (f" (+{len(odd) - 1})" if len(odd) > 1 else ""))
+            for q, w in [k for k in spec_rows if k[0] == name]:
+                reason = spec_rows.pop((q, w))
+                if not odd:
+                    bad.append(f"{ALLOW}: {q} {w}: this lint can read the quest now; drop the row and pin the number")
+                elif w not in spec_sets(root, reason):
+                    bad.append(f"{ALLOW}: {q} {w}: no such spec in {SPECS}, or it doesn't set {w}: {reason}")
             had, had_odd, had_code, had_done = old.get(var or d, ({}, [], None, None))
             was = collections.defaultdict(set)
             for v, names in had.items():
@@ -571,6 +600,7 @@ def check(root, base_root, dirs):
                            f"none of them: a row in {ALLOW} for {sorted(changed) or 'each'})")
         bad += [f"{ALLOW}: {q} {w} isn't needed: drop the row" for q, w in allow if touched and q.split("@")[0] == d
                 and (q in touched or q not in names_here) and (q, w) not in live]
+    bad += [f"{ALLOW}: {q} {w}: there is no such quest; drop the row" for q, w in spec_rows]
     return n, bad, unreadable
 
 

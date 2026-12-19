@@ -748,6 +748,9 @@ constructor(
         public const val MEMORIES: Int = 120
         public const val KEYS: Int = 125
         /** 126-129: how many of the four key pieces are found (Quest Helper's goAndForgeTheKey). */
+        public const val ONE_PIECE: Int = 126
+        public const val TWO_PIECES: Int = 127
+        public const val THREE_PIECES: Int = 128
         public const val ALL_PIECES: Int = 129
         /** Dallas and Bob told the pieces are found: forge the key (Quest Helper's goForgeKey). */
         public const val FORGE: Int = 130
@@ -784,7 +787,14 @@ constructor(
         internal fun countPieces(player: Player) {
             val state = player.questState(DRAGON_SLAYER_II)
             if (state !in KEYS until FORGE) return
-            val target = (KEYS + piecesFound(player)).coerceAtMost(ALL_PIECES)
+            val target =
+                when (piecesFound(player)) {
+                    0 -> KEYS
+                    1 -> ONE_PIECE
+                    2 -> TWO_PIECES
+                    3 -> THREE_PIECES
+                    else -> ALL_PIECES
+                }
             if (target > state) player.setQuestState(DRAGON_SLAYER_II, target)
         }
 

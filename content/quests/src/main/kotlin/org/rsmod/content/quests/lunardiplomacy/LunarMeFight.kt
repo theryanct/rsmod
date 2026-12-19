@@ -7,7 +7,6 @@ package org.rsmod.content.quests.lunardiplomacy
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
-import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -18,6 +17,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.commitOnClose
+import org.rsmod.content.quests.framework.launchWinScene
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
@@ -40,7 +40,6 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Authored (not on the Wiki): the arena landing tile, Me's lifetime, the taunt timing (once, when
  * the fight starts; the Wiki only says the chats happen), the return tile after the fight.
  */
-@OptIn(InternalApi::class)
 @Singleton
 class LunarMeFight
 @Inject
@@ -131,7 +130,7 @@ constructor(private val spawns: TempSpawns, private val launcher: ProtectedAcces
     private fun meDefeated(player: Player) {
         if (player.questState(dream.quest) != LunarHooks.FIGHT_ME) return
         player.setQuestState(dream.quest, LunarHooks.WAKE_TO_REPORT)
-        launcher.launchLenient(player) { telejump(LunarHooks.DREAM_ARRIVAL) }
+        launcher.launchWinScene(player) { telejump(LunarHooks.DREAM_ARRIVAL) }
     }
 
     private fun inArena(c: CoordGrid): Boolean =
