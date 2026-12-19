@@ -7,5 +7,6 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.bundles.logging)
     implementation(libs.kotlin.coroutines.core)
 }
