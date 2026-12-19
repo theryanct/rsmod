@@ -2689,7 +2689,7 @@ class PlaythroughRunner(
         val loc = locFor(step.loc, step.near, step.radius)
         relogWhen = step.relogWhen
         try {
-            useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt, step.from)
+            useOn(loc, step.obj, step.options, step.expectDialogue, step.closeAt, step.from, step.movesAway)
             if (relogWhen != null) fail("relogWhen never held during '${step.desc}'")
         } finally {
             relogWhen = null
@@ -2720,6 +2720,7 @@ class PlaythroughRunner(
         expectDialogue: Boolean,
         closeAt: CloseAt?,
         from: CoordGrid? = null,
+        movesAway: Boolean = false,
     ) {
         val (objType, slot) = heldSlot(obj)
         val type = scope.locTypes[loc]
@@ -2733,11 +2734,12 @@ class PlaythroughRunner(
         deps.locTInteractions.interact(player, loc, type, objType, components.inv_items, slot)
         if (from != null) {
             // Used from a distance: the ap trigger fires where the player stands; walking off
-            // [from] means the op path was taken instead (no ap trigger fired). A tick walks two tiles
-            // at most: further off, or on another level, the trigger itself moved the player (Elid's rope).
+            // [from] means the op path was taken instead (no ap trigger fired). [movesAway]: the use
+            // itself moves the player at once (Elid's rope), further than a tick's walk of two tiles.
             tick()
             val at = player.coords
-            if (at != from && at.level == from.level && at.chebyshevDistance(from) <= 2) {
+            val carried = movesAway && (at.level != from.level || at.chebyshevDistance(from) > 2)
+            if (at != from && !carried) {
                 fail(
                     "use $obj on ${type.internalName ?: type.id} at ${loc.coords} from $from: the " +
                         "player walked to ${player.coords} (no ap trigger fired)"

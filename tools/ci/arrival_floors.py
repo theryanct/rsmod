@@ -17,8 +17,9 @@ telejumpNear moves a player off a blocked tile to the first free one, so there t
 What it can't see:
   untraced=  literals it can't follow to a teleport (npc tiles, cameras, or a landing passed some other way): not judged.
   blocked=   landings on a blocked tile by a plain teleport that do have a free side: counted, not judged.
-  Small closed spaces: one free side is enough to pass, even if the player can't get further than that. Elid's root
-             (a ledge of four tiles nobody can walk to) is such a place; only a played walk finds those.
+  Small closed spaces: a free tile passes even with every side closed, and one free side is enough for a solid one.
+             The free tiles in the waterfall by Elid's root, or a one-tile gap on a dock, pass: only a played walk
+             finds those.
   Other nearest-tile helpers: their set tile is judged, not the one they pick (such tiles are in the list by name).
   Not counted at all: tiles computed at run time, and landings in files outside TABLES (the boss specs' `land`).
 

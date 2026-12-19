@@ -98,6 +98,11 @@ def world():
     # A solid crate on drawn ground with a wall on each side, 20,50.
     tiles[(1, 20, 50)] = [("over", DRAWN)]
     placed += [(CRATE, 20, 50, 1, 10, 0), *((WALL, 20, 50, 1, 0, a) for a in range(4))]
+    # The same with its south side open, 20,55; and one shut in by a crate to the north and three walls, 24,50.
+    for x, z in ((20, 55), (24, 50), (24, 51)):
+        tiles[(1, x, z)] = [("over", DRAWN)]
+        placed.append((CRATE, x, z, 1, 10, 0))
+    placed += [(WALL, 20, 55, 1, 0, a) for a in (0, 1, 2)] + [(WALL, 24, 50, 1, 0, a) for a in (0, 2, 3)]
     placed.append((BIG, 55, 55, 1, 10, 1))  # 3 wide, turned: it covers z 55-57
     return af.World(FakeCache(tiles, placed))
 
@@ -148,6 +153,9 @@ def cases():
         ("shut in: a solid tile with a wall on every side", w.shut(*at(20, 50, 1))),
         ("not shut in: a solid tile with a free side", not w.shut(*at(60, 10, 1))),
         ("not shut in: a free tile", not w.shut(*at(50, 50, 1))),
+        ("not shut in: a solid tile with one side open", not w.shut(*at(20, 55, 1))),
+        ("shut in: a solid tile beside it and three walls", w.shut(*at(24, 50, 1))),
+        ("not judged: a free tile with a wall on every side", not w.shut(*at(45, 45, 2))),
         ("the hint names the level with a floor", w.levels(*at(12, 23, 1)) == [0]),
     ]
     rows = af.scan_kotlin({"content/a/src/main/kotlin/Boat.kt": af.clean(KT)})

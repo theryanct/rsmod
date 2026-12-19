@@ -11,6 +11,9 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
+import org.rsmod.content.quests.coldwar.ColdWar
+import org.rsmod.content.quests.coldwar.ColdWar.Companion.COLD_WAR
+import org.rsmod.content.quests.coldwar.PenguinAgility
 import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
@@ -27,6 +30,8 @@ import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.zogre.ZogreFleshEaters
 import org.rsmod.content.quests.zogre.ZogreFleshEaters.Companion.ZOGRE
 import org.rsmod.content.skills.smithing.scripts.BlastFurnace
+import org.rsmod.content.travel.charter.Charter
+import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.map.CoordGrid
@@ -213,7 +218,7 @@ class ShutInLandingsTest {
                 for (channel in listOf("thieving", "mining", "ranging")) setVarbit("elid_${channel}channel", 1)
                 standAt(CoordGrid(3377, 3122, 0), teleport = true)
                 walksTo(real, ELID_BANK)
-                useOnLoc("rope", "desert_water_cave_root", near = CoordGrid(3369, 3132, 0), radius = 1, from = ELID_BANK)
+                useOnLoc("rope", "desert_water_cave_root", near = CoordGrid(3369, 3132, 0), radius = 1, from = ELID_BANK, movesAway = true)
                 walksTo(real, ELID_ROBE_DOOR)
                 useOnLoc("elid_key", "elid_underground_robe_door", near = ELID_ROBE_DOOR, radius = 1, from = ELID_ROBE_DOOR, expectDialogue = true)
                 walksTo(real, ELID_LAKE_DOOR)
@@ -281,6 +286,14 @@ class ShutInLandingsTest {
                     combat = true
                     completeOtherQuest(IN_SEARCH_OF_THE_MYREQUE)
                     setVarbit("myreque_2_quest", InAidOfTheMyreque.MEMBERS_TOLD)
+                    // Only a fight step loads the ground round an npc: here the vampires walk up before there is one.
+                    server("the ground at the ambush") { player ->
+                        log.look(player)
+                        for (dx in -8..8 step 8) for (dz in -8..8 step 8) {
+                            log.scope.allocZoneCollision(InAidOfTheMyrequeTrek.AMBUSH.translate(dx, dz))
+                        }
+                        log.look(player)
+                    }
                     block(log)
                 }
             ) {
@@ -306,7 +319,13 @@ class ShutInLandingsTest {
             val npcs = scope.npcRepo.findAll(ZoneKey.from(InAidOfTheMyrequeTrek.AMBUSH), 2).filter { it.type.internalName in VAMPIRES }
             lines +=
                 "clock ${scope.mapClock.cycle} player ${player.coords} hp ${player.hitpoints} last fight ${player.vars[varps.lastcombat]}: " +
-                    npcs.joinToString { "${it.type.internalName} ${it.coords} hp ${it.hitpoints} ${it.mode}" }
+                    npcs.joinToString { "${it.type.internalName} ${it.coords} hp ${it.hitpoints} ${it.mode}" } + " ground ${ground()}"
+        }
+
+        /** The test world's own flags on the tiles between the player and the vampires, south row first. */
+        private fun ground(): String {
+            val flags = GameTestScope::class.java.getDeclaredField("collision").apply { isAccessible = true }.get(scope) as CollisionFlagMap
+            return (3484..3485).joinToString(" | ") { z -> (3424..3428).joinToString(" ") { x -> flags[x, z, 0].toString(16) } }
         }
 
         override fun toString(): String = lines.joinToString("\n")
@@ -369,6 +388,55 @@ class ShutInLandingsTest {
         )
     }
 
+    @Test
+    fun GameTestState.`a charter to the pandemonium lets the player walk off the pier`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(HAUNTED_MINE, Charter::class) {
+                give("coins", 200)
+                npcOp(
+                    "sailing_transport_trader_stan_crew_woman2_base",
+                    "Charter",
+                    at = SHIPYARD_CREW,
+                    options = listOf("The Pandemonium (200 coins)"),
+                )
+                idle(10)
+                expectNear(CoordGrid(3064, 3000, 0), radius = 0)
+                walksTo(real, PANDEMONIUM_JIM)
+            }
+        )
+    }
+
+    /** Every charter port: the tile Charter.kt picks (the free one nearest the port's pin) isn't a closed gap. */
+    @Test
+    fun GameTestState.`no charter port shuts the player in`() {
+        val real = realMap()
+        val table = checkNotNull(Charter::class.java.getResourceAsStream("charter.tsv")) { "no charter.tsv" }
+        val ports = table.bufferedReader().useLines { lines -> lines.map { it.split('\t') }.filter { it[0] == "dest" }.toList() }
+        check(ports.size >= 21) { "only ${ports.size} ports read" }
+        val shut =
+            ports.mapNotNull { port ->
+                val at = real.nearestWalkable(CoordGrid(port[3].toInt(), port[4].toInt(), 0))
+                if (wayOut(real, at) == null) "${port[2]}: lands on $at" else null
+            }
+        check(shut.isEmpty()) { "no way on foot to any tile $AWAY away:\n${shut.joinToString("\n")}" }
+    }
+
+    /** The Penguin Agility Course is walked on level 1, and a click only finds objects on the player's own level. */
+    @Test
+    fun GameTestState.`the penguin course's steps and first stone can be clicked from where the player is`() {
+        runPlaythrough(
+            playthrough(COLD_WAR, PenguinAgility::class) {
+                setLevel("agility", 99)
+                setVarbit("peng_transmog", 1)
+                forceState(ColdWar.DEBRIEFED)
+                locOp("peng_agility_steps01", "Climb", near = CoordGrid(2635, 4054, 1), radius = 0, from = CoordGrid(2636, 4054, 1))
+                expectNear(CoordGrid(2634, 4054, 1), radius = 0)
+                locOp("peng_agility_crushcourse_stepstone01", "Climb", near = CoordGrid(2630, 4057, 1), radius = 0, from = CoordGrid(2629, 4056, 1))
+            }
+        )
+    }
+
     private fun homeTeleport() = script("org.rsmod.content.skills.magic.teleports.HomeTeleportScript")
 
     @Suppress("UNCHECKED_CAST")
@@ -412,6 +480,8 @@ class ShutInLandingsTest {
 
     private companion object {
         const val AWAY = 4
+        val SHIPYARD_CREW = CoordGrid(3001, 3033, 0)
+        val PANDEMONIUM_JIM = CoordGrid(3058, 2981, 0)
         val ELID_BANK = CoordGrid(3372, 3130, 0)
         val ELID_ROBE_DOOR = CoordGrid(3353, 9544, 0)
         val ELID_LAKE_DOOR = CoordGrid(3354, 9558, 0)
