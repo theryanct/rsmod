@@ -10,6 +10,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -109,6 +110,8 @@ constructor(
             register(npcTypes, TolNpcs.homunculus_caged, TOWER_OF_LIFE, wants = { true }) { talkCagedHomunculus(it) }
             register(npcTypes, TolNpcs.homunculus_free, TOWER_OF_LIFE, wants = { true }) { talkBasementHomunculus(it) }
         }
+        // Saves from when the top ladder landed in the wall.
+        onPlayerLogin { if (player.coords == OLD_TOP_FLOOR_LANDING) player.coords = TOP_FLOOR_LANDING }
         onOpNpcU(TolNpcs.the_guns, objs.beer) { talkTheGuns(it.npc) }
         onLocOpLabel(locTypes, TolLocs.plant, "Search") { searchPlant() }
         onLocOpLabel(locTypes, TolLocs.door, "Open") { useDoor(it) }
@@ -429,10 +432,10 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.climb(levels: Int) {
+    private suspend fun ProtectedAccess.climb(levels: Int, to: CoordGrid = player.coords.translateLevel(levels)) {
         anim(seqs.human_reachforladder)
         delay(1)
-        telejump(player.coords.translateLevel(levels))
+        telejump(to)
         if (player.coords.level == TOP_FLOOR && inTower(player.coords) && state == TOLD_EFFIGY) {
             delay(1)
             section(null, "Going to the top of the tower")
@@ -451,7 +454,8 @@ constructor(
             telejump(TRAPDOOR_TOP)
             return
         }
-        climb(1)
+        // The top floor is narrower: only the ladder's east side is open there.
+        if (inTower(player.coords) && player.coords.level == TOP_FLOOR - 1) climb(1, to = TOP_FLOOR_LANDING) else climb(1)
     }
 
     private fun ProtectedAccess.openTrapdoor() {
@@ -990,6 +994,8 @@ constructor(
                 ),
             )
 
+        private val TOP_FLOOR_LANDING = CoordGrid(2648, 3221, 3)
+        private val OLD_TOP_FLOOR_LANDING = CoordGrid(2646, 3221, 3)
         private val TOWER_X = 2642..2656
         private val TOWER_Z = 3211..3225
         private val BASEMENT_X = 3000..3080

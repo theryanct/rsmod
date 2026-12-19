@@ -221,7 +221,7 @@ class LegendsQuestPlaythroughTest {
                     expectDialogue = true,
                     options = listOf("Yes, I'll go through!"),
                 )
-                expectNear(INSIDE_MARKED_WALL, 2)
+                expectNear(LegendsQuest.MARKED_WALL_INNER_LANDING, 0)
                 // "Ordered in stature": each gem on its carved rock; the binding book appears.
                 for ((gem, rock) in GEMS) {
                     useOnLoc(gem, "lg_gemplacerock", near = rock, radius = 1, expectDialogue = true)
@@ -230,6 +230,10 @@ class LegendsQuestPlaythroughTest {
                 expectCarrying("book_of_binding")
                 expectState(LegendsQuest.PURE_WATER)
                 // Part C: the pure water parts the flames; the binding book draws out Nezikchened.
+                // In strict he hits back. An ordinary level for this quest, and Auto Retaliate off: the runner waits for
+                // an idle player, who would otherwise box him to the death first (runs 50479829329, 50480515229).
+                setLevel("hitpoints", 70)
+                setVarp("option_nodef", 1)
                 standAt(OUTSIDE_FLAMES, teleport = true)
                 // The wall is on the tile's south edge: its own tile is the outside reach tile (useOnLoc's
                 // from= is where the use fires, not an approach start).
@@ -451,7 +455,6 @@ class LegendsQuestPlaythroughTest {
         val INSIDE_FLAMES = CoordGrid(2790, 9332, 0)
         /** QH caveRoom4P2, the riddle's side of the marked wall. */
         val MARKED_WALL_SIDE = CoordGrid(2780, 9306, 0)
-        val INSIDE_MARKED_WALL = CoordGrid(2778, 9304, 0)
         /** Quest Helper's carved-rock tiles per gem. */
         val GEMS =
             linkedMapOf(
