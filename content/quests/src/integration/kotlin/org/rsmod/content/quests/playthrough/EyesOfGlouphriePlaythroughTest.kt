@@ -57,8 +57,8 @@ class EyesOfGlouphriePlaythroughTest {
 
                 // Strict walks from Hazelmere to Brimstail's cave in parts: East Ardougne, the stronghold's gate, the cave.
                 if (PlaythroughMode.strict) {
-                    for (stop in listOf(CoordGrid(2661, 3305, 0), CoordGrid(2461, 3382, 0))) standAt(stop)
-                    locOp("gnome_areagate", "Open", near = CoordGrid(2461, 3383, 0), radius = 4)
+                    // The gate itself is a row in the travel table, which the walker takes.
+                    for (stop in listOf(CoordGrid(2661, 3305, 0), CoordGrid(2461, 3382, 0), CoordGrid(2461, 3385, 0))) standAt(stop)
                     standAt(CoordGrid(2402, 3419, 0))
                 }
                 // The sabotage.
