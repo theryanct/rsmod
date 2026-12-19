@@ -443,9 +443,8 @@ internal class HazardSpend(val item: String, val message: String, cite: String) 
 }
 
 /**
- * Mort Myre's ghasts roll to attack every 8 ticks, and a charged pouch spends one charge on each. The
- * interrupted run lasts longer and reads another part of the shared random stream than the plain
- * one, so it can meet more (or fewer) ghasts. [GhastPouchSpendTest] forces one.
+ * Mort Myre's ghasts roll to attack every 8 ticks, and a charged pouch spends one charge on each, so a
+ * run can meet more (or fewer) ghasts than the other. [GhastPouchSpendTest] forces one.
  */
 internal val GHAST_POUCH =
     HazardSpend(

@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.naturespirit
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTier
@@ -59,10 +60,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 class MortMyreHazards
 @Inject
 constructor(
-    private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
     private val npcRepo: NpcRepository,
-    private val aiInteractions: AiPlayerInteractions,
+    private val hunters: GhastHunters,
     private val random: GameRandom,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
@@ -80,7 +80,7 @@ constructor(
         }
         onPlayerLogout {
             SwampDecay.active.remove(player.uid.packed)
-            ghastHunters.remove(player.uid.packed)
+            hunters.remove(player)
         }
     }
 
@@ -118,8 +118,7 @@ constructor(
             clearTimer(MmTimers.ghast)
             return
         }
-        val hunter = ghastHunters[player.uid.packed]
-        if (hunter != null && hunter.isSlotAssigned) return
+        if (hunters.isHunted(player)) return
         val ghast =
             npcRepo.findAll(ZoneKey.from(player.coords), 1).firstOrNull {
                 it.id == NsNpcs.ghast_invis.id &&
@@ -129,7 +128,7 @@ constructor(
         if (random.of(1, GHAST_ODDS) != 1) return
         if (player.questState(NATURE_SPIRIT) >= SICKLE && carries(NsObjs.pouch)) {
             usePouchCharge()
-            summonVisibleGhast(ghast, npcRepo, npcTypes, aiInteractions)
+            hunters.reveal(player, ghast)
             mes("Your druid pouch reveals a ghast!")
             return
         }
@@ -182,32 +181,58 @@ internal object SwampDecay {
     }
 }
 
-/** The visible ghast hunting each player (one at a time), by player uid. */
-// transient: a visible ghast hunting the player (hazard only).
-internal val ghastHunters = HashMap<Int, Npc>()
-
-private const val VISIBLE_GHAST_TICKS = 200
-
-internal fun ProtectedAccess.hasGhastHunter(): Boolean =
-    ghastHunters[player.uid.packed]?.isSlotAssigned == true
-
 internal fun ProtectedAccess.usePouchCharge() {
     invDel(inv, NsObjs.pouch)
     if (!carries(NsObjs.pouch)) invAdd(inv, NsObjs.pouch_empty)
 }
 
-/** Hides [ghast] and spawns its visible form, which attacks the player. */
-internal fun ProtectedAccess.summonVisibleGhast(
-    ghast: Npc,
-    npcRepo: NpcRepository,
-    npcTypes: NpcTypeList,
-    aiInteractions: AiPlayerInteractions,
+/**
+ * The visible ghast hunting each player (one at a time). Per world (injected), so a world that is gone
+ * leaves no ghast behind for the next one (the first player of every test world has the same uid).
+ */
+@Singleton
+class GhastHunters
+@Inject
+constructor(
+    private val npcRepo: NpcRepository,
+    private val npcTypes: NpcTypeList,
+    private val aiInteractions: AiPlayerInteractions,
 ) {
-    npcRepo.hide(ghast, VISIBLE_GHAST_TICKS)
-    val visible = Npc(npcTypes[NsNpcs.ghast_vis], ghast.coords)
-    npcRepo.add(visible, VISIBLE_GHAST_TICKS)
-    ghastHunters[player.uid.packed] = visible
-    visible.opPlayer2(player, aiInteractions)
+    // transient: a visible ghast hunting the player (hazard only).
+    private val byPlayer = HashMap<Int, Npc>()
+
+    /**
+     * Whether a live ghast still hunts [player]. Wiki Transcript "Nature Spirit": the pouch "will bind
+     * the Ghast to you until you flee or it is defeated", so one left out of sight no longer counts.
+     */
+    fun isHunted(player: Player): Boolean {
+        val ghast = byPlayer[player.uid.packed] ?: return false
+        val hunting =
+            ghast.isSlotAssigned &&
+                ghast.coords.level == player.coords.level &&
+                ghast.coords.chebyshevDistance(player.coords) <= IN_SIGHT
+        if (!hunting) byPlayer.remove(player.uid.packed)
+        return hunting
+    }
+
+    /** Hides [ghast] and spawns its visible form, which attacks [player]. */
+    fun reveal(player: Player, ghast: Npc) {
+        npcRepo.hide(ghast, VISIBLE_TICKS)
+        val visible = Npc(npcTypes[NsNpcs.ghast_vis], ghast.coords)
+        npcRepo.add(visible, VISIBLE_TICKS)
+        byPlayer[player.uid.packed] = visible
+        visible.opPlayer2(player, aiInteractions)
+    }
+
+    fun remove(player: Player) {
+        byPlayer.remove(player.uid.packed)
+    }
+
+    private companion object {
+        const val VISIBLE_TICKS = 200
+        /** Authored (the Wiki gives no distance): npcs further away than this are not shown to a player. */
+        const val IN_SIGHT = 15
+    }
 }
 
 /** The swamp decay area: the four map squares the Wiki's decay map covers. */
