@@ -12,6 +12,7 @@ import textwrap
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import base_checks as b  # noqa: E402
+import stage_invisible  # noqa: E402
 
 GOOD = "QH-SEMANTIC quests=150 coord=0 meaning=0 trace=9 endstate=0 multivar=45\n"
 SKRACH = "QH-SEMANTIC quests=150 coord=2 meaning=11 trace=0 endstate=2 multivar=45\n"  # f4cf72ff3
@@ -21,13 +22,18 @@ def wf(name):
     return open(os.path.join(HERE, "..", "..", ".github", "workflows", name), encoding="utf-8").read().replace("\r\n", "\n")
 
 
-def walked(line="", qh=None):
-    """What `walked` finds, on a run whose only test printed `line`. qh: the Quest Helper check's output."""
+def walked(line="", qh=None, silent="-", noted="", ran=True):
+    """What `walked` finds, on a run whose only test printed `line`. qh: the Quest Helper check's output. silent: a tool
+    that says nothing and exits 0. noted: a stage visibility row accepted earlier. ran=False: no test ran."""
     real, here = b.py, os.getcwd()
-    b.py = lambda *a: (0, qh or GOOD) if "qh_semantic" in a[0] else real(os.path.join(HERE, "../..", a[0]), *a[1:])
+    b.py = lambda *a: (0, qh or GOOD) if "qh_semantic" in a[0] else (0, "") if silent in a[0] else real(os.path.join(HERE, "../..", a[0]), *a[1:])
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, "TEST-x.xml"), "w", encoding="utf-8") as f:
-            f.write(f"<testsuite><testcase /><system-out>{line}</system-out></testsuite>")
+            f.write(f"<testsuite>{'<testcase />' if ran else ''}<system-out>{line}</system-out></testsuite>")
+        if noted:
+            os.makedirs(os.path.join(d, os.path.dirname(stage_invisible.BASELINE)))
+            with open(os.path.join(d, stage_invisible.BASELINE), "w", encoding="utf-8") as f:
+                f.write(noted)
         try:
             os.chdir(d)  # an empty tree: no row is accepted
             with contextlib.redirect_stdout(io.StringIO()):
@@ -165,6 +171,10 @@ CASES = [
     ("walked: green on a clean run", walked() == []),
     ("walked: red on a step that uses an npc nobody sees", "Talk-to" in "".join(walked("STEP-INVISIBLE\tFoo\tfoo_npc\tTalk-to\tno model\n"))),
     ("walked: red on a stage where nothing can be seen", "Foo at value 3" in "".join(walked("STAGE-INVISIBLE\tFoo\t3\t1,2,0\tnearest=x\n"))),
+    ("walked: a noted row whose quest was edited stays quiet (Batch boot judges the notes)",
+     walked("STAGE-INVISIBLE\tFoo\t3\t1,2,0\tnearest=x\n", noted="Foo\t3\t1,2,0\tnearest=x\ta note files=000000000000\n") == []),
+    ("walked: red when a check says nothing", [len(walked(silent=s)) for s in ("step_invisible", "stage_invisible")] == [1, 1]),
+    ("walked: red when no test ran", len(walked(ran=False)) == 1),
     ("walked: red on a Quest Helper finding", len(walked(qh=SKRACH)) == 1),
     ("wiring: the focused run fails on what `walked` finds", "run: python3 -I tools/ci/base_checks.py walked focused-xml\n" in job(focused, "focused")
      and "continue-on-error" not in focused and "::warning::" not in focused),

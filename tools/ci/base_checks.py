@@ -165,13 +165,16 @@ def check_qh():
 
 
 def check_walked(xml):
+    if count_xml(xml)[0] < 1:
+        return ["no in-game test ran, so there is nothing to judge"]
     red = check_qh()
     for name, *args in (("step visibility", "tools/ci/step_invisible.py"), ("stage visibility", "tools/ci/stage_invisible.py", "--new-only")):
         rc, out = py(*args, xml)
         lines = out.splitlines()
-        print(next((x for x in lines if re.match(r"ST(EP|AGE)-INVISIBLE ", x)), f"{name}: no result"))
-        if rc:
-            red.append(f"{name}: " + ("; ".join(x[9:] for x in lines if x.startswith("::error::")) or out.strip()[-300:]))
+        result = next((x for x in lines if re.match(r"ST(EP|AGE)-INVISIBLE ", x)), "")
+        print(result or f"{name}: no result")
+        if rc or not result:
+            red.append(f"{name}: " + ("; ".join(x[9:] for x in lines if x.startswith("::error::")) or out.strip()[-300:] or "no result"))
     return red
 
 
