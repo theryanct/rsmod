@@ -19,7 +19,8 @@ The test: under content/quests/src/test, in the quest's own package, in an @Test
 The first argument is the quest's group in qh_steps.tsv: its helper's name, `helper@var`, or the var alone. A number
 is a constant of the quest's own code (or `real(CONST)`), never a bare number. This lint works each one out and looks
 the step up in qh_steps.tsv itself, so a test that compares nothing, or names a step that isn't there, counts for
-nothing. Never needed: 0, and the QuestDef's `complete` (qh_semantic.py's END-STATE compares that with the cache).
+nothing. Never needed: 0, and the QuestDef's `complete` (qh_semantic.py's END-STATE compares that with the cache); a
+constant that moves to one of the two is red.
 
 progress_tests_allow.tsv: quest dir or dir@var <TAB> number, or * <TAB> reason (10 characters or more).
     number: Quest Helper has no step for it, or (unreadable quest) we never use it
@@ -29,6 +30,7 @@ baseline_ratchet.py guards the list. A row that a touched quest (in a dir with s
 Only the quest's own dir is read. Not seen, so green: a change in ANOTHER dir to a constant this quest writes, or to a
 call of this quest's writer; a write through the varbit's base varp, or through a refs object that isn't a
 `Var..References()` or writes inside itself; a new dir that writes its varbit without any QuestDef; code inside a text ("${..}").
+Other aliases, overloads and shadowed names can be misread too: this is a reader of plain code, not a compiler.
 Can't see either: whether the pinned step is the right one of several at that number; a right number used at the wrong
 moment (the reviewer, and the in-game tests); old saves translated by QuestStateMigrations. Spec files
 (content/quests/specs) are compared with Quest Helper by quest_speclint.py.
@@ -378,7 +380,8 @@ class Dir:
             return None
         if (f, name) in seen:
             return []
-        return self.callers(f, name, params.index(text), text, seen | {(f, name)}) or None  # no caller here: not known
+        return self.callers(f, name, params.index(text), text, seen | {(f, name)}) \
+            or [(f"{f}: {name}(.., {text}, ..), which nothing in this dir calls", None)]
 
     def join(self, values, f, at, seen):
         got = [self.resolve(v, f, at, seen) for v in values]
@@ -490,8 +493,8 @@ def check(root, base_root, dirs):
     for d in sorted(os.listdir(base_quests)) if os.path.isdir(base_quests) else []:
         if d != "framework" and os.path.isdir(os.path.join(base_quests, d)):
             was = Dir(os.path.join(base_quests, d))
-            for var, (writes, odd, _) in was.parts.items():
-                old[var or d] = (writes, odd, was.code)
+            for var, (writes, odd, done) in was.parts.items():
+                old[var or d] = (writes, odd, was.code, done)
     for d in dirs:
         code = Dir(os.path.join(root, qs.QUESTS, d))
         n["quests"] += 1
@@ -503,7 +506,7 @@ def check(root, base_root, dirs):
             n["unreadable"] += bool(odd)
             if odd:
                 unreadable.append(f"{name}: {odd[0]}" + (f" (+{len(odd) - 1})" if len(odd) > 1 else ""))
-            had, had_odd, had_code = old.get(var or d, ({}, [], None))
+            had, had_odd, had_code, had_done = old.get(var or d, ({}, [], None, None))
             was = collections.defaultdict(set)
             for v, names in had.items():
                 for c in names:
@@ -558,8 +561,14 @@ def check(root, base_root, dirs):
                 has = sorted(steps[group].get(w, ()))
                 bad.append(f"{name}: writes {w}, not pinned to a Quest Helper step (has there: "
                            f"{', '.join(has[:4]) or f'nothing; a row in {ALLOW} must say why'})")
-            if not need and not good and any(w in steps[group] for w in {*writes, *had} - {0, done}):
-                bad.append(f"{name}: its progress writes changed and no test pins any of its numbers")
+            for c, v in sorted((c, v) for v in {0, done} & changed for c in writes[v] if was.get(c) and had_done not in was[c]):
+                bad.append(f"{name}: {c} was {sorted(was[c])} and is now {v}, the quest's {'end' if v else 'start'}; if that "
+                           f"is meant, write {'`complete`' if v else '0'} itself there")
+            # taking a write away needs no pin when Quest Helper has none of the numbers
+            if not need and not good and (any(w in steps[group] for w in {*writes, *had} - {0, done})
+                                          or any((name, w) not in allow for w in changed)):
+                bad.append(f"{name}: its progress writes changed and no test pins any of its numbers (when Quest Helper has "
+                           f"none of them: a row in {ALLOW} for {sorted(changed) or 'each'})")
         bad += [f"{ALLOW}: {q} {w} isn't needed: drop the row" for q, w in allow if touched and q.split("@")[0] == d
                 and (q in touched or q not in names_here) and (q, w) not in live]
     return n, bad, unreadable

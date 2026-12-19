@@ -105,6 +105,11 @@ HIDDEN = {
     "one unreadable arm": with_write("if (state == 0) ASKED else next(3)"),
     "a QuestDef it can't read": edit(with_write("10", "other(3)"), ('QuestDef(name = "Demo", varbit = { DemoBits.demo }, complete = DONE)', 'QuestDef("Demo", DemoBits.demo, DONE)')),
     "a writer nothing here calls": with_write("10", more="    internal fun ProtectedAccess.jump(to: Int) = setState(to)\n    // 3\n    private val y = 3"),
+    "DemoBits.run": with_write("10", "DemoBits.run { vars[demo] = 3 }"),
+    "the QuestDef under another name": "import a.Demo.Companion.DEMO as Q\n" + with_write("10", "player.setQuestState(Q, 3)"),
+    "a local val of another type": with_write("10", "hop(10)", "    private fun hop(to: Int) {\n        val to: Int? = 3\n        setState(to)\n    }"),
+    "a local val with an operator at the line's end": with_write("next", "val next = GEARED +\n            3"),
+    "vars[..]++": with_write("10", "vars[DemoBits.demo]++ // x\n        mes(3)"),
     "an infix writer": with_write("10", "player goTo 3", "    private infix fun Player.goTo(to: Int) {\n        setQuestState(DEMO, to)\n    }"),
     "a local val that goes on on the next line": with_write("next", "val next = GEARED\n            .coerceAtLeast(3)"),
     "a lambda's value named like a local val": with_write("next", "val next = ASKED\n        listOf(3).forEach { next -> setState(next) }"),
@@ -126,11 +131,12 @@ HIDDEN = {
     "a real() that is no plain table": with_write("real(ASKED)", more="    private fun real(stage: Int): Int = stage * 3"),
 }
 FREE = "    private fun free(quest: QuestDef) {\n        if (questState(quest) < quest.complete) completeQuest(quest)\n    }"
+NO_NUMBERS = "demo\t0\tstart\tNpcStep\ndemo\t77\tx\tNpcStep\n"
 JUMP = with_write("10", more="    internal fun ProtectedAccess.jump(to: Int) {\n        setState(to)\n    }")
 CALLER = "class Cal {\n    private fun jump(s: String) = mes(s)\n    fun ProtectedAccess.go() {\n        demo.jump(13)\n    }\n}\n"
 ONE_LINERS = edit(MAIN, ("value)\n\n    private fun ProtectedAccess.talk() {\n",
                          "value)\n    private fun ProtectedAccess.reach2(value: Int) {\n        if (state < value) setState(value)\n\n"
-                         "        mes()\n    }\n\n    private fun ProtectedAccess.talk() {\n        reach2(25)\n"))
+                         "        mes()\n        if (state == 3) setState(value)\n    }\n\n    private fun ProtectedAccess.talk() {\n        reach2(25)\n"))
 TWICE = "class B {\n    fun ProtectedAccess.go() = player.setQuestState(DEMO, ASKED)\n\n    companion object {\n        const val ASKED = 20\n    }\n}\n"
 REAL = edit(MAIN, ("setQuestState(DEMO, value)", "setQuestState(DEMO, real(value))"), ("ASKED = 10", "ASKED = 1"), ("GEARED = 20", "GEARED = 2"),
             ("        val DEMO", "        fun real(stage: Int): Int =\n            when (stage) {\n                ASKED -> 10\n"
@@ -169,6 +175,18 @@ CASES = {
     "a write taken away needs a pin too": (0, 0, ["no test pins any"], dict(base=MAIN, main=edit(MAIN, ("reach(GEARED)", "reach(ASKED)")), test=None)),
     "a write taken away that nothing can pin": (0, 0, [], dict(base=MAIN, main=edit(MAIN, ("reach(GEARED)", "reach(ASKED)")), test=None,
                                                               steps="demo\t0\tstart\tNpcStep\ndemo\t77\tx\tNpcStep\n")),
+    "a constant moved to the end": (0, 0, ["GEARED was [20] and is now 30, the quest's end"], dict(
+        base=MAIN, main=edit(MAIN, ("GEARED = 20", "GEARED = 30")), test=edit(TEST, (', Demo.GEARED to "dive"', "")))),
+    "a constant moved to the start": (0, 0, ["ASKED was [10] and is now 0, the quest's start"], dict(
+        base=MAIN, main=edit(MAIN, ("ASKED = 10", "ASKED = 0")), test=edit(TEST, ('Demo.ASKED to "talkToBob", ', "")))),
+    "the same in a quest without Quest Helper numbers": (0, 0, ["is now 30", "no test pins any"], dict(
+        base=MAIN, main=edit(MAIN, ("GEARED = 20", "GEARED = 30")), test=None, steps=NO_NUMBERS)),
+    "its start in a quest without Quest Helper numbers": (0, 0, ["is now 0", "no test pins any"], dict(
+        base=MAIN, main=edit(MAIN, ("ASKED = 10", "ASKED = 0")), test=None, steps=NO_NUMBERS)),
+    "another constant written, without Quest Helper numbers": (0, 0, ["no test pins any"], dict(
+        base=MAIN, main=edit(MAIN, ("reach(GEARED)", "reach(DONE)")), test=None, steps=NO_NUMBERS)),
+    "the quest's end itself renumbered": (0, 0, [], dict(
+        base=with_write("DONE"), main=edit(with_write("DONE"), ("DONE = 30", "DONE = 31")), test=edit(TEST, ('Demo.ASKED to "talkToBob", ', "")))),
     "the last number of the quest": (2, 2, [], dict(main=with_write("DONE"))),
     "a number past the last one": (3, 2, ["writes 40"], dict(main=with_write("40"))),
     "number Quest Helper hasn't": (2, 1, ["writes 15, not pinned to a Quest Helper step (has there: nothing"],
