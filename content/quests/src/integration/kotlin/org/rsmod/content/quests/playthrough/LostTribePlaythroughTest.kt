@@ -112,6 +112,45 @@ class LostTribePlaythroughTest {
             }
         )
 
+    /** The brooch lies in the tunnel (Quest Helper's tile), so one that's lost can be fetched again. */
+    @Test
+    fun GameTestState.`lost tribe a lost brooch lies in the tunnel again`() =
+        runSeeded(
+            playthrough(LOST_TRIBE, LostTribe::class) {
+                forceState(LostTribe.TUNNEL)
+                talk("duke_of_lumbridge", at = DUKE, options = listOf("I dug through the rubble..."))
+                expectHeard("That tunnel could have many origins. I suggest you investigate further.")
+                expectState(LostTribe.TUNNEL)
+                fetchBrooch()
+                talk("duke_of_lumbridge", at = DUKE, options = listOf("I dug through the rubble..."))
+                expectState(LostTribe.BROOCH_SHOWN)
+            }
+        )
+
+    /** Standing right at the hole, the first squeeze already takes you through, both ways. */
+    @Test
+    fun GameTestState.`lost tribe squeeze through from the hole's own tile`() =
+        runSeeded(
+            playthrough(LOST_TRIBE, LostTribe::class) {
+                forceState(LostTribe.TUNNEL)
+                locOp(HOLE, "Squeeze-through", near = HOLE_CELLAR, radius = 0, from = HOLE_CELLAR)
+                expectNear(TUNNEL_SIDE, 0)
+                locOp(HOLE, "Squeeze-through", near = HOLE_TUNNEL, radius = 0, from = HOLE_TUNNEL)
+                expectNear(CELLAR_SIDE, 0)
+            }
+        )
+
+    /** Through the hole, the brooch off the cave floor, and back to the cellar. */
+    private fun PlaythroughBuilder.fetchBrooch() {
+        expectNotCarrying("lost_tribe_brooch")
+        locOp(HOLE, "Squeeze-through", near = HOLE_CELLAR, radius = 0)
+        expectNear(TUNNEL_SIDE, 0)
+        pickUp("lost_tribe_brooch", near = BROOCH)
+        expectCarrying("lost_tribe_brooch")
+        locOp(HOLE, "Squeeze-through", near = HOLE_TUNNEL, radius = 0)
+        expectNear(CELLAR_SIDE, 0)
+    }
+
     private fun PlaythroughBuilder.requirements() {
         // Goblin Diplomacy, Rune Mysteries; 13 Agility, 13 Thieving, 17 Mining.
         completeOtherQuest(GOBLIN_DIPLOMACY)
@@ -140,7 +179,7 @@ class LostTribePlaythroughTest {
     /** Quick guide 3 to "Search the crate south of the ladder": the silverware in hand. */
     private fun PlaythroughBuilder.toSilverware() {
         toConvinced()
-        // The cellar: a pickaxe on the rubble reopens the tunnel and turns up the brooch.
+        // The cellar: a pickaxe on the rubble reopens the tunnel; the brooch lies a little way in.
         give("bronze_pickaxe")
         useOnLoc(
             "bronze_pickaxe",
@@ -149,7 +188,7 @@ class LostTribePlaythroughTest {
             radius = 4,
         )
         expectState(LostTribe.TUNNEL)
-        expectCarrying("lost_tribe_brooch")
+        fetchBrooch()
         // Show the brooch to the Duke.
         talk("duke_of_lumbridge", options = listOf("I dug through the rubble..."))
         expectState(LostTribe.BROOCH_SHOWN)
@@ -224,6 +263,13 @@ class LostTribePlaythroughTest {
 
         /** The cellar's blocked hole (LostTribe CELLAR_SIDE/TUNNEL_SIDE are either side). */
         val CELLAR_HOLE = CoordGrid(3220, 9618, 0)
+        const val HOLE = "lost_tribe_cavewall_hole_walldecor"
+        val HOLE_CELLAR = CoordGrid(3219, 9618, 0)
+        val HOLE_TUNNEL = CoordGrid(3221, 9618, 0)
+        val CELLAR_SIDE = CoordGrid(3218, 9618, 0)
+        val TUNNEL_SIDE = CoordGrid(3222, 9618, 0)
+        /** Quest Helper's "Pick up the brooch on the floor" (objs.toml). */
+        val BROOCH = CoordGrid(3230, 9610, 0)
         /** Wiki maps: Reldo's bookcase, Sigmund's chest (1st floor), the H.A.M. hideout crate. */
         val BOOKCASE = CoordGrid(3207, 3496, 0)
         val CHEST = CoordGrid(3209, 3217, 1)
