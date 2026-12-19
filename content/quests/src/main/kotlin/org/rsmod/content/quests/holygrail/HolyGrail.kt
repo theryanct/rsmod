@@ -95,6 +95,10 @@ constructor(
     // transient: OSRS keeps no state for the kill (Wiki: leave before the Fisher King's talks and
     // you fight him again); each whistle into the realm at PRIEST clears it.
     private val titansBeaten = HashSet<Int>()
+    /** What a player has asked the Fisher King on this visit ([ASKED_GRAIL], [ASKED_HEALTH]), by player uid. */
+    // transient: as the Titan's kill (Wiki: "talk to him about both options or you will have to kill the
+    // Black Knight Titan again if you leave"); cleared with it.
+    private val fisherKingAsked = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
         JournalStages.register(HOLY_GRAIL) { journalStep(it) }
@@ -130,7 +134,7 @@ constructor(
             register(npcTypes, HgNpcs.fisherman, HOLY_GRAIL, wants = { state >= PRIEST }) {
                 runQuestSection(it, dialogue, "Talking to the Fisherman")
             }
-            register(npcTypes, HgNpcs.fisher_king, HOLY_GRAIL, wants = { fisherKingReady() }) {
+            register(npcTypes, HgNpcs.fisher_king, HOLY_GRAIL, wants = { state in PRIEST until COMPLETE }) {
                 talkFisherKing(it)
             }
             register(npcTypes, HgNpcs.titan, HOLY_GRAIL, wants = { true }) { talkTitan(it) }
@@ -273,7 +277,10 @@ constructor(
                 } else {
                     telejump(DEAD_ARRIVAL)
                     // A new visit: the Titan guards the bridge again until the Fisher King's talks.
-                    if (state == PRIEST) titansBeaten.remove(player.uid.packed)
+                    if (state == PRIEST) {
+                        titansBeaten.remove(player.uid.packed)
+                        fisherKingAsked.remove(player.uid.packed)
+                    }
                     summonTitan()
                 }
             }
@@ -305,9 +312,6 @@ constructor(
     /** Past the Titan: beaten on this visit, or the Fisher King already talked to (8+). */
     private fun ProtectedAccess.titanBeaten(): Boolean =
         state > PRIEST || player.uid.packed in titansBeaten
-
-    private fun ProtectedAccess.fisherKingReady(): Boolean =
-        state in KING until COMPLETE || (state == PRIEST && player.uid.packed in titansBeaten)
 
     private suspend fun ProtectedAccess.talkTitan(npc: Npc) {
         if (titanBeaten()) {
@@ -354,22 +358,41 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.talkFisherKing(npc: Npc) {
-        // Both talks (Wiki): the Grail, then his health (he asks for his son): 4 -> 8.
-        var grail = false
+        if (!titanBeaten()) {
+            startDialogue(npc) {
+                chatNpc(
+                    neutral,
+                    "Ah! You got inside at last! You spent all that time fumbling around outside, I thought " +
+                        "you'd never make it here.",
+                )
+            }
+            // Authored (not Wiki): why he has no more to say.
+            mes("The Black Knight Titan still guards the bridge. Defeat him before you ask for the Grail.")
+            return
+        }
+        // Both subjects (Wiki): the Grail and his health (he asks for his son), in either order: 4 -> 8.
         val hooks =
             SimpleQuestHooks(
                 options =
                     mapOf(
-                        "I seek the Holy Grail." to { grail = true },
-                        "You don't look too well." to {
-                            if (grail && state == PRIEST) {
-                                titansBeaten.remove(player.uid.packed)
-                                setState(KING)
-                            }
-                        },
+                        "I seek the Holy Grail." to { askedFisherKing(ASKED_GRAIL) },
+                        "You don't look too well." to { askedFisherKing(ASKED_HEALTH) },
                     )
             )
         runQuestSection(npc, dialogue, "Talking to The Fisher King", hooks)
+    }
+
+    private fun ProtectedAccess.askedFisherKing(subject: Int) {
+        if (state != PRIEST) return
+        val uid = player.uid.packed
+        val asked = (fisherKingAsked[uid] ?: 0) or subject
+        if (asked != ASKED_GRAIL or ASKED_HEALTH) {
+            fisherKingAsked[uid] = asked
+            return
+        }
+        fisherKingAsked.remove(uid)
+        titansBeaten.remove(uid)
+        setState(KING)
     }
 
     /* The feather and Sir Percival */
@@ -428,6 +451,8 @@ constructor(
         const val PERCIVAL = 9
         const val COMPLETE = 10
 
+        private const val ASKED_GRAIL = 1
+        private const val ASKED_HEALTH = 2
         private const val TITAN_TICKS = 1000
         private const val PILLAR_RANGE = 4
         private const val BELL_RANGE = 4
