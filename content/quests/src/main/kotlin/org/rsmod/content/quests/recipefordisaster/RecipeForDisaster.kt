@@ -138,7 +138,7 @@ constructor(
             }
             state == FETCHING -> talkCookMissing(npc)
             state == HANDED_IN -> section(npc, "Talking to the Cook again")
-            state == RfdFinale.PORTAL_OPEN -> with(FinaleScenes) { talkCook(npc) }
+            state == RfdFinale.PORTAL_OPEN -> with(FinaleScenes) { cookDuringTheFinale(npc) }
             else -> talkRecipeForSuccess(npc)
         }
     }
@@ -258,7 +258,7 @@ constructor(
 
     private suspend fun ProtectedAccess.talkAris(npc: Npc) {
         when {
-            state == RfdFinale.PORTAL_OPEN -> with(FinaleScenes) { talkAris(npc) }
+            state == RfdFinale.PORTAL_OPEN -> with(FinaleScenes) { arisByThePortal(npc) }
             state == FROZEN && councilLeft(player) == 0 -> with(FinaleScenes) { restartTime() }
             else -> section(npc, "Talking to Aris")
         }

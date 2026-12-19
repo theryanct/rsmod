@@ -43,11 +43,11 @@ internal object FinaleScenes {
         }
     }
 
-    suspend fun ProtectedAccess.talkAris(npc: Npc) {
+    suspend fun ProtectedAccess.arisByThePortal(npc: Npc) {
         runQuestSection(npc, dialogue, "Talking to Aris again", speakers = speakers)
     }
 
-    suspend fun ProtectedAccess.talkCook(npc: Npc) {
+    suspend fun ProtectedAccess.cookDuringTheFinale(npc: Npc) {
         runQuestSection(npc, dialogue, "Talking to the Cook", speakers = speakers)
     }
 }
