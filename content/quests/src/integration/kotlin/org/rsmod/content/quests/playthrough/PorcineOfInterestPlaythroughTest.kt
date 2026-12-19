@@ -79,6 +79,102 @@ class PorcineOfInterestPlaythroughTest {
             }
         )
 
+    /**
+     * Without a blade the foot stays on; by the time the player is back with a knife the body has
+     * gone from the world. Going down again finds it there, and the foot pays the bounty.
+     */
+    @Test
+    fun GameTestState.`porcine of interest back with a knife after the body is gone`() =
+        runPlaythrough(
+            playthrough(PORCINE, PorcineOfInterest::class) {
+                toHogKilled()
+                locOp(DEAD_HOG, "Cut-foot", near = HOG, radius = 3, expectDialogue = true)
+                expectNotCarrying(FOOT)
+                idle(BODY_GONE_TICKS)
+                upTheRope()
+                give("knife")
+                backForTheFoot()
+                paidBySarah()
+            }
+        )
+
+    /** A foot that was cut and then lost: the cave has another (the foot's own destroy text). */
+    @Test
+    fun GameTestState.`porcine of interest a lost foot is cut again`() =
+        runPlaythrough(
+            playthrough(PORCINE, PorcineOfInterest::class) {
+                toFootCut()
+                upTheRope()
+                // With the foot in the backpack the hole stays refused (Wiki).
+                locOp("porcine_hole_rope", "Climb-down", near = HOLE, radius = 4, expectDialogue = true)
+                expectNear(HOLE, radius = 5)
+                loseFoot()
+                idle(BODY_GONE_TICKS)
+                backForTheFoot()
+                paidBySarah()
+            }
+        )
+
+    /** A save from before the fix: the hog killed, the foot cut and lost, no body in the world. */
+    @Test
+    fun GameTestState.`porcine of interest a save stuck without a foot goes on`() =
+        runPlaythrough(
+            playthrough(PORCINE, PorcineOfInterest::class) {
+                forceState(PorcineOfInterest.KILLED)
+                setVarbit("porcine_footcut", 1)
+                give("knife")
+                backForTheFoot()
+                paidBySarah()
+            }
+        )
+
+    /** The same save, made inside the hog's den: over the blockage and back is enough. */
+    @Test
+    fun GameTestState.`porcine of interest a save stuck in the den goes on`() =
+        runPlaythrough(
+            playthrough(PORCINE, PorcineOfInterest::class) {
+                forceState(PorcineOfInterest.KILLED)
+                give("knife")
+                locOp("porcine_cave_blockage", "Climb-over", near = BLOCKAGE, radius = 2, from = DEN_SIDE)
+                expectNear(ROPE_SIDE, radius = 1)
+                locOp("porcine_cave_blockage", "Climb-over", near = BLOCKAGE, radius = 2, from = ROPE_SIDE)
+                expectNear(DEN_SIDE, radius = 1)
+                cutFoot()
+            }
+        )
+
+    private fun PlaythroughBuilder.upTheRope() {
+        locOp("porcine_cave_exit_rope", "Climb-up", near = CAVE_START, radius = 4)
+        expectNear(HOLE, radius = 5)
+    }
+
+    private fun PlaythroughBuilder.backForTheFoot() {
+        locOp("porcine_hole_rope", "Climb-down", near = HOLE, radius = 4)
+        expectNear(CAVE_START)
+        cutFoot()
+    }
+
+    private fun PlaythroughBuilder.cutFoot() {
+        locOp(DEAD_HOG, "Cut-foot", near = HOG, radius = 3, expectDialogue = true)
+        expectCarrying(FOOT)
+        expectState(PorcineOfInterest.KILLED)
+    }
+
+    private fun PlaythroughBuilder.paidBySarah() {
+        talk("farming_shopkeeper_1", at = SARAH, options = listOf(BOUNTY))
+        expectState(PorcineOfInterest.BOUNTY_PAID)
+        expectNotCarrying(FOOT)
+        expectCarrying("coins", 5_000)
+    }
+
+    private fun PlaythroughBuilder.loseFoot() {
+        server("lose the foot") { player ->
+            val id = PlaythroughNames.obj(FOOT)
+            for (slot in player.inv.indices) if (player.inv[slot]?.id == id) player.inv[slot] = null
+        }
+        expectNotCarrying(FOOT)
+    }
+
     /** Quick guide 1-6: the notice board, Sarah, the trail, the hole and the skeleton. */
     private fun PlaythroughBuilder.toSkeleton() {
         // Quick guide 1: the notice board behind Draynor's wine stall.
@@ -126,8 +222,8 @@ class PorcineOfInterestPlaythroughTest {
         expectNear(SPRIA, radius = 4)
     }
 
-    /** Quick guide 1-9: through Spria's goggles, the Sourhog and its foot. */
-    private fun PlaythroughBuilder.toFootCut() {
+    /** Quick guide 1-8: through Spria's goggles and the Sourhog. */
+    private fun PlaythroughBuilder.toHogKilled() {
         toSkeleton()
         // Quick guide 7: Spria's reinforced goggles.
         // Six options: the exit is on the second page.
@@ -141,6 +237,11 @@ class PorcineOfInterestPlaythroughTest {
         expectNear(CAVE_START)
         npcKilled("porcine_sourhog_second", at = HOG)
         expectState(PorcineOfInterest.KILLED)
+    }
+
+    /** Quick guide 1-9: up to the foot in the backpack. */
+    private fun PlaythroughBuilder.toFootCut() {
+        toHogKilled()
         // Quick guide 9: a knife takes the foot off the carcass.
         give("knife")
         locOp(
@@ -155,6 +256,10 @@ class PorcineOfInterestPlaythroughTest {
     }
 
     private companion object {
+        const val FOOT = "porcine_sourhog_trophy"
+        const val DEAD_HOG = "porcine_dead_sourhog_withfoot"
+        /** Longer than the body lies there (`PorcineOfInterest.CARCASS_TICKS`, 300). */
+        const val BODY_GONE_TICKS = 310
         const val BOUNTY = "Talk about the bounty."
         const val THATS_ALL = "That'll be all for now."
         const val MORE = "More..."
@@ -172,5 +277,9 @@ class PorcineOfInterestPlaythroughTest {
         val SKELETON = CoordGrid(3163, 9676, 0)
         /** `PorcineOfInterest.HOG_SPAWN`: the carcass is left where the hog dies. */
         val HOG = CoordGrid(3165, 9680, 0)
+        /** The blockage and where climbing it lands, on the den's side and the rope's. */
+        val BLOCKAGE = CoordGrid(3156, 9704, 0)
+        val DEN_SIDE = CoordGrid(3156, 9703, 0)
+        val ROPE_SIDE = CoordGrid(3156, 9705, 0)
     }
 }
