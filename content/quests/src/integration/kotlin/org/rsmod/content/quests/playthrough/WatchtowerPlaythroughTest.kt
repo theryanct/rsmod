@@ -457,7 +457,7 @@ class WatchtowerPlaythroughTest {
         val GAP_NORTH = CoordGrid(2530, 3030, 0)
         val GAP_SOUTH = CoordGrid(2530, 3025, 0)
         val ENCLAVE_INSIDE = CoordGrid(2588, 9412, 0)
-        val ENCLAVE_EXIT = CoordGrid(2522, 3066, 0)
+        val ENCLAVE_EXIT = CoordGrid(2506, 3038, 0)
         val CAVE_INSIDE =
             listOf(
                 CoordGrid(2498, 9418, 0),
@@ -470,11 +470,11 @@ class WatchtowerPlaythroughTest {
         val CAVE_OUTSIDE =
             listOf(
                 CoordGrid(2560, 3021, 0),
-                CoordGrid(2522, 3067, 0),
-                CoordGrid(2539, 3051, 0),
-                CoordGrid(2552, 3051, 0),
+                CoordGrid(2523, 3070, 0),
+                CoordGrid(2540, 3054, 0),
+                CoordGrid(2552, 3054, 0),
                 CoordGrid(2553, 3032, 0),
-                CoordGrid(2527, 3010, 0),
+                CoordGrid(2529, 3012, 0),
             )
     }
 }

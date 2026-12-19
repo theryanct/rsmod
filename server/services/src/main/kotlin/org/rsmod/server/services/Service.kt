@@ -19,6 +19,18 @@ package org.rsmod.server.services
  */
 public interface Service {
     /**
+     * When this service's [shutdown] runs. Services in a lower stage are stopped first; services in
+     * the same stage are stopped together.
+     *
+     * Anything another service still needs while it stops belongs in a later stage: the game (-1)
+     * hands its last players to the saves (0), those are written before the database closes (1), and
+     * the game port closes last (2), because a deploy takes a free port to mean that the server is
+     * done.
+     */
+    public val shutdownStage: Int
+        get() = 0
+
+    /**
      * Initializes any resources required for the service.
      *
      * This method is executed in a coroutine launched by the **main application thread** during

@@ -147,8 +147,8 @@ constructor(
 
     companion object {
         /** Beside Paterdomus's trapdoor (QH 3422,3485), on the road from Canifis. */
-        val AMBUSH = CoordGrid(3425, 3486, 0)
-        val AMBUSHERS = listOf(CoordGrid(3427, 3487, 0), CoordGrid(3427, 3485, 0))
+        val AMBUSH = CoordGrid(3425, 3485, 0)
+        val AMBUSHERS = listOf(CoordGrid(3427, 3484, 0), CoordGrid(3427, 3485, 0))
         private const val AMBUSH_TICKS = 1000
     }
 }

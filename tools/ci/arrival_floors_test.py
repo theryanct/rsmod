@@ -95,6 +95,14 @@ def world():
     tiles[(1, 60, 20)] = [("over", DRAWN)]
     tiles[(1, 59, 19)] = [("over", DRAWN)]
     placed += [(CRATE, 60, 10, 1, 10, 0), (CRATE, 60, 20, 1, 10, 0)]
+    # A solid crate on drawn ground with a wall on each side, 20,50.
+    tiles[(1, 20, 50)] = [("over", DRAWN)]
+    placed += [(CRATE, 20, 50, 1, 10, 0), *((WALL, 20, 50, 1, 0, a) for a in range(4))]
+    # The same with its south side open, 20,55; and one shut in by a crate to the north and three walls, 24,50.
+    for x, z in ((20, 55), (24, 50), (24, 51)):
+        tiles[(1, x, z)] = [("over", DRAWN)]
+        placed.append((CRATE, x, z, 1, 10, 0))
+    placed += [(WALL, 20, 55, 1, 0, a) for a in (0, 1, 2)] + [(WALL, 24, 50, 1, 0, a) for a in (0, 2, 3)]
     placed.append((BIG, 55, 55, 1, 10, 1))  # 3 wide, turned: it covers z 55-57
     return af.World(FakeCache(tiles, placed))
 
@@ -141,6 +149,13 @@ def cases():
         ("must pass: an invisible floor with a wall on every side", w.bad(*at(45, 45, 2)) is None),
         ("must fail: the same floor with one wall missing", "walk off" in (w.bad(*at(48, 45, 2)) or "")),
         ("a turned object covers its own tiles", [w.floor(*at(55, 57, 1)), w.floor(*at(57, 55, 1))] == ["object", "air"]),
+        ("shut in: a blocked tile among blocked tiles (the sea)", w.shut(*at(30, 30, 0))),
+        ("shut in: a solid tile with a wall on every side", w.shut(*at(20, 50, 1))),
+        ("not shut in: a solid tile with a free side", not w.shut(*at(60, 10, 1))),
+        ("not shut in: a free tile", not w.shut(*at(50, 50, 1))),
+        ("not shut in: a solid tile with one side open", not w.shut(*at(20, 55, 1))),
+        ("shut in: a solid tile beside it and three walls", w.shut(*at(24, 50, 1))),
+        ("not judged: a free tile with a wall on every side", not w.shut(*at(45, 45, 2))),
         ("the hint names the level with a floor", w.levels(*at(12, 23, 1)) == [0]),
     ]
     rows = af.scan_kotlin({"content/a/src/main/kotlin/Boat.kt": af.clean(KT)})
@@ -163,9 +178,19 @@ def cases():
                 af.judge(w, [(af.NEAR_KIND, "G.kt", 7, "CELL", at(60, 20, 1))], {}) == ([], 0)))
     out.append(("judge: a bad landing is an error with its place and the right level",
                 len(errors) == 1 and "Voyage.kt:7 WRECK" in errors[0] and "floor on level 0" in errors[0]))
+    sea = [(af.AT, "Mine.kt", 7, "STAIRS", at(30, 30, 0))]
+    shut, _ = af.judge(w, sea, {})
+    out.append(("judge: must fail: a landing that shuts the player in", len(shut) == 1 and "Mine.kt:7 STAIRS" in shut[0] and "shut in" in shut[0]))
+    out.append(("judge: a shut-in landing on the list passes", af.judge(w, sea, {at(30, 30, 0): "a reason"}) == ([], 1)))
     out.append(("judge: an accepted tile passes", af.judge(w, landing, {sky: "a reason"}) == ([], 1)))
     out.append(("judge: an accepted tile that is fine now must go",
                 len(af.judge(w, [(af.AT, "V.kt", 7, "W", deck)], {deck: "a reason"})[0]) == 1))
+    fault, both = "known fault a/b#7: not yet", landing + [(af.AT, "V.kt", 7, "W", deck)]
+    out.append(("judge: must fail: a known fault's other row outlives the fix",
+                len(af.judge(w, both, {sky: fault, deck: fault})[0]) == 2))
+    out.append(("judge: must pass: a known fault that isn't fixed yet", af.judge(w, landing, {sky: fault}) == ([], 1)))
+    out.append(("judge: another issue's fix leaves a known fault alone",
+                len(af.judge(w, both, {sky: fault, deck: "known fault a/b#8: not yet"})[0]) == 1))
     out.append(("judge: an untraced tile is not judged", af.judge(w, [(None, "V.kt", 7, "CAM", sky)], {}) == ([], 0)))
     c = "2085\tCross\t2683\t3271\t0\t2683\t3268\t1\t\t3\tGangplank".split("\t")
     out.append(("table: a transport row gives its destination", af.TABLES["loc_transports.tsv"](c) == [(2683, 3268, 1)]))

@@ -222,7 +222,7 @@ constructor(
     companion object {
         /** Varrock Castle's dining room door (Quest Helper enterVarrockDiningRoom 3222,3479). */
         val DINING_DOOR: CoordGrid = CoordGrid(3222, 3479, 0) // Quest Helper DragonSlayerII.java:962 (3222,3479,0).
-        val DINING_ROOM: CoordGrid = CoordGrid(3222, 3482, 0) // Authored.
+        val DINING_ROOM: CoordGrid = CoordGrid(3222, 3480, 0) // Authored: inside the door, by the table.
         val OUTSIDE_DINING: CoordGrid = CoordGrid(3222, 3478, 0) // Authored.
         /** Quest Helper talkToBobAfterDiningRoom. */
         val BOB_AT: CoordGrid = CoordGrid(3222, 3476, 0) // Quest Helper DragonSlayerII.java:963 (3222,3476,0).
