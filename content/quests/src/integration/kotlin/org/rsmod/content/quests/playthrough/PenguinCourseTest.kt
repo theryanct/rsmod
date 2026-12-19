@@ -132,7 +132,7 @@ class PenguinCourseTest {
 
     /** The sixth row's east tile is two across from the seventh row's only one, and nothing else leads off it. */
     @Test
-    fun GameTestState.`every tile of the ice's sixth row leads on, and the instructor sends a full lap to the gate`() =
+    fun GameTestState.`the ice tile at 2666 4072 leads on, and the instructor sends a full lap to the gate`() =
         course { real ->
             out()
             real.walk(EDGE, ends = WATER_START)
