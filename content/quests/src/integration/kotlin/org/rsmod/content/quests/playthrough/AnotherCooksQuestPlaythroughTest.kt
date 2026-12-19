@@ -8,6 +8,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
 import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster.Companion.RFD_INTRO
+import org.rsmod.content.quests.recipefordisaster.awowogei.RfdAwowogei
 import org.rsmod.map.CoordGrid
 
 /**
@@ -23,7 +24,7 @@ class AnotherCooksQuestPlaythroughTest {
     @Test
     fun GameTestState.`another cook's quest playthrough`() =
         runPlaythrough(
-            playthrough(RFD_INTRO, RecipeForDisaster::class, CooksAssistant::class) {
+            playthrough(RFD_INTRO, RecipeForDisaster::class, CooksAssistant::class, RfdAwowogei::class) {
                 completeOtherQuest(COOKS_ASSISTANT)
                 setLevel("cooking", 10)
                 talk(
@@ -57,8 +58,9 @@ class AnotherCooksQuestPlaythroughTest {
                 expectNear(RecipeForDisaster.FROM_KITCHEN, radius = 3)
                 // Six options: "Nothing thanks." is on the menu's second page.
                 talk("hundred_aris", at = ARIS, options = listOf("More...", "Nothing thanks."))
-                // A chapter B/C member: its transcript's Inspect, no progress yet.
-                locOp("hundred_monkey_base", "Inspect", near = AWOWOGEI, radius = 1, expectDialogue = true)
+                // Monkey Madness I isn't needed for this part: without it, his own part refuses to start.
+                locOp("hundred_monkey_base", "Inspect", near = AWOWOGEI, radius = 1)
+                expectMessage("You need to complete Monkey Madness I to help King Awowogei.")
                 expectVarbit("hundred_ilm_quest", 0)
                 locOp("hundred_portal_door1", "Pass-through", near = RecipeForDisaster.FROM_KITCHEN, radius = 2)
                 expectNear(RecipeForDisaster.KITCHEN_SIDE, radius = 3)
