@@ -85,8 +85,8 @@ class BindingSpecialAttacks : SpecialAttackMap {
                     accuracyMultiplier = TENTACLE_ACCURACY,
                     maxHitMultiplier = 1.0,
                 )
-            manager.giveCombatXp(this, target, attack, damage)
-            manager.queueMeleeHit(this, target, damage)
+            val hit = manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack, hit.damage)
         }
     }
 
@@ -149,9 +149,9 @@ class BindingSpecialAttacks : SpecialAttackMap {
                     accuracyMultiplier = bonus.accuracy(bound),
                     maxHitMultiplier = bonus.damage(bound),
                 )
+            val hit = manager.queueMeleeHit(this, target, damage)
             // Wiki: Break Shackles gives Strength experience whatever the chosen style.
-            manager.giveCombatXp(this, target, attack.copy(style = MeleeAttackStyle.Aggressive), damage)
-            manager.queueMeleeHit(this, target, damage)
+            manager.giveCombatXp(this, target, attack.copy(style = MeleeAttackStyle.Aggressive), hit.damage)
         }
     }
 

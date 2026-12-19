@@ -108,9 +108,9 @@ constructor(private val objTypes: ObjTypeList, private val eventBus: EventBus) :
                 hitSpotHeight = 124,
                 hitSound = synths.crumble_hit,
             )
-            manager.giveCombatXp(this, target, attack, damage)
             eventBus.publish(SpellHitEvent(player, target, spell))
-            manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
+            val hit = manager.queueMagicHit(this, target, spell, damage, clientDelay, serverDelay)
+            manager.giveCombatXp(this, target, attack, hit.damage)
             manager.continueCombatIfAutocast(this, target)
         }
     }

@@ -502,7 +502,13 @@ constructor(
                 listRow = "quest_golem",
                 // The repaired golem (golem_clay 4: the multinpc shows golem_fixed_golem, which
                 // Shadow of the Storm talks to); completing always passes through the repair.
-                completionVars = listOf(CompletionVar({ GolemVarbits.clay }, CLAY_NEEDED)),
+                // The statuette taken from the museum (golem_retrieved_statuette 1: the Varrock
+                // Museum case 30 shows empty, MuseumDisplaysScript); nothing resets it.
+                completionVars =
+                    listOf(
+                        CompletionVar({ GolemVarbits.clay }, CLAY_NEEDED),
+                        CompletionVar({ GolemVarbits.retrieved_statuette }, 1),
+                    ),
             )
     }
 }

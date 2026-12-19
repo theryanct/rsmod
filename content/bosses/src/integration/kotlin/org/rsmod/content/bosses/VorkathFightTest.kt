@@ -90,7 +90,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`poking him after the dragon slayer quest wakes him at full health`() =
+    fun GameTestState.`poking him after the dragon slayer quest wakes him at full health (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             finishDs2(deps)
@@ -100,7 +100,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`awake he fights with his wiki levels and bonuses`() =
+    fun GameTestState.`awake he fights with his wiki levels and bonuses (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             // Combat reads the visible form's params and the npc's copied levels.
@@ -156,7 +156,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`he sleeps again at once when he dies and can be woken again`() =
+    fun GameTestState.`he sleeps again at once when he dies and can be woken again (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             finishDs2(deps)
@@ -180,7 +180,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`no dragonfire comes between his sixth attack and the special`() =
+    fun GameTestState.`no dragonfire comes between his sixth attack and the special (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             var breaths = 0
@@ -200,7 +200,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`he makes six standard attacks, then a special, and the specials alternate`() =
+    fun GameTestState.`he makes six standard attacks, then a special, and the specials alternate (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             finishDs2(deps)
@@ -229,7 +229,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the zombified spawn makes him immune until it dies`() =
+    fun GameTestState.`the zombified spawn makes him immune until it dies (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = false)
@@ -249,7 +249,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`left alone the spawn walks to the frozen player and explodes for 60`() =
+    fun GameTestState.`left alone the spawn walks to the frozen player and explodes for 60 (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             // The spawn lands on a random tile ten away, so several rounds.
@@ -264,7 +264,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`a hurt spawn keeps coming and explodes for less`() =
+    fun GameTestState.`a hurt spawn keeps coming and explodes for less (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             // Half of its 38 health gone: half of the 60.
@@ -275,7 +275,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the spawn never lands where a wall keeps it from the player`() =
+    fun GameTestState.`the spawn never lands where a wall keeps it from the player (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             // A wall like the crater's rim, six tiles east, with open ground behind it.
@@ -294,7 +294,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`auto-retaliate does not pull the player back to him while the spawn walks`() =
+    fun GameTestState.`auto-retaliate does not pull the player back to him while the spawn walks (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, script("PlayerRetaliateScript")) { deps ->
             val boss = quietZombiePhase(wake(deps))
             player.clearPendingAction()
@@ -305,7 +305,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`an interface opened while the spawn walks stays open`() =
+    fun GameTestState.`an interface opened while the spawn walks stays open (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, script("PlayerRetaliateScript")) { deps ->
             val boss = quietZombiePhase(wake(deps))
             player.ifOpenMain(interfaces.bank_main)
@@ -316,7 +316,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the spawn cannot be frozen and drops nothing`() =
+    fun GameTestState.`the spawn cannot be frozen and drops nothing (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = false)
@@ -333,7 +333,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`his standard attacks keep the wiki max hits and he bites only next to him`() =
+    fun GameTestState.`his standard attacks keep the wiki max hits and he bites only next to him (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             val seen = HashMap<String, MutableSet<Int>>()
@@ -355,7 +355,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`standing in the acid heals him by up to 10 a tick`() =
+    fun GameTestState.`standing in the acid heals him by up to 10 a tick (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             boss.hitpoints = boss.baseHitpointsLvl / 2
@@ -371,7 +371,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`protection prayers do not stop the bomb or the rapid fireballs`() =
+    fun GameTestState.`protection prayers do not stop the bomb or the rapid fireballs (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             val bomb = bombDamage(boss, shift = 0, prayers = true)
@@ -389,7 +389,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`his venom works through full dragonfire protection`() =
+    fun GameTestState.`his venom works through full dragonfire protection (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             val antifire = deps.varbits.values.first { it.internalName == "super_antifire_potion" }
@@ -403,7 +403,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the first special is sometimes the spawn and sometimes the acid`() =
+    fun GameTestState.`the first special is sometimes the spawn and sometimes the acid (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             boss.respawns = true
@@ -423,7 +423,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`a special ends cleanly when the player gets away`() =
+    fun GameTestState.`a special ends cleanly when the player gets away (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             val home = player.coords
@@ -449,7 +449,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`he goes back to sleep at full health when the player leaves the crater`() =
+    fun GameTestState.`he goes back to sleep at full health when the player leaves the crater (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, BossArenaScript::class, *SCRIPTS) { deps ->
             val boss = setUp(CRATER.translate(9, 0), CRATER)
             finishDs2(deps)
@@ -463,7 +463,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`a kill drops two superior dragon bones and two blue dragonhides`() =
+    fun GameTestState.`a kill drops two superior dragon bones and two blue dragonhides (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             boss.respawns = true
@@ -478,7 +478,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`his freeze ends when he dies during the zombie phase`() =
+    fun GameTestState.`his freeze ends when he dies during the zombie phase (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             boss.respawns = true
@@ -495,7 +495,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the acid phase throws pools onto his target and halves the damage he takes`() =
+    fun GameTestState.`the acid phase throws pools onto his target and halves the damage he takes (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             // The hit's own damage (the returned Hit), not an hp delta: acid underfoot heals him.
@@ -526,7 +526,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the acid phase fires rapid fireballs at the player's tile`() =
+    fun GameTestState.`the acid phase fires rapid fireballs at the player's tile (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = true)
@@ -544,7 +544,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`rapid fireballs miss a player who keeps moving`() =
+    fun GameTestState.`rapid fireballs miss a player who keeps moving (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             VorkathFight.arm(boss, acid = true)
@@ -562,7 +562,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the bomb hits the tile he aimed at for 80 to 120`() =
+    fun GameTestState.`the bomb hits the tile he aimed at for 80 to 120 (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             val dealt = bombDamage(boss, shift = 0)
@@ -570,7 +570,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`the bomb deals half one tile away, where he aimed and not where the player went`() =
+    fun GameTestState.`the bomb deals half one tile away, where he aimed and not where the player went (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             val dealt = bombDamage(boss, shift = 1)
@@ -578,7 +578,7 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`his dragonfire burns a player who loses the accuracy roll`() =
+    fun GameTestState.`his dragonfire burns a player who loses the accuracy roll (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             // An unprotected level-1-defence player loses nearly every roll against his 308 magic, so
@@ -596,14 +596,14 @@ class VorkathFightTest {
         }
 
     @Test
-    fun GameTestState.`one of his dragonfires envenoms`() =
+    fun GameTestState.`one of his dragonfires envenoms (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             waitFor({ player.isVenomed }, BREATH_TICKS) { "never envenomed in $BREATH_TICKS ticks; ${state(boss)}" }
         }
 
     @Test
-    fun GameTestState.`one of his dragonfires disables prayers`() =
+    fun GameTestState.`one of his dragonfires disables prayers (stage set by hand)`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = wake(deps)
             var disabled = false

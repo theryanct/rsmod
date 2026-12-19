@@ -95,9 +95,11 @@ constructor(
         }
 
         val damage = manager.rollMeleeDamage(player, npc, attack)
-        manager.giveCombatXp(player, npc, attack, damage)
         manager.playWeaponFx(player, attack)
-        manager.queueMeleeHit(player, npc, damage)
+        // Xp follows the queued hit (already through the npc's hit modifiers): a hit the npc is
+        // immune to lands as 0 and gives none (Wiki "Combat": xp comes "from dealing damage").
+        val hit = manager.queueMeleeHit(player, npc, damage)
+        manager.giveCombatXp(player, npc, attack, hit.damage)
         manager.continueCombat(player, npc)
     }
 
@@ -212,10 +214,10 @@ constructor(
         }
 
         val damage = manager.rollRangedDamage(player, npc, attack)
-        manager.giveCombatXp(player, npc, attack, damage)
 
         val hitAmmoObj = if (usingThrown) null else quiverType
-        manager.queueRangedHit(player, npc, hitAmmoObj, damage, clientDelay, serverDelay)
+        val hit = manager.queueRangedHit(player, npc, hitAmmoObj, damage, clientDelay, serverDelay)
+        manager.giveCombatXp(player, npc, attack, hit.damage)
 
         if (usingThrown && player.righthand == null) {
             mes("That was your last one!")
