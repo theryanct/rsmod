@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -101,7 +100,7 @@ class WritingsOnTheWallHideoutTest {
     private fun GameTestState.hideout(steps: PlaythroughBuilder.() -> Unit) {
         val ground = checkNotNull(realCollision()) { "no real map" }
         val mapLocs = checkNotNull(realMapLocs()) { "no real objects" }
-        val doors = (Class.forName("org.rsmod.content.generic.locs.doors.DoorFallback") as Class<out PluginScript>).kotlin as KClass<out PluginScript>
+        val doors = (Class.forName("org.rsmod.content.generic.locs.doors.DoorFallback") as Class<out PluginScript>).kotlin
         runPlaythrough(playthrough(WRITINGS_ON_THE_WALL, WritingsOnTheWall::class, doors) { steps() }) {
             for (x in X step 8) for (z in Z step 8) {
                 for (loc in mapLocs.findAll(ZoneKey.from(CoordGrid(x, z, 0))).toList()) {
