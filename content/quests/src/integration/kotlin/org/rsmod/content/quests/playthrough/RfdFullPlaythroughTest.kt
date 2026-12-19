@@ -53,6 +53,7 @@ import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre
 import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate
 import org.rsmod.content.quests.recipefordisaster.pirate.RfdPirate.Companion.RFD_PIRATE
+import org.rsmod.content.skills.agility.Agility
 import org.rsmod.content.skills.cooking.scripts.Cooking
 
 /**
@@ -111,6 +112,7 @@ class RfdFullPlaythroughTest {
                 MonkeyMadnessI::class,
                 HotRocks::class,
                 SnakePit::class,
+                Agility::class,
                 GertrudesCat::class,
                 Pets::class,
             ) {
