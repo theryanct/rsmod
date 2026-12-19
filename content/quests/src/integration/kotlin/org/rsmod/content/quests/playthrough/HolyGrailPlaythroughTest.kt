@@ -9,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.holygrail.HolyGrail
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.map.CoordGrid
 
 /**
@@ -16,8 +17,8 @@ import org.rsmod.map.CoordGrid
  * complete, and its `arthur` varp has no varbit to set, so that quest is replayed first
  * ([merlinsCrystalSteps], unchecked).
  *
- * Not covered: the magic whistles' trips (blowing one between the Brimhaven pillars and back, the
- * runner can't walk to the pillars; the two whistles are taken from the Draynor Manor table), the Titan's chat
+ * Not covered: walking to the Brimhaven pillars (the runner can't) and the whistle's trip back; the
+ * two whistles are taken from the Draynor Manor table. Nor the Titan's chat
  * and the fight itself (`kill` deals one hit with Excalibur wielded), ringing the Grail bell by the
  * castle bricks (the runner teleports next to the Fisher King), the fisherman and the knights'
  * chatter, the magic feather's directions, prodding the sacks, and taking the Grail from the
@@ -110,7 +111,86 @@ class HolyGrailPlaythroughTest {
             }
         )
 
+    /** The Fisher King's two subjects the other way round, in two talks: they still count together. */
+    @Test
+    fun GameTestState.`holy grail fisher king health first`() =
+        runPlaythrough(
+            realm {
+                beatTheTitan()
+                talk("fisher_king", at = FISHER_KING, options = listOf(HEALTH))
+                expectHeard("He is known as Percival.")
+                expectState(HolyGrail.PRIEST)
+                talk("fisher_king", at = FISHER_KING, options = listOf(GRAIL, LOOK_AROUND))
+                expectState(HolyGrail.KING)
+            }
+        )
+
+    /** The usual order, but in two talks. */
+    @Test
+    fun GameTestState.`holy grail fisher king in two talks`() =
+        runPlaythrough(
+            realm {
+                beatTheTitan()
+                talk("fisher_king", at = FISHER_KING, options = listOf(GRAIL, LOOK_AROUND))
+                expectState(HolyGrail.PRIEST)
+                talk("fisher_king", at = FISHER_KING, options = listOf(HEALTH))
+                expectState(HolyGrail.KING)
+            }
+        )
+
+    /** Wiki: leave with only one subject done and you have to beat the Titan (and ask both) again. */
+    @Test
+    fun GameTestState.`holy grail leaving between the two subjects starts them over`() =
+        runPlaythrough(
+            realm {
+                beatTheTitan()
+                talk("fisher_king", at = FISHER_KING, options = listOf(GRAIL, LOOK_AROUND))
+                standAt(BETWEEN_PILLARS, teleport = true)
+                heldOp("magic_whistle", "Blow")
+                expectNear(REALM_ARRIVAL, 3)
+                beatTheTitan()
+                talk("fisher_king", at = FISHER_KING, options = listOf(HEALTH))
+                expectState(HolyGrail.PRIEST)
+                talk("fisher_king", at = FISHER_KING, options = listOf(GRAIL, LOOK_AROUND))
+                expectState(HolyGrail.KING)
+            }
+        )
+
+    /** The Titan not beaten: the Fisher King greets you and you're told what's in the way. */
+    @Test
+    fun GameTestState.`holy grail fisher king before the titan`() =
+        runPlaythrough(
+            realm {
+                talk("fisher_king", at = FISHER_KING)
+                expectHeard("Ah! You got inside at last!")
+                expectMessage("The Black Knight Titan still guards the bridge")
+                expectState(HolyGrail.PRIEST)
+            }
+        )
+
+    /** In the Fisher Realm's step, with the whistle and Excalibur. */
+    private fun realm(steps: PlaythroughBuilder.() -> Unit) =
+        playthrough(HOLY_GRAIL, MerlinsCrystal::class, HolyGrail::class, NpcHitScript::class, NpcDeathScript::class) {
+            completeOtherQuest(MERLINS_CRYSTAL)
+            forceState(HolyGrail.PRIEST)
+            give("magic_whistle", 2)
+            give("excalibur")
+            setLevel("attack", 20)
+            wear("excalibur")
+            steps()
+        }
+
+    private fun PlaythroughBuilder.beatTheTitan() =
+        kill("black_knight_titan", at = CoordGrid(2778, 4722, 0), scripted = true)
+
     private companion object {
+        const val GRAIL = "I seek the Holy Grail."
+        const val HEALTH = "You don't look too well."
+        const val LOOK_AROUND = "Do you mind if I have a look around?"
+        val FISHER_KING = coords("1_43_73_11_15") // 2763,4687,1
+        // HolyGrail's PILLARS and DEAD_ARRIVAL.
+        val BETWEEN_PILLARS = CoordGrid(2740, 3232, 0)
+        val REALM_ARRIVAL = CoordGrid(2778, 4727, 0)
         /** The magic whistles' spawn (quest objs.toml `2_48_52_35_31`): Draynor Manor's top-floor table. */
         val WHISTLE_TABLE = coords("2_48_52_35_31")
     }
