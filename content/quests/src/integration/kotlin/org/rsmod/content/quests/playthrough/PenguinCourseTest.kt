@@ -20,7 +20,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 /**
  * The Penguin Agility Course on the real map (rsmod-backlog#1295: its water was put on the wrong level, so nobody could
  * start a lap). After the door out of the base every move is a click on the real ground or a real object, from where the
- * player stands; nobody is teleported and the lap's flag isn't set by hand.
+ * player stands, and the lap's flag isn't set by hand. Only the login tests put the player on a tile: the saved one.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class PenguinCourseTest {
@@ -82,7 +82,7 @@ class PenguinCourseTest {
             expectMessage("You need an Agility level of 30 to attempt this.")
         }
 
-    /** Saves in the middle: the way on works after a login at every place the course can leave a player. */
+    /** Saves in the middle: the way on works after a login in the water, by the steps, at the ice's end and on the slide. */
     @Test
     fun GameTestState.`a player who logs in on the course can go on`() =
         course { real ->
@@ -91,7 +91,7 @@ class PenguinCourseTest {
             val level1 = { c: CoordGrid -> c.copy(level = 1) }
             expectLoginRelocation(2634..2634, 4054..4054, WATER_START, old, level = 1)
             expectLoginRelocation(2629..2629, 4056..4056, WATER_FALL, old, level = 1)
-            for (at in SLIDE) expectLoginRelocation(at.x..at.x, at.z..at.z, PEN, slide, level = 1)
+            for (at in ICE_END + SLIDE) expectLoginRelocation(at.x..at.x, at.z..at.z, PEN, slide, level = 1)
             // On the shore: the steps are still watched.
             login(SHORE, SHORE)
             real.walk(EDGE, ends = WATER_START)
@@ -102,10 +102,31 @@ class PenguinCourseTest {
             login(level1(WATER_FALL), WATER_FALL)
             fillRandom(0)
             real.click("peng_agility_crushcourse_stepstone01", FIRST_STONE, ends = FAR_SHORE)
-            for (at in SLIDE) login(at, PEN)
+            for (at in ICE_END + SLIDE) login(at, PEN)
             real.click("peng_agility_fencing_door", GATE, ends = GATE_WEST)
             real.walk(EDGE, ends = WATER_START)
             clearPins()
+        }
+
+    /** The lap isn't saved: after a restart a player in the water has no lap, and the one they finish must still count. */
+    @Test
+    fun GameTestState.`a lap from a login in the water counts, half a lap is told so`() =
+        course { real ->
+            val old = "a save from when the water was on the wrong level"
+            expectLoginRelocation(2634..2634, 4054..4054, WATER_START, old, level = 1)
+            login(WATER_START.copy(level = 1), WATER_START)
+            fillRandom(0)
+            real.click("peng_agility_crushcourse_stepstone01", FIRST_STONE, ends = FAR_SHORE)
+            // Past the ice to the finish pen without the rest: a save from the slide.
+            expectLoginRelocation(2663..2663, 4065..4065, PEN, "a save a hard stop made halfway down the slide", level = 1)
+            login(SLIDE[0], PEN)
+            real.click("peng_agility_fencing_door", GATE, ends = GATE_WEST)
+            expectMessage("That wasn't a full lap.")
+            expectVarbit("peng_pong_chat", 0)
+            login(WATER_START.copy(level = 1), WATER_START)
+            real.lapFromWater()
+            clearPins()
+            expectVarbit("peng_pong_chat", 1)
         }
 
     private fun PlaythroughBuilder.login(saved: CoordGrid, ends: CoordGrid) {
@@ -143,6 +164,7 @@ class PenguinCourseTest {
         val FIRST_STONE = CoordGrid(2630, 4057, 0)
         val FAR_SHORE = CoordGrid(2635, 4067, 1)
         val SLIDE = listOf(CoordGrid(2663, 4065, 1), CoordGrid(2662, 4058, 1), CoordGrid(2657, 4044, 1))
+        val ICE_END = listOf(CoordGrid(2664, 4069, 1), CoordGrid(2665, 4069, 1))
         val PEN = CoordGrid(2653, 4039, 1)
         val GATE = CoordGrid(2652, 4039, 1)
         val GATE_WEST = CoordGrid(2651, 4039, 1)

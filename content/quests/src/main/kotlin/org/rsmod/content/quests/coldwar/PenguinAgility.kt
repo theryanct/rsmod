@@ -135,10 +135,19 @@ constructor(
 
     /* Ice steps and stepping stones */
 
-    /** A login on the course: off the tiles a save could be shut in on, and watch the steps again. */
+    /**
+     * A login on the course: off the tiles a save could be shut in on, and watch the steps again. The lap isn't saved,
+     * so what the place itself proves counts again: down the steps (in the water), down the slide (moved to its end).
+     */
     private fun enter(player: Player) {
-        SHUT_IN[player.coords]?.let { player.coords = it }
-        if (onCourse(player.coords)) player.softTimer(CwTimers.course, 1)
+        val id = player.uid.packed
+        SHUT_IN[player.coords]?.let {
+            player.coords = it
+            if (it == SLIDE.last()) laps[id] = (laps[id] ?: 0) or SLID
+        }
+        if (!onCourse(player.coords)) return
+        if (player.coords.level == WATER_START.level) laps[id] = (laps[id] ?: 0) or STEPS
+        player.softTimer(CwTimers.course, 1)
     }
 
     private fun watchEdge(player: Player) {
@@ -149,7 +158,7 @@ constructor(
             return
         }
         // Only a player who stops here goes down, not one walking by. Busy (in a chat, say): the next tick tries again.
-        if (id in atEdge || player.isBusy2) return
+        if (id in atEdge || player.isBusy2 || player.isAccessProtected) return
         if (launcher.launch(player) { steps() }) atEdge.add(id)
     }
 
@@ -276,6 +285,7 @@ constructor(
         passThroughWall(gate)
         if (!inside) return
         if ((lap and FULL_LAP) != FULL_LAP) {
+            if (lap != 0) mes("That wasn't a full lap. Start again down the steps by the water.") // Authored (not Wiki).
             laps.remove(player.uid.packed)
             return
         }
@@ -363,10 +373,16 @@ constructor(
                 CoordGrid(2653, 4039, 1),
             )
 
-        /** Solid or closed in on foot: the water as it was on level 1, and halfway down the slide (a save made by a hard stop). */
+        /** The ice's last row, where the slide starts: the way back up and the snow below are both shut. */
+        val ICE_END = listOf(CoordGrid(2664, ICE_BOTTOM_Z, 1), CoordGrid(2665, ICE_BOTTOM_Z, 1))
+
+        /**
+         * Solid or closed in on foot: the water as it was on level 1, and the ice's last row and halfway down the slide (a
+         * save made by a hard stop).
+         */
         val SHUT_IN =
             mapOf(WATER_START.copy(level = 1) to WATER_START, WATER_FALL.copy(level = 1) to WATER_FALL) +
-                SLIDE.dropLast(1).associateWith { SLIDE.last() }
+                (ICE_END + SLIDE.dropLast(1)).associateWith { SLIDE.last() }
 
         fun onCourse(at: CoordGrid): Boolean = at.x in 2624..2671 && at.z in 4032..4091
     }

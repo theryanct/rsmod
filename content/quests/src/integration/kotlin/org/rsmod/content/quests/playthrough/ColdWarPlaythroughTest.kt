@@ -203,7 +203,7 @@ class ColdWarPlaythroughTest {
                 // Still in the suit from the base (one run: no re-suit here).
                 expectVarbit("peng_transmog", 1)
                 course.b = this
-                timedRun("a logout ends the lap") {
+                timedRun("a server restart ends the lap") {
                     with(PenguinCourseTest) { out() }
                     course.walk(PenguinCourseTest.EDGE, ends = PenguinCourseTest.WATER_START)
                     fillRandom(0)
