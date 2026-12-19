@@ -8558,6 +8558,9 @@ examine = 'Leader of the White Knights.'
 [[config]]
 npc = 'chickenquest_evil_chicken'
 examine = 'A fowl beast.'
+attack_anim = 2299
+defend_anim = 2298
+death_anim = 2301
 
 [[config]]
 npc = 'chickenquest_baby_black_dragon'
@@ -21596,6 +21599,9 @@ examine = 'An important looking ogre.'
 [[config]]
 npc = '100_rantz'
 examine = 'A large dim looking humanoid.'
+attack_anim = 359
+defend_anim = 360
+death_anim = 361
 
 [[config]]
 npc = '100_rantz1'
@@ -21630,6 +21636,9 @@ examine = 'A quickly deflating balloon toad.'
 [[config]]
 npc = '100_jubbly_bird'
 examine = 'A large boisterous bird, a delicacy for ogres.'
+attack_anim = 6800
+defend_anim = 6802
+death_anim = 6801
 
 [[config]]
 npc = '100_jubbly_bird_dead'

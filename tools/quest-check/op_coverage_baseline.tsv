@@ -165,12 +165,9 @@ loc	12111	op1	Talk-to	9797	Dairy Cow
 loc	12111	op2	Milk	9797	Dairy Cow
 loc	12111	op4	Steal-cowbell	9797	Dairy Cow
 loc	12202	op5	Look-inside	11828	Mole hill
-loc	12239	op1	Search	11309	Vanilla plant
 loc	12266	op1	Open	12342	Trapdoor
 loc	12266	op2	Close	12342	Open trapdoor
 loc	12354	op1	Use	12850	Portal
-loc	12564	op1	Mine	10286	Pile of Rock
-loc	12564	op1	Mine	10542	Pile of Rock
 loc	12598	op1	Check-health	7223	Grape vine
 loc	12598	op1	Clear	7223	Dead vine
 loc	12598	op1	Dig	7223	Vine patch

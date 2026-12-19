@@ -24,8 +24,6 @@ dwarfrock_engineer2	Between a Rock...	# PENDING skilling (silent)
 dwarfrock_engineer2	Forgettable Tale...	# PENDING skilling (silent)
 elemental_wizard_boss	Swan Song	# PENDING skilling (silent over)
 fairy_nuff	Fairytale II - Cure a Queen	# PENDING skilling (silent)
-rantz_post_quest	One Small Favour	# PENDING skilling (silent)
-rantz_pre_quest	One Small Favour	# PENDING skilling (silent)
 silver_merchant_ardougne	The Enchanted Key	# PENDING skilling (over)
 ahoy_crone	Ghosts Ahoy	# ORACLE world: state 5 (MATERIALS_GIVEN) talks only with the given_* bits set, which the probe leaves 0
 cromperty_post_diary	Tribal Totem	# PENDING world (silent)

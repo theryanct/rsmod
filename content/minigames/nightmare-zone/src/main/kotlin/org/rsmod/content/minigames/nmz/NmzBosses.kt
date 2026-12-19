@@ -71,7 +71,7 @@ internal object NmzBosses {
             boss("Ice Troll King", "The Fremennik Isles", 3016, 10357, "fris_troll_king_true"),
             boss("Bouncer", "Fight Arena", 3811, 13580, "arena_bouncer"),
             boss("Glod", "Grim Tales", 3872, 17493, "grim_glod"),
-            boss("Evil Chicken", "Recipe for Disaster - Sir Amik Varze", 5135, 18644, "chickenquest_evil_chicken"),
+            boss("Evil Chicken", "Freeing Sir Amik Varze", 5135, 18644, "chickenquest_evil_chicken"),
             boss("Agrith-Na-Na", "Recipe for Disaster - Final battle", 4341, 12659, "hundred_minion1"),
             boss("Flambeed", "Recipe for Disaster - Final battle", 4524, 12889, "hundred_minion2"),
             boss("Karamel", "Recipe for Disaster - Final battle", 3750, 7825, "hundred_minion3"),

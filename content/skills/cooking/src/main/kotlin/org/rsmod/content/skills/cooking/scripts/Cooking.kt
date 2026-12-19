@@ -357,6 +357,7 @@ constructor(
             invAdd(inv, job.cooked)
             statAdvance(stats.cooking, job.xp * xpMods.get(player, stats.cooking))
             spam("You successfully cook the $name.")
+            CookingOverrides.cooked(player, raw, job.cooked, job.loc.coords)
             // Lumbridge & Draynor Easy: "Bake some Bread on the Lumbridge kitchen range."
             val lumbridgeRange = job.heat == HeatSource.Range && job.bonus == RangeBonus.Lumbridge
             if (lumbridgeRange && job.cooked == cooking_objs.bread) {

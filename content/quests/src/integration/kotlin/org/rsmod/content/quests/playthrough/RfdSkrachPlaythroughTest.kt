@@ -1,0 +1,149 @@
+package org.rsmod.content.quests.playthrough
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
+import org.rsmod.content.quests.recipefordisaster.RecipeForDisaster
+import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre
+import org.rsmod.content.quests.recipefordisaster.ogre.RfdOgre.Companion.RFD_OGRE
+import org.rsmod.content.skills.cooking.scripts.Cooking
+import org.rsmod.map.CoordGrid
+
+/**
+ * Recipe for Disaster: Freeing Skrach Uglogwee, per the OSRS Wiki walkthrough: Inspect Skrach,
+ * Rantz at his cave, the tree he kicks over (axe twice into a boat), his arrow on Karamja, a
+ * skewered chompy cooked on a fire by it (Cooking), Fycie and Bugs's boat back, the balloon toad,
+ * a Jubbly bird (killed where it lands), plucked, cooked on Rantz's spit and used on Skrach.
+ *
+ * Not driven: making the fire (placed), smithing the spit and hunting the chompy (given), the swamp gas
+ * and bloated toad (Big Chompy's, given).
+ *
+ * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class RfdSkrachPlaythroughTest {
+    @Test
+    fun GameTestState.`freeing skrach uglogwee playthrough`() =
+        runPlaythrough(
+            playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                completeOtherQuest(BIG_CHOMPY)
+                setLevel("cooking", 99)
+                setLevel("firemaking", 20)
+
+                standAt(DINING, teleport = true)
+                locOp(
+                    "hundred_ogre_base",
+                    "Inspect",
+                    near = STATUE,
+                    radius = 1,
+                    options = listOf("Yes, I'm sure I can get some Jubbly Chompy.", "Oh Ok then, I guess I'll talk to Rantz."),
+                    expectDialogue = true,
+                )
+                expectState(RfdOgre.SKRACH_INSPECTED)
+
+                talk("rantz", at = RANTZ, options = listOf("I'm trying to free Skrach, can you help?", "Ok, I'll do it."))
+                expectState(RfdOgre.AGREED)
+
+                talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, here I am...I guess this is the watery place? What now?"))
+                expectState(RfdOgre.TREE_DOWN)
+                give("bronze_axe")
+                useOnLoc("bronze_axe", "100_jubbly_multi_push_tree", near = TREE, radius = 3, expectDialogue = true)
+                expectState(RfdOgre.TRIMMED)
+                useOnLoc("bronze_axe", "100_jubbly_multi_push_tree", near = TREE, radius = 3, expectDialogue = true)
+                expectState(RfdOgre.HOLLOWED)
+                talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, the boat's ready, now tell me how to get a Jubbly?"))
+                expectState(RfdOgre.ARROW_SHOT)
+
+                // Karamja: a fire by Rantz's arrow, the skewered chompy on it (0: the cook succeeds).
+                standAt(BEACH, teleport = true)
+                placeLoc("fire", at = FIRE)
+                give("spit_iron")
+                give("raw_chompy")
+                useOnHeld("spit_iron", "raw_chompy")
+                idle(3)
+                expectCarrying("spit_skewered_chompy")
+                pinRandom(0)
+                useOnLoc("spit_skewered_chompy", "fire", near = FIRE, radius = 1)
+                idle(6) // one item cooks in 4 ticks
+                expectState(RfdOgre.CHOMPY_COOKED)
+                npcOp("100_jubbly_multi_boat_karamja", "Board", at = BOAT, options = listOf("Yes please, I'll get a lift back with you."))
+                expectState(RfdOgre.RETURNED)
+
+                talk("100_rantz_multi_npc", at = TREE_RANTZ, options = listOf("Ok, now tell me how to get Jubbly!"))
+                expectState(RfdOgre.TOLD_JUBBLY)
+
+                huntJubbly()
+                pinRandom(99) // the burn roll: none at 99 Cooking anyway
+                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
+                expectState(RfdOgre.JUBBLY_COOKED)
+
+                standAt(DINING, teleport = true)
+                useOnLoc("100_jubbly_meat_cooked", "hundred_ogre_base", near = STATUE, radius = 1, expectDialogue = true)
+                expectComplete()
+            }
+        )
+
+    @Test
+    fun GameTestState.`a jubbly the player did not pluck cooks but does not count`() =
+        runPlaythrough(
+            playthrough(RFD_OGRE, RfdOgre::class, RecipeForDisaster::class, Cooking::class) {
+                setVarbit("hundred_main_quest_var", RecipeForDisaster.FROZEN)
+                setLevel("cooking", 99)
+                forceState(RfdOgre.TOLD_JUBBLY)
+                huntJubbly()
+                // As if this one was bought: the quest never saw it plucked.
+                forceState(RfdOgre.TOLD_JUBBLY)
+                pinRandom(99) // the burn roll: none at 99 Cooking anyway
+                useOnLoc("100_jubbly_meat_raw", "chompybird_spitroast_empty", near = SPIT, radius = 4, expectDialogue = true)
+                expectCarrying("100_jubbly_meat_cooked")
+                expectState(RfdOgre.TOLD_JUBBLY)
+
+                standAt(DINING, teleport = true)
+                useOnLoc("100_jubbly_meat_cooked", "hundred_ogre_base", near = STATUE, radius = 1)
+                expectMessage("You need to cook your own jubbly meat to set Skrach free.")
+                expectCarrying("100_jubbly_meat_cooked")
+            }
+        )
+
+    /** Mines the rock, makes the balloon toad, kills the Jubbly bird it lures and plucks it. */
+    private fun PlaythroughBuilder.huntJubbly() {
+        locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+        expectMessage("You need a pickaxe to mine this rock.")
+        give("bronze_pickaxe")
+        locOp("swamp_rock1", "Mine", near = ROCK, radius = 1)
+        idle(5)
+        expectCarrying("swamprocks1")
+        give("filled_ogre_bellow3")
+        give("bloated_toad")
+        give("ball_of_wool")
+        pinRandom(0) // the brown balloon toad
+        useOnHeld("filled_ogre_bellow3", "bloated_toad")
+        expectCarrying("100_jubbly_balloon_toad_brown")
+        expectNotCarrying("swamprocks1")
+        standAt(HUNT, teleport = true)
+        heldOp("100_jubbly_balloon_toad_brown", "Drop")
+        idle(12)
+        killSpawned("100_jubbly_bird", near = HUNT.translate(1, 0))
+        npcOp("100_jubbly_bird_dead", "Pluck", at = HUNT.translate(1, 0), expectDialogue = false)
+        expectCarrying("100_jubbly_meat_raw")
+        expectState(RfdOgre.JUBBLY_PLUCKED)
+    }
+
+    private companion object {
+        val STATUE = CoordGrid(1864, 5329, 0)
+        val DINING = CoordGrid(1863, 5327, 0)
+        val RANTZ = coords("0_41_46_6_37")
+        val TREE_RANTZ = coords("0_41_46_25_20")
+        val TREE = CoordGrid(2653, 2963, 0)
+        val BEACH = CoordGrid(2760, 3084, 0)
+        val FIRE = CoordGrid(2761, 3084, 0)
+        val BOAT = coords("0_43_48_6_13")
+        val HUNT = CoordGrid(2648, 2968, 0)
+        val SPIT = CoordGrid(2630, 2990, 0)
+        /** Quest Helper's getRock. */
+        val ROCK = CoordGrid(2567, 2960, 0)
+    }
+}
