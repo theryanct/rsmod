@@ -64,7 +64,7 @@ line
 line	<str>Talk to the Head Guard in the south most room of the jail near the staircase. The right guard will mention that he wants a "decent drink," saying he will fall asleep with too much Khali brew.</str>
 line	
 line	<col=000080>Go to outside, and head to the bar, located in the west and buy a <col=800000>Khali brew</col> for five coins from Khazard barman (if you didn't talk to the right guard, the option is not there).</col>
-step	8	4	Quick guide step 8
+step	8	3	Quick guide step 8
 line	<str>Ensure that you have 2 empty inventory slots.</str>
 line	
 line	<str>Talk to Lady Servil just outside of the north-east corner of the Tree Gnome Village maze.</str>

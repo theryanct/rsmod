@@ -25,6 +25,7 @@ import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
+import org.rsmod.content.quests.framework.QuestStateMigrations
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
@@ -52,7 +53,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the late stages: Sammy's cell shows until 5, the Khazard Ogre's cage until 7, the scorpion's
  * until 9, the Bouncer's until 10, General Khazard until 12:
  * - 1 Lady Servil asks you to free her son; 2 the off-duty guard's chest gives Khazard armour;
- *   3 the Head Guard (armour worn) mentions Khali brew; 4 the Khazard barman sells it (5 coins);
+ *   3 the Head Guard (armour worn) mentions Khali brew, the Khazard barman sells it (5 coins);
  *   5 the drunk Head Guard hands over the cell keys; 6 the keys free Sammy and you're thrown into
  *   the arena: the Khazard Ogre (8), then the jail with Hengrad (9), the Khazard Scorpion (10),
  *   the Bouncer (11) and General Khazard himself (13), each spawned for you; 14 Lady Servil: 2 QP,
@@ -91,6 +92,7 @@ constructor(
 
     @OptIn(InternalApi::class)
     override fun ScriptContext.startup() {
+        QuestStateMigrations.register(FIGHT_ARENA, bit = 3, OLD_TO_REAL)
         JournalStages.register(FIGHT_ARENA) { journalStep(it) }
         // The real ending and ::questcomplete both grant through this.
         QuestRewards.register(FIGHT_ARENA) {
@@ -144,11 +146,12 @@ constructor(
     /**
      * The journal snapshot (journals/quest_fightarena.journal step) within a stage: the walk into
      * the prison (ARMOUR) and the preparing for the fights (KEYS) aren't tracked, so those stages
-     * show their first step. `null`: the pinned stage.
+     * show their first step. HEARD_BREW: buy the brew, then bring it. `null`: the pinned stage.
      */
     private fun journalStep(player: Player): Int? =
         when (player.questState(FIGHT_ARENA)) {
             ARMOUR -> 4
+            HEARD_BREW -> if (FaObjs.brew in player.inv) 8 else 7
             KEYS -> 9
             else -> null
         }
@@ -219,7 +222,7 @@ constructor(
                 setState(HEARD_BREW)
             }
             state == HEARD_BREW && !carries(FaObjs.brew) -> runQuestSection(npc, dialogue, "Talking to the Head Guard again")
-            state <= BREW && carries(FaObjs.brew) -> {
+            state <= HEARD_BREW && carries(FaObjs.brew) -> {
                 val hooks =
                     SimpleQuestHooks(
                         boxes =
@@ -259,7 +262,6 @@ constructor(
                         "The barman gives you a Khali brew in exchange for five coins." to {
                             invDel(inv, objs.coins, BREW_PRICE)
                             invAdd(inv, FaObjs.brew)
-                            if (state == HEARD_BREW) setState(BREW)
                             false
                         }
                     ),
@@ -388,7 +390,6 @@ constructor(
         const val STARTED = 1
         const val ARMOUR = 2
         const val HEARD_BREW = 3
-        const val BREW = 4
         const val KEYS = 5
         const val SAMMY_FREE = 6
         const val OGRE_DOWN = 8
@@ -399,6 +400,9 @@ constructor(
         const val BOUNCER_DOWN = 11
         const val KHAZARD_DOWN = 13
         const val COMPLETE = 14
+
+        /** Until 2026-12-18 buying the brew saved 4; Quest Helper's 4 has the keys already. */
+        internal val OLD_TO_REAL = mapOf(4 to HEARD_BREW)
 
         private const val BREW_PRICE = 5
         private const val OPPONENT_TICKS = 1000

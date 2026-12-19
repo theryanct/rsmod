@@ -118,6 +118,8 @@ internal object RockVarBits : VarBitReferences() {
     val rolad_schematics_heardof = find("dwarfrock_rolad_schematics_heardof")
     val inside_visited = find("dwarfrock_inside_visited")
     val inside_timeleft = find("dwarfrock_inside_timeleft")
+    /** Dondakan has seen gold (Quest Helper's hasUsedGoldBar): next is the golden cannonball. */
+    val gold_cannonball = find("dwarfrock_gold_cannonball")
     val fired_gold_cannonball = find("dwarfrock_fired_gold_cannonball")
     val met_engineer = find("dwarfrock_met_engineer")
 }

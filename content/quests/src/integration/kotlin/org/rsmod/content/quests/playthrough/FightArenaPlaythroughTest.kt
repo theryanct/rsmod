@@ -8,6 +8,8 @@ import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.fightarena.FightArena
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
+import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.content.quests.framework.QuestStateMigrationScript
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.map.CoordGrid
 
@@ -86,7 +88,7 @@ class FightArenaPlaythroughTest {
                     at = BARMAN,
                     options = listOf("I'd like a Khali brew please."),
                 )
-                expectState(FightArena.BREW)
+                expectState(FightArena.HEARD_BREW)
                 expectCarrying("khali_brew")
                 expectNotCarrying("coins")
                 // Back to the Head Guard for the keys.
@@ -133,6 +135,67 @@ class FightArenaPlaythroughTest {
                 expectCarrying("coins", 1000)
             }
         )
+
+    /** #1265: the brew lost before the hand-in, the Head Guard spoke as if he'd had it. */
+    @Test
+    fun GameTestState.`fight arena a lost brew can be bought again`() =
+        runPlaythrough(
+            playthrough(FIGHT_ARENA, FightArena::class) {
+                forceState(FightArena.HEARD_BREW)
+                expectJournal("buy a Khali brew")
+                give("khazard_helmet")
+                give("khazard_platemail")
+                wear("khazard_helmet")
+                wear("khazard_platemail")
+                give("coins", 10)
+                talk("khazard_barman", at = BARMAN, options = listOf("I'd like a Khali brew please."))
+                expectState(FightArena.HEARD_BREW)
+                expectCarrying("khali_brew")
+                expectJournal("Go back to the jail")
+                heldOp("khali_brew", "Drop")
+                expectNotCarrying("khali_brew")
+                expectJournal("buy a Khali brew")
+                talk("arena_guard2", at = HEAD_GUARD)
+                expectState(FightArena.HEARD_BREW)
+                expectNotCarrying("khazard_cellkeys")
+                talk("khazard_barman", at = BARMAN, options = listOf("I'd like a Khali brew please."))
+                expectCarrying("khali_brew")
+                talk("arena_guard2", at = HEAD_GUARD)
+                expectState(FightArena.KEYS)
+                expectCarrying("khazard_cellkeys")
+            }
+        )
+
+    @Test
+    fun GameTestState.`fight arena old saves are translated once`() =
+        runPlaythrough(
+            playthrough(FIGHT_ARENA, FightArena::class, QuestStateMigrationScript::class) {
+                oldSave(2, FightArena.ARMOUR)
+                oldSave(3, FightArena.HEARD_BREW)
+                oldSave(4, FightArena.HEARD_BREW)
+                oldSave(5, FightArena.KEYS)
+                oldSave(13, FightArena.KHAZARD_DOWN)
+                oldSave(14, FightArena.COMPLETE)
+            }
+        )
+
+    /** A save from before the numbers moved: [old] becomes [new] at login, and a second login keeps it. */
+    private fun PlaythroughBuilder.oldSave(old: Int, new: Int) {
+        setVarp("arenaquest", old)
+        setVarp("quest_state_migrations", 0)
+        relogHere(restart = false)
+        expectState(new)
+        relogHere(restart = false)
+        expectState(new)
+    }
+
+    /** The journal's current (dark blue) line contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val current = QuestJournalText.currentText(player, FIGHT_ARENA.listRow)
+            check(text in current) { "journal shows '$current', expected '$text'" }
+        }
+    }
 
     private companion object {
         val LADY = coords("0_40_49_6_63")

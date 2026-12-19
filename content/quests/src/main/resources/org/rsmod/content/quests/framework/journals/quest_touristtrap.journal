@@ -281,7 +281,7 @@ line
 line	<str>In the same room, talk to Captain Siad.</str>
 line	
 line	<col=000080>Open the chest to obtain the <col=800000>technical plans</col>. (Make sure you click continue, so the plans go to your inventory)</col>
-step	17	13	Quick guide step 17
+step	17	12	Quick guide step 17
 line	<str>Begin the quest by talking to Irena, located just south of Shantay Pass (fairy ring BIQ, then run north-east).</str>
 line	
 line	<str>Go to the Desert Mining Camp entrance (south of Irena).</str>
@@ -351,7 +351,7 @@ line
 line	<str>Go back to the Bedabin Camp and show Al Shabim the plans.</str>
 line	
 line	<col=000080>Use the anvil in the northern tent. Following the plans, create a <col=800000>prototype dart</col>.</col>
-step	19	14	Quick guide step 19
+step	19	13	Quick guide step 19
 line	<str>Begin the quest by talking to Irena, located just south of Shantay Pass (fairy ring BIQ, then run north-east).</str>
 line	
 line	<str>Go to the Desert Mining Camp entrance (south of Irena).</str>
@@ -1131,7 +1131,7 @@ line
 line	<str>Talk to the mine cart driver.</str>
 line	
 line	<col=000080>Get on the cart by searching it.</col>
-step	34	27	Quick guide step 34
+step	34	26	Quick guide step 34
 line	<str>Begin the quest by talking to Irena, located just south of Shantay Pass (fairy ring BIQ, then run north-east).</str>
 line	
 line	<str>Go to the Desert Mining Camp entrance (south of Irena).</str>

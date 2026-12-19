@@ -21,8 +21,10 @@ import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestStateMigrations
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -92,6 +94,11 @@ constructor(
     private val distracted = HashMap<Int, Int>()
 
     override fun ScriptContext.startup() {
+        QuestStateMigrations.register(TOURIST_TRAP, bit = 2, OLD_TO_REAL)
+        // 13 is making the dart and then bringing it: the journal's steps 18 and 19.
+        JournalStages.register(TOURIST_TRAP) { player ->
+            if (player.ttState != ANVIL_OK) null else if (player.hasInInv(TtObjs.dart)) 19 else 18
+        }
         with(QuestTalk) {
             register(npcTypes, TtNpcs.irena, TOURIST_TRAP, wants = { true }) { talkIrena(it) }
             register(npcTypes, TtNpcs.irena_happy, TOURIST_TRAP, wants = { true }) { talkIrena(it) }
@@ -725,7 +732,7 @@ constructor(
     }
 
     companion object {
-        // Quest Helper's values (QH sync; Ryan hadn't started it, so no migration): 1-3 the Mercenary
+        // Quest Helper's values (TouristTrapProgressTest): 1-3 the Mercenary
         // Captain, 4-7 the slave clothes, 8-9 the mine guard, 10 Al Shabim, 11-12 the plans, 13-15 the
         // dart, 16 the pineapple, 17-26 Ana, 27-29 back to Irena.
         const val STARTED = 1
@@ -736,8 +743,8 @@ constructor(
         const val ROBES = 8
         const val PINEAPPLE_ASKED = 10
         const val SHABIM_KEY = 11
-        const val PLANS = 13
-        const val ANVIL_OK = 14
+        const val PLANS = 12
+        const val ANVIL_OK = 13
         const val PINEAPPLE = 16
         const val GUARD_FED = 17
         const val ANA_BARREL = 18
@@ -748,10 +755,13 @@ constructor(
         const val ANA_TOP = 23
         const val ANA_ON_CART = 24
         const val DRIVER_OK = 25
-        const val ESCAPED = 27
+        const val ESCAPED = 26
         const val KEY_GIVEN = 28
         const val FIRST_SKILL = 29
         const val COMPLETE = 30
+
+        /** Until 2026-12-18 the plans were 13, the anvil 14 and the escape 27: each one step late. */
+        internal val OLD_TO_REAL = mapOf(13 to 12, 14 to 13, 27 to 26)
 
         const val SMITHING_LEVEL = 20
         const val FLETCHING_LEVEL = 10

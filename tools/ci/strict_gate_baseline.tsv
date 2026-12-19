@@ -116,7 +116,8 @@ RfdEvilDave	freeing evil dave playthrough	PASS	87	87	-	-
 RfdGoblinGenerals	freeing the goblin generals playthrough	PASS	86	86	-	-
 RfdLumbridgeGuide	freeing the lumbridge guide playthrough	PASS	86	86	-	-
 RfdMountainDwarf	freeing the mountain dwarf playthrough	PASS	94	94	-	-
-RfdPiratePete	freeing pirate pete playthrough	PASS	140	140	-	-
+# RfdPiratePete 140 -> 139 (2026-12-18): 58fb342b6 took out the test's own expectState(RfdPirate.DIVED) after "Yes, Let's go diving": Quest Helper has no number for the dive. No player step was dropped.
+RfdPiratePete	freeing pirate pete playthrough	PASS	139	139	-	-
 RfdSirAmik	freeing sir amik varze playthrough	PASS	99	99	-	-
 RfdSkrach	freeing skrach uglogwee playthrough	PASS	122	122	-	-
 RibbitingTale	the ribbiting tale playthrough	PASS	67	67	-	-

@@ -11,6 +11,8 @@ import org.rsmod.content.quests.betweenarock.RockMine
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
 import org.rsmod.content.quests.framework.QuestDef
+import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.content.quests.framework.QuestStateMigrationScript
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.skills.crafting.Crafting
 import org.rsmod.map.CoordGrid
@@ -77,7 +79,8 @@ class BetweenARockPlaythroughTest {
                 expectState(BetweenARock.GOLD)
                 give("gold_bar")
                 useOnNpc("gold_bar", "dwarfrock_multi_dondakan")
-                expectState(BetweenARock.CANNONBALL)
+                expectState(BetweenARock.GOLD)
+                expectVarbit("dwarfrock_gold_cannonball", 1)
                 expectCarrying("gold_bar")
                 // A gold bar on a furnace (Edgeville) with an ammo mould.
                 give("ammo_mould")
@@ -176,6 +179,85 @@ class BetweenARockPlaythroughTest {
                 expectState(0)
             }
         )
+
+    /** #1265: gold, the cannonball and the shot are all Quest Helper's 60; 70 is the talk after it. */
+    @Test
+    fun GameTestState.`between a rock walking off after the shot`() =
+        runPlaythrough(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class) {
+                forceState(BetweenARock.GOLD)
+                expectJournal("Use a gold bar on him")
+                give("gold_bar")
+                useOnNpc("gold_bar", "dwarfrock_multi_dondakan", at = DONDAKAN)
+                expectState(BetweenARock.GOLD)
+                expectVarbit("dwarfrock_gold_cannonball", 1)
+                expectJournal("make a golden cannon ball")
+                give("dwarf_rock_cannonball_gold")
+                expectJournal("Use the golden cannon ball on Dondakan")
+                useOnNpc(
+                    "dwarf_rock_cannonball_gold",
+                    "dwarfrock_multi_dondakan",
+                    options =
+                        listOf(
+                            "Yes, I'm sure this will crack open the rock.",
+                            "My head's spinning, I have to go for a bit.",
+                        ),
+                )
+                expectState(BetweenARock.FIRED)
+                expectVarbit("dwarfrock_fired_gold_cannonball", 1)
+                expectNotCarrying("dwarf_rock_cannonball_gold")
+                expectNotCarrying("dwarf_rock_schematic1")
+                // Back later: he goes on from the shot, without another cannonball.
+                talk(
+                    "dwarfrock_multi_dondakan",
+                    options =
+                        listOf(
+                            "So you want to... fire me into the rock?",
+                            "I can't argue with that, shoot me in!",
+                        ),
+                )
+                expectState(BetweenARock.SCHEMATICS)
+                expectCarrying("dwarf_rock_schematic1")
+            }
+        )
+
+    @Test
+    fun GameTestState.`between a rock old saves are translated once`() =
+        runPlaythrough(
+            playthrough(BETWEEN_A_ROCK, BetweenARock::class, RockMine::class, QuestStateMigrationScript::class) {
+                oldSave(50, BetweenARock.READ, gold = 0)
+                oldSave(60, BetweenARock.GOLD, gold = 0)
+                oldSave(80, BetweenARock.SCHEMATICS, gold = 0)
+                oldSave(110, BetweenARock.COMPLETE, gold = 0)
+                // Past the shot: already the real 70.
+                setVarbit("dwarfrock_fired_gold_cannonball", 1)
+                oldSave(70, BetweenARock.FIRED, gold = 0)
+                // Before it: 60, with the gold seen, so he isn't asked for it again.
+                setVarbit("dwarfrock_fired_gold_cannonball", 0)
+                oldSave(70, BetweenARock.GOLD, gold = 1)
+                expectJournal("make a golden cannon ball")
+            }
+        )
+
+    /** A save from before the numbers moved: [old] becomes [new] at login, and a second login keeps it. */
+    private fun PlaythroughBuilder.oldSave(old: Int, new: Int, gold: Int) {
+        setVarbit("dwarfrock_quest", old)
+        setVarp("quest_state_migrations", 0)
+        relogHere(restart = false)
+        expectState(new)
+        expectVarbit("dwarfrock_gold_cannonball", gold)
+        relogHere(restart = false)
+        expectState(new)
+        expectVarbit("dwarfrock_gold_cannonball", gold)
+    }
+
+    /** The journal's current (dark blue) line contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val current = QuestJournalText.currentText(player, BETWEEN_A_ROCK.listRow)
+            check(text in current) { "journal shows '$current', expected '$text'" }
+        }
+    }
 
     /**
      * [runPlaythrough] with Dwarf Cannon and Fishing Contest complete on the fresh scope (the

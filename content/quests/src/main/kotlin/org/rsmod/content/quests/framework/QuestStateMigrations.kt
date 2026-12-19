@@ -41,7 +41,7 @@ public object QuestStateMigrations {
      * Bits 0..63: 0-31 in varp `quest_state_migrations`, 32-63 in `quest_state_migrations_2`.
      * Ranges: 0-9 world, 10-19 ui, 20-29 skilling, 30-31 and 32-63 ask world (the manager).
      */
-    public const val BITS: String = "0 Biohazard, 1 Biohazard (Omart)"
+    public const val BITS: String = "0 Biohazard, 1 Biohazard (Omart), 2 Tourist Trap, 3 Fight Arena, 4 Between a Rock"
 
     /** The varp holding [bit], and its mask there. */
     private fun slot(bit: Int): Pair<VarpType, Int> =

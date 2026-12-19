@@ -16,11 +16,13 @@ import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.content.quests.dwarfcannon.DwarfCannon.Companion.DWARF_CANNON
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestLocU
+import org.rsmod.content.quests.framework.QuestStateMigrations
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
@@ -51,8 +53,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * - 20 the Dwarven Engineer (Keldagrim palace) sends you to Rolad at the Ice Mountain camp.
  * - 30 Rolad lost his three book pages in the Dwarven Mine: scorpions (page 1), the mine carts (page
  *   2), any rock mined there (page 3). 40 he rebinds the book (Dwarven lore); 50 read it.
- * - 60 Dondakan has tried every hard metal; show him gold (ore or bar). 70 make a golden cannonball
- *   (gold bar on a furnace with an ammo mould) and give it to him: it passes through the rock.
+ * - 60 Dondakan has tried every hard metal; show him gold (ore or bar: `dwarfrock_gold_cannonball`),
+ *   then make a golden cannonball (gold bar on a furnace with an ammo mould) and give it to him.
+ *   70 it went through the rock (`dwarfrock_fired_gold_cannonball`): he wants to shoot you in.
  * - 80 the schematics (Dondakan's, the engineer's, Khorvak's in the White Wolf Mountain tunnel for a
  *   dwarven stout or a rant, and the base schematic torn from the book's last page) and a gold
  *   helmet (3 gold bars on an anvil, 50 Smithing). 90 schematics assembled; fired into the rock
@@ -90,6 +93,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        QuestStateMigrations.register(BETWEEN_A_ROCK, bit = 4, OLD_TO_REAL) { player, _ -> keepCannonball(player) }
+        JournalStages.register(BETWEEN_A_ROCK) { journalStep(it) }
         with(QuestTalk) {
             for (don in RockNpcs.dondakans) {
                 register(npcTypes, don, BETWEEN_A_ROCK, wants = { true }) { talkDondakan(it) }
@@ -120,6 +125,28 @@ constructor(
         FurnaceHooks.register { access, used -> access.goldOnFurnace(used) }
         bindHelmetAnvils()
     }
+
+    /** An old 70 was the whole cannonball part: past the shot it stays 70, else 60 with the gold seen. */
+    private fun keepCannonball(player: Player) {
+        if (player.rockBit(RockVarBits.fired_gold_cannonball) == 1) {
+            player.setQuestState(BETWEEN_A_ROCK, FIRED)
+        } else {
+            player.setRockBit(RockVarBits.gold_cannonball, 1)
+        }
+    }
+
+    /** Quest Helper's 60 is three journal steps: gold on Dondakan, the cannonball, and using it on him. */
+    private fun journalStep(player: Player): Int? =
+        when {
+            player.rockState != GOLD -> null
+            RockObjs.gold_cannonball in player.inv -> 12
+            player.sawGold -> 11
+            else -> 10
+        }
+
+    /** Dondakan has been shown gold, so the furnace makes the cannonball. */
+    private val Player.sawGold: Boolean
+        get() = rockState > GOLD || rockBit(RockVarBits.gold_cannonball) == 1
 
     private val ProtectedAccess.state: Int
         get() = player.rockState
@@ -178,17 +205,17 @@ constructor(
             ROLAD -> section(npc, "Talking to Dondakan after accepting the quest")
             PAGES,
             BOOK -> section(npc, "Talking to Dondakan after learning about the book")
-            READ,
-            GOLD -> {
+            READ -> {
                 section(npc, "Returning to Dondakan")
-                if (state == READ) setState(GOLD)
+                setState(GOLD)
             }
-            CANNONBALL ->
+            GOLD ->
                 when {
                     carries(RockObjs.gold_cannonball) -> cannonballOnDondakan(npc)
-                    player.rockBit(RockVarBits.fired_gold_cannonball) == 1 -> resumeFiring(npc)
-                    else -> section(npc, "Using a gold ore/bar on Dondakan again")
+                    player.sawGold -> section(npc, "Using a gold ore/bar on Dondakan again")
+                    else -> section(npc, "Returning to Dondakan")
                 }
+            FIRED -> resumeFiring(npc)
             SCHEMATICS,
             ASSEMBLED -> schematicsTalk(npc)
             DEFEATED -> finish(npc)
@@ -210,16 +237,16 @@ constructor(
 
     private suspend fun ProtectedAccess.usedOnDondakan(npc: Npc, obj: ObjType) {
         when {
-            obj.id == RockObjs.gold_cannonball.id && state == CANNONBALL -> cannonballOnDondakan(npc)
+            obj.id == RockObjs.gold_cannonball.id && state == GOLD -> cannonballOnDondakan(npc)
             obj.id == RockObjs.perfect_gold_bar.id || obj.id == RockObjs.perfect_gold_ore.id ->
                 section(npc, "Using 'perfect' gold on Dondakan")
             obj.id == RockObjs.gold_ore.id || obj.id == RockObjs.gold_bar.id ->
                 when {
-                    state == GOLD -> {
+                    state == GOLD && !player.sawGold -> {
                         section(npc, "Using gold ore/bar on Dondakan")
-                        setState(CANNONBALL)
+                        player.setRockBit(RockVarBits.gold_cannonball, 1)
                     }
-                    state in CANNONBALL until COMPLETE -> section(npc, "Using a gold ore/bar on Dondakan again")
+                    state in GOLD until COMPLETE -> section(npc, "Using a gold ore/bar on Dondakan again")
                     else -> section(npc, "Using random items on Dondakan")
                 }
             RockObjs.tried.any { it.id == obj.id } && state >= READ -> section(npc, "Using different metal ores/bars on Dondakan")
@@ -227,23 +254,17 @@ constructor(
         }
     }
 
-    private fun cannonballHooks(access: ProtectedAccess): SimpleQuestHooks {
+    /** The talk from the shot to the schematics; [fire] is the choice that fires the ball, while there is one. */
+    private fun shotHooks(access: ProtectedAccess, fire: Map<String, suspend () -> Unit> = emptyMap()): SimpleQuestHooks {
         val base = access.handOut(RockObjs.schematic_dondakan)
+        val shootMe: suspend () -> Unit = { access.setState(SCHEMATICS) }
         return SimpleQuestHooks(
             conditions =
                 mapOf(
                     "If the player has room in their inventory:" to { base.condition("If the player has room in their inventory:") },
                     "If the player's inventory is full:" to { base.condition("If the player's inventory is full:") },
                 ),
-            options =
-                mapOf(
-                    "Yes, I'm sure this will crack open the rock." to {
-                        if (access.invDel(access.inv, RockObjs.gold_cannonball, 1).success) {
-                            access.player.setRockBit(RockVarBits.fired_gold_cannonball, 1)
-                        }
-                    },
-                    "I can't argue with that, shoot me in!" to { access.setState(SCHEMATICS) },
-                ),
+            options = fire + ("I can't argue with that, shoot me in!" to shootMe),
             actions = mapOf("" to { access.give(RockObjs.schematic_dondakan) }),
             boxes =
                 mapOf(
@@ -256,7 +277,14 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.cannonballOnDondakan(npc: Npc) {
-        section(npc, "Using the golden cannonball on Dondakan", cannonballHooks(this))
+        val fire: suspend () -> Unit = {
+            if (invDel(inv, RockObjs.gold_cannonball, 1).success) {
+                player.setRockBit(RockVarBits.fired_gold_cannonball, 1)
+                setState(FIRED)
+            }
+        }
+        val hooks = shotHooks(this, mapOf("Yes, I'm sure this will crack open the rock." to fire))
+        section(npc, "Using the golden cannonball on Dondakan", hooks)
     }
 
     /** The golden cannonball went through already but the player walked off before agreeing. */
@@ -264,7 +292,7 @@ constructor(
         val nodes =
             dialogue.section("Using the golden cannonball on Dondakan").option("Yes, I'm sure this will crack open the rock.")
         val rest = nodes.dropWhile { it !is Node.Select }
-        runNodes(npc, rest, cannonballHooks(this))
+        runNodes(npc, rest, shotHooks(this))
     }
 
     private fun ProtectedAccess.allPieces(): Boolean = RockObjs.schematics.all { carries(it) }
@@ -628,7 +656,7 @@ constructor(
     /* The golden cannonball (FurnaceHooks) and the gold helmet (anvils) */
 
     private suspend fun ProtectedAccess.goldOnFurnace(used: ObjType): Boolean {
-        if (used.id != RockObjs.gold_bar.id || state < CANNONBALL) return false
+        if (used.id != RockObjs.gold_bar.id || !player.sawGold) return false
         if (!carries(RockObjs.ammo_mould) && !carries(RockObjs.double_ammo_mould)) return false
         var crafting = false
         val hooks =
@@ -692,11 +720,14 @@ constructor(
         const val BOOK = 40
         const val READ = 50
         const val GOLD = 60
-        const val CANNONBALL = 70
+        const val FIRED = 70
         const val SCHEMATICS = 80
         const val ASSEMBLED = 90
         const val DEFEATED = 100
         const val COMPLETE = 110
+
+        /** Until 2026-12-18 gold on Dondakan saved 70; see `keepCannonball` for the two cases. */
+        internal val OLD_TO_REAL = mapOf(70 to GOLD)
 
         private const val PAGES_NEEDED = 3
         private const val HELMET_LEVEL = 50

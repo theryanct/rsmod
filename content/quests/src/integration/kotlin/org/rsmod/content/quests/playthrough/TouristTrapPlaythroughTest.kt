@@ -6,6 +6,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.content.quests.framework.QuestStateMigrationScript
 import org.rsmod.content.quests.touristtrap.TouristTrap
 import org.rsmod.content.quests.touristtrap.TouristTrap.Companion.TOURIST_TRAP
 import org.rsmod.content.quests.touristtrap.TtCamp
@@ -120,7 +122,7 @@ class TouristTrapPlaythroughTest {
                         ),
                 )
                 locOp("captain_siads_chest_closed", "Open", near = SIAD, expectDialogue = true)
-                expectState(13)
+                expectState(12)
                 expectCarrying("thcaptplans")
                 // Al Shabim sees the plans (the anvil needs a bar, 10 feathers and a hammer).
                 give("bronze_bar")
@@ -130,7 +132,7 @@ class TouristTrapPlaythroughTest {
                     "al_shabim",
                     options = listOf("Yes, I'm very interested.", "Yes, I'm kind of curious."),
                 )
-                expectState(14)
+                expectState(13)
                 // The experimental anvil in the north tent: the bar -> the prototype dart tip
                 // (Smithing 20, TouristTrap.SMITHING_LEVEL). One roll, the randomDouble success
                 // check, pinned to 0 (0.0 < the chance: success, so no waste roll follows).
@@ -262,7 +264,7 @@ class TouristTrapPlaythroughTest {
                     options = listOf("Yes, I'll get on."),
                     expectDialogue = true,
                 )
-                expectState(27)
+                expectState(26)
                 expectCarrying("thanainabarrel")
                 // Back to Irena: Ana's key and the two reward skills.
                 talk("tourtrap_qip_irena_multi_sad", options = listOf("Fletching.", "Agility."))
@@ -285,6 +287,56 @@ class TouristTrapPlaythroughTest {
                 expectState(0)
             }
         )
+
+    /** #1265: with Al Shabim's permission the journal said "Take the dart" before there was one. */
+    @Test
+    fun GameTestState.`tourist trap journal asks for the dart before bringing it`() =
+        runPlaythrough(
+            playthrough(TOURIST_TRAP, TouristTrap::class, TtCamp::class) {
+                forceState(TouristTrap.PLANS)
+                expectJournal("show Al Shabim the plans")
+                forceState(TouristTrap.ANVIL_OK)
+                expectJournal("Use the anvil in the northern tent")
+                give("thprotodart")
+                expectJournal("Take the dart to Al Shabim")
+                forceState(TouristTrap.ESCAPED)
+                expectJournal("Head back to Irena")
+            }
+        )
+
+    @Test
+    fun GameTestState.`tourist trap old saves are translated once`() =
+        runPlaythrough(
+            playthrough(TOURIST_TRAP, TouristTrap::class, TtCamp::class, QuestStateMigrationScript::class) {
+                oldSave(11, TouristTrap.SHABIM_KEY)
+                oldSave(13, TouristTrap.PLANS)
+                oldSave(14, TouristTrap.ANVIL_OK)
+                oldSave(16, TouristTrap.PINEAPPLE)
+                oldSave(25, TouristTrap.DRIVER_OK)
+                oldSave(27, TouristTrap.ESCAPED)
+                oldSave(28, TouristTrap.KEY_GIVEN)
+                oldSave(29, TouristTrap.FIRST_SKILL)
+                oldSave(30, TouristTrap.COMPLETE)
+            }
+        )
+
+    /** A save from before the numbers moved: [old] becomes [new] at login, and a second login keeps it. */
+    private fun PlaythroughBuilder.oldSave(old: Int, new: Int) {
+        setVarp("desertrescue", old)
+        setVarp("quest_state_migrations", 0)
+        relogHere(restart = false)
+        expectState(new)
+        relogHere(restart = false)
+        expectState(new)
+    }
+
+    /** The journal's current (dark blue) line contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val current = QuestJournalText.currentText(player, TOURIST_TRAP.listRow)
+            check(text in current) { "journal shows '$current', expected '$text'" }
+        }
+    }
 
     private companion object {
         val IRENA = coords("0_51_48_39_40")
