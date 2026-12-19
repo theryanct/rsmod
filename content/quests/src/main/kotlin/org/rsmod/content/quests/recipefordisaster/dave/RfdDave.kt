@@ -10,6 +10,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -37,6 +38,7 @@ import org.rsmod.content.quests.recipefordisaster.freeMember
 import org.rsmod.content.quests.recipefordisaster.setVarbit
 import org.rsmod.content.quests.recipefordisaster.varbit
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -96,6 +98,7 @@ constructor(
                 onOpHeldU(obj, DaveObjs.spicy_stew) { season(spice, dose) }
             }
         }
+        onPlayerLogin { leaveOldLanding(player) }
         PetHooks.verminFinders["rfd_evil_dave"] = { access, cat -> access.hellRat(cat) }
     }
 
@@ -103,6 +106,13 @@ constructor(
         get() = player.questState(RFD_DAVE)
 
     private fun ProtectedAccess.setState(value: Int) = player.setQuestState(RFD_DAVE, value)
+
+    /** The trapdoor once landed behind the cellar wall, in a closed pocket: a save made there is brought to the stairs. */
+    private fun leaveOldLanding(player: Player) {
+        val at = player.coords
+        if (at.level != 0) return
+        if (at.x in 3074..3077 && at.z in 9891..9892 || at.x in 3074..3075 && at.z == 9893) player.coords = BASEMENT
+    }
 
     private suspend fun ProtectedAccess.section(
         npc: Npc?,
@@ -274,7 +284,8 @@ constructor(
         private const val KITTEN_PERCENT = 30
         private const val COOKING_XP = 7000.0
 
-        private val BASEMENT = CoordGrid(3077, 9892, 0)
+        /** At the foot of the stairs up; one tile south is behind the cellar wall. */
+        private val BASEMENT = CoordGrid(3077, 9893, 0)
         private val HOUSE = CoordGrid(3078, 3493, 0)
 
         val RFD_DAVE =
