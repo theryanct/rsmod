@@ -123,6 +123,7 @@ class TouristTrapPlaythroughTest {
                 )
                 locOp("captain_siads_chest_closed", "Open", near = SIAD, expectDialogue = true)
                 expectState(12)
+                expectJournal("show Al Shabim the plans")
                 expectCarrying("thcaptplans")
                 // Al Shabim sees the plans (the anvil needs a bar, 10 feathers and a hammer).
                 give("bronze_bar")
@@ -133,6 +134,8 @@ class TouristTrapPlaythroughTest {
                     options = listOf("Yes, I'm very interested.", "Yes, I'm kind of curious."),
                 )
                 expectState(13)
+                // #1265: the journal said "Take the dart" here, before there was one.
+                expectJournal("Use the anvil in the northern tent")
                 // The experimental anvil in the north tent: the bar -> the prototype dart tip
                 // (Smithing 20, TouristTrap.SMITHING_LEVEL). One roll, the randomDouble success
                 // check, pinned to 0 (0.0 < the chance: success, so no waste roll follows).
@@ -155,6 +158,7 @@ class TouristTrapPlaythroughTest {
                 expectCarrying("thprotodart")
                 expectNotCarrying("thprotodarttip")
                 expectNotCarrying("feather")
+                expectJournal("Take the dart to Al Shabim")
                 // Interruption: close the dart hand-in right after the dart is shown. The trade is
                 // whole (pineapple, darts, state) and a re-talk is the post-trade chat.
                 talkAndClose("al_shabim", closeAfter = 2)
@@ -265,6 +269,7 @@ class TouristTrapPlaythroughTest {
                     expectDialogue = true,
                 )
                 expectState(26)
+                expectJournal("Head back to Irena")
                 expectCarrying("thanainabarrel")
                 // Back to Irena: Ana's key and the two reward skills.
                 talk("tourtrap_qip_irena_multi_sad", options = listOf("Fletching.", "Agility."))
@@ -285,22 +290,6 @@ class TouristTrapPlaythroughTest {
                     options = listOf("What's the matter?", "No."),
                 )
                 expectState(0)
-            }
-        )
-
-    /** #1265: with Al Shabim's permission the journal said "Take the dart" before there was one. */
-    @Test
-    fun GameTestState.`tourist trap journal asks for the dart before bringing it`() =
-        runPlaythrough(
-            playthrough(TOURIST_TRAP, TouristTrap::class, TtCamp::class) {
-                forceState(TouristTrap.PLANS)
-                expectJournal("show Al Shabim the plans")
-                forceState(TouristTrap.ANVIL_OK)
-                expectJournal("Use the anvil in the northern tent")
-                give("thprotodart")
-                expectJournal("Take the dart to Al Shabim")
-                forceState(TouristTrap.ESCAPED)
-                expectJournal("Head back to Irena")
             }
         )
 

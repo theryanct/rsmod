@@ -141,12 +141,13 @@ class FightArenaPlaythroughTest {
     fun GameTestState.`fight arena a lost brew can be bought again`() =
         runPlaythrough(
             playthrough(FIGHT_ARENA, FightArena::class) {
-                forceState(FightArena.HEARD_BREW)
-                expectJournal("buy a Khali brew")
-                give("khazard_helmet")
-                give("khazard_platemail")
+                forceState(FightArena.STARTED)
+                locOp("arena_guard_chest_shut", "Search", near = CHEST)
                 wear("khazard_helmet")
                 wear("khazard_platemail")
+                talk("arena_guard2", at = HEAD_GUARD)
+                expectState(FightArena.HEARD_BREW)
+                expectJournal("buy a Khali brew")
                 give("coins", 10)
                 talk("khazard_barman", at = BARMAN, options = listOf("I'd like a Khali brew please."))
                 expectState(FightArena.HEARD_BREW)
