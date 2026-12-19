@@ -45,7 +45,7 @@ import org.rsmod.plugin.scripts.PluginScript
 class CombatXpFollowsHitTest {
     @Test
     fun GameTestState.`a melee hit a kurask zeroes gives no xp`() =
-        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *MELEE_SCRIPTS) { _ ->
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *FIGHT_SCRIPTS) { _ ->
             val kurask = ready("slayer_kursk_1", weapon = "bronze_sword")
             val (queued, gained) = firstHit(kurask, MELEE_ROLL) { player.opNpc2(kurask) }
             assertEquals(listOf(0), queued, "the rolled $MELEE_ROLL lands as 0")
@@ -54,7 +54,7 @@ class CombatXpFollowsHitTest {
 
     @Test
     fun GameTestState.`a melee hit cut by flat armour gives xp for the damage dealt`() =
-        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *MELEE_SCRIPTS) { _ ->
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *FIGHT_SCRIPTS) { _ ->
             val man = ready("man", weapon = "bronze_sword", flatArmour = ARMOUR)
             val (queued, gained) = firstHit(man, MELEE_ROLL) { player.opNpc2(man) }
             assertEquals(listOf(DEALT), queued, "the rolled $MELEE_ROLL less $ARMOUR flat armour")
@@ -64,7 +64,7 @@ class CombatXpFollowsHitTest {
 
     @Test
     fun GameTestState.`a ranged hit a kurask zeroes gives no xp`() =
-        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *MELEE_SCRIPTS) { _ ->
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *FIGHT_SCRIPTS) { _ ->
             val kurask = ready("slayer_kursk_1", weapon = "shortbow", ammo = "bronze_arrow")
             val (queued, gained) = firstHit(kurask, RANGED_ROLL) { player.opNpc2(kurask) }
             assertEquals(listOf(0), queued, "the rolled $RANGED_ROLL lands as 0 (bronze arrows)")
@@ -73,7 +73,7 @@ class CombatXpFollowsHitTest {
 
     @Test
     fun GameTestState.`a ranged hit cut by flat armour gives xp for the damage dealt`() =
-        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *MELEE_SCRIPTS) { _ ->
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *FIGHT_SCRIPTS) { _ ->
             val man = ready("man", weapon = "shortbow", ammo = "bronze_arrow", flatArmour = ARMOUR)
             val (queued, gained) = firstHit(man, RANGED_ROLL) { player.opNpc2(man) }
             assertEquals(listOf(DEALT), queued, "the rolled $RANGED_ROLL less $ARMOUR flat armour")
@@ -84,7 +84,7 @@ class CombatXpFollowsHitTest {
     /** The cast xp (5.5) is paid either way; the damage xp is not. */
     @Test
     fun GameTestState.`a Wind Strike a kurask zeroes gives only the cast xp`() =
-        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = SPELL_MODULES), *SPELL_SCRIPTS) { deps ->
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *FIGHT_SCRIPTS) { deps ->
             val kurask = ready("slayer_kursk_1", runes = true)
             val (queued, gained) = firstHit(kurask, SPELL_ROLL) { windStrike(deps, kurask) }
             assertEquals(listOf(0), queued, "the rolled $SPELL_ROLL lands as 0")
@@ -93,7 +93,7 @@ class CombatXpFollowsHitTest {
 
     @Test
     fun GameTestState.`a Wind Strike cut by flat armour gives xp for the damage dealt`() =
-        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = SPELL_MODULES), *SPELL_SCRIPTS) { deps ->
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *FIGHT_SCRIPTS) { deps ->
             val man = ready("man", runes = true, flatArmour = SPELL_ARMOUR)
             val (queued, gained) = firstHit(man, SPELL_ROLL) { windStrike(deps, man) }
             assertEquals(listOf(SPELL_DEALT), queued, "the rolled $SPELL_ROLL less $SPELL_ARMOUR flat armour")
@@ -282,23 +282,8 @@ class CombatXpFollowsHitTest {
         const val DWARF_CANNON_DONE = 11
         val CANNON_PARTS = listOf("twpart1", "twpart2", "twpart3", "twpart4")
 
-        @Suppress("UNCHECKED_CAST")
-        fun script(name: String): KClass<out PluginScript> = (Class.forName(name) as Class<out PluginScript>).kotlin
-
-        val MELEE_SCRIPTS: Array<KClass<out PluginScript>>
+        val FIGHT_SCRIPTS: Array<KClass<out PluginScript>>
             get() = (CombatScripts.scripts + LeafyMonsters::class).toTypedArray()
-
-        /** Combat plus the spell attack registry (api) and the standard spells (content). */
-        val SPELL_SCRIPTS: Array<KClass<out PluginScript>>
-            get() = (CombatScripts.scripts + LeafyMonsters::class + script("org.rsmod.api.spells.attack.scripts.SpellAttackScript")).toTypedArray()
-
-        val SPELL_MODULES: List<String>
-            get() =
-                CombatScripts.MODULES +
-                    listOf(
-                        "org.rsmod.api.spells.attack.SpellAttackModule",
-                        "org.rsmod.content.skills.magic.spell.attacks.SpellAttacksModule",
-                    )
 
         val CANNON_SCRIPTS: Array<KClass<out PluginScript>>
             get() = (CombatScripts.scripts + Multicannon::class).toTypedArray()

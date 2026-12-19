@@ -1155,6 +1155,35 @@ class PlaythroughBuilder {
         for ((stat, level) in stats.levels) setLevel(checkNotNull(stat.internalName), level)
     }
 
+    /**
+     * Sets [gear]'s levels and puts it on piece by piece, the way a player does; an item the game refuses fails by
+     * name. [weapon] and [ammo], already carried: the quest's own, worn in place of the set's. A set's ammo stays out
+     * with another weapon.
+     */
+    fun putOn(gear: CombatGear, weapon: String? = null, ammo: String? = null) {
+        setCombatStats(gear.stats)
+        fun wearChecked(obj: String) {
+            wear(obj)
+            server("$obj is worn") { player ->
+                val id = PlaythroughNames.obj(obj)
+                check(player.worn.indices.any { player.worn[it]?.id == id }) { "$obj of '$gear' can't be worn" }
+            }
+        }
+        for (obj in gear.armour) {
+            give(obj)
+            wearChecked(obj)
+        }
+        if (weapon == null) give(gear.weapon)
+        wearChecked(weapon ?: gear.weapon)
+        val arrows = ammo ?: gear.ammo.takeIf { weapon == null }
+        if (arrows != null) {
+            if (ammo == null) give(arrows, CombatGear.AMMO)
+            wearChecked(arrows)
+        }
+        for ((rune, perCast) in gear.runes) give(rune, perCast * CombatGear.CASTS)
+        give(gear.food, CombatGear.FOOD)
+    }
+
     /** Walks every dialogue branch (see [PlaythroughStep.WalkTalk]). */
     fun walkTalk(
         npc: String? = null,
