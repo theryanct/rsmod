@@ -6,8 +6,6 @@
 dagexp_bossroomladder_up
 #
 # == Mixed: real placements plus copies or unpaired ones (the lint can't exempt one placement) ==
-# copy in the Another Slice of H.A.M. block (2400s,5400s; slice_* locs there); sqSP=0; the real placement 2960,3507 (Goblin Village) has no partner either (its cave ladders are 21+ tiles off, no SP row)
-100_goblin_ladder_down
 # vine ladders exist only on lv1/lv2 (243 placements, none on lv0, no climb-down vine anywhere); likely unreachable decoration; plus a Varlamore copy block (3082-3249,8840-8886, sqSP=0)
 hanging_vine_arcane
 # 2 real placements (1240,3392/3398) and 144 copies in instance grids (x 3089-3755, z 8593-8814)
@@ -210,10 +208,6 @@ wyrmscraig_cathedral_spiralstairs
 wyrmscraig_cathedral_spiralstairstop
 #
 # == No sourceable partner: no partner loc found on the map and no SP row ==
-# Goblin Village ladder and its cave (2981,9876-9916): mutual nearest pair 21 tiles off; no SP rows, no cached Wiki page; charred variant suggests quest state
-100_goblin_ladder_up
-# Goblin Village ladder and its cave (2981,9876-9916): mutual nearest pair 21 tiles off; no SP rows, no cached Wiki page; charred variant suggests quest state
-100_goblin_ladder_up_charred
 # ladder placed on lv2 straight above the Smokey Well rope (3205,9379,0, served by SP); no SP row, no lv2 floor seen; stacked leftover?
 4d_ladder2
 # Meiyerditch Myreque hideout exit; no SP row for 17986; no trapdoor/hatch found at 3626,3217 (ghetto ladders 4 tiles away go to lv1)

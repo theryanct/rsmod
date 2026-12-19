@@ -14,6 +14,7 @@ import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -144,6 +145,9 @@ constructor(
         }
 
         onLocOpLabel(locTypes, EogLocs.bowl, "Inspect") { inspectBowl() }
+        // The bowl stands on an island in a rift, and the bridge to it only appears when the quest is done (OSRS Wiki,
+        // "Crystal bridge"), so it's inspected from across the rift. The reach is inferred from the map, not sourced.
+        onApLoc1(EogLocs.bowl) { if (isWithinApRange(it.loc, RIFT_REACH)) inspectBowl() }
         onLocOpLabel(locTypes, EogLocs.bowl, "Sing-crystal") { singCrystal() }
         onOpLocU(EogLocs.bowl, EogObjs.saw_seed) { singCrystal() }
         onOpLocU(EogLocs.bowl, EogObjs.crystal_saw) { singCrystal() }
@@ -824,6 +828,9 @@ constructor(
         public const val KING_TOLD: Int = 45
         public const val ALL_KILLED: Int = 50
         public const val COMPLETE: Int = 60
+
+        /** From the cave's floor west and east of the rift to the bowl. */
+        private const val RIFT_REACH = 3
 
         public const val MACHINE_LOCKED: Int = 0
         public const val MACHINE_BROKEN: Int = 1

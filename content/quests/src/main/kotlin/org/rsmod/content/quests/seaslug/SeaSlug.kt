@@ -6,6 +6,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -98,8 +99,9 @@ constructor(
         onNpcOpLabel(npcTypes, SsNpcs.kennith, "Talk-to") { talkKennith(it) }
         onNpcOpLabel(npcTypes, SsNpcs.kent, "Talk-to") { talkKent(it) }
         onNpcOpLabel(npcTypes, SsNpcs.sea_slug, "Take") { takeSlug() }
-        // Kent (on the island) and the platform's sea slug have no walkable neighbour in our map
-        // collision, but are in sight from 2 tiles: their ops run from there (npc_barriers.tsv).
+        // The platform's sea slug has no walkable neighbour in our map collision, but is in sight
+        // from 2 tiles: its op runs from there (npc_barriers.tsv).
+        onPlayerLogin { leaveOldLanding(player) }
 
         onLocOpLabel(locTypes, SsLocs.ladder, "Climb-up") { climbUp() }
         onLocOpLabel(locTypes, SsLocs.ladder_top, "Climb-down") {
@@ -114,7 +116,7 @@ constructor(
 
     /**
      * The journal snapshot within a stage: on the platform (within [PLATFORM_RADIUS] of Holgart's
-     * landing; Kent's island is 33 tiles off, Witchaven 60), its upper deck (level 1), and the
+     * landing; Kent's island is 46 tiles off, Witchaven 60), its upper deck (level 1), and the
      * glass, sticks and torch carried. Talking to Kennith with the lit torch is [KENNITH_ASKED]
      * (QH 8, the kick-the-wall pin). `null`: the pins.
      */
@@ -229,6 +231,13 @@ constructor(
 
     private fun ProtectedAccess.travelHolgartLand() {
         if (state < BOAT_FIXED) return
+        // The stage is saved as the boat leaves, so a player can be off the island without having found Kent (QH 5:
+        // Travel from the mainland leads to him).
+        if (state == SAILED) {
+            mes("You arrive on a small island.")
+            telejump(ISLAND)
+            return
+        }
         mes("You arrive at the fishing platform.")
         telejump(PLATFORM)
     }
@@ -382,6 +391,19 @@ constructor(
         mes("You rub the dry sticks together until they smoulder, and light your torch.")
     }
 
+    /**
+     * Holgart's boat once landed in the water inside the platform and in a closed-in rock on the island, with him beside
+     * it. He has moved, so a save made there is brought to where his boat lands now.
+     */
+    private fun leaveOldLanding(player: Player) {
+        val at = player.coords
+        if (at.level != 0) return
+        when {
+            at.x in 2778..2787 && at.z in 3280..3283 || at.x in 2782..2787 && at.z == 3284 -> player.coords = PLATFORM
+            at == CoordGrid(2798, 3317, 0) -> player.coords = ISLAND
+        }
+    }
+
     /* Kent's island */
 
     private suspend fun ProtectedAccess.talkHolgartIsland(npc: Npc) {
@@ -425,8 +447,10 @@ constructor(
         private const val PLATFORM_RADIUS = 20
 
         private val WITCHAVEN = CoordGrid(2722, 3302, 0)
-        private val PLATFORM = CoordGrid(2782, 3284, 0)
-        private val ISLAND = CoordGrid(2798, 3317, 0)
+        /** On the deck beside Holgart (The Slug Menace's boat lands here too). */
+        internal val PLATFORM = CoordGrid(2782, 3274, 0)
+        /** Beside Holgart on Kent's island. */
+        private val ISLAND = CoordGrid(2800, 3320, 0)
 
         private const val HOLGART_PLATFORM = "Talking to Holgart at the Fishing Platform"
         private const val KENNITH_HOLE = "Talking to Kennith after making a hole in the wall"
