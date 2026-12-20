@@ -1,0 +1,547 @@
+# gelatinnoth_mother: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence, from start 1: 800 attacks in 3198 ticks, 25.02 per 100 ticks
+  Ranged+Magic: 800 (100.00%), damage in 94.50%, average 15.50, highest 40
+  ticks between attacks: 4 (799)
+  anim: horror_dagannoth_rangeattack: 800
+  boss healed: 31
+  projectile: 599: 800
+near, no defence, from start 2: 800 attacks in 3198 ticks, 25.02 per 100 ticks
+  Ranged+Magic: 800 (100.00%), damage in 95.50%, average 15.40, highest 40
+  ticks between attacks: 4 (799)
+  anim: horror_dagannoth_rangeattack: 800
+  boss healed: 31
+  projectile: 599: 800
+near, no defence, from start 3: 800 attacks in 3198 ticks, 25.02 per 100 ticks
+  Ranged+Magic: 800 (100.00%), damage in 94.75%, average 15.15, highest 40
+  ticks between attacks: 4 (799)
+  anim: horror_dagannoth_rangeattack: 800
+  boss healed: 31
+  projectile: 599: 800
+away, no defence, from start 1: 400 attacks in 1598 ticks, 25.03 per 100 ticks
+  Ranged+Magic: 400 (100.00%), damage in 94.25%, average 14.87, highest 40
+  ticks between attacks: 4 (399)
+  anim: horror_dagannoth_rangeattack: 400
+  boss healed: 15
+  projectile: 599: 400
+away, no defence, from start 2: 400 attacks in 1598 ticks, 25.03 per 100 ticks
+  Ranged+Magic: 400 (100.00%), damage in 95.50%, average 15.56, highest 40
+  ticks between attacks: 4 (399)
+  anim: horror_dagannoth_rangeattack: 400
+  boss healed: 15
+  projectile: 599: 400
+away, no defence, from start 3: 400 attacks in 1598 ticks, 25.03 per 100 ticks
+  Ranged+Magic: 400 (100.00%), damage in 95.75%, average 15.30, highest 40
+  ticks between attacks: 4 (399)
+  anim: horror_dagannoth_rangeattack: 400
+  boss healed: 15
+  projectile: 599: 400
+near, rune armour, levels 75: 200 attacks in 798 ticks, 25.06 per 100 ticks
+  Ranged+Magic: 200 (100.00%), damage in 19.00%, average 1.95, highest 20
+  ticks between attacks: 4 (199)
+  anim: horror_dagannoth_rangeattack: 200
+  boss healed: 7
+  projectile: 599: 200
+near, protection prayers: 200 attacks in 798 ticks, 25.06 per 100 ticks
+  Ranged+Magic: 200 (100.00%), damage in 0.00%, average 0.00, highest 0
+  ticks between attacks: 4 (199)
+  anim: horror_dagannoth_rangeattack: 200
+  boss healed: 7
+  projectile: 599: 200
+away, protection prayers: 100 attacks in 398 ticks, 25.13 per 100 ticks
+  Ranged+Magic: 100 (100.00%), damage in 0.00%, average 0.00, highest 0
+  ticks between attacks: 4 (99)
+  anim: horror_dagannoth_rangeattack: 100
+  boss healed: 3
+  projectile: 599: 100
+near, the player fights back: 200 attacks in 798 ticks, 25.06 per 100 ticks
+  Ranged+Magic: 200 (100.00%), damage in 30.50%, average 3.45, highest 21
+  ticks between attacks: 4 (199)
+  anim: horror_dagannoth_defend: 200
+  anim: horror_dagannoth_rangeattack: 200
+  boss healed: 7
+  projectile: 599: 200
+near and away by turns: 300 attacks in 1198 ticks, 25.04 per 100 ticks
+  Ranged+Magic: 300 (100.00%), damage in 95.00%, average 14.98, highest 40
+  ticks between attacks: 4 (299)
+  anim: horror_dagannoth_rangeattack: 300
+  boss healed: 11
+  projectile: 599: 300
+near, every attack on every colour: 100 attacks in 398 ticks, 25.13 per 100 ticks
+  Ranged+Magic: 100 (100.00%), damage in 93.00%, average 14.26, highest 40
+  ticks between attacks: 4 (99)
+  Earth Bolt on hundred_minion5_air: 0 of 5: 9
+  Earth Bolt on hundred_minion5_earth: 5 of 5: 6
+  Earth Bolt on hundred_minion5_fire: 0 of 5: 6
+  Earth Bolt on hundred_minion5_melee: 0 of 5: 6
+  Earth Bolt on hundred_minion5_ranged: 0 of 5: 6
+  Earth Bolt on hundred_minion5_water: 0 of 5: 7
+  Fire Blast on hundred_minion5_air: 0 of 5: 9
+  Fire Blast on hundred_minion5_earth: 0 of 5: 6
+  Fire Blast on hundred_minion5_fire: 5 of 5: 6
+  Fire Blast on hundred_minion5_melee: 0 of 5: 6
+  Fire Blast on hundred_minion5_ranged: 0 of 5: 6
+  Fire Blast on hundred_minion5_water: 0 of 5: 7
+  Magic Dart on hundred_minion5_air: 0 of 5: 8
+  Magic Dart on hundred_minion5_earth: 0 of 5: 6
+  Magic Dart on hundred_minion5_fire: 0 of 5: 6
+  Magic Dart on hundred_minion5_melee: 0 of 5: 6
+  Magic Dart on hundred_minion5_ranged: 0 of 5: 6
+  Magic Dart on hundred_minion5_water: 0 of 5: 8
+  Water Wave on hundred_minion5_air: 0 of 5: 9
+  Water Wave on hundred_minion5_earth: 0 of 5: 6
+  Water Wave on hundred_minion5_fire: 0 of 5: 6
+  Water Wave on hundred_minion5_melee: 0 of 5: 6
+  Water Wave on hundred_minion5_ranged: 0 of 5: 6
+  Water Wave on hundred_minion5_water: 5 of 5: 7
+  Wind Strike on hundred_minion5_air: 5 of 5: 9
+  Wind Strike on hundred_minion5_earth: 0 of 5: 6
+  Wind Strike on hundred_minion5_fire: 0 of 5: 6
+  Wind Strike on hundred_minion5_melee: 0 of 5: 6
+  Wind Strike on hundred_minion5_ranged: 0 of 5: 6
+  Wind Strike on hundred_minion5_water: 0 of 5: 7
+  Wind Surge on hundred_minion5_air: 5 of 5: 8
+  Wind Surge on hundred_minion5_earth: 0 of 5: 6
+  Wind Surge on hundred_minion5_fire: 0 of 5: 6
+  Wind Surge on hundred_minion5_melee: 0 of 5: 6
+  Wind Surge on hundred_minion5_ranged: 0 of 5: 6
+  Wind Surge on hundred_minion5_water: 0 of 5: 8
+  anim: horror_dagannoth_rangeattack: 100
+  boss healed: 3
+  melee on hundred_minion5_air: 0 of 5: 9
+  melee on hundred_minion5_earth: 0 of 5: 6
+  melee on hundred_minion5_fire: 0 of 5: 6
+  melee on hundred_minion5_melee: 5 of 5: 6
+  melee on hundred_minion5_ranged: 0 of 5: 6
+  melee on hundred_minion5_water: 0 of 5: 7
+  poison on hundred_minion5_air: 0 of 5: 8
+  poison on hundred_minion5_earth: 0 of 5: 6
+  poison on hundred_minion5_fire: 0 of 5: 6
+  poison on hundred_minion5_melee: 0 of 5: 6
+  poison on hundred_minion5_ranged: 0 of 5: 6
+  poison on hundred_minion5_water: 0 of 5: 7
+  projectile: 599: 100
+  ranged on hundred_minion5_air: 0 of 5: 9
+  ranged on hundred_minion5_earth: 0 of 5: 6
+  ranged on hundred_minion5_fire: 0 of 5: 6
+  ranged on hundred_minion5_melee: 0 of 5: 6
+  ranged on hundred_minion5_ranged: 5 of 5: 6
+  ranged on hundred_minion5_water: 0 of 5: 7
+  recoil on hundred_minion5_air: 0 of 5: 8
+  recoil on hundred_minion5_earth: 0 of 5: 6
+  recoil on hundred_minion5_fire: 0 of 5: 6
+  recoil on hundred_minion5_melee: 0 of 5: 6
+  recoil on hundred_minion5_ranged: 0 of 5: 6
+  recoil on hundred_minion5_water: 0 of 5: 7
+near, hard hits that land 4 ticks later: 100 attacks in 398 ticks, 25.13 per 100 ticks
+  Ranged+Magic: 100 (100.00%), damage in 93.00%, average 14.26, highest 40
+  ticks between attacks: 4 (99)
+  Earth Bolt on hundred_minion5_air: 0 of 30: 4
+  Earth Bolt on hundred_minion5_earth: 30 of 30: 8
+  Earth Bolt on hundred_minion5_fire: 0 of 30: 6
+  Earth Bolt on hundred_minion5_melee: 0 of 30: 8
+  Earth Bolt on hundred_minion5_ranged: 0 of 30: 6
+  Earth Bolt on hundred_minion5_water: 0 of 30: 8
+  Fire Blast on hundred_minion5_air: 0 of 30: 4
+  Fire Blast on hundred_minion5_earth: 0 of 30: 8
+  Fire Blast on hundred_minion5_fire: 30 of 30: 6
+  Fire Blast on hundred_minion5_melee: 0 of 30: 8
+  Fire Blast on hundred_minion5_ranged: 0 of 30: 6
+  Fire Blast on hundred_minion5_water: 0 of 30: 8
+  Magic Dart on hundred_minion5_air: 0 of 30: 4
+  Magic Dart on hundred_minion5_earth: 0 of 30: 8
+  Magic Dart on hundred_minion5_fire: 0 of 30: 10
+  Magic Dart on hundred_minion5_melee: 0 of 30: 8
+  Magic Dart on hundred_minion5_ranged: 0 of 30: 6
+  Magic Dart on hundred_minion5_water: 0 of 30: 4
+  Water Wave on hundred_minion5_air: 0 of 30: 4
+  Water Wave on hundred_minion5_earth: 0 of 30: 8
+  Water Wave on hundred_minion5_fire: 0 of 30: 6
+  Water Wave on hundred_minion5_melee: 0 of 30: 8
+  Water Wave on hundred_minion5_ranged: 0 of 30: 6
+  Water Wave on hundred_minion5_water: 30 of 30: 8
+  Wind Strike on hundred_minion5_air: 30 of 30: 4
+  Wind Strike on hundred_minion5_earth: 0 of 30: 8
+  Wind Strike on hundred_minion5_fire: 0 of 30: 6
+  Wind Strike on hundred_minion5_melee: 0 of 30: 8
+  Wind Strike on hundred_minion5_ranged: 0 of 30: 6
+  Wind Strike on hundred_minion5_water: 0 of 30: 8
+  Wind Surge on hundred_minion5_air: 30 of 30: 4
+  Wind Surge on hundred_minion5_earth: 0 of 30: 12
+  Wind Surge on hundred_minion5_fire: 0 of 30: 6
+  Wind Surge on hundred_minion5_melee: 0 of 30: 8
+  Wind Surge on hundred_minion5_ranged: 0 of 30: 6
+  Wind Surge on hundred_minion5_water: 0 of 30: 4
+  anim: horror_dagannoth_rangeattack: 100
+  boss healed: 3
+  melee on hundred_minion5_air: 0 of 30: 4
+  melee on hundred_minion5_earth: 0 of 30: 8
+  melee on hundred_minion5_fire: 0 of 30: 6
+  melee on hundred_minion5_melee: 30 of 30: 8
+  melee on hundred_minion5_ranged: 0 of 30: 6
+  melee on hundred_minion5_water: 0 of 30: 8
+  poison on hundred_minion5_air: 0 of 30: 7
+  poison on hundred_minion5_earth: 0 of 30: 8
+  poison on hundred_minion5_fire: 0 of 30: 6
+  poison on hundred_minion5_melee: 0 of 30: 8
+  poison on hundred_minion5_ranged: 0 of 30: 6
+  poison on hundred_minion5_water: 0 of 30: 4
+  projectile: 599: 100
+  ranged on hundred_minion5_air: 0 of 30: 4
+  ranged on hundred_minion5_earth: 0 of 30: 8
+  ranged on hundred_minion5_fire: 0 of 30: 6
+  ranged on hundred_minion5_melee: 0 of 30: 12
+  ranged on hundred_minion5_ranged: 30 of 30: 6
+  ranged on hundred_minion5_water: 0 of 30: 4
+  recoil on hundred_minion5_air: 0 of 30: 4
+  recoil on hundred_minion5_earth: 0 of 30: 8
+  recoil on hundred_minion5_fire: 0 of 30: 6
+  recoil on hundred_minion5_melee: 0 of 30: 8
+  recoil on hundred_minion5_ranged: 0 of 30: 9
+  recoil on hundred_minion5_water: 0 of 30: 4
+checksums of near, no defence, from start 1: 800 attacks in 3198 ticks, 25.02 per 100 ticks, 4092 events
+  from event 0: 0fbd43a3081900ee
+  from event 200: 68eaacb50b56b882
+  from event 400: 7b73b0928b221f75
+  from event 600: b882947345b97a3d
+  from event 800: 302c681cd6072443
+  from event 1000: 5ae583bb5d884e42
+  from event 1200: bc32ac0514552c3e
+  from event 1400: 5e909c5d3d8042c2
+  from event 1600: 4c913afd68df3b53
+  from event 1800: f9e4112c358edc1b
+  from event 2000: eaf51b1e194fa0a7
+  from event 2200: 0ab73468fe609e2a
+  from event 2400: ad742affb249dd60
+  from event 2600: 695abd820d940532
+  from event 2800: 1e99448a09fbedb6
+  from event 3000: f722b0651efaae9d
+  from event 3200: a211b9a4a887bfcf
+  from event 3400: f29ef12a4b914d26
+  from event 3600: e1f04962a0ce45bf
+  from event 3800: 063b9b6ffe4e5e47
+  from event 4000: b63162b8b2a09f0a
+checksums of near, no defence, from start 2: 800 attacks in 3198 ticks, 25.02 per 100 ticks, 4100 events
+  from event 0: 5bdddca7958a72fb
+  from event 200: d4a61d43670796ad
+  from event 400: f6e84e90221759a6
+  from event 600: dadc9c2dc598ee58
+  from event 800: 55f6f3bea412b9c2
+  from event 1000: d46cba9cca9ec0d7
+  from event 1200: aa4848e319a06aea
+  from event 1400: d48b148d7c3524d7
+  from event 1600: 217d91a28e588d45
+  from event 1800: a0e8d4764ba019b6
+  from event 2000: 93759a0319531191
+  from event 2200: 19402b629be6aa5b
+  from event 2400: 4f5e506f28aca299
+  from event 2600: 1a8c5f20b08207d3
+  from event 2800: a769533c8c57e5a6
+  from event 3000: 587d8b101203fea9
+  from event 3200: 1f23d63f44c68ec2
+  from event 3400: 4429067b68f573df
+  from event 3600: f088dd1f39fc3094
+  from event 3800: 9b9df083a01403fe
+  from event 4000: 335bad91e4659156
+checksums of near, no defence, from start 3: 800 attacks in 3198 ticks, 25.02 per 100 ticks, 4094 events
+  from event 0: 46cfad2cb5c78cf1
+  from event 200: a73c3260debb7631
+  from event 400: 073a74aa55323962
+  from event 600: efc22d1a419fede3
+  from event 800: d028351be93fa4c8
+  from event 1000: e5cbb56576ecdfab
+  from event 1200: 7e0c2d6461cbd0e6
+  from event 1400: f0078b8cc35843de
+  from event 1600: 011f6a9e10b733f9
+  from event 1800: 55860b36b593195a
+  from event 2000: f7a6e35714aab119
+  from event 2200: b916171b53b76ad2
+  from event 2400: 0debaca39e31872c
+  from event 2600: 2f0ed2fc07f9d0f3
+  from event 2800: ed382f86a3ea28c7
+  from event 3000: ca0941f8109019be
+  from event 3200: 144fab710f3d8876
+  from event 3400: d6e064dd816fa01c
+  from event 3600: 55c0e74957b38888
+  from event 3800: 59737580597889e4
+  from event 4000: f53a335cc3200a4a
+checksums of away, no defence, from start 1: 400 attacks in 1598 ticks, 25.03 per 100 ticks, 2044 events
+  from event 0: dd1a6f41b821285d
+  from event 200: da8b91a098903152
+  from event 400: a681016aa4ff8666
+  from event 600: 1dd4f18d54eda624
+  from event 800: 1099d32c666a0afa
+  from event 1000: 7cbf3c6709e27e14
+  from event 1200: b0f4439fc9bc1674
+  from event 1400: ece50f5eb5a247f1
+  from event 1600: ff41c72f6fa54766
+  from event 1800: ac99de510819dbc8
+  from event 2000: a4997c1e2b923117
+checksums of away, no defence, from start 2: 400 attacks in 1598 ticks, 25.03 per 100 ticks, 2049 events
+  from event 0: 32421d6759a8a352
+  from event 200: 12db24320ff5f97f
+  from event 400: 21aecd3e2c601bee
+  from event 600: 27e2735e91d7f636
+  from event 800: ef60aca7949e4821
+  from event 1000: 7acf4ce553be856a
+  from event 1200: 4c25488366144ee6
+  from event 1400: eb35f72a5c5eafb7
+  from event 1600: 3e534cc2f0f1fe4a
+  from event 1800: d0cf44303bd6bf2d
+  from event 2000: 93aff4112014e67c
+checksums of away, no defence, from start 3: 400 attacks in 1598 ticks, 25.03 per 100 ticks, 2050 events
+  from event 0: 472a84aec8c9a9a1
+  from event 200: bbb2b8131079348e
+  from event 400: f6968d30fb8ba9c2
+  from event 600: 3dad9e24e1421262
+  from event 800: 9fbf79c6144eda92
+  from event 1000: f1873b13ad0eb3c3
+  from event 1200: 43aeea97ac591db5
+  from event 1400: 5e5e32c4f67a5e96
+  from event 1600: b536e37b979692e4
+  from event 1800: 02036d0f5d02de53
+  from event 2000: 9b00b8ebfcad66d2
+checksums of near, rune armour, levels 75: 200 attacks in 798 ticks, 25.06 per 100 ticks, 870 events
+  from event 0: 7b2e0d3d1b7b9d21
+  from event 200: bf4d93aeff45be58
+  from event 400: 7599c621363dd51b
+  from event 600: e64247c74edcf52b
+  from event 800: 33dde3853ced87ea
+checksums of near, protection prayers: 200 attacks in 798 ticks, 25.06 per 100 ticks, 833 events
+  from event 0: 89847bd37b0c09c4
+  from event 200: 073e675719ae8755
+  from event 400: 9641dde5ecc28f4a
+  from event 600: 17a715c532b20bad
+  from event 800: 3183a6892e99ef56
+checksums of away, protection prayers: 100 attacks in 398 ticks, 25.13 per 100 ticks, 416 events
+  from event 0: bd4e37d41af99eb6
+  from event 200: 979666fcd8d94df4
+  from event 400: a3363e11c70a6403
+checksums of near, the player fights back: 200 attacks in 798 ticks, 25.06 per 100 ticks, 1112 events
+  from event 0: bb8bf2832562282e
+  from event 200: 8ebb7af7ec439dc7
+  from event 400: 1b3e3875dfd26065
+  from event 600: 49b7c353d659e5f0
+  from event 800: 53352939725fbdd9
+  from event 1000: 639d57b148df3dae
+checksums of near and away by turns: 300 attacks in 1198 ticks, 25.04 per 100 ticks, 1535 events
+  from event 0: 8909e191f1e302bc
+  from event 200: aa5d8bab715e9490
+  from event 400: 09f83d4cda5be08a
+  from event 600: 7d1e835aac0d7813
+  from event 800: 84d98c667522297b
+  from event 1000: d7b8406cd714f834
+  from event 1200: 1f7ac70d519899c2
+  from event 1400: 495439fd6e203a34
+checksums of near, every attack on every colour: 100 attacks in 398 ticks, 25.13 per 100 ticks, 954 events
+  from event 0: 2a01496d89f62c15
+  from event 200: 61b78b2515b999dc
+  from event 400: d74a446ec8da253f
+  from event 600: e223fc1458f13711
+  from event 800: c9026050896fc44f
+checksums of near, hard hits that land 4 ticks later: 100 attacks in 398 ticks, 25.13 per 100 ticks, 959 events
+  from event 0: e941c43c745c7233
+  from event 200: 7dc49e9c42a78327
+  from event 400: 617492f072533a18
+  from event 600: 103fd3b587f44dc3
+  from event 800: 12ce33ee1e0f13e8
+first events
+  1 anim horror_dagannoth_rangeattack delay 0
+  1 hit Ranged 15 delay 2
+  1 hit Magic 6 delay 2
+  2 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  3 hitpoints: 99 -> 78
+  5 anim horror_dagannoth_rangeattack delay 0
+  5 hit Ranged 0 delay 2
+  5 hit Magic 0 delay 2
+  6 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  9 anim horror_dagannoth_rangeattack delay 0
+  9 hit Ranged 18 delay 2
+  9 hit Magic 0 delay 2
+  10 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  11 hitpoints: 99 -> 81
+  13 anim horror_dagannoth_rangeattack delay 0
+  13 hit Ranged 7 delay 2
+  13 hit Magic 0 delay 2
+  14 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  15 hitpoints: 99 -> 92
+  17 anim horror_dagannoth_rangeattack delay 0
+  17 hit Ranged 7 delay 2
+  17 hit Magic 10 delay 2
+  18 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  19 hitpoints: 99 -> 82
+  21 anim horror_dagannoth_rangeattack delay 0
+  21 hit Ranged 0 delay 2
+  21 hit Magic 3 delay 2
+  22 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  23 hitpoints: 99 -> 96
+  25 anim horror_dagannoth_rangeattack delay 0
+  25 hit Ranged 0 delay 2
+  25 hit Magic 10 delay 2
+  26 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  26 boss form: hundred_minion5_air -> hundred_minion5_water
+  27 hitpoints: 99 -> 89
+  29 anim horror_dagannoth_rangeattack delay 0
+  29 hit Ranged 3 delay 2
+  29 hit Magic 0 delay 2
+  30 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  31 hitpoints: 99 -> 96
+  33 anim horror_dagannoth_rangeattack delay 0
+  33 hit Ranged 3 delay 2
+  33 hit Magic 0 delay 2
+  34 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  35 hitpoints: 99 -> 96
+  37 anim horror_dagannoth_rangeattack delay 0
+  37 hit Ranged 9 delay 2
+  37 hit Magic 8 delay 2
+  38 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  39 hitpoints: 99 -> 82
+  41 anim horror_dagannoth_rangeattack delay 0
+  41 hit Ranged 0 delay 2
+  41 hit Magic 0 delay 2
+  42 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  45 anim horror_dagannoth_rangeattack delay 0
+  45 hit Ranged 20 delay 2
+  45 hit Magic 4 delay 2
+  46 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  47 hitpoints: 99 -> 75
+  49 anim horror_dagannoth_rangeattack delay 0
+  49 hit Ranged 2 delay 2
+  49 hit Magic 0 delay 2
+  50 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  51 hitpoints: 99 -> 97
+  53 anim horror_dagannoth_rangeattack delay 0
+  53 hit Ranged 5 delay 2
+  53 hit Magic 8 delay 2
+  54 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  55 hitpoints: 99 -> 86
+  56 boss form: hundred_minion5_water -> hundred_minion5_melee
+  57 anim horror_dagannoth_rangeattack delay 0
+  57 hit Ranged 0 delay 2
+  57 hit Magic 0 delay 2
+  58 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  61 anim horror_dagannoth_rangeattack delay 0
+  61 hit Ranged 14 delay 2
+  61 hit Magic 7 delay 2
+  62 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  63 hitpoints: 99 -> 78
+  65 anim horror_dagannoth_rangeattack delay 0
+  65 hit Ranged 15 delay 2
+  65 hit Magic 11 delay 2
+  66 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  67 hitpoints: 99 -> 73
+  69 anim horror_dagannoth_rangeattack delay 0
+  69 hit Ranged 20 delay 2
+  69 hit Magic 20 delay 2
+  70 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  71 hitpoints: 99 -> 59
+  73 anim horror_dagannoth_rangeattack delay 0
+  73 hit Ranged 18 delay 2
+  73 hit Magic 8 delay 2
+  74 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  75 hitpoints: 99 -> 73
+  77 anim horror_dagannoth_rangeattack delay 0
+  77 hit Ranged 20 delay 2
+  77 hit Magic 20 delay 2
+  78 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  79 hitpoints: 99 -> 59
+  81 anim horror_dagannoth_rangeattack delay 0
+  81 hit Ranged 0 delay 2
+  81 hit Magic 3 delay 2
+  82 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  83 hitpoints: 99 -> 96
+  85 anim horror_dagannoth_rangeattack delay 0
+  85 hit Ranged 20 delay 2
+  85 hit Magic 11 delay 2
+  86 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  86 boss form: hundred_minion5_melee -> hundred_minion5_earth
+  87 hitpoints: 99 -> 68
+  89 anim horror_dagannoth_rangeattack delay 0
+  89 hit Ranged 9 delay 2
+  89 hit Magic 0 delay 2
+  90 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  91 hitpoints: 99 -> 90
+  93 anim horror_dagannoth_rangeattack delay 0
+  93 hit Ranged 16 delay 2
+  93 hit Magic 0 delay 2
+  94 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  95 hitpoints: 99 -> 83
+  97 anim horror_dagannoth_rangeattack delay 0
+  97 hit Ranged 14 delay 2
+  97 hit Magic 8 delay 2
+  98 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  98 boss hitpoints: 210 -> 211
+  99 hitpoints: 99 -> 77
+  101 anim horror_dagannoth_rangeattack delay 0
+  101 hit Ranged 8 delay 2
+  101 hit Magic 0 delay 2
+  102 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  103 hitpoints: 99 -> 91
+  105 anim horror_dagannoth_rangeattack delay 0
+  105 hit Ranged 3 delay 2
+  105 hit Magic 2 delay 2
+  106 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  107 hitpoints: 99 -> 94
+  109 anim horror_dagannoth_rangeattack delay 0
+  109 hit Ranged 19 delay 2
+  109 hit Magic 0 delay 2
+  110 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  111 hitpoints: 99 -> 80
+  113 anim horror_dagannoth_rangeattack delay 0
+  113 hit Ranged 0 delay 2
+  113 hit Magic 3 delay 2
+  114 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  115 hitpoints: 99 -> 96
+  116 boss form: hundred_minion5_earth -> hundred_minion5_fire
+  117 anim horror_dagannoth_rangeattack delay 0
+  117 hit Ranged 4 delay 2
+  117 hit Magic 0 delay 2
+  118 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  119 hitpoints: 99 -> 95
+  121 anim horror_dagannoth_rangeattack delay 0
+  121 hit Ranged 7 delay 2
+  121 hit Magic 8 delay 2
+  122 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  123 hitpoints: 99 -> 84
+  125 anim horror_dagannoth_rangeattack delay 0
+  125 hit Ranged 11 delay 2
+  125 hit Magic 0 delay 2
+  126 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  127 hitpoints: 99 -> 88
+  129 anim horror_dagannoth_rangeattack delay 0
+  129 hit Ranged 3 delay 2
+  129 hit Magic 0 delay 2
+  130 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  131 hitpoints: 99 -> 96
+  133 anim horror_dagannoth_rangeattack delay 0
+  133 hit Ranged 20 delay 2
+  133 hit Magic 15 delay 2
+  134 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  135 hitpoints: 99 -> 64
+  137 anim horror_dagannoth_rangeattack delay 0
+  137 hit Ranged 5 delay 2
+  137 hit Magic 0 delay 2
+  138 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  139 hitpoints: 99 -> 94
+  141 anim horror_dagannoth_rangeattack delay 0
+  141 hit Ranged 4 delay 2
+  141 hit Magic 18 delay 2
+  142 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  143 hitpoints: 99 -> 77
+  145 anim horror_dagannoth_rangeattack delay 0
+  145 hit Ranged 10 delay 2
+  145 hit Magic 1 delay 2
+  146 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  146 boss form: hundred_minion5_fire -> hundred_minion5_ranged
+  147 hitpoints: 99 -> 88
+  149 anim horror_dagannoth_rangeattack delay 0
+  149 hit Ranged 17 delay 2
+  149 hit Magic 1 delay 2
+  150 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  151 hitpoints: 99 -> 81
+  153 anim horror_dagannoth_rangeattack delay 0
+  153 hit Ranged 20 delay 2
+  153 hit Magic 10 delay 2
+  154 projectile MapProjAnimV2(id=599, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  155 hitpoints: 99 -> 69
+  157 anim horror_dagannoth_rangeattack delay 0
+  157 hit Ranged 5 delay 2

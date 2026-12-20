@@ -1,0 +1,279 @@
+package org.rsmod.content.bosses.toolkit
+
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.SpecAttack
+import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.game.hit.HitType
+
+/** The elements of the standard spellbook's combat spells; [kind]: what `hurt_by` calls their spells. */
+public enum class SpellElement(internal val kind: String) {
+    Air("air_spell"),
+    Water("water_spell"),
+    Earth("earth_spell"),
+    Fire("fire_spell"),
+}
+
+/**
+ * The plain rules of [BossSpecAttacks], with no game world: unit tests of a boss's spec use the same ones.
+ * Every `roll` gives a number from 0 until its argument.
+ */
+public object BossAttackRules {
+    /** Whether the boss can use [attack] where he is; [close] = next to the player. */
+    public fun reaches(attack: SpecAttack, close: Boolean): Boolean {
+        val upClose = attack.style.startsWith("melee") || attack.range <= 1 || attack.distance == "near"
+        return if (close) attack.distance != "far" else !upClose
+    }
+
+    /**
+     * The boss's next attack: by weight among the [attacks] that reach, or null if none does. With
+     * [singleWithoutRoll] (BossSpec.singleWithoutRoll) a single one is taken without a roll.
+     */
+    public fun choose(attacks: List<SpecAttack>, singleWithoutRoll: Boolean, close: Boolean, roll: (Int) -> Int): SpecAttack? {
+        val usable = attacks.filter { reaches(it, close) }
+        if (usable.isEmpty()) return null
+        if (singleWithoutRoll && usable.size == 1) return usable.single()
+        var left = roll(usable.sumOf { it.weight.coerceAtLeast(1) })
+        return usable.first {
+            left -= it.weight.coerceAtLeast(1)
+            left < 0
+        }
+    }
+
+    /** `lands_one_in`; null = always, without a roll. */
+    public fun lands(oneIn: Int?, roll: (Int) -> Int): Boolean = oneIn == null || roll(oneIn) == 0
+
+    /**
+     * A stat's [level] after a `stat_drain` with these [params]: `amount`, or `percent` of its [base] level, less;
+     * not below 0. A level of `only_above` or less stays as it is.
+     */
+    public fun afterDrain(level: Int, base: Int, params: Map<String, Any?>): Int {
+        val onlyAbove = number(params, "only_above")
+        if (onlyAbove != null && level <= onlyAbove) return level
+        return maxOf(0, level - (number(params, "amount") ?: 0) - base * (number(params, "percent") ?: 0) / 100)
+    }
+
+    private fun number(params: Map<*, *>, key: String): Int? = (params[key] as? Number)?.toInt()
+
+    /**
+     * One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit];
+     * [accuracy] = it can miss, by the boss's accuracy against the player's defence.
+     */
+    public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?, val alwaysMax: Boolean, val accuracy: Boolean = false)
+
+    /** `hurt_by`: whether an attack hurts a boss in this [form]. [spell]: the element of its spell, if it is one with an element. */
+    public fun hurts(form: SpecForm, attack: HitType, spell: SpellElement?): Boolean =
+        form.hurtBy.any { kind ->
+            when (kind) {
+                "melee" -> attack == HitType.Melee
+                "ranged" -> attack == HitType.Ranged
+                "magic" -> attack == HitType.Magic
+                "typeless" -> attack == HitType.Typeless
+                else -> attack == HitType.Magic && spell != null && kind == spell.kind
+            }
+        }
+
+    /** The form after the one that shows [npc]: the next in the spec, and the first after the last. */
+    public fun nextForm(spec: BossSpec, npc: String): String {
+        val ring = spec.forms.map { it.npc }
+        return ring[(ring.indexOf(npc) + 1) % ring.size]
+    }
+
+    /** `form_damage`: the next form comes once [damage] has been dealt in the one he has. */
+    public fun changesEarly(spec: BossSpec, damage: Int): Boolean = spec.npc.formDamage?.let { damage >= it } ?: false
+
+    /** `from_afar`: how far away he attacks from. */
+    internal fun rangeFromAfar(spec: BossSpec): Int = spec.attacks.filter { reaches(it, close = false) }.maxOf { it.range }
+
+    /** The hits of a `hits` effect with these [params]: each has its [attack]'s style and max hit, unless it says otherwise. */
+    public fun hits(attack: SpecAttack, params: Map<String, Any?>): List<Hit> =
+        (params["hits"] as? List<*>).orEmpty().map {
+            val hit = it as Map<*, *>
+            val style = hit["style"] as? String ?: attack.style
+            Hit(
+                type = checkNotNull(hitType(style)) { "a hit can't be $style" },
+                maxHit = (hit["max_hit"] as? Number)?.toInt() ?: attack.maxHit,
+                delay = (hit["delay"] as? Number)?.toInt(),
+                alwaysMax = hit["always_max"] == true,
+                accuracy = hit["accuracy"] == true,
+            )
+        }
+
+    private fun hitType(style: String): HitType? =
+        when {
+            style.startsWith("melee") -> HitType.Melee
+            style == "ranged" -> HitType.Ranged
+            style == "magic" -> HitType.Magic
+            style == "typeless" -> HitType.Typeless
+            else -> null
+        }
+
+    /** Happens after an attack of the boss, by chance (`on_attack_percent`). */
+    internal fun followsAttack(special: SpecSpecial): Boolean =
+        "on_attack_percent" in special.trigger && special.effect != "pierce"
+
+    /** What [spec] asks for that would silently do nothing. */
+    public fun problems(spec: BossSpec): List<String> {
+        val problems = ArrayList<String>()
+        for (special in spec.specials) {
+            for (problem in problems(spec, special)) problems += "special ${special.name}: $problem"
+        }
+        for (attack in spec.attacks) {
+            val special = spec.specials.firstOrNull { it.name == attack.special }
+            if (spec.questBoss && special?.immediate == false) {
+                problems += "attack ${attack.name}: its special ${special.name} isn't immediate, and the boss engine doesn't run a quest_boss"
+            }
+            if (!reaches(attack, close = true) && !reaches(attack, close = false)) {
+                problems += "attack ${attack.name}: can never be used (distance far needs a range above 1 and no melee style)"
+            }
+            if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
+                problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
+            }
+        }
+        if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
+        if (spec.npc.fromAfar != null) problems += fromAfarProblems(spec)
+        problems += formProblems(spec)
+        return problems
+    }
+
+    private fun formProblems(spec: BossSpec): List<String> {
+        val problems = ArrayList<String>()
+        val ticks = spec.npc.formTicks
+        val damage = spec.npc.formDamage
+        val ring = spec.forms.map { it.npc }
+        if (ring.isEmpty()) {
+            if (ticks != null || damage != null) problems += "form_ticks and form_damage need [[forms]]"
+            return problems
+        }
+        if (!spec.questBoss) problems += "[[forms]] need a quest_boss: the boss engine doesn't read them"
+        if (ring.distinct().size < 2) problems += "[[forms]] need at least two"
+        if (ring.distinct() != ring) problems += "[[forms]] name an npc twice"
+        if (ring.first() != spec.npc.main) problems += "the first of the [[forms]] has to be main"
+        if (ticks == null && damage == null) problems += "[[forms]] never change without form_ticks or form_damage"
+        if (listOfNotNull(ticks, damage).any { it < 1 }) problems += "form_ticks and form_damage are numbers from 1"
+        for (form in spec.forms.filter { it.hurtBy.isEmpty() }) problems += "form ${form.npc}: nothing hurts it (hurt_by)"
+        if (spec.npc.variants.isNotEmpty()) problems += "variants can't go with [[forms]], which name them all"
+        // Its orders come with the npc's timer, under the npc he is spawned as.
+        if (spec.npc.fromAfar != null) problems += "from_afar can't go with [[forms]]"
+        for (attack in spec.attacks.filter { it.whenForm != null && it.whenForm !in ring }) {
+            problems += "attack ${attack.name}: when names none of the [[forms]]"
+        }
+        return problems
+    }
+
+    private fun fromAfarProblems(spec: BossSpec): List<String> {
+        val problems = ArrayList<String>()
+        val far = spec.attacks.filter { reaches(it, close = false) }
+        if (!spec.questBoss) problems += "from_afar needs a quest_boss: the boss engine doesn't read it"
+        if (far.isEmpty()) problems += "from_afar, but no attack reaches from afar"
+        if (far.map { it.range }.distinct().size > 1) problems += "from_afar needs one range for all attacks from afar"
+        if (spec.npc.fromAfar == BossAttackOrders.ONCE) {
+            // Only these tell when the attack is done.
+            for (attack in far.filter { it.special == null }) problems += "attack ${attack.name}: from_afar once needs an immediate special"
+        }
+        // He would stop to attack, have nothing to attack with, and stay there.
+        if (spec.attacks.any { it.cooldownAttacks > 0 }) problems += "from_afar can't go with cooldown_attacks"
+        for (attack in far) {
+            val skips = spec.specials.any { it.name == attack.special && it.params["skip_if_inv_full"] == true }
+            if (attack.whenForm != null || skips) problems += "attack ${attack.name}: from_afar needs attacks that are always possible"
+        }
+        return problems
+    }
+
+    private fun problems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val names = special.effects.map { it.effect }
+        for (effect in special.effects) {
+            val unknown = effect.params.keys - (PARAMS[effect.effect] ?: continue)
+            if (unknown.isNotEmpty()) problems += "effect ${effect.effect} has no param $unknown"
+            val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
+            if (needed.isNotEmpty() && needed.none { (number(effect.params, it) ?: 0) > 0 }) {
+                problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
+            }
+        }
+        when {
+            special.immediate -> {
+                problems += names.filter { it !in IMMEDIATE_EFFECTS }.map { "effect $it can't be immediate" }
+                if (special.trigger.keys != setOf("passive")) problems += "immediate needs trigger = { passive = true }"
+                if (special.telegraphTicks > 0 || special.telegraphAnim != null) problems += "immediate can't be announced (use the attack's anim)"
+                if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+                val attacks = spec.attacks.filter { it.special == special.name }
+                if (attacks.isEmpty()) problems += "immediate, but no attack names it"
+                for (effect in special.effects.filter { it.effect == "hits" }) {
+                    for (attack in attacks) {
+                        problems += hitProblems(attack, effect.params)
+                    }
+                }
+            }
+            followsAttack(special) -> {
+                problems += names.filter { it !in FOLLOWING_EFFECTS }.map { "effect $it can't follow an attack" }
+                if (spec.questBoss) {
+                    val engineOnly = special.trigger.keys - FOLLOWING_TRIGGERS
+                    if (engineOnly.isNotEmpty()) problems += "trigger $engineOnly needs the boss engine, which doesn't run a quest_boss"
+                    if (special.telegraphTicks > 0 || special.telegraphAnim != null || special.telegraphText != null) {
+                        problems += "an effect that follows an attack can't be announced"
+                    }
+                }
+            }
+            else -> {
+                if (spec.questBoss) problems += "needs the boss engine, which doesn't run a quest_boss: use immediate or on_attack_percent"
+                if (names.size != 1) problems += "several effects need immediate or on_attack_percent"
+                problems += names.filter { it in NEW_WITH_ATTACKS }.map { "effect $it needs immediate or on_attack_percent" }
+                if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+            }
+        }
+        return problems
+    }
+
+    private fun hitProblems(attack: SpecAttack, params: Map<String, Any?>): List<String> {
+        val hits = (params["hits"] as? List<*>).orEmpty().map { it as? Map<*, *> ?: return listOf("hits needs a list of { .. }") }
+        val problems = ArrayList<String>()
+        if (hits.isEmpty()) problems += "no hits"
+        if ("lands_one_in" in params && (number(params, "lands_one_in") ?: 0) < 1) problems += "lands_one_in is a number from 1"
+        for (hit in hits) {
+            val unknown = hit.keys - HIT_KEYS
+            if (unknown.isNotEmpty()) problems += "a hit has no key $unknown"
+            val style = hit["style"] as? String ?: attack.style
+            if (hitType(style) == null) problems += "a hit can't be $style"
+            if ("max_hit" in hit && hit["max_hit"] !is Number) problems += "a hit's max_hit is a number"
+            if ("delay" in hit && hit["delay"] !is Number) problems += "a hit's delay is in ticks"
+            if ("always_max" in hit && hit["always_max"] !is Boolean) problems += "a hit's always_max is true or false"
+            if ("accuracy" in hit && hit["accuracy"] !is Boolean) problems += "a hit's accuracy is true or false"
+            if (hit["accuracy"] == true) {
+                if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
+                if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
+                if ("lands_one_in" in params) problems += "accuracy can't go with lands_one_in"
+            }
+            if ("delay" !in hit && attack.projectile == null) problems += "a hit without a delay needs the attack's projectile"
+        }
+        return problems
+    }
+
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy")
+
+    /** A typo in one of these would silently do something else. */
+    private val PARAMS =
+        mapOf(
+            "hits" to setOf("hits", "lands_one_in"),
+            "hook" to setOf("name"),
+            "stat_drain" to setOf("stat", "stats", "amount", "percent", "only_above", "message"),
+            "energy_drain" to setOf("percent", "message"),
+            "special_energy_drain" to setOf("percent", "message"),
+            "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
+        )
+
+    /** Without one of these the effect would do nothing, and nobody would see why. */
+    private val NEEDS_ONE_OF =
+        mapOf(
+            "stat_drain" to listOf("amount", "percent"),
+            "energy_drain" to listOf("percent"),
+            "special_energy_drain" to listOf("percent"),
+            "freeze" to listOf("ticks"),
+        )
+
+    private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
+    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook")
+    private val FOLLOWING_EFFECTS =
+        setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook")
+    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits"
+}

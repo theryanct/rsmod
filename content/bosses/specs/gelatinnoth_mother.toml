@@ -1,0 +1,82 @@
+# The Gelatinnoth Mother, the fifth boss of Recipe for Disaster's finale. Format: SCHEMA.md ("Quest bosses"). The
+# quest's part is in content/quests, recipefordisaster/finale/GelatinnothMother.kt. [wiki]/[cache] keys are
+# importer-owned.
+# Wiki "Gelatinnoth Mother": six colours in the order below (white, blue, orange, brown, red, green), each hurt by one
+# kind of attack only. Wiki "Gelatinnoth Mother (Nightmare Zone)": the next colour comes every 18 seconds (the quest page
+# says 15 to 20). Her own page: she also "will switch colours after a certain amount of damage/hits is dealt". Wiki
+# "Defeating the Culinaromancer": every attack is two hits, one ranged and one magic, up to 20 each; every 4 ticks.
+# Authored (not Wiki): how much damage that is (form_damage: a quarter of her 240) and that the next colour then gets its
+# full time; she never uses the melee attack her page lists (the Nightmare Zone page says that version can't); her
+# reach (npc_hybrid.tsv has it for every colour); recoil and poison do nothing; and the colour that counts is the one
+# she has when the attack is made, not when it lands.
+key = "gelatinnoth_mother"
+quest_boss = true
+display = "Gelatinnoth Mother"
+wiki_page = "Gelatinnoth_Mother"
+
+[npc]
+main = "hundred_minion5_air"
+size = 3
+aggressive = true
+form_ticks = 30
+form_damage = 60
+
+[stats.normal]
+hitpoints = 240
+attack = 78
+strength = 78
+defence = 81
+magic = 1
+ranged = 50
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 150
+def_slash = 150
+def_crush = 150
+def_magic = 50
+def_light = 50
+def_standard = 50
+def_heavy = 50
+
+[[attacks]]
+name = "volley"
+style = "ranged"
+max_hit = 20
+range = 10
+speed = 4
+anim = "horror_dagannoth_rangeattack"
+projectile = "gelatinoth_ranged"
+special = "volley"
+
+[[specials]]
+name = "volley"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ accuracy = true }, { style = "magic", accuracy = true }] }
+
+[[forms]]
+npc = "hundred_minion5_air"
+hurt_by = ["air_spell"]
+
+[[forms]]
+npc = "hundred_minion5_water"
+hurt_by = ["water_spell"]
+
+[[forms]]
+npc = "hundred_minion5_melee"
+hurt_by = ["melee"]
+
+[[forms]]
+npc = "hundred_minion5_earth"
+hurt_by = ["earth_spell"]
+
+[[forms]]
+npc = "hundred_minion5_fire"
+hurt_by = ["fire_spell"]
+
+[[forms]]
+npc = "hundred_minion5_ranged"
+hurt_by = ["ranged"]

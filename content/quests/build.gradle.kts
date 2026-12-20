@@ -13,6 +13,8 @@ dependencies {
     implementation(projects.api.combat.combatScripts)
     // The Gelatinnoth Mother rolls a ranged and a magic hit in one attack (AccuracyFormulae).
     implementation(projects.api.combat.combatFormulas)
+    // Quest bosses fight by a boss spec (QuestBossFight).
+    implementation(projects.content.bosses)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
@@ -64,8 +66,6 @@ dependencies {
     integrationImplementation(projects.content.interfaces.grandExchange)
     // Falador Easy duck kill through the Ducks death queue (FaladorDiaryEasyTest).
     integrationImplementation(projects.content.generic.genericNpcs)
-    // Ides of Milk: the pen gate is the Brutus boss arena's entry (IdesOfMilkPlaythroughTest).
-    integrationImplementation(projects.content.bosses)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)

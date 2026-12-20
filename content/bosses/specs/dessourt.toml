@@ -1,0 +1,64 @@
+# Dessourt, the fourth boss of Recipe for Disaster's finale. Format: SCHEMA.md ("Quest bosses"). The quest's part is in
+# content/quests, recipefordisaster/finale/Dessourt.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Dessourt": a fast melee attack of up to 19 (every 3 ticks), and bananas that fly at the player while he says
+# "Hssssssssssss" and take 5 hitpoints. Wiki "Dessourt (Nightmare Zone)": like the quest's, they are a magic and a
+# ranged attack at once, each hitting 5.
+# Authored (not Wiki): when he throws them (once as you get away from him, before he comes after you, and 1 attack in 5
+# next to you), from how far (range), that they always hit, and which projectile they are: the cache has no banana
+# projectile by name, and berty_sweet sits with the finale's other projectiles. Between that one throw and reaching you
+# he does nothing, so he can be kept away.
+key = "dessourt"
+quest_boss = true
+display = "Dessourt"
+wiki_page = "Dessourt"
+
+[npc]
+main = "hundred_minion4"
+size = 1
+aggressive = true
+from_afar = "once"
+
+[stats.normal]
+hitpoints = 130
+attack = 99
+strength = 99
+defence = 99
+magic = 1
+ranged = 1
+attack_bonus = 50
+strength_bonus = 50
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 10
+def_slash = 150
+def_crush = 150
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "bananas"
+style = "magic"
+max_hit = 5
+range = 10
+speed = 3
+anim = "dessourt_tot_attack"
+projectile = "berty_sweet"
+special = "bananas"
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 19
+speed = 3
+weight = 4
+distance = "near"
+
+[[specials]]
+name = "bananas"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+telegraph_text = "Hssssssssssss"
+effect = "hits"
+params = { hits = [{ always_max = true }, { style = "ranged", always_max = true }] }

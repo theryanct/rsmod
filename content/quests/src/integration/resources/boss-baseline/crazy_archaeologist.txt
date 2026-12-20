@@ -1,0 +1,280 @@
+# crazy_archaeologist: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 400 attacks in 1308 ticks, 30.58 per 100 ticks
+  Melee: 169 (42.25%), damage in 82.25%, average 6.44, highest 14
+  Ranged: 178 (44.50%), damage in 84.83%, average 6.72, highest 14
+  Typeless+Melee: 33 (8.25%), damage in 96.97%, average 19.45, highest 37
+  Typeless+Ranged: 20 (5.00%), damage in 100.00%, average 20.10, highest 31
+  melee accuracy rolls: 179 landed, 23 missed
+  ranged accuracy rolls: 188 landed, 10 missed
+  melee max hit: 14
+  ranged max hit: 14
+  ticks between attacks: 3 (346), 5 (53)
+  anim: human_throw: 251
+  anim: human_unarmedpunch: 202
+  boss healed: 13
+  projectile: 10: 198
+  shout: Rain of knowledge!: 53
+away, no defence: 200 attacks in 663 ticks, 30.17 per 100 ticks
+  Ranged: 174 (87.00%), damage in 90.80%, average 6.87, highest 14
+  Typeless+Ranged: 26 (13.00%), damage in 100.00%, average 16.58, highest 32
+  ranged accuracy rolls: 194 landed, 6 missed
+  ranged max hit: 14
+  ticks between attacks: 3 (173), 5 (26)
+  anim: human_throw: 226
+  boss healed: 7
+  projectile: 10: 200
+  shout: Rain of knowledge!: 26
+near, levels 75, protection prayers: 200 attacks in 656 ticks, 30.49 per 100 ticks
+  Melee: 85 (42.50%), damage in 0.00%, average 0.00, highest 0
+  Ranged: 88 (44.00%), damage in 0.00%, average 0.00, highest 0
+  Typeless+Melee: 11 (5.50%), damage in 90.91%, average 10.45, highest 21
+  Typeless+Ranged: 16 (8.00%), damage in 87.50%, average 12.75, highest 24
+  melee accuracy rolls: 29 landed, 67 missed
+  ranged accuracy rolls: 66 landed, 38 missed
+  melee max hit: 14
+  ranged max hit: 14
+  ticks between attacks: 3 (172), 5 (27)
+  anim: human_throw: 131
+  anim: human_unarmedpunch: 96
+  boss healed: 7
+  projectile: 10: 104
+  shout: Rain of knowledge!: 27
+near, full inventory: 100 attacks in 328 ticks, 30.49 per 100 ticks
+  Melee: 36 (36.00%), damage in 86.11%, average 7.08, highest 14
+  Ranged: 51 (51.00%), damage in 84.31%, average 6.24, highest 14
+  Typeless+Melee: 10 (10.00%), damage in 90.00%, average 21.80, highest 35
+  Typeless+Ranged: 3 (3.00%), damage in 100.00%, average 17.33, highest 24
+  melee accuracy rolls: 41 landed, 5 missed
+  ranged accuracy rolls: 50 landed, 4 missed
+  melee max hit: 14
+  ranged max hit: 14
+  ticks between attacks: 3 (86), 5 (13)
+  anim: human_throw: 67
+  anim: human_unarmedpunch: 46
+  boss healed: 4
+  projectile: 10: 54
+  shout: Rain of knowledge!: 13
+checksums of near, no defence: 400 attacks in 1308 ticks, 30.58 per 100 ticks, 1529 events
+  from event 0: 8675a6d14e1ac15c
+  from event 200: 0bdd82745305138a
+  from event 400: 02b772fc93df3264
+  from event 600: 0620581a87a48453
+  from event 800: 17d82e36b472dcbe
+  from event 1000: 823f2b5f7288adae
+  from event 1200: 6731451825ff1f3f
+  from event 1400: 421ba814d88435c4
+checksums of away, no defence: 200 attacks in 663 ticks, 30.17 per 100 ticks, 895 events
+  from event 0: 81d4c6e2078b0366
+  from event 200: 7ce9cd368b675882
+  from event 400: 8f81b640a13d78f2
+  from event 600: 558d8557e9809d17
+  from event 800: faeebd8e9005ced1
+checksums of near, levels 75, protection prayers: 200 attacks in 656 ticks, 30.49 per 100 ticks, 616 events
+  from event 0: 4cf52cf747d5e791
+  from event 200: 7d951b1dba078b84
+  from event 400: 537274d8b96b3174
+  from event 600: b602292730a6a887
+checksums of near, full inventory: 100 attacks in 328 ticks, 30.49 per 100 ticks, 384 events
+  from event 0: 8675a6d14e1ac15c
+  from event 200: 861e8a3bc7b9b855
+first events
+  1 boss hitpoints: 195 -> 196
+  4 anim human_throw delay 0
+  4 hit Ranged 4 delay 2
+  5 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  6 hitpoints: 99 -> 95
+  7 anim human_throw delay 0
+  7 hit Ranged 3 delay 2
+  8 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  9 hitpoints: 99 -> 96
+  10 anim human_throw delay 0
+  10 hit Ranged 5 delay 2
+  11 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  12 hitpoints: 99 -> 94
+  13 anim human_throw delay 0
+  13 hit Ranged 4 delay 2
+  14 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  15 hitpoints: 99 -> 95
+  16 anim human_unarmedpunch delay 0
+  16 hit Melee 9 delay 1
+  17 hitpoints: 99 -> 90
+  19 anim human_unarmedpunch delay 0
+  19 hit Melee 8 delay 1
+  20 hitpoints: 99 -> 91
+  20 shout Rain of knowledge!
+  20 anim human_throw delay 0
+  24 hit Typeless 7 delay 0
+  24 anim human_throw delay 0
+  24 hit Ranged 10 delay 2
+  25 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  25 hitpoints: 99 -> 92
+  26 hitpoints: 99 -> 89
+  27 anim human_unarmedpunch delay 0
+  27 hit Melee 6 delay 1
+  28 hitpoints: 99 -> 93
+  30 anim human_throw delay 0
+  30 hit Ranged 8 delay 2
+  31 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  32 hitpoints: 99 -> 91
+  33 anim human_throw delay 0
+  33 hit Ranged 12 delay 2
+  34 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  35 hitpoints: 99 -> 87
+  36 anim human_throw delay 0
+  36 hit Ranged 8 delay 2
+  37 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  38 hitpoints: 99 -> 91
+  39 anim human_unarmedpunch delay 0
+  39 hit Melee 5 delay 1
+  40 hitpoints: 99 -> 94
+  42 anim human_throw delay 0
+  42 hit Ranged 3 delay 2
+  43 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  44 hitpoints: 99 -> 96
+  45 anim human_throw delay 0
+  45 hit Ranged 6 delay 2
+  46 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  46 shout Rain of knowledge!
+  46 anim human_throw delay 0
+  47 hitpoints: 99 -> 93
+  50 hit Typeless 14 delay 0
+  50 anim human_unarmedpunch delay 0
+  50 hit Melee 11 delay 1
+  51 hitpoints: 99 -> 74
+  53 anim human_unarmedpunch delay 0
+  53 hit Melee 2 delay 1
+  54 hitpoints: 99 -> 97
+  56 anim human_unarmedpunch delay 0
+  56 hit Melee 0 delay 1
+  59 anim human_unarmedpunch delay 0
+  59 hit Melee 2 delay 1
+  60 hitpoints: 99 -> 97
+  62 anim human_throw delay 0
+  62 hit Ranged 14 delay 2
+  63 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  64 hitpoints: 99 -> 85
+  65 anim human_throw delay 0
+  65 hit Ranged 10 delay 2
+  66 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  66 shout Rain of knowledge!
+  66 anim human_throw delay 0
+  67 hitpoints: 99 -> 89
+  70 hit Typeless 18 delay 0
+  70 anim human_unarmedpunch delay 0
+  70 hit Melee 6 delay 1
+  71 hitpoints: 99 -> 75
+  73 anim human_unarmedpunch delay 0
+  73 hit Melee 0 delay 1
+  76 anim human_throw delay 0
+  76 hit Ranged 5 delay 2
+  77 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  78 hitpoints: 99 -> 94
+  79 anim human_throw delay 0
+  79 hit Ranged 9 delay 2
+  80 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  81 hitpoints: 99 -> 90
+  82 anim human_unarmedpunch delay 0
+  82 hit Melee 0 delay 1
+  85 anim human_unarmedpunch delay 0
+  85 hit Melee 3 delay 1
+  86 hitpoints: 99 -> 96
+  86 shout Rain of knowledge!
+  86 anim human_throw delay 0
+  90 hit Typeless 9 delay 0
+  90 anim human_unarmedpunch delay 0
+  90 hit Melee 3 delay 1
+  91 hitpoints: 99 -> 87
+  93 anim human_unarmedpunch delay 0
+  93 hit Melee 8 delay 1
+  94 hitpoints: 99 -> 91
+  96 anim human_throw delay 0
+  96 hit Ranged 0 delay 2
+  97 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  99 anim human_unarmedpunch delay 0
+  99 hit Melee 10 delay 1
+  100 hitpoints: 99 -> 89
+  102 boss hitpoints: 195 -> 196
+  102 anim human_throw delay 0
+  102 hit Ranged 10 delay 2
+  103 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  104 hitpoints: 99 -> 89
+  105 anim human_unarmedpunch delay 0
+  105 hit Melee 10 delay 1
+  106 hitpoints: 99 -> 89
+  108 anim human_throw delay 0
+  108 hit Ranged 1 delay 2
+  109 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  110 hitpoints: 99 -> 98
+  111 anim human_throw delay 0
+  111 hit Ranged 10 delay 2
+  112 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  112 shout Rain of knowledge!
+  112 anim human_throw delay 0
+  113 hitpoints: 99 -> 89
+  116 hit Typeless 1 delay 0
+  116 anim human_unarmedpunch delay 0
+  116 hit Melee 14 delay 1
+  117 hitpoints: 99 -> 84
+  119 anim human_unarmedpunch delay 0
+  119 hit Melee 3 delay 1
+  120 hitpoints: 99 -> 96
+  122 anim human_throw delay 0
+  122 hit Ranged 3 delay 2
+  123 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  124 hitpoints: 99 -> 96
+  125 anim human_throw delay 0
+  125 hit Ranged 0 delay 2
+  126 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  128 anim human_throw delay 0
+  128 hit Ranged 0 delay 2
+  129 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  131 anim human_unarmedpunch delay 0
+  131 hit Melee 14 delay 1
+  132 hitpoints: 99 -> 85
+  132 shout Rain of knowledge!
+  132 anim human_throw delay 0
+  136 hit Typeless 0 delay 0
+  136 anim human_unarmedpunch delay 0
+  136 hit Melee 0 delay 1
+  139 anim human_throw delay 0
+  139 hit Ranged 10 delay 2
+  140 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  141 hitpoints: 99 -> 89
+  142 anim human_throw delay 0
+  142 hit Ranged 12 delay 2
+  143 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  144 hitpoints: 99 -> 87
+  145 anim human_unarmedpunch delay 0
+  145 hit Melee 11 delay 1
+  146 hitpoints: 99 -> 88
+  148 anim human_unarmedpunch delay 0
+  148 hit Melee 10 delay 1
+  149 hitpoints: 99 -> 89
+  151 anim human_throw delay 0
+  151 hit Ranged 2 delay 2
+  152 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  153 hitpoints: 99 -> 97
+  154 anim human_throw delay 0
+  154 hit Ranged 1 delay 2
+  155 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  155 shout Rain of knowledge!
+  155 anim human_throw delay 0
+  156 hitpoints: 99 -> 98
+  159 hit Typeless 17 delay 0
+  159 anim human_unarmedpunch delay 0
+  159 hit Melee 14 delay 1
+  160 hitpoints: 99 -> 68
+  162 anim human_throw delay 0
+  162 hit Ranged 7 delay 2
+  163 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  164 hitpoints: 99 -> 92
+  165 anim human_unarmedpunch delay 0
+  165 hit Melee 0 delay 1
+  168 anim human_unarmedpunch delay 0
+  168 hit Melee 14 delay 1
+  169 hitpoints: 99 -> 85
+  171 anim human_unarmedpunch delay 0
+  171 hit Melee 8 delay 1
+  172 hitpoints: 99 -> 91
+  174 anim human_throw delay 0
+  174 hit Ranged 10 delay 2

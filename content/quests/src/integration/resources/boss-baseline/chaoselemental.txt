@@ -1,0 +1,289 @@
+# chaoselemental: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 400 attacks in 2213 ticks, 18.08 per 100 ticks
+  Magic: 125 (31.25%), damage in 92.80%, average 12.70, highest 28
+  Melee: 136 (34.00%), damage in 91.18%, average 12.88, highest 28
+  Ranged: 139 (34.75%), damage in 85.61%, average 12.37, highest 28
+  magic accuracy rolls: 124 landed, 1 missed
+  melee accuracy rolls: 130 landed, 6 missed
+  ranged accuracy rolls: 121 landed, 18 missed
+  magic max hit: 28
+  melee max hit: 28
+  ranged max hit: 28
+  ticks between attacks: 4 (288), 8 (80), 12 (23), 16 (7), 28 (1)
+  anim: chaoselemental_attack: 400
+  boss healed: 22
+  effect on player: 131: 124
+  message: The Chaos Elemental's confusion teleports you away!: 80
+  message: The Chaos Elemental's madness strips away your equipment!: 73
+  projectile: 10: 139
+  projectile: 130: 125
+  weapon out of the hand: 57
+away, no defence: 1 attacks in 2400 ticks, 0.04 per 100 ticks
+  Ranged: 1 (100.00%), damage in 100.00%, average 4.00, highest 4
+  ranged accuracy rolls: 1 landed, 0 missed
+  ranged max hit: 28
+  ticks between attacks: 
+  anim: chaoselemental_attack: 1
+  boss healed: 24
+  message: The Chaos Elemental's confusion teleports you away!: 2
+  projectile: 10: 1
+near, levels 75, protection prayers: 200 attacks in 1009 ticks, 19.82 per 100 ticks
+  Magic: 63 (31.50%), damage in 0.00%, average 0.00, highest 0
+  Melee: 73 (36.50%), damage in 0.00%, average 0.00, highest 0
+  Ranged: 64 (32.00%), damage in 0.00%, average 0.00, highest 0
+  magic accuracy rolls: 58 landed, 5 missed
+  melee accuracy rolls: 39 landed, 34 missed
+  ranged accuracy rolls: 24 landed, 40 missed
+  magic max hit: 28
+  melee max hit: 28
+  ranged max hit: 28
+  ticks between attacks: 4 (158), 8 (31), 12 (9), 16 (1)
+  anim: chaoselemental_attack: 200
+  boss healed: 10
+  effect on player: 131: 58
+  message: The Chaos Elemental's confusion teleports you away!: 21
+  message: The Chaos Elemental's madness strips away your equipment!: 31
+  projectile: 10: 64
+  projectile: 130: 63
+  weapon out of the hand: 23
+near, full inventory: 100 attacks in 441 ticks, 22.68 per 100 ticks
+  Magic: 34 (34.00%), damage in 94.12%, average 12.26, highest 28
+  Melee: 38 (38.00%), damage in 94.74%, average 13.53, highest 28
+  Ranged: 28 (28.00%), damage in 82.14%, average 10.89, highest 28
+  magic accuracy rolls: 33 landed, 1 missed
+  melee accuracy rolls: 37 landed, 1 missed
+  ranged accuracy rolls: 25 landed, 3 missed
+  magic max hit: 28
+  melee max hit: 28
+  ranged max hit: 28
+  ticks between attacks: 4 (90), 8 (8), 12 (1)
+  anim: chaoselemental_attack: 100
+  boss healed: 5
+  effect on player: 131: 33
+  message: The Chaos Elemental's confusion teleports you away!: 10
+  projectile: 10: 28
+  projectile: 130: 34
+checksums of near, no defence: 400 attacks in 2213 ticks, 18.08 per 100 ticks, 2004 events
+  from event 0: eee6a001fe19934e
+  from event 200: 7c12797bd1f33d19
+  from event 400: 75ebcc657cded5ba
+  from event 600: 420ceb23e4aece26
+  from event 800: ecfc9731d14889fc
+  from event 1000: 6a0ba63fe19bc502
+  from event 1200: f816aaa3011188a8
+  from event 1400: fe54ee7224f08675
+  from event 1600: dfa19d3fe072a8ba
+  from event 1800: 191e41d397b47467
+  from event 2000: 4b0b284a2e5a1205
+checksums of away, no defence: 1 attacks in 2400 ticks, 0.04 per 100 ticks, 48 events
+  from event 0: 0040d665f4ed194a
+checksums of near, levels 75, protection prayers: 200 attacks in 1009 ticks, 19.82 per 100 ticks, 753 events
+  from event 0: e1448e59728462b6
+  from event 200: 015cab4e13bb0d60
+  from event 400: 5ea73cb2c150009c
+  from event 600: 8ad80598792112aa
+checksums of near, full inventory: 100 attacks in 441 ticks, 22.68 per 100 ticks, 411 events
+  from event 0: 4e935c1f0b495278
+  from event 200: 8442318573d34108
+  from event 400: 93823a124ed34abb
+first events
+  1 boss hitpoints: 220 -> 221
+  4 anim chaoselemental_attack delay 0
+  4 effect 131 on player delay 56 height 124 slot 0
+  4 hit Magic 12 delay 2
+  5 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  6 hitpoints: 99 -> 87
+  8 anim chaoselemental_attack delay 0
+  8 effect 131 on player delay 56 height 124 slot 0
+  8 hit Magic 0 delay 2
+  9 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  12 anim chaoselemental_attack delay 0
+  12 hit Ranged 14 delay 2
+  13 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  14 hitpoints: 99 -> 85
+  18 message The Chaos Elemental's madness strips away your equipment!
+  18 worn: 0:1163x1 3:4151x1 4:1127x1 5:1201x1 7:1079x1 -> 7:1079x1
+  18 inventory:  -> 0:4151x1 1:1201x1 2:1163x1 3:1127x1
+  18 the weapon is out of the hand 
+  20 anim chaoselemental_attack delay 0
+  20 effect 131 on player delay 56 height 124 slot 0
+  20 hit Magic 16 delay 2
+  21 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  22 hitpoints: 99 -> 83
+  24 anim chaoselemental_attack delay 0
+  24 hit Ranged 17 delay 2
+  25 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  26 hitpoints: 99 -> 82
+  28 anim chaoselemental_attack delay 0
+  28 effect 131 on player delay 56 height 124 slot 0
+  28 hit Magic 28 delay 2
+  29 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  30 hitpoints: 99 -> 71
+  32 anim chaoselemental_attack delay 0
+  32 hit Melee 2 delay 1
+  33 hitpoints: 99 -> 97
+  36 anim chaoselemental_attack delay 0
+  36 hit Melee 17 delay 1
+  37 hitpoints: 99 -> 82
+  42 message The Chaos Elemental's madness strips away your equipment!
+  42 worn: 0:1163x1 3:4151x1 4:1127x1 5:1201x1 7:1079x1 -> 7:1079x1
+  42 inventory:  -> 0:4151x1 1:1163x1 2:1127x1 3:1201x1
+  42 the weapon is out of the hand 
+  44 anim chaoselemental_attack delay 0
+  44 hit Melee 2 delay 1
+  45 hitpoints: 99 -> 97
+  48 anim chaoselemental_attack delay 0
+  48 hit Ranged 14 delay 2
+  49 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  50 hitpoints: 99 -> 85
+  52 anim chaoselemental_attack delay 0
+  52 hit Melee 22 delay 1
+  53 hitpoints: 99 -> 77
+  56 anim chaoselemental_attack delay 0
+  56 effect 131 on player delay 56 height 124 slot 0
+  56 hit Magic 18 delay 2
+  57 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  58 hitpoints: 99 -> 81
+  62 message The Chaos Elemental's confusion teleports you away!
+  62 player at: 6401,6400,0 -> 6400,6397,0
+  64 anim chaoselemental_attack delay 0
+  64 hit Melee 14 delay 1
+  65 hitpoints: 99 -> 85
+  70 message The Chaos Elemental's confusion teleports you away!
+  70 player at: 6401,6400,0 -> 6405,6398,0
+  72 anim chaoselemental_attack delay 0
+  72 effect 131 on player delay 56 height 124 slot 0
+  72 hit Magic 25 delay 2
+  73 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  74 hitpoints: 99 -> 74
+  78 message The Chaos Elemental's madness strips away your equipment!
+  78 worn: 0:1163x1 3:4151x1 4:1127x1 5:1201x1 7:1079x1 -> 0:1163x1
+  78 inventory:  -> 0:1201x1 1:4151x1 2:1127x1 3:1079x1
+  78 the weapon is out of the hand 
+  80 anim chaoselemental_attack delay 0
+  80 hit Melee 23 delay 1
+  81 hitpoints: 99 -> 76
+  86 message The Chaos Elemental's madness strips away your equipment!
+  86 worn: 0:1163x1 3:4151x1 4:1127x1 5:1201x1 7:1079x1 -> 7:1079x1
+  86 inventory:  -> 0:1201x1 1:4151x1 2:1127x1 3:1163x1
+  86 the weapon is out of the hand 
+  88 anim chaoselemental_attack delay 0
+  88 hit Melee 19 delay 1
+  89 hitpoints: 99 -> 80
+  92 anim chaoselemental_attack delay 0
+  92 effect 131 on player delay 56 height 124 slot 0
+  92 hit Magic 28 delay 2
+  93 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  94 hitpoints: 99 -> 71
+  96 anim chaoselemental_attack delay 0
+  96 effect 131 on player delay 56 height 124 slot 0
+  96 hit Magic 7 delay 2
+  97 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  98 hitpoints: 99 -> 92
+  100 anim chaoselemental_attack delay 0
+  100 hit Ranged 7 delay 2
+  101 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  102 boss hitpoints: 220 -> 221
+  102 hitpoints: 99 -> 92
+  104 anim chaoselemental_attack delay 0
+  104 hit Melee 14 delay 1
+  105 hitpoints: 99 -> 85
+  108 anim chaoselemental_attack delay 0
+  108 hit Melee 1 delay 1
+  109 hitpoints: 99 -> 98
+  112 anim chaoselemental_attack delay 0
+  112 hit Ranged 5 delay 2
+  113 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  114 hitpoints: 99 -> 94
+  116 anim chaoselemental_attack delay 0
+  116 hit Melee 26 delay 1
+  117 hitpoints: 99 -> 73
+  120 anim chaoselemental_attack delay 0
+  120 effect 131 on player delay 56 height 124 slot 0
+  120 hit Magic 9 delay 2
+  121 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  122 hitpoints: 99 -> 90
+  124 anim chaoselemental_attack delay 0
+  124 effect 131 on player delay 56 height 124 slot 0
+  124 hit Magic 3 delay 2
+  125 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  126 hitpoints: 99 -> 96
+  128 anim chaoselemental_attack delay 0
+  128 hit Melee 21 delay 1
+  129 hitpoints: 99 -> 78
+  132 anim chaoselemental_attack delay 0
+  132 hit Ranged 21 delay 2
+  133 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  134 hitpoints: 99 -> 78
+  136 anim chaoselemental_attack delay 0
+  136 effect 131 on player delay 56 height 124 slot 0
+  136 hit Magic 11 delay 2
+  137 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  138 hitpoints: 99 -> 88
+  140 anim chaoselemental_attack delay 0
+  140 hit Melee 7 delay 1
+  141 hitpoints: 99 -> 92
+  144 anim chaoselemental_attack delay 0
+  144 effect 131 on player delay 56 height 124 slot 0
+  144 hit Magic 4 delay 2
+  145 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  146 hitpoints: 99 -> 95
+  148 anim chaoselemental_attack delay 0
+  148 hit Ranged 0 delay 2
+  149 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  152 anim chaoselemental_attack delay 0
+  152 hit Ranged 12 delay 2
+  153 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  154 hitpoints: 99 -> 87
+  156 anim chaoselemental_attack delay 0
+  156 effect 131 on player delay 56 height 124 slot 0
+  156 hit Magic 16 delay 2
+  157 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  158 hitpoints: 99 -> 83
+  162 message The Chaos Elemental's madness strips away your equipment!
+  162 worn: 0:1163x1 3:4151x1 4:1127x1 5:1201x1 7:1079x1 -> 4:1127x1
+  162 inventory:  -> 0:4151x1 1:1163x1 2:1201x1 3:1079x1
+  162 the weapon is out of the hand 
+  166 message The Chaos Elemental's madness strips away your equipment!
+  166 worn: 0:1163x1 3:4151x1 4:1127x1 5:1201x1 7:1079x1 -> 4:1127x1
+  166 inventory:  -> 0:1201x1 1:1079x1 2:1163x1 3:4151x1
+  166 the weapon is out of the hand 
+  168 anim chaoselemental_attack delay 0
+  168 effect 131 on player delay 56 height 124 slot 0
+  168 hit Magic 0 delay 2
+  169 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  172 anim chaoselemental_attack delay 0
+  172 hit Melee 22 delay 1
+  173 hitpoints: 99 -> 77
+  176 anim chaoselemental_attack delay 0
+  176 hit Ranged 0 delay 2
+  177 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  180 anim chaoselemental_attack delay 0
+  180 hit Ranged 8 delay 2
+  181 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  182 hitpoints: 99 -> 91
+  184 anim chaoselemental_attack delay 0
+  184 effect 131 on player delay 56 height 124 slot 0
+  184 hit Magic 13 delay 2
+  185 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  186 hitpoints: 99 -> 86
+  188 anim chaoselemental_attack delay 0
+  188 effect 131 on player delay 56 height 124 slot 0
+  188 hit Magic 1 delay 2
+  189 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  190 hitpoints: 99 -> 98
+  192 anim chaoselemental_attack delay 0
+  192 hit Melee 6 delay 1
+  193 hitpoints: 99 -> 93
+  196 anim chaoselemental_attack delay 0
+  196 hit Ranged 8 delay 2
+  197 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  198 hitpoints: 99 -> 91
+  200 anim chaoselemental_attack delay 0
+  200 hit Ranged 5 delay 2
+  201 projectile MapProjAnimV2(id=10, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  202 hitpoints: 99 -> 94
+  203 boss hitpoints: 220 -> 221
+  206 message The Chaos Elemental's confusion teleports you away!
+  206 player at: 6401,6400,0 -> 6402,6406,0
+  210 message The Chaos Elemental's confusion teleports you away!

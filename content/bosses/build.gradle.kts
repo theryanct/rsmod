@@ -15,6 +15,8 @@ dependencies {
     implementation(projects.api.combat.combatScripts)
     // A boss mid-special retaliates once it ends (BossSpecEngine), through the default retaliation.
     implementation(projects.api.combat.combatCommons)
+    // A special's hit that can miss (`accuracy`) asks the game's own accuracy rules.
+    implementation(projects.api.combat.combatFormulas)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)

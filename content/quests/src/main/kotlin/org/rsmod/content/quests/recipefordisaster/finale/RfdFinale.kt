@@ -357,17 +357,18 @@ internal object FinaleNpcEditor : NpcEditor() {
         for (boss in listOf(RfdFinaleNpcs.flambeed, RfdFinaleNpcs.karamel, RfdFinaleNpcs.culinaromancer)) {
             edit(boss) { maxRange = ARENA_SIZE }
         }
-        // These two choose between walking up and attacking from where they stand, every tick.
+        // These two choose between walking up and attacking from where they stand, every tick (their specs' from_afar).
         for (boss in listOf(RfdFinaleNpcs.agrith, RfdFinaleNpcs.dessourt)) {
             edit(boss) {
                 maxRange = ARENA_SIZE
                 timer = 1
             }
         }
+        // Her next colour comes with this timer (her spec's form_ticks, checked when the server starts).
         for (form in RfdFinaleNpcs.mother_forms) {
             edit(form) {
                 maxRange = ARENA_SIZE
-                timer = MotherRules.COLOUR_TICKS
+                timer = 30
             }
         }
     }
@@ -385,7 +386,6 @@ internal object FinaleObjs : ObjReferences() {
 
 internal object FinaleSeqs : SeqReferences() {
     val inflate = find("inflate")
-    val agrith_cast = find("agrith_nana_ranged_attack")
 }
 
 internal object FinaleTimers : TimerReferences() {

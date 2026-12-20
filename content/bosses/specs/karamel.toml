@@ -1,0 +1,86 @@
+# Karamel, the third boss of Recipe for Disaster's finale. Format: SCHEMA.md ("Quest bosses"). The quest's part is in
+# content/quests, recipefordisaster/finale/Karamel.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Karamel": from afar her magic hits twice for up to 7, drains stats, briefly stuns and empties run and special
+# attack energy, with the shout "Semolina-go!". Next to her she mostly uses her ranged attack instead, up to 20, with the
+# animation of Karil's crossbow. Both every 3 ticks.
+# Wiki "Karamel (Nightmare Zone)": the drain is 3 levels. Wiki "Nightmare Zone": for Prayer, it stops at 3 or less.
+# Wiki "Defeating the Culinaromancer": the freeze stops the player's attack.
+# Authored (not Wiki): which stats (all the combat ones and Prayer), that each stops at 3 or less as Prayer does, that
+# the stun also holds the player still (the Nightmare Zone page says that version's doesn't), the spell's hits landing
+# after 2 ticks, her reach (npc_hybrid.tsv), that the spell always takes effect (the Wiki calls her ranged attack "very
+# inaccurate", and her "incredibly inaccurate" without saying with what), the 2-tick freeze, 1 attack in 3 being the
+# spell next to her, and the spell's look.
+key = "karamel"
+quest_boss = true
+display = "Karamel"
+wiki_page = "Karamel"
+
+[npc]
+main = "hundred_minion3"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 250
+attack = 1
+strength = 1
+defence = 100
+magic = 1
+ranged = 100
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 134
+def_stab = 150
+def_slash = 150
+def_crush = 150
+def_magic = 150
+def_light = 150
+def_standard = 150
+def_heavy = 150
+
+[[attacks]]
+name = "semolina"
+style = "magic"
+max_hit = 7
+range = 10
+speed = 3
+anim = "zaros_vertical_casting"
+impact_spotanim = "ice_barrage_impact"
+special = "semolina"
+
+[[attacks]]
+name = "crossbow"
+style = "ranged"
+max_hit = 20
+speed = 3
+weight = 2
+distance = "near"
+anim = "barrows_repeating_crossbow_fire"
+projectile = "karamel_ranged"
+
+[[specials]]
+name = "semolina"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+telegraph_text = "Semolina-go!"
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ delay = 2 }, { delay = 2 }] }
+
+[[specials.effects]]
+effect = "stat_drain"
+params = { stats = ["attack", "strength", "defence", "ranged", "magic", "prayer"], amount = 3, only_above = 3 }
+
+[[specials.effects]]
+effect = "energy_drain"
+params = { percent = 100 }
+
+[[specials.effects]]
+effect = "special_energy_drain"
+params = { percent = 100 }
+
+[[specials.effects]]
+effect = "freeze"
+params = { ticks = 2, stop_player = true }

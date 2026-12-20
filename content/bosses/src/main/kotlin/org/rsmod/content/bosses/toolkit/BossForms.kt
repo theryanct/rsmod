@@ -1,0 +1,82 @@
+package org.rsmod.content.bosses.toolkit
+
+import jakarta.inject.Inject
+import java.util.WeakHashMap
+import org.rsmod.api.combat.commons.magic.MagicSpellChecks
+import org.rsmod.api.script.onAiTimer
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcHit
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecException
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.type.TypeListMap
+import org.rsmod.game.type.npc.UnpackedNpcType
+import org.rsmod.game.type.obj.ObjType
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * A spec's `[[forms]]`: the boss goes round them, by time (`form_ticks`, on his npc timer), by damage
+ * (`form_damage`) or both, and each is hurt only by the attacks it names. What counts is the form he has when the
+ * attack is made, not when it lands. He keeps his hitpoints and stats.
+ */
+public class BossForms @Inject constructor(private val types: TypeListMap) {
+    // transient: the damage dealt in the form he has; a boss lives for one fight.
+    private val dealt = WeakHashMap<Npc, Int>()
+
+    private val spells: Map<SpellElement, List<ObjType>> by lazy {
+        val objs = types.objs.types.values
+        SpellElement.entries.associateWith { element ->
+            objs.filter {
+                when (element) {
+                    SpellElement.Air -> MagicSpellChecks.isWindSpell(it)
+                    SpellElement.Water -> MagicSpellChecks.isWaterSpell(it)
+                    SpellElement.Earth -> MagicSpellChecks.isEarthSpell(it)
+                    SpellElement.Fire -> MagicSpellChecks.isFireSpell(it)
+                }
+            }
+        }
+    }
+
+    /** [onHit]: the quest's own rule for hits on him, after the form's. */
+    public fun start(script: ScriptContext, spec: BossSpec, onHit: (Npc, HitBuilder) -> Unit) {
+        val npcs = spec.forms.associate { it.npc to npcType(spec, it.npc) }
+        val ticks = spec.npc.formTicks
+        // His timer keeps the value of the npc he was spawned as.
+        val timer = npcs.getValue(spec.npc.main).timer
+        if (ticks != null && timer != ticks) {
+            throw BossSpecException("boss spec ${spec.key}: form_ticks = $ticks, but his npc has timer = $timer")
+        }
+        for (form in spec.forms) {
+            val type = npcs.getValue(form.npc)
+            val next = npcs.getValue(BossAttackRules.nextForm(spec, form.npc))
+            script.onModifyNpcHit(type) {
+                if (!BossAttackRules.hurts(form, hit.type, element(hit))) hit.damage = 0
+                onHit(npc, hit)
+            }
+            script.onNpcHit(type) {
+                val total = (dealt[npc] ?: 0) + hit.damage
+                dealt[npc] = total
+                if (BossAttackRules.changesEarly(spec, total)) {
+                    change(npc, next)
+                    // The next form gets its full time.
+                    if (ticks != null) npc.aiTimer(ticks)
+                }
+            }
+            if (ticks != null) script.onAiTimer(type) { change(npc, next) }
+        }
+    }
+
+    private fun change(npc: Npc, to: UnpackedNpcType) {
+        dealt.remove(npc)
+        if (npc.hitpoints > 0) npc.transmog(to, Int.MAX_VALUE)
+    }
+
+    /** The element of the spell that made [hit]; null for other magic and for every other attack. */
+    private fun element(hit: HitBuilder): SpellElement? =
+        spells.entries.firstOrNull { (_, list) -> list.any(hit::isSecondaryObj) }?.key
+
+    private fun npcType(spec: BossSpec, name: String): UnpackedNpcType =
+        types.npcs.types.values.firstOrNull { it.internalName == name }
+            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name' in [[forms]]")
+}

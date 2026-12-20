@@ -24,6 +24,18 @@ an unknown section, key or enum value, so a typo breaks CI instead of silently d
 | `kc_key` | string | wiki | The collection-log kill-count key (the npc name, in lower case). |
 | `wiki_page` | string | person | Wiki page the importer reads. |
 | `hooks` | [string] | person | Named Kotlin hooks (`BossHooks.register(name)`). The same hook is never written twice. |
+| `quest_boss` | bool | person | `true`: a quest runs this boss itself, through `QuestBossFight` (see "Quest bosses"). |
+
+## Quest bosses (`quest_boss = true`)
+A boss that only exists inside a quest. It is in `BossSpecFiles.quest`, not in the boss list: no `index`, no
+`kc_key`, no tips, auto-prayer, difficulty or extra drop roll, and no kill message of the toolkit. The collection
+log still counts and saves the kill, as for any npc. The quest's script injects a `QuestBossFight` and calls
+`start(this, "<key>", hooks, onHit)` in its startup; it keeps the arena, the owner, the spawn, the death, the drop and the
+scenes itself.
+
+`hooks`, `[[phases]]`, `[arena]`, `[drops]`, `[tips]`, `[stats.story]` and `[stats.hard]` are refused: nothing would
+read them. `[[attacks]]` always run. A special has to be `immediate` or `on_attack_percent`: the boss engine, which
+runs the others, doesn't know the boss.
 
 ## `[npc]`
 | key | type | source | meaning |
@@ -33,6 +45,21 @@ an unknown section, key or enum value, so a typo breaks CI instead of silently d
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
+| `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). Refused with attacks that aren't always possible (`cooldown_attacks`, `when`, `skip_if_inv_full`): he would stop and stay there. His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
+| `form_ticks` | int? | person | With `[[forms]]`: the next form comes after this many ticks. Runs on the npc's timer, so `main` needs `timer` set to the same number. |
+| `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
+
+## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
+A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mother's colours. The first is `main`, and
+after the last comes the first again. He changes by `form_ticks`, `form_damage` or both, and keeps his hitpoints and
+stats. What counts is the form he has when the attack is made, not when it lands; a hit of another kind does 0. An
+attack of his that only one form has names it with `when`. `[npc] variants` and `from_afar` are refused beside it. The
+quest handles the death, for each form; its own rule for hits on him goes to `QuestBossFight.start` (`onHit`).
+
+| key | type | source | meaning |
+|---|---|---|---|
+| `npc` | npc | person | What he looks like. |
+| `hurt_by` | [enum] | person | Any of `melee`, `ranged`, `magic` (every spell), `air_spell`, `water_spell`, `earth_spell`, `fire_spell` and `typeless` (recoil, poison). |
 
 ## `[stats.normal]` (wiki, exact)
 `hitpoints, attack, strength, defence, magic, ranged, attack_bonus, strength_bonus,
@@ -48,10 +75,10 @@ stored, so Normal stays exact Wiki.
 |---|---|---|---|
 | `name` | string | person | e.g. `melee`, `dragonfire`, `charge`. |
 | `style` | enum | wiki | `melee_stab/slash/crush`, `ranged`, `magic`, `dragonfire`, `typeless`. |
-| `max_hit` | int | wiki | |
+| `max_hit` | int | wiki | Of a melee attack it only tells: the game takes a melee maximum from the npc's strength and its bonus. For a quest boss `BossSpecLoadTest` checks that the two are the same. |
 | `range` | int | person | Attack range in tiles (melee = 1). |
 | `speed` | int | wiki | Ticks between attacks. |
-| `weight` | int | person | Pick weight among the attacks in range (default 1). |
+| `weight` | int | person | Pick weight among the attacks in range (default 1). A `quest_boss` with a single `[[attacks]]` takes it without a roll. |
 | `anim` | seq | cache | The attack animation. |
 | `projectile` | string? | cache | Projectile spotanim, if ranged or magic. |
 | `impact_spotanim` | string? | cache | |
@@ -60,6 +87,8 @@ stored, so Normal stays exact Wiki.
 | `when` | string? | person | A condition such as `"distance > 1"` or `"phase == 2"`. |
 | `special` | string? | person | (spec_attacks) Runs this `[[specials]]` entry as the attack instead of a plain hit; `weight` sets how often. |
 | `cooldown_attacks` | int? | wiki | (spec_attacks) After this attack, only attacks without `special` for this many attacks (Chaos Fanatic: 12 after the explosion). |
+| `distance` | enum? | person | (spec_attacks) `near`: only next to the player (not diagonally); `far`: only when not next to them. If one attack of a boss says it, an attack that is the only one possible is taken without a roll, and with none possible he walks up and waits. |
+| `miss_spotanim` | spotanim? | person | With a special's `hits`: shown on the player instead of `impact_spotanim` when they miss. |
 
 ## `[[phases]]` (optional, ordered by threshold)
 | key | type | meaning |
@@ -74,10 +103,13 @@ stored, so Normal stays exact Wiki.
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
+| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
+| `immediate` | bool | For a special that an attack names (`special`), with `trigger = { passive = true }`: everything happens on the tick of the attack, not a tick later. The attack's `anim` and the `telegraph_text` show on that tick. |
+| `effects` | [table] | Instead of `effect` and `params`: several, each `{ effect, params }`, done in order. Only with `immediate` or `on_attack_percent`. |
+| `unless_worn` | [obj] | With `on_attack_percent`: nothing happens to a player wearing one of these. |
 
 | effect | params |
 |---|---|
@@ -89,12 +121,15 @@ stored, so Normal stays exact Wiki.
 | `unequip` | `max` (items), `slots` (Wearpos names), `message`, `skip_if_inv_full = true` (a spec_attacks special that is never chosen into a full pack: Chaos Elemental's Madness). |
 | `player_teleport` | `min`, `max` (tiles, always farther from the boss), `message`. |
 | `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
-| `stat_drain` | On the player hit: `stat` (stat name), `amount` or `percent` (of the current level). |
+| `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the base level); `only_above = N`: a level of N or less isn't drained. |
 | `energy_drain` | On the player hit: `percent` of the current run energy. |
+| `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
+| `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max, accuracy }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll; `accuracy = true`, for a ranged or magic hit: it can miss by itself, by the boss's accuracy against the player's defence), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land (but for `accuracy`). A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. |
+| `hook` | `name`: code of the quest's own, given to `QuestBossFight.start`. An unknown name fails boot. |
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
 | `pierce` | The attack ignores the player's defence and protection prayer: damage rolled 0..`max_hit`, or 0..`max_hit_protected` when the matching protection prayer is on (Verac). |
-| `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). |
+| `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). `stop_player = true`: it also ends the player's walk and attack. |
 
 ## `[arena]` (person)
 | key | type | meaning |
