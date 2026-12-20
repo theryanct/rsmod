@@ -29,7 +29,7 @@ class HollowsBridgeTest {
             give("woodplank", 3)
             give("nails", 225)
             locOp("route_rowboat_mortton", "Board", near = BOAT_MORTTON, radius = 2)
-            onFoot(real, "the boat to the south tree", SOUTH)
+            onFoot(real, "the boat to the south tree", listOf(SOUTH))
             server("SETUP: Curpile can't be reached without the bridge") { player ->
                 check(!reaches(real, player.coords, BY_CURPILE)) { "SETUP: there is a way on foot" }
             }
@@ -45,13 +45,13 @@ class HollowsBridgeTest {
                 expectNear(if (piece == 3) NORTH else DECK[piece], radius = 0)
             }
             expectCarrying("hammer")
-            onFoot(real, "the north tree to Curpile", BY_CURPILE)
-            onFoot(real, "the north tree to the doors", *BY_DOORS)
+            onFoot(real, "the north tree to Curpile", listOf(BY_CURPILE))
+            onFoot(real, "the north tree to the doors", BY_DOORS)
             relog()
             expectState(MENDED)
             locOp("spooky_tree_base_forbridge", "Cross-bridge", near = NORTH_TREE, radius = 0, from = NORTH)
             expectNear(SOUTH, radius = 0)
-            onFoot(real, "the south tree to the boat", HOLLOWS)
+            onFoot(real, "the south tree to the boat", listOf(HOLLOWS))
             locOp("spooky_tree_base_forbridge", "Cross-bridge", near = SOUTH_TREE, radius = 0, from = SOUTH)
             expectNear(NORTH, radius = 0)
         }
@@ -152,9 +152,9 @@ class HollowsBridgeTest {
         if (count == 0) expectNotCarrying(obj) else expectCarrying(obj, count)
     }
 
-    private fun PlaythroughBuilder.onFoot(real: CollisionFlagMap, way: String, vararg to: CoordGrid) {
+    private fun PlaythroughBuilder.onFoot(real: CollisionFlagMap, way: String, to: List<CoordGrid>) {
         server("on foot from $way") { player ->
-            check(to.any { reaches(real, player.coords, it) }) { "no way on foot from ${player.coords} to any of ${to.toList()}" }
+            check(to.any { reaches(real, player.coords, it) }) { "no way on foot from ${player.coords} to any of $to" }
         }
     }
 
@@ -210,6 +210,6 @@ class HollowsBridgeTest {
          * since 3509,3446 itself has no route on the real map.
          */
         val BY_CURPILE = CoordGrid(3508, 3439, 0)
-        val BY_DOORS = (3507..3512).flatMap { x -> (3444..3446).map { z -> CoordGrid(x, z, 0) } }.toTypedArray()
+        val BY_DOORS = (3507..3512).flatMap { x -> (3444..3446).map { z -> CoordGrid(x, z, 0) } }
     }
 }

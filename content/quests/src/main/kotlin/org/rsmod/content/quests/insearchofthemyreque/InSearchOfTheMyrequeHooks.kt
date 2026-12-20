@@ -39,6 +39,7 @@ import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Compan
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.CYREG_TALKED
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.ENTERED
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.HELLHOUND_DEAD
+import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.membersWanted
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.STARTED
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.VELIAF
@@ -106,6 +107,8 @@ constructor(
             // hand-written quest read it before the chat): just handed over (71) still counts as having them.
             predicate("armed") { it.hasWeapons() || it.questState(IN_SEARCH_OF_THE_MYREQUE) == WEAPONS }
             action("hand_over_weapons") { handOverWeapons() }
+            // In Aid of the Myreque has Radigad, Polmafi and Ivan while it wants them (the hand-written quest's rule).
+            predicate("aid_wants") { membersWanted(it) }
             action("hellhound") { spawnHellhound(player) }
             action("hellhound_again") {
                 mes("Watch out for the skeleton hellhound!") // Authored (not Wiki).

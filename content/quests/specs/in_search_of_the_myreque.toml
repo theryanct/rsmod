@@ -15,7 +15,7 @@ quest_points = 2
 scroll_obj = "steel_longsword"
 dialogue = "in_search_of_the_myreque"
 qh = "insearchofthemyreque"
-hooks = ["refuse", "cyreg", "curpile", "enter_cave", "armed", "hand_over_weapons", "hellhound", "hellhound_again", "spoken_harold", "spoken_radigad", "spoken_polmafi", "spoken_sani", "spoken_ivan"]
+hooks = ["refuse", "cyreg", "curpile", "enter_cave", "armed", "hand_over_weapons", "hellhound", "hellhound_again", "spoken_harold", "spoken_radigad", "spoken_polmafi", "spoken_sani", "spoken_ivan", "aid_wants"]
 # Quest Helper values: 5 started, 10 Cyreg once, 15 convinced, 20 boat fixed, 25 in the Hollows, 52 bridge mended,
 # 55 Curpile, 60 in the hideout, 65 Veliaf, 71 weapons, 85 hellhound dead, 90 the way out, 97 out, 105 complete.
 hook_states = { cyreg = [10, 15, 20], curpile = [55], enter_cave = [60], hand_over_weapons = [71], "kotlin:hellhound_killed" = ["71->85"], "kotlin:bridge" = ["25->52"] }
@@ -266,6 +266,7 @@ after = [{ if = ["state=85"], do = ["set_state:90"] }]
 [[talk]]
 npcs = ["route_harold_evans_vis"]
 default = true
+wants = ["started", "state<105"]
 
 [[talk.rules]]
 when = ["state<65"]
@@ -287,6 +288,7 @@ section = "Harold Evans (2)"
 [[talk]]
 npcs = ["route_radigad_ponfit"]
 default = true
+wants = ["started", "state<105", "!hook:aid_wants"]
 
 [[talk.rules]]
 when = ["state<65"]
@@ -308,6 +310,7 @@ section = "Radigad Ponfit (3)"
 [[talk]]
 npcs = ["route_polmafi_ferdygris"]
 default = true
+wants = ["started", "state<105", "!hook:aid_wants"]
 
 [[talk.rules]]
 when = ["state<65"]
@@ -329,6 +332,7 @@ section = "Polmafi Ferdygris (3)"
 [[talk]]
 npcs = ["route_sani_piliu_vis"]
 default = true
+wants = ["started", "state<105"]
 
 [[talk.rules]]
 when = ["state<65"]
@@ -350,6 +354,7 @@ section = "Sani Piliu (2)"
 [[talk]]
 npcs = ["route_ivan_strom"]
 default = true
+wants = ["started", "state<105", "!hook:aid_wants"]
 
 [[talk.rules]]
 when = ["state<65"]
