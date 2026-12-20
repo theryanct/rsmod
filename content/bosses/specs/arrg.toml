@@ -1,0 +1,90 @@
+# Arrg, the last fight of Troll Romance, in the troll arena. Format: SCHEMA.md ("Quest bosses"). The quest's part is in
+# content/quests, trollromance/TrollRomance.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Arrg": melee (slash) up to 38 and ranged up to 30, every 4 ticks, switching without any warning and not because of
+# your prayers. Wiki "Troll Romance": he "primarily" uses melee; "both attacks can occasionally hit through protection
+# prayers"; he "can be safespotted", so he throws only at a player he is next to.
+# Authored (not Wiki), the Wiki has no numbers: 1 attack in 3 is a rock, and 1 in 8 can go through protection prayers
+# (3 in 24, shared 2 to 1 as the others are). A hit that goes through prayer has no type, and then armour doesn't count
+# either: so every second one of those misses.
+# From the cache, not the Wiki: the rock he throws is the one of the other trolls.
+key = "arrg"
+quest_boss = true
+display = "Arrg"
+wiki_page = "Arrg"
+
+[npc]
+main = "trollromance_arrg_attackable"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 140
+attack = 70
+strength = 140
+defence = 40
+magic = 0
+ranged = 70
+attack_bonus = 60
+strength_bonus = 100
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 35
+def_slash = 60
+def_crush = 35
+def_magic = 200
+def_light = 200
+def_standard = 200
+def_heavy = 200
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 38
+speed = 4
+weight = 14
+distance = "near"
+
+[[attacks]]
+name = "rock"
+style = "ranged"
+max_hit = 30
+speed = 4
+weight = 7
+distance = "near"
+anim = "troll_rock_throw"
+projectile = "troll_rock_travel"
+
+[[attacks]]
+name = "melee_through_prayer"
+style = "melee_slash"
+max_hit = 38
+speed = 4
+weight = 2
+distance = "near"
+anim = "troll_attack"
+special = "melee_through_prayer"
+
+[[attacks]]
+name = "rock_through_prayer"
+style = "ranged"
+max_hit = 30
+speed = 4
+weight = 1
+distance = "near"
+anim = "troll_rock_throw"
+projectile = "troll_rock_travel"
+special = "rock_through_prayer"
+
+[[specials]]
+name = "melee_through_prayer"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ style = "typeless", delay = 1 }], lands_one_in = 2 }
+
+[[specials]]
+name = "rock_through_prayer"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ style = "typeless" }], lands_one_in = 2 }

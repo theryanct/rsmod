@@ -1,27 +1,29 @@
 package org.rsmod.content.quests.trollromance
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.worn.HeldEquipResult
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
-import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -30,6 +32,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -40,6 +43,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -72,24 +76,28 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified (Authored, not Wiki): the sled rides are a sled animation and a teleport to the
  * bottom of the slope (no toboggan run; the first slope always "crashes" next to the flowers, as
- * on the Wiki); the snowfall stat drain isn't modelled; Arrg is a normal npc fight in the troll
- * arena (he spawns there for 5 minutes per challenge, attacks at once; no despawn-and-return to
- * Ug's spot, his "Arrg!" death line isn't shown); the wedding is a game message (no cutscene);
+ * on the Wiki); the snowfall stat drain isn't modelled; the wedding is a game message (no cutscene);
  * swamp tar and bucket of wax combine in either order; a lost sled is rebuilt by Dunstan from the
  * logs, bar and rope (re-wax it yourself); Tenzing talks about Trollweiss only until you ask him
  * about the sled (stage 25), and Dunstan offers a rebuilt sled after the flower only while you
  * carry the logs, bar and rope, so Troll Stronghold's default Tenzing / Dunstan stay reachable.
+ *
+ * Arrg's fight is content/bosses/specs/arrg.toml. He comes to the troll arena for the player who challenged him, for
+ * 5 minutes (or until the fight stops after that) and attacks at once; challenging him again while he is there
+ * brings the same one. Not as on the Wiki: after the player has died he attacks first again (Wiki: he waits).
  */
 class TrollRomance
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val objTypes: ObjTypeList,
+    private val spawns: TempSpawns,
+    private val arrgFight: QuestBossFight,
+    private val death: NpcDeath,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TrollRomance::class.java, "troll_romance") }
 
@@ -105,7 +113,11 @@ constructor(
             }
             register(npcTypes, TrNpcs.dunstan, TROLL_ROMANCE, wants = { wantsDunstan() }) { talkDunstan(it) }
         }
-        onEvent<NpcKilledEvent> { npcKilled(this) }
+        arrgFight.start(this, "arrg")
+        onNpcQueue(TrNpcs.arrg_attackable, queues.death) {
+            npc.say("Arrg!") // Wiki: "he will dramatically shout his name and fall to the ground".
+            death.deathWithDrops(this)
+        }
 
         onOpNpcU(TrNpcs.aga, TrObjs.rare_flower) { runQuestSection(null, dialogue, "Using trollweiss on Aga") }
         onOpHeldU(TrObjs.swamp_tar, TrObjs.bucket_wax) { makeWax() }
@@ -253,14 +265,12 @@ constructor(
     private suspend fun ProtectedAccess.arenaFight() {
         telejump(ARENA_PLAYER)
         delay(1)
-        val arrg = Npc(npcTypes[TrNpcs.arrg_attackable], ARENA_ARRG)
-        npcRepo.add(arrg, ARRG_TICKS)
-        arrg.opPlayer2(player, aiInteractions)
+        val arrg = spawns.spawn(player, ARRG, TrNpcs.arrg_attackable, ARENA_ARRG, ARRG_TICKS, onKilled = ::arrgKilled)
+        if (arrg.hitpoints > 0) arrg.opPlayer2(player, aiInteractions)
     }
 
-    private fun npcKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != TrNpcs.arrg_attackable.id) return
-        val player = event.hero
+    /** Only a kill by the player he came for counts ([TempSpawns]). */
+    private fun arrgKilled(player: Player) {
         if (player.questState(TROLL_ROMANCE) != FLOWER_GIVEN) return
         player.setQuestState(TROLL_ROMANCE, ARRG_DEAD)
         player.mes("You have defeated Arrg. Ug will want to hear about this.") // Authored (not Wiki).
@@ -436,6 +446,7 @@ constructor(
         private const val AGILITY_LEVEL = 28
         private const val AGILITY_XP = 8_000.0
         private const val STRENGTH_XP = 4_000.0
+        private const val ARRG = "troll_romance_arrg"
         private const val ARRG_TICKS = 500
         private const val QUEST = "Talk about a quest."
         private const val WITH_MATERIALS = "Talking to Dunstan with materials"
@@ -503,6 +514,13 @@ internal object TrNpcs : NpcReferences() {
     val arrg_attackable = find("trollromance_arrg_attackable")
     val tenzing = find("death_sherpa")
     val dunstan = find("death_smithy")
+}
+
+/** Arrg follows the player anywhere in the arena: its gates are up to 18 tiles from where he starts. */
+internal object ArrgNpcEditor : NpcEditor() {
+    init {
+        edit(TrNpcs.arrg_attackable) { maxRange = 20 }
+    }
 }
 
 internal object TrLocs : LocReferences() {
