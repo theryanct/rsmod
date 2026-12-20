@@ -5,6 +5,7 @@ import com.google.inject.Scopes
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.queues
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
@@ -80,6 +81,7 @@ class NpcGoneMidTickTest {
         runGameTest(PlayerHitScript::class) {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
             player.placeAt(npc.coords.translateZ(1))
+            player.setCurrentLevel(stats.hitpoints, 10)
             val before = player.hitpoints
             player.queueHit(npc, delay = 2, HitType.Melee, damage = 5)
             npcRepo.del(npc, Int.MAX_VALUE)
@@ -94,6 +96,7 @@ class NpcGoneMidTickTest {
         runGameTest(PlayerHitScript::class) {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
             player.placeAt(npc.coords.translateZ(1))
+            player.setCurrentLevel(stats.hitpoints, 10)
             val before = player.hitpoints
             player.queueImpactHit(npc, delay = 2, HitType.Melee, damage = 5)
             npcRepo.del(npc, Int.MAX_VALUE)
