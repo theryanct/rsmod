@@ -68,7 +68,7 @@ class DadFightTest {
 
     /** A blow from above 10 that takes all his hitpoints: he gives up all the same, and isn't left dead without the progress. */
     @Test
-    fun GameTestState.`a big blow from above 10 doesn't kill him or skip the quest step`() = arena {
+    fun GameTestState.`a big blow from above 10 doesn't kill him or skip the quest step`() = FinaleHits.recorded { hits -> arena {
         // As ArrgFightTest: the blow in one step, the ticks as steps of their own.
         server("one blow of 60 at 40 hitpoints") { player ->
             dad().hitpoints = 40
@@ -77,13 +77,13 @@ class DadFightTest {
         idle(3)
         server("he gave up, unhurt, and the step is done") { player ->
             val dad = dad()
-            val seen = "state ${player.questState(TROLL_STRONGHOLD)}; ${FinaleSight.look(player, DAD)}"
+            val seen = "state ${player.questState(TROLL_STRONGHOLD)}; queued at him ${hits.atNpcs.map { it.damage }}; ${FinaleSight.look(player, DAD)}"
             assertEquals(FULL, dad.hitpoints, "he gave up and is unhurt: $seen")
             assertEquals(TrollStronghold.DAD, player.questState(TROLL_STRONGHOLD), seen)
         }
         idle(10)
         server("still alive") { player -> assertEquals(FULL, dad().hitpoints, FinaleSight.look(player, DAD)) }
-    }
+    } }
 
     /* Leaving him while he begs */
 
@@ -222,7 +222,11 @@ class DadFightTest {
             player.questState(TROLL_STRONGHOLD) >= TrollStronghold.DAD
         }
         // His swings, whatever they hit for: with the better sets the fight can end before one does damage.
-        server("he fought back") { assertTrue(hits.all.isNotEmpty(), "he never attacked the player") }
+        server("he fought back") {
+            assertTrue(hits.all.isNotEmpty(), "he never attacked the player")
+            // The long fight with the low set: his hits land and do damage (the first run had him hurt the player here).
+            if (gear == CombatGear.LOW_MELEE) assertTrue(hits.all.any { it.damage > 0 }, "no hit of his did damage: ${hits.all.map { it.damage }}")
+        }
         expectState(TrollStronghold.DAD)
         server("he lives, unhurt") { assertEquals(FULL, dad().hitpoints) }
     } }
