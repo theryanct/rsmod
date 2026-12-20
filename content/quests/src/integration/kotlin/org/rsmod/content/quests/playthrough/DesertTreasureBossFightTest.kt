@@ -156,7 +156,7 @@ class DesertTreasureBossFightTest {
     }
 
     private fun GameTestScope.wear(slot: Wearpos, obj: String) {
-        player.worn[slot.slot] = InvObj(PlaythroughNames.obj(obj), 1)
+        player.worn[slot.slot] = InvObj(objTypes.types.getValue(PlaythroughNames.obj(obj)), 1)
     }
 
     private fun GameTestScope.hit(boss: Npc, type: HitType, spell: String? = null) {

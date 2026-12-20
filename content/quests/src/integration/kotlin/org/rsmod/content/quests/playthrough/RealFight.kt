@@ -108,10 +108,9 @@ internal class RealFight(
                 fought(npc, pray, maxTicks, over)
             } finally {
                 CombatHooks.listener = previous
+                val above = counter.hits.count { it > 0 }
+                println("FOUGHT ${npc.type.internalName}: he attacked ${counter.hits.size} times, $above above 0, highest ${counter.hits.maxOrNull()}")
             }
-        attacked += counter.hits.size
-        val above = counter.hits.count { it > 0 }
-        println("FOUGHT ${npc.type.internalName}: he attacked ${counter.hits.size} times, $above above 0, highest ${counter.hits.maxOrNull()}")
         check(harmless || counter.hits.isNotEmpty()) { "${npc.type.internalName} never attacked: $result\n${story()}" }
         return hurt
     }
@@ -123,7 +122,10 @@ internal class RealFight(
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
             next?.hitQueued(target, hit, delay)
             val npcs = checkNotNull(ChildInjectorProbe.npcs) { "no npcs in this world" }
-            if (target === player && hit.isFromNpc && hit.resolveNpcSource(npcs) === npc) hits += hit.damage
+            if (target === player && hit.isFromNpc && hit.resolveNpcSource(npcs) === npc) {
+                hits += hit.damage
+                attacked++
+            }
         }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {

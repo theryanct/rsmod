@@ -12,7 +12,10 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
+import org.rsmod.content.quests.corsaircurse.CorsairCurse
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
+import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
+import org.rsmod.content.quests.deserttreasure.DesertTreasureSmoke
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.fairytale1.FairytaleI
 import org.rsmod.content.quests.familycrest.FamilyCrest
@@ -21,11 +24,15 @@ import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.grandtree.GrandTree
 import org.rsmod.content.quests.holygrail.HolyGrail
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
+import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
+import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
+import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.witchshouse.WitchsHouse
@@ -91,6 +98,20 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.chronozon() = recorded("chronozon", FamilyCrest::class)
 
     @Test fun GameTestState.king_roald() = recorded("surok_king", WhatLiesBelow::class)
+
+    @Test fun GameTestState.fareed() = recorded("firediamond_firewarrior", DesertTreasureSmoke::class)
+
+    @Test fun GameTestState.kamil() = recorded("icediamond_icewarrior", DesertTreasureIce::class)
+
+    @Test fun GameTestState.nezikchened() = recorded("nezikchened", LegendsQuest::class)
+
+    @Test fun GameTestState.agrith_naar() = recorded("agrith_naar", ShadowOfTheStorm::class)
+
+    @Test fun GameTestState.slagilith() = recorded("slagilith", OsfWorld::class)
+
+    @Test fun GameTestState.corrupt_lizardman() = recorded("shayzienquest_lizardman_boss", TotrCave::class)
+
+    @Test fun GameTestState.ithoi() = recorded("corscurs_navigator_combat", CorsairCurse::class)
 
     class Deps @Inject constructor()
 
