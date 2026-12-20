@@ -16,17 +16,24 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * For the tests of one rule of a quest boss: a player with 99 health and no Auto Retaliate on an empty field, and [boss],
- * [distance] tiles to the east. He does nothing until [fightsPlayer]. [quest]: the script with his rules; [also]: what else the test needs.
+ * [distance] tiles to the east. He does nothing until [fightsPlayer]. [quest]: the script with his rules.
  */
 internal fun GameTestState.onBossField(
     boss: String,
     quest: KClass<out PluginScript>,
     distance: Int = 1,
-    also: List<KClass<out PluginScript>> = emptyList(),
+    block: GameTestScope.(Npc) -> Unit,
+) = onBossField(boss, listOf(quest), distance, block)
+
+/** The same, for a test that needs more than one script. */
+internal fun GameTestState.onBossField(
+    boss: String,
+    quest: List<KClass<out PluginScript>>,
+    distance: Int = 1,
     block: GameTestScope.(Npc) -> Unit,
 ) {
     val field = CoordGrid(6400, 6400)
-    val scripts = CombatScripts.scripts + listOf(FightWorld::class, TempSpawnsScript::class, quest) + also
+    val scripts = CombatScripts.scripts + listOf(FightWorld::class, TempSpawnsScript::class) + quest
     val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
     runInjectedGameTest(PlainQuestBossBaselineTest.Deps::class, modules, *scripts.toTypedArray()) {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(field.translate(dx, dz))

@@ -166,7 +166,7 @@ class CountDraynorFightTest {
     }
 
     private fun GameTestState.withHim(block: GameTestScope.(Npc) -> Unit) =
-        onBossField("count_draynor", VampyreSlayer::class, also = listOf(CaveMap::class), block = block)
+        onBossField("count_draynor", listOf(VampyreSlayer::class, CaveMap::class), block = block)
 
     private companion object {
         const val WEAKENS = "The vampyre seems to weaken."
