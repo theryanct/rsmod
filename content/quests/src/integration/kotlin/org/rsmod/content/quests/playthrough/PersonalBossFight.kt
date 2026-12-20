@@ -14,6 +14,7 @@ import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
+import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -26,7 +27,8 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * One check for every quest boss who is there for one player: he fights, stays while he does, goes when he is left alone or
  * the player logs out, gives nothing for another player's kill, can be met again each time, and is beaten in a real fight.
- * On the real map. Set by hand: level 99 combat stats, no Auto Retaliate, and hitpoints refilled every tick in place of food.
+ * On the real map. Set by hand: no Auto Retaliate, and, up to that last fight, level 99 combat stats and hitpoints refilled
+ * every tick. The last fight is won with [kit]: its levels, gear, food and prayer, and nothing refilled ([RealFight]).
  */
 internal class PersonalBossFight(
     private val quest: QuestDef,
@@ -44,25 +46,32 @@ internal class PersonalBossFight(
     private val meet: PlaythroughBuilder.() -> Unit,
     /** True whenever he is gone without the player having beaten him. */
     private val gone: PlaythroughBuilder.() -> Unit = {},
-    /** True once the player has beaten him. */
+    /** True once the player has beaten him, and every form after him. */
     private val won: PlaythroughBuilder.() -> Unit,
+    /** What the player beats him with. */
+    private val kit: FightKit,
+    /** What he turns into when he is beaten, one after the other, each fought on with what is left of the food. */
+    private val forms: List<NextForm> = emptyList(),
     /** He goes when his time is up, also while he attacks, as long as nobody has hurt him. */
     private val leaves: Boolean = false,
     /** He doesn't attack before he is attacked. */
     private val waits: Boolean = false,
-    /** What both players fight him with. */
-    private val weapon: String = "rune_scimitar",
+    /** What both players fight him with; a quest's own weapon also beats him, in place of the one in [kit]. */
+    private val weapon: String = DEFAULT_WEAPON,
     /** Logging back in brings a new one at once, where the player logged out. */
     private val returns: Boolean = false,
     /** He sees the player by himself, as on the live server (aggressive_npcs.tsv). */
     private val hunts: Boolean = false,
 ) {
+    /** [npc], who comes when the one before him is dead; [before]: what is true by then. */
+    class NextForm(val npc: String, val before: PlaythroughBuilder.() -> Unit)
+
     private lateinit var scope: GameTestScope
     private lateinit var hits: FinaleHits
 
     fun play(state: GameTestState) {
         val map = checkNotNull(state.realCollision()) { "no real map loaded" }
-        val all = scripts + listOf(TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
+        val all = scripts + listOf(Herblore::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
         var hunter: Int? = null
         try {
             FinaleHits.recorded { recorded ->
@@ -145,8 +154,17 @@ internal class PersonalBossFight(
         lateinit var other: Player
         var before = 0
         meet()
-        server("another player does most of it") { player ->
+        server("he hurts the player") { player ->
             aNewOne(player)
+            var hurt = 0
+            for (i in 1..HURTS_WITHIN) {
+                tick(player)
+                if (player.hitpoints < 99) hurt++
+                if (hurt == 2) break
+            }
+            assertEquals(2, hurt, "times in $HURTS_WITHIN ticks")
+        }
+        server("another player does most of it") { player ->
             before = player.questState(quest)
             other = scope.registerPlayer(player.coords.translate(-2, 0), uuid = 777L)
             other.worn[Wearpos.RightHand.slot] = player.worn[Wearpos.RightHand.slot]
@@ -161,23 +179,36 @@ internal class PersonalBossFight(
     }
 
     private fun PlaythroughBuilder.beaten() {
+        if (weapon != DEFAULT_WEAPON) give(weapon)
+        with(kit) { pack(weapon.takeIf { it != DEFAULT_WEAPON }) }
+        lateinit var fight: RealFight
+        server("rested") { player ->
+            for ((stat, level) in kit.gear.stats.levels) player.statMap.setCurrentLevel(stat, level.toByte())
+            fight = RealFight(scope, food = kit.gear.food)
+        }
         meet()
-        server("he hurts the player") { player ->
-            aNewOne(player)
-            var hurt = 0
-            for (i in 1..HURTS_WITHIN) {
-                tick(player)
-                if (player.hitpoints < 99) hurt++
-                if (hurt == 2) break
-            }
-            assertEquals(2, hurt, "times in $HURTS_WITHIN ticks")
+        server("$boss is beaten with $kit") { player ->
+            assertEquals(1, FinaleSight.count(boss), "of him in the world")
+            assertEquals(full, boss().hitpoints, "hitpoints")
+            if (hunts) boss().infoProtocol = ShownNpcInfo
+            fightOn(fight, boss)
         }
-        fightUntil(boss, "he is dead", CombatStats.END_GAME, at = at, maxTicks = 900, spawned = true) { player, npc ->
-            player.restored()
-            npc.hitpoints <= 0 || !npc.isSlotAssigned
+        for (form in forms) {
+            form.before(this)
+            server("${form.npc} is beaten with what is left") { fightOn(fight, form.npc) }
         }
-        endure(8)
+        server("how it went") { println("WON-FIGHT $boss: ${fight.result}; $kit") }
+        idle(8)
         won()
+    }
+
+    private fun fightOn(fight: RealFight, name: String) {
+        for (i in 1..FORM_WITHIN) if (FinaleSight.npc(name) == null) scope.advance()
+        val npc = checkNotNull(FinaleSight.npc(name)) { "$name never came" }
+        fight.fight(npc, kit.pray, maxTicks = 2000)
+        // The quest hears of it when he has finished dying.
+        for (i in 1..DIES_WITHIN) if (npc.isSlotAssigned) scope.advance()
+        check(!npc.isSlotAssigned) { "$name is dead, but still here" }
     }
 
     private fun PlaythroughBuilder.isGone() {
@@ -221,6 +252,9 @@ internal class PersonalBossFight(
     private companion object {
         const val ATTACKS_WITHIN = 25
         const val HURTS_WITHIN = 600
+        const val FORM_WITHIN = 20
+        const val DIES_WITHIN = 20
+        const val DEFAULT_WEAPON = "rune_scimitar"
 
         /** Far from all of them: Lumbridge. */
         val AWAY = CoordGrid(3221, 3218, 0)
