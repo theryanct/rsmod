@@ -148,7 +148,7 @@ class ElvargFightTest {
             player.setVarp(varps.option_nodef, 1)
             // Only who has sailed to Crandor sees her.
             val quest = checkNotNull(cacheTypes.varps.values.firstOrNull { it.internalName == "dragonquest" })
-            player.vars.backing[quest.id] = CRANDOR
+            player.setVarp(quest, CRANDOR)
             player.setBaseLevel(stats.hitpoints, 99)
             player.setBaseLevel(stats.prayer, 99)
             player.setCurrentLevel(stats.hitpoints, 99)
