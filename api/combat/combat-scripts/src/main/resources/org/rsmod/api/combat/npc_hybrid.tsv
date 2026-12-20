@@ -17,6 +17,8 @@ hybrid	venenatis_singles	10
 hybrid	hauntedmine_boss_ghost	10
 # The Giant Scarab (Contact!): stab beside the player, ranged otherwise (Wiki); 10 is ours (spec giant_scarab).
 hybrid	contact_scarab_boss	10
+# The Ice Troll King (Fremennik Isles): rocks from afar, crush and ice beside the player (Wiki); 10 is ours (spec ice_troll_king).
+hybrid	fris_troll_king_true	10
 # Spec-attack Wilderness bosses (BossSpecEngine spec_attacks): their spec attack range.
 hybrid	chaoselemental	8
 hybrid	chaos_fanatic	8

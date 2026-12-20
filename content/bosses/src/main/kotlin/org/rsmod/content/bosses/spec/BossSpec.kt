@@ -225,6 +225,7 @@ public object BossSpecFiles {
             "dessous",
             "treus_dayth",
             "giant_scarab",
+            "ice_troll_king",
         )
 }
 

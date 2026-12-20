@@ -60,19 +60,22 @@ class HitFromAfarFightTest {
     /** Ours: once, below 25% of his hitpoints, to a free tile at most 5 from where he stood. */
     @Test
     fun GameTestState.`below a quarter of his hitpoints Treus Dayth goes elsewhere once`() =
-        onBossField(TREUS, HauntedMine::class) { boss ->
-            // 2 a hit: he heals 1 now and then (trace 50680327285: a hit of 1 was healed at once).
-            boss.hitpoints = QUARTER + 2
-            val at = boss.coords
-            hitFrom(boss, damage = 2)
-            assertEquals(at, boss.coords, "at a quarter he stays (hitpoints ${boss.hitpoints})")
-            hitFrom(boss, damage = 2)
-            val to = boss.coords
-            assertTrue(to != at, "below a quarter he went (hitpoints ${boss.hitpoints})")
-            assertTrue(to.chebyshevDistance(at) <= 5, "at most 5 tiles: from $at to $to")
-            hitFrom(boss, damage = 2)
-            hitFrom(boss, damage = 2)
-            assertEquals(to, boss.coords, "only once")
+        FinaleHits.recorded { hits ->
+            onBossField(TREUS, HauntedMine::class) { boss ->
+                // 2 a hit: he heals 1 now and then (trace 50680327285: a hit of 1 was healed at once).
+                boss.hitpoints = QUARTER + 2
+                val at = boss.coords
+                hitFrom(boss, damage = 2)
+                assertEquals(at, boss.coords, "at a quarter he stays (hitpoints ${boss.hitpoints})")
+                hitFrom(boss, damage = 2)
+                val to = boss.coords
+                assertTrue(to != at, "below a quarter he went (hitpoints ${boss.hitpoints})")
+                assertTrue(to.chebyshevDistance(at) <= 5, "at most 5 tiles: from $at to $to")
+                // Later hits may bring him back beside the player (step_in, run 50680903908), but he flees no more.
+                hitFrom(boss, damage = 2)
+                hitFrom(boss, damage = 2)
+                assertEquals(1, hits.specials.count { it == "treus_dayth:flee" }, "only once: ${hits.specials}")
+            }
         }
 
     /** Wiki: Protect from Missiles cuts his pickaxes to 10 of 15, and they still hit. */

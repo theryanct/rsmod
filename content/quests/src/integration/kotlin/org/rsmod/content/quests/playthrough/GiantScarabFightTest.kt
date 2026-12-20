@@ -50,19 +50,31 @@ class GiantScarabFightTest {
 
     /** Wiki: "If the player is out of melee distance from the scarab ... negating the player's anti-poison timer". */
     @Test
-    fun GameTestState.`from afar its poison goes through antipoison, beside it the antipoison holds`() = inTheFight { player ->
-        val boss = ContactFightLog.spawned.last { it.type.internalName == BOSS_NPC && it.isSlotAssigned }
-        // Beside it: the antipoison holds (its own poison of 9 on a hit respects it).
-        player.coords = beside(boss)
-        val beside = fightFor(player, boss, ticks = 40, antipoison = true)
-        assertTrue(player.poisonValue <= 0, "beside it: poison value ${player.poisonValue}")
-        assertTrue(beside.none { MYSTIC in it }, "beside it: $beside")
-        // From afar: poisoned at 9 at once, through the antipoison.
-        player.coords = boss.coords.translate(-AFAR, 0)
-        val afar = fightFor(player, boss, ticks = 40, antipoison = true) { player.poisonValue > 0 }
-        assertTrue(afar.any { MYSTIC in it }, "from afar: $afar")
-        assertEquals(POISON_9, player.poisonValue, "from afar: poisoned at 9")
-    }
+    fun GameTestState.`from afar its poison goes through antipoison`() =
+        onBossField(BOSS_NPC, ContactDungeon::class, distance = AFAR) { boss ->
+            player.setPoisonValue(-ANTIPOISON)
+            val messages = ArrayList<String>()
+            val log =
+                fightsPlayer(boss, ticks = 40) {
+                    messages += client.filterIsInstance<MessageGame>().map { it.message }
+                    player.poisonValue > 0
+                }
+            assertTrue(messages.any { MYSTIC in it }, "from afar: $messages $log")
+            assertEquals(POISON_9, player.poisonValue, "from afar: poisoned at 9")
+        }
+
+    @Test
+    fun GameTestState.`beside it the antipoison holds`() =
+        onBossField(BOSS_NPC, ContactDungeon::class) { boss ->
+            player.setPoisonValue(-ANTIPOISON)
+            val messages = ArrayList<String>()
+            fightsPlayer(boss, ticks = 60) {
+                messages += client.filterIsInstance<MessageGame>().map { it.message }
+                false
+            }
+            assertTrue(player.poisonValue <= 0, "beside it: poison value ${player.poisonValue}")
+            assertTrue(messages.none { MYSTIC in it }, "beside it: $messages")
+        }
 
     private val seen = HashSet<Npc>()
 
@@ -92,26 +104,9 @@ class GiantScarabFightTest {
         }
     }
 
-    /** [ticks] of the fight with the player kept alive, or until [done]; the game messages seen. */
-    private fun fightFor(player: Player, boss: Npc, ticks: Int, antipoison: Boolean, done: () -> Boolean = { false }): List<String> {
-        val seenMes = ArrayList<String>()
-        if (antipoison) player.setPoisonValue(-ANTIPOISON)
-        for (tick in 1..ticks) {
-            keepUp(player)
-            scope.advance()
-            seenMes += scope.client.filterIsInstance<MessageGame>().map { it.message }
-            if (done()) break
-        }
-        assertTrue(boss.isSlotAssigned, "the scarab is still there")
-        return seenMes
-    }
-
     private fun keepUp(player: Player) {
         with(scope) { player.setCurrentLevel(stats.hitpoints, 99) }
     }
-
-    /** The tile west of the scarab's south-west tile. */
-    private fun beside(boss: Npc): CoordGrid = boss.coords.translate(-1, 0)
 
     private companion object {
         val CHASM_LADDER = CoordGrid(2116, 4365, 2)
