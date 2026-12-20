@@ -21,7 +21,6 @@ import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
-import org.rsmod.content.quests.framework.onDoorTileSide
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -36,6 +35,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -45,7 +45,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * cabbage through the hole, 4 complete. Reward: 2,500 coins, 3 QP.
  *
  * Fortress: the guards' sturdy door needs the guard disguise worn (bronze med helm + iron
- * chainbody); fake walls Push through; the room east of the entrance is the Black Knights' meeting
+ * chainbody); fake walls Push through; the upstairs sturdy door is the Black Knights' meeting
  * (going in sets them on you). Needs 12 QP to start when the QuestGates toggle is on.
  *
  * Not done: the dossier (no such obj in the rev 233 cache - add it after the 243 cutover).
@@ -98,8 +98,8 @@ constructor(
             onNpcOpLabel(npcTypes, guard, "Talk-to") { talkGuard(it) }
         }
         onLocOpLabel(locTypes, BkfLocs.guard_door, "Open") { guardDoor(it) }
+        onLocOpLabel(locTypes, BkfLocs.inner_door, "Open") { passThroughWall(it) }
         onLocOpLabel(locTypes, BkfLocs.meeting_door, "Open") { meetingDoor(it) }
-        onLocOpLabel(locTypes, BkfLocs.upstairs_door, "Open") { passThroughWall(it) }
         onLocOpLabel(locTypes, BkfLocs.fake_wall, "Push") { pushWall(it) }
         onLocOpLabel(locTypes, BkfLocs.grill, "Listen-at") { listen() }
         onOpLocU(BkfLocs.hole, BkfObjs.cabbage) { cabbage(magic = false) }
@@ -192,6 +192,23 @@ constructor(
     private fun ProtectedAccess.hasDossier(): Boolean =
         carries(BkfObjs.dossier) || carries(BkfObjs.dossier_wieldable)
 
+    /** Which side of each door is "in" (where the player landed going through it). */
+    // transient: which side of a door is 'in'; lost on a relog, the guard door wants the disguise
+    // to leave, which the player still wears or carries (no geometric fallback yet: no placement
+    // data for the door).
+    private val insideSide = HashMap<Int, MutableMap<Int, CoordGrid>>()
+
+    private fun ProtectedAccess.isLeaving(door: BoundLocInfo): Boolean {
+        val inside = insideSide[player.uid.packed]?.get(door.id) ?: return false
+        return player.coords.chebyshevDistance(inside) <= 1 && player.coords.level == inside.level
+    }
+
+    private suspend fun ProtectedAccess.goThrough(door: BoundLocInfo, entering: Boolean) {
+        passThroughWall(door)
+        val sides = insideSide.getOrPut(player.uid.packed) { HashMap() }
+        if (entering) sides[door.id] = player.coords else sides.remove(door.id)
+    }
+
     private suspend fun ProtectedAccess.talkGuard(npc: Npc) {
         val section =
             if (disguised()) {
@@ -203,9 +220,13 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.guardDoor(door: BoundLocInfo) {
-        // Leaving never needs the disguise (a player inside without it was trapped). The door's own tile is outside.
-        if (!onDoorTileSide(door, player.coords) || disguised()) {
-            passThroughWall(door)
+        // Leaving never needs the disguise (a player inside without it was trapped).
+        if (isLeaving(door)) {
+            goThrough(door, entering = false)
+            return
+        }
+        if (disguised()) {
+            goThrough(door, entering = true)
             return
         }
         runQuestSection(
@@ -217,9 +238,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.meetingDoor(door: BoundLocInfo) {
-        // The door's own tile is in the room. Leaving is free, also after a relog: no warning, no new attack.
-        if (onDoorTileSide(door, player.coords)) {
-            passThroughWall(door)
+        if (isLeaving(door)) {
+            goThrough(door, entering = false)
             return
         }
         var goIn = false
@@ -235,7 +255,7 @@ constructor(
             speakers,
         )
         if (!goIn) return
-        passThroughWall(door)
+        goThrough(door, entering = true)
         // One knight per intruder, spawned before he shouts "Die, intruder!".
         val existing = knights[player.uid.packed]?.takeIf { it.isSlotAssigned }
         val knight =
@@ -335,12 +355,10 @@ internal object BkfNpcs : NpcReferences() {
 internal object BkfLocs : LocReferences() {
     /** Guards' entrance (ground floor, 3016,3514). */
     val guard_door = find("bkfortressdoor1")
+    val inner_door = find("bkfortressdoor2")
 
-    /** The Black Knights' meeting: the room east of the entrance (ground floor, 3020,3515). */
-    val meeting_door = find("bkfortressdoor2")
-
-    /** On the way to the grill (1st floor, 3025,3511). */
-    val upstairs_door = find("bkfortressdoor3")
+    /** The Black Knights' meeting room (1st floor). */
+    val meeting_door = find("bkfortressdoor3")
     val fake_wall = find("bksecretdoor")
     val grill = find("witchgrill")
     val hole = find("blackknighthole")
