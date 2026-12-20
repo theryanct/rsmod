@@ -147,12 +147,86 @@ def left_out(changed, read=lambda c: open(PLAYTHROUGHS + c + ".kt", encoding="ut
     return [c for c in SLOW if PLAYTHROUGHS + c + ".kt" not in changed and not any(d in read(c) for d in data)]
 
 
-def compile_tasks(changed, isdir=os.path.isdir):
-    """Gradle tasks that compile every test source set (unit and in-game) of each module the change touches. The focused
-    run, and so the ticket, runs them: a test that no longer compiles is red before the release run (boss release
-    50691325937 broke on src/test of content/quests, which the in-game tests alone never compile)."""
+PROJECT_ROOTS = ("api", "content", "engine", "server")
+# A project reference and the call around it: api(projects.a.b), implementation(project(":a:b")), or project(":content") in a
+# helper (server/shared takes every plugin), which counts as an ordinary (implementation) edge.
+REF_RX = re.compile(r"""(?:\b(\w+)\(\s*)?(?:\bprojects((?:\.[A-Za-z0-9]+)+)|\bproject\(\s*"(:[^"]+)"\s*\))""")
+
+
+def accessor(module):
+    """api/combat/combat-scripts -> api.combat.combatScripts (Gradle's type-safe project accessor)."""
+    return ".".join(re.sub(r"[-_]([a-z0-9])", lambda m: m.group(1).upper(), s) for s in module.split("/"))
+
+
+def module_graph(builds, ingame=()):
+    """builds: {module dir: its build.gradle.kts text}; ingame: the modules with in-game tests, which the convention
+    (build-logic integration-test-suite) gives api/testing. -> {module: {(dependency, passed on)}}: passed on = an api(...)
+    edge, which Gradle hands to whoever uses the module; or None when a reference names no known module (then nobody can
+    say who depends on what, and every test set is compiled). A reference to a group (`project(":content")`) means every
+    module under it."""
+    by_acc = {accessor(m): m for m in builds}
+    graph = {}
+    for m, text in builds.items():
+        deps = {("api/testing", False)} if m in ingame and "api/testing" in builds else set()
+        for kind, acc, path in REF_RX.findall(text):
+            if acc:
+                if acc[1:] not in by_acc:
+                    return None
+                targets = {by_acc[acc[1:]]}
+            else:
+                d = path[1:].replace(":", "/")
+                targets = ({d} if d in builds else set()) | {x for x in builds if x.startswith(d + "/")}
+                if not targets:
+                    return None
+            deps |= {(x, kind == "api") for x in targets if x != m}
+        graph[m] = deps
+    return graph
+
+
+def dependents(graph, modules):
+    """The modules whose tests compile against one of these: the modules themselves, those that pass one on through a
+    chain of api(...) edges, and every module that uses any of those directly. Gradle's compile classpath holds a
+    module's own dependencies and what they pass on with api(...), not what they keep to themselves (implementation)."""
+    passed, users = {}, {}
+    for m, deps in graph.items():
+        for d, is_api in deps:
+            users.setdefault(d, set()).add(m)
+            if is_api:
+                passed.setdefault(d, set()).add(m)
+    seen, todo = set(modules), list(modules)
+    while todo:
+        for u in passed.get(todo.pop(), ()):
+            if u not in seen:
+                seen.add(u)
+                todo.append(u)
+    return seen | {u for s in seen for u in users.get(s, ())}
+
+
+def read_builds(root="."):
+    builds = {}
+    for top in PROJECT_ROOTS:
+        for dp, dns, fns in os.walk(os.path.join(root, top)):
+            dns[:] = [d for d in dns if d not in ("build", "src", ".gradle")]
+            if "build.gradle.kts" in fns:
+                m = os.path.relpath(dp, root).replace(os.sep, "/")
+                with open(os.path.join(dp, "build.gradle.kts"), encoding="utf-8") as f:
+                    builds[m] = f.read()
+    return builds
+
+
+def compile_tasks(changed, isdir=os.path.isdir, graph=None):
+    """Gradle tasks that compile every test source set (unit and in-game) of each module the change touches and of every
+    module that depends on one of them. The focused run, and so the ticket, runs them: a test that no longer compiles is
+    red before the release run (boss release 50691325937 broke on src/test of content/quests, which the in-game tests
+    alone never compile; an api change breaks the tests of the modules that use it). graph: module_graph(); None when it
+    can't be read: then every test set of every module."""
+    touched = {affected_tests.module_of(p) for p in changed} - {None}
+    if not touched:
+        return []
+    if graph is None:
+        return ["integrationClasses", "testClasses"]
     out = set()
-    for m in {affected_tests.module_of(p) for p in changed} - {None}:
+    for m in dependents(graph, touched):
         gp = ":" + m.replace("/", ":")
         for src, task in (("test", "testClasses"), ("integration", "integrationClasses")):
             if isdir(os.path.join(m, "src", src)):
@@ -358,7 +432,11 @@ def main(argv):
             print("::error::" + x)
         return 1 if bad else 0
     if cmd == "compile":
-        print(" ".join(compile_tasks(changed_files(*argv[1:2]))))
+        builds = read_builds()
+        graph = module_graph(builds, {m for m in builds if os.path.isdir(os.path.join(m, "src", "integration"))})
+        if graph is None:
+            print("COMPILE-TESTS a build file names an unknown module: every test set", file=sys.stderr)
+        print(" ".join(compile_tasks(changed_files(*argv[1:2]), graph=graph)))
         return 0
     if cmd == "tasks":
         changed = changed_files(*argv[1:2])
