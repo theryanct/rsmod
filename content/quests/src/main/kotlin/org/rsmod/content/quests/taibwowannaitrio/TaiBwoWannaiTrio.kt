@@ -232,8 +232,11 @@ constructor(
     /** Lubufu's apprentice: 2, plus one per brother who has agreed to go home (5 = all three). */
     private fun ProtectedAccess.recompute() {
         if (stage < TAUGHT || player.isQuestComplete(TAI_BWO_WANNAI_TRIO)) return
-        val home = listOf(TIADECHE_DONE, TAMAYU_DONE, TINSAY_DONE).count { player.flag(it) }
-        advance(TAUGHT + home)
+        when (listOf(TIADECHE_DONE, TAMAYU_DONE, TINSAY_DONE).count { player.flag(it) }) {
+            1 -> advance(ONE_HOME)
+            2 -> advance(TWO_HOME)
+            3 -> advance(ALL_HOME)
+        }
     }
 
     private fun ProtectedAccess.has(bit: Int): Boolean = player.flag(bit)
@@ -1083,6 +1086,8 @@ constructor(
     companion object {
         const val STARTED = 1
         const val TAUGHT = 2
+        const val ONE_HOME = 3
+        const val TWO_HOME = 4
         const val ALL_HOME = 5
         const val COMPLETE = 6
 
