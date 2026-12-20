@@ -1,0 +1,40 @@
+# Khazard warlord. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, treegnomevillage/TreeGnomeVillage.kt.
+# [wiki]/[cache] keys are importer-owned.
+# The Wiki says max hit 10; its own Strength 78 gives 9, and so does the game (BossSpecLoadTest, WIKI_MAX_HIT_DIFFS).
+# Left out: the Wiki says he flees when he is attacked from outside his room.
+key = "khazard_warlord"
+quest_boss = true
+display = "Khazard warlord"
+wiki_page = "Khazard_warlord"
+
+[npc]
+main = "khazard_warlord_combat"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 170
+attack = 75
+strength = 78
+defence = 80
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 10
+range = 1
+speed = 4
+anim = "human_unarmedpunch"

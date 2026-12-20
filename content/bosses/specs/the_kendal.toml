@@ -1,0 +1,38 @@
+# The Kendal. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, mountaindaughter/MountainDaughter.kt.
+# [wiki]/[cache] keys are importer-owned.
+key = "the_kendal"
+quest_boss = true
+display = "The Kendal"
+wiki_page = "The_Kendal"
+
+[npc]
+main = "mdaughter_bearman_fighter"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 50
+attack = 65
+strength = 65
+defence = 60
+magic = 0
+ranged = 0
+attack_bonus = 5
+strength_bonus = 10
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 10
+def_slash = 10
+def_crush = 10
+def_magic = -10
+def_light = 20
+def_standard = 20
+def_heavy = 20
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 9
+range = 1
+speed = 4
+anim = "bearsuit_attack"

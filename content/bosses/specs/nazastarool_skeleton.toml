@@ -1,0 +1,39 @@
+# Nazastarool. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, shilovillage/ShiloDungeons.kt.
+# [wiki]/[cache] keys are importer-owned.
+# The second of three.
+key = "nazastarool_skeleton"
+quest_boss = true
+display = "Nazastarool"
+wiki_page = "Nazastarool"
+
+[npc]
+main = "zq_mainzombie2"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 70
+attack = 58
+strength = 54
+defence = 58
+magic = 0
+ranged = 0
+attack_bonus = 15
+strength_bonus = 15
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 5
+def_slash = 5
+def_crush = 5
+def_magic = 5
+def_light = 5
+def_standard = 5
+def_heavy = 5
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 8
+range = 1
+speed = 4
+anim = "skeleton_update_giant_vary3_attack"

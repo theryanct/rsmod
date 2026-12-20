@@ -1,0 +1,251 @@
+# surok_king: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Melee: 300 (100.00%), damage in 65.33%, average 1.26, highest 3
+  melee accuracy rolls: 266 landed, 34 missed
+  melee max hit: 3
+  ticks between attacks: 4 (299)
+  anim: human_unarmedpunch: 300
+  boss healed: 12
+  shout: Back, minion of evil!: 14
+  shout: Have at you!: 22
+  shout: I will smite you, cur!: 15
+  shout: Take that, knave!: 21
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Melee: 150 (100.00%), damage in 4.00%, average 0.11, highest 3
+  melee accuracy rolls: 7 landed, 143 missed
+  melee max hit: 3
+  ticks between attacks: 4 (149)
+  anim: human_unarmedpunch: 150
+  boss healed: 6
+  shout: Back, minion of evil!: 4
+  shout: Have at you!: 4
+  shout: I will smite you, cur!: 7
+  shout: Take that, knave!: 10
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 44 landed, 6 missed
+  melee max hit: 3
+  ticks between attacks: 4 (49)
+  anim: human_unarmedpunch: 50
+  boss healed: 2
+  shout: Back, minion of evil!: 3
+  shout: Have at you!: 1
+  shout: I will smite you, cur!: 3
+  shout: Take that, knave!: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 880 events
+  from event 0: 090c6decb05eb508
+  from event 200: 2003402cf53008a5
+  from event 400: 4679a9f2fde34559
+  from event 600: a360780d388f37fe
+  from event 800: c1409ea9edc625d9
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 337 events
+  from event 0: 96395fccea4dd80f
+  from event 200: c0a03e3163567d2c
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 111 events
+  from event 0: 7bcd3dcbcb938f68
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 6632d8848abbef1b
+first events
+  1 boss hitpoints: 45 -> 46
+  4 anim human_unarmedpunch delay 0
+  4 hit Melee 0 delay 1
+  8 anim human_unarmedpunch delay 0
+  8 hit Melee 0 delay 1
+  12 anim human_unarmedpunch delay 0
+  12 hit Melee 0 delay 1
+  16 anim human_unarmedpunch delay 0
+  16 hit Melee 0 delay 1
+  20 anim human_unarmedpunch delay 0
+  20 hit Melee 1 delay 1
+  21 hitpoints: 99 -> 98
+  24 anim human_unarmedpunch delay 0
+  24 hit Melee 1 delay 1
+  25 hitpoints: 99 -> 98
+  28 anim human_unarmedpunch delay 0
+  28 hit Melee 2 delay 1
+  29 hitpoints: 99 -> 97
+  32 anim human_unarmedpunch delay 0
+  32 hit Melee 2 delay 1
+  32 shout Back, minion of evil!
+  33 hitpoints: 99 -> 97
+  36 anim human_unarmedpunch delay 0
+  36 hit Melee 0 delay 1
+  40 anim human_unarmedpunch delay 0
+  40 hit Melee 0 delay 1
+  44 anim human_unarmedpunch delay 0
+  44 hit Melee 1 delay 1
+  45 hitpoints: 99 -> 98
+  48 anim human_unarmedpunch delay 0
+  48 hit Melee 1 delay 1
+  49 hitpoints: 99 -> 98
+  52 anim human_unarmedpunch delay 0
+  52 hit Melee 2 delay 1
+  53 hitpoints: 99 -> 97
+  56 anim human_unarmedpunch delay 0
+  56 hit Melee 2 delay 1
+  57 hitpoints: 99 -> 97
+  60 anim human_unarmedpunch delay 0
+  60 hit Melee 2 delay 1
+  61 hitpoints: 99 -> 97
+  64 anim human_unarmedpunch delay 0
+  64 hit Melee 3 delay 1
+  65 hitpoints: 99 -> 96
+  68 anim human_unarmedpunch delay 0
+  68 hit Melee 3 delay 1
+  69 hitpoints: 99 -> 96
+  72 anim human_unarmedpunch delay 0
+  72 hit Melee 3 delay 1
+  73 hitpoints: 99 -> 96
+  76 anim human_unarmedpunch delay 0
+  76 hit Melee 0 delay 1
+  80 anim human_unarmedpunch delay 0
+  80 hit Melee 0 delay 1
+  80 shout Take that, knave!
+  84 anim human_unarmedpunch delay 0
+  84 hit Melee 2 delay 1
+  85 hitpoints: 99 -> 97
+  88 anim human_unarmedpunch delay 0
+  88 hit Melee 2 delay 1
+  89 hitpoints: 99 -> 97
+  92 anim human_unarmedpunch delay 0
+  92 hit Melee 1 delay 1
+  93 hitpoints: 99 -> 98
+  96 anim human_unarmedpunch delay 0
+  96 hit Melee 2 delay 1
+  97 hitpoints: 99 -> 97
+  100 anim human_unarmedpunch delay 0
+  100 hit Melee 3 delay 1
+  100 shout Take that, knave!
+  101 hitpoints: 99 -> 96
+  102 boss hitpoints: 45 -> 46
+  104 anim human_unarmedpunch delay 0
+  104 hit Melee 3 delay 1
+  105 hitpoints: 99 -> 96
+  108 anim human_unarmedpunch delay 0
+  108 hit Melee 0 delay 1
+  112 anim human_unarmedpunch delay 0
+  112 hit Melee 3 delay 1
+  113 hitpoints: 99 -> 96
+  116 anim human_unarmedpunch delay 0
+  116 hit Melee 2 delay 1
+  117 hitpoints: 99 -> 97
+  120 anim human_unarmedpunch delay 0
+  120 hit Melee 2 delay 1
+  121 hitpoints: 99 -> 97
+  124 anim human_unarmedpunch delay 0
+  124 hit Melee 0 delay 1
+  124 shout I will smite you, cur!
+  128 anim human_unarmedpunch delay 0
+  128 hit Melee 0 delay 1
+  128 shout Back, minion of evil!
+  132 anim human_unarmedpunch delay 0
+  132 hit Melee 2 delay 1
+  133 hitpoints: 99 -> 97
+  136 anim human_unarmedpunch delay 0
+  136 hit Melee 3 delay 1
+  136 shout I will smite you, cur!
+  137 hitpoints: 99 -> 96
+  140 anim human_unarmedpunch delay 0
+  140 hit Melee 1 delay 1
+  141 hitpoints: 99 -> 98
+  144 anim human_unarmedpunch delay 0
+  144 hit Melee 2 delay 1
+  145 hitpoints: 99 -> 97
+  148 anim human_unarmedpunch delay 0
+  148 hit Melee 0 delay 1
+  152 anim human_unarmedpunch delay 0
+  152 hit Melee 3 delay 1
+  153 hitpoints: 99 -> 96
+  156 anim human_unarmedpunch delay 0
+  156 hit Melee 2 delay 1
+  157 hitpoints: 99 -> 97
+  160 anim human_unarmedpunch delay 0
+  160 hit Melee 2 delay 1
+  161 hitpoints: 99 -> 97
+  164 anim human_unarmedpunch delay 0
+  164 hit Melee 3 delay 1
+  165 hitpoints: 99 -> 96
+  168 anim human_unarmedpunch delay 0
+  168 hit Melee 3 delay 1
+  169 hitpoints: 99 -> 96
+  172 anim human_unarmedpunch delay 0
+  172 hit Melee 2 delay 1
+  173 hitpoints: 99 -> 97
+  176 anim human_unarmedpunch delay 0
+  176 hit Melee 2 delay 1
+  176 shout Back, minion of evil!
+  177 hitpoints: 99 -> 97
+  180 anim human_unarmedpunch delay 0
+  180 hit Melee 0 delay 1
+  184 anim human_unarmedpunch delay 0
+  184 hit Melee 2 delay 1
+  184 shout Have at you!
+  185 hitpoints: 99 -> 97
+  188 anim human_unarmedpunch delay 0
+  188 hit Melee 2 delay 1
+  189 hitpoints: 99 -> 97
+  192 anim human_unarmedpunch delay 0
+  192 hit Melee 1 delay 1
+  193 hitpoints: 99 -> 98
+  196 anim human_unarmedpunch delay 0
+  196 hit Melee 0 delay 1
+  196 shout Have at you!
+  200 anim human_unarmedpunch delay 0
+  200 hit Melee 0 delay 1
+  203 boss hitpoints: 45 -> 46
+  204 anim human_unarmedpunch delay 0
+  204 hit Melee 2 delay 1
+  205 hitpoints: 99 -> 97
+  208 anim human_unarmedpunch delay 0
+  208 hit Melee 0 delay 1
+  212 anim human_unarmedpunch delay 0
+  212 hit Melee 3 delay 1
+  213 hitpoints: 99 -> 96
+  216 anim human_unarmedpunch delay 0
+  216 hit Melee 1 delay 1
+  217 hitpoints: 99 -> 98
+  220 anim human_unarmedpunch delay 0
+  220 hit Melee 1 delay 1
+  220 shout Back, minion of evil!
+  221 hitpoints: 99 -> 98
+  224 anim human_unarmedpunch delay 0
+  224 hit Melee 0 delay 1
+  224 shout Have at you!
+  228 anim human_unarmedpunch delay 0
+  228 hit Melee 1 delay 1
+  228 shout Back, minion of evil!
+  229 hitpoints: 99 -> 98
+  232 anim human_unarmedpunch delay 0
+  232 hit Melee 3 delay 1
+  233 hitpoints: 99 -> 96
+  236 anim human_unarmedpunch delay 0
+  236 hit Melee 1 delay 1
+  237 hitpoints: 99 -> 98
+  240 anim human_unarmedpunch delay 0
+  240 hit Melee 2 delay 1
+  241 hitpoints: 99 -> 97
+  244 anim human_unarmedpunch delay 0
+  244 hit Melee 0 delay 1
+  248 anim human_unarmedpunch delay 0
+  248 hit Melee 1 delay 1
+  249 hitpoints: 99 -> 98
+  252 anim human_unarmedpunch delay 0
+  252 hit Melee 2 delay 1
+  253 hitpoints: 99 -> 97
+  256 anim human_unarmedpunch delay 0
+  256 hit Melee 0 delay 1
+  260 anim human_unarmedpunch delay 0
+  260 hit Melee 0 delay 1
+  264 anim human_unarmedpunch delay 0
+  264 hit Melee 3 delay 1
+  265 hitpoints: 99 -> 96
+  268 anim human_unarmedpunch delay 0
+  268 hit Melee 1 delay 1
+  269 hitpoints: 99 -> 98
+  272 anim human_unarmedpunch delay 0
+  272 hit Melee 0 delay 1
+  276 anim human_unarmedpunch delay 0
+  276 hit Melee 0 delay 1

@@ -1,0 +1,239 @@
+# fairy_tanglefoot: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks
+  Melee: 300 (100.00%), damage in 90.00%, average 5.29, highest 11
+  melee accuracy rolls: 291 landed, 9 missed
+  melee max hit: 11
+  ticks between attacks: 4 (299)
+  anim: tanglefoot_attack: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks
+  Melee: 150 (100.00%), damage in 13.33%, average 0.78, highest 11
+  melee accuracy rolls: 22 landed, 128 missed
+  melee max hit: 11
+  ticks between attacks: 4 (149)
+  anim: tanglefoot_attack: 150
+  boss healed: 7
+near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 11
+  ticks between attacks: 4 (49)
+  anim: tanglefoot_attack: 50
+  boss healed: 3
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks, 882 events
+  from event 0: 9d047571d5f89a4b
+  from event 200: 27afe42ff9b8b570
+  from event 400: 0de76b7f22503eac
+  from event 600: 4a18a3d91212cedf
+  from event 800: 3628d7d6edcf3612
+checksums of near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks, 327 events
+  from event 0: bba4487691bf5677
+  from event 200: 062b4231c1dae9e2
+checksums of near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks, 103 events
+  from event 0: 24d9663171cb04f0
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 66422185068d6d05
+first events
+  1 boss hitpoints: 72 -> 73
+  13 anim tanglefoot_attack delay 0
+  13 hit Melee 6 delay 1
+  14 hitpoints: 99 -> 93
+  17 anim tanglefoot_attack delay 0
+  17 hit Melee 0 delay 1
+  21 anim tanglefoot_attack delay 0
+  21 hit Melee 3 delay 1
+  22 hitpoints: 99 -> 96
+  25 anim tanglefoot_attack delay 0
+  25 hit Melee 9 delay 1
+  26 hitpoints: 99 -> 90
+  29 anim tanglefoot_attack delay 0
+  29 hit Melee 9 delay 1
+  30 hitpoints: 99 -> 90
+  33 anim tanglefoot_attack delay 0
+  33 hit Melee 11 delay 1
+  34 hitpoints: 99 -> 88
+  37 anim tanglefoot_attack delay 0
+  37 hit Melee 3 delay 1
+  38 hitpoints: 99 -> 96
+  41 anim tanglefoot_attack delay 0
+  41 hit Melee 1 delay 1
+  42 hitpoints: 99 -> 98
+  45 anim tanglefoot_attack delay 0
+  45 hit Melee 6 delay 1
+  46 hitpoints: 99 -> 93
+  49 anim tanglefoot_attack delay 0
+  49 hit Melee 6 delay 1
+  50 hitpoints: 99 -> 93
+  53 anim tanglefoot_attack delay 0
+  53 hit Melee 0 delay 1
+  57 anim tanglefoot_attack delay 0
+  57 hit Melee 4 delay 1
+  58 hitpoints: 99 -> 95
+  61 anim tanglefoot_attack delay 0
+  61 hit Melee 6 delay 1
+  62 hitpoints: 99 -> 93
+  65 anim tanglefoot_attack delay 0
+  65 hit Melee 0 delay 1
+  69 anim tanglefoot_attack delay 0
+  69 hit Melee 10 delay 1
+  70 hitpoints: 99 -> 89
+  73 anim tanglefoot_attack delay 0
+  73 hit Melee 4 delay 1
+  74 hitpoints: 99 -> 95
+  77 anim tanglefoot_attack delay 0
+  77 hit Melee 10 delay 1
+  78 hitpoints: 99 -> 89
+  81 anim tanglefoot_attack delay 0
+  81 hit Melee 11 delay 1
+  82 hitpoints: 99 -> 88
+  85 anim tanglefoot_attack delay 0
+  85 hit Melee 0 delay 1
+  89 anim tanglefoot_attack delay 0
+  89 hit Melee 9 delay 1
+  90 hitpoints: 99 -> 90
+  93 anim tanglefoot_attack delay 0
+  93 hit Melee 11 delay 1
+  94 hitpoints: 99 -> 88
+  97 anim tanglefoot_attack delay 0
+  97 hit Melee 8 delay 1
+  98 hitpoints: 99 -> 91
+  101 anim tanglefoot_attack delay 0
+  101 hit Melee 11 delay 1
+  102 boss hitpoints: 72 -> 73
+  102 hitpoints: 99 -> 88
+  105 anim tanglefoot_attack delay 0
+  105 hit Melee 8 delay 1
+  106 hitpoints: 99 -> 91
+  109 anim tanglefoot_attack delay 0
+  109 hit Melee 5 delay 1
+  110 hitpoints: 99 -> 94
+  113 anim tanglefoot_attack delay 0
+  113 hit Melee 7 delay 1
+  114 hitpoints: 99 -> 92
+  117 anim tanglefoot_attack delay 0
+  117 hit Melee 6 delay 1
+  118 hitpoints: 99 -> 93
+  121 anim tanglefoot_attack delay 0
+  121 hit Melee 0 delay 1
+  125 anim tanglefoot_attack delay 0
+  125 hit Melee 8 delay 1
+  126 hitpoints: 99 -> 91
+  129 anim tanglefoot_attack delay 0
+  129 hit Melee 9 delay 1
+  130 hitpoints: 99 -> 90
+  133 anim tanglefoot_attack delay 0
+  133 hit Melee 9 delay 1
+  134 hitpoints: 99 -> 90
+  137 anim tanglefoot_attack delay 0
+  137 hit Melee 0 delay 1
+  141 anim tanglefoot_attack delay 0
+  141 hit Melee 8 delay 1
+  142 hitpoints: 99 -> 91
+  145 anim tanglefoot_attack delay 0
+  145 hit Melee 5 delay 1
+  146 hitpoints: 99 -> 94
+  149 anim tanglefoot_attack delay 0
+  149 hit Melee 8 delay 1
+  150 hitpoints: 99 -> 91
+  153 anim tanglefoot_attack delay 0
+  153 hit Melee 1 delay 1
+  154 hitpoints: 99 -> 98
+  157 anim tanglefoot_attack delay 0
+  157 hit Melee 4 delay 1
+  158 hitpoints: 99 -> 95
+  161 anim tanglefoot_attack delay 0
+  161 hit Melee 1 delay 1
+  162 hitpoints: 99 -> 98
+  165 anim tanglefoot_attack delay 0
+  165 hit Melee 5 delay 1
+  166 hitpoints: 99 -> 94
+  169 anim tanglefoot_attack delay 0
+  169 hit Melee 8 delay 1
+  170 hitpoints: 99 -> 91
+  173 anim tanglefoot_attack delay 0
+  173 hit Melee 4 delay 1
+  174 hitpoints: 99 -> 95
+  177 anim tanglefoot_attack delay 0
+  177 hit Melee 0 delay 1
+  181 anim tanglefoot_attack delay 0
+  181 hit Melee 2 delay 1
+  182 hitpoints: 99 -> 97
+  185 anim tanglefoot_attack delay 0
+  185 hit Melee 11 delay 1
+  186 hitpoints: 99 -> 88
+  189 anim tanglefoot_attack delay 0
+  189 hit Melee 11 delay 1
+  190 hitpoints: 99 -> 88
+  193 anim tanglefoot_attack delay 0
+  193 hit Melee 10 delay 1
+  194 hitpoints: 99 -> 89
+  197 anim tanglefoot_attack delay 0
+  197 hit Melee 11 delay 1
+  198 hitpoints: 99 -> 88
+  201 anim tanglefoot_attack delay 0
+  201 hit Melee 0 delay 1
+  203 boss hitpoints: 72 -> 73
+  205 anim tanglefoot_attack delay 0
+  205 hit Melee 0 delay 1
+  209 anim tanglefoot_attack delay 0
+  209 hit Melee 3 delay 1
+  210 hitpoints: 99 -> 96
+  213 anim tanglefoot_attack delay 0
+  213 hit Melee 9 delay 1
+  214 hitpoints: 99 -> 90
+  217 anim tanglefoot_attack delay 0
+  217 hit Melee 1 delay 1
+  218 hitpoints: 99 -> 98
+  221 anim tanglefoot_attack delay 0
+  221 hit Melee 4 delay 1
+  222 hitpoints: 99 -> 95
+  225 anim tanglefoot_attack delay 0
+  225 hit Melee 8 delay 1
+  226 hitpoints: 99 -> 91
+  229 anim tanglefoot_attack delay 0
+  229 hit Melee 7 delay 1
+  230 hitpoints: 99 -> 92
+  233 anim tanglefoot_attack delay 0
+  233 hit Melee 0 delay 1
+  237 anim tanglefoot_attack delay 0
+  237 hit Melee 5 delay 1
+  238 hitpoints: 99 -> 94
+  241 anim tanglefoot_attack delay 0
+  241 hit Melee 4 delay 1
+  242 hitpoints: 99 -> 95
+  245 anim tanglefoot_attack delay 0
+  245 hit Melee 10 delay 1
+  246 hitpoints: 99 -> 89
+  249 anim tanglefoot_attack delay 0
+  249 hit Melee 0 delay 1
+  253 anim tanglefoot_attack delay 0
+  253 hit Melee 0 delay 1
+  257 anim tanglefoot_attack delay 0
+  257 hit Melee 8 delay 1
+  258 hitpoints: 99 -> 91
+  261 anim tanglefoot_attack delay 0
+  261 hit Melee 4 delay 1
+  262 hitpoints: 99 -> 95
+  265 anim tanglefoot_attack delay 0
+  265 hit Melee 4 delay 1
+  266 hitpoints: 99 -> 95
+  269 anim tanglefoot_attack delay 0
+  269 hit Melee 1 delay 1
+  270 hitpoints: 99 -> 98
+  273 anim tanglefoot_attack delay 0
+  273 hit Melee 2 delay 1
+  274 hitpoints: 99 -> 97
+  277 anim tanglefoot_attack delay 0
+  277 hit Melee 2 delay 1
+  278 hitpoints: 99 -> 97
+  281 anim tanglefoot_attack delay 0
+  281 hit Melee 9 delay 1
+  282 hitpoints: 99 -> 90
+  285 anim tanglefoot_attack delay 0
+  285 hit Melee 2 delay 1
+  286 hitpoints: 99 -> 97
+  289 anim tanglefoot_attack delay 0
+  289 hit Melee 4 delay 1

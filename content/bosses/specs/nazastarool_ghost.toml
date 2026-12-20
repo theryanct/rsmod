@@ -1,0 +1,39 @@
+# Nazastarool. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, shilovillage/ShiloDungeons.kt.
+# [wiki]/[cache] keys are importer-owned.
+# The last of three.
+key = "nazastarool_ghost"
+quest_boss = true
+display = "Nazastarool"
+wiki_page = "Nazastarool"
+
+[npc]
+main = "zq_mainzombie3"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 80
+attack = 85
+strength = 80
+defence = 80
+magic = 0
+ranged = 0
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 9
+range = 1
+speed = 4
+anim = "ghost_update_normal_attack"

@@ -1,0 +1,39 @@
+# Witch's experiment. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, witchshouse/WitchsHouse.kt.
+# [wiki]/[cache] keys are importer-owned.
+# The first of four; each is an npc of its own.
+key = "witchs_experiment_1"
+quest_boss = true
+display = "Witch's experiment"
+wiki_page = "Witch's_experiment"
+
+[npc]
+main = "shapeshifterglob"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 21
+attack = 18
+strength = 10
+defence = 19
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 2
+range = 1
+speed = 4
+anim = "skavid_attack"

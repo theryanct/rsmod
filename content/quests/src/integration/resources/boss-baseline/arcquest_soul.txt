@@ -1,0 +1,238 @@
+# arcquest_soul: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks
+  Melee: 300 (100.00%), damage in 68.33%, average 1.70, highest 4
+  melee accuracy rolls: 260 landed, 40 missed
+  melee max hit: 4
+  ticks between attacks: 4 (299)
+  anim: zombie_update_attack_normal: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks
+  Melee: 150 (100.00%), damage in 3.33%, average 0.09, highest 4
+  melee accuracy rolls: 9 landed, 141 missed
+  melee max hit: 4
+  ticks between attacks: 4 (149)
+  anim: zombie_update_attack_normal: 150
+  boss healed: 7
+near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 43 landed, 7 missed
+  melee max hit: 4
+  ticks between attacks: 4 (49)
+  anim: zombie_update_attack_normal: 50
+  boss healed: 3
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks, 615 events
+  from event 0: ac954270015d7377
+  from event 200: d5ad71c4ce04f437
+  from event 400: 0e432d691a5fd104
+  from event 600: 97480edb00c8d91a
+checksums of near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks, 308 events
+  from event 0: 72c8ada7af2b0e49
+  from event 200: 74487931739ba4f4
+checksums of near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks, 103 events
+  from event 0: 19ac0f0dc8a6a127
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 8ce475f5647e0b63
+first events
+  1 boss hitpoints: 0 -> 1
+  13 anim zombie_update_attack_normal delay 0
+  13 hit Melee 2 delay 1
+  17 anim zombie_update_attack_normal delay 0
+  17 hit Melee 0 delay 1
+  21 anim zombie_update_attack_normal delay 0
+  21 hit Melee 0 delay 1
+  25 anim zombie_update_attack_normal delay 0
+  25 hit Melee 4 delay 1
+  29 anim zombie_update_attack_normal delay 0
+  29 hit Melee 0 delay 1
+  33 anim zombie_update_attack_normal delay 0
+  33 hit Melee 3 delay 1
+  37 anim zombie_update_attack_normal delay 0
+  37 hit Melee 0 delay 1
+  41 anim zombie_update_attack_normal delay 0
+  41 hit Melee 3 delay 1
+  45 anim zombie_update_attack_normal delay 0
+  45 hit Melee 1 delay 1
+  49 anim zombie_update_attack_normal delay 0
+  49 hit Melee 0 delay 1
+  53 anim zombie_update_attack_normal delay 0
+  53 hit Melee 0 delay 1
+  57 anim zombie_update_attack_normal delay 0
+  57 hit Melee 0 delay 1
+  61 anim zombie_update_attack_normal delay 0
+  61 hit Melee 2 delay 1
+  65 anim zombie_update_attack_normal delay 0
+  65 hit Melee 0 delay 1
+  69 anim zombie_update_attack_normal delay 0
+  69 hit Melee 2 delay 1
+  73 anim zombie_update_attack_normal delay 0
+  73 hit Melee 0 delay 1
+  77 anim zombie_update_attack_normal delay 0
+  77 hit Melee 4 delay 1
+  81 anim zombie_update_attack_normal delay 0
+  81 hit Melee 1 delay 1
+  85 anim zombie_update_attack_normal delay 0
+  85 hit Melee 3 delay 1
+  89 anim zombie_update_attack_normal delay 0
+  89 hit Melee 3 delay 1
+  93 anim zombie_update_attack_normal delay 0
+  93 hit Melee 1 delay 1
+  97 anim zombie_update_attack_normal delay 0
+  97 hit Melee 4 delay 1
+  101 anim zombie_update_attack_normal delay 0
+  101 hit Melee 3 delay 1
+  102 boss hitpoints: 0 -> 1
+  102 hitpoints: 99 -> 96
+  105 anim zombie_update_attack_normal delay 0
+  105 hit Melee 1 delay 1
+  109 anim zombie_update_attack_normal delay 0
+  109 hit Melee 4 delay 1
+  113 anim zombie_update_attack_normal delay 0
+  113 hit Melee 4 delay 1
+  117 anim zombie_update_attack_normal delay 0
+  117 hit Melee 3 delay 1
+  121 anim zombie_update_attack_normal delay 0
+  121 hit Melee 1 delay 1
+  125 anim zombie_update_attack_normal delay 0
+  125 hit Melee 2 delay 1
+  129 anim zombie_update_attack_normal delay 0
+  129 hit Melee 1 delay 1
+  133 anim zombie_update_attack_normal delay 0
+  133 hit Melee 3 delay 1
+  137 anim zombie_update_attack_normal delay 0
+  137 hit Melee 0 delay 1
+  141 anim zombie_update_attack_normal delay 0
+  141 hit Melee 4 delay 1
+  145 anim zombie_update_attack_normal delay 0
+  145 hit Melee 2 delay 1
+  149 anim zombie_update_attack_normal delay 0
+  149 hit Melee 4 delay 1
+  153 anim zombie_update_attack_normal delay 0
+  153 hit Melee 0 delay 1
+  157 anim zombie_update_attack_normal delay 0
+  157 hit Melee 0 delay 1
+  161 anim zombie_update_attack_normal delay 0
+  161 hit Melee 1 delay 1
+  165 anim zombie_update_attack_normal delay 0
+  165 hit Melee 1 delay 1
+  169 anim zombie_update_attack_normal delay 0
+  169 hit Melee 0 delay 1
+  173 anim zombie_update_attack_normal delay 0
+  173 hit Melee 1 delay 1
+  177 anim zombie_update_attack_normal delay 0
+  177 hit Melee 0 delay 1
+  181 anim zombie_update_attack_normal delay 0
+  181 hit Melee 2 delay 1
+  185 anim zombie_update_attack_normal delay 0
+  185 hit Melee 3 delay 1
+  189 anim zombie_update_attack_normal delay 0
+  189 hit Melee 1 delay 1
+  193 anim zombie_update_attack_normal delay 0
+  193 hit Melee 4 delay 1
+  197 anim zombie_update_attack_normal delay 0
+  197 hit Melee 4 delay 1
+  201 anim zombie_update_attack_normal delay 0
+  201 hit Melee 4 delay 1
+  203 boss hitpoints: 0 -> 1
+  205 anim zombie_update_attack_normal delay 0
+  205 hit Melee 0 delay 1
+  209 anim zombie_update_attack_normal delay 0
+  209 hit Melee 2 delay 1
+  213 anim zombie_update_attack_normal delay 0
+  213 hit Melee 2 delay 1
+  217 anim zombie_update_attack_normal delay 0
+  217 hit Melee 1 delay 1
+  221 anim zombie_update_attack_normal delay 0
+  221 hit Melee 1 delay 1
+  225 anim zombie_update_attack_normal delay 0
+  225 hit Melee 1 delay 1
+  229 anim zombie_update_attack_normal delay 0
+  229 hit Melee 0 delay 1
+  233 anim zombie_update_attack_normal delay 0
+  233 hit Melee 1 delay 1
+  237 anim zombie_update_attack_normal delay 0
+  237 hit Melee 3 delay 1
+  241 anim zombie_update_attack_normal delay 0
+  241 hit Melee 0 delay 1
+  245 anim zombie_update_attack_normal delay 0
+  245 hit Melee 0 delay 1
+  249 anim zombie_update_attack_normal delay 0
+  249 hit Melee 3 delay 1
+  253 anim zombie_update_attack_normal delay 0
+  253 hit Melee 2 delay 1
+  257 anim zombie_update_attack_normal delay 0
+  257 hit Melee 0 delay 1
+  261 anim zombie_update_attack_normal delay 0
+  261 hit Melee 1 delay 1
+  265 anim zombie_update_attack_normal delay 0
+  265 hit Melee 4 delay 1
+  269 anim zombie_update_attack_normal delay 0
+  269 hit Melee 2 delay 1
+  273 anim zombie_update_attack_normal delay 0
+  273 hit Melee 0 delay 1
+  277 anim zombie_update_attack_normal delay 0
+  277 hit Melee 3 delay 1
+  281 anim zombie_update_attack_normal delay 0
+  281 hit Melee 0 delay 1
+  285 anim zombie_update_attack_normal delay 0
+  285 hit Melee 3 delay 1
+  289 anim zombie_update_attack_normal delay 0
+  289 hit Melee 0 delay 1
+  293 anim zombie_update_attack_normal delay 0
+  293 hit Melee 3 delay 1
+  297 anim zombie_update_attack_normal delay 0
+  297 hit Melee 3 delay 1
+  301 anim zombie_update_attack_normal delay 0
+  301 hit Melee 0 delay 1
+  304 boss hitpoints: 0 -> 1
+  305 anim zombie_update_attack_normal delay 0
+  305 hit Melee 2 delay 1
+  309 anim zombie_update_attack_normal delay 0
+  309 hit Melee 4 delay 1
+  313 anim zombie_update_attack_normal delay 0
+  313 hit Melee 4 delay 1
+  317 anim zombie_update_attack_normal delay 0
+  317 hit Melee 0 delay 1
+  321 anim zombie_update_attack_normal delay 0
+  321 hit Melee 1 delay 1
+  325 anim zombie_update_attack_normal delay 0
+  325 hit Melee 2 delay 1
+  329 anim zombie_update_attack_normal delay 0
+  329 hit Melee 2 delay 1
+  333 anim zombie_update_attack_normal delay 0
+  333 hit Melee 2 delay 1
+  337 anim zombie_update_attack_normal delay 0
+  337 hit Melee 0 delay 1
+  341 anim zombie_update_attack_normal delay 0
+  341 hit Melee 0 delay 1
+  345 anim zombie_update_attack_normal delay 0
+  345 hit Melee 1 delay 1
+  349 anim zombie_update_attack_normal delay 0
+  349 hit Melee 4 delay 1
+  353 anim zombie_update_attack_normal delay 0
+  353 hit Melee 0 delay 1
+  357 anim zombie_update_attack_normal delay 0
+  357 hit Melee 4 delay 1
+  361 anim zombie_update_attack_normal delay 0
+  361 hit Melee 1 delay 1
+  365 anim zombie_update_attack_normal delay 0
+  365 hit Melee 4 delay 1
+  369 anim zombie_update_attack_normal delay 0
+  369 hit Melee 0 delay 1
+  373 anim zombie_update_attack_normal delay 0
+  373 hit Melee 0 delay 1
+  377 anim zombie_update_attack_normal delay 0
+  377 hit Melee 4 delay 1
+  381 anim zombie_update_attack_normal delay 0
+  381 hit Melee 1 delay 1
+  385 anim zombie_update_attack_normal delay 0
+  385 hit Melee 4 delay 1
+  389 anim zombie_update_attack_normal delay 0
+  389 hit Melee 2 delay 1
+  393 anim zombie_update_attack_normal delay 0
+  393 hit Melee 1 delay 1
+  397 anim zombie_update_attack_normal delay 0
+  397 hit Melee 3 delay 1
+  401 anim zombie_update_attack_normal delay 0

@@ -8,6 +8,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -27,7 +28,8 @@ public class QuestBossFight @Inject constructor(
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
      * `[[forms]]`, which has the game's one rule for hits on them: the quest's own, which comes after it. [onForm]: for
      * such a boss, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
-     * the time he was spawned for is up, also while he attacks, as long as he is unhurt.
+     * the time he was spawned for is up, also while he attacks, as long as he is unhurt. [lastBlow]: for a boss with
+     * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him.
      */
     public fun start(
         script: ScriptContext,
@@ -36,6 +38,7 @@ public class QuestBossFight @Inject constructor(
         onHit: ((Npc, HitBuilder) -> Unit)? = null,
         onForm: ((Npc) -> Unit)? = null,
         leaves: Boolean = false,
+        lastBlow: ((Npc, Hit) -> Boolean)? = null,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
@@ -66,6 +69,11 @@ public class QuestBossFight @Inject constructor(
         } else if (onForm != null) {
             throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")
         }
+        val backTo = spec.npc.lastBlowBackTo
+        if ((backTo == null) != (lastBlow == null)) {
+            throw BossSpecException("boss spec $key: last_blow_back_to and the quest's lastBlow need each other")
+        }
+        if (backTo != null && lastBlow != null) BossLastBlow.start(script, attacks.npcType(spec), backTo, lastBlow)
         val names = setOf(spec.npc.main) + spec.npc.variants
         script.onEvent<NpcAttackHitEvent> {
             if (!leaves && npc.type.internalName in names) stays(npc)

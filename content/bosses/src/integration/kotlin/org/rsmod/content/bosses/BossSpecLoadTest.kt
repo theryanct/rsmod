@@ -88,7 +88,9 @@ class BossSpecLoadTest {
             val type = cacheTypes.npcs.values.first { it.internalName == spec.npc.main }
             val used = ((type.strength + 9) * ((type.paramOrNull(params.melee_strength) ?: 0) + 64) + 320) / 640
             for (attack in spec.attacks.filter { it.style.startsWith("melee") }) {
-                if (attack.maxHit != used) wrong += "${spec.key}.${attack.name}: spec ${attack.maxHit}, game $used"
+                val diff = WIKI_MAX_HIT_DIFFS["${spec.key}.${attack.name}"]
+                if (diff == attack.maxHit to used) continue
+                if (diff != null || attack.maxHit != used) wrong += "${spec.key}.${attack.name}: spec ${attack.maxHit}, game $used"
             }
         }
         check(wrong.isEmpty()) { "melee max_hit: $wrong" }
@@ -255,6 +257,22 @@ class BossSpecLoadTest {
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
     }
 
+    @Test
+    fun `a last blow that could never work is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nlast_blow_back_to = 12\n") + "[stats.normal]\nhitpoints = 95\n"
+        check(problems(good) == "") { problems(good) }
+        val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
+        val bad =
+            mapOf(
+                good.replace("back_to = 12", "back_to = 0") to "from 1 to his hitpoints",
+                good.replace("back_to = 12", "back_to = 96") to "from 1 to his hitpoints",
+                good + form to "last_blow_back_to can't go with [[forms]]",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "last_blow_back_to needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
     /** What only the world can tell: whether a form exists, and the npc's timer. */
     @Test
     fun GameTestState.`forms with an unknown npc or another timer are refused`() =
@@ -362,5 +380,11 @@ class BossSpecLoadTest {
          * against the Wiki snapshot). The Wiki infoboxes give 255; the cache npc has 254.
          */
         val WIKI_CACHE_DIFFS = setOf("dagannoth_prime.magic", "dagannoth_supreme.ranged")
+
+        /**
+         * The Wiki's max hit and the game's, where the page doesn't fit its own Strength level. The spec keeps the Wiki's.
+         * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
+         */
+        val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9))
     }
 }

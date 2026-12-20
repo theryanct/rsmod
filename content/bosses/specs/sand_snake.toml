@@ -1,0 +1,38 @@
+# Sand Snake. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, depthsofdespair/DepthsOfDespair.kt.
+# [wiki]/[cache] keys are importer-owned.
+key = "sand_snake"
+quest_boss = true
+display = "Sand Snake"
+wiki_page = "Sand_Snake"
+
+[npc]
+main = "hosidiusquest_snake"
+size = 3
+aggressive = true
+
+[stats.normal]
+hitpoints = 60
+attack = 30
+strength = 20
+defence = 20
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 3
+range = 1
+speed = 4
+anim = "royal_sea_snake_attack"

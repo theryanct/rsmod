@@ -1,0 +1,239 @@
+# shapeshifterwolf: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Melee: 300 (100.00%), damage in 80.67%, average 2.49, highest 5
+  melee accuracy rolls: 287 landed, 13 missed
+  melee max hit: 5
+  ticks between attacks: 4 (299)
+  anim: dog_update_wolf_attack: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Melee: 150 (100.00%), damage in 5.33%, average 0.17, highest 5
+  melee accuracy rolls: 11 landed, 139 missed
+  melee max hit: 5
+  ticks between attacks: 4 (149)
+  anim: dog_update_wolf_attack: 150
+  boss healed: 6
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 5
+  ticks between attacks: 4 (49)
+  anim: dog_update_wolf_attack: 50
+  boss healed: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 854 events
+  from event 0: 3a53e34a146ce327
+  from event 200: 862f321920ef1ab5
+  from event 400: a18380766825c45a
+  from event 600: c3b25fbbd4efc50a
+  from event 800: 23296bee91caae41
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 314 events
+  from event 0: deb03f807e170b0e
+  from event 200: b632019f4f71eee0
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
+  from event 0: 796c35f68a459966
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 58ec247cc6fb335a
+first events
+  1 boss hitpoints: 21 -> 22
+  4 anim dog_update_wolf_attack delay 0
+  4 hit Melee 0 delay 1
+  8 anim dog_update_wolf_attack delay 0
+  8 hit Melee 3 delay 1
+  9 hitpoints: 99 -> 96
+  12 anim dog_update_wolf_attack delay 0
+  12 hit Melee 3 delay 1
+  13 hitpoints: 99 -> 96
+  16 anim dog_update_wolf_attack delay 0
+  16 hit Melee 3 delay 1
+  17 hitpoints: 99 -> 96
+  20 anim dog_update_wolf_attack delay 0
+  20 hit Melee 3 delay 1
+  21 hitpoints: 99 -> 96
+  24 anim dog_update_wolf_attack delay 0
+  24 hit Melee 5 delay 1
+  25 hitpoints: 99 -> 94
+  28 anim dog_update_wolf_attack delay 0
+  28 hit Melee 3 delay 1
+  29 hitpoints: 99 -> 96
+  32 anim dog_update_wolf_attack delay 0
+  32 hit Melee 1 delay 1
+  33 hitpoints: 99 -> 98
+  36 anim dog_update_wolf_attack delay 0
+  36 hit Melee 0 delay 1
+  40 anim dog_update_wolf_attack delay 0
+  40 hit Melee 0 delay 1
+  44 anim dog_update_wolf_attack delay 0
+  44 hit Melee 0 delay 1
+  48 anim dog_update_wolf_attack delay 0
+  48 hit Melee 5 delay 1
+  49 hitpoints: 99 -> 94
+  52 anim dog_update_wolf_attack delay 0
+  52 hit Melee 4 delay 1
+  53 hitpoints: 99 -> 95
+  56 anim dog_update_wolf_attack delay 0
+  56 hit Melee 0 delay 1
+  60 anim dog_update_wolf_attack delay 0
+  60 hit Melee 2 delay 1
+  61 hitpoints: 99 -> 97
+  64 anim dog_update_wolf_attack delay 0
+  64 hit Melee 4 delay 1
+  65 hitpoints: 99 -> 95
+  68 anim dog_update_wolf_attack delay 0
+  68 hit Melee 4 delay 1
+  69 hitpoints: 99 -> 95
+  72 anim dog_update_wolf_attack delay 0
+  72 hit Melee 4 delay 1
+  73 hitpoints: 99 -> 95
+  76 anim dog_update_wolf_attack delay 0
+  76 hit Melee 5 delay 1
+  77 hitpoints: 99 -> 94
+  80 anim dog_update_wolf_attack delay 0
+  80 hit Melee 0 delay 1
+  84 anim dog_update_wolf_attack delay 0
+  84 hit Melee 3 delay 1
+  85 hitpoints: 99 -> 96
+  88 anim dog_update_wolf_attack delay 0
+  88 hit Melee 5 delay 1
+  89 hitpoints: 99 -> 94
+  92 anim dog_update_wolf_attack delay 0
+  92 hit Melee 2 delay 1
+  93 hitpoints: 99 -> 97
+  96 anim dog_update_wolf_attack delay 0
+  96 hit Melee 5 delay 1
+  97 hitpoints: 99 -> 94
+  100 anim dog_update_wolf_attack delay 0
+  100 hit Melee 2 delay 1
+  101 hitpoints: 99 -> 97
+  102 boss hitpoints: 21 -> 22
+  104 anim dog_update_wolf_attack delay 0
+  104 hit Melee 5 delay 1
+  105 hitpoints: 99 -> 94
+  108 anim dog_update_wolf_attack delay 0
+  108 hit Melee 1 delay 1
+  109 hitpoints: 99 -> 98
+  112 anim dog_update_wolf_attack delay 0
+  112 hit Melee 0 delay 1
+  116 anim dog_update_wolf_attack delay 0
+  116 hit Melee 5 delay 1
+  117 hitpoints: 99 -> 94
+  120 anim dog_update_wolf_attack delay 0
+  120 hit Melee 3 delay 1
+  121 hitpoints: 99 -> 96
+  124 anim dog_update_wolf_attack delay 0
+  124 hit Melee 5 delay 1
+  125 hitpoints: 99 -> 94
+  128 anim dog_update_wolf_attack delay 0
+  128 hit Melee 3 delay 1
+  129 hitpoints: 99 -> 96
+  132 anim dog_update_wolf_attack delay 0
+  132 hit Melee 2 delay 1
+  133 hitpoints: 99 -> 97
+  136 anim dog_update_wolf_attack delay 0
+  136 hit Melee 5 delay 1
+  137 hitpoints: 99 -> 94
+  140 anim dog_update_wolf_attack delay 0
+  140 hit Melee 2 delay 1
+  141 hitpoints: 99 -> 97
+  144 anim dog_update_wolf_attack delay 0
+  144 hit Melee 1 delay 1
+  145 hitpoints: 99 -> 98
+  148 anim dog_update_wolf_attack delay 0
+  148 hit Melee 4 delay 1
+  149 hitpoints: 99 -> 95
+  152 anim dog_update_wolf_attack delay 0
+  152 hit Melee 1 delay 1
+  153 hitpoints: 99 -> 98
+  156 anim dog_update_wolf_attack delay 0
+  156 hit Melee 5 delay 1
+  157 hitpoints: 99 -> 94
+  160 anim dog_update_wolf_attack delay 0
+  160 hit Melee 2 delay 1
+  161 hitpoints: 99 -> 97
+  164 anim dog_update_wolf_attack delay 0
+  164 hit Melee 4 delay 1
+  165 hitpoints: 99 -> 95
+  168 anim dog_update_wolf_attack delay 0
+  168 hit Melee 0 delay 1
+  172 anim dog_update_wolf_attack delay 0
+  172 hit Melee 2 delay 1
+  173 hitpoints: 99 -> 97
+  176 anim dog_update_wolf_attack delay 0
+  176 hit Melee 5 delay 1
+  177 hitpoints: 99 -> 94
+  180 anim dog_update_wolf_attack delay 0
+  180 hit Melee 5 delay 1
+  181 hitpoints: 99 -> 94
+  184 anim dog_update_wolf_attack delay 0
+  184 hit Melee 4 delay 1
+  185 hitpoints: 99 -> 95
+  188 anim dog_update_wolf_attack delay 0
+  188 hit Melee 5 delay 1
+  189 hitpoints: 99 -> 94
+  192 anim dog_update_wolf_attack delay 0
+  192 hit Melee 0 delay 1
+  196 anim dog_update_wolf_attack delay 0
+  196 hit Melee 0 delay 1
+  200 anim dog_update_wolf_attack delay 0
+  200 hit Melee 3 delay 1
+  201 hitpoints: 99 -> 96
+  203 boss hitpoints: 21 -> 22
+  204 anim dog_update_wolf_attack delay 0
+  204 hit Melee 3 delay 1
+  205 hitpoints: 99 -> 96
+  208 anim dog_update_wolf_attack delay 0
+  208 hit Melee 1 delay 1
+  209 hitpoints: 99 -> 98
+  212 anim dog_update_wolf_attack delay 0
+  212 hit Melee 4 delay 1
+  213 hitpoints: 99 -> 95
+  216 anim dog_update_wolf_attack delay 0
+  216 hit Melee 2 delay 1
+  217 hitpoints: 99 -> 97
+  220 anim dog_update_wolf_attack delay 0
+  220 hit Melee 1 delay 1
+  221 hitpoints: 99 -> 98
+  224 anim dog_update_wolf_attack delay 0
+  224 hit Melee 0 delay 1
+  228 anim dog_update_wolf_attack delay 0
+  228 hit Melee 5 delay 1
+  229 hitpoints: 99 -> 94
+  232 anim dog_update_wolf_attack delay 0
+  232 hit Melee 0 delay 1
+  236 anim dog_update_wolf_attack delay 0
+  236 hit Melee 1 delay 1
+  237 hitpoints: 99 -> 98
+  240 anim dog_update_wolf_attack delay 0
+  240 hit Melee 3 delay 1
+  241 hitpoints: 99 -> 96
+  244 anim dog_update_wolf_attack delay 0
+  244 hit Melee 0 delay 1
+  248 anim dog_update_wolf_attack delay 0
+  248 hit Melee 2 delay 1
+  249 hitpoints: 99 -> 97
+  252 anim dog_update_wolf_attack delay 0
+  252 hit Melee 4 delay 1
+  253 hitpoints: 99 -> 95
+  256 anim dog_update_wolf_attack delay 0
+  256 hit Melee 4 delay 1
+  257 hitpoints: 99 -> 95
+  260 anim dog_update_wolf_attack delay 0
+  260 hit Melee 1 delay 1
+  261 hitpoints: 99 -> 98
+  264 anim dog_update_wolf_attack delay 0
+  264 hit Melee 2 delay 1
+  265 hitpoints: 99 -> 97
+  268 anim dog_update_wolf_attack delay 0
+  268 hit Melee 2 delay 1
+  269 hitpoints: 99 -> 97
+  272 anim dog_update_wolf_attack delay 0
+  272 hit Melee 3 delay 1
+  273 hitpoints: 99 -> 96
+  276 anim dog_update_wolf_attack delay 0
+  276 hit Melee 2 delay 1
+  277 hitpoints: 99 -> 97
+  280 anim dog_update_wolf_attack delay 0
+  280 hit Melee 4 delay 1
+  281 hitpoints: 99 -> 95

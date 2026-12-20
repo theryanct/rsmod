@@ -1,0 +1,39 @@
+# Tanglefoot. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, fairytale1/FairytaleI.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Left out: the Wiki says a player's Farming level lowers the damage, without a formula.
+key = "tanglefoot"
+quest_boss = true
+display = "Tanglefoot"
+wiki_page = "Tanglefoot"
+
+[npc]
+main = "fairy_tanglefoot"
+size = 1
+aggressive = false
+
+[stats.normal]
+hitpoints = 102
+attack = 97
+strength = 97
+defence = 91
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 11
+range = 1
+speed = 4
+anim = "tanglefoot_attack"

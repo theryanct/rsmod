@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.map.CoordGrid
@@ -28,6 +29,7 @@ class TreeGnomeVillagePlaythroughTest {
                 TreeGnomeVillage::class,
                 NpcHitScript::class,
                 NpcDeathScript::class,
+                TempSpawnsScript::class,
             ) {
                 val bolren = coords("0_39_49_46_34") // 2542,3170
                 val montai = coords("0_39_50_24_13") // 2520,3213
@@ -118,9 +120,9 @@ class TreeGnomeVillagePlaythroughTest {
                 expectNpc("khazard_warlord_combat", near = warlord, radius = 16, present = false)
                 talk("khazard_warlord", at = warlord)
                 expectVarbit("khazard_warlord_fighting", 1)
-                // A long fight (eating, retreating) outlasts his 500-tick temp spawn: he must not
-                // despawn while the challenger stays close (Ryan, live: gone at 10% hp).
-                idle(600)
+                // That he stays through a long fight (Ryan, live: gone at 10% hp) is in PersonalQuestBossTest,
+                // where he really fights; here he doesn't attack.
+                idle(8)
                 expectNpc("khazard_warlord_combat", near = warlord, radius = 16)
                 killSpawned("khazard_warlord_combat", near = warlord)
                 expectState(8)

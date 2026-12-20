@@ -1,0 +1,38 @@
+# King Roald. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, whatliesbelow/WhatLiesBelow.kt.
+# [wiki]/[cache] keys are importer-owned.
+key = "king_roald"
+quest_boss = true
+display = "King Roald"
+wiki_page = "King_Roald"
+
+[npc]
+main = "surok_king"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 75
+attack = 35
+strength = 30
+defence = 30
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = -21
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 3
+range = 1
+speed = 4
+anim = "human_unarmedpunch"

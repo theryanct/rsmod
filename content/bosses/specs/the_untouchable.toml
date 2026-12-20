@@ -1,0 +1,38 @@
+# The Untouchable. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, dreammentor/DreamMentorHooks.kt.
+# [wiki]/[cache] keys are importer-owned.
+key = "the_untouchable"
+quest_boss = true
+display = "The Untouchable"
+wiki_page = "The_Untouchable"
+
+[npc]
+main = "dream_untouchable"
+size = 2
+aggressive = false
+
+[stats.normal]
+hitpoints = 90
+attack = 187
+strength = 255
+defence = 434
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 26
+range = 1
+speed = 6
+anim = "dream_untouchable_attack"

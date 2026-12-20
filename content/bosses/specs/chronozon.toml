@@ -1,0 +1,40 @@
+# Chronozon. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, familycrest/FamilyCrest.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki: he only dies once each of the four blast spells has hit him; before that he goes back to full health.
+key = "chronozon"
+quest_boss = true
+display = "Chronozon"
+wiki_page = "Chronozon"
+
+[npc]
+main = "chronozon"
+size = 3
+aggressive = true
+last_blow_back_to = 60
+
+[stats.normal]
+hitpoints = 60
+attack = 173
+strength = 172
+defence = 173
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 18
+range = 1
+speed = 4
+anim = "demon_attack"
