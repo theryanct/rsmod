@@ -1,0 +1,149 @@
+# The Dagannoth Mother, the last fight of Horror from the Deep. Format: SCHEMA.md ("Quest bosses"). The quest's part is
+# in content/quests, horrorfromthedeep/HorrorFromTheDeep.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Dagannoth mother": six colours, a new one every 18 seconds, each hurt by one kind of attack only; melee up to 9,
+# ranged two hits up to 12 each ("highly accurate"), every 4 ticks. Wiki "Horror from the Deep": "ranged at a distance and
+# melee up close"; the order of the colours is the one of its transcript (blue, orange, brown, red, green, white).
+# From the cache, not the Wiki: which projectile goes with which colour (they are named after the colours).
+# Authored (not Wiki): how far she shoots; and that the colour that counts is the one she has when the attack is made.
+# Damage of no type (poison, thralls, Vengeance) doesn't hurt her in any colour. That is our choice: the Wiki doesn't
+# mention it. Its advice to bring a ring of recoil can't work until that ring does (rsmod-backlog#1340).
+# Left out: she "may detect Prayer changes and automatically use the opposite attack type" (rsmod-backlog#1341).
+key = "dagannoth_mother"
+quest_boss = true
+display = "Dagannoth mother"
+wiki_page = "Dagannoth_mother"
+
+[npc]
+main = "horror_dagganoth_air"
+size = 3
+aggressive = true
+form_ticks = 30
+
+[stats.normal]
+hitpoints = 120
+attack = 78
+strength = 78
+defence = 81
+magic = 1
+ranged = 50
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 150
+def_slash = 150
+def_crush = 150
+def_magic = 50
+def_light = 50
+def_standard = 50
+def_heavy = 50
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 9
+speed = 4
+distance = "near"
+
+[[attacks]]
+name = "spines_white"
+style = "ranged"
+max_hit = 12
+range = 10
+speed = 4
+distance = "far"
+when = "horror_dagganoth_air"
+anim = "horror_dagannoth_rangeattack"
+projectile = "horror_spines_travel_air"
+special = "spines"
+
+[[attacks]]
+name = "spines_blue"
+style = "ranged"
+max_hit = 12
+range = 10
+speed = 4
+distance = "far"
+when = "horror_dagganoth_water"
+anim = "horror_dagannoth_rangeattack"
+projectile = "horror_spines_travel_water"
+special = "spines"
+
+[[attacks]]
+name = "spines_orange"
+style = "ranged"
+max_hit = 12
+range = 10
+speed = 4
+distance = "far"
+when = "horror_dagganoth_melee"
+anim = "horror_dagannoth_rangeattack"
+projectile = "horror_spines_travel_melee"
+special = "spines"
+
+[[attacks]]
+name = "spines_brown"
+style = "ranged"
+max_hit = 12
+range = 10
+speed = 4
+distance = "far"
+when = "horror_dagganoth_earth"
+anim = "horror_dagannoth_rangeattack"
+projectile = "horror_spines_travel_earth"
+special = "spines"
+
+[[attacks]]
+name = "spines_red"
+style = "ranged"
+max_hit = 12
+range = 10
+speed = 4
+distance = "far"
+when = "horror_dagganoth_fire"
+anim = "horror_dagannoth_rangeattack"
+projectile = "horror_spines_travel_fire"
+special = "spines"
+
+[[attacks]]
+name = "spines_green"
+style = "ranged"
+max_hit = 12
+range = 10
+speed = 4
+distance = "far"
+when = "horror_dagganoth_ranged"
+anim = "horror_dagannoth_rangeattack"
+projectile = "horror_spines_travel_ranged"
+special = "spines"
+
+[[specials]]
+name = "spines"
+trigger = { passive = true }   # Run by its [[attacks]] entries.
+immediate = true
+effect = "hits"
+params = { hits = [{ accuracy = true }, { accuracy = true }] }
+
+[[forms]]
+npc = "horror_dagganoth_air"
+hurt_by = ["air_spell"]
+
+[[forms]]
+npc = "horror_dagganoth_water"
+hurt_by = ["water_spell"]
+
+[[forms]]
+npc = "horror_dagganoth_melee"
+hurt_by = ["melee"]
+
+[[forms]]
+npc = "horror_dagganoth_earth"
+hurt_by = ["earth_spell"]
+
+[[forms]]
+npc = "horror_dagganoth_fire"
+hurt_by = ["fire_spell"]
+
+[[forms]]
+npc = "horror_dagganoth_ranged"
+hurt_by = ["ranged"]

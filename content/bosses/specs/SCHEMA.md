@@ -54,7 +54,8 @@ A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mot
 after the last comes the first again. He changes by `form_ticks`, `form_damage` or both, and keeps his hitpoints and
 stats. What counts is the form he has when the attack is made, not when it lands; a hit of another kind does 0. An
 attack of his that only one form has names it with `when`. `[npc] variants` and `from_afar` are refused beside it. The
-quest handles the death, for each form; its own rule for hits on him goes to `QuestBossFight.start` (`onHit`).
+quest handles the death, for each form; its own rule for hits on him goes to `QuestBossFight.start` (`onHit`), and so does
+what happens when he has just changed, like a shout or a message (`onForm`).
 
 | key | type | source | meaning |
 |---|---|---|---|

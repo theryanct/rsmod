@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 
@@ -22,9 +23,9 @@ class HorrorFromTheDeepMotherTest {
     @Test
     fun GameTestState.`horror from the deep completes on the mother's kill`() =
         runPlaythrough(
-            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class) {
+            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class, TempSpawnsScript::class) {
                 with(HorrorFromTheDeepPlaythroughTest) { toMother() }
-                npcKilled("horror_dagganoth_air", at = HorrorFromTheDeepPlaythroughTest.MONSTER)
+                npcKilled("horror_dagganoth_air", at = HorrorFromTheDeepPlaythroughTest.MONSTER, scripted = true)
                 expectComplete()
                 expectCarrying("horror_casket")
             }

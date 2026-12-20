@@ -24,13 +24,15 @@ public class QuestBossFight @Inject constructor(
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
-     * `[[forms]]`, which has the game's one rule for hits on them: the quest's own, which comes after it.
+     * `[[forms]]`, which has the game's one rule for hits on them: the quest's own, which comes after it. [onForm]: for
+     * such a boss, called when he has just changed and shows the new form (a shout, a message).
      */
     public fun start(
         script: ScriptContext,
         key: String,
         hooks: Map<String, (Npc, Player) -> Unit> = emptyMap(),
         onHit: ((Npc, HitBuilder) -> Unit)? = null,
+        onForm: ((Npc) -> Unit)? = null,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
@@ -46,9 +48,11 @@ public class QuestBossFight @Inject constructor(
             script.onAiTimer(type) { orders.everyTick(spec, npc) }
         }
         if (spec.forms.isNotEmpty()) {
-            forms.start(script, spec, onHit ?: { _, _ -> })
+            forms.start(script, spec, onHit ?: { _, _ -> }, onForm ?: {})
         } else if (onHit != null) {
             throw BossSpecException("boss spec $key has no [[forms]]: the quest registers its rule for hits itself")
+        } else if (onForm != null) {
+            throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")
         }
         script.onEvent<NpcAttackHitEvent> {
             attacks.countCooldown(npc)

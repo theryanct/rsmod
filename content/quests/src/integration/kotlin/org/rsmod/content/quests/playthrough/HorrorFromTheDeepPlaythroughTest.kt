@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.map.CoordGrid
@@ -27,7 +28,7 @@ class HorrorFromTheDeepPlaythroughTest {
     @Test
     fun GameTestState.`horror from the deep playthrough`() =
         runPlaythrough(
-            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class) {
+            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class, TempSpawnsScript::class) {
                 completeOtherQuest(BARCRAWL)
                 start()
                 keyAndBridge()
@@ -48,7 +49,7 @@ class HorrorFromTheDeepPlaythroughTest {
                 expectNpc("horror_dagannoth_jr4", near = JOSSIK_CAVE, radius = 8)
                 npcKilled("horror_dagannoth_jr4", at = MONSTER)
                 expectState(HorrorFromTheDeep.BABY_DEAD)
-                npcKilled("horror_dagganoth_air", at = MONSTER)
+                npcKilled("horror_dagganoth_air", at = MONSTER, scripted = true)
                 // Jossik, back in the Lighthouse, opens the casket. Closed-chat sweep: a kill can't be
                 // redone; after the mother's death chat is closed (state 9) this talk completes the
                 // quest, as that chat tells the player to follow him upstairs. In the plain run the
@@ -67,7 +68,7 @@ class HorrorFromTheDeepPlaythroughTest {
     @Test
     fun GameTestState.`horror from the deep close at each hand-in`() =
         runPlaythrough(
-            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class) {
+            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class, TempSpawnsScript::class) {
                 completeOtherQuest(BARCRAWL)
                 start()
                 talkAndClose("gunnjorn", closeAfter = 1, at = GUNNJORN)
@@ -95,7 +96,7 @@ class HorrorFromTheDeepPlaythroughTest {
     @Test
     fun GameTestState.`horror from the deep requirements`() =
         runPlaythrough(
-            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class) {
+            playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class, TempSpawnsScript::class) {
                 talk("horror_girlfriend_prequest", at = LARRISSA)
                 expectState(0)
                 completeOtherQuest(BARCRAWL)
