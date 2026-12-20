@@ -9,20 +9,31 @@ import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes a
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
+import org.rsmod.content.quests.dreammentor.DreamMentor
+import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
+import org.rsmod.content.quests.dreammentor.DreamMentorHooks
 import org.rsmod.content.quests.fairytale1.FairytaleI
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
+import org.rsmod.content.quests.fightarena.FightArena
+import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.grandtree.GrandTree
+import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.holygrail.HolyGrail
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
+import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -201,7 +212,84 @@ class PersonalQuestBossTest {
             won = { expectState(InSearchOfTheMyreque.HELLHOUND_DEAD) },
         ).play(this)
 
-    /** Only a last blow with Excalibur kills him: with another weapon he is back at full health. */
+    /** The arena's door doesn't let anyone out before General Khazard is beaten, so logging in there brings the next one. */
+    @Test
+    fun GameTestState.`the bouncer`() =
+        PersonalBossFight(
+            FIGHT_ARENA, listOf(FightArena::class), "arena_bouncer", full = 116, CoordGrid(2597, 3156, 0), xs = 2560..2623, zs = 3136..3199,
+            ready = { forceState(FightArena.SCORPION_DOWN) },
+            meet = { locOp("fightarena_door2", "Open", near = CoordGrid(2606, 3152, 0), expectDialogue = true) },
+            gone = { expectState(FightArena.SCORPION_DOWN) },
+            won = {
+                expectState(FightArena.BOUNCER_DOWN)
+                expectNpc("general_khazard", near = CoordGrid(2597, 3156, 0), radius = 16)
+            },
+            returns = true,
+        ).play(this)
+
+    @Test
+    fun GameTestState.`the black demon of the grand tree`() =
+        PersonalBossFight(
+            GRAND_TREE, listOf(GrandTree::class), "grandtree_blackdemon", full = 157, CoordGrid(2482, 9864, 0), xs = 2432..2495, zs = 9856..9919,
+            ready = { forceState(GrandTree.TRAPDOOR) },
+            meet = { locOp("grandtree_trapdoortoweropen", "Climb-down", near = CoordGrid(2486, 3464, 2), radius = 8, expectDialogue = true) },
+            gone = { expectState(GrandTree.TRAPDOOR) },
+            won = { expectState(GrandTree.DEMON) },
+        ).play(this)
+
+    /** Logging out of the dream wakes the player up, and the Ethereal Being offers the fight again. */
+    @Test
+    fun GameTestState.me() =
+        PersonalBossFight(
+            LunarDreamTestScript.LD, listOf(LunarDiplomacy::class, LunarDreamTestScript::class), "quest_lunar_mirror_of_player", full = 45,
+            CoordGrid(1823, 5087, 2), xs = 1792..1855, zs = 5056..5119,
+            ready = {
+                expectLoginRelocation(1720..1845, 5050..5120, CoordGrid(2074, 3911, 0), "Wiki: logging out wakes you", level = 2)
+                forceState(LunarHooks.FIGHT_ME)
+            },
+            meet = {
+                standAt(CoordGrid(1761, 5085, 2), teleport = true)
+                talk("lunar_moon_dream_man", at = CoordGrid(1761, 5088, 2), options = listOf("Of course. I'm ready."), scripted = true)
+            },
+            gone = { expectState(LunarHooks.FIGHT_ME) },
+            won = { expectState(LunarHooks.WAKE_TO_REPORT) },
+        ).play(this)
+
+    /** Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. */
+    @Test
+    fun GameTestState.`the everlasting and the untouchable`() {
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        val post = DreamMentorHooks.FEAR_POST
+        runPlaythrough(
+            playthrough(DREAM_MENTOR, DreamMentor::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
+                combat = true
+                forceState(DreamMentorHooks.POTION)
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
+                give("rune_scimitar")
+                wear("rune_scimitar")
+                standAt(DreamMentorHooks.ARENA_ENTRY, teleport = true)
+                // Logging in inside the dream starts the fight.
+                relogHere(restart = false)
+                killSpawned("dream_inadequacy", near = post, radius = 16)
+                for ((fear, full) in listOf("dream_everlasting" to 230, "dream_untouchable" to 90)) {
+                    server("$fear is next") { assertEquals(full, FinaleSight.npc(fear)?.hitpoints, "hitpoints") }
+                    fightUntil(fear, "it is dead", CombatStats.END_GAME, at = post, maxTicks = 3000, spawned = true) { player, npc ->
+                        player.restored()
+                        npc.hitpoints <= 0 || !npc.isSlotAssigned
+                    }
+                    endure(8)
+                    server("$fear stays dead") { assertEquals(0, FinaleSight.count(fear)) }
+                }
+                killSpawned("dream_illusive", near = post, radius = 16)
+                idle(2)
+                expectState(DreamMentorHooks.CONQUERED)
+            }
+        ) {
+            CaveMap.load(map, 1792..1855, 5120..5183, post.level)
+        }
+    }
+
+    /** Only a last blow with Excalibur in hand as it lands kills him; after any other he is back at full health, and stays. */
     @Test
     fun GameTestState.`the black knight titan`() {
         val at = CoordGrid(2778, 4722, 0)
@@ -220,8 +308,11 @@ class PersonalQuestBossTest {
             },
             gone = { expectState(HolyGrail.PRIEST) },
             won = {
-                // Beaten for this visit: he is not back, and another whistle brings a new one.
+                // Beaten for this visit, also after a relog; another whistle brings a new one.
                 expectState(HolyGrail.PRIEST)
+                relogHere(restart = false)
+                endure(3)
+                server("he is not back") { assertEquals(0, FinaleSight.count(titan)) }
                 standAt(CoordGrid(2740, 3232, 0))
                 heldOp("magic_whistle", "Blow")
                 give("rune_scimitar")
@@ -235,9 +326,33 @@ class PersonalQuestBossTest {
                     FinaleSight.hit(titan, player, 10)
                 }
                 endure(3)
-                server("back at full health") { assertEquals(142, FinaleSight.npc(titan)?.hitpoints) }
+                server("back at full health, and here for longer than the time he had left") { player ->
+                    val npc = checkNotNull(FinaleSight.npc(titan))
+                    assertEquals(142, npc.hitpoints)
+                    FinaleSight.hit(titan, player, 140)
+                    FinaleSight.leavesIn(npc, 5)
+                }
+                endure(3)
+                server("made with Excalibur, but a scimitar in hand as it lands") { player ->
+                    FinaleSight.hold(player, "excalibur")
+                    FinaleSight.hit(titan, player, 10)
+                    FinaleSight.hold(player, "rune_scimitar")
+                }
+                endure(40)
+                server("he healed and stayed") { player ->
+                    assertEquals(142, FinaleSight.npc(titan)?.hitpoints)
+                    FinaleSight.hit(titan, player, 140)
+                }
+                endure(3)
+                server("made with a scimitar, but Excalibur in hand as it lands") { player ->
+                    FinaleSight.hit(titan, player, 10)
+                    FinaleSight.hold(player, "excalibur")
+                }
+                endure(8)
+                server("he is dead") { assertEquals(0, FinaleSight.count(titan)) }
             },
             weapon = "excalibur",
+            returns = true,
         ).play(this)
     }
 }

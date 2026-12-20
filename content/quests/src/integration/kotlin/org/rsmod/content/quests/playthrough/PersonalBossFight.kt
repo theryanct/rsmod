@@ -47,6 +47,8 @@ internal class PersonalBossFight(
     private val waits: Boolean = false,
     /** What both players fight him with. */
     private val weapon: String = "rune_scimitar",
+    /** Logging back in brings a new one at once, where the player logged out. */
+    private val returns: Boolean = false,
 ) {
     private lateinit var scope: GameTestScope
     private lateinit var hits: FinaleHits
@@ -70,7 +72,7 @@ internal class PersonalBossFight(
                 }
             ) {
                 scope = this
-                CaveMap.load(map, xs, zs)
+                CaveMap.load(map, xs, zs, at.level)
             }
         }
     }
@@ -110,7 +112,12 @@ internal class PersonalBossFight(
         }
         endure(3)
         relogHere(restart = false)
-        isGone()
+        if (!returns) return isGone()
+        endure(3)
+        server("a new one after the login") {
+            assertEquals(1, FinaleSight.count(boss), "of him in the world")
+            assertEquals(full, boss().hitpoints, "hitpoints")
+        }
     }
 
     private fun PlaythroughBuilder.beatenByAnother() {

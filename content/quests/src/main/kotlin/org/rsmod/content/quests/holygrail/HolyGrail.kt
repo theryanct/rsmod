@@ -9,6 +9,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.editors.npc.NpcEditor
@@ -24,6 +25,7 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -91,10 +93,10 @@ constructor(
         )
     }
 
-    /** Players who beat the Titan on this visit to the Fisher Realm, by player uid. */
+    /** Players who beat the Titan on this visit to the Fisher Realm, by account (a relog is still the same visit). */
     // transient: OSRS keeps no state for the kill (Wiki: leave before the Fisher King's talks and
     // you fight him again); each whistle into the realm at PRIEST clears it.
-    private val titansBeaten = HashSet<Int>()
+    private val titansBeaten = HashSet<Long>()
 
     override fun ScriptContext.startup() {
         JournalStages.register(HOLY_GRAIL) { journalStep(it) }
@@ -146,6 +148,11 @@ constructor(
         }
         onLocOpLabel(locTypes, HgLocs.sacks, "Open") { openSacks() }
         fight.start(this, TITAN, lastBlow = { _, hit -> excaliburOnly(hit) })
+        // A logout takes him away: back in the withered realm he guards the bridge again, unless he was beaten.
+        onPlayerLogin {
+            val at = player.coords
+            if (at.z in REALM_Z && at.x in DEAD_X && player.questState(HOLY_GRAIL) == PRIEST) summonTitan(player)
+        }
     }
 
     /**
@@ -163,7 +170,7 @@ constructor(
                 when {
                     HgObjs.whistle !in player.inv && HgObjs.napkin !in player.inv -> 5
                     HgObjs.whistle !in player.inv -> 7
-                    inRealm && player.uid.packed in titansBeaten -> 13
+                    inRealm && player.ownerKey in titansBeaten -> 13
                     inRealm -> 12
                     c.chebyshevDistance(PILLARS) <= PILLAR_RANGE -> 10
                     else -> 8
@@ -272,8 +279,8 @@ constructor(
                 } else {
                     telejump(DEAD_ARRIVAL)
                     // A new visit: the Titan guards the bridge again until the Fisher King's talks.
-                    if (state == PRIEST) titansBeaten.remove(player.uid.packed)
-                    summonTitan()
+                    if (state == PRIEST) titansBeaten.remove(player.ownerKey)
+                    summonTitan(player)
                 }
             }
             else ->
@@ -292,17 +299,17 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.summonTitan() {
-        if (titanBeaten()) return
+    private fun summonTitan(player: Player) {
+        if (player.questState(HOLY_GRAIL) > PRIEST || player.ownerKey in titansBeaten) return
         spawns.spawn(player, TITAN, HgNpcs.titan, TITAN_SPOT, TITAN_TICKS, onKilled = ::titanDown)
     }
 
     /** Past the Titan: beaten on this visit, or the Fisher King already talked to (8+). */
     private fun ProtectedAccess.titanBeaten(): Boolean =
-        state > PRIEST || player.uid.packed in titansBeaten
+        state > PRIEST || player.ownerKey in titansBeaten
 
     private fun ProtectedAccess.fisherKingReady(): Boolean =
-        state in KING until COMPLETE || (state == PRIEST && player.uid.packed in titansBeaten)
+        state in KING until COMPLETE || (state == PRIEST && player.ownerKey in titansBeaten)
 
     private suspend fun ProtectedAccess.talkTitan(npc: Npc) {
         if (titanBeaten()) {
@@ -319,17 +326,20 @@ constructor(
         if (fight) npc.opPlayer2(player, aiInteractions)
     }
 
-    /** Any weapon hurts the Titan; a last blow with anything but Excalibur brings him back to full health. */
+    /**
+     * Any weapon hurts the Titan; a last blow without Excalibur in hand brings him back to full health. Wiki: what counts is
+     * the weapon held as it lands, so a spell or an arrow works too when Excalibur is wielded before it hits him.
+     */
     private fun excaliburOnly(hit: Hit): Boolean {
-        if (hit.isRighthandObj(HgObjs.excalibur)) return true
         val player = if (hit.isFromPlayer) hit.resolvePlayerSource(playerList) else null
+        if (player != null && HgObjs.excalibur in player.worn) return true
         if (player != null && !launcher.launch(player) { mesbox(CANNOT_DEFEAT) }) player.mes(CANNOT_DEFEAT)
         return false
     }
 
     private fun titanDown(player: Player) {
         player.mes("Well done! You have defeated the Black Knight Titan!")
-        if (player.questState(HOLY_GRAIL) == PRIEST) titansBeaten += player.uid.packed
+        if (player.questState(HOLY_GRAIL) == PRIEST) titansBeaten += player.ownerKey
     }
 
     private suspend fun ProtectedAccess.ringBell() {
@@ -357,7 +367,7 @@ constructor(
                         "I seek the Holy Grail." to { grail = true },
                         "You don't look too well." to {
                             if (grail && state == PRIEST) {
-                                titansBeaten.remove(player.uid.packed)
+                                titansBeaten.remove(player.ownerKey)
                                 setState(KING)
                             }
                         },

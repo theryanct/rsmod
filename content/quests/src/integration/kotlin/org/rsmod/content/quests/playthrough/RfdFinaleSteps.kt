@@ -247,6 +247,15 @@ constructor(
             npc.heroPoints(by, minOf(hit.damage, npc.hitpoints))
         }
 
+        /** Swaps what [player] wields for [obj] from the inventory at once, so also with a hit already on its way. */
+        fun hold(player: Player, obj: String) {
+            val id = PlaythroughNames.obj(obj)
+            val slot = player.inv.indices.first { player.inv[it]?.id == id }
+            val held = player.worn[Wearpos.RightHand.slot]
+            player.worn[Wearpos.RightHand.slot] = player.inv[slot]
+            player.inv[slot] = held
+        }
+
         private fun varBit(name: String): VarBitType = checkNotNull(current.varBits.types[PlaythroughNames.varbit(name)])
 
         fun progress(player: Player, varbit: String): Int = player.vars[varBit(varbit)]

@@ -1,5 +1,6 @@
 # King Roald. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, whatliesbelow/WhatLiesBelow.kt.
 # [wiki]/[cache] keys are importer-owned.
+# He can't die: the beacon ring calls Zaff, who ends the fight, once he is below 5 hitpoints. That he stops at 1 is ours.
 key = "king_roald"
 quest_boss = true
 display = "King Roald"
@@ -9,6 +10,7 @@ wiki_page = "King_Roald"
 main = "surok_king"
 size = 1
 aggressive = true
+last_blow_back_to = 1
 
 [stats.normal]
 hitpoints = 75

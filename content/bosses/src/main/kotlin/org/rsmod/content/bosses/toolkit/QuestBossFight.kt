@@ -73,7 +73,12 @@ public class QuestBossFight @Inject constructor(
         if ((backTo == null) != (lastBlow == null)) {
             throw BossSpecException("boss spec $key: last_blow_back_to and the quest's lastBlow need each other")
         }
-        if (backTo != null && lastBlow != null) BossLastBlow.start(script, attacks.npcType(spec), backTo, lastBlow)
+        if (backTo != null && lastBlow != null) {
+            BossLastBlow.start(script, attacks.npcType(spec), backTo) { npc, hit ->
+                // Healed he is unhurt again, and one whose time is up would go.
+                lastBlow(npc, hit).also { if (!it && !leaves) stays(npc) }
+            }
+        }
         val names = setOf(spec.npc.main) + spec.npc.variants
         script.onEvent<NpcAttackHitEvent> {
             if (!leaves && npc.type.internalName in names) stays(npc)
@@ -84,7 +89,7 @@ public class QuestBossFight @Inject constructor(
     }
 
     /**
-     * After each attack. A temporary npc goes when its time is up, unless it is hurt and has a target
+     * After each attack, and when a wrong last blow heals him. A temporary npc goes when its time is up, unless it is hurt and has a target
      * (NpcRepository): a boss nobody has hurt yet would go in the middle of the fight, and any boss in the middle of a
      * special that holds him ([BossDelayedSpecials]: he has no target then, and it comes right after an attack).
      */

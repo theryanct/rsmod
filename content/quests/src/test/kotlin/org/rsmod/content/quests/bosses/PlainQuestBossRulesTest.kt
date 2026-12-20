@@ -31,6 +31,14 @@ class PlainQuestBossRulesTest {
             Expected("tree_spirit", 85, "melee_crush", 10, 4),
             Expected("skeleton_hellhound_myreque", 55, "melee_crush", 12, 4),
             Expected("black_knight_titan", 142, "melee_crush", 15, 7, lastBlowBackTo = 142),
+            Expected("me", 45, "melee_crush", 9, 4),
+            Expected("me_female", 45, "melee_crush", 9, 4),
+            Expected("king_roald", 75, "melee_crush", 3, 4, lastBlowBackTo = 1),
+            Expected("chronozon", 60, "melee_slash", 18, 4, lastBlowBackTo = 60),
+            Expected("bouncer", 116, "melee_stab", 13, 4),
+            Expected("the_everlasting", 230, "melee_crush", 24, 6),
+            Expected("the_untouchable", 90, "melee_crush", 26, 6),
+            Expected("black_demon_grand_tree", 157, "melee_slash", 16, 4),
         )
 
     @Test

@@ -195,6 +195,14 @@ public object BossSpecFiles {
             "tree_spirit",
             "skeleton_hellhound_myreque",
             "black_knight_titan",
+            "me",
+            "me_female",
+            "king_roald",
+            "chronozon",
+            "bouncer",
+            "the_everlasting",
+            "the_untouchable",
+            "black_demon_grand_tree",
         )
 }
 

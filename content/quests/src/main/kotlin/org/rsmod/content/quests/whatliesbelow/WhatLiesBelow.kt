@@ -25,6 +25,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -117,6 +118,7 @@ constructor(
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
     private val drops: QuestDrops,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(WhatLiesBelow::class.java, "what_lies_below") }
 
@@ -192,7 +194,6 @@ constructor(
         // The beacon ring and the fight.
         onHeldOpLabel(objTypes, WlbObjs.ring, "Operate") { operateRing() }
         onModifyNpcHit(WlbNpcs.king) {
-            if (hit.damage >= npc.hitpoints) hit.damage = (npc.hitpoints - 1).coerceAtLeast(0)
             if (npc.hitpoints - hit.damage < WEAK_HP && hinted.add(npc)) {
                 val uid = hit.sourceUid
                 if (hit.isFromPlayer && uid != null) {
@@ -201,6 +202,8 @@ constructor(
             }
         }
         onEvent<NpcAttackHitEvent> { kingBark(this) }
+        // Nothing kills him: only Zaff ends the fight.
+        fight.start(this, "king_roald", lastBlow = { _, _ -> false })
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(WlbNpcs.rat, WlbObjs.letter_surok)

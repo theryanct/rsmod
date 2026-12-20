@@ -21,12 +21,14 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
@@ -83,6 +85,8 @@ constructor(
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val random: GameRandom,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GrandTree::class.java, "grand_tree") }
 
@@ -98,10 +102,7 @@ constructor(
         )
     }
 
-    /** Each player's black demon / tunnel King, by player uid. */
-    // transient: Glough's demon (temp npc); progress is the Perm quest state (TRAPDOOR), and
-    // climbing down the trapdoor spawns one for the (new) uid.
-    private val demons = HashMap<Int, Npc>()
+    /** Each player's tunnel King, by player uid. */
     // transient: the tunnel King Narnode (temp npc); at DEMON the trapdoor brings him back, and the
     // Grand Tree's Narnode has the same chat.
     private val tunnelKings = HashMap<Int, Npc>()
@@ -183,7 +184,8 @@ constructor(
                 onOpLocU(pillar, twig) { placeTwig(index, twigIndex) }
             }
         }
-        onEvent<NpcKilledEvent> { killed(this) }
+        onEvent<NpcKilledEvent> { foremanKilled(this) }
+        fight.start(this, BLACK_DEMON)
     }
 
     /**
@@ -745,29 +747,22 @@ constructor(
         // After a relog / restart the tunnel king (temp) is gone: climbing down brings him back.
         if (state == DEMON) spawnTunnelKing(player)
         if (state != TRAPDOOR) return
-        val current = demons[player.uid.packed]
-        if (current != null && current.isSlotAssigned) return
+        if (spawns.active(player, BLACK_DEMON) != null) return
         val glough = Npc(npcTypes[GtNpcs.glough_battle], GLOUGH_SPOT)
         npcRepo.add(glough, DEMON_TICKS)
         runQuestSection(glough, dialogue, "Glough's Pet", speakers = speakers)
-        val demon = Npc(npcTypes[GtNpcs.demon], DEMON_SPOT)
-        npcRepo.add(demon, DEMON_TICKS)
-        demons[player.uid.packed] = demon
-        demon.opPlayer2(player, aiInteractions)
+        spawns.spawn(player, BLACK_DEMON, GtNpcs.demon, DEMON_SPOT, DEMON_TICKS, attack = true, onKilled = ::demonKilled)
     }
 
-    private fun killed(event: NpcKilledEvent) {
-        if (event.npc.type.id == GtNpcs.foreman.id) {
-            val player = event.hero
-            if (player.questState(GRAND_TREE) == FREED) {
-                objRepo.add(Obj.fromOwner(player, event.npc.coords, GtObjs.order, 1), DROP_TICKS)
-                player.setQuestState(GRAND_TREE, ORDER)
-            }
-            return
-        }
-        if (event.npc.type.id != GtNpcs.demon.id) return
+    private fun foremanKilled(event: NpcKilledEvent) {
+        if (event.npc.type.id != GtNpcs.foreman.id) return
         val player = event.hero
-        demons.remove(player.uid.packed)
+        if (player.questState(GRAND_TREE) != FREED) return
+        objRepo.add(Obj.fromOwner(player, event.npc.coords, GtObjs.order, 1), DROP_TICKS)
+        player.setQuestState(GRAND_TREE, ORDER)
+    }
+
+    private fun demonKilled(player: Player) {
         if (player.questState(GRAND_TREE) != TRAPDOOR) return
         player.setQuestState(GRAND_TREE, DEMON)
         player.mes("Glough: Mummy!")
@@ -831,6 +826,8 @@ constructor(
         private const val ROOT_SHIFT = 8
         private const val ROOT_MASK = 0xF00
         private const val ERRDO_TICKS = 300
+        /** The black demon's spec, and its key among the player's spawns. */
+        private const val BLACK_DEMON = "black_demon_grand_tree"
         private const val DEMON_TICKS = 1000
         private const val KING_TICKS = 3000
         private const val DROP_TICKS = 200
