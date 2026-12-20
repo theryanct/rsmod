@@ -202,6 +202,36 @@ class GrandTreePlaythroughTest {
         expectCarrying("grandtree_daconiarock")
     }
 
+    /** Glough's speech cut off by a logout brings no demon; closed by the player it brings one, and only one. */
+    @Test
+    fun GameTestState.`grand tree the demon comes when his speech is closed`() =
+        runPlaythrough(
+            playthrough(GRAND_TREE, GrandTree::class, TempSpawnsScript::class) {
+                val demon = "grandtree_blackdemon"
+                forceState(GrandTree.TRAPDOOR)
+                timedRun("the test logs out itself, in mid-speech") {
+                    locOp("grandtree_trapdoortoweropen", "Climb-down", near = TOWER_TOP, radius = 8, settle = false)
+                    idle(4)
+                    relogHere(restart = false)
+                    expectNpc(demon, near = DEMON_SPOT, radius = 16, present = false)
+                    locOp(
+                        "grandtree_trapdoortoweropen",
+                        "Climb-down",
+                        near = TOWER_TOP,
+                        radius = 8,
+                        expectDialogue = true,
+                        closeAt = CloseAt.AfterPages(0),
+                    )
+                    expectNpc(demon, near = DEMON_SPOT, radius = 16)
+                    // Down once more while he is there: no second one.
+                    locOp("grandtree_trapdoortoweropen", "Climb-down", near = TOWER_TOP, radius = 8)
+                    killSpawned(demon, near = DEMON_SPOT, radius = 16)
+                    expectState(GrandTree.DEMON)
+                    expectNpc(demon, near = DEMON_SPOT, radius = 16, present = false)
+                }
+            }
+        )
+
     private companion object {
         val DACONIA_ROOT = CoordGrid(2443, 9878, 0)
         /** The world spawn (multinpc base) in the Grand Tree. */
