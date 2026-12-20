@@ -89,6 +89,8 @@ class IdesOfMilkPlaythroughTest {
             // pen gate's Release frees him (Ryan b143: the gate did nothing).
             talk("gillie_the_milkmaid", options = listOf("No."))
             expectState(IdesOfMilk.BULL_TASK)
+            // He attacks at once. Without Auto Retaliate the player doesn't fight back before the step that releases him ends.
+            setVarp("option_nodef", 1)
             releaseBull()
             expectHeard("The bull enters. The cows scatter.")
         }

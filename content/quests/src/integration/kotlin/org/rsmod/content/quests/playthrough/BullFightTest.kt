@@ -233,8 +233,6 @@ class BullFightTest {
     /** The whole quest, and in it him, with clicks only and the attacks of a player with level 30 stats. */
     @Test
     fun GameTestState.`the quest from start to end, with the real fight`() = world {
-        // No Auto Retaliate: the step that releases him would wait for the end of the fight.
-        setVarp("option_nodef", 1)
         give("iron_scimitar")
         wear("iron_scimitar")
         toBull()
