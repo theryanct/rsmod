@@ -23,7 +23,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * The Varrock Museum information clerk and booth.
+ * The Varrock Museum information clerk and booth (Ryan b142: "is kudos all set up?").
  *
  * - Information clerk (Transcript:Information clerk): the kudos rewards first, when one is due (Wiki
  *   Information clerk / Kudos: 51+ 1,000 Mining; 101+ 2,500 Crafting and Mining; 151+ 4,000
@@ -37,7 +37,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Simplified: a reward tier skipped (e.g. 101+ before claiming 51+) is paid with the higher one, as
  * the transcript's "has not claimed any of the previous rewards" line does for 151+; the 101-150
  * box keeps the transcript's "Mining and Crafting" either way. The XP is rated like the natural
- * history quiz's. "Completed the timeline exhibit" is every timeline flag set; the
+ * history quiz's (Ryan 12-09). "Completed the timeline exhibit" is every timeline flag set; the
  * quests not built here keep it out of reach, as their kudos are. "Maximum Kudos" is the Wiki's 243. Crack the Clue III's
  * line isn't built (no clue). Booth Look at: Authored (the Wiki lists the map among the booth's
  * uses; no transcript).
