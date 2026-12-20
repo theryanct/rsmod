@@ -5,6 +5,7 @@ no game cache (a small fake snapshot), never the real runner, lock, cache or liv
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -325,7 +326,18 @@ def case_prepush_calls_runner():
             and text.index("s1_runner.py") < text.index('echo "prepush: clean"')), line
 
 
+def case_lock_outlasts_the_wait():
+    """check.sh may wait for its turn inside the lock: the lock must not count as abandoned meanwhile. 1800 s is left for the
+    check itself (it takes 4 to 8 minutes)."""
+    sys.path.insert(0, HERE)
+    import s1_runner as r
+    with open(os.path.join(HERE, "check.sh"), encoding="utf-8") as f:
+        waits = [int(w) for w in re.findall(r'"\$heavy" --wait (\d+) ', f.read())]
+    return len(waits) == 1 and r.LOCK_STALE >= waits[0] + 1800 and r.LOCK_TIMEOUT > r.LOCK_STALE, (waits, r.LOCK_STALE, r.LOCK_TIMEOUT)
+
+
 CASES = [
+    ("the lock outlasts check.sh's wait for its turn, and a waiter outlasts the lock", case_lock_outlasts_the_wait),
     ("pass: literal head/base shas, cache copied, snapshot untouched, lock released",
      case_green_literal_shas_cache_copied_source_untouched),
     ("fail: a red S1 step is ISSUES", case_red_step_is_issues),

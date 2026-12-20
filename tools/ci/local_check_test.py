@@ -408,6 +408,39 @@ def case_check_sh_passes_exit():
             and r3.returncode == 1 and "BASE static: RED" in r3.stdout and r4.returncode == 0 and "BASE" not in r4.stdout)
 
 
+# Stands in for rsmod-build-scripts/heavy.py, which lets one heavy check run at a time on a laptop.
+HEAVY_STUB = """import os, subprocess, sys
+print('HEAVY', *sys.argv[1:], flush=True)
+sys.exit(subprocess.run([os.environ['STUB_BASH'], *sys.argv[4:]], env=dict(os.environ, HEAVY_HELD='1')).returncode)
+"""
+
+
+def case_check_sh_takes_turns():
+    """With a folder rsmod-build-scripts beside the checkout check.sh goes through its heavy.py once and passes the exit on;
+    --list doesn't, and neither does a check that heavy.py started. (Without the folder: every other case here.)"""
+    d = mkrepo(step("B", "false"))
+    for p in ("rail/check.sh", "ci/local_check.py"):
+        os.makedirs(os.path.join(d, "tools", os.path.dirname(p)), exist_ok=True)
+        shutil.copy(os.path.join(REPO, "tools", p), os.path.join(d, "tools", p))
+    put(d, "tools/ci/base_checks.py", BASE_STUB)
+    put(d, "tools/ci/bundle_shape.py", SHAPE_STUB)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as outer:
+        repo = os.path.join(outer, "repo")
+        shutil.copytree(d, repo)
+        put(outer, "rsmod-build-scripts/heavy.py", HEAVY_STUB)
+        e = dict(os.environ, STUB_BASH=lc.find_bash())
+        e.pop("WIKI_CACHE", None)
+        e.pop("HEAVY_HELD", None)
+
+        def check(*args, **env):
+            return subprocess.run([lc.find_bash(), "tools/rail/check.sh", *args], cwd=repo, capture_output=True, text=True, env=dict(e, **env))
+        turn, held, listed = check("--no-cache"), check("--no-cache", HEAVY_HELD="1"), check("--list")
+    return (turn.stdout.count("HEAVY") == 1 and "HEAVY --wait 900 bash tools/rail/check.sh --no-cache" in turn.stdout
+            and turn.stdout.count("BASE static") == 1 and turn.returncode == 1
+            and "HEAVY" not in held.stdout and "BASE static" in held.stdout and held.returncode == 1
+            and "HEAVY" not in listed.stdout and listed.returncode == 0)
+
+
 def case_check_sh_no_pathconv():
     """With MSYS_NO_PATHCONV=1 (a common Git Bash setting) check.sh still hands local_check a bash it can
     start: every step runs (no 'rc=127 cannot start /usr/bin/bash')."""
@@ -614,6 +647,7 @@ CASES = [
     ("fail: a cache missing an archive idx255 lists", case_cache_partial_idx),
     ("fail: an incomplete RSMOD_CACHE source", case_cache_bad_source),
     ("check.sh passes local_check's exit through", case_check_sh_passes_exit),
+    ("check.sh takes its turn through heavy.py beside the checkout, once", case_check_sh_takes_turns),
     ("check.sh steps start under MSYS_NO_PATHCONV=1 (no rc=127 /usr/bin/bash)", case_check_sh_no_pathconv),
     ("find_bash passes over an MSYS /usr/bin/bash on Windows; a step runs", case_find_bash_skips_msys_path),
     ("fail: no usable bash -> exit naming what was tried", case_find_bash_none_fails_closed),

@@ -48,6 +48,8 @@ STEPS = 15
 NEAR = 3  # telejumpNear's default radius
 MIN_TILES, MIN_ARRIVALS = 8000, 7000  # 2026-12-19: 8578 read, 7276 arrivals. Far fewer = the scan broke.
 SIDE = {0: (-1, 0), 1: (0, 1), 2: (1, 0), 3: (0, -1)}
+# What World keeps of a tile, in one byte: 0-2 as drawn() says, and these. A wall's bit is WALL << its side.
+DRAWN, COVER, SOLID, WALL = 3, 4, 8, 16
 # Real tiles whose answer is known. The first is the Dragon Slayer II wreck landing, one level above its deck.
 KNOWN = (((1695, 5664, 1), True), ((1695, 5664, 0), False), ((1631, 5713, 2), False), ((3222, 3218, 0), False))
 # The old bottom of the Haunted Mine's stairs, and the tile beside them.
@@ -144,7 +146,8 @@ def invisible_overlay(raw):
 
 
 class World:
-    """Floors and walls read from a cache; squares load when first asked for."""
+    """Floors and walls read from a cache; squares load when first asked for. A tile is one byte (as entries of Python sets
+    the same facts took about 800 MB, 2026-12-20)."""
 
     def __init__(self, cache):
         self.cache = cache
@@ -152,7 +155,17 @@ class World:
         self.recs = cache.group_files(2, 6, cache.index(2)[6])
         self.hidden = {i for i, raw in cache.group_files(2, 4, cache.index(2)[4]).items() if invisible_overlay(raw)}
         self.squares, self.shapes = {}, {}
-        self.solid, self.walls = set(), set()
+        self.tiles = {}  # map square -> its 4 * 64 * 64 tiles; an object at the edge also marks the square next to it
+
+    def mark(self, x, z, lv, bit):
+        key = ((x >> 6) << 8) | (z >> 6)
+        if key not in self.tiles:
+            self.tiles[key] = bytearray(4 * 64 * 64)
+        self.tiles[key][(lv << 12) | ((x & 63) << 6) | (z & 63)] |= bit
+
+    def has(self, x, z, lv, bit):
+        tiles = self.tiles.get(((x >> 6) << 8) | (z >> 6))
+        return bool(tiles and lv < 4 and tiles[(lv << 12) | ((x & 63) << 6) | (z & 63)] & bit)
 
     def drawn(self, b):
         """Per tile: 2 ground that is drawn, 1 only an invisible overlay, 0 nothing."""
@@ -189,7 +202,9 @@ class World:
             return None
         files = self.cache.group_files(5, key, ids)
         flags = M.terrain(files[0])
-        cover = set()
+        for i, v in enumerate(self.drawn(files[0])):
+            if v:
+                self.mark((mx << 6) + ((i >> 6) & 63), (mz << 6) + (i & 63), i >> 12, v)
         for lid, x, z, lv, shape, ang in spawns(files[1]) if 1 in files else ():
             if flags[(1 << 12) | (x << 6) | z] & M.LINK:
                 lv -= 1
@@ -201,18 +216,20 @@ class World:
             if ang & 1:
                 w, le = le, w
             gx, gz = (mx << 6) + x, (mz << 6) + z
-            area = [(gx + i, gz + j, lv) for i in range(w) for j in range(le)]
             if shape in (0, 2) and walk:
                 for a in (ang,) if shape == 0 else (ang, (ang + 1) & 3):
                     dx, dz = SIDE[a]
-                    self.walls.add((gx, gz, lv, dx, dz))
-                    self.walls.add((gx + dx, gz + dz, lv, -dx, -dz))
-            elif (walk == 1 and shape == 22) or (walk and shape >= 9 and shape != 22):
-                self.solid.update(area)
-            if shape in (10, 11, 22):
-                cover.update(area)
-        self.squares[key] = (flags, cover, self.drawn(files[0]))
-        return self.squares[key]
+                    self.mark(gx, gz, lv, WALL << a)
+                    self.mark(gx + dx, gz + dz, lv, WALL << (a ^ 2))
+            solid = walk and shape >= 9 if shape != 22 else walk == 1
+            cover = shape in (10, 11, 22)
+            for i in range(w) if solid or cover else ():
+                for j in range(le):
+                    # An object counts as floor only within its own map square.
+                    own = x + i < 64 and z + j < 64
+                    self.mark(gx + i, gz + j, lv, (SOLID if solid else 0) | (COVER if cover and own else 0))
+        self.squares[key] = flags
+        return flags
 
     @staticmethod
     def raw(flags, x, z, lv):
@@ -221,20 +238,19 @@ class World:
 
     def floor(self, x, z, lv):
         """ground, object, unseen (an invisible overlay only), air, or nomap."""
-        s = self.square(x >> 6, z >> 6)
-        if s is None:
+        flags = self.square(x >> 6, z >> 6)
+        if flags is None:
             return "nomap"
-        flags, cover, drawn = s
-        i, raw = self.raw(flags, x, z, lv)
-        g = drawn[(raw << 12) | i] if raw < 4 else 0
-        return "ground" if g == 2 else "object" if (x, z, lv) in cover else "unseen" if g else "air"
+        raw = self.raw(flags, x, z, lv)[1]
+        return ("ground" if self.has(x, z, raw, 2) else "object" if self.has(x, z, lv, COVER)
+                else "unseen" if self.has(x, z, raw, DRAWN) else "air")
 
     def blocked(self, x, z, lv):
-        s = self.square(x >> 6, z >> 6)
-        if s is None or (x, z, lv) in self.solid:
+        flags = self.square(x >> 6, z >> 6)
+        if flags is None or self.has(x, z, lv, SOLID):
             return True
-        i, raw = self.raw(s[0], x, z, lv)
-        return raw < 4 and bool(s[0][(raw << 12) | i] & M.BLOCK)
+        i, raw = self.raw(flags, x, z, lv)
+        return raw < 4 and bool(flags[(raw << 12) | i] & M.BLOCK)
 
     def load_around(self, x, z):
         for dx in (-1, 0, 1):
@@ -268,9 +284,9 @@ class World:
                 return f"no drawn ground here, and you can walk off onto open air at {a},{b}"
             if d == STEPS:
                 continue
-            for dx, dz in SIDE.values():
+            for side, (dx, dz) in SIDE.items():
                 t = (a + dx, b + dz)
-                if t not in seen and (a, b, lv, dx, dz) not in self.walls and not self.blocked(*t, lv):
+                if t not in seen and not self.has(a, b, lv, WALL << side) and not self.blocked(*t, lv):
                     seen.add(t)
                     queue.append((*t, d + 1))
         return None
@@ -280,7 +296,7 @@ class World:
         diagonal step needs both sides beside it free, so the four sides decide.)"""
         self.load_around(x, z)
         return self.blocked(x, z, lv) and all(
-            (x, z, lv, dx, dz) in self.walls or self.blocked(x + dx, z + dz, lv) for dx, dz in SIDE.values())
+            self.has(x, z, lv, WALL << side) or self.blocked(x + dx, z + dz, lv) for side, (dx, dz) in SIDE.items())
 
     def levels(self, x, z, lv):
         return [o for o in range(4) if o != lv and self.floor(x, z, o) in ("ground", "object")]
