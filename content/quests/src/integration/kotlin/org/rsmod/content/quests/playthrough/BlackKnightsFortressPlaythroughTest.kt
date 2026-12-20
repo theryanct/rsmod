@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.ladders.LadderFallback
 import org.rsmod.content.quests.blackknights.BlackKnightsFortress
 import org.rsmod.content.quests.blackknights.BlackKnightsFortress.Companion.BLACK_KNIGHTS_FORTRESS
 import org.rsmod.content.quests.framework.QuestJournalText
@@ -16,9 +17,10 @@ import org.rsmod.map.CoordGrid
  * Sir Amik. Loc tiles are the real map's (and Quest Helper's): door 3016,3514, wall 3016,3517,
  * grill 3026,3507, hole 3031,3507 L1 behind the wall at 3030,3510 L1.
  *
- * Not driven: the Black Knights' meeting door (3025,3511 L1). It writes no state and going in
- * spawns a Black Knight that attacks (combat isn't loaded here); the wall and hole behind it are
- * reached directly. The ladder route between rooms is walked by strict mode.
+ * The grill is in the room under the last ladder, and only the ladders lead there: secret wall, three
+ * floors of ladders, the Black Knights' meeting door (3025,3511 L1; the knight it sets on you doesn't
+ * fight here, combat isn't loaded). Strict mode walks all of it. Without the ladders as steps it
+ * stopped outside the room's wall at 3024,3507 and reported the grill as out of reach.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -27,7 +29,7 @@ class BlackKnightsFortressPlaythroughTest {
     @Test
     fun GameTestState.`black knights fortress playthrough`() =
         runPlaythrough(
-            playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class) {
+            playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class, LadderFallback::class) {
                 setQuestPoints(12) // the start requirement (Wiki: 12 quest points)
                 // Quick guide 1: Sir Amik Varze.
                 talk(
@@ -47,11 +49,35 @@ class BlackKnightsFortressPlaythroughTest {
                 locOp("bkfortressdoor1", "Open", near = GUARD_DOOR, radius = 2)
                 // 4: the wall in front of you.
                 locOp("bksecretdoor", "Push", near = SECRET_WALL, radius = 2)
-                // 5-7: up and down the ladders (walked in strict mode) to the grill.
-                locOp("witchgrill", "Listen-at", near = GRILL, radius = 2, expectDialogue = true)
+                // 5-7: up and down the ladders, in Quest Helper's order, to the grill.
+                climb("dk_ladder", "Climb-up", CoordGrid(3015, 3519, 0))
+                climb("dk_ladder", "Climb-up", CoordGrid(3016, 3519, 1))
+                climb("dk_laddertop", "Climb-down", CoordGrid(3017, 3516, 2))
+                climb("dk_ladder", "Climb-up", CoordGrid(3023, 3513, 1))
+                climb("dk_laddertop", "Climb-down", CoordGrid(3025, 3513, 2))
+                locOp(
+                    "bkfortressdoor3",
+                    "Open",
+                    near = MEETING_DOOR,
+                    from = CoordGrid(3026, 3511, 1),
+                    radius = 0,
+                    options = listOf("I don't care. I'm going in anyway."),
+                    expectDialogue = true,
+                )
+                climb("dk_laddertop", "Climb-down", CoordGrid(3021, 3510, 1))
+                locOp("witchgrill", "Listen-at", near = GRILL, radius = 0, expectDialogue = true)
                 expectState(2)
                 expectJournal("After going through the conversation, go back to the entrance")
-                // 8-10: back out and up to the storage room behind the east wall.
+                // 8-10: back out the same way, and up to the storage room behind the east wall.
+                climb("dk_ladder", "Climb-up", CoordGrid(3021, 3510, 0))
+                locOp("bkfortressdoor3", "Open", near = MEETING_DOOR, radius = 0, from = MEETING_DOOR)
+                climb("dk_ladder", "Climb-up", CoordGrid(3025, 3513, 1))
+                climb("dk_laddertop", "Climb-down", CoordGrid(3023, 3513, 2))
+                climb("dk_ladder", "Climb-up", CoordGrid(3017, 3516, 1))
+                climb("dk_laddertop", "Climb-down", CoordGrid(3016, 3519, 2))
+                climb("dk_laddertop", "Climb-down", CoordGrid(3015, 3519, 1))
+                locOp("bksecretdoor", "Push", near = SECRET_WALL, radius = 0)
+                climb("dk_meeting_ladder", "Climb-up", CoordGrid(3022, 3518, 0))
                 locOp("bksecretdoor", "Push", near = STORE_WALL, radius = 2)
                 // 11: the cabbage on the hole.
                 useOnLoc("cabbage", "blackknighthole", near = HOLE, radius = 2, expectDialogue = true)
@@ -89,6 +115,8 @@ class BlackKnightsFortressPlaythroughTest {
             }
         )
 
+    private fun PlaythroughBuilder.climb(ladder: String, op: String, at: CoordGrid) = locOp(ladder, op, near = at, radius = 0)
+
     /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
     private fun PlaythroughBuilder.expectJournal(text: String) {
         server("journal shows: $text") { player ->
@@ -105,6 +133,7 @@ class BlackKnightsFortressPlaythroughTest {
         val AMIK = coords("2_46_52_16_9")
         val GUARD_DOOR = CoordGrid(3016, 3514, 0)
         val SECRET_WALL = CoordGrid(3016, 3517, 0)
+        val MEETING_DOOR = CoordGrid(3025, 3511, 1)
         val GRILL = CoordGrid(3026, 3507, 0)
         val STORE_WALL = CoordGrid(3030, 3510, 1)
         val HOLE = CoordGrid(3031, 3507, 1)
