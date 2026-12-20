@@ -1,0 +1,70 @@
+# Kolodion, the second of his five forms in Mage Arena I. Format: SCHEMA.md ("Quest bosses"). The quest's part is in
+# content/quests, magearena/MageArena.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Kolodion": he "attacks players with the three god spells, which all have a maximum hit of 20, regardless of his form".
+# Authored (not Wiki): each spell is as likely as the others, has no effect but its damage, hurts 2 ticks after the cast,
+# and is seen on a miss too.
+key = "kolodion_ogre"
+quest_boss = true
+display = "Kolodion"
+wiki_page = "Kolodion"
+
+[npc]
+main = "kologre"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 65
+attack = 55
+strength = 70
+defence = 72
+magic = 50
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "saradomin_strike"
+style = "magic"
+max_hit = 20
+range = 10
+speed = 7
+anim = "giant_attack"
+impact_spotanim = "saradomin_lightning"
+special = "god_spell"
+
+[[attacks]]
+name = "claws_of_guthix"
+style = "magic"
+max_hit = 20
+range = 10
+speed = 7
+anim = "giant_attack"
+impact_spotanim = "gunthix_claw"
+special = "god_spell"
+
+[[attacks]]
+name = "flames_of_zamorak"
+style = "magic"
+max_hit = 20
+range = 10
+speed = 7
+anim = "giant_attack"
+impact_spotanim = "zamorak_flame"
+special = "god_spell"
+
+[[specials]]
+name = "god_spell"
+trigger = { passive = true }   # Run by the [[attacks]] above.
+immediate = true
+effect = "hits"
+params = { hits = [{ delay = 2, accuracy = true }], as_attack = true }

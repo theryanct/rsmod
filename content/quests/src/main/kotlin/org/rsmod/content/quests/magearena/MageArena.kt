@@ -1,29 +1,39 @@
 package org.rsmod.content.quests.magearena
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.combatClearQueue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.launchWinScene
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -35,25 +45,27 @@ import org.rsmod.plugin.scripts.ScriptContext
 /**
  * Mage Arena I (OSRS Wiki miniquest). The quest varp is the cache's `magearena` (0-8).
  * - Kolodion (Mage Arena bank, under the ruins north of the arena; 60 Magic) duels you in the arena:
- *   five forms (human, ogre, spider, ghost, demon); each death brings the next.
+ *   five forms (human, ogre, spider, ghost, demon); each death brings the next. Their attacks are
+ *   content/bosses/specs/kolodion_<form>.toml, and only magic hurts them. After the last you are back with
+ *   him in the bank. Leave by the lever, and he is in the form you left off at.
  * - The sparkling pool in the bank leads to the god chamber; pray at a statue for its cape; the
  *   chamber guardian swaps the cape's god for a staff; Kolodion finishes it.
  *
  * Stages: 1-5 the form being fought, 6 Kolodion beaten, 7 staff given, 8 done.
  *
- * Simplified (Authored, not Wiki): Kolodion's forms take any damage (OSRS: Magic only); leaving
- * the arena mid-duel restarts the current form when you talk to him again; the spawn and arrival
- * tiles are best guesses (Ryan-test).
+ * Authored, not Wiki: the spawn and arrival tiles are best guesses (Ryan-test); recoil and poison
+ * don't hurt Kolodion either.
  */
 class MageArena
 @Inject
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
+    private val launcher: ProtectedAccessLauncher,
+    private val fights: Provider<QuestBossFight>,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MageArena::class.java, "mage_arena_1") }
 
@@ -67,6 +79,11 @@ constructor(
             register(npcTypes, MaNpcs.guardian, MAGE_ARENA_I, wants = { wantsGuardian() }) {
                 talkGuardian(it)
             }
+        }
+        for ((type, spec) in MaNpcs.forms.zip(FORM_SPECS)) {
+            fights.get().start(this, spec)
+            // Wiki: "melee and ranged attacks cannot be used against him".
+            onModifyNpcHit(type) { if (hit.type != HitType.Magic) hit.damage = 0 }
         }
         onLocOpLabel(locTypes, MaLocs.bank_pool, "Step-into") { stepIntoPool(toChamber = true) }
         onLocOpLabel(locTypes, MaLocs.chamber_pool, "Step-into") { stepIntoPool(toChamber = false) }
@@ -140,9 +157,11 @@ constructor(
                 type,
                 FORM_SPAWN,
                 FORM_TICKS,
-                attack = true,
                 onKilled = { formKilled(it, form) },
             )
+        // Also for a player who comes back to a form that is still there.
+        if (npc.hitpoints <= 0) return
+        npc.opPlayer2(player, aiInteractions)
         npc.say(FORM_LINES[form - FIRST_FORM])
     }
 
@@ -154,9 +173,23 @@ constructor(
             return
         }
         player.setQuestState(MAGE_ARENA_I, DEFEATED)
-        player.mes("Well done, young adventurer; you truly are a worthy battle mage.")
-        // Authored (not Wiki): the way to the god chamber from here.
-        player.mes("Leave the arena by its lever, and step into the magic pool in the bank below the ruins.")
+        player.praised()
+    }
+
+    /**
+     * Back to Kolodion in the bank, where he tells what comes next. Not for a player who is dying, whose death it would
+     * cut short, nor for one who has already left; talking to him tells them the same.
+     */
+    private fun Player.praised() {
+        if (!inArena(coords)) return
+        launcher.launchWinScene(this) {
+            // He is beaten: a spell he had already cast doesn't land in the bank.
+            player.combatClearQueue()
+            telejump(BANK_ARRIVE)
+            // The section starts with what his five forms say in the arena.
+            val talk = dialogue.section("The duel").drop(FORM_LINES.size)
+            startDialogue { QuestDialogueRunner(SimpleQuestHooks(), speakers).run(this, talk) }
+        }
     }
 
     /* The god chamber */
@@ -254,9 +287,15 @@ constructor(
                 "Aaaaaaaarrgghhhh! The power!",
             )
 
-        /** The arena (walls 3089-3117, 3921-3946). */
+        /** Their fights, in the same order. */
+        private val FORM_SPECS = listOf("kolodion_human", "kolodion_ogre", "kolodion_spider", "kolodion_ghost", "kolodion_demon")
+
+        /** The arena and the path around it: all that can be walked to without its lever. */
+        internal fun inArena(at: CoordGrid): Boolean = at.level == 0 && at.x in 3084..3126 && at.z in 3914..3952
+
         private val ARENA_CENTRE = CoordGrid(3105, 3934, 0)
-        private val FORM_SPAWN = CoordGrid(3105, 3938, 0)
+        /** Room for the largest forms (3 by 3): a skeleton lies on 3104 and 3105,3938. */
+        internal val FORM_SPAWN = CoordGrid(3106, 3938, 0)
         /** Authored arrival tiles (Ryan-test). */
         private val BANK_ARRIVE = CoordGrid(2538, 4716, 0)
         private val CHAMBER_ARRIVE = CoordGrid(2508, 4689, 0)
@@ -282,6 +321,21 @@ internal object MaNpcs : NpcReferences() {
     /** Kolodion's five duel forms, in order. */
     val forms =
         listOf(find("kolhuman"), find("kologre"), find("kolspider"), find("kolethereal"), find("koldemon"))
+}
+
+/**
+ * Wiki "Kolodion": his last form has 400 Magic, where the cache has 80 ("The inaccuracy of Kolodion's attacks have been
+ * fixed", 27 March 2024). Authored, not Wiki: he, and none of the others, resists spells with his Defence level instead.
+ * Wiki "Mage Arena I" counts some 50 casts of Iban Blast at level 60 for all five forms together; with 400 it would be
+ * about 80 (QuestBossFiguresTest).
+ */
+internal object KolodionNpcEditor : NpcEditor() {
+    init {
+        edit(MaNpcs.forms.last()) {
+            magic = 400
+            param[params.magic_defence_uses_defence_level] = true
+        }
+    }
 }
 
 internal object MaLocs : LocReferences() {

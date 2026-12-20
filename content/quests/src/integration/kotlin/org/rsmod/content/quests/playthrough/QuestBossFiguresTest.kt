@@ -7,21 +7,24 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.magearena.MageArena
 import org.rsmod.content.quests.trollromance.TrollRomance
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
- * How hard and how often Arrg hits, in figures ([BossFightLog]), on an empty field with his quest's script loaded.
- * He chooses between attacks, so a recording can't match line by line: the figures are compared with what is written
- * down in his test.
+ * How hard and how often Arrg and Kolodion's five forms hit, in figures ([BossFightLog]), on an empty field with
+ * their quest's script loaded. They choose between attacks, so a recording can't match line by line: the figures are
+ * compared with what is written down in their tests.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global.
  */
@@ -59,9 +62,79 @@ class QuestBossFiguresTest {
         assertEquals(0, away.attacks, "attacks at a player he isn't next to")
     }
 
+    @Test
+    fun GameTestState.figures_of_kolodion_the_human() = kolodion("kolhuman", "human_caststrike", speed = 7, open = 79.45, rune = 17.50)
+
+    @Test
+    fun GameTestState.figures_of_kolodion_the_ogre() = kolodion("kologre", "giant_attack", speed = 7, open = 89.20, rune = 43.30)
+
+    @Test
+    fun GameTestState.figures_of_kolodion_the_spider() = kolodion("kolspider", "spider_update_attack_large", speed = 7, open = 91.25, rune = 58.00)
+
+    @Test
+    fun GameTestState.figures_of_kolodion_the_ghost() = kolodion("kolethereal", "human_caststrike", speed = 7, open = 86.45, rune = 28.25)
+
+    /** His Magic was 80, and with that 91.95% and 61.25%; now it is the Wiki's 400, and the numbers are the accuracy formula's. */
+    @Test
+    fun GameTestState.figures_of_kolodion_the_demon() = kolodion("koldemon", "demon_attack", speed = 4, open = 94.2, rune = 87.8)
+
+    /**
+     * [open] and [rune]: in how many % of his attacks a series of 2,000 recorded at 17cdc7b72 did damage, without
+     * defence and in rune. He had one spell then; that he has three, equally often, is ours (KolodionRulesTest).
+     */
+    private fun GameTestState.kolodion(npc: String, anim: String, speed: Int, open: Double, rune: Double) {
+        val tables = figures(npc, MageArena::class, KOLODION_SERIES)
+        val (bare, armoured, protected, away) = tables
+        for ((table, hurts) in listOf(bare to open, armoured to rune)) {
+            val spells = table.damage("Magic")
+            assertEquals(table.attacks, spells.size, "nothing but magic")
+            assertEquals(setOf(speed), table.ticksBetweenAttacks(), "ticks between attacks")
+            assertEquals(20, spells.max(), "the hardest hit")
+            assertEquals(hurts, percent(spells.count { it > 0 }, spells.size), 5.0, "% that does damage")
+            assertEquals(10.5, spells.filter { it > 0 }.average(), 1.5, "average of those")
+            for (spell in GOD_SPELLS) assertEquals(33.33, percent(table.count("effect on player: $spell"), table.attacks), 4.0, "% with effect $spell")
+        }
+        assertEquals(0, protected.damage("Magic").max(), "against Protect from Magic")
+        assertEquals(away.attacks, away.damage("Magic").size, "from afar")
+        for (table in tables) {
+            assertEquals(table.attacks, table.count("anim: $anim"), "casts")
+            assertEquals(0, table.count("projectile"), "projectiles")
+            for (other in listOf("levels drained", "frozen", "run energy", "special energy")) assertEquals(0, table.count(other), other)
+        }
+    }
+
+    /**
+     * Wiki "Mage Arena I": Iban Blast beats all five forms "in as few as 50 casts, even at level 60 Magic wearing only
+     * Mystic robes". Its 25 at most are 12.5 on average. This is why the demon doesn't resist spells with his 400 Magic
+     * (KolodionNpcEditor, ours): that takes about 80 casts.
+     */
+    @Test
+    fun GameTestState.`a level 60 mage needs some 50 casts of Iban Blast for all five forms`() {
+        val scripts = CombatScripts.scripts + listOf(TempSpawnsScript::class, MageArena::class)
+        val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
+        runInjectedGameTest(Deps::class, modules, *scripts.toTypedArray()) { deps ->
+            allocZoneCollision(FIELD)
+            player.placeAt(FIELD)
+            for ((stat, level) in MAGE.levels) player.setBaseLevel(stat, level)
+            for ((stat, level) in MAGE.levels) player.setCurrentLevel(stat, level)
+            fun obj(name: String) = objTypes.values.first { it.internalName == name }
+            for ((pos, name) in MYSTIC) player.worn[pos.slot] = InvObj(obj(name))
+            val casts =
+                listOf("kolhuman", "kologre", "kolspider", "kolethereal", "koldemon").associateWith { form ->
+                    val npc = spawnNpc(FIELD.translate(2, 0), npcTypes.values.first { it.internalName == form })
+                    val lands = deps.accuracy.getSpellHitChance(player, npc, obj("50_iban_blast"), null, false) / 10_000.0
+                    val hits = deps.accuracy.getMagicHitChance(npc, player) / 10_000.0
+                    println("$form: Iban Blast lands ${lands * 100}%, his spells ${hits * 100}%")
+                    npc.baseHitpointsLvl / (12.5 * lands)
+                }
+            println("casts $casts, ${casts.values.sum()} in all")
+            assertTrue(casts.values.sum() in 35.0..60.0, "$casts")
+        }
+    }
+
     private fun percent(part: Int, all: Int): Double = part * 100.0 / all
 
-    class Deps @Inject constructor()
+    class Deps @Inject constructor(val accuracy: AccuracyFormulae)
 
     private fun GameTestState.figures(
         npc: String,
@@ -122,6 +195,26 @@ class QuestBossFiguresTest {
                 Wearpos.RightHand to "abyssal_whip",
             )
 
+        /** The cache's saradomin_lightning, gunthix_claw and zamorak_flame. */
+        val GOD_SPELLS = listOf(76, 77, 78)
+        val MAGE = CombatStats(attack = 40, strength = 40, defence = 40, hitpoints = 60, ranged = 1, magic = 60, prayer = 37)
+        val MYSTIC =
+            mapOf(
+                Wearpos.Hat to "mystic_hat",
+                Wearpos.Torso to "mystic_robe_top",
+                Wearpos.Legs to "mystic_robe_bottom",
+                Wearpos.Hands to "mystic_gloves",
+                Wearpos.Feet to "mystic_boots",
+                Wearpos.RightHand to "ibanstaff",
+            )
+
+        val KOLODION_SERIES =
+            listOf(
+                FightSeries("near, no defence", near = true, attacks = 2_000, levels = LOW_DEFENCE),
+                FightSeries("near, rune armour, levels 75", near = true, attacks = 2_000, levels = ARMOURED, worn = RUNE, start = 1_000_000),
+                FightSeries("near, protection prayers", near = true, attacks = 300, levels = LOW_DEFENCE, protected = true, start = 2_000_000),
+                FightSeries("away, no defence", near = false, attacks = 50, levels = LOW_DEFENCE, start = 3_000_000),
+            )
         val ARRG_SERIES =
             listOf(
                 FightSeries("near, no defence", near = true, attacks = 10_000, levels = LOW_DEFENCE),

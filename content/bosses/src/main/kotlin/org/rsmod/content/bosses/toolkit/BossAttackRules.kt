@@ -230,6 +230,7 @@ public object BossAttackRules {
         val problems = ArrayList<String>()
         if (hits.isEmpty()) problems += "no hits"
         if ("lands_one_in" in params && (number(params, "lands_one_in") ?: 0) < 1) problems += "lands_one_in is a number from 1"
+        if ("as_attack" in params && params["as_attack"] !is Boolean) problems += "as_attack is true or false"
         for (hit in hits) {
             val unknown = hit.keys - HIT_KEYS
             if (unknown.isNotEmpty()) problems += "a hit has no key $unknown"
@@ -254,7 +255,7 @@ public object BossAttackRules {
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
         mapOf(
-            "hits" to setOf("hits", "lands_one_in"),
+            "hits" to setOf("hits", "lands_one_in", "as_attack"),
             "hook" to setOf("name"),
             "stat_drain" to setOf("stat", "stats", "amount", "percent", "only_above", "message"),
             "energy_drain" to setOf("percent", "message"),

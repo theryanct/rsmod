@@ -136,6 +136,7 @@ class BossSpecLoadTest {
                 now + "effect = \"hits\"\nparams = { hits = [{ style = \"magic\" }] }" to "projectile",
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], land_one_in = 3 }" to "land_one_in",
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], lands_one_in = 0 }" to "lands_one_in is",
+                now + "effect = \"hits\"\nparams = { hits = [{ delay = 2 }], as_attack = 1 }" to "as_attack is",
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2, max_hit = \"7\" }] }" to "max_hit is a number",
                 now + "effect = \"hits\"\nparams = { hits = [{ delay = 2, always_max = 1 }] }" to "always_max is",
                 now + "effect = \"stat_drain\"\nparams = { stat = \"attack\" }" to "stat_drain does nothing without amount or percent",

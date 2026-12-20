@@ -171,6 +171,11 @@ public object BossSpecFiles {
             "gelatinnoth_mother",
             "dagannoth_mother",
             "arrg",
+            "kolodion_human",
+            "kolodion_ogre",
+            "kolodion_spider",
+            "kolodion_ghost",
+            "kolodion_demon",
         )
 }
 
