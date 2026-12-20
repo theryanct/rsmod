@@ -8,6 +8,8 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -15,6 +17,7 @@ import affected_tests as at  # noqa: E402
 import base_checks as bc  # noqa: E402
 import daily  # noqa: E402
 import failures  # noqa: E402
+import local_check  # noqa: E402
 import part_tests  # noqa: E402
 import ran_once  # noqa: E402
 import release_plan  # noqa: E402
@@ -185,6 +188,16 @@ def verify_cases():
     yield f"verify: a failed selector, or one that wrote no list, gives unknown even with an old list on disk {modes}", modes == ["affected", "unknown", "unknown"]
 
 
+def part_ends(script=os.path.join(HERE, "integ_shard.sh")):
+    """A part ends when its tests do: its output is piped, and whatever still holds the pipe keeps the step open."""
+    t0, got = time.time(), []
+    p = subprocess.Popen([local_check.find_bash(), script, "9"], cwd=os.path.join(HERE, "..", ".."), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    reader = threading.Thread(target=lambda: got.append(p.stdout.read().decode("utf-8", "replace")), daemon=True)
+    reader.start()
+    reader.join(90)
+    yield f"part: the hang watchdog doesn't keep a finished part open ({time.time() - t0:.0f} s)", "unknown shard 9" in "".join(got)
+
+
 NOW = datetime.datetime(2026, 12, 20, 12, tzinfo=datetime.timezone.utc)
 
 
@@ -301,7 +314,7 @@ def main():
     cases = list(CASES)
     with tempfile.TemporaryDirectory() as d:
         cases += list(choices(Game(d)))
-    cases += list(report()) + list(part_cases()) + list(verify_cases())
+    cases += list(report()) + list(part_cases()) + list(verify_cases()) + list(part_ends())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)
