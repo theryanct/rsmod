@@ -87,21 +87,31 @@ class PersonalQuestBossTest {
         ).play(this)
     }
 
-    /** By the OSRS Wiki each of his forms leaves after five minutes. */
+    /**
+     * By the OSRS Wiki each of his forms leaves after five minutes. The player starts as a save with two bones on the tomb
+     * doors (12, where Quest Helper is at the fight already: rsmod-backlog#1358): the third still goes in, and brings him.
+     */
     @Test
     fun GameTestState.nazastarool() {
         val at = CoordGrid(2890, 9484, 0)
         PersonalBossFight(
             SHILO_VILLAGE, listOf(ShiloVillage::class, ShiloDungeons::class), "zq_mainzombie1", full = 70, at, xs = 2880..2943, zs = 9472..9535,
-            ready = { forceState(ShiloVillage.BONE_3) },
+            ready = {
+                forceState(ShiloVillage.real(ShiloVillage.BONE_2))
+                setVarp("shilo_step", ShiloVillage.BONE_2)
+                give("bones")
+                useOnLoc("bones", "thzq_tombrooml1", near = CoordGrid(2892, 9480, 0), radius = 3, expectDialogue = true)
+                expectNotCarrying("bones")
+                expectState(ShiloVillage.real(ShiloVillage.BONE_3))
+            },
             meet = { locOp("zqrashdolmen", "Search", near = CoordGrid(2892, 9487, 0), radius = 3, expectDialogue = true) },
-            gone = { expectState(ShiloVillage.BONE_3) },
+            gone = { expectState(ShiloVillage.real(ShiloVillage.BONE_3)) },
             won = {
-                expectState(ShiloVillage.NAZ_1)
+                expectState(ShiloVillage.real(ShiloVillage.NAZ_1))
                 killSpawned("zq_mainzombie2", near = at)
-                expectState(ShiloVillage.NAZ_2)
+                expectState(ShiloVillage.real(ShiloVillage.NAZ_2))
                 killSpawned("zq_mainzombie3", near = at)
-                expectState(ShiloVillage.NAZ_3)
+                expectState(ShiloVillage.real(ShiloVillage.NAZ_3))
                 expectCarrying("zqcorpse")
             },
             leaves = true,
