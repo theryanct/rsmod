@@ -404,6 +404,8 @@ def main(argv):
 
     def done(first, lines=(), runs=(), rows=()):
         print(first)
+        if any(c.startswith("content/quests/src/main/") for c in changed):  # a hint only: the ticket on the laptop is what asks
+            print("  REQUIRED in a focused run on this commit before its release run: *InterruptionTest* (quest code changed)")
         for x in lines:
             print("  " + x)
         with open(OUT, "w", encoding="utf-8", newline="\n") as f:

@@ -11,9 +11,10 @@ Steps, each failing closed (exit 1, "S1-RUNNER ISSUES: ..."):
      files only warn; a commit without tools/rail/check.sh or tools/ci/local_check.py is ISSUES
      ("merge origin/main first").
   2. Lock (one S1 at a time, low memory): a lock directory holding owner.json (pid, start, worktree).
-     Stale when that pid is dead or the lock is older than S1_LOCK_STALE seconds (600); a stale lock is
-     moved aside by an atomic rename (one waiter wins). Waiting longer than S1_LOCK_TIMEOUT (1800) is
-     ISSUES. Released (only when it is still ours: pid and start) on exit, Ctrl-C and SIGTERM.
+     Stale when that pid is dead or the lock is older than S1_LOCK_STALE seconds (2700: check.sh may wait
+     900 for its turn, see there, and then takes some minutes); a stale lock is moved aside by an atomic
+     rename (one waiter wins). Waiting longer than S1_LOCK_TIMEOUT (3600) is ISSUES. Released (only when
+     it is still ours: pid and start) on exit, Ctrl-C and SIGTERM.
   3. Runner guards, before every run: the runner's real path is neither the live checkout nor under
      it, it is its own checkout of the worker's repository, and its .data/cache/vanilla is not a link.
   4. Reset at the start: stale index.lock removed, `checkout --detach --force <sha>`, then (after a dry
@@ -43,6 +44,7 @@ import time
 HOME = os.path.expanduser("~")
 CACHE_REL = os.path.join(".data", "cache", "vanilla")
 STAMP = ".s1-source-stamp"
+LOCK_TIMEOUT, LOCK_STALE = 3600, 2700  # seconds
 
 
 def env_path(name, default):
@@ -336,7 +338,7 @@ def main(argv):
         base = argv[i + 1] if i + 1 < len(argv) else ""
     runner = env_path("S1_RUNNER", "code/rsmod-s1-runner")
     lock = Lock(env_path("S1_LOCK", "code/rsmod-s1.lock"), os.getcwd(),
-                float(os.environ.get("S1_LOCK_TIMEOUT", "1800")), float(os.environ.get("S1_LOCK_STALE", "600")))
+                float(os.environ.get("S1_LOCK_TIMEOUT", LOCK_TIMEOUT)), float(os.environ.get("S1_LOCK_STALE", LOCK_STALE)))
     live = env_path("S1_LIVE", "code/rsmod")
     src = env_path("RSMOD_CACHE", "code/rsmod-cache/vanilla")
 

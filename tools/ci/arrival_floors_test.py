@@ -104,6 +104,7 @@ def world():
         placed.append((CRATE, x, z, 1, 10, 0))
     placed += [(WALL, 20, 55, 1, 0, a) for a in (0, 1, 2)] + [(WALL, 24, 50, 1, 0, a) for a in (0, 2, 3)]
     placed.append((BIG, 55, 55, 1, 10, 1))  # 3 wide, turned: it covers z 55-57
+    placed.append((BIG, 5, 62, 1, 10, 1))  # the same at the square's north edge: z 62, 63 and the next square's 0
     return af.World(FakeCache(tiles, placed))
 
 
@@ -149,6 +150,10 @@ def cases():
         ("must pass: an invisible floor with a wall on every side", w.bad(*at(45, 45, 2)) is None),
         ("must fail: the same floor with one wall missing", "walk off" in (w.bad(*at(48, 45, 2)) or "")),
         ("a turned object covers its own tiles", [w.floor(*at(55, 57, 1)), w.floor(*at(57, 55, 1))] == ["object", "air"]),
+        ("an object past its square's edge: solid but no floor on the next square, and nothing on its own south edge",
+         [w.floor(*at(5, z, 1)) for z in (61, 62, 63, 0)] == ["air", "object", "object", "air"]
+         and [w.has(*at(5, z, 1), af.SOLID) for z in (61, 62, 63, 64, 65, 0)] == [False, True, True, True, False, False]
+         and not w.has(*at(5, 64, 1), af.COVER)),
         ("shut in: a blocked tile among blocked tiles (the sea)", w.shut(*at(30, 30, 0))),
         ("shut in: a solid tile with a wall on every side", w.shut(*at(20, 50, 1))),
         ("not shut in: a solid tile with a free side", not w.shut(*at(60, 10, 1))),

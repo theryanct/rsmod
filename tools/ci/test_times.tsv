@@ -1,590 +1,602 @@
-# Written by tools/ci/test_times.py from full run 50578264345; four faster classes from 50590325926 and 50589277775. traces = QH-TRACE lines; full = quests it plays start to finish.
+# Written by tools/ci/test_times.py from full run 50612799535. traces = QH-TRACE lines; full = quests it plays start to finish.
 # module<TAB>class<TAB>seconds<TAB>traces<TAB>full
-api/cache	org.rsmod.api.cache.types.TypeIdentityHashCollisionTest	0.6	0	
+api/cache	org.rsmod.api.cache.types.TypeIdentityHashCollisionTest	0.7	0	
 api/cache	org.rsmod.api.cache.types.varn.VarnBitCollisionTest	0.0	0	
 api/cache	org.rsmod.api.cache.types.varp.VarpBitCollisionTest	0.0	0	
-api/combat/combat-formulas	org.rsmod.api.combat.formulas.PvPFormulaTest	1.3	0	
-api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.magic.NvPMagicAccuracyTest	0.4	0	
+api/combat/combat-formulas	org.rsmod.api.combat.formulas.PvPFormulaTest	1.6	0	
+api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.magic.NvPMagicAccuracyTest	0.7	0	
 api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.magic.PvNMagicSpellAccuracyTest	0.6	0	
-api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.melee.NvPMeleeAccuracyTest	1.2	0	
+api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.melee.NvPMeleeAccuracyTest	1.1	0	
 api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.melee.PvNMeleeAccuracyTest	0.5	0	
 api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.multi.PvNMultiStyleAccuracyMagicalMeleeTest	0.3	0	
-api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.ranged.NvPRangedAccuracyTest	1.4	0	
-api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.ranged.PvNRangedAccuracyTest	1.0	0	
-api/combat/combat-formulas	org.rsmod.api.combat.formulas.attributes.NpcAttributeTableTest	0.5	0	
-api/combat/combat-scripts	org.rsmod.api.combat.KbdDragonfireTest	0.1	0	
+api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.ranged.NvPRangedAccuracyTest	1.1	0	
+api/combat/combat-formulas	org.rsmod.api.combat.formulas.accuracy.ranged.PvNRangedAccuracyTest	0.5	0	
+api/combat/combat-formulas	org.rsmod.api.combat.formulas.attributes.NpcAttributeTableTest	0.3	0	
+api/combat/combat-scripts	org.rsmod.api.combat.KbdDragonfireTest	0.0	0	
 api/death	org.rsmod.api.death.NpcDropTablesRollsTest	0.1	0	
-api/game-process	org.rsmod.api.game.process.PlayerTeleportTest	1.0	0	
+api/game-process	org.rsmod.api.game.process.PlayerTeleportTest	0.5	0	
 api/game-process	org.rsmod.api.game.process.controller.ControllerTimerProcessorTest	0.5	0	
-api/game-process	org.rsmod.api.game.process.npc.NpcFaceSquareProcessorTest	0.3	0	
+api/game-process	org.rsmod.api.game.process.npc.NpcFaceSquareProcessorTest	0.1	0	
 api/game-process	org.rsmod.api.game.process.npc.NpcFreezeTest	0.1	0	
-api/game-process	org.rsmod.api.game.process.npc.NpcInteractionProcessorApRerouteTest	0.2	0	
-api/game-process	org.rsmod.api.game.process.npc.NpcInteractionProcessorUnderTargetTest	0.3	0	
-api/game-process	org.rsmod.api.game.process.npc.NpcMovementProcessorTest	0.1	0	
-api/game-process	org.rsmod.api.game.process.npc.NpcQueueProcessorTest	1.2	0	
-api/game-process	org.rsmod.api.game.process.npc.NpcTimerProcessorTest	0.1	0	
-api/game-process	org.rsmod.api.game.process.npc.mode.NpcPatrolModeProcessorTest	0.3	0	
+api/game-process	org.rsmod.api.game.process.npc.NpcInteractionProcessorApRerouteTest	0.1	0	
+api/game-process	org.rsmod.api.game.process.npc.NpcInteractionProcessorUnderTargetTest	0.2	0	
+api/game-process	org.rsmod.api.game.process.npc.NpcMovementProcessorTest	0.0	0	
+api/game-process	org.rsmod.api.game.process.npc.NpcQueueProcessorTest	1.3	0	
+api/game-process	org.rsmod.api.game.process.npc.NpcTimerProcessorTest	0.0	0	
+api/game-process	org.rsmod.api.game.process.npc.mode.NpcPatrolModeProcessorTest	0.2	0	
 api/game-process	org.rsmod.api.game.process.npc.mode.NpcWanderProcessorTest	0.2	0	
-api/game-process	org.rsmod.api.game.process.player.ItemOnApDispatchTest	0.3	0	
-api/game-process	org.rsmod.api.game.process.player.NoopDetectorTest	0.5	0	
-api/game-process	org.rsmod.api.game.process.player.NpcBarrierInteractionTest	0.8	0	
+api/game-process	org.rsmod.api.game.process.player.ItemOnApDispatchTest	0.2	0	
+api/game-process	org.rsmod.api.game.process.player.NoopDetectorTest	0.2	0	
+api/game-process	org.rsmod.api.game.process.player.NpcBarrierInteractionTest	0.5	0	
 api/game-process	org.rsmod.api.game.process.player.OpInterceptorsWorldResetTest	0.2	0	
-api/game-process	org.rsmod.api.game.process.player.PlayerFaceSquareProcessorTest	0.3	0	
+api/game-process	org.rsmod.api.game.process.player.PlayerFaceSquareProcessorTest	0.2	0	
 api/game-process	org.rsmod.api.game.process.player.PlayerFreezeTest	0.1	0	
-api/game-process	org.rsmod.api.game.process.player.PlayerInteractionProcessorTest	0.6	0	
+api/game-process	org.rsmod.api.game.process.player.PlayerInteractionProcessorTest	0.9	0	
 api/game-process	org.rsmod.api.game.process.player.PlayerMapUpdateTest	0.1	0	
 api/game-process	org.rsmod.api.game.process.player.PlayerMovementMapFlagTest	0.1	0	
-api/game-process	org.rsmod.api.game.process.player.PlayerMovementProcessorTest	0.2	0	
-api/game-process	org.rsmod.api.game.process.player.PlayerQueueProcessorTest	0.7	0	
-api/game-process	org.rsmod.api.game.process.player.PlayerRouteRequestTest	0.1	0	
-api/game-process	org.rsmod.api.game.process.player.PlayerScriptErrorsTest	0.4	0	
-api/game-process	org.rsmod.api.game.process.player.PlayerZoneUpdateProcessorTest	0.3	0	
-api/inv-plugin	org.rsmod.api.inv.map.InvMapInitTest	0.6	0	
-api/invtx	org.rsmod.api.invtx.InvTransactionsTest	0.8	0	
-api/net	org.rsmod.api.net.rsprot.ChatFilterPersistenceTest	1.6	0	
+api/game-process	org.rsmod.api.game.process.player.PlayerMovementProcessorTest	0.3	0	
+api/game-process	org.rsmod.api.game.process.player.PlayerQueueProcessorTest	1.1	0	
+api/game-process	org.rsmod.api.game.process.player.PlayerRouteRequestTest	0.2	0	
+api/game-process	org.rsmod.api.game.process.player.PlayerScriptErrorsTest	0.3	0	
+api/game-process	org.rsmod.api.game.process.player.PlayerZoneUpdateProcessorTest	0.2	0	
+api/inv-plugin	org.rsmod.api.inv.map.InvMapInitTest	0.4	0	
+api/invtx	org.rsmod.api.invtx.InvTransactionsTest	0.5	0	
+api/net	org.rsmod.api.net.rsprot.ChatFilterPersistenceTest	1.5	0	
 api/net	org.rsmod.api.net.rsprot.LoginRebuildTest	0.0	0	
-api/obj-plugin	org.rsmod.api.obj.plugin.ObjTakePluginTest	0.8	0	
-api/player	org.rsmod.api.player.PlayerDelayTest	1.2	0	
+api/obj-plugin	org.rsmod.api.obj.plugin.ObjTakePluginTest	1.1	0	
+api/player	org.rsmod.api.player.PlayerDelayTest	1.1	0	
 api/player	org.rsmod.api.player.features.QuestGatesDefaultTest	0.2	0	
-api/player	org.rsmod.api.player.hit.processor.StandardPlayerHitProcessorTest	0.6	0	
+api/player	org.rsmod.api.player.hit.processor.StandardPlayerHitProcessorTest	0.4	0	
 api/player	org.rsmod.api.player.protect.PlayerProtectedAccessTest	0.1	0	
 api/player	org.rsmod.api.player.protect.ProtectedAccessPlayerMoveTest	0.5	0	
-api/player	org.rsmod.api.player.protect.ProtectedAccessPlayerMoveWithMinDelayTest	0.2	0	
-api/player	org.rsmod.api.player.stat.PlayerSkillXPTest	1.4	0	
-api/player	org.rsmod.api.player.stat.StatOperationsTest	1.2	0	
-api/player	org.rsmod.api.player.ui.IfCloseTest	0.2	0	
-api/player	org.rsmod.api.player.worn.HeldEquipOpTest	0.2	0	
-api/player	org.rsmod.api.player.worn.WornUnequipOpTest	0.1	0	
+api/player	org.rsmod.api.player.protect.ProtectedAccessPlayerMoveWithMinDelayTest	0.7	0	
+api/player	org.rsmod.api.player.stat.PlayerSkillXPTest	0.9	0	
+api/player	org.rsmod.api.player.stat.StatOperationsTest	0.8	0	
+api/player	org.rsmod.api.player.ui.IfCloseTest	0.1	0	
+api/player	org.rsmod.api.player.worn.HeldEquipOpTest	0.1	0	
+api/player	org.rsmod.api.player.worn.WornUnequipOpTest	0.0	0	
 api/repo	org.rsmod.api.repo.region.RegionLocAngleTest	0.5	0	
-api/repo	org.rsmod.api.repo.region.RegionRepositoryTest	0.3	0	
-api/shops	org.rsmod.api.shops.ShopReopenTest	0.9	0	
-api/shops	org.rsmod.api.shops.operation.StandardGpShopOperationsBuyTest	0.7	0	
-api/stats/xpmod	org.rsmod.api.stats.xpmod.WornXpModifiersTest	0.1	0	
-content/areas/misc/brimhaven-dungeon	org.rsmod.content.areas.misc.brimhavendungeon.BrimhavenDungeonMapTest	0.1	0	
-content/areas/misc/tar-swamp	org.rsmod.content.areas.misc.tarswamp.TarSwampTest	3.9	0	
+api/repo	org.rsmod.api.repo.region.RegionRepositoryTest	0.2	0	
+api/shops	org.rsmod.api.shops.ShopReopenTest	1.0	0	
+api/shops	org.rsmod.api.shops.operation.StandardGpShopOperationsBuyTest	1.0	0	
+api/stats/xpmod	org.rsmod.api.stats.xpmod.WornXpModifiersTest	0.0	0	
+content/areas/misc/brimhaven-dungeon	org.rsmod.content.areas.misc.brimhavendungeon.BrimhavenDungeonMapTest	0.0	0	
+content/areas/misc/tar-swamp	org.rsmod.content.areas.misc.tarswamp.TarSwampTest	3.7	0	
 content/areas/misc/waterbirth	org.rsmod.content.areas.misc.waterbirth.WaterbirthDoorsTest	0.1	0	
-content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.MultiNpcCombatTest	4.8	0	
-content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.WallBeastsTest	0.3	0	
-content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.WikiAggressionTest	2.2	0	
-content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.WikiInstanceMapSpawnsTest	0.0	0	
-content/bosses	org.rsmod.content.bosses.BarrowsChestLogTest	2.6	0	
+content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.MultiNpcCombatTest	6.4	0	
+content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.WallBeastsTest	0.4	0	
+content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.WikiAggressionTest	2.7	0	
+content/areas/misc/world-spawns	org.rsmod.content.areas.misc.worldspawns.WikiInstanceMapSpawnsTest	0.1	0	
+content/bosses	org.rsmod.content.bosses.BarrowsChestLogTest	1.8	0	
 content/bosses	org.rsmod.content.bosses.BarrowsCryptRouteTest	0.0	0	
-content/bosses	org.rsmod.content.bosses.BarrowsFightTimingTest	26.9	0	
-content/bosses	org.rsmod.content.bosses.BarrowsLootTest	1.0	0	
-content/bosses	org.rsmod.content.bosses.BarrowsSetEffectRateTest	11.1	0	
-content/bosses	org.rsmod.content.bosses.BarrowsTunnelTest	0.2	0	
-content/bosses	org.rsmod.content.bosses.BossArenaOwnershipTest	2.1	0	
-content/bosses	org.rsmod.content.bosses.BossArenaTest	2.9	0	
+content/bosses	org.rsmod.content.bosses.BarrowsFightTimingTest	22.5	0	
+content/bosses	org.rsmod.content.bosses.BarrowsLootTest	0.1	0	
+content/bosses	org.rsmod.content.bosses.BarrowsSetEffectRateTest	11.3	0	
+content/bosses	org.rsmod.content.bosses.BarrowsTunnelTest	0.7	0	
+content/bosses	org.rsmod.content.bosses.BossArenaOwnershipTest	1.7	0	
+content/bosses	org.rsmod.content.bosses.BossArenaTest	3.1	0	
 content/bosses	org.rsmod.content.bosses.BossClueDropsTest	0.0	0	
-content/bosses	org.rsmod.content.bosses.BossDropMultiplierTest	23.2	0	
-content/bosses	org.rsmod.content.bosses.BossDropReachTest	4.2	0	
-content/bosses	org.rsmod.content.bosses.BossFormInFlightHitsTest	0.7	0	
-content/bosses	org.rsmod.content.bosses.BossRegistryTest	0.2	0	
+content/bosses	org.rsmod.content.bosses.BossDropMultiplierTest	21.6	0	
+content/bosses	org.rsmod.content.bosses.BossDropReachTest	2.2	0	
+content/bosses	org.rsmod.content.bosses.BossFormInFlightHitsTest	0.6	0	
+content/bosses	org.rsmod.content.bosses.BossRegistryTest	0.0	0	
 content/bosses	org.rsmod.content.bosses.BossSafeLogoutTileTest	0.0	0	
-content/bosses	org.rsmod.content.bosses.BossSpecFightTest	0.7	0	
-content/bosses	org.rsmod.content.bosses.BossSpecLoadTest	0.8	0	
-content/bosses	org.rsmod.content.bosses.BossSpecQueuedHitsTest	3.1	0	
-content/bosses	org.rsmod.content.bosses.BossSpecialRateTest	7.3	0	
-content/bosses	org.rsmod.content.bosses.BossUniqueDropsTest	0.8	0	
-content/bosses	org.rsmod.content.bosses.BryophytaFightTest	1.5	0	
-content/bosses	org.rsmod.content.bosses.ChaosElementalFightTest	3.1	0	
-content/bosses	org.rsmod.content.bosses.ChaosFanaticFightTest	2.8	0	
-content/bosses	org.rsmod.content.bosses.CrazyArchaeologistFightTest	0.5	0	
-content/bosses	org.rsmod.content.bosses.DagannothKingsFightTest	0.6	0	
+content/bosses	org.rsmod.content.bosses.BossSpecFightTest	0.5	0	
+content/bosses	org.rsmod.content.bosses.BossSpecLoadTest	1.0	0	
+content/bosses	org.rsmod.content.bosses.BossSpecQueuedHitsTest	2.9	0	
+content/bosses	org.rsmod.content.bosses.BossSpecialRateTest	6.3	0	
+content/bosses	org.rsmod.content.bosses.BossUniqueDropsTest	0.3	0	
+content/bosses	org.rsmod.content.bosses.BryophytaFightTest	1.6	0	
+content/bosses	org.rsmod.content.bosses.ChaosElementalFightTest	2.8	0	
+content/bosses	org.rsmod.content.bosses.ChaosFanaticFightTest	2.1	0	
+content/bosses	org.rsmod.content.bosses.CrazyArchaeologistFightTest	0.3	0	
+content/bosses	org.rsmod.content.bosses.DagannothKingsFightTest	0.4	0	
 content/bosses	org.rsmod.content.bosses.DropTableWeightsTest	0.1	0	
-content/bosses	org.rsmod.content.bosses.FightCavesTest	3.5	0	
-content/bosses	org.rsmod.content.bosses.GiantMoleBurrowTest	0.5	0	
-content/bosses	org.rsmod.content.bosses.GiantMoleFightTest	2.4	0	
-content/bosses	org.rsmod.content.bosses.KalphiteQueenFightTest	2.2	0	
-content/bosses	org.rsmod.content.bosses.OborFightTest	2.0	0	
-content/bosses	org.rsmod.content.bosses.PlayerHitModifiersWorldResetTest	0.4	0	
-content/bosses	org.rsmod.content.bosses.SarachnisFightTest	2.4	0	
+content/bosses	org.rsmod.content.bosses.FightCavesTest	3.3	0	
+content/bosses	org.rsmod.content.bosses.GiantMoleBurrowTest	0.3	0	
+content/bosses	org.rsmod.content.bosses.GiantMoleFightTest	2.9	0	
+content/bosses	org.rsmod.content.bosses.KalphiteQueenFightTest	1.9	0	
+content/bosses	org.rsmod.content.bosses.OborFightTest	1.6	0	
+content/bosses	org.rsmod.content.bosses.PlayerHitModifiersWorldResetTest	0.3	0	
+content/bosses	org.rsmod.content.bosses.SarachnisFightTest	1.6	0	
 content/bosses	org.rsmod.content.bosses.ScorpiaFightTest	0.4	0	
-content/bosses	org.rsmod.content.bosses.SkotizoFightTest	4.8	0	
-content/bosses	org.rsmod.content.bosses.VetionFightTest	1.8	0	
+content/bosses	org.rsmod.content.bosses.SkotizoFightTest	5.2	0	
+content/bosses	org.rsmod.content.bosses.TestWorldHooksTest	0.4	0	
+content/bosses	org.rsmod.content.bosses.VetionFightTest	0.5	0	
 content/bosses	org.rsmod.content.bosses.WildBearDensMapTest	0.0	0	
-content/bosses	org.rsmod.content.bosses.WildBearsFightTest	1.7	0	
+content/bosses	org.rsmod.content.bosses.WildBearsFightTest	0.8	0	
 content/bosses	org.rsmod.content.bosses.WildSpiderChasmsMapTest	0.0	0	
-content/bosses	org.rsmod.content.bosses.WildSpidersFightTest	0.4	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.doors.DoorFallbackTest	2.0	0	
+content/bosses	org.rsmod.content.bosses.WildSpidersFightTest	0.6	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.doors.DoorFallbackTest	3.3	0	
 content/generic/generic-locs	org.rsmod.content.generic.locs.manholes.TrapdoorFallbackTest	0.4	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.manholes.TrapdoorPartnersTest	0.9	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.signpost.test.SignReadTest	0.4	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.manholes.TrapdoorPartnersTest	1.0	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.signpost.test.SignReadTest	0.5	0	
 content/generic/generic-locs	org.rsmod.content.generic.locs.transports.RantzCaveTest	0.2	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.transports.ServedClimbsTest	1.9	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.transports.ServedClimbsTest	1.3	0	
 content/generic/generic-locs	org.rsmod.content.generic.locs.transports.SoulWarsPortalTest	0.1	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.transports.WaterbirthRouteTest	0.1	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.transports.test.GatedTransportsTest	1.1	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.transports.test.MultilocTransportTest	0.2	0	
-content/generic/generic-locs	org.rsmod.content.generic.locs.water.WaterSourcesTest	1.2	0	
-content/generic/generic-npcs	org.rsmod.content.generic.npcs.banker.BankerBanknoteTest	0.9	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.transports.WaterbirthRouteTest	0.0	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.transports.test.GatedTransportsTest	0.8	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.transports.test.MultilocTransportTest	0.3	0	
+content/generic/generic-locs	org.rsmod.content.generic.locs.water.WaterSourcesTest	1.7	0	
+content/generic/generic-npcs	org.rsmod.content.generic.npcs.banker.BankerBanknoteTest	1.0	0	
 content/generic/generic-npcs	org.rsmod.content.generic.npcs.cow.DairyCowStunHitTest	0.4	0	
 content/generic/generic-npcs	org.rsmod.content.generic.npcs.person.test.GenericPeopleTest	0.1	0	
-content/generic/generic-npcs	org.rsmod.content.generic.npcs.townsfolk.test.TownsfolkSpecificsTest	0.3	0	
-content/generic/generic-npcs	org.rsmod.content.generic.npcs.townsfolk.test.TownsfolkTest	0.1	0	
-content/generic/generic-poison	org.rsmod.content.generic.poison.PoisonTimerTest	1.1	0	
-content/generic/generic-poison	org.rsmod.content.generic.poison.WeaponPoisonTest	3.6	0	
-content/interfaces/bank	org.rsmod.content.interfaces.bank.scripts.BankCapacityTest	0.8	0	
-content/interfaces/bank	org.rsmod.content.interfaces.bank.scripts.BankInvScriptQuirksTest	1.2	0	
-content/interfaces/bank	org.rsmod.content.interfaces.bank.scripts.BankInvScriptTest	2.3	0	
-content/interfaces/collection-log	org.rsmod.content.interfaces.collection.CollectionLogSyncTest	1.2	0	
-content/interfaces/combat-tab	org.rsmod.content.interfaces.combat.tab.AutocastPickerLayoutTest	0.6	0	
+content/generic/generic-npcs	org.rsmod.content.generic.npcs.townsfolk.test.TownsfolkSpecificsTest	0.7	0	
+content/generic/generic-npcs	org.rsmod.content.generic.npcs.townsfolk.test.TownsfolkTest	0.3	0	
+content/generic/generic-poison	org.rsmod.content.generic.poison.PoisonTimerTest	0.7	0	
+content/generic/generic-poison	org.rsmod.content.generic.poison.WeaponPoisonTest	2.4	0	
+content/interfaces/bank	org.rsmod.content.interfaces.bank.scripts.BankCapacityTest	0.3	0	
+content/interfaces/bank	org.rsmod.content.interfaces.bank.scripts.BankInvScriptQuirksTest	1.6	0	
+content/interfaces/bank	org.rsmod.content.interfaces.bank.scripts.BankInvScriptTest	1.6	0	
+content/interfaces/collection-log	org.rsmod.content.interfaces.collection.CollectionLogSyncTest	1.6	0	
+content/interfaces/combat-tab	org.rsmod.content.interfaces.combat.tab.AutocastPickerLayoutTest	0.4	0	
 content/interfaces/combat-tab	org.rsmod.content.interfaces.combat.tab.configs.CombatTabConfigTest	0.0	0	
-content/interfaces/emotes	org.rsmod.content.interfaces.emotes.EmotesConfigTest	0.1	0	
-content/interfaces/emotes	org.rsmod.content.interfaces.emotes.EmotesScriptTest	1.0	0	
-content/interfaces/grand-exchange	org.rsmod.content.interfaces.ge.BankCollectTest	1.2	0	
-content/interfaces/menu	org.rsmod.content.interfaces.menu.MenuCloseScriptTest	0.3	0	
-content/minigames/castle-wars	org.rsmod.content.minigames.castlewars.CastleWarsTest	0.7	0	
-content/minigames/gnome-restaurant	org.rsmod.content.minigames.gnomerestaurant.GnomeRestaurantTest	1.1	0	
-content/minigames/guardians-of-the-rift	org.rsmod.content.minigames.gotr.GotrQuestGateTest	1.0	0	
-content/minigames/guardians-of-the-rift	org.rsmod.content.minigames.gotr.GotrRelogTest	2.1	0	
-content/minigames/intelligence-gathering	org.rsmod.content.minigames.intelgathering.IntelligenceGatheringTest	1.2	0	
-content/minigames/mage-training-arena	org.rsmod.content.minigames.mta.MtaGraveyardLogoutTest	6.4	0	
-content/minigames/mage-training-arena	org.rsmod.content.minigames.mta.MtaGraveyardTest	0.7	0	
-content/minigames/mage-training-arena	org.rsmod.content.minigames.mta.MtaRelogTest	1.0	0	
+content/interfaces/emotes	org.rsmod.content.interfaces.emotes.EmotesConfigTest	0.0	0	
+content/interfaces/emotes	org.rsmod.content.interfaces.emotes.EmotesScriptTest	0.5	0	
+content/interfaces/grand-exchange	org.rsmod.content.interfaces.ge.BankCollectTest	1.4	0	
+content/interfaces/menu	org.rsmod.content.interfaces.menu.MenuCloseScriptTest	0.6	0	
+content/minigames/castle-wars	org.rsmod.content.minigames.castlewars.CastleWarsTest	0.6	0	
+content/minigames/gnome-restaurant	org.rsmod.content.minigames.gnomerestaurant.GnomeRestaurantTest	1.4	0	
+content/minigames/guardians-of-the-rift	org.rsmod.content.minigames.gotr.GotrQuestGateTest	0.7	0	
+content/minigames/guardians-of-the-rift	org.rsmod.content.minigames.gotr.GotrRelogTest	1.8	0	
+content/minigames/intelligence-gathering	org.rsmod.content.minigames.intelgathering.IntelligenceGatheringTest	0.8	0	
+content/minigames/mage-training-arena	org.rsmod.content.minigames.mta.MtaGraveyardLogoutTest	4.4	0	
+content/minigames/mage-training-arena	org.rsmod.content.minigames.mta.MtaGraveyardTest	0.6	0	
+content/minigames/mage-training-arena	org.rsmod.content.minigames.mta.MtaRelogTest	0.6	0	
 content/minigames/mage-training-arena	org.rsmod.content.minigames.mta.MtaTelekineticTest	0.8	0	
-content/minigames/nightmare-zone	org.rsmod.content.minigames.nmz.NightmareZoneTest	4.3	0	
-content/minigames/pyramid-plunder	org.rsmod.content.minigames.pyramidplunder.PyramidPlunderRelogTest	1.6	0	
-content/minigames/rogues-den	org.rsmod.content.minigames.roguesden.RoguesDenRelogTest	1.6	0	
-content/minigames/sorceress-garden	org.rsmod.content.minigames.sorceressgarden.SorceressGardenRelogTest	1.7	0	
-content/minigames/team-rewards	org.rsmod.content.minigames.teamrewards.TeamRewardsClogTest	0.9	0	
-content/minigames/temple-trekking	org.rsmod.content.minigames.templetrekking.TempleTrekkingTest	1.7	0	
-content/minigames/trouble-brewing	org.rsmod.content.minigames.troublebrewing.TroubleBrewingTest	0.8	0	
-content/minigames/wintertodt	org.rsmod.content.minigames.wintertodt.WintertodtQuestGateTest	0.6	0	
-content/minigames/wintertodt	org.rsmod.content.minigames.wintertodt.WintertodtTest	1.7	0	
-content/other/anim-log	org.rsmod.content.other.animlog.SeqSkeletonsTest	2.7	0	
-content/other/loot-notifications	org.rsmod.content.other.lootnotify.LootNotificationTest	0.3	0	
-content/other/pets	org.rsmod.content.other.pets.BossPetMultiplierTest	0.5	0	
+content/minigames/nightmare-zone	org.rsmod.content.minigames.nmz.NightmareZoneTest	3.3	0	
+content/minigames/pyramid-plunder	org.rsmod.content.minigames.pyramidplunder.PyramidPlunderRelogTest	2.3	0	
+content/minigames/rogues-den	org.rsmod.content.minigames.roguesden.RoguesDenRelogTest	3.0	0	
+content/minigames/sorceress-garden	org.rsmod.content.minigames.sorceressgarden.SorceressGardenRelogTest	2.6	0	
+content/minigames/team-rewards	org.rsmod.content.minigames.teamrewards.TeamRewardsClogTest	1.2	0	
+content/minigames/temple-trekking	org.rsmod.content.minigames.templetrekking.TempleTrekkingTest	1.4	0	
+content/minigames/trouble-brewing	org.rsmod.content.minigames.troublebrewing.TroubleBrewingTest	0.7	0	
+content/minigames/wintertodt	org.rsmod.content.minigames.wintertodt.WintertodtQuestGateTest	0.4	0	
+content/minigames/wintertodt	org.rsmod.content.minigames.wintertodt.WintertodtTest	0.8	0	
+content/other/anim-log	org.rsmod.content.other.animlog.SeqSkeletonsTest	3.0	0	
+content/other/loot-notifications	org.rsmod.content.other.lootnotify.LootNotificationTest	0.4	0	
+content/other/pets	org.rsmod.content.other.pets.BossPetMultiplierTest	0.4	0	
 content/other/pets	org.rsmod.content.other.pets.CallFollowerTest	1.3	0	
 content/other/pets	org.rsmod.content.other.pets.MinigamePetsTest	0.2	0	
-content/other/pets	org.rsmod.content.other.pets.PetFollowersTest	4.7	0	
+content/other/pets	org.rsmod.content.other.pets.PetFollowersTest	3.5	0	
 content/other/pets	org.rsmod.content.other.pets.PetRelogTest	0.3	0	
 content/other/pets	org.rsmod.content.other.pets.PettableNpcsTest	0.1	0	
-content/other/report-booth	org.rsmod.content.other.reportbooth.ReportBoothTest	1.7	0	
+content/other/report-booth	org.rsmod.content.other.reportbooth.ReportBoothTest	2.4	0	
 content/other/report-booth	org.rsmod.content.other.reportbooth.ReportStoreTest	0.3	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.AbsorbedSpecialXpTest	4.5	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.BindingSpecialFightTest	2.0	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.BloodMoonSpecialTest	0.6	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.DarklightSpecialTest	0.3	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.DorgeshuunSpecialFightTest	0.4	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.DorgeshuunSpecialTest	0.7	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.AbsorbedSpecialXpTest	5.4	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.BindingSpecialFightTest	2.6	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.BloodMoonSpecialTest	0.9	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.DarklightSpecialTest	1.0	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.DorgeshuunSpecialFightTest	0.7	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.DorgeshuunSpecialTest	0.3	0	
 content/other/special-attacks	org.rsmod.content.other.special.attacks.GodswordSpecialTest	0.1	0	
 content/other/special-attacks	org.rsmod.content.other.special.attacks.GraniteMaulSpecialTest	0.3	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.ItemSpecials5dTest	0.7	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.MoreMeleeSpecialTest	1.2	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.MoreStatBoostSpecialTest	1.0	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.SpecialAttackXpTest	0.1	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.StandardMeleeSpecialTest	1.4	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.StandardRangedSpecialTest	1.5	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.SweepingMeleeSpecialTest	3.9	0	
-content/other/special-attacks	org.rsmod.content.other.special.attacks.VoidwakerSpecialTest	0.1	0	
-content/other/teleport-jewellery	org.rsmod.content.other.teleportjewellery.AreaBlocksTest	0.9	0	
-content/other/teleport-jewellery	org.rsmod.content.other.teleportjewellery.CowbellAmuletTest	0.1	0	
-content/other/teleport-jewellery	org.rsmod.content.other.teleportjewellery.JewelleryBoxTest	1.0	0	
-content/other/treasure-trails	org.rsmod.content.other.trails.OrnamentKitTest	0.9	0	
-content/other/treasure-trails	org.rsmod.content.other.trails.ScrollBoxQuestGateTest	0.6	0	
-content/other/treasure-trails	org.rsmod.content.other.trails.stash.StashTiersTest	2.4	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.ItemSpecials5dTest	0.6	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.MoreMeleeSpecialTest	0.9	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.MoreStatBoostSpecialTest	0.7	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.SpecialAttackXpTest	0.2	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.StandardMeleeSpecialTest	1.7	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.StandardRangedSpecialTest	2.4	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.SweepingMeleeSpecialTest	1.2	0	
+content/other/special-attacks	org.rsmod.content.other.special.attacks.VoidwakerSpecialTest	0.0	0	
+content/other/teleport-jewellery	org.rsmod.content.other.teleportjewellery.AreaBlocksTest	0.6	0	
+content/other/teleport-jewellery	org.rsmod.content.other.teleportjewellery.CowbellAmuletTest	0.2	0	
+content/other/teleport-jewellery	org.rsmod.content.other.teleportjewellery.JewelleryBoxTest	0.4	0	
+content/other/treasure-trails	org.rsmod.content.other.trails.OrnamentKitTest	0.6	0	
+content/other/treasure-trails	org.rsmod.content.other.trails.ScrollBoxQuestGateTest	0.4	0	
+content/other/treasure-trails	org.rsmod.content.other.trails.stash.StashTiersTest	2.7	0	
 content/quests	org.rsmod.content.quests.dreammentor.DreamMentorConversationsTest	0.0	0	
 content/quests	org.rsmod.content.quests.eyesofglouphrie.EyesOfGlouphrieTargetsTest	0.1	0	
-content/quests	org.rsmod.content.quests.framework.CommitOnCloseLogoutTest	0.6	0	
-content/quests	org.rsmod.content.quests.framework.QuestEquipRequirementsTest	0.4	0	
-content/quests	org.rsmod.content.quests.framework.test.QuestGatedTransportsTest	0.2	0	
+content/quests	org.rsmod.content.quests.framework.CommitOnCloseLogoutTest	0.8	0	
+content/quests	org.rsmod.content.quests.framework.QuestEquipRequirementsTest	0.2	0	
+content/quests	org.rsmod.content.quests.framework.test.QuestGatedTransportsTest	0.4	0	
 content/quests	org.rsmod.content.quests.fremennikisles.FremennikSplitRepeatCancelTest	0.1	0	
-content/quests	org.rsmod.content.quests.giantdwarf.KeldagrimCartsTest	0.2	0	
-content/quests	org.rsmod.content.quests.grandmuseum.GrandMuseumDisplaysTest	0.0	0	
-content/quests	org.rsmod.content.quests.lunardiplomacy.LunarIsleGateTest	0.8	3	
-content/quests	org.rsmod.content.quests.lunardiplomacy.LunarMemoryTrialTest	0.3	1	
-content/quests	org.rsmod.content.quests.playthrough.AnimalMagnetismPlaythroughTest	0.8	44	animalmagnetism
-content/quests	org.rsmod.content.quests.playthrough.AnotherCooksQuestPlaythroughTest	0.1	3	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryEasyTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryEliteTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryHardTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryMediumTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.ArdougneEasyRewardsTest	0.9	0	
-content/quests	org.rsmod.content.quests.playthrough.AscentOfArceuusPlaythroughTest	0.3	13	ascentofarceuus
-content/quests	org.rsmod.content.quests.playthrough.AwowogeiAudienceTest	0.1	3	
-content/quests	org.rsmod.content.quests.playthrough.BarbarianTrainingPlaythroughTest	0.6	10	barbariantraining
-content/quests	org.rsmod.content.quests.playthrough.BarcrawlPlaythroughTest	0.3	10	barcrawl
-content/quests	org.rsmod.content.quests.playthrough.BarrowsCryptDigTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.BearYourSoulPlaythroughTest	0.3	7	bearyoursoul
+content/quests	org.rsmod.content.quests.giantdwarf.KeldagrimCartsTest	0.3	0	
+content/quests	org.rsmod.content.quests.grandmuseum.GrandMuseumDisplaysTest	0.1	0	
+content/quests	org.rsmod.content.quests.lunardiplomacy.LunarIsleGateTest	1.0	3	
+content/quests	org.rsmod.content.quests.lunardiplomacy.LunarMemoryTrialTest	0.9	1	
+content/quests	org.rsmod.content.quests.playthrough.AnimalMagnetismPlaythroughTest	2.6	44	animalmagnetism
+content/quests	org.rsmod.content.quests.playthrough.AnotherCooksQuestPlaythroughTest	0.9	3	recipefordisaster
+content/quests	org.rsmod.content.quests.playthrough.ArceuusStairsTest	0.8	0	
+content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryEasyTest	1.4	0	
+content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryEliteTest	1.1	0	
+content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryHardTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.ArdougneDiaryMediumTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.ArdougneEasyRewardsTest	1.7	0	
+content/quests	org.rsmod.content.quests.playthrough.ArrgFightTest	2.8	18	trollromance
+content/quests	org.rsmod.content.quests.playthrough.AscentOfArceuusPlaythroughTest	1.2	13	ascentofarceuus
+content/quests	org.rsmod.content.quests.playthrough.AwowogeiAudienceTest	0.2	3	
+content/quests	org.rsmod.content.quests.playthrough.BarbarianTrainingPlaythroughTest	1.6	10	barbariantraining
+content/quests	org.rsmod.content.quests.playthrough.BarcrawlPlaythroughTest	0.7	10	barcrawl
+content/quests	org.rsmod.content.quests.playthrough.BarrowsCryptDigTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.BearYourSoulPlaythroughTest	0.7	7	bearyoursoul
 content/quests	org.rsmod.content.quests.playthrough.BelowIceMountainRuinsTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.BetweenARockPlaythroughTest	0.3	11	betweenarock
-content/quests	org.rsmod.content.quests.playthrough.BigChompyBirdHuntingPlaythroughTest	1.2	39	bigchompy
+content/quests	org.rsmod.content.quests.playthrough.BetweenARockPlaythroughTest	0.4	11	betweenarock
+content/quests	org.rsmod.content.quests.playthrough.BigChompyBirdHuntingPlaythroughTest	1.8	39	bigchompy
 content/quests	org.rsmod.content.quests.playthrough.BiohazardPlaythroughTest	0.6	18	biohazard
-content/quests	org.rsmod.content.quests.playthrough.BirdsAndWaspsPlaythroughTest	0.3	11	birdsandwasps
-content/quests	org.rsmod.content.quests.playthrough.BlackKnightsFortressPlaythroughTest	0.2	5	blackknights
-content/quests	org.rsmod.content.quests.playthrough.BlackjackingTest	0.0	0	
+content/quests	org.rsmod.content.quests.playthrough.BirdsAndWaspsPlaythroughTest	0.6	11	birdsandwasps
+content/quests	org.rsmod.content.quests.playthrough.BlackKnightsFortressPlaythroughTest	0.3	5	blackknights
+content/quests	org.rsmod.content.quests.playthrough.BlackjackingTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.BoneVoyagePlaythroughTest	0.4	14	bonevoyage
-content/quests	org.rsmod.content.quests.playthrough.BossBaselineTest	39.1	219	
+content/quests	org.rsmod.content.quests.playthrough.BossBaselineTest	46.7	219	
 content/quests	org.rsmod.content.quests.playthrough.BotServerTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.BrotherJeredCapeTest	5.4	0	
+content/quests	org.rsmod.content.quests.playthrough.BrotherJeredCapeTest	6.5	0	
+content/quests	org.rsmod.content.quests.playthrough.BullFightTest	2.9	23	idesofmilk
 content/quests	org.rsmod.content.quests.playthrough.CalquatPatchTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.CelastrusPatchTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.ChildrenOfTheSunGuardTellsTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.ChildrenOfTheSunPlaythroughTest	0.6	29	childrenofthesun
+content/quests	org.rsmod.content.quests.playthrough.ChildrenOfTheSunPlaythroughTest	0.9	29	childrenofthesun
 content/quests	org.rsmod.content.quests.playthrough.ChildrenOfTheSunTailRouteTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.ClientOfKourendPlaythroughTest	0.2	6	clientofkourend
-content/quests	org.rsmod.content.quests.playthrough.ClockTowerPlaythroughTest	0.2	12	clocktower
-content/quests	org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest	0.5	24	coldwar
+content/quests	org.rsmod.content.quests.playthrough.ClientOfKourendPlaythroughTest	0.4	6	clientofkourend
+content/quests	org.rsmod.content.quests.playthrough.ClockTowerPlaythroughTest	0.3	12	clocktower
+content/quests	org.rsmod.content.quests.playthrough.ColdWarPlaythroughTest	0.7	24	coldwar
 content/quests	org.rsmod.content.quests.playthrough.CombatCampQuestGateTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.CombatGearTest	0.6	0	
-content/quests	org.rsmod.content.quests.playthrough.CombatStatsTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.CombatXpFollowsHitTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.ContactPlaythroughTest	0.3	14	contact
-content/quests	org.rsmod.content.quests.playthrough.CorsairCursePlaythroughTest	0.4	24	corsaircurse
-content/quests	org.rsmod.content.quests.playthrough.CrabQuestPlaythroughTest	0.2	7	crabquest
-content/quests	org.rsmod.content.quests.playthrough.CrabShellsTest	0.4	5	
-content/quests	org.rsmod.content.quests.playthrough.CreatureOfFenkenstrainPlaythroughTest	0.3	15	fenkenstrain
-content/quests	org.rsmod.content.quests.playthrough.CulinaromancersChestTest	0.7	0	
-content/quests	org.rsmod.content.quests.playthrough.CutsceneCameraTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.DaddysHomePlaythroughTest	0.4	22	daddyshome
+content/quests	org.rsmod.content.quests.playthrough.CombatGearTest	1.4	0	
+content/quests	org.rsmod.content.quests.playthrough.CombatStatsTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.CombatXpFollowsHitTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.ContactPlaythroughTest	0.5	14	contact
+content/quests	org.rsmod.content.quests.playthrough.CorsairCursePlaythroughTest	0.7	24	corsaircurse
+content/quests	org.rsmod.content.quests.playthrough.CrabQuestPlaythroughTest	0.3	7	crabquest
+content/quests	org.rsmod.content.quests.playthrough.CrabShellsTest	0.5	5	
+content/quests	org.rsmod.content.quests.playthrough.CreatureOfFenkenstrainPlaythroughTest	0.4	15	fenkenstrain
+content/quests	org.rsmod.content.quests.playthrough.CulinaromancersChestTest	0.8	0	
+content/quests	org.rsmod.content.quests.playthrough.CutsceneCameraTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.DaddysHomePlaythroughTest	0.7	22	daddyshome
+content/quests	org.rsmod.content.quests.playthrough.DagannothMotherFightTest	4.6	42	horrorfromthedeep
+content/quests	org.rsmod.content.quests.playthrough.DeadDoorsTest	7.7	0	
 content/quests	org.rsmod.content.quests.playthrough.DeathPlateauPlaythroughTest	0.2	9	deathplateau
-content/quests	org.rsmod.content.quests.playthrough.DeathToTheDorgeshuunPlaythroughTest	0.8	14	dttd
+content/quests	org.rsmod.content.quests.playthrough.DeathToTheDorgeshuunPlaythroughTest	0.9	14	dttd
 content/quests	org.rsmod.content.quests.playthrough.DecantingTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.DemonSlayerPlaythroughTest	0.3	4	demonslayer
-content/quests	org.rsmod.content.quests.playthrough.DepthsOfDespairPlaythroughTest	0.3	13	depthsofdespair
-content/quests	org.rsmod.content.quests.playthrough.DesertDiaryEasyTest	0.5	0	
-content/quests	org.rsmod.content.quests.playthrough.DesertDiaryEliteTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.DemonSlayerPlaythroughTest	0.2	4	demonslayer
+content/quests	org.rsmod.content.quests.playthrough.DepthsOfDespairPlaythroughTest	0.4	13	depthsofdespair
+content/quests	org.rsmod.content.quests.playthrough.DesertDiaryEasyTest	0.6	0	
+content/quests	org.rsmod.content.quests.playthrough.DesertDiaryEliteTest	0.3	0	
 content/quests	org.rsmod.content.quests.playthrough.DesertDiaryHardTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.DesertDiaryMediumTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.DesertTreasurePlaythroughTest	0.7	24	deserttreasure
-content/quests	org.rsmod.content.quests.playthrough.DesertTreasureReturnTest	2.3	22	
-content/quests	org.rsmod.content.quests.playthrough.DialogueTreeWalkTest	89.3	1	
-content/quests	org.rsmod.content.quests.playthrough.DiaryGapsArdFalTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.DesertDiaryMediumTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.DesertTreasurePlaythroughTest	1.1	24	deserttreasure
+content/quests	org.rsmod.content.quests.playthrough.DesertTreasureReturnTest	2.1	22	
+content/quests	org.rsmod.content.quests.playthrough.DialogueTreeWalkTest	70.7	1	
+content/quests	org.rsmod.content.quests.playthrough.DiaryGapsArdFalTest	0.5	0	
 content/quests	org.rsmod.content.quests.playthrough.DiaryGapsDesertTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.DiaryGapsFremLumTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.DiaryGapsMoryTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.DiaryGapsFremLumTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.DiaryGapsMoryTest	0.3	0	
 content/quests	org.rsmod.content.quests.playthrough.DiaryHooks1208Test	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.DiaryMediumClaimTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.DiaryTaskBitsTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.DigSitePlaythroughTest	0.3	9	digsite
+content/quests	org.rsmod.content.quests.playthrough.DigSitePlaythroughTest	0.2	9	digsite
 content/quests	org.rsmod.content.quests.playthrough.DorgeshCourseQuestGateTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.DoricsQuestPlaythroughTest	0.4	9	doricsquest
-content/quests	org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest	1.6	54	dragonslayer2
+content/quests	org.rsmod.content.quests.playthrough.DoricsQuestPlaythroughTest	0.6	9	doricsquest
+content/quests	org.rsmod.content.quests.playthrough.DragonSlayerIIPlaythroughTest	1.8	54	dragonslayer2
 content/quests	org.rsmod.content.quests.playthrough.DragonSlayerJournalTest	0.0	2	
-content/quests	org.rsmod.content.quests.playthrough.DreamMentorPlaythroughTest	0.3	11	dreammentor
-content/quests	org.rsmod.content.quests.playthrough.DreamVialTest	0.7	13	
+content/quests	org.rsmod.content.quests.playthrough.DreamMentorPlaythroughTest	0.5	11	dreammentor
+content/quests	org.rsmod.content.quests.playthrough.DreamVialTest	0.9	13	
 content/quests	org.rsmod.content.quests.playthrough.DruidicRitualPlaythroughTest	0.1	4	druidicritual
 content/quests	org.rsmod.content.quests.playthrough.Ds2FossilMapTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.Ds2KeyPiecesTest	0.3	35	
-content/quests	org.rsmod.content.quests.playthrough.DwarfCannonPlaythroughTest	0.3	16	dwarfcannon
+content/quests	org.rsmod.content.quests.playthrough.Ds2KeyPiecesTest	0.4	35	
+content/quests	org.rsmod.content.quests.playthrough.DwarfCannonPlaythroughTest	0.4	16	dwarfcannon
 content/quests	org.rsmod.content.quests.playthrough.EadgarsRusePlaythroughTest	0.4	30	eadgarsruse
 content/quests	org.rsmod.content.quests.playthrough.EagleTransportQuestGateTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.EaglesPeakPlaythroughTest	0.2	8	eaglespeak
+content/quests	org.rsmod.content.quests.playthrough.EaglesPeakPlaythroughTest	0.4	8	eaglespeak
 content/quests	org.rsmod.content.quests.playthrough.EdgevilleTrapdoorTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.ElementalWorkshopIIPlaythroughTest	0.8	45	elementalworkshop2
+content/quests	org.rsmod.content.quests.playthrough.ElementalWorkshopIIPlaythroughTest	1.2	45	elementalworkshop2
 content/quests	org.rsmod.content.quests.playthrough.ElementalWorkshopIPlaythroughTest	0.2	24	elementalworkshop1
-content/quests	org.rsmod.content.quests.playthrough.EnakhrasLamentPlaythroughTest	0.8	26	enakhraslament
+content/quests	org.rsmod.content.quests.playthrough.EnakhrasLamentPlaythroughTest	1.4	26	enakhraslament
 content/quests	org.rsmod.content.quests.playthrough.EnchantedKeyPlaythroughTest	0.2	17	enchantedkey
 content/quests	org.rsmod.content.quests.playthrough.EnlightenedJourneyBranchesTest	0.1	2	
-content/quests	org.rsmod.content.quests.playthrough.EnlightenedJourneyPlaythroughTest	0.2	16	enlightenedjourney
-content/quests	org.rsmod.content.quests.playthrough.EnterTheAbyssPlaythroughTest	0.4	16	entertheabyss
-content/quests	org.rsmod.content.quests.playthrough.ErnestTheChickenPlaythroughTest	0.2	6	ernest
+content/quests	org.rsmod.content.quests.playthrough.EnlightenedJourneyPlaythroughTest	0.5	16	enlightenedjourney
+content/quests	org.rsmod.content.quests.playthrough.EnterTheAbyssPlaythroughTest	0.8	16	entertheabyss
+content/quests	org.rsmod.content.quests.playthrough.ErnestTheChickenPlaythroughTest	0.4	6	ernest
 content/quests	org.rsmod.content.quests.playthrough.EstateAgentCapeTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.EstateAgentStylesTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.EthicallyAcquiredAntiquitiesPlaythroughTest	0.3	18	ethicallyacquiredantiquities
+content/quests	org.rsmod.content.quests.playthrough.EstateAgentStylesTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.EthicallyAcquiredAntiquitiesPlaythroughTest	0.4	18	ethicallyacquiredantiquities
 content/quests	org.rsmod.content.quests.playthrough.EyesOfGlouphrieBowlTest	0.2	4	
-content/quests	org.rsmod.content.quests.playthrough.EyesOfGlouphriePlaythroughTest	0.2	17	eyesofglouphrie
-content/quests	org.rsmod.content.quests.playthrough.F2pPart2PlaythroughTest	1.4	52	belowicemountain,doricsquest,dragonslayer,romeojuliet
-content/quests	org.rsmod.content.quests.playthrough.F2pPlaythroughTest	0.6	19	cooksassistant,impcatcher,restlessghost,runemysteries,sheepshearer
-content/quests	org.rsmod.content.quests.playthrough.FairytaleIIPlaythroughTest	0.4	10	fairytale2
-content/quests	org.rsmod.content.quests.playthrough.FairytaleIPlaythroughTest	0.3	19	fairytale1
-content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryEasyTest	0.6	0	
-content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryEliteTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryHardTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryMediumTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.FamilyCrestPlaythroughTest	0.1	10	familycrest
+content/quests	org.rsmod.content.quests.playthrough.EyesOfGlouphriePlaythroughTest	0.4	17	eyesofglouphrie
+content/quests	org.rsmod.content.quests.playthrough.F2pPart2PlaythroughTest	2.2	52	belowicemountain,doricsquest,dragonslayer,romeojuliet
+content/quests	org.rsmod.content.quests.playthrough.F2pPlaythroughTest	0.9	19	cooksassistant,impcatcher,restlessghost,runemysteries,sheepshearer
+content/quests	org.rsmod.content.quests.playthrough.FairytaleIIPlaythroughTest	0.5	10	fairytale2
+content/quests	org.rsmod.content.quests.playthrough.FairytaleIPlaythroughTest	0.4	19	fairytale1
+content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryEasyTest	1.0	0	
+content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryEliteTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryHardTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.FaladorDiaryMediumTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.FamilyCrestPlaythroughTest	0.2	10	familycrest
 content/quests	org.rsmod.content.quests.playthrough.FarmingGuildOpsTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.FightArenaPlaythroughTest	0.2	14	fightarena
-content/quests	org.rsmod.content.quests.playthrough.FishingContestPlaythroughTest	0.1	3	fishingcontest
-content/quests	org.rsmod.content.quests.playthrough.FollowersBlockTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.ForgettableTalePlaythroughTest	0.5	20	forgettabletale
-content/quests	org.rsmod.content.quests.playthrough.ForsakenTowerPlaythroughTest	0.2	10	forsakentower
+content/quests	org.rsmod.content.quests.playthrough.FightArenaPlaythroughTest	0.4	14	fightarena
+content/quests	org.rsmod.content.quests.playthrough.FishingContestPlaythroughTest	0.2	3	fishingcontest
+content/quests	org.rsmod.content.quests.playthrough.FollowersBlockTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.ForgettableTalePlaythroughTest	0.8	20	forgettabletale
+content/quests	org.rsmod.content.quests.playthrough.ForsakenTowerPlaythroughTest	0.3	10	forsakentower
 content/quests	org.rsmod.content.quests.playthrough.FremennikDiaryEliteTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.FremennikDiaryHardTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.FremennikDiaryHardTest	0.7	0	
 content/quests	org.rsmod.content.quests.playthrough.FremennikDiaryMediumTest	0.5	0	
-content/quests	org.rsmod.content.quests.playthrough.FremennikIslesPlaythroughTest	4.6	72	fremennikisles
-content/quests	org.rsmod.content.quests.playthrough.FremennikTrialsPlaythroughTest	2.6	4	fremenniktrials
-content/quests	org.rsmod.content.quests.playthrough.GardenOfDeathPlaythroughTest	0.6	19	gardenofdeath
-content/quests	org.rsmod.content.quests.playthrough.GardenOfTranquillityPlaythroughTest	2.0	8	gardenoftranquillity
+content/quests	org.rsmod.content.quests.playthrough.FremennikIslesPlaythroughTest	1.7	72	fremennikisles
+content/quests	org.rsmod.content.quests.playthrough.FremennikTrialsPlaythroughTest	0.6	4	fremenniktrials
+content/quests	org.rsmod.content.quests.playthrough.GardenOfDeathPlaythroughTest	0.2	19	gardenofdeath
+content/quests	org.rsmod.content.quests.playthrough.GardenOfTranquillityPlaythroughTest	0.8	8	gardenoftranquillity
 content/quests	org.rsmod.content.quests.playthrough.GardenerShopTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.GertrudesCatPlaythroughTest	2.3	11	gertrudescat
-content/quests	org.rsmod.content.quests.playthrough.GettingAheadPlaythroughTest	1.0	14	gettingahead
-content/quests	org.rsmod.content.quests.playthrough.GhastPouchSpendTest	2.5	0	
-content/quests	org.rsmod.content.quests.playthrough.GhostsAhoyPlaythroughTest	2.9	13	ghostsahoy
-content/quests	org.rsmod.content.quests.playthrough.GiantDwarfPlaythroughTest	0.2	6	giantdwarf
+content/quests	org.rsmod.content.quests.playthrough.GertrudesCatPlaythroughTest	0.3	11	gertrudescat
+content/quests	org.rsmod.content.quests.playthrough.GettingAheadPlaythroughTest	0.2	14	gettingahead
+content/quests	org.rsmod.content.quests.playthrough.GhastPouchSpendTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.GhostsAhoyPlaythroughTest	0.6	13	ghostsahoy
+content/quests	org.rsmod.content.quests.playthrough.GiantDwarfPlaythroughTest	0.3	6	giantdwarf
 content/quests	org.rsmod.content.quests.playthrough.GliderQuestGateTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.GoblinDiplomacyPlaythroughTest	0.1	4	goblindiplomacy
-content/quests	org.rsmod.content.quests.playthrough.GodWarsDungeonTest	3.6	10	
-content/quests	org.rsmod.content.quests.playthrough.GolemPlaythroughTest	0.3	16	golem
-content/quests	org.rsmod.content.quests.playthrough.GrandTreePillarsTest	7.6	2	
-content/quests	org.rsmod.content.quests.playthrough.GrandTreePlaythroughTest	0.4	32	grandtree
+content/quests	org.rsmod.content.quests.playthrough.GodWarsDungeonTest	8.2	10	
+content/quests	org.rsmod.content.quests.playthrough.GolemPlaythroughTest	0.4	16	golem
+content/quests	org.rsmod.content.quests.playthrough.GrandTreePillarsTest	7.9	2	
+content/quests	org.rsmod.content.quests.playthrough.GrandTreePlaythroughTest	0.7	32	grandtree
 content/quests	org.rsmod.content.quests.playthrough.GrimTalesPlaythroughTest	0.3	8	grimtales
 content/quests	org.rsmod.content.quests.playthrough.HamStoreroomsTest	0.3	5	
-content/quests	org.rsmod.content.quests.playthrough.HandInTheSandPlaythroughTest	0.2	17	handinthesand
+content/quests	org.rsmod.content.quests.playthrough.HandInTheSandPlaythroughTest	0.5	21	handinthesand
 content/quests	org.rsmod.content.quests.playthrough.HandInsBlockTest	0.1	3	
-content/quests	org.rsmod.content.quests.playthrough.HauntedMinePlaythroughTest	0.1	6	hauntedmine
-content/quests	org.rsmod.content.quests.playthrough.HazeelCultPlaythroughTest	0.2	10	hazeelcult
-content/quests	org.rsmod.content.quests.playthrough.HerbiboarTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.HauntedMinePlaythroughTest	0.2	6	hauntedmine
+content/quests	org.rsmod.content.quests.playthrough.HazeelCultPlaythroughTest	0.3	10	hazeelcult
+content/quests	org.rsmod.content.quests.playthrough.HeadlessBeastFightTest	0.9	22	gettingahead
+content/quests	org.rsmod.content.quests.playthrough.HerbiboarTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.HerbloreGrindsCompostTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.HerbloreNewPotionsTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.HerbloreNewPotionsTest	0.5	0	
 content/quests	org.rsmod.content.quests.playthrough.HerblorePotionTimersTest	0.6	0	
 content/quests	org.rsmod.content.quests.playthrough.HerbloreZogreGateTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.HeroesQuestPlaythroughTest	0.4	6	heroesquest
-content/quests	org.rsmod.content.quests.playthrough.HolyGrailPlaythroughTest	0.1	6	holygrail
-content/quests	org.rsmod.content.quests.playthrough.HonestJimmyTalkTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.HolyGrailPlaythroughTest	0.2	6	holygrail
+content/quests	org.rsmod.content.quests.playthrough.HonestJimmyTalkTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.HorrorFromTheDeepMotherTest	0.1	8	horrorfromthedeep
-content/quests	org.rsmod.content.quests.playthrough.HorrorFromTheDeepPlaythroughTest	0.3	13	horrorfromthedeep
+content/quests	org.rsmod.content.quests.playthrough.HorrorFromTheDeepPlaythroughTest	0.5	13	horrorfromthedeep
 content/quests	org.rsmod.content.quests.playthrough.HotRocksTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.IcthlarinsLittleHelperPlaythroughTest	0.4	36	icthlarinslittlehelper
-content/quests	org.rsmod.content.quests.playthrough.IdesOfMilkPlaythroughTest	0.4	16	idesofmilk
+content/quests	org.rsmod.content.quests.playthrough.IcthlarinsLittleHelperPlaythroughTest	0.6	36	icthlarinslittlehelper
+content/quests	org.rsmod.content.quests.playthrough.IdesOfMilkPlaythroughTest	0.5	16	idesofmilk
 content/quests	org.rsmod.content.quests.playthrough.InAidOfTheMyrequePlaythroughTest	0.8	43	inaidofthemyreque
-content/quests	org.rsmod.content.quests.playthrough.InSearchOfTheMyrequePlaythroughTest	0.2	14	insearchofthemyreque
+content/quests	org.rsmod.content.quests.playthrough.InSearchOfTheMyrequePlaythroughTest	0.4	14	insearchofthemyreque
 content/quests	org.rsmod.content.quests.playthrough.InStepSightingsTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.InputLogTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.InterruptionTest	147.7	3546	animalmagnetism,ascentofarceuus,barbariantraining,bearyoursoul,belowicemountain,betweenarock,bigchompy,biohazard,birdsandwasps,blackknights,childrenofthesun,coldwar,cooksassistant,corsaircurse,crabquest,daddyshome,deathplateau,depthsofdespair,digsite,doricsquest,dragonslayer,druidicritual,eadgarsruse,eaglespeak,enakhraslament,enchantedkey,enlightenedjourney,entertheabyss,ernest,fairytale1,fairytale2,fightarena,forsakentower,fremenniktrials,gardenofdeath,gettingahead,giantdwarf,golem,grandtree,hauntedmine,hazeelcult,heroesquest,holygrail,horrorfromthedeep,icthlarinslittlehelper,idesofmilk,impcatcher,lostcity,losttribe,magearena,makinghistory,merlinscrystal,misthalinmystery,monkeymadness1,monksfriend,mountaindaughter,mudfoot,murdermystery,myarmsbigadventure,naturespirit,olafsquest,onesmallfavour,pandemonium,piratestreasure,plaguecity,porcine,priestinperil,princeali,queenofthieves,ragandboneman,ratcatchers,recruitmentdrive,regicide,restlessghost,romeojuliet,rumdeal,runemysteries,scorpioncatcher,seaslug,shadesofmortton,shadowofthestorm,sheepherder,sheepshearer,shieldofarrav,shilovillage,sleepinggiants,slugmenace,soulsbane,spiritsoftheelid,swansong,taibwowannaitrio,taleoftherighteous,tarnslair,tearsofguthix,templeofikov,templeoftheeye,thefeud,throneofmiscellania,touristtrap,toweroflife,treegnomevillage,tribaltotem,trollromance,trollstronghold,undergroundpass,wanted,watchtower,waterfall,witchspotion,writingsonthewall,xmarksthespot,zogre
+content/quests	org.rsmod.content.quests.playthrough.InputLogTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.InterruptionTest	131.1	3580	animalmagnetism,ascentofarceuus,barbariantraining,bearyoursoul,belowicemountain,betweenarock,bigchompy,biohazard,birdsandwasps,blackknights,childrenofthesun,coldwar,cooksassistant,corsaircurse,crabquest,daddyshome,deathplateau,depthsofdespair,digsite,doricsquest,dragonslayer,druidicritual,eadgarsruse,eaglespeak,enakhraslament,enchantedkey,enlightenedjourney,entertheabyss,ernest,fairytale1,fairytale2,fightarena,forsakentower,fremenniktrials,gardenofdeath,gettingahead,giantdwarf,golem,grandtree,hauntedmine,hazeelcult,heroesquest,holygrail,horrorfromthedeep,icthlarinslittlehelper,idesofmilk,impcatcher,lostcity,losttribe,magearena,makinghistory,merlinscrystal,misthalinmystery,monkeymadness1,monksfriend,mountaindaughter,mudfoot,murdermystery,myarmsbigadventure,naturespirit,olafsquest,onesmallfavour,pandemonium,piratestreasure,plaguecity,porcine,priestinperil,princeali,queenofthieves,ragandboneman,ratcatchers,recruitmentdrive,regicide,restlessghost,romeojuliet,rumdeal,runemysteries,scorpioncatcher,seaslug,shadesofmortton,shadowofthestorm,sheepherder,sheepshearer,shieldofarrav,shilovillage,sleepinggiants,slugmenace,soulsbane,spiritsoftheelid,swansong,taibwowannaitrio,taleoftherighteous,tarnslair,tearsofguthix,templeofikov,templeoftheeye,thefeud,throneofmiscellania,touristtrap,toweroflife,treegnomevillage,tribaltotem,trollromance,trollstronghold,undergroundpass,wanted,watchtower,waterfall,witchspotion,writingsonthewall,xmarksthespot,zogre
 content/quests	org.rsmod.content.quests.playthrough.JackSealBankGateTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.JavelinFletchingTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.JunglePotionPlaythroughTest	0.1	11	junglepotion
+content/quests	org.rsmod.content.quests.playthrough.JunglePotionPlaythroughTest	0.2	11	junglepotion
 content/quests	org.rsmod.content.quests.playthrough.KandarinDiaryEliteTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.KandarinDiaryHardTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.KandarinDiaryMediumTest	1.0	0	
+content/quests	org.rsmod.content.quests.playthrough.KandarinDiaryHardTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.KandarinDiaryMediumTest	1.4	0	
 content/quests	org.rsmod.content.quests.playthrough.KandarinHardMapTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.KaramjaDiaryEliteTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.KaramjaDiaryEliteTest	0.3	0	
 content/quests	org.rsmod.content.quests.playthrough.KaramjaDiaryHardTest	0.4	0	
-content/quests	org.rsmod.content.quests.playthrough.KaramjaDiaryMediumTest	0.8	1	cooksassistant
+content/quests	org.rsmod.content.quests.playthrough.KaramjaDiaryMediumTest	1.1	1	cooksassistant
 content/quests	org.rsmod.content.quests.playthrough.KebbitTrackingTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.KeldagrimCartQuestGateTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.KillAfterRelogTest	0.4	0	
-content/quests	org.rsmod.content.quests.playthrough.KnightsSwordPlaythroughTest	0.2	16	knightssword
-content/quests	org.rsmod.content.quests.playthrough.KourendDiaryEasyTest	1.1	0	
-content/quests	org.rsmod.content.quests.playthrough.KourendDiaryHardTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.KnightsSwordPlaythroughTest	0.4	16	knightssword
+content/quests	org.rsmod.content.quests.playthrough.KolodionFightTest	1.0	23	
+content/quests	org.rsmod.content.quests.playthrough.KourendDiaryEasyTest	0.9	0	
+content/quests	org.rsmod.content.quests.playthrough.KourendDiaryHardTest	0.5	0	
 content/quests	org.rsmod.content.quests.playthrough.KourendDiaryMediumTest	0.4	0	
-content/quests	org.rsmod.content.quests.playthrough.LandingFloorsTest	0.2	4	
-content/quests	org.rsmod.content.quests.playthrough.LeafyMonstersTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.LearningTheRopesPlaythroughTest	0.1	5	learningtheropes
-content/quests	org.rsmod.content.quests.playthrough.LegendsDarkPathTest	0.1	6	
-content/quests	org.rsmod.content.quests.playthrough.LegendsQuestPlaythroughTest	0.4	22	legends
-content/quests	org.rsmod.content.quests.playthrough.LegendsWallsTest	0.5	7	
-content/quests	org.rsmod.content.quests.playthrough.LibationBowlTest	0.0	0	
+content/quests	org.rsmod.content.quests.playthrough.LandingFloorsTest	0.3	4	
+content/quests	org.rsmod.content.quests.playthrough.LeafyMonstersTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.LearningTheRopesPlaythroughTest	0.2	5	learningtheropes
+content/quests	org.rsmod.content.quests.playthrough.LegendsDarkPathTest	0.6	6	
+content/quests	org.rsmod.content.quests.playthrough.LegendsQuestPlaythroughTest	0.5	22	legends
+content/quests	org.rsmod.content.quests.playthrough.LegendsWallsTest	1.0	7	
+content/quests	org.rsmod.content.quests.playthrough.LibationBowlTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.LockedPassagesBlockTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.LockedPassagesMultilocTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.LostCityPlaythroughTest	0.1	4	lostcity
-content/quests	org.rsmod.content.quests.playthrough.LostLoverPlaythroughTest	0.1	2	
-content/quests	org.rsmod.content.quests.playthrough.LostTribePlaythroughTest	0.5	26	losttribe
-content/quests	org.rsmod.content.quests.playthrough.LumbridgeDiaryClaimTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.LumbridgeDiaryEasyTest	0.7	1	cooksassistant
+content/quests	org.rsmod.content.quests.playthrough.LostCityPlaythroughTest	0.2	4	lostcity
+content/quests	org.rsmod.content.quests.playthrough.LostLoverPlaythroughTest	0.2	2	
+content/quests	org.rsmod.content.quests.playthrough.LostTribePlaythroughTest	0.3	26	losttribe
+content/quests	org.rsmod.content.quests.playthrough.LumbridgeDiaryClaimTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.LumbridgeDiaryEasyTest	1.1	1	cooksassistant
 content/quests	org.rsmod.content.quests.playthrough.LumbridgeDiaryEliteTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.LumbridgeDiaryHardTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.LumbridgeDiaryMediumTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.LunarDicePlaythroughTest	0.1	1	
-content/quests	org.rsmod.content.quests.playthrough.LunarDreamPlaythroughTest	0.1	3	
-content/quests	org.rsmod.content.quests.playthrough.LunarMePlaythroughTest	0.1	2	
+content/quests	org.rsmod.content.quests.playthrough.LunarDicePlaythroughTest	0.2	1	
+content/quests	org.rsmod.content.quests.playthrough.LunarDreamPlaythroughTest	0.2	3	
+content/quests	org.rsmod.content.quests.playthrough.LunarMePlaythroughTest	0.2	2	
 content/quests	org.rsmod.content.quests.playthrough.LunarMimicPlaythroughTest	0.1	1	
 content/quests	org.rsmod.content.quests.playthrough.LunarNumbersPlaythroughTest	0.1	1	
-content/quests	org.rsmod.content.quests.playthrough.LunarRaceTrialTest	0.3	3	
-content/quests	org.rsmod.content.quests.playthrough.LunarTreesPlaythroughTest	0.1	1	
+content/quests	org.rsmod.content.quests.playthrough.LunarRaceTrialTest	0.4	3	
+content/quests	org.rsmod.content.quests.playthrough.LunarTreesPlaythroughTest	0.2	1	
 content/quests	org.rsmod.content.quests.playthrough.MadamSikaroVoidwakerTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.MageArenaPlaythroughTest	0.1	8	magearena
+content/quests	org.rsmod.content.quests.playthrough.MageArenaPlaythroughTest	0.2	8	magearena
 content/quests	org.rsmod.content.quests.playthrough.ManagingMiscellaniaTest	0.2	7	
-content/quests	org.rsmod.content.quests.playthrough.MarimGateTest	9.7	5	
-content/quests	org.rsmod.content.quests.playthrough.MerlinsCrystalPlaythroughTest	0.1	7	merlinscrystal
-content/quests	org.rsmod.content.quests.playthrough.MisthalinMysteryPlaythroughTest	0.2	23	misthalinmystery
-content/quests	org.rsmod.content.quests.playthrough.MonkeyMadnessIPlaythroughTest	0.5	12	monkeymadness1
+content/quests	org.rsmod.content.quests.playthrough.MarimGateTest	12.8	5	
+content/quests	org.rsmod.content.quests.playthrough.MerlinsCrystalPlaythroughTest	0.2	7	merlinscrystal
+content/quests	org.rsmod.content.quests.playthrough.MisthalinMysteryPlaythroughTest	1.1	23	misthalinmystery
+content/quests	org.rsmod.content.quests.playthrough.MonkeyMadnessIPlaythroughTest	0.7	12	monkeymadness1
 content/quests	org.rsmod.content.quests.playthrough.MonkeyZombieBonesTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.MonksFriendPlaythroughTest	0.1	7	monksfriend
-content/quests	org.rsmod.content.quests.playthrough.MorytaniaDiaryEasyTest	0.4	1	
-content/quests	org.rsmod.content.quests.playthrough.MorytaniaDiaryHardTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.MorytaniaDiaryMediumTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.MountainDaughterBranchesTest	0.1	4	
-content/quests	org.rsmod.content.quests.playthrough.MountainDaughterPlaythroughTest	0.4	13	mountaindaughter
-content/quests	org.rsmod.content.quests.playthrough.MudfootPlaythroughTest	0.2	21	mudfoot
+content/quests	org.rsmod.content.quests.playthrough.MonksFriendPlaythroughTest	1.1	7	monksfriend
+content/quests	org.rsmod.content.quests.playthrough.MorytaniaDiaryEasyTest	0.7	1	
+content/quests	org.rsmod.content.quests.playthrough.MorytaniaDiaryHardTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.MorytaniaDiaryMediumTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.MountainDaughterBranchesTest	0.2	4	
+content/quests	org.rsmod.content.quests.playthrough.MountainDaughterPlaythroughTest	2.4	13	mountaindaughter
+content/quests	org.rsmod.content.quests.playthrough.MudfootPlaythroughTest	0.4	21	mudfoot
 content/quests	org.rsmod.content.quests.playthrough.MulticannonFiresTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.MurderMysteryPlaythroughTest	0.2	2	murdermystery
-content/quests	org.rsmod.content.quests.playthrough.MyArmsBigAdventurePlaythroughTest	0.6	49	myarmsbigadventure
+content/quests	org.rsmod.content.quests.playthrough.MurderMysteryPlaythroughTest	0.1	2	murdermystery
+content/quests	org.rsmod.content.quests.playthrough.MyArmsBigAdventurePlaythroughTest	0.8	49	myarmsbigadventure
 content/quests	org.rsmod.content.quests.playthrough.NatureGrottoBridgeTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.NatureSpiritPlaythroughTest	0.1	13	naturespirit
-content/quests	org.rsmod.content.quests.playthrough.NorthWestDiaryEasy2Test	0.4	0	
-content/quests	org.rsmod.content.quests.playthrough.NorthWestDiaryEasyTest	0.8	0	
+content/quests	org.rsmod.content.quests.playthrough.NatureSpiritPlaythroughTest	0.2	13	naturespirit
+content/quests	org.rsmod.content.quests.playthrough.NorthWestDiaryEasy2Test	0.6	0	
+content/quests	org.rsmod.content.quests.playthrough.NorthWestDiaryEasyTest	1.8	0	
 content/quests	org.rsmod.content.quests.playthrough.NorthWestDiaryElementalsTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.NpcExchangesTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.NpcReachSweepTest	0.7	0	
-content/quests	org.rsmod.content.quests.playthrough.NpcSpawnStackSweepTest	1.1	0	
+content/quests	org.rsmod.content.quests.playthrough.NpcReachSweepTest	1.0	0	
+content/quests	org.rsmod.content.quests.playthrough.NpcSpawnStackSweepTest	0.9	0	
 content/quests	org.rsmod.content.quests.playthrough.NulodionShopGateTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.ObservatoryQuestPlaythroughTest	0.6	30	observatory
-content/quests	org.rsmod.content.quests.playthrough.OlafsQuestPlaythroughTest	0.5	24	olafsquest
-content/quests	org.rsmod.content.quests.playthrough.OneSmallFavourPlaythroughTest	1.2	98	onesmallfavour
+content/quests	org.rsmod.content.quests.playthrough.ObservatoryQuestPlaythroughTest	1.1	30	observatory
+content/quests	org.rsmod.content.quests.playthrough.OlafsQuestPlaythroughTest	0.6	24	olafsquest
+content/quests	org.rsmod.content.quests.playthrough.OneSmallFavourPlaythroughTest	1.5	98	onesmallfavour
+content/quests	org.rsmod.content.quests.playthrough.OpenGatesTest	10.9	0	
 content/quests	org.rsmod.content.quests.playthrough.OuraniaAltarTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.PandemoniumPlaythroughTest	0.3	11	pandemonium
-content/quests	org.rsmod.content.quests.playthrough.PenguinCourseTest	0.9	8	
+content/quests	org.rsmod.content.quests.playthrough.PenguinCourseTest	1.0	8	
 content/quests	org.rsmod.content.quests.playthrough.PiratesTreasurePlaythroughTest	0.2	6	piratestreasure
-content/quests	org.rsmod.content.quests.playthrough.PlagueCityPlaythroughTest	0.2	20	plaguecity
+content/quests	org.rsmod.content.quests.playthrough.PlagueCityPlaythroughTest	0.6	20	plaguecity
 content/quests	org.rsmod.content.quests.playthrough.PlagueCityScrollMigrationTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.PlaythroughCombatTest	0.4	0	
+content/quests	org.rsmod.content.quests.playthrough.PlaythroughCombatTest	0.6	0	
 content/quests	org.rsmod.content.quests.playthrough.PlaythroughTraceTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.PohSuperiorGardenTest	1.4	0	
-content/quests	org.rsmod.content.quests.playthrough.PorcineOfInterestPlaythroughTest	0.7	26	porcine
-content/quests	org.rsmod.content.quests.playthrough.PostQuestPassagesTest	0.3	8	
+content/quests	org.rsmod.content.quests.playthrough.PohSuperiorGardenTest	1.3	0	
+content/quests	org.rsmod.content.quests.playthrough.PorcineOfInterestPlaythroughTest	1.1	43	porcine
+content/quests	org.rsmod.content.quests.playthrough.PostQuestPassagesTest	0.2	8	
 content/quests	org.rsmod.content.quests.playthrough.PrayerAltarsTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.PreloadZoneTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.PriestInPerilCellGateTest	0.2	4	
-content/quests	org.rsmod.content.quests.playthrough.PriestInPerilPlaythroughTest	0.5	26	priestinperil
-content/quests	org.rsmod.content.quests.playthrough.PrinceAliRescuePlaythroughTest	0.2	14	princeali
-content/quests	org.rsmod.content.quests.playthrough.ProbitaPetInsuranceTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.PriestInPerilPlaythroughTest	0.8	26	priestinperil
+content/quests	org.rsmod.content.quests.playthrough.PrinceAliRescuePlaythroughTest	0.3	14	princeali
+content/quests	org.rsmod.content.quests.playthrough.ProbitaPetInsuranceTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.PyramidWaysTest	6.1	0	
 content/quests	org.rsmod.content.quests.playthrough.QueenOfThievesPlaythroughTest	0.3	15	queenofthieves
+content/quests	org.rsmod.content.quests.playthrough.QuestBossFiguresTest	43.0	0	
 content/quests	org.rsmod.content.quests.playthrough.QuestCompletionVarsTest	0.1	1	
 content/quests	org.rsmod.content.quests.playthrough.QuestDropNotedTest	0.3	0	
 content/quests	org.rsmod.content.quests.playthrough.QuestDropsBlockTest	0.1	1	
-content/quests	org.rsmod.content.quests.playthrough.QuestJournalCoverageTest	9.1	0	
+content/quests	org.rsmod.content.quests.playthrough.QuestJournalCoverageTest	5.4	0	
 content/quests	org.rsmod.content.quests.playthrough.QuestJournalScrollTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.QuestLocReachSweepTest	0.6	0	
-content/quests	org.rsmod.content.quests.playthrough.QuestRewardsCompletionTest	7.0	0	
+content/quests	org.rsmod.content.quests.playthrough.QuestLocReachSweepTest	0.5	0	
+content/quests	org.rsmod.content.quests.playthrough.QuestRewardsCompletionTest	5.7	0	
 content/quests	org.rsmod.content.quests.playthrough.QuestShowOnMapTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.QuestSpawnChecksTest	0.5	0	
+content/quests	org.rsmod.content.quests.playthrough.QuestSpawnChecksTest	0.4	0	
 content/quests	org.rsmod.content.quests.playthrough.QuestUnlockRefusalTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.RagAndBoneManIIPlaythroughTest	1.8	8	ragandboneman
-content/quests	org.rsmod.content.quests.playthrough.RagAndBoneManPlaythroughTest	0.1	2	ragandboneman
-content/quests	org.rsmod.content.quests.playthrough.RatcatchersPlaythroughTest	0.7	31	ratcatchers
-content/quests	org.rsmod.content.quests.playthrough.RegicidePlaythroughTest	0.2	15	regicide
+content/quests	org.rsmod.content.quests.playthrough.RagAndBoneManIIPlaythroughTest	1.5	8	ragandboneman
+content/quests	org.rsmod.content.quests.playthrough.RagAndBoneManPlaythroughTest	0.2	2	ragandboneman
+content/quests	org.rsmod.content.quests.playthrough.RatcatchersPlaythroughTest	1.1	31	ratcatchers
+content/quests	org.rsmod.content.quests.playthrough.RegicidePlaythroughTest	0.3	15	regicide
 content/quests	org.rsmod.content.quests.playthrough.RelogPlaythroughTest	0.1	2	cooksassistant
 content/quests	org.rsmod.content.quests.playthrough.RemoteSlayerTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.RequirementsTest	7.9	46	
+content/quests	org.rsmod.content.quests.playthrough.RequirementsTest	4.9	46	
 content/quests	org.rsmod.content.quests.playthrough.RfdAwowogeiPlaythroughTest	0.1	7	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.RfdAwowogeiTest	1.1	35	
+content/quests	org.rsmod.content.quests.playthrough.RfdAwowogeiTest	1.3	35	
 content/quests	org.rsmod.content.quests.playthrough.RfdCookMenuTest	0.1	2	
-content/quests	org.rsmod.content.quests.playthrough.RfdDaveCellarTest	0.1	3	
-content/quests	org.rsmod.content.quests.playthrough.RfdEvilDavePlaythroughTest	0.1	6	recipefordisaster
+content/quests	org.rsmod.content.quests.playthrough.RfdDaveCellarTest	0.3	3	
+content/quests	org.rsmod.content.quests.playthrough.RfdEvilDavePlaythroughTest	0.2	6	recipefordisaster
 content/quests	org.rsmod.content.quests.playthrough.RfdFinaleAgrithTest	0.2	2	
 content/quests	org.rsmod.content.quests.playthrough.RfdFinaleArenaTest	0.2	4	
-content/quests	org.rsmod.content.quests.playthrough.RfdFinaleCulinaromancerTest	0.5	10	
-content/quests	org.rsmod.content.quests.playthrough.RfdFinaleDessourtTest	0.1	2	
+content/quests	org.rsmod.content.quests.playthrough.RfdFinaleCulinaromancerTest	0.8	10	
+content/quests	org.rsmod.content.quests.playthrough.RfdFinaleDessourtTest	0.2	2	
 content/quests	org.rsmod.content.quests.playthrough.RfdFinaleFlambeedTest	0.4	7	
-content/quests	org.rsmod.content.quests.playthrough.RfdFinaleGelatinnothMotherTest	0.5	2	
-content/quests	org.rsmod.content.quests.playthrough.RfdFinaleKaramelTest	0.3	5	
-content/quests	org.rsmod.content.quests.playthrough.RfdFinalePlaythroughTest	0.3	3	
-content/quests	org.rsmod.content.quests.playthrough.RfdFinaleStoryTest	0.1	4	
-content/quests	org.rsmod.content.quests.playthrough.RfdFinaleTwoPlayersTest	0.1	2	
-content/quests	org.rsmod.content.quests.playthrough.RfdFullPlaythroughTest	1.2	61	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.RfdGoblinGeneralsPlaythroughTest	0.2	6	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.RfdGoblinKitchenTest	0.4	8	
+content/quests	org.rsmod.content.quests.playthrough.RfdFinaleGelatinnothMotherTest	0.7	2	
+content/quests	org.rsmod.content.quests.playthrough.RfdFinaleKaramelTest	0.4	5	
+content/quests	org.rsmod.content.quests.playthrough.RfdFinalePlaythroughTest	0.4	3	
+content/quests	org.rsmod.content.quests.playthrough.RfdFinaleStoryTest	0.2	4	
+content/quests	org.rsmod.content.quests.playthrough.RfdFinaleTwoPlayersTest	0.2	2	
+content/quests	org.rsmod.content.quests.playthrough.RfdFullPlaythroughTest	1.6	61	recipefordisaster
+content/quests	org.rsmod.content.quests.playthrough.RfdGoblinGeneralsPlaythroughTest	0.1	6	recipefordisaster
+content/quests	org.rsmod.content.quests.playthrough.RfdGoblinKitchenTest	0.3	8	
 content/quests	org.rsmod.content.quests.playthrough.RfdLumbridgeGuidePlaythroughTest	0.1	5	recipefordisaster
 content/quests	org.rsmod.content.quests.playthrough.RfdMountainDwarfPlaythroughTest	0.1	6	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.RfdPiratePetePlaythroughTest	0.4	16	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.RfdRealFightsTest	20.7	0	
-content/quests	org.rsmod.content.quests.playthrough.RfdRefusalsTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.RfdRewardsTest	2.2	49	
+content/quests	org.rsmod.content.quests.playthrough.RfdPiratePetePlaythroughTest	0.5	16	recipefordisaster
+content/quests	org.rsmod.content.quests.playthrough.RfdRealFightsTest	16.2	0	
+content/quests	org.rsmod.content.quests.playthrough.RfdRefusalsTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.RfdRewardsTest	3.1	49	
 content/quests	org.rsmod.content.quests.playthrough.RfdSirAmikPlaythroughTest	0.3	5	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.RfdSkrachPlaythroughTest	0.5	17	recipefordisaster
-content/quests	org.rsmod.content.quests.playthrough.RfdWaysTest	6.3	0	
-content/quests	org.rsmod.content.quests.playthrough.RibbitingTalePlaythroughTest	0.3	17	ribbitingtale
+content/quests	org.rsmod.content.quests.playthrough.RfdSkrachPlaythroughTest	0.6	17	recipefordisaster
+content/quests	org.rsmod.content.quests.playthrough.RfdWaysTest	7.5	0	
+content/quests	org.rsmod.content.quests.playthrough.RibbitingTalePlaythroughTest	0.7	17	ribbitingtale
 content/quests	org.rsmod.content.quests.playthrough.RomeoAndJulietPlaythroughTest	0.2	14	romeojuliet
-content/quests	org.rsmod.content.quests.playthrough.RuffSituationPlaythroughTest	0.3	23	ruffsituation
-content/quests	org.rsmod.content.quests.playthrough.RumDealPlaythroughTest	0.1	13	rumdeal
+content/quests	org.rsmod.content.quests.playthrough.RuffSituationPlaythroughTest	0.4	23	ruffsituation
+content/quests	org.rsmod.content.quests.playthrough.RumDealPlaythroughTest	0.2	13	rumdeal
 content/quests	org.rsmod.content.quests.playthrough.SawmillCounterTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.ScorpionCatcherPlaythroughTest	0.2	8	scorpioncatcher
-content/quests	org.rsmod.content.quests.playthrough.SeaSlugPlatformTest	0.4	12	
+content/quests	org.rsmod.content.quests.playthrough.SeaSlugPlatformTest	1.5	12	
 content/quests	org.rsmod.content.quests.playthrough.SeaSlugPlaythroughTest	0.2	24	seaslug
 content/quests	org.rsmod.content.quests.playthrough.ShadesOfMorttonPlaythroughTest	0.3	18	shadesofmortton
-content/quests	org.rsmod.content.quests.playthrough.ShadowOfTheStormPlaythroughTest	0.2	14	shadowofthestorm
-content/quests	org.rsmod.content.quests.playthrough.SharedNpcTalkTest	27.4	0	
-content/quests	org.rsmod.content.quests.playthrough.SheepHerderPlaythroughTest	0.4	5	sheepherder
-content/quests	org.rsmod.content.quests.playthrough.ShieldOfArravPlaythroughTest	0.9	45	shieldofarrav
+content/quests	org.rsmod.content.quests.playthrough.ShadowOfTheStormPlaythroughTest	0.3	14	shadowofthestorm
+content/quests	org.rsmod.content.quests.playthrough.SharedNpcTalkTest	23.9	0	
+content/quests	org.rsmod.content.quests.playthrough.SheepHerderPlaythroughTest	0.3	5	sheepherder
+content/quests	org.rsmod.content.quests.playthrough.ShieldOfArravPlaythroughTest	0.8	45	shieldofarrav
 content/quests	org.rsmod.content.quests.playthrough.ShiloVillagePlaythroughTest	0.2	11	shilovillage
-content/quests	org.rsmod.content.quests.playthrough.ShootingStarsTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.ShutInLandingsTest	1.3	8	
+content/quests	org.rsmod.content.quests.playthrough.ShootingStarsTest	0.6	0	
+content/quests	org.rsmod.content.quests.playthrough.ShutInLandingsTest	1.5	8	
 content/quests	org.rsmod.content.quests.playthrough.SilkMerchantRefusalTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.SkillcapeTrimTest	0.0	0	
+content/quests	org.rsmod.content.quests.playthrough.SkillcapeTrimTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.SkillingDataFixesTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.SkippyPlaythroughTest	0.3	6	skippy
-content/quests	org.rsmod.content.quests.playthrough.SlayerFinishersTest	0.7	0	
+content/quests	org.rsmod.content.quests.playthrough.SkippyPlaythroughTest	0.2	6	skippy
+content/quests	org.rsmod.content.quests.playthrough.SlayerFinishersTest	0.3	0	
 content/quests	org.rsmod.content.quests.playthrough.SleepingGiantsPlaythroughTest	0.3	3	sleepinggiants
-content/quests	org.rsmod.content.quests.playthrough.SlugMenaceGatesTest	0.2	4	
-content/quests	org.rsmod.content.quests.playthrough.SlugMenacePlaythroughTest	0.2	11	slugmenace
+content/quests	org.rsmod.content.quests.playthrough.SlugMenaceGatesTest	0.1	4	
+content/quests	org.rsmod.content.quests.playthrough.SlugMenacePlaythroughTest	0.3	11	slugmenace
 content/quests	org.rsmod.content.quests.playthrough.SmithingFurnaceGearTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.SmithingQuestGateTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.SmithingQuestGateTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.SnakePitTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.SoulsBanePlaythroughTest	0.2	10	soulsbane
-content/quests	org.rsmod.content.quests.playthrough.SpawnBlockedSweepTest	0.9	0	
-content/quests	org.rsmod.content.quests.playthrough.SpawnSpreadRuleTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.SoulsBanePlaythroughTest	0.3	10	soulsbane
+content/quests	org.rsmod.content.quests.playthrough.SpawnBlockedSweepTest	1.2	0	
+content/quests	org.rsmod.content.quests.playthrough.SpawnSpreadRuleTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.SpecPlanTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.SpecPlayAllTest	1.4	45	cabinfever,impcatcher,rovingelves
-content/quests	org.rsmod.content.quests.playthrough.SpecPlayerTest	2.8	4	impcatcher
+content/quests	org.rsmod.content.quests.playthrough.SpecPlayAllTest	2.0	45	cabinfever,impcatcher,rovingelves
+content/quests	org.rsmod.content.quests.playthrough.SpecPlayerTest	2.0	4	impcatcher
 content/quests	org.rsmod.content.quests.playthrough.SpiritOfAdventurePlaythroughTest	0.1	5	
-content/quests	org.rsmod.content.quests.playthrough.SpiritsOfTheElidPlaythroughTest	0.2	10	spiritsoftheelid
+content/quests	org.rsmod.content.quests.playthrough.SpiritsOfTheElidPlaythroughTest	0.3	10	spiritsoftheelid
 content/quests	org.rsmod.content.quests.playthrough.StageVisibilityMatchTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.StallOwnerRefusalTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.StationaryNpcSweepTest	0.9	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictNoRouteSearchTest	2.4	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictPinIsolationTest	6.2	0	
+content/quests	org.rsmod.content.quests.playthrough.StallOwnerRefusalTest	0.3	0	
+content/quests	org.rsmod.content.quests.playthrough.StationaryNpcSweepTest	0.5	0	
+content/quests	org.rsmod.content.quests.playthrough.StrictNoRouteSearchTest	1.8	0	
+content/quests	org.rsmod.content.quests.playthrough.StrictPinIsolationTest	2.0	0	
 content/quests	org.rsmod.content.quests.playthrough.StrictQuestReportTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictShantayGateTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictWalkCorsairDeckTest	18.1	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictWalkTwinsTest	17.9	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictWarmUpRelogTest	2.7	1	
-content/quests	org.rsmod.content.quests.playthrough.StrongholdToApeAtollTest	6.2	0	
-content/quests	org.rsmod.content.quests.playthrough.SwanSongPlaythroughTest	0.5	20	swansong
+content/quests	org.rsmod.content.quests.playthrough.StrictShantayGateTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.StrictWalkCorsairDeckTest	4.1	0	
+content/quests	org.rsmod.content.quests.playthrough.StrictWalkTwinsTest	3.0	0	
+content/quests	org.rsmod.content.quests.playthrough.StrictWarmUpRelogTest	2.2	1	
+content/quests	org.rsmod.content.quests.playthrough.StrongholdToApeAtollTest	4.9	0	
+content/quests	org.rsmod.content.quests.playthrough.SwanSongPlaythroughTest	0.7	20	swansong
 content/quests	org.rsmod.content.quests.playthrough.TaiBwoWannaiTrioPlaythroughTest	0.1	6	taibwowannaitrio
-content/quests	org.rsmod.content.quests.playthrough.TailOfTwoCatsPlaythroughTest	0.8	18	totc
-content/quests	org.rsmod.content.quests.playthrough.TaleOfTheRighteousPlaythroughTest	0.2	16	taleoftherighteous
-content/quests	org.rsmod.content.quests.playthrough.TarnsLairPlaythroughTest	0.2	3	tarnslair
+content/quests	org.rsmod.content.quests.playthrough.TailOfTwoCatsPlaythroughTest	1.1	18	totc
+content/quests	org.rsmod.content.quests.playthrough.TaleOfTheRighteousPlaythroughTest	0.4	16	taleoftherighteous
+content/quests	org.rsmod.content.quests.playthrough.TarnsLairPlaythroughTest	0.3	3	tarnslair
 content/quests	org.rsmod.content.quests.playthrough.TearsOfGuthixPlaythroughTest	0.1	2	tearsofguthix
 content/quests	org.rsmod.content.quests.playthrough.TearsXpQuestGateTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.TeleportJewelleryPlaythroughTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.TempSpawnsBlockTest	0.2	6	
 content/quests	org.rsmod.content.quests.playthrough.TempleDungeonExitTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.TempleKnightArmouryTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.TempleOfIkovPlaythroughTest	0.2	8	templeofikov
-content/quests	org.rsmod.content.quests.playthrough.TempleOfTheEyePlaythroughTest	0.7	39	templeoftheeye
-content/quests	org.rsmod.content.quests.playthrough.TheFeudPlaythroughTest	0.4	49	thefeud
-content/quests	org.rsmod.content.quests.playthrough.ThroneOfMiscellaniaPlaythroughTest	0.3	18	throneofmiscellania
+content/quests	org.rsmod.content.quests.playthrough.TempleOfIkovPlaythroughTest	0.3	8	templeofikov
+content/quests	org.rsmod.content.quests.playthrough.TempleOfTheEyePlaythroughTest	1.2	39	templeoftheeye
+content/quests	org.rsmod.content.quests.playthrough.TheFeudPlaythroughTest	0.7	49	thefeud
+content/quests	org.rsmod.content.quests.playthrough.ThroneOfMiscellaniaPlaythroughTest	0.4	18	throneofmiscellania
 content/quests	org.rsmod.content.quests.playthrough.TimedRunTest	0.1	2	
-content/quests	org.rsmod.content.quests.playthrough.TouristTrapPlaythroughTest	0.3	21	touristtrap
+content/quests	org.rsmod.content.quests.playthrough.TouristTrapPlaythroughTest	0.2	21	touristtrap
 content/quests	org.rsmod.content.quests.playthrough.TowerOfLifePlaythroughTest	0.4	14	toweroflife
 content/quests	org.rsmod.content.quests.playthrough.TowerOfLifeRewardsTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.TreeGnomeVillagePlaythroughTest	0.2	9	treegnomevillage
+content/quests	org.rsmod.content.quests.playthrough.TreeGnomeVillagePlaythroughTest	0.3	9	treegnomevillage
 content/quests	org.rsmod.content.quests.playthrough.TribalTotemPlaythroughTest	0.1	5	tribaltotem
 content/quests	org.rsmod.content.quests.playthrough.TrollRomancePlaythroughTest	0.3	11	trollromance
-content/quests	org.rsmod.content.quests.playthrough.TrollStrongholdPlaythroughTest	0.3	11	trollstronghold
+content/quests	org.rsmod.content.quests.playthrough.TrollStrongholdPlaythroughTest	0.7	11	trollstronghold
 content/quests	org.rsmod.content.quests.playthrough.UiFeaturePersistenceTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.UiPlaythroughTest	1.3	51	makinghistory,recruitmentdrive
-content/quests	org.rsmod.content.quests.playthrough.UndergroundPassPlaythroughTest	0.8	23	undergroundpass
-content/quests	org.rsmod.content.quests.playthrough.VampyreSlayerPlaythroughTest	0.1	5	vampyreslayer
-content/quests	org.rsmod.content.quests.playthrough.VarrockDiaryEasyTest	0.7	0	
+content/quests	org.rsmod.content.quests.playthrough.UiPlaythroughTest	1.9	51	makinghistory,recruitmentdrive
+content/quests	org.rsmod.content.quests.playthrough.UndergroundPassPlaythroughTest	0.7	23	undergroundpass
+content/quests	org.rsmod.content.quests.playthrough.VampyreSlayerPlaythroughTest	0.2	5	vampyreslayer
+content/quests	org.rsmod.content.quests.playthrough.VarrockDiaryEasyTest	0.8	0	
 content/quests	org.rsmod.content.quests.playthrough.VarrockDiaryEliteTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.VarrockDiaryHardTest	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.VarrockDiaryHardTest	0.3	0	
 content/quests	org.rsmod.content.quests.playthrough.VarrockDiaryMediumTest	0.2	0	
-content/quests	org.rsmod.content.quests.playthrough.VarrockMuseumActivitiesTest	0.6	0	
-content/quests	org.rsmod.content.quests.playthrough.WantedPlaythroughTest	0.3	11	wanted
-content/quests	org.rsmod.content.quests.playthrough.WatchtowerPlaythroughTest	0.4	15	watchtower
-content/quests	org.rsmod.content.quests.playthrough.WaterfallQuestPlaythroughTest	0.2	9	waterfall
+content/quests	org.rsmod.content.quests.playthrough.VarrockMuseumActivitiesTest	0.8	0	
+content/quests	org.rsmod.content.quests.playthrough.WantedPlaythroughTest	0.4	11	wanted
+content/quests	org.rsmod.content.quests.playthrough.WatchtowerPlaythroughTest	0.7	15	watchtower
+content/quests	org.rsmod.content.quests.playthrough.WaterfallQuestPlaythroughTest	0.3	9	waterfall
 content/quests	org.rsmod.content.quests.playthrough.WeaponPoisonApplyTest	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.WestArdyTabletQuestGateTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.WesternDiaryEasyTest	0.6	0	
+content/quests	org.rsmod.content.quests.playthrough.WestArdyTabletQuestGateTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.WesternDiaryEasyTest	0.9	0	
 content/quests	org.rsmod.content.quests.playthrough.WesternDiaryHardTest	0.5	0	
-content/quests	org.rsmod.content.quests.playthrough.WesternDiaryMediumTest	0.5	0	
-content/quests	org.rsmod.content.quests.playthrough.WhatLiesBelowPlaythroughTest	0.3	15	whatliesbelow
-content/quests	org.rsmod.content.quests.playthrough.WildernessDiaryEasyTest	0.7	0	
-content/quests	org.rsmod.content.quests.playthrough.WildernessDiaryEliteTest	0.1	0	
+content/quests	org.rsmod.content.quests.playthrough.WesternDiaryMediumTest	0.7	0	
+content/quests	org.rsmod.content.quests.playthrough.WhatLiesBelowPlaythroughTest	0.4	15	whatliesbelow
+content/quests	org.rsmod.content.quests.playthrough.WildernessDiaryEasyTest	0.8	0	
+content/quests	org.rsmod.content.quests.playthrough.WildernessDiaryEliteTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.WildernessDiaryMediumTest	0.3	0	
-content/quests	org.rsmod.content.quests.playthrough.WildernessDitchWarningTest	2.0	0	
+content/quests	org.rsmod.content.quests.playthrough.WildernessDitchWarningTest	1.6	0	
 content/quests	org.rsmod.content.quests.playthrough.WinWhileDyingTest	0.4	8	
-content/quests	org.rsmod.content.quests.playthrough.WitchsHousePlaythroughTest	0.3	12	witchshouse
-content/quests	org.rsmod.content.quests.playthrough.WitchsPotionPlaythroughTest	0.2	6	witchspotion
+content/quests	org.rsmod.content.quests.playthrough.WitchsHousePlaythroughTest	0.4	12	witchshouse
+content/quests	org.rsmod.content.quests.playthrough.WitchsPotionPlaythroughTest	0.1	6	witchspotion
 content/quests	org.rsmod.content.quests.playthrough.WorldSpawnRecordTest	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.WritingsOnTheWallCellTest	0.2	7	
+content/quests	org.rsmod.content.quests.playthrough.WritingsOnTheWallCellTest	0.3	7	
+content/quests	org.rsmod.content.quests.playthrough.WritingsOnTheWallHideoutTest	0.4	10	
 content/quests	org.rsmod.content.quests.playthrough.WritingsOnTheWallPlaythroughTest	0.3	21	writingsonthewall
 content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup1Test	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup2Test	0.1	0	
-content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup3Test	0.0	0	
+content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup3Test	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup4Test	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup5Test	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup6Test	0.0	0	
-content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup7Test	0.2	0	
+content/quests	org.rsmod.content.quests.playthrough.WrongStateClickGroup7Test	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.XMarksTheSpotPlaythroughTest	0.2	7	xmarksthespot
-content/quests	org.rsmod.content.quests.playthrough.XpLampPlaythroughTest	0.2	6	xmarksthespot
+content/quests	org.rsmod.content.quests.playthrough.XpLampPlaythroughTest	0.3	6	xmarksthespot
 content/quests	org.rsmod.content.quests.playthrough.ZogreFleshEatersPlaythroughTest	0.2	9	zogre
-content/quests	org.rsmod.content.quests.playthrough.spec.CabinFeverSpecPlaythroughTest	0.3	13	cabinfever
-content/quests	org.rsmod.content.quests.playthrough.spec.LunarDiplomacySpecPlaythroughTest	0.5	29	lunardiplomacy
+content/quests	org.rsmod.content.quests.playthrough.spec.CabinFeverSpecPlaythroughTest	0.5	13	cabinfever
+content/quests	org.rsmod.content.quests.playthrough.spec.LunarDiplomacySpecPlaythroughTest	0.8	29	lunardiplomacy
 content/quests	org.rsmod.content.quests.playthrough.spec.RovingElvesSpecPlaythroughTest	0.1	5	rovingelves
 content/quests	org.rsmod.content.quests.playthrough.spec.SpecPlaythroughHarnessTest	0.1	2	impcatcher
 content/quests	org.rsmod.content.quests.rewardupdates.QuestRewardCatchUpTest	0.1	0	
@@ -592,75 +604,75 @@ content/quests	org.rsmod.content.quests.shops.GabootyCooperativeTest	0.1	0
 content/quests	org.rsmod.content.quests.shops.MotherlodeNuggetShopTest	0.1	0	
 content/quests	org.rsmod.content.quests.shops.TzhaarTokkulShopTest	0.1	0	
 content/quests	org.rsmod.content.quests.spec.QuestSpecsTest	0.1	0	
-content/quests	org.rsmod.content.quests.wanted.WhiteKnightRankTest	0.1	0	
-content/quests	org.rsmod.content.quests.worldcheck.FishingSpotTilesTest	0.7	0	
+content/quests	org.rsmod.content.quests.wanted.WhiteKnightRankTest	0.0	0	
+content/quests	org.rsmod.content.quests.worldcheck.FishingSpotTilesTest	0.4	0	
 content/quests	org.rsmod.content.quests.worldcheck.NpcExactKillTest	0.1	0	
-content/skills/agility	org.rsmod.content.skills.agility.AgilityCourseRunnerTest	2.8	0	
-content/skills/agility	org.rsmod.content.skills.agility.AgilityCrossingTest	0.0	0	
+content/skills/agility	org.rsmod.content.skills.agility.AgilityCourseRunnerTest	6.5	0	
+content/skills/agility	org.rsmod.content.skills.agility.AgilityCrossingTest	0.1	0	
 content/skills/agility	org.rsmod.content.skills.agility.AgilityLandingTilesTest	0.0	0	
-content/skills/agility	org.rsmod.content.skills.agility.AgilityLocReachSweepTest	0.4	0	
-content/skills/agility	org.rsmod.content.skills.agility.AgilityMinigameRelogTest	0.6	0	
-content/skills/agility	org.rsmod.content.skills.agility.AgilityShortcutRunnerTest	1.2	0	
-content/skills/agility	org.rsmod.content.skills.agility.BootedInterceptorsTest	0.1	0	
+content/skills/agility	org.rsmod.content.skills.agility.AgilityLocReachSweepTest	1.7	0	
+content/skills/agility	org.rsmod.content.skills.agility.AgilityMinigameRelogTest	2.8	0	
+content/skills/agility	org.rsmod.content.skills.agility.AgilityShortcutRunnerTest	3.2	0	
+content/skills/agility	org.rsmod.content.skills.agility.BootedInterceptorsTest	0.0	0	
 content/skills/agility	org.rsmod.content.skills.agility.DorgeshCourseTilesTest	0.0	0	
-content/skills/agility	org.rsmod.content.skills.agility.PalaceWindowShortcutTest	0.2	0	
-content/skills/agility	org.rsmod.content.skills.agility.ShortcutBindingsTest	4.8	0	
-content/skills/agility	org.rsmod.content.skills.agility.TrollStrongholdRocksShortcutTest	0.2	0	
-content/skills/agility	org.rsmod.content.skills.agility.test.AsgarniaShortcutsTest	0.1	0	
-content/skills/agility	org.rsmod.content.skills.agility.test.Cluster5ShortcutsTest	0.1	0	
+content/skills/agility	org.rsmod.content.skills.agility.PalaceWindowShortcutTest	0.6	0	
+content/skills/agility	org.rsmod.content.skills.agility.ShortcutBindingsTest	20.0	0	
+content/skills/agility	org.rsmod.content.skills.agility.TrollStrongholdRocksShortcutTest	0.3	0	
+content/skills/agility	org.rsmod.content.skills.agility.test.AsgarniaShortcutsTest	0.2	0	
+content/skills/agility	org.rsmod.content.skills.agility.test.Cluster5ShortcutsTest	0.3	0	
 content/skills/agility	org.rsmod.content.skills.agility.test.Cluster6ShortcutsTest	0.2	0	
 content/skills/agility	org.rsmod.content.skills.agility.test.KandarinShortcutsTest	0.1	0	
 content/skills/agility	org.rsmod.content.skills.agility.test.MorytaniaShortcutsTest	0.1	0	
 content/skills/agility	org.rsmod.content.skills.agility.test.TrollheimShortcutsTest	0.1	0	
-content/skills/construction	org.rsmod.content.skills.construction.HouseTeleportTest	2.1	0	
-content/skills/construction	org.rsmod.content.skills.construction.LecternRepeatCancelTest	0.2	0	
+content/skills/construction	org.rsmod.content.skills.construction.HouseTeleportTest	1.8	0	
+content/skills/construction	org.rsmod.content.skills.construction.LecternRepeatCancelTest	0.3	0	
 content/skills/construction	org.rsmod.content.skills.construction.MuseumCampTest	2.5	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohAltarQuestGateTest	0.2	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohAltarQuestGateTest	0.3	0	
 content/skills/construction	org.rsmod.content.skills.construction.PohCostumeLayoutTest	0.1	0	
 content/skills/construction	org.rsmod.content.skills.construction.PohCostumeRoomTest	0.1	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohEstateAgentTest	0.6	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohEstateAgentTest	0.5	0	
 content/skills/construction	org.rsmod.content.skills.construction.PohFurnitureDataTest	0.0	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohLeagueHallExcusedTest	0.2	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohLeagueHallExcusedTest	0.1	0	
 content/skills/construction	org.rsmod.content.skills.construction.PohPoolTest	0.4	0	
 content/skills/construction	org.rsmod.content.skills.construction.PohRedirectTest	0.2	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohServantItemLossTest	1.3	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohServantLogoutTest	0.7	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohServantsTest	0.1	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohStyleHotspotsTest	2.0	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohServantItemLossTest	0.8	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohServantLogoutTest	0.6	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohServantsTest	0.0	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohStyleHotspotsTest	0.8	0	
 content/skills/construction	org.rsmod.content.skills.construction.PohTelescopeTest	0.1	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohTreasureChestTest	0.2	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohWindowWallsTest	0.8	0	
-content/skills/construction	org.rsmod.content.skills.construction.PohWorkbenchTest	0.2	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohTreasureChestTest	0.1	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohWindowWallsTest	0.3	0	
+content/skills/construction	org.rsmod.content.skills.construction.PohWorkbenchTest	0.1	0	
 content/skills/cooking	org.rsmod.content.skills.cooking.scripts.ChurningTest	1.9	0	
-content/skills/cooking	org.rsmod.content.skills.cooking.scripts.CookingRepeatCancelTest	0.3	0	
-content/skills/cooking	org.rsmod.content.skills.cooking.scripts.CookomaticGateTest	0.8	0	
-content/skills/crafting	org.rsmod.content.skills.crafting.CraftingStationBindingsTest	0.3	0	
-content/skills/crafting	org.rsmod.content.skills.crafting.TanningTest	1.3	0	
-content/skills/farming	org.rsmod.content.skills.farming.FarmingCureTest	2.2	0	
-content/skills/farming	org.rsmod.content.skills.farming.FarmingDiseaseTest	4.2	0	
-content/skills/farming	org.rsmod.content.skills.farming.FarmingGuildTiersTest	0.8	0	
-content/skills/farming	org.rsmod.content.skills.farming.FarmingNotedGatheringTest	0.7	0	
-content/skills/farming	org.rsmod.content.skills.farming.RedwoodAnimaPatchTest	1.4	0	
-content/skills/firemaking	org.rsmod.content.skills.firemaking.dorgesh.test.DorgeshLampsTest	1.5	0	
-content/skills/firemaking	org.rsmod.content.skills.firemaking.scripts.FiremakingGroundDecorTest	0.3	0	
-content/skills/firemaking	org.rsmod.content.skills.firemaking.scripts.FiremakingRepeatCancelTest	0.4	0	
-content/skills/fishing	org.rsmod.content.skills.fishing.scripts.AerialFishingTest	0.9	0	
-content/skills/fishing	org.rsmod.content.skills.fishing.scripts.BarbarianGuttingRepeatCancelTest	0.2	0	
-content/skills/fishing	org.rsmod.content.skills.fishing.scripts.FishingNotedGatheringTest	0.7	0	
-content/skills/fishing	org.rsmod.content.skills.fishing.scripts.FishingSpotReachTest	1.6	0	
-content/skills/fishing	org.rsmod.content.skills.fishing.scripts.FishingSpotStaticTest	0.8	0	
-content/skills/fishing	org.rsmod.content.skills.fishing.tempoross.TemporossRelogTest	2.0	0	
-content/skills/herblore	org.rsmod.content.skills.herblore.HerbloreLavaScaleTest	1.7	0	
+content/skills/cooking	org.rsmod.content.skills.cooking.scripts.CookingRepeatCancelTest	0.7	0	
+content/skills/cooking	org.rsmod.content.skills.cooking.scripts.CookomaticGateTest	0.7	0	
+content/skills/crafting	org.rsmod.content.skills.crafting.CraftingStationBindingsTest	0.2	0	
+content/skills/crafting	org.rsmod.content.skills.crafting.TanningTest	1.1	0	
+content/skills/farming	org.rsmod.content.skills.farming.FarmingCureTest	3.2	0	
+content/skills/farming	org.rsmod.content.skills.farming.FarmingDiseaseTest	6.3	0	
+content/skills/farming	org.rsmod.content.skills.farming.FarmingGuildTiersTest	0.9	0	
+content/skills/farming	org.rsmod.content.skills.farming.FarmingNotedGatheringTest	0.9	0	
+content/skills/farming	org.rsmod.content.skills.farming.RedwoodAnimaPatchTest	1.5	0	
+content/skills/firemaking	org.rsmod.content.skills.firemaking.dorgesh.test.DorgeshLampsTest	0.7	0	
+content/skills/firemaking	org.rsmod.content.skills.firemaking.scripts.FiremakingGroundDecorTest	0.1	0	
+content/skills/firemaking	org.rsmod.content.skills.firemaking.scripts.FiremakingRepeatCancelTest	0.1	0	
+content/skills/fishing	org.rsmod.content.skills.fishing.scripts.AerialFishingTest	0.3	0	
+content/skills/fishing	org.rsmod.content.skills.fishing.scripts.BarbarianGuttingRepeatCancelTest	0.1	0	
+content/skills/fishing	org.rsmod.content.skills.fishing.scripts.FishingNotedGatheringTest	0.4	0	
+content/skills/fishing	org.rsmod.content.skills.fishing.scripts.FishingSpotReachTest	0.5	0	
+content/skills/fishing	org.rsmod.content.skills.fishing.scripts.FishingSpotStaticTest	0.2	0	
+content/skills/fishing	org.rsmod.content.skills.fishing.tempoross.TemporossRelogTest	1.0	0	
+content/skills/herblore	org.rsmod.content.skills.herblore.HerbloreLavaScaleTest	1.0	0	
 content/skills/herblore	org.rsmod.content.skills.herblore.HerbloreQuestGateTest	0.1	0	
-content/skills/hunter	org.rsmod.content.skills.hunter.BirdhouseFixesTest	2.3	0	
+content/skills/hunter	org.rsmod.content.skills.hunter.BirdhouseFixesTest	0.9	0	
 content/skills/hunter	org.rsmod.content.skills.hunter.ElnockSpawnTest	0.1	0	
-content/skills/hunter	org.rsmod.content.skills.hunter.HunterDiaryTest	0.2	0	
-content/skills/hunter	org.rsmod.content.skills.hunter.HunterNotedGatheringTest	0.5	0	
+content/skills/hunter	org.rsmod.content.skills.hunter.HunterDiaryTest	0.1	0	
+content/skills/hunter	org.rsmod.content.skills.hunter.HunterNotedGatheringTest	0.2	0	
 content/skills/magic/spell-attacks	org.rsmod.content.skills.magic.spell.attacks.CrumbleUndeadTest	2.2	0	
-content/skills/magic/spell-attacks	org.rsmod.content.skills.magic.spell.attacks.IceSpellFreezeTest	1.2	0	
-content/skills/magic/spell-attacks	org.rsmod.content.skills.magic.spell.attacks.IceSpellsTest	0.7	0	
+content/skills/magic/spell-attacks	org.rsmod.content.skills.magic.spell.attacks.IceSpellFreezeTest	0.7	0	
+content/skills/magic/spell-attacks	org.rsmod.content.skills.magic.spell.attacks.IceSpellsTest	0.6	0	
 content/skills/magic/teleports	org.rsmod.content.skills.magic.teleports.TeletabQuestGateTest	0.3	0	
-content/skills/magic/utility	org.rsmod.content.skills.magic.utility.BulkItemSpellsTest	0.5	0	
+content/skills/magic/utility	org.rsmod.content.skills.magic.utility.BulkItemSpellsTest	0.6	0	
 content/skills/magic/utility	org.rsmod.content.skills.magic.utility.CivitasTeleportTest	0.2	0	
 content/skills/magic/utility	org.rsmod.content.skills.magic.utility.DreamMentorSpellGateTest	0.1	0	
 content/skills/magic/utility	org.rsmod.content.skills.magic.utility.EnchantCastTest	0.2	0	
@@ -668,34 +680,34 @@ content/skills/magic/utility	org.rsmod.content.skills.magic.utility.ItemSpellTab
 content/skills/magic/utility	org.rsmod.content.skills.magic.utility.KourendCastleTeleportTest	0.1	0	
 content/skills/magic/utility	org.rsmod.content.skills.magic.utility.SpellbookBrowseTest	0.0	0	
 content/skills/magic/utility	org.rsmod.content.skills.magic.utility.SpellbookStoneTest	0.0	0	
-content/skills/magic/utility	org.rsmod.content.skills.magic.utility.TelegrabTargetTest	0.3	0	
-content/skills/magic/utility	org.rsmod.content.skills.magic.utility.TeleportQuestGateTest	0.0	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.MiningEmptyRockTest	0.3	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.MiningNoDepleteTest	0.3	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.MiningNotedGatheringTest	0.3	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.MotherlodeNuggetMultiplierTest	0.2	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.MotherlodeUpperTest	0.1	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.VolcanicSulphurTest	0.1	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.test.AbandonedMineVeinsTest	0.1	0	
+content/skills/magic/utility	org.rsmod.content.skills.magic.utility.TelegrabTargetTest	0.4	0	
+content/skills/magic/utility	org.rsmod.content.skills.magic.utility.TeleportQuestGateTest	0.1	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.MiningEmptyRockTest	0.9	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.MiningNoDepleteTest	1.2	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.MiningNotedGatheringTest	1.1	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.MotherlodeNuggetMultiplierTest	0.8	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.MotherlodeUpperTest	0.5	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.VolcanicSulphurTest	0.2	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.test.AbandonedMineVeinsTest	0.2	0	
 content/skills/mining	org.rsmod.content.skills.mining.scripts.test.AshPileTest	0.1	0	
-content/skills/mining	org.rsmod.content.skills.mining.scripts.test.BarroniteRocksTest	0.2	0	
-content/skills/prayer	org.rsmod.content.skills.prayer.scripts.PrayerRepeatCancelTest	1.1	0	
-content/skills/runecraft	org.rsmod.content.skills.runecraft.RunecraftNotedGatheringTest	0.6	0	
-content/skills/smithing	org.rsmod.content.skills.smithing.scripts.BlastFurnaceRelogTest	0.8	0	
-content/skills/smithing	org.rsmod.content.skills.smithing.scripts.SkillingMinigameSaveVarsTest	0.2	0	
-content/skills/thieving	org.rsmod.content.skills.thieving.NamedManPickpocketTest	0.3	0	
-content/skills/thieving	org.rsmod.content.skills.thieving.PickpocketStunHitTest	0.1	0	
-content/skills/thieving	org.rsmod.content.skills.thieving.ThievingAutoRepeatStopTest	0.2	0	
+content/skills/mining	org.rsmod.content.skills.mining.scripts.test.BarroniteRocksTest	0.9	0	
+content/skills/prayer	org.rsmod.content.skills.prayer.scripts.PrayerRepeatCancelTest	0.9	0	
+content/skills/runecraft	org.rsmod.content.skills.runecraft.RunecraftNotedGatheringTest	1.3	0	
+content/skills/smithing	org.rsmod.content.skills.smithing.scripts.BlastFurnaceRelogTest	1.5	0	
+content/skills/smithing	org.rsmod.content.skills.smithing.scripts.SkillingMinigameSaveVarsTest	0.3	0	
+content/skills/thieving	org.rsmod.content.skills.thieving.NamedManPickpocketTest	1.0	0	
+content/skills/thieving	org.rsmod.content.skills.thieving.PickpocketStunHitTest	0.4	0	
+content/skills/thieving	org.rsmod.content.skills.thieving.ThievingAutoRepeatStopTest	0.7	0	
 content/skills/thieving	org.rsmod.content.skills.thieving.ThievingLiveChartTest	0.0	0	
-content/skills/thieving	org.rsmod.content.skills.thieving.ThievingNotedGatheringTest	0.2	0	
+content/skills/thieving	org.rsmod.content.skills.thieving.ThievingNotedGatheringTest	0.3	0	
 content/skills/thieving	org.rsmod.content.skills.thieving.ThievingSuccessTest	0.1	0	
-content/skills/woodcutting	org.rsmod.content.skills.woodcutting.TutorialIslandExcusedTest	0.6	0	
-content/skills/woodcutting	org.rsmod.content.skills.woodcutting.configs.WoodcuttingConfigTest	0.2	0	
-content/skills/woodcutting	org.rsmod.content.skills.woodcutting.scripts.WoodcuttingExtraTreesTest	0.6	0	
+content/skills/woodcutting	org.rsmod.content.skills.woodcutting.TutorialIslandExcusedTest	0.9	0	
+content/skills/woodcutting	org.rsmod.content.skills.woodcutting.configs.WoodcuttingConfigTest	0.1	0	
+content/skills/woodcutting	org.rsmod.content.skills.woodcutting.scripts.WoodcuttingExtraTreesTest	0.4	0	
 content/skills/woodcutting	org.rsmod.content.skills.woodcutting.scripts.WoodcuttingNoDepleteTest	0.1	0	
-content/skills/woodcutting	org.rsmod.content.skills.woodcutting.scripts.WoodcuttingNotedGatheringTest	0.2	0	
-content/skills/woodcutting	org.rsmod.content.skills.woodcutting.scripts.WoodcuttingScriptTest	0.3	0	
+content/skills/woodcutting	org.rsmod.content.skills.woodcutting.scripts.WoodcuttingNotedGatheringTest	0.1	0	
+content/skills/woodcutting	org.rsmod.content.skills.woodcutting.scripts.WoodcuttingScriptTest	0.2	0	
 content/travel/canoe	org.rsmod.content.travel.canoe.configs.CanoeConfigTest	0.0	0	
-content/travel/fairy-rings	org.rsmod.content.travel.fairyrings.FairyRingAccessTest	0.1	0	
-content/travel/mushtrees	org.rsmod.content.travel.mushtrees.MyceliumNetworkTest	1.1	0	
-content/travel/wilderness-obelisks	org.rsmod.content.travel.obelisks.test.WildernessObelisksTest	0.6	0	
+content/travel/fairy-rings	org.rsmod.content.travel.fairyrings.FairyRingAccessTest	0.5	0	
+content/travel/mushtrees	org.rsmod.content.travel.mushtrees.MyceliumNetworkTest	1.5	0	
+content/travel/wilderness-obelisks	org.rsmod.content.travel.obelisks.test.WildernessObelisksTest	0.5	0	
