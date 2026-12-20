@@ -208,17 +208,17 @@ class DagannothMotherFightTest {
             }
         }
 
-    @Test fun GameTestState.`killed while white, the quest is done`() = killedWhile("air")
+    @Test fun GameTestState.`killed while white, the quest is done`() { killedWhile("air") }
 
-    @Test fun GameTestState.`killed while blue, the quest is done`() = killedWhile("water")
+    @Test fun GameTestState.`killed while blue, the quest is done`() { killedWhile("water") }
 
-    @Test fun GameTestState.`killed while orange, the quest is done`() = killedWhile("melee")
+    @Test fun GameTestState.`killed while orange, the quest is done`() { killedWhile("melee") }
 
-    @Test fun GameTestState.`killed while brown, the quest is done`() = killedWhile("earth")
+    @Test fun GameTestState.`killed while brown, the quest is done`() { killedWhile("earth") }
 
-    @Test fun GameTestState.`killed while red, the quest is done`() = killedWhile("fire")
+    @Test fun GameTestState.`killed while red, the quest is done`() { killedWhile("fire") }
 
-    @Test fun GameTestState.`killed while green, the quest is done`() = killedWhile("ranged")
+    @Test fun GameTestState.`killed while green, the quest is done`() { killedWhile("ranged") }
 
     /** A hit right for the old colour that lands just before, on and after the change still kills her, and counts. */
     @Test

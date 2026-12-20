@@ -677,7 +677,7 @@ constructor(
 
         private const val MOTHER_SIZE = 3
         private const val BLOCKED =
-            CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or
+            CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or CollisionFlag.GROUND_DECOR or
                 CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST or
                 CollisionFlag.WALL_NORTH_EAST or CollisionFlag.WALL_SOUTH_EAST or
                 CollisionFlag.WALL_SOUTH_WEST or CollisionFlag.WALL_NORTH_WEST
