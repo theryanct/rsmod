@@ -1,6 +1,8 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.route.RayCastValidator
@@ -30,6 +32,7 @@ constructor(
     private val lines: RayCastValidator,
     private val room: RoomBeside,
     private val attacks: BossSpecAttacks,
+    private val interactions: AiPlayerInteractions,
 ) {
     /** Per boss npc: how often he came to a player who hit him from afar. */
     private val fromAfar = java.util.IdentityHashMap<Npc, Int>()
@@ -91,7 +94,9 @@ constructor(
             return false
         }
         val to = room.find(player.coords, npc.type.size) ?: return true
-        PathingEntityCommon.telejump(npc, collision, to)
+        jump(npc, to)
+        // He came to fight them (trace 50680327285: left alone he walked off the way he had been going).
+        npc.opPlayer2(player, interactions)
         return true
     }
 
@@ -106,9 +111,15 @@ constructor(
             if (!covered(to, size).all { free(it) }) return@repeat
             if (!lines.hasLineOfWalk(from, to, srcWidth = size, srcLength = size, destWidth = size, destLength = size)) return@repeat
             attacks.happens(spec, special, npc)
-            PathingEntityCommon.telejump(npc, collision, to)
+            jump(npc, to)
             return
         }
+    }
+
+    /** There at once, with no walk left from before. */
+    private fun jump(npc: Npc, to: CoordGrid) {
+        npc.abortRoute()
+        PathingEntityCommon.telejump(npc, collision, to)
     }
 
     private fun covered(at: CoordGrid, size: Int): List<CoordGrid> =

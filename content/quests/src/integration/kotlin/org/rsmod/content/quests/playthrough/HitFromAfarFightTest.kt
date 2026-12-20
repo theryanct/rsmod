@@ -61,16 +61,17 @@ class HitFromAfarFightTest {
     @Test
     fun GameTestState.`below a quarter of his hitpoints Treus Dayth goes elsewhere once`() =
         onBossField(TREUS, HauntedMine::class) { boss ->
-            boss.hitpoints = QUARTER + 1
+            // 2 a hit: he heals 1 now and then (trace 50680327285: a hit of 1 was healed at once).
+            boss.hitpoints = QUARTER + 2
             val at = boss.coords
-            hitFrom(boss, damage = 1)
-            assertEquals(at, boss.coords, "at a quarter he stays")
-            hitFrom(boss, damage = 1)
+            hitFrom(boss, damage = 2)
+            assertEquals(at, boss.coords, "at a quarter he stays (hitpoints ${boss.hitpoints})")
+            hitFrom(boss, damage = 2)
             val to = boss.coords
-            assertTrue(to != at, "below a quarter he went")
+            assertTrue(to != at, "below a quarter he went (hitpoints ${boss.hitpoints})")
             assertTrue(to.chebyshevDistance(at) <= 5, "at most 5 tiles: from $at to $to")
-            hitFrom(boss, damage = 1)
-            hitFrom(boss, damage = 1)
+            hitFrom(boss, damage = 2)
+            hitFrom(boss, damage = 2)
             assertEquals(to, boss.coords, "only once")
         }
 
