@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -11,6 +12,35 @@ import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/** The test world's cave with its real walls, and nobody in it: earlier tests leave the tiles they stood on blocked. */
+internal class CaveMap @Inject constructor(private val collision: CollisionFlagMap) : PluginScript() {
+    override fun ScriptContext.startup() {
+        current = this@CaveMap
+    }
+
+    private fun copy(real: CollisionFlagMap) {
+        val standing = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
+        for (x in 2504..2535) {
+            for (z in 10000..10031) {
+                if (!real.isZoneAllocated(x, z, 0)) continue
+                collision.allocateIfAbsent(x, z, 0)
+                collision.remove(x, z, 0, standing)
+                collision.add(x, z, 0, real[x, z, 0] and standing.inv())
+            }
+        }
+    }
+
+    companion object {
+        private lateinit var current: CaveMap
+
+        fun load(real: CollisionFlagMap) = current.copy(real)
+    }
+}
 
 /**
  * The Dagannoth Mother's fight in Horror from the Deep, in her own cave. Set by hand: the quest's stage, the
@@ -41,10 +71,12 @@ class DagannothMotherFightTest {
     private lateinit var scope: GameTestScope
 
     /** Down the cave's ladder with the first dagannoth dead: she comes by herself. */
-    private fun GameTestState.mother(block: PlaythroughBuilder.() -> Unit) =
+    private fun GameTestState.mother(block: PlaythroughBuilder.() -> Unit) {
+        val real = realCollision()
         runPlaythrough(
             playthrough(
                 HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class,
+                CaveMap::class,
             ) {
                 timedRun("a logout in the cave takes her away") {
                     combat = true
@@ -58,15 +90,28 @@ class DagannothMotherFightTest {
                         near = HorrorFromTheDeepPlaythroughTest.CAVE_LADDER_TOP, radius = 1,
                     )
                     expectNpc(MOTHER, near = HorrorFromTheDeepPlaythroughTest.JOSSIK_CAVE, radius = 8)
+                    server("she attacks by herself") { player ->
+                        val seen =
+                            (1..ATTACKS_WITHIN).map {
+                                scope.advance()
+                                FinaleSight.look(player, MOTHER)
+                            }
+                        seen.forEach(::println)
+                        val boss = checkNotNull(FinaleSight.npc(MOTHER)) { "the mother isn't here" }
+                        check(boss.actionDelay > 0) { "she didn't attack:\n${seen.joinToString("\n")}" }
+                    }
                     block()
                 }
             }
         ) {
             scope = this
+            CaveMap.load(checkNotNull(real) { "no real map loaded" })
         }
+    }
 
     private companion object {
         const val MOTHER = "horror_dagganoth_air"
+        const val ATTACKS_WITHIN = 12
         val LADDER_TOP = CoordGrid(2515, 10005, 0)
 
         val LOW_DEFENCE = CombatStats(attack = 60, strength = 60, defence = 1, hitpoints = 99, ranged = 60, magic = 1, prayer = 60)
