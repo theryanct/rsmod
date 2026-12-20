@@ -19,7 +19,6 @@ public object BossGivesUp {
             npc.hitpoints = npc.baseHitpointsLvl
             npc.clearQueue(queues.death)
             npc.clearQueue(queues.com_retaliate_player)
-            npc.clearHeroPoints()
             npc.defaultMode()
         }
     }
