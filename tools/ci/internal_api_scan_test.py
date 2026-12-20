@@ -39,21 +39,70 @@ public fun Player.ifCloseInputDialog() {}
 public class VarpPluginBuilder(@InternalApi public var internal: String? = null)
 
 public fun clearInteraction() {}
+
+public class ProtectedAccess {
+    @InternalApi
+    public fun processQueuedHit(hit: Hit) {}
+}
+
+public object ProtectedAccessLauncher {
+    @InternalApi(message = "Usage of this function should only be used internally, or sparingly.")
+    public fun launchLenient(player: Player, block: suspend ProtectedAccess.() -> Unit) {}
+}
+
+public class AreaIndex {
+    @InternalApi
+    public fun registerAll(zone: ZoneKey) {}
+}
+
+// Same name, public: a bare registerAll( could be this one.
+public fun registerAll(things: List<Int>) {}
 """
 
-# (name, added line, file text around it, names it must flag)
+# (name, file text: the added line starts with ">>", names it must flag on that line)
 CASES = [
-    ("Dad's red compile", "            npc.clearHeroPoints()", "", ["clearHeroPoints"]),
-    ("extension fun", "        player.ifCloseInputDialog()", "", ["ifCloseInputDialog"]),
-    ("one-line decl", "    val i = timers.extractInterval(p)", "", ["extractInterval"]),
-    ("property after a multi-line annotation", "    if (npc.hidden) return", "", ["hidden"]),
-    ("public sibling", "        npc.clearInteraction()", "", []),
-    ("same name without the dot", "fun clearHeroPoints() = Unit", "", []),
-    ("comment", "    // npc.clearHeroPoints() is internal", "", []),
-    ("skipped common name (get)", "    val t = timers.get(1)", "", []),
-    ("skipped common name (internal)", "    builder.internal = name", "", []),
-    ("file opts in", "        npc.clearHeroPoints()", "@file:OptIn(InternalApi::class)\n", []),
-    ("function opts in", "        npc.clearHeroPoints()", "    @OptIn(InternalApi::class)\n    fun x() {", []),
+    ("Dad's red compile", ">>            npc.clearHeroPoints()", ["clearHeroPoints"]),
+    ("extension fun", ">>        player.ifCloseInputDialog()", ["ifCloseInputDialog"]),
+    ("one-line decl", ">>    val i = timers.extractInterval(p)", ["extractInterval"]),
+    ("property after a multi-line annotation", ">>    if (npc.hidden) return", ["hidden"]),
+    ("public sibling", ">>        npc.clearInteraction()", []),
+    ("declares the same name", ">>fun clearHeroPoints() = Unit", []),
+    ("comment", ">>    // npc.clearHeroPoints() is internal", []),
+    ("skipped common name (get)", ">>    val t = timers.get(1)", []),
+    ("skipped common name (internal)", ">>    builder.internal = name", []),
+    ("file opts in", "@file:OptIn(InternalApi::class)\n>>        npc.clearHeroPoints()", []),
+    ("function opts in", "    @OptIn(InternalApi::class)\n    fun x() {\n>>        npc.clearHeroPoints()\n    }", []),
+    ("class opts in", "@OptIn(InternalApi::class)\nclass A {\n    fun x() {\n>>        npc.clearHeroPoints()\n    }\n}", []),
+    ("expression body opts in", "@OptIn(InternalApi::class)\nfun x(npc: Npc) =\n>>    npc.clearHeroPoints()", []),
+    ("own @InternalApi propagates", "    @InternalApi\n    fun x() {\n>>        npc.clearHeroPoints()\n    }", []),
+    # Worker 1's review of 665bcc7c5, gap 1: bare calls, as content makes them (OsfWorld.kt:124, WinScene.kt:22).
+    ("bare call in a receiver lambda", "onNpcQueue(q) {\n>>    processQueuedHit(landingOnRock(it.args))\n}",
+     ["processQueuedHit"]),
+    ("bare call, top-level fun", ">>    launchLenient(player, scene)", ["launchLenient"]),
+    ("bare call of a name a public fun shares", ">>    registerAll(things)", []),
+    ("dotted call of a shared name", ">>    index.registerAll(zone)", ["registerAll"]),
+    ("override declares it", ">>    override fun processQueuedHit(hit: Hit) {", []),
+    # Gap 2: callable references.
+    ("bound reference", ">>    val f = npc::clearHeroPoints", ["clearHeroPoints"]),
+    ("unbound reference", ">>    npcs.forEach(Npc::clearHeroPoints)", ["clearHeroPoints"]),
+    # Gap 3: the opt-in covers its own declaration only; a comment covers nothing.
+    ("comment mentions InternalApi", "// see InternalApi\nfun y() {\n>>    npc.clearHeroPoints()\n}", ["clearHeroPoints"]),
+    ("another function opts in",
+     "@OptIn(InternalApi::class)\nfun x() {\n    npc.clearHeroPoints()\n}\n\nfun y() {\n>>    npc.clearHeroPoints()\n}",
+     ["clearHeroPoints"]),
+    ("after an opted-in expression body",
+     "@OptIn(InternalApi::class)\nfun x(npc: Npc) = npc.clearHeroPoints()\n\nfun y(npc: Npc) {\n>>    npc.clearHeroPoints()\n}",
+     ["clearHeroPoints"]),
+    # From the 400-commit replay: shapes on main that compile.
+    ("opt-in over a multi-line class header (CabinFeverHooks)",
+     "@OptIn(InternalApi::class)\n@Singleton\nclass H\n@Inject\nconstructor(\n    private val l: ProtectedAccessLauncher,\n) {\n"
+     "    fun f() {\n>>        l.launchLenient(player) { x() }\n    }\n}", []),
+    ("opt-in over params with a lambda type (WinScene)",
+     "@OptIn(InternalApi::class)\npublic fun ProtectedAccessLauncher.launchWinScene(\n    player: Player,\n"
+     "    scene: suspend ProtectedAccess.() -> Unit,\n): Boolean {\n>>    launchLenient(player, scene)\n    return true\n}", []),
+    ("import line", ">>import org.rsmod.api.player.ui.ifCloseInputDialog", []),
+    ("reference to a shared name (Music::hidden)", ">>    repo.getAll().filterNot(Music::registerAll)", []),
+    ("commented-out opt-in", "// @OptIn(InternalApi::class)\nfun y() {\n>>    npc.clearHeroPoints()\n}", ["clearHeroPoints"]),
 ]
 
 
@@ -90,7 +139,9 @@ def run_cli(tmp):
 
 def main():
     names = ia.declared_names(DECLS)
-    want_names = {"clearHeroPoints", "hidden", "extractInterval", "get", "ifCloseInputDialog", "internal"}
+    want_names = {"clearHeroPoints", "hidden", "extractInterval", "get", "ifCloseInputDialog", "internal", "processQueuedHit",
+                  "launchLenient", "registerAll"}
+    shared = ia.shared_names([DECLS], names)
     total, ok = 0, 0
 
     def check(label, cond, detail=""):
@@ -102,8 +153,12 @@ def main():
             print(f"MISS {label} {detail}")
 
     check("declared names", names == want_names, f"got {sorted(names)}")
-    for label, line, context, want in CASES:
-        got = ia.flag_line(line, names, context + "\n" + line)
+    check("shared names", shared == {"registerAll"}, f"got {sorted(shared)}")
+    for label, marked, want in CASES:
+        lines = marked.split("\n")
+        n = next(i for i, line in enumerate(lines, 1) if line.startswith(">>"))
+        lines[n - 1] = lines[n - 1][2:]
+        got = [name for at, name in ia.flag_file("\n".join(lines), [(n, lines[n - 1])], names, shared) if at == n]
         check(label, got == want, f"want {want} got {got}")
     tmp = tempfile.mkdtemp(prefix="iascan")
     try:
