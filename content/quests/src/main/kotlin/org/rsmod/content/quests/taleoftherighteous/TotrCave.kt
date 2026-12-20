@@ -104,7 +104,7 @@ constructor(
         }
         // The rope and the state go together, before the boxes (a close keeps both).
         invDel(inv, TotrObjs.rope, 1)
-        player.totrState = ROPE
+        player.setTotrState(ROPE)
         enterPrompt(tied = true)
     }
 
@@ -210,7 +210,7 @@ constructor(
 
     private fun lizardKilled(player: Player, at: CoordGrid) {
         if (player.totrState !in ROPE until KILLED) return
-        player.totrState = KILLED
+        player.setTotrState(KILLED)
         // OSRS Wiki rewards: 3 Xerician fabric, dropped by the Corrupt Lizardman.
         objRepo.add(TotrObjs.xerician_fabric, at, FABRIC_TICKS, receiver = player, count = FABRIC_COUNT)
     }
@@ -221,7 +221,7 @@ constructor(
             return
         }
         // The state is committed before the voice's pages (a close keeps it).
-        if (state == KILLED) player.totrState = ALTAR
+        if (state == KILLED) player.setTotrState(ALTAR)
         run("Inspecting the Unstable Altar")
     }
 

@@ -36,10 +36,10 @@ import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
-import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.onesmallfavour.OsfWorld
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
@@ -588,7 +588,7 @@ class PersonalQuestBossTest {
             gone = { expectState(TaleOfTheRighteous.ROPE) },
             won = {
                 expectState(TaleOfTheRighteous.KILLED)
-                pickUp("xeric_fabric", near = CoordGrid(1172, 9950, 0), placeIfMissing = false)
+                repeat(3) { pickUp("xeric_fabric", near = CoordGrid(1172, 9950, 0), placeIfMissing = false) }
                 expectCarrying("xeric_fabric", 3)
             },
             kit = lowKit("Tale of the Righteous", 20),
@@ -611,6 +611,7 @@ class PersonalQuestBossTest {
             },
             gone = { expectState(CorsairCurse.KILL_ORDER) },
             won = { expectState(CorsairCurse.ITHOI_DEAD) },
+            returns = true,
             hunts = true,
             kit = lowKit("The Corsair Curse", 20),
         ).play(this)

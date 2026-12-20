@@ -1,255 +1,292 @@
 # corscurs_navigator_combat: recorded by BossBaselineTest. Any difference is a change the player can notice.
 near, no defence: 300 attacks in 1500 ticks, 20.00 per 100 ticks
-  Magic: 300 (100.00%), damage in 80.33%, average 2.75, highest 6
-  magic accuracy rolls: 277 landed, 23 missed
+  Magic: 300 (100.00%), damage in 58.33%, average 2.16, highest 6
+  magic accuracy rolls: 210 landed, 27 missed
   magic max hit: 6
   ticks between attacks: 5 (299)
-  anim: human_unarmedpunch: 300
+  anim: human_castcurse: 63
+  anim: human_caststrike: 237
   boss healed: 15
-  effect on player: 98: 277
-  projectile: 97: 300
+  effect on player: 101: 42
+  effect on player: 110: 63
+  effect on player: 92: 63
+  effect on player: 95: 52
+  effect on player: 98: 53
+  projectile: 100: 45
+  projectile: 109: 63
+  projectile: 91: 74
+  projectile: 94: 57
+  projectile: 97: 61
 near, rune armour, levels 75: 150 attacks in 750 ticks, 20.00 per 100 ticks
-  Magic: 150 (100.00%), damage in 29.33%, average 1.18, highest 6
-  magic accuracy rolls: 49 landed, 101 missed
+  Magic: 150 (100.00%), damage in 14.67%, average 0.52, highest 6
+  magic accuracy rolls: 27 landed, 92 missed
   magic max hit: 6
   ticks between attacks: 5 (149)
-  anim: human_unarmedpunch: 150
+  anim: human_castcurse: 31
+  anim: human_caststrike: 119
   boss healed: 8
-  effect on player: 98: 49
-  projectile: 97: 150
+  effect on player: 101: 9
+  effect on player: 110: 31
+  effect on player: 92: 4
+  effect on player: 95: 5
+  effect on player: 98: 9
+  levels drained: defence: 93
+  projectile: 100: 35
+  projectile: 109: 31
+  projectile: 91: 34
+  projectile: 94: 23
+  projectile: 97: 27
 near, protection prayers: 50 attacks in 250 ticks, 20.00 per 100 ticks
   Magic: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
-  magic accuracy rolls: 47 landed, 3 missed
+  magic accuracy rolls: 37 landed, 1 missed
   magic max hit: 6
   ticks between attacks: 5 (49)
-  anim: human_unarmedpunch: 50
+  anim: human_castcurse: 12
+  anim: human_caststrike: 38
   boss healed: 3
-  effect on player: 98: 47
-  projectile: 97: 50
+  effect on player: 101: 9
+  effect on player: 110: 12
+  effect on player: 92: 8
+  effect on player: 95: 11
+  effect on player: 98: 9
+  projectile: 100: 9
+  projectile: 109: 12
+  projectile: 91: 8
+  projectile: 94: 11
+  projectile: 97: 10
 away, no defence: 25 attacks in 134 ticks, 18.66 per 100 ticks
-  Magic: 25 (100.00%), damage in 60.00%, average 2.00, highest 6
-  magic accuracy rolls: 19 landed, 6 missed
+  Magic: 25 (100.00%), damage in 76.00%, average 2.56, highest 6
+  magic accuracy rolls: 21 landed, 1 missed
   magic max hit: 6
   ticks between attacks: 5 (24)
-  anim: human_unarmedpunch: 25
+  anim: human_castcurse: 3
+  anim: human_caststrike: 22
   boss healed: 2
-  effect on player: 98: 19
-  projectile: 97: 25
-checksums of near, no defence: 300 attacks in 1500 ticks, 20.00 per 100 ticks, 1433 events
-  from event 0: 7bfed241e45fa5a3
-  from event 200: ee545460e0aa8d80
-  from event 400: f4649f407b147f79
-  from event 600: a5762f1dafb1df13
-  from event 800: a3aeeda0f7922b80
-  from event 1000: 306b57a86db41bf9
-  from event 1200: 6bd29a0a90f031d1
-  from event 1400: 91cb59420e11a5e0
-checksums of near, rune armour, levels 75: 150 attacks in 750 ticks, 20.00 per 100 ticks, 551 events
-  from event 0: f791c1566edbc337
-  from event 200: 4f6952e7f4402aef
-  from event 400: 6fc8c66fc163635b
-checksums of near, protection prayers: 50 attacks in 250 ticks, 20.00 per 100 ticks, 200 events
-  from event 0: e4728c4402d749c5
-checksums of away, no defence: 25 attacks in 134 ticks, 18.66 per 100 ticks, 110 events
-  from event 0: e8df5c5dfdfe05bb
+  effect on player: 101: 4
+  effect on player: 110: 3
+  effect on player: 92: 4
+  effect on player: 95: 6
+  effect on player: 98: 7
+  projectile: 100: 5
+  projectile: 109: 3
+  projectile: 91: 4
+  projectile: 94: 6
+  projectile: 97: 7
+checksums of near, no defence: 300 attacks in 1500 ticks, 20.00 per 100 ticks, 1363 events
+  from event 0: 4854c0369d42525d
+  from event 200: 0449e4188fac139c
+  from event 400: fd3fb862b9ed43cc
+  from event 600: 439c58e225e97072
+  from event 800: a060c29c15b0af3c
+  from event 1000: 5e05ab5be05401c0
+  from event 1200: 3a0c410ff36c0ee5
+checksums of near, rune armour, levels 75: 150 attacks in 750 ticks, 20.00 per 100 ticks, 569 events
+  from event 0: 24b26596e7d749f9
+  from event 200: eb4bb8be45d82c55
+  from event 400: 478508e43cfe3903
+checksums of near, protection prayers: 50 attacks in 250 ticks, 20.00 per 100 ticks, 202 events
+  from event 0: 9803e22dfd65e5d5
+  from event 200: ec932a0826af9fbf
+checksums of away, no defence: 25 attacks in 134 ticks, 18.66 per 100 ticks, 119 events
+  from event 0: 007f7fa945d918d2
 first events
   1 boss hitpoints: 25 -> 26
-  4 anim human_unarmedpunch delay 0
-  4 effect 98 on player delay 56 height 124 slot 0
-  4 hit Magic 3 delay 2
-  5 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  6 hitpoints: 99 -> 96
-  9 anim human_unarmedpunch delay 0
-  9 effect 98 on player delay 56 height 124 slot 0
+  4 anim human_caststrike delay 0
+  4 effect 92 on player delay 56 height 124 slot 0
+  4 hit Magic 1 delay 2
+  5 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  6 hitpoints: 99 -> 98
+  9 anim human_caststrike delay 0
+  9 effect 95 on player delay 56 height 124 slot 0
   9 hit Magic 3 delay 2
-  10 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  10 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
   11 hitpoints: 99 -> 96
-  14 anim human_unarmedpunch delay 0
-  14 effect 98 on player delay 56 height 124 slot 0
-  14 hit Magic 1 delay 2
-  15 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  16 hitpoints: 99 -> 98
-  19 anim human_unarmedpunch delay 0
-  19 effect 98 on player delay 56 height 124 slot 0
-  19 hit Magic 3 delay 2
+  14 anim human_caststrike delay 0
+  14 effect 92 on player delay 56 height 124 slot 0
+  14 hit Magic 4 delay 2
+  15 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  16 hitpoints: 99 -> 95
+  19 anim human_caststrike delay 0
+  19 hit Magic 0 delay 2
   20 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  21 hitpoints: 99 -> 96
-  24 anim human_unarmedpunch delay 0
-  24 effect 98 on player delay 56 height 124 slot 0
-  24 hit Magic 4 delay 2
-  25 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  26 hitpoints: 99 -> 95
-  29 anim human_unarmedpunch delay 0
-  29 effect 98 on player delay 56 height 124 slot 0
+  24 anim human_castcurse delay 0
+  24 effect 110 on player delay 56 height 124 slot 0
+  24 hit Magic 0 delay 2
+  25 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  29 anim human_castcurse delay 0
+  29 effect 110 on player delay 56 height 124 slot 0
   29 hit Magic 0 delay 2
-  30 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  34 anim human_unarmedpunch delay 0
-  34 effect 98 on player delay 56 height 124 slot 0
-  34 hit Magic 4 delay 2
-  35 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  36 hitpoints: 99 -> 95
-  39 anim human_unarmedpunch delay 0
-  39 effect 98 on player delay 56 height 124 slot 0
-  39 hit Magic 4 delay 2
-  40 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  41 hitpoints: 99 -> 95
-  44 anim human_unarmedpunch delay 0
-  44 effect 98 on player delay 56 height 124 slot 0
-  44 hit Magic 5 delay 2
-  45 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  46 hitpoints: 99 -> 94
-  49 anim human_unarmedpunch delay 0
-  49 effect 98 on player delay 56 height 124 slot 0
-  49 hit Magic 3 delay 2
-  50 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  51 hitpoints: 99 -> 96
-  54 anim human_unarmedpunch delay 0
+  30 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  34 anim human_caststrike delay 0
+  34 effect 95 on player delay 56 height 124 slot 0
+  34 hit Magic 1 delay 2
+  35 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  36 hitpoints: 99 -> 98
+  39 anim human_caststrike delay 0
+  39 effect 95 on player delay 56 height 124 slot 0
+  39 hit Magic 2 delay 2
+  40 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  41 hitpoints: 99 -> 97
+  44 anim human_caststrike delay 0
+  44 effect 92 on player delay 56 height 124 slot 0
+  44 hit Magic 6 delay 2
+  45 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  46 hitpoints: 99 -> 93
+  49 anim human_caststrike delay 0
+  49 hit Magic 0 delay 2
+  50 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  54 anim human_castcurse delay 0
+  54 effect 110 on player delay 56 height 124 slot 0
   54 hit Magic 0 delay 2
-  55 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  59 anim human_unarmedpunch delay 0
-  59 effect 98 on player delay 56 height 124 slot 0
-  59 hit Magic 3 delay 2
-  60 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  61 hitpoints: 99 -> 96
-  64 anim human_unarmedpunch delay 0
-  64 effect 98 on player delay 56 height 124 slot 0
-  64 hit Magic 3 delay 2
-  65 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  66 hitpoints: 99 -> 96
-  69 anim human_unarmedpunch delay 0
+  55 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  59 anim human_castcurse delay 0
+  59 effect 110 on player delay 56 height 124 slot 0
+  59 hit Magic 0 delay 2
+  60 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  64 anim human_caststrike delay 0
+  64 hit Magic 0 delay 2
+  65 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  69 anim human_caststrike delay 0
   69 effect 98 on player delay 56 height 124 slot 0
   69 hit Magic 6 delay 2
   70 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
   71 hitpoints: 99 -> 93
-  74 anim human_unarmedpunch delay 0
-  74 effect 98 on player delay 56 height 124 slot 0
-  74 hit Magic 5 delay 2
-  75 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  76 hitpoints: 99 -> 94
-  79 anim human_unarmedpunch delay 0
-  79 effect 98 on player delay 56 height 124 slot 0
-  79 hit Magic 6 delay 2
-  80 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  81 hitpoints: 99 -> 93
-  84 anim human_unarmedpunch delay 0
-  84 effect 98 on player delay 56 height 124 slot 0
-  84 hit Magic 2 delay 2
+  74 anim human_caststrike delay 0
+  74 effect 95 on player delay 56 height 124 slot 0
+  74 hit Magic 3 delay 2
+  75 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  76 hitpoints: 99 -> 96
+  79 anim human_caststrike delay 0
+  79 effect 101 on player delay 56 height 124 slot 0
+  79 hit Magic 2 delay 2
+  80 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  81 hitpoints: 99 -> 97
+  84 anim human_caststrike delay 0
+  84 hit Magic 0 delay 2
   85 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  86 hitpoints: 99 -> 97
-  89 anim human_unarmedpunch delay 0
-  89 effect 98 on player delay 56 height 124 slot 0
-  89 hit Magic 2 delay 2
-  90 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  91 hitpoints: 99 -> 97
-  94 anim human_unarmedpunch delay 0
-  94 effect 98 on player delay 56 height 124 slot 0
-  94 hit Magic 2 delay 2
-  95 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  96 hitpoints: 99 -> 97
-  99 anim human_unarmedpunch delay 0
-  99 effect 98 on player delay 56 height 124 slot 0
-  99 hit Magic 2 delay 2
-  100 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  101 hitpoints: 99 -> 97
+  89 anim human_castcurse delay 0
+  89 effect 110 on player delay 56 height 124 slot 0
+  89 hit Magic 0 delay 2
+  90 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  94 anim human_caststrike delay 0
+  94 effect 92 on player delay 56 height 124 slot 0
+  94 hit Magic 0 delay 2
+  95 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  99 anim human_caststrike delay 0
+  99 effect 101 on player delay 56 height 124 slot 0
+  99 hit Magic 0 delay 2
+  100 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
   102 boss hitpoints: 25 -> 26
-  104 anim human_unarmedpunch delay 0
-  104 effect 98 on player delay 56 height 124 slot 0
-  104 hit Magic 5 delay 2
-  105 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  106 hitpoints: 99 -> 94
-  109 anim human_unarmedpunch delay 0
+  104 anim human_castcurse delay 0
+  104 effect 110 on player delay 56 height 124 slot 0
+  104 hit Magic 0 delay 2
+  105 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  109 anim human_caststrike delay 0
   109 effect 98 on player delay 56 height 124 slot 0
-  109 hit Magic 5 delay 2
+  109 hit Magic 1 delay 2
   110 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  111 hitpoints: 99 -> 94
-  114 anim human_unarmedpunch delay 0
-  114 effect 98 on player delay 56 height 124 slot 0
-  114 hit Magic 1 delay 2
-  115 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  116 hitpoints: 99 -> 98
-  119 anim human_unarmedpunch delay 0
+  111 hitpoints: 99 -> 98
+  114 anim human_caststrike delay 0
+  114 effect 92 on player delay 56 height 124 slot 0
+  114 hit Magic 6 delay 2
+  115 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  116 hitpoints: 99 -> 93
+  119 anim human_castcurse delay 0
+  119 effect 110 on player delay 56 height 124 slot 0
   119 hit Magic 0 delay 2
-  120 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  124 anim human_unarmedpunch delay 0
-  124 hit Magic 0 delay 2
-  125 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  129 anim human_unarmedpunch delay 0
+  120 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  124 anim human_caststrike delay 0
+  124 effect 101 on player delay 56 height 124 slot 0
+  124 hit Magic 5 delay 2
+  125 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  126 hitpoints: 99 -> 94
+  129 anim human_caststrike delay 0
   129 effect 98 on player delay 56 height 124 slot 0
-  129 hit Magic 0 delay 2
+  129 hit Magic 3 delay 2
   130 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  134 anim human_unarmedpunch delay 0
-  134 effect 98 on player delay 56 height 124 slot 0
-  134 hit Magic 0 delay 2
-  135 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  139 anim human_unarmedpunch delay 0
+  131 hitpoints: 99 -> 96
+  134 anim human_caststrike delay 0
+  134 effect 101 on player delay 56 height 124 slot 0
+  134 hit Magic 6 delay 2
+  135 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  136 hitpoints: 99 -> 93
+  139 anim human_caststrike delay 0
   139 effect 98 on player delay 56 height 124 slot 0
-  139 hit Magic 5 delay 2
+  139 hit Magic 4 delay 2
   140 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  141 hitpoints: 99 -> 94
-  144 anim human_unarmedpunch delay 0
-  144 effect 98 on player delay 56 height 124 slot 0
-  144 hit Magic 4 delay 2
-  145 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  146 hitpoints: 99 -> 95
-  149 anim human_unarmedpunch delay 0
-  149 effect 98 on player delay 56 height 124 slot 0
-  149 hit Magic 3 delay 2
-  150 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  151 hitpoints: 99 -> 96
-  154 anim human_unarmedpunch delay 0
-  154 effect 98 on player delay 56 height 124 slot 0
+  141 hitpoints: 99 -> 95
+  144 anim human_castcurse delay 0
+  144 effect 110 on player delay 56 height 124 slot 0
+  144 hit Magic 0 delay 2
+  145 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  149 anim human_caststrike delay 0
+  149 effect 95 on player delay 56 height 124 slot 0
+  149 hit Magic 6 delay 2
+  150 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  151 hitpoints: 99 -> 93
+  154 anim human_caststrike delay 0
+  154 effect 101 on player delay 56 height 124 slot 0
   154 hit Magic 0 delay 2
-  155 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  159 anim human_unarmedpunch delay 0
-  159 effect 98 on player delay 56 height 124 slot 0
-  159 hit Magic 3 delay 2
-  160 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  161 hitpoints: 99 -> 96
-  164 anim human_unarmedpunch delay 0
-  164 effect 98 on player delay 56 height 124 slot 0
-  164 hit Magic 4 delay 2
-  165 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  166 hitpoints: 99 -> 95
-  169 anim human_unarmedpunch delay 0
+  155 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  159 anim human_caststrike delay 0
+  159 effect 101 on player delay 56 height 124 slot 0
+  159 hit Magic 0 delay 2
+  160 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  164 anim human_castcurse delay 0
+  164 effect 110 on player delay 56 height 124 slot 0
+  164 hit Magic 0 delay 2
+  165 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  169 anim human_caststrike delay 0
   169 effect 98 on player delay 56 height 124 slot 0
-  169 hit Magic 4 delay 2
+  169 hit Magic 2 delay 2
   170 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  171 hitpoints: 99 -> 95
-  174 anim human_unarmedpunch delay 0
-  174 effect 98 on player delay 56 height 124 slot 0
-  174 hit Magic 6 delay 2
-  175 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  176 hitpoints: 99 -> 93
-  179 anim human_unarmedpunch delay 0
-  179 effect 98 on player delay 56 height 124 slot 0
-  179 hit Magic 6 delay 2
-  180 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  181 hitpoints: 99 -> 93
-  184 anim human_unarmedpunch delay 0
-  184 hit Magic 0 delay 2
-  185 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  189 anim human_unarmedpunch delay 0
-  189 effect 98 on player delay 56 height 124 slot 0
-  189 hit Magic 3 delay 2
-  190 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  191 hitpoints: 99 -> 96
-  194 anim human_unarmedpunch delay 0
+  171 hitpoints: 99 -> 97
+  174 anim human_caststrike delay 0
+  174 hit Magic 0 delay 2
+  175 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  179 anim human_caststrike delay 0
+  179 hit Magic 0 delay 2
+  180 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  184 anim human_caststrike delay 0
+  184 effect 101 on player delay 56 height 124 slot 0
+  184 hit Magic 3 delay 2
+  185 projectile MapProjAnimV2(id=100, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  186 hitpoints: 99 -> 96
+  189 anim human_caststrike delay 0
+  189 effect 95 on player delay 56 height 124 slot 0
+  189 hit Magic 0 delay 2
+  190 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  194 anim human_caststrike delay 0
   194 effect 98 on player delay 56 height 124 slot 0
-  194 hit Magic 6 delay 2
+  194 hit Magic 5 delay 2
   195 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  196 hitpoints: 99 -> 93
-  199 anim human_unarmedpunch delay 0
-  199 effect 98 on player delay 56 height 124 slot 0
-  199 hit Magic 2 delay 2
-  200 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  201 hitpoints: 99 -> 97
+  196 hitpoints: 99 -> 94
+  199 anim human_caststrike delay 0
+  199 effect 95 on player delay 56 height 124 slot 0
+  199 hit Magic 5 delay 2
+  200 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  201 hitpoints: 99 -> 94
   203 boss hitpoints: 25 -> 26
-  204 anim human_unarmedpunch delay 0
-  204 effect 98 on player delay 56 height 124 slot 0
-  204 hit Magic 2 delay 2
-  205 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
-  206 hitpoints: 99 -> 97
-  209 anim human_unarmedpunch delay 0
-  209 effect 98 on player delay 56 height 124 slot 0
-  209 hit Magic 0 delay 2
-  210 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  204 anim human_caststrike delay 0
+  204 effect 92 on player delay 56 height 124 slot 0
+  204 hit Magic 1 delay 2
+  205 projectile MapProjAnimV2(id=91, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  206 hitpoints: 99 -> 98
+  209 anim human_caststrike delay 0
+  209 effect 95 on player delay 56 height 124 slot 0
+  209 hit Magic 4 delay 2
+  210 projectile MapProjAnimV2(id=94, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  211 hitpoints: 99 -> 95
+  214 anim human_caststrike delay 0
+  214 hit Magic 0 delay 2
+  215 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  219 anim human_castcurse delay 0
+  219 effect 110 on player delay 56 height 124 slot 0
+  219 hit Magic 0 delay 2
+  220 projectile MapProjAnimV2(id=109, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  224 anim human_caststrike delay 0
+  224 effect 98 on player delay 56 height 124 slot 0
+  224 hit Magic 3 delay 2
+  225 projectile MapProjAnimV2(id=97, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  226 hitpoints: 99 -> 96
+  229 anim human_caststrike delay 0

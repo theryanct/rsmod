@@ -13,6 +13,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -106,6 +107,8 @@ constructor(
         onOpLocU(CorsairLocs.driftwood, CorsairObjs.tinderbox) { lightDriftwood() }
         QuestDigSpots.register { digDoll() }
         fight.start(this, "ithoi", hooks = mapOf("curse" to { _, target -> curse(target) }))
+        // A logout takes him away: whoever has Tock's order finds him in his hut again.
+        onPlayerLogin { if (player.questState(CORSAIR_CURSE) == KILL_ORDER) spawnFighter(player) }
     }
 
     /**
@@ -245,10 +248,10 @@ constructor(
             // The proof (49 if the cutscene was cut short, else 50): kill Ithoi in his hut (52).
             section == TOCK_PROVEN && state in DRIFTWOOD_LIT..PROVEN -> {
                 setState(KILL_ORDER)
-                spawnFighter()
+                spawnFighter(player)
             }
-            // A fighter lost (timed out, relog): Tock's order again brings him back.
-            section == TOCK_PROVEN && state == KILL_ORDER -> spawnFighter()
+            // A fighter lost (timed out): Tock's order again brings him back.
+            section == TOCK_PROVEN && state == KILL_ORDER -> spawnFighter(player)
             section == TOCK_DONE && state == ITHOI_DEAD -> {
                 completeQuest(CORSAIR_CURSE) // Rewards come from the reward hook.
                 return
@@ -290,14 +293,14 @@ constructor(
             state == DRIFTWOOD_LIT || state == PROVEN ->
                 runQuestSection(npc, dialogue, "Talking to Ithoi again (2)", hooks)
             // The cache hides the sick navigator from 52 (his combat form waits in the hut).
-            state == KILL_ORDER -> spawnFighter().opPlayer2(player, aiInteractions)
+            state == KILL_ORDER -> spawnFighter(player).opPlayer2(player, aiInteractions)
             // Authored (not Wiki): his body was the fighter; the standing navigator said nothing.
             state == ITHOI_DEAD -> mes("Ithoi is dead. You should tell Captain Tock.")
         }
     }
 
     /** The combat Ithoi in his hut (spec `ithoi`; one per player), or the one already there. */
-    private fun ProtectedAccess.spawnFighter(): Npc =
+    private fun spawnFighter(player: Player): Npc =
         spawns.spawn(player, FIGHTER, CorsairNpcs.ithoi_combat, ITHOI_HUT, ITHOI_TICKS, onKilled = ::ithoiKilled)
 
     /** As a player's Curse: 5% off the Defence level, and nothing for who is weakened already. */

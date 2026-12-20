@@ -27,6 +27,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.RoomBeside
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -94,6 +95,7 @@ constructor(
     private val diaries: AchievementDiaries,
     private val fight: QuestBossFight,
     private val spawns: TempSpawns,
+    private val room: RoomBeside,
     private val objRepo: ObjRepository,
     private val playerList: PlayerList,
 ) : PluginScript() {
@@ -220,7 +222,7 @@ constructor(
     }
 
     private fun ProtectedAccess.summonSlagilith() {
-        val at = collision.nearestWalkable(player.coords.translate(1, 0), 2)
+        val at = room.find(player.coords, npcTypes[OsfNpcs.slagilith].size) ?: collision.nearestWalkable(player.coords.translate(1, 0), 2)
         lateinit var slagilith: Npc
         slagilith =
             spawns.spawn(player, SLAGILITH_KEY, OsfNpcs.slagilith, at, SLAGILITH_TICKS, attack = true, onKilled = { slagilithKilled(it, slagilith.coords) })
