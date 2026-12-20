@@ -32,9 +32,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * multis pin three stages: the crevice shows its rope from 9, the summit's Duffy and Gnosi leave
  * for the cave from 12, and Phileas is gone (his house trashed) from 15. The rest are ours:
  * - 0 not started; 1 Phileas asked for help (Strength 16, Mining 10, Client of Kourend; not
- *   boostable); 2 Pagida let you into the Tower of Magic prison; 3 the three crystals cleansed
- *   (the cell gates open); 4 the carving read; 5 Phileas told; 6 Lord Shiro approved the research;
- *   (7 unused); 8 Historian Duffy pointed you at the crevice;
+ *   boostable); 2 Pagida let you into the Tower of Magic prison; 4 the three crystals cleansed
+ *   (the cell gates open; 3 in saves from before 2026-12-20); 5 the carving read; 6 Phileas told;
+ *   7 Lord Shiro approved the research; 8 Historian Duffy pointed you at the crevice;
  * - 9 rope tied to the crevice; 10 the Corrupt Lizardman killed; 11 the Unstable Altar inspected;
  *   12 Duffy told (the expedition moves into the cave); 13 Duffy in the cave; 14 Gnosi;
  * - 15 reported to Lord Shiro; 16 Phileas' trashed house seen; 17 complete: 1 QP, 8,000 coins,
@@ -278,7 +278,8 @@ constructor(
     companion object {
         const val STARTED = 1
         const val PRISON = 2
-        const val CLEANSED = 3
+        /** It saved 3 until 2026-12-20 (rsmod-backlog#1367): whatever is above [PRISON] has the puzzle solved. */
+        const val CLEANSED = 4
         // Quest Helper's values (QH sync): 4 investigate the skeleton, 5 report to Phileas, 6 Shiro,
         // 7 Duffy. Ours named the step done (skeleton = 5, Phileas told = 6, Shiro approved = 7).
         const val SKELETON = 5

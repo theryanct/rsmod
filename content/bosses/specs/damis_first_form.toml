@@ -1,0 +1,37 @@
+# Damis, first form. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, deserttreasure/DesertTreasureShadow.kt.
+# [wiki]/[cache] keys are importer-owned.
+key = "damis_first_form"
+quest_boss = true
+display = "Damis"
+wiki_page = "Damis"
+
+[npc]
+main = "fd_damis_normal"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 90
+attack = 90
+strength = 90
+defence = 90
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 80
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 60
+def_slash = 60
+def_crush = 60
+def_magic = 60
+def_light = 60
+def_standard = 60
+def_heavy = 60
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 22
+range = 1
+speed = 4

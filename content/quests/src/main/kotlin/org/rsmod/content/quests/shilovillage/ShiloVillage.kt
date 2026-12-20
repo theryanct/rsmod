@@ -469,11 +469,10 @@ constructor(
                 ZADIMUS_BURIED -> 7
                 KIN_TOLD -> 8
                 BERVIRIUS_FOUND -> 9
-                // Each bone moves the stored value (a hand-in must show as progress): 10-13 for
-                // the tomb door and its bones, 14 Nazastarool.
+                // QH has the bones at 10 and 11 and the fight from 12 on, so the first two bones share 11.
                 TOMB_ENTERED -> 10
                 BONE_1 -> 11
-                BONE_2 -> 12
+                BONE_2 -> 11
                 BONE_3 -> 13
                 NAZ_1, NAZ_2, NAZ_3 -> 14
                 else -> stage
@@ -483,9 +482,16 @@ constructor(
             listOf(STARTED, FISSURE_LIT, ROPE_TIED, ZADIMUS_BURIED, KIN_TOLD, BERVIRIUS_FOUND, TOMB_ENTERED, BONE_1,
                 BONE_2, BONE_3, NAZ_1, NAZ_2, NAZ_3)
 
+        /** What [BONE_2] saved until 2026-12-20 (rsmod-backlog#1358). Nothing saves it any more, but old saves have it. */
+        private const val OLD_BONE_2 = 12
+
         /** Stored value + `shilo_step` -> our stage (the first of ours for that value if they disagree). */
         fun logical(stored: Int, step: Int): Int =
-            if (step in STAGES && real(step) == stored) step else STAGES.firstOrNull { real(it) == stored } ?: stored
+            when {
+                stored == OLD_BONE_2 -> BONE_2
+                step in STAGES && real(step) == stored -> step
+                else -> STAGES.firstOrNull { real(it) == stored } ?: stored
+            }
 
 
         const val AGILITY_LEVEL = 32

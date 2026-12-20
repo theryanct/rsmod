@@ -1,0 +1,39 @@
+# Count Draynor. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, vampyreslayer/VampyreSlayer.kt.
+# [wiki]/[cache] keys are importer-owned.
+# In the quest: the coffin, the stake and hammer for the last blow, the garlic, and that he heals 1 every 5 ticks.
+key = "count_draynor"
+quest_boss = true
+display = "Count Draynor"
+wiki_page = "Count_Draynor"
+
+[npc]
+main = "count_draynor"
+size = 1
+aggressive = true
+last_blow_back_to = 35
+
+[stats.normal]
+hitpoints = 35
+attack = 30
+strength = 25
+defence = 30
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 2
+def_slash = 1
+def_crush = 3
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 3
+range = 1
+speed = 4

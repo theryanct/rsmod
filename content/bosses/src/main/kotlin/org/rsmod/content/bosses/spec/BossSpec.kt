@@ -216,6 +216,12 @@ public object BossSpecFiles {
             "corrupt_lizardman",
             "ithoi",
             "agrith_naar",
+            "nezikchened",
+            "damis_first_form",
+            "damis_second_form",
+            "count_draynor",
+            "the_inadequacy",
+            "moss_guardian",
         )
 }
 

@@ -1,0 +1,59 @@
+# The Inadequacy. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, dreammentor/DreamMentorHooks.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki: his ranged attack rolls with his Attack, not his Ranged, so it is a hook in the quest. Mod Lenny, quoted there, says
+# "strength attack stat" and then "i think that is a lie and it uses attack not strength".
+# Estimates (the Wiki has no numbers): ranged max 20, the lowest its "20+" allows; he reaches 10 tiles.
+# Left out: the Doubts he summons (no source says how many or how often), and the look of what he shoots (he only shows the shot).
+key = "the_inadequacy"
+quest_boss = true
+display = "The Inadequacy"
+wiki_page = "The_Inadequacy"
+
+[npc]
+main = "dream_inadequacy"
+size = 5
+aggressive = true
+
+[stats.normal]
+hitpoints = 180
+attack = 564
+strength = 170
+defence = 240
+magic = 1
+ranged = 170
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 18
+range = 1
+speed = 4
+distance = "near"
+
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 20
+range = 10
+speed = 4
+distance = "far"
+anim = "dream_inadequacy_ranged_attack"
+special = "shot"
+
+[[specials]]
+name = "shot"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hook"
+params = { name = "shot" }
