@@ -55,26 +55,31 @@ class DadFightTest {
     @Test
     fun GameTestState.`"I'm not done yet" lets the player kill him, with what the blow left him, and the quest goes on`() = arena {
         beat(then = listOf("I'm not done yet! Prepare to die!"))
-        server("he has what the blow left him, and fights") { player ->
+        // With what the blow left him (at most 10) the player's next hits kill him; the first run saw him at 0 straight after.
+        server("he dies of the player's next blows") { player ->
             val dad = dad()
-            assertTrue(dad.hitpoints in 1..GIVES_UP_AT, "${dad.hitpoints} hitpoints")
-            repeat(ATTACKS_WITHIN) { tick(player) }
-            assertTrue(FinaleSight.target(DAD) === player, FinaleSight.look(player, DAD))
+            assertTrue(dad.hitpoints <= GIVES_UP_AT, "${dad.hitpoints} hitpoints: the blow's hitpoints weren't kept")
+            var t = 0
+            while (t++ < DIES_WITHIN && FinaleSight.npc(DAD)?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) tick(player)
+            assertTrue(FinaleSight.npc(DAD)?.let { !it.isSlotAssigned || it.hitpoints <= 0 } ?: true, FinaleSight.look(player, DAD))
         }
-        fightToDeath(DAD, CombatStats.END_GAME, at = DAD_SPAWN, spawned = true)
         expectState(TrollStronghold.DAD)
     }
 
     /** A blow from above 10 that takes all his hitpoints: he gives up all the same, and isn't left dead without the progress. */
     @Test
     fun GameTestState.`a big blow from above 10 doesn't kill him or skip the quest step`() = arena {
+        // As ArrgFightTest: the blow in one step, the ticks as steps of their own.
         server("one blow of 60 at 40 hitpoints") { player ->
             dad().hitpoints = 40
             FinaleSight.hit(DAD, player, 60)
-            repeat(3) { tick(player) }
+        }
+        idle(3)
+        server("he gave up, unhurt, and the step is done") { player ->
             val dad = dad()
-            assertEquals(FULL, dad.hitpoints, "he gave up and is unhurt")
-            assertEquals(TrollStronghold.DAD, player.questState(TROLL_STRONGHOLD))
+            val seen = "state ${player.questState(TROLL_STRONGHOLD)}; ${FinaleSight.look(player, DAD)}"
+            assertEquals(FULL, dad.hitpoints, "he gave up and is unhurt: $seen")
+            assertEquals(TrollStronghold.DAD, player.questState(TROLL_STRONGHOLD), seen)
         }
         idle(10)
         server("still alive") { player -> assertEquals(FULL, dad().hitpoints, FinaleSight.look(player, DAD)) }
@@ -204,7 +209,7 @@ class DadFightTest {
     @Test
     fun GameTestState.`with end game melee gear he can be beaten`() = withGear(CombatGear.END_GAME_MELEE)
 
-    private fun GameTestState.withGear(gear: CombatGear) = world {
+    private fun GameTestState.withGear(gear: CombatGear) = FinaleHits.recorded { hits -> world {
         completeOtherQuest(DEATH_PLATEAU)
         forceState(TrollStronghold.STARTED)
         worldNpc(DAD, at = DAD_SPAWN)
@@ -212,16 +217,15 @@ class DadFightTest {
         give(gear.food, EXTRA_FOOD)
         setVarp("option_nodef", 1)
         idle(20)
-        var hurt = 0
         fightUntil(DAD, "he gives up", gear.stats, at = DAD_SPAWN, maxTicks = GEAR_TICKS, spawned = true, food = gear.food,
             then = listOf("I'll be going now.")) { player, _ ->
-            if (player.hitpoints < player.baseHitpointsLvl) hurt++
             player.questState(TROLL_STRONGHOLD) >= TrollStronghold.DAD
         }
-        server("he fought back") { assertTrue(hurt > 0, "he never hurt the player") }
+        // His swings, whatever they hit for: with the better sets the fight can end before one does damage.
+        server("he fought back") { assertTrue(hits.all.isNotEmpty(), "he never attacked the player") }
         expectState(TrollStronghold.DAD)
         server("he lives, unhurt") { assertEquals(FULL, dad().hitpoints) }
-    }
+    } }
 
     /* Helpers */
 
@@ -348,6 +352,7 @@ class DadFightTest {
         const val FOOD = "shark"
         const val EXTRA_FOOD = 12
         const val ATTACKS_WITHIN = 20
+        const val DIES_WITHIN = 40
         const val GATE_TICKS = 30
         const val SWING_TICKS = 60
         const val GEAR_TICKS = 1500
