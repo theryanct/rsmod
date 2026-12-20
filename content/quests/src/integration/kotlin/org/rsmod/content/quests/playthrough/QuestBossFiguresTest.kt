@@ -12,6 +12,8 @@ import org.rsmod.api.config.refs.varps
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.gettingahead.GettingAhead
+import org.rsmod.content.quests.idesofmilk.IdesOfMilk
 import org.rsmod.content.quests.magearena.MageArena
 import org.rsmod.content.quests.trollromance.TrollRomance
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -22,7 +24,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
- * How hard and how often Arrg and Kolodion's five forms hit, in figures ([BossFightLog]), on an empty field with
+ * How hard and how often Arrg, Kolodion's five forms, the Headless Beast and the bull hit, in figures ([BossFightLog]), on an empty field with
  * their quest's script loaded. They choose between attacks, so a recording can't match line by line: the figures are
  * compared with what is written down in their tests.
  *
@@ -104,6 +106,81 @@ class QuestBossFiguresTest {
     }
 
     /**
+     * His melee against 2,000 attacks a series recorded at d914bccd1, when it was all he had: damage in 84.90% (4.65 on
+     * average, misses counted) without defence and in 10.75% in rune. The rock is new: after 4 or 5 attacks (ours), 12 to
+     * 16 to a player who stays (Wiki).
+     */
+    @Test
+    fun GameTestState.figures_of_the_headless_beast() {
+        val logs = logs("ga_beast", GettingAhead::class, KOLODION_SERIES)
+        val (open, rune, protected, away) = logs.map { it.table }
+        assertEquals(84.90, percent(open.damage("Melee").count { it > 0 }, open.damage("Melee").size), 4.0, "% of melee that does damage")
+        assertEquals(4.65, open.damage("Melee").average(), 0.6, "average of all melee")
+        assertEquals(10.75, percent(rune.damage("Melee").count { it > 0 }, rune.damage("Melee").size), 4.0, "% of melee that does damage in rune")
+        assertEquals(10, open.damage("Melee").max(), "the hardest melee")
+        assertEquals(0, protected.damage("Melee").max(), "melee against Protect from Melee")
+        for (log in logs.filter { it.nextToTheBoss }) {
+            assertEquals((12..16).toSet(), log.table.damage("Typeless").toSet(), "what a rock does")
+            assertEquals(setOf(4, 5), log.between("anim bear_headless_beast_attack", "anim bear_headless_beast_stomp").toSet(), "attacks before a rock")
+        }
+        assertEquals(0, away.attacks, "attacks at a player he isn't next to")
+        assertEquals(0, away.count("anim: "), "what he does when he can't reach them")
+    }
+
+    /**
+     * His melee against 2,000 attacks a series recorded at d914bccd1, when it was all he had: damage in 59.40% (1.21 on
+     * average, misses counted) without defence and in 2.40% in rune. The specials are new: the first after three attacks,
+     * the others after 1 to 6, in turn (Wiki), 15 to 19 to a player with 99 Hitpoints who stays.
+     */
+    @Test
+    fun GameTestState.figures_of_the_bull() {
+        val logs = logs("cowboss_unnamed", IdesOfMilk::class, KOLODION_SERIES)
+        val (open, rune, protected, away) = logs.map { it.table }
+        assertEquals(59.40, percent(open.damage("Melee").count { it > 0 }, open.damage("Melee").size), 5.0, "% of melee that does damage")
+        assertEquals(1.21, open.damage("Melee").average(), 0.25, "average of all melee")
+        assertEquals(2.40, percent(rune.damage("Melee").count { it > 0 }, rune.damage("Melee").size), 2.0, "% of melee that does damage in rune")
+        assertEquals(3, open.damage("Melee").max(), "the hardest melee")
+        assertEquals(0, protected.damage("Melee").max(), "melee against Protect from Melee")
+        for (log in logs.filter { it.nextToTheBoss }) {
+            assertEquals((15..19).toSet(), log.table.damage("Typeless").toSet(), "what a special does")
+            assertEquals(3, log.between("anim cow_boss_attack", "shout ").first(), "attacks before the first special")
+            assertEquals((1..6).toSet(), log.between("anim cow_boss_attack", "shout ").drop(1).toSet(), "attacks before each other special")
+            // The same warning again without an attack between them: one special.
+            val specials = ArrayList<Pair<String, Int>>()
+            var attacked = true
+            for (line in log.lines.map { it.substringAfter(' ') }) {
+                if (line.startsWith("anim cow_boss_attack")) attacked = true
+                if (!line.startsWith("shout ")) continue
+                if (attacked) specials += line to 1 else specials += specials.removeLast().let { it.first to it.second + 1 }
+                attacked = false
+            }
+            assertEquals(setOf(1), specials.filter { "growls" in it.first }.map { it.second }.toSet(), "charges at a time")
+            // The last one may have been cut short.
+            assertEquals((1..3).toSet(), specials.dropLast(1).filter { "snorts" in it.first }.map { it.second }.toSet(), "stomps at a time")
+            // Later he stands at the edge of the test field, where he can't charge any more.
+            for ((one, next) in specials.take(12).zipWithNext()) assertTrue(one.first != next.first, "in turn: ${specials.take(12)}")
+            val warned = log.table.count("shout: ")
+            assertTrue(log.table.damage("Typeless").size in warned - 1..warned, "$warned warnings, ${log.table.damage("Typeless").size} hits")
+        }
+        assertEquals(0, away.attacks, "attacks at a player he isn't next to")
+        assertEquals(0, away.count("shout: "), "warnings when he can't reach them")
+    }
+
+    /** How many lines beginning with [attack] there are before each one beginning with [special], unless there are none. */
+    private fun BossFightLog.between(attack: String, special: String): List<Int> {
+        val counts = ArrayList<Int>()
+        var attacks = 0
+        for (line in lines.map { it.substringAfter(' ') }) {
+            if (line.startsWith(attack)) attacks++
+            if (line.startsWith(special) && attacks > 0) {
+                counts += attacks
+                attacks = 0
+            }
+        }
+        return counts
+    }
+
+    /**
      * Wiki "Mage Arena I": Iban Blast beats all five forms "in as few as 50 casts, even at level 60 Magic wearing only
      * Mystic robes", and at level 70 and up "only around 100" blast or wave spells do. Ours is below the first, so the
      * Wiki doesn't settle how the demon resists spells. With his Defence level (KolodionNpcEditor, ours) the fight stays
@@ -142,17 +219,23 @@ class QuestBossFiguresTest {
         npc: String,
         quest: KClass<out PluginScript>,
         all: List<FightSeries>,
-    ): List<BossFightTable> {
+    ): List<BossFightTable> = logs(npc, quest, all).map { it.table }
+
+    private fun GameTestState.logs(
+        npc: String,
+        quest: KClass<out PluginScript>,
+        all: List<FightSeries>,
+    ): List<BossFightLog> {
         println("FIGURES-BEGIN $npc")
-        val tables = all.map { series ->
+        val logs = all.map { series ->
             val log = fight(npc, quest, series)
             log.table.print().forEach(::println)
             log.lines.take(SHOWN).forEach { println("    $it") }
             if (series.near) assertEquals(series.attacks, log.table.attacks, "$npc, ${series.name}: attacks")
-            log.table
+            log
         }
         println("FIGURES-END $npc")
-        return tables
+        return logs
     }
 
     private fun GameTestState.fight(npc: String, quest: KClass<out PluginScript>, series: FightSeries): BossFightLog {

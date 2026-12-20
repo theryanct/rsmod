@@ -223,6 +223,10 @@ constructor(
             }
         }
 
+        /** How many things lie on the floor within [radius] tiles of [at]. */
+        fun anythingOnFloorNear(at: CoordGrid, radius: Int): Int =
+            (-radius..radius).sumOf { dx -> (-radius..radius).sumOf { dz -> current.objs.findAll(at.translate(dx, dz)).count() } }
+
         /** Melee attack bonus, then defence against light, standard and heavy ranged weapons. */
         fun bonuses(name: String): List<Int> {
             val type = checkNotNull(current.npcTypes.types[PlaythroughNames.npc(name)]) { "no npc $name" }
