@@ -130,11 +130,6 @@
 36387	Climb up	3263	6078	0	3268	6082	2		1	prif_crystal_staircase_k
 36390	Climb down	3268	6082	2	3263	6078	0		1	prif_crystal_staircase_top_arches
 #
-# Grimstone cave (2026-12-14): transports.tsv (Skretzo/shortest-path master e12fa0092, BSD 2-Clause) rows,
-# ungated, added upstream after the generated file's copy; taken verbatim (origin, destination, duration 2).
-60117	Enter	2911	4067	0	2887	10481	0		2	grimstone_cave_entrance
-60118	Exit	2887	10481	0	2911	4067	0		2	grimstone_cave_exit
-#
 # Climbs placed from the cache map (tools/ci/climb_pairs.py baseline, 2026-12-12): each loc's real partner is the
 # climb loc the cache map places on the floor or square the ladder guess misses (two-floor ladders, z>=6400 areas
 # that are upper floors rather than underground, isolated cellar pairs). Each row lands on the partner loc's
