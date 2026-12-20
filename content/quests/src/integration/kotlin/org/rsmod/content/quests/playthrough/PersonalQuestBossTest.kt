@@ -370,8 +370,7 @@ class PersonalQuestBossTest {
         val post = DreamMentorHooks.FEAR_POST
         val kit =
             FightKit(
-                CombatGear.MEDIUM_MELEE, "Wiki, Dream Mentor: combat 85 required, the medium set is 89",
-                food = 10, pray = "protect_from_melee", restores = 4,
+                CombatGear.MEDIUM_MELEE, "Wiki, Dream Mentor: combat 85 required, the medium set is 89; no prayer works in the dream", food = 12,
             )
         lateinit var scope: GameTestScope
         runPlaythrough(

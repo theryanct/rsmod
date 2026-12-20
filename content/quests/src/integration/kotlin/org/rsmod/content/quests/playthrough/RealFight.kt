@@ -73,6 +73,7 @@ internal class RealFight(
         val full = npc.hitpoints
         val lostBefore = lost
         val start = ticks
+        val prayedBefore = prayed
         fun state() = "$name has ${npc.hitpoints} of $full left; player at ${player.coords} with ${player.hitpoints}, he at ${npc.coords}; $result\n${story()}"
         attack(npc)
         while (npc.isSlotAssigned && !over(npc)) {
@@ -93,6 +94,7 @@ internal class RealFight(
             if (npc.isSlotAssigned && npc.hitpoints > 0 && player.interaction == null && !player.isDelayed) attack(npc)
         }
         check(over(npc)) { "he left: ${state()}" }
+        check(pray == null || prayed > prayedBefore) { "$pray was never on: ${state()}" }
         return lost - lostBefore
     }
 
