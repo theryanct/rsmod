@@ -590,9 +590,17 @@ def short_cases(d):
            [p for p, _ in sr.blocked([("tools/quest-check/a_baseline.tsv", 0, 3), ("tools/quest-check/b_baseline.tsv", 1, 3),
                                       ("tools/quest-check/c.tsv", None, None), ("tools/ci/d_baseline.txt", 0, 2),
                                       ("content/quests/src/integration/resources/e-baseline.txt", 0, 4),
-                                      ("content/quests/src/integration/resources/f-baseline.txt", 2, 4)], core)]
+                                      ("content/quests/src/integration/resources/f-baseline.txt", 2, 4),
+                                      ("content/quests/src/integration/resources/npc-reach-allowlist.tsv", 0, 1),
+                                      ("tools/quest-check/kotlin_talk_allow.tsv", 0, 2)], core)]
            == ["tools/quest-check/b_baseline.tsv", "tools/quest-check/c.tsv", "tools/ci/d_baseline.txt",
                "content/quests/src/integration/resources/f-baseline.txt"])
+    yield ("short: a truth or reference list that lost rows is a gate change: the gate it feeds gets weaker", [p for p, _ in sr.blocked([
+        ("tools/quest-check/client_shared_vars.txt", 0, 1), ("tools/quest-check/qh_steps.tsv", 0, 3),
+        ("tools/quest-check/quest_end_states.tsv", 0, 1), ("tools/quest-check/qh_allow_grandfathered.tsv", 0, 1),
+        ("content/quests/src/integration/resources/quest-data.tsv", 0, 1)], core)] == [
+        "tools/quest-check/client_shared_vars.txt", "tools/quest-check/qh_steps.tsv", "tools/quest-check/quest_end_states.tsv",
+        "tools/quest-check/qh_allow_grandfathered.tsv", "content/quests/src/integration/resources/quest-data.tsv"])
     trees = {"a1": "T", "a2": "T", "b": "U"}
 
     def verdict(*runs):

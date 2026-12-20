@@ -5,7 +5,8 @@ A release (integ/**) is `short` only when every one of these holds; otherwise it
   1. the release line is origin/main plus merges only, and every merge is clean: `git show --remerge-diff` of each is
      empty, so no conflict was resolved by hand and nothing came in that no item brought;
   2. no changed file is the test harness or runner, CI, a gate, or core code (affected_tests' core list): see BLOCKED.
-     A shrink-only list under tools/quest-check/ that only loses rows is allowed;
+     An exception list (a name ending _allow, _baseline or allowlist, .tsv or .txt) under tools/quest-check/ or in
+     the in-game tests' resources that only loses rows is allowed; a truth or reference list never is;
   3. every item (a merge parent that is not on origin/main, read from the commits, never from a list) and the release
      commit itself have a green focused run (focused-integ.yml) and a green strict run (strict-quests.yml) on their own
      sha or on a commit with the same tree. The newest finished run of each kind decides: a red one newer than the green
@@ -18,6 +19,7 @@ Anything that can't be checked means "not short", never the smaller plan.
 Usage: python3 -I tools/ci/short_release.py <rev> [base, default origin/main]   exit 0 short, 1 not short
 """
 import json
+import re
 import os
 import subprocess
 import sys
@@ -36,6 +38,9 @@ BLOCKED = (
     ("tools/quests/", "the quest tools the gates use"),
 )
 SHRINK_ONLY_OK = ("tools/quest-check/",)
+# Only exception lists may lose rows without counting: an allow list or a baseline. A truth or reference list
+# (qh_steps.tsv, client_shared_vars.txt, quest_end_states.tsv, ...) that loses rows makes a gate weaker.
+EXCEPTION_LIST = re.compile(r"[_-](allow|baseline|allowlist)\.(tsv|txt)$")
 
 
 def blocked(changes, core):
@@ -46,10 +51,10 @@ def blocked(changes, core):
         why = next((w for p, w in core if path == p or (p.endswith("/") and path.startswith(p))), None)
         if why is None:
             why = next((w for p, w in BLOCKED if path.startswith(p)), None)
-            if why and path.startswith(SHRINK_ONLY_OK) and path.endswith((".tsv", ".txt")) and added == 0 and deleted:
+            if why and path.startswith(SHRINK_ONLY_OK) and EXCEPTION_LIST.search(path) and added == 0 and deleted:
                 why = None  # a shrink-only list that only shrank: stricter, not looser
         if why is None and "/src/integration/" in path and not path.endswith("Test.kt"):
-            shrank = "/src/integration/resources/" in path and path.endswith((".tsv", ".txt")) and added == 0 and deleted
+            shrank = "/src/integration/resources/" in path and EXCEPTION_LIST.search(path) and added == 0 and deleted
             why = None if shrank else "the test harness (in-game test code or data that is not a test class)"
         if why:
             out.append((path, why))
