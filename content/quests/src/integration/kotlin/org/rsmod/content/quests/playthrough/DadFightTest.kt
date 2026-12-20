@@ -12,6 +12,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.testing.GameTestState
@@ -121,7 +122,7 @@ class DadFightTest {
 
     /** Wiki "Troll Stronghold": "No human pass through arena without defeating Dad!", and he attacks. */
     @Test
-    fun GameTestState.`the north gate before he is beaten: he shouts and attacks, and the gate stays shut`() = arena {
+    fun GameTestState.`the north gate before he is beaten, he shouts and attacks, and the gate stays shut`() = arena {
         val shouts = ArrayList<String>()
         server("listen to him, and go to the gate") { player ->
             val dad = dad()

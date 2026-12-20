@@ -97,7 +97,8 @@ class BossGivesUpTest {
     }
 
     private companion object {
-        const val BOSS = "black_knight_titan"
+        /** No other script of this module hooks its hits (BossLastBlowTest has the titan; one hook per npc and tier). */
+        const val BOSS = "troll_general"
         const val AT = 10
         val SPOT = CoordGrid(6400, 6400)
 
