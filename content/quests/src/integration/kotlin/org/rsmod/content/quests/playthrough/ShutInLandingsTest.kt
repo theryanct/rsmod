@@ -12,6 +12,8 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials
+import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque
@@ -23,6 +25,8 @@ import org.rsmod.content.quests.shadesofmortton.MorttonPyres
 import org.rsmod.content.quests.shadesofmortton.ShadesOfMortton.Companion.SHADES_OF_MORTTON
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid
 import org.rsmod.content.quests.spiritsoftheelid.SpiritsOfTheElid.Companion.SPIRITS_OF_THE_ELID
+import org.rsmod.content.quests.toweroflife.TowerOfLife
+import org.rsmod.content.quests.toweroflife.TowerOfLife.Companion.TOWER_OF_LIFE
 import org.rsmod.content.quests.watchtower.Watchtower
 import org.rsmod.content.quests.watchtower.Watchtower.Companion.WATCHTOWER
 import org.rsmod.content.quests.zogre.ZogreFleshEaters
@@ -460,6 +464,63 @@ class ShutInLandingsTest {
         return if (met) null else "lands on $at, crew at ${crew.map { it.coords }}"
     }
 
+    /** Up from Koschei's battleground: back in Thorvald's hut, where he can be told about it (rsmod-backlog#1310). */
+    @Test
+    fun GameTestState.`the battleground's ladder leads back to thorvald`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(FREMENNIK_TRIALS, FremennikTrials::class) {
+                locOp("viking_warrior_ladder_up", "Climb-up", near = BATTLEGROUND_LADDER, radius = 0)
+                server("in the hut") { player -> check(player.coords.level == 0 && player.coords.z in 3600..3800) { "SETUP: at ${player.coords}" } }
+                walksBeside(real, THORVALD)
+                walksOut(real, level = 0, z = 3600..3800)
+            }
+        )
+    }
+
+    /** Saves from before the two landings above moved. */
+    @Test
+    fun GameTestState.`a player who logs in in the nook by thorvald's ladder can go on`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(FREMENNIK_TRIALS, FremennikTrials::class) {
+                for (old in listOf(CoordGrid(2668, 3694, 0), CoordGrid(2668, 3695, 0), CoordGrid(2667, 3695, 0))) {
+                    loginMoves(real, old, to = CoordGrid(2666, 3694, 0))
+                }
+            }
+        )
+    }
+
+    @Test
+    fun GameTestState.`a player who logs in in the wall of the tower of life's top floor can go on`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(TOWER_OF_LIFE, TowerOfLife::class) { loginMoves(real, CoordGrid(2646, 3221, 3), to = CoordGrid(2648, 3221, 3)) }
+        )
+    }
+
+    private fun PlaythroughBuilder.loginMoves(real: CollisionFlagMap, old: CoordGrid, to: CoordGrid) {
+        expectLoginRelocation(old.x..old.x, old.z..old.z, to, "a save from before the landing moved", level = old.level)
+        standAt(old, teleport = true)
+        relog()
+        server("moved to $to") { player -> check(player.coords == to) { "at ${player.coords}, not $to" } }
+        walksOut(real, level = to.level, z = to.z..to.z)
+    }
+
+    /** The tower's top ladder: up from the side a player can stand on, then on foot to the broken cage, and back down. */
+    @Test
+    fun GameTestState.`the tower of life's top ladder lets the player walk to the cage and back down`() {
+        val real = realMap()
+        runPlaythrough(
+            playthrough(TOWER_OF_LIFE, TowerOfLife::class) {
+                locOp("area_sanguine_ghetto_ladder_up", "Climb-up", near = TOWER_LADDER, radius = 0, from = TOWER_LADDER_WEST)
+                walksOut(real, level = 3, z = 3200..3240)
+                locOp("area_sanguine_ghetto_ladder_down", "Climb-down", near = TOWER_LADDER.translateLevel(1), radius = 0)
+                walksOut(real, level = 2, z = 3200..3240)
+            }
+        )
+    }
+
     private fun homeTeleport() = script("org.rsmod.content.skills.magic.teleports.HomeTeleportScript")
 
     @Suppress("UNCHECKED_CAST")
@@ -519,5 +580,9 @@ class ShutInLandingsTest {
         val VAMPIRES = listOf("burgh_ivan_temple_vampire_juve_1", "burgh_ivan_temple_vampire_juve_2")
         val RESPAWN = CoordGrid(3221, 3218, 0)
         val BOAT_ROCK = CoordGrid(3605, 3163, 1)
+        val BATTLEGROUND_LADDER = CoordGrid(2672, 10099, 2)
+        val THORVALD = CoordGrid(2666, 3693, 0)
+        val TOWER_LADDER = CoordGrid(2647, 3221, 2)
+        val TOWER_LADDER_WEST = CoordGrid(2646, 3221, 2)
     }
 }

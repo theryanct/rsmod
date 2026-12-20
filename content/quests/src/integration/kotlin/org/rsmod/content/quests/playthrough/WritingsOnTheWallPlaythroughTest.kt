@@ -344,7 +344,7 @@ class WritingsOnTheWallPlaythroughTest {
             expectDialogue = true,
         )
         expectState(WritingsOnTheWall.IN_LAIR)
-        expectNear(LAIR_ARRIVE, radius = 1)
+        expectNear(LAIR_ARRIVE, radius = 0)
         relog()
         // The blood on the lair's wall: the scene (closed on its first page: QH 44), then again.
         locOp(
@@ -421,6 +421,6 @@ class WritingsOnTheWallPlaythroughTest {
         val BASEMENT_TOP = CoordGrid(1788, 3521, 0)
         val CELL = CoordGrid(1787, 3781, 0)
         val OUTSIDE_CELL = CoordGrid(1787, 3783, 0)
-        val LAIR_ARRIVE = CoordGrid(1624, 9933, 0)
+        val LAIR_ARRIVE = CoordGrid(1623, 9933, 0)
     }
 }

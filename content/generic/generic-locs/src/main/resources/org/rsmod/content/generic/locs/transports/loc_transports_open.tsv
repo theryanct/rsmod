@@ -26,3 +26,40 @@
 1968	Open	2466	3493	0	2466	3491	0		1	treedoorr
 1968	Open	2467	3491	0	2466	3493	0		1	treedoorr
 1968	Open	2467	3493	0	2466	3491	0		1	treedoorr
+#
+# The Grand Tree's trapdoor to the tunnels: once The Grand Tree is finished. The gate is ours, from the
+# Wiki: "The Grand Tree" rewards access to the mine under the Grand Tree, and in the transcript King
+# Narnode calls it a "secret mine". (The Shortest Path row has no requirement.)
+2446	Open	2464	3497	0	2464	9897	0		1	grandtree_trapdoorunder	quest:The Grand Tree
+#
+# West Ardougne's wall doors. Wiki "Biohazard", rewards: "The ability to travel freely through the
+# West Ardougne gate."
+8739	Open	2559	3300	0	2556	3300	0		1	ardougnedoor_r	quest:Biohazard
+8738	Open	2556	3300	0	2559	3300	0		1	ardougnedoor_l	quest:Biohazard
+8738	Open	2559	3299	0	2556	3299	0		1	ardougnedoor_l	quest:Biohazard
+8739	Open	2556	3299	0	2559	3299	0		1	ardougnedoor_r	quest:Biohazard
+#
+# Jaldraocht Pyramid. The entrance on the ground is free: the ladder behind it answers "This passage
+# doesn't seem to lead anywhere..." until the diamonds are placed (Desert Treasure's transcript). The
+# middle room's doors lie behind that ladder.
+6545	Open	3233	2900	0	3233	2898	0		1	four_diamonds_door_1
+6545	Open	3233	2898	0	3233	2900	0		1	four_diamonds_door_1
+6547	Open	3232	2900	0	3232	2898	0		1	four_diamonds_door_mirror
+6547	Open	3232	2898	0	3232	2900	0		1	four_diamonds_door_mirror
+6555	Open	3233	9323	0	3233	9325	0		1	dt_ancient_temple_door_open_mirror
+6555	Open	3233	9325	0	3233	9323	0		1	dt_ancient_temple_door_open_mirror
+6553	Open	3234	9323	0	3234	9325	0		1	dt_ancient_temple_door_open
+6553	Open	3234	9325	0	3234	9323	0		1	dt_ancient_temple_door_open
+#
+# The tunnel at the pyramid's back, the one row here that isn't an "Open": once Desert Treasure is
+# finished. Wiki "Desert Treasure I", rewards: "After traversing the pyramid for the first time, you may
+# enter via the back-door of the pyramid to gain a short cut to the altar."
+6481	Enter	3233	2887	0	3233	9313	0		1	desert_trasure_back_door_skew	quest:Desert Treasure I	
+#
+# Ways out: the Myreque hideout's doors to the swamp (their outside is In Search of the Myreque's)
+# and Dorgesh-Kaan's bone door to the caves (its outside is Death to the Dorgeshuun's). Free, as their
+# Shortest Path rows have no requirement: whoever is inside may leave.
+5056	Open	3500	9811	0	3509	3449	0		1	freedomfighterundergroundentrancel
+5057	Open	3501	9811	0	3509	3449	0		1	freedomfighterundergroundentrancer
+22945	Open	2747	5374	0	3317	9603	0		1	dorgesh_bonedoor_entrance
+22945	Open	2748	5374	0	3317	9603	0		1	dorgesh_bonedoor_entrance
