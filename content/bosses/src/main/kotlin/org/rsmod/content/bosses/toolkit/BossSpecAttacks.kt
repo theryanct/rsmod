@@ -78,9 +78,9 @@ constructor(
     /** The npc the spec's fight belongs to. */
     internal fun npcType(spec: BossSpec): UnpackedNpcType = npcType(spec, spec.npc.main)
 
-    /** What a player sees of the boss: his variants, or his main npc if he has none. */
-    internal fun seenTypes(spec: BossSpec): List<UnpackedNpcType> =
-        spec.npc.variants.ifEmpty { listOf(spec.npc.main) }.map { npcType(spec, it) }
+    /** The boss's main npc and what players may see in its place. */
+    internal fun allTypes(spec: BossSpec): List<UnpackedNpcType> =
+        (listOf(spec.npc.main) + spec.npc.variants).map { npcType(spec, it) }
 
     private fun npcType(spec: BossSpec, name: String): UnpackedNpcType =
         types.npcs.types.values.firstOrNull { it.internalName == name }

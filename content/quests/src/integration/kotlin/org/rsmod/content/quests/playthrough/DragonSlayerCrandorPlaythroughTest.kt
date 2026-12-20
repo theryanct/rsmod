@@ -43,9 +43,13 @@ class DragonSlayerCrandorPlaythroughTest {
                 forceState(DragonSlayer.WRECKED)
                 give("coins", 100) // the boat home
                 with(LOW) { pack() }
+                standAt(BEACH, teleport = true) // where the voyage ends
+                locOp("dragon_slayer_qip_ruin_entrance", "Enter", near = HOLE, radius = 3)
+                locOp(LAIR_WALL, "Climb-over", near = WALL, radius = 1, from = WALL.translateX(-1))
                 fightToDeath("elvarg", LOW.gear.stats, at = ELVARG, maxTicks = 2000, food = LOW.gear.food)
                 expectState(DragonSlayer.ELVARG_DEAD)
                 expectCarrying(HEAD)
+                locOp(LAIR_WALL, "Climb-over", near = WALL, radius = 1, from = WALL.translateX(1))
                 talk("oziach", at = OZIACH)
                 expectComplete()
             }
@@ -196,6 +200,11 @@ class DragonSlayerCrandorPlaythroughTest {
         val NEAR = CoordGrid(2849, 9637, 0)
         /** Seven tiles from her east side, as far as a crossbow shoots. */
         val AFAR = CoordGrid(2862, 9637, 0)
+        val BEACH = CoordGrid(2849, 3239, 0)
+        val HOLE = CoordGrid(2833, 3255, 0)
+        /** The stalagmites at the west side of her lair. */
+        const val LAIR_WALL = "dragon_slayer_qip_stalagtite_jump"
+        val WALL = CoordGrid(2846, 9636, 0)
         val OZIACH = CoordGrid(3070, 3517, 0)
         val LUMBRIDGE = CoordGrid(3221, 3218, 0)
 

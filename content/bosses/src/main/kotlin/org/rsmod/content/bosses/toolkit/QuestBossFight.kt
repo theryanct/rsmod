@@ -61,7 +61,8 @@ public class QuestBossFight @Inject constructor(
         attacks.check(spec)
         attacks.registerEffects(spec)
         spec.npc.sight?.let { tiles ->
-            for (type in attacks.seenTypes(spec)) NpcHuntRules.setHunt(type.id, huntmodes.constant_ranged.id, tiles)
+            // The main npc too: the hunt finds a player by what that player sees, but goes after them by the npc in the world.
+            for (type in attacks.allTypes(spec)) NpcHuntRules.setHunt(type.id, huntmodes.constant_ranged.id, tiles)
         }
         if (spec.specials.any { "after_attacks" in it.trigger || BossAttackRules.SCENE_TICKS in it.trigger }) {
             delayed.use(attacks)

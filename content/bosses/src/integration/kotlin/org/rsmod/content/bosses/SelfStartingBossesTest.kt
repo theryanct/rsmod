@@ -49,13 +49,18 @@ class SelfStartingBossesTest {
         val others =
             BossSpecLoader.loadQuestBosses().filter { it.key != ELVARG }.flatMap { listOf(it.npc.main) + it.npc.variants }.toSet()
         refused = null
+        val before =
+            cacheTypes.npcs.values.filter { it.internalName in others }
+                .associate { it.internalName to (NpcHuntRules.huntMode(it.id, null) to NpcHuntRules.huntRange(it.id, 0)) }
         runInjectedGameTest(FightDeps::class, FightModule, SelfStartingBosses::class, Quest::class) {
             val types = npcTypes.values.filter { it.internalName in others }
             assertEquals(others, types.map { it.internalName }.toSet())
-            val hunting = types.filter { NpcHuntRules.huntMode(it.id, null) != null }.map { it.internalName }
-            assertEquals(emptyList<String?>(), hunting)
-            val alive = npcTypes.values.first { it.internalName == "elvarg_alive" }
-            assertEquals(10, NpcHuntRules.huntRange(alive.id, 0))
+            // The rules are shared by every test in the process: another one may have set the Wiki's list of aggressive npcs.
+            val after = types.associate { it.internalName to (NpcHuntRules.huntMode(it.id, null) to NpcHuntRules.huntRange(it.id, 0)) }
+            assertEquals(before, after)
+            for (name in listOf(ELVARG, "elvarg_alive")) {
+                assertEquals(10, NpcHuntRules.huntRange(npcTypes.values.first { it.internalName == name }.id, 0), name)
+            }
         }
         assertEquals("boss spec $ELVARG: starts_itself, so no quest starts it", refused)
     }
