@@ -242,7 +242,7 @@ internal class PersonalBossFight(
         for (i in 1..ATTACKS_WITHIN) {
             tick(player)
             seen += FinaleSight.look(player, boss)
-            if (hits.all.size > before) break
+            if (hits.all.size > before && FinaleSight.target(boss) === player) break
         }
         check(FinaleSight.target(boss) === player && hits.all.size > before) { "he doesn't attack:\n${seen.joinToString("\n")}" }
     }

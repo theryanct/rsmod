@@ -1,0 +1,51 @@
+# The Moss Guardian. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, rovingelves/RovingElvesHooks.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki (Mod Ash): a blow whose roll fails is rolled again, his melee accuracy against the player's magic defence, for magic
+# damage that no prayer stops. So the attack is a hook in the quest.
+# Estimate: the magic's max hit is the blow's 14 (the Wiki gives one number for both).
+# In the quest: the consecration seed he drops. He is a world spawn.
+key = "moss_guardian"
+quest_boss = true
+display = "Moss Guardian"
+wiki_page = "Moss_Guardian"
+
+[npc]
+main = "roving_mossgiant"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 120
+attack = 60
+strength = 60
+defence = 60
+magic = 1
+ranged = 1
+attack_bonus = 66
+strength_bonus = 62
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 14
+range = 1
+speed = 6
+distance = "near"
+anim = "giant_update_moss_attack"
+special = "blow"
+
+[[specials]]
+name = "blow"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hook"
+params = { name = "blow" }

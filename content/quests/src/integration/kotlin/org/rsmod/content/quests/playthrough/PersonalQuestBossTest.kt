@@ -29,6 +29,8 @@ import org.rsmod.content.quests.holygrail.HolyGrail
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
+import org.rsmod.content.quests.legends.LegendsQuest
+import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.lostcity.Zanaris
@@ -54,6 +56,8 @@ import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
+import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
+import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.quests.witchshouse.WitchsHouse
@@ -119,7 +123,7 @@ class PersonalQuestBossTest {
 
     /**
      * By the OSRS Wiki each of his forms leaves after five minutes. The player starts as a save with two bones on the tomb
-     * doors (12, where Quest Helper is at the fight already: rsmod-backlog#1358): the third still goes in, and brings him.
+     * doors from before 12-20 (12; it is 11 now, rsmod-backlog#1358): the third still goes in, and brings him.
      */
     @Test
     fun GameTestState.nazastarool() {
@@ -127,7 +131,7 @@ class PersonalQuestBossTest {
         PersonalBossFight(
             SHILO_VILLAGE, listOf(ShiloVillage::class, ShiloDungeons::class), "zq_mainzombie1", full = 70, at, xs = 2880..2943, zs = 9472..9535,
             ready = {
-                forceState(ShiloVillage.real(ShiloVillage.BONE_2))
+                forceState(12)
                 setVarp("shilo_step", ShiloVillage.BONE_2)
                 give("bones")
                 useOnLoc("bones", "thzq_tombrooml1", near = CoordGrid(2892, 9480, 0), radius = 3, expectDialogue = true)
@@ -388,8 +392,8 @@ class PersonalQuestBossTest {
     }
 
     /**
-     * Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. The test
-     * itself kills the first and the fourth, so it doesn't show that the food lasts for all four.
+     * Cyrisus' four fears come one after the other; the second and third are beaten for real here, the first in
+     * [InadequacyFightTest]. The test itself kills the first and the fourth, so it doesn't show that the food lasts for all four.
      */
     @Test
     fun GameTestState.`the everlasting and the untouchable`() {
@@ -406,6 +410,8 @@ class PersonalQuestBossTest {
                 forceState(DreamMentorHooks.POTION)
                 with(kit) { pack() }
                 standAt(DreamMentorHooks.ARENA_ENTRY, teleport = true)
+                // The next fear attacks at once, and must still be unhurt when its fight starts.
+                setVarp("option_nodef", 1)
                 // Logging in inside the dream starts the fight.
                 relogHere(restart = false)
                 lateinit var fight: RealFight
@@ -649,6 +655,76 @@ class PersonalQuestBossTest {
         ).play(this)
     }
 
+    /** His first fight, in the flames. */
+    @Test
+    fun GameTestState.nezikchened() {
+        val at = LegendsQuest.OCTAGRAM_INSIDE
+        PersonalBossFight(
+            LEGENDS_QUEST, listOf(LegendsQuest::class), "nezikchened", full = 150, at, xs = 2752..2815, zs = 9280..9343,
+            ready = {
+                forceState(LegendsQuest.PURE_WATER)
+                give("book_of_binding")
+            },
+            meet = {
+                standAt(at, teleport = true)
+                useOnNpc("book_of_binding", "ungadulu_good")
+            },
+            gone = { expectState(LegendsQuest.PURE_WATER) },
+            won = { expectState(LegendsQuest.FREED) },
+            leaves = true,
+            kit = mediumKit("Legends' Quest", 65),
+        ).play(this)
+    }
+
+    /** His last fight, with the four free hits before it and no Protect from Melee. */
+    @Test
+    fun GameTestState.`nezikchened at the totem`() {
+        val totem = CoordGrid(2852, 2917, 0)
+        val at = CoordGrid(2853, 2916, 0)
+        PersonalBossFight(
+            LEGENDS_QUEST, listOf(LegendsQuest::class), "nezikchened", full = 150, at, xs = 2816..2879, zs = 2880..2943,
+            ready = {
+                forceState(LegendsQuest.POOL_RESTORED)
+                give("thtotempole")
+            },
+            meet = {
+                standAt(at, teleport = true)
+                useOnLoc("thtotempole", "lg_ord_totem_pole", near = totem, radius = 1, expectDialogue = true)
+            },
+            gone = { expectState(LegendsQuest.FINAL_FIGHT) },
+            won = { expectState(LegendsQuest.DEMON_SLAIN) },
+            leaves = true,
+            kit = mediumKit("Legends' Quest", 65),
+        ).play(this)
+    }
+
+    /** The coffin brings him, each time it has closed again. The kill takes the stake. */
+    @Test
+    fun GameTestState.`count draynor`() {
+        val coffin = CoordGrid(3078, 9776, 0)
+        PersonalBossFight(
+            VAMPYRE_SLAYER, listOf(VampyreSlayer::class), "count_draynor", full = 35, coffin, xs = 3072..3135, zs = 9728..9791,
+            ready = {
+                forceState(2)
+                for (obj in listOf("stake", "hammer", "garlic")) give(obj)
+            },
+            meet = {
+                idle(50) // the coffin closes
+                locOp("vampcoffin", "Open", near = coffin, radius = 3)
+            },
+            gone = {
+                expectState(2)
+                expectCarrying("stake")
+            },
+            won = {
+                expectComplete()
+                expectNotCarrying("stake")
+                expectCarrying("hammer")
+            },
+            kit = lowKit("Vampyre Slayer", 20),
+        ).play(this)
+    }
+
     private companion object {
         /** The low levels with what a player can have in Entrana's dungeon: no armour, the zombies' axe, and jewellery. */
         val ENTRANA_MELEE =
@@ -659,6 +735,10 @@ class PersonalQuestBossTest {
         /** The low set is combat level 51, and the Wiki recommends [level] for [quest]. Without prayer: these are won without. */
         fun lowKit(quest: String, level: Int, food: Int = 17) =
             FightKit(CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended; the low set is 51", food)
+
+        /** The medium set is combat level 89. Without prayer. */
+        fun mediumKit(quest: String, level: Int, food: Int = 17) =
+            FightKit(CombatGear.MEDIUM_MELEE, "Wiki, $quest: combat $level recommended; the medium set is 89", food)
 
         /** As [lowKit], with Protect from Melee, which the set's 43 Prayer gives: only for who isn't beaten safely without. */
         fun prayingKit(quest: String, level: Int) =

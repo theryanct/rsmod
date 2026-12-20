@@ -35,8 +35,16 @@ scenes itself. He stays for at least 100 ticks after each of his attacks, howeve
 with `leaves = true` that time ends the fight of a boss who is unhurt.
 
 `hooks`, `[[phases]]`, `[arena]`, `[drops]`, `[tips]`, `[stats.story]` and `[stats.hard]` are refused: nothing would
-read them. `[[attacks]]` always run. A special has to be `immediate`, `on_attack_percent` or `after_attacks`: the boss
-engine, which runs the others, doesn't know the boss.
+read them. `[[attacks]]` always run. A special has to be `immediate`, `on_attack_percent`, `after_attacks`, `every_ticks` or `scene_ticks`: the
+boss engine, which runs the others, doesn't know the boss.
+
+`trigger = { every_ticks = N }`: for as long as he fights next to the player (not diagonally), without an attack. Only drains
+(`stat_drain`, `energy_drain`, `special_energy_drain`), and not beside `[[forms]]`. His npc needs `timer = 1`.
+
+`trigger = { scene_ticks = N }`: not an attack, the quest starts it itself (`QuestBossFight.scene`), for what happens before or
+between fights. All `effects` (those of an `immediate` special) happen at once, but `hits` one by one: each names its own
+`style`, `max_hit` and `delay` (from 1), always lands, shows `telegraph_anim`, and doesn't come if the player has left. He only
+stands there for N ticks, and then the quest goes on. With `N = 0` he isn't held.
 
 `after_attacks` goes with `charge`, `aoe_tiles` and `aoe_target` only, with the same trigger for all of them, and not
 beside `[[forms]]` or `from_afar`. The player has to be able to step away: `telegraph_ticks`, or `land_ticks` for
@@ -114,7 +122,7 @@ stored, so Normal stays exact Wiki.
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
+| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
@@ -133,7 +141,7 @@ stored, so Normal stays exact Wiki.
 | `unequip` | `max` (items), `slots` (Wearpos names), `message`, `skip_if_inv_full = true` (a spec_attacks special that is never chosen into a full pack: Chaos Elemental's Madness). |
 | `player_teleport` | `min`, `max` (tiles, always farther from the boss), `message`. |
 | `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
-| `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the base level); `only_above = N`: a level of N or less isn't drained. `unless_lowered = true`: nor is one that is below its base level already. |
+| `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the base level) or `percent_left` (of what is left), or `down_to_percent = N`: down to that % of the base level, and never up; `only_above = N`: a level of N or less isn't drained. `unless_lowered = true`: nor is one that is below its base level already. |
 | `energy_drain` | On the player hit: `percent` of the current run energy. |
 | `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
 | `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max, accuracy, through_prayer }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll; `accuracy = true`, for a ranged or magic hit: it can miss by itself, by the boss's accuracy against the player's defence; `through_prayer = true`: protection prayers don't weaken it), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land (but for `accuracy`). A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. `as_attack = true`: the player defends, and each hit counts as an attack of the boss for everyone who follows those (poison from a poisonous npc), with the damage prayer leaves of it; without it nobody is told. |

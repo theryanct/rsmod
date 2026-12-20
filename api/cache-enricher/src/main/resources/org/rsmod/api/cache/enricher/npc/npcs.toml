@@ -15920,6 +15920,7 @@ examine = 'Are you good enough to fight?'
 attack_anim = 6318
 defend_anim = 6324
 death_anim = 6322
+freeze_resistance = 100 # Wiki "The Inadequacy": immune to ice spells, bind, snare and entangle
 
 [[config]]
 npc = 'dream_everlasting'
