@@ -34,8 +34,13 @@ log still counts and saves the kill, as for any npc. The quest's script injects 
 scenes itself.
 
 `hooks`, `[[phases]]`, `[arena]`, `[drops]`, `[tips]`, `[stats.story]` and `[stats.hard]` are refused: nothing would
-read them. `[[attacks]]` always run. A special has to be `immediate` or `on_attack_percent`: the boss engine, which
-runs the others, doesn't know the boss.
+read them. `[[attacks]]` always run. A special has to be `immediate`, `on_attack_percent` or `after_attacks`: the boss
+engine, which runs the others, doesn't know the boss.
+
+`after_attacks` goes with `charge`, `aoe_tiles` and `aoe_target` only, with the same trigger for all of them, and not
+beside `[[forms]]` or `from_afar`. The player has to be able to step away: `telegraph_ticks`, or `land_ticks` for
+`aoe_target`. Unlike a listed boss, a quest's boss hurts only the player he fights, and aims when he warns: who steps
+aside after that is missed.
 
 ## `[npc]`
 | key | type | source | meaning |
@@ -104,7 +109,7 @@ stored, so Normal stays exact Wiki.
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
+| `trigger` | table | Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
@@ -118,6 +123,7 @@ stored, so Normal stays exact Wiki.
 | `teleport` | Same as `burrow`, without the dig. |
 | `charge` | `tiles` (dash length), `damage = [lo, hi]`, `anim`. Dashes toward the target's side; walls/scenery cancel it (the other special is used), npcs never block it; only players on the swept tiles are hit (typeless). |
 | `aoe_tiles` | `anim`, `repeats = [lo, hi]` (each repeat telegraphs again), `damage = [lo, hi]`; built pattern: the tiles in front (3) or an L when the target is diagonal, plus the tiles under the boss. Planned: `pattern` (`front3`, `corners`, `ring1`, `target_tile`), `damage = [lo, hi]`, `repeats = [lo, hi]`, `delay_ticks` |
+| `aoe_target` | `count` things (default 3) come down, the first on the target's tile and the others within `spread` tiles of it (2); each hits everyone within `radius` (1 = 3x3, 0 = that tile only) after `land_ticks` (4), typeless. `damage = [lo, hi]`, `anim`, `repeats`; `tile_spotanim`: shown on each of those tiles from the start. |
 | `heal` | `amount` or `percent` |
 | `unequip` | `max` (items), `slots` (Wearpos names), `message`, `skip_if_inv_full = true` (a spec_attacks special that is never chosen into a full pack: Chaos Elemental's Madness). |
 | `player_teleport` | `min`, `max` (tiles, always farther from the boss), `message`. |
@@ -131,6 +137,9 @@ stored, so Normal stays exact Wiki.
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
 | `pierce` | The attack ignores the player's defence and protection prayer: damage rolled 0..`max_hit`, or 0..`max_hit_protected` when the matching protection prayer is on (Verac). |
 | `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). `stop_player = true`: it also ends the player's walk and attack. |
+
+`damage_percent = [lo, hi]`, beside the `damage = [lo, hi]` of `charge`, `aoe_tiles` and `aoe_target`: that many % of the
+player's Hitpoints level (not of what is left), where that is lower; each end by itself.
 
 ## `[arena]` (person)
 | key | type | meaning |

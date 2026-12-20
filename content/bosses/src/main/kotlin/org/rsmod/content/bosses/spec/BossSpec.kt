@@ -176,6 +176,8 @@ public object BossSpecFiles {
             "kolodion_spider",
             "kolodion_ghost",
             "kolodion_demon",
+            "headless_beast",
+            "bull",
         )
 }
 

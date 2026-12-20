@@ -73,7 +73,7 @@ constructor(
             ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '${spec.npc.main}'")
 
     internal val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
-    private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
+    internal val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
     private val objsByName by lazy { types.objs.types.values.associateBy { it.internalName } }
     private val statsByName by lazy { statTypes.values.associateBy { it.internalName } }
 
@@ -98,6 +98,8 @@ constructor(
             special.unlessWorn.filter { it !in objsByName }.mapTo(problems) { "unknown obj '$it'" }
             for (e in special.effects) {
                 if (e.effect == "stat_drain") drainedStats(e.params).filter { it !in statsByName }.mapTo(problems) { "unknown stat '$it'" }
+                (e.params["anim"] as? String)?.let { if (it !in seqsByName) problems += "unknown seq '$it'" }
+                (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
                 if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
             }
         }
@@ -135,7 +137,7 @@ constructor(
         return (0 until worn.size).any { worn[it]?.id == id }
     }
 
-    private fun happens(spec: BossSpec, special: SpecSpecial, npc: Npc) {
+    internal fun happens(spec: BossSpec, special: SpecSpecial, npc: Npc) {
         // Only the listed bosses' tests read it, and it is never emptied.
         if (!spec.questBoss) BossSpecEngine.fired += "${spec.key}:${special.name}"
         CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
@@ -240,7 +242,7 @@ constructor(
             else -> error("accuracy of a $type hit")
         }
 
-    private fun spot(name: String): SpotanimType = spotsByName[name] ?: throw BossSpecException("unknown spotanim '$name'")
+    internal fun spot(name: String): SpotanimType = spotsByName[name] ?: throw BossSpecException("unknown spotanim '$name'")
 
     private fun seq(name: String): SeqType = seqsByName[name] ?: throw BossSpecException("unknown seq '$name'")
 

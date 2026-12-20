@@ -53,6 +53,22 @@ public object BossAttackRules {
         return maxOf(0, level - (number(params, "amount") ?: 0) - base * (number(params, "percent") ?: 0) / 100)
     }
 
+    /**
+     * The damage of a special that lands on tiles, from and to: `damage`, or, if lower, `damage_percent` of the player's
+     * [hitpoints] level (whole hitpoints, rounded down); each end by itself. Null: it does none.
+     */
+    public fun damage(params: Map<String, Any?>, hitpoints: Int): IntRange? {
+        val most = range(params, "damage") ?: return null
+        val percent = range(params, "damage_percent") ?: return most
+        return minOf(most.first, hitpoints * percent.first / 100)..minOf(most.last, hitpoints * percent.last / 100)
+    }
+
+    /** `[lo, hi]`, or null if it isn't that. */
+    private fun range(params: Map<*, *>, key: String): IntRange? {
+        val ends = (params[key] as? List<*>)?.map { (it as? Number)?.toInt() ?: return null } ?: return null
+        return if (ends.size == 2 && ends[0] in 0..ends[1]) ends[0]..ends[1] else null
+    }
+
     private fun number(params: Map<*, *>, key: String): Int? = (params[key] as? Number)?.toInt()
 
     /**
@@ -216,12 +232,45 @@ public object BossAttackRules {
                 }
             }
             else -> {
-                if (spec.questBoss) problems += "needs the boss engine, which doesn't run a quest_boss: use immediate or on_attack_percent"
+                if (spec.questBoss && "after_attacks" in special.trigger) {
+                    problems += delayedProblems(spec, special)
+                } else if (spec.questBoss) {
+                    problems += "needs the boss engine, which doesn't run a quest_boss: use immediate, on_attack_percent or after_attacks"
+                }
                 if (names.size != 1) problems += "several effects need immediate or on_attack_percent"
                 problems += names.filter { it in NEW_WITH_ATTACKS }.map { "effect $it needs immediate or on_attack_percent" }
                 if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
             }
         }
+        return problems
+    }
+
+    /** A quest boss's special that comes after attacks and takes more than a tick ([BossDelayedSpecials]). */
+    private fun delayedProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val trigger = special.trigger
+        val params = special.params
+        special.effects.filter { it.effect !in DELAYED_EFFECTS }.mapTo(problems) { "effect ${it.effect} can't come after_attacks" }
+        val engineOnly = trigger.keys - DELAYED_TRIGGERS
+        if (engineOnly.isNotEmpty()) problems += "trigger $engineOnly needs the boss engine, which doesn't run a quest_boss"
+        if ((range(trigger, "after_attacks")?.first ?: 0) < 1) problems += "after_attacks is [lo, hi], from 1"
+        if ("first_after" in trigger && (number(trigger, "first_after") ?: 0) < 1) problems += "first_after is a number from 1"
+        if (spec.specials.filter { "after_attacks" in it.trigger }.distinctBy { it.trigger }.size > 1) {
+            problems += "all after_attacks specials need the same trigger: they share one count"
+        }
+        if (spec.forms.isNotEmpty()) problems += "after_attacks can't go with [[forms]]"
+        if (spec.npc.fromAfar != null) problems += "after_attacks can't go with from_afar"
+        val counted =
+            spec.attacks.any { attack ->
+                val run = spec.specials.firstOrNull { it.name == attack.special }
+                run == null || run.effects.any { it.effect == "hits" && it.params["as_attack"] == true }
+            }
+        if (!counted) problems += "after_attacks, but no attack counts (a special's hits need as_attack)"
+        if (range(params, "damage") == null) problems += "damage is [lo, hi]"
+        if ("damage_percent" in params && range(params, "damage_percent") == null) problems += "damage_percent is [lo, hi]"
+        if ("repeats" in params && (range(params, "repeats")?.first ?: 0) < 1) problems += "repeats is [lo, hi], from 1"
+        val warned = if (special.effect == "aoe_target") number(params, "land_ticks") else special.telegraphTicks
+        if ((warned ?: 0) < 1) problems += "nobody could step away: it needs ${if (special.effect == "aoe_target") "land_ticks" else "telegraph_ticks"}"
         return problems
     }
 
@@ -257,6 +306,10 @@ public object BossAttackRules {
         mapOf(
             "hits" to setOf("hits", "lands_one_in", "as_attack"),
             "hook" to setOf("name"),
+            "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
+            "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
+            "aoe_target" to
+                setOf("anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats"),
             "stat_drain" to setOf("stat", "stats", "amount", "percent", "only_above", "message"),
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
@@ -272,6 +325,8 @@ public object BossAttackRules {
             "freeze" to listOf("ticks"),
         )
 
+    private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
+    private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
     private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook")
     private val FOLLOWING_EFFECTS =

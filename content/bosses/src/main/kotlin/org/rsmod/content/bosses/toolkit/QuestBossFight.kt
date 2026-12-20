@@ -17,6 +17,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 public class QuestBossFight @Inject constructor(
     private val attacks: BossSpecAttacks,
+    private val delayed: BossDelayedSpecials,
     private val orders: BossAttackOrders,
     private val forms: BossForms,
 ) {
@@ -42,6 +43,11 @@ public class QuestBossFight @Inject constructor(
         attacks.check(spec)
         attacks.registerEffects(spec)
         attacks.registerAttacks(spec, after = { npc, target -> orders.afterAttack(spec, npc, target) }) { _, _, special -> error("${spec.key}:${special.name} is not immediate") }
+        if (spec.specials.any { "after_attacks" in it.trigger }) {
+            delayed.use(attacks)
+            delayed.register(spec)
+            delayed.run(script, attacks.npcType(spec))
+        }
         if (spec.npc.fromAfar != null) {
             val type = attacks.npcType(spec)
             if (type.timer != 1) throw BossSpecException("boss spec $key: from_afar is decided every tick, so its npc needs timer = 1")
@@ -56,6 +62,7 @@ public class QuestBossFight @Inject constructor(
         }
         script.onEvent<NpcAttackHitEvent> {
             attacks.countCooldown(npc)
+            delayed.countAttack(npc, target)
             attacks.attackEffect(npc, target, damage, accurate)
         }
     }

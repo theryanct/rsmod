@@ -38,10 +38,12 @@ class BossSpecLoadTest {
                             it.telegraphAnim,
                             it.params["out_anim"] as? String,
                             it.params["in_anim"] as? String,
+                            it.params["anim"] as? String,
                         )
                     }
             for (a in anims) if (a !in seqs) missing += "${spec.key}: seq $a"
-            for (s in spec.attacks.flatMap { listOfNotNull(it.projectile, it.impactSpotanim, it.missSpotanim) }) {
+            val effects = spec.specials.mapNotNull { it.params["tile_spotanim"] as? String }
+            for (s in spec.attacks.flatMap { listOfNotNull(it.projectile, it.impactSpotanim, it.missSpotanim) } + effects) {
                 if (s !in spots) missing += "${spec.key}: spotanim $s"
             }
             for (o in spec.specials.flatMap { it.unlessWorn }) if (o !in objs) missing += "${spec.key}: obj $o"
@@ -126,7 +128,6 @@ class BossSpecLoadTest {
             mapOf(
                 "trigger = { on_hit_chance = 5 }\neffect = \"heal\"" to "needs the boss engine",
                 "trigger = { passive = true }\n" + bolts to "needs the boss engine",
-                "trigger = { after_attacks = [3, 5] }\neffect = \"charge\"" to "needs the boss engine",
                 "trigger = { on_attack_percent = 100, hp_between = [0, 50] }\neffect = \"unequip\"" to "hp_between",
                 "trigger = { on_attack_percent = 100 }\ntelegraph_ticks = 2\neffect = \"unequip\"" to "announced",
                 "trigger = { on_attack_percent = 100 }\n" + bolts to "can't follow an attack",
@@ -176,6 +177,47 @@ class BossSpecLoadTest {
 
         val listed = runCatching { BossSpecLoader.parseText("quest", "index = 40\n" + QUEST_BOSS + "\n[tips]\nlines = []") }.exceptionOrNull()
         check(listed is BossSpecException && "index" in listed.message!! && "tips" in listed.message!!) { "$listed" }
+    }
+
+    /** What a quest's boss can do after a number of attacks (BossDelayedSpecials), and what would never work. */
+    @Test
+    fun `a quest boss's special after attacks is refused when the player can't step away or nobody runs it`() {
+        val boss = QUEST_BOSS.replace("special = \"s\"\n", "")
+        fun problems(special: String, of: String = boss): String =
+            BossAttackRules.problems(BossSpecLoader.parseText("quest", of + "\n[[specials]]\nname = \"s\"\n" + special)).joinToString("; ")
+        val charge = "trigger = { after_attacks = [1, 6], first_after = 3, cycle = \"alternate\" }\ntelegraph_ticks = 3\neffect = \"charge\"\n"
+        val rock = "trigger = { after_attacks = [4, 5] }\neffect = \"aoe_target\"\n"
+        val hurts = "params = { damage = [15, 19], damage_percent = [30, 40] }"
+        val falls = "params = { damage = [12, 16], land_ticks = 5 }"
+        for (good in listOf(charge + hurts, rock + falls)) check(problems(good) == "") { problems(good) }
+        val bad =
+            mapOf(
+                charge.replace("telegraph_ticks = 3\n", "") + hurts to "nobody could step away: it needs telegraph_ticks",
+                rock + falls.replace(", land_ticks = 5", "") to "nobody could step away: it needs land_ticks",
+                charge to "damage is [lo, hi]",
+                charge + hurts.replace("[30, 40]", "40") to "damage_percent is [lo, hi]",
+                charge + hurts.replace("[15, 19]", "[19, 15]") to "damage is [lo, hi]",
+                charge + hurts.replace("damage_percent", "damage_procent") to "damage_procent",
+                charge + "params = { damage = [1, 2], repeats = [0, 2] }" to "repeats is [lo, hi], from 1",
+                charge.replace("[1, 6]", "[0, 6]") + hurts to "after_attacks is [lo, hi], from 1",
+                charge.replace("first_after = 3", "first_after = 0") + hurts to "first_after is a number from 1",
+                charge.replace("first_after = 3", "on_hit_chance = 3") + hurts to "needs the boss engine",
+                charge.replace("charge", "burrow") + hurts to "burrow can't come after_attacks",
+                charge + hurts + "\n[[specials]]\nname = \"t\"\n" + rock + falls to "they share one count",
+            )
+        for ((special, why) in bad) check(why in problems(special)) { "expected '$why': '${problems(special)}' for\n$special" }
+        val afar = boss.replace("main = \"x\"\n", "main = \"x\"\nfrom_afar = \"every_attack\"\n")
+        check("after_attacks can't go with from_afar" in problems(charge + hurts, afar)) { problems(charge + hurts, afar) }
+    }
+
+    /** A special's damage: the fixed range, or the share of the Hitpoints level where that is lower. */
+    @Test
+    fun `damage by hitpoints level never goes above the fixed range`() {
+        val params = mapOf("damage" to listOf(15, 19), "damage_percent" to listOf(30, 40))
+        val expected = mapOf(1 to 0..0, 10 to 3..4, 15 to 4..6, 40 to 12..16, 48 to 14..19, 50 to 15..19, 99 to 15..19)
+        for ((level, range) in expected) check(BossAttackRules.damage(params, level) == range) { "$level: ${BossAttackRules.damage(params, level)}" }
+        check(BossAttackRules.damage(params - "damage_percent", 10) == 15..19) { "without a share: ${BossAttackRules.damage(params - "damage_percent", 10)}" }
+        check(BossAttackRules.damage(emptyMap(), 99) == null) { "no damage" }
     }
 
     @Test
