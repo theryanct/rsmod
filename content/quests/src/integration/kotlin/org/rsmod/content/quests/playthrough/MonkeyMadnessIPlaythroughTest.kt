@@ -331,8 +331,8 @@ class MonkeyMadnessIPlaythroughTest {
         talk("mm_monkey_minder", at = MONKEY_MINDER, from = MINDER_FENCE)
         expectCarrying("mm_monkey_in_backpack")
         // Wiki: take the greegree off and the minder, confused, lets you out.
-        unequip("mm_monkey_greegree_for_normal_monkey")
-        idle(6)
+        // He notices on his next look (a 2-tick timer) and talks: the player reads it to the end, as a client does.
+        unequip("mm_monkey_greegree_for_normal_monkey", expectDialogue = true)
         expectNear(MonkeyMadnessI.PEN_EXIT, radius = 2)
         backToTheAtoll()
         heldOp("mm_monkey_greegree_for_normal_monkey", "Hold")
