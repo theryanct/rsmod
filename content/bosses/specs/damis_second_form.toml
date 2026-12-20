@@ -1,0 +1,46 @@
+# Damis, second form. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, deserttreasure/DesertTreasureShadow.kt.
+# [wiki]/[cache] keys are importer-owned.
+# The quest's page: he drains "5% + 1 of your current Prayer points every tick", only "in melee distance".
+# Left out: the seven lines he says while he fights (no page says when), and that he needs the player's ring of visibility to
+# stay (the way into his dungeon already needs it).
+key = "damis_second_form"
+quest_boss = true
+display = "Damis"
+wiki_page = "Damis"
+
+[npc]
+main = "fd_damis_tougher"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 200
+attack = 160
+strength = 100
+defence = 160
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 100
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 100
+def_slash = 100
+def_crush = 100
+def_magic = 80
+def_light = 120
+def_standard = 120
+def_heavy = 120
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 28
+range = 1
+speed = 3
+
+[[specials]]
+name = "drain"
+trigger = { every_ticks = 1 }
+effect = "stat_drain"
+params = { stat = "prayer", percent_left = 5, amount = 1 }

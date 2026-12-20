@@ -20,9 +20,15 @@ near, protection prayers: 50 attacks in 250 ticks, 20.00 per 100 ticks
   ticks between attacks: 5 (49)
   anim: demon_attack: 50
   boss healed: 3
-away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
-  ticks between attacks: 
-  boss healed: 3
+away, no defence: 25 attacks in 134 ticks, 18.66 per 100 ticks
+  Magic: 25 (100.00%), damage in 88.00%, average 6.64, highest 18
+  magic accuracy rolls: 24 landed, 1 missed
+  magic max hit: 18
+  ticks between attacks: 5 (24)
+  anim: demon_attack: 25
+  boss healed: 2
+  effect on player: 131: 24
+  projectile: 130: 25
 checksums of near, no defence: 300 attacks in 1500 ticks, 20.00 per 100 ticks, 892 events
   from event 0: 5029a8946855a74e
   from event 200: f369ce6baa0f47ba
@@ -34,8 +40,8 @@ checksums of near, rune armour, levels 75: 150 attacks in 750 ticks, 20.00 per 1
   from event 200: f1a3317702d7cc0d
 checksums of near, protection prayers: 50 attacks in 250 ticks, 20.00 per 100 ticks, 103 events
   from event 0: cb98defbc48d6eac
-checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
-  from event 0: b6bb65d6b6f27ea4
+checksums of away, no defence: 25 attacks in 134 ticks, 18.66 per 100 ticks, 122 events
+  from event 0: 2c76626dd4ec2862
 first events
   1 boss hitpoints: 120 -> 121
   4 anim demon_attack delay 0
