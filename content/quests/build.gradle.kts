@@ -124,6 +124,9 @@ tasks.named<Test>("test") { inputs.file(rootProject.file("tools/quest-check/qh_s
 // scheduled nightly-ci restored `:content:quests:integration` FROM-CACHE without them and the report
 // job failed "missing report input". Missing files (a shard that does not run that class) are fine.
 tasks.named<Test>("integration") {
+    // The strict tests load every live script per test world: 2 GB left the garbage collector no room
+    // (StrictWarmUpRelogTest 426 s there, 37 s with room, 2026-12-19) and part 5 near its time limit.
+    maxHeapSize = "4g"
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
 }
