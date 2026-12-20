@@ -1282,7 +1282,7 @@ constructor(
         val done = player.vars[LegendsVarps.progress]
         val hero = HEROES.firstOrNull { done and VIYELDI_SLAIN != 0 && done and it.bit == 0 }
         val section = if (hero != null) "If Viyeldi was slain" else "After defeating all the heroes, or if Viyeldi wasn't slain, continued from above"
-        for (node in dialogue.section(section)) if (node is Node.Box) player.mes(node.text.replace("[Hero]", hero?.name ?: ""))
+        for (node in dialogue.section(section)) if (node is Node.Box) player.mes(node.text.replace("[Hero]", hero?.section ?: ""))
         val key = if (hero != null) SPEECH_KEY else FINAL_KEY
         val killed: (Player) -> Unit = { if (hero != null) raiseHero(it, hero) else finalDemonSlain(it) }
         val demon = spawns.spawn(player, key, LegendsNpcs.nezikchened, beside(player), FINAL_TICKS, onKilled = killed)
