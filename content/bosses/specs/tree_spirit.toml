@@ -1,0 +1,39 @@
+# Tree spirit. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, lostcity/LostCity.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Left out: killed from outside his room he comes back.
+key = "tree_spirit"
+quest_boss = true
+display = "Tree spirit"
+wiki_page = "Tree_spirit_(Lost_City)"
+
+[npc]
+main = "tree_spirit"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 85
+attack = 90
+strength = 95
+defence = 80
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 10
+range = 1
+speed = 4
+anim = "ghost_update_normal_attack"

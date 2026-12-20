@@ -2,31 +2,28 @@ package org.rsmod.content.quests.mountaindaughter
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.invtx.invAddOrDrop
-import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApLoc1
 import org.rsmod.api.script.onApLoc3
 import org.rsmod.api.script.onApLocU
 import org.rsmod.api.script.onApNpc2
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpObj3
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -34,6 +31,7 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -46,6 +44,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.loc.LocTypeList
@@ -90,20 +89,17 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val locRepo: LocRepository,
-    private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MountainDaughter::class.java, "mountain_daughter") }
 
     private val guardSpeakers: Map<String, NpcType> by lazy { mapOf("Guard" to MdNpcs.rockslide_guard) }
     private val rockGuardSpeakers: Map<String, NpcType> by lazy { mapOf("Guard" to MdNpcs.rock_guard) }
     private val kendalSpeakers: Map<String, NpcType> by lazy { mapOf("The Kendal" to MdNpcs.bearman) }
-
-    /** The Kendal fighter spawned for each player (single player, but keyed for safety). */
-    private val fighters = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
@@ -127,7 +123,11 @@ constructor(
             onOpNpc2(bear) { attackKendal(it.npc) }
             onApNpc2(bear) { attackKendal(it.npc) }
         }
-        onEvent<NpcKilledEvent> { kendalKilled(this) }
+        fight.start(this, KENDAL)
+        // The logout took the fighter away, and the varbit that hides the talking Kendal is saved.
+        onPlayerLogin {
+            if (player.questState(MOUNTAIN_DAUGHTER) == CONVINCE) VarPlayerIntMapSetter.set(player, MdVarBits.bear_multi_state, 0)
+        }
 
         // Entering and leaving the camp.
         onOpLocU(MdLocs.boulder) { ropeOnBoulder(it.objType) }
@@ -930,9 +930,7 @@ constructor(
     /** A fight that timed out (or a fighter that despawned) shows the talking Kendal again. */
     private fun ProtectedAccess.resetKendal() {
         if (state != CONVINCE) return
-        val fighter = fighters[player.uid.packed]
-        if (fighter != null && fighter.isSlotAssigned) return
-        fighters.remove(player.uid.packed)
+        if (spawns.active(player, KENDAL) != null) return
         setBit(MdVarBits.bear_multi_state, 0)
     }
 
@@ -984,20 +982,13 @@ constructor(
     }
 
     private fun ProtectedAccess.startFight(npc: Npc) {
-        val existing = fighters[player.uid.packed]
-        if (existing != null && existing.isSlotAssigned) return
+        if (spawns.active(player, KENDAL) != null) return
         setBit(MdVarBits.bear_may_attack, 1)
         setBit(MdVarBits.bear_multi_state, 1)
-        val fighter = Npc(npcTypes[MdNpcs.bearman_fighter], npc.coords)
-        npcRepo.add(fighter, FIGHT_TICKS)
-        fighters[player.uid.packed] = fighter
-        fighter.opPlayer2(player, aiInteractions)
+        spawns.spawn(player, KENDAL, MdNpcs.bearman_fighter, npc.coords, FIGHT_TICKS, attack = true, onKilled = ::kendalKilled)
     }
 
-    private fun kendalKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != MdNpcs.bearman_fighter.id) return
-        val player = event.hero
-        fighters.remove(player.uid.packed)
+    private fun kendalKilled(player: Player) {
         if (player.questState(MOUNTAIN_DAUGHTER) != CONVINCE) return
         player.setQuestState(MOUNTAIN_DAUGHTER, KENDAL_DEAD)
         player.invAddOrDrop(objRepo, MdObjs.bearhead)
@@ -1156,6 +1147,8 @@ constructor(
 
         private const val ROPE_AGILITY = 10
         private const val TREE_AGILITY = 20
+        /** The Kendal's spec, and his key among the player's spawns. */
+        private const val KENDAL = "the_kendal"
         private const val FIGHT_TICKS = 500
         private const val ROCK_SPLIT_TICKS = 5
         private const val PRAYER_XP = 2000.0 // Cache db stat_xp_awarded prayer 20000 (tenths); Wiki 2,000.

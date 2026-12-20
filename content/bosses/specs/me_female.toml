@@ -1,0 +1,39 @@
+# Me. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, lunardiplomacy/LunarMeFight.kt.
+# [wiki]/[cache] keys are importer-owned.
+# The same fight as me.toml, for the other body type.
+key = "me_female"
+quest_boss = true
+display = "Me"
+wiki_page = "Me"
+
+[npc]
+main = "quest_lunar_mirror_of_player_female"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 45
+attack = 75
+strength = 78
+defence = 74
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 9
+range = 1
+speed = 4
+anim = "human_unarmedpunch"

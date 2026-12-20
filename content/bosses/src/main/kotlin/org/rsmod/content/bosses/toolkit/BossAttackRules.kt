@@ -149,6 +149,17 @@ public object BossAttackRules {
         if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
         if (spec.npc.fromAfar != null) problems += fromAfarProblems(spec)
         problems += formProblems(spec)
+        problems += lastBlowProblems(spec)
+        return problems
+    }
+
+    private fun lastBlowProblems(spec: BossSpec): List<String> {
+        val back = spec.npc.lastBlowBackTo ?: return emptyList()
+        val problems = ArrayList<String>()
+        val full = (spec.normal["hitpoints"] as? Number)?.toInt()
+        if (!spec.questBoss) problems += "last_blow_back_to needs a quest_boss: the boss engine doesn't read it"
+        if (back < 1 || (full != null && back > full)) problems += "last_blow_back_to is a number from 1 to his hitpoints"
+        if (spec.forms.isNotEmpty()) problems += "last_blow_back_to can't go with [[forms]]"
         return problems
     }
 

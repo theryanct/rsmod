@@ -310,8 +310,11 @@ class ShutInLandingsTest {
                 val aggressive = WikiAggression.load().map { it.first }
                 for (type in npcTypes.values.filter { it.internalName in VAMPIRES }) {
                     check(type.internalName in aggressive) { "${type.internalName} isn't in aggressive_npcs.tsv" }
-                    NpcHuntRules.setHunt(type.id, huntmodes.constant_melee.id, type.huntRange)
-                    ids += type.id
+                    // Shared by all tests in this JVM: a rule that is there already stays.
+                    if (NpcHuntRules.huntMode(type.id, null) == null) {
+                        NpcHuntRules.setHunt(type.id, huntmodes.constant_melee.id, type.huntRange)
+                        ids += type.id
+                    }
                 }
             }
         } finally {

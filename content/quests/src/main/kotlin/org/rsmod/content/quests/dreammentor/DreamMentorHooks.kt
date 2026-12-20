@@ -6,6 +6,7 @@ package org.rsmod.content.quests.dreammentor
 //     Inspect (his status screen) and item-on-npc (feeding)
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.annotations.InternalApi
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
@@ -31,6 +32,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII
 import org.rsmod.content.quests.dragonslayer2.DragonSlayerII.Companion.DRAGON_SLAYER_II
 import org.rsmod.content.quests.framework.QuestDef
@@ -85,6 +87,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val npcTypes: NpcTypeList,
     private val launcher: ProtectedAccessLauncher,
+    private val fights: Provider<QuestBossFight>,
 ) {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DreamMentorHooks::class.java, DIALOGUE) }
     private val lunarDialogue: QuestDialogue by lazy { QuestDialogue.load(LunarDiplomacy::class.java, LunarDiplomacy.SPEC) }
@@ -114,6 +117,8 @@ constructor(
     @OptIn(InternalApi::class)
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@DreamMentorHooks.quest = quest
+        // The Inadequacy and The Illusive still fight on the game's own melee.
+        for (fear in listOf("the_everlasting", "the_untouchable")) fights.get().start(this, fear)
         // Wiki Quick guide: "You cannot use Prayer. You cannot use emergency teleports - the only way to
         // leave during the fight" is the lectern. No message is recorded, so the action does nothing.
         org.rsmod.api.player.area.AreaBlocks.register(

@@ -1,0 +1,239 @@
+# zq_mainzombie2: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Melee: 300 (100.00%), damage in 83.67%, average 3.98, highest 8
+  melee accuracy rolls: 275 landed, 25 missed
+  melee max hit: 8
+  ticks between attacks: 4 (299)
+  anim: skeleton_update_giant_vary3_attack: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Melee: 150 (100.00%), damage in 10.00%, average 0.40, highest 8
+  melee accuracy rolls: 17 landed, 133 missed
+  melee max hit: 8
+  ticks between attacks: 4 (149)
+  anim: skeleton_update_giant_vary3_attack: 150
+  boss healed: 6
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 8
+  ticks between attacks: 4 (49)
+  anim: skeleton_update_giant_vary3_attack: 50
+  boss healed: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 863 events
+  from event 0: 3c15e891b79a6208
+  from event 200: 415482dadaa4ab0e
+  from event 400: 7475e1b1581805cc
+  from event 600: d145d16eb38778ae
+  from event 800: e78a5a501e86ead4
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 321 events
+  from event 0: 7d8d8852b8d262b7
+  from event 200: 8a1d87ea4c81b589
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
+  from event 0: d4f46e4863bd10ff
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 54bc914a32799b31
+first events
+  1 boss hitpoints: 40 -> 41
+  4 anim skeleton_update_giant_vary3_attack delay 0
+  4 hit Melee 3 delay 1
+  5 hitpoints: 99 -> 96
+  8 anim skeleton_update_giant_vary3_attack delay 0
+  8 hit Melee 0 delay 1
+  12 anim skeleton_update_giant_vary3_attack delay 0
+  12 hit Melee 6 delay 1
+  13 hitpoints: 99 -> 93
+  16 anim skeleton_update_giant_vary3_attack delay 0
+  16 hit Melee 3 delay 1
+  17 hitpoints: 99 -> 96
+  20 anim skeleton_update_giant_vary3_attack delay 0
+  20 hit Melee 3 delay 1
+  21 hitpoints: 99 -> 96
+  24 anim skeleton_update_giant_vary3_attack delay 0
+  24 hit Melee 8 delay 1
+  25 hitpoints: 99 -> 91
+  28 anim skeleton_update_giant_vary3_attack delay 0
+  28 hit Melee 6 delay 1
+  29 hitpoints: 99 -> 93
+  32 anim skeleton_update_giant_vary3_attack delay 0
+  32 hit Melee 7 delay 1
+  33 hitpoints: 99 -> 92
+  36 anim skeleton_update_giant_vary3_attack delay 0
+  36 hit Melee 3 delay 1
+  37 hitpoints: 99 -> 96
+  40 anim skeleton_update_giant_vary3_attack delay 0
+  40 hit Melee 3 delay 1
+  41 hitpoints: 99 -> 96
+  44 anim skeleton_update_giant_vary3_attack delay 0
+  44 hit Melee 0 delay 1
+  48 anim skeleton_update_giant_vary3_attack delay 0
+  48 hit Melee 1 delay 1
+  49 hitpoints: 99 -> 98
+  52 anim skeleton_update_giant_vary3_attack delay 0
+  52 hit Melee 3 delay 1
+  53 hitpoints: 99 -> 96
+  56 anim skeleton_update_giant_vary3_attack delay 0
+  56 hit Melee 5 delay 1
+  57 hitpoints: 99 -> 94
+  60 anim skeleton_update_giant_vary3_attack delay 0
+  60 hit Melee 4 delay 1
+  61 hitpoints: 99 -> 95
+  64 anim skeleton_update_giant_vary3_attack delay 0
+  64 hit Melee 1 delay 1
+  65 hitpoints: 99 -> 98
+  68 anim skeleton_update_giant_vary3_attack delay 0
+  68 hit Melee 7 delay 1
+  69 hitpoints: 99 -> 92
+  72 anim skeleton_update_giant_vary3_attack delay 0
+  72 hit Melee 5 delay 1
+  73 hitpoints: 99 -> 94
+  76 anim skeleton_update_giant_vary3_attack delay 0
+  76 hit Melee 3 delay 1
+  77 hitpoints: 99 -> 96
+  80 anim skeleton_update_giant_vary3_attack delay 0
+  80 hit Melee 3 delay 1
+  81 hitpoints: 99 -> 96
+  84 anim skeleton_update_giant_vary3_attack delay 0
+  84 hit Melee 7 delay 1
+  85 hitpoints: 99 -> 92
+  88 anim skeleton_update_giant_vary3_attack delay 0
+  88 hit Melee 2 delay 1
+  89 hitpoints: 99 -> 97
+  92 anim skeleton_update_giant_vary3_attack delay 0
+  92 hit Melee 3 delay 1
+  93 hitpoints: 99 -> 96
+  96 anim skeleton_update_giant_vary3_attack delay 0
+  96 hit Melee 0 delay 1
+  100 anim skeleton_update_giant_vary3_attack delay 0
+  100 hit Melee 0 delay 1
+  102 boss hitpoints: 40 -> 41
+  104 anim skeleton_update_giant_vary3_attack delay 0
+  104 hit Melee 5 delay 1
+  105 hitpoints: 99 -> 94
+  108 anim skeleton_update_giant_vary3_attack delay 0
+  108 hit Melee 7 delay 1
+  109 hitpoints: 99 -> 92
+  112 anim skeleton_update_giant_vary3_attack delay 0
+  112 hit Melee 3 delay 1
+  113 hitpoints: 99 -> 96
+  116 anim skeleton_update_giant_vary3_attack delay 0
+  116 hit Melee 0 delay 1
+  120 anim skeleton_update_giant_vary3_attack delay 0
+  120 hit Melee 8 delay 1
+  121 hitpoints: 99 -> 91
+  124 anim skeleton_update_giant_vary3_attack delay 0
+  124 hit Melee 6 delay 1
+  125 hitpoints: 99 -> 93
+  128 anim skeleton_update_giant_vary3_attack delay 0
+  128 hit Melee 0 delay 1
+  132 anim skeleton_update_giant_vary3_attack delay 0
+  132 hit Melee 0 delay 1
+  136 anim skeleton_update_giant_vary3_attack delay 0
+  136 hit Melee 8 delay 1
+  137 hitpoints: 99 -> 91
+  140 anim skeleton_update_giant_vary3_attack delay 0
+  140 hit Melee 8 delay 1
+  141 hitpoints: 99 -> 91
+  144 anim skeleton_update_giant_vary3_attack delay 0
+  144 hit Melee 5 delay 1
+  145 hitpoints: 99 -> 94
+  148 anim skeleton_update_giant_vary3_attack delay 0
+  148 hit Melee 7 delay 1
+  149 hitpoints: 99 -> 92
+  152 anim skeleton_update_giant_vary3_attack delay 0
+  152 hit Melee 4 delay 1
+  153 hitpoints: 99 -> 95
+  156 anim skeleton_update_giant_vary3_attack delay 0
+  156 hit Melee 7 delay 1
+  157 hitpoints: 99 -> 92
+  160 anim skeleton_update_giant_vary3_attack delay 0
+  160 hit Melee 2 delay 1
+  161 hitpoints: 99 -> 97
+  164 anim skeleton_update_giant_vary3_attack delay 0
+  164 hit Melee 2 delay 1
+  165 hitpoints: 99 -> 97
+  168 anim skeleton_update_giant_vary3_attack delay 0
+  168 hit Melee 4 delay 1
+  169 hitpoints: 99 -> 95
+  172 anim skeleton_update_giant_vary3_attack delay 0
+  172 hit Melee 0 delay 1
+  176 anim skeleton_update_giant_vary3_attack delay 0
+  176 hit Melee 8 delay 1
+  177 hitpoints: 99 -> 91
+  180 anim skeleton_update_giant_vary3_attack delay 0
+  180 hit Melee 8 delay 1
+  181 hitpoints: 99 -> 91
+  184 anim skeleton_update_giant_vary3_attack delay 0
+  184 hit Melee 5 delay 1
+  185 hitpoints: 99 -> 94
+  188 anim skeleton_update_giant_vary3_attack delay 0
+  188 hit Melee 7 delay 1
+  189 hitpoints: 99 -> 92
+  192 anim skeleton_update_giant_vary3_attack delay 0
+  192 hit Melee 5 delay 1
+  193 hitpoints: 99 -> 94
+  196 anim skeleton_update_giant_vary3_attack delay 0
+  196 hit Melee 6 delay 1
+  197 hitpoints: 99 -> 93
+  200 anim skeleton_update_giant_vary3_attack delay 0
+  200 hit Melee 0 delay 1
+  203 boss hitpoints: 40 -> 41
+  204 anim skeleton_update_giant_vary3_attack delay 0
+  204 hit Melee 1 delay 1
+  205 hitpoints: 99 -> 98
+  208 anim skeleton_update_giant_vary3_attack delay 0
+  208 hit Melee 4 delay 1
+  209 hitpoints: 99 -> 95
+  212 anim skeleton_update_giant_vary3_attack delay 0
+  212 hit Melee 8 delay 1
+  213 hitpoints: 99 -> 91
+  216 anim skeleton_update_giant_vary3_attack delay 0
+  216 hit Melee 7 delay 1
+  217 hitpoints: 99 -> 92
+  220 anim skeleton_update_giant_vary3_attack delay 0
+  220 hit Melee 5 delay 1
+  221 hitpoints: 99 -> 94
+  224 anim skeleton_update_giant_vary3_attack delay 0
+  224 hit Melee 8 delay 1
+  225 hitpoints: 99 -> 91
+  228 anim skeleton_update_giant_vary3_attack delay 0
+  228 hit Melee 8 delay 1
+  229 hitpoints: 99 -> 91
+  232 anim skeleton_update_giant_vary3_attack delay 0
+  232 hit Melee 0 delay 1
+  236 anim skeleton_update_giant_vary3_attack delay 0
+  236 hit Melee 7 delay 1
+  237 hitpoints: 99 -> 92
+  240 anim skeleton_update_giant_vary3_attack delay 0
+  240 hit Melee 6 delay 1
+  241 hitpoints: 99 -> 93
+  244 anim skeleton_update_giant_vary3_attack delay 0
+  244 hit Melee 6 delay 1
+  245 hitpoints: 99 -> 93
+  248 anim skeleton_update_giant_vary3_attack delay 0
+  248 hit Melee 0 delay 1
+  252 anim skeleton_update_giant_vary3_attack delay 0
+  252 hit Melee 5 delay 1
+  253 hitpoints: 99 -> 94
+  256 anim skeleton_update_giant_vary3_attack delay 0
+  256 hit Melee 0 delay 1
+  260 anim skeleton_update_giant_vary3_attack delay 0
+  260 hit Melee 8 delay 1
+  261 hitpoints: 99 -> 91
+  264 anim skeleton_update_giant_vary3_attack delay 0
+  264 hit Melee 8 delay 1
+  265 hitpoints: 99 -> 91
+  268 anim skeleton_update_giant_vary3_attack delay 0
+  268 hit Melee 4 delay 1
+  269 hitpoints: 99 -> 95
+  272 anim skeleton_update_giant_vary3_attack delay 0
+  272 hit Melee 3 delay 1
+  273 hitpoints: 99 -> 96
+  276 anim skeleton_update_giant_vary3_attack delay 0
+  276 hit Melee 1 delay 1
+  277 hitpoints: 99 -> 98
+  280 anim skeleton_update_giant_vary3_attack delay 0
+  280 hit Melee 8 delay 1

@@ -4,15 +4,12 @@ import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.config.refs.objs
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
@@ -21,6 +18,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -28,7 +26,6 @@ import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
-import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -66,12 +63,12 @@ class FightArena
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val spawns: TempSpawns,
     private val launcher: ProtectedAccessLauncher,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(FightArena::class.java, "fight_arena") }
 
@@ -83,11 +80,6 @@ constructor(
             "Lady Servil" to FaNpcs.lady,
         )
     }
-
-    /** Each player's current arena opponent, by account (it outlives a relog's new uid). */
-    // transient: the current arena opponent (temp npc); progress is the Perm quest state, each kill
-    // (hero) sends the next, and the arena step spawns one for the (new) uid.
-    private val opponents = HashMap<Long, Npc>()
 
     @OptIn(InternalApi::class)
     override fun ScriptContext.startup() {
@@ -138,7 +130,8 @@ constructor(
                 launcher.launchLenient(player) { enterArena(teleport = false) }
             }
         }
-        onEvent<NpcKilledEvent> { killed(this) }
+        // The ogre, the scorpion and General Khazard still fight on the game's own melee.
+        fight.start(this, "bouncer")
     }
 
     /**
@@ -320,16 +313,13 @@ constructor(
                 BOUNCER_DOWN -> FaNpcs.khazard
                 else -> return
             }
-        val current = opponents[player.ownerKey]
-        if (current != null && current.isSlotAssigned) {
-            // Still there (a relog): it goes back after you.
-            current.opPlayer2(player, aiInteractions)
-            return
-        }
-        val npc = Npc(npcTypes[type], ARENA_OPPONENT)
-        npcRepo.add(npc, OPPONENT_TICKS)
-        opponents[player.ownerKey] = npc
-        npc.opPlayer2(player, aiInteractions)
+        val current = spawns.active(player, OPPONENT)
+        // Still there: it goes back after you.
+        if (current != null) current.opPlayer2(player, aiInteractions) else sendIn(player, type)
+    }
+
+    private fun sendIn(player: Player, type: NpcType) {
+        spawns.spawn(player, OPPONENT, type, ARENA_OPPONENT, OPPONENT_TICKS, attack = true, onKilled = { opponentKilled(it, type) })
     }
 
     /** QH 8 -> 9: Khazard's "Guards, take [him] to the cells." (Wiki: upon killing the Khazard Ogre). */
@@ -356,29 +346,23 @@ constructor(
         runQuestSection(npc, dialogue, "Talking to Hengrad")
     }
 
-    private fun killed(event: NpcKilledEvent) {
-        val player = event.hero
+    private fun opponentKilled(player: Player, opponent: NpcType) {
         val state = player.questState(FIGHT_ARENA)
         val next =
-            when (event.npc.type.id) {
+            when (opponent.id) {
                 FaNpcs.ogre.id -> if (state == SAMMY_FREE) OGRE_DOWN else return
                 FaNpcs.scorpion.id -> if (state == JAILED) SCORPION_DOWN else return
                 FaNpcs.bouncer.id -> if (state == SCORPION_DOWN) BOUNCER_DOWN else return
                 FaNpcs.khazard.id -> if (state == BOUNCER_DOWN) KHAZARD_DOWN else return
                 else -> return
             }
-        opponents.remove(player.ownerKey)
         player.setQuestState(FIGHT_ARENA, next)
         when (next) {
             OGRE_DOWN -> spawnKhazard(player)
             SCORPION_DOWN, BOUNCER_DOWN -> {
                 // Authored line (not Wiki): Khazard's next beast is released straight away.
                 player.mes("General Khazard sends in another opponent!")
-                val type = if (next == SCORPION_DOWN) FaNpcs.bouncer else FaNpcs.khazard
-                val npc = Npc(npcTypes[type], ARENA_OPPONENT)
-                npcRepo.add(npc, OPPONENT_TICKS)
-                opponents[player.ownerKey] = npc
-                npc.opPlayer2(player, aiInteractions)
+                sendIn(player, if (next == SCORPION_DOWN) FaNpcs.bouncer else FaNpcs.khazard)
             }
             KHAZARD_DOWN -> player.mes("General Khazard is defeated! Return to Lady Servil.")
         }
@@ -416,6 +400,7 @@ constructor(
         /** Quest Helper's talkToKhazard tile. */
         private val KHAZARD_AT = CoordGrid(2605, 3153, 0)
         private const val KHAZARD_KEY = "fightarena_khazard"
+        private const val OPPONENT = "fightarena_opponent"
 
         val FIGHT_ARENA =
             QuestDef(

@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
@@ -81,6 +82,7 @@ constructor(
     private val statues: RfdStatues,
     private val spawns: TempSpawns,
     private val zanaris: ZanarisHooks,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(RfdAmik::class.java, "rfd_sir_amik") }
 
@@ -111,6 +113,7 @@ constructor(
         onLocOpLabel(locTypes, AmikLocs.vanilla_plant, "Search") { searchVanilla() }
         onLocOpLabel(locTypes, AmikLocs.nest, "Search") { searchNest() }
         zanaris.enteredLair = { enteredLair() }
+        fight.start(this, "evil_chicken")
         onEvent<NpcKilledEvent> { dragonKilled(this) }
         onHeldOpLabel(objTypes, AmikObjs.dragon_token, "Rub") { rubToken() }
         for (obj in AmikObjs.brulees) onHeldOpLabel(objTypes, obj, "Empty") { emptyBrulee(obj) }

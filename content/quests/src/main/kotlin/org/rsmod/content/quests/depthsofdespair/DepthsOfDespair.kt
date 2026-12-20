@@ -12,6 +12,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.framework.ArceuusShelves
 import org.rsmod.content.quests.framework.QuestDef
@@ -73,6 +74,7 @@ constructor(
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { load("depths_of_despair") }
     private val lordTalk by lazy { load("lord_kandur_hosidius") }
@@ -131,6 +133,7 @@ constructor(
         bindLoc(TdodLocs.rope_bottom, "Climb") { climbUp() }
         bindLoc(TdodLocs.chest, "Search") { searchChest() }
 
+        fight.start(this, "sand_snake")
         onEvent<NpcKilledEvent> { snakeKilled(this) }
 
         QuestRewards.register(DEPTHS_OF_DESPAIR) {

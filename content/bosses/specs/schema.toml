@@ -25,6 +25,7 @@ aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
+last_blow_back_to = { type = "int", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }

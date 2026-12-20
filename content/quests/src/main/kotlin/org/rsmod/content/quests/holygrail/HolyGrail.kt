@@ -2,28 +2,30 @@ package org.rsmod.content.quests.holygrail
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -36,7 +38,8 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -52,8 +55,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   High Priest of Entrana tells of the Fisher King; Galahad (west of McGrubor's Wood) gives his
  *   holy table napkin; the magic whistles lie on the table in Draynor Manor's top floor.
  * - A magic whistle blown between the Brimhaven pillars takes you to the withered Fisher Realm
- *   (back again from inside). The Black Knight Titan (spawned for you) can only be beaten with
- *   Excalibur; the Grail bell, rung by the castle's broken bricks, lets you in; 8 the Fisher King
+ *   (back again from inside). The Black Knight Titan (spawned for you) only dies to a last blow with
+ *   Excalibur (any other heals him); the Grail bell, rung by the castle's broken bricks, lets you in; 8 the Fisher King
  *   (both talks: the Grail, then his health) asks for his son. The Titan writes no state: Quest
  *   Helper keys 4 and 7 to one step and tells them apart by zone (past the bridge), no npc or loc
  *   in the cache changes on the `grail` varp, and the Wiki has you fight him again if you leave
@@ -71,10 +74,13 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
+    private val launcher: ProtectedAccessLauncher,
+    private val playerList: PlayerList,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(HolyGrail::class.java, "holy_grail") }
 
@@ -87,14 +93,10 @@ constructor(
         )
     }
 
-    /** Each player's Black Knight Titan, by player uid. */
-    // transient: the Black Knight Titan (temp npc); blowing the whistle into the realm spawns one
-    // for the (new) uid.
-    private val titans = HashMap<Int, Npc>()
-    /** Players who beat the Titan on this visit to the Fisher Realm, by player uid. */
+    /** Players who beat the Titan on this visit to the Fisher Realm, by account (a relog is still the same visit). */
     // transient: OSRS keeps no state for the kill (Wiki: leave before the Fisher King's talks and
     // you fight him again); each whistle into the realm at PRIEST clears it.
-    private val titansBeaten = HashSet<Int>()
+    private val titansBeaten = HashSet<Long>()
 
     override fun ScriptContext.startup() {
         JournalStages.register(HOLY_GRAIL) { journalStep(it) }
@@ -145,8 +147,12 @@ constructor(
             runQuestSection(null, dialogue, "Talking to Sir Percival", sackHooks(open = false), speakers = mapOf("Sir Percival" to HgNpcs.percival))
         }
         onLocOpLabel(locTypes, HgLocs.sacks, "Open") { openSacks() }
-        onModifyNpcHit(HgNpcs.titan) { excaliburOnly(hit) }
-        onEvent<NpcKilledEvent> { titanDown(this) }
+        fight.start(this, TITAN, lastBlow = { _, hit -> excaliburOnly(hit) })
+        // A logout takes him away: back in the withered realm he guards the bridge again, unless he was beaten.
+        onPlayerLogin {
+            val at = player.coords
+            if (at.z in REALM_Z && at.x in DEAD_X && player.questState(HOLY_GRAIL) == PRIEST) summonTitan(player)
+        }
     }
 
     /**
@@ -164,7 +170,7 @@ constructor(
                 when {
                     HgObjs.whistle !in player.inv && HgObjs.napkin !in player.inv -> 5
                     HgObjs.whistle !in player.inv -> 7
-                    inRealm && player.uid.packed in titansBeaten -> 13
+                    inRealm && player.ownerKey in titansBeaten -> 13
                     inRealm -> 12
                     c.chebyshevDistance(PILLARS) <= PILLAR_RANGE -> 10
                     else -> 8
@@ -273,8 +279,8 @@ constructor(
                 } else {
                     telejump(DEAD_ARRIVAL)
                     // A new visit: the Titan guards the bridge again until the Fisher King's talks.
-                    if (state == PRIEST) titansBeaten.remove(player.uid.packed)
-                    summonTitan()
+                    if (state == PRIEST) titansBeaten.remove(player.ownerKey)
+                    summonTitan(player)
                 }
             }
             else ->
@@ -293,21 +299,17 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.summonTitan() {
-        if (titanBeaten()) return
-        val current = titans[player.uid.packed]
-        if (current != null && current.isSlotAssigned) return
-        val titan = Npc(npcTypes[HgNpcs.titan], TITAN_SPOT)
-        npcRepo.add(titan, TITAN_TICKS)
-        titans[player.uid.packed] = titan
+    private fun summonTitan(player: Player) {
+        if (player.questState(HOLY_GRAIL) > PRIEST || player.ownerKey in titansBeaten) return
+        spawns.spawn(player, TITAN, HgNpcs.titan, TITAN_SPOT, TITAN_TICKS, onKilled = ::titanDown)
     }
 
     /** Past the Titan: beaten on this visit, or the Fisher King already talked to (8+). */
     private fun ProtectedAccess.titanBeaten(): Boolean =
-        state > PRIEST || player.uid.packed in titansBeaten
+        state > PRIEST || player.ownerKey in titansBeaten
 
     private fun ProtectedAccess.fisherKingReady(): Boolean =
-        state in KING until COMPLETE || (state == PRIEST && player.uid.packed in titansBeaten)
+        state in KING until COMPLETE || (state == PRIEST && player.ownerKey in titansBeaten)
 
     private suspend fun ProtectedAccess.talkTitan(npc: Npc) {
         if (titanBeaten()) {
@@ -324,18 +326,20 @@ constructor(
         if (fight) npc.opPlayer2(player, aiInteractions)
     }
 
-    /** Only Excalibur (wielded) can finish the Black Knight Titan. */
-    private fun excaliburOnly(hit: HitBuilder) {
-        if (hit.isFromPlayer && !hit.isRighthandObj(HgObjs.excalibur)) {
-            hit.damage = 0
-        }
+    /**
+     * Any weapon hurts the Titan; a last blow without Excalibur in hand brings him back to full health. Wiki: what counts is
+     * the weapon held as it lands, so a spell or an arrow works too when Excalibur is wielded before it hits him.
+     */
+    private fun excaliburOnly(hit: Hit): Boolean {
+        val player = if (hit.isFromPlayer) hit.resolvePlayerSource(playerList) else null
+        if (player != null && HgObjs.excalibur in player.worn) return true
+        if (player != null && !launcher.launch(player) { mesbox(CANNOT_DEFEAT) }) player.mes(CANNOT_DEFEAT)
+        return false
     }
 
-    private fun titanDown(event: NpcKilledEvent) {
-        if (event.npc.type.id != HgNpcs.titan.id) return
-        val player = event.hero
-        titans.remove(player.uid.packed)
-        if (player.questState(HOLY_GRAIL) == PRIEST) titansBeaten += player.uid.packed
+    private fun titanDown(player: Player) {
+        player.mes("Well done! You have defeated the Black Knight Titan!")
+        if (player.questState(HOLY_GRAIL) == PRIEST) titansBeaten += player.ownerKey
     }
 
     private suspend fun ProtectedAccess.ringBell() {
@@ -363,7 +367,7 @@ constructor(
                         "I seek the Holy Grail." to { grail = true },
                         "You don't look too well." to {
                             if (grail && state == PRIEST) {
-                                titansBeaten.remove(player.uid.packed)
+                                titansBeaten.remove(player.ownerKey)
                                 setState(KING)
                             }
                         },
@@ -428,7 +432,10 @@ constructor(
         const val PERCIVAL = 9
         const val COMPLETE = 10
 
+        /** The Titan's spec, and his key among the player's spawns. */
+        private const val TITAN = "black_knight_titan"
         private const val TITAN_TICKS = 1000
+        private const val CANNOT_DEFEAT = "Puny mortal... You cannot defeat me..."
         private const val PILLAR_RANGE = 4
         private const val BELL_RANGE = 4
         private const val FEATHER_CLOSE = 5
@@ -465,6 +472,16 @@ constructor(
 }
 
 // Every cache ref Holy Grail uses (re-check after cache updates).
+
+/** By the OSRS Wiki the Titan never moves. */
+internal object TitanNpcEditor : NpcEditor() {
+    init {
+        edit(HgNpcs.titan) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
+    }
+}
 
 internal object HgNpcs : NpcReferences() {
     val arthur = find("king_arthur")

@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.fairytale1.FairytaleI
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.framework.SpadeDig
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.map.CoordGrid
@@ -28,7 +29,7 @@ class FairytaleIPlaythroughTest {
     @Test
     fun GameTestState.`fairytale i playthrough`() =
         runPlaythrough(
-            playthrough(FAIRYTALE_I, FairytaleI::class, SpadeDig::class) {
+            playthrough(FAIRYTALE_I, FairytaleI::class, TempSpawnsScript::class, SpadeDig::class) {
                 toTanglefootKilled()
                 // Battle the Tanglefoot 5: the Godfather takes the Queen's secateurs.
                 talk("fairy_godfather_multi")
@@ -41,7 +42,7 @@ class FairytaleIPlaythroughTest {
     @Test
     fun GameTestState.`fairytale i close the godfather hand-in then talk again`() =
         runPlaythrough(
-            playthrough(FAIRYTALE_I, FairytaleI::class, SpadeDig::class) {
+            playthrough(FAIRYTALE_I, FairytaleI::class, TempSpawnsScript::class, SpadeDig::class) {
                 toTanglefootKilled()
                 talkAndClose("fairy_godfather_multi", closeAfter = 1)
                 expectState(FairytaleI.KILLED)
@@ -56,7 +57,7 @@ class FairytaleIPlaythroughTest {
     @Test
     fun GameTestState.`fairytale i needs lost city and nature spirit`() =
         runPlaythrough(
-            playthrough(FAIRYTALE_I, FairytaleI::class) {
+            playthrough(FAIRYTALE_I, FairytaleI::class, TempSpawnsScript::class) {
                 talk("martin_the_master_farmer", at = MARTIN)
                 expectState(0)
                 completeOtherQuest(LOST_CITY)
@@ -131,7 +132,7 @@ class FairytaleIPlaythroughTest {
         locOp("fairy_wall_tangle_door_open", "Squeeze-through", near = GAP, radius = 4)
         expectNear(GROVE_INSIDE)
         // The fight isn't under test (only magic secateurs hurt it): its kill event.
-        npcKilled("fairy_tanglefoot", at = TANGLEFOOT)
+        npcKilled("fairy_tanglefoot", at = TANGLEFOOT, scripted = true)
         expectState(FairytaleI.KILLED)
         // Battle the Tanglefoot 4: the Queen's secateurs it drops.
         pickUp("fairy_queen_secateurs", near = TANGLEFOOT, radius = 3)

@@ -1,13 +1,12 @@
 package org.rsmod.content.quests.shilovillage
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
@@ -17,11 +16,12 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onApLoc1
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDialogue
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocApLabel
@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.AGILITY_LEVEL
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BERVIRIUS_FOUND
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BONE_1
+import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BONE_2
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BONE_3
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.COMPLETE
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.FISSURE_LIT
@@ -45,7 +46,6 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.STARTED
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.TOMB_ENTERED
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.ZADIMUS_BURIED
 import org.rsmod.events.EventBus
-import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
@@ -84,14 +84,13 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val fights: Provider<QuestBossFight>,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(ShiloVillage::class.java, "shilo_village") }
 
     /** The smashed table's wood (0 whole, 1 hacked away), reset on each climb down. */
     private val tableWood = HashMap<Int, Int>()
-
-    /** The Nazastarool form fighting each player (single player, but keyed for safety). */
-    private val fighters = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
         // Ah Za Rhoon: the entrance.
@@ -162,7 +161,8 @@ constructor(
             onLocOpLabel(locTypes, exit, "Search") { svSection(dialogue, null, "Search Tomb exit") }
             bindLocU(exit, SvObjs.bone_key) { keyOnTombExit() }
         }
-        onEvent<NpcKilledEvent> { nazastaroolKilled(this) }
+        // Wiki: each form leaves after five minutes.
+        for (form in NAZ_FORMS) fights.get().start(this, "nazastarool_$form", leaves = true)
     }
 
     /** Binds [obj] used on [loc] unless another script has that pair (duplicates crash boot). */
@@ -654,7 +654,13 @@ constructor(
                             ),
                     )
                 invDel(inv, SvObjs.bones)
-                setState(BONE_1 + placed)
+                setState(
+                    when (placed) {
+                        0 -> BONE_1
+                        1 -> BONE_2
+                        else -> BONE_3
+                    }
+                )
                 svSection(dialogue, null, "Using bones on Tomb doors", hooks)
             }
         }
@@ -678,8 +684,7 @@ constructor(
 
     /** The current form (BONE_3 = the zombie, NAZ_1 = the skeleton, NAZ_2 = the ghost). */
     private suspend fun ProtectedAccess.summonNazastarool() {
-        val existing = fighters[player.uid.packed]
-        if (existing != null && existing.isSlotAssigned) {
+        if (spawns.active(player, NAZASTAROOL) != null) {
             mes("Nazastarool is already here!") // Authored (not Wiki).
             return
         }
@@ -696,12 +701,8 @@ constructor(
     }
 
     private fun spawnForm(player: Player, form: Int) {
-        val type = SvNpcs.nazastarool[form]
         val room = if (player.coords.z >= SECOND_ROOM_Z) NAZ_SPAWN_2 else NAZ_SPAWN_1
-        val naz = Npc(npcTypes[type], room)
-        npcRepo.add(naz, NAZ_TICKS)
-        fighters[player.uid.packed] = naz
-        naz.opPlayer2(player, aiInteractions)
+        val naz = spawns.spawn(player, NAZASTAROOL, SvNpcs.nazastarool[form], room, NAZ_TICKS, attack = true, onKilled = { nazastaroolKilled(it, form) })
         when (form) {
             0 -> naz.say("I am Nazastarool! Prepare to die!")
             1 -> naz.say("Quake in fear, for I am reborn!")
@@ -709,13 +710,15 @@ constructor(
         }
     }
 
-    private fun nazastaroolKilled(event: NpcKilledEvent) {
-        val form = SvNpcs.nazastarool.indexOfFirst { it.id == event.npc.type.id }
-        if (form < 0) return
-        val player = event.hero
-        fighters.remove(player.uid.packed)
+    private fun nazastaroolKilled(player: Player, form: Int) {
         if (player.shiloState != BONE_3 + form) return
-        player.setShiloState(NAZ_1 + form)
+        player.setShiloState(
+            when (form) {
+                0 -> NAZ_1
+                1 -> NAZ_2
+                else -> NAZ_3
+            }
+        )
         when (form) {
             0 -> {
                 player.mes(
@@ -772,6 +775,9 @@ constructor(
         spawnUndeadAt(player, count, npcRepo, npcTypes, aiInteractions)
 
     private companion object {
+        /** Nazastarool among the player's spawns, and his forms in order. */
+        const val NAZASTAROOL = "nazastarool"
+        val NAZ_FORMS = listOf("zombie", "skeleton", "ghost")
         const val MOUND_TICKS = 500
         const val NAZ_TICKS = 500
         const val COIN_UNDEAD = 3

@@ -1,0 +1,239 @@
+# shapeshifterspider: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Melee: 300 (100.00%), damage in 64.67%, average 1.32, highest 3
+  melee accuracy rolls: 259 landed, 41 missed
+  melee max hit: 3
+  ticks between attacks: 4 (299)
+  anim: spider_update_attack_large: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Melee: 150 (100.00%), damage in 4.67%, average 0.13, highest 3
+  melee accuracy rolls: 9 landed, 141 missed
+  melee max hit: 3
+  ticks between attacks: 4 (149)
+  anim: spider_update_attack_large: 150
+  boss healed: 6
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 43 landed, 7 missed
+  melee max hit: 3
+  ticks between attacks: 4 (49)
+  anim: spider_update_attack_large: 50
+  boss healed: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 806 events
+  from event 0: a84c673ae4f6f003
+  from event 200: 5ebae47f83c1f87a
+  from event 400: 5fb7b1bfbada357f
+  from event 600: 916597537faf70f8
+  from event 800: 493f339d5a3b352b
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 313 events
+  from event 0: 0cf0e19fadc9dde7
+  from event 200: ed21a260f0747123
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
+  from event 0: 9350e1761b32d76f
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 1ae7ac4b998272f4
+first events
+  1 boss hitpoints: 1 -> 2
+  4 anim spider_update_attack_large delay 0
+  4 hit Melee 0 delay 1
+  8 anim spider_update_attack_large delay 0
+  8 hit Melee 0 delay 1
+  12 anim spider_update_attack_large delay 0
+  12 hit Melee 1 delay 1
+  13 hitpoints: 99 -> 98
+  16 anim spider_update_attack_large delay 0
+  16 hit Melee 0 delay 1
+  20 anim spider_update_attack_large delay 0
+  20 hit Melee 3 delay 1
+  21 hitpoints: 99 -> 96
+  24 anim spider_update_attack_large delay 0
+  24 hit Melee 3 delay 1
+  25 hitpoints: 99 -> 96
+  28 anim spider_update_attack_large delay 0
+  28 hit Melee 0 delay 1
+  32 anim spider_update_attack_large delay 0
+  32 hit Melee 0 delay 1
+  36 anim spider_update_attack_large delay 0
+  36 hit Melee 2 delay 1
+  37 hitpoints: 99 -> 97
+  40 anim spider_update_attack_large delay 0
+  40 hit Melee 2 delay 1
+  41 hitpoints: 99 -> 97
+  44 anim spider_update_attack_large delay 0
+  44 hit Melee 1 delay 1
+  45 hitpoints: 99 -> 98
+  48 anim spider_update_attack_large delay 0
+  48 hit Melee 3 delay 1
+  49 hitpoints: 99 -> 96
+  52 anim spider_update_attack_large delay 0
+  52 hit Melee 0 delay 1
+  56 anim spider_update_attack_large delay 0
+  56 hit Melee 3 delay 1
+  57 hitpoints: 99 -> 96
+  60 anim spider_update_attack_large delay 0
+  60 hit Melee 2 delay 1
+  61 hitpoints: 99 -> 97
+  64 anim spider_update_attack_large delay 0
+  64 hit Melee 0 delay 1
+  68 anim spider_update_attack_large delay 0
+  68 hit Melee 1 delay 1
+  69 hitpoints: 99 -> 98
+  72 anim spider_update_attack_large delay 0
+  72 hit Melee 0 delay 1
+  76 anim spider_update_attack_large delay 0
+  76 hit Melee 3 delay 1
+  77 hitpoints: 99 -> 96
+  80 anim spider_update_attack_large delay 0
+  80 hit Melee 2 delay 1
+  81 hitpoints: 99 -> 97
+  84 anim spider_update_attack_large delay 0
+  84 hit Melee 2 delay 1
+  85 hitpoints: 99 -> 97
+  88 anim spider_update_attack_large delay 0
+  88 hit Melee 1 delay 1
+  89 hitpoints: 99 -> 98
+  92 anim spider_update_attack_large delay 0
+  92 hit Melee 2 delay 1
+  93 hitpoints: 99 -> 97
+  96 anim spider_update_attack_large delay 0
+  96 hit Melee 3 delay 1
+  97 hitpoints: 99 -> 96
+  100 anim spider_update_attack_large delay 0
+  100 hit Melee 0 delay 1
+  102 boss hitpoints: 1 -> 2
+  104 anim spider_update_attack_large delay 0
+  104 hit Melee 1 delay 1
+  105 hitpoints: 99 -> 98
+  108 anim spider_update_attack_large delay 0
+  108 hit Melee 0 delay 1
+  112 anim spider_update_attack_large delay 0
+  112 hit Melee 0 delay 1
+  116 anim spider_update_attack_large delay 0
+  116 hit Melee 0 delay 1
+  120 anim spider_update_attack_large delay 0
+  120 hit Melee 2 delay 1
+  121 hitpoints: 99 -> 97
+  124 anim spider_update_attack_large delay 0
+  124 hit Melee 1 delay 1
+  125 hitpoints: 99 -> 98
+  128 anim spider_update_attack_large delay 0
+  128 hit Melee 2 delay 1
+  129 hitpoints: 99 -> 97
+  132 anim spider_update_attack_large delay 0
+  132 hit Melee 0 delay 1
+  136 anim spider_update_attack_large delay 0
+  136 hit Melee 1 delay 1
+  137 hitpoints: 99 -> 98
+  140 anim spider_update_attack_large delay 0
+  140 hit Melee 2 delay 1
+  141 hitpoints: 99 -> 97
+  144 anim spider_update_attack_large delay 0
+  144 hit Melee 0 delay 1
+  148 anim spider_update_attack_large delay 0
+  148 hit Melee 3 delay 1
+  149 hitpoints: 99 -> 96
+  152 anim spider_update_attack_large delay 0
+  152 hit Melee 0 delay 1
+  156 anim spider_update_attack_large delay 0
+  156 hit Melee 3 delay 1
+  157 hitpoints: 99 -> 96
+  160 anim spider_update_attack_large delay 0
+  160 hit Melee 2 delay 1
+  161 hitpoints: 99 -> 97
+  164 anim spider_update_attack_large delay 0
+  164 hit Melee 0 delay 1
+  168 anim spider_update_attack_large delay 0
+  168 hit Melee 2 delay 1
+  169 hitpoints: 99 -> 97
+  172 anim spider_update_attack_large delay 0
+  172 hit Melee 2 delay 1
+  173 hitpoints: 99 -> 97
+  176 anim spider_update_attack_large delay 0
+  176 hit Melee 1 delay 1
+  177 hitpoints: 99 -> 98
+  180 anim spider_update_attack_large delay 0
+  180 hit Melee 0 delay 1
+  184 anim spider_update_attack_large delay 0
+  184 hit Melee 3 delay 1
+  185 hitpoints: 99 -> 96
+  188 anim spider_update_attack_large delay 0
+  188 hit Melee 0 delay 1
+  192 anim spider_update_attack_large delay 0
+  192 hit Melee 0 delay 1
+  196 anim spider_update_attack_large delay 0
+  196 hit Melee 0 delay 1
+  200 anim spider_update_attack_large delay 0
+  200 hit Melee 3 delay 1
+  201 hitpoints: 99 -> 96
+  203 boss hitpoints: 1 -> 2
+  204 anim spider_update_attack_large delay 0
+  204 hit Melee 3 delay 1
+  205 hitpoints: 99 -> 96
+  208 anim spider_update_attack_large delay 0
+  208 hit Melee 3 delay 1
+  209 hitpoints: 99 -> 96
+  212 anim spider_update_attack_large delay 0
+  212 hit Melee 0 delay 1
+  216 anim spider_update_attack_large delay 0
+  216 hit Melee 1 delay 1
+  217 hitpoints: 99 -> 98
+  220 anim spider_update_attack_large delay 0
+  220 hit Melee 2 delay 1
+  221 hitpoints: 99 -> 97
+  224 anim spider_update_attack_large delay 0
+  224 hit Melee 2 delay 1
+  225 hitpoints: 99 -> 97
+  228 anim spider_update_attack_large delay 0
+  228 hit Melee 0 delay 1
+  232 anim spider_update_attack_large delay 0
+  232 hit Melee 3 delay 1
+  233 hitpoints: 99 -> 96
+  236 anim spider_update_attack_large delay 0
+  236 hit Melee 2 delay 1
+  237 hitpoints: 99 -> 97
+  240 anim spider_update_attack_large delay 0
+  240 hit Melee 3 delay 1
+  241 hitpoints: 99 -> 96
+  244 anim spider_update_attack_large delay 0
+  244 hit Melee 1 delay 1
+  245 hitpoints: 99 -> 98
+  248 anim spider_update_attack_large delay 0
+  248 hit Melee 2 delay 1
+  249 hitpoints: 99 -> 97
+  252 anim spider_update_attack_large delay 0
+  252 hit Melee 3 delay 1
+  253 hitpoints: 99 -> 96
+  256 anim spider_update_attack_large delay 0
+  256 hit Melee 0 delay 1
+  260 anim spider_update_attack_large delay 0
+  260 hit Melee 2 delay 1
+  261 hitpoints: 99 -> 97
+  264 anim spider_update_attack_large delay 0
+  264 hit Melee 1 delay 1
+  265 hitpoints: 99 -> 98
+  268 anim spider_update_attack_large delay 0
+  268 hit Melee 3 delay 1
+  269 hitpoints: 99 -> 96
+  272 anim spider_update_attack_large delay 0
+  272 hit Melee 0 delay 1
+  276 anim spider_update_attack_large delay 0
+  276 hit Melee 2 delay 1
+  277 hitpoints: 99 -> 97
+  280 anim spider_update_attack_large delay 0
+  280 hit Melee 1 delay 1
+  281 hitpoints: 99 -> 98
+  284 anim spider_update_attack_large delay 0
+  284 hit Melee 2 delay 1
+  285 hitpoints: 99 -> 97
+  288 anim spider_update_attack_large delay 0
+  288 hit Melee 3 delay 1
+  289 hitpoints: 99 -> 96
+  292 anim spider_update_attack_large delay 0
+  292 hit Melee 1 delay 1
+  293 hitpoints: 99 -> 98
+  296 anim spider_update_attack_large delay 0
+  296 hit Melee 0 delay 1
