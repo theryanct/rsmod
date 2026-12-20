@@ -2679,8 +2679,6 @@ loc	60007	op1	Open	11583	Lockbox
 loc	60011	op1	Inspect	7743	Cave
 loc	60073	op1	Climb-down	10533	Dark hole
 loc	60114	op1	Inspect	11683	Ancient mould
-loc	60117	op1	Enter	11583	Cave entrance
-loc	60118	op1	Exit	11683	Cave exit
 loc	60119	op1	Climb	11683	Large stone ledges
 loc	60120	op1	Climb	11683	Uneven stone ledges
 loc	60126	op1	Cross	9770	Rocky outcrop

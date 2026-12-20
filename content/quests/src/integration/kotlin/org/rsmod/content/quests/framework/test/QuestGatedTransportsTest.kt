@@ -65,6 +65,24 @@ class QuestGatedTransportsTest {
             assertMoves("burgh_agility_shortcut_fence", "Jump-over", FENCE_FROM, FENCE_TO)
         }
 
+    /** The Abyss's rifts to altars behind a quest: Shortest Path needs Lost City (cosmic) and Troll Stronghold (law). */
+    @Test
+    fun GameTestState.`the abyss's cosmic and law rifts need their quests`() =
+        runGameTest(TransportFallback::class, TransportQuestGatesScript::class) {
+            for ((rift, needed, way) in
+                listOf(
+                    Triple("abyss_exit_to_cosmic", "Lost City", COSMIC),
+                    Triple("abyss_exit_to_law", "Troll Stronghold", LAW),
+                )) {
+                val (from, to) = way
+                setUp(from, to)
+                player.setQuestState(quest(needed), quest(needed).complete - 1)
+                assertRefused(rift, "Exit-through", from)
+                player.setQuestState(quest(needed), quest(needed).complete)
+                assertMoves(rift, "Exit-through", from, to)
+            }
+        }
+
     @Test
     fun GameTestState.`every quest the gated transports name is registered`() =
         runGameTest(TransportQuestGatesScript::class) {
@@ -131,5 +149,7 @@ class QuestGatedTransportsTest {
         val GATE_TO = CoordGrid(2386, 3333, 0)
         val FENCE_FROM = CoordGrid(3474, 3221, 0)
         val FENCE_TO = CoordGrid(3473, 3221, 0)
+        val COSMIC = CoordGrid(3028, 4837, 0) to CoordGrid(2142, 4836, 0)
+        val LAW = CoordGrid(3049, 4839, 0) to CoordGrid(2464, 4826, 0)
     }
 }
