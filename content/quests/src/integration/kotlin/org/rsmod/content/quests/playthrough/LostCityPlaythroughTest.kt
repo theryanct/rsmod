@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.map.CoordGrid
@@ -24,7 +25,7 @@ class LostCityPlaythroughTest {
     @Test
     fun GameTestState.`lost city playthrough`() =
         runPlaythrough(
-            playthrough(LOST_CITY, LostCity::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(LOST_CITY, LostCity::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class) {
                 setLevel("woodcutting", 36)
                 setLevel("crafting", 31)
                 // Quick guide 1: the warrior at the adventurers' camp.
@@ -60,7 +61,7 @@ class LostCityPlaythroughTest {
                 // Quick guide 8: chopping the tree summons the Tree Spirit.
                 locOp("dramentree", "Chop down", near = DRAMEN_TREE, expectDialogue = true)
                 // Quick guide 9: kill the Tree Spirit.
-                kill("tree_spirit", at = SPIRIT, scripted = true)
+                killSpawned("tree_spirit", near = SPIRIT)
                 expectState(LostCity.SPIRIT_DEAD)
                 // Quick guide 10: a branch, then the knife makes the staff.
                 locOp("dramentree", "Chop down", near = DRAMEN_TREE)

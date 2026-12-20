@@ -7,6 +7,7 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.QuestJournalText
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.witchshouse.WitchsHouse
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.map.CoordGrid
@@ -24,7 +25,7 @@ class WitchsHousePlaythroughTest {
     @Test
     fun GameTestState.`witchs house playthrough`() =
         runPlaythrough(
-            playthrough(WITCHS_HOUSE, WitchsHouse::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(WITCHS_HOUSE, WitchsHouse::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class) {
                 toBall()
                 // Finishing up: the ball back to the boy.
                 talk("ballboy")
@@ -37,7 +38,7 @@ class WitchsHousePlaythroughTest {
     @Test
     fun GameTestState.`witchs house close before the hand-in then talk again`() =
         runPlaythrough(
-            playthrough(WITCHS_HOUSE, WitchsHouse::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(WITCHS_HOUSE, WitchsHouse::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class) {
                 toBall()
                 talk("ballboy", closeAt = CloseAt.AfterPages(0))
                 expectState(WitchsHouse.DEFEATED)
@@ -59,7 +60,7 @@ class WitchsHousePlaythroughTest {
     @Test
     fun GameTestState.`witchs house close the hand-in box still completes`() =
         runPlaythrough(
-            playthrough(WITCHS_HOUSE, WitchsHouse::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(WITCHS_HOUSE, WitchsHouse::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class) {
                 toBall()
                 talk("ballboy", closeAt = CloseAt.Box)
                 expectComplete()
@@ -104,11 +105,11 @@ class WitchsHousePlaythroughTest {
         // 3: the key on the shed door (the experiment's first form spawns inside).
         useOnLoc("witches_shedkey", "witchsheddoor", near = SHED, radius = 8)
         // 4: the experiment's four forms (each death brings the next).
-        kill("shapeshifterglob", at = EXPERIMENT, scripted = true)
-        kill("shapeshifterspider", at = EXPERIMENT, scripted = true)
-        kill("shapeshifterbear", at = EXPERIMENT, scripted = true)
+        killSpawned("shapeshifterglob", near = EXPERIMENT)
+        killSpawned("shapeshifterspider", near = EXPERIMENT)
+        killSpawned("shapeshifterbear", near = EXPERIMENT)
         expectState(WitchsHouse.DOOR_UNLOCKED)
-        kill("shapeshifterwolf", at = EXPERIMENT, scripted = true)
+        killSpawned("shapeshifterwolf", near = EXPERIMENT)
         expectState(WitchsHouse.DEFEATED)
         expectJournal("Take the ball.")
         // Finishing up 1: take the ball.

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
@@ -24,7 +25,7 @@ class ShiloVillagePlaythroughTest {
     @Test
     fun GameTestState.`shilo village playthrough`() =
         runPlaythrough(
-            playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class) {
+            playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class, TempSpawnsScript::class) {
                 // Requirements: Jungle Potion, 32 Agility, 20 Crafting.
                 completeOtherQuest(JUNGLE_POTION)
                 setLevel("agility", 32)

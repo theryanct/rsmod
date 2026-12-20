@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.food.Eating
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 
@@ -26,7 +27,7 @@ class MountainDaughterPlaythroughTest {
     @Test
     fun GameTestState.`mountain daughter playthrough`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, Eating::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class, Eating::class) {
                 startToTasksDone()
                 kendalToBurial()
             }
@@ -36,14 +37,14 @@ class MountainDaughterPlaythroughTest {
     @Test
     fun GameTestState.`mountain daughter to both tasks`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, Eating::class) { startToTasksDone() }
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class, Eating::class) { startToTasksDone() }
         )
 
     /** The Kendal and the burial, from both tasks done (as the route above ends). */
     @Test
     fun GameTestState.`mountain daughter from the kendal`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class) {
                 setLevel("agility", 20)
                 forceState(MountainDaughter.TASKS) // + both cache vars full = tasks done (QH 20)
                 setVarbit("mdaughter_relations_var", 8)
@@ -56,7 +57,7 @@ class MountainDaughterPlaythroughTest {
     @Test
     fun GameTestState.`mountain daughter declined start`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class) {
                 talk(
                     "mdaughter_hamal",
                     at = HAMAL,

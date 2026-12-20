@@ -1,22 +1,16 @@
 package org.rsmod.content.quests.ascentofarceuus
 
 import jakarta.inject.Inject
-import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
-import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -38,22 +32,17 @@ import org.rsmod.plugin.scripts.ScriptContext
 class ArcTracking
 @Inject
 constructor(
-    private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
-    private val aiInteractions: AiPlayerInteractions,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
-    /** Each player's Trapped Soul (temp spawn). */
-    private val souls = HashMap<Int, Npc>()
-
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, AoaLocs.grave, "Inspect") { inspectGrave() }
         for (loc in listOf(AoaLocs.stump, AoaLocs.bush, AoaLocs.plant, AoaLocs.plant2)) {
             onLocOpLabel(locTypes, loc, "Inspect") { inspectHideout(it, loc) }
         }
         onLocOpLabel(locTypes, AoaLocs.trail_end, "Inspect") { inspectEnd() }
-        onEvent<NpcKilledEvent> { soulKilled(this) }
-        onPlayerLogout { despawnSoul(player) }
+        fight.start(this, SOUL, leaves = true)
     }
 
     private val ProtectedAccess.state: Int
@@ -112,7 +101,7 @@ constructor(
                 spawnSoul(player)
             }
             AscentOfArceuus.SOUL_FOUND ->
-                if (souls[player.uid.packed]?.isSlotAssigned != true) {
+                if (spawns.active(player, SOUL) == null) {
                     spawnSoul(player)
                 } else {
                     mes("You inspect the plant but find nothing of interest.") // authored
@@ -122,26 +111,13 @@ constructor(
     }
 
     private fun spawnSoul(player: Player) {
-        despawnSoul(player)
-        val npc = Npc(npcTypes[AoaNpcs.trapped_soul], SOUL_TILE)
-        npcRepo.add(npc, SOUL_TICKS)
-        souls[player.uid.packed] = npc
         // wiki: Trapped Soul (chat message when found)
         player.mes("A trapped soul that was lurking in the plants jumps out and attacks you!")
-        npc.opPlayer2(player, aiInteractions)
+        spawns.spawn(player, SOUL, AoaNpcs.trapped_soul, SOUL_TILE, SOUL_TICKS, attack = true, onKilled = ::soulKilled)
     }
 
-    private fun despawnSoul(player: Player) {
-        val npc = souls.remove(player.uid.packed) ?: return
-        if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
-    }
-
-    private fun soulKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != AoaNpcs.trapped_soul.id) return
-        val player = event.hero
-        if (player.aoaState != AscentOfArceuus.SOUL_FOUND) return
-        despawnSoul(player)
-        player.setAoaState(AscentOfArceuus.SOUL_FREED)
+    private fun soulKilled(player: Player) {
+        if (player.aoaState == AscentOfArceuus.SOUL_FOUND) player.setAoaState(AscentOfArceuus.SOUL_FREED)
     }
 
     companion object {
@@ -166,5 +142,8 @@ constructor(
 
         /** The soul gives up and fades after this long (ticks; Wiki: "if you take too long"). */
         private const val SOUL_TICKS = 300
+
+        /** The soul's spec, and its key among the player's spawns. */
+        private const val SOUL = "trapped_soul"
     }
 }

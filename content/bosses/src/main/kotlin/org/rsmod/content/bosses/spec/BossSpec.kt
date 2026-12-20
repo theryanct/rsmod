@@ -181,6 +181,19 @@ public object BossSpecFiles {
             "headless_beast",
             "bull",
             "khazard_warlord",
+            "witchs_experiment_1",
+            "witchs_experiment_2",
+            "witchs_experiment_3",
+            "witchs_experiment_4",
+            "nazastarool_zombie",
+            "nazastarool_skeleton",
+            "nazastarool_ghost",
+            "the_kendal",
+            "sand_snake",
+            "trapped_soul",
+            "tanglefoot",
+            "tree_spirit",
+            "skeleton_hellhound_myreque",
         )
 }
 

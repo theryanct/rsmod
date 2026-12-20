@@ -4,7 +4,6 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -15,6 +14,7 @@ import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -41,12 +41,18 @@ internal class PersonalBossFight(
     private val gone: PlaythroughBuilder.() -> Unit = {},
     /** True once the player has beaten him. */
     private val won: PlaythroughBuilder.() -> Unit,
+    /** He goes when his time is up, also while he attacks, as long as nobody has hurt him. */
+    private val leaves: Boolean = false,
+    /** He doesn't attack before he is attacked. */
+    private val waits: Boolean = false,
+    /** What both players fight him with. */
+    private val weapon: String = "rune_scimitar",
 ) {
     private lateinit var scope: GameTestScope
     private lateinit var hits: FinaleHits
 
     fun play(state: GameTestState) {
-        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        val map = checkNotNull(state.realCollision()) { "no real map loaded" }
         val all = scripts + listOf(TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
         FinaleHits.recorded { recorded ->
             hits = recorded
@@ -54,6 +60,8 @@ internal class PersonalBossFight(
                 playthrough(quest, *all.toTypedArray()) {
                     combat = true
                     ready()
+                    give(weapon)
+                    wear(weapon)
                     for (stat in listOf("attack", "strength", "defence", "hitpoints", "magic", "ranged")) setLevel(stat, 99)
                     setVarp("option_nodef", 1)
                     // In a new test world's first ticks everyone counts as just out of a fight.
@@ -76,16 +84,18 @@ internal class PersonalBossFight(
 
     private fun PlaythroughBuilder.leftAlone() {
         meet()
-        server("he stays for as long as he attacks, and goes once left alone") { player ->
+        server(if (leaves) "he goes when his time is up" else "he stays for as long as he attacks, and goes once left alone") { player ->
             val first = boss()
             assertEquals(full, first.hitpoints, "hitpoints")
             attacks(player)
             FinaleSight.leavesIn(first, 20)
-            repeat(130) { tick(player) }
-            assertSame(first, FinaleSight.npc(boss), FinaleSight.look(player, boss))
-            attacks(player)
-            with(scope) { player.telejump(AWAY) }
-            FinaleSight.leavesIn(first, 20)
+            if (!leaves) {
+                repeat(130) { tick(player) }
+                assertSame(first, FinaleSight.npc(boss), FinaleSight.look(player, boss))
+                attacks(player)
+                with(scope) { player.telejump(AWAY) }
+                FinaleSight.leavesIn(first, 20)
+            }
             repeat(130) { tick(player) }
             assertNull(FinaleSight.npc(boss), FinaleSight.look(player, boss))
         }
@@ -111,6 +121,7 @@ internal class PersonalBossFight(
             aNewOne(player)
             before = player.questState(quest)
             other = scope.registerPlayer(player.coords.translate(-2, 0), uuid = 777L)
+            other.worn[Wearpos.RightHand.slot] = player.worn[Wearpos.RightHand.slot]
             FinaleSight.hit(boss, other, full - 5)
             FinaleSight.hit(boss, player, 5)
         }
@@ -123,15 +134,20 @@ internal class PersonalBossFight(
 
     private fun PlaythroughBuilder.beaten() {
         meet()
-        give("rune_scimitar")
-        wear("rune_scimitar")
-        var hurt = 0
+        server("he hurts the player") { player ->
+            aNewOne(player)
+            var hurt = 0
+            for (i in 1..HURTS_WITHIN) {
+                tick(player)
+                if (player.hitpoints < 99) hurt++
+                if (hurt == 2) break
+            }
+            assertEquals(2, hurt, "times in $HURTS_WITHIN ticks")
+        }
         fightUntil(boss, "he is dead", CombatStats.END_GAME, at = at, maxTicks = 900, spawned = true) { player, npc ->
-            if (player.hitpoints < 99) hurt++
             player.restored()
             npc.hitpoints <= 0 || !npc.isSlotAssigned
         }
-        server("he fought back") { assertTrue(hurt >= 2, "he hurt the player $hurt times") }
         endure(8)
         won()
     }
@@ -157,6 +173,7 @@ internal class PersonalBossFight(
 
     /** He goes for [player] and hits at them, also if it misses. */
     private fun attacks(player: Player) {
+        if (waits && FinaleSight.target(boss) == null) FinaleSight.hit(boss, player, 1)
         val before = hits.all.size
         val seen = ArrayList<String>()
         for (i in 1..ATTACKS_WITHIN) {
@@ -169,6 +186,7 @@ internal class PersonalBossFight(
 
     private companion object {
         const val ATTACKS_WITHIN = 25
+        const val HURTS_WITHIN = 600
 
         /** Far from all of them: Lumbridge. */
         val AWAY = CoordGrid(3221, 3218, 0)

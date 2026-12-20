@@ -5,8 +5,24 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
+import org.rsmod.content.quests.ascentofarceuus.ArcTracking
+import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
+import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
+import org.rsmod.content.quests.fairytale1.FairytaleI
+import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
+import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
+import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
+import org.rsmod.content.quests.lostcity.LostCity
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.mountaindaughter.MountainDaughter
+import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
+import org.rsmod.content.quests.shilovillage.ShiloDungeons
+import org.rsmod.content.quests.shilovillage.ShiloVillage
+import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
+import org.rsmod.content.quests.witchshouse.WitchsHouse
+import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.map.CoordGrid
 
 /**
@@ -38,4 +54,133 @@ class PersonalQuestBossTest {
             },
         ).play(this)
     }
+
+    /** The shed's key brings the first form; each form's death brings the next where it fell. */
+    @Test
+    fun GameTestState.`the witch's experiment`() {
+        val at = CoordGrid(2936, 3464, 0)
+        PersonalBossFight(
+            WITCHS_HOUSE, listOf(WitchsHouse::class), "shapeshifterglob", full = 21, at, xs = 2880..2943, zs = 3456..3519,
+            ready = {
+                forceState(WitchsHouse.DOOR_UNLOCKED)
+                give("witches_shedkey")
+            },
+            meet = {
+                val door = CoordGrid(2934, 3463, 0)
+                useOnLoc("witches_shedkey", "witchsheddoor", near = door, radius = 1, from = door.translateX(-1))
+            },
+            gone = { expectState(WitchsHouse.DOOR_UNLOCKED) },
+            won = {
+                for (form in listOf("shapeshifterspider", "shapeshifterbear", "shapeshifterwolf")) {
+                    expectState(WitchsHouse.DOOR_UNLOCKED)
+                    killSpawned(form, near = at)
+                }
+                expectState(WitchsHouse.DEFEATED)
+            },
+        ).play(this)
+    }
+
+    /** By the OSRS Wiki each of his forms leaves after five minutes. */
+    @Test
+    fun GameTestState.nazastarool() {
+        val at = CoordGrid(2890, 9484, 0)
+        PersonalBossFight(
+            SHILO_VILLAGE, listOf(ShiloVillage::class, ShiloDungeons::class), "zq_mainzombie1", full = 70, at, xs = 2880..2943, zs = 9472..9535,
+            ready = { forceState(ShiloVillage.BONE_3) },
+            meet = { locOp("zqrashdolmen", "Search", near = CoordGrid(2892, 9487, 0), radius = 3, expectDialogue = true) },
+            gone = { expectState(ShiloVillage.BONE_3) },
+            won = {
+                expectState(ShiloVillage.NAZ_1)
+                killSpawned("zq_mainzombie2", near = at)
+                expectState(ShiloVillage.NAZ_2)
+                killSpawned("zq_mainzombie3", near = at)
+                expectState(ShiloVillage.NAZ_3)
+                expectCarrying("zqcorpse")
+            },
+            leaves = true,
+        ).play(this)
+    }
+
+    /** While he fights, the Kendal to talk to is hidden from the player; walking out of the cave brings him back. */
+    @Test
+    fun GameTestState.`the kendal`() {
+        val at = CoordGrid(2786, 10081, 0)
+        PersonalBossFight(
+            MOUNTAIN_DAUGHTER, listOf(MountainDaughter::class), "mdaughter_bearman_fighter", full = 50, at, xs = 2752..2815, zs = 10048..10111,
+            ready = {
+                forceState(MountainDaughter.CONVINCE)
+                setVarbit("mdaughter_bear_discovery", 1)
+            },
+            meet = {
+                npcOp("mdaughter_multi_bear", "Attack", at = at, expectDialogue = false)
+                expectVarbit("mdaughter_bear_multi_state", 1)
+            },
+            gone = {
+                locOp("mdaughter_caveexit", "Exit", near = CoordGrid(2805, 10104, 0), radius = 8)
+                expectVarbit("mdaughter_bear_multi_state", 0)
+                expectState(MountainDaughter.CONVINCE)
+            },
+            won = {
+                expectState(MountainDaughter.KENDAL_DEAD)
+                expectCarrying("mdaughter_bear_helmet")
+            },
+        ).play(this)
+    }
+
+    /** By the OSRS Wiki it disappears when the fight takes too long. */
+    @Test
+    fun GameTestState.`the trapped soul`() =
+        PersonalBossFight(
+            ASCENT_OF_ARCEUUS, listOf(AscentOfArceuus::class, ArcTracking::class), "arcquest_soul", full = 30, ArcTracking.SOUL_TILE,
+            xs = 1216..1343, zs = 3712..3775,
+            ready = { forceState(AscentOfArceuus.SOUL_FOUND) },
+            meet = { locOp("arcquest_hunting_end", "Inspect", near = ArcTracking.TRAIL_END, radius = 0) },
+            gone = { expectState(AscentOfArceuus.SOUL_FOUND) },
+            won = { expectState(AscentOfArceuus.SOUL_FREED) },
+            leaves = true,
+        ).play(this)
+
+    /** Only the magic secateurs hurt it, and by the OSRS Wiki it isn't aggressive. */
+    @Test
+    fun GameTestState.`the tanglefoot`() {
+        val at = CoordGrid(2375, 4392, 0)
+        PersonalBossFight(
+            FAIRYTALE_I, listOf(FairytaleI::class), "fairy_tanglefoot", full = 102, at, xs = 2368..2431, zs = 4352..4415,
+            ready = { forceState(FairytaleI.SECATEURS) },
+            meet = {
+                standAt(CoordGrid(2401, 4380, 0))
+                locOp("fairy_wall_tangle_door_open", "Squeeze-through", near = CoordGrid(2399, 4380, 0), radius = 4)
+                standAt(at.translate(0, -2))
+            },
+            gone = { expectState(FairytaleI.SECATEURS) },
+            won = {
+                expectState(FairytaleI.KILLED)
+                pickUp("fairy_queen_secateurs", near = at)
+                expectCarrying("fairy_queen_secateurs")
+            },
+            waits = true,
+            weapon = "fairy_enchanted_secateurs",
+        ).play(this)
+    }
+
+    @Test
+    fun GameTestState.`the tree spirit`() =
+        PersonalBossFight(
+            LOST_CITY, listOf(LostCity::class), "tree_spirit", full = 85, CoordGrid(2860, 9736, 0), xs = 2816..2879, zs = 9728..9791,
+            ready = { forceState(LostCity.MET_SHAMUS) },
+            meet = { locOp("dramentree", "Chop down", near = CoordGrid(2860, 9734, 0), expectDialogue = true) },
+            gone = { expectState(LostCity.MET_SHAMUS) },
+            won = { expectState(LostCity.SPIRIT_DEAD) },
+        ).play(this)
+
+    @Test
+    fun GameTestState.`the skeleton hellhound`() =
+        PersonalBossFight(
+            IN_SEARCH_OF_THE_MYREQUE, listOf(InSearchOfTheMyreque::class), "skeleton_hellhound", full = 55, CoordGrid(3510, 9840, 0),
+            xs = 3456..3519, zs = 9792..9855,
+            ready = { forceState(InSearchOfTheMyreque.WEAPONS) },
+            meet = { talk("route_veliaf_hurtz", at = CoordGrid(3505, 9836, 0)) },
+            gone = { expectState(InSearchOfTheMyreque.WEAPONS) },
+            won = { expectState(InSearchOfTheMyreque.HELLHOUND_DEAD) },
+        ).play(this)
 }

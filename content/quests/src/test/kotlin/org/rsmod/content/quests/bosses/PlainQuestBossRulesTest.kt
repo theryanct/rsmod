@@ -17,6 +17,19 @@ class PlainQuestBossRulesTest {
     private val bosses =
         listOf(
             Expected("khazard_warlord", 170, "melee_crush", 10, 4),
+            Expected("witchs_experiment_1", 21, "melee_crush", 2, 4),
+            Expected("witchs_experiment_2", 31, "melee_crush", 3, 4),
+            Expected("witchs_experiment_3", 41, "melee_slash", 4, 4),
+            Expected("witchs_experiment_4", 51, "melee_stab", 5, 4),
+            Expected("nazastarool_zombie", 70, "melee_slash", 9, 4),
+            Expected("nazastarool_skeleton", 70, "melee_slash", 8, 4),
+            Expected("nazastarool_ghost", 80, "melee_slash", 9, 4),
+            Expected("the_kendal", 50, "melee_crush", 9, 4),
+            Expected("sand_snake", 60, "melee_crush", 3, 4),
+            Expected("trapped_soul", 30, "melee_crush", 4, 4),
+            Expected("tanglefoot", 102, "melee_slash", 11, 4),
+            Expected("tree_spirit", 85, "melee_crush", 10, 4),
+            Expected("skeleton_hellhound_myreque", 55, "melee_crush", 12, 4),
         )
 
     @Test

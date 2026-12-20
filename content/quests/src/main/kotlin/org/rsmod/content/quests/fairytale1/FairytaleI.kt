@@ -3,17 +3,12 @@ package org.rsmod.content.quests.fairytale1
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -23,6 +18,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.other.skillcapes.skillcapeOption
 import org.rsmod.content.other.skillcapes.skillcapeTalk
 import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
@@ -35,6 +31,7 @@ import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -82,11 +79,11 @@ class FairytaleI
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
-    private val aiInteractions: AiPlayerInteractions,
     private val random: GameRandom,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(FairytaleI::class.java, "fairytale_1") }
 
@@ -97,11 +94,6 @@ constructor(
             "Fat Rocco" to FtNpcs.rocco,
         )
     }
-
-    /** Each player's Tanglefoot, by player uid. */
-    // transient: the Tanglefoot (temp npc); progress is the Perm quest state, and entering the
-    // grove at SECATEURS spawns one for the (new) uid.
-    private val tanglefoots = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
         JournalStages.register(FAIRYTALE_I) { journalStep(it) }
@@ -150,7 +142,7 @@ constructor(
         for (gap in FtLocs.gaps) onLocOpLabel(locTypes, gap, "Squeeze-through") { squeezeGap(it) }
         QuestDigSpots.register { digSkull() }
         onModifyNpcHit(FtNpcs.tanglefoot) { secateursOnly(hit) }
-        onEvent<NpcKilledEvent> { tanglefootDown(this) }
+        fight.start(this, TANGLEFOOT)
     }
 
     /**
@@ -615,13 +607,10 @@ constructor(
         if (state == SECATEURS) summonTanglefoot()
     }
 
+    /** It waits to be attacked (OSRS Wiki "Tanglefoot": not aggressive). */
     private fun ProtectedAccess.summonTanglefoot() {
-        val current = tanglefoots[player.uid.packed]
-        if (current != null && current.isSlotAssigned) return
-        val tanglefoot = Npc(npcTypes[FtNpcs.tanglefoot], TANGLEFOOT_SPOT)
-        npcRepo.add(tanglefoot, TANGLEFOOT_TICKS)
-        tanglefoots[player.uid.packed] = tanglefoot
-        tanglefoot.opPlayer2(player, aiInteractions)
+        lateinit var npc: Npc
+        npc = spawns.spawn(player, TANGLEFOOT, FtNpcs.tanglefoot, TANGLEFOOT_SPOT, TANGLEFOOT_TICKS, onKilled = { tanglefootDown(it, npc.coords) })
     }
 
     /** Only magic secateurs wielded hurt the Tanglefoot (OSRS Wiki "Tanglefoot"). */
@@ -631,14 +620,10 @@ constructor(
         }
     }
 
-    private fun tanglefootDown(event: NpcKilledEvent) {
-        if (event.npc.type.id != FtNpcs.tanglefoot.id) return
-        val player = event.hero
-        tanglefoots.remove(player.uid.packed)
+    private fun tanglefootDown(player: Player, at: CoordGrid) {
         if (player.questState(FAIRYTALE_I) != SECATEURS) return
         player.setQuestState(FAIRYTALE_I, KILLED)
-        val drop = Obj.fromOwner(player, event.npc.coords, FtObjs.queen_secateurs, 1)
-        objRepo.add(drop, constants.lootdrop_duration)
+        objRepo.add(Obj.fromOwner(player, at, FtObjs.queen_secateurs, 1), constants.lootdrop_duration)
     }
 
     private suspend fun ProtectedAccess.finish(npc: Npc) {
@@ -661,6 +646,8 @@ constructor(
         private const val GARDENERS_NEEDED = 5
         private const val GARDENER_MASK = 0x3FFFFFF
         private const val ASKED_MALIGNIUS = 27
+        /** Its spec, and its key among the player's spawns. */
+        private const val TANGLEFOOT = "tanglefoot"
         private const val TANGLEFOOT_TICKS = 500
         private const val MEMBER_OPTION = "Are you a member of the Group of Advanced Gardeners?"
         private const val REQUIREMENT_BOX =
