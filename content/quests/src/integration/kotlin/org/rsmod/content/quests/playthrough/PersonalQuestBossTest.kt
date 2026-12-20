@@ -644,6 +644,7 @@ class PersonalQuestBossTest {
             },
             weapon = "agrith_silverlight_dyed",
             returns = true,
+            hunts = true,
             kit = lowKit("Shadow of the Storm", 50),
         ).play(this)
     }
