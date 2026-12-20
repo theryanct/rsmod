@@ -392,6 +392,15 @@ CASES = [
         (gate("item/x", "true", "", S, K, K), gate("item/x", "true", "main", K, K, K), gate("main", "true", "affected", S, K, K), gate("main", "true", "", K, K, K)))),
     ("rail-gate fails: the picked tests and the whole suite both ran", not gate("integ/b1", "true", "affected", S, K, S)),
     ("rail-gate fails: a red server start", not gate("integ/b1", "true", "affected", S, K, K, F)),
+    ("rail-gate, short release: passes with base green and no in-game tests, on a release only", gate("integ/b1", "true", "short", S, K, K)
+     and not any((gate("item/x", "true", "short", S, K, K), gate("main", "true", "short", K, K, K)))),
+    ("rail-gate, short release: fails when base is not green, or the whole suite ran", not any(
+        [gate("integ/b1", "true", "short", r, K, K) for r in (K, F, C)] + [gate("integ/b1", "true", "short", S, K, S), gate("integ/b1", "true", "short", S, S, K)])),
+    ("rail-gate, short release: checks the short runs again before it passes", "if: needs.scope.outputs.mode == 'short'" in job(bb, "rail-gate")
+     and "python3 -I tools/ci/short_release.py HEAD origin/main" in job(bb, "rail-gate")
+     and "actions: read" in job(bb, "rail-gate") and "fetch-depth: 0" in job(bb, "rail-gate")),
+    ("base verdict, short release: static and unit tests green, the in-game part skipped",
+     verdict("short", S, S, K) and not any((verdict("short", S, S, S), verdict("short", F, S, K), verdict("short", S, F, K)))),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 

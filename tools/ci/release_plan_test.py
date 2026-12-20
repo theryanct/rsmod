@@ -574,6 +574,119 @@ def runner_parts():
            and judge([], "cooksassistant")[2].get("Cook's Assistant") in ("no", None))
 
 
+def short_cases(d):
+    """short_release.py: what lets a release skip its release run (Ryan 2026-12-20), on a real little repo for the merges."""
+    import short_release as sr
+    core = [("engine/", "core"), ("api/testing/", "harness"), ("build.gradle.kts", "build")]
+    ok_files = [("content/quests/src/main/kotlin/x/Golem.kt", 5, 1), (PT + "GolemPlaythroughTest.kt", 9, 0)]
+    yield ("short: a quest and its playthrough test need no release run", sr.blocked(ok_files, core) == [])
+    yield ("short: core, harness, build, CI, gates and in-game helper code each need it", [p for p, _ in sr.blocked([
+        ("engine/a/B.kt", 1, 0), ("api/testing/T.kt", 1, 0), ("build.gradle.kts", 1, 0), (".github/workflows/x.yml", 1, 0),
+        ("tools/ci/x.py", 1, 0), ("tools/rail/x.sh", 1, 0), ("tools/quest-check/x.py", 1, 1), ("tools/quests/x.py", 1, 0),
+        (PT + "PlaythroughRunner.kt", 1, 0), ("content/bosses/src/integration/kotlin/x/FightHelp.kt", 1, 0)], core)] == [
+        "engine/a/B.kt", "api/testing/T.kt", "build.gradle.kts", ".github/workflows/x.yml", "tools/ci/x.py", "tools/rail/x.sh",
+        "tools/quest-check/x.py", "tools/quests/x.py", PT + "PlaythroughRunner.kt", "content/bosses/src/integration/kotlin/x/FightHelp.kt"])
+    yield ("short: a quest gate's list that only lost rows is no gate change; one that grew, or a binary, is",
+           [p for p, _ in sr.blocked([("tools/quest-check/a_baseline.tsv", 0, 3), ("tools/quest-check/b_baseline.tsv", 1, 3),
+                                      ("tools/quest-check/c.tsv", None, None), ("tools/ci/d_baseline.txt", 0, 2),
+                                      ("content/quests/src/integration/resources/e-baseline.txt", 0, 4),
+                                      ("content/quests/src/integration/resources/f-baseline.txt", 2, 4)], core)]
+           == ["tools/quest-check/b_baseline.tsv", "tools/quest-check/c.tsv", "tools/ci/d_baseline.txt",
+               "content/quests/src/integration/resources/f-baseline.txt"])
+    trees = {"a1": "T", "a2": "T", "b": "U"}
+
+    def verdict(*runs):
+        return sr.run_verdict([{"databaseId": i, "headSha": s, "status": st, "conclusion": c} for i, (s, st, c) in enumerate(runs)],
+                              trees.get, "T")[0]
+    yield ("short runs: the newest finished run on the same files decides, also on a twin commit", [
+        verdict(("a1", "completed", "success")), verdict(("a2", "completed", "success"), ("a1", "completed", "failure")),
+        verdict(("a1", "completed", "cancelled"), ("a1", "completed", "success")), verdict(("b", "completed", "failure"), ("a1", "completed", "success")),
+        verdict(("a1", "in_progress", ""), ("a2", "completed", "success"))] == [True] * 5)
+    yield ("short runs: a red one newer than the green one wins; none, only cancelled or other files is not green", [
+        verdict(("a1", "completed", "failure"), ("a1", "completed", "success")), verdict(("a2", "completed", "timed_out"), ("a1", "completed", "success")),
+        verdict(), verdict(("a1", "completed", "cancelled")), verdict(("b", "completed", "success")), verdict(("x", "completed", "success"))] == [False] * 6)
+    good = [("release", "focused-integ.yml", True, ""), ("item", "strict-quests.yml", True, "")]
+    daily_ok = ("ok", "daily run 1, 5 h ago, was green", [])
+    yield ("short: everything green", sr.decide([], [], [], good, daily_ok) == (True, []))
+    yield ("short: not with a red or missing run, a hand-made merge, a commit of its own, a gate file, or nothing to judge", [
+        sr.decide([], [], [], good + [("item", "strict-quests.yml", False, "red")], daily_ok)[0], sr.decide(["merge x"], [], [], good, daily_ok)[0],
+        sr.decide([], ["own commit"], [], good, daily_ok)[0], sr.decide([], [], [("tools/ci/x.py", "CI")], good, daily_ok)[0],
+        sr.decide([], [], [], [], daily_ok)[0]] == [False] * 5)
+    yield ("short: not unless the newest daily run is green", [sr.decide([], [], [], good, r)[0] for r in (
+        ("add", "red", [("m", "x.ATest")]), ("full", "none in 48 hours", []))] == [False, False])
+    yield ("short: the newest finished daily run decides, and must be green and less than 48 hours old", [
+        sr.daily_green([run(5, "success")], NOW)[0], sr.daily_green([run(0, None, 2, "in_progress"), run(5, "success")], NOW)[0],
+        sr.daily_green([run(5, "failure")], NOW)[0], sr.daily_green([run(2, "failure", 2), run(5, "success")], NOW)[0],
+        sr.daily_green([run(49, "success")], NOW)[0], sr.daily_green([], NOW)[0], sr.daily_green([run(3, "cancelled")], NOW)[0]]
+        == [True, True, False, False, False, False, False])
+    yield ("plan: a release whose short runs passed is short, whatever its picks", [
+        plan_short("integ/b1", "mode=affected (x)", True)[0], plan_short("integ/b1", "mode=full (large)", True)[0]] == ["short", "short"])
+    yield ("plan: not short when they didn't, nor off a release, nor with a red daily run", [
+        plan_short("integ/b1", "mode=affected (x)", False)[0], plan_short("feat/x", "mode=affected (x)", True)[0], plan_short("main", "", True)[0],
+        plan_short("integ/b1", "mode=affected (x)", True, ("add", "daily run 7, 3 h ago, was red", sorted(RED)))[0]] == ["affected", "affected", "main", "affected"])
+
+    # The merges, on a real repo: main, an item merged clean, an item whose conflict was resolved by hand, a commit of its own.
+    def g(*a):
+        return subprocess.run(["git", *a], cwd=d, capture_output=True, text=True, check=True).stdout.strip()
+    g("init", "-q", "-b", "main")
+    g("config", "user.email", "t@t")
+    g("config", "user.name", "t")
+    with open(os.path.join(d, "a.txt"), "w") as f:
+        f.write("one\n")
+    g("add", "-A")
+    g("commit", "-qm", "main")
+    main_sha = g("rev-parse", "HEAD")
+
+    def item(name, text):
+        """An item branch off main: a file of its own (text None), or a changed a.txt."""
+        g("checkout", "-q", "-b", name, main_sha)
+        with open(os.path.join(d, "a.txt" if text else name + ".txt"), "w") as f:
+            f.write(text or name)
+        g("add", "-A")
+        g("commit", "-qm", name)
+        return g("rev-parse", "HEAD")
+    clean, c1, c2 = item("clean", None), item("c1", "two\n"), item("c2", "three\n")
+    g("checkout", "-q", "-b", "rel", main_sha)
+    g("merge", "-q", "--no-ff", "--no-edit", clean)
+    good_line = g("rev-parse", "HEAD")
+    g("merge", "-q", "--no-ff", "--no-edit", c1)
+    subprocess.run(["git", "merge", "-q", "--no-ff", "--no-edit", c2], cwd=d, capture_output=True)
+    with open(os.path.join(d, "a.txt"), "w") as f:
+        f.write("two and three\n")
+    g("commit", "-qam", "resolved by hand")
+    hand = g("rev-parse", "HEAD")
+    with open(os.path.join(d, "own.txt"), "w") as f:
+        f.write("x")
+    g("add", "-A")
+    g("commit", "-qm", "own")
+    own = g("rev-parse", "HEAD")
+    cwd = os.getcwd()
+    os.chdir(d)
+    try:
+        r_good, r_hand, r_own = (sr.line_of(main_sha, x) for x in (good_line, hand, own))
+    finally:
+        os.chdir(cwd)
+    yield ("short: the items are the merge parents not on main; a clean line has no issue", r_good == ([], [], [clean]))
+    yield ("short: a conflict resolved by hand is found", len(r_hand[1]) == 1 and hand[:9] in r_hand[1][0] and sorted(r_hand[2]) == sorted([clean, c1, c2]) and r_hand[0] == [])
+    yield ("short: a commit of its own on the release line is found", len(r_own[0]) == 1 and own[:9] in r_own[0][0])
+
+
+def plan_short(ref, first, short, answer=("ok", "daily run 1, 5 h ago, was green", [])):
+    asked = []
+
+    def rule():
+        asked.append(1)
+        import short_release as sr
+        return sr.decide([], [], [], [("r", "f", short, "")], answer) if answer[0] == "ok" else (False, ["daily"])
+    try:
+        out = release_plan.decide("refs/heads/" + ref, first, lambda: answer, lambda: RED, rule)
+    except ValueError:
+        return "error", "", []
+    if not ref.startswith("integ/") and asked:
+        return "asked off a release", "", []
+    return out
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -583,6 +696,8 @@ def main():
         cases += list(choices(Game(d)))
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(short_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
     cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(part_ends()) + list(runner_parts())
     bad = [n for n, ok in cases if not ok]
