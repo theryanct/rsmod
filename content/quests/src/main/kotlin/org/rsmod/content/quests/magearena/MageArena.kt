@@ -290,7 +290,10 @@ constructor(
         /** Their fights, in the same order. */
         private val FORM_SPECS = listOf("kolodion_human", "kolodion_ogre", "kolodion_spider", "kolodion_ghost", "kolodion_demon")
 
-        /** The arena and the path around it: all that can be walked to without its lever. */
+        /**
+         * The arena and the path around it. A route search on the real map from its centre reaches 917 tiles, up to each of
+         * these four sides and none beyond. The box's corners lie outside the round wall: from there he goes to the bank too.
+         */
         internal fun inArena(at: CoordGrid): Boolean = at.level == 0 && at.x in 3084..3126 && at.z in 3914..3952
 
         private val ARENA_CENTRE = CoordGrid(3105, 3934, 0)
@@ -326,8 +329,9 @@ internal object MaNpcs : NpcReferences() {
 /**
  * Wiki "Kolodion": his last form has 400 Magic, where the cache has 80 ("The inaccuracy of Kolodion's attacks have been
  * fixed", 27 March 2024). Authored, not Wiki: he, and none of the others, resists spells with his Defence level instead.
- * Wiki "Mage Arena I" counts some 50 casts of Iban Blast at level 60 for all five forms together; with 400 it would be
- * about 80 (QuestBossFiguresTest).
+ * So only his attacks change, and beating all five forms takes about as long as before: some 39 casts of Iban Blast at
+ * level 60 instead of 37 (with 400 to resist, about 80; QuestBossFiguresTest). The Wiki's counts don't settle it: "as few
+ * as 50" of those casts (more than ours), and "only around 100" blast or wave spells at level 70 and up.
  */
 internal object KolodionNpcEditor : NpcEditor() {
     init {

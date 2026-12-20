@@ -105,11 +105,13 @@ class QuestBossFiguresTest {
 
     /**
      * Wiki "Mage Arena I": Iban Blast beats all five forms "in as few as 50 casts, even at level 60 Magic wearing only
-     * Mystic robes". Its 25 at most are 12.5 on average. This is why the demon doesn't resist spells with his 400 Magic
-     * (KolodionNpcEditor, ours): that takes about 80 casts. Counted without what the last hit on a form has too much.
+     * Mystic robes", and at level 70 and up "only around 100" blast or wave spells do. Ours is below the first, so the
+     * Wiki doesn't settle how the demon resists spells. With his Defence level (KolodionNpcEditor, ours) the fight stays
+     * as long as it was with his old 80 Magic, some 37 casts; with 400 it is about 80. Iban Blast's 25 at most are 12.5 on
+     * average; counted without what the last hit on a form has too much.
      */
     @Test
-    fun GameTestState.`a level 60 mage needs some 50 casts of Iban Blast for all five forms`() {
+    fun GameTestState.`a level 60 mage needs about as many casts of Iban Blast as before for all five forms`() {
         val scripts = CombatScripts.scripts + listOf(TempSpawnsScript::class, MageArena::class)
         val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
         runInjectedGameTest(Deps::class, modules, *scripts.toTypedArray()) { deps ->
