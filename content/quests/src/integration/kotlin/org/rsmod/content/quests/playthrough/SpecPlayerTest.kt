@@ -151,12 +151,13 @@ class SpecPlayerTest {
         f.parentFile.mkdirs()
         f.writeText(
             """
-            object V { val flag = find("x_flag"); val other = find("x_other"); val read = find("x_read") }
+            object V { val flag = find("x_flag"); val other = find("x_other"); val read = find("x_read"); val third = find("x_third") }
             fun a() { vars[V.flag] = 1; player.setVarbit(V.other, 2); val n = vars[V.read]; if (vars[V.read] == 1) {} }
+            fun b() { VarPlayerIntMapSetter.set(player, V.third, 3) }
             """.trimIndent()
         )
         val w = StandIns.scan(dir)
-        assertTrue("x_flag" in w && "x_other" in w, w.toString())
+        assertTrue("x_flag" in w && "x_other" in w && "x_third" in w, w.toString())
         assertFalse("x_read" in w, w.toString())
         assertTrue(StandIns.allowlisted("option_brightness"))
     }
