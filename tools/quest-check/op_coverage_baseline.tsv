@@ -575,10 +575,6 @@ loc	24286	op2	Warm-by	12084	null
 loc	2444	op1	Open	8022	Trapdoor
 loc	2444	op1	Open	9300	Trapdoor
 loc	2444	op1	Open	9782	Trapdoor
-loc	24452	op1	Look at	12853	Information booth
-loc	24452	op1	Look at	15692	Information booth
-loc	24452	op2	Check Kudos	12853	Information booth
-loc	24452	op2	Check Kudos	15692	Information booth
 loc	2446	op1	Open	8022	Trapdoor
 loc	2446	op1	Open	9782	Trapdoor
 loc	24590	op1	Push	6989	Button
@@ -3315,6 +3311,7 @@ npc	12702	op1	Talk-to	4922	Ferain
 npc	12703	op1	Talk-to	7222	Elnes
 npc	12704	op1	Talk-to	6713	Hordal
 npc	12705	op1	Talk-to	6198	Buneir
+npc	12706	op1	Talk-to	6461	Lassin
 npc	12707	op1	Talk-to	5687	Hatna
 npc	12709	op1	Talk-to	5691	Dwarf
 npc	12712	op1	Talk-to	5946	Dwarf
@@ -3507,12 +3504,6 @@ npc	13510	op1	Talk-to	11573	Ivy Sophista
 npc	13516	op1	Talk-to	10289	Khazard Launderer
 npc	1358	op3	Give-Sword	10545	Tindel Marchant
 npc	1359	op3	Talk-to	10030	Gnormadium Avlafrim
-npc	1359	op4	Glider-to Gandius	10030	Gnormadium Avlafrim
-npc	1359	op4	Glider-to Kar-Hewo	10030	Gnormadium Avlafrim
-npc	1359	op4	Glider-to Lemanto Andra	10030	Gnormadium Avlafrim
-npc	1359	op4	Glider-to Ookookolly Undri	10030	Gnormadium Avlafrim
-npc	1359	op4	Glider-to Sindarpos	10030	Gnormadium Avlafrim
-npc	1359	op4	Glider-to Ta Quir Priw	10030	Gnormadium Avlafrim
 npc	13626	op1	Talk-to	10550	Idria
 npc	13626	op1	Talk-to	11828	Idria
 npc	13628	op1	Talk-to	11828	Akrisae
@@ -3870,7 +3861,6 @@ npc	1891	op1	Talk-to	9275	Honour guard
 npc	1896	op1	Talk-to	12593	Candle seller
 npc	1898	op1	Talk-to	9531	HRH Hrafn
 npc	1901	op1	Talk-to	12853	Art Critic Jacques
-npc	1909	op1	Talk-to	12853	Information clerk
 npc	1910	op1	Talk-to	13109	Museum guard
 npc	1913	op1	Talk-to	6989	Teacher and pupil
 npc	1920	op1	Talk-to	12853	Schoolboy
@@ -4570,37 +4560,7 @@ npc	6087	op1	Talk-to	9526	Gnome woman
 npc	6087	op1	Talk-to	9781	Gnome woman
 npc	6087	op1	Talk-to	9782	Gnome woman
 npc	6089	op3	Talk-to	13106	Captain Dalbur
-npc	6089	op4	Glider-to Gandius	13106	Captain Dalbur
-npc	6089	op4	Glider-to Lemanto Andra	13106	Captain Dalbur
-npc	6089	op4	Glider-to Lemantolly Undri	13106	Captain Dalbur
-npc	6089	op4	Glider-to Ookookolly Undri	13106	Captain Dalbur
-npc	6089	op4	Glider-to Sindarpos	13106	Captain Dalbur
-npc	6089	op4	Glider-to Ta Quir Priw	13106	Captain Dalbur
-npc	6090	op4	Glider-to Gandius	11318	Captain Bleemadge
-npc	6090	op4	Glider-to Kar-Hewo	11318	Captain Bleemadge
-npc	6090	op4	Glider-to Lemanto Andra	11318	Captain Bleemadge
-npc	6090	op4	Glider-to Lemantolly Undri	11318	Captain Bleemadge
-npc	6090	op4	Glider-to Ookookolly Undri	11318	Captain Bleemadge
-npc	6090	op4	Glider-to Ta Quir Priw	11318	Captain Bleemadge
-npc	6091	op4	Glider-to Gandius	11567	Captain Errdo
-npc	6091	op4	Glider-to Gandius	9782	Captain Errdo
-npc	6091	op4	Glider-to Kar-Hewo	11567	Captain Errdo
-npc	6091	op4	Glider-to Kar-Hewo	9782	Captain Errdo
-npc	6091	op4	Glider-to Lemanto Andra	11567	Captain Errdo
-npc	6091	op4	Glider-to Lemanto Andra	9782	Captain Errdo
-npc	6091	op4	Glider-to Lemantolly Undri	11567	Captain Errdo
-npc	6091	op4	Glider-to Lemantolly Undri	9782	Captain Errdo
-npc	6091	op4	Glider-to Ookookolly Undri	11567	Captain Errdo
-npc	6091	op4	Glider-to Ookookolly Undri	9782	Captain Errdo
-npc	6091	op4	Glider-to Sindarpos	11567	Captain Errdo
-npc	6091	op4	Glider-to Sindarpos	9782	Captain Errdo
 npc	6092	op3	Talk-to	11822	Captain Klemfoodle
-npc	6092	op4	Glider-to Kar-Hewo	11822	Captain Klemfoodle
-npc	6092	op4	Glider-to Lemanto Andra	11822	Captain Klemfoodle
-npc	6092	op4	Glider-to Lemantolly Undri	11822	Captain Klemfoodle
-npc	6092	op4	Glider-to Ookookolly Undri	11822	Captain Klemfoodle
-npc	6092	op4	Glider-to Sindarpos	11822	Captain Klemfoodle
-npc	6092	op4	Glider-to Ta Quir Priw	11822	Captain Klemfoodle
 npc	6093	op1	Talk-to	12850	Nigel
 npc	6093	op3	Teleport	12850	Nigel
 npc	6093	op4	Trade	12850	Nigel
@@ -4766,12 +4726,6 @@ npc	7169	op1	Talk-to	9782	Waymottin
 npc	7176	op1	Talk-to	10795	Duke
 npc	7180	op1	Talk-to	9526	Anita
 npc	7198	op3	Talk-to	10795	Captain Shoracks
-npc	7198	op4	Glider-to Gandius	10795	Captain Shoracks
-npc	7198	op4	Glider-to Kar-Hewo	10795	Captain Shoracks
-npc	7198	op4	Glider-to Lemanto Andra	10795	Captain Shoracks
-npc	7198	op4	Glider-to Lemantolly Undri	10795	Captain Shoracks
-npc	7198	op4	Glider-to Sindarpos	10795	Captain Shoracks
-npc	7198	op4	Glider-to Ta Quir Priw	10795	Captain Shoracks
 npc	7201	op1	Talk-to	6199	Briget
 npc	7202	op1	Talk-to	6970	Kenelme
 npc	7203	op1	Talk-to	6714	Thyria

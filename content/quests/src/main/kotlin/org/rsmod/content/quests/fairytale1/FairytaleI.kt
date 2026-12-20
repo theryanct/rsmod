@@ -272,7 +272,7 @@ constructor(
         val asked = (flags() and (1 shl index)) != 0
         val section =
             when {
-                state != STARTED -> "Talking to the gardeners"
+                state != STARTED -> "Invalid Gardener"
                 asked -> "If the player has already talked to them"
                 gardenersAsked() >= GARDENERS_NEEDED ->
                     "Talking to other gardeners after having already asked five"

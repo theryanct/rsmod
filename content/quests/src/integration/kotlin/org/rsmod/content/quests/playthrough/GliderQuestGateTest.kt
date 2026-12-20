@@ -74,6 +74,37 @@ class GliderQuestGateTest {
         }
     }
 
+    /**
+     * "Glider-to <stop>", which a captain shows for the last stop you flew to
+     * (`pilot_previous_destination`): the same gates as the map, then straight there.
+     */
+    @Test
+    fun GameTestState.`glider-to flies straight to the last stop`() =
+        runPlaythrough(
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, GnomeGliders::class) {
+                setVarbit("pilot_previous_destination", GANDIUS_INDEX)
+                setVarp("grandtree", GRAND_TREE_DONE - 1)
+                npcOp("pilot_al_kharid", "Glider-to Gandius", at = AL_KHARID_PILOT, expectDialogue = false)
+                expectMessage("You need to complete The Grand Tree quest to fly the gnome gliders.")
+                idle(10)
+                expectNear(AL_KHARID_PILOT, 6)
+
+                setVarp("grandtree", GRAND_TREE_DONE)
+                npcOp("pilot_al_kharid", "Glider-to Gandius", at = AL_KHARID_PILOT, expectDialogue = false)
+                idle(10)
+                expectNear(GANDIUS, 6)
+
+                // Feldip still waits for One Small Favour.
+                standAt(AL_KHARID_PILOT, teleport = true)
+                setVarbit("pilot_previous_destination", FELDIP_INDEX)
+                setVarp("onesmallfavour", FAVOUR_DONE - 1)
+                npcOp("pilot_al_kharid", "Glider-to Lemantolly Undri", at = AL_KHARID_PILOT, expectDialogue = false)
+                expectMessage("You need to complete One Small Favour to fly there.")
+                idle(10)
+                expectNear(AL_KHARID_PILOT, 6)
+            }
+        )
+
     /** Ape Atoll (Ookookolly Undri) opens with Monkey Madness II, which isn't built: always locked. */
     @Test
     fun GameTestState.`the ape atoll glider stays locked`() =
@@ -94,6 +125,9 @@ class GliderQuestGateTest {
          *  One Small Favour, at Bleemadge's step, Wiki "Gnome glider"). */
         const val GRAND_TREE_DONE = 160
         const val FAVOUR_DONE = 170
+        /** Glider.index of Gandius and Lemantolly Undri. */
+        const val GANDIUS_INDEX = 1
+        const val FELDIP_INDEX = 5
         val AL_KHARID_PILOT = CoordGrid(3280, 3212, 0)
         val GANDIUS = CoordGrid(2970, 2972, 0)
         val FELDIP = CoordGrid(2544, 2970, 0)

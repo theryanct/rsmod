@@ -41,8 +41,17 @@ class FishingContestPlaythroughTest {
                 give("coins", 5)
                 // 6: through the Hemenster gate with the pass.
                 locOp("fishinggateclosedr", "Open", near = GATE, radius = 1, side = Side.East)
-                // 7: garlic in the pipes (the west pipe is the one in walk reach).
-                useOnLoc("garlic", "garlicpipe", near = WEST_PIPE, radius = 0, expectDialogue = true)
+                // The same pipe can be searched from there.
+                locOp("garlicpipe", "Search", near = WEST_PIPE, from = PIPE_BANK, radius = 0, expectDialogue = true)
+                // 7: garlic in the west pipe, the furthest from where you can stand (two tiles).
+                useOnLoc(
+                    "garlic",
+                    "garlicpipe",
+                    near = WEST_PIPE,
+                    radius = 0,
+                    from = PIPE_BANK,
+                    expectDialogue = true,
+                )
                 expectNotCarrying("garlic")
                 expectJournal("Pay Bonzo 5 coins.")
                 // 8: Bonzo's fee; the Sinister Stranger leaves the pipe spot.
@@ -101,5 +110,7 @@ class FishingContestPlaythroughTest {
         val PIPE_SPOT = coords("0_41_53_13_51")
         val GATE = CoordGrid(2642, 3441, 0)
         val WEST_PIPE = CoordGrid(2636, 3446, 0)
+        /** The dry tile nearest the pipes (cache map): beside the east one, two from the west one. */
+        val PIPE_BANK = CoordGrid(2638, 3445, 0)
     }
 }

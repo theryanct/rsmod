@@ -56,7 +56,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  * cs2 1968 `vm_kudos_get_status`: the first quest's entry is value > 0, the second's value == 2;
  * telling the first sets 1 (the second quests aren't built). Temple of Ikov keeps no side after
  * completion, so Minas hears the Guardians' version. The Dagon'hai history stays with the player
- * (the Wiki doesn't say it's taken). Not built: the information clerk's 51/101/151 kudos xp.
+ * (the Wiki doesn't say it's taken).
+ * The information clerk's 51/101/151 kudos rewards: MuseumClerkScript.
  * Kudos from the cleaning area and the natural history quiz: MuseumCleaningScript /
  * NaturalHistoryQuizScript, through [MuseumKudos].
  */
