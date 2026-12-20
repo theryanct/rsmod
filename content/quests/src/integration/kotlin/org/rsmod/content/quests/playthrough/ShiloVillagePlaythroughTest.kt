@@ -233,7 +233,7 @@ class ShiloVillagePlaythroughTest {
                     radius = 3,
                     expectDialogue = true,
                 )
-                expectState(ShiloVillage.real(9))
+                expectState(11) // Quest Helper still has the bones at 11, and the fight at 12.
                 useOnLoc(
                     "bones",
                     "thzq_tombrooml1",

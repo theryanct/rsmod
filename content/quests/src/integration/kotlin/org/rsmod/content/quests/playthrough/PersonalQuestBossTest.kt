@@ -121,7 +121,7 @@ class PersonalQuestBossTest {
 
     /**
      * By the OSRS Wiki each of his forms leaves after five minutes. The player starts as a save with two bones on the tomb
-     * doors (12, where Quest Helper is at the fight already: rsmod-backlog#1358): the third still goes in, and brings him.
+     * doors from before 12-20 (12; it is 11 now, rsmod-backlog#1358): the third still goes in, and brings him.
      */
     @Test
     fun GameTestState.nazastarool() {
@@ -129,7 +129,7 @@ class PersonalQuestBossTest {
         PersonalBossFight(
             SHILO_VILLAGE, listOf(ShiloVillage::class, ShiloDungeons::class), "zq_mainzombie1", full = 70, at, xs = 2880..2943, zs = 9472..9535,
             ready = {
-                forceState(ShiloVillage.real(ShiloVillage.BONE_2))
+                forceState(12)
                 setVarp("shilo_step", ShiloVillage.BONE_2)
                 give("bones")
                 useOnLoc("bones", "thzq_tombrooml1", near = CoordGrid(2892, 9480, 0), radius = 3, expectDialogue = true)
