@@ -202,22 +202,12 @@ constructor(
         runQuestSection(npc, dialogue, section, speakers = speakers)
     }
 
-    // DIAG (#1371, two strikes): door geometry and the player's tile around each click; removed with the fix.
-    private fun ProtectedAccess.trace(what: String, door: BoundLocInfo) =
-        println(
-            "BKF-TRACE $what door=${door.id} at=${door.coords} angle=${door.angleId} shape=${door.shapeId} " +
-                "player=${player.coords} doorSide=${onDoorTileSide(door, player.coords)} disguised=${disguised()} uid=${player.uid.packed} " +
-                "name=${player.username}"
-        )
-
     private suspend fun ProtectedAccess.guardDoor(door: BoundLocInfo) {
-        trace("guard-click", door)
         // Leaving never needs the disguise (a player inside without it was trapped). The door's own tile is inside: going
         // in from the south lands on it (focused 50672421577: with the outside as its side, the door let in a player
         // without the disguise).
         if (onDoorTileSide(door, player.coords) || disguised()) {
             passThroughWall(door)
-            trace("guard-passed", door)
             return
         }
         runQuestSection(
@@ -229,7 +219,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.meetingDoor(door: BoundLocInfo) {
-        trace("meeting-click", door)
         // The door's own tile is in the room. Leaving is free, also after a relog: no warning, no new attack.
         if (onDoorTileSide(door, player.coords)) {
             passThroughWall(door)
@@ -251,10 +240,6 @@ constructor(
         passThroughWall(door)
         // One knight per intruder, spawned before he shouts "Die, intruder!".
         val existing = knights[player.username.lowercase()]?.takeIf { it.isSlotAssigned }
-        println(
-            "BKF-TRACE knight key=${player.username.lowercase()} uid=${player.uid.packed} existing=${existing?.let { "${it.slotId}@${it.coords}" }} " +
-                "map=${knights.entries.joinToString { (k, n) -> "$k->${n.slotId}@${n.coords} assigned=${n.isSlotAssigned}" }}"
-        )
         val knight =
             existing
                 ?: Npc(npcTypes[BkfNpcs.black_knight], player.coords.translate(1, 0)).also {
