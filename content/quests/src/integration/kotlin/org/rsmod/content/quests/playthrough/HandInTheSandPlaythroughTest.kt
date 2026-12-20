@@ -178,6 +178,59 @@ class HandInTheSandPlaythroughTest {
             seedRolls = { scope.random.fill(0, SEEDED_ROLLS) }
         }
 
+    /**
+     * Each thing made from Betty's bottle is lost in turn, also after she put the vial on her counter, and the serum is
+     * still made (rsmod-backlog#792). The Wiki's destroy notes send the player back to Betty for another bottle. It
+     * stops at the serum: the strict report walks a quest's longest complete test, which has to stay the one above.
+     */
+    @Test
+    fun GameTestState.`the truth serum can be made after losing the water, the juice, the dye and the lens`() =
+        runPlaythrough(
+            playthrough(HAND_IN_THE_SAND, HandInTheSand::class) {
+                atBettys()
+                give("vial_empty")
+                talk("betty", at = BETTY, options = listOf(HITS))
+                expectCarrying("handsand_bottle_water")
+                lose("handsand_bottle_water")
+                anotherBottle()
+                makeJuice()
+                // With the juice in hand there is nothing to replace.
+                talk("betty", options = listOf(HITS, WORKING))
+                expectNotCarrying("handsand_bottle_water")
+                lose("handsand_redberry_juice")
+                anotherBottle()
+                makeDye()
+                lose("handsand_pink_dye")
+                anotherBottle()
+                makeLens()
+                lose("handsand_rose_lens")
+                anotherBottle()
+                makeLens()
+                talk("betty", options = listOf(HITS))
+                expectVarbit("handsand_counter_multi", 1)
+                lose("handsand_rose_lens")
+                relog()
+                anotherBottle()
+                makeLens()
+                makeSerum()
+            }
+        )
+
+    /** A save from before the fix: Betty's bottle was given, and nothing made from it is left. */
+    @Test
+    fun GameTestState.`a save without the bottle, the dye and the lens can go on`() =
+        runPlaythrough(
+            playthrough(HAND_IN_THE_SAND, HandInTheSand::class) {
+                atBettys()
+                setVarbit("handsand_serum", 1)
+                relog()
+                talk("betty", at = BETTY, options = listOf(HITS, WORKING))
+                expectCarrying("handsand_bottle_water")
+                makeLens()
+                makeSerum()
+            }
+        )
+
     /** Bert won't hand over the hand below 17 Thieving and 49 Crafting; at both he does. */
     @Test
     fun GameTestState.`hand in the sand needs 17 thieving and 49 crafting`() =
@@ -199,6 +252,67 @@ class HandInTheSandPlaythroughTest {
             }
         )
 
+    /** Sent to Betty by Zavistic, with Sandy's sand and the orb. */
+    private fun PlaythroughBuilder.atBettys() {
+        setLevel("thieving", 17)
+        setLevel("crafting", 49)
+        forceState(HandInTheSand.ORB)
+        repeat(PICKPOCKET_ATTEMPTS) { npcOp("handsand_sandy", "Pickpocket", at = SANDY, expectDialogue = false) }
+        expectCarrying("handsand_sand")
+        locOp(
+            "zogre_outdoor_bell",
+            "Ring",
+            near = BELL,
+            radius = 2,
+            options = listOf(SANDY_PROBLEM, "I've lost my magical scrying orb!"),
+        )
+        expectCarrying("handsand_orb_storage")
+    }
+
+    private fun PlaythroughBuilder.lose(obj: String) {
+        val id = PlaythroughNames.obj(obj)
+        server("lose $obj") { player ->
+            val slots = player.inv.indices.filter { player.inv[it]?.id == id }
+            check(slots.size == 1) { "$obj is in ${slots.size} slots" }
+            for (slot in slots) player.inv[slot] = null
+        }
+    }
+
+    private fun PlaythroughBuilder.anotherBottle() {
+        talk("betty", options = listOf(HITS, WORKING))
+        expectCarrying("handsand_bottle_water")
+    }
+
+    private fun PlaythroughBuilder.makeJuice() {
+        give("redberries")
+        useOnHeld("redberries", "handsand_bottle_water", expectDialogue = true)
+        expectCarrying("handsand_redberry_juice")
+    }
+
+    private fun PlaythroughBuilder.makeDye() {
+        makeJuice()
+        give("white_berries")
+        useOnHeld("white_berries", "handsand_redberry_juice")
+        expectCarrying("handsand_pink_dye")
+    }
+
+    private fun PlaythroughBuilder.makeLens() {
+        makeDye()
+        give("bullseye_lantern_lens")
+        useOnHeld("handsand_pink_dye", "bullseye_lantern_lens", expectDialogue = true)
+        expectCarrying("handsand_rose_lens")
+    }
+
+    /** The lens to the truth serum, and Sandy's sand in it. */
+    private fun PlaythroughBuilder.makeSerum() {
+        talk("betty", options = listOf(HITS))
+        expectVarbit("handsand_counter_multi", 1)
+        useOnLoc("handsand_rose_lens", "handsand_counter", near = COUNTER, radius = 2, expectDialogue = true)
+        expectCarrying("handsand_truthserum")
+        talk("betty", options = listOf(HITS))
+        expectState(HandInTheSand.SERUM_DONE)
+    }
+
     private companion object {
         /** Most of the test random's sequence capacity (128, GameTestScope.VariableGameRandom). */
         const val SEEDED_ROLLS = 120
@@ -207,6 +321,7 @@ class HandInTheSandPlaythroughTest {
         const val BERT_START = "Eww a hand, in the sand! Why haven't you told the authorities?"
         const val SANDY_PROBLEM = "I have a rather sandy problem that I'd like to palm off on you."
         const val HITS = "Talk to Betty about the Hand in the Sand."
+        const val WORKING = "I'm still working on it."
         const val HERRING = "There's a herd of huge mutant herring about to drop from the sky!"
         val QUESTIONS =
             listOf(

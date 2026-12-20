@@ -75,6 +75,9 @@ constructor(
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(PorcineOfInterest::class.java, "porcine_of_interest") }
 
+    /** Where a Sourhog last died, so that coming straight back doesn't show a second body. */
+    private var bodyTile: CoordGrid = HOG_SPAWN
+
     private val speakers: Map<String, NpcType> by lazy {
         mapOf("Spria" to PoiNpcs.spria, "Pig Thing" to PoiNpcs.hog_cutscene)
     }
@@ -128,7 +131,7 @@ constructor(
                 val here = player.coords
                 if (here.level == HOLE_OUTSIDE.level && here.chebyshevDistance(HOLE_OUTSIDE) <= 5) 5 else 3
             }
-            KILLED -> if (PoiObjs.foot in player.inv || player.vars[PoiVarBits.footcut] == 1) 10 else 9
+            KILLED -> if (PoiObjs.foot in player.inv) 10 else 9
             else -> null
         }
 
@@ -269,8 +272,29 @@ constructor(
                     dialogue,
                     "Attempting to re-enter the Sourhog Cave with a Sourhog foot in the player's inventory",
                 )
-            else -> telejump(CAVE_START)
+            else -> {
+                telejump(CAVE_START)
+                bodyStillThere()
+            }
         }
+    }
+
+    /**
+     * Until Sarah has the foot, the dead Sourhog is in the cave whenever the player comes back
+     * without one, foot on. The foot's destroy text (Wiki "Sourhog foot"): "I'll have to go back
+     * into the Sourhog's lair to retrieve another one." Quest Helper at 30: back down the hole,
+     * cut the foot, no second fight. Inferred: that the body is whole again, and its tile (where a
+     * Sourhog last died, else where it appears).
+     */
+    private fun ProtectedAccess.bodyStillThere() {
+        if (state != KILLED || carries(PoiObjs.foot)) return
+        VarPlayerIntMapSetter.set(player, PoiVarBits.footcut, 0)
+        placeBody()
+    }
+
+    /** Placing it again on the same tile only restarts its time. */
+    private fun placeBody() {
+        locRepo.add(bodyTile, PoiLocs.dead_hog, CARCASS_TICKS, LocAngle.South, LocShape.CentrepieceStraight)
     }
 
     private fun ProtectedAccess.leaveCave() {
@@ -306,6 +330,7 @@ constructor(
             return
         }
         telejump(if (north) BLOCKAGE_SOUTH else BLOCKAGE_NORTH)
+        if (north) bodyStillThere()
     }
 
     private fun hogKilled(event: NpcKilledEvent) {
@@ -314,7 +339,8 @@ constructor(
         if (player.questState(PORCINE) != GOGGLES) return
         player.setQuestState(PORCINE, KILLED)
         VarPlayerIntMapSetter.set(player, PoiVarBits.footcut, 0)
-        locRepo.add(event.npc.coords, PoiLocs.dead_hog, CARCASS_TICKS, LocAngle.South, LocShape.CentrepieceStraight)
+        bodyTile = event.npc.coords
+        placeBody()
     }
 
     private suspend fun ProtectedAccess.cutFoot() {

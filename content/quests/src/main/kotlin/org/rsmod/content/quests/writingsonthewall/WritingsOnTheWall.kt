@@ -9,6 +9,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.advanced.onZone
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -29,6 +30,7 @@ import org.rsmod.content.quests.framework.runQuestBranch
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -179,6 +181,14 @@ constructor(
         onLocOpLabel(locTypes, WotwLocs.plant, "Inspect") { inspectPlant() }
         onLocOpLabel(locTypes, WotwLocs.lair_ladder, "Climb-up") { telejump(ISLAND) }
         onLocOpLabel(locTypes, WotwLocs.lair_blood, "Inspect") { inspectLairBlood() }
+        onPlayerLogin { leaveOldLanding(player) }
+    }
+
+    /** The trapdoor once landed behind the corridor's wall, in a closed strip: a save made there is brought into the corridor. */
+    private fun leaveOldLanding(player: Player) {
+        val at = player.coords
+        if (at.level != 0 || at.z !in 9931..9936) return
+        if (at.x == 1622 || at.x == 1624 || at.x == 1623 && at.z == 9931) player.coords = LAIR_ARRIVE
     }
 
     private val ProtectedAccess.stage: Int
@@ -743,7 +753,8 @@ constructor(
         private val BASEMENT_TOP = CoordGrid(1788, 3521, 0)
         private val CELL = CoordGrid(1787, 3781, 0)
         private val OUTSIDE_CELL = CoordGrid(1787, 3783, 0)
-        private val LAIR_ARRIVE = CoordGrid(1624, 9933, 0)
+        /** In the corridor, at the foot of the ladder; one tile to either side is behind its walls. */
+        private val LAIR_ARRIVE = CoordGrid(1623, 9933, 0)
         private val ISLAND = CoordGrid(1616, 3583, 0)
 
         val WRITINGS_ON_THE_WALL =

@@ -2,17 +2,14 @@ package org.rsmod.content.quests.gettingahead
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.events.EventBus
 import org.rsmod.api.player.events.interact.HeldUEvents
@@ -20,15 +17,18 @@ import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onHeldOpLabel
@@ -39,6 +39,7 @@ import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
@@ -71,7 +72,10 @@ import org.rsmod.plugin.scripts.ScriptContext
  * the barrel of flour; the cave and its exit; Mary's tanning (soft/hard leather and dragonhides at
  * the usual tanner prices).
  *
- * Simplified: the Headless Beast is plain NPC melee (no falling-rock special); the completion
+ * The Headless Beast's fight is content/bosses/specs/headless_beast.toml. He is the player's own, one at a time:
+ * whoever leaves the cave and comes back finds the same one, and he attacks.
+ *
+ * Simplified: the completion
  * cutscene is skipped; tanning is a chat menu (tans every hide of the picked kind) rather than the
  * tanning interface; the Sergeant stands by the bridge at Gordon's farm (quest npcs.toml).
  */
@@ -81,15 +85,13 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
+    private val spawns: TempSpawns,
+    private val beastFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GettingAhead::class.java, "getting_ahead") }
-
-    /** The Headless Beast spawned for each player (single player, keyed for safety). */
-    private val beasts = HashMap<Int, Npc>()
 
     /** Item-on-item bind that skips pairs another script owns (either order), so boot can't crash. */
     private fun ScriptContext.heldU(
@@ -131,7 +133,7 @@ constructor(
         onLocOpLabel(locTypes, GaLocs.cave_out, "Exit") { leaveCave() }
         onLocOpLabel(locTypes, GaLocs.cave_out_instance, "Escape") { leaveCave() }
         onLocOpLabel(locTypes, GaLocs.skeleton, "Search") { searchSkeleton() }
-        onEvent<NpcKilledEvent> { beastKilled(this) }
+        beastFight.start(this, "headless_beast")
         onHeldOpLabel(objTypes, GaObjs.journal, "Read") { readJournal() }
 
         // The fake heads.
@@ -411,12 +413,8 @@ constructor(
         telejump(LAIR_ARRIVAL)
         delay(1)
         if (state != FLOURED) return
-        val existing = beasts[player.uid.packed]
-        if (existing != null && existing.isSlotAssigned) return
-        val beast = Npc(npcTypes[GaNpcs.beast], BEAST_SPAWN)
-        npcRepo.add(beast, BEAST_TICKS)
-        beasts[player.uid.packed] = beast
-        beast.opPlayer2(player, aiInteractions)
+        val beast = spawns.spawn(player, BEAST, GaNpcs.beast, BEAST_SPAWN, BEAST_TICKS, onKilled = ::beastKilled)
+        if (beast.hitpoints > 0) beast.opPlayer2(player, aiInteractions)
     }
 
     private suspend fun ProtectedAccess.leaveCave() {
@@ -424,10 +422,8 @@ constructor(
         delay(1)
     }
 
-    private fun beastKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != GaNpcs.beast.id) return
-        val player = event.hero
-        beasts.remove(player.uid.packed)
+    /** Only a kill by the player he came for counts ([TempSpawns]). */
+    private fun beastKilled(player: Player) {
         if (player.questState(GETTING_AHEAD) != FLOURED) return
         player.setQuestState(GETTING_AHEAD, KILLED)
         // The Wiki's line on killing it, as a message (no dialogue access from the death event).
@@ -645,12 +641,14 @@ constructor(
         private const val PLANKS_NEEDED = 2
         private const val NAILS_NEEDED = 6
         private const val WORKBENCH_NAILS = 20
+        private const val BEAST = "getting_ahead_beast"
         private const val BEAST_TICKS = 1000
         private const val MAX_CHOICES = 5
 
         /** Inside the lair, by its exit (1189,10029). */
         private val LAIR_ARRIVAL = CoordGrid(1191, 10026, 0)
-        private val BEAST_SPAWN = CoordGrid(1190, 10020, 0)
+        /** South of it, where there is room for his 3 by 3 tiles; the pond begins at z 10020. */
+        private val BEAST_SPAWN = CoordGrid(1191, 10021, 0)
         /** On the flour trail outside the cave (1211,3646). */
         private val CAVE_EXIT = CoordGrid(1213, 3649, 0)
 
@@ -700,6 +698,13 @@ internal object GaNpcs : NpcReferences() {
     val marys = listOf(mary_talk, mary_trade)
     val sergeant = find("ga_sergeant")
     val beast = find("ga_beast")
+}
+
+/** He follows the player anywhere in his lair, which is some 20 tiles across. */
+internal object HeadlessBeastNpcEditor : NpcEditor() {
+    init {
+        edit(GaNpcs.beast) { maxRange = 25 }
+    }
 }
 
 internal object GaLocs : LocReferences() {

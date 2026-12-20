@@ -63,6 +63,8 @@ internal class FightSeries(
     val strikeDamage: Int = 0,
     /** Ticks from the attack to the moment it lands. */
     val strikeDelay: Int = 1,
+    /** Kinds of events, by how they begin, that aren't recorded: what is known to have changed. */
+    val leftOut: List<String> = emptyList(),
 )
 
 /** One kind of hit on the boss: with [spell] (its object's name), or without a player behind it, as poison is. */
@@ -94,7 +96,7 @@ internal class BossFightLog(
 
     private val player = scope.player
     val lines = ArrayList<String>()
-    val table = BossFightTable(series.name)
+    val table = BossFightTable(series.name, series.leftOut)
     private val errors = ArrayList<Throwable>()
     private var tick = 0
     private var lastHit = 0
@@ -349,6 +351,7 @@ internal class BossFightLog(
     private fun level(stat: org.rsmod.game.type.stat.StatType): Int = with(scope) { player.statMap.current(stat) }
 
     private fun line(text: String) {
+        if (series.leftOut.any(text::startsWith)) return
         lines += "$tick $text"
     }
 
@@ -395,7 +398,7 @@ internal class BossFightLog(
 }
 
 /** A recorded stretch in numbers. An attack is a tick in which the boss sent hits; its kind is their types. */
-internal class BossFightTable(private val series: String) {
+internal class BossFightTable(private val series: String, private val leftOut: List<String> = emptyList()) {
     var ticks = 0
     var attacks = 0
         private set
@@ -421,8 +424,14 @@ internal class BossFightTable(private val series: String) {
     }
 
     fun add(what: String, times: Int = 1) {
+        if (leftOut.any(what::startsWith)) return
         counts.merge(what, times, Int::plus)
     }
+
+    /** The damage of every attack of this [kind] ("Melee", "Ranged+Magic"). */
+    fun damage(kind: String): List<Int> = kinds[kind]?.damage.orEmpty()
+
+    fun ticksBetweenAttacks(): Set<Int> = gaps.keys
 
     fun count(prefix: String): Int = counts.filterKeys { it.startsWith(prefix) }.values.sum()
 
