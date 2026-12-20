@@ -105,10 +105,13 @@ class ElvargFightTest {
             check(hits.all.all { it.type == HitType.Typeless }) { "${hits.all.map { it.type }.toSet()}" }
         }
 
-    /** The Nightmare Zone's copies keep the general rule: fire only next to the player. */
+    /**
+     * The Nightmare Zone's copies keep the general rule: fire only next to the player. They go after nobody further than 8 tiles
+     * from their spawn.
+     */
     @Test
     fun GameTestState.`the nightmare zone's elvarg walks up before she breathes`() =
-        fight(NIGHTMARE_ZONE, gap = 6, attacks = 100, minAttacks = 70) { hits, elvarg, start ->
+        fight(NIGHTMARE_ZONE, gap = 3, attacks = 100, minAttacks = 70) { hits, elvarg, start ->
             check(elvarg.coords.x > start.x) { "she attacked from $start" }
             check(hits.of(HitType.Typeless).isNotEmpty() && hits.of(HitType.Melee).isNotEmpty()) { "${hits.all.map { it.type }}" }
         }
