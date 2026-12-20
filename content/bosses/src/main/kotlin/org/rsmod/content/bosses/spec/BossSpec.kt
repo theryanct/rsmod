@@ -162,7 +162,23 @@ public object BossSpecFiles {
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
     public val quest: List<String> =
-        listOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt", "gelatinnoth_mother")
+        listOf(
+            "flambeed",
+            "karamel",
+            "culinaromancer",
+            "agrith_na_na",
+            "dessourt",
+            "gelatinnoth_mother",
+            "dagannoth_mother",
+            "arrg",
+            "kolodion_human",
+            "kolodion_ogre",
+            "kolodion_spider",
+            "kolodion_ghost",
+            "kolodion_demon",
+            "headless_beast",
+            "bull",
+        )
 }
 
 public class BossSpecException(message: String) : IllegalStateException(message)

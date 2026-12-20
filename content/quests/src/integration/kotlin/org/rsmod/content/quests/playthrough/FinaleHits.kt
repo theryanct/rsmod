@@ -20,6 +20,9 @@ internal class FinaleHits : CombatListener {
     /** The style ("melee", "ranged", "magic") of every player attack on an npc that landed, whatever damage was left of it. */
     val landedAtNpcs = ArrayList<String>()
 
+    /** The specials the bosses have started, as "<spec key>:<name>". */
+    val specials = ArrayList<String>()
+
     private val swings = HashSet<Pair<String?, Int>>()
 
     /** The max hits the game worked out for [npc]'s melee swings at the player. */
@@ -42,7 +45,9 @@ internal class FinaleHits : CombatListener {
 
     override fun attackDelay(player: Player, cycles: Int) = Unit
 
-    override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) = Unit
+    override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
+        specials += name
+    }
 
     companion object {
         /** Runs [test], a whole playthrough, with its hits recorded. */

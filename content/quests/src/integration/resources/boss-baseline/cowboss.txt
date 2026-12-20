@@ -1,0 +1,265 @@
+# cowboss: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 400 attacks in 1769 ticks, 22.61 per 100 ticks
+  Melee: 268 (67.00%), damage in 26.49%, average 0.54, highest 3
+  Typeless: 99 (24.75%), damage in 100.00%, average 17.00, highest 19
+  Typeless+Melee: 33 (8.25%), damage in 100.00%, average 17.64, highest 21
+  melee accuracy rolls: 104 landed, 197 missed
+  melee max hit: 3
+  ticks between attacks: 1 (33), 4 (99), 5 (267)
+  anim: cow_boss_attack: 268
+  anim: cow_boss_charge: 33
+  anim: cow_boss_heavy_breath: 66
+  anim: cow_boss_stomp: 99
+  boss healed: 18
+  shout: *growls*: 33
+  shout: *snorts*: 99
+away, no defence: 0 attacks in 2400 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 24
+near, levels 75, protection prayers: 200 attacks in 888 ticks, 22.52 per 100 ticks
+  Melee: 136 (68.00%), damage in 0.00%, average 0.00, highest 0
+  Typeless: 48 (24.00%), damage in 100.00%, average 17.25, highest 19
+  Typeless+Melee: 16 (8.00%), damage in 100.00%, average 17.25, highest 19
+  melee accuracy rolls: 7 landed, 145 missed
+  melee max hit: 3
+  ticks between attacks: 1 (16), 4 (48), 5 (135)
+  anim: cow_boss_attack: 136
+  anim: cow_boss_charge: 16
+  anim: cow_boss_heavy_breath: 32
+  anim: cow_boss_stomp: 48
+  boss healed: 9
+  shout: *growls*: 16
+  shout: *snorts*: 48
+near, full inventory: 100 attacks in 444 ticks, 22.52 per 100 ticks
+  Melee: 68 (68.00%), damage in 29.41%, average 0.62, highest 3
+  Typeless: 24 (24.00%), damage in 100.00%, average 17.04, highest 19
+  Typeless+Melee: 8 (8.00%), damage in 100.00%, average 18.00, highest 21
+  melee accuracy rolls: 30 landed, 46 missed
+  melee max hit: 3
+  ticks between attacks: 1 (8), 4 (24), 5 (67)
+  anim: cow_boss_attack: 68
+  anim: cow_boss_charge: 8
+  anim: cow_boss_heavy_breath: 16
+  anim: cow_boss_stomp: 24
+  boss healed: 5
+  shout: *growls*: 8
+  shout: *snorts*: 24
+checksums of near, no defence: 400 attacks in 1769 ticks, 22.61 per 100 ticks, 1285 events
+  from event 0: ee09e80aba97a3f8
+  from event 200: da7712939e209ae9
+  from event 400: 507b081bf9278ce2
+  from event 600: fba322aac77d74a7
+  from event 800: da907a300c9bd1cd
+  from event 1000: 5d15eeff00e280ad
+  from event 1200: 75af3133cdc5d49d
+checksums of away, no defence: 0 attacks in 2400 ticks, 0.00 per 100 ticks, 24 events
+  from event 0: 710b5ce4ce91b5b1
+checksums of near, levels 75, protection prayers: 200 attacks in 888 ticks, 22.52 per 100 ticks, 601 events
+  from event 0: a1ead654c79c588a
+  from event 200: 254923edf87fe6a2
+  from event 400: 0463a457d53f82ab
+  from event 600: d69ae8d7a81108e9
+checksums of near, full inventory: 100 attacks in 444 ticks, 22.52 per 100 ticks, 321 events
+  from event 0: ee09e80aba97a3f8
+  from event 200: e7570f9cd5ee8cf8
+first events
+  1 boss hitpoints: 28 -> 29
+  4 anim cow_boss_attack delay 0
+  4 hit Melee 0 delay 1
+  9 anim cow_boss_attack delay 0
+  9 hit Melee 0 delay 1
+  14 anim cow_boss_attack delay 0
+  14 hit Melee 0 delay 1
+  19 anim cow_boss_attack delay 0
+  19 hit Melee 0 delay 1
+  20 shout *growls*
+  20 anim cow_boss_heavy_breath delay 0
+  23 anim cow_boss_charge delay 0
+  23 hit Typeless 18 delay 0
+  24 boss at: 6402,6400,0 -> 6398,6400,0
+  24 hitpoints: 99 -> 81
+  24 anim cow_boss_attack delay 0
+  24 hit Melee 0 delay 1
+  29 anim cow_boss_attack delay 0
+  29 hit Melee 0 delay 1
+  34 anim cow_boss_attack delay 0
+  34 hit Melee 0 delay 1
+  39 anim cow_boss_attack delay 0
+  39 hit Melee 0 delay 1
+  44 anim cow_boss_attack delay 0
+  44 hit Melee 0 delay 1
+  45 shout *snorts*
+  45 anim cow_boss_heavy_breath delay 0
+  49 anim cow_boss_stomp delay 0
+  49 hit Typeless 18 delay 0
+  49 shout *snorts*
+  50 hitpoints: 99 -> 81
+  53 anim cow_boss_stomp delay 0
+  53 hit Typeless 16 delay 0
+  53 shout *snorts*
+  54 hitpoints: 99 -> 83
+  57 anim cow_boss_stomp delay 0
+  57 hit Typeless 19 delay 0
+  57 hit Melee 2 delay 1
+  58 hitpoints: 99 -> 78
+  62 anim cow_boss_attack delay 0
+  62 hit Melee 3 delay 1
+  63 hitpoints: 99 -> 96
+  67 anim cow_boss_attack delay 0
+  67 hit Melee 0 delay 1
+  72 anim cow_boss_attack delay 0
+  72 hit Melee 3 delay 1
+  73 hitpoints: 99 -> 96
+  77 anim cow_boss_attack delay 0
+  77 hit Melee 2 delay 1
+  78 hitpoints: 99 -> 97
+  78 shout *growls*
+  78 anim cow_boss_heavy_breath delay 0
+  81 anim cow_boss_charge delay 0
+  81 hit Typeless 19 delay 0
+  82 boss at: 6398,6400,0 -> 6402,6400,0
+  82 hitpoints: 99 -> 80
+  82 anim cow_boss_attack delay 0
+  82 hit Melee 0 delay 1
+  87 anim cow_boss_attack delay 0
+  87 hit Melee 0 delay 1
+  92 anim cow_boss_attack delay 0
+  92 hit Melee 0 delay 1
+  97 anim cow_boss_attack delay 0
+  97 hit Melee 3 delay 1
+  98 hitpoints: 99 -> 96
+  98 shout *snorts*
+  98 anim cow_boss_heavy_breath delay 0
+  102 boss hitpoints: 28 -> 29
+  102 anim cow_boss_stomp delay 0
+  102 hit Typeless 18 delay 0
+  102 shout *snorts*
+  103 hitpoints: 99 -> 81
+  106 anim cow_boss_stomp delay 0
+  106 hit Typeless 16 delay 0
+  106 shout *snorts*
+  107 hitpoints: 99 -> 83
+  110 anim cow_boss_stomp delay 0
+  110 hit Typeless 17 delay 0
+  110 hit Melee 0 delay 1
+  111 hitpoints: 99 -> 82
+  115 anim cow_boss_attack delay 0
+  115 hit Melee 0 delay 1
+  120 anim cow_boss_attack delay 0
+  120 hit Melee 0 delay 1
+  125 anim cow_boss_attack delay 0
+  125 hit Melee 1 delay 1
+  126 hitpoints: 99 -> 98
+  126 shout *growls*
+  126 anim cow_boss_heavy_breath delay 0
+  129 anim cow_boss_charge delay 0
+  129 hit Typeless 19 delay 0
+  130 boss at: 6402,6400,0 -> 6398,6400,0
+  130 hitpoints: 99 -> 80
+  130 anim cow_boss_attack delay 0
+  130 hit Melee 0 delay 1
+  135 anim cow_boss_attack delay 0
+  135 hit Melee 3 delay 1
+  136 hitpoints: 99 -> 96
+  140 anim cow_boss_attack delay 0
+  140 hit Melee 0 delay 1
+  145 anim cow_boss_attack delay 0
+  145 hit Melee 0 delay 1
+  150 anim cow_boss_attack delay 0
+  150 hit Melee 2 delay 1
+  151 hitpoints: 99 -> 97
+  151 shout *snorts*
+  151 anim cow_boss_heavy_breath delay 0
+  155 anim cow_boss_stomp delay 0
+  155 hit Typeless 16 delay 0
+  155 shout *snorts*
+  156 hitpoints: 99 -> 83
+  159 anim cow_boss_stomp delay 0
+  159 hit Typeless 15 delay 0
+  159 shout *snorts*
+  160 hitpoints: 99 -> 84
+  163 anim cow_boss_stomp delay 0
+  163 hit Typeless 17 delay 0
+  163 hit Melee 1 delay 1
+  164 hitpoints: 99 -> 81
+  168 anim cow_boss_attack delay 0
+  168 hit Melee 0 delay 1
+  173 anim cow_boss_attack delay 0
+  173 hit Melee 0 delay 1
+  178 anim cow_boss_attack delay 0
+  178 hit Melee 0 delay 1
+  183 anim cow_boss_attack delay 0
+  183 hit Melee 0 delay 1
+  184 shout *growls*
+  184 anim cow_boss_heavy_breath delay 0
+  187 anim cow_boss_charge delay 0
+  187 hit Typeless 17 delay 0
+  188 boss at: 6398,6400,0 -> 6402,6400,0
+  188 hitpoints: 99 -> 82
+  188 anim cow_boss_attack delay 0
+  188 hit Melee 0 delay 1
+  193 anim cow_boss_attack delay 0
+  193 hit Melee 0 delay 1
+  198 anim cow_boss_attack delay 0
+  198 hit Melee 1 delay 1
+  199 hitpoints: 99 -> 98
+  203 boss hitpoints: 28 -> 29
+  203 anim cow_boss_attack delay 0
+  203 hit Melee 0 delay 1
+  208 anim cow_boss_attack delay 0
+  208 hit Melee 0 delay 1
+  209 shout *snorts*
+  209 anim cow_boss_heavy_breath delay 0
+  213 anim cow_boss_stomp delay 0
+  213 hit Typeless 15 delay 0
+  213 shout *snorts*
+  214 hitpoints: 99 -> 84
+  217 anim cow_boss_stomp delay 0
+  217 hit Typeless 16 delay 0
+  217 shout *snorts*
+  218 hitpoints: 99 -> 83
+  221 anim cow_boss_stomp delay 0
+  221 hit Typeless 18 delay 0
+  221 hit Melee 0 delay 1
+  222 hitpoints: 99 -> 81
+  226 anim cow_boss_attack delay 0
+  226 hit Melee 3 delay 1
+  227 hitpoints: 99 -> 96
+  231 anim cow_boss_attack delay 0
+  231 hit Melee 0 delay 1
+  236 anim cow_boss_attack delay 0
+  236 hit Melee 0 delay 1
+  237 shout *growls*
+  237 anim cow_boss_heavy_breath delay 0
+  240 anim cow_boss_charge delay 0
+  240 hit Typeless 19 delay 0
+  241 boss at: 6402,6400,0 -> 6398,6400,0
+  241 hitpoints: 99 -> 80
+  241 anim cow_boss_attack delay 0
+  241 hit Melee 0 delay 1
+  246 anim cow_boss_attack delay 0
+  246 hit Melee 0 delay 1
+  251 anim cow_boss_attack delay 0
+  251 hit Melee 0 delay 1
+  256 anim cow_boss_attack delay 0
+  256 hit Melee 0 delay 1
+  257 shout *snorts*
+  257 anim cow_boss_heavy_breath delay 0
+  261 anim cow_boss_stomp delay 0
+  261 hit Typeless 18 delay 0
+  261 shout *snorts*
+  262 hitpoints: 99 -> 81
+  265 anim cow_boss_stomp delay 0
+  265 hit Typeless 19 delay 0
+  265 shout *snorts*
+  266 hitpoints: 99 -> 80
+  269 anim cow_boss_stomp delay 0
+  269 hit Typeless 18 delay 0
+  269 hit Melee 0 delay 1
+  270 hitpoints: 99 -> 81
+  274 anim cow_boss_attack delay 0
+  274 hit Melee 0 delay 1
+  279 anim cow_boss_attack delay 0
+  279 hit Melee 0 delay 1
+  284 anim cow_boss_attack delay 0
+  284 hit Melee 0 delay 1

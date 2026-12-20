@@ -213,6 +213,20 @@ constructor(
 
         fun npc(name: String): Npc? = find(name)
 
+        fun count(name: String): Int = current.npcs.count { it.type.internalName == name }
+
+        /** How many of [obj] lie on the floor within [radius] tiles of [at]. */
+        fun onFloorNear(obj: String, at: CoordGrid, radius: Int): Int {
+            val id = PlaythroughNames.obj(obj)
+            return (-radius..radius).sumOf { dx ->
+                (-radius..radius).sumOf { dz -> current.objs.findAll(at.translate(dx, dz)).filter { it.type == id }.sumOf { it.count } }
+            }
+        }
+
+        /** How many things lie on the floor within [radius] tiles of [at]. */
+        fun anythingOnFloorNear(at: CoordGrid, radius: Int): Int =
+            (-radius..radius).sumOf { dx -> (-radius..radius).sumOf { dz -> current.objs.findAll(at.translate(dx, dz)).count() } }
+
         /** Melee attack bonus, then defence against light, standard and heavy ranged weapons. */
         fun bonuses(name: String): List<Int> {
             val type = checkNotNull(current.npcTypes.types[PlaythroughNames.npc(name)]) { "no npc $name" }
@@ -251,6 +265,27 @@ constructor(
                         .filter { it.type == id && (seenBy == null || it.isVisibleTo(seenBy)) }
                         .sumOf { it.count }
                 }
+            }
+        }
+
+        /** [npc]'s time is up in [ticks], in place of the minutes its quest gives it. */
+        fun leavesIn(npc: Npc, ticks: Int) {
+            npc.lifecycleDelCycle = npc.currentMapClock + ticks
+        }
+
+        /**
+         * [ticks] of a fight in which his time is always nearly up, but for what his own attacks add to it: so without
+         * that it runs out in the first special that holds him. He is hurt, so outside a special nothing takes him away.
+         */
+        fun timeRunsOutInSpecials(npc: Npc, ticks: Int, tick: () -> Unit) {
+            var sinceAttack = 2
+            for (i in 1..ticks) {
+                npc.hitpoints = npc.baseHitpointsLvl - 1
+                if (npc.interaction != null && sinceAttack >= 2) leavesIn(npc, 3)
+                val ready = npc.actionDelay
+                tick()
+                check(npc.isSlotAssigned) { "gone in tick $i, $sinceAttack after his last attack" }
+                if (npc.actionDelay > ready) sinceAttack = 0 else sinceAttack++
             }
         }
 

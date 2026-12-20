@@ -37,12 +37,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Bosses fight exactly as they did when they were recorded ([BossFightLog], `boss-baseline/<boss>.txt`): the
- * finale's bosses before they moved to the boss template, and the ten bosses that use the template's attack
- * code before that code was shared. The random numbers are the same every time, so any difference is a change
+ * finale's bosses before they moved to the boss template, and the eleven bosses that use the template's attack
+ * code or its delayed specials before that code was shared. The random numbers are the same every time, so any difference is a change
  * in what a player notices.
  *
  * Set by hand: where the player stands, their levels and equipment (given back every tick), and the
- * protection prayers, which the finale's arena doesn't let a player turn on. The ten bosses stand on an empty
+ * protection prayers, which the finale's arena doesn't let a player turn on. The eleven bosses stand on an empty
  * field, without their own lairs, deaths or second forms' scripts.
  *
  * To record a boss on purpose: run its test, and keep what it prints between BOSS-BASELINE-BEGIN and -END.
@@ -66,6 +66,8 @@ class BossBaselineTest {
     @Test fun GameTestState.chaos_fanatic_fights_as_recorded() = recorded("chaos_fanatic")
 
     @Test fun GameTestState.crazy_archaeologist_fights_as_recorded() = recorded("crazy_archaeologist")
+
+    @Test fun GameTestState.brutus_fights_as_recorded() = recorded("cowboss")
 
     @Test fun GameTestState.vetion_fights_as_recorded() = recorded("vetion", "vetion_2")
 
@@ -210,7 +212,7 @@ class BossBaselineTest {
 
         val ENGINE_BOSSES =
             listOf(
-                "chaoselemental", "chaos_fanatic", "crazy_archaeologist", "vetion", "vetion_single",
+                "chaoselemental", "chaos_fanatic", "crazy_archaeologist", "cowboss", "vetion", "vetion_single",
                 "barrows_ahrim", "barrows_guthan", "barrows_karil", "barrows_torag", "barrows_verac",
             )
 

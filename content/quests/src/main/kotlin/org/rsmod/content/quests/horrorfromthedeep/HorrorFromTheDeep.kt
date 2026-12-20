@@ -15,16 +15,20 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
+import org.rsmod.content.quests.framework.blocks.ownerKey
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -37,6 +41,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -47,6 +52,8 @@ import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Horror from the Deep (OSRS Wiki). Cache quest varbit `horrorquest` (bits 0-10 of varp
@@ -71,8 +78,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified: the Lighthouse isn't instanced, so Larrissa stays outside (her "inside" lines play
  * as you enter); Jossik, the dagannoth and the mother are spawned for the player in the cave below
- * the strange wall. The mother's colour cycle (each colour weak to one spell element, melee or
- * ranged) isn't modelled: she spawns as `horror_dagganoth_air` and any damage hurts her. The god
+ * the strange wall. The mother's fight, with what hurts each of her six colours, is
+ * content/bosses/specs/dagannoth_mother.toml. The god
  * book choice is an authored menu (the Wiki transcript has no casket dialogue). The Agility 35
  * pipe to Gunnjorn is an agility.tsv shortcut row (skills/agility).
  */
@@ -86,6 +93,10 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val protectedAccess: ProtectedAccessLauncher,
     private val xpMods: XpModifiers,
+    private val spawns: TempSpawns,
+    private val motherFight: QuestBossFight,
+    private val players: PlayerList,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(HorrorFromTheDeep::class.java, "horror_from_the_deep") }
 
@@ -98,16 +109,13 @@ constructor(
         )
     }
 
-    /** Per player (uid): the Jossik / dagannoth / mother spawned for them in the cave. */
+    /** Per player (uid): the Jossik / dagannoth spawned for them in the cave. The mother is one of [spawns]. */
     // transient: the cave's injured Jossik (temp npc); the cave ladder spawns him per the Perm
     // quest state for the (new) uid.
     private val jossiks = HashMap<Int, Npc>()
     // transient: the dagannoth (temp npc); the kill is the Perm quest state, and the ladder or
     // Jossik's chat spawns one for the (new) uid.
     private val babies = HashMap<Int, Npc>()
-    // transient: the dagannoth mother (temp npc); the ladder or Jossik's chat spawns one for the
-    // (new) uid at BABY_DEAD.
-    private val mothers = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
         // The real ending and ::questcomplete both grant through this.
@@ -143,6 +151,7 @@ constructor(
         onLocOpLabel(locTypes, HftdLocs.cave_ladder_up, "Climb") { caveUp() }
 
         onEvent<NpcKilledEvent> { npcKilled(this) }
+        motherFight.start(this, "dagannoth_mother", onForm = ::motherChanged)
     }
 
     /* Vars */
@@ -539,7 +548,14 @@ constructor(
 
     private fun ensureBaby(player: Player) = ensure(babies, player, HftdNpcs.baby, player.coords.translate(1, 1), attack = true)
 
-    private fun ensureMother(player: Player) = ensure(mothers, player, HftdNpcs.mother, player.coords.translate(1, 1), attack = true)
+    /**
+     * The mother, attacking [player]. While she lives the same one attacks again, with the hitpoints and the colour
+     * she has; a logout takes her away, and after [SPAWN_TICKS] she goes too, as soon as she isn't fighting.
+     */
+    private fun ensureMother(player: Player) {
+        val mother = spawns.spawn(player, MOTHER, HftdNpcs.mother, motherSpot(collision, player.coords), SPAWN_TICKS, onKilled = ::motherKilled)
+        if (mother.hitpoints > 0) mother.opPlayer2(player, aiInteractions)
+    }
 
     private fun ensure(spawned: HashMap<Int, Npc>, player: Player, type: NpcType, at: CoordGrid, attack: Boolean) {
         val current = spawned[player.uid.packed]
@@ -553,27 +569,33 @@ constructor(
     private fun npcKilled(event: NpcKilledEvent) {
         val player = event.hero
         val state = player.questState(HORROR_FROM_THE_DEEP)
-        when (event.npc.type.id) {
-            HftdNpcs.baby.id ->
-                if (state == JOSSIK_FOUND) {
-                    babies.remove(player.uid.packed)
-                    player.setQuestState(HORROR_FROM_THE_DEEP, BABY_DEAD)
-                    protectedAccess.launch(player) {
-                        runQuestSection(null, dialogue, "Upon killing the dagannoth or talking to Jossik", speakers = speakers)
-                    }
-                    ensureMother(player)
-                }
-            HftdNpcs.mother.id ->
-                if (state == BABY_DEAD) {
-                    mothers.remove(player.uid.packed)
-                    jossiks.remove(player.uid.packed)?.let { if (it.isSlotAssigned) npcRepo.del(it, Int.MAX_VALUE) }
-                    player.setQuestState(HORROR_FROM_THE_DEEP, MOTHER_DEAD)
-                    protectedAccess.launch(player) {
-                        telejump(OUTSIDE_WALL)
-                        runQuestSection(null, dialogue, "Upon killing the dagannoth mother", speakers = speakers)
-                        finishQuest()
-                    }
-                }
+        if (event.npc.type.id != HftdNpcs.baby.id || state != JOSSIK_FOUND) return
+        babies.remove(player.uid.packed)
+        player.setQuestState(HORROR_FROM_THE_DEEP, BABY_DEAD)
+        protectedAccess.launch(player) {
+            runQuestSection(null, dialogue, "Upon killing the dagannoth or talking to Jossik", speakers = speakers)
+        }
+        ensureMother(player)
+    }
+
+    /** Her call, and the message for the player she came for, if they are in the cave to see it. */
+    private fun motherChanged(mother: Npc) {
+        val colour = MotherColours.byNpc[mother.visType.internalName] ?: return
+        mother.say(colour.call)
+        val owner = spawns.ownerOf(mother) ?: return
+        val player = players.firstOrNull { it.ownerKey == owner } ?: return
+        if (inCave(player.coords)) player.mes("The Dagannoth changes to ${colour.name}...")
+    }
+
+    /** In whatever colour; only a kill by the player she came for counts ([TempSpawns]). */
+    private fun motherKilled(player: Player) {
+        if (player.questState(HORROR_FROM_THE_DEEP) != BABY_DEAD) return
+        jossiks.remove(player.uid.packed)?.let { if (it.isSlotAssigned) npcRepo.del(it, Int.MAX_VALUE) }
+        player.setQuestState(HORROR_FROM_THE_DEEP, MOTHER_DEAD)
+        protectedAccess.launch(player) {
+            telejump(OUTSIDE_WALL)
+            runQuestSection(null, dialogue, "Upon killing the dagannoth mother", speakers = speakers)
+            finishQuest()
         }
     }
 
@@ -623,6 +645,41 @@ constructor(
         private const val NAILS_PER_PLANK = 30
         private const val REWARD_XP = 4_662.5
         private const val SPAWN_TICKS = 1_000
+        /** Her key among the player's [TempSpawns]. */
+        private const val MOTHER = "horror_mother"
+
+        /** The cave below the strange wall; its ladder comes out south of it, in the basement on the same level. */
+        fun inCave(at: CoordGrid): Boolean = at.level == 0 && at.x in 2496..2559 && at.z in 10008..10047
+
+        /**
+         * Where she comes for a player at [player]: the nearest place with room for her (3 by 3). Best is right next to
+         * them, in reach of her melee attack (from a corner she would shoot), and of those places north of them.
+         */
+        fun motherSpot(map: CollisionFlagMap, player: CoordGrid): CoordGrid {
+            val north = player.translate(0, 1)
+            val around = (-8..6).flatMap { dx -> (-8..6).map { dz -> player.translate(dx, dz) } }
+            return around
+                .filter { steps(it, player) > 0 && hasRoom(map, it) }
+                .minWithOrNull(compareBy({ steps(it, player) }, { it.chebyshevDistance(north) })) ?: north
+        }
+
+        /** Whether she can stand with her south-west tile on [at]: nine free tiles, with no wall on any of them. */
+        fun hasRoom(map: CollisionFlagMap, at: CoordGrid): Boolean =
+            (0 until MOTHER_SIZE).all { dx ->
+                (0 until MOTHER_SIZE).all { dz -> map[at.x + dx, at.z + dz, at.level] and BLOCKED == 0 }
+            }
+
+        /** Steps from [player] to the mother at [at]: 0 = under her, 1 = in reach of her melee attack. */
+        private fun steps(at: CoordGrid, player: CoordGrid): Int =
+            maxOf(at.x - player.x, player.x - (at.x + MOTHER_SIZE - 1), 0) +
+                maxOf(at.z - player.z, player.z - (at.z + MOTHER_SIZE - 1), 0)
+
+        private const val MOTHER_SIZE = 3
+        private const val BLOCKED =
+            CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or CollisionFlag.GROUND_DECOR or
+                CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST or
+                CollisionFlag.WALL_NORTH_EAST or CollisionFlag.WALL_SOUTH_EAST or
+                CollisionFlag.WALL_SOUTH_WEST or CollisionFlag.WALL_NORTH_WEST
 
         private val BASEMENT = CoordGrid(2518, 9994, 0)
         private val LIGHTHOUSE_LADDER = CoordGrid(2510, 3644, 0)
@@ -689,7 +746,45 @@ internal object HftdNpcs : NpcReferences() {
     val jossik_injured = find("horror_lighthousekeeeper_injured")
     val gunnjorn = find("gunnjorn")
     val baby = find("horror_dagannoth_jr4")
+    /** She comes in this form. */
     val mother = find("horror_dagganoth_air")
+    val mother_forms =
+        listOf(
+            mother,
+            find("horror_dagganoth_water"),
+            find("horror_dagganoth_melee"),
+            find("horror_dagganoth_earth"),
+            find("horror_dagganoth_fire"),
+            find("horror_dagganoth_ranged"),
+        )
+}
+
+/** Wiki Transcript:Horror from the Deep, "When dagannoth mother changes to ...". */
+internal object MotherColours {
+    class Colour(val name: String, val call: String)
+
+    val byNpc: Map<String, Colour> =
+        mapOf(
+            "horror_dagganoth_air" to Colour("white", "Tktktktktktkt"),
+            "horror_dagganoth_water" to Colour("blue", "Krrrrrrk"),
+            "horror_dagganoth_melee" to Colour("orange", "Chkhkhkhkhk"),
+            "horror_dagganoth_earth" to Colour("brown", "Krrrrrrssssssss"),
+            "horror_dagganoth_fire" to Colour("red", "Sssssrrrkkkkk"),
+            "horror_dagganoth_ranged" to Colour("green", "Krkrkrkrkrkrkrkr"),
+        )
+}
+
+internal object MotherNpcEditor : NpcEditor() {
+    init {
+        for (form in HftdNpcs.mother_forms) {
+            edit(form) {
+                // Her next colour comes with this timer (her spec's form_ticks, checked when the server starts).
+                timer = 30
+                // As far as her spec's ranged attacks reach.
+                attackRange = 10
+            }
+        }
+    }
 }
 
 internal object HftdLocs : LocReferences() {
