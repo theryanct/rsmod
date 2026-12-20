@@ -94,6 +94,9 @@ class BlackKnightsFortressPlaythroughTest {
         runPlaythrough(
             playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class, FinaleSight::class) {
                 forceState(1)
+                // The test's player has no name until it first logs in (diag a20e74aa7: "" before, "playthrough" after),
+                // and the knights are kept by name: log in first, as every real player has.
+                relogHere(restart = false)
                 var before = 0
                 server("the knights that are there anyway") { before = FinaleSight.count(KNIGHT) }
                 for (relog in listOf(false, true)) {
@@ -134,7 +137,8 @@ class BlackKnightsFortressPlaythroughTest {
         runPlaythrough(
             playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class) {
                 forceState(1)
-                // The door's tile is inside (a player going in from the south lands on it); the outside is south of it.
+                // The door (2337, angle 1: between 3514 and 3515) has its own tile inside; the outside is north of it
+                // (diag a20e74aa7: going in, the disguised player clicked from 3016,3515 and landed on 3016,3514).
                 standAt(GUARD_DOOR, teleport = true) // inside: only the disguise lets a player walk in
                 relogHere()
                 locOp("bkfortressdoor1", "Open", near = GUARD_DOOR, from = GUARD_DOOR, radius = 0)
@@ -198,7 +202,7 @@ class BlackKnightsFortressPlaythroughTest {
         /** Sir Amik's world spawn, Falador Castle 2nd floor (Quest Helper 2959,3339,2). */
         val AMIK = coords("2_46_52_16_9")
         val GUARD_DOOR = CoordGrid(3016, 3514, 0)
-        val OUTSIDE_GUARD_DOOR = CoordGrid(3016, 3513, 0)
+        val OUTSIDE_GUARD_DOOR = CoordGrid(3016, 3515, 0)
         val SECRET_WALL = CoordGrid(3016, 3517, 0)
         val EAST_DOOR = CoordGrid(3020, 3515, 0)
         val BEFORE_EAST_DOOR = CoordGrid(3019, 3515, 0)

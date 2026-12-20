@@ -204,8 +204,8 @@ constructor(
 
     private suspend fun ProtectedAccess.guardDoor(door: BoundLocInfo) {
         // Leaving never needs the disguise (a player inside without it was trapped). The door's own tile is inside: going
-        // in from the south lands on it (focused 50672421577: with the outside as its side, the door let in a player
-        // without the disguise).
+        // in from the north (3016,3515) lands on it (diag a20e74aa7; focused 50672421577: with the outside as its side,
+        // the door let in a player without the disguise).
         if (onDoorTileSide(door, player.coords) || disguised()) {
             passThroughWall(door)
             return
