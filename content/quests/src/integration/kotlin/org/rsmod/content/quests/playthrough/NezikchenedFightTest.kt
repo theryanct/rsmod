@@ -1,12 +1,14 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
@@ -84,6 +86,7 @@ class NezikchenedFightTest {
                 assertTrue(hits.demon.size >= 4, "his hits by the end of his speech: ${hits.demon}")
                 assertTrue(hits.demon.all { hit -> hit <= 18 }, "over his max hit: ${hits.demon}")
             }
+            endure(12)
             prayerIs(6, "in the last fight, 40 of 60 before")
         }
 
@@ -104,6 +107,7 @@ class NezikchenedFightTest {
     fun GameTestState.`on the dark path he hits four times before each hero and before his own fight`() =
         scene { hits ->
             totem(progress = LegendsQuest.VIYELDI_SLAIN)
+            endure(12)
             for ((i, hero) in HEROES.withIndex()) {
                 server("before $hero") {
                     assertEquals(4 * (i + 1), hits.demon.size, "his free hits so far: ${hits.demon}")
@@ -116,7 +120,39 @@ class NezikchenedFightTest {
             prayerIs(6, "in his own fight, 40 of 60 before")
         }
 
-    /** Quest page: the last Fire Blast goes through Protect from Magic. His own page: "upwards of 20"; ours was at most 15. */
+    /** Quest page: "You are immobile while he is speaking". */
+    @Test
+    fun GameTestState.`the player can't walk while he speaks before the last fight`() =
+        scene { _ ->
+            totem(progress = 0)
+            server("held") { assertTrue(it.isFrozen(), "the player can walk away") }
+            endure(12)
+            server("free again") { assertFalse(it.isFrozen(), "the player still can't walk") }
+        }
+
+    /** Quest page: "going from the strongest to weakest"; and who then leaves "will not have to fight them again upon returning". */
+    @Test
+    fun GameTestState.`the heroes come strongest first, and never again once beaten`() =
+        scene { _ ->
+            totem(progress = LegendsQuest.VIYELDI_SLAIN)
+            endure(12)
+            for (hero in HEROES) {
+                server("$hero is next") {
+                    assertEquals(listOf(hero), HEROES.filter { name -> FinaleSight.npc(name) != null }, "here now")
+                    FinaleSight.hit(hero, it, checkNotNull(FinaleSight.npc(hero)).hitpoints)
+                }
+                endure(12)
+            }
+            relogHere(restart = false)
+            useOnLoc("thtotempole", "lg_ord_totem_pole", near = TOTEM, radius = 1, expectDialogue = true)
+            endure(12)
+            server("only he is here") {
+                assertEquals(emptyList<String>(), HEROES.filter { name -> FinaleSight.npc(name) != null }, "heroes who came back")
+                assertEquals(1, FinaleSight.count(DEMON), "of him")
+            }
+        }
+
+    /** Quest page: the last Fire Blast goes through Protect from Magic. His own page: "upwards of 20"; ours was at most 15. It leaves 1 (our choice). */
     @Test
     fun GameTestState.`his last bolt does up to 20, through Protect from Magic`() =
         scene { hits ->
@@ -172,7 +208,7 @@ class NezikchenedFightTest {
         setVarp("legendsquest", LegendsQuest.BARGAINED)
         give("holyforce")
         standAt(SOURCE_STAND, teleport = true)
-        npcOp("boulder_legends", "Push", at = SOURCE_BOULDER)
+        npcOp("boulder_legends", "Push", at = SOURCE_BOULDER, options = listOf("I don't have the dagger."))
         prayer(40)
         heldOp("holyforce", "Cast Spell", expectDialogue = true)
     }
@@ -243,6 +279,7 @@ class NezikchenedFightTest {
 
     private companion object {
         const val DEMON = "nezikchened"
+        /** Combat levels 106, 100 and 92. */
         val HEROES = listOf("san_tojalon", "irvig_senay", "ranalph_devere")
         val SOURCE_STAND = CoordGrid(2391, 4681, 0)
         val SOURCE_BOULDER = CoordGrid(2392, 4678, 0)
