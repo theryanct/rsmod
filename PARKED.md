@@ -22,7 +22,7 @@ See one file: `git show <commit>:<path>`. Make the branch again: `git branch <na
 - `feat/world-quest-ham` da7273fe03e5: quest: Another Slice of H.A.M., with talks, the fight with Sigmund, the ancient mace and a test; not in main (backlog #200, #950)
 - `feat/world-zulrah` 55f15f6dcd5c: boss: Zulrah with Zul-Andra, its priestess, drops and test; main only has her data file (backlog #371)
 - `fix/devops-fight-then-queue` 08905b1ec4c0: test runner: after a kill it waits for a talk that opens a few ticks later, instead of calling the step finished; main lacks it
-- `fix/loc-reach-overrides` c394b6e2dbd7: quest, probably P1: lets you listen at the grill in Black Knights' Fortress; in main you can't reach it, so the quest can't be finished
+- `fix/loc-reach-overrides` c394b6e2dbd7: DON'T USE: it lets you listen at the Black Knights' Fortress grill through the wall from outside; on the real map the grill can be reached on foot
 - `fix/skilling-shop-bundles` f662646bb60d: shops: the Ranging Guild's ticket shop also sells arrows and other things by the bundle (50 rune arrows for 2,000 tickets); main has only three items there
 - `fix/world-b109-stack` f2aacdbe0c2c: Merge origin/fix/world-shared-npc-menu-rules (HIDDEN mid-quest check) into b109 stack
 - `fix/world-bound-npc-spawns` d3edab73ec84: world: Lassin, the conductor at the Northern Tundras minecart, isn't there; the cart itself works. The four reward shopkeepers are in main already, and so is a check (bound_npc_spawns.py)
