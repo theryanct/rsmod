@@ -218,9 +218,11 @@ class JungleDemonFightTest {
         val trace =
             "TRACE the same npc as the wounded one: ${boss === hurt}; slot ${boss.slotId}; he at ${boss.coords}, spawned at ${boss.spawnCoords}; " +
                 "his interaction ${boss.interaction}; player at ${player.coords}; sigil held ${player.inv.count { it?.id == PlaythroughNames.obj("mm_sigil") }}, " +
-                "worn ${player.worn.objs.count { it?.id == PlaythroughNames.obj("mm_sigil") }}"
+                "worn ${player.worn.objs.count { it?.id == PlaythroughNames.obj("mm_sigil") }}; delayed ${player.isDelayed}; " +
+                "modal ${player.ui.modals.values}"
         println(trace)
-        assertEquals(boss.baseHitpointsLvl, boss.hitpoints, "his health; $trace")
+        // TRACE: check() so the runner adds the recent game messages.
+        check(boss.hitpoints == boss.baseHitpointsLvl) { "his health ${boss.hitpoints}; $trace" }
         assertEquals(5, NpcAttackChoosers.tilesApart(boss, player), "tiles between him at ${boss.coords} and ${player.coords}")
     }
 
