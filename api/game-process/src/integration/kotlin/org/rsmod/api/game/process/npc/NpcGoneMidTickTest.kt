@@ -5,8 +5,12 @@ import com.google.inject.Scopes
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.rsmod.api.config.refs.queues
+import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.hit.queueImpactHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onNpcQueue
@@ -14,7 +18,9 @@ import org.rsmod.api.script.onNpcTimer
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.npcTypeFactory
 import org.rsmod.api.testing.factory.timerTypeFactory
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NpcMode
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -53,6 +59,52 @@ class NpcGoneMidTickTest {
             advance(ticks = 2)
             check(player.hitpoints == before) { "hitpoints ${player.hitpoints}, before $before" }
         }
+
+    /** A hit on another npc from an npc that already left the world: dropped too (npc-on-npc). */
+    @Test
+    fun GameTestState.`an npc's hit on an npc, from an npc that left the world, is dropped`() =
+        runGameTest(NpcHitScript::class) {
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            val victim = spawnNpc(CoordGrid(0, 50, 52, 0, 0), man)
+            npcRepo.del(npc, Int.MAX_VALUE)
+            check(!npc.isSlotAssigned)
+            val hit = victim.queueHit(npc, delay = 1, HitType.Melee, damage = 5, modifier = NoModifier)
+            check(hit.damage == 0) { "the hit was not dropped: $hit" }
+            advance(ticks = 2)
+            check(victim.hitpoints == 7) { "victim hitpoints ${victim.hitpoints}, before 7" }
+        }
+
+    /** A hit queued while the npc was in the world still lands after it leaves (OSRS: a last hit lands). */
+    @Test
+    fun GameTestState.`a hit queued before the npc left the world still lands`() =
+        runGameTest(PlayerHitScript::class) {
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            player.placeAt(npc.coords.translateZ(1))
+            val before = player.hitpoints
+            player.queueHit(npc, delay = 2, HitType.Melee, damage = 5)
+            npcRepo.del(npc, Int.MAX_VALUE)
+            check(!npc.isSlotAssigned)
+            advance(ticks = 3)
+            check(player.hitpoints == before - 5) { "hitpoints ${player.hitpoints}, before $before: the hit didn't land" }
+        }
+
+    /** The same for an impact hit, whose hit is built at impact from the builder made when queued. */
+    @Test
+    fun GameTestState.`an impact hit queued before the npc left the world still lands`() =
+        runGameTest(PlayerHitScript::class) {
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            player.placeAt(npc.coords.translateZ(1))
+            val before = player.hitpoints
+            player.queueImpactHit(npc, delay = 2, HitType.Melee, damage = 5)
+            npcRepo.del(npc, Int.MAX_VALUE)
+            check(!npc.isSlotAssigned)
+            advance(ticks = 3)
+            check(player.hitpoints == before - 5) { "hitpoints ${player.hitpoints}, before $before: the hit didn't land" }
+        }
+
+    private object NoModifier : NpcHitModifier {
+        override fun HitBuilder.modify(target: Npc) {}
+    }
 
     private class GoneScript @Inject constructor(private val state: GoneState, private val npcRepo: NpcRepository) :
         PluginScript() {
