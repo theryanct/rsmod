@@ -30,23 +30,59 @@ import org.rsmod.map.CoordGrid
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class GiantScarabFightTest {
+    /**
+     * Run 50681810030: the runner's auto-relog ends the fight (a logout ends it, ContactDungeon), so the fight is a timed
+     * run, and the ticks pass in idle steps, not inside a server step.
+     */
     @Test
-    fun GameTestState.`the scarab calls a mage, a bow rider and a lance rider in turn, two at most alive`() = inTheFight { player ->
-        val called = ArrayList<String>()
-        var mostAlive = 0
-        for (tick in 1..WAIT) {
-            keepUp(player)
-            scope.advance()
-            val minions = ContactFightLog.spawned.filter { it.isSlotAssigned && it.type.internalName in MINIONS }
-            for (m in minions) if (seen.add(m)) called += m.type.internalName!!
-            mostAlive = maxOf(mostAlive, minions.size)
-            // The first stays alive a while so the cap shows; then each goes, to make room for the next.
-            if (minions.size == 2 && tick > HOLD) scope.npcRepo.del(minions.first(), Int.MAX_VALUE)
-            if (called.size >= 4) break
+    fun GameTestState.`the scarab calls a mage, a bow rider and a lance rider in turn, two at most alive`() {
+        ContactFightLog.events.clear()
+        ContactFightLog.spawned.clear()
+        lateinit var scope: GameTestScope
+        runPlaythrough(
+            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
+                completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
+                completeOtherQuest(PRINCE_ALI_RESCUE)
+                give("wint_torch")
+                setLevel("hitpoints", 99)
+                setLevel("defence", 99)
+                forceState(Contact.OSMAN_INSIDE)
+                setVarbit("contact_people_vis", 1)
+                setVarbit("contact_been_downstairs", 1)
+                standAt(CHASM_LADDER.translateZ(1), teleport = true)
+                timedRun("the Giant Scarab's fight: a logout ends it") {
+                    locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
+                    expectState(Contact.FIGHT)
+                    // Two calls 25 ticks apart (ours), then the cap of 2 holds the third back.
+                    for (part in 1..CAP_PARTS) {
+                        server("keep the player up") { player -> keepUp(scope, player) }
+                        idle(PART_TICKS)
+                    }
+                    server("two called, in order, and no third") { player ->
+                        assertEquals(MINIONS.take(2), called(), "with 2 alive; fight log ${ContactFightLog.events}")
+                        assertEquals(2, alive().size, "alive; fight log ${ContactFightLog.events}")
+                        scope.npcRepo.del(alive().first(), Int.MAX_VALUE)
+                        keepUp(scope, player)
+                    }
+                    for (part in 1..NEXT_PARTS) {
+                        server("keep the player up") { player -> keepUp(scope, player) }
+                        idle(PART_TICKS)
+                    }
+                    server("the third is the lance rider") { _ ->
+                        assertEquals(MINIONS, called().take(3), "fight log ${ContactFightLog.events}")
+                    }
+                }
+            }
+        ) {
+            scope = this
         }
-        assertEquals(MINIONS + MINIONS.take(1), called.take(4), "minions in order; fight log ${ContactFightLog.events}")
-        assertEquals(2, mostAlive, "the most alive at once")
     }
+
+    /** The minions called so far, oldest first (ContactFightLog notes "called <npc>, <n> alive"). */
+    private fun called(): List<String> =
+        ContactFightLog.events.mapNotNull { Regex("^called (\\w+),").find(it)?.groupValues?.get(1) }
+
+    private fun alive(): List<Npc> = ContactFightLog.spawned.filter { it.isSlotAssigned && it.type.internalName in MINIONS }
 
     /** Wiki: "If the player is out of melee distance from the scarab ... negating the player's anti-poison timer". */
     @Test
@@ -76,35 +112,7 @@ class GiantScarabFightTest {
             assertTrue(messages.none { MYSTIC in it }, "beside it: $messages")
         }
 
-    private val seen = HashSet<Npc>()
-
-    private lateinit var scope: GameTestScope
-
-    /** The player in the chasm with the fight on (state 90), and [check] run there. */
-    private fun GameTestState.inTheFight(check: (Player) -> Unit) {
-        seen.clear()
-        ContactFightLog.spawned.clear()
-        runPlaythrough(
-            playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
-                completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
-                completeOtherQuest(PRINCE_ALI_RESCUE)
-                give("wint_torch")
-                setLevel("hitpoints", 99)
-                setLevel("defence", 99)
-                forceState(Contact.OSMAN_INSIDE)
-                setVarbit("contact_people_vis", 1)
-                setVarbit("contact_been_downstairs", 1)
-                standAt(CHASM_LADDER.translateZ(1), teleport = true)
-                locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
-                expectState(Contact.FIGHT)
-                server("the fight") { player -> check(player) }
-            }
-        ) {
-            scope = this
-        }
-    }
-
-    private fun keepUp(player: Player) {
+    private fun keepUp(scope: GameTestScope, player: Player) {
         with(scope) { player.setCurrentLevel(stats.hitpoints, 99) }
     }
 
@@ -114,10 +122,11 @@ class GiantScarabFightTest {
         /** Wiki order: the mage, the bow rider, the lance rider. */
         val MINIONS = listOf("contact_insectoid_mage_b", "contact_locust_bow_b", "contact_locust_lance_b")
         const val MYSTIC = "mystically poisoned"
-        /** Long enough for four calls at 25 ticks (ours) apart. */
-        const val WAIT = 400
-        /** Two alive held this long first. */
-        const val HOLD = 120
+        /** 4 x 25 ticks: two calls 25 ticks (ours) apart, then long enough that a third would have come. */
+        const val CAP_PARTS = 4
+        const val PART_TICKS = 25
+        /** After one goes: the next call within two more of its 25 ticks. */
+        const val NEXT_PARTS = 2
         const val AFAR = 5
         /** An antipoison's immunity: this many 30-tick periods. */
         const val ANTIPOISON = 10
