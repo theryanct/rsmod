@@ -11,6 +11,7 @@ import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.hitpoints
@@ -26,6 +27,7 @@ import org.rsmod.game.entity.util.AnimListener
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.spot.EntitySpotanim
 import org.rsmod.game.type.obj.Wearpos
@@ -56,12 +58,21 @@ internal class FightSeries(
     val fightsBack: Boolean = false,
     /** Above 0: after this many ticks the player goes from next to the boss to away from it, then back, and so on. */
     val switchEvery: Int = 0,
+    /** Hits the boss takes, one every tick and round again; what each does to it is recorded too. */
+    val strikes: List<Strike> = emptyList(),
+    val strikeDamage: Int = 0,
+    /** Ticks from the attack to the moment it lands. */
+    val strikeDelay: Int = 1,
 )
+
+/** One kind of hit on the boss: with [spell] (its object's name), or without a player behind it, as poison is. */
+internal class Strike(val name: String, val type: HitType, val spell: String? = null, val byPlayer: Boolean = true)
 
 /**
  * Records what a player notices of a boss that attacks them: animations, shouts, projectiles, effects, every
  * hit with its type and delay, levels, energies, freezes, route, equipment, inventory, floor, bank and
- * messages, tick by tick. Not recorded: how the game comes to it (no random numbers, no spec names).
+ * messages, tick by tick; with [FightSeries.strikes] also what each kind of hit does to the boss. Not
+ * recorded: how the game comes to it (no random numbers, no spec names).
  *
  * Both stay alive and unchanged: after every tick the player gets their hitpoints, levels, energies,
  * equipment and inventory back, and the boss its hitpoints, a little short of full so that healing shows.
@@ -154,6 +165,7 @@ internal class BossFightLog(
 
     private fun step() {
         if (series.fightsBack && player.interaction == null) with(scope) { player.opNpc2(boss) }
+        if (series.strikes.isNotEmpty()) strike(series.strikes[tick % series.strikes.size])
         scope.advance()
         tick++
         projectiles()
@@ -171,6 +183,21 @@ internal class BossFightLog(
         place()
         if (engage != null && tick - lastHit > IDLE_TICKS && (tick - lastHit) % IDLE_TICKS == 1) engage.invoke()
         state = seen()
+    }
+
+    /** What gets through is known at once: the game changes a hit when the attack is made. */
+    private fun strike(strike: Strike) {
+        val modifier = FightWorld.modifier
+        val hit =
+            if (strike.byPlayer) {
+                val spell = strike.spell?.let(::objNamed)
+                boss.queueHit(player, series.strikeDelay, strike.type, series.strikeDamage, modifier, sourceSecondary = spell)
+            } else {
+                boss.queueHit(series.strikeDelay, strike.type, series.strikeDamage, modifier)
+            }
+        val form = boss.visType.internalName
+        line("${strike.name} on $form: ${hit.damage} of ${series.strikeDamage}")
+        table.add("${strike.name} on $form: ${hit.damage} of ${series.strikeDamage}")
     }
 
     /* What happens during a tick, in order */

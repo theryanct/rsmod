@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -24,9 +25,11 @@ import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
 import org.rsmod.content.quests.recipefordisaster.finale.CulinaromancerFight
 import org.rsmod.content.quests.recipefordisaster.finale.Dessourt
 import org.rsmod.content.quests.recipefordisaster.finale.Flambeed
+import org.rsmod.content.quests.recipefordisaster.finale.GelatinnothMother
 import org.rsmod.content.quests.recipefordisaster.finale.Karamel
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -56,6 +59,8 @@ class BossBaselineTest {
 
     @Test fun GameTestState.dessourt_fights_as_recorded() = recorded(DESSOURT)
 
+    @Test fun GameTestState.gelatinnoth_mother_fights_as_recorded() = recorded(MOTHER)
+
     @Test fun GameTestState.chaos_elemental_fights_as_recorded() = recorded("chaoselemental")
 
     @Test fun GameTestState.chaos_fanatic_fights_as_recorded() = recorded("chaos_fanatic")
@@ -80,7 +85,7 @@ class BossBaselineTest {
     @Test
     fun GameTestState.quick_recording_is_the_same_twice() {
         val found = Faults()
-        for (boss in listOf(FLAMBEED, KARAMEL, CULINAROMANCER, AGRITH, DESSOURT)) {
+        for (boss in FINALE_BOSSES) {
             found.compare(boss.name) { boss.series.map { fight(boss, it.short()) } }
         }
         for (name in ENGINE_BOSSES) found.compare(name) { ENGINE_SERIES.map { fight(name, null, it.short()) } }
@@ -94,7 +99,7 @@ class BossBaselineTest {
      */
     @Test
     fun GameTestState.the_boss_engine_leaves_a_quest_boss_alone() {
-        for (boss in listOf(FLAMBEED, KARAMEL, CULINAROMANCER, AGRITH, DESSOURT)) {
+        for (boss in FINALE_BOSSES) {
             val series = boss.series.first().short()
             val alone = fight(boss, series)
             val together = fight(boss, series, BossToolkitScript::class, BossSpecEngineScript::class)
@@ -210,7 +215,7 @@ class BossBaselineTest {
             )
 
         /** Bosses known to throw or shoot something the player sees. */
-        val THROWERS = setOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt")
+        val THROWERS = setOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt", "gelatinnoth_mother")
 
         val LOW_DEFENCE = CombatStats(attack = 60, strength = 60, defence = 1, hitpoints = 99, ranged = 60, magic = 1, prayer = 60)
         val ARMOURED = CombatStats(attack = 75, strength = 75, defence = 75, hitpoints = 99, ranged = 75, magic = 75, prayer = 75)
@@ -274,6 +279,35 @@ class BossBaselineTest {
 
         val DESSOURT = FinaleBossCase("dessourt", "hundred_minion4", Dessourt::class, beaten = 3, series = APART)
 
+        /** Each kind of attack once; the game knows recoil and poison only as damage of no type. */
+        val EVERY_ATTACK =
+            listOf(
+                Strike("Wind Strike", HitType.Magic, "01_wind_strike"),
+                Strike("Water Wave", HitType.Magic, "65_water_wave"),
+                Strike("melee", HitType.Melee),
+                Strike("Earth Bolt", HitType.Magic, "29_earth_bolt"),
+                Strike("Fire Blast", HitType.Magic, "59_fire_blast"),
+                Strike("ranged", HitType.Ranged),
+                Strike("Wind Surge", HitType.Magic, "81_wind_surge"),
+                Strike("Magic Dart", HitType.Magic, "50_magic_dart"),
+                Strike("recoil", HitType.Typeless),
+                Strike("poison", HitType.Typeless, byPlayer = false),
+            )
+
+        /** Light hits leave her colours their full time; hard ones change them early, some still on their way. */
+        val MOTHER =
+            FinaleBossCase(
+                "gelatinnoth_mother", "hundred_minion5_air", GelatinnothMother::class, beaten = 4,
+                series =
+                    APART +
+                        listOf(
+                            FightSeries("near, every attack on every colour", near = true, attacks = 100, levels = LOW_DEFENCE, strikes = EVERY_ATTACK, strikeDamage = 5),
+                            FightSeries("near, hard hits that land 4 ticks later", near = true, attacks = 100, levels = LOW_DEFENCE, strikes = EVERY_ATTACK, strikeDamage = 30, strikeDelay = 4),
+                        ),
+            )
+
+        val FINALE_BOSSES = listOf(FLAMBEED, KARAMEL, CULINAROMANCER, AGRITH, DESSOURT, MOTHER)
+
         val ENGINE_SERIES =
             listOf(
                 FightSeries("near, no defence", near = true, attacks = 400, levels = LOW_DEFENCE, worn = RUNE),
@@ -290,19 +324,25 @@ class BossBaselineTest {
             FightSeries(
                 name, near, attacks = attacks, levels = levels, start = start, worn = worn, charge = charge,
                 fullInventory = fullInventory, protected = protected, restoreLevels = restoreLevels, fightsBack = fightsBack,
-                switchEvery = switchEvery,
+                switchEvery = switchEvery, strikes = strikes, strikeDamage = strikeDamage, strikeDelay = strikeDelay,
             )
     }
 }
 
-/** The running test world's own sender of projectiles, for [BossFightLog]. */
-internal class FightWorld @Inject constructor(private val world: WorldRepository) : PluginScript() {
+/** The running test world's own sender of projectiles and rules for hits on npcs, for [BossFightLog]. */
+internal class FightWorld
+@Inject
+constructor(private val world: WorldRepository, private val hitModifier: NpcHitModifier) : PluginScript() {
     override fun ScriptContext.startup() {
         repo = world
+        modifier = hitModifier
     }
 
     companion object {
         lateinit var repo: WorldRepository
+            private set
+
+        lateinit var modifier: NpcHitModifier
             private set
     }
 }
