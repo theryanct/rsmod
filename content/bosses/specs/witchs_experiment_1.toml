@@ -1,6 +1,7 @@
 # Witch's experiment. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, witchshouse/WitchsHouse.kt.
 # [wiki]/[cache] keys are importer-owned.
 # Left out: the Wiki starts over with the first form when the player flees.
+# Inferred (the Wiki only says it of fleeing): a logout starts the fight over with the first form.
 # The first of four; each is an npc of its own.
 key = "witchs_experiment_1"
 quest_boss = true

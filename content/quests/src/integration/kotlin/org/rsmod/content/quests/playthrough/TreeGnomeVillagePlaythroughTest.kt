@@ -54,8 +54,8 @@ class TreeGnomeVillagePlaythroughTest {
                 // Early warlord (Ryan, live): Talk-to swaps in a personal combat warlord at any
                 // stage, but he has no orbs before Bolren has the first one. Afterwards the Talk-to
                 // warlord must be back (the varbit that hides him resets), not gone for good.
-                // (He attacks once challenged: enough hitpoints to outlast the one-hit kills.)
-                setLevel("hitpoints", 99)
+                // (He attacks once challenged: levels to outlast him until the one-hit kills.)
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
                 talk("khazard_warlord", at = warlord)
                 expectVarbit("khazard_warlord_fighting", 1)
                 expectNpc("khazard_warlord_combat", near = warlord)

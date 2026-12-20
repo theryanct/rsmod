@@ -28,6 +28,8 @@ class LostCityPlaythroughTest {
             playthrough(LOST_CITY, LostCity::class, TempSpawnsScript::class, NpcHitScript::class, NpcDeathScript::class) {
                 setLevel("woodcutting", 36)
                 setLevel("crafting", 31)
+                // The tree spirit comes straight at the player.
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
                 // Quick guide 1: the warrior at the adventurers' camp.
                 talk(
                     "warrioradventurerpg",

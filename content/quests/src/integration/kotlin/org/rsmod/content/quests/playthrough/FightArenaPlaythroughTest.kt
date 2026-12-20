@@ -66,6 +66,8 @@ class FightArenaPlaythroughTest {
                 NpcDeathScript::class,
                 TempSpawnsScript::class,
             ) {
+                // The arena's beasts come straight at the player.
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
                 // Starting the quest: Lady Servil, north-east of the gnome maze.
                 talk("lady_servil", at = LADY, options = listOf("Yes."))
                 expectState(FightArena.STARTED)
