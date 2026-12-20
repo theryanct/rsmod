@@ -61,10 +61,14 @@ class LostCityPlaythroughTest {
                 // Quick guide 7: a zombie's bronze axe (drop not driven).
                 give("bronze_axe")
                 // Quick guide 8: chopping the tree summons the Tree Spirit.
-                locOp("dramentree", "Chop down", near = DRAMEN_TREE, expectDialogue = true)
-                // Quick guide 9: kill the Tree Spirit.
-                killSpawned("tree_spirit", near = SPIRIT)
-                expectState(LostCity.SPIRIT_DEAD)
+                // (A logout in the fight is in PersonalQuestBossTest.)
+                timedRun("the tree spirit hits the player from the start") {
+                    locOp("dramentree", "Chop down", near = DRAMEN_TREE, expectDialogue = true)
+                    // Quick guide 9: kill the Tree Spirit.
+                    killSpawned("tree_spirit", near = SPIRIT)
+                    expectState(LostCity.SPIRIT_DEAD)
+                    eatUntilFull()
+                }
                 // Quick guide 10: a branch, then the knife makes the staff.
                 locOp("dramentree", "Chop down", near = DRAMEN_TREE)
                 expectCarrying("dramen_branch")

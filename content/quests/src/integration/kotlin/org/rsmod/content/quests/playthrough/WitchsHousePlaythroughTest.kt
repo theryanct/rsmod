@@ -69,8 +69,8 @@ class WitchsHousePlaythroughTest {
 
     /** Quick guide: entering the house, the mouse, the fountain, the shed and the experiment. */
     private fun PlaythroughBuilder.toBall() {
-        // The boy's start offers the level warning under 10 combat; play it at a fair level.
-        for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 20)
+        // The boy's start offers the level warning under 10 combat; the experiment's four forms really hit.
+        for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
         // Entering the house 1: the boy by the members gate.
         talk("ballboy", at = BOY, options = listOf("What's the matter?", "Yes."))
         expectState(WitchsHouse.STARTED)
@@ -114,6 +114,7 @@ class WitchsHousePlaythroughTest {
             killSpawned("shapeshifterbear", near = EXPERIMENT)
             expectState(WitchsHouse.DOOR_UNLOCKED)
             killSpawned("shapeshifterwolf", near = EXPERIMENT)
+            eatUntilFull()
         }
         expectState(WitchsHouse.DEFEATED)
         expectJournal("Take the ball.")
