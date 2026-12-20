@@ -32,6 +32,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Must pass: a ticker rolling while 13 is pinned gets an in-range value and the step's own roll
  * still gets 13 (fails on main: the ticker takes the 13). Must fail: an `of(3)` that does get the
  * pinned 13 throws, naming the caller.
+ *
+ * The first test runs in the full strict world, among the live server's own tickers; the rest need only
+ * [TickerScript] ([runSmallStrict]).
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -65,7 +68,7 @@ class StrictPinIsolationTest {
     @Test
     fun GameTestState.`strict - a pinned value outside the roll's range throws, naming the caller`() {
         PlaythroughMode.strict = true
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                 pinRandom(13)
                 server("of(3) on a pinned 13") { _ ->
@@ -94,7 +97,7 @@ class StrictPinIsolationTest {
     @Test
     fun GameTestState.`strict - a wandering npc takes no pin, the player phase does`() {
         PlaythroughMode.strict = true
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                 pinRandom(99)
                 server("npc wander roll under the cycle, then the player phase roll") { _ ->
@@ -110,7 +113,7 @@ class StrictPinIsolationTest {
     @Test
     fun GameTestState.`strict - a ticker pin goes only to its named caller, a step pin never to a ticker`() {
         PlaythroughMode.strict = true
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                 pinTickerRandom("NpcWanderModeProcessor", 1000)
                 pinRandom(1500)
@@ -131,7 +134,7 @@ class StrictPinIsolationTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(
+                runSmallStrict(
                     playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                         pinTickerRandom("NoSuchRoller", 5)
                         server("nothing rolls for the pin") { _ -> }
@@ -146,7 +149,7 @@ class StrictPinIsolationTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(
+                runSmallStrict(
                     playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                         fillRandom(5)
                         server("nothing rolls for the fill") { _ -> }
@@ -154,7 +157,7 @@ class StrictPinIsolationTest {
                 )
             }
         assertTrue("[UNUSED_PINS]" in e.message.orEmpty(), "expected the unused-fill failure: ${e.message}")
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                 fillRandom(5)
                 server("one roll reads the fill") { _ ->
@@ -168,7 +171,7 @@ class StrictPinIsolationTest {
     @Test
     fun GameTestState.`strict - a fill outside the roll's range throws, an in-range one is read`() {
         PlaythroughMode.strict = true
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                 fillRandom(13)
                 server("a fill of 13 on of(3) throws, then an in-range roll reads it") { _ ->
@@ -190,7 +193,7 @@ class StrictPinIsolationTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(
+                runSmallStrict(
                     playthrough(COOKS_ASSISTANT, CooksAssistant::class, TickerScript::class) {
                         pinRandom(5)
                         server("nothing rolls for the pin") { _ -> }

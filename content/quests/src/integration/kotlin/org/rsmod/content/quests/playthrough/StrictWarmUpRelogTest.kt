@@ -37,6 +37,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Must pass: the catch-up in strict mode; a varp the login recounts (collection_count). Must fail: the same catch-up without the warm-up (the
  * plain runner, the control), a dropped bit after step 1 (still RELOG_LOSS), and a dropped bit in
  * the setup state (the warm-up does not hide it).
+ *
+ * [runSmallStrict] where the stand-in is all a test needs; the collection log's recount is a real login
+ * script's, so that one runs in the full strict world.
  */
 @Isolated
 @Execution(ExecutionMode.SAME_THREAD)
@@ -52,7 +55,7 @@ class StrictWarmUpRelogTest {
     fun GameTestState.`strict warm-up absorbs a login catch-up of the setup state`() {
         LoginFixtureScript.mode = Mode.CATCH_UP
         PlaythroughMode.strict = true
-        runPlaythrough(relogOnly(), catchUpSetup)
+        runSmallStrict(relogOnly(), catchUpSetup)
     }
 
     @Test
@@ -71,7 +74,7 @@ class StrictWarmUpRelogTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(
+                runSmallStrict(
                     playthrough(COOKS_ASSISTANT, CooksAssistant::class, LoginFixtureScript::class) {
                         setVarp(DROP_VARP, 3)
                         server("arm the dropping login") { _ -> LoginFixtureScript.armed = true }
@@ -90,7 +93,7 @@ class StrictWarmUpRelogTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(relogOnly()) { LoginFixtureScript.set(player, DROP_VARP, 3) }
+                runSmallStrict(relogOnly()) { LoginFixtureScript.set(player, DROP_VARP, 3) }
             }
         assertRelogLoss(e, DROP_VARP)
         assertTrue("strict warm-up" in e.message.orEmpty(), "expected the warm-up to report it: ${e.message}")
@@ -107,7 +110,7 @@ class StrictWarmUpRelogTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(
+                runSmallStrict(
                     playthrough(COOKS_ASSISTANT, CooksAssistant::class, LoginFixtureScript::class) {
                         setVarp(DROP_VARP, 3)
                         setVarp("cookquest", 1)
@@ -131,7 +134,7 @@ class StrictWarmUpRelogTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(relogOnly()) { LoginFixtureScript.set(player, DROP_VARP, 3) }
+                runSmallStrict(relogOnly()) { LoginFixtureScript.set(player, DROP_VARP, 3) }
             }
         assertRelogLoss(e, DROP_VARP)
         assertTrue("$DROP_VARP 3 -> 10" in e.message.orEmpty(), "expected the swapped bits in: ${e.message}")
@@ -142,7 +145,7 @@ class StrictWarmUpRelogTest {
     fun GameTestState.`strict - a login that raises the quest state fails the warm-up`() {
         LoginFixtureScript.mode = Mode.RAISE_QUEST
         PlaythroughMode.strict = true
-        val e = assertThrows<PlaythroughFailure> { runPlaythrough(relogOnly()) { LoginFixtureScript.armed = true } }
+        val e = assertThrows<PlaythroughFailure> { runSmallStrict(relogOnly()) { LoginFixtureScript.armed = true } }
         assertEquals("RELOG_LOSS", strictFailureClass(e.message.orEmpty(), e), e.message)
         assertTrue("strict warm-up after step 0" in e.message.orEmpty(), "expected the label in: ${e.message}")
         assertTrue("quest state 0 -> 1" in e.message.orEmpty(), "expected the raised state in: ${e.message}")
@@ -153,7 +156,7 @@ class StrictWarmUpRelogTest {
     fun GameTestState.`strict - a collection log entry lost across the warm-up fails it`() {
         LoginFixtureScript.mode = Mode.DROP_LOG
         PlaythroughMode.strict = true
-        val e = assertThrows<PlaythroughFailure> { runPlaythrough(relogOnly()) { player.collectionLog.obtained[LOG_OBJ] = 1 } }
+        val e = assertThrows<PlaythroughFailure> { runSmallStrict(relogOnly()) { player.collectionLog.obtained[LOG_OBJ] = 1 } }
         assertEquals("RELOG_LOSS", strictFailureClass(e.message.orEmpty(), e), e.message)
         assertTrue("collection log obj $LOG_OBJ 1 -> 0" in e.message.orEmpty(), "expected the lost entry in: ${e.message}")
     }
@@ -163,7 +166,7 @@ class StrictWarmUpRelogTest {
     fun GameTestState.`strict - the warm-up restores the setup's quest points after the login recount`() {
         LoginFixtureScript.mode = Mode.RECOUNT_QP
         PlaythroughMode.strict = true
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, LoginFixtureScript::class) {
                 setQuestPoints(55)
                 server("qp after the warm-up") { player ->
@@ -180,7 +183,7 @@ class StrictWarmUpRelogTest {
         PlaythroughMode.strict = true
         val e =
             assertThrows<PlaythroughFailure> {
-                runPlaythrough(relogOnly()) {
+                runSmallStrict(relogOnly()) {
                     LoginFixtureScript.set(player, "qp_total", LoginFixtureScript.get(player, "qp_total") or TOG_BITS)
                     LoginFixtureScript.armed = true
                 }
@@ -203,7 +206,7 @@ class StrictWarmUpRelogTest {
     @Test
     fun GameTestState.`strict - a pin set before the warm-up reaches the first step`() {
         PlaythroughMode.strict = true
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
                 pinRandom(777)
                 server("first step rolls once") { _ ->
@@ -217,7 +220,7 @@ class StrictWarmUpRelogTest {
     @Test
     fun GameTestState.`strict - a fill set before the warm-up reaches the first step`() {
         PlaythroughMode.strict = true
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
                 fillRandom(555)
                 server("first step rolls once") { _ ->
@@ -232,7 +235,7 @@ class StrictWarmUpRelogTest {
     fun GameTestState.`strict - a ticker pin set before the warm-up is not taken by its warm-up ticks`() {
         PlaythroughMode.strict = true
         HoldProbeScript.tickRolls.clear()
-        runPlaythrough(
+        runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
                 // A nested class's frames read as its outer class ("StrictWarmUpRelogTest$HoldProbeScript..."
                 // up to the first $), so the caller is named by that.
