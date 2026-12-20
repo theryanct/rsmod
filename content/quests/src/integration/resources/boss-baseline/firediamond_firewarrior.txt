@@ -1,0 +1,254 @@
+# firediamond_firewarrior: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Magic: 26 (8.67%), damage in 38.46%, average 4.19, highest 16
+  Melee: 274 (91.33%), damage in 94.89%, average 17.60, highest 37
+  magic accuracy rolls: 13 landed, 13 missed
+  melee accuracy rolls: 270 landed, 4 missed
+  magic max hit: 20
+  melee max hit: 37
+  ticks between attacks: 4 (299)
+  anim: human_unarmedpunch: 300
+  boss healed: 12
+  effect on player: 131: 13
+  projectile: 130: 26
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Magic: 15 (10.00%), damage in 6.67%, average 0.87, highest 13
+  Melee: 135 (90.00%), damage in 24.44%, average 5.09, highest 37
+  magic accuracy rolls: 1 landed, 14 missed
+  melee accuracy rolls: 33 landed, 102 missed
+  magic max hit: 20
+  melee max hit: 37
+  ticks between attacks: 4 (149)
+  anim: human_unarmedpunch: 150
+  boss healed: 6
+  effect on player: 131: 1
+  projectile: 130: 15
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Magic: 5 (10.00%), damage in 0.00%, average 0.00, highest 0
+  Melee: 45 (90.00%), damage in 0.00%, average 0.00, highest 0
+  magic accuracy rolls: 4 landed, 1 missed
+  melee accuracy rolls: 45 landed, 0 missed
+  magic max hit: 20
+  melee max hit: 37
+  ticks between attacks: 4 (49)
+  anim: human_unarmedpunch: 50
+  boss healed: 2
+  effect on player: 131: 4
+  projectile: 130: 5
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 921 events
+  from event 0: 9827c59c15c38a90
+  from event 200: 336b80ce51985934
+  from event 400: ffd9e0bd763ab33f
+  from event 600: 54eb5d7652ac3a0c
+  from event 800: 17dee14986459de6
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 356 events
+  from event 0: 96f775f07c3dbd59
+  from event 200: 429a054ced121cf9
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 111 events
+  from event 0: 71b2af31432eca1d
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: e312dc730a06beec
+first events
+  1 boss hitpoints: 100 -> 101
+  4 anim human_unarmedpunch delay 0
+  4 hit Melee 37 delay 1
+  5 hitpoints: 99 -> 62
+  8 anim human_unarmedpunch delay 0
+  8 hit Melee 27 delay 1
+  9 hitpoints: 99 -> 72
+  12 anim human_unarmedpunch delay 0
+  12 hit Melee 30 delay 1
+  13 hitpoints: 99 -> 69
+  16 anim human_unarmedpunch delay 0
+  16 effect 131 on player delay 56 height 124 slot 0
+  16 hit Magic 0 delay 2
+  17 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  20 anim human_unarmedpunch delay 0
+  20 hit Melee 13 delay 1
+  21 hitpoints: 99 -> 86
+  24 anim human_unarmedpunch delay 0
+  24 hit Melee 24 delay 1
+  25 hitpoints: 99 -> 75
+  28 anim human_unarmedpunch delay 0
+  28 hit Melee 0 delay 1
+  32 anim human_unarmedpunch delay 0
+  32 hit Melee 9 delay 1
+  33 hitpoints: 99 -> 90
+  36 anim human_unarmedpunch delay 0
+  36 hit Melee 32 delay 1
+  37 hitpoints: 99 -> 67
+  40 anim human_unarmedpunch delay 0
+  40 effect 131 on player delay 56 height 124 slot 0
+  40 hit Magic 8 delay 2
+  41 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  42 hitpoints: 99 -> 91
+  44 anim human_unarmedpunch delay 0
+  44 hit Melee 19 delay 1
+  45 hitpoints: 99 -> 80
+  48 anim human_unarmedpunch delay 0
+  48 hit Melee 1 delay 1
+  49 hitpoints: 99 -> 98
+  52 anim human_unarmedpunch delay 0
+  52 hit Melee 11 delay 1
+  53 hitpoints: 99 -> 88
+  56 anim human_unarmedpunch delay 0
+  56 hit Melee 37 delay 1
+  57 hitpoints: 99 -> 62
+  60 anim human_unarmedpunch delay 0
+  60 hit Melee 21 delay 1
+  61 hitpoints: 99 -> 78
+  64 anim human_unarmedpunch delay 0
+  64 hit Melee 9 delay 1
+  65 hitpoints: 99 -> 90
+  68 anim human_unarmedpunch delay 0
+  68 hit Melee 1 delay 1
+  69 hitpoints: 99 -> 98
+  72 anim human_unarmedpunch delay 0
+  72 hit Melee 4 delay 1
+  73 hitpoints: 99 -> 95
+  76 anim human_unarmedpunch delay 0
+  76 hit Melee 4 delay 1
+  77 hitpoints: 99 -> 95
+  80 anim human_unarmedpunch delay 0
+  80 hit Melee 35 delay 1
+  81 hitpoints: 99 -> 64
+  84 anim human_unarmedpunch delay 0
+  84 hit Melee 10 delay 1
+  85 hitpoints: 99 -> 89
+  88 anim human_unarmedpunch delay 0
+  88 hit Melee 24 delay 1
+  89 hitpoints: 99 -> 75
+  92 anim human_unarmedpunch delay 0
+  92 hit Melee 6 delay 1
+  93 hitpoints: 99 -> 93
+  96 anim human_unarmedpunch delay 0
+  96 hit Melee 12 delay 1
+  97 hitpoints: 99 -> 87
+  100 anim human_unarmedpunch delay 0
+  100 hit Melee 32 delay 1
+  101 hitpoints: 99 -> 67
+  102 boss hitpoints: 100 -> 101
+  104 anim human_unarmedpunch delay 0
+  104 hit Melee 12 delay 1
+  105 hitpoints: 99 -> 87
+  108 anim human_unarmedpunch delay 0
+  108 hit Melee 1 delay 1
+  109 hitpoints: 99 -> 98
+  112 anim human_unarmedpunch delay 0
+  112 hit Melee 14 delay 1
+  113 hitpoints: 99 -> 85
+  116 anim human_unarmedpunch delay 0
+  116 hit Melee 26 delay 1
+  117 hitpoints: 99 -> 73
+  120 anim human_unarmedpunch delay 0
+  120 hit Melee 27 delay 1
+  121 hitpoints: 99 -> 72
+  124 anim human_unarmedpunch delay 0
+  124 hit Melee 3 delay 1
+  125 hitpoints: 99 -> 96
+  128 anim human_unarmedpunch delay 0
+  128 hit Melee 32 delay 1
+  129 hitpoints: 99 -> 67
+  132 anim human_unarmedpunch delay 0
+  132 hit Melee 31 delay 1
+  133 hitpoints: 99 -> 68
+  136 anim human_unarmedpunch delay 0
+  136 hit Magic 0 delay 2
+  137 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  140 anim human_unarmedpunch delay 0
+  140 hit Melee 31 delay 1
+  141 hitpoints: 99 -> 68
+  144 anim human_unarmedpunch delay 0
+  144 hit Melee 14 delay 1
+  145 hitpoints: 99 -> 85
+  148 anim human_unarmedpunch delay 0
+  148 hit Melee 32 delay 1
+  149 hitpoints: 99 -> 67
+  152 anim human_unarmedpunch delay 0
+  152 hit Melee 14 delay 1
+  153 hitpoints: 99 -> 85
+  156 anim human_unarmedpunch delay 0
+  156 hit Melee 17 delay 1
+  157 hitpoints: 99 -> 82
+  160 anim human_unarmedpunch delay 0
+  160 hit Melee 18 delay 1
+  161 hitpoints: 99 -> 81
+  164 anim human_unarmedpunch delay 0
+  164 hit Melee 31 delay 1
+  165 hitpoints: 99 -> 68
+  168 anim human_unarmedpunch delay 0
+  168 hit Melee 2 delay 1
+  169 hitpoints: 99 -> 97
+  172 anim human_unarmedpunch delay 0
+  172 hit Melee 0 delay 1
+  176 anim human_unarmedpunch delay 0
+  176 hit Melee 5 delay 1
+  177 hitpoints: 99 -> 94
+  180 anim human_unarmedpunch delay 0
+  180 hit Melee 29 delay 1
+  181 hitpoints: 99 -> 70
+  184 anim human_unarmedpunch delay 0
+  184 hit Melee 24 delay 1
+  185 hitpoints: 99 -> 75
+  188 anim human_unarmedpunch delay 0
+  188 hit Melee 14 delay 1
+  189 hitpoints: 99 -> 85
+  192 anim human_unarmedpunch delay 0
+  192 hit Melee 28 delay 1
+  193 hitpoints: 99 -> 71
+  196 anim human_unarmedpunch delay 0
+  196 hit Melee 19 delay 1
+  197 hitpoints: 99 -> 80
+  200 anim human_unarmedpunch delay 0
+  200 hit Melee 26 delay 1
+  201 hitpoints: 99 -> 73
+  203 boss hitpoints: 100 -> 101
+  204 anim human_unarmedpunch delay 0
+  204 hit Melee 28 delay 1
+  205 hitpoints: 99 -> 71
+  208 anim human_unarmedpunch delay 0
+  208 hit Melee 11 delay 1
+  209 hitpoints: 99 -> 88
+  212 anim human_unarmedpunch delay 0
+  212 hit Melee 16 delay 1
+  213 hitpoints: 99 -> 83
+  216 anim human_unarmedpunch delay 0
+  216 hit Melee 2 delay 1
+  217 hitpoints: 99 -> 97
+  220 anim human_unarmedpunch delay 0
+  220 hit Melee 15 delay 1
+  221 hitpoints: 99 -> 84
+  224 anim human_unarmedpunch delay 0
+  224 hit Melee 0 delay 1
+  228 anim human_unarmedpunch delay 0
+  228 hit Melee 32 delay 1
+  229 hitpoints: 99 -> 67
+  232 anim human_unarmedpunch delay 0
+  232 hit Melee 6 delay 1
+  233 hitpoints: 99 -> 93
+  236 anim human_unarmedpunch delay 0
+  236 hit Melee 14 delay 1
+  237 hitpoints: 99 -> 85
+  240 anim human_unarmedpunch delay 0
+  240 hit Melee 34 delay 1
+  241 hitpoints: 99 -> 65
+  244 anim human_unarmedpunch delay 0
+  244 hit Melee 18 delay 1
+  245 hitpoints: 99 -> 81
+  248 anim human_unarmedpunch delay 0
+  248 hit Melee 37 delay 1
+  249 hitpoints: 99 -> 62
+  252 anim human_unarmedpunch delay 0
+  252 hit Melee 21 delay 1
+  253 hitpoints: 99 -> 78
+  256 anim human_unarmedpunch delay 0
+  256 hit Melee 29 delay 1
+  257 hitpoints: 99 -> 70
+  260 anim human_unarmedpunch delay 0
+  260 hit Melee 14 delay 1
+  261 hitpoints: 99 -> 85
+  264 anim human_unarmedpunch delay 0
+  264 hit Melee 24 delay 1

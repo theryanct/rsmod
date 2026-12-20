@@ -1,0 +1,40 @@
+# Slagilith. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, onesmallfavour/OsfWorld.kt.
+# [wiki]/[cache] keys are importer-owned.
+# In the quest: damage to 33% unless the player holds a pickaxe as the hit lands (rounded down: ours), and the drops.
+# Left out: the experience is for the hit as it was made, before that rule.
+key = "slagilith"
+quest_boss = true
+display = "Slagilith"
+wiki_page = "Slagilith"
+
+[npc]
+main = "slagilith"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 60
+attack = 60
+strength = 120
+defence = 75
+magic = 1
+ranged = 1
+attack_bonus = 10
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 50
+def_slash = 50
+def_crush = 5
+def_magic = 5
+def_light = 50
+def_standard = 50
+def_heavy = 50
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 13
+range = 1
+speed = 4
+anim = "rock_attack"

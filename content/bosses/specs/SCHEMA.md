@@ -55,6 +55,7 @@ aside after that is missed.
 | `form_ticks` | int? | person | With `[[forms]]`: the next form comes after this many ticks. Runs on the npc's timer, so `main` needs `timer` set to the same number. |
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |
+| `hurt_by` | [enum]? | person | Only for a `quest_boss` with one form: the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. The quest's own rule for hits on him goes to `QuestBossFight.start` (`onHit`). |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
 A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mother's colours. The first is `main`, and
@@ -97,6 +98,8 @@ stored, so Normal stays exact Wiki.
 | `cooldown_attacks` | int? | wiki | (spec_attacks) After this attack, only attacks without `special` for this many attacks (Chaos Fanatic: 12 after the explosion). |
 | `distance` | enum? | person | (spec_attacks) `near`: only next to the player (not diagonally); `far`: only when not next to them. If one attack of a boss says it, an attack that is the only one possible is taken without a roll, and with none possible he walks up and waits. |
 | `miss_spotanim` | spotanim? | person | With a special's `hits`: shown on the player instead of `impact_spotanim` when they miss. |
+| `when_prayer` | enum? | person | (spec_attacks) `melee`, `ranged` or `magic`: only against a player with that protection prayer on. |
+| `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
 
 ## `[[phases]]` (optional, ordered by threshold)
 | key | type | meaning |
@@ -130,10 +133,10 @@ stored, so Normal stays exact Wiki.
 | `unequip` | `max` (items), `slots` (Wearpos names), `message`, `skip_if_inv_full = true` (a spec_attacks special that is never chosen into a full pack: Chaos Elemental's Madness). |
 | `player_teleport` | `min`, `max` (tiles, always farther from the boss), `message`. |
 | `summon` | `npc`, `count`, `spots`, `despawn_on_boss_death = true` |
-| `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the base level); `only_above = N`: a level of N or less isn't drained. |
+| `stat_drain` | On the player hit: `stat` (stat name) or `stats` (several), `amount` or `percent` (of the base level); `only_above = N`: a level of N or less isn't drained. `unless_lowered = true`: nor is one that is below its base level already. |
 | `energy_drain` | On the player hit: `percent` of the current run energy. |
 | `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
-| `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max, accuracy }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll; `accuracy = true`, for a ranged or magic hit: it can miss by itself, by the boss's accuracy against the player's defence), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land (but for `accuracy`). A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. `as_attack = true`: the player defends, and each hit counts as an attack of the boss for everyone who follows those (poison from a poisonous npc), with the damage prayer leaves of it; without it nobody is told. |
+| `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max, accuracy, through_prayer }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll; `accuracy = true`, for a ranged or magic hit: it can miss by itself, by the boss's accuracy against the player's defence; `through_prayer = true`: protection prayers don't weaken it), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land (but for `accuracy`). A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. `as_attack = true`: the player defends, and each hit counts as an attack of the boss for everyone who follows those (poison from a poisonous npc), with the damage prayer leaves of it; without it nobody is told. |
 | `hook` | `name`: code of the quest's own, given to `QuestBossFight.start`. An unknown name fails boot. |
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |

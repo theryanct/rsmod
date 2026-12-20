@@ -6,11 +6,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.annotations.InternalApi
-import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
-import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
@@ -374,9 +371,14 @@ class RfdRealFightsTest {
 
         inline fun click(send: GameTestScope.() -> Unit) = scope.send()
 
-        fun obj(name: String): UnpackedObjType = scope.objTypes.types.getValue(PlaythroughNames.obj(name))
+        /** Hunted, not fought: they die within a few arrows. */
+        private val BIRDS = setOf("chompybird", "100_jubbly_bird")
 
-        fun holds(name: String): Boolean = player.inv.count(obj(name)) > 0
+        private val fights = RealFight(scope, tick = { tick() }, attack = { clickNpc(it, "Attack") }) { "chat: $heard\n${story()}" }
+
+        fun obj(name: String): UnpackedObjType = fights.obj(name)
+
+        fun holds(name: String): Boolean = fights.holds(name)
 
         fun carried(): List<String> =
             player.inv.indices.mapNotNull { slot -> player.inv[slot]?.let { scope.objTypes[it].internalName } }
@@ -387,16 +389,9 @@ class RfdRealFightsTest {
 
         fun setVarbit(name: String, value: Int) = VarPlayerIntMapSetter.set(player, varbitType(name), value)
 
-        /** The inventory click on [name]'s [op] ("Drop" is the client's own when the item has none). */
+        /** The inventory click on [name]'s [op], and the tick after it. */
         fun held(name: String, op: String) {
-            val type = obj(name)
-            val slot = player.inv.indices.first { player.inv[it]?.id == type.id }
-            var index = type.iop.indexOfFirst { it.equals(op, ignoreCase = true) }
-            if (index < 0 && op == "Drop" && type.iop.getOrNull(4) == null) index = 4
-            check(index in 0..4) { "$name has no $op (${type.iop.toList()})" }
-            check(scope.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, HELD_OPS[index]))) {
-                "nothing handles $op on $name"
-            }
+            fights.held(name, op)
             tick()
         }
 
@@ -439,47 +434,11 @@ class RfdRealFightsTest {
             say("towards ${npc.type.internalName}: ${said.lines().first().take(200)}")
         }
 
-        /** Keeps [name] on with clicks on the prayer tab, and drinks a dose when prayer runs low. */
-        private fun pray(name: String) {
-            if (player.stat(stats.prayer) < LOW_PRAYER) {
-                (1..4).map { "${it}doseprayerrestore" }.firstOrNull(::holds)?.let { held(it, "Drink") }
-            }
-            val prayers = checkNotNull(ChildInjectorProbe.prayers) { "no prayers in this world" }.prayerComponents
-            val (button, prayer) =
-                prayers.entries.first { it.value.enabled.internalName in setOf(name, "prayer_" + name.replace("_", "")) }
-            if (player.vars[prayer.enabled] == 0 && player.stat(stats.prayer) > 0) {
-                scope.eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
-            }
-        }
-
-        /** Attacks [npc] until it is dead, eating below half health and praying [pray]; the health lost meanwhile. */
+        /** Attacks [npc] until it is dead, eating and praying [pray] ([RealFight]); the health lost meanwhile. */
         fun fight(npc: Npc, pray: String? = null): Int {
             heard.clear()
-            val name = npc.type.internalName
-            val start = scope.mapClock.cycle
-            val full = npc.hitpoints
-            val food = player.inv.count(obj("shark"))
-            var lost = 0
-            var lowest = player.hitpoints
-            clickNpc(npc, "Attack")
-            var ticks = 0
-            while (npc.isSlotAssigned && npc.hitpoints > 0) {
-                val before = player.hitpoints
-                if (pray != null) pray(pray)
-                tick()
-                val now = player.hitpoints
-                lost += maxOf(0, before - now)
-                lowest = minOf(lowest, now)
-                check(now > 0) { "died to $name (${npc.hitpoints} of $full left) after $lost damage and ${food - player.inv.count(obj("shark"))} sharks; chat: $heard\n${story()}" }
-                check(++ticks <= FIGHT_TICKS) { "$name has ${npc.hitpoints} of $full left after $FIGHT_TICKS ticks; player at $at, it at ${npc.coords}\n${story()}" }
-                if (now * 2 < player.baseHitpointsLvl && holds("shark")) held("shark", "Eat")
-                if (npc.hitpoints > 0 && player.interaction == null) clickNpc(npc, "Attack")
-            }
-            check(npc.hitpoints <= 0) { "$name left with ${npc.hitpoints} of $full health after $ticks ticks; chat: $heard\n${story()}" }
-            say(
-                "FIGHT $name ($full health) at ${npc.coords}: dead after ${scope.mapClock.cycle - start} ticks, " +
-                    "took $lost health (lowest $lowest of ${player.baseHitpointsLvl}), ${food - player.inv.count(obj("shark"))} sharks eaten"
-            )
+            val lost = fights.fight(npc, pray, harmless = npc.type.internalName in BIRDS)
+            say("FIGHT ${npc.type.internalName} at ${npc.coords}: dead, $lost health lost; all fights so far: ${fights.result}")
             return lost
         }
 
@@ -536,8 +495,6 @@ class RfdRealFightsTest {
         const val SWORD_TICKS = 60
         const val ROCKS = 5
         const val HIDES = 5
-        const val FIGHT_TICKS = 1000
-        const val LOW_PRAYER = 25
 
         val DRAGONS = listOf("black_dragon", "black_dragon2", "black_dragon3", "black_dragon4")
 
@@ -553,9 +510,6 @@ class RfdRealFightsTest {
                 "the vanilla plant" to CoordGrid(2815, 2895, 0),
                 "the Jubbly hunt" to FELDIP,
             )
-
-        /** The client's inventory buttons for an item's ops 1 to 5. */
-        val HELD_OPS = listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
 
         /** What a player has finished for these parts (RfdPrerequisites), and for the cat. */
         val DONE =

@@ -5,10 +5,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
+import org.rsmod.content.quests.corsaircurse.CorsairCurse
+import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.dreammentor.DreamMentorHooks
@@ -18,6 +21,8 @@ import org.rsmod.content.quests.fightarena.FightArena
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.golem.TheGolem
+import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.grandtree.GrandTree
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.holygrail.HolyGrail
@@ -33,19 +38,27 @@ import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
+import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
-import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
+import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous
+import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.TALE_OF_THE_RIGHTEOUS
+import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.quests.witchshouse.WitchsHouse
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
+import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.map.CoordGrid
 
 /**
@@ -75,6 +88,7 @@ class PersonalQuestBossTest {
                 pickUp("orbs_of_protection", near = at)
                 expectCarrying("orbs_of_protection")
             },
+            kit = lowKit("Tree Gnome Village", 45),
         ).play(this)
     }
 
@@ -93,12 +107,13 @@ class PersonalQuestBossTest {
             },
             gone = { expectState(WitchsHouse.DOOR_UNLOCKED) },
             won = {
-                for (form in listOf("shapeshifterspider", "shapeshifterbear", "shapeshifterwolf")) {
-                    expectState(WitchsHouse.DOOR_UNLOCKED)
-                    killSpawned(form, near = at)
-                }
                 expectState(WitchsHouse.DEFEATED)
             },
+            forms =
+                listOf("shapeshifterspider", "shapeshifterbear", "shapeshifterwolf").map { form ->
+                    PersonalBossFight.NextForm(form) { expectState(WitchsHouse.DOOR_UNLOCKED) }
+                },
+            kit = lowKit("Witch's House", 35),
         ).play(this)
     }
 
@@ -122,14 +137,16 @@ class PersonalQuestBossTest {
             meet = { locOp("zqrashdolmen", "Search", near = CoordGrid(2892, 9487, 0), radius = 3, expectDialogue = true) },
             gone = { expectState(ShiloVillage.real(ShiloVillage.BONE_3)) },
             won = {
-                expectState(ShiloVillage.real(ShiloVillage.NAZ_1))
-                killSpawned("zq_mainzombie2", near = at)
-                expectState(ShiloVillage.real(ShiloVillage.NAZ_2))
-                killSpawned("zq_mainzombie3", near = at)
                 expectState(ShiloVillage.real(ShiloVillage.NAZ_3))
                 expectCarrying("zqcorpse")
             },
+            forms =
+                listOf(
+                    PersonalBossFight.NextForm("zq_mainzombie2") { expectState(ShiloVillage.real(ShiloVillage.NAZ_1)) },
+                    PersonalBossFight.NextForm("zq_mainzombie3") { expectState(ShiloVillage.real(ShiloVillage.NAZ_2)) },
+                ),
             leaves = true,
+            kit = lowKit("Shilo Village", 45),
         ).play(this)
     }
 
@@ -156,6 +173,7 @@ class PersonalQuestBossTest {
                 expectState(MountainDaughter.KENDAL_DEAD)
                 expectCarrying("mdaughter_bear_helmet")
             },
+            kit = lowKit("Mountain Daughter", 40),
         ).play(this)
     }
 
@@ -173,6 +191,7 @@ class PersonalQuestBossTest {
             gone = { expectState(AscentOfArceuus.SOUL_FOUND) },
             won = { expectState(AscentOfArceuus.SOUL_FREED) },
             leaves = true,
+            kit = lowKit("The Ascent of Arceuus", 15),
         ).play(this)
 
     /** Only the magic secateurs hurt it, and by the OSRS Wiki it isn't aggressive. */
@@ -195,9 +214,12 @@ class PersonalQuestBossTest {
             },
             waits = true,
             weapon = "fairy_enchanted_secateurs",
+            // Without prayer (run 50632535485): lost, 20 lobsters eaten, 34 of his 102 left.
+            kit = prayingKit("Fairytale I", 50),
         ).play(this)
     }
 
+    /** The monks of Entrana turn away weapons and armour; the Wiki's axe comes from the zombies in the dungeon, which drains prayer. */
     @Test
     fun GameTestState.`the tree spirit`() =
         PersonalBossFight(
@@ -210,6 +232,13 @@ class PersonalQuestBossTest {
             gone = { expectState(LostCity.MET_SHAMUS) },
             won = { expectState(LostCity.SPIRIT_DEAD) },
             leaves = true,
+            weapon = "bronze_axe",
+            // Without prayer (run 50632535485): lost, 20 lobsters eaten, 5 of his 85 left.
+            kit =
+                FightKit(
+                    ENTRANA_MELEE, "Wiki, Lost City: combat 45 recommended; the low levels are 51", food = 10, pray = "protect_from_melee",
+                    restores = 4, drained = true,
+                ),
         ).play(this)
 
     @Test
@@ -224,6 +253,7 @@ class PersonalQuestBossTest {
             },
             gone = { expectState(InSearchOfTheMyreque.WEAPONS) },
             won = { expectState(InSearchOfTheMyreque.HELLHOUND_DEAD) },
+            kit = lowKit("In Search of the Myreque", 45),
         ).play(this)
 
     /** The arena's door doesn't let anyone out before General Khazard is beaten, so logging in there brings the next one. */
@@ -239,6 +269,8 @@ class PersonalQuestBossTest {
                 expectNpc("general_khazard", near = CoordGrid(2597, 3156, 0), radius = 16)
             },
             returns = true,
+            // Without prayer (run 50632535485): won, but with 19 of 20 lobsters eaten and 10 of 40 health at the lowest.
+            kit = prayingKit("Fight Arena", 50),
         ).play(this)
 
     @Test
@@ -254,6 +286,8 @@ class PersonalQuestBossTest {
             won = { expectState(GrandTree.DEMON) },
             leaves = true,
             hunts = true,
+            // Without prayer (run 50632535485): lost, 20 lobsters eaten, 72 of his 157 left.
+            kit = prayingKit("The Grand Tree", 50),
         ).play(this)
 
     /** Logging out of the dream wakes the player up, and the Ethereal Being offers the fight again. */
@@ -272,6 +306,7 @@ class PersonalQuestBossTest {
             },
             gone = { expectState(LunarHooks.FIGHT_ME) },
             won = { expectState(LunarHooks.WAKE_TO_REPORT) },
+            kit = lowKit("Lunar Diplomacy", 50),
         ).play(this)
 
     /** Gone after a relog in the shed; walking out doesn't bring it, walking in does. */
@@ -314,22 +349,27 @@ class PersonalQuestBossTest {
         val king = "surok_king"
         val at = CoordGrid(3212, 3494, 0)
         val map = checkNotNull(realCollision()) { "no real map loaded" }
-        val scripts = listOf(WhatLiesBelow::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
+        val scripts =
+            listOf(WhatLiesBelow::class, Herblore::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
+        val kit =
+            FightKit(
+                CombatGear.LOW_MELEE, "Wiki, What Lies Below: combat 30 recommended; the low set is 51", food = 8,
+            )
+        lateinit var scope: GameTestScope
         runPlaythrough(
             playthrough(WHAT_LIES_BELOW, *scripts.toTypedArray()) {
                 combat = true
                 forceState(WhatLiesBelow.RING)
                 setVarbit("surok_vis", 1)
-                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
                 give("surok_ring")
-                give("rune_scimitar")
-                wear("rune_scimitar")
+                with(kit) { pack() }
                 idle(20)
                 talk("surok_surok_type2", at = CoordGrid(3210, 3495, 0), options = listOf("Bring it on!"))
                 expectState(WhatLiesBelow.FIGHT)
-                fightUntil(king, "he is at 1", CombatStats.END_GAME, at = at, maxTicks = 900, spawned = true) { player, npc ->
-                    player.restored()
-                    npc.hitpoints == 1
+                server("he is fought down to 1") {
+                    val fight = RealFight(scope, food = kit.gear.food)
+                    fight.fight(checkNotNull(FinaleSight.npc(king)) { "no $king" }, kit.pray, maxTicks = 2000) { it.hitpoints == 1 }
+                    println("WON-FIGHT $king: ${fight.result}; $kit")
                 }
                 server("a blow for far more than he has left") { FinaleSight.hit(king, it, 1000) }
                 endure(3)
@@ -342,34 +382,45 @@ class PersonalQuestBossTest {
                 server("he is gone") { assertEquals(0, FinaleSight.count(king)) }
             }
         ) {
+            scope = this
             CaveMap.load(map, 3200..3263, 3456..3519)
         }
     }
 
-    /** Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. */
+    /**
+     * Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. The test
+     * itself kills the first and the fourth, so it doesn't show that the food lasts for all four.
+     */
     @Test
     fun GameTestState.`the everlasting and the untouchable`() {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
         val post = DreamMentorHooks.FEAR_POST
+        val kit =
+            FightKit(
+                CombatGear.MEDIUM_MELEE, "Wiki, Dream Mentor: combat 85 required, the medium set is 89; no prayer works in the dream", food = 21,
+            )
+        lateinit var scope: GameTestScope
         runPlaythrough(
-            playthrough(DREAM_MENTOR, DreamMentor::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
+            playthrough(DREAM_MENTOR, DreamMentor::class, Herblore::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
                 combat = true
                 forceState(DreamMentorHooks.POTION)
-                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
-                give("rune_scimitar")
-                wear("rune_scimitar")
+                with(kit) { pack() }
                 standAt(DreamMentorHooks.ARENA_ENTRY, teleport = true)
                 // Logging in inside the dream starts the fight.
                 relogHere(restart = false)
+                lateinit var fight: RealFight
                 timedRun("a logout starts the fear over") {
                     killSpawned("dream_inadequacy", near = post, radius = 16)
                     for ((fear, full) in listOf("dream_everlasting" to 230, "dream_untouchable" to 90)) {
-                        server("$fear is next") { assertEquals(full, FinaleSight.npc(fear)?.hitpoints, "hitpoints") }
-                        fightUntil(fear, "it is dead", CombatStats.END_GAME, at = post, maxTicks = 3000, spawned = true) { player, npc ->
-                            player.restored()
-                            npc.hitpoints <= 0 || !npc.isSlotAssigned
+                        server("$fear is next, and beaten") {
+                            val npc = checkNotNull(FinaleSight.npc(fear)) { "no $fear" }
+                            assertEquals(full, npc.hitpoints, "hitpoints")
+                            // The four fights are one for the player: the second goes on with what the first left.
+                            if (fear == "dream_everlasting") fight = RealFight(scope, food = kit.gear.food)
+                            fight.fight(npc, kit.pray, maxTicks = 3000)
+                            println("WON-FIGHT $fear: so far ${fight.result}; $kit")
                         }
-                        endure(8)
+                        idle(8)
                         server("$fear stays dead") { assertEquals(0, FinaleSight.count(fear)) }
                     }
                     killSpawned("dream_illusive", near = post, radius = 16)
@@ -378,6 +429,7 @@ class PersonalQuestBossTest {
                 expectState(DreamMentorHooks.CONQUERED)
             }
         ) {
+            scope = this
             CaveMap.load(map, 1792..1855, 5120..5183, post.level)
         }
     }
@@ -404,6 +456,10 @@ class PersonalQuestBossTest {
                 expectCarrying("chickenquest_evil_chicken_egg")
             },
             waits = true,
+            kit =
+                FightKit(
+                    CombatGear.MEDIUM_MELEE, "Wiki, Freeing Sir Amik Varze: combat 70 recommended; the medium set is 89", food = 17,
+                ),
         ).play(this)
 
     /** Only a last blow with Excalibur in hand as it lands kills him; after any other he is back at full health, and stays. */
@@ -486,6 +542,128 @@ class PersonalQuestBossTest {
             },
             weapon = "excalibur",
             returns = true,
+            // He ate 10. A few more than the others, for worse luck: he hits for up to 15 and the fight is long.
+            kit = lowKit("Holy Grail", 50, food = 21),
         ).play(this)
+    }
+
+    /** He comes out of the sculpture's rocks each time the scroll is read; by the OSRS Wiki he is gone within five minutes. */
+    @Test
+    fun GameTestState.slagilith() {
+        val at = CoordGrid(2621, 9835, 0) // before the sculpture, which is in the wall on the east side
+        PersonalBossFight(
+            ONE_SMALL_FAVOUR, listOf(OneSmallFavour::class, OsfWorld::class), "slagilith", full = 60, at, xs = 2560..2687, zs = 9792..9855,
+            ready = {
+                forceState(OneSmallFavour.real(OneSmallFavour.SCROLL))
+                setVarp("osf_step", OneSmallFavour.SCROLL)
+                give("favour_animate_rock")
+            },
+            meet = {
+                standAt(at)
+                heldOp("favour_animate_rock", "Read", expectDialogue = true)
+                expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH))
+            },
+            gone = { expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH)) },
+            won = {
+                expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH_DEAD))
+                for (drop in listOf("adamantite_ore", "uncut_diamond", "uncut_ruby")) {
+                    pickUp(drop, near = at, placeIfMissing = false)
+                    expectCarrying(drop)
+                }
+            },
+            leaves = true,
+            weapon = "adamant_pickaxe", // the best one the low set's 40 Attack can wield
+            kit = lowKit("One Small Favour", 45),
+        ).play(this)
+    }
+
+    /** Passing the magic gate brings it, and passing it again while it is there doesn't bring a second one. */
+    @Test
+    fun GameTestState.`the corrupt lizardman`() {
+        val gate = CoordGrid(1171, 9946, 0)
+        PersonalBossFight(
+            TALE_OF_THE_RIGHTEOUS, listOf(TaleOfTheRighteous::class, TotrCave::class), "shayzienquest_lizardman_boss", full = 50,
+            CoordGrid(1172, 9950, 0), xs = 1152..1215, zs = 9920..9983,
+            ready = { forceState(TaleOfTheRighteous.ROPE) },
+            meet = {
+                locOp("shayzienquest_cave_door", "Pass", near = gate, side = Side.North)
+                locOp("shayzienquest_cave_door", "Pass", near = gate, side = Side.North)
+            },
+            gone = { expectState(TaleOfTheRighteous.ROPE) },
+            won = {
+                expectState(TaleOfTheRighteous.KILLED)
+                repeat(3) { pickUp("xeric_fabric", near = CoordGrid(1172, 9950, 0), placeIfMissing = false) }
+                expectCarrying("xeric_fabric", 3)
+            },
+            kit = lowKit("Tale of the Righteous", 20),
+        ).play(this)
+    }
+
+    /** Captain Tock's order, given again, brings him back to his hut, where he attacks whoever comes up the stairs. */
+    @Test
+    fun GameTestState.ithoi() {
+        val hut = CoordGrid(2529, 2839, 1)
+        PersonalBossFight(
+            CORSAIR_CURSE, listOf(CorsairCurse::class), "corscurs_navigator_combat", full = 55, hut, xs = 2496..2623, zs = 2816..2879,
+            ready = { forceState(CorsairCurse.KILL_ORDER) },
+            meet = {
+                talk(
+                    "corsair_ferry_covedocks", at = CoordGrid(2574, 2835, 1),
+                    options = listOf("I've seen Ithoi running around. He's not sick at all.", "I'll be back."),
+                )
+                standAt(hut.translate(0, 1), teleport = true)
+            },
+            gone = { expectState(CorsairCurse.KILL_ORDER) },
+            won = { expectState(CorsairCurse.ITHOI_DEAD) },
+            returns = true,
+            hunts = true,
+            kit = lowKit("The Corsair Curse", 20),
+        ).play(this)
+    }
+
+    /** The portal brings him, and so does logging in again. He never moves, so the player walks up to him. */
+    @Test
+    fun GameTestState.`agrith-naar`() {
+        val at = CoordGrid(2720, 4908, 2)
+        PersonalBossFight(
+            SHADOW_OF_THE_STORM, listOf(ShadowOfTheStorm::class, TheGolem::class), "agrith_naar", full = 95, at, xs = 2688..2751, zs = 4864..4927,
+            ready = {
+                completeOtherQuest(THE_GOLEM)
+                forceState(ShadowOfTheStorm.FIGHT)
+            },
+            meet = {
+                standAt(CoordGrid(2720, 4910, 0), teleport = true)
+                locOp("golem_demon_door", "Enter", near = CoordGrid(2720, 4912, 0), radius = 8)
+                standAt(at.translate(0, -1), teleport = true)
+            },
+            gone = { expectState(ShadowOfTheStorm.FIGHT) },
+            won = {
+                expectState(ShadowOfTheStorm.KILLED)
+                pickUp("vile_ashes", near = at, placeIfMissing = false)
+                expectCarrying("vile_ashes")
+            },
+            weapon = "agrith_silverlight_dyed",
+            returns = true,
+            hunts = true,
+            kit = lowKit("Shadow of the Storm", 50),
+        ).play(this)
+    }
+
+    private companion object {
+        /** The low levels with what a player can have in Entrana's dungeon: no armour, the zombies' axe, and jewellery. */
+        val ENTRANA_MELEE =
+            CombatGear(
+                "low melee without armour", CombatStats.LOW, weapon = "bronze_axe", armour = listOf("amulet_of_power"), food = "lobster",
+            )
+
+        /** The low set is combat level 51, and the Wiki recommends [level] for [quest]. Without prayer: these are won without. */
+        fun lowKit(quest: String, level: Int, food: Int = 17) =
+            FightKit(CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended; the low set is 51", food)
+
+        /** As [lowKit], with Protect from Melee, which the set's 43 Prayer gives: only for who isn't beaten safely without. */
+        fun prayingKit(quest: String, level: Int) =
+            FightKit(
+                CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended; the low set is 51", food = 10, pray = "protect_from_melee", restores = 4,
+            )
     }
 }

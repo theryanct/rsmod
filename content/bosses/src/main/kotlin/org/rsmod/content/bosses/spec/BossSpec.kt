@@ -59,6 +59,8 @@ public data class SpecNpc(
     val formDamage: Int? = null,
     /** Hitpoints he gets back when the wrong kind of blow would kill him (BossLastBlow); null = any blow kills. */
     val lastBlowBackTo: Int? = null,
+    /** The only kinds of attack that hurt him, for a boss without [BossSpec.forms] (schema.toml has the names); empty = all. */
+    val hurtBy: List<String> = emptyList(),
 )
 
 public data class SpecAttack(
@@ -82,6 +84,10 @@ public data class SpecAttack(
     val distance: String? = null,
     /** Shown on the player when the attack misses (a special's `hits`). */
     val missSpotanim: String? = null,
+    /** `melee`, `ranged` or `magic`: only used against a player who prays against that; null = whatever they pray. */
+    val whenPrayer: String? = null,
+    /** The same names: never used against a player who prays against that. */
+    val unlessPrayer: String? = null,
 )
 
 public data class SpecSpecial(
@@ -204,6 +210,12 @@ public object BossSpecFiles {
             "the_untouchable",
             "black_demon_grand_tree",
             "evil_chicken",
+            "fareed",
+            "kamil",
+            "slagilith",
+            "corrupt_lizardman",
+            "ithoi",
+            "agrith_naar",
         )
 }
 
@@ -266,6 +278,7 @@ public object BossSpecLoader {
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
+                    hurtBy = npc.strList("hurt_by"),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
@@ -288,6 +301,8 @@ public object BossSpecLoader {
                         cooldownAttacks = it.int("cooldown_attacks", 0),
                         distance = it["distance"] as? String,
                         missSpotanim = it["miss_spotanim"] as? String,
+                        whenPrayer = it["when_prayer"] as? String,
+                        unlessPrayer = it["unless_prayer"] as? String,
                     )
                 },
             phases = data.tables("phases"),

@@ -2,21 +2,20 @@ package org.rsmod.content.quests.taleoftherighteous
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.ALTAR
@@ -28,11 +27,11 @@ import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.
 import org.rsmod.content.skills.mining.scripts.Mining
 import org.rsmod.content.skills.mining.scripts.Mining.Companion.pickaxeAnim
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
-import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -47,8 +46,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   is mined (Mining 10 and a pickaxe, Mining's [Mining.findPickaxe] and its pickaxe animation),
  *   the second pushed (Strength 16). Each lets you through to its other side; once past them
  *   (state 10+) they are no work.
- * - The magic gate: before the kill, passing it calls up the Corrupt Lizardman, who attacks;
- *   killing it is state 10 (it drops 3 Xerician fabric). Then the gate lets you through to the
+ * - The magic gate: before the kill, passing it calls up the Corrupt Lizardman (spec `corrupt_lizardman`),
+ *   who attacks; killing it is state 10 (it drops 3 Xerician fabric). Then the gate lets you through to the
  *   Unstable Altar (its voice: state 11).
  *
  * Authored (not Wiki): the boulder messages and the cave arrival spots. Simplified: the boulders
@@ -57,18 +56,15 @@ import org.rsmod.plugin.scripts.ScriptContext
 class TotrCave
 @Inject
 constructor(
-    private val npcTypes: NpcTypeList,
     private val objTypes: ObjTypeList,
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
-    private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(TaleOfTheRighteous::class.java, "tale_of_the_righteous") }
-
-    /** The Corrupt Lizardman each player called up, so the gate can't spawn a crowd. */
-    private val lizards = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
         onLocOpLabel(locTypes, TotrLocs.crevice_norope, "Inspect") { inspectCrevice() }
@@ -79,7 +75,7 @@ constructor(
         onLocOpLabel(locTypes, TotrLocs.boulder, "Push") { pushBoulder() }
         onLocOpLabel(locTypes, TotrLocs.magic_gate, "Pass") { passGate() }
         onLocOpLabel(locTypes, TotrLocs.altar, "Inspect") { inspectAltar() }
-        onEvent<NpcKilledEvent> { lizardKilled(this) }
+        fight.start(this, "corrupt_lizardman")
         onPlayerLogin { placeCaveLocs() }
     }
 
@@ -108,7 +104,7 @@ constructor(
         }
         // The rope and the state go together, before the boxes (a close keeps both).
         invDel(inv, TotrObjs.rope, 1)
-        player.totrState = ROPE
+        player.setTotrState(ROPE)
         enterPrompt(tied = true)
     }
 
@@ -201,25 +197,22 @@ constructor(
 
     private fun ProtectedAccess.callLizard() {
         if (state < ROPE) return
-        val current = lizards[player.uid.packed]
-        if (current != null && current.isSlotAssigned) {
+        // The gate can't call up a crowd.
+        val current = spawns.active(player, LIZARD_KEY)
+        if (current != null) {
             current.opPlayer2(player, aiInteractions)
             return
         }
-        val lizard = Npc(npcTypes[TotrNpcs.lizardman], LIZARD_SPAWN)
-        npcRepo.add(lizard, LIZARD_TICKS)
-        lizards[player.uid.packed] = lizard
-        lizard.opPlayer2(player, aiInteractions)
+        lateinit var lizard: Npc
+        lizard =
+            spawns.spawn(player, LIZARD_KEY, TotrNpcs.lizardman, LIZARD_SPAWN, LIZARD_TICKS, attack = true, onKilled = { lizardKilled(it, lizard.coords) })
     }
 
-    private fun lizardKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != TotrNpcs.lizardman.id) return
-        val player = event.hero
+    private fun lizardKilled(player: Player, at: CoordGrid) {
         if (player.totrState !in ROPE until KILLED) return
-        player.totrState = KILLED
-        lizards.remove(player.uid.packed)?.let { if (it !== event.npc && it.isSlotAssigned) npcRepo.del(it, Int.MAX_VALUE) }
+        player.setTotrState(KILLED)
         // OSRS Wiki rewards: 3 Xerician fabric, dropped by the Corrupt Lizardman.
-        objRepo.add(TotrObjs.xerician_fabric, event.npc.coords, FABRIC_TICKS, receiver = player, count = FABRIC_COUNT)
+        objRepo.add(TotrObjs.xerician_fabric, at, FABRIC_TICKS, receiver = player, count = FABRIC_COUNT)
     }
 
     private suspend fun ProtectedAccess.inspectAltar() {
@@ -228,7 +221,7 @@ constructor(
             return
         }
         // The state is committed before the voice's pages (a close keeps it).
-        if (state == KILLED) player.totrState = ALTAR
+        if (state == KILLED) player.setTotrState(ALTAR)
         run("Inspecting the Unstable Altar")
     }
 
@@ -246,6 +239,7 @@ constructor(
         val LIZARD_SPAWN = CoordGrid(1172, 9950, 0)
         const val MINE_TICKS = 4
         const val PUSH_TICKS = 2
+        const val LIZARD_KEY = "corrupt_lizardman"
         const val LIZARD_TICKS = 1000
         const val FABRIC_TICKS = 200
         const val FABRIC_COUNT = 3

@@ -25,6 +25,10 @@ public object BossAttackRules {
         return if (close) attack.distance != "far" else !upClose
     }
 
+    /** Whether the boss uses [attack] against a player who [prays] against these (`melee`, `ranged`, `magic`). */
+    public fun suits(attack: SpecAttack, prays: (String) -> Boolean): Boolean =
+        (attack.whenPrayer == null || prays(attack.whenPrayer)) && (attack.unlessPrayer == null || !prays(attack.unlessPrayer))
+
     /**
      * The boss's next attack: by weight among the [attacks] that reach, or null if none does. With
      * [singleWithoutRoll] (BossSpec.singleWithoutRoll) a single one is taken without a roll.
@@ -45,11 +49,12 @@ public object BossAttackRules {
 
     /**
      * A stat's [level] after a `stat_drain` with these [params]: `amount`, or `percent` of its [base] level, less;
-     * not below 0. A level of `only_above` or less stays as it is.
+     * not below 0. A level of `only_above` or less stays as it is, and with `unless_lowered` any that is below [base].
      */
     public fun afterDrain(level: Int, base: Int, params: Map<String, Any?>): Int {
         val onlyAbove = number(params, "only_above")
         if (onlyAbove != null && level <= onlyAbove) return level
+        if (params["unless_lowered"] == true && level < base) return level
         return maxOf(0, level - (number(params, "amount") ?: 0) - base * (number(params, "percent") ?: 0) / 100)
     }
 
@@ -73,13 +78,23 @@ public object BossAttackRules {
 
     /**
      * One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit];
-     * [accuracy] = it can miss, by the boss's accuracy against the player's defence.
+     * [accuracy] = it can miss, by the boss's accuracy against the player's defence; [throughPrayer] = no prayer weakens it.
      */
-    public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?, val alwaysMax: Boolean, val accuracy: Boolean = false)
+    public data class Hit(
+        val type: HitType,
+        val maxHit: Int,
+        val delay: Int?,
+        val alwaysMax: Boolean,
+        val accuracy: Boolean = false,
+        val throughPrayer: Boolean = false,
+    )
 
     /** `hurt_by`: whether an attack hurts a boss in this [form]. [spell]: the element of its spell, if it is one with an element. */
-    public fun hurts(form: SpecForm, attack: HitType, spell: SpellElement?): Boolean =
-        form.hurtBy.any { kind ->
+    public fun hurts(form: SpecForm, attack: HitType, spell: SpellElement?): Boolean = hurts(form.hurtBy, attack, spell)
+
+    /** The same for the names in [hurtBy]: a form's, or those of a boss with one form. */
+    public fun hurts(hurtBy: List<String>, attack: HitType, spell: SpellElement?): Boolean =
+        hurtBy.any { kind ->
             when (kind) {
                 "melee" -> attack == HitType.Melee
                 "ranged" -> attack == HitType.Ranged
@@ -112,6 +127,7 @@ public object BossAttackRules {
                 delay = (hit["delay"] as? Number)?.toInt(),
                 alwaysMax = hit["always_max"] == true,
                 accuracy = hit["accuracy"] == true,
+                throughPrayer = hit["through_prayer"] == true,
             )
         }
 
@@ -148,8 +164,31 @@ public object BossAttackRules {
         }
         if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
         if (spec.npc.fromAfar != null) problems += fromAfarProblems(spec)
+        problems += prayerProblems(spec)
         problems += formProblems(spec)
         problems += lastBlowProblems(spec)
+        if (spec.npc.hurtBy.isNotEmpty()) {
+            if (!spec.questBoss) problems += "hurt_by needs a quest_boss: the boss engine doesn't read it"
+            if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
+        }
+        return problems
+    }
+
+    /** `when_prayer` and `unless_prayer`: whatever the player prays, he has an attack from where he has one at all. */
+    private fun prayerProblems(spec: BossSpec): List<String> {
+        if (spec.attacks.none { it.whenPrayer != null || it.unlessPrayer != null }) return emptyList()
+        val problems = ArrayList<String>()
+        for (close in listOf(true, false)) {
+            val possible = spec.attacks.filter { reaches(it, close) }
+            if (possible.isEmpty()) continue
+            for (prayer in listOf(null) + PRAYERS) {
+                if (possible.any { attack -> suits(attack) { it == prayer } }) continue
+                problems += "no attack ${if (close) "next to the player" else "from afar"} against ${prayer?.let { "Protect from $it" } ?: "no prayer"}"
+            }
+        }
+        for (attack in spec.attacks.filter { it.whenPrayer != null && it.whenPrayer == it.unlessPrayer }) {
+            problems += "attack ${attack.name}: when_prayer and unless_prayer rule each other out"
+        }
         return problems
     }
 
@@ -300,6 +339,7 @@ public object BossAttackRules {
             if ("delay" in hit && hit["delay"] !is Number) problems += "a hit's delay is in ticks"
             if ("always_max" in hit && hit["always_max"] !is Boolean) problems += "a hit's always_max is true or false"
             if ("accuracy" in hit && hit["accuracy"] !is Boolean) problems += "a hit's accuracy is true or false"
+            if ("through_prayer" in hit && hit["through_prayer"] !is Boolean) problems += "a hit's through_prayer is true or false"
             if (hit["accuracy"] == true) {
                 if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
@@ -310,7 +350,8 @@ public object BossAttackRules {
         return problems
     }
 
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy")
+    private val PRAYERS = listOf("melee", "ranged", "magic")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
@@ -321,7 +362,7 @@ public object BossAttackRules {
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to
                 setOf("anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats"),
-            "stat_drain" to setOf("stat", "stats", "amount", "percent", "only_above", "message"),
+            "stat_drain" to setOf("stat", "stats", "amount", "percent", "only_above", "unless_lowered", "message"),
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),

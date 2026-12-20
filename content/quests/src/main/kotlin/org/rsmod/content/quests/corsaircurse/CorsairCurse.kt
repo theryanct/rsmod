@@ -2,28 +2,28 @@ package org.rsmod.content.quests.corsaircurse
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDigSpots
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.cutscene.CutsceneRunner
@@ -69,7 +69,8 @@ class CorsairCurse
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
@@ -77,11 +78,6 @@ constructor(
     private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(CorsairCurse::class.java, "corsair_curse") }
-
-    /** Per player: the combat Ithoi spawned in his hut for the fight. */
-    // transient: only the spawned npc handle; the fight's stage is the quest varp (KILL_ORDER), and
-    // a lost handle just lets Tock's order spawn him again.
-    private val fighters = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
         JournalStages.register(CORSAIR_CURSE) { journalStep(it) }
@@ -107,7 +103,10 @@ constructor(
         onLocOpLabel(locTypes, CorsairLocs.telescope, "Observe") { telescope() }
         onOpLocU(CorsairLocs.driftwood, CorsairObjs.tinderbox) { lightDriftwood() }
         QuestDigSpots.register { digDoll() }
-        onEvent<NpcKilledEvent> { ithoiKilled(this) }
+        fight.start(this, "ithoi")
+        // A logout takes him away: who logs in with Tock's order has him in his hut again, for ITHOI_TICKS. After that they
+        // ask Tock again.
+        onPlayerLogin { if (player.questState(CORSAIR_CURSE) == KILL_ORDER) spawnFighter(player) }
     }
 
     /**
@@ -247,10 +246,10 @@ constructor(
             // The proof (49 if the cutscene was cut short, else 50): kill Ithoi in his hut (52).
             section == TOCK_PROVEN && state in DRIFTWOOD_LIT..PROVEN -> {
                 setState(KILL_ORDER)
-                spawnFighter()
+                spawnFighter(player)
             }
-            // A fighter lost (timed out, relog): Tock's order again brings him back.
-            section == TOCK_PROVEN && state == KILL_ORDER -> spawnFighter()
+            // A fighter lost (timed out): Tock's order again brings him back.
+            section == TOCK_PROVEN && state == KILL_ORDER -> spawnFighter(player)
             section == TOCK_DONE && state == ITHOI_DEAD -> {
                 completeQuest(CORSAIR_CURSE) // Rewards come from the reward hook.
                 return
@@ -292,27 +291,18 @@ constructor(
             state == DRIFTWOOD_LIT || state == PROVEN ->
                 runQuestSection(npc, dialogue, "Talking to Ithoi again (2)", hooks)
             // The cache hides the sick navigator from 52 (his combat form waits in the hut).
-            state == KILL_ORDER -> spawnFighter()?.opPlayer2(player, aiInteractions)
+            state == KILL_ORDER -> spawnFighter(player).opPlayer2(player, aiInteractions)
             // Authored (not Wiki): his body was the fighter; the standing navigator said nothing.
             state == ITHOI_DEAD -> mes("Ithoi is dead. You should tell Captain Tock.")
         }
     }
 
-    /** The combat Ithoi in his hut (one per player), or the one already there. */
-    private fun ProtectedAccess.spawnFighter(): Npc? {
-        val existing = fighters[player.uid.packed]
-        if (existing != null && existing.isSlotAssigned) return existing
-        val ithoi = Npc(npcTypes[CorsairNpcs.ithoi_combat], ITHOI_HUT)
-        npcRepo.add(ithoi, ITHOI_TICKS)
-        fighters[player.uid.packed] = ithoi
-        return ithoi
-    }
+    /** The combat Ithoi in his hut (spec `ithoi`; one per player), or the one already there. */
+    private fun spawnFighter(player: Player): Npc =
+        spawns.spawn(player, FIGHTER, CorsairNpcs.ithoi_combat, ITHOI_HUT, ITHOI_TICKS, onKilled = ::ithoiKilled)
 
-    private fun ithoiKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != CorsairNpcs.ithoi_combat.id) return
-        val player = event.hero
+    private fun ithoiKilled(player: Player) {
         if (player.questState(CORSAIR_CURSE) != KILL_ORDER) return
-        fighters.remove(player.uid.packed)
         player.setQuestState(CORSAIR_CURSE, ITHOI_DEAD)
         player.mes("Ithoi is dead. You should tell Captain Tock.")
     }
@@ -575,6 +565,7 @@ constructor(
         private const val THIEF_RETURNED = 4
         private const val THIEF_DEBUNKED = 6
 
+        private const val FIGHTER = "ithoi"
         private const val ITHOI_TICKS = 1000
         private const val DOLL_CRAFTING = 18
         private const val FIREMAKING_XP = 1200.0
