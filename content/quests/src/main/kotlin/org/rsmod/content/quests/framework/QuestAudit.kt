@@ -2,7 +2,7 @@ package org.rsmod.content.quests.framework
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.concurrent.CopyOnWriteArrayList
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.type.CacheType
 
 /**
@@ -46,7 +46,11 @@ public object QuestAudit {
         val binds: List<Bind>,
     )
 
-    private val binds = CopyOnWriteArrayList<Bind>()
+    /**
+     * Each bind once, in the order they came. Test worlds start the same scripts again and again in one
+     * process: a plain list grew with every world until the memory ran out (rsmod-backlog#1348).
+     */
+    private val binds = LinkedHashSet<Bind>()
 
     private val walker = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
 
@@ -72,7 +76,8 @@ public object QuestAudit {
     }
 
     internal fun record(kind: Kind, type: CacheType, use: String, quest: QuestDef? = null) {
-        binds += Bind(kind, type.id, type.internalName, use, callerClass(), quest?.name)
+        val bind = Bind(kind, type.id, type.internalName, use, callerClass(), quest?.name)
+        synchronized(binds) { binds += bind }
     }
 
     /**
@@ -89,7 +94,7 @@ public object QuestAudit {
         val site: String,
     )
 
-    private val misses = CopyOnWriteArrayList<Miss>()
+    private val misses = StartupHooks<Miss>()
 
     internal fun recordMiss(kind: Kind, type: CacheType, label: String, ops: Array<String?>) {
         misses += Miss(kind, type.id, type.internalName, label, ops.joinToString("|") { it ?: "-" }, callerClass())
@@ -98,10 +103,10 @@ public object QuestAudit {
     /** Every label bind that missed so far (QUEST CHECK's 8-oplabel). */
     public fun misses(): List<Miss> = misses.toList()
 
-    public fun binds(): List<Bind> = binds.toList()
+    public fun binds(): List<Bind> = synchronized(binds) { binds.toList() }
 
     public fun manifest(): List<QuestManifest> {
-        val all = binds.toList()
+        val all = binds()
         return BuiltQuests.all.map { quest ->
             val pkg = quest.definedIn
             val mine = all.filter { it.quest == quest.name || (it.quest == null && it.site.substringBeforeLast('.') == pkg) }

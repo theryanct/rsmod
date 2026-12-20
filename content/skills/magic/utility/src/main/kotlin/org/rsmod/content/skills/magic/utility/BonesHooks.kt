@@ -1,7 +1,7 @@
 package org.rsmod.content.skills.magic.utility
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.type.obj.ObjType
 
 // Authored: hook object (same shape as EnchantHooks) for minigames with their own bones.
@@ -17,8 +17,8 @@ import org.rsmod.game.type.obj.ObjType
  * - [afterCast]: runs after a cast went through, with the fruit made and whether it was peaches.
  */
 public object BonesHooks {
-    private val counts = CopyOnWriteArrayList<(ObjType) -> Int?>()
-    private val casts = CopyOnWriteArrayList<(ProtectedAccess, Int, Boolean) -> Unit>()
+    private val counts = StartupHooks<(ObjType) -> Int?>()
+    private val casts = StartupHooks<(ProtectedAccess, Int, Boolean) -> Unit>()
 
     public fun fruitPerBone(hook: (obj: ObjType) -> Int?) {
         counts += hook

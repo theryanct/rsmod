@@ -1,9 +1,9 @@
 package org.rsmod.api.combat.manager
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.combat.commons.magic.Spellbook
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hook.StartupHooks
 
 /**
  * Content hooks run after [MagicRuneManager.attemptCast] succeeds (runes paid or unlimited), e.g.
@@ -11,7 +11,7 @@ import org.rsmod.game.entity.Player
  * `startup()`.
  */
 public object SpellCastHooks {
-    private val hooks = CopyOnWriteArrayList<(Player, MagicSpell, Spellbook) -> Unit>()
+    private val hooks = StartupHooks<(Player, MagicSpell, Spellbook) -> Unit>()
 
     public fun register(hook: (player: Player, spell: MagicSpell, book: Spellbook) -> Unit) {
         hooks += hook

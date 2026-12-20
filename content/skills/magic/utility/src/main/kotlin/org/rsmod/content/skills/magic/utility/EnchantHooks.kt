@@ -1,7 +1,7 @@
 package org.rsmod.content.skills.magic.utility
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.type.obj.ObjType
 
 // Authored: hook object (same shape as AlchemyHooks) for minigames that enchant their own items.
@@ -26,7 +26,7 @@ public object EnchantHooks {
         public data class Convert(val into: ObjType, val onCast: (ProtectedAccess) -> Unit = {}) : Answer
     }
 
-    private val hooks = CopyOnWriteArrayList<(ProtectedAccess, ObjType, Int) -> Answer?>()
+    private val hooks = StartupHooks<(ProtectedAccess, ObjType, Int) -> Answer?>()
 
     /** [hook] gets the access, the targeted item and the spell's enchant level (1..7). */
     public fun override(hook: (access: ProtectedAccess, obj: ObjType, level: Int) -> Answer?) {

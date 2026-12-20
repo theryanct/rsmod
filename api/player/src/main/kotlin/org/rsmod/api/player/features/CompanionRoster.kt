@@ -1,8 +1,8 @@
 package org.rsmod.api.player.features
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hook.StartupHooks
 
 /**
  * The companion roster for UI (the Companions side tab, content/interfaces/companions-tab): the
@@ -41,7 +41,7 @@ public object CompanionRoster {
     }
 
     @Volatile private var backend: Backend? = null
-    private val listeners = CopyOnWriteArrayList<(Player) -> Unit>()
+    private val listeners = StartupHooks<(Player) -> Unit>()
 
     public fun install(backend: Backend) {
         this.backend = backend
