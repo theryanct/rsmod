@@ -26,7 +26,8 @@ Per mode (worker branches):
               and boot did not run: the only row is `docs-only` (scope said code=false, rail-gate
               success). Scope saying code=false while the diff has code fails that row.
 A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
-Bundles (integ/**, R0b): integration + quest-spawns read the run's `integ / *` jobs the same way, and
+Bundles (integ/**, R0b) whose plan was `affected` get test-mode and selected-tests like a worker head,
+with the bundle row below. The others: integration + quest-spawns read the run's `integ / *` jobs the same way, and
 the `bundle` row (tools/ci/bundle_check.py, option B) requires every constituent to carry a SHIP
 recorded by tools/ci/record_ship.py, recomputes its rail rows from git against that SHIP text, finds
 its scenario classes in this run's XML, and needs this head's push run green (integ, boot + C1,
@@ -227,7 +228,8 @@ PKG_LINE = re.compile(r"^\s*package\s+([\w.]+)", re.M)
 
 
 def xml_counts(d, qualified=False):
-    """{class: (tests, failures+errors)}; qualified=True keys on the full name (scenario-test)."""
+    """{class: (tests that ran, failures+errors)}; qualified=True keys on the full name (scenario-test).
+    JUnit's `tests` also counts the switched-off ones."""
     counts = {}
     for p in glob.glob(os.path.join(d, "**", "TEST-*.xml"), recursive=True):
         try:
@@ -236,7 +238,7 @@ def xml_counts(d, qualified=False):
             continue
         cls = s.get("name", "") if qualified else s.get("name", "").split(".")[-1]
         t, f = counts.get(cls, (0, 0))
-        counts[cls] = (t + int(s.get("tests", 0)), f + int(s.get("failures", 0)) + int(s.get("errors", 0)))
+        counts[cls] = (t + int(s.get("tests", 0)) - int(s.get("skipped", 0)), f + int(s.get("failures", 0)) + int(s.get("errors", 0)))
     return counts
 
 
@@ -278,7 +280,8 @@ def bundle_row(root, sha, run, tmp):
         return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
                                   rail=None, counts=None)
     boot = [t for j, t in run.log() if j == "boot"] if run.done else []
-    d, _ = run.xml([f"junit-xml-{sha}-{run.id}"], tmp) if run.done else (None, None)
+    wanted = f"junit-affected-{sha}-{run.id}" if run.done and run.mode() == "affected" else f"junit-xml-{sha}-{run.id}"
+    d, _ = run.xml([wanted], tmp) if run.done else (None, None)
     counts = xml_counts(d, qualified=True) if d else None
     return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
                               run=(run.info, run.jobs() if run.done else [], boot),
@@ -312,10 +315,11 @@ def main(argv):
     rows = {n: dict(f) for n, f in fmap.items() if any(fnmatch.fnmatch(p, g) for p in paths_nr for g in f["paths"])}
     # Same selection Batch boot runs (one map): narrowed QuestList/spawn changes, closure and name-hit
     # classes. mode=full selects nothing here: the integration row (the whole suite) covers it.
-    sel = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), base],
-                         capture_output=True, text=True).stdout.splitlines()[:1]
-    m = MODE_RX.match(sel[0]) if sel else None
-    local_mode = m.group(1) if m else "unknown"
+    if os.path.exists(at.OUT):  # an older list must not stand in for this one
+        os.remove(at.OUT)
+    sel = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), base], capture_output=True, text=True)
+    m = MODE_RX.match((sel.stdout.splitlines() or [""])[0])
+    local_mode = vl.recomputed(sel.returncode, m and m.group(1), os.path.exists(at.OUT))
     tests = set()
     if local_mode == "affected" and os.path.exists(at.OUT):
         for line in open(at.OUT, encoding="utf-8"):
