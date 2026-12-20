@@ -53,6 +53,8 @@ import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Horror from the Deep (OSRS Wiki). Cache quest varbit `horrorquest` (bits 0-10 of varp
@@ -95,6 +97,7 @@ constructor(
     private val spawns: TempSpawns,
     private val motherFight: QuestBossFight,
     private val players: PlayerList,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(HorrorFromTheDeep::class.java, "horror_from_the_deep") }
 
@@ -551,9 +554,7 @@ constructor(
      * she has; a logout takes her away, and after [SPAWN_TICKS] she goes too, as soon as she isn't fighting.
      */
     private fun ensureMother(player: Player) {
-        // Right next to the player, in reach of her melee attack; from a corner she would shoot.
-        val at = player.coords.translate(0, 1)
-        val mother = spawns.spawn(player, MOTHER, HftdNpcs.mother, at, SPAWN_TICKS, onKilled = ::motherKilled)
+        val mother = spawns.spawn(player, MOTHER, HftdNpcs.mother, motherSpot(collision, player.coords), SPAWN_TICKS, onKilled = ::motherKilled)
         if (mother.hitpoints > 0) mother.opPlayer2(player, aiInteractions)
     }
 
@@ -650,6 +651,32 @@ constructor(
 
         /** The cave below the strange wall; its ladder comes out south of it, in the basement on the same level. */
         internal fun inCave(at: CoordGrid): Boolean = at.level == 0 && at.x in 2496..2559 && at.z in 10008..10047
+
+        /**
+         * Where she comes for a player at [player]: the nearest place with room for her (3 by 3). Best is right next to
+         * them, in reach of her melee attack (from a corner she would shoot), and of those places north of them.
+         */
+        internal fun motherSpot(map: CollisionFlagMap, player: CoordGrid): CoordGrid {
+            val north = player.translate(0, 1)
+            val around = (-8..6).flatMap { dx -> (-8..6).map { dz -> player.translate(dx, dz) } }
+            return around
+                .filter { steps(it, player) > 0 && hasRoom(map, it) }
+                .minWithOrNull(compareBy({ steps(it, player) }, { it.chebyshevDistance(north) })) ?: north
+        }
+
+        /** Whether she can stand with her south-west tile on [at]. */
+        internal fun hasRoom(map: CollisionFlagMap, at: CoordGrid): Boolean =
+            (0 until MOTHER_SIZE).all { dx ->
+                (0 until MOTHER_SIZE).all { dz -> map[at.x + dx, at.z + dz, at.level] and BLOCKED == 0 }
+            }
+
+        /** Steps from [player] to the mother at [at]: 0 = under her, 1 = in reach of her melee attack. */
+        private fun steps(at: CoordGrid, player: CoordGrid): Int =
+            maxOf(at.x - player.x, player.x - (at.x + MOTHER_SIZE - 1), 0) +
+                maxOf(at.z - player.z, player.z - (at.z + MOTHER_SIZE - 1), 0)
+
+        private const val MOTHER_SIZE = 3
+        private const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
 
         private val BASEMENT = CoordGrid(2518, 9994, 0)
         private val LIGHTHOUSE_LADDER = CoordGrid(2510, 3644, 0)

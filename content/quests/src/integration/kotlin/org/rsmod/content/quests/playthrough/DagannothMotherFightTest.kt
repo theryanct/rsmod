@@ -148,6 +148,39 @@ class DagannothMotherFightTest {
         assertEquals(12, damage.max(), "her hardest hit")
     }
 
+    /**
+     * On the cave's real map, from every tile the player can walk to (the ladder, around Jossik, where the first
+     * dagannoth died): she fits where she comes, isn't on top of them, and can walk from there to the ladder.
+     */
+    @Test
+    fun GameTestState.`wherever the player stands she comes where there is room`() {
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        val blocked = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
+        fun reach(from: CoordGrid, fits: (CoordGrid) -> Boolean): Set<CoordGrid> {
+            check(fits(from)) { "no room at $from" }
+            val seen = linkedSetOf(from)
+            val todo = ArrayDeque(seen)
+            while (todo.isNotEmpty()) {
+                val at = todo.removeFirst()
+                for ((dx, dz) in listOf(0 to 1, 1 to 0, 0 to -1, -1 to 0)) {
+                    val next = at.translate(dx, dz)
+                    if (HorrorFromTheDeep.inCave(next) && fits(next) && seen.add(next)) todo += next
+                }
+            }
+            return seen
+        }
+        val tiles = reach(CAVE) { map[it.x, it.z, it.level] and blocked == 0 }
+        // The walk above only looks at whole tiles: there are no walls between them here.
+        assertEquals(emptyList<CoordGrid>(), tiles.filter { map[it.x, it.z, it.level] and 0xFF != 0 }, "walls")
+        val hers = reach(CAVE.translate(0, 1)) { HorrorFromTheDeep.hasRoom(map, it) }
+        val spots = tiles.associateWith { HorrorFromTheDeep.motherSpot(map, it) }
+        assertEquals(emptyMap<CoordGrid, CoordGrid>(), spots.filterValues { it !in hers }, "no room, or cut off")
+        val onTop = spots.filter { (at, spot) -> at.x - spot.x in 0..2 && at.z - spot.z in 0..2 }
+        assertEquals(emptyMap<CoordGrid, CoordGrid>(), onTop, "on top of the player")
+        assertEquals(CAVE.translate(0, 1), spots[CAVE], "from the ladder: right next to the player")
+        println("${tiles.size} tiles, right north of the player on ${spots.count { (at, spot) -> spot == at.translate(0, 1) }}")
+    }
+
     /** Every kind of attack on every colour, through the game's own rule for hits on her. */
     @Test
     fun GameTestState.`each colour is hurt by its own attack only`() =
