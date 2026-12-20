@@ -1,0 +1,101 @@
+# Ithoi the Navigator. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, corsaircurse/CorsairCurse.kt.
+# [wiki]/[cache] keys are importer-owned.
+# His page says bolt spells, the quest's page strike spells; strike here, because that page is about this very fight. The
+# maximum of 6 is the same either way.
+# Estimates (the Wiki has no numbers): all five spells come equally often, so Curse is 1 in 5. It always lands, and works as
+# a player's: Defence down by 5%, and nothing for who is weakened already. His range of 10 is as it was.
+# His row in api/combat npc_attacks.tsv stays, as the Evil Chicken's: it gives his npc that range.
+# Left out: "his hitpoints regenerate faster than normal" (the Wiki itself marks it as unsourced); items on the floor
+# being lost when he dies.
+key = "ithoi"
+quest_boss = true
+display = "Ithoi the Navigator"
+wiki_page = "Ithoi_the_Navigator"
+
+[npc]
+main = "corscurs_navigator_combat"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 55
+attack = 1
+strength = 1
+defence = 30
+magic = 30
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "wind_strike"
+style = "magic"
+max_hit = 6
+range = 10
+speed = 5
+anim = "human_caststrike"
+projectile = "windstrike_travel"
+impact_spotanim = "windstrike_impact"
+
+[[attacks]]
+name = "water_strike"
+style = "magic"
+max_hit = 6
+range = 10
+speed = 5
+anim = "human_caststrike"
+projectile = "waterstrike_travel"
+impact_spotanim = "waterstrike_impact"
+
+[[attacks]]
+name = "earth_strike"
+style = "magic"
+max_hit = 6
+range = 10
+speed = 5
+anim = "human_caststrike"
+projectile = "earthstrike_travel"
+impact_spotanim = "earthstrike_impact"
+
+[[attacks]]
+name = "fire_strike"
+style = "magic"
+max_hit = 6
+range = 10
+speed = 5
+anim = "human_caststrike"
+projectile = "firestrike_travel"
+impact_spotanim = "firestrike_impact"
+
+[[attacks]]
+name = "curse"
+style = "magic"
+max_hit = 0
+range = 10
+speed = 5
+anim = "human_castcurse"
+projectile = "curse_travel"
+impact_spotanim = "curse_impact"
+special = "curse"
+
+[[specials]]
+name = "curse"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ max_hit = 0 }] }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "curse" }

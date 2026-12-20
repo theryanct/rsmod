@@ -40,3 +40,5 @@ hybrid	hundred_minion5_fire	10
 hybrid	hundred_minion5_ranged	10
 # Kamil (Desert Treasure I, specs/kamil.toml): his ice spell; 10 is ours.
 hybrid	icediamond_icewarrior	10
+# Corrupt Lizardman (Tale of the Righteous, specs/corrupt_lizardman.toml): its spit; 10 is ours.
+hybrid	shayzienquest_lizardman_boss	10

@@ -1,0 +1,51 @@
+# Corrupt Lizardman. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, taleoftherighteous/TotrCave.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Estimates: the Wiki names both styles, not when he uses which: crush next to the player, ranged when he isn't. His reach
+# is in npc_hybrid.tsv. The spit is the lizardmen's own, as the cache names it. His poison is in poison.tsv, for both attacks.
+key = "corrupt_lizardman"
+quest_boss = true
+display = "Corrupt Lizardman"
+wiki_page = "Corrupt_Lizardman"
+
+[npc]
+main = "shayzienquest_lizardman_boss"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 50
+attack = 38
+strength = 38
+defence = 38
+magic = 1
+ranged = 38
+attack_bonus = 22
+strength_bonus = 20
+magic_bonus = 0
+ranged_bonus = 22
+def_stab = -10
+def_slash = 25
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 6
+range = 1
+speed = 4
+distance = "near"
+anim = "shay_lizard_warrior_attack_melee"
+
+[[attacks]]
+name = "spit"
+style = "ranged"
+max_hit = 6
+range = 10
+speed = 4
+distance = "far"
+anim = "shay_lizard_warrior_attack_ranged"
+projectile = "lizardman_spit"

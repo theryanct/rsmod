@@ -9,6 +9,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
 import org.rsmod.content.quests.clientofkourend.KharedstsMemoirs
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous
 import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.TALE_OF_THE_RIGHTEOUS
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
@@ -31,7 +32,7 @@ class TaleOfTheRighteousPlaythroughTest {
     @Test
     fun GameTestState.`tale of the righteous playthrough`() =
         runPlaythrough(
-            playthrough(TALE_OF_THE_RIGHTEOUS, TaleOfTheRighteous::class, TotrPrison::class, TotrCave::class, KharedstsMemoirs::class) {
+            playthrough(TALE_OF_THE_RIGHTEOUS, TaleOfTheRighteous::class, TotrPrison::class, TotrCave::class, KharedstsMemoirs::class, TempSpawnsScript::class) {
                 completeOtherQuest(CLIENT_OF_KOUREND)
                 setLevel("strength", 16)
                 setLevel("mining", 10)

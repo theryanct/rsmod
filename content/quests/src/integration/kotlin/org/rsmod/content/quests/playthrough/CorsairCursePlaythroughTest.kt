@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
 import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.framework.SpadeDig
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.map.CoordGrid
 
@@ -211,7 +212,7 @@ class CorsairCursePlaythroughTest {
         expectState(CorsairCurse.KILL_ORDER)
         expectNpc("corscurs_navigator_combat", near = ITHOI)
         // Quick guide 3.10: kill him (52 -> 55).
-        npcKilled("corscurs_navigator_combat", at = ITHOI)
+        npcKilled("corscurs_navigator_combat", at = ITHOI, scripted = true)
         expectState(CorsairCurse.ITHOI_DEAD)
         // Quick guide 3.11: report to Tock.
         talk("corsair_ferry_covedocks", options = listOf("I've killed Ithoi for poisoning your crew."))
@@ -219,7 +220,7 @@ class CorsairCursePlaythroughTest {
     }
 
     private companion object {
-        val SCRIPTS = arrayOf(CorsairCurse::class, SpadeDig::class)
+        val SCRIPTS = arrayOf(CorsairCurse::class, SpadeDig::class, TempSpawnsScript::class)
 
         const val CURSED = "I hear you've been cursed."
         const val RETURN_RELIC = "I've come to return what Arsen stole."

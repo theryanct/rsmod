@@ -4,6 +4,7 @@ import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 
@@ -48,7 +49,14 @@ internal object OsfNpcs : NpcReferences() {
     val petra = find("favour_petra")
 }
 
+internal object OsfQueues : QueueReferences() {
+    /** The game's queue for a hit on its way to an npc. */
+    val hit = find("hit")
+}
+
 internal object OsfObjs : ObjReferences() {
+    /** OSRS Wiki: always, in the quest. */
+    val slagilith_drops = listOf(find("adamantite_ore"), find("uncut_diamond"), find("uncut_ruby"))
     val blunt_axe = find("favour_jungleforesteraxe_blunt")
     val sharp_axe = find("favour_jungleforesteraxe_sharp")
     val mahogany = find("favour_mahogany_log")

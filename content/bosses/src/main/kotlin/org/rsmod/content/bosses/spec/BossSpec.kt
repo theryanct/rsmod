@@ -208,6 +208,9 @@ public object BossSpecFiles {
             "evil_chicken",
             "fareed",
             "kamil",
+            "slagilith",
+            "corrupt_lizardman",
+            "ithoi",
         )
 }
 
