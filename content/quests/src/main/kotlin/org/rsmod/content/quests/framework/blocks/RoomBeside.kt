@@ -8,7 +8,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Where an npc larger than one tile can appear next to a player: every tile it covers is free, none is the player's, and
- * nothing stands between the two. An npc on top of a player doesn't attack for as long as the player stands still.
+ * from none of them is there a wall before the player. An npc in a wall, or on top of a player who stands still, can't
+ * attack.
  */
 public class RoomBeside @Inject constructor(private val collision: CollisionFlagMap, private val lines: RayCastValidator) {
     /** The south-west tile for an npc of [size] beside [player], the east side first, or null when there is no room. */
@@ -19,11 +20,13 @@ public class RoomBeside @Inject constructor(private val collision: CollisionFlag
                 along.map { player.translate(-size, it) } +
                 along.map { player.translate(it, 1) } +
                 along.map { player.translate(it, -size) }
-        return sides.firstOrNull { at -> isFree(at, size) && lines.hasLineOfWalk(at, player) }
+        return sides.firstOrNull { at -> covered(at, size).all { isFree(it) && lines.hasLineOfWalk(it, player) } }
     }
 
-    private fun isFree(at: CoordGrid, size: Int): Boolean =
-        (0 until size).all { dx -> (0 until size).all { dz -> collision[at.x + dx, at.z + dz, at.level] and TAKEN == 0 } }
+    private fun covered(at: CoordGrid, size: Int): List<CoordGrid> =
+        (0 until size).flatMap { dx -> (0 until size).map { dz -> at.translate(dx, dz) } }
+
+    private fun isFree(tile: CoordGrid): Boolean = collision[tile.x, tile.z, tile.level] and TAKEN == 0
 
     private companion object {
         const val TAKEN =

@@ -546,7 +546,7 @@ class PersonalQuestBossTest {
     /** He comes out of the sculpture's rocks each time the scroll is read; by the OSRS Wiki he is gone within five minutes. */
     @Test
     fun GameTestState.slagilith() {
-        val at = CoordGrid(2622, 9835, 0)
+        val at = CoordGrid(2621, 9835, 0) // before the sculpture, which is in the wall on the east side
         PersonalBossFight(
             ONE_SMALL_FAVOUR, listOf(OneSmallFavour::class, OsfWorld::class), "slagilith", full = 60, at, xs = 2560..2687, zs = 9792..9855,
             ready = {

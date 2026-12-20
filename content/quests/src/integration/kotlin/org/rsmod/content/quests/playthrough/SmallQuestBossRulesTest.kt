@@ -12,12 +12,16 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
 import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.map.CoordGrid
 
 /** What is special about Slagilith, the Corrupt Lizardman and Ithoi. Their whole fights are in [PersonalQuestBossTest]. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -58,6 +62,38 @@ class SmallQuestBossRulesTest {
                 wield(pickaxe)
                 assertEquals(30, taken(boss, HitType.Melee, 30), pickaxe)
             }
+        }
+    }
+
+    /**
+     * He covers four tiles. Placed by one of them he stood in the wall (from the first two tiles here) or on the player (from the
+     * others), and attacked nobody. The sculpture's wall is east of x 2621.
+     */
+    @Test
+    fun GameTestState.`slagilith appears beside the player, with all of him in the cave`() {
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        val scripts = listOf(OneSmallFavour::class, OsfWorld::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
+        runPlaythrough(
+            playthrough(ONE_SMALL_FAVOUR, *scripts.toTypedArray()) {
+                combat = true
+                forceState(OneSmallFavour.real(OneSmallFavour.SCROLL))
+                setVarp("osf_step", OneSmallFavour.SCROLL)
+                give("favour_animate_rock")
+                for ((x, z) in listOf(2621 to 9835, 2620 to 9835, 2620 to 9838, 2619 to 9840)) {
+                    standAt(CoordGrid(x, z, 0), teleport = true)
+                    heldOp("favour_animate_rock", "Read", expectDialogue = true)
+                    server("where he is, read at $x,$z") { player ->
+                        val boss = checkNotNull(FinaleSight.npc(SLAGILITH)) { "he isn't here" }
+                        val covered = (0..1).flatMap { dx -> (0..1).map { dz -> boss.coords.translate(dx, dz) } }
+                        assertTrue(player.coords !in covered, "he is at ${boss.coords}, on top of the player at ${player.coords}")
+                        assertTrue(covered.all { it.x <= 2621 }, "he is at ${boss.coords}, in or behind the wall")
+                        assertTrue(covered.any { it.chebyshevDistance(player.coords) == 1 }, "he is at ${boss.coords}, the player at ${player.coords}")
+                    }
+                    relogHere(restart = false)
+                }
+            }
+        ) {
+            CaveMap.load(map, 2560..2687, 9792..9855)
         }
     }
 
