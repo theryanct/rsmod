@@ -1,0 +1,4 @@
+# Hooks that may own a whole [[talk]] rule (then = hook: actions only, no transcript section): quest_speclint.py.
+# The hook's Kotlin conversation uses the quest's transcript lines or lines marked "Authored (not Wiki)"; the npc must
+# still speak in a transcript (no_silent_talk stays an error).
+# spec key	hook	why the conversation is Kotlin (10 characters or more)
