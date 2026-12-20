@@ -10,6 +10,8 @@ import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes a
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
+import org.rsmod.content.quests.corsaircurse.CorsairCurse
+import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.dreammentor.DreamMentor.Companion.DREAM_MENTOR
 import org.rsmod.content.quests.dreammentor.DreamMentorHooks
@@ -35,11 +37,17 @@ import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour
+import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
+import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
+import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous
+import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.TALE_OF_THE_RIGHTEOUS
+import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
@@ -532,6 +540,79 @@ class PersonalQuestBossTest {
             returns = true,
             // He ate 10. A few more than the others, for worse luck: he hits for up to 15 and the fight is long.
             kit = lowKit("Holy Grail", 50, food = 21),
+        ).play(this)
+    }
+
+    /** He comes out of the sculpture's rocks each time the scroll is read; by the OSRS Wiki he is gone within five minutes. */
+    @Test
+    fun GameTestState.slagilith() {
+        val at = CoordGrid(2622, 9835, 0)
+        PersonalBossFight(
+            ONE_SMALL_FAVOUR, listOf(OneSmallFavour::class, OsfWorld::class), "slagilith", full = 60, at, xs = 2560..2687, zs = 9792..9855,
+            ready = {
+                forceState(OneSmallFavour.real(OneSmallFavour.SCROLL))
+                setVarp("osf_step", OneSmallFavour.SCROLL)
+                give("favour_animate_rock")
+            },
+            meet = {
+                standAt(at)
+                heldOp("favour_animate_rock", "Read", expectDialogue = true)
+                expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH))
+            },
+            gone = { expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH)) },
+            won = {
+                expectState(OneSmallFavour.real(OneSmallFavour.SLAGILITH_DEAD))
+                for (drop in listOf("adamantite_ore", "uncut_diamond", "uncut_ruby")) {
+                    pickUp(drop, near = at, placeIfMissing = false)
+                    expectCarrying(drop)
+                }
+            },
+            leaves = true,
+            weapon = "adamant_pickaxe", // the best one the low set's 40 Attack can wield
+            kit = lowKit("One Small Favour", 45),
+        ).play(this)
+    }
+
+    /** Passing the magic gate brings it, and passing it again while it is there doesn't bring a second one. */
+    @Test
+    fun GameTestState.`the corrupt lizardman`() {
+        val gate = CoordGrid(1171, 9946, 0)
+        PersonalBossFight(
+            TALE_OF_THE_RIGHTEOUS, listOf(TaleOfTheRighteous::class, TotrCave::class), "shayzienquest_lizardman_boss", full = 50,
+            CoordGrid(1172, 9950, 0), xs = 1152..1215, zs = 9920..9983,
+            ready = { forceState(TaleOfTheRighteous.ROPE) },
+            meet = {
+                locOp("shayzienquest_cave_door", "Pass", near = gate, side = Side.North)
+                locOp("shayzienquest_cave_door", "Pass", near = gate, side = Side.North)
+            },
+            gone = { expectState(TaleOfTheRighteous.ROPE) },
+            won = {
+                expectState(TaleOfTheRighteous.KILLED)
+                pickUp("xeric_fabric", near = CoordGrid(1172, 9950, 0), placeIfMissing = false)
+                expectCarrying("xeric_fabric", 3)
+            },
+            kit = lowKit("Tale of the Righteous", 20),
+        ).play(this)
+    }
+
+    /** Captain Tock's order, given again, brings him back to his hut, where he attacks whoever comes up the stairs. */
+    @Test
+    fun GameTestState.ithoi() {
+        val hut = CoordGrid(2529, 2839, 1)
+        PersonalBossFight(
+            CORSAIR_CURSE, listOf(CorsairCurse::class), "corscurs_navigator_combat", full = 55, hut, xs = 2496..2623, zs = 2816..2879,
+            ready = { forceState(CorsairCurse.KILL_ORDER) },
+            meet = {
+                talk(
+                    "corsair_ferry_covedocks", at = CoordGrid(2574, 2835, 1),
+                    options = listOf("I've seen Ithoi running around. He's not sick at all.", "I'll be back."),
+                )
+                standAt(hut.translate(0, 1), teleport = true)
+            },
+            gone = { expectState(CorsairCurse.KILL_ORDER) },
+            won = { expectState(CorsairCurse.ITHOI_DEAD) },
+            hunts = true,
+            kit = lowKit("The Corsair Curse", 20),
         ).play(this)
     }
 

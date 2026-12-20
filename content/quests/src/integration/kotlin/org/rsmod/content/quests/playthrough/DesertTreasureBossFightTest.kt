@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.testing.GameTestState
@@ -16,8 +15,6 @@ import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
 import org.rsmod.content.quests.deserttreasure.DesertTreasureSmoke
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.npc.NoopNpcInfo
-import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
@@ -50,17 +47,14 @@ class DesertTreasureBossFightTest {
     fun GameTestState.`Kamil freezes from afar and comes next to the player`() =
         FinaleHits.recorded { hits ->
             withHim(KAMIL, distance = 7) { boss ->
-                boss.infoProtocol = ShownNpcInfo
-                player.setBaseLevel(stats.hitpoints, 99)
-                player.setCurrentLevel(stats.hitpoints, 99)
-                boss.opPlayer2(player)
                 var frozen = false
-                for (i in 1..20) {
-                    advance()
-                    frozen = frozen || player.isFrozen()
-                    if (boss.coords.chebyshevDistance(player.coords) == 1) break
-                }
-                assertEquals(1, boss.coords.chebyshevDistance(player.coords), "tiles from the player")
+                fun tiles() = boss.coords.chebyshevDistance(player.coords)
+                val seen =
+                    fights(boss, ticks = 40) {
+                        frozen = frozen || player.isFrozen()
+                        tiles() == 1
+                    }
+                assertEquals(1, tiles(), "tiles from the player: $seen")
                 assertEquals(listOf(5, 5, 5, 5), hits.all.map { it.damage }, "his two spells")
                 assertEquals(true, frozen, "frozen")
             }
@@ -148,15 +142,8 @@ class DesertTreasureBossFightTest {
     }
 
     /** The player on an empty field, [distance] tiles from him; he doesn't fight back. */
-    private fun GameTestState.withHim(name: String, distance: Int = 1, block: GameTestScope.(Npc) -> Unit) {
-        val scripts = CombatScripts.scripts + listOf(FightWorld::class, DesertTreasureSmoke::class, DesertTreasureIce::class)
-        val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
-        runInjectedGameTest(PlainQuestBossBaselineTest.Deps::class, modules, *scripts.toTypedArray()) {
-            for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(FIELD.translate(dx, dz))
-            player.placeAt(FIELD)
-            block(spawnNpc(FIELD.translate(distance, 0), npcTypes.values.first { it.internalName == name }))
-        }
-    }
+    private fun GameTestState.withHim(name: String, distance: Int = 1, block: GameTestScope.(Npc) -> Unit) =
+        onBossField(name, if (name == FAREED) DesertTreasureSmoke::class else DesertTreasureIce::class, distance, block)
 
     private fun GameTestScope.wear(slot: Wearpos, obj: String) {
         player.worn[slot.slot] = InvObj(objTypes.types.getValue(PlaythroughNames.obj(obj)), 1)
@@ -168,14 +155,9 @@ class DesertTreasureBossFightTest {
         advance(ticks = 3)
     }
 
-    private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
-        override fun isActive(): Boolean = true
-    }
-
     private companion object {
         const val FAREED = "firediamond_firewarrior"
         const val KAMIL = "icediamond_icewarrior"
         const val FULL = 130
-        val FIELD = CoordGrid(6400, 6400)
     }
 }
