@@ -148,7 +148,7 @@ class ArrgFightTest {
                         old.setSay(text)
                     }
                 }
-            val bones = FinaleSight.onFloorNear("bones", arrg.coords, radius = 3)
+            val before = bonesNear(arrg.coords)
             repeat(3) { tick(player) }
             assertEquals(emptyList<String>(), shouts, "before he dies")
             val at = arrg.coords
@@ -156,7 +156,7 @@ class ArrgFightTest {
             repeat(12) { tick(player) }
             assertEquals(listOf("Arrg!"), shouts)
             assertNull(FinaleSight.npc(ARRG))
-            assertEquals(1, FinaleSight.onFloorNear("bones", at, radius = 3) - bones, "bones near $at")
+            assertEquals(1, bonesNear(at) - before, "bones near $at")
         }
         expectState(TrollRomance.ARRG_DEAD)
     }
@@ -184,6 +184,9 @@ class ArrgFightTest {
     /* His fight */
 
     private fun boss(): Npc = checkNotNull(FinaleSight.npc(ARRG)) { "Arrg isn't here" }
+
+    /** As they are or noted: the server can give drops as notes. */
+    private fun bonesNear(at: CoordGrid): Int = listOf("bones", "cert_bones").sumOf { FinaleSight.onFloorNear(it, at, radius = 4) }
 
     private fun tick(player: Player) {
         player.restored()
