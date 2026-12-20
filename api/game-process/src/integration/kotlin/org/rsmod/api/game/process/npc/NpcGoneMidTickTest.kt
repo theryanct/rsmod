@@ -32,7 +32,7 @@ class NpcGoneMidTickTest {
     fun GameTestState.`an npc that leaves the world in its own turn does nothing more that tick`() =
         runInjectedGameTest(GoneState::class, GoneModule, GoneScript::class) { state ->
             val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
-            npc.queue(queues.generic_queue1, 1)
+            npc.queue(queues.generic_queue5, 1)
             npc.timer(TIMER, cycles = 1)
             advance(ticks = 1)
             check(!npc.isSlotAssigned) { "the queue should have removed it: $npc" }
@@ -57,7 +57,7 @@ class NpcGoneMidTickTest {
     private class GoneScript @Inject constructor(private val state: GoneState, private val npcRepo: NpcRepository) :
         PluginScript() {
         override fun ScriptContext.startup() {
-            onNpcQueue(queues.generic_queue1) { npcRepo.del(npc, Int.MAX_VALUE) }
+            onNpcQueue(queues.generic_queue5) { npcRepo.del(npc, Int.MAX_VALUE) }
             onNpcTimer(TIMER) { state.timerRuns++ }
         }
     }
@@ -71,7 +71,7 @@ class NpcGoneMidTickTest {
     private class GoneState(var timerRuns: Int = 0)
 
     private companion object {
-        val TIMER = timerTypeFactory.create(id = 1)
+        val TIMER = timerTypeFactory.create(id = 99_101)
 
         val man =
             npcTypeFactory.create {
