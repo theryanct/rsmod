@@ -24,6 +24,7 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.RoomBeside
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -31,7 +32,6 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.blocks.RoomBeside
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -923,8 +923,8 @@ constructor(
         private const val AFTER_RITUAL = 90
         private const val OUTSIDE = 100
         private const val SECOND_RITUAL = 110
-        internal const val FIGHT = 120
-        internal const val KILLED = 124
+        const val FIGHT = 120
+        const val KILLED = 124
         private const val COMPLETE = 125
 
         /** agrith_badden_uzer / agrith_reen_uzer / agrith_convinced_dave: 1 in Uzer, 2 joined. */

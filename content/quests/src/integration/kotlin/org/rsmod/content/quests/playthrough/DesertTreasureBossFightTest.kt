@@ -52,7 +52,7 @@ class DesertTreasureBossFightTest {
                 var frozen = false
                 fun tiles() = boss.coords.chebyshevDistance(player.coords)
                 val seen =
-                    fights(boss, ticks = 40) {
+                    fightsPlayer(boss, ticks = 40) {
                         frozen = frozen || player.isFrozen()
                         tiles() == 1
                     }
@@ -69,14 +69,14 @@ class DesertTreasureBossFightTest {
             withHim(KAMIL, distance = 7) { boss ->
                 VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
                 fun tiles() = boss.coords.chebyshevDistance(player.coords)
-                val seen = fights(boss, ticks = 40) { tiles() == 1 }
+                val seen = fightsPlayer(boss, ticks = 40) { tiles() == 1 }
                 assertEquals(1, tiles(), "tiles from the player: $seen")
                 assertEquals(listOf(5, 5), hits.all.map { it.damage }, "his first spell")
             }
             hits.all.clear()
             withHim(KAMIL) { boss ->
                 VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
-                fights(boss, ticks = 200)
+                fightsPlayer(boss, ticks = 200)
                 val spells = hits.all.filter { it.type == HitType.Magic }.map { it.damage }
                 assertEquals(setOf(5), spells.toSet(), "his spells next to the player")
             }
@@ -91,7 +91,7 @@ class DesertTreasureBossFightTest {
     }
 
     @Test
-    fun GameTestState.`ice gloves, smiths gloves with ice and distance each keep it in hand`() {
+    fun GameTestState.`ice gloves and smiths gloves with ice keep it in hand`() {
         for (gloves in listOf("ice_gloves", "smithing_uniform_gloves_ice")) {
             withHim(FAREED) { boss ->
                 wear(Wearpos.RightHand, "rune_scimitar")
@@ -100,11 +100,13 @@ class DesertTreasureBossFightTest {
                 assertEquals(PlaythroughNames.obj("rune_scimitar"), player.worn[Wearpos.RightHand.slot]?.id, gloves)
             }
         }
-        withHim(FAREED, distance = 6) { boss ->
-            wear(Wearpos.RightHand, "yew_shortbow")
-            hit(boss, HitType.Ranged)
-            assertEquals(PlaythroughNames.obj("yew_shortbow"), player.worn[Wearpos.RightHand.slot]?.id, "from afar")
-        }
+    }
+
+    @Test
+    fun GameTestState.`distance keeps the weapon in hand without any gloves`() = withHim(FAREED, distance = 6) { boss ->
+        wear(Wearpos.RightHand, "yew_shortbow")
+        hit(boss, HitType.Ranged)
+        assertEquals(PlaythroughNames.obj("yew_shortbow"), player.worn[Wearpos.RightHand.slot]?.id, "from afar")
     }
 
     @Test

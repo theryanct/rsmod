@@ -106,12 +106,12 @@ class SmallQuestBossRulesTest {
     fun GameTestState.`the corrupt lizardman also attacks from afar`() =
         FinaleHits.recorded { hits ->
             onBossField(LIZARDMAN, TotrCave::class, distance = 5) { boss ->
-                val seen = fights(boss, ticks = 30) { hits.all.isNotEmpty() }
+                val seen = fightsPlayer(boss, ticks = 30) { hits.all.isNotEmpty() }
                 assertEquals(HitType.Ranged, hits.all.firstOrNull()?.type, "the first attack, from 5 tiles: $seen")
             }
             hits.all.clear()
             onBossField(LIZARDMAN, TotrCave::class) { boss ->
-                fights(boss, ticks = 200)
+                fightsPlayer(boss, ticks = 200)
                 assertTrue(hits.all.size >= 40, "${hits.all.size} attacks")
                 assertEquals(setOf(HitType.Melee), hits.all.map { it.type }.toSet(), "next to the player")
                 assertTrue(hits.all.all { it.damage <= 6 }, "over his max hit")
@@ -127,7 +127,7 @@ class SmallQuestBossRulesTest {
                 player.setCurrentLevel(stats.defence, 60)
                 val defence = HashSet<Int>()
                 // With the field's first 20 less than the 100 after which a drained level comes back by one.
-                val seen = fights(boss, ticks = 75) { defence.add(player.stat(stats.defence)).let { false } }
+                val seen = fightsPlayer(boss, ticks = 75) { defence.add(player.stat(stats.defence)).let { false } }
                 assertEquals(setOf(60, 57), defence, "Defence in 75 ticks: $seen")
                 assertEquals(setOf(HitType.Magic), hits.all.map { it.type }.toSet())
                 assertTrue(hits.all.all { it.damage <= 6 }, "over his max hit")

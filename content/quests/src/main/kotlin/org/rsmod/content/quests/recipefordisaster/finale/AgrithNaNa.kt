@@ -4,7 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.content.bosses.toolkit.QuestBossFight
-import org.rsmod.content.quests.framework.blocks.RoomBeside
+import org.rsmod.content.bosses.toolkit.RoomBeside
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon

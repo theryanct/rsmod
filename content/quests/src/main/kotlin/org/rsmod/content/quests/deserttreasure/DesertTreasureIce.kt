@@ -16,6 +16,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.RoomBeside
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.COMPLETE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.FIND_DIAMONDS
@@ -24,7 +25,6 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
-import org.rsmod.content.quests.framework.blocks.RoomBeside
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player

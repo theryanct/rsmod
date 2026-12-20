@@ -26,7 +26,7 @@ class AgrithNaarFightTest {
     fun GameTestState.`he stays where he is, however far away the player stands`() =
         withHim(distance = 6) { boss ->
             val at = boss.coords
-            val seen = fights(boss, ticks = 30) { boss.coords != at }
+            val seen = fightsPlayer(boss, ticks = 30) { boss.coords != at }
             assertEquals(at, boss.coords, "where he stands: $seen")
         }
 
@@ -38,7 +38,7 @@ class AgrithNaarFightTest {
                 hits.all.clear()
                 withHim(distance) { boss ->
                     prayer?.let { VarPlayerIntMapSetter.set(player, it, 1) }
-                    val seen = fights(boss, ticks = 60)
+                    val seen = fightsPlayer(boss, ticks = 60)
                     assertTrue(hits.all.size >= 10, "${hits.all.size} attacks: $seen")
                     assertTrue(hits.all.all { it.damage <= 10 }, "over his max hit: ${hits.all.map { it.damage }}")
                 }
@@ -57,7 +57,7 @@ class AgrithNaarFightTest {
         withHim(distance = 6) { boss ->
             VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
             val at = boss.coords
-            val seen = fights(boss, ticks = 20) { away(boss) == 1 }
+            val seen = fightsPlayer(boss, ticks = 20) { away(boss) == 1 }
             assertEquals(1, away(boss), "tiles between them: $seen")
             assertEquals(at, boss.coords, "where he stands")
         }
@@ -101,7 +101,7 @@ class AgrithNaarFightTest {
 
     /** His hitpoints after [blow] for more than the 5 he has; [DEAD] when it kills him. He fights the player. */
     private fun GameTestScope.left(boss: Npc, blow: () -> Unit): Int {
-        fights(boss, ticks = 2)
+        fightsPlayer(boss, ticks = 2)
         boss.hitpoints = 5
         blow()
         advance(ticks = 3)

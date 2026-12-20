@@ -121,8 +121,7 @@ internal class RealFight(
 
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
             next?.hitQueued(target, hit, delay)
-            val npcs = checkNotNull(ChildInjectorProbe.npcs) { "no npcs in this world" }
-            if (target === player && hit.isFromNpc && hit.resolveNpcSource(npcs) === npc) {
+            if (target === player && hit.isFromNpc && hit.hitmark.npcSlot == npc.slotId) {
                 hits += hit.damage
                 attacked++
             }

@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.framework.blocks
+package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
 import org.rsmod.api.route.RayCastValidator

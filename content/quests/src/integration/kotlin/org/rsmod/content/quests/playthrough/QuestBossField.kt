@@ -16,7 +16,7 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * For the tests of one rule of a quest boss: a player with 99 health and no Auto Retaliate on an empty field, and [boss],
- * [distance] tiles to the east. He does nothing until [fights]. [quest]: the script with his rules.
+ * [distance] tiles to the east. He does nothing until [fightsPlayer]. [quest]: the script with his rules.
  */
 internal fun GameTestState.onBossField(
     boss: String,
@@ -43,7 +43,7 @@ internal fun GameTestState.onBossField(
  * [boss] attacks the player, who stands there and can't die, for [ticks] ticks or until [done]. Returns what there was to
  * see in each tick, for the message of a failed check.
  */
-internal fun GameTestScope.fights(boss: Npc, ticks: Int, done: () -> Boolean = { false }): String {
+internal fun GameTestScope.fightsPlayer(boss: Npc, ticks: Int, done: () -> Boolean = { false }): String {
     boss.infoProtocol = ShownNpcInfo
     val seen = ArrayList<String>()
     for (tick in 1..ticks) {
