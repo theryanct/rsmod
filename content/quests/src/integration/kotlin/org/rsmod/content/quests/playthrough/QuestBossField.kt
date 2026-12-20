@@ -59,6 +59,16 @@ internal fun GameTestScope.fightsPlayer(boss: Npc, ticks: Int, done: () -> Boole
     return seen.joinToString("\n", prefix = "\n", postfix = "\n")
 }
 
+/** [boss] is left to himself for [ticks] ticks or until [done]: nobody tells him to attack and nobody hurts him. */
+internal fun GameTestScope.leftToHimself(boss: Npc, ticks: Int, done: () -> Boolean = { false }) {
+    boss.infoProtocol = ShownNpcInfo
+    for (tick in 1..ticks) {
+        player.setCurrentLevel(stats.hitpoints, 99)
+        advance()
+        if (done()) break
+    }
+}
+
 /** An npc only acts on its own while somebody's client shows it; the test world has no clients. */
 private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
     override fun isActive(): Boolean = true

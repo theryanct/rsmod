@@ -5,14 +5,17 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
@@ -21,6 +24,27 @@ import org.rsmod.game.type.varbit.VarBitType
 /** What is special about Agrith-Naar (Wiki, Shadow of the Storm). His whole fight is in [PersonalQuestBossTest]. */
 @Execution(ExecutionMode.SAME_THREAD)
 class AgrithNaarFightTest {
+    /** On the live server he is in aggressive_npcs.tsv: coming near is enough, nobody has to attack him first. */
+    @Test
+    fun GameTestState.`he attacks by himself when the player only comes near`() =
+        FinaleHits.recorded { hits ->
+            withHim(distance = 14) { boss ->
+                assertTrue(WikiAggression.load().any { it.first == NAAR }, "not in aggressive_npcs.tsv")
+                // Shared by all tests in this JVM: a rule that is there already stays.
+                val set = NpcHuntRules.huntMode(boss.type.id, null) == null
+                if (set) NpcHuntRules.setHunt(boss.type.id, huntmodes.constant_melee.id, boss.type.huntRange)
+                try {
+                    leftToHimself(boss, ticks = 20)
+                    assertEquals(0, hits.all.size, "attacks on a player 14 tiles away")
+                    player.telejump(boss.coords.translate(-3, 0))
+                    leftToHimself(boss, ticks = 20) { hits.all.isNotEmpty() }
+                    assertTrue(hits.all.isNotEmpty(), "he doesn't attack a player 3 tiles away")
+                } finally {
+                    if (set) NpcHuntRules.clearHunt(boss.type.id)
+                }
+            }
+        }
+
     /** Wiki: he "remains in the same position throughout the fight". */
     @Test
     fun GameTestState.`he stays where he is, however far away the player stands`() =
