@@ -13,8 +13,7 @@ import org.rsmod.map.CoordGrid
 /**
  * In Search of the Myreque moved to its spec (rsmod-backlog#1308): a save from before, at any stage the quest writes,
  * comes in by a login and takes its next step to the next stage. Every stage is loaded on its own (forceState, relog),
- * with only what the player would carry there. A save at 85 or past it from before the Stranger was shown on the kill
- * gets the Stranger at login.
+ * with only what the player would carry there and the vars the hand-written quest had set by then.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class InSearchOfTheMyrequeOldSaveTest {
@@ -107,10 +106,13 @@ class InSearchOfTheMyrequeOldSaveTest {
             seedRolls = { scope.random.fill(0, SEEDED_ROLLS) }
         }
 
-    /** A save from before: the stage alone (bridge pieces and the Stranger's bit unset), then a login. */
+    /**
+     * A save from before: the stage, the Stranger's bit as the hand-written quest left it (set on the hellhound's kill,
+     * so from 85 on), no bridge pieces, then a login.
+     */
     private fun PlaythroughBuilder.load(stage: Int) {
         forceState(stage)
-        setVarbit("thsfm_vanstrom_hide", 0)
+        setVarbit("thsfm_vanstrom_hide", if (stage >= InSearchOfTheMyreque.HELLHOUND_DEAD) 1 else 0)
         for (piece in 1..3) setVarbit("bridgerung$piece", 0)
         relog()
         expectState(stage)
