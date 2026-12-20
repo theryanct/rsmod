@@ -9,7 +9,8 @@ its own. Written after a full suite went red on something a six-second static ch
                   file, or a data file it names, changed is not excluded.
   xml <dir>       the full run's report-job checks on that run's results (JUnit XML also at module paths).
   focused <tasks> <tests>   may this focused run go without base? Prints game=true|false (false = unit tests only).
-  strict <filter>           the same for a filtered strict run. Names that reach over a third of the quest classes
+  ran <tasks> <tests>       after a focused run: did every pattern find a test that ran, and every module run one?
+  strict <filter>           the same as focused for a filtered strict run. Names that reach over a third of the quest classes
                             would be a full run without base: refused.
 Exit 1 on any red check, on no tests, and on no quests compared.
 """
@@ -18,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import affected_tests  # noqa: E402
@@ -97,6 +99,36 @@ def scope_problems(tasks_text, tests, classes, strict=False):
 def unknown_modules(tasks_text, exists=os.path.isdir):
     """Gradle takes shortened project names: `:content:quest:integration` would be the whole quest module, unseen by base."""
     return [f"{t!r}: no such module; spell its name out" for t in tasks_text.split() if not exists(t.rpartition(":")[0].strip(":").replace(":", "/"))]
+
+
+def results(task, root="."):
+    """(class, test) of every test that ran in this Gradle task; a switched-off one did not."""
+    module, _, kind = task.rpartition(":")
+    folder = os.path.join(root, *module.strip(":").split(":"), "build", "test-results", kind)
+    out = []
+    for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if fn.startswith("TEST-") and fn.endswith(".xml"):
+            out += [(t.get("classname") or "", re.sub(r"\(.*\)$", "", t.get("name") or ""))
+                    for t in ET.parse(os.path.join(folder, fn)).getroot().iter("testcase") if t.find("skipped") is None]
+    return out
+
+
+def found(pattern, cls, test):
+    """Does Gradle's --tests pattern select this test? On the qualified name or the class name alone; only * is special."""
+    rx = [re.compile(".*".join(map(re.escape, p.split("*")))) for p in (pattern, pattern.rpartition(".")[0])]
+    names = {cls, cls.split("$")[0], cls.split(".")[-1], cls.split(".")[-1].split("$")[0]}
+    if any(rx[0].fullmatch(x) for n in names for x in (n, f"{n}.{test}")):
+        return True
+    return test.startswith("[") and any(rx[1].fullmatch(n) for n in names)  # `[1] ...`: the report lost the test's own name
+
+
+def ran_problems(tasks_text, tests, root="."):
+    by_task = {t: results(t, root) for t in tasks_text.split()}
+    every = [x for r in by_task.values() for x in r]
+    print(f"FOCUSED-EVIDENCE testcases={len(every)} " + " ".join(f"{t}={len(r)}" for t, r in by_task.items()) + f" filter={tests!r}")
+    bad = [f"{p!r} matched no test that ran: is it spelled right?" for p in (x.strip() for x in tests.split(","))
+           if p and not any(found(p, *x) for x in every)]
+    return bad + [f"no test ran in {t}: leave it out if nothing in it was meant" for t, r in by_task.items() if not r]
 
 
 def quest_classes():
@@ -212,6 +244,11 @@ def main(argv):
             print("::error::" + x, file=sys.stderr)
         if cmd == "focused" and not bad:
             print("game=" + ("false" if argv[1].split() and all(t.endswith(":test") for t in argv[1].split()) else "true"))
+        return 1 if bad else 0
+    if cmd == "ran" and len(argv) == 3:
+        bad = ran_problems(argv[1], argv[2])
+        for x in bad:
+            print("::error::" + x)
         return 1 if bad else 0
     if cmd == "tasks":
         changed = changed_files(*argv[1:2])
