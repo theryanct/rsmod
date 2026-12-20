@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import jakarta.inject.Inject
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
@@ -26,6 +27,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.npc.UnpackedNpcType
@@ -57,6 +59,7 @@ constructor(
     private val worldRepo: WorldRepository,
     // TypeListMap: the test injector doesn't bind every list by itself.
     private val types: TypeListMap,
+    private val accuracy: AccuracyFormulae,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -193,7 +196,8 @@ constructor(
 
     /**
      * `hits`: the attack's projectile, one roll of `lands_one_in` for all of it (no accuracy: without the param
-     * it always lands), what the player sees of it, then each hit. A miss hits 0.
+     * it always lands), what the player sees of it, then each hit. A miss hits 0. A hit with `accuracy` can miss by
+     * itself, by the npc's accuracy for the hit's style.
      */
     private fun hits(npc: Npc, target: Player, attack: SpecAttack, p: Map<String, Any?>) {
         val flight =
@@ -205,16 +209,27 @@ constructor(
         (if (lands) attack.impactSpotanim else attack.missSpotanim)?.let {
             if (flight != null) target.spotanim(spot(it), delay = flight.clientDelay, height = IMPACT_HEIGHT) else target.spotanim(spot(it))
         }
-        for (hit in BossAttackRules.hits(attack, p)) {
-            val damage =
-                when {
-                    !lands -> 0
-                    hit.alwaysMax -> hit.maxHit
-                    else -> random.of(0..hit.maxHit)
-                }
+        val rolled =
+            BossAttackRules.hits(attack, p).map { hit ->
+                val damage =
+                    when {
+                        !lands || (hit.accuracy && !accurate(npc, target, hit.type)) -> 0
+                        hit.alwaysMax -> hit.maxHit
+                        else -> random.of(0..hit.maxHit)
+                    }
+                hit to damage
+            }
+        for ((hit, damage) in rolled) {
             target.queueHit(npc, hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay), hit.type, damage)
         }
     }
+
+    private fun accurate(npc: Npc, target: Player, type: HitType): Boolean =
+        when (type) {
+            HitType.Ranged -> accuracy.rollRangedAccuracy(npc, target, random)
+            HitType.Magic -> accuracy.rollMagicAccuracy(npc, target, random)
+            else -> error("accuracy of a $type hit")
+        }
 
     private fun spot(name: String): SpotanimType = spotsByName[name] ?: throw BossSpecException("unknown spotanim '$name'")
 
@@ -334,7 +349,7 @@ constructor(
                         !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
             val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
-            val attack = forced ?: BossAttackRules.choose(usable, spec.byDistance, reach) { random.of(it) }
+            val attack = forced ?: BossAttackRules.choose(usable, spec.singleWithoutRoll, reach) { random.of(it) }
             // Melee out of reach isn't swung: he waits there, walking up.
             if (attack == null) return@register if (spec.byDistance) NpcAttackChoice.Melee else null
             choices.first { it.first === attack }.second

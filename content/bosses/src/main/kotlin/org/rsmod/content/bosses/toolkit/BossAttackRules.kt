@@ -2,8 +2,17 @@ package org.rsmod.content.bosses.toolkit
 
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
+import org.rsmod.content.bosses.spec.SpecForm
 import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.game.hit.HitType
+
+/** The elements of the standard spellbook's combat spells; [kind]: what `hurt_by` calls their spells. */
+public enum class SpellElement(internal val kind: String) {
+    Air("air_spell"),
+    Water("water_spell"),
+    Earth("earth_spell"),
+    Fire("fire_spell"),
+}
 
 /**
  * The plain rules of [BossSpecAttacks], with no game world: unit tests of a boss's spec use the same ones.
@@ -18,12 +27,12 @@ public object BossAttackRules {
 
     /**
      * The boss's next attack: by weight among the [attacks] that reach, or null if none does. With
-     * [byDistance] (BossSpec.byDistance) a single one is taken without a roll.
+     * [singleWithoutRoll] (BossSpec.singleWithoutRoll) a single one is taken without a roll.
      */
-    public fun choose(attacks: List<SpecAttack>, byDistance: Boolean, close: Boolean, roll: (Int) -> Int): SpecAttack? {
+    public fun choose(attacks: List<SpecAttack>, singleWithoutRoll: Boolean, close: Boolean, roll: (Int) -> Int): SpecAttack? {
         val usable = attacks.filter { reaches(it, close) }
         if (usable.isEmpty()) return null
-        if (byDistance && usable.size == 1) return usable.single()
+        if (singleWithoutRoll && usable.size == 1) return usable.single()
         var left = roll(usable.sumOf { it.weight.coerceAtLeast(1) })
         return usable.first {
             left -= it.weight.coerceAtLeast(1)
@@ -46,8 +55,32 @@ public object BossAttackRules {
 
     private fun number(params: Map<*, *>, key: String): Int? = (params[key] as? Number)?.toInt()
 
-    /** One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit]. */
-    public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?, val alwaysMax: Boolean)
+    /**
+     * One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit];
+     * [accuracy] = it can miss, by the boss's accuracy against the player's defence.
+     */
+    public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?, val alwaysMax: Boolean, val accuracy: Boolean = false)
+
+    /** `hurt_by`: whether an attack hurts a boss in this [form]. [spell]: the element of its spell, if it is one with an element. */
+    public fun hurts(form: SpecForm, attack: HitType, spell: SpellElement?): Boolean =
+        form.hurtBy.any { kind ->
+            when (kind) {
+                "melee" -> attack == HitType.Melee
+                "ranged" -> attack == HitType.Ranged
+                "magic" -> attack == HitType.Magic
+                "typeless" -> attack == HitType.Typeless
+                else -> attack == HitType.Magic && spell != null && kind == spell.kind
+            }
+        }
+
+    /** The form after the one that shows [npc]: the next in the spec, and the first after the last. */
+    public fun nextForm(spec: BossSpec, npc: String): String {
+        val ring = spec.forms.map { it.npc }
+        return ring[(ring.indexOf(npc) + 1) % ring.size]
+    }
+
+    /** `form_damage`: the next form comes once [damage] has been dealt in the one he has. */
+    public fun changesEarly(spec: BossSpec, damage: Int): Boolean = spec.npc.formDamage?.let { damage >= it } ?: false
 
     /** `from_afar`: how far away he attacks from. */
     internal fun rangeFromAfar(spec: BossSpec): Int = spec.attacks.filter { reaches(it, close = false) }.maxOf { it.range }
@@ -62,6 +95,7 @@ public object BossAttackRules {
                 maxHit = (hit["max_hit"] as? Number)?.toInt() ?: attack.maxHit,
                 delay = (hit["delay"] as? Number)?.toInt(),
                 alwaysMax = hit["always_max"] == true,
+                accuracy = hit["accuracy"] == true,
             )
         }
 
@@ -98,6 +132,32 @@ public object BossAttackRules {
         }
         if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
         if (spec.npc.fromAfar != null) problems += fromAfarProblems(spec)
+        problems += formProblems(spec)
+        return problems
+    }
+
+    private fun formProblems(spec: BossSpec): List<String> {
+        val problems = ArrayList<String>()
+        val ticks = spec.npc.formTicks
+        val damage = spec.npc.formDamage
+        val ring = spec.forms.map { it.npc }
+        if (ring.isEmpty()) {
+            if (ticks != null || damage != null) problems += "form_ticks and form_damage need [[forms]]"
+            return problems
+        }
+        if (!spec.questBoss) problems += "[[forms]] need a quest_boss: the boss engine doesn't read them"
+        if (ring.distinct().size < 2) problems += "[[forms]] need at least two"
+        if (ring.distinct() != ring) problems += "[[forms]] name an npc twice"
+        if (ring.first() != spec.npc.main) problems += "the first of the [[forms]] has to be main"
+        if (ticks == null && damage == null) problems += "[[forms]] never change without form_ticks or form_damage"
+        if (listOfNotNull(ticks, damage).any { it < 1 }) problems += "form_ticks and form_damage are numbers from 1"
+        for (form in spec.forms.filter { it.hurtBy.isEmpty() }) problems += "form ${form.npc}: nothing hurts it (hurt_by)"
+        if (spec.npc.variants.isNotEmpty()) problems += "variants can't go with [[forms]], which name them all"
+        // Its orders come with the npc's timer, under the npc he is spawned as.
+        if (spec.npc.fromAfar != null) problems += "from_afar can't go with [[forms]]"
+        for (attack in spec.attacks.filter { it.whenForm != null && it.whenForm !in ring }) {
+            problems += "attack ${attack.name}: when names none of the [[forms]]"
+        }
         return problems
     }
 
@@ -178,12 +238,18 @@ public object BossAttackRules {
             if ("max_hit" in hit && hit["max_hit"] !is Number) problems += "a hit's max_hit is a number"
             if ("delay" in hit && hit["delay"] !is Number) problems += "a hit's delay is in ticks"
             if ("always_max" in hit && hit["always_max"] !is Boolean) problems += "a hit's always_max is true or false"
+            if ("accuracy" in hit && hit["accuracy"] !is Boolean) problems += "a hit's accuracy is true or false"
+            if (hit["accuracy"] == true) {
+                if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
+                if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
+                if ("lands_one_in" in params) problems += "accuracy can't go with lands_one_in"
+            }
             if ("delay" !in hit && attack.projectile == null) problems += "a hit without a delay needs the attack's projectile"
         }
         return problems
     }
 
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =

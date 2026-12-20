@@ -364,10 +364,11 @@ internal object FinaleNpcEditor : NpcEditor() {
                 timer = 1
             }
         }
+        // Her next colour comes with this timer (her spec's form_ticks, checked when the server starts).
         for (form in RfdFinaleNpcs.mother_forms) {
             edit(form) {
                 maxRange = ARENA_SIZE
-                timer = MotherRules.COLOUR_TICKS
+                timer = 30
             }
         }
     }

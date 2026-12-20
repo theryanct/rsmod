@@ -5,7 +5,13 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.spec.SpecForm
 import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossForms
+import org.rsmod.content.bosses.toolkit.SpellElement
+import org.rsmod.game.hit.HitType
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Static checks on every boss spec: it matches schema.toml (unknown keys/enums fail), every cache
@@ -22,7 +28,7 @@ class BossSpecLoadTest {
         val objs = cacheTypes.objs.values.mapNotNull { it.internalName }.toSet()
         val missing = ArrayList<String>()
         for (spec in specs) {
-            for (n in listOf(spec.npc.main) + spec.npc.variants) {
+            for (n in listOf(spec.npc.main) + spec.npc.variants + spec.forms.map { it.npc }) {
                 if (n !in npcs) missing += "${spec.key}: npc $n"
             }
             val anims =
@@ -171,6 +177,108 @@ class BossSpecLoadTest {
         check(listed is BossSpecException && "index" in listed.message!! && "tips" in listed.message!!) { "$listed" }
     }
 
+    @Test
+    fun `forms that would never work are refused`() {
+        fun problems(boss: String): String =
+            BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val change = "main = \"x\"\nform_ticks = 30\nform_damage = 60\n"
+        val white = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"air_spell\"]\n"
+        val green = "[[forms]]\nnpc = \"y\"\nhurt_by = [\"ranged\", \"typeless\"]\n"
+        val boss = VOLLEY_BOSS.replace("main = \"x\"\n", change)
+        val good = boss + white + green
+        check(problems(good) == "") { problems(good) }
+        for (only in listOf("form_ticks = 30\n", "form_damage = 60\n")) check(problems(good.replace(only, "")) == "") { problems(good.replace(only, "")) }
+        val bad =
+            mapOf(
+                boss to "need [[forms]]",
+                boss + white to "at least two",
+                boss + white + green + green to "twice",
+                boss + green + white to "has to be main",
+                VOLLEY_BOSS + white + green to "never change",
+                good.replace("form_ticks = 30", "form_ticks = 0") to "from 1",
+                good.replace("form_damage = 60", "form_damage = 0") to "from 1",
+                good.replace("[\"air_spell\"]", "[]") to "form x: nothing hurts it",
+                good.replace("main = \"x\"\n", "main = \"x\"\nvariants = [\"y\"]\n") to "variants can't go",
+                good.replace("main = \"x\"\n", "main = \"x\"\nfrom_afar = \"every_attack\"\n") to "from_afar can't go",
+                good.replace("range = 10\n", "range = 10\nwhen = \"z\"\n") to "when names none",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "[[forms]] need a quest_boss",
+                good.replace("accuracy = true", "accuracy = 1") to "accuracy is true or false",
+                good.replace("accuracy = true", "accuracy = true, always_max = true") to "accuracy can't go with always_max",
+                good.replace("accuracy = true", "accuracy = true, style = \"typeless\"") to "for a ranged or a magic hit",
+                good.replace("accuracy = true }] }", "accuracy = true }], lands_one_in = 2 }") to "accuracy can't go with lands_one_in",
+            )
+        for ((spec, why) in bad) check(why in problems(spec)) { "expected '$why': '${problems(spec)}' for\n$spec" }
+        val kind = runCatching { BossSpecLoader.parseText("quest", good.replace("air_spell", "ice_spell")) }.exceptionOrNull()
+        check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
+    }
+
+    /** What only the world can tell: whether a form exists, and the npc's timer. */
+    @Test
+    fun GameTestState.`forms with an unknown npc or another timer are refused`() =
+        runInjectedGameTest(BossForms::class, null, ScriptProbe::class) { forms ->
+            fun refused(second: String, change: String): String {
+                val text =
+                    VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"vetion\"\n$change") +
+                        "[[forms]]\nnpc = \"vetion\"\nhurt_by = [\"melee\"]\n[[forms]]\nnpc = \"$second\"\nhurt_by = [\"ranged\"]\n"
+                val spec = BossSpecLoader.parseText("quest", text)
+                return runCatching { forms.start(ScriptProbe.context, spec) { _, _ -> } }.exceptionOrNull()?.message.orEmpty()
+            }
+            val typo = refused("vetion_22", "form_damage = 9\n")
+            check("unknown npc 'vetion_22'" in typo) { typo }
+            // Vet'ion has no timer.
+            val timer = refused("vetion_2", "form_ticks = 30\n")
+            check("form_ticks = 30, but his npc has timer" in timer) { timer }
+        }
+
+    /** A script's context, to register with. */
+    class ScriptProbe : PluginScript() {
+        override fun ScriptContext.startup() {
+            context = this
+        }
+
+        companion object {
+            lateinit var context: ScriptContext
+                private set
+        }
+    }
+
+    /** What each name in `hurt_by` lets through. */
+    @Test
+    fun `hurt_by tells which attacks hurt a form`() {
+        val attacks =
+            mapOf(
+                "melee" to (HitType.Melee to null),
+                "ranged" to (HitType.Ranged to null),
+                "air" to (HitType.Magic to SpellElement.Air),
+                "water" to (HitType.Magic to SpellElement.Water),
+                "earth" to (HitType.Magic to SpellElement.Earth),
+                "fire" to (HitType.Magic to SpellElement.Fire),
+                "other magic" to (HitType.Magic to null),
+                "recoil or poison" to (HitType.Typeless to null),
+            )
+        fun hurtBy(vararg kinds: String): String {
+            val form = SpecForm("x", kinds.toList())
+            return attacks.filterValues { (type, spell) -> BossAttackRules.hurts(form, type, spell) }.keys.joinToString()
+        }
+        val expected =
+            mapOf(
+                "melee" to "melee",
+                "ranged" to "ranged",
+                "air_spell" to "air",
+                "water_spell" to "water",
+                "earth_spell" to "earth",
+                "fire_spell" to "fire",
+                "magic" to "air, water, earth, fire, other magic",
+                "typeless" to "recoil or poison",
+            )
+        check(expected.keys.toList().sorted() == hurtByNames().sorted()) { "names in schema.toml: ${hurtByNames()}" }
+        for ((kind, hurts) in expected) check(hurtBy(kind) == hurts) { "$kind: ${hurtBy(kind)}" }
+        check(hurtBy("melee", "typeless") == "melee, recoil or poison") { hurtBy("melee", "typeless") }
+    }
+
+    private fun hurtByNames(): List<String> =
+        (BossSpecLoader.schema.getValue("forms[]").getValue("hurt_by")["values"] as List<*>).map { it.toString() }
+
     /** The choice itself, without a world: what a boss's weights and distances come to. */
     @Test
     fun `attacks are chosen by weight and distance`() {
@@ -186,6 +294,11 @@ class BossSpecLoadTest {
         var rolls = 0
         BossAttackRules.choose(swings, false, close = true) { rolls++; 0 }
         check(rolls == 1) { "$rolls rolls" }
+        // Only a quest's boss with one attack in all doesn't.
+        val one = BossSpecLoader.parseText("quest", VOLLEY_BOSS)
+        val listed = BossSpecLoader.parseText("listed", VOLLEY_BOSS.replace("quest_boss = true", "index = 99\nkc_key = \"quest\""))
+        check(one.singleWithoutRoll && !listed.singleWithoutRoll) { "quest ${one.singleWithoutRoll}, listed ${listed.singleWithoutRoll}" }
+        check(BossSpecLoader.loadAll().none { it.singleWithoutRoll }) { "a listed boss no longer rolls for a single attack" }
     }
 
     private companion object {
@@ -193,6 +306,13 @@ class BossSpecLoadTest {
             "key = \"quest\"\nquest_boss = true\ndisplay = \"Quest\"\nwiki_page = \"Quest\"\n[npc]\nmain = \"x\"\n" +
                 "[[attacks]]\nname = \"spell\"\nstyle = \"magic\"\nmax_hit = 7\nrange = 10\nspeed = 3\nspecial = \"s\"\n" +
                 "[[attacks]]\nname = \"swing\"\nstyle = \"melee_crush\"\nmax_hit = 5\nspeed = 3\nweight = 2\ndistance = \"near\"\n"
+
+        /** One attack, a ranged hit that can miss; the sections that follow are the test's. */
+        const val VOLLEY_BOSS =
+            "key = \"quest\"\nquest_boss = true\ndisplay = \"Quest\"\nwiki_page = \"Quest\"\n[npc]\nmain = \"x\"\n" +
+                "[[attacks]]\nname = \"volley\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\nspecial = \"s\"\n" +
+                "[[specials]]\nname = \"s\"\nimmediate = true\ntrigger = { passive = true }\neffect = \"hits\"\n" +
+                "params = { hits = [{ delay = 2, accuracy = true }] }\n"
 
         /**
          * Known Wiki-vs-cache differences: the spec keeps the Wiki value (the drift gate checks it

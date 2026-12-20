@@ -23,6 +23,8 @@ size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
+form_ticks = { type = "int", source = "person" }
+form_damage = { type = "int", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -70,6 +72,10 @@ special = { type = "string", source = "person" }
 cooldown_attacks = { type = "int", source = "wiki" }
 distance = { type = "enum", source = "person", values = ["near", "far"] }
 miss_spotanim = { type = "spotanim", source = "person" }
+
+["forms[]"]
+npc = { type = "npc", source = "person" }
+hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 
 ["phases[]"]
 below_hp_percent = { type = "int", source = "person" }

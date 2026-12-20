@@ -8,6 +8,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
@@ -17,11 +18,20 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class QuestBossFight @Inject constructor(
     private val attacks: BossSpecAttacks,
     private val orders: BossAttackOrders,
+    private val forms: BossForms,
 ) {
     private var started = false
 
-    /** Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. */
-    public fun start(script: ScriptContext, key: String, hooks: Map<String, (Npc, Player) -> Unit> = emptyMap()) {
+    /**
+     * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
+     * `[[forms]]`, which has the game's one rule for hits on them: the quest's own, which comes after it.
+     */
+    public fun start(
+        script: ScriptContext,
+        key: String,
+        hooks: Map<String, (Npc, Player) -> Unit> = emptyMap(),
+        onHit: ((Npc, HitBuilder) -> Unit)? = null,
+    ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
         val spec = BossSpecLoader.load(key)
@@ -34,6 +44,11 @@ public class QuestBossFight @Inject constructor(
             val type = attacks.npcType(spec)
             if (type.timer != 1) throw BossSpecException("boss spec $key: from_afar is decided every tick, so its npc needs timer = 1")
             script.onAiTimer(type) { orders.everyTick(spec, npc) }
+        }
+        if (spec.forms.isNotEmpty()) {
+            forms.start(script, spec, onHit ?: { _, _ -> })
+        } else if (onHit != null) {
+            throw BossSpecException("boss spec $key has no [[forms]]: the quest registers its rule for hits itself")
         }
         script.onEvent<NpcAttackHitEvent> {
             attacks.countCooldown(npc)

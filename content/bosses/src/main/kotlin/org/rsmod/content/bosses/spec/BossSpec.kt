@@ -30,11 +30,20 @@ public data class BossSpec(
     val estimates: Map<String, Any> = emptyMap(),
     /** `quest_boss`: a quest runs it ([BossSpecFiles.quest]); it has no [index] (-1) and no [kcKey] (""). */
     val questBoss: Boolean = false,
+    /** `[[forms]]`: he goes round them in this order; each is hurt by its own attacks only. Empty: one form. */
+    val forms: List<SpecForm> = emptyList(),
 ) {
     /** Some attack says from where it is used (`distance`). */
     val byDistance: Boolean
         get() = attacks.any { it.distance != null }
+
+    /** An attack that is the only one possible is taken without a roll. The listed bosses without `distance` do roll. */
+    val singleWithoutRoll: Boolean
+        get() = byDistance || (questBoss && attacks.size == 1)
 }
+
+/** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
+public data class SpecForm(val npc: String, val hurtBy: List<String>)
 
 public data class SpecNpc(
     val main: String,
@@ -44,6 +53,10 @@ public data class SpecNpc(
     val aggressive: Boolean,
     /** `every_attack` or `once`: he stops to attack from where he stands (BossAttackOrders); null = the npc's own way. */
     val fromAfar: String? = null,
+    /** Ticks until the next of the [BossSpec.forms]; null = not by time. */
+    val formTicks: Int? = null,
+    /** Damage dealt in one of the [BossSpec.forms] that brings the next; null = not by damage. */
+    val formDamage: Int? = null,
 )
 
 public data class SpecAttack(
@@ -148,7 +161,8 @@ public object BossSpecFiles {
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
-    public val quest: List<String> = listOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt")
+    public val quest: List<String> =
+        listOf("flambeed", "karamel", "culinaromancer", "agrith_na_na", "dessourt", "gelatinnoth_mother")
 }
 
 public class BossSpecException(message: String) : IllegalStateException(message)
@@ -207,6 +221,8 @@ public object BossSpecLoader {
                     respawnTicks = npc.int("respawn_ticks", 0),
                     aggressive = npc["aggressive"] as? Boolean ?: false,
                     fromAfar = npc["from_afar"] as? String,
+                    formTicks = (npc["form_ticks"] as? Number)?.toInt(),
+                    formDamage = (npc["form_damage"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
@@ -265,6 +281,7 @@ public object BossSpecLoader {
             tips = data.table("tips").strList("lines"),
             estimates = data.table("estimates").filterValues { it != null }.mapValues { it.value!! },
             questBoss = quest,
+            forms = data.tables("forms").map { SpecForm(npc = it.str("npc"), hurtBy = it.strList("hurt_by")) },
         )
     }
 
