@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.inv.HeldOpScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.testing.GameTestState
@@ -254,7 +255,7 @@ class FightWatchTest {
         distance: Int = 1,
         block: GameTestScope.(Npc) -> Unit,
     ) =
-        onBossField("greater_demon", emptyList(), distance) { demon ->
+        onBossField("greater_demon", listOf(HeldOpScript::class), distance) { demon ->
             ready(levels, weapon, ammo, arrows, sharks)
             block(demon)
         }
