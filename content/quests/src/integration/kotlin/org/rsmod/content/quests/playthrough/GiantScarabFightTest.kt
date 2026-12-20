@@ -53,6 +53,12 @@ class GiantScarabFightTest {
                 timedRun("the Giant Scarab's fight: a logout ends it") {
                     locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
                     expectState(Contact.FIGHT)
+                    // The player lands 21 tiles from it and, after the cut scene, it stays at its spawn (trace, run 50689235530):
+                    // the player clicks Attack on it, as one would, and it calls its minions after its attacks.
+                    server("attack the scarab") { player ->
+                        val boss = ContactFightLog.spawned.last { it.isSlotAssigned && it.type.internalName == BOSS_NPC }
+                        with(scope) { player.opNpc2(boss) }
+                    }
                     // Two calls 25 ticks apart (ours), then the cap of 2 holds the third back.
                     for (part in 1..CAP_PARTS) {
                         server("keep the player up") { player -> keepUp(scope, player) }
