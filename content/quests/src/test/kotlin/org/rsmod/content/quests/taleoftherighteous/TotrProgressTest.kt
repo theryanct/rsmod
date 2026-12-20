@@ -4,8 +4,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.content.quests.framework.pinned
 
 /**
- * The quest's saved progress numbers mean what Quest Helper's TaleOfTheRighteous.java says, but for one: the solved puzzle saves
- * 3, where Quest Helper has the skeleton, our next step, at 4 (rsmod-backlog#1367).
+ * The quest's saved progress numbers mean what Quest Helper's TaleOfTheRighteous.java says: the step the player does next.
  */
 class TotrProgressTest {
     @Test
@@ -14,6 +13,7 @@ class TotrProgressTest {
             "taleoftherighteous",
             TaleOfTheRighteous.STARTED to "teleportToArchive",
             TaleOfTheRighteous.PRISON to "attackWithRangedTrueStep",
+            TaleOfTheRighteous.CLEANSED to "investigateSkeleton",
             TaleOfTheRighteous.SKELETON to "talkToPhileasAgain",
             TaleOfTheRighteous.TOLD_PHILEAS to "talkToShiro",
             TaleOfTheRighteous.APPROVED to "talkToDuffy",

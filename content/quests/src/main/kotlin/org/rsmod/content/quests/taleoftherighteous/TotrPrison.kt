@@ -57,8 +57,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *   spawned on arrival) slides along the lit cross in the floor when pushed (all the way, as the
  *   Quick guide says); attacking it fires its energy away from you. A crystal in that line is
  *   cleansed by the right style: yellow (1574,10196) magic, cyan (1574,10203) melee, magenta
- *   (1581,10203) ranged. All three open the cell gates (state 3); the carving by the skeleton in
- *   the cell is state 4. Leaving (the portal) or logging out resets the puzzle, as the Wiki warns.
+ *   (1581,10203) ranged. All three open the cell gates (state 4); the carving by the skeleton in
+ *   the cell is state 5. Leaving (the portal) or logging out resets the puzzle, as the Wiki warns.
  *
  * Authored (not Wiki): the puzzle's feedback messages and the device's limits. Simplified: no
  * beam graphics, ranged ammo isn't used up, an ice spell doesn't freeze the device; a cleansed
@@ -398,7 +398,7 @@ constructor(
 
     private suspend fun ProtectedAccess.openGate(gate: org.rsmod.game.loc.BoundLocInfo) {
         val inCell = player.coords.z >= GATE_WEST.z
-        val unlocked = state >= CLEANSED || puzzles[player.uid.packed]?.cleansed?.size == crystals.size
+        val unlocked = state > PRISON || puzzles[player.uid.packed]?.cleansed?.size == crystals.size
         if (!inCell && !unlocked) {
             mes("The cell gates just won't budge. They seem to be bound by a strange power.")
             return
@@ -416,11 +416,11 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.investigateSkeleton() {
-        if (state < CLEANSED) {
+        if (state <= PRISON) {
             mes("Nothing interesting happens.") // wrong state: the default reply
             return
         }
-        if (state == CLEANSED) player.setTotrState(SKELETON)
+        if (state < SKELETON) player.setTotrState(SKELETON)
         startDialogue {
             QuestDialogueRunner(SimpleQuestHooks(), TOTR_SPEAKERS).run(this, dialogue.section("Investigating the skeleton"))
         }

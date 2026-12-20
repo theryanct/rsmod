@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.map.CoordGrid
@@ -35,8 +36,11 @@ class VampyreSlayerPlaythroughTest {
                 expectNotCarrying("beer")
                 // Quick guide 5-7: the basement coffin, then the Count with stake and hammer.
                 give("hammer")
-                locOp("vampcoffin", "Open", near = COFFIN, radius = 3)
-                kill("count_draynor", at = COUNT, scripted = true)
+                // PersonalQuestBossTest logs out in the fight, waits for the coffin to close and opens it again.
+                timedRun("a logout takes the Count away, and the coffin stays open for 50 ticks") {
+                    locOp("vampcoffin", "Open", near = COFFIN, radius = 3)
+                    killSpawned("count_draynor", near = COFFIN)
+                }
                 expectComplete()
                 expectNotCarrying("stake")
                 expectCarrying("hammer")
@@ -88,6 +92,7 @@ class VampyreSlayerPlaythroughTest {
         val SCRIPTS =
             arrayOf<KClass<out PluginScript>>(
                 VampyreSlayer::class,
+                TempSpawnsScript::class,
                 NpcHitScript::class,
                 NpcDeathScript::class,
             )
@@ -102,8 +107,6 @@ class VampyreSlayerPlaythroughTest {
         val CUPBOARD = CoordGrid(3096, 3269, 1)
         /** Count Draynor's coffin, Draynor Manor basement (Wiki map 3078,9776). */
         val COFFIN = CoordGrid(3078, 9776, 0)
-        /** Where the test spawns the Count to kill, beside the coffin. */
-        val COUNT = CoordGrid(3078, 9774, 0)
 
         const val HERE_YOU_GO = "Yes, here you go."
         const val BEST_GET_GOING = "I'd best get going."

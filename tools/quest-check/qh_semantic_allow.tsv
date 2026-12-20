@@ -1,7 +1,6 @@
 # Known-OK qh_semantic.py lines (tools/quest-check/qh_semantic.py). Columns: quest dir, check (COORD-MISMATCH|MEANING-MISMATCH|TRACE-*),
 # key exactly as in the report TSV (.data/quest-check/qh_semantic.tsv) column 4, note (why it is fine). Remove a row when the line stops appearing.
 biohazard	MEANING-MISMATCH	10->12	QH 10 = the Chemist step (chemist + vials); our boys' 10->12 write runs only after chemistMet(), which already sets 12 at the Chemist (Biohazard.kt): unreachable fallback
-taleoftherighteous	MEANING-MISMATCH	3->5	known fault: the solved puzzle saves 3, where Quest Helper has the skeleton at 4; nobody gets stuck; a fix saves a new number, so it waits for Ryan (rsmod-backlog#1367)
 ascentofarceuus	MEANING-MISMATCH	5->7	at 5 OSRS has you talk to Asteros upstairs (Wiki quick guide + transcript); QH's step names Lord Trobin (focus) next to him; 6 is mid-dialogue
 childrenofthesun	MEANING-MISMATCH	0->2	Noah and Alina share talkNoah (both registered); QH lists Alina
 childrenofthesun	MEANING-MISMATCH	16->22	roof talk: Prince Itzla and the roof Sergeant both run talkRoof (QH lists only Tobyn)

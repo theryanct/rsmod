@@ -23,9 +23,17 @@ internal fun GameTestState.onBossField(
     quest: KClass<out PluginScript>,
     distance: Int = 1,
     block: GameTestScope.(Npc) -> Unit,
+) = onBossField(boss, listOf(quest), distance, block)
+
+/** The same, for a test that needs more than one script. */
+internal fun GameTestState.onBossField(
+    boss: String,
+    quest: List<KClass<out PluginScript>>,
+    distance: Int = 1,
+    block: GameTestScope.(Npc) -> Unit,
 ) {
     val field = CoordGrid(6400, 6400)
-    val scripts = CombatScripts.scripts + listOf(FightWorld::class, TempSpawnsScript::class, quest)
+    val scripts = CombatScripts.scripts + listOf(FightWorld::class, TempSpawnsScript::class) + quest
     val modules = StrictScripts.childModule(all = false, extra = CombatScripts.MODULES)
     runInjectedGameTest(PlainQuestBossBaselineTest.Deps::class, modules, *scripts.toTypedArray()) {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(field.translate(dx, dz))

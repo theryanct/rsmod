@@ -1,0 +1,249 @@
+# fd_damis_tougher: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 902 ticks, 33.26 per 100 ticks
+  Melee: 300 (100.00%), damage in 95.00%, average 13.45, highest 28
+  melee accuracy rolls: 294 landed, 6 missed
+  melee max hit: 28
+  ticks between attacks: 3 (299)
+  anim: human_unarmedpunch: 300
+  boss healed: 9
+  levels drained: prayer: 3600
+near, rune armour, levels 75: 150 attacks in 452 ticks, 33.19 per 100 ticks
+  Melee: 150 (100.00%), damage in 26.00%, average 4.03, highest 27
+  melee accuracy rolls: 41 landed, 109 missed
+  melee max hit: 28
+  ticks between attacks: 3 (149)
+  anim: human_unarmedpunch: 150
+  boss healed: 5
+  levels drained: prayer: 1800
+near, protection prayers: 50 attacks in 152 ticks, 32.89 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 50 landed, 0 missed
+  melee max hit: 28
+  ticks between attacks: 3 (49)
+  anim: human_unarmedpunch: 50
+  boss healed: 2
+  levels drained: prayer: 600
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 902 ticks, 33.26 per 100 ticks, 1794 events
+  from event 0: 76485c695d672372
+  from event 200: bd503718dcadda5e
+  from event 400: fd2badeb28a7a084
+  from event 600: ba1030d96b55aabb
+  from event 800: cd702af1a00ec1fa
+  from event 1000: 38c24f164a3d1fd3
+  from event 1200: 001204b106ede60f
+  from event 1400: bc8f250b872511f3
+  from event 1600: b7fa9e69fc9c4aff
+checksums of near, rune armour, levels 75: 150 attacks in 452 ticks, 33.19 per 100 ticks, 794 events
+  from event 0: 3e8a5e768a81870e
+  from event 200: 687fdbe6af393cf7
+  from event 400: 7a50a0b1a37d47b8
+  from event 600: 0e6aab859dc02036
+checksums of near, protection prayers: 50 attacks in 152 ticks, 32.89 per 100 ticks, 252 events
+  from event 0: 99abc45b1b804f7a
+  from event 200: 5d4f5c4bea095603
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: fd69bb5f551b7f36
+first events
+  1 boss hitpoints: 170 -> 171
+  1 prayer: 60 -> 56
+  4 prayer: 60 -> 56
+  4 anim human_unarmedpunch delay 0
+  4 hit Melee 1 delay 1
+  5 hitpoints: 99 -> 98
+  5 prayer: 60 -> 56
+  6 prayer: 60 -> 56
+  7 prayer: 60 -> 56
+  7 anim human_unarmedpunch delay 0
+  7 hit Melee 3 delay 1
+  8 hitpoints: 99 -> 96
+  8 prayer: 60 -> 56
+  9 prayer: 60 -> 56
+  10 prayer: 60 -> 56
+  10 anim human_unarmedpunch delay 0
+  10 hit Melee 12 delay 1
+  11 hitpoints: 99 -> 87
+  11 prayer: 60 -> 56
+  12 prayer: 60 -> 56
+  13 prayer: 60 -> 56
+  13 anim human_unarmedpunch delay 0
+  13 hit Melee 2 delay 1
+  14 hitpoints: 99 -> 97
+  14 prayer: 60 -> 56
+  15 prayer: 60 -> 56
+  16 prayer: 60 -> 56
+  16 anim human_unarmedpunch delay 0
+  16 hit Melee 9 delay 1
+  17 hitpoints: 99 -> 90
+  17 prayer: 60 -> 56
+  18 prayer: 60 -> 56
+  19 prayer: 60 -> 56
+  19 anim human_unarmedpunch delay 0
+  19 hit Melee 11 delay 1
+  20 hitpoints: 99 -> 88
+  20 prayer: 60 -> 56
+  21 prayer: 60 -> 56
+  22 prayer: 60 -> 56
+  22 anim human_unarmedpunch delay 0
+  22 hit Melee 25 delay 1
+  23 hitpoints: 99 -> 74
+  23 prayer: 60 -> 56
+  24 prayer: 60 -> 56
+  25 prayer: 60 -> 56
+  25 anim human_unarmedpunch delay 0
+  25 hit Melee 6 delay 1
+  26 hitpoints: 99 -> 93
+  26 prayer: 60 -> 56
+  27 prayer: 60 -> 56
+  28 prayer: 60 -> 56
+  28 anim human_unarmedpunch delay 0
+  28 hit Melee 19 delay 1
+  29 hitpoints: 99 -> 80
+  29 prayer: 60 -> 56
+  30 prayer: 60 -> 56
+  31 prayer: 60 -> 56
+  31 anim human_unarmedpunch delay 0
+  31 hit Melee 19 delay 1
+  32 hitpoints: 99 -> 80
+  32 prayer: 60 -> 56
+  33 prayer: 60 -> 56
+  34 prayer: 60 -> 56
+  34 anim human_unarmedpunch delay 0
+  34 hit Melee 16 delay 1
+  35 hitpoints: 99 -> 83
+  35 prayer: 60 -> 56
+  36 prayer: 60 -> 56
+  37 prayer: 60 -> 56
+  37 anim human_unarmedpunch delay 0
+  37 hit Melee 9 delay 1
+  38 hitpoints: 99 -> 90
+  38 prayer: 60 -> 56
+  39 prayer: 60 -> 56
+  40 prayer: 60 -> 56
+  40 anim human_unarmedpunch delay 0
+  40 hit Melee 17 delay 1
+  41 hitpoints: 99 -> 82
+  41 prayer: 60 -> 56
+  42 prayer: 60 -> 56
+  43 prayer: 60 -> 56
+  43 anim human_unarmedpunch delay 0
+  43 hit Melee 3 delay 1
+  44 hitpoints: 99 -> 96
+  44 prayer: 60 -> 56
+  45 prayer: 60 -> 56
+  46 prayer: 60 -> 56
+  46 anim human_unarmedpunch delay 0
+  46 hit Melee 26 delay 1
+  47 hitpoints: 99 -> 73
+  47 prayer: 60 -> 56
+  48 prayer: 60 -> 56
+  49 prayer: 60 -> 56
+  49 anim human_unarmedpunch delay 0
+  49 hit Melee 25 delay 1
+  50 hitpoints: 99 -> 74
+  50 prayer: 60 -> 56
+  51 prayer: 60 -> 56
+  52 prayer: 60 -> 56
+  52 anim human_unarmedpunch delay 0
+  52 hit Melee 23 delay 1
+  53 hitpoints: 99 -> 76
+  53 prayer: 60 -> 56
+  54 prayer: 60 -> 56
+  55 prayer: 60 -> 56
+  55 anim human_unarmedpunch delay 0
+  55 hit Melee 21 delay 1
+  56 hitpoints: 99 -> 78
+  56 prayer: 60 -> 56
+  57 prayer: 60 -> 56
+  58 prayer: 60 -> 56
+  58 anim human_unarmedpunch delay 0
+  58 hit Melee 1 delay 1
+  59 hitpoints: 99 -> 98
+  59 prayer: 60 -> 56
+  60 prayer: 60 -> 56
+  61 prayer: 60 -> 56
+  61 anim human_unarmedpunch delay 0
+  61 hit Melee 17 delay 1
+  62 hitpoints: 99 -> 82
+  62 prayer: 60 -> 56
+  63 prayer: 60 -> 56
+  64 prayer: 60 -> 56
+  64 anim human_unarmedpunch delay 0
+  64 hit Melee 14 delay 1
+  65 hitpoints: 99 -> 85
+  65 prayer: 60 -> 56
+  66 prayer: 60 -> 56
+  67 prayer: 60 -> 56
+  67 anim human_unarmedpunch delay 0
+  67 hit Melee 10 delay 1
+  68 hitpoints: 99 -> 89
+  68 prayer: 60 -> 56
+  69 prayer: 60 -> 56
+  70 prayer: 60 -> 56
+  70 anim human_unarmedpunch delay 0
+  70 hit Melee 16 delay 1
+  71 hitpoints: 99 -> 83
+  71 prayer: 60 -> 56
+  72 prayer: 60 -> 56
+  73 prayer: 60 -> 56
+  73 anim human_unarmedpunch delay 0
+  73 hit Melee 5 delay 1
+  74 hitpoints: 99 -> 94
+  74 prayer: 60 -> 56
+  75 prayer: 60 -> 56
+  76 prayer: 60 -> 56
+  76 anim human_unarmedpunch delay 0
+  76 hit Melee 2 delay 1
+  77 hitpoints: 99 -> 97
+  77 prayer: 60 -> 56
+  78 prayer: 60 -> 56
+  79 prayer: 60 -> 56
+  79 anim human_unarmedpunch delay 0
+  79 hit Melee 17 delay 1
+  80 hitpoints: 99 -> 82
+  80 prayer: 60 -> 56
+  81 prayer: 60 -> 56
+  82 prayer: 60 -> 56
+  82 anim human_unarmedpunch delay 0
+  82 hit Melee 27 delay 1
+  83 hitpoints: 99 -> 72
+  83 prayer: 60 -> 56
+  84 prayer: 60 -> 56
+  85 prayer: 60 -> 56
+  85 anim human_unarmedpunch delay 0
+  85 hit Melee 19 delay 1
+  86 hitpoints: 99 -> 80
+  86 prayer: 60 -> 56
+  87 prayer: 60 -> 56
+  88 prayer: 60 -> 56
+  88 anim human_unarmedpunch delay 0
+  88 hit Melee 19 delay 1
+  89 hitpoints: 99 -> 80
+  89 prayer: 60 -> 56
+  90 prayer: 60 -> 56
+  91 prayer: 60 -> 56
+  91 anim human_unarmedpunch delay 0
+  91 hit Melee 0 delay 1
+  92 prayer: 60 -> 56
+  93 prayer: 60 -> 56
+  94 prayer: 60 -> 56
+  94 anim human_unarmedpunch delay 0
+  94 hit Melee 6 delay 1
+  95 hitpoints: 99 -> 93
+  95 prayer: 60 -> 56
+  96 prayer: 60 -> 56
+  97 prayer: 60 -> 56
+  97 anim human_unarmedpunch delay 0
+  97 hit Melee 11 delay 1
+  98 hitpoints: 99 -> 88
+  98 prayer: 60 -> 56
+  99 prayer: 60 -> 56
+  100 prayer: 60 -> 56
+  100 anim human_unarmedpunch delay 0
+  100 hit Melee 20 delay 1
+  101 hitpoints: 99 -> 79
+  101 prayer: 60 -> 56
+  102 boss hitpoints: 170 -> 171
+  102 prayer: 60 -> 56
