@@ -23,6 +23,10 @@ done
 SL=$Q/quest_speclint.py
 if [ -f $SL ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then run $SL --all --repo .; fi
 [ -f $Q/quest_spec_tools_test.py ] && run $Q/quest_spec_tools_test.py
+# Boss specs: BossAttackRules' rules without a boot (a broken rule failed every in-game test of run 50686804857), and its
+# fixtures, which also keep it in step with BossAttackRules.kt.
+[ -f $Q/boss_speclint.py ] && run $Q/boss_speclint.py
+[ -f $Q/boss_speclint_test.py ] && run $Q/boss_speclint_test.py
 # Grade every spec against the local OSRS Wiki cache in $WIKI_CACHE (local only: CI has no Wiki cache).
 # Ship gate: >= 90, no missing_step/wrong_reward. Skipped when WIKI_CACHE is unset or not a directory.
 GR=$Q/quest_grade.py
