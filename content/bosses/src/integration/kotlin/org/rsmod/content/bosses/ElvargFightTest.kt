@@ -23,7 +23,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.bosses.elvarg.ElvargFight
+import org.rsmod.content.bosses.toolkit.SelfStartingBosses
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
@@ -265,7 +265,7 @@ class ElvargFightTest {
                 PlayerHitScript::class,
                 NpcDeathScript::class,
                 PrayerTabScript::class,
-                ElvargFight::class,
+                SelfStartingBosses::class,
             )
     }
 }

@@ -12,8 +12,7 @@ import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.bosses.elvarg.ElvargFight
-import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
+import org.rsmod.content.bosses.toolkit.SelfStartingBosses
 import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.framework.questState
@@ -39,7 +38,7 @@ class DragonSlayerCrandorPlaythroughTest {
     @Test
     fun GameTestState.`from crandor to the end of the quest`() =
         runPlaythrough(
-            playthrough(DRAGON_SLAYER, DragonSlayer::class, ElvargFight::class) {
+            playthrough(DRAGON_SLAYER, DragonSlayer::class, SelfStartingBosses::class) {
                 combat = true
                 forceState(DragonSlayer.WRECKED)
                 give("coins", 100) // the boat home
@@ -148,7 +147,8 @@ class DragonSlayerCrandorPlaythroughTest {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
         runPlaythrough(
             playthrough(
-                DRAGON_SLAYER, DragonSlayer::class, ElvargFight::class, Herblore::class, PlayerDeathScript::class, FinaleSight::class, CaveMap::class,
+                DRAGON_SLAYER, DragonSlayer::class, SelfStartingBosses::class, Herblore::class, PlayerDeathScript::class, FinaleSight::class,
+                CaveMap::class,
             ) {
                 combat = true
                 forceState(DragonSlayer.WRECKED)

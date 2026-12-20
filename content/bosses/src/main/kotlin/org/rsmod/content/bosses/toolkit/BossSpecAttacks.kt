@@ -76,9 +76,15 @@ constructor(
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
     /** The npc the spec's fight belongs to. */
-    internal fun npcType(spec: BossSpec): UnpackedNpcType =
-        types.npcs.types.values.firstOrNull { it.internalName == spec.npc.main }
-            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '${spec.npc.main}'")
+    internal fun npcType(spec: BossSpec): UnpackedNpcType = npcType(spec, spec.npc.main)
+
+    /** What a player sees of the boss: his variants, or his main npc if he has none. */
+    internal fun seenTypes(spec: BossSpec): List<UnpackedNpcType> =
+        spec.npc.variants.ifEmpty { listOf(spec.npc.main) }.map { npcType(spec, it) }
+
+    private fun npcType(spec: BossSpec, name: String): UnpackedNpcType =
+        types.npcs.types.values.firstOrNull { it.internalName == name }
+            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
 
     internal val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
     internal val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }

@@ -179,6 +179,12 @@ public object BossAttackRules {
             if (!spec.questBoss) problems += "hurt_by needs a quest_boss: the boss engine doesn't read it"
             if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
         }
+        if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
+        spec.npc.sight?.let { tiles ->
+            if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
+            if (!spec.npc.aggressive) problems += "sight needs aggressive = true"
+            if (tiles < 1) problems += "sight is a number of tiles from 1"
+        }
         return problems
     }
 

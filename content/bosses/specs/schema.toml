@@ -15,6 +15,7 @@ kc_key = { type = "string", source = "wiki" }
 wiki_page = { type = "string", source = "person" }
 hooks = { type = "list", source = "person" }
 quest_boss = { type = "bool", source = "person" }
+starts_itself = { type = "bool", source = "person" }
 
 [npc]
 main = { type = "npc", source = "cache" }
@@ -23,6 +24,7 @@ size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
+sight = { type = "int", source = "person" }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
 last_blow_back_to = { type = "int", source = "person" }

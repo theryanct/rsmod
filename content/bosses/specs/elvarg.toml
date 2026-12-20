@@ -11,6 +11,7 @@
 # Left out: Magic, which her page names as a third style without a max hit; the water weakness; and her attack, block and death animations (no source for their names).
 key = "elvarg"
 quest_boss = true
+starts_itself = true
 display = "Elvarg"
 wiki_page = "Elvarg"
 
@@ -20,6 +21,7 @@ variants = ["elvarg_alive"]
 size = 4
 respawn_ticks = 50
 aggressive = true
+sight = 10
 
 [stats.normal]
 hitpoints = 80

@@ -25,6 +25,7 @@ an unknown section, key or enum value, so a typo breaks CI instead of silently d
 | `wiki_page` | string | person | Wiki page the importer reads. |
 | `hooks` | [string] | person | Named Kotlin hooks (`BossHooks.register(name)`). The same hook is never written twice. |
 | `quest_boss` | bool | person | `true`: a quest runs this boss itself, through `QuestBossFight` (see "Quest bosses"). |
+| `starts_itself` | bool? | person | Only for a `quest_boss` that needs nothing of the quest in the fight (no `hook`, no `last_blow_back_to`): the toolkit starts it at boot (`SelfStartingBosses`), and a quest that starts it too fails boot. |
 
 ## Quest bosses (`quest_boss = true`)
 A boss that only exists inside a quest. It is in `BossSpecFiles.quest`, not in the boss list: no `index`, no
@@ -60,6 +61,7 @@ aside after that is missed.
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
 | `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). Refused with attacks that aren't always possible (`cooldown_attacks`, `when`, `skip_if_inv_full`): he would stop and stay there. His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
+| `sight` | int? | person | Only for a `quest_boss` with `aggressive = true`: he attacks on sight, from this many tiles. Goes for the `variants` when there are any, which is what a player sees of an npc that isn't there for everyone; else for `main`. Not set: the npc's own way. |
 | `form_ticks` | int? | person | With `[[forms]]`: the next form comes after this many ticks. Runs on the npc's timer, so `main` needs `timer` set to the same number. |
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |

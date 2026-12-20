@@ -50,7 +50,7 @@ class MultiNpcCombatTest {
             val elvarg = npcType("elvarg")
             val alive = npcType("elvarg_alive")
             val varp = checkNotNull(cacheTypes.varps[elvarg.multiVarp]) { "elvarg multivar" }
-            // Her own script (content/bosses ElvargFight) isn't loaded here: give the child (not the base) a hunt mode.
+            // Her fight (content/bosses SelfStartingBosses) isn't loaded here: give the child (not the base) a hunt mode.
             NpcHuntRules.setHunt(alive.id, huntmodes.constant_melee.id, HUNT_RANGE)
             try {
                 setupPlayer(PLAYER_SPOT)

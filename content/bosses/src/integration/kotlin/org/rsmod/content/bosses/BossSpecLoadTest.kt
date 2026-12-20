@@ -296,6 +296,24 @@ class BossSpecLoadTest {
         check(lists.distinct().size == 1) { "the two lists of names in schema.toml differ: $lists" }
     }
 
+    @Test
+    fun `sight and starts_itself where they would do nothing are refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good =
+            VOLLEY_BOSS.replace("quest_boss = true\n", "quest_boss = true\nstarts_itself = true\n")
+                .replace("main = \"x\"\n", "main = \"x\"\naggressive = true\nsight = 8\n")
+        check(problems(good) == "") { problems(good) }
+        val listed = good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"")
+        val bad =
+            listOf(
+                good.replace("aggressive = true\n", "") to "sight needs aggressive",
+                good.replace("sight = 8", "sight = 0") to "from 1",
+                listed to "sight needs a quest_boss",
+                listed to "starts_itself needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
     /** What only the world can tell: whether a form exists, and the npc's timer. */
     @Test
     fun GameTestState.`forms with an unknown npc or another timer are refused`() =
