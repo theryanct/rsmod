@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Affected integration tests for a worker branch push (2026-12-06, CI speed: "skill builds shouldn't
-need the quest tests"). The full sharded suite stays the merge gate on every integ/batchNN; this
-only picks what a branch push runs.
+"""Which in-game tests does this change need? Used for item/ runs, worker branches and releases (integ/**).
 
-From `git diff --name-only <base>...HEAD`:
-  full      engine/, api/, server/, build-logic/, gradle files, .github/, tools/ci/, or
-            content/quests resources (shared spawns/dialogue): everything can depend on them.
-  module    content/<...>/<module>/src/...: that module's own :integration task (if it has
-            src/integration), plus every content/quests integration test class that imports the
-            module's packages (or, for content/quests/src/main/.../<pkg>, that quest package).
-  specs     content/bosses/specs/<key>.toml counts as content/bosses (it ships as its resource), plus the
-            tests of every quest whose code names "<key>" (a quest boss).
-  tests     a changed integration test file runs itself.
-  none      docs/tools-only changes run no tests (static gates still run).
-Prints `mode=<full|affected|none>` and, for affected, one gradle invocation per line to
-.data/ci/affected-tests.txt (`:path:integration --tests <Class> ...`). Exit 0.
+A release runs only the tests it touches (Ryan 2026-12-19); the daily run on main runs everything. From
+`git diff --name-only <base>...HEAD`, every changed file must be covered by one of these rules:
+  core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs.
+  module    content/<...>/<module>: that module's own tests, plus every quest test that imports its packages
+            (content/quests: the changed quest's package).
+  uses      any Kotlin file in api/, content/ or server/: the tests that use it, directly or through one other file (uses.py).
+  names     data files (toml, tsv, json, .sym) and api/config lists: the tests that use a name in the changed rows.
+  specs     content/bosses/specs/<key>.toml: the boss tests and the tests of every quest that names "<key>".
+  tests     a changed test file runs itself; a changed helper runs the tests that use it.
+  file      a file a test names, such as a baseline it reads: that test.
+  static    documents, tools, other workflows, unit tests: the static checks and unit tests cover them.
+  (none)    no rule knows the file: everything runs.
+Everything also runs when the picks are more than two thirds of all test time (test_times.tsv): a large bundle.
+Every picked set gets the registry tests and the spawn sweeps on top.
+
+Prints `mode=<full|affected|none>` and why; for affected, one Gradle invocation per line in
+.data/ci/affected-tests.txt (`:path:integration --tests <Class> ...`) and .data/ci/selection.tsv (module, class, rule).
 Usage: python3 -I tools/ci/affected_tests.py [base, default origin/main]
 """
 import os
@@ -22,16 +25,17 @@ import re
 import subprocess
 import sys
 
-# Core: everything runs through these (the player, the game loop, the net layer, the test harness).
-FULL_PREFIXES = ("engine/", "server/", "build-logic/", "gradle/", ".github/", "tools/ci/",
-                 "api/testing/", "api/player/", "api/game-process/", "api/net/", "api/core/",
-                 "api/script/", "api/script-advanced/", "api/plugin-commons/", "api/registry/",
-                 "api/type/", "api/cache/", "api/repo/", "api/route/", "api/utils/")
-# Ref/config modules every test imports: changing a ref or a config row runs their own tests
-# only (static gates cover the data: npc_anim_skeletons, varbit_width, ...).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uses  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LARGE = 2 / 3  # picks above this share of all test time: run everything
+# Ref/config modules every test imports: their changed lines count by name ("names"), not as a module.
 NO_PROPAGATE = {"api/config", "api/cache-enricher"}
 QUESTS_RES = "content/quests/src/main/resources/org/rsmod/content/quests/"
-FULL_FILES = {"build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew"}
+# Covered by the static checks and unit tests, which always run. The core list comes first.
+STATIC_RX = re.compile(r"(docs/|tools/|\.github/|\.claude/)|.*\.md$|.*/src/(test|jmh|konsistTest|docTest)/|\.git(ignore|attributes)$|\.editorconfig$")
+NAME_RX = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+|(?<=[\"'])[a-z][a-z0-9_]{2,}(?=[\"'])")
 QUEST_TESTS = "content/quests/src/integration/kotlin"
 QUESTS_MAIN = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
 BOSS_SPEC_RX = re.compile(r"content/bosses/specs/(\w+)\.toml")  # beside src/, see content/bosses/build.gradle.kts
@@ -173,85 +177,223 @@ def name_hits(names):
     return pkgs, tests
 
 
+def core_paths():
+    """[(path, reason)] of core_paths.tsv; a row without a reason is an error."""
+    rows = []
+    for line in open(os.path.join(HERE, "core_paths.tsv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            path, reason = line.rstrip("\n").split("\t")
+            assert path.strip() and reason.strip(), line
+            rows.append((path, reason))
+    return rows
+
+
+def core_reason(path, rows):
+    return next((r for p, r in rows if path == p or p.endswith("/") and path.startswith(p)), None)
+
+
+def test_times():
+    """{(module, class): seconds} of the last measured full run."""
+    out = {}
+    for line in open(os.path.join(HERE, "test_times.tsv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            m, c, s = line.rstrip("\n").split("\t")
+            out[(m, c)] = float(s)
+    return out
+
+
+def blocks(text):
+    """The file's blocks: each starts at a [header] or after an empty line."""
+    out, cur = [], []
+    for line in text.splitlines():
+        if (line.startswith("[") or not line.strip()) and cur:
+            out.append("\n".join(cur))
+            cur = []
+        if line.strip():
+            cur.append(line)
+    return out + ["\n".join(cur)] if cur else out
+
+
+def row_names(base, path):
+    """The game names in a data file's changed rows. In a toml file the name may stand in a line of the same block that
+    did not change (a spawn that moved), so the whole block counts."""
+    mb = git("merge-base", base, "HEAD").strip()
+    if path.endswith(".toml"):
+        rows = set(blocks(show(mb, path))) ^ set(blocks(show("HEAD", path)))
+    else:
+        rows = set(changed_lines(base, path))
+    names = set()
+    for row in rows:
+        names |= set(NAME_RX.findall(row))
+        if path.endswith((".tsv", ".sym")):
+            names |= {c for c in row.split("\t") if re.fullmatch(r"[a-z][a-z0-9_]{2,}", c)}
+    return names
+
+
+def select(base, changed, src):
+    """-> (picks {module: {class: why}}, unknown files, notes)."""
+    picks, unknown, notes = {}, [], []
+    tests = {p: src.test_classes(p) for p, k in src.files.items() if k.is_test}
+
+    def pick(path, why):
+        for c in tests.get(path, ()):
+            picks.setdefault(module_of(path), {}).setdefault(c, why)
+
+    def pick_module(m, why):
+        for p in tests:
+            if module_of(p) == m:
+                pick(p, why)
+
+    def spread(seeds, label, steps=uses.STEPS):
+        seen = src.reach(seeds, steps)
+        for p in seen:
+            pick(p, f"{label}: {uses.why(seen, p)}")
+
+    quest_pkgs, pkg_why, seeds = set(), {}, set()
+    for c in changed:
+        if STATIC_RX.match(c):
+            # A tool's data file can be a test's input: `file` below still looks for its name.
+            pass
+        elif BOSS_SPEC_RX.fullmatch(c):
+            key = BOSS_SPEC_RX.fullmatch(c).group(1)
+            pick_module("content/bosses", f"specs: {c}")
+            for p in name_hits({key})[0]:
+                quest_pkgs.add(p); pkg_why[p] = c
+        elif c.endswith((".kt", ".java")) and module_of(c):
+            m = module_of(c)
+            if "/src/integration/" in c:
+                if c in tests:
+                    pick(c, f"tests: {c}")
+                spread([c], "tests")  # also who drives this class by name, or uses this helper
+                continue
+            if m == "content/quests":
+                narrow = narrow_shared(base, c)
+                if narrow is not None:
+                    quest_pkgs |= narrow[0]; notes.append(narrow[3])
+                    pkg_why.update({p: c for p in narrow[0]})
+                    continue
+                rest = c[len(QUESTS_MAIN):] if c.startswith(QUESTS_MAIN) else ""
+                p = "org.rsmod.content.quests" + ("." + rest.split("/")[0] if "/" in rest else "")
+                quest_pkgs.add(p); pkg_why[p] = c
+            elif m in NO_PROPAGATE:
+                pick_module(m, f"module: {c}")
+                names = {n for l in changed_lines(base, c) for n in re.findall(r'"([a-z][a-z0-9_]+)"', l)}
+                code = [l for l in changed_lines(base, c) if l.strip() and not re.match(r"\s*(val \w+ =|import |//|\*|/\*)", l)]
+                if code:
+                    spread([c], "uses")
+                spread(sorted(src.naming(names)), f"names in {os.path.basename(c)}", 1)
+                continue
+            else:
+                pick_module(m, f"module: {c}")
+                if m.startswith("content/"):
+                    for p in packages(m):
+                        quest_pkgs.add(p); pkg_why[p] = c
+            if c in src.files:
+                seeds.add(c)
+            else:
+                notes.append(f"deleted: {c}")  # its users had to change too, or it doesn't compile
+        elif c.startswith(("api/", "content/", "server/")) and c.endswith("build.gradle.kts"):
+            m = os.path.dirname(c)
+            pick_module(m, f"module: {c}")
+            seeds |= {p for p in src.files if p.startswith(m + "/src/main/")}
+        elif c.endswith((".toml", ".tsv", ".json", ".sym", ".dialogue", ".journal", ".txt")) and c.startswith(("api/", "content/", "server/", ".data/")):
+            m = module_of(c)
+            narrow = narrow_shared(base, c) if m == "content/quests" else None
+            if m and "/src/integration/" in c:
+                pass  # a test's own input: the `file` rule must find its reader
+            elif narrow is not None:
+                names = narrow[1]; notes.append(narrow[3])
+                hit_pkgs, hit_tests = name_hits(names)
+                quest_pkgs |= hit_pkgs; pkg_why.update({p: c for p in hit_pkgs})
+                for p, cl in tests.items():
+                    if set(cl) & hit_tests:
+                        pick(p, f"names: {c}")
+                continue
+            elif m == "content/quests" and c.startswith(QUESTS_RES) and "/" in c[len(QUESTS_RES):]:
+                p = "org.rsmod.content.quests." + c[len(QUESTS_RES):].split("/")[0]
+                quest_pkgs.add(p); pkg_why[p] = c
+                continue
+            else:
+                if m:
+                    pick_module(m, f"module: {c}")
+                names = row_names(base, c)
+                if names:
+                    spread(sorted(src.naming(names)), f"names in {os.path.basename(c)}", 1)  # a file that names it is a user
+                    continue
+                if not changed_lines(base, c):
+                    continue
+                unknown.append(c)
+                continue
+        else:
+            unknown.append(c)
+        if not c.endswith((".kt", ".java")):
+            readers = [p for p in src.in_string.get(os.path.basename(c), ()) if p in src.files]
+            spread(sorted(readers), "file", 1)
+            if not readers and "/src/integration/" in c:
+                unknown.append(c)
+    if seeds:
+        spread(sorted(seeds), "uses")
+    for path, pkg, cls, imports, _t in quest_test_classes():
+        k = next((k for i in imports for k in quest_pkgs if i == k or i.startswith(k + ".")), None)
+        if k:
+            pick(path, f"module: {pkg_why.get(k, k)}")
+    # A test that drives another test class by name (InterruptionTest replays playthroughs it never imports).
+    quest = picks.get("content/quests", {})
+    if quest:
+        rx = re.compile(r"\b(" + "|".join(sorted({re.escape(c.split(".")[-1]) for c in quest})) + r")\b")
+        for path, _pkg, _cls, _imports, text in quest_test_classes():
+            m = None if path not in tests or all(c in quest for c in tests[path]) else rx.search(text)
+            if m:
+                pick(path, f"drives {m.group(1)}")
+    return picks, unknown, notes
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
-    changed = [l for l in git("diff", "--name-only", f"{base}...HEAD").splitlines() if l]
+    changed = [x for x in git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines() if x]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    full = [c for c in changed if c.startswith(FULL_PREFIXES) or c in FULL_FILES]
-    if full:
-        print(f"mode=full ({len(full)} shared file(s), e.g. {full[0]})")
-        open(OUT, "w").close()
+    table = os.path.join(os.path.dirname(OUT), "selection.tsv")
+
+    def done(first, lines=(), runs=(), rows=()):
+        print(first)
+        for x in lines:
+            print("  " + x)
+        with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+            f.writelines(r + "\n" for r in runs)
+        with open(table, "w", encoding="utf-8", newline="\n") as f:
+            f.write("module\tclass\twhy\n")
+            f.writelines("\t".join(r) + "\n" for r in rows)
         return 0
-    modules, quest_pkgs, test_files = set(), set(), set()
-    named, extra_tests, reasons = set(), set(), []
-    for c in changed:
-        if not c.startswith(("content/", "api/")) or not c.endswith((".kt", ".kts", ".toml", ".dialogue", ".tsv", ".json")):
-            continue
-        if "/src/integration/" in c:
-            test_files.add(c)
-        m = module_of(c)
-        if m is None:
-            if c.endswith("build.gradle.kts"):
-                modules.add(os.path.dirname(c))
-            continue
-        if m == "content/quests":
-            narrow = narrow_shared(base, c)
-            if narrow is not None:
-                p_, n_, t_, why = narrow
-                quest_pkgs |= p_; named |= n_; extra_tests |= t_; reasons.append(why)
-                continue
-            for root in (QUESTS_MAIN, QUESTS_RES):
-                if c.startswith(root):
-                    rest = c[len(root):]
-                    # A shared quest resource (objs.toml, npcs.toml at the root): every quest test.
-                    quest_pkgs.add("org.rsmod.content.quests" + ("." + rest.split("/")[0] if "/" in rest else ""))
-            continue
-        modules.add(m)
-        spec = BOSS_SPEC_RX.fullmatch(c)
-        if spec:
-            named.add(spec.group(1))
-    runs = {}  # gradle task -> set of --tests classes (empty set = whole task)
-    pkgs = set(quest_pkgs)
-    for m in sorted(modules):
-        if os.path.isdir(os.path.join(m, "src", "integration")):
-            runs[":" + m.replace("/", ":") + ":integration"] = set()
-        if m not in NO_PROPAGATE:
-            pkgs |= packages(m)
-    quest = ":content:quests:integration"
-    np_, nt_ = name_hits(named)
-    pkgs |= np_
-    if extra_tests or nt_:
-        runs.setdefault(quest, set()).update(extra_tests | nt_)
-    for p, pkg, cls, imports, text in quest_test_classes():
-        hit = p in test_files or any(any(i == k or i.startswith(k + ".") for k in pkgs) for i in imports)
-        if hit:
-            runs.setdefault(quest, set()).update(f"{pkg}.{c}" for c in cls)
-    # Closure: a test that drives another test class by name (InterruptionTest replays playthrough
-    # classes it never imports; missed b227's Crab Quest red) runs when that class is selected.
-    sel = runs.get(quest, set())
-    if sel:
-        simple = {c.split(".")[-1] for c in sel}
-        rx = re.compile(r"\b(" + "|".join(map(re.escape, sorted(simple))) + r")\b")
-        for p, pkg, cls, _imports, text in quest_test_classes():
-            if not all(f"{pkg}.{c}" in sel for c in cls) and rx.search(text):
-                sel.update(f"{pkg}.{c}" for c in cls)
-    for f in test_files:
-        m = module_of(f)
-        if m and m != "content/quests":
-            runs[":" + m.replace("/", ":") + ":integration"] = set()
-    if not runs:
-        print(f"mode=none ({len(changed)} changed file(s), no integration tests affected)")
-        open(OUT, "w").close()
-        return 0
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        for task, classes in sorted(runs.items()):
-            f.write(task + "".join(f" --tests {c}" for c in sorted(classes)) + "\n")
-    print(f"mode=affected tasks={len(runs)} quest_classes={len(runs.get(quest, ()))}")
-    for r in reasons:
-        print(f"  narrowed {r}")
-    for task, classes in sorted(runs.items()):
-        print(f"  {task}: {', '.join(sorted(c.split('.')[-1] for c in classes)) or 'all'}")
-    return 0
+
+    rows = core_paths()
+    core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows)]
+    if core:
+        return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})", [f"core {c}: {r}" for c, r in core])
+    src = uses.Sources()
+    picks, unknown, notes = select(base, changed, src)
+    if unknown:
+        return done(f"mode=full (no rule covers {len(unknown)} file(s), e.g. {unknown[0]})", [f"no rule: {c}" for c in unknown])
+    n = sum(map(len, picks.values()))
+    if not n:
+        return done(f"mode=none ({len(changed)} changed file(s), no integration tests affected)", notes)
+    real = {c for p, k in src.files.items() if k.is_test for c in src.test_classes(p)}
+    for c in REGISTRY_TESTS | SPAWN_TESTS:
+        if c in real:
+            picks.setdefault("content/quests", {}).setdefault(c, "always")
+    times = test_times()
+    total = sum(times.values())
+    need = sum(times.get((m, c), 2.0) for m, cs in picks.items() for c in cs)
+    n = sum(map(len, picks.values()))
+    size = f"{n} classes, {need / 60:.1f} of {total / 60:.1f} min of tests"
+    table_rows = [(m, c, w) for m in sorted(picks) for c, w in sorted(picks[m].items())]
+    if need > LARGE * total:
+        return done(f"mode=full (large: the picks are {size})", notes, rows=table_rows)
+    runs = [":" + m.replace("/", ":") + ":integration" + "".join(f" --tests {c}" for c in sorted(cs)) for m, cs in sorted(picks.items())]
+    lines = [f"narrowed {x}" for x in notes] + [f"{m}: {c.split('.')[-1]} ({w})" for m, c, w in table_rows]
+    picked = {c for cs in picks.values() for c in cs}
+    booted = [p for p in src.booted_tests() if not picked & set(src.test_classes(p))]
+    lines.append(f"not picked, though they run on the fully started server ({len(booted)}): " + ", ".join(os.path.basename(p)[:-3] for p in booted))
+    return done(f"mode=affected tasks={len(runs)} quest_classes={len(picks.get('content/quests', ()))} ({size})", lines, runs, table_rows)
 
 
 if __name__ == "__main__":

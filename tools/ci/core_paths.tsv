@@ -1,0 +1,23 @@
+# A change under one of these paths runs EVERY test before a release. Everything else goes through the selector
+# (affected_tests.py), which still runs everything when its picks exceed two thirds of all test time or when it can't
+# tell what uses a file. One entry per line, with its reason. A folder ends in "/". Ryan 2026-12-19: may be revised any time.
+# When the daily run finds a failure the selector missed, its report names the file and the test: add the file here.
+# path<TAB>reason
+engine/	the game loop's own building blocks: every test runs on them
+api/game-process/	the game loop: every tick of every test
+api/testing/	the test harness: it decides what a green test means
+build-logic/	Gradle build files: how every module compiles and tests
+gradle/	Gradle build files: versions of every library
+build.gradle.kts	Gradle build file
+settings.gradle.kts	Gradle build file
+gradle.properties	Gradle build file
+gradlew	Gradle build file
+.github/actions/rsmod-install/	sets up the game files every in-game test reads
+.github/workflows/batch-boot.yml	decides which tests run
+.github/workflows/base.yml	runs the picked tests
+.github/workflows/nightly-ci.yml	runs every test and judges the results
+tools/ci/affected_tests.py	decides which tests run
+tools/ci/core_paths.tsv	decides which tests run
+tools/ci/base_checks.py	decides which tests run and judges them
+tools/ci/integ_shard.sh	divides the tests over the parts
+tools/ci/integ_evidence.py	checks that every test really ran
