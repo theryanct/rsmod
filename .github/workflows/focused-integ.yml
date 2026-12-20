@@ -32,6 +32,26 @@ jobs:
       contents: read
     uses: ./.github/workflows/base.yml
 
+  # The checks that need no test results, next to the tests and not waited for: what a ticket for a full run would refuse shows
+  # in a branch's first run (2026-12-20: a missing progress test came up after nine runs and a review). base has them too.
+  static:
+    if: inputs.tests != '' || !contains(inputs.module, ':content:quests:integration')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # All history: progress_tests.py compares with the merge base on origin/main.
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # questlints.sh calls python, which the runner may only have as python3.
+      - name: Static checks
+        run: |
+          command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
+          python3 -I tools/ci/base_checks.py static
+
   focused:
     needs: base
     if: "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"
@@ -77,11 +97,14 @@ jobs:
       - name: Set up RS Mod (game cache from the Actions cache when unchanged)
         if: steps.what.outputs.game == 'true'
         uses: ./.github/actions/rsmod-install
+        with:
+          with_tests: 'true'
 
       - name: Run focused tests
         env:
           MODULES: ${{ inputs.module }}
           TESTS: ${{ inputs.tests }}
+          GAME: ${{ steps.what.outputs.game }}
           # Collect-all (12-09): failed expect steps are listed together instead of one per round;
           # action/movement steps still stop the run. Full Integration runs keep stop-at-first.
           PLAYTHROUGH_COLLECT_ALL: "1"
@@ -94,7 +117,9 @@ jobs:
           for m in $MODULES; do run+=("$m" "${args[@]}"); done
           # Unit test tasks fail when a pattern matches nothing in them; the next step checks each pattern and module.
           echo 'allprojects { tasks.withType(Test).configureEach { filter.failOnNoMatchingTests = false } }' > "$RUNNER_TEMP/focused.init.gradle"
-          ./gradlew -I "$RUNNER_TEMP/focused.init.gradle" "${run[@]}" --continue --console=plain
+          # In-game tests: the game's setup runs in the same call, before the first of them.
+          go=(./gradlew); if [ "$GAME" = true ]; then go=(bash tools/ci/gradle_tests.sh); fi
+          "${go[@]}" -I "$RUNNER_TEMP/focused.init.gradle" "${run[@]}" --continue --console=plain
 
       # False-green guard (trust pyramid #3): the suite sets failOnNoMatchingTests=false (CI shards
       # need it), so a filter that matches nothing passes. Every pattern must have found a test that ran,

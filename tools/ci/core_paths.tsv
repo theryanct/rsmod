@@ -29,6 +29,10 @@ tools/ci/daily.py	decides which tests run
 tools/ci/must_pick.tsv	decides which tests run
 tools/ci/sweeps.tsv	decides which tests run
 tools/ci/base_checks.py	decides which tests run and judges them
-tools/ci/integ_shard.sh	divides the tests over the parts
+tools/ci/integ_shard.sh	runs a part of the tests
+tools/ci/parts.py	divides the tests over the parts
+tools/ci/compiled.py	hands compiled classes to the parts
+tools/ci/gradle_tests.sh	starts the in-game tests
+tools/ci/gradle_retry.sh	decides what is tried again
 tools/ci/ran_once.py	checks that no test runs twice
 tools/ci/integ_evidence.py	checks that every test really ran

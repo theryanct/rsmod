@@ -150,29 +150,41 @@ jobs:
           set -o pipefail
           ./gradlew :server:app:installDist --continue --console=plain 2>&1 | tee install.log
 
+      # The static checks run once, here. Each goes on after a red one, so one round shows every red one, and any red one
+      # makes the job red. tools/ci/local_check.py runs the same steps on a laptop.
       # QUEST CHECK static half (python over content/quests; no gradle, seconds). Skipped until present.
       - name: Quest check (static)
+        id: check_quest_check_static
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/quest_check.py ]; then python3 tools/quest-check/quest_check.py; else echo "::error::quest check: tool missing (restore it or remove this gate)"; exit 1; fi
 
       # G1: quest_check must-fail/must-pass fixtures (rules 4-7, shared QuestDef discovery, quest_dod
       # names), plus sic_residue and ground_spawn_quest_items cases. Seconds, no cache.
       - name: Quest check fixtures (G1)
+        id: check_quest_check_fixtures_g1
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           python3 -I tools/quest-check/quest_check_test.py
 
       # progress_tests.py (quest progress numbers need a test pinned to Quest Helper): its own cases.
       - name: Progress test lint fixtures
+        id: check_progress_test_lint_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/progress_tests_test.py
 
       # Wiki {{sic}} residue in quest dialogue (committed reasons snapshot; any hit fails).
       - name: Sic residue check
+        id: check_sic_residue_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           python3 -I tools/quest-check/sic_residue.py
 
       # World ground spawns that duplicate a quest's own source (needs .data cache + symbols from
       # the RS Mod setup above; a missing cache fails).
       - name: Ground spawn quest items check
+        id: check_ground_spawn_quest_items_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           python3 -I tools/quest-check/ground_spawn_quest_items.py
 
@@ -180,6 +192,8 @@ jobs:
       # [wiki] keys match the committed Wiki infobox snapshot (drift fails). Live-Wiki drift is
       # report-only in the nightly. Skipped until present.
       - name: Boss spec check (static)
+        id: check_boss_spec_check_static
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/bosses/wiki_boss_spec.py ]; then
             for f in content/bosses/specs/*.toml; do
@@ -191,6 +205,8 @@ jobs:
       # Quest transcript diff (world): fails on NEW dialogue errors and on fixed rows still listed
       # in the baseline (shrink-only). Skipped until present.
       - name: Quest transcript diff
+        id: check_quest_transcript_diff
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/transcript_diff.py ]; then
             python3 -I tools/quest-check/transcript_diff.py --baseline tools/quest-check/transcript_baseline.tsv
@@ -198,6 +214,8 @@ jobs:
 
       # Generic transport rows (loc_transports.tsv) must not shadow a quest's ap trigger (world).
       - name: Transport ap shadow check
+        id: check_transport_ap_shadow_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/transport_ap_shadow.py ]; then
             python3 -I tools/quest-check/transport_ap_shadow.py
@@ -205,6 +223,8 @@ jobs:
 
       # Every QuestDef on main is in BuiltQuests.all (The Eyes of Glouphrie was left out in b198) (world).
       - name: Built quests list check
+        id: check_built_quests_list_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/built_quests.py ]; then
             python3 -I tools/quest-check/built_quests.py
@@ -212,6 +232,8 @@ jobs:
 
       # Quest hand-ins taken by Talk-to need a Use-item-on-npc binding too, or an allowlist row (world).
       - name: Hand-in use-on check
+        id: check_hand_in_use_on_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/handin_use_on.py ]; then
             python3 -I tools/quest-check/handin_use_on.py
@@ -220,6 +242,8 @@ jobs:
       # Quest rewards granted inline next to completeQuest() instead of QuestRewards.register, so
       # ::questcomplete misses them (world). Fails on a new offender or a stale baseline row.
       - name: Inline quest rewards check
+        id: check_inline_quest_rewards_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/inline_rewards.py ]; then
             python3 -I tools/quest-check/inline_rewards.py
@@ -228,6 +252,8 @@ jobs:
       # Quest npcs whose Talk-to shows nothing (or only "...") at a reachable quest state (world;
       # Ryan's Milli at elenaquest 11). Fails only on a NEW case; baseline rows no longer found warn.
       - name: Silent quest npc check
+        id: check_silent_quest_npc_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/silent_progress_npcs.py ]; then
             python3 -I tools/quest-check/silent_progress_npcs.py
@@ -238,6 +264,8 @@ jobs:
       # gradle; wiki checks skip without wiki-cache). The checkers' regression fixtures run too.
       # Spec playthroughs (playthrough/spec/*Test) run in the Integration shards.
       - name: Quest spec lint
+        id: check_quest_spec_lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/quest_speclint.py ] && ls content/quests/specs/*.toml >/dev/null 2>&1; then
             python3 -I tools/quest-check/quest_speclint.py --all --repo .
@@ -248,22 +276,30 @@ jobs:
       # tools/wiki-spawns/runtime_spawned_npcs.txt) must not also be world spawns (Ryan 2026-11-30:
       # Merlin's Crystal's beggar and Morgan Le Faye stood there before the quest summoned them).
       - name: Runtime quest npc spawn check
+        id: check_runtime_quest_npc_spawn_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/runtime_npc_spawns.py
 
       # Every npc a script binds a click to (onOpNpcN, QuestTalk, team reward shops) must have a
       # spawn. Ryan 2026-12-07: Lanthus had a Trade shop but stood nowhere. Baseline = old misses.
       - name: Bound npc spawn check
+        id: check_bound_npc_spawn_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/bound_npc_spawns.py
 
       # Loc handlers / playthrough steps must target an op the client can click (the cache loc's
       # ops, multiloc children included). World 2026-12-06: Merlin's star op was unclickable.
       - name: Loc clickable check
+        id: check_loc_clickable_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/loc_clickable_check.py .data/cache/vanilla
 
       # Real OSRS quest values (Ryan 2026-11-29): a quest's setState values must be Quest Helper's
       # (tools/quest-check/qh_state_values.tsv). Fails on a quest using own numbers that isn't in
       # the migration backlog (real_state_values_baseline.tsv, which only shrinks).
       - name: Real quest values check
+        id: check_real_quest_values_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/real_state_values.py ]; then
             python3 -I tools/quest-check/real_state_values.py
@@ -272,6 +308,8 @@ jobs:
       # Per-player in-memory quest state (lost on a relog / restart) needs a `// transient:` or
       # `// persisted via` note, or an allowlist row (world).
       - name: Transient quest state check
+        id: check_transient_quest_state_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/transient_state.py ]; then
             python3 -I tools/quest-check/transient_state.py
@@ -280,30 +318,44 @@ jobs:
       # Trust pyramid #7: every weapon the cache gives a special bar has a registered special
       # (baseline = today's gaps, only shrinks).
       - name: Special attack coverage
+        id: check_special_attack_coverage
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/special_coverage.py
 
       - name: Special coverage fixtures
+        id: check_special_coverage_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/special_coverage_test.py
 
       # Trust pyramid #6: an unscripted climb loc whose generic fallback has no paired loc at the
       # destination (baseline = today's, only shrinks).
       - name: Climb fallback pairs
+        id: check_climb_fallback_pairs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/climb_pairs.py
 
       - name: Climb pairs fixtures
+        id: check_climb_pairs_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/climb_pairs_test.py
 
       # Open air counts as walkable: every fixed landing in the code and the transport tables must have a
       # floor on the real map. Prints how many tiles it couldn't trace to a teleport.
       - name: Arrival floors
+        id: check_arrival_floors
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/arrival_floors.py
 
       - name: Arrival floors fixtures
+        id: check_arrival_floors_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/arrival_floors_test.py
 
       # Multinpc/multiloc vars a later quest or the world depends on, and mid-quest unlocks, must be
       # in the quest's completionVars (so ::questcomplete sets them), or allowlisted (world).
       - name: Completion vars check
+        id: check_completion_vars_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/completion_vars.py ]; then
             python3 -I tools/quest-check/completion_vars.py
@@ -312,6 +364,8 @@ jobs:
       # Npc attack/defend/death seqs must share the npc's ready-anim skeleton (cache only, ~15s).
       # Fails on a wrong-rig seq not in tools/quest-check/npc_anim_skeletons_allow.tsv.
       - name: Npc anim skeleton check
+        id: check_npc_anim_skeleton_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           ls -d .data/cache/vanilla
           python3 -I tools/quest-check/npc_anim_skeletons.py
@@ -319,12 +373,16 @@ jobs:
       # POH room templates must point at map squares the cache has (a missing square = black
       # house, 2026-12-06: rev 243 moved the template block). Cache only, ~1s.
       - name: POH template check
+        id: check_poh_template_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/construction/poh_template_check.py
 
       # Constant varbit writes must fit the cache width (The Golem wrote 4 into a 2-bit varbit).
       # The runtime half: VarBitOverflowException fails any integration test that overflows.
       # Every QH allow row must cite QH/Wiki/cache evidence (allowlist creep guard; pre-rule rows grandfathered).
       - name: QH allow evidence check
+        id: check_qh_allow_evidence_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/qh_allow_evidence.py ]; then python3 -I tools/quest-check/qh_allow_evidence.py
           else echo "::error::qh allow evidence check: tool missing (restore it or remove this gate)"; exit 1; fi
@@ -332,12 +390,18 @@ jobs:
       # Ratchets (2026-12-06): no new playthrough give() of an obj the quest hands out; no new
       # spawned npc that only has the empty placeholder model. Baselines only shrink.
       - name: Test shortcut check (give)
+        id: check_test_shortcut_check_give
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/give_shortcuts.py
 
       - name: Placeholder model check (spawned npcs)
+        id: check_placeholder_model_check_spawned_npcs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/npc_placeholder_models.py
 
       - name: Varbit width check
+        id: check_varbit_width_check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           if [ -f tools/quest-check/varbit_width.py ]; then python3 -I tools/quest-check/varbit_width.py
           else echo "::error::varbit width check: tool missing (restore it or remove this gate)"; exit 1; fi
@@ -345,91 +409,120 @@ jobs:
       # Exception lists only shrink (trust pyramid #3): an appended baseline/allow row needs a
       # `Baseline-Grow: <path>: <why>` commit trailer. main itself is already merged, so skip it.
       - name: Baseline ratchet
-        if: github.ref != 'refs/heads/main'
+        id: check_baseline_ratchet
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.ref != 'refs/heads/main' }}
         run: python3 -I tools/ci/baseline_ratchet.py origin/main
 
       # The ratchet's own fixtures (re-stamp rule: Note-Restamp trailer, --notes-only, exact pairing).
       - name: Baseline ratchet fixtures
+        id: check_baseline_ratchet_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/baseline_ratchet_test.py
 
       # The strict gate's own fixtures (must-fail + must-pass cases for tools/ci/strict_gate.py).
       - name: Strict gate fixtures
+        id: check_strict_gate_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/strict_gate_test.py
 
       # verify.py's bundle row (tools/ci/bundle_check.py): must-fail + must-pass fixtures.
       - name: Bundle check fixtures
+        id: check_bundle_check_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/bundle_check_test.py
 
       # verify.py's mode decisions (tools/ci/verify_modes.py: docs-only heads, bundle shas).
       - name: Verify mode fixtures
+        id: check_verify_mode_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/verify_modes_test.py
 
       # The shared merge/deploy gate (tools/ci/gate_eval.py, v8 R2a).
       - name: Gate eval fixtures
+        id: check_gate_eval_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/gate_eval_test.py
 
       # verify.py's row decisions (tools/ci/verify_logic.py: routing, suite, junit, ci-run, test-mode).
       - name: Verify logic fixtures
+        id: check_verify_logic_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/verify_logic_test.py
 
       # verify.py's rail rows (tools/ci/rail_rows.py: ratchet-guard, ci-rail, diff-requires, gate set).
       - name: Rail rows fixtures
+        id: check_rail_rows_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/rail_rows_test.py
 
       - name: Deploy check fixtures
+        id: check_deploy_check_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/deploy_check_test.py
 
       # tools/ci/stage_invisible.py (the stage-visibility gate in the full suite): note expiry, write guard.
       - name: Stage visibility fixtures
+        id: check_stage_visibility_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/stage_invisible_test.py
 
       # Note expiry per PR (no test XML needed): a quest edit or a moved cited spawn expires its note here.
       - name: Stage visibility notes
+        id: check_stage_visibility_notes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/stage_invisible.py --notes-only
 
       # tools/ci/std_random.py: no stdlib random or wall-clock read in main Kotlin bypasses GameRandom
       # (unseeded rolls made strict rows differ on one sha); exceptions sit in std_random_allow.tsv.
       - name: Seeded random fixtures
+        id: check_seeded_random_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/std_random_test.py
 
       # The base that must be green before any full run (base.yml), and the wiring that enforces it.
       - name: Base fixtures
+        id: check_base_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/base_checks_test.py
 
       - name: Release plan fixtures
+        id: check_release_plan_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/release_plan_test.py
 
       # A new quest or boss comes with tests of its parts, not only with a playthrough (Ryan 2026-12-19).
       - name: Part tests of new quests and bosses
-        if: github.ref != 'refs/heads/main'
+        id: check_part_tests_of_new_quests_and_bosses
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && github.ref != 'refs/heads/main' }}
         run: python3 -I tools/ci/part_tests.py origin/main
 
       - name: Seeded random
+        id: check_seeded_random
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/std_random.py
 
       - name: Op coverage fixtures (C1)
+        id: check_op_coverage_fixtures_c1
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/op_coverage_test.py
 
       # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
       # including the anti-drift parse of this job's own steps.
       - name: Local check fixtures
+        id: check_local_check_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/local_check_test.py
 
       # R3: prepush runs S1 through one shared runner checkout (temp repos and a fake cache only).
       - name: S1 runner fixtures (R3)
-        run: python3 -I tools/rail/s1_runner_test.py
-
-      # The same local check, end to end on this checkout with the real game cache: every static step
-      # above must pass through it exactly as here (a must-pass run on real data).
-      # Also after a red step above: it runs them all, so one round shows every red one.
-      - name: Local check (must-pass, real cache)
+        id: check_s1_runner_fixtures_r3
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: |
-          set -o pipefail
-          bash tools/rail/check.sh 2>&1 | tee local-check.log
+        run: python3 -I tools/rail/s1_runner_test.py
 
       # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
       - name: Metrics fixtures (M1)
+        id: check_metrics_fixtures_m1
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           python3 -I tools/ci/cache_prune.py --self-test
           python3 -I tools/ci/metrics_ci_test.py
@@ -447,6 +540,7 @@ jobs:
       # neither op_coverage_allow.tsv nor the shrink-only op_coverage_baseline.tsv, and when a
       # historic escape would be masked. Needs the boot above (not part of S1).
       - name: Op coverage (C1)
+        id: coverage
         if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: python3 -I tools/quest-check/op_coverage.py --runtime .data/logs --quiet --tsv .data/logs/op-coverage.tsv
 
@@ -475,15 +569,23 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Every red static check by name. Also red when one of them did not run: a step left out must not look green.
       - name: Failures
         if: always()
+        env:
+          STEPS: ${{ toJSON(steps) }}
         run: |
           python3 -I tools/ci/failures.py tests .data/none .data/failures/compile.tsv install.log
-          python3 -I tools/ci/failures.py lines 'static checks of the server job' .data/failures/boot-static.tsv local-check.log '^LOCAL-CHECK (RED|UNCLASSIFIED)'
+          rc=0; python3 -I tools/ci/failures.py boot .data/failures/boot-static.tsv || rc=$?
           if [ "${{ steps.server.outcome }}" = failure ]; then
             { echo 'the server did not start, or its start check is red'; grep -E 'Exception|Caused by|already registered' boot.log || true; } | head -20 > server.log
             python3 -I tools/ci/failures.py lines 'server start' .data/failures/boot.tsv server.log
           fi
+          if [ "${{ steps.coverage.outcome }}" = failure ]; then
+            echo 'Op coverage (C1): the reason is in its own log' > coverage.log
+            python3 -I tools/ci/failures.py lines 'server start' .data/failures/coverage.tsv coverage.log
+          fi
+          exit $rc
 
       - name: Upload failures
         if: always()

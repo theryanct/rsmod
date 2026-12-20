@@ -129,17 +129,20 @@ def case_unknown_key():
 
 
 def case_unknown_if():
-    rc, out = run(mkrepo(step("Cond", "echo x", "        if: always()\n")), "--no-cache")
-    return rc == 1 and has(out, "cannot evaluate: Cond")
+    for cond in ("always()", "${{ always() }}", "${{ steps.other.outcome == 'success' }}", "github.ref != 'refs/heads/main'"):
+        rc, out = run(mkrepo(step("Cond", "echo x", f"        if: {cond}\n")), "--no-cache")
+        if rc != 1 or not has(out, "cannot evaluate: Cond"):
+            return False
+    return True
 
 
 def case_cond_skip_main():
     """CI on main skips a main-only-skipped step (as CI does); a branch, or any local run, runs it."""
-    d = mkrepo(step("Ratchet", "echo x", "        if: github.ref != 'refs/heads/main'\n"))
+    d = mkrepo(step("Ratchet", "echo x", f"        if: {lc.NOT_ON_MAIN}\n") + step("Always", "echo y", f"        if: {lc.GOES_ON}\n"))
     rc, out = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/main"})
     rc2, out2 = run(d, "--no-cache", env={"GITHUB_REF": "refs/heads/feature"})
     rc3, out3 = run(d, "--no-cache")
-    return rc == 0 and has(out, "COND-SKIP", "Ratchet") and rc2 == 0 and has(out2, "ok rc=0", "Ratchet") \
+    return rc == 0 and has(out, "COND-SKIP", "Ratchet", "s Always") and out.count("COND-SKIP") == 1 and rc2 == 0 and has(out2, "ok rc=0", "Ratchet") \
         and rc3 == 0 and has(out3, "ok rc=0", "Ratchet") and "COND-SKIP" not in out3
 
 
@@ -370,6 +373,10 @@ def case_cache_bad_source():
     return rc == 1 and has(out, "RSMOD_CACHE is not a complete cache", "dat2 missing or empty")
 
 
+BASE_STUB = "import os, sys\nred = os.environ.get('STUB_RED')\nprint('BASE', sys.argv[1] + ':', 'RED' if red else 'green')\nsys.exit(1 if red else 0)\n"
+SHAPE_STUB = "import os, sys\nprint('SHAPE ran')\nsys.exit(1 if os.environ.get('SHAPE_RED') else 0)\n"
+
+
 def case_check_sh_passes_exit():
     """tools/rail/check.sh runs local_check.py from the checkout's root and passes its exit through."""
     good = mkrepo(OK)
@@ -378,12 +385,21 @@ def case_check_sh_passes_exit():
         os.makedirs(os.path.join(d, "tools", "rail"), exist_ok=True)
         shutil.copy(os.path.join(REPO, "tools", "rail", "check.sh"), os.path.join(d, "tools", "rail", "check.sh"))
         shutil.copy(os.path.join(HERE, "local_check.py"), os.path.join(d, "tools", "ci", "local_check.py"))
+        put(d, "tools/ci/base_checks.py", BASE_STUB)
+        put(d, "tools/ci/bundle_shape.py", SHAPE_STUB)
     e = dict(os.environ)
     e.pop("WIKI_CACHE", None)
     bash = lc.find_bash()
     r1 = subprocess.run([bash, "tools/rail/check.sh", "--no-cache"], cwd=good, capture_output=True, text=True, env=e)
     r2 = subprocess.run([bash, "tools/rail/check.sh", "--no-cache"], cwd=bad, capture_output=True, text=True, env=e)
-    return r1.returncode == 0 and r2.returncode == 1 and "s B" in r2.stdout
+    # base's static part runs too, also after a red step, and its red counts; --list only lists.
+    r3 = subprocess.run([bash, "tools/rail/check.sh", "--no-cache"], cwd=good, capture_output=True, text=True, env=dict(e, STUB_RED="1"))
+    r4 = subprocess.run([bash, "tools/rail/check.sh", "--list"], cwd=good, capture_output=True, text=True, env=dict(e, STUB_RED="1"))
+    r5 = subprocess.run([bash, "tools/rail/check.sh", "--no-cache"], cwd=good, capture_output=True, text=True, env=dict(e, SHAPE_RED="1"))
+    if r5.returncode != 1 or not all("SHAPE ran" in r.stdout for r in (r1, r2, r3, r5)) or "SHAPE" in r4.stdout:
+        return False
+    return (r1.returncode == 0 and r2.returncode == 1 and "s B" in r2.stdout and "BASE static" in r1.stdout and "BASE static" in r2.stdout
+            and r3.returncode == 1 and "BASE static: RED" in r3.stdout and r4.returncode == 0 and "BASE" not in r4.stdout)
 
 
 def case_check_sh_no_pathconv():
@@ -393,6 +409,8 @@ def case_check_sh_no_pathconv():
     os.makedirs(os.path.join(d, "tools", "rail"), exist_ok=True)
     shutil.copy(os.path.join(REPO, "tools", "rail", "check.sh"), os.path.join(d, "tools", "rail", "check.sh"))
     shutil.copy(os.path.join(HERE, "local_check.py"), os.path.join(d, "tools", "ci", "local_check.py"))
+    put(d, "tools/ci/base_checks.py", BASE_STUB)
+    put(d, "tools/ci/bundle_shape.py", SHAPE_STUB)
     e = dict(os.environ, MSYS_NO_PATHCONV="1", MSYS2_ARG_CONV_EXCL="*")
     e.pop("WIKI_CACHE", None)
     e.pop("LOCAL_CHECK_BASH", None)

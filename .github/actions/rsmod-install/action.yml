@@ -6,6 +6,12 @@ description: >
   branch runs read main's entries and never add their own (10 GB limit).
 # Saves are ON (Ryan 2026-12-06) via RSMOD_GAME_CACHE_SAVE: '1' in batch-boot's job env (main
 # pushes only); fork-PR runs need approval for all external contributors (repo setting).
+inputs:
+  with_tests:
+    description: >-
+      'true' = restore the caches only; the caller runs `install` together with its tests (tools/ci/gradle_tests.sh)
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -35,7 +41,19 @@ runs:
           .data/cache/js5
         key: ${{ steps.keys.outputs.packed }}
 
+    - name: Install later, with the tests
+      if: inputs.with_tests == 'true'
+      shell: bash
+      run: |
+        { echo "RSMOD_SKIP_CACHE_DOWNLOAD=${{ steps.vanilla.outputs.cache-hit == 'true' && '1' || '0' }}"
+          echo "RSMOD_SKIP_CACHE_PACK=${{ steps.packed.outputs.cache-hit == 'true' && '1' || '0' }}"
+          echo "RSMOD_INSTALL_WITH_TESTS=1"; } | tee -a "$GITHUB_ENV"
+        # As below: the settings file must be there before the first test process starts.
+        mkdir -p .data
+        [ -f .data/server.toml ] || printf "%s\n" "realm = 'dev'" "world = 1" "first_launch = false" > .data/server.toml
+
     - name: Install
+      if: inputs.with_tests != 'true'
       shell: bash
       env:
         RSMOD_SKIP_CACHE_DOWNLOAD: ${{ steps.vanilla.outputs.cache-hit == 'true' && '1' || '0' }}

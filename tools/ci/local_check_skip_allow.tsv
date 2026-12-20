@@ -16,5 +16,4 @@ Failures	collects this job's failures for the one report
 Upload failures	CI artifact upload
 Boot log excerpt (no cache data)	prints the headless boot log on failure
 Upload server install	CI artifact upload
-Local check (must-pass, real cache)	this check itself (CI runs it once, after the static steps)
 Quest spec Wiki grade (local)	needs WIKI_CACHE (a local Wiki copy); CI has none. Runs whenever WIKI_CACHE is set

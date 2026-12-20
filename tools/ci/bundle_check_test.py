@@ -17,6 +17,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bundle_check  # noqa: E402
+import bundle_shape  # noqa: E402
 
 ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
            GIT_COMMITTER_EMAIL="t@t", GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
@@ -562,6 +563,66 @@ RECORD_CASES = [  # tools/ci/record_ship.py refusal(): (name, text, may record)
 ]
 
 
+def shape_cases():
+    """bundle_shape.py: the same decision before the run."""
+    def tried(build, rail=ok_rail):
+        repo = scratch()
+        try:
+            g(repo, "checkout", "-q", "integ/b1")
+            recs = build(repo)
+            sha = g(repo, "rev-parse", "HEAD")
+            ok, out = bundle_shape.shape(repo, sha, lambda s: recs[s](s) if s in recs else None, rail, "main")
+            return len(bundle_shape.brought_in(repo, sha, "main")), ok, "\n".join(out)
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
+
+    def two(repo):
+        return {feature(repo, "feat/a"): GOOD, feature(repo, "feat/b"): GOOD}
+
+    def fix_on_top(repo):
+        recs = two(repo)
+        recs[commit(repo, "fix")] = GOOD
+        return recs
+
+    def fix_merged(repo):
+        recs = two(repo)
+        g(repo, "checkout", "-q", "-b", "fix")
+        recs[commit(repo, "fix")] = GOOD
+        g(repo, "checkout", "-q", "integ/b1")
+        g(repo, "merge", "-q", "--no-ff", "-m", "Merge fix", "fix")
+        return recs
+
+    def conflict(repo, unreviewed=False):
+        a, b = feature(repo, "feat/a"), None
+        g(repo, "checkout", "-q", "-b", "feat/b", "main")
+        b = commit(repo, "feat_a", "other words")
+        g(repo, "checkout", "-q", "integ/b1")
+        g_rc(repo, "merge", "-q", "--no-ff", "-m", "Merge feat/b", "feat/b")
+        commit(repo, "feat_a", "both")
+        return {a: GOOD} if unreviewed else {a: GOOD, b: GOOD}
+
+    def main_merged(repo):
+        return case_main_merged_in(repo)["recs"]
+
+    n, ok, out = tried(two)
+    yield "shape: two reviewed branches are accepted, and it says the run is assumed", n == 2 and ok and "assumed green" in out
+    n, ok, out = tried(fix_on_top)
+    yield "shape: a reviewed fix directly on the line is refused before the run", n == 2 and not ok and "not a merge" in out and "REFUSED" in out
+    n, ok, out = tried(fix_merged)
+    yield "shape: the same fix as a merge is accepted", n == 3 and ok
+    n, ok, out = tried(lambda repo: {list(two(repo))[0]: GOOD})
+    yield "shape: a branch without its SHIP is refused", not ok
+    n, ok, out = tried(two, lambda *a: (["ci-rail: no reason"], {}))
+    yield "shape: a red rail row is refused", not ok and "ci-rail" in out
+    n, ok, out = tried(conflict)
+    yield "shape: a last merge with a conflict only still needs its own SHIP", ok and "still needed: a SHIP" in out
+    n, ok, out = tried(lambda repo: conflict(repo, True))
+    yield "shape: that excuses nothing else", not ok
+    n, ok, out = tried(two, lambda *a: ([], {"content/x": [SCENARIO]}))
+    yield "shape: names the tests the run must contain", ok and SCENARIO in out
+    yield "shape: a branch that only took main in is no release line", tried(main_merged)[0] == 1
+
+
 def main():
     import record_ship  # noqa: PLC0415
 
@@ -591,7 +652,11 @@ def main():
         print(f"{'ok  ' if good else 'BAD '} {name}: got {'pass' if got else 'fail'} ({detail})")
         if not good:
             print("\n".join("     " + l for l in lines))
-    total = len(CASES) + len(RECORD_CASES)
+    shapes = list(shape_cases())
+    for name, good in shapes:
+        ok += bool(good)
+        print(f"{'ok  ' if good else 'BAD '} {name}")
+    total = len(CASES) + len(RECORD_CASES) + len(shapes)
     print(f"BUNDLE-CHECK-FIXTURES cases={total} ok={ok}")
     return 0 if ok == total else 1
 

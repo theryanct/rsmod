@@ -3,7 +3,7 @@
 # Prints each lint's last line; exit 1 if any lint exits non-zero.
 rc=0
 PY=$(command -v python || command -v python3)  # GitHub's runner may only have python3
-run() { out=$("$PY" -I "$@" 2>&1); c=$?; echo "[$c] $(basename $1): $(echo "$out" | tail -1)"; [ $c -ne 0 ] && { echo "$out" | grep -vE "^\s*$" | tail -8 | sed 's/^/    /'; rc=1; }; }
+run() { out=$("$PY" -I "$@" 2>&1); c=$?; echo "[$c] $(basename $1): $(echo "$out" | tail -1)"; [ $c -ne 0 ] && { echo "$out" | grep -vE "^\s*$" | tail -40 | sed 's/^/    /'; rc=1; }; }
 Q=tools/quest-check
 CACHE_LINTS="completion_vars varbit_width npc_placeholder_models npc_anim_skeletons"
 for t in bound_npc_spawns give_shortcuts handin_use_on inline_rewards real_state_values runtime_npc_spawns silent_progress_npcs transient_state transport_ap_shadow qh_allow_evidence progress_tests $([ -f .data/cache/vanilla/main_file_cache.dat2 ] && echo $CACHE_LINTS); do

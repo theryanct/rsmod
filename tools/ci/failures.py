@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """The one failure report (Ryan 2026-12-19): every failed test with what it expected and what it got, grouped by item, the
-parts first and the whole fights and playthroughs after them. Nothing here decides red or green; the jobs do.
+parts first and the whole fights and playthroughs after them. Nothing here decides red or green, the jobs do; only `boot`
+is red itself when a static check is, or did not run.
 
   failures.py tests <results root> <out.tsv> [gradle log]   read the JUnit XML, and compile errors from the log
   failures.py lines <label> <out.tsv> <file> [regex]        the matching lines of a log as one item (static checks, server start)
+  failures.py boot <out.tsv>                                the static checks of batch boot's job `boot`, from $STEPS (its `steps`
+                                                            context): every one that is red or did not run, by name
   failures.py show <folder>                                 print every .tsv in it as one report (also to the run's summary page)
 Row: order (0 doesn't compile, 1 checks, 2 part, 3 whole)<TAB>item<TAB>test<TAB>expected<TAB>got
 """
 import glob
+import json
 import os
 import re
 import sys
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import local_check  # noqa: E402
+
+BOOT_CHECKS = "tools/ci/boot_checks.txt"
 COMPILE, CHECK, PART, WHOLE = "0", "1", "2", "3"
 TITLES = {COMPILE: "Doesn't compile", CHECK: "Checks and server start", PART: "Parts", WHOLE: "Whole fights and quests"}
 QUEST_PKG = re.compile(r"^import\s+org\.rsmod\.content\.quests\.(?!framework\b|playthrough\b)([a-z0-9_]+)\.", re.M)
@@ -93,6 +101,29 @@ def compile_rows(log):
     return [(COMPILE, path, f"line {line}", "-", text) for path, line, text in out]
 
 
+def boot_rows(listed, steps, allowed, outcomes, main):
+    """listed: the checks that must run (boot_checks.txt); steps: boot's, as local_check reads them; allowed: the names that
+    are no static check; outcomes: GitHub's `steps` context; main: whether this is main, which leaves out the checks that
+    compare with main. -> (report rows, its one line, whether exactly the listed checks are there and every one due ran)"""
+    there = {s["name"]: s for s in steps if s["name"] not in allowed}
+    due = [n for n in listed if not (main and there.get(n, {}).get("if") == local_check.NOT_ON_MAIN)]
+    got = {n: (outcomes.get(there[n].get("id")) or {}).get("outcome") or "no result" if n in there else "not in the workflow" for n in due}
+    got.update({n: "not on the list in boot_checks.txt" for n in there if n not in listed})
+    red = [n for n, x in got.items() if x == "failure"]
+    missing = [n for n, x in got.items() if x not in ("success", "failure")]
+    rows = [(CHECK, "static checks of the server job", n, "-", "red; the reason is in this step's own log") for n in red]
+    if missing and (outcomes.get("install") or {}).get("outcome") != "success":
+        rows.append((CHECK, "static checks of the server job", "all", "-", "did not run: a step before them is red"))
+    else:
+        rows += [(CHECK, "static checks of the server job", n, "-", f"did not run ({got[n]})") for n in missing]
+    return rows, f"BOOT-STATIC steps={len(got)} ran={len(got) - len(missing)} red={len(red)}", bool(due) and not missing
+
+
+def listed_checks(path):
+    with open(path, encoding="utf-8") as f:
+        return [x.strip() for x in f if x.strip() and not x.startswith("#")]
+
+
 def write(rows, path):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -131,6 +162,15 @@ def main(argv):
         write(rows, argv[2])
         print(report(rows))
         return 0
+    if argv[:1] == ["boot"] and len(argv) == 2:
+        allowed, _ = local_check.load_allow(".")
+        with open(local_check.WORKFLOW, encoding="utf-8") as f:
+            steps = local_check.parse_steps(f.read())
+        rows, line, complete = boot_rows(listed_checks(BOOT_CHECKS), steps, allowed, json.loads(os.environ["STEPS"]), os.environ.get("GITHUB_REF") == "refs/heads/main")
+        write(rows, argv[1])
+        print(report(rows))
+        print(line)
+        return 0 if complete and not rows else 1
     if argv[:1] == ["show"] and len(argv) == 2:
         rows = []
         for p in sorted(glob.glob(os.path.join(argv[1], "**", "*.tsv"), recursive=True)):

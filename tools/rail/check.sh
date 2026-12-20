@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Local static check (S1): every build-free gate the Batch boot job runs, read from
-# .github/workflows/batch-boot.yml, plus two local-only checks. No gradle. Run from any checkout.
+# .github/workflows/batch-boot.yml, plus two local-only checks, and then base's static part (tools/ci/base_checks.py static:
+# questlints.sh and Quest Helper's static comparison, against origin/main), which a ticket for a full run wants green too.
+# Last, for a release line (merges of several branches on main): would the merge check take it (tools/ci/bundle_shape.py)?
+# No gradle. Run from any checkout.
 #   RSMOD_CACHE  a complete game cache, copied (never linked) into .data/cache/vanilla when that is
 #                absent (needed once per checkout)
 #   WIKI_CACHE   optional: also grade every quest spec against the local Wiki copy
@@ -14,4 +17,9 @@ if command -v cygpath >/dev/null 2>&1; then LOCAL_CHECK_BASH="$(cygpath -m "$BAS
 export LOCAL_CHECK_BASH
 py=python3
 python3 -c "" >/dev/null 2>&1 || py=python
-exec "$py" -I tools/ci/local_check.py "$@"
+rc=0
+"$py" -I tools/ci/local_check.py "$@" || rc=$?
+case " $* " in *" --list "*) exit "$rc" ;; esac
+"$py" -I tools/ci/base_checks.py static || rc=1
+"$py" -I tools/ci/bundle_shape.py || rc=1
+exit "$rc"

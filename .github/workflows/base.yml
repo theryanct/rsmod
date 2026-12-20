@@ -73,10 +73,39 @@ jobs:
         with:
           validate-wrappers: true
           cache-read-only: true
+      - name: What is compiled already
+        if: inputs.mode == 'full'
+        run: python3 -I tools/ci/compiled.py before .data/ci/compiled-before.txt
       - name: Unit tests
         run: |
           set -o pipefail
           ./gradlew test --continue --console=plain 2>&1 | tee unit.log
+      # Nothing else in base compiles the in-game tests when the six parts run them: one that doesn't compile is red here,
+      # before a part starts. Also after a red unit test, so that one round shows both.
+      - name: Compile the in-game tests
+        id: compile
+        if: ${{ !cancelled() && inputs.mode == 'full' }}
+        run: |
+          set -o pipefail
+          bash tools/ci/gradle_retry.sh integrationClasses --continue --console=plain 2>&1 | tee -a unit.log
+      # What this job compiled, so that the six parts don't each do it again. Only a help: without it they compile for
+      # themselves, so these two steps alone can't turn base red.
+      - name: Pack the compiled classes
+        id: compiled
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        continue-on-error: true
+        run: python3 -I tools/ci/compiled.py pack .data/ci/compiled-before.txt compiled
+      - name: Upload the compiled classes
+        if: ${{ !cancelled() && steps.compiled.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-${{ github.sha }}-${{ github.run_id }}
+          path: compiled
+          overwrite: true
+          compression-level: 0 # packed already
+          retention-days: 1
+          if-no-files-found: ignore
       - name: Unit tests actually ran
         if: always()
         run: |
@@ -125,6 +154,8 @@ jobs:
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
       - name: Set up RS Mod (game cache from the Actions cache when unchanged)
         uses: ./.github/actions/rsmod-install
+        with:
+          with_tests: 'true' # the next step's one Gradle call does the setup and the tests
       # All in one call with --continue: every part and every whole fight or quest runs, whatever fails before it.
       - name: The picked tests
         if: inputs.mode == 'affected'
@@ -139,7 +170,7 @@ jobs:
           set -o pipefail
           cat .data/ci/affected-tests.txt
           # shellcheck disable=SC2046
-          ./gradlew --continue --console=plain $(cat .data/ci/affected-tests.txt) 2>&1 | tee ingame.log
+          bash tools/ci/gradle_tests.sh --continue --console=plain $(cat .data/ci/affected-tests.txt) 2>&1 | tee ingame.log
       - name: In-game tests (the quests without the untouched slow sweeps, and each changed module's own)
         if: inputs.mode == ''
         timeout-minutes: 25
@@ -150,7 +181,7 @@ jobs:
           export INTEG_EXCLUDE
           echo "BASE tasks: $tasks"; echo "BASE left to the full run: $INTEG_EXCLUDE"
           # shellcheck disable=SC2086
-          ./gradlew --continue --console=plain $tasks 2>&1 | tee ingame.log
+          bash tools/ci/gradle_tests.sh --continue --console=plain $tasks 2>&1 | tee ingame.log
       - name: Collect JUnit XML
         if: always()
         run: |
