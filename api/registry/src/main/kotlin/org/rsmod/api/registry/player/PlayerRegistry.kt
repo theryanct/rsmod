@@ -3,6 +3,7 @@ package org.rsmod.api.registry.player
 import jakarta.inject.Inject
 import org.rsmod.api.registry.zone.ZonePlayerActivityBitSet
 import org.rsmod.events.EventBus
+import org.rsmod.game.MapClock
 import org.rsmod.game.entity.PathingEntity.Companion.INVALID_SLOT
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -17,6 +18,7 @@ constructor(
     private val collision: CollisionFlagMap,
     private val zoneActivity: ZonePlayerActivityBitSet,
     private val eventBus: EventBus,
+    private val mapClock: MapClock,
 ) {
     public val zones: ZonePlayerMap = ZonePlayerMap()
 
@@ -32,6 +34,9 @@ constructor(
         playerList[slot] = player
         player.slotId = slot
         player.assignUid()
+        // Before the login scripts: they start timers from the player's clock, and a new player's is -1. Every such timer
+        // was then long over and fired on the first tick, so each login gave a hitpoint, special energy and an impling roll.
+        player.currentMapClock = mapClock.cycle
         lastInitializeTimings.clear()
         eventBus.publishTimed(SessionStateEvent.Initialize(player)) { name, nanos ->
             lastInitializeTimings += name to nanos

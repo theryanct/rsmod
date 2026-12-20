@@ -298,6 +298,8 @@ constructor(
         player.runEnergy = Int.MAX_VALUE
         player.assignUid()
         players[slot] = player
+        // As PlayerRegistry.add. A real login runs inside a tick, before the clock moves on; a test is already past that.
+        player.currentMapClock = mapClock.cycle - 1
         eventBus.publish(SessionStateEvent.Initialize(player))
         if (player.invMap.isEmpty()) {
             invMapInit.init(player)
