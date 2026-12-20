@@ -206,6 +206,7 @@ class PersonalQuestBossTest {
         ).play(this)
     }
 
+    /** The monks of Entrana turn away weapons and armour; the Wiki's axe comes from the zombies in the dungeon, which drains prayer. */
     @Test
     fun GameTestState.`the tree spirit`() =
         PersonalBossFight(
@@ -218,7 +219,12 @@ class PersonalQuestBossTest {
             gone = { expectState(LostCity.MET_SHAMUS) },
             won = { expectState(LostCity.SPIRIT_DEAD) },
             leaves = true,
-            kit = lowKit("Lost City", 45),
+            weapon = "bronze_axe",
+            kit =
+                FightKit(
+                    ENTRANA_MELEE, "Wiki, Lost City: combat 45 recommended; the low levels are 51", food = 10, pray = "protect_from_melee",
+                    restores = 4, drained = true,
+                ),
         ).play(this)
 
     @Test
@@ -330,7 +336,10 @@ class PersonalQuestBossTest {
         val scripts =
             listOf(WhatLiesBelow::class, Herblore::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
         val kit =
-            FightKit(CombatGear.LOW_MELEE, "our estimate: he is level 47", food = 8, pray = "protect_from_melee", restores = 4)
+            FightKit(
+                CombatGear.LOW_MELEE, "Wiki, What Lies Below: combat 30 recommended; the low set is 51", food = 8, pray = "protect_from_melee",
+                restores = 4,
+            )
         lateinit var scope: GameTestScope
         runPlaythrough(
             playthrough(WHAT_LIES_BELOW, *scripts.toTypedArray()) {
@@ -429,7 +438,11 @@ class PersonalQuestBossTest {
                 expectCarrying("chickenquest_evil_chicken_egg")
             },
             waits = true,
-            kit = FightKit(CombatGear.MEDIUM_MELEE, "our estimate: no saved page names a level", food = 12, pray = "protect_from_magic", restores = 3),
+            kit =
+                FightKit(
+                    CombatGear.MEDIUM_MELEE, "Wiki, Freeing Sir Amik Varze: combat 70 recommended; the medium set is 89", food = 12,
+                    pray = "protect_from_magic", restores = 3,
+                ),
         ).play(this)
 
     /** Only a last blow with Excalibur in hand as it lands kills him; after any other he is back at full health, and stays. */
@@ -517,13 +530,19 @@ class PersonalQuestBossTest {
     }
 
     private companion object {
+        /** The low levels with what a player can have in Entrana's dungeon: no armour, the zombies' axe, and jewellery. */
+        val ENTRANA_MELEE =
+            CombatGear(
+                "low melee without armour", CombatStats.LOW, weapon = "bronze_axe", armour = listOf("amulet_of_power"), food = "lobster",
+            )
+
         /**
          * The low set is combat level 51, and the Wiki recommends [level] for [quest]. With Protect from Melee, which its 43
          * Prayer gives: several of those quests' pages name it.
          */
         fun lowKit(quest: String, level: Int) =
             FightKit(
-                CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended", food = 10, pray = "protect_from_melee", restores = 4,
+                CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended; the low set is 51", food = 10, pray = "protect_from_melee", restores = 4,
             )
     }
 }

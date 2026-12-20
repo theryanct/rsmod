@@ -371,6 +371,9 @@ class RfdRealFightsTest {
 
         inline fun click(send: GameTestScope.() -> Unit) = scope.send()
 
+        /** Hunted, not fought: they die within a few arrows. */
+        private val BIRDS = setOf("chompybird", "100_jubbly_bird")
+
         private val fights = RealFight(scope, tick = { tick() }, attack = { clickNpc(it, "Attack") }) { "chat: $heard\n${story()}" }
 
         fun obj(name: String): UnpackedObjType = fights.obj(name)
@@ -434,7 +437,7 @@ class RfdRealFightsTest {
         /** Attacks [npc] until it is dead, eating and praying [pray] ([RealFight]); the health lost meanwhile. */
         fun fight(npc: Npc, pray: String? = null): Int {
             heard.clear()
-            val lost = fights.fight(npc, pray)
+            val lost = fights.fight(npc, pray, harmless = npc.type.internalName in BIRDS)
             say("FIGHT ${npc.type.internalName} at ${npc.coords}: dead, $lost health lost; all fights so far: ${fights.result}")
             return lost
         }

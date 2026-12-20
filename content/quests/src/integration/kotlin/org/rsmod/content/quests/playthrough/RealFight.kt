@@ -9,14 +9,27 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.PathingEntity
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.util.CombatHooks
+import org.rsmod.game.entity.util.CombatListener
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.UnpackedObjType
 
 /**
  * What a player takes into a fight he should win: [gear] with its levels and kind of food, [food] more of it, [restores]
- * prayer potions, and the protection prayer he keeps on. [why]: where that comes from, the Wiki or our own estimate.
+ * prayer potions, and the protection prayer he keeps on. [drained]: the quest takes his prayer points on the way there.
+ * [why]: where that comes from, the Wiki or our own estimate.
  */
-internal class FightKit(val gear: CombatGear, val why: String, val food: Int, val pray: String? = null, val restores: Int = 0) {
+internal class FightKit(
+    val gear: CombatGear,
+    val why: String,
+    val food: Int,
+    val pray: String? = null,
+    val restores: Int = 0,
+    val drained: Boolean = false,
+) {
     init {
         require(why.length > 12) { "say where the setup comes from" }
         require(pray == null || restores > 0) { "a prayer that is kept on needs potions" }
@@ -34,9 +47,17 @@ internal class FightKit(val gear: CombatGear, val why: String, val food: Int, va
 }
 
 /** How a won fight went, over all the bosses fought with the same food. */
-internal class Fought(val ticks: Int, val lost: Int, val lowest: Int, val eaten: Int, val doses: Int, val prayed: Int) {
+internal class Fought(
+    val ticks: Int,
+    val attacked: Int,
+    val lost: Int,
+    val lowest: Int,
+    val eaten: Int,
+    val doses: Int,
+    val prayed: Int,
+) {
     override fun toString(): String =
-        "$ticks ticks, lost $lost health (lowest $lowest), ate $eaten, drank $doses doses, prayed for $prayed ticks"
+        "$ticks ticks, attacked $attacked times, lost $lost health (lowest $lowest), ate $eaten, drank $doses doses, prayed for $prayed ticks"
 }
 
 /**
@@ -57,6 +78,7 @@ internal class RealFight(
         get() = scope.player
 
     private var ticks = 0
+    private var attacked = 0
     private var lost = 0
     private var lowest = Int.MAX_VALUE
     private var eaten = 0
@@ -65,10 +87,63 @@ internal class RealFight(
     private var busyUntil = 0
 
     val result: Fought
-        get() = Fought(ticks, lost, lowest, eaten, doses, prayed)
+        get() = Fought(ticks, attacked, lost, lowest, eaten, doses, prayed)
 
-    /** Fights [npc] until [over], by default his death; the health lost meanwhile (what food gave back in the same tick aside). */
-    fun fight(npc: Npc, pray: String? = null, maxTicks: Int = MAX_TICKS, over: (Npc) -> Boolean = { it.hitpoints <= 0 }): Int {
+    /**
+     * Fights [npc] until [over], by default his death; the health lost meanwhile (what food gave back in the same tick aside).
+     * Fails if he never attacked the player (a miss and a blocked attack count), unless he is [harmless].
+     */
+    fun fight(
+        npc: Npc,
+        pray: String? = null,
+        maxTicks: Int = MAX_TICKS,
+        harmless: Boolean = false,
+        over: (Npc) -> Boolean = { it.hitpoints <= 0 },
+    ): Int {
+        val previous = CombatHooks.listener
+        val counter = AttackCounter(npc, previous)
+        CombatHooks.listener = counter
+        val hurt =
+            try {
+                fought(npc, pray, maxTicks, over)
+            } finally {
+                CombatHooks.listener = previous
+            }
+        attacked += counter.hits.size
+        val above = counter.hits.count { it > 0 }
+        println("FOUGHT ${npc.type.internalName}: he attacked ${counter.hits.size} times, $above above 0, highest ${counter.hits.maxOrNull()}")
+        check(harmless || counter.hits.isNotEmpty()) { "${npc.type.internalName} never attacked: $result\n${story()}" }
+        return hurt
+    }
+
+    /** Keeps the damage of [npc]'s hits at the player, also those for 0, and passes everything on to [next]. */
+    private inner class AttackCounter(private val npc: Npc, private val next: CombatListener?) : CombatListener {
+        val hits = ArrayList<Int>()
+
+        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
+            next?.hitQueued(target, hit, delay)
+            val npcs = checkNotNull(ChildInjectorProbe.npcs) { "no npcs in this world" }
+            if (target === player && hit.isFromNpc && hit.resolveNpcSource(npcs) === npc) hits += hit.damage
+        }
+
+        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
+            next?.accuracy(source, target, style, success)
+        }
+
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
+            next?.maxHit(source, target, style, max)
+        }
+
+        override fun attackDelay(player: Player, cycles: Int) {
+            next?.attackDelay(player, cycles)
+        }
+
+        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
+            next?.special(source, name, trigger)
+        }
+    }
+
+    private fun fought(npc: Npc, pray: String?, maxTicks: Int, over: (Npc) -> Boolean): Int {
         val name = npc.type.internalName
         val full = npc.hitpoints
         val lostBefore = lost

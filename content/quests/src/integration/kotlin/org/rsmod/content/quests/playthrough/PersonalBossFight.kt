@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.rsmod.api.config.refs.huntmodes
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -184,6 +185,7 @@ internal class PersonalBossFight(
         lateinit var fight: RealFight
         server("rested") { player ->
             for ((stat, level) in kit.gear.stats.levels) player.statMap.setCurrentLevel(stat, level.toByte())
+            if (kit.drained) player.statMap.setCurrentLevel(stats.prayer, 1.toByte())
             fight = RealFight(scope, food = kit.gear.food)
         }
         meet()
