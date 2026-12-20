@@ -216,6 +216,9 @@ public object BossSpecFiles {
             "corrupt_lizardman",
             "ithoi",
             "agrith_naar",
+            "count_draynor",
+            "the_inadequacy",
+            "moss_guardian",
         )
 }
 

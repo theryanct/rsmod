@@ -44,3 +44,5 @@ hybrid	icediamond_icewarrior	10
 hybrid	shayzienquest_lizardman_boss	10
 # Agrith-Naar (Shadow of the Storm, specs/agrith_naar.toml): his Fire Blast and Telekinetic Grab; 10 is ours.
 hybrid	agrith_naar	10
+# The Inadequacy (Dream Mentor, specs/the_inadequacy.toml): its ranged attack; 10 is ours.
+hybrid	dream_inadequacy	10

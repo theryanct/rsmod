@@ -10,13 +10,18 @@ import jakarta.inject.Provider
 import org.rsmod.annotations.InternalApi
 import jakarta.inject.Singleton
 import java.util.WeakHashMap
+import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
+import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.config.refs.interfaces
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld1
@@ -54,8 +59,10 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -88,6 +95,9 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val launcher: ProtectedAccessLauncher,
     private val fights: Provider<QuestBossFight>,
+    private val accuracy: AccuracyFormulae,
+    private val random: GameRandom,
+    private val eventBus: EventBus,
 ) {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DreamMentorHooks::class.java, DIALOGUE) }
     private val lunarDialogue: QuestDialogue by lazy { QuestDialogue.load(LunarDiplomacy::class.java, LunarDiplomacy.SPEC) }
@@ -117,7 +127,8 @@ constructor(
     @OptIn(InternalApi::class)
     fun ScriptContext.bindScenes(quest: QuestDef) {
         this@DreamMentorHooks.quest = quest
-        // The Inadequacy and The Illusive still fight on the game's own melee.
+        // The Illusive still fights on the game's own melee.
+        fights.get().start(this, "the_inadequacy", hooks = mapOf("shot" to ::shot))
         for (fear in listOf("the_everlasting", "the_untouchable")) fights.get().start(this, fear)
         // Wiki Quick guide: "You cannot use Prayer. You cannot use emergency teleports - the only way to
         // leave during the fight" is the lectern. No message is recorded, so the action does nothing.
@@ -611,6 +622,14 @@ constructor(
             else -> DreamNpcs.battle_melee
         }
 
+    /** The Inadequacy's ranged attack: by his Wiki page it "uses its attack stat to determine its ranged accuracy". */
+    private fun shot(npc: Npc, target: Player) {
+        val landed = accuracy.rollRangedMeleeAccuracy(npc, target, random)
+        val hit = target.queueHit(npc, SHOT_DELAY, HitType.Ranged, if (landed) random.of(0..SHOT_MAX) else 0)
+        target.combatPlayDefendAnim(objTypes)
+        eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Ranged, hit.damage, landed))
+    }
+
     /** Which fear each player is on (transient: a server restart starts the fight over). */
     // transient: the fight is in-memory; a server restart sends you back to the first fear.
     private val currentFear = java.util.concurrent.ConcurrentHashMap<Long, Int>()
@@ -758,6 +777,10 @@ constructor(
         const val MAKING = 22 // old saves only (the vial given, until 2026-12-19); works like 24
         const val POTION = 24 // Quest Helper 24: the vial given, the potion, the brazier and the fights
         const val CONQUERED = 26 // Quest Helper 26: the Illusive beaten, back to the Oneiromancer
+
+        /** The spec's max_hit, and ours: the ticks until it lands. */
+        private const val SHOT_MAX = 20
+        private const val SHOT_DELAY = 2
 
         // dream_combattype, in the order of the cache's dream_cyrisus_outsidemulti (1 melee, 2 caster, 3 ranger).
         const val STYLE_MELEE = 1
