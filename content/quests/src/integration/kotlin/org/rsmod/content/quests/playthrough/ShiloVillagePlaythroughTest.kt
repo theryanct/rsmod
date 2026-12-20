@@ -226,6 +226,8 @@ class ShiloVillagePlaythroughTest {
                     expectDialogue = true,
                 )
                 expectState(ShiloVillage.real(8))
+                // The second bone leaves the state at 11: without this the sweep would use the third one here too.
+                interruptOnce()
                 useOnLoc(
                     "bones",
                     "thzq_tombrooml1",
