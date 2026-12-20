@@ -185,7 +185,7 @@ constructor(
             }
         }
         onEvent<NpcKilledEvent> { foremanKilled(this) }
-        fight.start(this, BLACK_DEMON)
+        fight.start(this, BLACK_DEMON, leaves = true)
     }
 
     /**
@@ -828,7 +828,8 @@ constructor(
         private const val ERRDO_TICKS = 300
         /** The black demon's spec, and its key among the player's spawns. */
         private const val BLACK_DEMON = "black_demon_grand_tree"
-        private const val DEMON_TICKS = 1000
+        /** Wiki: he leaves after 8 to 9 minutes. */
+        private const val DEMON_TICKS = 850
         private const val KING_TICKS = 3000
         private const val DROP_TICKS = 200
 

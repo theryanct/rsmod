@@ -1,5 +1,6 @@
 # Nazastarool. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, shilovillage/ShiloDungeons.kt.
 # [wiki]/[cache] keys are importer-owned.
+# Left out: poison and venom carry over from form to form.
 # The first of three; each is an npc of its own.
 key = "nazastarool_zombie"
 quest_boss = true

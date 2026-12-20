@@ -44,6 +44,8 @@ import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.obj.Obj
@@ -84,6 +86,7 @@ constructor(
     private val random: GameRandom,
     private val fight: QuestBossFight,
     private val spawns: TempSpawns,
+    private val playerList: PlayerList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(FairytaleI::class.java, "fairytale_1") }
 
@@ -617,6 +620,7 @@ constructor(
     private fun secateursOnly(hit: HitBuilder) {
         if (hit.isFromPlayer && !hit.isRighthandObj(FtObjs.magic_secateurs)) {
             hit.damage = 0
+            hit.sourceUid?.let { PlayerUid(it).resolve(playerList) }?.mes("I can't deal any damage...")
         }
     }
 

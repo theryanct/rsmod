@@ -1,5 +1,6 @@
 # The Untouchable. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, dreammentor/DreamMentorHooks.kt.
 # [wiki]/[cache] keys are importer-owned.
+# Not checked: the Wiki says players can't walk through him.
 key = "the_untouchable"
 quest_boss = true
 display = "The Untouchable"

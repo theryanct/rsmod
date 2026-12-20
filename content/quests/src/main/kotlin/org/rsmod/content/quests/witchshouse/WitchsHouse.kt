@@ -296,8 +296,10 @@ constructor(
             mes("The shed door is locked.")
             return
         }
+        val from = player.coords.x
         passThroughWall(door)
-        if (state == DOOR_UNLOCKED && spawns.active(player, EXPERIMENT) == null) spawn(player, 0, EXPERIMENT_SPOT)
+        val goesIn = player.coords.x > from // the shed is east of its door
+        if (goesIn && state == DOOR_UNLOCKED && spawns.active(player, EXPERIMENT) == null) spawn(player, 0, EXPERIMENT_SPOT)
     }
 
     private fun npcsNear(at: CoordGrid, radius: Int): Sequence<Npc> =

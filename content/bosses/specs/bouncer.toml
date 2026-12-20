@@ -1,5 +1,6 @@
 # Bouncer. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, fightarena/FightArena.kt.
 # [wiki]/[cache] keys are importer-owned.
+# Ours: a logout takes him away, and a new one at full health comes at the login.
 key = "bouncer"
 quest_boss = true
 display = "Bouncer"

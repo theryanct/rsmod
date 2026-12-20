@@ -89,9 +89,10 @@ public class QuestBossFight @Inject constructor(
     }
 
     /**
-     * After each attack, and when a wrong last blow heals him. A temporary npc goes when its time is up, unless it is hurt and has a target
-     * (NpcRepository): a boss nobody has hurt yet would go in the middle of the fight, and any boss in the middle of a
-     * special that holds him ([BossDelayedSpecials]: he has no target then, and it comes right after an attack).
+     * After each attack, and when a wrong last blow heals him. A temporary npc goes when its time is up, unless it is
+     * hurt and has a target (NpcRepository): a boss nobody has hurt yet would go in the middle of the fight, and any boss
+     * in the middle of a special that holds him ([BossDelayedSpecials]: he has no target then, and it comes right after
+     * an attack).
      */
     private fun stays(npc: Npc) {
         val now = npc.currentMapClock

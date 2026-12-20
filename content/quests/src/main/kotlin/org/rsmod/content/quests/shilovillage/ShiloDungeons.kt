@@ -32,6 +32,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.AGILITY_LEVEL
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BERVIRIUS_FOUND
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BONE_1
+import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BONE_2
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.BONE_3
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.COMPLETE
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.FISSURE_LIT

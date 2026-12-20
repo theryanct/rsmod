@@ -39,6 +39,8 @@ import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
+import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
+import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.quests.witchshouse.WitchsHouse
 import org.rsmod.content.quests.witchshouse.WitchsHouse.Companion.WITCHS_HOUSE
 import org.rsmod.map.CoordGrid
@@ -199,6 +201,7 @@ class PersonalQuestBossTest {
             meet = { locOp("dramentree", "Chop down", near = CoordGrid(2860, 9734, 0), expectDialogue = true) },
             gone = { expectState(LostCity.MET_SHAMUS) },
             won = { expectState(LostCity.SPIRIT_DEAD) },
+            leaves = true,
         ).play(this)
 
     @Test
@@ -235,6 +238,7 @@ class PersonalQuestBossTest {
             meet = { locOp("grandtree_trapdoortoweropen", "Climb-down", near = CoordGrid(2486, 3464, 2), radius = 8, expectDialogue = true) },
             gone = { expectState(GrandTree.TRAPDOOR) },
             won = { expectState(GrandTree.DEMON) },
+            leaves = true,
         ).play(this)
 
     /** Logging out of the dream wakes the player up, and the Ethereal Being offers the fight again. */
@@ -254,6 +258,78 @@ class PersonalQuestBossTest {
             gone = { expectState(LunarHooks.FIGHT_ME) },
             won = { expectState(LunarHooks.WAKE_TO_REPORT) },
         ).play(this)
+
+    /** Gone after a relog in the shed; walking out doesn't bring it, walking in does. */
+    @Test
+    fun GameTestState.`the witch's experiment comes on the way in only`() {
+        val door = CoordGrid(2934, 3463, 0)
+        val glob = "shapeshifterglob"
+        runPlaythrough(
+            playthrough(WITCHS_HOUSE, WitchsHouse::class, TempSpawnsScript::class) {
+                forceState(WitchsHouse.DOOR_UNLOCKED)
+                give("witches_shedkey")
+                useOnLoc("witches_shedkey", "witchsheddoor", near = door, radius = 1, from = door.translateX(-1))
+                expectNpc(glob, near = door, radius = 8)
+                relogHere(restart = false)
+                locOp("witchsheddoor", "Open", near = door, radius = 1, from = door)
+                expectNpc(glob, near = door, radius = 8, present = false)
+                locOp("witchsheddoor", "Open", near = door, radius = 1, from = door.translateX(-1))
+                expectNpc(glob, near = door, radius = 8)
+            }
+        )
+    }
+
+    /** In his cave after a relog: the fighter is gone, and the Kendal to talk to is back without leaving the cave. */
+    @Test
+    fun GameTestState.`the kendal is back after a relog`() =
+        runPlaythrough(
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class) {
+                forceState(MountainDaughter.CONVINCE)
+                setVarbit("mdaughter_bear_discovery", 1)
+                npcOp("mdaughter_multi_bear", "Attack", at = CoordGrid(2786, 10081, 0), expectDialogue = false)
+                expectVarbit("mdaughter_bear_multi_state", 1)
+                relogHere(restart = false)
+                expectVarbit("mdaughter_bear_multi_state", 0)
+            }
+        )
+
+    /** Nothing kills King Roald: any last blow leaves him at 1, and the beacon ring ends the fight. */
+    @Test
+    fun GameTestState.`king roald`() {
+        val king = "surok_king"
+        val at = CoordGrid(3212, 3494, 0)
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        val scripts = listOf(WhatLiesBelow::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
+        runPlaythrough(
+            playthrough(WHAT_LIES_BELOW, *scripts.toTypedArray()) {
+                combat = true
+                forceState(WhatLiesBelow.RING)
+                setVarbit("surok_vis", 1)
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
+                give("surok_ring")
+                give("rune_scimitar")
+                wear("rune_scimitar")
+                idle(20)
+                talk("surok_surok_type2", at = CoordGrid(3210, 3495, 0), options = listOf("Bring it on!"))
+                expectState(WhatLiesBelow.FIGHT)
+                fightUntil(king, "he is at 1", CombatStats.END_GAME, at = at, maxTicks = 900, spawned = true) { player, npc ->
+                    player.restored()
+                    npc.hitpoints == 1
+                }
+                server("a blow for far more than he has left") { FinaleSight.hit(king, it, 1000) }
+                endure(3)
+                server("he is still here, at 1") {
+                    assertEquals(1, FinaleSight.count(king), "of him in the world")
+                    assertEquals(1, FinaleSight.npc(king)?.hitpoints, "hitpoints")
+                }
+                heldOp("surok_ring", "Operate", expectDialogue = true)
+                expectState(WhatLiesBelow.DEFEATED)
+                server("he is gone") { assertEquals(0, FinaleSight.count(king)) }
+            }
+        ) {
+            CaveMap.load(map, 3200..3263, 3456..3519)
+        }
+    }
 
     /** Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. */
     @Test

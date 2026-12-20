@@ -1,5 +1,6 @@
 # Tree spirit. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, lostcity/LostCity.kt.
 # [wiki]/[cache] keys are importer-owned.
+# Left out: killed from outside his room he comes back.
 key = "tree_spirit"
 quest_boss = true
 display = "Tree spirit"

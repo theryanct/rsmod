@@ -1,5 +1,6 @@
 # Sand Snake. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, depthsofdespair/DepthsOfDespair.kt.
 # [wiki]/[cache] keys are importer-owned.
+# Still ours: he waits to be attacked. The list of aggressive npcs (aggressive_npcs.tsv) leaves out quest npcs.
 key = "sand_snake"
 quest_boss = true
 display = "Sand Snake"

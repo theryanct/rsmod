@@ -1,6 +1,6 @@
 # Tanglefoot. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, fairytale1/FairytaleI.kt.
 # [wiki]/[cache] keys are importer-owned.
-# Left out: the Wiki says a player's Farming level lowers the damage, without a formula.
+# Left out: the Wiki says a higher Farming level gives the player a higher max hit, next to Strength.
 key = "tanglefoot"
 quest_boss = true
 display = "Tanglefoot"

@@ -16,6 +16,7 @@ import org.rsmod.api.script.onApNpc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpObj3
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -123,6 +124,10 @@ constructor(
             onApNpc2(bear) { attackKendal(it.npc) }
         }
         fight.start(this, KENDAL)
+        // The logout took the fighter away, and the varbit that hides the talking Kendal is saved.
+        onPlayerLogin {
+            if (player.questState(MOUNTAIN_DAUGHTER) == CONVINCE) VarPlayerIntMapSetter.set(player, MdVarBits.bear_multi_state, 0)
+        }
 
         // Entering and leaving the camp.
         onOpLocU(MdLocs.boulder) { ropeOnBoulder(it.objType) }

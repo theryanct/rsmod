@@ -1,5 +1,7 @@
 # Chronozon. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, familycrest/FamilyCrest.kt.
 # [wiki]/[cache] keys are importer-owned.
+# Ours: every fight asks for the four blasts (the Wiki: no longer once the player has beaten him), and they are
+# counted on the demon, whoever cast them, also after he healed or was left alone.
 # Wiki: he only dies once each of the four blast spells has hit him; before that he goes back to full health.
 key = "chronozon"
 quest_boss = true

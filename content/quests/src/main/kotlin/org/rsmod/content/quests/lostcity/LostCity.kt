@@ -97,7 +97,7 @@ constructor(
 
         // The Dramen tree and Zanaris
         onLocOpLabel(locTypes, LcLocs.dramen_tree, "Chop down") { chopDramen() }
-        fight.start(this, SPIRIT)
+        fight.start(this, SPIRIT, leaves = true)
         onOpHeldU(LcObjs.knife, LcObjs.dramen_branch) { carveStaff() }
         onLocOpLabel(locTypes, LcLocs.shed_door, "Open") { shedDoor(it) }
     }
