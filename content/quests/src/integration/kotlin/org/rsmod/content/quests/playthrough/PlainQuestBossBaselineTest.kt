@@ -15,6 +15,7 @@ import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
 import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
+import org.rsmod.content.quests.deserttreasure.DesertTreasureShadow
 import org.rsmod.content.quests.deserttreasure.DesertTreasureSmoke
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.fairytale1.FairytaleI
@@ -102,6 +103,10 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.fareed() = recorded("firediamond_firewarrior", DesertTreasureSmoke::class)
 
     @Test fun GameTestState.kamil() = recorded("icediamond_icewarrior", DesertTreasureIce::class)
+
+    @Test fun GameTestState.damis() = recorded("fd_damis_normal", DesertTreasureShadow::class)
+
+    @Test fun GameTestState.damis_second_form() = recorded("fd_damis_tougher", DesertTreasureShadow::class)
 
     @Test fun GameTestState.nezikchened() = recorded("nezikchened", LegendsQuest::class)
 
