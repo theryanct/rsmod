@@ -1,10 +1,11 @@
 # The Jungle Demon. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, monkeymadness1/MonkeyMadnessI.kt.
 # [wiki]/[cache] keys are importer-owned.
-# Wiki "Jungle Demon": he "alternates between all four wave spells", also up close; his melee "can hit you even if you're two
-# squares away"; protection prayers stop both; he doesn't move until the player does, but casts, and then he comes.
+# Wiki "Jungle Demon": he "alternates between all four wave spells", also up close; "Monkey Madness I": he "can hit you even if you're two
+# squares away" (his melee); protection prayers stop both; he doesn't move until the player does, but casts, and then he comes.
 # Ours: up close melee and magic half and half, each spell as likely as the others, his magic reaches 10 tiles, he stands 5 tiles
-# from the player at the start and follows up to 20 tiles from there.
-# Left out: the 10th Squad's gnomes, and with them his healing when they land the last blow (rsmod-backlog #1374).
+# from the player at the start and follows over the whole platform (up to 40 tiles from where he starts).
+# Left out: the 10th Squad's gnomes, and with them his healing when they land the last blow (rsmod-backlog #1374); his weakness to
+# fire spells (25%), as for every monster here (rsmod-backlog #1243).
 key = "jungle_demon"
 quest_boss = true
 display = "Jungle Demon"

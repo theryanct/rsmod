@@ -1253,6 +1253,8 @@ constructor(
         if (!go) return
         val arena = if (zoneReady(PLANTATION)) PLANTATION else GRAND_TREE_COURTYARD
         if (!travel(arena)) return
+        // Who died or teleported out left him there, wounded: the sigil starts the fight anew.
+        spawns.despawn(player, DEMON_KEY)
         val spot =
             room.across(player.coords, npcTypes[MmNpcs.demon].size, DEMON_GAP)
                 ?: collision.nearestWalkable(player.coords.translate(0, DEMON_GAP), 3)
@@ -1513,12 +1515,12 @@ internal object MmNpcs : NpcReferences() {
     val daga = find("mm_daga")
 }
 
-/** Looked at every tick: whether he stands or comes (specs/jungle_demon.toml). [maxRange] is ours: he follows through the arena. */
+/** Looked at every tick: whether he stands or comes (specs/jungle_demon.toml). [maxRange] is ours: from where he starts, all of the platform. */
 internal object JungleDemonEditor : NpcEditor() {
     init {
         edit(MmNpcs.demon) {
             timer = 1
-            maxRange = 20
+            maxRange = 40
         }
     }
 }
