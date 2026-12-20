@@ -220,10 +220,14 @@ class StrictWarmUpRelogTest {
     @Test
     fun GameTestState.`strict - a fill set before the warm-up reaches the first step`() {
         PlaythroughMode.strict = true
+        HoldProbeScript.loginRolls.clear()
         runSmallStrict(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, HoldProbeScript::class) {
                 fillRandom(555)
                 server("first step rolls once") { _ ->
+                    // A fill isn't used up by a read, so the step's own roll can't show that a login read it.
+                    check(HoldProbeScript.loginRolls.size > 1) { "no login rolled in the warm-up: nothing tested" }
+                    check(555 !in HoldProbeScript.loginRolls) { "a login read the fill: ${HoldProbeScript.loginRolls}" }
                     val rolled = HoldProbeScript.random.of(1000)
                     check(rolled == 555) { "the step's roll got $rolled, not the fill 555 (a login read it?)" }
                 }
@@ -315,12 +319,13 @@ class StrictWarmUpRelogTest {
         }
 
         override fun ScriptContext.startup() {
-            onPlayerLogin { random.of(1000) }
+            onPlayerLogin { loginRolls += random.of(1000) }
             onEvent<GameLifecycle.LateCycle> { tickRolls += random.of(1000) }
         }
 
         companion object {
             lateinit var random: GameRandom
+            val loginRolls: MutableList<Int> = java.util.concurrent.CopyOnWriteArrayList()
             val tickRolls: MutableList<Int> = java.util.concurrent.CopyOnWriteArrayList()
         }
     }
