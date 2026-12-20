@@ -42,6 +42,7 @@ class GiantScarabFightTest {
     fun GameTestState.`the scarab calls a mage, a bow rider and a lance rider in turn, two at most alive`() {
         ContactFightLog.events.clear()
         ContactFightLog.spawned.clear()
+        val state = this
         lateinit var scope: GameTestScope
         runPlaythrough(
             playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
@@ -65,6 +66,13 @@ class GiantScarabFightTest {
                         // TRACE (removed before review): what the scarab does after the click.
                         CombatHooks.listener = Tracer
                         snap(player, "after click")
+                        val c = state.collision
+                        val b = boss.coords
+                        TRACE +=
+                            "flags around the scarab (x ${b.x - 2}..${b.x + 4}, z ${b.z + 4} down to ${b.z - 2}): " +
+                                (b.z + 4 downTo b.z - 2).joinToString(" / ") { z ->
+                                    (b.x - 2..b.x + 4).joinToString(",") { x -> if (c.isZoneAllocated(x, z, 0)) Integer.toHexString(c[x, z, 0]) else "-" }
+                                }
                     }
                     // Two calls 25 ticks apart (ours), then the cap of 2 holds the third back.
                     for (part in 1..CAP_PARTS) {
@@ -133,7 +141,7 @@ class GiantScarabFightTest {
     private fun snap(player: Player, at: String) {
         val boss = ContactFightLog.spawned.lastOrNull { it.type.internalName == BOSS_NPC }
         TRACE +=
-            "$at: player ${player.coords} int=${player.interaction}; boss ${boss?.coords} " +
+            "$at: player ${player.coords} int=${player.interaction?.javaClass?.simpleName}; boss ${boss?.coords} " +
                 "slot=${boss?.isSlotAssigned} hp=${boss?.hitpoints} int=${boss?.interaction}; combat ${Tracer.seen.joinToString(",")}"
         Tracer.seen.clear()
     }
