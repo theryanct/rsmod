@@ -126,14 +126,18 @@ public data class QuestSpec(
         /** v3: this talk is also the npc's conversation when no quest wants the player. */
         val default: Boolean,
         /**
-         * When the quest wants the player (its entry in a shared npc's menu): all of these hold. Empty (absent): while any
-         * rule applies. Lets a [default] talk keep its plain conversation without offering the quest there.
+         * When the quest wants the player (its entry in a shared npc's menu): a rule applies and, as well, all of these
+         * hold. Empty (absent): a rule applies. Lets a [default] talk keep its plain conversation without offering the
+         * quest there.
          */
         val wants: List<String> = emptyList(),
     ) {
-        /** Whether the quest wants the player here ([holds] tests one predicate): [wants], or else any rule's `when`. */
+        /**
+         * Whether the quest wants the player here ([holds] tests one predicate): a rule applies, and [wants] (if given)
+         * holds too. [wants] only narrows: an offer with no rule to run would be a silent Talk-to.
+         */
         public fun wanted(holds: (String) -> Boolean): Boolean =
-            if (wants.isNotEmpty()) wants.all(holds) else rules.any { r -> r.whenAll.all(holds) }
+            wants.all(holds) && rules.any { r -> r.whenAll.all(holds) }
     }
 
     /**
@@ -433,7 +437,9 @@ public object QuestSpecs {
                     authored = authored,
                 )
             }
-        if ("wants" in t && t.strings("wants").isEmpty()) throw QuestSpecException("[[talk]] wants must name at least one predicate")
+        if ("wants" in t && (t["wants"] !is List<*> || t.strings("wants").isEmpty())) {
+            throw QuestSpecException("[[talk]] wants must be a list of at least one predicate")
+        }
         return QuestSpec.Talk(
             t.strings("npcs"), useItems, rules, conditions, options, visible, t["default"] as? Boolean ?: false, t.strings("wants"),
         )

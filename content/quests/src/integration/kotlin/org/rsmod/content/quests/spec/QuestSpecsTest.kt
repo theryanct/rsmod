@@ -181,7 +181,13 @@ class QuestSpecsTest {
             assertTrue(!gated.wanted(holds(state))) { "with wants, state $state (the plain talk's rule only) offers no quest" }
         }
         assertTrue(gated.wanted(holds(50))) { "with wants, the running quest is offered" }
-        for (bad in listOf("[]", """["moon_is_full"]""")) {
+        // wants only narrows: where it holds but no rule does, nothing is offered (no silent Talk-to).
+        val wide = QuestSpecs.parseText("x", spec("""["state<105"]""")).talks.single()
+        val ruleless = wide.copy(rules = wide.rules.filter { "state<5" !in it.whenAll })
+        val setup = ruleless.wants.all(holds(0)) && ruleless.rules.none { r -> r.whenAll.all(holds(0)) }
+        assertTrue(setup) { "setup: wants holds at 0, no rule does" }
+        assertTrue(!ruleless.wanted(holds(0))) { "wants holds but no rule applies at 0: the quest is not offered" }
+        for (bad in listOf("[]", """["moon_is_full"]""", "\"started\"")) {
             assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", spec(bad)) }
         }
     }
