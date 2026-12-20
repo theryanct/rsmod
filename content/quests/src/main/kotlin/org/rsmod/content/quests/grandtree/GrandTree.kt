@@ -750,7 +750,13 @@ constructor(
         if (spawns.active(player, BLACK_DEMON) != null) return
         val glough = Npc(npcTypes[GtNpcs.glough_battle], GLOUGH_SPOT)
         npcRepo.add(glough, DEMON_TICKS)
-        runQuestSection(glough, dialogue, "Glough's Pet", speakers = speakers)
+        // A closed chat still brings him (the tunnel would stay empty), but a logout in mid-speech doesn't.
+        commitOnClose({ if (player.isSlotAssigned) sendDemon(player) }) {
+            runQuestSection(glough, dialogue, "Glough's Pet", speakers = speakers)
+        }
+    }
+
+    private fun sendDemon(player: Player) {
         spawns.spawn(player, BLACK_DEMON, GtNpcs.demon, DEMON_SPOT, DEMON_TICKS, attack = true, onKilled = ::demonKilled)
     }
 
