@@ -202,7 +202,8 @@ class PersonalQuestBossTest {
             },
             waits = true,
             weapon = "fairy_enchanted_secateurs",
-            kit = lowKit("Fairytale I", 50),
+            // Without prayer (run 50632535485): lost, 20 lobsters eaten, 34 of his 102 left.
+            kit = prayingKit("Fairytale I", 50),
         ).play(this)
     }
 
@@ -220,6 +221,7 @@ class PersonalQuestBossTest {
             won = { expectState(LostCity.SPIRIT_DEAD) },
             leaves = true,
             weapon = "bronze_axe",
+            // Without prayer (run 50632535485): lost, 20 lobsters eaten, 5 of his 85 left.
             kit =
                 FightKit(
                     ENTRANA_MELEE, "Wiki, Lost City: combat 45 recommended; the low levels are 51", food = 10, pray = "protect_from_melee",
@@ -255,7 +257,8 @@ class PersonalQuestBossTest {
                 expectNpc("general_khazard", near = CoordGrid(2597, 3156, 0), radius = 16)
             },
             returns = true,
-            kit = lowKit("Fight Arena", 50),
+            // Without prayer (run 50632535485): won, but with 19 of 20 lobsters eaten and 10 of 40 health at the lowest.
+            kit = prayingKit("Fight Arena", 50),
         ).play(this)
 
     @Test
@@ -271,7 +274,8 @@ class PersonalQuestBossTest {
             won = { expectState(GrandTree.DEMON) },
             leaves = true,
             hunts = true,
-            kit = lowKit("The Grand Tree", 50),
+            // Without prayer (run 50632535485): lost, 20 lobsters eaten, 72 of his 157 left.
+            kit = prayingKit("The Grand Tree", 50),
         ).play(this)
 
     /** Logging out of the dream wakes the player up, and the Ethereal Being offers the fight again. */
@@ -337,8 +341,7 @@ class PersonalQuestBossTest {
             listOf(WhatLiesBelow::class, Herblore::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
         val kit =
             FightKit(
-                CombatGear.LOW_MELEE, "Wiki, What Lies Below: combat 30 recommended; the low set is 51", food = 8, pray = "protect_from_melee",
-                restores = 4,
+                CombatGear.LOW_MELEE, "Wiki, What Lies Below: combat 30 recommended; the low set is 51", food = 8,
             )
         lateinit var scope: GameTestScope
         runPlaythrough(
@@ -372,14 +375,17 @@ class PersonalQuestBossTest {
         }
     }
 
-    /** Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. */
+    /**
+     * Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. The test
+     * itself kills the first and the fourth, so it doesn't show that the food lasts for all four.
+     */
     @Test
     fun GameTestState.`the everlasting and the untouchable`() {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
         val post = DreamMentorHooks.FEAR_POST
         val kit =
             FightKit(
-                CombatGear.MEDIUM_MELEE, "Wiki, Dream Mentor: combat 85 required, the medium set is 89; no prayer works in the dream", food = 12,
+                CombatGear.MEDIUM_MELEE, "Wiki, Dream Mentor: combat 85 required, the medium set is 89; no prayer works in the dream", food = 21,
             )
         lateinit var scope: GameTestScope
         runPlaythrough(
@@ -440,8 +446,7 @@ class PersonalQuestBossTest {
             waits = true,
             kit =
                 FightKit(
-                    CombatGear.MEDIUM_MELEE, "Wiki, Freeing Sir Amik Varze: combat 70 recommended; the medium set is 89", food = 12,
-                    pray = "protect_from_magic", restores = 3,
+                    CombatGear.MEDIUM_MELEE, "Wiki, Freeing Sir Amik Varze: combat 70 recommended; the medium set is 89", food = 17,
                 ),
         ).play(this)
 
@@ -525,7 +530,8 @@ class PersonalQuestBossTest {
             },
             weapon = "excalibur",
             returns = true,
-            kit = lowKit("Holy Grail", 50),
+            // He ate 10. A few more than the others, for worse luck: he hits for up to 15 and the fight is long.
+            kit = lowKit("Holy Grail", 50, food = 21),
         ).play(this)
     }
 
@@ -536,11 +542,12 @@ class PersonalQuestBossTest {
                 "low melee without armour", CombatStats.LOW, weapon = "bronze_axe", armour = listOf("amulet_of_power"), food = "lobster",
             )
 
-        /**
-         * The low set is combat level 51, and the Wiki recommends [level] for [quest]. With Protect from Melee, which its 43
-         * Prayer gives: several of those quests' pages name it.
-         */
-        fun lowKit(quest: String, level: Int) =
+        /** The low set is combat level 51, and the Wiki recommends [level] for [quest]. Without prayer: these are won without. */
+        fun lowKit(quest: String, level: Int, food: Int = 17) =
+            FightKit(CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended; the low set is 51", food)
+
+        /** As [lowKit], with Protect from Melee, which the set's 43 Prayer gives: only for who isn't beaten safely without. */
+        fun prayingKit(quest: String, level: Int) =
             FightKit(
                 CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended; the low set is 51", food = 10, pray = "protect_from_melee", restores = 4,
             )

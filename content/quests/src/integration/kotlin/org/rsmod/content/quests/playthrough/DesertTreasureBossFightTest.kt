@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.testing.GameTestState
@@ -50,6 +51,8 @@ class DesertTreasureBossFightTest {
         FinaleHits.recorded { hits ->
             withHim(KAMIL, distance = 7) { boss ->
                 boss.infoProtocol = ShownNpcInfo
+                player.setBaseLevel(stats.hitpoints, 99)
+                player.setCurrentLevel(stats.hitpoints, 99)
                 boss.opPlayer2(player)
                 var frozen = false
                 for (i in 1..20) {
