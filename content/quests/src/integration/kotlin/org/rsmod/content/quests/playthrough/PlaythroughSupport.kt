@@ -30,8 +30,6 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
 import org.rsmod.game.type.varp.VarpTypeList
-import org.rsmod.map.CoordGrid
-import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.server.shared.module.SymbolModule
@@ -144,15 +142,6 @@ internal fun GameTestState.realCollision(): CollisionFlagMap? {
     var flags: CollisionFlagMap? = null
     runAdvancedGameTest { advanced -> flags = advanced.readOnly.collision }
     return flags
-}
-
-/** Whether a player at [from] can walk up to a [size] by [size] npc at [npc], with the game's own route finder. */
-internal fun CollisionFlagMap.walksUpTo(from: CoordGrid, npc: CoordGrid, size: Int): Boolean {
-    // -2: next to it, not under it, as RouteFactory asks for a route to an npc.
-    val route =
-        RouteFinding(this)
-            .findRoute(from.level, from.x, from.z, npc.x, npc.z, destWidth = size, destLength = size, locShape = -2)
-    return route.success && !route.alternative
 }
 
 /** The running playthrough's type lists (set by [runPlaythrough]), for [miniquest]'s varbit. */
