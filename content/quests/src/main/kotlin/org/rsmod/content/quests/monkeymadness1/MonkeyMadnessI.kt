@@ -1249,19 +1249,10 @@ constructor(
                 conds = mapOf("First time:" to { existing == null }, "Subsequent times:" to { existing != null }),
                 options = mapOf("Yes" to { go = true }),
             )
-        println("TRACE wearSigil: existing ${existing?.slotId} hp ${existing?.hitpoints}; talking")
-        try {
-            talk(null, "Equipping the sigil", hooks)
-        } catch (e: Throwable) {
-            println("TRACE wearSigil: talk threw $e")
-            throw e
-        }
-        println("TRACE wearSigil: go $go")
+        talk(null, "Equipping the sigil", hooks)
         if (!go) return
         val arena = if (zoneReady(PLANTATION)) PLANTATION else GRAND_TREE_COURTYARD
-        val travelled = travel(arena)
-        println("TRACE wearSigil: arena $arena travelled $travelled at ${player.coords}")
-        if (!travelled) return
+        if (!travel(arena)) return
         // Who died or teleported out left him there, wounded: the sigil starts the fight anew.
         spawns.despawn(player, DEMON_KEY)
         val spot =

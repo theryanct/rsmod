@@ -198,31 +198,22 @@ class JungleDemonFightTest {
         wearSigil()
         wounded()
         standAt(COURTYARD, teleport = true)
+        // Worn in the very tick after the jump, the sigil's question was closed by the fight still winding down
+        // (trace 50676285424: the talk was cancelled); no teleport of the game is that quick.
+        idle(5)
         wearSigil()
         startsAnew()
     }
 
-    /** The demon that was wounded, to tell him from a new one. */
-    private var hurt: Npc? = null
-
     private fun PlaythroughBuilder.wounded() = server("he has lost most of his health") {
-        val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }
-        boss.hitpoints = 40
-        hurt = boss
+        checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints = 40
     }
 
     /** One of him, unhurt, where a fight begins. */
     private fun PlaythroughBuilder.startsAnew() = server("the fight starts anew") { player ->
         assertEquals(1, FinaleSight.count(DEMON), "of him in the world")
         val boss = checkNotNull(FinaleSight.npc(DEMON))
-        val trace =
-            "TRACE the same npc as the wounded one: ${boss === hurt}; slot ${boss.slotId}; he at ${boss.coords}, spawned at ${boss.spawnCoords}; " +
-                "his interaction ${boss.interaction}; player at ${player.coords}; sigil held ${player.inv.count { it?.id == PlaythroughNames.obj("mm_sigil") }}, " +
-                "worn ${player.worn.objs.count { it?.id == PlaythroughNames.obj("mm_sigil") }}; delayed ${player.isDelayed}; " +
-                "modal ${player.ui.modals.values}"
-        println(trace)
-        // TRACE: check() so the runner adds the recent game messages.
-        check(boss.hitpoints == boss.baseHitpointsLvl) { "his health ${boss.hitpoints}; $trace" }
+        assertEquals(boss.baseHitpointsLvl, boss.hitpoints, "his health")
         assertEquals(5, NpcAttackChoosers.tilesApart(boss, player), "tiles between him at ${boss.coords} and ${player.coords}")
     }
 
