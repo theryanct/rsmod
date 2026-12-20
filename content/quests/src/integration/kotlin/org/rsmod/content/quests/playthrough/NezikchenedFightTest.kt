@@ -83,11 +83,12 @@ class NezikchenedFightTest {
     fun GameTestState.`the last fight starts with four free hits and a drained prayer`() =
         scene { hits ->
             totem(progress = 0)
+            endure(8)
             server("four free hits") {
                 assertTrue(hits.demon.size >= 4, "his hits by the end of his speech: ${hits.demon}")
                 assertTrue(hits.demon.all { hit -> hit <= 18 }, "over his max hit: ${hits.demon}")
             }
-            endure(12)
+            endure(4)
             prayerIs(6, "in the last fight, 40 of 60 before")
         }
 
@@ -98,7 +99,7 @@ class NezikchenedFightTest {
             totem(progress = 0)
             server("gone during the speech") {
                 assertTrue(it.isFrozen(), "he has already finished speaking")
-                it.coords = LegendsQuest.OCTAGRAM_INSIDE
+                it.coords = AWAY_FROM_TOTEM
             }
             idle(2) // what was about to land
             prayer(40)
@@ -115,7 +116,7 @@ class NezikchenedFightTest {
             totem(progress = LegendsQuest.VIYELDI_SLAIN)
             endure(12)
             server("the hero dies, the player is away") {
-                it.coords = LegendsQuest.OCTAGRAM_INSIDE
+                it.coords = AWAY_FROM_TOTEM
                 FinaleSight.hit(HEROES[0], it, checkNotNull(FinaleSight.npc(HEROES[0])) { "no hero" }.hitpoints)
             }
             endure(16)
@@ -134,7 +135,7 @@ class NezikchenedFightTest {
         scene { hits ->
             firstFight()
             server("he dies, the player is away") {
-                it.coords = TOTEM_STAND
+                it.coords = LegendsQuest.OCTAGRAM_INSIDE.translate(-30, 0)
                 FinaleSight.hit(DEMON, it, checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints)
             }
             endure(10)
@@ -148,6 +149,7 @@ class NezikchenedFightTest {
         scene { hits ->
             server("Protect from Melee") { VarPlayerIntMapSetter.set(it, varbits.protect_from_melee, 1) }
             totem(progress = 0)
+            endure(8)
             server("no damage") {
                 assertTrue(hits.demon.size >= 4, "his hits by the end of his speech: ${hits.demon}")
                 assertEquals(setOf(0), hits.demon.take(4).toSet(), "through the prayer")
@@ -354,5 +356,7 @@ class NezikchenedFightTest {
         val SOURCE_BOULDER = CoordGrid(2392, 4678, 0)
         val TOTEM = CoordGrid(2852, 2917, 0)
         val TOTEM_STAND = CoordGrid(2853, 2916, 0)
+        /** Further away than anything of his reaches, but near enough for him to go on: npcs far from every player sleep. */
+        val AWAY_FROM_TOTEM = TOTEM_STAND.translate(-30, 0)
     }
 }
