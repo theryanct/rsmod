@@ -147,7 +147,9 @@ constructor(
     }
 
     private fun Player.hasWeapons(): Boolean {
-        fun has(obj: org.rsmod.game.type.obj.ObjType, count: Int = 1) = inv.count(obj) >= count
+        // Slots summed: the swords don't stack (the predicate gets a Player, not ProtectedAccess.carries).
+        fun has(obj: org.rsmod.game.type.obj.ObjType, count: Int = 1) =
+            inv.sumOf { if (it?.id == obj.id) it.count else 0 } >= count
         return has(MyqObjs.longsword) && has(MyqObjs.sword, 2) && has(MyqObjs.mace) && has(MyqObjs.warhammer) && has(MyqObjs.dagger)
     }
 
