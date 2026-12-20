@@ -56,8 +56,8 @@ def questlints(code, heavy=False, **env):
         if heavy:
             os.makedirs(os.path.join(outer, "rsmod-build-scripts"))
             with open(os.path.join(outer, "rsmod-build-scripts", "heavy.py"), "w", encoding="utf-8") as f:
-                f.write("import os, subprocess, sys\nprint('HEAVY', sys.argv[1], flush=True)\n"
-                        "sys.exit(subprocess.run([os.environ['STUB_BASH'], *sys.argv[2:]], env=dict(os.environ, HEAVY_HELD='1')).returncode)\n")
+                f.write("import os, subprocess, sys\nprint('HEAVY', *sys.argv[1:4], flush=True)\n"
+                        "sys.exit(subprocess.run([os.environ['STUB_BASH'], *sys.argv[4:]], env=dict(os.environ, HEAVY_HELD='1')).returncode)\n")
         env = {**{k: v for k, v in os.environ.items() if k != "HEAVY_HELD"}, "STUB_BASH": b.local_check.find_bash(), **env}
         os.makedirs(os.path.join(d, "tools/quest-check"))
         with open(os.path.join(d, "tools/quest-check/progress_tests.py"), "w", encoding="utf-8") as f:
@@ -317,7 +317,7 @@ CASES = [
      and "base_checks.py static\n" in job(focused, "static") and "fetch-depth: 0" in job(focused, "static")
      and needs(focused, "focused") == {"base"}),
     ("questlints: takes its turn through heavy.py beside the checkout, once, and passes the exit on", [
-        (rc, out.count("HEAVY bash"), out.count("[1] progress_tests.py: ")) for rc, out in (
+        (rc, out.count("HEAVY --wait 900 bash"), out.count("[1] progress_tests.py: ")) for rc, out in (
             questlints(1, heavy=True), questlints(1, heavy=True, HEAVY_HELD="1"), questlints(1))] == [(1, 1, 1), (1, 0, 1), (1, 0, 1)]),
     ("questlints: a red progress-test lint is red", [questlints(1)[0], "[1] progress_tests.py: lint says 1" in questlints(1)[1]] == [1, True]),
     # GitHub takes a skipped required check as passed, so rail-gate must always run.

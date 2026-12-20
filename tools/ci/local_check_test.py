@@ -411,7 +411,7 @@ def case_check_sh_passes_exit():
 # Stands in for rsmod-build-scripts/heavy.py, which lets one heavy check run at a time on a laptop.
 HEAVY_STUB = """import os, subprocess, sys
 print('HEAVY', *sys.argv[1:], flush=True)
-sys.exit(subprocess.run([os.environ['STUB_BASH'], *sys.argv[2:]], env=dict(os.environ, HEAVY_HELD='1')).returncode)
+sys.exit(subprocess.run([os.environ['STUB_BASH'], *sys.argv[4:]], env=dict(os.environ, HEAVY_HELD='1')).returncode)
 """
 
 
@@ -435,7 +435,7 @@ def case_check_sh_takes_turns():
         def check(*args, **env):
             return subprocess.run([lc.find_bash(), "tools/rail/check.sh", *args], cwd=repo, capture_output=True, text=True, env=dict(e, **env))
         turn, held, listed = check("--no-cache"), check("--no-cache", HEAVY_HELD="1"), check("--list")
-    return (turn.stdout.count("HEAVY") == 1 and "HEAVY bash tools/rail/check.sh --no-cache" in turn.stdout
+    return (turn.stdout.count("HEAVY") == 1 and "HEAVY --wait 900 bash tools/rail/check.sh --no-cache" in turn.stdout
             and turn.stdout.count("BASE static") == 1 and turn.returncode == 1
             and "HEAVY" not in held.stdout and "BASE static" in held.stdout and held.returncode == 1
             and "HEAVY" not in listed.stdout and listed.returncode == 0)
