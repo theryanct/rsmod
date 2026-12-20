@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses
 
 import org.junit.jupiter.api.Test
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
@@ -66,6 +67,23 @@ class BossSpecLoadTest {
         check(mismatched.isEmpty()) { "spec vs cache npc: $mismatched" }
         val dupes = specs.filter { !it.questBoss }.groupBy { it.index }.filterValues { it.size > 1 }.keys
         check(dupes.isEmpty()) { "duplicate boss index: $dupes" }
+    }
+
+    /**
+     * A melee `max_hit` only tells: the game takes it from the npc's strength and its bonus (NpcMeleeMaxHit, whose
+     * sum this is). For the quest bosses; the Wiki check can't compare a max hit without a style beside it.
+     */
+    @Test
+    fun GameTestState.`a quest boss's melee max hit is the one the game uses`() = runGameTest {
+        val wrong = ArrayList<String>()
+        for (spec in BossSpecLoader.loadQuestBosses()) {
+            val type = cacheTypes.npcs.values.first { it.internalName == spec.npc.main }
+            val used = ((type.strength + 9) * ((type.paramOrNull(params.melee_strength) ?: 0) + 64) + 320) / 640
+            for (attack in spec.attacks.filter { it.style.startsWith("melee") }) {
+                if (attack.maxHit != used) wrong += "${spec.key}.${attack.name}: spec ${attack.maxHit}, game $used"
+            }
+        }
+        check(wrong.isEmpty()) { "melee max_hit: $wrong" }
     }
 
     @Test
@@ -141,6 +159,13 @@ class BossSpecLoadTest {
                 twoRanges.replace("range = 7", "range = 10") to "attack dart: from_afar once needs an immediate special",
             )
         for ((boss, why) in badAfar) check(why in problems(now + bolts, boss)) { "expected '$why': '${problems(now + bolts, boss)}'" }
+        // Nor with an attack that isn't always possible.
+        for ((key, why) in mapOf("cooldown_attacks = 2" to "cooldown_attacks", "when = \"x_2\"" to "always possible")) {
+            val boss = afar.replace("range = 10\n", "range = 10\n$key\n")
+            check(why in problems(now + bolts, boss)) { "expected '$why': '${problems(now + bolts, boss)}'" }
+        }
+        val skips = now + "effect = \"unequip\"\nparams = { max = 1, skip_if_inv_full = true }"
+        check("always possible" in problems(skips, afar)) { problems(skips, afar) }
 
         val listed = runCatching { BossSpecLoader.parseText("quest", "index = 40\n" + QUEST_BOSS + "\n[tips]\nlines = []") }.exceptionOrNull()
         check(listed is BossSpecException && "index" in listed.message!! && "tips" in listed.message!!) { "$listed" }

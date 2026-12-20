@@ -45,7 +45,7 @@ runs the others, doesn't know the boss.
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
-| `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
+| `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). Refused with attacks that aren't always possible (`cooldown_attacks`, `when`, `skip_if_inv_full`): he would stop and stay there. His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
 
 ## `[stats.normal]` (wiki, exact)
 `hitpoints, attack, strength, defence, magic, ranged, attack_bonus, strength_bonus,
@@ -61,7 +61,7 @@ stored, so Normal stays exact Wiki.
 |---|---|---|---|
 | `name` | string | person | e.g. `melee`, `dragonfire`, `charge`. |
 | `style` | enum | wiki | `melee_stab/slash/crush`, `ranged`, `magic`, `dragonfire`, `typeless`. |
-| `max_hit` | int | wiki | |
+| `max_hit` | int | wiki | Of a melee attack it only tells: the game takes a melee maximum from the npc's strength and its bonus. For a quest boss `BossSpecLoadTest` checks that the two are the same. |
 | `range` | int | person | Attack range in tiles (melee = 1). |
 | `speed` | int | wiki | Ticks between attacks. |
 | `weight` | int | person | Pick weight among the attacks in range (default 1). |

@@ -111,6 +111,12 @@ public object BossAttackRules {
             // Only these tell when the attack is done.
             for (attack in far.filter { it.special == null }) problems += "attack ${attack.name}: from_afar once needs an immediate special"
         }
+        // He would stop to attack, have nothing to attack with, and stay there.
+        if (spec.attacks.any { it.cooldownAttacks > 0 }) problems += "from_afar can't go with cooldown_attacks"
+        for (attack in far) {
+            val skips = spec.specials.any { it.name == attack.special && it.params["skip_if_inv_full"] == true }
+            if (attack.whenForm != null || skips) problems += "attack ${attack.name}: from_afar needs attacks that are always possible"
+        }
         return problems
     }
 
