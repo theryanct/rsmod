@@ -176,12 +176,23 @@ def read_rows(path):
     return [x.rstrip("\n").split("\t") for x in open(path, encoding="utf-8")][1:]
 
 
+def red_lints(text):
+    """questlints.sh's output -> one text per red lint: its name and everything it said, on the first line the first of it."""
+    out = []
+    for m in re.finditer(r"^\[[1-9]\d*\] ([^\n]*)\n((?:    [^\n]*(?:\n|\Z))*)", text + "\n", re.M):
+        said = [x.strip() for x in m.group(2).splitlines()]
+        name = m.group(1).split(":")[0]
+        out.append(f"{name}: " + "\n    ".join(said) if said else m.group(1))
+    return out
+
+
 def check_static():
     red = []
     r = subprocess.run([local_check.find_bash(), "tools/rail/questlints.sh"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     print(r.stdout + r.stderr)
     ran = len(re.findall(r"^\[\d+\]", r.stdout, re.M))
-    if r.returncode or ran < 8:
+    red += red_lints(r.stdout)
+    if ran < 8 or r.returncode and not red:
         red.append(f"questlints: exit {r.returncode}, {ran} checks ran")
     _, out = py("tools/quest-check/qh_semantic.py", "--out", ".data/integ/qh-static.tsv")
     bad = qh_problems(out)

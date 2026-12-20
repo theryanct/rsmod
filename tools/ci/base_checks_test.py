@@ -71,7 +71,29 @@ def own_downloads(name, text):
             if SETUP in body and not set(SHARED_CACHE) <= {x.strip() for x in body.splitlines()}]
 
 
-def focused_command(modules, tests):
+def put_scripts(d):
+    os.makedirs(os.path.join(d, "tools/ci"))
+    for n in ("gradle_tests.sh", "gradle_retry.sh"):
+        with open(os.path.join(HERE, n), encoding="utf-8") as f, open(os.path.join(d, "tools/ci", n), "w", encoding="utf-8", newline="\n") as g:
+            g.write(f.read().replace("sleep $((45 * try))", "true"))
+
+
+def one_call(gradlew, with_tests="1"):
+    """gradle_tests.sh with a stand-in for gradlew -> (exit code, how often it was called, its first arguments)."""
+    with tempfile.TemporaryDirectory() as d:
+        put_scripts(d)
+        with open(os.path.join(d, "gradlew"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("#!/bin/bash\necho \"$*\" >> calls\n" + gradlew)
+        os.chmod(os.path.join(d, "gradlew"), 0o755)
+        r = subprocess.run([b.local_check.find_bash(), "tools/ci/gradle_tests.sh", ":a:integration"], cwd=d,
+                           env=dict(os.environ, RSMOD_INSTALL_WITH_TESTS=with_tests), capture_output=True, text=True)
+        calls = open(os.path.join(d, "calls"), encoding="utf-8").read().splitlines() if os.path.exists(os.path.join(d, "calls")) else []
+        path = os.path.join(d, ".data/with-tests.init.gradle")
+        init = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    return r.returncode, len(calls), calls[0] if calls else "", init
+
+
+def focused_command(modules, tests, game="false"):
     """What focused-integ.yml's own script hands to Gradle, run with a stand-in for gradlew that prints its arguments."""
     step = job(focused, "focused").split("- name: Run focused tests\n")[1].split("\n      - name:")[0]
     script = textwrap.dedent(step.split("        run: |\n")[1].split("\n\n")[0])
@@ -79,7 +101,8 @@ def focused_command(modules, tests):
         with open(os.path.join(d, "gradlew"), "w", encoding="utf-8", newline="\n") as f:
             f.write("#!/bin/bash\nprintf 'ARG %s\\n' \"$@\"\n")
         os.chmod(os.path.join(d, "gradlew"), 0o755)
-        env = dict(os.environ, MODULES=modules, TESTS=tests, RUNNER_TEMP=d.replace(os.sep, "/"))
+        put_scripts(d)
+        env = dict(os.environ, MODULES=modules, TESTS=tests, GAME=game, RSMOD_INSTALL_WITH_TESTS="1", RUNNER_TEMP=d.replace(os.sep, "/"))
         r = subprocess.run([b.local_check.find_bash(), "-e", "-c", script], cwd=d, env=env, capture_output=True, text=True)
     return [x[4:] for x in r.stdout.splitlines() if x.startswith("ARG ")]
 
@@ -197,6 +220,19 @@ CASES = [
      filters(focused_command(":a:integration :b:c:integration", "*Foo*, *Bar*.some test")) == {t: ["*Foo*", "*Bar*.some test"] for t in (":a:integration", ":b:c:integration")}),
     ("focused command: one module, and whole modules without a filter", filters(focused_command(":a:integration", "*Foo*")) == {":a:integration": ["*Foo*"]}
      and filters(focused_command(":a:integration :b:test", "")) == {":a:integration": [], ":b:test": []}),
+    ("focused command: in-game tests get the setup in the same call, unit tests alone don't", "install" in focused_command(":a:integration", "*Foo*", "true")
+     and filters(focused_command(":a:integration", "*Foo*", "true")) == {":a:integration": ["*Foo*"]} and "install" not in focused_command(":a:test", "*Foo*")),
+    ("one call: the setup first, then the tests", one_call("exit 0\n")[:3] == (0, 1, "-I .data/with-tests.init.gradle install :a:integration")),
+    ("one call: every test task waits for the setup and says when it starts", all(x in one_call("exit 0\n")[3] for x in ("tasks.withType(Test)", "dependsOn ':install'", "tests-started').createNewFile()"))),
+    ("one call: a red test is never run again, also when its text names a timeout", one_call("touch .data/tests-started; echo 'timeout after 5 m'; exit 1\n")[:2] == (1, 1)),
+    ("one call: a refused download before the first test is tried three times", one_call("echo 'status code 429'; exit 1\n")[:2] == (1, 3)),
+    ("one call: a download that works the second time goes on", one_call("[ $(wc -l < calls) -ge 2 ] && exit 0; echo 'status code 429'; exit 1\n")[:2] == (0, 2)),
+    ("one call: any other failure before the first test is red at once", one_call("echo 'Unresolved reference'; exit 1\n")[:2] == (1, 1)),
+    ("one call: a compile error is red at once, also next to a warning that names a timeout",
+     one_call("echo 'w: timeout is deprecated'; echo 'e: file:///x/A.kt:1:1 Unresolved reference'; exit 1\n")[:2] == (1, 1)),
+    ("one call: without the action's preparation it refuses", one_call("exit 0\n", "")[:2] == (2, 0)),
+    ("wiring: where the setup is left to the tests' call, that call does it", all(
+        t.count("with_tests: 'true'") == 1 and "gradle_tests.sh" in t for t in (focused, base)) and not any("with_tests" in WORKFLOWS[n] for n in WORKFLOWS if n not in ("focused-integ.yml", "base.yml"))),
     ("focused command: a pattern without a match in one module is no failure there", "-I" in focused_command(":a:test :b:test", "*Foo*")
      and "filter.failOnNoMatchingTests = false" in job(focused, "focused")),
     ("focused result: every pattern found a test and every module ran one", all(ran(BOTH, x)[0] for x in (
@@ -247,7 +283,7 @@ CASES = [
     ("wiring: a run of the whole suite started by hand leaves the in-game tests to its parts", "      mode: full\n" in job(full, "base")),
     ("wiring: the picked tests are the ones scope chose, all in one call that goes on after a failure",
      "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(bb, "scope") and "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(base, "ingame")
-     and "./gradlew --continue --console=plain $(cat .data/ci/affected-tests.txt) " in job(base, "ingame")),
+     and "bash tools/ci/gradle_tests.sh --continue --console=plain $(cat .data/ci/affected-tests.txt) " in job(base, "ingame")),
     ("wiring: a red step piped into tee stays red", all("set -o pipefail" in s for t in WORKFLOWS.values() for s in re.split(r"\n      - ", t) if "| tee " in s and "2>&1 | tee" in s)),
     ("wiring: the six parts are compared for classes that ran twice", "ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv" in job(full, "shard")
      and "ran_once.py check ci-xml/.data/integ 6" in job(full, "report") and "steps.once.outcome == 'failure'" in job(full, "report")),
@@ -256,11 +292,22 @@ CASES = [
     ("wiring: base really runs its checks", "base_checks.py static 2>&1" in job(base, "static") and "./gradlew test " in job(base, "unit")
      and "base_checks.py xml ci-xml 2>&1" in job(base, "ingame") and "base_checks.py picked ci-xml 2>&1" in job(base, "ingame")
      and "--console=plain $tasks 2>&1" in job(base, "ingame") and needs(base, "verdict") == {"static", "unit", "ingame"}
-     and condition(base, "verdict") == "always()" and "continue-on-error" not in base
+     and condition(base, "verdict") == "always()"
+     # only the hand-over of compiled classes may fail unseen (the parts then compile for themselves), never the compiling
+     and [s.split("\n")[0] for s in re.split(r"\n      - name: ", base) if "continue-on-error" in s] == ["Pack the compiled classes", "Upload the compiled classes"]
+     and "gradle_retry.sh integrationClasses --continue --console=plain 2>&1 | tee -a unit.log" in job(base, "unit")
+     and "if: ${{ !cancelled() && inputs.mode == 'full' }}" in job(base, "unit")
      and '[ "$cases" -ge 1 ] || { echo "::error::no unit test ran"; exit 1; }' in job(base, "unit")),
     ("wiring: the static job has the history the progress-test lint compares with",
      "fetch-depth: 0" in job(base, "static").split("- name: Base fixtures")[0]),
     ("questlints: runs the progress-test lint, green", [questlints(0)[0], "[0] progress_tests.py: lint says 0" in questlints(0)[1]] == [0, True]),
+    ("questlints: a red lint is named with what it said, a green one isn't", b.red_lints(
+        "[0] a.py: fine\n[1] progress_tests.py: PROGRESS-TESTS bad=1\n    PROGRESS-TEST magearena: missing [1, 2]\n    PROGRESS-TESTS bad=1\n[2] b.py: broke\n[0] c.py: ok\n")
+     == ["progress_tests.py: PROGRESS-TEST magearena: missing [1, 2]\n    PROGRESS-TESTS bad=1", "b.py: broke"]),
+    ("wiring: a focused run that has no base runs the same static checks next to its tests",
+     condition(focused, "static") == "inputs.tests != '' || !contains(inputs.module, ':content:quests:integration')"
+     and "base_checks.py static\n" in job(focused, "static") and "fetch-depth: 0" in job(focused, "static")
+     and needs(focused, "focused") == {"base"}),
     ("questlints: a red progress-test lint is red", [questlints(1)[0], "[1] progress_tests.py: lint says 1" in questlints(1)[1]] == [1, True]),
     # GitHub takes a skipped required check as passed, so rail-gate must always run.
     ("wiring: rail-gate always runs and reads every job, and the full runs start when due",

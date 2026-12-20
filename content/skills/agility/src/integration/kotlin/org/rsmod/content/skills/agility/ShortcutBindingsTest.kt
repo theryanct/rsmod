@@ -37,6 +37,9 @@ class ShortcutBindingsTest {
         val bus = eventBus
         val shortcutIcons = shortcutIcons(locTypes)
         println("SHORTCUT ICONS: $shortcutIcons")
+        // By type: the answer is the same for every one of its spawns, and the name patterns are slow.
+        val shortcuts = HashMap<Int, Boolean>()
+        fun shortcut(type: UnpackedLocType) = shortcuts.getOrPut(type.id) { isShortcut(type, shortcutIcons) }
 
         val tsvNames = tsvShortcutLocs()
         val unbound = LinkedHashMap<String, MutableList<String>>()
@@ -52,7 +55,7 @@ class ShortcutBindingsTest {
                 println("SHORTCUT LOC $baseName ${base.id} '${base.name}' at $where icon=${base.mapIcon}")
             }
             for (type in variants(locTypes, base)) {
-                if (!isShortcut(type, shortcutIcons) && !isShortcut(base, shortcutIcons)) continue
+                if (!shortcut(type) && !shortcut(base)) continue
                 for (op in 1..5) {
                     val text = type.op.getOrNull(op - 1)?.trim() ?: continue
                     if (text.lowercase() !in VERBS) continue

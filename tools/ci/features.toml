@@ -28,7 +28,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "GATE-EVAL-FIXTURES cases=", "VERIFY-LOGIC-FIXTURES cases=", "RAIL-ROWS-FIXTURES cases=",
            "DEPLOY-CHECK-FIXTURES cases=", "STAGE-INVISIBLE-FIXTURES cases=", "STAGE-INVISIBLE-NOTES ",
            "STD-RANDOM-FIXTURES cases=", "STD-RANDOM files=", "BASE-CHECKS-FIXTURES cases=",
-           "LOCAL-CHECK-FIXTURES cases=", "LOCAL-CHECK steps=",
+           "LOCAL-CHECK-FIXTURES cases=", "BOOT-STATIC steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
            "SPEC-TOOLS-FIXTURES cases=",
@@ -60,6 +60,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 [gates]
 "tools/ci/strict_gate.py" = ["tools/ci/strict_gate_test.py"]
 "tools/ci/bundle_check.py" = ["tools/ci/bundle_check_test.py"]
+"tools/ci/bundle_shape.py" = ["tools/ci/bundle_check_test.py"]
 # record_ship.refusal() decides which SHIP files bundles can count; pinned in the same fixtures.
 "tools/ci/record_ship.py" = ["tools/ci/bundle_check_test.py"]
 "tools/ci/verify_modes.py" = ["tools/ci/verify_modes_test.py"]
@@ -89,6 +90,10 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/ran_once.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/full_runner.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/integ_shard.sh" = ["tools/ci/release_plan_test.py"]
+"tools/ci/parts.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/compiled.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/gradle_tests.sh" = ["tools/ci/base_checks_test.py"]
+"tools/ci/gradle_retry.sh" = ["tools/ci/base_checks_test.py"]
 "tools/rail/questlints.sh" = ["tools/ci/base_checks_test.py"]
 "tools/quest-check/progress_tests.py" = ["tools/quest-check/progress_tests_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]

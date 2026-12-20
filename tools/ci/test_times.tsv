@@ -1,4 +1,4 @@
-# Written by tools/ci/test_times.py from full run 50578264345. traces = QH-TRACE lines; full = quests it plays start to finish.
+# Written by tools/ci/test_times.py from full run 50578264345; four faster classes from 50590325926 and 50589277775. traces = QH-TRACE lines; full = quests it plays start to finish.
 # module<TAB>class<TAB>seconds<TAB>traces<TAB>full
 api/cache	org.rsmod.api.cache.types.TypeIdentityHashCollisionTest	0.6	0	
 api/cache	org.rsmod.api.cache.types.varn.VarnBitCollisionTest	0.0	0	
@@ -508,19 +508,19 @@ content/quests	org.rsmod.content.quests.playthrough.SpawnBlockedSweepTest	0.9	0
 content/quests	org.rsmod.content.quests.playthrough.SpawnSpreadRuleTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.SpecPlanTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.SpecPlayAllTest	1.4	45	cabinfever,impcatcher,rovingelves
-content/quests	org.rsmod.content.quests.playthrough.SpecPlayerTest	46.6	4	impcatcher
+content/quests	org.rsmod.content.quests.playthrough.SpecPlayerTest	2.8	4	impcatcher
 content/quests	org.rsmod.content.quests.playthrough.SpiritOfAdventurePlaythroughTest	0.1	5	
 content/quests	org.rsmod.content.quests.playthrough.SpiritsOfTheElidPlaythroughTest	0.2	10	spiritsoftheelid
 content/quests	org.rsmod.content.quests.playthrough.StageVisibilityMatchTest	0.1	0	
 content/quests	org.rsmod.content.quests.playthrough.StallOwnerRefusalTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.StationaryNpcSweepTest	0.9	0	
 content/quests	org.rsmod.content.quests.playthrough.StrictNoRouteSearchTest	2.4	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictPinIsolationTest	37.7	0	
+content/quests	org.rsmod.content.quests.playthrough.StrictPinIsolationTest	6.2	0	
 content/quests	org.rsmod.content.quests.playthrough.StrictQuestReportTest	0.0	0	
 content/quests	org.rsmod.content.quests.playthrough.StrictShantayGateTest	0.2	0	
 content/quests	org.rsmod.content.quests.playthrough.StrictWalkCorsairDeckTest	18.1	0	
 content/quests	org.rsmod.content.quests.playthrough.StrictWalkTwinsTest	17.9	0	
-content/quests	org.rsmod.content.quests.playthrough.StrictWarmUpRelogTest	140.4	1	
+content/quests	org.rsmod.content.quests.playthrough.StrictWarmUpRelogTest	2.7	1	
 content/quests	org.rsmod.content.quests.playthrough.StrongholdToApeAtollTest	6.2	0	
 content/quests	org.rsmod.content.quests.playthrough.SwanSongPlaythroughTest	0.5	20	swansong
 content/quests	org.rsmod.content.quests.playthrough.TaiBwoWannaiTrioPlaythroughTest	0.1	6	taibwowannaitrio
@@ -604,7 +604,7 @@ content/skills/agility	org.rsmod.content.skills.agility.AgilityShortcutRunnerTes
 content/skills/agility	org.rsmod.content.skills.agility.BootedInterceptorsTest	0.1	0	
 content/skills/agility	org.rsmod.content.skills.agility.DorgeshCourseTilesTest	0.0	0	
 content/skills/agility	org.rsmod.content.skills.agility.PalaceWindowShortcutTest	0.2	0	
-content/skills/agility	org.rsmod.content.skills.agility.ShortcutBindingsTest	41.0	0	
+content/skills/agility	org.rsmod.content.skills.agility.ShortcutBindingsTest	4.8	0	
 content/skills/agility	org.rsmod.content.skills.agility.TrollStrongholdRocksShortcutTest	0.2	0	
 content/skills/agility	org.rsmod.content.skills.agility.test.AsgarniaShortcutsTest	0.1	0	
 content/skills/agility	org.rsmod.content.skills.agility.test.Cluster5ShortcutsTest	0.1	0	

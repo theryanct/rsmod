@@ -16,7 +16,8 @@ any non-zero (including 127, command not found) is red. Output, one line per ste
   LOCAL-CHECK <RED|ok|SKIP|COND-SKIP> rc=<n> <secs>s <step name>   [reason]
 and a last line:
   LOCAL-CHECK steps=N ran=R red=K skipped=S secs=T budget=60 [OVER]
-COND-SKIP = in CI on main (GITHUB_REF=refs/heads/main), a step whose `if:` skips it on main; locally
+CI doesn't run this file: boot runs the steps themselves, each also after a red one, and tools/ci/failures.py names the
+red ones. COND-SKIP = with GITHUB_REF=refs/heads/main, a step whose `if:` skips it on main; locally
 such a step always runs. A step running longer than STEP_TIMEOUT is red (rc=124).
 
 Game cache: the cache gates read <root>/.data/cache/vanilla. It must be a real directory (not a link
@@ -39,6 +40,7 @@ and its lists, shared tool modules, symbols, cache types and configs) or when th
 Usage: python3 -I tools/ci/local_check.py [--root DIR] [--list] [--no-cache] [--changed [BASE]]
   --list      classify only (no runs, no cache): the anti-drift check
   --no-cache  skip the cache preparation (fixtures with no cache steps)
+  --cache     only check that the game cache is complete (Batch boot runs this)
 Exit 0 only when no step is red and nothing is unclassified.
 """
 import fnmatch
@@ -68,7 +70,10 @@ PUNCT = ";&|()<>"
 SEPS = {"\n"}
 STEP_TIMEOUT = 900  # seconds; a hung step is red (rc=124), never a hang of the whole check
 STEP_KEYS = {"name", "run", "if", "env", "id", "uses", "with"}
-KNOWN_IFS = {"github.ref != 'refs/heads/main'"}
+# The two conditions a static step may have: go on after a red step, and the same but not on main.
+GOES_ON = "${{ !cancelled() && steps.install.outcome == 'success' }}"
+NOT_ON_MAIN = "${{ !cancelled() && steps.install.outcome == 'success' && github.ref != 'refs/heads/main' }}"
+KNOWN_IFS = {GOES_ON, NOT_ON_MAIN}
 EXTRA = [
     ("kotlin.test imports (local)",
      # git grep: 1 = no match (green), 0 = a match (red), >1 = git error (red, never masked).
@@ -127,6 +132,9 @@ def parse_steps(text):
     while i < n and lines[i] != "    steps:":
         if lines[i].strip() and not lines[i].startswith("    "):
             raise ValueError(f"`{JOB}` job has no steps:")
+        if lines[i:i + 3] == ["    defaults:", "      run:", "        shell: bash"] and lines[i + 3].startswith("    steps:"):
+            i += 3  # exactly what run_step does: bash --noprofile --norc -eo pipefail
+            continue
         if re.match(r"^    defaults:", lines[i]):
             raise ValueError(f"`{JOB}` job sets defaults: (shell / working-directory), which this check does not apply")
         if re.match(r"^    env:", lines[i]):
@@ -382,7 +390,7 @@ def plan(root):
             continue
         # Only CI (GITHUB_REF set) skips a main-only-skipped step; locally it always runs, so unpushed
         # commits on a local main are still checked.
-        if cond is not None and os.environ.get("GITHUB_REF") == "refs/heads/main":
+        if cond == NOT_ON_MAIN and os.environ.get("GITHUB_REF") == "refs/heads/main":
             rows.append((name, "cond-skip", f"if: {cond}"))
             continue
         rows.append((name, "run", (st["run"], st.get("env") or {})))
@@ -503,6 +511,10 @@ def run_step(root, script, env):
 
 def main(argv):
     root = os.path.abspath(argv[argv.index("--root") + 1]) if "--root" in argv else os.getcwd()
+    if "--cache" in argv:
+        why = prepare_cache(root)
+        print(f"::error::game cache: {why}" if why else "GAME-CACHE complete")
+        return 1 if why else 0
     t_wall = time.time()
     rows, problems = plan(root)
     names = {n for n, _, _ in rows}

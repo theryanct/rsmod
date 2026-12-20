@@ -25,6 +25,21 @@ internal object StandIns {
 
     private val FIND = Regex("""val\s+(\w+)\s*(?::\s*[\w<>?]+)?\s*=\s*find\("([a-z0-9_]+)"""")
 
+    /* The three ways main writes a var: `vars[X] =` (or += / -=), `setVarbit(X` / `setVarp(X`, and the map setter. */
+    private val INDEXED = Regex("""\[\s*(?:\w+\.)*(\w+)\s*]\s*(?:=|\+=|-=)(?!=)""")
+    private val SET_VAR = Regex("""set(?:Varbit|Varp)\(\s*((?:\w+\.)*\w+)""")
+    private val MAP_SETTER = Regex("""VarPlayerIntMapSetter\.set\(([^)]*)""")
+    private val WORD = Regex("""\w+""")
+
+    /** Every name [text] writes to, in one pass: trying each known field on each file took 40 s. */
+    private fun writtenNames(text: String): Set<String> {
+        val names = HashSet<String>()
+        for (m in INDEXED.findAll(text)) names += m.groupValues[1]
+        for (m in SET_VAR.findAll(text)) names += m.groupValues[1].split('.')
+        for (m in MAP_SETTER.findAll(text)) for (word in WORD.findAll(m.groupValues[1])) names += word.value
+        return names
+    }
+
     internal fun scan(root: File): Map<String, Set<String>> {
         val files =
             listOf("content", "api").map { File(root, it) }.filter { it.isDirectory }.flatMap { dir ->
@@ -36,14 +51,8 @@ internal object StandIns {
         for (t in texts.values) for (m in FIND.findAll(t)) fields.getOrPut(m.groupValues[1]) { HashSet() } += m.groupValues[2]
         val out = HashMap<String, MutableSet<String>>()
         for ((file, t) in texts) {
-            for ((field, vars) in fields) {
-                if (field !in t) continue
-                val f = Regex.escape(field)
-                val writes =
-                    Regex("""\[\s*(?:\w+\.)*$f\s*]\s*(?:=|\+=|-=)(?!=)""").containsMatchIn(t) ||
-                        Regex("""set(?:Varbit|Varp)\(\s*(?:\w+\.)*$f\b""").containsMatchIn(t) ||
-                        Regex("""VarPlayerIntMapSetter\.set\([^)]*\b$f\b""").containsMatchIn(t)
-                if (writes) for (v in vars) out.getOrPut(v) { HashSet() } += file.relativeTo(root).path
+            for (name in writtenNames(t)) {
+                for (v in fields[name].orEmpty()) out.getOrPut(v) { HashSet() } += file.relativeTo(root).path
             }
         }
         return out

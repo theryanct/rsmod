@@ -67,6 +67,15 @@ jobs:
           validate-wrappers: true
           cache-read-only: true
 
+      # What base already compiled on this commit. The scheduled run has no base; it and a failed download just take longer.
+      - name: Classes compiled in base
+        if: github.event_name != 'schedule'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-${{ github.sha }}-${{ github.run_id }}
+          path: ~/.gradle/caches/build-cache-1
+
       # 43594 lies in Linux's ephemeral port range; an outbound socket could own it and a test
       # server's bind then failed ("Address already in use").
       - name: Keep ephemeral ports clear of the game port

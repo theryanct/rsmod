@@ -3,11 +3,13 @@
 plan and its daily rule (release_plan.py, daily.py), the failure report, part tests, every class once, and the judge of a
 picked set (base_checks.py picked, full_runner.py --only). No network, no game cache."""
 import datetime
+import io
 import json
 import os
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -16,8 +18,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import affected_tests as at  # noqa: E402
 import base_checks as bc  # noqa: E402
+import compiled  # noqa: E402
 import daily  # noqa: E402
 import failures  # noqa: E402
+import parts  # noqa: E402
 import local_check  # noqa: E402
 import part_tests  # noqa: E402
 import ran_once  # noqa: E402
@@ -319,6 +323,151 @@ def report():
     yield "daily: no results at all is not the same as no failure", daily.failed_classes(os.path.join(HERE, "no-such-folder")) is None
 
 
+def boot_cases():
+    """The static checks run once, in boot: one round names every red one, and one that did not run is red too."""
+    lc = local_check
+    steps = [{"name": "Set up"}, {"name": "A", "id": "a", "if": lc.GOES_ON}, {"name": "B", "id": "b", "if": lc.GOES_ON},
+             {"name": "Ratchet", "id": "r", "if": lc.NOT_ON_MAIN}]
+    def boot(main=False, listed=("A", "B", "Ratchet"), **got):
+        return failures.boot_rows(listed, steps, {"Set up": "why"}, {k: {"outcome": v} for k, v in {"install": "success", **got}.items()}, main)
+    rows, line, complete = boot(a="failure", b="success", r="failure")
+    yield "boot: two red checks are both named in one round", [r[2] for r in rows] == ["A", "Ratchet"] and complete and line == "BOOT-STATIC steps=3 ran=3 red=2"
+    yield "boot: all green names nothing", boot(a="success", b="success", r="success") == ([], "BOOT-STATIC steps=3 ran=3 red=0", True)
+    for what, got in (("skipped", {"b": "skipped"}), ("cancelled", {"b": "cancelled"}), ("without a result", {})):
+        rows, line, complete = boot(a="success", r="success", **got)
+        yield f"boot: a check {what} is red and named", [r[2] for r in rows] == ["B"] and not complete
+    yield "boot: main leaves out only what compares with main", boot(True, a="success", b="success", r="skipped")[2] and not boot(True, a="success", b="skipped")[2]
+    rows, line, complete = boot(install="failure", a="skipped", b="skipped", r="skipped")
+    yield "boot: nothing ran after a red build, said once", len(rows) == 1 and not complete and "ran=0" in line
+    yield "boot: no checks at all is red", not failures.boot_rows([], [], {}, {}, False)[2]
+    green = {"a": "success", "b": "success", "r": "success"}
+    rows, _, complete = boot(listed=("A", "B", "Ratchet", "Gone"), **green)
+    yield "boot: a listed check that is gone from the workflow is red and named", [r[2] for r in rows] == ["Gone"] and not complete
+    rows, _, complete = boot(True, ("A", "B", "Ratchet", "Gone"), **green)
+    yield "boot: on main too", [r[2] for r in rows] == ["Gone"] and not complete
+    rows, _, complete = boot(listed=("A", "Ratchet"), **green)
+    yield "boot: a check that is not on the list is red and named", [r[2] for r in rows] == ["B"] and not complete
+    with open(os.path.join(HERE, "..", "..", lc.WORKFLOW), encoding="utf-8") as f:
+        text = f.read()
+    real = lc.parse_steps(text)
+    allowed, _ = lc.load_allow(os.path.join(HERE, "..", ".."))
+    static = [s for s in real if s["name"] not in allowed]
+    names = [s["name"] for s in real]
+    listed = failures.listed_checks(os.path.join(HERE, "boot_checks.txt"))
+    yield "boot: the list names exactly the workflow's static checks, each once", sorted(listed) == sorted(s["name"] for s in static)
+    yield "boot: every static check has its own id and goes on after a red one", (
+        len(static) >= 50 and all(s.get("id") and s.get("if") in lc.KNOWN_IFS for s in static) and len({s["id"] for s in static}) == len(static))
+    yield "boot: only the two checks that compare with main stay out of main", (
+        {s["name"] for s in static if s["if"] == lc.NOT_ON_MAIN} == {"Baseline ratchet", "Part tests of new quests and bosses"})
+    yield "boot: no check may be red quietly, and the report comes after the last one", (
+        not any("continue-on-error" in s for s in real) and max(names.index(s["name"]) for s in static) < names.index("Failures"))
+    yield "boot: a red op coverage is named in the report too", "steps.coverage.outcome" in text and any(s.get("id") == "coverage" and s["name"] == "Op coverage (C1)" for s in real)
+    job = text.split("\n  boot:\n")[1].split("\n  base:\n")[0]
+    piped = [subprocess.run([lc.find_bash(), *how, "-c", "false | tail"]).returncode for how in (
+        ("--noprofile", "--norc", "-eo", "pipefail"), ("-e",))]  # what GitHub starts with `shell: bash`, and without it
+    yield "boot: a check in front of a pipe can't hide its red", (
+        piped[0] != 0 and piped[1] == 0 and "    defaults:\n      run:\n        shell: bash\n    steps:\n" in job and job.count("shell:") == 1)
+    with tempfile.TemporaryDirectory() as d:
+        van = os.path.join(d, ".data", "cache", "vanilla")
+        os.makedirs(van)
+        for n, b in (("dat2", b"x"), ("idx255", bytes([0, 0, 1, 0, 0, 1]))):
+            with open(os.path.join(van, "main_file_cache." + n), "wb") as f:
+                f.write(b)
+        def cache():
+            r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "local_check.py"), "--cache", "--root", d], capture_output=True, text=True)
+            return r.returncode, r.stdout
+        short = cache()
+        with open(os.path.join(van, "main_file_cache.idx0"), "wb") as f:
+            f.write(b"x")
+        yield "boot: an incomplete game cache is red with its own message, first of all checks", (
+            short[0] == 1 and "::error::game cache:" in short[1] and "idx0 is missing or empty" in short[1] and cache() == (0, "GAME-CACHE complete\n")
+            and static[0]["name"] == "Game cache is complete" and "run: python3 -I tools/ci/local_check.py --cache\n" in job)
+    last = text.split("      - name: Failures\n")[1].split("      - name: ")[0]
+    yield "boot: the report reads every step and passes its result on", (
+        "        if: always()\n" in last and "STEPS: ${{ toJSON(steps) }}" in last and "failures.py boot .data/failures/boot-static.tsv || rc=$?" in last
+        and last.rstrip().endswith("exit $rc"))
+
+
+def split_cases():
+    """parts.py: every quest class and every module in exactly one part, evenly by time."""
+    q = parts.QUESTS
+    times = {(q, f"x.Q{i}Test"): s for i, s in enumerate([150, 140, 90, 47, 39, 38, 27] + [2] * 200)}
+    times.update({("content/bosses", "x.BTest"): 119.0, **{(f"api/m{i}", "x.MTest"): 1.0 for i in range(40)}})
+    mods = sorted({m for m, _ in times} - {q})
+
+    def owners(split, every, modules):
+        """How often each quest class and module runs, read from the lines a part gets."""
+        got = []
+        for p in split:
+            quests, tasks, others = parts.lines(p)
+            got += [c for m, c in every if m == q and c not in others.split(",")] if quests == "*" else [c for c in quests.split(",") if c != "-"]
+            got += [t for t in tasks.split() if t != "-"]
+        return sorted(got) == sorted([c for m, c in every if m == q] + [":" + m.replace("/", ":") + ":integration" for m in modules])
+
+    even = parts.split(set(times), mods, times, 6)
+    cost = [p[3] for p in even]
+    yield "split: every quest class and module is in exactly one part", owners(even, set(times), mods)
+    yield f"split: no part takes much longer than the average {[round(c) for c in cost]}", max(cost) < 1.15 * sum(cost) / 6
+    yield "split: the same files give the same split", even == parts.split(set(reversed(sorted(times))), list(reversed(mods)), dict(reversed(list(times.items()))), 6)
+    new = set(times) | {(q, "x.NewTest"), ("content/new", "x.YTest")}
+    yield "split: a new class and a new module without a time are dealt too", owners(parts.split(new, mods + ["content/new"], times, 6), new, mods + ["content/new"])
+    yield "split: a deleted class is in no list", "x.Q0Test" not in str(parts.split(set(times) - {(q, "x.Q0Test")}, mods, times, 6))
+    yield "split: no times at all still deals everything", owners(parts.split(set(times), mods, {}, 6), set(times), mods)
+    yield "split: one part takes all quest classes but the named ones, so one nobody knows still runs", sum(p[0] == "*" for p in even) == 1
+    try:
+        parts.split({("content/bosses", "x.BTest")}, mods, times, 6)
+        refused = False
+    except ValueError:
+        refused = True
+    yield "split: no quest class in the source is an error, not an empty part", refused
+    repo = os.path.join(HERE, "..", "..")
+    every, modules = ran_once.expected(repo), parts.modules_of(repo)
+    yield "split: this repository's own classes, each once", owners(parts.split(every, modules, parts.read_times(os.path.join(HERE, "test_times.tsv")), 6), every, modules)
+    yield "split: every module with a test class is a module of the split", {m for m, _ in every} <= set(modules) | {q}
+    with open(os.path.join(HERE, "integ_shard.sh"), encoding="utf-8") as f:
+        sh = f.read()
+    yield "split: a part without its list is red", "parts.py \"$shard\" \"$SHARDS\") || {" in sh and sh.count("exit 2") == 4 and "SHARDS=6\n" in sh
+    log = "[0.1s][info][gc] GC(0) Pause Young (Normal) (G1 Evacuation Pause) 24M->5M(256M) 3.2ms\n[9s][info][gc] GC(1) Pause Full (System.gc()) 2G->831M(4G) 90ms\n"
+    yield "memory: the most in use after a collection, per test process", parts.memory({"_content_quests-7": log, "_api_x-8": ""}) == [(831, 4096, "_content_quests-7")]
+
+
+def compiled_cases():
+    """compiled.py: the Kotlin compiler's new results are handed on, and nothing else."""
+    def entry(d, name, identity, first="METADATA"):
+        with tarfile.open(os.path.join(d, name), "w:gz") as t:
+            for n, text in ((first, f"#x\nbuildCacheKey={name}\nidentity={identity}\ntype=T\n"), ("tree-x/A.class", "x")):
+                info = tarfile.TarInfo(n)
+                info.size = len(text)
+                t.addfile(info, io.BytesIO(text.encode()))
+    key = [c * 32 for c in "0123456789"]
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
+        entry(d, key[0], r"\:a\:compileKotlin")
+        before = compiled.entries(d)
+        entry(d, key[1], r"\:content\:quests\:compileKotlin")
+        entry(d, key[2], r"\:content\:quests\:compileIntegrationKotlin")
+        entry(d, key[3], r"\:install")
+        entry(d, key[4], r"\:content\:quests\:integration")
+        entry(d, key[5], r"\:a\:compileKotlin", first="tree-y/B.class")
+        with open(os.path.join(d, key[6]), "wb") as f:
+            f.write(b"cut off")
+        with open(os.path.join(d, "gc.properties"), "w") as f:
+            f.write("")
+        tasks, others = compiled.pack(before, out, d)
+        got = sorted(os.listdir(out))
+    yield "compiled: only new results of the Kotlin compiler are handed on", (tasks, others, got) == (
+        [":content:quests:compileKotlin", ":content:quests:compileIntegrationKotlin"], 4, [key[1], key[2]])
+    yield "compiled: no cache folder is no error", compiled.entries(os.path.join(HERE, "no-such-folder")) == set()
+    with open(os.path.join(HERE, "../../.github/workflows/nightly-ci.yml"), encoding="utf-8") as f:
+        full = f.read()
+    with open(os.path.join(HERE, "../../.github/workflows/base.yml"), encoding="utf-8") as f:
+        base = f.read()
+    name = "name: compiled-${{ github.sha }}-${{ github.run_id }}"
+    step = full.split("- name: Classes compiled in base\n")[1].split("\n      - name:")[0]
+    yield "compiled: the parts take what base hands on, and go on without it", name in base and name in step and "continue-on-error: true" in step
+    order = [full.find("name: " + x) for x in ("Set up Gradle", "Classes compiled in base", "Set up RS Mod")]
+    yield "compiled: after Gradle's own cache is back and before anything compiles", -1 not in order and order == sorted(order)
+
+
 def part_cases():
     spec, pkg = ["new_boss"], ["newquest"]
     main = {"content/bosses/src/main/kotlin/New.kt": 'package org.rsmod.content.bosses.newboss\nval b = "new_boss"\n',
@@ -379,6 +528,8 @@ CASES = [
     ("picked: quests judged are those a pick plays in full, and a changed one no table knows", bc.judged_quests({A, B}, TABLE, [Q + "brandnew/X.kt", Q + "framework/Y.kt"]) == {"golem", "brandnew"}),
     ("picked: a quest of which only a part was picked is not judged", bc.judged_quests({B}, TABLE, [Q + "golem/X.kt"]) == set()),
     ("core list: every row has a reason, and the three limits are there", len(at.core_paths()) > 10 and at.limits()["hub"] >= 2 and 0 < at.limits()["large"] < 1),
+    ("core list: what divides, starts, repeats and feeds the tests of a full run is on it",
+     {"tools/ci/" + x for x in ("integ_shard.sh", "parts.py", "compiled.py", "gradle_tests.sh", "gradle_retry.sh", "ran_once.py")} <= {p for p, _ in at.core_paths()}),
     ("core list: every entry exists", [p for p, _ in at.core_paths() if not os.path.exists(os.path.join(HERE, "..", "..", p))] == []),
 ]
 
@@ -393,7 +544,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
-    cases += list(report()) + list(part_cases()) + list(verify_cases()) + list(part_ends())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(part_ends())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)

@@ -1,17 +1,11 @@
 #!/usr/bin/env bash
-# Runs one shard of the integration tests (CI matrix; see .github/workflows/nightly-ci.yml).
-# Two kinds of cost: test time (content:quests 445 s, agility 124 s in b108) and a per-module
-# fixed cost (each module's integration task starts its own JVM and boots a game state, ~20 s; ~37
-# small modules => ~12 min when one shard ran them all, b109 cycle-time run). So the heavy quest
-# classes and agility are pinned to shards, and every small module is dealt round-robin.
-# b111 timings (warm): content:quests pieces 58-111 s each, agility 85 s, and the small modules ~20 s
-# each (9 per shard = 2-3.5 min, the biggest cost). 6 shards: 1-5 each own one heavy piece plus ~5
-# small modules; 6 owns no heavy piece and takes two slots of small modules (7 slots in all).
+# Runs one of the six parts of the whole in-game suite (CI matrix; see .github/workflows/nightly-ci.yml).
+# Which tests are this part's is worked out by tools/ci/parts.py from measured times; this only runs them: first its quest
+# classes, then its other modules (each has its own test process and server, four at a time).
 # Usage: tools/ci/integ_shard.sh <1-6>. Every command runs; the first failure's code is returned.
 set -u
 shard=${1:?shard number}
 SHARDS=6
-SLOTS=7 # shard 6 takes slots 6 and 7
 G="./gradlew --continue --console=plain"
 
 # Hang watchdog (2026-11-30: shard 6 hung twice; a cancelled job keeps no log). After 12 min, and
@@ -30,27 +24,37 @@ G="./gradlew --continue --console=plain"
 ) &
 WATCHDOG=$!
 trap 'kill $WATCHDOG 2>/dev/null' EXIT
-heavy="*DialogueTreeWalkTest*,*InterruptionTest*,*SharedNpcTalkTest*,*RequirementsTest*,*QuestJournalCoverageTest*"
+case "$shard" in [1-6]) ;; *) echo "unknown shard $shard"; exit 2 ;; esac
+
+# Without its list a part would run nothing and look green: no list, no run.
+plan=$(python3 -I tools/ci/parts.py "$shard" "$SHARDS") || { echo "::error::parts.py gave no list for part $shard"; exit 2; }
+{ read -r quests; read -r modules; read -r others; } <<< "$plan"
+if [ -z "$quests" ] || [ -z "$modules" ] || [ -z "$others" ]; then echo "::error::parts.py gave an incomplete list for part $shard"; exit 2; fi
+python3 -I tools/ci/parts.py show "$SHARDS"
+echo "part $shard quest classes: $quests"
+echo "part $shard other modules: $modules"
+[ "$quests" != - ] || [ "$modules" != - ] || { echo "::error::part $shard has nothing to run"; exit 2; }
+
+# Every test process logs its garbage collections: how much memory the tests really need (PART-MEMORY). Set as its
+# environment, which is no input of a test task, so it changes nothing else.
+gc="$PWD/.data/gc"; rm -rf "$gc"; mkdir -p "$gc"
+cat > "$gc/init.gradle" <<EOF
+allprojects { p -> p.tasks.withType(Test).configureEach { environment 'JAVA_TOOL_OPTIONS', "-Xlog:gc:file=$gc/gc" + p.path.replace(':', '_') + '-%p.log' } }
+EOF
+G="$G -I $gc/init.gradle"
 rc=0
-run() { "$@" || rc=$?; }
-
-# Small modules: every project with src/integration except quests and agility, as gradle paths,
-# sorted so every shard computes the same split.
-small=$(find api content engine server -type d -path '*/src/integration' 2>/dev/null \
-  | sed 's#/src/integration$##' | grep -vxE 'content/quests|content/skills/agility' | sort \
-  | awk -v n="$SLOTS" -v k="$shard" '{ slot = (NR - 1) % n + 1; if (slot > 6) slot = 6 } slot == k { gsub("/", ":"); printf ":%s:integration ", $0 }')
-echo "shard $shard small modules: ${small:-none}"
-
-case "$shard" in
-  1) run $G :content:quests:integration --tests '*DialogueTreeWalkTest*' ;;
-  2) run $G :content:quests:integration --tests '*InterruptionTest*' --tests '*SharedNpcTalkTest*' ;;
-  3) run $G :content:skills:agility:integration ;;
-  4) run $G :content:quests:integration --tests '*RequirementsTest*' --tests '*QuestJournalCoverageTest*' ;;
-  5) # every other content:quests class (playthroughs, sweeps)
-     ( export INTEG_EXCLUDE="$heavy"; $G :content:quests:integration ) || rc=$? ;;
-  6) ;; # small modules only
-  *) echo "unknown shard $shard"; exit 2 ;;
+case "$quests" in
+  -) ;;
+  '*') # every quest class that no other part names
+    if [ "$others" = - ]; then others=; fi
+    ( export INTEG_EXCLUDE="$others"; $G :content:quests:integration ) || rc=$? ;;
+  *)
+    args=()
+    IFS=',' read -ra names <<< "$quests"
+    for c in "${names[@]}"; do args+=(--tests "$c"); done
+    $G :content:quests:integration "${args[@]}" || rc=$? ;;
 esac
 # shellcheck disable=SC2086
-if [ -n "$small" ]; then run $G $small; fi
+if [ "$modules" != - ]; then $G $modules || { r=$?; [ "$rc" -ne 0 ] || rc=$r; }; fi
+python3 -I tools/ci/parts.py memory "$gc" "$shard" || true
 exit $rc
