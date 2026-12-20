@@ -40,11 +40,15 @@ class LegendsDarkPathTest {
                 give("thtotempole")
                 standAt(OLD_TOTEM_STAND, teleport = true)
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
-                for (hero in listOf("san_tojalon", "irvig_senay", "ranalph_devere")) {
-                    idle(10) // he speaks first
-                    killSpawned(hero, near = OLD_TOTEM, radius = 10)
+                // He speaks before each of them, and a logout starts his speech over.
+                timedRun("a logout brings the demon's speech again") {
+                    for (hero in listOf("san_tojalon", "irvig_senay", "ranalph_devere")) {
+                        idle(12)
+                        killSpawned(hero, near = OLD_TOTEM, radius = 10)
+                    }
+                    idle(12)
+                    killSpawned("nezikchened", near = OLD_TOTEM, radius = 10)
                 }
-                killSpawned("nezikchened", near = OLD_TOTEM, radius = 10)
                 expectState(LegendsQuest.DEMON_SLAIN)
                 useOnLoc("thtotempole", "lg_ord_totem_pole", near = OLD_TOTEM, radius = 1, expectDialogue = true)
                 expectCarrying("thtotempolegift")
