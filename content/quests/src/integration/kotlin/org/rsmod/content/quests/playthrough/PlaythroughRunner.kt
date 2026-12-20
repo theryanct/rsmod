@@ -3309,6 +3309,10 @@ class PlaythroughRunner(
                 continue
             }
             idleTicks = 0
+            if (expectDialogue && !sawDialogue && tick > 1) {
+                // Visible in the step log: a dialogue the game opens late (a timer's) stays noticed.
+                log("step $stepIndex dialogue", "opened after $tick ticks")
+            }
             sawDialogue = true
             driveSawDialogue = true
             if (closed && softClosed && closeAfterPages != null && reopens < MAX_REOPENS) {
