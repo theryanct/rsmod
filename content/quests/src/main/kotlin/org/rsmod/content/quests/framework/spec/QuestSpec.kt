@@ -486,7 +486,9 @@ public object QuestSpecs {
                 }
                 if (rule.section != null && rule.authored != null) errors += "$where: section and authored both set"
                 val handsIn = rule.then.any { it.startsWith("hand_in:") }
-                if (!sectionOptional && rule.section == null && rule.authored == null && !handsIn) {
+                // Only hook: actions: the Kotlin hook owns the conversation (speclint wants a kotlin_talk_allow.tsv row).
+                val hookOnly = rule.then.isNotEmpty() && rule.then.all { it.startsWith("hook:") }
+                if (!sectionOptional && rule.section == null && rule.authored == null && !handsIn && !hookOnly) {
                     errors += "$where: needs section, authored or a hand_in action"
                 }
                 rule.authored?.let { if (it.mood !in BUILT_MOODS) errors += "$where: mood '${it.mood}' is not built yet" }

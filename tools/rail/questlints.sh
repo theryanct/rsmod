@@ -9,9 +9,11 @@ if [ -z "${HEAVY_HELD:-}" ] && [ -f "$heavy" ]; then exec "$PY" "$heavy" --wait 
 run() { out=$("$PY" -I "$@" 2>&1); c=$?; echo "[$c] $(basename $1): $(echo "$out" | tail -1)"; [ $c -ne 0 ] && { echo "$out" | grep -vE "^\s*$" | tail -40 | sed 's/^/    /'; rc=1; }; }
 Q=tools/quest-check
 CACHE_LINTS="completion_vars varbit_width npc_placeholder_models npc_anim_skeletons"
-for t in bound_npc_spawns give_shortcuts handin_use_on inline_rewards real_state_values runtime_npc_spawns silent_progress_npcs transient_state transport_ap_shadow qh_allow_evidence progress_tests $([ -f .data/cache/vanilla/main_file_cache.dat2 ] && echo $CACHE_LINTS); do
+for t in quest_check bound_npc_spawns give_shortcuts handin_use_on inline_rewards real_state_values runtime_npc_spawns silent_progress_npcs transient_state transport_ap_shadow qh_allow_evidence progress_tests $([ -f .data/cache/vanilla/main_file_cache.dat2 ] && echo $CACHE_LINTS); do
   [ -f $Q/$t.py ] && run $Q/$t.py
 done
+# Exception lists only shrink, unless a commit says why (#357 grew one, and only the ticket said so).
+[ -f tools/ci/baseline_ratchet.py ] && git rev-parse -q --verify origin/main >/dev/null && run tools/ci/baseline_ratchet.py
 [ -f $Q/transcript_diff.py ] && run $Q/transcript_diff.py --baseline $Q/transcript_baseline.tsv
 [ -f $Q/loc_clickable_check.py ] && [ -d .data/cache/vanilla ] && run $Q/loc_clickable_check.py .data/cache/vanilla
 # Landings on open air: the fixtures need no game cache, the check itself does.
