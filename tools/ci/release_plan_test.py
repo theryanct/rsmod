@@ -5,6 +5,7 @@ picked set (base_checks.py picked, full_runner.py --only). No network, no game c
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -134,6 +135,81 @@ def choices(g):
         first.startswith("mode=affected") and "N1Test" not in rows and "not followed: Runner.kt, shared by 41 test files" in text)
     first, rows, _ = g.choose({PT + "Runner.kt": runner[PT + "Runner.kt"] + "// changed\n"})
     yield "choice: when that helper itself changed, all of them are picked", first.startswith("mode=affected") and sum(c.startswith("N") for c in rows) == 41
+
+
+SPAWNS = "content/areas/world/src/main/resources/some_npcs.toml"
+QUEST_SPAWNS = at.QUESTS_RES + "npcs.toml"
+SWEPT = {  # the made-up game, with the tests of sweeps.tsv in it
+    SPAWNS: '[[spawn]]\nnpc = "lobster_spot"\ncoords = "1"\n', QUEST_SPAWNS: '[[spawn]]\nnpc = "doric"\ncoords = "1"\n',
+    "content/areas/world/src/integration/kotlin/WorldTest.kt": "package org.rsmod.content.areas.world\nclass WorldTest" + T,
+    "content/generic/generic-locs/src/main/resources/loc_transports_hand.tsv": "1\told_ladder\n",
+    "content/generic/generic-locs/src/main/kotlin/Doors.kt": "package org.rsmod.content.generic.locs\nclass Doors\n",
+    "content/generic/generic-locs/src/integration/kotlin/DoorsTest.kt": "package org.rsmod.content.generic.locs\nval d = Doors()\nclass DoorsTest" + T,
+}
+
+
+def sweep_cases(d):
+    rows, quiet = at.sweeps()
+    names = sorted({t for r in rows for t in r[3]})
+    game = Game(d)
+    mine = dict(SWEPT, **{f"content/sweeps/src/integration/kotlin/{n}.kt": f"package org.rsmod.content.sweeps\nclass {n}" + T for n in names})
+    for p, t in mine.items():
+        put(d, p, t)
+    git(d, "add", "-A", "--", *mine)
+    git(d, "commit", "-q", "-m", "sweeps")
+
+    def got(changes):
+        first, picked, _ = game.choose(changes)
+        return first.startswith("mode=affected"), set(picked) & set(names)
+    spawn = set(next(r[3] for r in rows if r[1] == "file" and "spawn" in r[2].pattern))
+    yield "sweeps: a moved world spawn runs every test that reads the spawn files", got({SPAWNS: mine[SPAWNS].replace('"1"', '"2"')}) == (True, spawn)
+    yield "sweeps: a moved quest spawn too", got({QUEST_SPAWNS: mine[QUEST_SPAWNS].replace('"1"', '"2"')}) == (True, spawn)
+    yield "sweeps: a spawn file that went away too", got({SPAWNS: None})[1] == spawn
+    yield "sweeps: another data file of rows doesn't", got({PICK + "main/resources/rows.toml": REPO[PICK + "main/resources/rows.toml"].replace("tile = 1", "tile = 2")})[1] == set()
+    golem = Q + "golem/Golem.kt"
+    yield "sweeps: a quest's code runs the sweep over quest objects", got([golem]) == (True, {"QuestLocReachSweepTest"})
+    yield "sweeps: ... and the one over bindings when it binds an object", got({golem: REPO[golem] + "fun a() { onOpLoc1(door) }\n"}) == (True, {"QuestLocReachSweepTest", "ShortcutBindingsTest"})
+    yield "sweeps: a quest's dialogue and its spec run the test of all specs", all(got([p]) == (True, {"QuestSpecsTest"}) for p in (
+        at.QUESTS_RES + "golem/talk.dialogue", "content/quests/specs/golem_quest.toml"))
+    locs = "content/generic/generic-locs/src/main/"
+    yield "sweeps: a transport row", got({locs + "resources/loc_transports_hand.tsv": "1\tnew_ladder\n"}) == (True, {"ShortcutBindingsTest", "StrictWalkCorsairDeckTest", "StrictWalkTwinsTest"})
+    yield "sweeps: the code of doors and ladders", got({locs + "kotlin/Doors.kt": mine[locs + "kotlin/Doors.kt"] + "// x\n"}) == (True, {"ShortcutBindingsTest", "StrongholdToApeAtollTest"})
+    yield "sweeps: a module of scripts", got({PICK + "main/kotlin/Pick.kt": REPO[PICK + "main/kotlin/Pick.kt"] + "class PickModule : PluginModule() {}\n"}) == (True, {"StrictWalkCorsairDeckTest"})
+    lonely = "content/lonely/src/main/resources/npcs.toml"
+    yield "sweeps: they don't excuse a file that leads to no test of its own", game.choose({lonely: mine[SPAWNS].replace("lobster_spot", "nobody")})[0].startswith("mode=full (1 changed file(s) lead to no test")
+
+
+# A test that takes in more than it names: every file of a folder, every spawn, every script, or every binding.
+TAKES_ALL = re.compile(r"\b(?:walkTopDown|walkBottomUp|walkFileTree|listFiles|listDirectoryEntries|newDirectoryStream|getResources|ClassGraph)\b"
+                       r"|\bFiles\s*\.\s*(?:walk|list|find)\b|\bWorldNpcSpawns\s*\.\s*(?:all|byNpc)\b|\bStrictScripts\s*\.\s*(?:all|modules|probe)\b"
+                       r"|\bstrict\s*=\s*true\b|\bval\s+\w+\s*=\s*eventBus\s*$", re.M)
+
+
+def unlisted(src, listed):
+    """Tests that take in more than they name, and stand on no list."""
+    return sorted(c for p, k in src.files.items() if k.is_test and TAKES_ALL.search(k.text) for c in src.test_classes(p) if c.split(".")[-1] not in listed)
+
+
+def real_lists(src):
+    """The lists against the real source."""
+    rows, quiet = at.sweeps()
+    always = {c.split(".")[-1] for c in at.REGISTRY_TESTS | at.SPAWN_TESTS}
+    on_rows = {t for r in rows for t in r[3]}
+    tests = {c for p in src.files for c in src.test_classes(p)}
+    simple = {c.split(".")[-1] for c in tests}
+    missing = unlisted(src, on_rows | set(quiet) | always)
+    yield f"lists: every test that takes in whole folders, scripts or rows is on sweeps.tsv {missing}", not missing
+    yield "lists: ... and one that isn't is found", unlisted(src, (on_rows | set(quiet) | always) - {"QuestSpawnChecksTest"}) == [QT + "QuestSpawnChecksTest"]
+    gone = sorted((on_rows | set(quiet) | always) - simple)
+    yield f"lists: every test they name exists {gone}", not gone
+    double = sorted(n for n in on_rows | set(quiet) if sum(c.split(".")[-1] == n for c in tests) > 1)
+    yield f"lists: each name is one test {double}", not double
+    yield "lists: no test is on both halves", not on_rows & set(quiet)
+    files = git(os.path.join(HERE, "..", ".."), "ls-files").splitlines()
+    unused = [r[0].pattern for r in rows if not any(r[0].fullmatch(f) for f in files)]
+    yield f"lists: every path pattern matches a file {unused}", not unused
+    lost = [x for x in at.must_picks() if x[1] not in tests or not any(f == x[0] or x[0].endswith("/") and f.startswith(x[0]) for f in files)]
+    yield f"lists: every path and test of must_pick.tsv exists {lost}", not lost
 
 
 CODE = [  # (Kotlin, what is left of it without the spaces)
@@ -314,6 +390,9 @@ def main():
     cases = list(CASES)
     with tempfile.TemporaryDirectory() as d:
         cases += list(choices(Game(d)))
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(sweep_cases(d))
+    cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
     cases += list(report()) + list(part_cases()) + list(verify_cases()) + list(part_ends())
     bad = [n for n, ok in cases if not ok]
     for n in bad:

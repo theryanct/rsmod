@@ -12,6 +12,8 @@ A release runs only the tests it touches (Ryan 2026-12-19); the daily run on mai
   tests     a changed test file runs itself; a changed helper runs the tests that use it.
   file      a file a test names, such as a baseline it reads: that test.
   journal   a quest's journal: that quest's tests (the test of all journals always runs).
+  sweeps    sweeps.tsv: the tests that read whole folders or every script, by the kind of file that changed. They come on
+            top: a file that leads to nothing else still runs everything.
   must      must_pick.tsv: a test the daily run found red after the search had missed it, with the path that broke it.
   static    documents, tools, other workflows, unit tests: the static checks and unit tests cover them.
   (none)    no rule knows the file, or its rule leads to no test at all: everything runs.
@@ -129,7 +131,7 @@ def spawn_blocks(text):
 
 
 def show(ref, path):
-    r = subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True, text=True)
+    r = subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout if r.returncode == 0 else ""
 
 
@@ -208,6 +210,34 @@ def must_picks():
     p = os.path.join(HERE, "must_pick.tsv")
     lines = open(p, encoding="utf-8").read().splitlines() if os.path.exists(p) else []
     return [tuple(x.split("\t")) for x in lines if x.strip() and not x.startswith("#")]
+
+
+def sweeps():
+    """[(path pattern, "file" / "line" / "-", pattern, tests, reason)] of sweeps.tsv, and {test: why it needs no row}."""
+    rows, quiet = [], {}
+    for x in open(os.path.join(HERE, "sweeps.tsv"), encoding="utf-8").read().splitlines():
+        if x.strip() and not x.startswith("#"):
+            path, only, tests, why = x.split("\t")
+            assert why.strip(), x
+            if path == "-":
+                quiet[tests] = why
+            else:
+                where, _, rx = only.partition(" ")
+                assert where in ("file", "line", "-") and bool(rx) == (where != "-"), x
+                rows.append((re.compile(path), where, re.compile(rx, re.M), tests.split(","), why))
+    return rows, quiet
+
+
+def swept(base, changed):
+    """{test: why} of sweeps.tsv for these files."""
+    out, mb = {}, git("merge-base", base, "HEAD").strip()
+    for c in changed:
+        for path, where, rx, tests, why in sweeps()[0]:
+            if path.fullmatch(c) and (where == "-" or where == "file" and (rx.search(show(mb, c)) or rx.search(show("HEAD", c)))
+                                      or where == "line" and any(rx.search(x) for x in changed_lines(base, c))):
+                for t in tests:
+                    out.setdefault(t, f"sweeps: {c}: {why}")
+    return out
 
 
 def test_times():
@@ -395,7 +425,11 @@ def main(argv):
     n = sum(map(len, picks.values()))
     if not n and all(DOCS_RX.match(c) for c in changed):
         return done(f"mode=none ({len(changed)} changed file(s), documents only)", notes)
-    real = {c for p, k in src.files.items() if k.is_test for c in src.test_classes(p)}
+    real = {c: module_of(p) for p, k in src.files.items() if k.is_test for c in src.test_classes(p)}
+    by_name = swept(base, changed)
+    for c, m in real.items():
+        if c.split(".")[-1] in by_name:
+            picks.setdefault(m, {}).setdefault(c, by_name[c.split(".")[-1]])
     for c in REGISTRY_TESTS | SPAWN_TESTS:
         if c in real:
             picks.setdefault("content/quests", {}).setdefault(c, "always")

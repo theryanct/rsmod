@@ -27,6 +27,7 @@ tools/ci/core_paths.tsv	decides which tests run
 tools/ci/release_plan.py	decides which tests run
 tools/ci/daily.py	decides which tests run
 tools/ci/must_pick.tsv	decides which tests run
+tools/ci/sweeps.tsv	decides which tests run
 tools/ci/base_checks.py	decides which tests run and judges them
 tools/ci/integ_shard.sh	divides the tests over the parts
 tools/ci/ran_once.py	checks that no test runs twice
