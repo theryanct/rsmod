@@ -796,6 +796,7 @@ main = { type = "string", source = "person" }
 name = { type = "string", source = "person" }
 style = { type = "enum", source = "wiki", values = ["melee_crush", "melee_stab", "magic", "ranged"] }
 max_hit = { type = "int", source = "wiki" }
+speed = { type = "int", source = "wiki" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
@@ -820,11 +821,11 @@ class BossSpecTool(unittest.TestCase):
     NPC = '[npc]\nmain = "jelly"\n'
     EFFECTS = '[[specials]]\nname = "s"\n[[specials.effects]]\neffect = "freeze"\nparams = { ticks = 2 }\n'
 
-    def check(self, spec, styles="[[Magic]]", max_hit="7"):
+    def check(self, spec, styles="[[Magic]]", max_hit="7", more=""):
         """(passed, what it printed)"""
         d = tempfile.mkdtemp(prefix="bossspec-")
         try:
-            page = "{{Infobox Monster\n|name = Jelly\n|max hit = %s\n|attack style = %s\n}}\n" % (max_hit, styles)
+            page = "{{Infobox Monster\n|name = Jelly\n|max hit = %s\n|attack style = %s\n%s}}\n" % (max_hit, styles, more)
             for name, text in (("schema.toml", BOSS_SCHEMA), ("jelly.toml", spec), ("Jelly.wiki", page),
                                ("npc.sym", "1\tjelly\n"), ("seq.sym", "")):
                 with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
@@ -870,6 +871,33 @@ class BossSpecTool(unittest.TestCase):
         self.fails("attacks.max_hit: 19 -> 20", self.attack("magic", 19), **box)
         # A special's value still isn't a style's.
         self.passes(self.attack("magic", 30), styles="[[Magic]]", max_hit="30 (Magic), 120 (Magic Bomb/Special)")
+
+    def speed(self, ticks):
+        return self.attack("magic", 7) + "speed = %d\n" % ticks
+
+    def test_version_with_the_npcs_id(self):
+        """Kolodion's box has a version for each form: every one was read as the first. The spec's npc has id 1."""
+        speeds = "|attack speed1 = 7\n|attack speed2 = 4\n"
+        second = dict(more=speeds + "|id1 = 21\n|id2 = 1\n")
+        self.passes(self.speed(4), **second)
+        self.fails("attacks.speed: 7 -> 4", self.speed(7), **second)
+        self.passes(self.speed(7), more=speeds + "|id1 = 1\n|id2 = 21\n")
+
+    def test_version_with_a_list_of_ids(self):
+        """"1605,1603,1604": the whole id counts, anywhere in the list."""
+        speeds = "|attack speed1 = 7\n|attack speed2 = 4\n"
+        self.passes(self.speed(4), more=speeds + "|id1 = 21,11\n|id2 = 22, 1,23\n")
+        self.fails("attacks.speed: 7 -> 4", self.speed(7), more=speeds + "|id1 = 21,11\n|id2 = 22, 1,23\n")
+
+    def test_first_version_if_no_id_matches(self):
+        speeds = "|attack speed1 = 7\n|attack speed2 = 4\n"
+        ok, said = self.check(self.speed(7), more=speeds + "|id1 = 21\n|id2 = 22\n")
+        self.assertTrue(ok, said)
+        self.assertIn("version 1 is used", said)
+        self.fails("attacks.speed: 4 -> 7", self.speed(4), more=speeds + "|id1 = 21\n|id2 = 22\n")
+        # Nothing to say about a page without versions, or with the right id.
+        self.assertNotIn("version 1", self.check(self.speed(7), more="|attack speed = 7\n|id = 21\n")[1])
+        self.assertNotIn("version 1", self.check(self.speed(7), more=speeds + "|id1 = 1\n|id2 = 22\n")[1])
 
     def test_first_attack_may_be_any_listed_style(self):
         """Flambeed's box lists Crush first, and his spec the spell: that was drift."""

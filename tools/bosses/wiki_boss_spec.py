@@ -9,7 +9,7 @@ source = wiki|cache are rewritten; an unknown section, key or enum value fails (
 --check writes nothing and fails if the spec differs from the importer's output (drift check).
 
 Reads <wiki-cache>/<wiki_page>.wiki (fetch with ?action=raw first; nothing is downloaded here),
-picks Infobox Monster version N (default: the first, or the one whose id matches [npc].main),
+picks Infobox Monster version N (default: the one whose id matches [npc].main, else the first),
 and rewrites only importer-owned keys: display, kc_key, [npc] size/respawn_ticks/aggressive,
 all of [stats.normal], and max_hit/speed/style of the first [[attacks]] entry. Every other line
 (person keys, comments, specials, arena) is kept byte for byte. Unknown npc/seq names are reported.
@@ -82,6 +82,23 @@ def labelled_max_hits(text):
 
 def pick(box, key, n):
     return box.get(f"{key}{n}") or box.get(key) or ""
+
+
+def npc_id(path, spec):
+    """The cache id of the spec's [npc] main, or None."""
+    main = tomllib.loads(spec).get("npc", {}).get("main")
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 2 and parts[1] == main: return parts[0]
+    return None
+
+
+def version_of(box, npc):
+    """The version whose ids ("id3 = 1607", "id1 = 1605,1603") name this npc; "" if none does."""
+    for k, v in box.items():
+        if re.fullmatch(r"id\d+", k) and npc in re.findall(r"\d+", v): return k[2:]
+    return ""
 
 
 def num(v):
@@ -182,9 +199,10 @@ def main():
             os.makedirs(snap_dir, exist_ok=True)
             open(snap, "w", encoding="utf-8", newline="\n").write(m.group(0) + "\n")
     box = infobox(text)
-    n = version or ""
-    if version is None and any(re.fullmatch(r"id\d+", k) for k in box):
-        n = "1"  # versioned infobox: first version unless --version
+    n = version or version_of(box, npc_id(os.path.join(sym_dir, "npc.sym"), spec))
+    if not n and any(re.fullmatch(r"id\d+", k) for k in box):
+        n = "1"
+        print(f"{os.path.basename(spec_path)}: none of the Wiki's versions has the id of [npc] main: version 1 is used")
     name = pick(box, "name", n) or page.replace("_", " ")
     style = first_style(pick(box, "attack style", n))
     max_hit_text = pick(box, "max hit", n)
