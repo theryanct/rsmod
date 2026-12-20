@@ -66,3 +66,4 @@ See one file: `git show <commit>:<path>`. Make the branch again: `git branch <na
 - `probe/strict-jumps-count` 1c1514299c6d: Recipe for Disaster's whole quest and finale are held in strict; Daero on foot by the real doors
 - `probe/strict-jumps-old-gate` 461b26305205: PROBE, never merge: the old Awowogei test on the old gate, with the jump check
 - `probe/thin-blocks` 9691722b7222: Probe, never merged: blocks stepped through as thin walls
+- `fix/ars-follower-sync` 11e3fc31be42: quest: A Ruff Situation's stray dog follows you (PR #274); needs a new saved value, dogq_stray_follower, so the owner has to say yes first
