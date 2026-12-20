@@ -30,7 +30,7 @@ def keys(p):
 SUITE_JOBS = [("boot", "success"), ("full / shard (1)", "success"), ("full / shard (2)", "success"),
               ("full / report", "success")]
 OWN = [("full / base", "skipped")]
-CALLER = [("base / static", "success"), ("base / unit", "success"), ("base / ingame", "success")]
+CALLER = [("base / static", "success"), ("base / unit", "success"), ("base / verdict", "success"), ("base / ingame", "success")]
 FOUND = {"TEXTSHOT-EVIDENCE ": "TEXTSHOT-EVIDENCE ok", "evidence: quests=": "evidence: quests=155"}
 COUNTS = {"ATest": (3, 0), "BTest": (1, 0)}
 
@@ -48,6 +48,15 @@ CASES = [
     ("route: integ/** -> bundle + integ jobs", plan(branch="integ/b1")[:2], ("bundle", "integ / ")),
     ("route: integ/** adds the bundle row", "bundle" in plan(branch="integ/b1")[2], True),
     ("route: integ/** keeps integration", "integration" in plan(branch="integ/b1")[2], True),
+    ("route: integ/** with picked tests -> no suite, the choice recomputed", plan(branch="integ/b1", ci="affected", local="affected")[:2], ("affected", None)),
+    ("route: integ/** with picked tests: test-mode and bundle rows, no integration row", [k in plan(branch="integ/b1", ci="affected")[2]
+     for k in ("test-mode", "bundle", "boot", "static-gates", "integration")], [True, True, True, True, False]),
+    ("route: integ/** with picked tests but none recomputed here fails", vl.dispatch("selected-tests",
+     plan(branch="integ/b1", ci="affected")[2]["selected-tests"]["check"], "affected"), "none"),
+    ("route: integ/** with picked tests keeps the recomputed ones", plan(branch="integ/b1", ci="affected",
+     rows=dict(ROWS, **{"selected-tests": {"check": "junit", "tests": ["ATest"]}}))[2]["selected-tests"]["tests"], ["ATest"]),
+    ("route: integ/** that says none or nothing needs the whole suite", [plan(branch="integ/b1", ci=c)[:2] for c in ("none", None, "full")],
+     [("bundle", "integ / ")] * 3),
     ("main: mode main, no suite", plan(branch="main")[:2], ("main", None)),
     ("main: integration dropped", "integration" in plan(branch="main")[2], False),
     ("main: static-gates + boot kept even when the diff touched nothing",
@@ -115,10 +124,23 @@ CASES = [
     ("suite: red class", suite(counts={"ATest": (3, 2)}), False),
     ("suite: integ_evidence missing files", suite(ev_rc=1), False),
     ("suite: its own base skipped, the caller's green", suite(jobs=SUITE_JOBS + OWN + CALLER), True),
+    ("junit: a class whose every test is switched off did not run", vl.junit(["ATest", "BTest"], {"ATest": (3, 0), "BTest": (0, 0)}, "x")[0], False),
+    ("junit: a listed one may be off when another ran, and is named", [(r[0], any("BotServerTest is switched off" in x for x in r[1]))
+     for r in [vl.junit(["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 0)}, "x")]], [(True, True)]),
+    ("junit: a listed one alone, red, or without a result fails", [vl.junit(c, n, "x")[0] for c, n in (
+     (["BotServerTest"], {"BotServerTest": (0, 0)}), (["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 1)}),
+     (["ATest", "BotServerTest"], {"ATest": (3, 0)}))], [False] * 3),
+    ("recomputed: a failed selector or a missing list gives no mode a run can have", [vl.recomputed(*a) for a in (
+     (0, "affected", True), (0, "full", False), (1, "affected", True), (0, "affected", False), (0, None, True))],
+     ["affected", "full", "unknown", "unknown", "unknown"]),
     ("suite: its own base skipped, no caller's base", suite(jobs=SUITE_JOBS + OWN), False),
     ("suite: its own base skipped, any part of the caller's missing, red or skipped", any(
         suite(jobs=SUITE_JOBS + OWN + [(n, c) for n, c in CALLER if n != part] + extra)
-        for part, _ in CALLER for extra in ([], [(part, "failure")], [(part, "skipped")], [(part, "cancelled")])), False),
+        for part, _ in CALLER for extra in ([], [(part, "failure")], [(part, "cancelled")], [(part, "skipped")])
+        if (part, extra) != ("base / ingame", [("base / ingame", "skipped")])), False),
+    ("suite: the caller left its in-game part to the six parts", suite(jobs=SUITE_JOBS + OWN + CALLER[:3] + [("base / ingame", "skipped")]), True),
+    ("base with picked tests: a skipped in-game part is not green", [vl.base_ran(CALLER, ("success",)),
+     vl.base_ran(CALLER[:3] + [("base / ingame", "skipped")], ("success",)), vl.base_ran(CALLER[:3], ("success",))], [True, False, False]),
     ("suite: its own base skipped, a part of the caller's listed twice", any(
         suite(jobs=SUITE_JOBS + OWN + x) for x in ([("base / unit", "failure")] + CALLER, CALLER + [("base / unit", "skipped")])), False),
     ("suite: the caller's base skipped as a whole", suite(jobs=SUITE_JOBS + OWN + [("base", "skipped")]), False),

@@ -22,7 +22,8 @@ Walks `git log --first-parent base..sha` with base = merge-base(origin/main, sha
   (iii) its scenario-test classes each ran (>= 1 testcase, none red) in the bundle run's JUnit XML;
   (iv) the bundle head has a finished push Batch boot run from an integ/** branch that concluded
       success, with every `integ / *` job (shards + report), boot (with its C1 op_coverage line)
-      and rail-gate green;
+      and rail-gate green; when boot says `mode=affected`, base with its picked in-game tests
+      stands in for the `integ / *` jobs, and none of those may have run;
   (v) every merge on the line is clean: `git merge-tree --write-tree` of its two parents gives the
       merge commit's own tree. A merge that differs (a resolved conflict, or anything added in the
       merge) needs a SHIP record on the merge commit itself, as (i);
@@ -120,9 +121,16 @@ def run_problems(info, jobs, boot_lines):
         out.append(f"run {info.get('databaseId')} {info.get('conclusion')}")
     import verify_logic as vl  # noqa: PLC0415 (one rule for the called suite's own skipped base)
     integ = vl.suite_jobs(jobs, INTEG_JOB)
-    if not any(n == INTEG_JOB + "report" for n, _ in integ) or len(integ) < 2:
-        out.append(f"no `{INTEG_JOB}*` shards + report jobs ({len(integ)} found)")
-    out += [f"{n}={c}" for n, c in integ if c != "success"]
+    mode = ([t for t in boot_lines if t.startswith("mode=")] or [""])[-1]
+    if mode.startswith("mode=affected "):
+        if not vl.base_ran(jobs, ("success",)):
+            out.append("mode=affected, but base with its picked in-game tests is not green")
+        if integ:
+            out.append(f"mode=affected, but {len(integ)} `{INTEG_JOB}*` job(s) ran")
+    else:
+        if not any(n == INTEG_JOB + "report" for n, _ in integ) or len(integ) < 2:
+            out.append(f"no `{INTEG_JOB}*` shards + report jobs ({len(integ)} found)")
+        out += [f"{n}={c}" for n, c in integ if c != "success"]
     named = dict(jobs)
     for j in ("boot", "rail-gate"):
         if named.get(j) != "success":

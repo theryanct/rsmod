@@ -286,7 +286,9 @@ def run_case(info=None, jobs=None, boot=None, drop=False):
 
 
 OWN_BASE = [("integ / base", "skipped")]
-CALLER_BASE = [("base / static", "success"), ("base / unit", "success"), ("base / ingame", "success")]
+CALLER_BASE = [("base / static", "success"), ("base / unit", "success"), ("base / ingame", "success"), ("base / verdict", "success")]
+NO_SUITE = [j for j in JOBS if not j[0].startswith("integ / ")] + [("integ", "skipped"), ("full", "skipped")]
+PICKED = ["mode=affected (decided in scope)"] + BOOT
 
 
 def jobs_with(name, conclusion):
@@ -496,8 +498,17 @@ CASES = [  # (name, builder, expected ok)
     ("pass (iv): the suite's own base skipped, Batch boot's green", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE), True),
     ("fail (iv): the suite's own base red beside Batch boot's green one", run_case(jobs=JOBS + [("integ / base", "failure")] + CALLER_BASE), False),
     ("fail (iv): the suite's own base skipped, Batch boot's missing", run_case(jobs=JOBS + OWN_BASE), False),
-    ("fail (iv): the suite's own base skipped, Batch boot's red", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + [("base / ingame", "failure")]), False),
-    ("fail (iv): the suite's own base skipped, Batch boot's partly skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + [("base / ingame", "skipped")]), False),
+    ("fail (iv): the suite's own base skipped, Batch boot's red", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "failure")]), False),
+    ("pass (iv): the suite's own base skipped, Batch boot left the in-game tests to the suite", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "skipped")]), True),
+    ("fail (iv): the same without base's verdict", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE[:2] + [("base / ingame", "skipped")]), False),
+    ("pass (iv): only the picked tests, all of base green", run_case(jobs=NO_SUITE + CALLER_BASE, boot=PICKED), True),
+    ("fail (iv): only the picked tests, and they were skipped", run_case(jobs=NO_SUITE + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "skipped")], boot=PICKED), False),
+    ("fail (iv): only the picked tests, and they are red", run_case(jobs=NO_SUITE + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "failure")], boot=PICKED), False),
+    ("fail (iv): only the picked tests, and base is missing", run_case(jobs=NO_SUITE, boot=PICKED), False),
+    ("fail (iv): the picked tests ran, but the run does not say so", run_case(jobs=NO_SUITE + CALLER_BASE), False),
+    ("fail (iv): the picked tests and the whole suite both ran", run_case(jobs=JOBS + CALLER_BASE, boot=PICKED), False),
+    ("fail (iv): a later mode line says the whole suite, and it did not run", run_case(jobs=NO_SUITE + CALLER_BASE, boot=PICKED + ["mode=full (decided in scope)"]), False),
+    ("fail (iv): mode=full without the suite, base green", run_case(jobs=NO_SUITE + CALLER_BASE, boot=["mode=full (decided in scope)"] + BOOT), False),
     ("fail (iv): the suite's own base skipped, Batch boot's skipped", run_case(jobs=JOBS + OWN_BASE + [("base", "skipped")]), False),
     ("fail (iv): a shard skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE + [("integ / shard 9", "skipped")]), False),
     ("fail (iv): no integ report job", run_case(jobs=[j for j in JOBS if j[0] != "integ / report"]), False),

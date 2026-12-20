@@ -247,8 +247,9 @@ def ratchet(rows, step):
         r = by_quest.get(q)
         if r is None:
             continue  # quest removed from QuestList; not a regression of its checks
-        # A focused/partial run that didn't run this quest's tests is not a regression.
-        if r[2] == "not-run":
+        # A focused/partial run that didn't run this quest's tests is not a regression. Nor is one that ran only some of
+        # its parts: full_runner.py says not-run only for quests whose whole playthrough was not picked.
+        if r[2] == "not-run" or r[8] == "not-run":
             continue
         if r[6] != "yes":
             regressed.append(f"{q}: full_runner={r[8]} playthrough={r[2]} relog={r[3]} transcript_errors={r[4]} questcheck_errors={r[5]}")

@@ -13,6 +13,10 @@ allprojects {
     // resolves to. This also overrides a newer request: remove it when bcpkix moves off 1.81.
     configurations.configureEach {
         resolutionStrategy.force("org.bouncycastle:bcutil-jdk18on:1.81.1")
+        // repo.openrs2.org is down (rsmod-backlog#1346). Gradle asks it again for the openrs2 snapshot
+        // once its answer is 24 hours old, and then every job fails. Back to the default (delete this
+        // line) when the site answers again: until then a new openrs2 build shows up 14 days late.
+        resolutionStrategy.cacheChangingModulesFor(14, "days")
     }
 }
 

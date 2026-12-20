@@ -124,6 +124,7 @@ import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.entity.util.ShuffledPlayerList
 import org.rsmod.game.enums.EnumTypeMapResolver
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
@@ -937,11 +938,12 @@ constructor(
         }
 
         private fun bindScriptEvents(injector: Injector) {
-            // DigSpots, OpInterceptors and PlayerHitModifiers are process-wide: drop the earlier
-            // worlds' handlers before this world's scripts register theirs.
+            // DigSpots, OpInterceptors, PlayerHitModifiers and every StartupHooks list are process-wide:
+            // drop the earlier worlds' handlers before this world's scripts register theirs.
             DigSpots.clear()
             OpInterceptors.clear()
             PlayerHitModifiers.clear()
+            StartupHooks.clearAll()
             val context = injector.getInstance(ScriptContext::class.java)
             for (clazz in scripts) {
                 val script = injector.getInstance(clazz.java)

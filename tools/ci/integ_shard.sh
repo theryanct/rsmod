@@ -17,14 +17,15 @@ G="./gradlew --continue --console=plain"
 # Hang watchdog (2026-11-30: shard 6 hung twice; a cancelled job keeps no log). After 12 min, and
 # every 5 min after, print every test JVM's thread dump so the hang is readable in this step's log;
 # the step's timeout-minutes then fails the step (log kept) instead of the job being cancelled.
+# Its sleeps outlive the kill below, so they must not hold this script's output: a pipe behind it would stay open.
 (
-  sleep 720
+  sleep 720 >/dev/null 2>&1
   while true; do
     for pid in $(jps -l 2>/dev/null | awk '/Gradle Test Executor|GradleWorkerMain|worker.org.gradle.process/ {print $1}'); do
       echo "===== WATCHDOG thread dump pid $pid $(date -u +%T) ====="
       jstack "$pid" 2>&1 | head -400
     done
-    sleep 300
+    sleep 300 >/dev/null 2>&1
   done
 ) &
 WATCHDOG=$!

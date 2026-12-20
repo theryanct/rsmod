@@ -18,6 +18,11 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
         return "docs", None, {"docs-only": {"check": "docs-only"}}
     if branch.startswith("integ/"):
         rows["bundle"] = {"check": "bundle"}
+        if ci_mode == "affected":  # a release that ran only the tests it touches: the choice is recomputed here
+            rows.pop("integration", None)
+            rows["test-mode"] = {"check": "test-mode"}
+            rows.setdefault("selected-tests", {"check": "nothing picked"})  # no rule decides that: it fails
+            return "affected", None, rows
         return "bundle", INTEG_JOB, rows
     if branch == "main":  # merged already: no suite runs on main; rail-gate there is boot == success
         rows.pop("integration", None)
@@ -85,22 +90,44 @@ def junit_source(mode, sha, run_id, conclusion):
     return "fail", f"mode={mode}: no integration tests ran for this row"
 
 
+# Switched off unless asked for, so in CI they have a result but no test that ran. Any other such class is red.
+SWITCHED_OFF = {"BotServerTest": "plays for a person at the keyboard, only with RSMOD_BOT=1",
+                "StrictQuestReportTest": "the strict run's own report, only with STRICT_QUESTS=1"}
+
+
+def recomputed(rc, mode, listed):
+    """The mode affected_tests.py gave here; "unknown" (which equals no run's mode) when it failed or wrote no list."""
+    return mode if rc == 0 and mode and (mode != "affected" or listed) else "unknown"
+
+
 def junit(classes, counts, name):
-    """counts: {class: (tests, failures+errors)}. A selected helper class (a test file's non-test
-    class) has no testcases of its own; every *Test class must have run, and none may be red."""
+    """counts: {class: (tests that ran, failures+errors)}. A selected helper class (a test file's non-test
+    class) has no testcases of its own; every *Test class must have run, and none may be red. A class of
+    SWITCHED_OFF may have a result without a test that ran, as long as another class did run."""
     get = lambda c: counts.get(c, (0, 0))  # noqa: E731
     bad = [c for c in classes if (c.endswith("Test") and get(c)[0] < 1) or get(c)[1] > 0]
+    if any(get(c)[0] for c in classes):
+        bad = [c for c in bad if not (c in SWITCHED_OFF and counts.get(c) == (0, 0))]
     lines = [f"artifact {name}"] + [f"{c}: tests={get(c)[0]} failures={get(c)[1]}" for c in classes]
+    lines += [f"{c} is switched off: {SWITCHED_OFF[c]}" for c in classes if c in SWITCHED_OFF and not get(c)[0]]
     return (not bad), lines, f"{len(classes)} class(es) from {name}" + (f"; not run/red: {bad}" if bad else "")
 
 
-BASE_PARTS = ("base / static", "base / unit", "base / ingame")
+BASE_PARTS = ("base / static", "base / unit", "base / verdict")
+INGAME = "base / ingame"
+
+
+def base_ran(jobs, ingame):
+    """Batch boot's own base succeeded in this run, every part listed once. ingame: what its in-game part may say. It is
+    skipped when the six parts of the whole suite run those tests; "base / verdict" has checked that."""
+    return (all([c for n, c in jobs if n == p] == ["success"] for p in BASE_PARTS)
+            and [c for n, c in jobs if n == INGAME] in [[c] for c in ingame])
 
 
 def suite_jobs(jobs, prefix):
     """The called suite's jobs. It lists its own `base` as skipped when Batch boot already ran base: that one row
     is left out, but only when every part of Batch boot's own base succeeded in this same run (so on this sha)."""
-    ran = all([c for n, c in jobs if n == p] == ["success"] for p in BASE_PARTS)
+    ran = base_ran(jobs, ("success", "skipped"))
     return [(n, c) for n, c in jobs if n.startswith(prefix) and not (ran and (n, c) == (prefix + "base", "skipped"))]
 
 

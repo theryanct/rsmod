@@ -4,9 +4,9 @@ name: Batch boot
 # never cached, never uploaded), packs it, builds the server install and boot-tests it headless.
 # Uploads ONLY the compiled server install (code; this repo is public). The laptop deploy downloads
 # that artifact and re-packs its local cache only when cache inputs changed.
-# Worker branches (2026-12-06, CI speed): the same compile + static gates + boot, then only the
-# affected integration tests (tools/ci/affected_tests.py); a change to core code runs the full
-# suite instead (job `full`). integ/batchNN runs the full sharded suite once (job `integ`).
+# Which in-game tests run is decided once, in `scope` (tools/ci/release_plan.py, Ryan 2026-12-19): a release (integ/**) and
+# a worker branch run the tests their changes touch (job `base`); a change to core code, a large bundle or anything the
+# choice can't judge runs the whole suite in six parts instead (job `integ` or `full`). The daily run does it all on main.
 # R0b (2026-12-12, v8 §4): ONE required check, `rail-gate`, on this push run. `scope` decides whether
 # the push is code at all (docs-only pushes skip boot and still get a green gate).
 on:
@@ -38,9 +38,10 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read # the daily run's result
     outputs:
       code: ${{ steps.scope.outputs.code }}
-      full: ${{ steps.full.outputs.full }}
+      mode: ${{ steps.plan.outputs.mode }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -62,17 +63,24 @@ jobs:
           echo "SCOPE code=$code files=$(printf '%s\n' "$files" | grep -c .) non-docs=$other base=$base"
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-      # Will this push run the full suite? Then `base` goes first. The same test as boot's `mode`.
-      - name: Full suite wanted
-        id: full
-        run: |
-          full=false
-          case "$GITHUB_REF" in
-            refs/heads/main) ;;
-            refs/heads/integ/*) full=true;;
-            *) python3 -I tools/ci/affected_tests.py origin/main | head -1 | grep -q '^mode=full' && full=true;;
-          esac
-          echo "SCOPE full=$full"; echo "full=$full" >> "$GITHUB_OUTPUT"
+      # Which tests, and why. An error here fails `scope`, and with it the push.
+      - name: Which tests this push runs
+        id: plan
+        if: steps.scope.outputs.code == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/ci/release_plan.py "$GITHUB_REF" origin/main
+
+      - name: Upload the picked tests
+        if: steps.plan.outputs.mode == 'affected'
+        uses: actions/upload-artifact@v4
+        with:
+          name: selection-${{ github.sha }}-${{ github.run_id }}
+          path: .data/ci
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 14
+          if-no-files-found: error
 
   # At most 2 batch-boot runs per worker (1 running + 1 pending) across all of its branches: a
   # restack of 7 branches no longer takes 7 runners. A newer pending run replaces the older
@@ -98,9 +106,13 @@ jobs:
       # (main pushes only; the action never saves elsewhere). Every other job then restores it
       # instead of re-downloading from OpenRS2 and repacking (2-4 min per job).
       RSMOD_GAME_CACHE_SAVE: '1'
-    outputs:
-      mode: ${{ steps.affected.outputs.mode }}
     steps:
+      # verify.py reads this line from this job's log.
+      - name: Which tests this push runs
+        env:
+          MODE: ${{ needs.scope.outputs.mode }}
+        run: echo "mode=$MODE (decided in scope)"
+
       - name: Checkout sources
         uses: actions/checkout@v4
         with:
@@ -133,7 +145,10 @@ jobs:
         uses: ./.github/actions/rsmod-install
 
       - name: Build server install
-        run: ./gradlew :server:app:installDist --console=plain
+        id: install
+        run: |
+          set -o pipefail
+          ./gradlew :server:app:installDist --continue --console=plain 2>&1 | tee install.log
 
       # QUEST CHECK static half (python over content/quests; no gradle, seconds). Skipped until present.
       - name: Quest check (static)
@@ -381,6 +396,14 @@ jobs:
       - name: Base fixtures
         run: python3 -I tools/ci/base_checks_test.py
 
+      - name: Release plan fixtures
+        run: python3 -I tools/ci/release_plan_test.py
+
+      # A new quest or boss comes with tests of its parts, not only with a playthrough (Ryan 2026-12-19).
+      - name: Part tests of new quests and bosses
+        if: github.ref != 'refs/heads/main'
+        run: python3 -I tools/ci/part_tests.py origin/main
+
       - name: Seeded random
         run: python3 -I tools/ci/std_random.py
 
@@ -398,8 +421,12 @@ jobs:
 
       # The same local check, end to end on this checkout with the real game cache: every static step
       # above must pass through it exactly as here (a must-pass run on real data).
+      # Also after a red step above: it runs them all, so one round shows every red one.
       - name: Local check (must-pass, real cache)
-        run: bash tools/rail/check.sh
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          bash tools/rail/check.sh 2>&1 | tee local-check.log
 
       # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
       - name: Metrics fixtures (M1)
@@ -409,6 +436,8 @@ jobs:
           python3 -I tools/rail/metrics_local_test.py
 
       - name: Headless boot test
+        id: server
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         env:
           QUESTCHECK: '1'
           UNBOUNDOPS: '1'
@@ -418,6 +447,7 @@ jobs:
       # neither op_coverage_allow.tsv nor the shrink-only op_coverage_baseline.tsv, and when a
       # historic escape would be masked. Needs the boot above (not part of S1).
       - name: Op coverage (C1)
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: python3 -I tools/quest-check/op_coverage.py --runtime .data/logs --quiet --tsv .data/logs/op-coverage.tsv
 
       - name: Upload unbound ops dump
@@ -445,48 +475,26 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      # Worker branches only: the integration tests the change can reach (full suite: job `full`).
-      - name: Affected integration tests
-        id: affected
-        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
+      - name: Failures
+        if: always()
         run: |
-          out=$(python3 -I tools/ci/affected_tests.py origin/main); echo "$out"
-          mode=$(echo "$out" | head -1 | cut -d" " -f1 | cut -d= -f2)
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          [ "$mode" = affected ] || exit 0
-          rc=0
-          while read -r line; do
-            [ -n "$line" ] || continue
-            echo "::group::gradle $line"
-            # shellcheck disable=SC2086
-            ./gradlew --continue --console=plain $line || rc=1
-            echo "::endgroup::"
-          done < .data/ci/affected-tests.txt
-          echo "$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l) result files"
-          exit $rc
+          python3 -I tools/ci/failures.py tests .data/none .data/failures/compile.tsv install.log
+          python3 -I tools/ci/failures.py lines 'static checks of the server job' .data/failures/boot-static.tsv local-check.log '^LOCAL-CHECK (RED|UNCLASSIFIED)'
+          if [ "${{ steps.server.outcome }}" = failure ]; then
+            { echo 'the server did not start, or its start check is red'; grep -E 'Exception|Caused by|already registered' boot.log || true; } | head -20 > server.log
+            python3 -I tools/ci/failures.py lines 'server start' .data/failures/boot.tsv server.log
+          fi
 
-      # R1 gate evidence (2026-12-11): the affected tests' JUnit XML is the selected-tests row's
-      # evidence in tools/ci/verify.py. The name carries the run id so another run never mixes in; a
-      # rerun keeps the run id, and `overwrite` replaces the earlier attempt's artifact.
-      - name: Collect affected JUnit XML
-        if: always() && steps.affected.outputs.mode == 'affected'
-        run: |
-          mkdir -p ci-xml
-          find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
-            | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
-          echo "$(find ci-xml -name 'TEST-*.xml' | wc -l) affected result files"
-
-      - name: Upload affected JUnit XML
-        if: always() && steps.affected.outputs.mode == 'affected'
+      - name: Upload failures
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: junit-affected-${{ github.sha }}-${{ github.run_id }}
-          path: ci-xml
-          retention-days: 7
-          # warn, not error (review of #279): a selection that wrote no XML must not turn boot red;
-          # verify.py's selected-tests row fails on the missing artifact instead.
-          if-no-files-found: warn
+          name: failures-boot-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
           overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
 
       - name: Boot log excerpt (no cache data)
         if: failure()
@@ -506,18 +514,20 @@ jobs:
   # once starved integ/batch140 for 45 min on 2026-12-06). A newer branch's pending full suite
   # replaces an older pending one (that run ends "cancelled": push or re-run the stack head).
   # integ/* and main never take this lane (integ runs it as the `integ` job).
-  # The cheap checks before any full suite (base.yml), next to `boot` (server boot, op coverage, every static
-  # gate). Both must be green before a shard starts.
+  # Static checks, unit tests and the picked in-game tests (base.yml), next to `boot` (server boot, op coverage,
+  # every static gate). Both must be green before a part of the whole suite starts.
   base:
     needs: scope
-    if: needs.scope.outputs.code == 'true' && needs.scope.outputs.full == 'true'
+    if: needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main'
     permissions:
       contents: read
     uses: ./.github/workflows/base.yml
+    with:
+      mode: ${{ needs.scope.outputs.mode }}
 
   full:
-    needs: [boot, base]
-    if: needs.boot.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
+    needs: [scope, boot, base]
+    if: needs.scope.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
     concurrency:
       group: branch-full-lane
       cancel-in-progress: false
@@ -527,11 +537,11 @@ jobs:
     with:
       base_done: true
 
-  # integ/** bundles: the full sharded suite, started once boot and base are green, in the
+  # integ/** bundles whose plan is the whole suite: six parts, started once boot and base are green, in the
   # callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
   integ:
     needs: [scope, boot, base]
-    if: startsWith(github.ref, 'refs/heads/integ/')
+    if: needs.scope.outputs.mode == 'full' && startsWith(github.ref, 'refs/heads/integ/')
     permissions:
       contents: read
     uses: ./.github/workflows/nightly-ci.yml
@@ -552,7 +562,7 @@ jobs:
           SCOPE: ${{ needs.scope.result }}
           CODE: ${{ needs.scope.outputs.code }}
           BOOT: ${{ needs.boot.result }}
-          MODE: ${{ needs.boot.outputs.mode }}
+          MODE: ${{ needs.scope.outputs.mode }}
           BASE: ${{ needs.base.result }}
           FULL: ${{ needs.full.result }}
           INTEG: ${{ needs.integ.result }}
@@ -567,17 +577,38 @@ jobs:
             *) fail "scope gave no code output ('$CODE')";;
           esac
           [ "$BOOT" = success ] || fail "boot $BOOT"
+          # What each plan must have run; any other plan, and an empty one, fails.
+          base=success; full=skipped; integ=skipped
           case "$REF:$MODE" in
-            refs/heads/integ/*|*:full) [ "$BASE" = success ] || fail "a full suite is due but base $BASE";;
-            *) case "$BASE" in skipped|success) ;; *) fail "base $BASE";; esac;;
+            refs/heads/main:main) base=skipped;;
+            refs/heads/main:*) fail "main with mode '$MODE'";;
+            refs/heads/integ/*:full) integ=success;;
+            refs/heads/integ/*:affected) ;;
+            refs/heads/integ/*) fail "a release needs mode full or affected, not '$MODE'";;
+            *:full) full=success;;
+            *:affected|*:none) ;;
+            *) fail "scope gave no mode ('$MODE')";;
           esac
-          if [ "$MODE" = full ]; then
-            [ "$FULL" = success ] || fail "mode=full but full $FULL"
-          else
-            [ "$FULL" = skipped ] || fail "mode=$MODE but full $FULL"
-          fi
-          case "$REF" in
-            refs/heads/integ/*) [ "$INTEG" = success ] || fail "integ $INTEG";;
-            *) [ "$INTEG" = skipped ] || fail "integ ran off integ/** ($INTEG)";;
-          esac
+          [ "$BASE" = "$base" ] || fail "mode=$MODE: base $BASE, not $base"
+          [ "$FULL" = "$full" ] || fail "mode=$MODE: full $FULL, not $full"
+          [ "$INTEG" = "$integ" ] || fail "mode=$MODE: integ $INTEG, not $integ"
           echo "RAIL-GATE pass"
+
+  # Every job's failures in one list (Ryan 2026-12-19): test, expected, got; grouped by item, the parts first. It decides nothing.
+  failures:
+    if: always() && needs.scope.outputs.code == 'true'
+    needs: [scope, boot, base, full, integ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - name: Every failure, parts first
+        uses: actions/download-artifact@v4
+        with:
+          pattern: failures-*-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+      - name: Failure report
+        run: python3 -I tools/ci/failures.py show .data/failures

@@ -27,6 +27,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.inv.InvTypeList
@@ -723,8 +724,8 @@ internal object PohHouseApi {
     /** Every loc on a furniture hotspot tile in the player's live house. */
     var furnitureLocs: (Player) -> List<LocInfo> = { emptyList() }
     /** Called with the player and their arrival tile after entering their house. */
-    val onEnter = ArrayList<(Player, CoordGrid) -> Unit>()
-    val onLeave = ArrayList<(Player) -> Unit>()
+    val onEnter = StartupHooks<(Player, CoordGrid) -> Unit>()
+    val onLeave = StartupHooks<(Player) -> Unit>()
     /** House Options "Call Servant" (bound by [PohServants]). */
     var callServant: suspend (ProtectedAccess) -> Unit = {}
 }

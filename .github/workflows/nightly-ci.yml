@@ -32,6 +32,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/base.yml
+    with:
+      mode: full
 
   shard:
     needs: base
@@ -79,7 +81,9 @@ jobs:
         env:
           # Scheduled runs rerun every test (no build-cache replay); see integration-test-suite.gradle.kts.
           INTEG_FRESH: ${{ github.event_name == 'schedule' && '1' || '' }}
-        run: bash tools/ci/integ_shard.sh ${{ matrix.shard }}
+        run: |
+          set -o pipefail
+          bash tools/ci/integ_shard.sh ${{ matrix.shard }} 2>&1 | tee part.log
 
       # Text only (test results), never .data/cache. Copied under ci-xml/<module path>/... so the
       # report job can restore them at their module paths.
@@ -97,6 +101,22 @@ jobs:
             mkdir -p ci-xml/.data/integ && cp .data/integ/*.tsv ci-xml/.data/integ/
             echo "test report files: $(ls ci-xml/.data/integ | tr '\n' ' ')"
           fi
+          python3 -I tools/ci/ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv
+
+      - name: Failures
+        if: always()
+        run: python3 -I tools/ci/failures.py tests ci-xml .data/failures/part-${{ matrix.shard }}.tsv part.log
+
+      - name: Upload failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-part-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
 
       - name: Upload shard JUnit XML
         if: always()
@@ -194,6 +214,12 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/integ_evidence.py . --out .data/integ/evidence.tsv
 
+      # No test class in two parts (or in none: the step above).
+      - name: Every class in one part only
+        id: once
+        continue-on-error: true
+        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ 6
+
       # Quest Helper semantic sync (world). Findings are report-only except the QH_FAIL_ON categories. The EVIDENCE is
       # gated: >= 125 quests checked and > 2000 QH-TRACE lines in the shards' JUnit XML (printed by the
       # playthrough runner), or it did not really run.
@@ -269,6 +295,45 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      # Checks that went red here, for the one failure report.
+      - name: Failures
+        if: always()
+        run: |
+          printf '%s\n' "RED quest definition of done ${{ steps.dod.outcome }}" "RED test evidence ${{ steps.evidence.outcome }}" \
+            "RED every class once ${{ steps.once.outcome }}" "RED Quest Helper ${{ steps.qh.outcome }}" "RED report inputs ${{ steps.inputs.outcome }}" \
+            "RED step visibility ${{ steps.visibility.outcome }}" "RED textshots ${{ steps.textshots.outcome }}" \
+            "RED stage visibility ${{ steps.stagevis.outcome }}" | sed -n 's/ failure$/: see this step in the report job/p' > checks.log
+          python3 -I tools/ci/failures.py lines 'report checks' .data/failures/report.tsv checks.log
+
+      - name: Upload failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-report-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Every failure, parts first
+        if: always() && !inputs.base_done
+        uses: actions/download-artifact@v4
+        with:
+          pattern: failures-*-${{ github.sha }}-${{ github.run_id }}
+          path: .data/all-failures
+      - name: Failure report
+        if: always() && !inputs.base_done
+        run: python3 -I tools/ci/failures.py show .data/all-failures
+
+      # A red daily run: which of the last merges had not picked the failed test? (checks those merges out, so after the uploads)
+      - name: Tests the choice had missed
+        if: always() && github.ref == 'refs/heads/main' && needs.shard.result != 'success'
+        continue-on-error: true
+        run: |
+          git fetch -q --deepen=40 origin main
+          python3 -I tools/ci/daily.py missed ci-xml
+
       - name: Create Test Summary
         if: always()
         uses: test-summary/action@v2
@@ -284,7 +349,7 @@ jobs:
 
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
-        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure' || steps.textshots.outcome == 'failure' || steps.stagevis.outcome == 'failure'
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.once.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure' || steps.textshots.outcome == 'failure' || steps.stagevis.outcome == 'failure'
         run: |
-          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}, textshots: ${{ steps.textshots.outcome }}, stagevis: ${{ steps.stagevis.outcome }}"
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, once: ${{ steps.once.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}, textshots: ${{ steps.textshots.outcome }}, stagevis: ${{ steps.stagevis.outcome }}"
           exit 1

@@ -6,6 +6,7 @@ real .data/quest-check output is never touched. Prints one line per case and a f
   QUEST-CHECK-FIXTURES cases=N ok=M
 Exit 1 if any case fails.
 """
+import json
 import os
 import re
 import shutil
@@ -270,6 +271,28 @@ def case_quest_dod_names():
     want = ("[('DEMO', 'Demo Quest'), ('ROWED', 'Rowed'), ('SPECQ', 'Spec Quest')] "
             "[('Demo Quest', False), ('Rowed', True), ('Spec Quest', True)]")
     return r.stdout.strip() == want, (r.stdout + r.stderr)[-300:]
+
+
+def case_quest_dod_ratchet_picked():
+    """A run of picked tests: a done quest whose whole playthrough wasn't picked did not regress; one that failed, or
+    that lost another check, did."""
+    d = tempfile.mkdtemp(prefix="quest-dod-ratchet-")
+    TMP.append(d)
+    with open(os.path.join(d, "done.txt"), "w", encoding="utf-8") as f:
+        f.write("# done\nNotPicked\nFailed\nLostACheck\nStillDone\n")
+
+    def row(quest, done, full_runner):
+        return [quest, "", "yes", "yes", "0", "0", done, "", full_runner]
+
+    rows = [row("NotPicked", "no", "not-run"), row("Failed", "no", "no"), row("LostACheck", "no", "yes"), row("StillDone", "yes", "yes")]
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import quest_dod as q; import json, os; d = sys.argv[2]; "
+            "q.INTEG = d; q.RATCHET = os.path.join(d, 'done.txt'); rows = json.loads(sys.argv[3]); "
+            "print('ALL', q.ratchet(rows, None)); print('PICKED', q.ratchet([rows[0], rows[3]], None))")
+    r = subprocess.run([sys.executable, "-c", code, os.path.join(HERE, "..", "ci"), d, json.dumps(rows)],
+                       capture_output=True, text=True, encoding="utf-8")
+    out = r.stdout
+    return ("2 done quest(s) regressed" in out and "  Failed: " in out and "  LostACheck: " in out and "NotPicked" not in out
+            and "ALL 1" in out and "PICKED 0" in out), out + r.stderr
 
 
 def sic(d, reasons):
@@ -903,6 +926,7 @@ CASES = [
     ("questdefs: plain, typed, spec forms; class declaration ignored", case_helper_forms),
     ("anti-drift: every real QuestDef is read (>= 155, none unread)", case_real_repo_coverage),
     ("quest_dod: typed, spec and nested-listRow quests named, journals found", case_quest_dod_names),
+    ("quest_dod: in a run of picked tests only a quest that failed or lost a check regressed", case_quest_dod_ratchet_picked),
     ("fail: sic_residue glued {{sic}} reason", case_sic_glued_reason_fails),
     ("fail: sic_residue [sic] note; pass: clean text", case_sic_note_fails_clean_passes),
     ("fail: sic_residue with no reasons snapshot", case_sic_no_reasons_fails),

@@ -3,9 +3,19 @@ name: Base
 # The wide base of the trust pyramid (Ryan 2026-12-18): the full run is a formality, never the alarm.
 # Called before every full suite, full strict run and whole quest-module run; those jobs need it, so they
 # never start on a red base. What each part does: tools/ci/base_checks.py.
+# Batch boot calls it for every push with code and says which in-game tests belong here (input `mode`). The three parts
+# run side by side, and a red one does not stop the others: one round shows everything that is wrong.
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      mode:
+        description: >-
+          affected = the in-game tests release_plan.py picked; full or none = no in-game tests here (the parts of the
+          whole suite run them, or there are none); empty = the quest module and each changed module's own
+        type: string
+        required: false
+        default: ''
 
 jobs:
   # Cheapest first: no Java, no game cache.
@@ -26,7 +36,21 @@ jobs:
       - name: Static checks
         run: |
           command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
-          python3 -I tools/ci/base_checks.py static
+          set -o pipefail
+          python3 -I tools/ci/base_checks.py static 2>&1 | tee static.log
+      - name: Failures
+        if: always()
+        run: python3 -I tools/ci/failures.py lines 'static checks' .data/failures/static.tsv static.log '^RED '
+      - name: Upload failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-static-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
 
   unit:
     runs-on: ubuntu-latest
@@ -50,18 +74,33 @@ jobs:
           validate-wrappers: true
           cache-read-only: true
       - name: Unit tests
-        run: ./gradlew test --continue --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew test --continue --console=plain 2>&1 | tee unit.log
       - name: Unit tests actually ran
         if: always()
         run: |
           cases=$(find . -path '*/build/test-results/test/TEST-*.xml' -exec grep -ho '<testcase ' {} + | wc -l)
           echo "BASE-EVIDENCE unit testcases=$cases"
           [ "$cases" -ge 1 ] || { echo "::error::no unit test ran"; exit 1; }
+      - name: Failures
+        if: always()
+        run: python3 -I tools/ci/failures.py tests . .data/failures/unit.tsv unit.log
+      - name: Upload failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-unit-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
 
   ingame:
-    needs: static
+    if: inputs.mode == '' || inputs.mode == 'affected'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     permissions:
       contents: read
     steps:
@@ -86,28 +125,69 @@ jobs:
         run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
       - name: Set up RS Mod (game cache from the Actions cache when unchanged)
         uses: ./.github/actions/rsmod-install
+      # All in one call with --continue: every part and every whole fight or quest runs, whatever fails before it.
+      - name: The picked tests
+        if: inputs.mode == 'affected'
+        uses: actions/download-artifact@v4
+        with:
+          name: selection-${{ github.sha }}-${{ github.run_id }}
+          path: .data/ci
+      - name: In-game tests (picked)
+        if: inputs.mode == 'affected'
+        timeout-minutes: 35
+        run: |
+          set -o pipefail
+          cat .data/ci/affected-tests.txt
+          # shellcheck disable=SC2046
+          ./gradlew --continue --console=plain $(cat .data/ci/affected-tests.txt) 2>&1 | tee ingame.log
       - name: In-game tests (the quests without the untouched slow sweeps, and each changed module's own)
+        if: inputs.mode == ''
         timeout-minutes: 25
         run: |
+          set -o pipefail
           tasks=$(python3 -I tools/ci/base_checks.py tasks origin/main)
           INTEG_EXCLUDE=$(python3 -I tools/ci/base_checks.py exclude origin/main)
           export INTEG_EXCLUDE
           echo "BASE tasks: $tasks"; echo "BASE left to the full run: $INTEG_EXCLUDE"
           # shellcheck disable=SC2086
-          ./gradlew --continue --console=plain $tasks
+          ./gradlew --continue --console=plain $tasks 2>&1 | tee ingame.log
       - name: Collect JUnit XML
         if: always()
         run: |
           mkdir -p ci-xml
           find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
             | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
+      - name: Exactly the picked tests ran, and the full run's report checks on them
+        if: always() && inputs.mode == 'affected'
+        run: |
+          set -o pipefail
+          python3 -I tools/ci/base_checks.py picked ci-xml 2>&1 | tee checks.log
       - name: The full run's report checks on these results
-        run: python3 -I tools/ci/base_checks.py xml ci-xml
+        if: inputs.mode == ''
+        run: |
+          set -o pipefail
+          python3 -I tools/ci/base_checks.py xml ci-xml 2>&1 | tee checks.log
+      - name: Failures
+        if: always()
+        run: |
+          python3 -I tools/ci/failures.py tests ci-xml .data/failures/ingame.tsv ingame.log
+          python3 -I tools/ci/failures.py lines 'checks on the in-game tests' .data/failures/ingame-checks.tsv checks.log '^RED '
+      - name: Upload failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-ingame-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+      # junit-affected-...: verify.py reads a push's picked tests from this name.
       - name: Upload JUnit XML
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: base-xml-${{ github.sha }}-${{ github.run_id }}
+          name: ${{ inputs.mode == 'affected' && 'junit-affected' || 'base-xml' }}-${{ github.sha }}-${{ github.run_id }}
           path: ci-xml
           overwrite: true
           retention-days: 7
@@ -122,3 +202,22 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: warn
+
+  # Says in one place that nothing was left out: in-game tests may be skipped only when the caller runs them elsewhere.
+  verdict:
+    if: always()
+    needs: [static, unit, ingame]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Base verdict
+        env:
+          MODE: ${{ inputs.mode }}
+          STATIC: ${{ needs.static.result }}
+          UNIT: ${{ needs.unit.result }}
+          INGAME: ${{ needs.ingame.result }}
+        run: |
+          echo "BASE-VERDICT mode=$MODE static=$STATIC unit=$UNIT ingame=$INGAME"
+          case "$MODE" in ''|affected) want=success;; full|none) want=skipped;; *) echo "::error::unknown mode '$MODE'"; exit 1;; esac
+          [ "$STATIC" = success ] && [ "$UNIT" = success ] && [ "$INGAME" = "$want" ] || { echo "::error::base is red (in-game tests should be $want)"; exit 1; }

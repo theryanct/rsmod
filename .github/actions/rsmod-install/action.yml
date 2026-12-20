@@ -43,6 +43,9 @@ runs:
       run: |
         echo "download cached: $RSMOD_SKIP_CACHE_DOWNLOAD, pack cached: $RSMOD_SKIP_CACHE_PACK"
         bash tools/ci/gradle_retry.sh install --console=plain
+        # The install task leaves no server settings behind, and each test process that finds none writes the file itself:
+        # several at once read each other's half-written one. The same three lines the server writes on its first start.
+        [ -f .data/server.toml ] || printf "%s\n" "realm = 'dev'" "world = 1" "first_launch = false" > .data/server.toml
 
     - name: Save downloaded game cache (main only)
       if: env.RSMOD_GAME_CACHE_SAVE == '1' && github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.vanilla.outputs.cache-hit != 'true'
