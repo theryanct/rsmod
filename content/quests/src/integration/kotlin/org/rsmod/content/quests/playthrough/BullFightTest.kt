@@ -76,7 +76,6 @@ class BullFightTest {
     fun GameTestState.`a player with 15 hitpoints survives a special`() = field {
         setLevel("hitpoints", 15)
         server("unhurt, and hit by both") { player ->
-            player.setFeature(Feature.InfiniteHealth, false)
             for (name in listOf("charge", "slam")) {
                 until(player, name, hitpoints = 15)
                 val before = hits.all.size
@@ -85,7 +84,6 @@ class BullFightTest {
                 assertTrue(damage.size == 1 && damage.single() in 4..6, "$name: $damage")
                 assertTrue(player.hitpoints > 0, "dead")
             }
-            player.setFeature(Feature.InfiniteHealth, true)
         }
     }
 
@@ -101,6 +99,8 @@ class BullFightTest {
             return hits.all.drop(before).filter { it.type == HitType.Melee }.map { it.damage }
         }
         server("at 1, 2 and 99 hitpoints") { player ->
+            // His specials can kill: at 1 hitpoint one of them would end this.
+            player.setFeature(Feature.InfiniteHealth, true)
             // Without defence he hits often enough to tell.
             player.statMap.setCurrentLevel(stats.defence, 1)
             for ((hitpoints, most) in listOf(1 to 0, 2 to 1, 99 to 3)) {
@@ -108,6 +108,35 @@ class BullFightTest {
                 assertTrue(damage.size >= 40, "${damage.size} attacks")
                 assertEquals(most, damage.max(), "the most at $hitpoints hitpoints")
             }
+            player.setFeature(Feature.InfiniteHealth, false)
+        }
+    }
+
+    @Test
+    fun GameTestState.`unhurt, he stays for as long as he attacks, and goes once left alone`() = field {
+        server("his time runs out") { player ->
+            val first = boss()
+            FinaleSight.leavesIn(first, 20)
+            repeat(130) { tick(player) }
+            assertSame(first, FinaleSight.npc(BOSS), FinaleSight.look(player, BOSS))
+            assertEquals(FULL, first.hitpoints)
+            attacks(player)
+            player.jump(RESPAWN)
+            FinaleSight.leavesIn(first, 20)
+            repeat(130) { tick(player) }
+            assertNull(FinaleSight.npc(BOSS), FinaleSight.look(player, BOSS))
+        }
+    }
+
+    @Test
+    fun GameTestState.`when his time runs out during a special he stays`() = field {
+        server("300 ticks, always nearly out of time") { player ->
+            val first = boss()
+            val before = hits.specials.size
+            FinaleSight.timeRunsOutInSpecials(first, 300) { tick(player) }
+            assertTrue(hits.specials.size - before >= 3, "specials: ${hits.specials.drop(before)}")
+            assertSame(first, boss())
+            attacks(player)
         }
     }
 
@@ -140,13 +169,11 @@ class BullFightTest {
     @Test
     fun GameTestState.`after the player dies he can be fought again`() = field {
         server("a lethal hit") { player ->
-            player.setFeature(Feature.InfiniteHealth, false)
             player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
         }
         idle(15)
         server("dead, and back in Lumbridge") { player ->
             assertTrue(player.coords.chebyshevDistance(RESPAWN) <= 2, "at ${player.coords}")
-            player.setFeature(Feature.InfiniteHealth, true)
         }
         expectState(IdesOfMilk.BULL_TASK)
         release()
@@ -206,6 +233,8 @@ class BullFightTest {
     /** The whole quest, and in it him, with clicks only and the attacks of a player with level 30 stats. */
     @Test
     fun GameTestState.`the quest from start to end, with the real fight`() = world {
+        // No Auto Retaliate: the step that releases him would wait for the end of the fight.
+        setVarp("option_nodef", 1)
         give("iron_scimitar")
         wear("iron_scimitar")
         toBull()
@@ -352,8 +381,8 @@ class BullFightTest {
         /** `IdesOfMilk.BULL_SPAWN`, and where he used to appear. */
         val APPEARS = CoordGrid(3262, 3290, 0)
         val IN_THE_PEN = CoordGrid(3263, 3297, 0)
-        /** In the middle of the field, with room to charge on every side. */
-        val OPEN = CoordGrid(3251, 3287, 0)
+        /** With room to charge on every side, and nothing between here and the gate for him to get caught on. */
+        val OPEN = CoordGrid(3259, 3281, 0)
         /** PlayerDeath's default respawn (0_50_50_21_18). */
         val RESPAWN = CoordGrid(3221, 3218, 0)
     }

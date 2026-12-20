@@ -8,6 +8,7 @@ Each test pins a checker bug the ASH / Lunar Diplomacy loops hit on 2026-12-08.
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -778,6 +779,157 @@ class UnlockProbes(unittest.TestCase):
             self.assertEqual([(4, "yes"), (10, "no")], needs)
         finally:
             shutil.rmtree(d, ignore_errors=True)
+
+
+BOSS_SCHEMA = """[top]
+key = { type = "string", source = "person" }
+index = { type = "int", source = "person" }
+display = { type = "string", source = "wiki" }
+kc_key = { type = "string", source = "wiki" }
+wiki_page = { type = "string", source = "person" }
+quest_boss = { type = "bool", source = "person" }
+
+[npc]
+main = { type = "string", source = "person" }
+
+["attacks[]"]
+name = { type = "string", source = "person" }
+style = { type = "enum", source = "wiki", values = ["melee_crush", "melee_stab", "magic", "ranged"] }
+max_hit = { type = "int", source = "wiki" }
+speed = { type = "int", source = "wiki" }
+
+["specials[]"]
+name = { type = "string", source = "person" }
+effect = { type = "enum", source = "person", values = ["hits", "freeze"] }
+params = { type = "table", source = "person" }
+effects = { type = "tables", source = "person", section = "effects[]" }
+
+["effects[]"]
+effect = { type = "enum", source = "person", values = ["hits", "freeze"] }
+params = { type = "table", source = "person" }
+
+[tips]
+lines = { type = "list", source = "person" }
+"""
+
+
+class BossSpecTool(unittest.TestCase):
+    """tools/bosses/wiki_boss_spec.py --check, with a schema, spec and Wiki page of its own."""
+
+    QUEST = 'key = "jelly"\nquest_boss = true\ndisplay = "Jelly"\nwiki_page = "Jelly"\n'
+    LISTED = 'key = "jelly"\nindex = 3\ndisplay = "Jelly"\nkc_key = "jelly"\nwiki_page = "Jelly"\n'
+    NPC = '[npc]\nmain = "jelly"\n'
+    EFFECTS = '[[specials]]\nname = "s"\n[[specials.effects]]\neffect = "freeze"\nparams = { ticks = 2 }\n'
+
+    def check(self, spec, styles="[[Magic]]", max_hit="7", more=""):
+        """(passed, what it printed)"""
+        d = tempfile.mkdtemp(prefix="bossspec-")
+        try:
+            page = "{{Infobox Monster\n|name = Jelly\n|max hit = %s\n|attack style = %s\n%s}}\n" % (max_hit, styles, more)
+            for name, text in (("schema.toml", BOSS_SCHEMA), ("jelly.toml", spec), ("Jelly.wiki", page),
+                               ("npc.sym", "1\tjelly\n"), ("seq.sym", "")):
+                with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            tool = os.path.join(REPO, "tools", "bosses", "wiki_boss_spec.py")
+            r = subprocess.run([sys.executable, "-I", tool, d, d, os.path.join(d, "jelly.toml"), "--check"],
+                               capture_output=True, text=True)
+            return r.returncode == 0, r.stdout + r.stderr
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def passes(self, *args, **kw):
+        ok, said = self.check(*args, **kw)
+        self.assertTrue(ok, said)
+
+    def fails(self, why, *args, **kw):
+        ok, said = self.check(*args, **kw)
+        self.assertFalse(ok, "passed, but should say: " + why)
+        self.assertIn(why, said)
+
+    def attack(self, style, max_hit):
+        return self.QUEST + self.NPC + '[[attacks]]\nname = "a"\nstyle = "%s"\nmax_hit = %d\n' % (style, max_hit)
+
+    def test_two_hits_of_seven(self):
+        """Karamel's box: "20 (Ranged), 7x2 (Magic)" was read as 2."""
+        box = dict(styles="[[Magic]], [[Ranged]]", max_hit="20 ([[Ranged]]), 7x2 ([[Magic]])")
+        self.passes(self.attack("magic", 7), **box)
+        self.fails("attacks.max_hit: 8 -> 7", self.attack("magic", 8), **box)
+
+    def test_two_hits_with_the_times_sign(self):
+        """The Dagannoth mother's box: "12×2 (Ranged)" reads as "12x2 (Ranged)" does, two hits of 12; it was read as 2."""
+        for sign in ("x", "×"):
+            box = dict(styles="[[Melee]], [[Ranged]]", max_hit="9 ([[Melee]]), 12%s2 ([[Ranged]])" % sign)
+            self.passes(self.attack("ranged", 12), **box)
+            self.fails("attacks.max_hit: 2 -> 12", self.attack("ranged", 2), **box)
+            self.fails("attacks.max_hit: 24 -> 12", self.attack("ranged", 24), **box)
+
+    def test_one_value_for_two_styles(self):
+        """The Gelatinnoth Mother's box: the second value was skipped, so any number passed."""
+        box = dict(styles="[[Ranged]], [[Magic]], [[Stab]]", max_hit="9 (melee), 20x2 (ranged/magic)")
+        self.passes(self.attack("ranged", 20), **box)
+        self.fails("attacks.max_hit: 19 -> 20", self.attack("ranged", 19), **box)
+        self.fails("attacks.max_hit: 19 -> 20", self.attack("magic", 19), **box)
+        # A special's value still isn't a style's.
+        self.passes(self.attack("magic", 30), styles="[[Magic]]", max_hit="30 (Magic), 120 (Magic Bomb/Special)")
+
+    def speed(self, ticks):
+        return self.attack("magic", 7) + "speed = %d\n" % ticks
+
+    def test_version_with_the_npcs_id(self):
+        """Kolodion's box has a version for each form: every one was read as the first. The spec's npc has id 1."""
+        speeds = "|attack speed1 = 7\n|attack speed2 = 4\n"
+        second = dict(more=speeds + "|id1 = 21\n|id2 = 1\n")
+        self.passes(self.speed(4), **second)
+        self.fails("attacks.speed: 7 -> 4", self.speed(7), **second)
+        self.passes(self.speed(7), more=speeds + "|id1 = 1\n|id2 = 21\n")
+
+    def test_version_with_a_list_of_ids(self):
+        """"1605,1603,1604": the whole id counts, anywhere in the list."""
+        speeds = "|attack speed1 = 7\n|attack speed2 = 4\n"
+        self.passes(self.speed(4), more=speeds + "|id1 = 21,11\n|id2 = 22, 1,23\n")
+        self.fails("attacks.speed: 7 -> 4", self.speed(7), more=speeds + "|id1 = 21,11\n|id2 = 22, 1,23\n")
+
+    def test_first_version_if_no_id_matches(self):
+        speeds = "|attack speed1 = 7\n|attack speed2 = 4\n"
+        ok, said = self.check(self.speed(7), more=speeds + "|id1 = 21\n|id2 = 22\n")
+        self.assertTrue(ok, said)
+        self.assertIn("version 1 is used", said)
+        self.fails("attacks.speed: 4 -> 7", self.speed(4), more=speeds + "|id1 = 21\n|id2 = 22\n")
+        # Nothing to say about a page without versions, or with the right id.
+        self.assertNotIn("version 1", self.check(self.speed(7), more="|attack speed = 7\n|id = 21\n")[1])
+        self.assertNotIn("version 1", self.check(self.speed(7), more=speeds + "|id1 = 1\n|id2 = 22\n")[1])
+
+    def test_first_attack_may_be_any_listed_style(self):
+        """Flambeed's box lists Crush first, and his spec the spell: that was drift."""
+        box = dict(styles="[[Crush]], [[Magic]]", max_hit="25")
+        self.passes(self.attack("magic", 25), **box)
+        self.fails('attacks.style: "ranged" -> "melee_crush"', self.attack("ranged", 25), **box)
+        self.fails('attacks.style: "melee_stab" -> "melee_crush"', self.attack("melee_stab", 25), **box)
+
+    def test_quest_boss_has_nothing_of_a_listed_one(self):
+        self.passes(self.QUEST + self.NPC)
+        self.fails("index does nothing for a quest_boss", "index = 3\n" + self.QUEST + self.NPC)
+        self.fails("kc_key does nothing for a quest_boss", 'kc_key = "jelly"\n' + self.QUEST + self.NPC)
+        self.fails("tips does nothing for a quest_boss", self.QUEST + self.NPC + "[tips]\nlines = []\n")
+
+    def test_listed_boss_needs_index_and_kc_key(self):
+        self.passes(self.LISTED + self.NPC)
+        self.fails("missing index", self.LISTED.replace("index = 3\n", "") + self.NPC)
+        self.fails("missing kc_key", self.LISTED.replace('kc_key = "jelly"\n', "") + self.NPC)
+
+    def test_effect_or_effects(self):
+        start = self.QUEST + self.NPC
+        self.passes(start + self.EFFECTS)
+        self.passes(start + '[[specials]]\nname = "s"\neffect = "hits"\n')
+        both = self.EFFECTS.replace('name = "s"\n', 'name = "s"\neffect = "hits"\n')
+        self.fails("special 's': either effect (with params) or effects", start + both)
+        self.fails("special 's': either effect (with params) or effects", start + '[[specials]]\nname = "s"\n')
+
+    def test_inside_effects(self):
+        start = self.QUEST + self.NPC
+        self.fails("'freze' not in", start + self.EFFECTS.replace('"freeze"', '"freze"'))
+        self.fails("unknown key", start + self.EFFECTS.replace("params", "parms"))
+
 
 if __name__ == "__main__":
     res = unittest.main(verbosity=1, exit=False).result

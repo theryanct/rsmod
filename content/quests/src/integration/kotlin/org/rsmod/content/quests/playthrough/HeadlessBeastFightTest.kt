@@ -11,8 +11,6 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.PlayerDeathScript
-import org.rsmod.api.player.features.Feature
-import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
@@ -96,6 +94,34 @@ class HeadlessBeastFightTest {
     }
 
     @Test
+    fun GameTestState.`unhurt, he stays for as long as he attacks, and goes once left alone`() = lair {
+        server("his time runs out") { player ->
+            val first = boss()
+            FinaleSight.leavesIn(first, 20)
+            repeat(130) { tick(player) }
+            assertSame(first, FinaleSight.npc(BOSS), FinaleSight.look(player, BOSS))
+            assertEquals(FULL, first.hitpoints)
+            attacks(player)
+            player.jump(RESPAWN)
+            FinaleSight.leavesIn(first, 20)
+            repeat(130) { tick(player) }
+            assertNull(FinaleSight.npc(BOSS), FinaleSight.look(player, BOSS))
+        }
+    }
+
+    @Test
+    fun GameTestState.`when his time runs out during a special he stays`() = lair {
+        server("300 ticks, always nearly out of time") { player ->
+            val first = boss()
+            val before = hits.specials.size
+            FinaleSight.timeRunsOutInSpecials(first, 300) { tick(player) }
+            assertTrue(hits.specials.size - before >= 3, "specials: ${hits.specials.drop(before)}")
+            assertSame(first, boss())
+            attacks(player)
+        }
+    }
+
+    @Test
     fun GameTestState.`out of the cave and back, he is as hurt as he was, and attacks`() = lair {
         lateinit var first: Npc
         server("hurt him") { first = boss().also { _ -> FinaleSight.hit(BOSS, it, 40) } }
@@ -126,13 +152,11 @@ class HeadlessBeastFightTest {
     @Test
     fun GameTestState.`after the player dies he can be fought again`() = lair {
         server("a lethal hit") { player ->
-            player.setFeature(Feature.InfiniteHealth, false)
             player.queueHit(delay = 1, type = HitType.Typeless, damage = 200)
         }
         idle(15)
         server("dead, and back in Lumbridge") { player ->
             assertTrue(player.coords.chebyshevDistance(RESPAWN) <= 2, "at ${player.coords}")
-            player.setFeature(Feature.InfiniteHealth, true)
         }
         expectState(GettingAhead.FLOURED)
         enter()

@@ -268,6 +268,27 @@ constructor(
             }
         }
 
+        /** [npc]'s time is up in [ticks], in place of the minutes its quest gives it. */
+        fun leavesIn(npc: Npc, ticks: Int) {
+            npc.lifecycleDelCycle = npc.currentMapClock + ticks
+        }
+
+        /**
+         * [ticks] of a fight in which his time is always nearly up, but for what his own attacks add to it: so without
+         * that it runs out in the first special that holds him. He is hurt, so outside a special nothing takes him away.
+         */
+        fun timeRunsOutInSpecials(npc: Npc, ticks: Int, tick: () -> Unit) {
+            var sinceAttack = 2
+            for (i in 1..ticks) {
+                npc.hitpoints = npc.baseHitpointsLvl - 1
+                if (npc.interaction != null && sinceAttack >= 2) leavesIn(npc, 3)
+                val ready = npc.actionDelay
+                tick()
+                check(npc.isSlotAssigned) { "gone in tick $i, $sinceAttack after his last attack" }
+                if (npc.actionDelay > ready) sinceAttack = 0 else sinceAttack++
+            }
+        }
+
         fun attacks(name: String): Boolean = find(name)?.mode in setOf(NpcMode.OpPlayer2, NpcMode.ApPlayer2)
 
         fun look(player: Player, name: String): String {
