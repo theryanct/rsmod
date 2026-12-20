@@ -42,6 +42,8 @@ constructor(
 
     /** On each hit that lands on him (his npc's one `onNpcHit`, in [QuestBossFight]). */
     internal fun landed(spec: BossSpec, npc: Npc, hit: Hit) {
+        // TRACE (two reds on 50679294468), removed before review.
+        println("TRACE-AFAR landed ${spec.key} hp ${npc.hitpoints}/${npc.baseHitpointsLvl} at ${npc.coords} slot ${npc.isSlotAssigned} fromPlayer ${hit.isFromPlayer} source ${if (hit.isFromPlayer) hit.resolvePlayerSource(players)?.coords else null} clock ${npc.currentMapClock} moved ${movedAt[npc]}")
         if (npc.hitpoints <= 0 || !npc.isSlotAssigned) return
         if (!hit.isFromPlayer) return
         val player = hit.resolvePlayerSource(players) ?: return
@@ -90,7 +92,9 @@ constructor(
             npcRepo.del(npc, Int.MAX_VALUE)
             return false
         }
-        val to = room.find(player.coords, npc.type.size) ?: return true
+        val to = room.find(player.coords, npc.type.size)
+        println("TRACE-AFAR beside ${player.coords} -> $to")
+        to ?: return true
         PathingEntityCommon.telejump(npc, collision, to)
         return true
     }
@@ -107,8 +111,10 @@ constructor(
             if (!lines.hasLineOfWalk(from, to, srcWidth = size, srcLength = size, destWidth = size, destLength = size)) return@repeat
             attacks.happens(spec, special, npc)
             PathingEntityCommon.telejump(npc, collision, to)
+            println("TRACE-AFAR near $from -> $to")
             return
         }
+        println("TRACE-AFAR near $from: no tile in $TRIES tries")
     }
 
     private fun covered(at: CoordGrid, size: Int): List<CoordGrid> =

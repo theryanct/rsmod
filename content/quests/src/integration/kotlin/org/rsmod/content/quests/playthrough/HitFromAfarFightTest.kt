@@ -27,6 +27,7 @@ class HitFromAfarFightTest {
         FinaleHits.recorded { hits ->
             onBossField(DESSOUS, DesertTreasureBlood::class, distance = 5) { boss ->
                 hitFrom(boss)
+                println("TRACE-AFAR specials ${hits.specials}")
                 assertEquals(1, tiles(boss), "tiles from the player after a hit from 5")
                 val at = boss.coords
                 hitFrom(boss)
@@ -93,7 +94,11 @@ class HitFromAfarFightTest {
     /** A hit of the player's on [boss], from where the player stands. */
     private fun GameTestScope.hitFrom(boss: Npc, damage: Int = 5) {
         boss.queueHit(player, 1, HitType.Ranged, damage, FightWorld.modifier)
-        advance(ticks = 3)
+        // TRACE (two reds on 50679294468): where he is, tick by tick, after the hit.
+        for (tick in 1..3) {
+            advance()
+            println("TRACE-AFAR tick $tick: boss ${boss.coords} hp ${boss.hitpoints} player ${player.coords} slot ${boss.isSlotAssigned} interaction ${boss.interaction}")
+        }
     }
 
     /** The player steps 5 tiles from him. */
