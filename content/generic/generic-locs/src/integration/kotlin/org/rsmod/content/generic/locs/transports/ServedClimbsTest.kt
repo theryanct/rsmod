@@ -326,6 +326,8 @@ class ServedClimbsTest {
                 48042, 48043, 48047, 51556, 54525, 54526, 55047, 56476, 56607, 57357, 60731, 60732, 62152, 62153,
                 // The isolated pairs and the Champions' Guild basement trapdoor (10558).
                 10558, 14995, 14996, 50508, 50509,
+                // Ape Atoll's watchtower ladders at the bottom (the tops' Climb-down lands beside them).
+                4774, 4775,
             )
     }
 }
