@@ -120,6 +120,11 @@ def main():
         print("FULL-RUNNER: no QH-TRACE lines found (did the playthroughs run?)")
         return 1
     rows = []
+    # Parts of a quest of several parts (Recipe for Disaster) that a test really played: a step that isn't ForceState.
+    played = {r[0] for frows in files.values() for r in frows if r[3] != "ForceState"}
+    parts = {}
+    for key, (d, _name, _comp) in quests.items():
+        parts.setdefault(d, set()).add(key)
     for key, (d, name, comp) in sorted(quests.items(), key=lambda kv: kv[1][0]):
         from0 = False
         reach = -1
@@ -128,7 +133,13 @@ def main():
             from0 |= f0
             if f0:
                 reach = max(reach, best)
-        full = "yes" if from0 and reach >= comp else "no" if only is None or d in only else "not-run"
+        # A quest of several parts (Recipe for Disaster): in a run of picked tests, a part no test played wasn't run when
+        # another part of the same quest was (#357's release run 50676418946 played only Awowogei's). A ForceState line alone
+        # (a boss test setting the quest up) plays nothing. A quest of one part, or one of which no part was played, is judged
+        # as before, and so is every part in the full run.
+        others = parts[d] - {key}
+        ran = only is None or key in played or not others or not (others & played)
+        full = "yes" if from0 and reach >= comp else "no" if (only is None or d in only) and ran else "not-run"
         rows.append((d, name, "yes" if from0 else "NO", "yes" if reach >= comp else "NO", str(comp), full))
 
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
