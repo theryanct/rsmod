@@ -1,0 +1,239 @@
+# zq_mainzombie3: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Melee: 300 (100.00%), damage in 86.67%, average 4.13, highest 9
+  melee accuracy rolls: 289 landed, 11 missed
+  melee max hit: 9
+  ticks between attacks: 4 (299)
+  anim: ghost_update_normal_attack: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Melee: 150 (100.00%), damage in 10.67%, average 0.51, highest 9
+  melee accuracy rolls: 19 landed, 131 missed
+  melee max hit: 9
+  ticks between attacks: 4 (149)
+  anim: ghost_update_normal_attack: 150
+  boss healed: 6
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 9
+  ticks between attacks: 4 (49)
+  anim: ghost_update_normal_attack: 50
+  boss healed: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 872 events
+  from event 0: 3c9541a67e48001c
+  from event 200: 644442d456fab5cb
+  from event 400: 0a96230d3ded59b7
+  from event 600: cf3f6bcf0ece9eed
+  from event 800: 6b952e468cdc16fd
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 322 events
+  from event 0: 08bfa64d955d5369
+  from event 200: 2b1d203a02c043c3
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
+  from event 0: b0fb6646cd6c6b60
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: a3bc4b53eb05ae71
+first events
+  1 boss hitpoints: 50 -> 51
+  4 anim ghost_update_normal_attack delay 0
+  4 hit Melee 2 delay 1
+  5 hitpoints: 99 -> 97
+  8 anim ghost_update_normal_attack delay 0
+  8 hit Melee 0 delay 1
+  12 anim ghost_update_normal_attack delay 0
+  12 hit Melee 9 delay 1
+  13 hitpoints: 99 -> 90
+  16 anim ghost_update_normal_attack delay 0
+  16 hit Melee 3 delay 1
+  17 hitpoints: 99 -> 96
+  20 anim ghost_update_normal_attack delay 0
+  20 hit Melee 3 delay 1
+  21 hitpoints: 99 -> 96
+  24 anim ghost_update_normal_attack delay 0
+  24 hit Melee 5 delay 1
+  25 hitpoints: 99 -> 94
+  28 anim ghost_update_normal_attack delay 0
+  28 hit Melee 5 delay 1
+  29 hitpoints: 99 -> 94
+  32 anim ghost_update_normal_attack delay 0
+  32 hit Melee 9 delay 1
+  33 hitpoints: 99 -> 90
+  36 anim ghost_update_normal_attack delay 0
+  36 hit Melee 2 delay 1
+  37 hitpoints: 99 -> 97
+  40 anim ghost_update_normal_attack delay 0
+  40 hit Melee 4 delay 1
+  41 hitpoints: 99 -> 95
+  44 anim ghost_update_normal_attack delay 0
+  44 hit Melee 4 delay 1
+  45 hitpoints: 99 -> 95
+  48 anim ghost_update_normal_attack delay 0
+  48 hit Melee 8 delay 1
+  49 hitpoints: 99 -> 91
+  52 anim ghost_update_normal_attack delay 0
+  52 hit Melee 4 delay 1
+  53 hitpoints: 99 -> 95
+  56 anim ghost_update_normal_attack delay 0
+  56 hit Melee 3 delay 1
+  57 hitpoints: 99 -> 96
+  60 anim ghost_update_normal_attack delay 0
+  60 hit Melee 1 delay 1
+  61 hitpoints: 99 -> 98
+  64 anim ghost_update_normal_attack delay 0
+  64 hit Melee 1 delay 1
+  65 hitpoints: 99 -> 98
+  68 anim ghost_update_normal_attack delay 0
+  68 hit Melee 8 delay 1
+  69 hitpoints: 99 -> 91
+  72 anim ghost_update_normal_attack delay 0
+  72 hit Melee 4 delay 1
+  73 hitpoints: 99 -> 95
+  76 anim ghost_update_normal_attack delay 0
+  76 hit Melee 1 delay 1
+  77 hitpoints: 99 -> 98
+  80 anim ghost_update_normal_attack delay 0
+  80 hit Melee 3 delay 1
+  81 hitpoints: 99 -> 96
+  84 anim ghost_update_normal_attack delay 0
+  84 hit Melee 4 delay 1
+  85 hitpoints: 99 -> 95
+  88 anim ghost_update_normal_attack delay 0
+  88 hit Melee 7 delay 1
+  89 hitpoints: 99 -> 92
+  92 anim ghost_update_normal_attack delay 0
+  92 hit Melee 0 delay 1
+  96 anim ghost_update_normal_attack delay 0
+  96 hit Melee 8 delay 1
+  97 hitpoints: 99 -> 91
+  100 anim ghost_update_normal_attack delay 0
+  100 hit Melee 1 delay 1
+  101 hitpoints: 99 -> 98
+  102 boss hitpoints: 50 -> 51
+  104 anim ghost_update_normal_attack delay 0
+  104 hit Melee 5 delay 1
+  105 hitpoints: 99 -> 94
+  108 anim ghost_update_normal_attack delay 0
+  108 hit Melee 5 delay 1
+  109 hitpoints: 99 -> 94
+  112 anim ghost_update_normal_attack delay 0
+  112 hit Melee 3 delay 1
+  113 hitpoints: 99 -> 96
+  116 anim ghost_update_normal_attack delay 0
+  116 hit Melee 1 delay 1
+  117 hitpoints: 99 -> 98
+  120 anim ghost_update_normal_attack delay 0
+  120 hit Melee 1 delay 1
+  121 hitpoints: 99 -> 98
+  124 anim ghost_update_normal_attack delay 0
+  124 hit Melee 4 delay 1
+  125 hitpoints: 99 -> 95
+  128 anim ghost_update_normal_attack delay 0
+  128 hit Melee 7 delay 1
+  129 hitpoints: 99 -> 92
+  132 anim ghost_update_normal_attack delay 0
+  132 hit Melee 6 delay 1
+  133 hitpoints: 99 -> 93
+  136 anim ghost_update_normal_attack delay 0
+  136 hit Melee 1 delay 1
+  137 hitpoints: 99 -> 98
+  140 anim ghost_update_normal_attack delay 0
+  140 hit Melee 8 delay 1
+  141 hitpoints: 99 -> 91
+  144 anim ghost_update_normal_attack delay 0
+  144 hit Melee 1 delay 1
+  145 hitpoints: 99 -> 98
+  148 anim ghost_update_normal_attack delay 0
+  148 hit Melee 1 delay 1
+  149 hitpoints: 99 -> 98
+  152 anim ghost_update_normal_attack delay 0
+  152 hit Melee 0 delay 1
+  156 anim ghost_update_normal_attack delay 0
+  156 hit Melee 3 delay 1
+  157 hitpoints: 99 -> 96
+  160 anim ghost_update_normal_attack delay 0
+  160 hit Melee 4 delay 1
+  161 hitpoints: 99 -> 95
+  164 anim ghost_update_normal_attack delay 0
+  164 hit Melee 2 delay 1
+  165 hitpoints: 99 -> 97
+  168 anim ghost_update_normal_attack delay 0
+  168 hit Melee 2 delay 1
+  169 hitpoints: 99 -> 97
+  172 anim ghost_update_normal_attack delay 0
+  172 hit Melee 3 delay 1
+  173 hitpoints: 99 -> 96
+  176 anim ghost_update_normal_attack delay 0
+  176 hit Melee 8 delay 1
+  177 hitpoints: 99 -> 91
+  180 anim ghost_update_normal_attack delay 0
+  180 hit Melee 7 delay 1
+  181 hitpoints: 99 -> 92
+  184 anim ghost_update_normal_attack delay 0
+  184 hit Melee 3 delay 1
+  185 hitpoints: 99 -> 96
+  188 anim ghost_update_normal_attack delay 0
+  188 hit Melee 1 delay 1
+  189 hitpoints: 99 -> 98
+  192 anim ghost_update_normal_attack delay 0
+  192 hit Melee 9 delay 1
+  193 hitpoints: 99 -> 90
+  196 anim ghost_update_normal_attack delay 0
+  196 hit Melee 1 delay 1
+  197 hitpoints: 99 -> 98
+  200 anim ghost_update_normal_attack delay 0
+  200 hit Melee 2 delay 1
+  201 hitpoints: 99 -> 97
+  203 boss hitpoints: 50 -> 51
+  204 anim ghost_update_normal_attack delay 0
+  204 hit Melee 2 delay 1
+  205 hitpoints: 99 -> 97
+  208 anim ghost_update_normal_attack delay 0
+  208 hit Melee 3 delay 1
+  209 hitpoints: 99 -> 96
+  212 anim ghost_update_normal_attack delay 0
+  212 hit Melee 0 delay 1
+  216 anim ghost_update_normal_attack delay 0
+  216 hit Melee 1 delay 1
+  217 hitpoints: 99 -> 98
+  220 anim ghost_update_normal_attack delay 0
+  220 hit Melee 0 delay 1
+  224 anim ghost_update_normal_attack delay 0
+  224 hit Melee 8 delay 1
+  225 hitpoints: 99 -> 91
+  228 anim ghost_update_normal_attack delay 0
+  228 hit Melee 6 delay 1
+  229 hitpoints: 99 -> 93
+  232 anim ghost_update_normal_attack delay 0
+  232 hit Melee 4 delay 1
+  233 hitpoints: 99 -> 95
+  236 anim ghost_update_normal_attack delay 0
+  236 hit Melee 4 delay 1
+  237 hitpoints: 99 -> 95
+  240 anim ghost_update_normal_attack delay 0
+  240 hit Melee 3 delay 1
+  241 hitpoints: 99 -> 96
+  244 anim ghost_update_normal_attack delay 0
+  244 hit Melee 7 delay 1
+  245 hitpoints: 99 -> 92
+  248 anim ghost_update_normal_attack delay 0
+  248 hit Melee 2 delay 1
+  249 hitpoints: 99 -> 97
+  252 anim ghost_update_normal_attack delay 0
+  252 hit Melee 7 delay 1
+  253 hitpoints: 99 -> 92
+  256 anim ghost_update_normal_attack delay 0
+  256 hit Melee 7 delay 1
+  257 hitpoints: 99 -> 92
+  260 anim ghost_update_normal_attack delay 0
+  260 hit Melee 9 delay 1
+  261 hitpoints: 99 -> 90
+  264 anim ghost_update_normal_attack delay 0
+  264 hit Melee 0 delay 1
+  268 anim ghost_update_normal_attack delay 0
+  268 hit Melee 9 delay 1
+  269 hitpoints: 99 -> 90
+  272 anim ghost_update_normal_attack delay 0
+  272 hit Melee 8 delay 1

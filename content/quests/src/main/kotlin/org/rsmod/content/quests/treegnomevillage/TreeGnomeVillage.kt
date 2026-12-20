@@ -2,19 +2,13 @@ package org.rsmod.content.quests.treegnomevillage
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
-import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -23,12 +17,14 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
@@ -74,15 +70,10 @@ constructor(
     private val locTypes: LocTypeList,
     private val locRepo: LocRepository,
     private val objRepo: ObjRepository,
-    private val npcRepo: NpcRepository,
-    private val aiInteractions: AiPlayerInteractions,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
     private val xpMods: XpModifiers,
 ) : PluginScript() {
-    /** Each player's challenged warlord (player uid -> its personal combat warlord). */
-    // transient: the challenged warlord (a temp npc); the progress is the Perm quest state, the
-    // fight flag is reset on login and logout, and talking to him again sends a new one.
-    private val warlords = HashMap<Int, Npc>()
-
     private val dialogue by lazy {
         QuestDialogue.load(TreeGnomeVillage::class.java, "tree_gnome_village")
     }
@@ -134,13 +125,12 @@ constructor(
             // 2 tiles with line of sight ("I can't reach that!" otherwise, Ryan, live b95).
         }
         onNpcOpLabel(npcTypes, TgvNpcs.warlord_chat, "Talk-to") { talkWarlord(it) }
-        onEvent<NpcKilledEvent> { warlordKilled(this) }
-        onPlayerSoftTimer(TgvTimers.warlord_watch) { watchWarlord(player) }
+        fight.start(this, WARLORD)
         // The varbit hides the Talk-to warlord: never let it outlive the fight (it is saved).
-        onPlayerLogin { endWarlordFight(player, despawn = true) }
-        // A relog gets a new uid: despawn his warlord while this one still finds it, so the
-        // challenge can simply be made again (no orphaned warlord the new login can't claim).
-        onPlayerLogout { endWarlordFight(player, despawn = true) }
+        onPlayerSoftTimer(TgvTimers.warlord_watch) {
+            if (spawns.active(player, WARLORD) == null) warlordBack(player)
+        }
+        onPlayerLogin { warlordBack(player) }
 
         onLocOpLabel(locTypes, TgvLocs.ballista, "Fire") { fireBallista() }
         onLocOpLabel(locTypes, TgvLocs.crumbled_wall, "Climb-over") { climbWall(it) }
@@ -473,46 +463,21 @@ constructor(
 
     /** Hides the Talk-to warlord for [player] and sends a personal combat warlord at them. */
     private fun challengeWarlord(player: Player, at: CoordGrid) {
-        val current = warlords[player.uid.packed]
-        if (current != null && current.isSlotAssigned) return
-        val warlord = Npc(npcTypes[TgvNpcs.warlord_combat], at)
-        npcRepo.add(warlord, WARLORD_TICKS)
-        warlords[player.uid.packed] = warlord
+        lateinit var warlord: Npc
+        warlord =
+            spawns.spawn(player, WARLORD, TgvNpcs.warlord_combat, at, WARLORD_TICKS, attack = true, onKilled = { warlordKilled(it, warlord.coords) })
         VarPlayerIntMapSetter.set(player, TgvVarBits.warlord_fighting, 1)
         player.softTimer(TgvTimers.warlord_watch, WATCH_TICKS)
-        warlord.opPlayer2(player, aiInteractions)
     }
 
-    /** The combat warlord despawned unkilled (he wandered off, or the player took too long). */
-    private fun watchWarlord(player: Player) {
-        val warlord = warlords[player.uid.packed]
-        if (warlord != null && warlord.isSlotAssigned) {
-            // Never despawn mid-fight: while his challenger is close (fighting, eating), push his
-            // temp lifespan on by each watch period (Ryan: he vanished at 10% hp after ~500 ticks).
-            val near = warlord.coords.level == player.coords.level &&
-                warlord.coords.chebyshevDistance(player.coords) <= FIGHT_RANGE
-            if (near && warlord.lifecycleDelCycle != -1) warlord.lifecycleDelCycle += WATCH_TICKS
-            return
-        }
-        endWarlordFight(player, despawn = false)
-    }
-
-    private fun endWarlordFight(player: Player, despawn: Boolean) {
-        val warlord = warlords.remove(player.uid.packed)
-        if (despawn && warlord != null && warlord.isSlotAssigned) {
-            npcRepo.del(warlord, Int.MAX_VALUE)
-        }
+    /** He is there to talk to again once his fighting self is gone: beaten, or left because it took too long. */
+    private fun warlordBack(player: Player) {
         player.clearSoftTimer(TgvTimers.warlord_watch)
         VarPlayerIntMapSetter.set(player, TgvVarBits.warlord_fighting, 0)
     }
 
-    private fun warlordKilled(event: NpcKilledEvent) {
-        val id = event.npc.type.id
-        if (id != TgvNpcs.warlord_combat.id && id != TgvNpcs.warlord.id) return
-        val owner = warlords.entries.firstOrNull { it.value === event.npc }?.key
-        val player = event.hero
-        endWarlordFight(player, despawn = false)
-        if (owner != null && owner != player.uid.packed) warlords.remove(owner)
+    private fun warlordKilled(player: Player, at: CoordGrid) {
+        warlordBack(player)
         val state = player.questState(TREE_GNOME_VILLAGE)
         if (state < ORB_RETURNED) {
             // Authored (not Wiki): the Wiki only notes he drops the orbs after you've seen Bolren.
@@ -521,7 +486,7 @@ constructor(
         }
         // ORBS_FOUND too: Bolren sends you back if the dropped orbs were lost (no softlock).
         if (state > ORBS_FOUND || player.hasOrbs()) return
-        objRepo.add(TgvObjs.orbs, event.npc.coords, ORBS_DROP_TICKS, receiver = player)
+        objRepo.add(TgvObjs.orbs, at, ORBS_DROP_TICKS, receiver = player)
         player.setQuestState(TREE_GNOME_VILLAGE, ORBS_FOUND)
         player.mes(
             "As the warlord falls to the ground, a ghostly vapour floats upwards from his " +
@@ -548,8 +513,8 @@ constructor(
         private const val ORBS_DROP_TICKS = 200
         /** The challenged warlord's lifetime (the Wiki: "He may despawn if you take too long"). */
         const val WARLORD_TICKS = 500
-        /** His temp lifespan keeps sliding while the challenger stays this close. */
-        private const val FIGHT_RANGE = 16
+        /** His boss spec, and his key among the player's spawns. */
+        private const val WARLORD = "khazard_warlord"
         private const val WATCH_TICKS = 5
         private const val MAZE_NORTH_EDGE = 3189
 

@@ -57,6 +57,8 @@ public data class SpecNpc(
     val formTicks: Int? = null,
     /** Damage dealt in one of the [BossSpec.forms] that brings the next; null = not by damage. */
     val formDamage: Int? = null,
+    /** Hitpoints he gets back when the wrong kind of blow would kill him (BossLastBlow); null = any blow kills. */
+    val lastBlowBackTo: Int? = null,
 )
 
 public data class SpecAttack(
@@ -178,6 +180,30 @@ public object BossSpecFiles {
             "kolodion_demon",
             "headless_beast",
             "bull",
+            "khazard_warlord",
+            "witchs_experiment_1",
+            "witchs_experiment_2",
+            "witchs_experiment_3",
+            "witchs_experiment_4",
+            "nazastarool_zombie",
+            "nazastarool_skeleton",
+            "nazastarool_ghost",
+            "the_kendal",
+            "sand_snake",
+            "trapped_soul",
+            "tanglefoot",
+            "tree_spirit",
+            "skeleton_hellhound_myreque",
+            "black_knight_titan",
+            "me",
+            "me_female",
+            "king_roald",
+            "chronozon",
+            "bouncer",
+            "the_everlasting",
+            "the_untouchable",
+            "black_demon_grand_tree",
+            "evil_chicken",
         )
 }
 
@@ -239,6 +265,7 @@ public object BossSpecLoader {
                     fromAfar = npc["from_afar"] as? String,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
+                    lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),

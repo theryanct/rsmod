@@ -8,6 +8,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -27,7 +28,8 @@ public class QuestBossFight @Inject constructor(
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
      * `[[forms]]`, which has the game's one rule for hits on them: the quest's own, which comes after it. [onForm]: for
      * such a boss, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
-     * the time he was spawned for is up, also while he attacks, as long as he is unhurt.
+     * the time he was spawned for is up, also while he attacks, as long as he is unhurt. [lastBlow]: for a boss with
+     * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him.
      */
     public fun start(
         script: ScriptContext,
@@ -36,6 +38,7 @@ public class QuestBossFight @Inject constructor(
         onHit: ((Npc, HitBuilder) -> Unit)? = null,
         onForm: ((Npc) -> Unit)? = null,
         leaves: Boolean = false,
+        lastBlow: ((Npc, Hit) -> Boolean)? = null,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
@@ -66,6 +69,16 @@ public class QuestBossFight @Inject constructor(
         } else if (onForm != null) {
             throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")
         }
+        val backTo = spec.npc.lastBlowBackTo
+        if ((backTo == null) != (lastBlow == null)) {
+            throw BossSpecException("boss spec $key: last_blow_back_to and the quest's lastBlow need each other")
+        }
+        if (backTo != null && lastBlow != null) {
+            BossLastBlow.start(script, attacks.npcType(spec), backTo) { npc, hit ->
+                // Healed he is unhurt again, and one whose time is up would go.
+                lastBlow(npc, hit).also { if (!it && !leaves) stays(npc) }
+            }
+        }
         val names = setOf(spec.npc.main) + spec.npc.variants
         script.onEvent<NpcAttackHitEvent> {
             if (!leaves && npc.type.internalName in names) stays(npc)
@@ -76,9 +89,10 @@ public class QuestBossFight @Inject constructor(
     }
 
     /**
-     * After each attack. A temporary npc goes when its time is up, unless it is hurt and has a target
-     * (NpcRepository): a boss nobody has hurt yet would go in the middle of the fight, and any boss in the middle of a
-     * special that holds him ([BossDelayedSpecials]: he has no target then, and it comes right after an attack).
+     * After each attack, and when a wrong last blow heals him. A temporary npc goes when its time is up, unless it is
+     * hurt and has a target (NpcRepository): a boss nobody has hurt yet would go in the middle of the fight, and any boss
+     * in the middle of a special that holds him ([BossDelayedSpecials]: he has no target then, and it comes right after
+     * an attack).
      */
     private fun stays(npc: Npc) {
         val now = npc.currentMapClock

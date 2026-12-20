@@ -2,7 +2,6 @@ package org.rsmod.content.quests.insearchofthemyreque
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -11,19 +10,19 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.HandIns
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
@@ -65,11 +64,12 @@ class InSearchOfTheMyreque
 constructor(
     private val npcTypes: NpcTypeList,
     private val locTypes: LocTypeList,
-    private val npcRepo: NpcRepository,
     private val aiInteractions: AiPlayerInteractions,
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
     private val diaries: AchievementDiaries,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(InSearchOfTheMyreque::class.java, "in_search_of_the_myreque")
@@ -127,7 +127,7 @@ constructor(
         onLocOpLabel(locTypes, MyqLocs.falsewall, "Search") { searchFalseWall() }
         onLocOpLabel(locTypes, MyqLocs.ladder, "Climb-up") { escape() }
         onLocOpLabel(locTypes, MyqLocs.trapdoor, "Open") { enterBasement() }
-        onEvent<NpcKilledEvent> { hellhoundKilled(this) }
+        fight.start(this, HELLHOUND)
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(MyqNpcs.cyreg, MyqObjs.plank)
@@ -393,27 +393,15 @@ constructor(
         }
     }
 
-    /** One live hellhound per player (skilling review: talking again stacked level-97 hounds). */
-    private val hounds = HashMap<Int, Npc>()
-
+    /** The player's own hellhound; talking again sets the same one on them. */
     private fun spawnHellhound(player: Player) {
-        val live = hounds[player.uid.packed]
-        if (live != null && live.isSlotAssigned) {
-            live.opPlayer2(player, aiInteractions)
-            return
-        }
-        val hound = Npc(npcTypes[MyqNpcs.hellhound], HELLHOUND_SPOT)
-        npcRepo.add(hound, HELLHOUND_TICKS)
-        hounds[player.uid.packed] = hound
+        val hound = spawns.spawn(player, HELLHOUND, MyqNpcs.hellhound, HELLHOUND_SPOT, HELLHOUND_TICKS, onKilled = ::hellhoundKilled)
         hound.opPlayer2(player, aiInteractions)
     }
 
-    private fun hellhoundKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != MyqNpcs.hellhound.id) return
-        val player = event.hero
+    private fun hellhoundKilled(player: Player) {
         if (player.questState(IN_SEARCH_OF_THE_MYREQUE) != WEAPONS) return
         player.setQuestState(IN_SEARCH_OF_THE_MYREQUE, HELLHOUND_DEAD)
-        hounds.remove(player.uid.packed)
         showStranger(player)
         player.mes("The skeleton hellhound collapses into a pile of bones. Talk to Veliaf.") // Authored.
     }
@@ -483,6 +471,8 @@ constructor(
         private const val FARE = 10
         private const val QUIZ_LENGTH = 3
         private const val REWARD_XP = 600.0
+        /** The hellhound's spec, and its key among the player's spawns. */
+        private const val HELLHOUND = "skeleton_hellhound_myreque"
         private const val HELLHOUND_TICKS = 500
 
         private val ORDINALS = listOf("first", "second", "third and final")

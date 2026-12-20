@@ -58,14 +58,14 @@ constructor(
         current = this@CaveMap
     }
 
-    private fun copy(real: CollisionFlagMap, xs: IntRange, zs: IntRange) {
+    private fun copy(real: CollisionFlagMap, xs: IntRange, zs: IntRange, level: Int) {
         val standing = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
         for (x in xs) {
             for (z in zs) {
-                if (!real.isZoneAllocated(x, z, 0)) continue
-                collision.allocateIfAbsent(x, z, 0)
-                collision.remove(x, z, 0, standing)
-                collision.add(x, z, 0, real[x, z, 0] and standing.inv())
+                if (!real.isZoneAllocated(x, z, level)) continue
+                collision.allocateIfAbsent(x, z, level)
+                collision.remove(x, z, level, standing)
+                collision.add(x, z, level, real[x, z, level] and standing.inv())
             }
         }
     }
@@ -74,7 +74,8 @@ constructor(
         private lateinit var current: CaveMap
 
         /** Without [xs] and [zs]: the Dagannoth Mother's cave. */
-        fun load(real: CollisionFlagMap, xs: IntRange = 2504..2535, zs: IntRange = 10000..10031) = current.copy(real, xs, zs)
+        fun load(real: CollisionFlagMap, xs: IntRange = 2504..2535, zs: IntRange = 10000..10031, level: Int = 0) =
+            current.copy(real, xs, zs, level)
 
         fun cast(player: Player, spell: String, on: Npc) {
             val type = current.componentTypes[Component(PlaythroughNames.component("magic_spellbook:$spell"))]

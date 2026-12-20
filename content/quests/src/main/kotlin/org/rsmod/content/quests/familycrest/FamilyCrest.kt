@@ -21,6 +21,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
@@ -92,6 +93,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
     private val playerList: PlayerList,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(FamilyCrest::class.java, "family_crest") }
 
@@ -178,12 +180,9 @@ constructor(
                     PlayerUid(uid).resolve(playerList)?.mes("Chronozon weakens...")
                 }
             }
-            if ((weakened[npc] ?: 0) != ALL_BLASTS && hit.damage >= npc.hitpoints) {
-                // Wiki: without all four blasts he returns to full health when nearly dead.
-                hit.damage = 0
-                npc.hitpoints = npc.baseHitpointsLvl
-            }
         }
+        // Wiki: without all four blasts he returns to full health when nearly dead.
+        fight.start(this, "chronozon", lastBlow = { npc, _ -> weakened[npc] == ALL_BLASTS })
         onEvent<NpcKilledEvent> { chronozonKilled(this) }
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {

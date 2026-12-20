@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.fremenniktrials.FremennikTrials.Companion.FREMENNIK_TRIALS
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
@@ -21,7 +22,7 @@ class MountainDaughterBranchesTest {
     @Test
     fun GameTestState.`ragnar before the fremennik trials`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class) {
                 forceState(MountainDaughter.STARTED)
                 talk("mdaughter_ragnar", at = RAGNAR, options = listOf(MY_KIND))
                 expectHeard("Oh, that kind...")
@@ -32,7 +33,7 @@ class MountainDaughterBranchesTest {
     @Test
     fun GameTestState.`ragnar after the fremennik trials`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class) {
                 completeOtherQuest(FREMENNIK_TRIALS)
                 forceState(MountainDaughter.STARTED)
                 talk("mdaughter_ragnar", at = RAGNAR, options = listOf(MY_KIND))
@@ -45,7 +46,7 @@ class MountainDaughterBranchesTest {
     @Test
     fun GameTestState.`hamal after the quest, trials completed`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class) {
                 completeOtherQuest(FREMENNIK_TRIALS)
                 forceState(MountainDaughter.COMPLETE)
                 talk("mdaughter_hamal", at = HAMAL, options = listOf(LEAVE))
@@ -58,7 +59,7 @@ class MountainDaughterBranchesTest {
     @Test
     fun GameTestState.`hamal after the quest, trials not completed`() =
         runPlaythrough(
-            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class) {
+            playthrough(MOUNTAIN_DAUGHTER, MountainDaughter::class, TempSpawnsScript::class) {
                 forceState(MountainDaughter.COMPLETE)
                 talk("mdaughter_hamal", at = HAMAL, options = listOf(LEAVE))
                 expectHeard(TRIALS_SOME_TIME)

@@ -2,6 +2,7 @@ package org.rsmod.content.quests.playthrough
 
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import org.rsmod.api.combat.commons.npc.queueCombatRetaliate
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
@@ -245,6 +246,21 @@ constructor(
             val npc = checkNotNull(find(name)) { "$name isn't here" }
             val hit = npc.queueHit(by, 1, type, damage, current.hitModifier)
             npc.heroPoints(by, minOf(hit.damage, npc.hitpoints))
+        }
+
+        /** Swaps what [player] wields for [obj] from the inventory at once, so also with a hit already on its way. */
+        fun hold(player: Player, obj: String) {
+            val id = PlaythroughNames.obj(obj)
+            val slot = player.inv.indices.first { player.inv[it]?.id == id }
+            val held = player.worn[Wearpos.RightHand.slot]
+            player.worn[Wearpos.RightHand.slot] = player.inv[slot]
+            player.inv[slot] = held
+        }
+
+        /** [hit], and he fights back as he does when a player attacks him. */
+        fun strike(name: String, by: Player, damage: Int) {
+            hit(name, by, damage)
+            checkNotNull(find(name)).queueCombatRetaliate(by)
         }
 
         private fun varBit(name: String): VarBitType = checkNotNull(current.varBits.types[PlaythroughNames.varbit(name)])

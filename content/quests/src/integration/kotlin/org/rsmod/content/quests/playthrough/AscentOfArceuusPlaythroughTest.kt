@@ -11,6 +11,7 @@ import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
 import org.rsmod.content.quests.clientofkourend.ClientOfKourend.Companion.CLIENT_OF_KOUREND
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.map.CoordGrid
 
 /**
@@ -81,7 +82,7 @@ class AscentOfArceuusPlaythroughTest {
                 }
                 locOp("arcquest_hunting_end", "Inspect", near = ArcTracking.TRAIL_END, radius = 0)
                 expectState(10)
-                kill("arcquest_soul", at = ArcTracking.SOUL_TILE, scripted = true)
+                killSpawned("arcquest_soul", near = ArcTracking.SOUL_TILE)
                 expectState(11)
 
                 // Back to the Tasakaal: the device by the Dark Altar.
@@ -110,6 +111,7 @@ class AscentOfArceuusPlaythroughTest {
             arrayOf(
                 AscentOfArceuus::class,
                 ArcTracking::class,
+                TempSpawnsScript::class,
                 KaruulmElevator::class,
                 NpcHitScript::class,
                 NpcDeathScript::class,

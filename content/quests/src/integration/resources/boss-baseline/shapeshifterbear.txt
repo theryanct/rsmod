@@ -1,0 +1,239 @@
+# shapeshifterbear: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Melee: 300 (100.00%), damage in 72.33%, average 1.80, highest 4
+  melee accuracy rolls: 270 landed, 30 missed
+  melee max hit: 4
+  ticks between attacks: 4 (299)
+  anim: bear_rework_attack: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Melee: 150 (100.00%), damage in 4.00%, average 0.10, highest 4
+  melee accuracy rolls: 10 landed, 140 missed
+  melee max hit: 4
+  ticks between attacks: 4 (149)
+  anim: bear_rework_attack: 150
+  boss healed: 6
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 4
+  ticks between attacks: 4 (49)
+  anim: bear_rework_attack: 50
+  boss healed: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 829 events
+  from event 0: b40945e765d92c5f
+  from event 200: 897874c53213cbdd
+  from event 400: 9129cfd6d080be63
+  from event 600: 195926feba7d21f4
+  from event 800: a27276e0d6fd6f51
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 312 events
+  from event 0: 609af835564a1fda
+  from event 200: 73c5d8cdc1376159
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 102 events
+  from event 0: f77b8478e1ffae03
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: b065cbcb0980600b
+first events
+  1 boss hitpoints: 11 -> 12
+  4 anim bear_rework_attack delay 0
+  4 hit Melee 2 delay 1
+  5 hitpoints: 99 -> 97
+  8 anim bear_rework_attack delay 0
+  8 hit Melee 0 delay 1
+  12 anim bear_rework_attack delay 0
+  12 hit Melee 4 delay 1
+  13 hitpoints: 99 -> 95
+  16 anim bear_rework_attack delay 0
+  16 hit Melee 3 delay 1
+  17 hitpoints: 99 -> 96
+  20 anim bear_rework_attack delay 0
+  20 hit Melee 3 delay 1
+  21 hitpoints: 99 -> 96
+  24 anim bear_rework_attack delay 0
+  24 hit Melee 0 delay 1
+  28 anim bear_rework_attack delay 0
+  28 hit Melee 0 delay 1
+  32 anim bear_rework_attack delay 0
+  32 hit Melee 0 delay 1
+  36 anim bear_rework_attack delay 0
+  36 hit Melee 2 delay 1
+  37 hitpoints: 99 -> 97
+  40 anim bear_rework_attack delay 0
+  40 hit Melee 1 delay 1
+  41 hitpoints: 99 -> 98
+  44 anim bear_rework_attack delay 0
+  44 hit Melee 0 delay 1
+  48 anim bear_rework_attack delay 0
+  48 hit Melee 4 delay 1
+  49 hitpoints: 99 -> 95
+  52 anim bear_rework_attack delay 0
+  52 hit Melee 0 delay 1
+  56 anim bear_rework_attack delay 0
+  56 hit Melee 3 delay 1
+  57 hitpoints: 99 -> 96
+  60 anim bear_rework_attack delay 0
+  60 hit Melee 0 delay 1
+  64 anim bear_rework_attack delay 0
+  64 hit Melee 4 delay 1
+  65 hitpoints: 99 -> 95
+  68 anim bear_rework_attack delay 0
+  68 hit Melee 3 delay 1
+  69 hitpoints: 99 -> 96
+  72 anim bear_rework_attack delay 0
+  72 hit Melee 1 delay 1
+  73 hitpoints: 99 -> 98
+  76 anim bear_rework_attack delay 0
+  76 hit Melee 1 delay 1
+  77 hitpoints: 99 -> 98
+  80 anim bear_rework_attack delay 0
+  80 hit Melee 3 delay 1
+  81 hitpoints: 99 -> 96
+  84 anim bear_rework_attack delay 0
+  84 hit Melee 4 delay 1
+  85 hitpoints: 99 -> 95
+  88 anim bear_rework_attack delay 0
+  88 hit Melee 1 delay 1
+  89 hitpoints: 99 -> 98
+  92 anim bear_rework_attack delay 0
+  92 hit Melee 3 delay 1
+  93 hitpoints: 99 -> 96
+  96 anim bear_rework_attack delay 0
+  96 hit Melee 4 delay 1
+  97 hitpoints: 99 -> 95
+  100 anim bear_rework_attack delay 0
+  100 hit Melee 2 delay 1
+  101 hitpoints: 99 -> 97
+  102 boss hitpoints: 11 -> 12
+  104 anim bear_rework_attack delay 0
+  104 hit Melee 0 delay 1
+  108 anim bear_rework_attack delay 0
+  108 hit Melee 0 delay 1
+  112 anim bear_rework_attack delay 0
+  112 hit Melee 1 delay 1
+  113 hitpoints: 99 -> 98
+  116 anim bear_rework_attack delay 0
+  116 hit Melee 4 delay 1
+  117 hitpoints: 99 -> 95
+  120 anim bear_rework_attack delay 0
+  120 hit Melee 1 delay 1
+  121 hitpoints: 99 -> 98
+  124 anim bear_rework_attack delay 0
+  124 hit Melee 0 delay 1
+  128 anim bear_rework_attack delay 0
+  128 hit Melee 2 delay 1
+  129 hitpoints: 99 -> 97
+  132 anim bear_rework_attack delay 0
+  132 hit Melee 3 delay 1
+  133 hitpoints: 99 -> 96
+  136 anim bear_rework_attack delay 0
+  136 hit Melee 4 delay 1
+  137 hitpoints: 99 -> 95
+  140 anim bear_rework_attack delay 0
+  140 hit Melee 0 delay 1
+  144 anim bear_rework_attack delay 0
+  144 hit Melee 4 delay 1
+  145 hitpoints: 99 -> 95
+  148 anim bear_rework_attack delay 0
+  148 hit Melee 2 delay 1
+  149 hitpoints: 99 -> 97
+  152 anim bear_rework_attack delay 0
+  152 hit Melee 1 delay 1
+  153 hitpoints: 99 -> 98
+  156 anim bear_rework_attack delay 0
+  156 hit Melee 1 delay 1
+  157 hitpoints: 99 -> 98
+  160 anim bear_rework_attack delay 0
+  160 hit Melee 3 delay 1
+  161 hitpoints: 99 -> 96
+  164 anim bear_rework_attack delay 0
+  164 hit Melee 1 delay 1
+  165 hitpoints: 99 -> 98
+  168 anim bear_rework_attack delay 0
+  168 hit Melee 1 delay 1
+  169 hitpoints: 99 -> 98
+  172 anim bear_rework_attack delay 0
+  172 hit Melee 0 delay 1
+  176 anim bear_rework_attack delay 0
+  176 hit Melee 3 delay 1
+  177 hitpoints: 99 -> 96
+  180 anim bear_rework_attack delay 0
+  180 hit Melee 4 delay 1
+  181 hitpoints: 99 -> 95
+  184 anim bear_rework_attack delay 0
+  184 hit Melee 2 delay 1
+  185 hitpoints: 99 -> 97
+  188 anim bear_rework_attack delay 0
+  188 hit Melee 2 delay 1
+  189 hitpoints: 99 -> 97
+  192 anim bear_rework_attack delay 0
+  192 hit Melee 3 delay 1
+  193 hitpoints: 99 -> 96
+  196 anim bear_rework_attack delay 0
+  196 hit Melee 3 delay 1
+  197 hitpoints: 99 -> 96
+  200 anim bear_rework_attack delay 0
+  200 hit Melee 2 delay 1
+  201 hitpoints: 99 -> 97
+  203 boss hitpoints: 11 -> 12
+  204 anim bear_rework_attack delay 0
+  204 hit Melee 3 delay 1
+  205 hitpoints: 99 -> 96
+  208 anim bear_rework_attack delay 0
+  208 hit Melee 1 delay 1
+  209 hitpoints: 99 -> 98
+  212 anim bear_rework_attack delay 0
+  212 hit Melee 4 delay 1
+  213 hitpoints: 99 -> 95
+  216 anim bear_rework_attack delay 0
+  216 hit Melee 1 delay 1
+  217 hitpoints: 99 -> 98
+  220 anim bear_rework_attack delay 0
+  220 hit Melee 2 delay 1
+  221 hitpoints: 99 -> 97
+  224 anim bear_rework_attack delay 0
+  224 hit Melee 2 delay 1
+  225 hitpoints: 99 -> 97
+  228 anim bear_rework_attack delay 0
+  228 hit Melee 3 delay 1
+  229 hitpoints: 99 -> 96
+  232 anim bear_rework_attack delay 0
+  232 hit Melee 0 delay 1
+  236 anim bear_rework_attack delay 0
+  236 hit Melee 1 delay 1
+  237 hitpoints: 99 -> 98
+  240 anim bear_rework_attack delay 0
+  240 hit Melee 0 delay 1
+  244 anim bear_rework_attack delay 0
+  244 hit Melee 0 delay 1
+  248 anim bear_rework_attack delay 0
+  248 hit Melee 4 delay 1
+  249 hitpoints: 99 -> 95
+  252 anim bear_rework_attack delay 0
+  252 hit Melee 0 delay 1
+  256 anim bear_rework_attack delay 0
+  256 hit Melee 4 delay 1
+  257 hitpoints: 99 -> 95
+  260 anim bear_rework_attack delay 0
+  260 hit Melee 0 delay 1
+  264 anim bear_rework_attack delay 0
+  264 hit Melee 4 delay 1
+  265 hitpoints: 99 -> 95
+  268 anim bear_rework_attack delay 0
+  268 hit Melee 3 delay 1
+  269 hitpoints: 99 -> 96
+  272 anim bear_rework_attack delay 0
+  272 hit Melee 2 delay 1
+  273 hitpoints: 99 -> 97
+  276 anim bear_rework_attack delay 0
+  276 hit Melee 2 delay 1
+  277 hitpoints: 99 -> 97
+  280 anim bear_rework_attack delay 0
+  280 hit Melee 2 delay 1
+  281 hitpoints: 99 -> 97
+  284 anim bear_rework_attack delay 0
+  284 hit Melee 2 delay 1
+  285 hitpoints: 99 -> 97
+  288 anim bear_rework_attack delay 0

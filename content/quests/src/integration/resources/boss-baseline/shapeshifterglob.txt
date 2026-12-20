@@ -1,0 +1,238 @@
+# shapeshifterglob: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks
+  Melee: 300 (100.00%), damage in 57.67%, average 0.84, highest 2
+  melee accuracy rolls: 251 landed, 49 missed
+  melee max hit: 2
+  ticks between attacks: 4 (299)
+  anim: skavid_attack: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks
+  Melee: 150 (100.00%), damage in 4.00%, average 0.07, highest 2
+  melee accuracy rolls: 7 landed, 143 missed
+  melee max hit: 2
+  ticks between attacks: 4 (149)
+  anim: skavid_attack: 150
+  boss healed: 7
+near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 39 landed, 11 missed
+  melee max hit: 2
+  ticks between attacks: 4 (49)
+  anim: skavid_attack: 50
+  boss healed: 3
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks, 612 events
+  from event 0: 9995e8eb06969c7c
+  from event 200: cc8f11e41084d6d5
+  from event 400: b8bfa7ab95430bd1
+  from event 600: 19e2a538ba399802
+checksums of near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks, 307 events
+  from event 0: ff54593d0914910c
+  from event 200: 0e25679c68c91407
+checksums of near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks, 103 events
+  from event 0: 0bd13d963f74ffda
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: fa96c386ea2a2d5c
+first events
+  1 boss hitpoints: -9 -> -8
+  13 anim skavid_attack delay 0
+  13 hit Melee 0 delay 1
+  17 anim skavid_attack delay 0
+  17 hit Melee 0 delay 1
+  21 anim skavid_attack delay 0
+  21 hit Melee 0 delay 1
+  25 anim skavid_attack delay 0
+  25 hit Melee 0 delay 1
+  29 anim skavid_attack delay 0
+  29 hit Melee 0 delay 1
+  33 anim skavid_attack delay 0
+  33 hit Melee 0 delay 1
+  37 anim skavid_attack delay 0
+  37 hit Melee 0 delay 1
+  41 anim skavid_attack delay 0
+  41 hit Melee 0 delay 1
+  45 anim skavid_attack delay 0
+  45 hit Melee 1 delay 1
+  49 anim skavid_attack delay 0
+  49 hit Melee 0 delay 1
+  53 anim skavid_attack delay 0
+  53 hit Melee 0 delay 1
+  57 anim skavid_attack delay 0
+  57 hit Melee 0 delay 1
+  61 anim skavid_attack delay 0
+  61 hit Melee 1 delay 1
+  65 anim skavid_attack delay 0
+  65 hit Melee 1 delay 1
+  69 anim skavid_attack delay 0
+  69 hit Melee 0 delay 1
+  73 anim skavid_attack delay 0
+  73 hit Melee 0 delay 1
+  77 anim skavid_attack delay 0
+  77 hit Melee 0 delay 1
+  81 anim skavid_attack delay 0
+  81 hit Melee 2 delay 1
+  85 anim skavid_attack delay 0
+  85 hit Melee 1 delay 1
+  89 anim skavid_attack delay 0
+  89 hit Melee 2 delay 1
+  93 anim skavid_attack delay 0
+  93 hit Melee 0 delay 1
+  97 anim skavid_attack delay 0
+  97 hit Melee 2 delay 1
+  101 anim skavid_attack delay 0
+  101 hit Melee 0 delay 1
+  102 boss hitpoints: -9 -> -8
+  105 anim skavid_attack delay 0
+  105 hit Melee 1 delay 1
+  109 anim skavid_attack delay 0
+  109 hit Melee 0 delay 1
+  113 anim skavid_attack delay 0
+  113 hit Melee 2 delay 1
+  117 anim skavid_attack delay 0
+  117 hit Melee 1 delay 1
+  121 anim skavid_attack delay 0
+  121 hit Melee 0 delay 1
+  125 anim skavid_attack delay 0
+  125 hit Melee 0 delay 1
+  129 anim skavid_attack delay 0
+  129 hit Melee 0 delay 1
+  133 anim skavid_attack delay 0
+  133 hit Melee 0 delay 1
+  137 anim skavid_attack delay 0
+  137 hit Melee 2 delay 1
+  141 anim skavid_attack delay 0
+  141 hit Melee 1 delay 1
+  145 anim skavid_attack delay 0
+  145 hit Melee 2 delay 1
+  149 anim skavid_attack delay 0
+  149 hit Melee 0 delay 1
+  153 anim skavid_attack delay 0
+  153 hit Melee 0 delay 1
+  157 anim skavid_attack delay 0
+  157 hit Melee 2 delay 1
+  161 anim skavid_attack delay 0
+  161 hit Melee 0 delay 1
+  165 anim skavid_attack delay 0
+  165 hit Melee 2 delay 1
+  169 anim skavid_attack delay 0
+  169 hit Melee 1 delay 1
+  173 anim skavid_attack delay 0
+  173 hit Melee 1 delay 1
+  177 anim skavid_attack delay 0
+  177 hit Melee 0 delay 1
+  181 anim skavid_attack delay 0
+  181 hit Melee 2 delay 1
+  185 anim skavid_attack delay 0
+  185 hit Melee 2 delay 1
+  189 anim skavid_attack delay 0
+  189 hit Melee 2 delay 1
+  193 anim skavid_attack delay 0
+  193 hit Melee 2 delay 1
+  197 anim skavid_attack delay 0
+  197 hit Melee 0 delay 1
+  201 anim skavid_attack delay 0
+  201 hit Melee 0 delay 1
+  203 boss hitpoints: -9 -> -8
+  205 anim skavid_attack delay 0
+  205 hit Melee 2 delay 1
+  209 anim skavid_attack delay 0
+  209 hit Melee 0 delay 1
+  213 anim skavid_attack delay 0
+  213 hit Melee 2 delay 1
+  217 anim skavid_attack delay 0
+  217 hit Melee 0 delay 1
+  221 anim skavid_attack delay 0
+  221 hit Melee 2 delay 1
+  225 anim skavid_attack delay 0
+  225 hit Melee 1 delay 1
+  229 anim skavid_attack delay 0
+  229 hit Melee 0 delay 1
+  233 anim skavid_attack delay 0
+  233 hit Melee 2 delay 1
+  237 anim skavid_attack delay 0
+  237 hit Melee 1 delay 1
+  241 anim skavid_attack delay 0
+  241 hit Melee 0 delay 1
+  245 anim skavid_attack delay 0
+  245 hit Melee 0 delay 1
+  249 anim skavid_attack delay 0
+  249 hit Melee 0 delay 1
+  253 anim skavid_attack delay 0
+  253 hit Melee 0 delay 1
+  257 anim skavid_attack delay 0
+  257 hit Melee 2 delay 1
+  261 anim skavid_attack delay 0
+  261 hit Melee 2 delay 1
+  265 anim skavid_attack delay 0
+  265 hit Melee 0 delay 1
+  269 anim skavid_attack delay 0
+  269 hit Melee 2 delay 1
+  273 anim skavid_attack delay 0
+  273 hit Melee 2 delay 1
+  277 anim skavid_attack delay 0
+  277 hit Melee 0 delay 1
+  281 anim skavid_attack delay 0
+  281 hit Melee 0 delay 1
+  285 anim skavid_attack delay 0
+  285 hit Melee 0 delay 1
+  289 anim skavid_attack delay 0
+  289 hit Melee 0 delay 1
+  293 anim skavid_attack delay 0
+  293 hit Melee 0 delay 1
+  297 anim skavid_attack delay 0
+  297 hit Melee 2 delay 1
+  301 anim skavid_attack delay 0
+  301 hit Melee 1 delay 1
+  304 boss hitpoints: -9 -> -8
+  305 anim skavid_attack delay 0
+  305 hit Melee 1 delay 1
+  309 anim skavid_attack delay 0
+  309 hit Melee 0 delay 1
+  313 anim skavid_attack delay 0
+  313 hit Melee 1 delay 1
+  317 anim skavid_attack delay 0
+  317 hit Melee 0 delay 1
+  321 anim skavid_attack delay 0
+  321 hit Melee 1 delay 1
+  325 anim skavid_attack delay 0
+  325 hit Melee 0 delay 1
+  329 anim skavid_attack delay 0
+  329 hit Melee 1 delay 1
+  333 anim skavid_attack delay 0
+  333 hit Melee 1 delay 1
+  337 anim skavid_attack delay 0
+  337 hit Melee 2 delay 1
+  341 anim skavid_attack delay 0
+  341 hit Melee 0 delay 1
+  345 anim skavid_attack delay 0
+  345 hit Melee 2 delay 1
+  349 anim skavid_attack delay 0
+  349 hit Melee 0 delay 1
+  353 anim skavid_attack delay 0
+  353 hit Melee 2 delay 1
+  357 anim skavid_attack delay 0
+  357 hit Melee 0 delay 1
+  361 anim skavid_attack delay 0
+  361 hit Melee 1 delay 1
+  365 anim skavid_attack delay 0
+  365 hit Melee 1 delay 1
+  369 anim skavid_attack delay 0
+  369 hit Melee 0 delay 1
+  373 anim skavid_attack delay 0
+  373 hit Melee 0 delay 1
+  377 anim skavid_attack delay 0
+  377 hit Melee 0 delay 1
+  381 anim skavid_attack delay 0
+  381 hit Melee 0 delay 1
+  385 anim skavid_attack delay 0
+  385 hit Melee 2 delay 1
+  389 anim skavid_attack delay 0
+  389 hit Melee 1 delay 1
+  393 anim skavid_attack delay 0
+  393 hit Melee 1 delay 1
+  397 anim skavid_attack delay 0
+  397 hit Melee 1 delay 1
+  401 anim skavid_attack delay 0
+  401 hit Melee 2 delay 1

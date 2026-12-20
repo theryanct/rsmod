@@ -25,6 +25,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -117,6 +118,7 @@ constructor(
     private val rng: GameRandom,
     private val xpMods: XpModifiers,
     private val drops: QuestDrops,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(WhatLiesBelow::class.java, "what_lies_below") }
 
@@ -192,7 +194,6 @@ constructor(
         // The beacon ring and the fight.
         onHeldOpLabel(objTypes, WlbObjs.ring, "Operate") { operateRing() }
         onModifyNpcHit(WlbNpcs.king) {
-            if (hit.damage >= npc.hitpoints) hit.damage = (npc.hitpoints - 1).coerceAtLeast(0)
             if (npc.hitpoints - hit.damage < WEAK_HP && hinted.add(npc)) {
                 val uid = hit.sourceUid
                 if (hit.isFromPlayer && uid != null) {
@@ -201,6 +202,8 @@ constructor(
             }
         }
         onEvent<NpcAttackHitEvent> { kingBark(this) }
+        // Nothing kills him: only Zaff ends the fight.
+        fight.start(this, "king_roald", lastBlow = { _, _ -> false })
         // QUEST BLOCK 4: every Talk-to hand-in also works as Use-item-on-npc.
         with(HandIns) {
             useOnTalk(WlbNpcs.rat, WlbObjs.letter_surok)
@@ -677,17 +680,17 @@ constructor(
         branch(null, "Operating the ring", text)
     }
 
+    /** The king goes first: every attack of his closes an open dialogue, and the stage would never be reached. */
     private suspend fun ProtectedAccess.summonZaff(king: Npc) {
-        if (king.hitpoints >= WEAK_HP) {
+        val strong = king.hitpoints >= WEAK_HP
+        dismissKing()
+        setStage(if (strong) TOO_SOON else DEFEATED)
+        if (strong) {
             branch(null, "While fighting King Roald", "If the player activates the ring while King Roald is at or above 5 hitpoints:")
-            dismissKing()
-            setStage(TOO_SOON)
             telejump(collision.nearestWalkable(ZAFF_SHOP_INSIDE, 3))
             return
         }
         branch(null, "While fighting King Roald", "If the player activates the ring when King Roald is below 5 hitpoints:")
-        dismissKing()
-        setStage(DEFEATED)
     }
 
     /* Zaff and King Roald */

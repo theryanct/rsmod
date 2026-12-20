@@ -6,6 +6,7 @@ package org.rsmod.content.quests.lunardiplomacy
 // trial leaves the loc unbound; otherwise it should call [LunarMeFight.chopDuringFight])
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import jakarta.inject.Singleton
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -14,6 +15,7 @@ import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.commitOnClose
@@ -43,11 +45,17 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Singleton
 class LunarMeFight
 @Inject
-constructor(private val spawns: TempSpawns, private val launcher: ProtectedAccessLauncher) {
+constructor(
+    private val spawns: TempSpawns,
+    private val launcher: ProtectedAccessLauncher,
+    private val fights: Provider<QuestBossFight>,
+) {
     private lateinit var dream: LunarHooks
 
     fun ScriptContext.bind(dream: LunarHooks) {
         this@LunarMeFight.dream = dream
+        // The same fight for either body type.
+        for (spec in listOf("me", "me_female")) fights.get().start(this, spec)
         // The Trees trial's island uses the same tree loc; whichever binds first owns "Chop".
         if (!isLocOpBound(MeLocs.dream_tree, 1)) {
             onOpLoc1(MeLocs.dream_tree) {

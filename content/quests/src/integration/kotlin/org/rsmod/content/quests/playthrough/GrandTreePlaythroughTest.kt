@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.grandtree.GrandTree
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.map.CoordGrid
@@ -26,7 +27,7 @@ class GrandTreePlaythroughTest {
     @Test
     fun GameTestState.`grand tree playthrough`() =
         runPlaythrough(
-            playthrough(GRAND_TREE, GrandTree::class) {
+            playthrough(GRAND_TREE, GrandTree::class, TempSpawnsScript::class) {
                 toRock()
                 // Saving the Tree: the rock back to the King.
                 talk(KING_TUNNEL_NPC, at = TUNNEL_KING)
@@ -42,7 +43,7 @@ class GrandTreePlaythroughTest {
     @Test
     fun GameTestState.`grand tree close at the daconia hand-in`() =
         runPlaythrough(
-            playthrough(GRAND_TREE, GrandTree::class) {
+            playthrough(GRAND_TREE, GrandTree::class, TempSpawnsScript::class) {
                 toRock()
                 talk(KING_TUNNEL_NPC, at = TUNNEL_KING, closeAt = CloseAt.Box)
                 expectComplete()
@@ -62,7 +63,7 @@ class GrandTreePlaythroughTest {
     fun GameTestState.`grand tree errdo and anita before the quest`() =
         runPlaythrough(
             // The ladders and stairs are the generic loc scripts', the set strict runs.
-            playthrough(GRAND_TREE, GrandTree::class, *STRICT_LOC_SCRIPTS.toTypedArray()) {
+            playthrough(GRAND_TREE, GrandTree::class, TempSpawnsScript::class, *STRICT_LOC_SCRIPTS.toTypedArray()) {
                 talk("pilot_grand_tree", at = ERRDO, options = listOf("I'll leave you to it."))
                 expectState(0)
                 locOp("grandtree_laddertop", "Climb-down", near = LADDER_3, radius = 0)
@@ -82,7 +83,7 @@ class GrandTreePlaythroughTest {
     @Test
     fun GameTestState.`grand tree watchtower blocked at 24 agility`() =
         runPlaythrough(
-            playthrough(GRAND_TREE, GrandTree::class) {
+            playthrough(GRAND_TREE, GrandTree::class, TempSpawnsScript::class) {
                 setLevel("agility", 24)
                 locOp("grandtree_climbtree", "Climb-up", near = GLOUGH_HOUSE, radius = 10)
                 expectLevel(1)
@@ -93,7 +94,7 @@ class GrandTreePlaythroughTest {
     @Test
     fun GameTestState.`grand tree watchtower allowed at 25 agility`() =
         runPlaythrough(
-            playthrough(GRAND_TREE, GrandTree::class) {
+            playthrough(GRAND_TREE, GrandTree::class, TempSpawnsScript::class) {
                 setLevel("agility", 25)
                 locOp("grandtree_climbtree", "Climb-up", near = GLOUGH_HOUSE, radius = 10)
                 expectLevel(2)
@@ -190,7 +191,7 @@ class GrandTreePlaythroughTest {
             expectDialogue = true,
         )
         expectNear(TUNNEL_ARRIVAL, 3)
-        npcKilled("grandtree_blackdemon", at = DEMON_SPOT)
+        npcKilled("grandtree_blackdemon", at = DEMON_SPOT, scripted = true)
         expectState(GrandTree.DEMON)
         // The King by the tunnel ladder sends you after the last rock. The root holding it is
         // random.of(0, 11) into GrandTree.ROOTS: pinned to 6, the largeroot_gnome at (2443,9878).
@@ -200,6 +201,36 @@ class GrandTreePlaythroughTest {
         locOp("largeroot_gnome", "Search", near = DACONIA_ROOT, radius = 1, expectDialogue = true)
         expectCarrying("grandtree_daconiarock")
     }
+
+    /** Glough's speech cut off by a logout brings no demon; closed by the player it brings one, and only one. */
+    @Test
+    fun GameTestState.`grand tree the demon comes when his speech is closed`() =
+        runPlaythrough(
+            playthrough(GRAND_TREE, GrandTree::class, TempSpawnsScript::class) {
+                val demon = "grandtree_blackdemon"
+                forceState(GrandTree.TRAPDOOR)
+                timedRun("the test logs out itself, in mid-speech") {
+                    locOp("grandtree_trapdoortoweropen", "Climb-down", near = TOWER_TOP, radius = 8, settle = false)
+                    idle(4)
+                    relogHere(restart = false)
+                    expectNpc(demon, near = DEMON_SPOT, radius = 16, present = false)
+                    locOp(
+                        "grandtree_trapdoortoweropen",
+                        "Climb-down",
+                        near = TOWER_TOP,
+                        radius = 8,
+                        expectDialogue = true,
+                        closeAt = CloseAt.AfterPages(0),
+                    )
+                    expectNpc(demon, near = DEMON_SPOT, radius = 16)
+                    // Down once more while he is there: no second one.
+                    locOp("grandtree_trapdoortoweropen", "Climb-down", near = TOWER_TOP, radius = 8)
+                    killSpawned(demon, near = DEMON_SPOT, radius = 16)
+                    expectState(GrandTree.DEMON)
+                    expectNpc(demon, near = DEMON_SPOT, radius = 16, present = false)
+                }
+            }
+        )
 
     private companion object {
         val DACONIA_ROOT = CoordGrid(2443, 9878, 0)

@@ -1,0 +1,257 @@
+# chickenquest_evil_chicken: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks
+  Magic: 300 (100.00%), damage in 91.33%, average 10.06, highest 21
+  magic accuracy rolls: 295 landed, 5 missed
+  magic max hit: 21
+  ticks between attacks: 4 (299)
+  anim: roosterattack: 300
+  boss healed: 12
+  effect on player: 131: 295
+  projectile: 130: 300
+near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks
+  Magic: 150 (100.00%), damage in 82.00%, average 9.49, highest 21
+  magic accuracy rolls: 127 landed, 23 missed
+  magic max hit: 21
+  ticks between attacks: 4 (149)
+  anim: roosterattack: 150
+  boss healed: 7
+  effect on player: 131: 127
+  projectile: 130: 150
+near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks
+  Magic: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  magic accuracy rolls: 50 landed, 0 missed
+  magic max hit: 21
+  ticks between attacks: 4 (49)
+  anim: roosterattack: 50
+  boss healed: 3
+  effect on player: 131: 50
+  projectile: 130: 50
+away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks
+  Magic: 25 (100.00%), damage in 92.00%, average 11.72, highest 20
+  magic accuracy rolls: 24 landed, 1 missed
+  magic max hit: 21
+  ticks between attacks: 4 (24)
+  anim: roosterattack: 25
+  boss healed: 2
+  effect on player: 131: 24
+  projectile: 130: 25
+checksums of near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks, 1481 events
+  from event 0: 466062aa9b37aa86
+  from event 200: 9f776c08b875efed
+  from event 400: 962040d7bb6651e5
+  from event 600: cade849180a886a7
+  from event 800: 91aae3ef5d91a146
+  from event 1000: 300003d63da642d8
+  from event 1200: eb0507a10b6567eb
+  from event 1400: e5cd9fe307f45f0a
+checksums of near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks, 706 events
+  from event 0: 08e851421cccdae6
+  from event 200: 7038049979ee4ccc
+  from event 400: 2293d8bea2ffb1c2
+  from event 600: 6bf496cf8990b2a4
+checksums of near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks, 203 events
+  from event 0: 818b97943c5ea10b
+  from event 200: 08530c516b3ec606
+checksums of away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks, 123 events
+  from event 0: e808df15d1beccd5
+first events
+  1 boss hitpoints: 90 -> 91
+  13 anim roosterattack delay 0
+  13 effect 131 on player delay 56 height 124 slot 0
+  13 hit Magic 12 delay 2
+  14 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  15 hitpoints: 99 -> 87
+  17 anim roosterattack delay 0
+  17 effect 131 on player delay 56 height 124 slot 0
+  17 hit Magic 2 delay 2
+  18 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  19 hitpoints: 99 -> 97
+  21 anim roosterattack delay 0
+  21 effect 131 on player delay 56 height 124 slot 0
+  21 hit Magic 15 delay 2
+  22 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  23 hitpoints: 99 -> 84
+  25 anim roosterattack delay 0
+  25 effect 131 on player delay 56 height 124 slot 0
+  25 hit Magic 1 delay 2
+  26 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  27 hitpoints: 99 -> 98
+  29 anim roosterattack delay 0
+  29 effect 131 on player delay 56 height 124 slot 0
+  29 hit Magic 6 delay 2
+  30 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  31 hitpoints: 99 -> 93
+  33 anim roosterattack delay 0
+  33 effect 131 on player delay 56 height 124 slot 0
+  33 hit Magic 6 delay 2
+  34 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  35 hitpoints: 99 -> 93
+  37 anim roosterattack delay 0
+  37 effect 131 on player delay 56 height 124 slot 0
+  37 hit Magic 11 delay 2
+  38 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  39 hitpoints: 99 -> 88
+  41 anim roosterattack delay 0
+  41 effect 131 on player delay 56 height 124 slot 0
+  41 hit Magic 19 delay 2
+  42 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  43 hitpoints: 99 -> 80
+  45 anim roosterattack delay 0
+  45 effect 131 on player delay 56 height 124 slot 0
+  45 hit Magic 7 delay 2
+  46 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  47 hitpoints: 99 -> 92
+  49 anim roosterattack delay 0
+  49 effect 131 on player delay 56 height 124 slot 0
+  49 hit Magic 17 delay 2
+  50 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  51 hitpoints: 99 -> 82
+  53 anim roosterattack delay 0
+  53 effect 131 on player delay 56 height 124 slot 0
+  53 hit Magic 4 delay 2
+  54 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  55 hitpoints: 99 -> 95
+  57 anim roosterattack delay 0
+  57 effect 131 on player delay 56 height 124 slot 0
+  57 hit Magic 16 delay 2
+  58 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  59 hitpoints: 99 -> 83
+  61 anim roosterattack delay 0
+  61 effect 131 on player delay 56 height 124 slot 0
+  61 hit Magic 8 delay 2
+  62 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  63 hitpoints: 99 -> 91
+  65 anim roosterattack delay 0
+  65 effect 131 on player delay 56 height 124 slot 0
+  65 hit Magic 20 delay 2
+  66 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  67 hitpoints: 99 -> 79
+  69 anim roosterattack delay 0
+  69 effect 131 on player delay 56 height 124 slot 0
+  69 hit Magic 14 delay 2
+  70 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  71 hitpoints: 99 -> 85
+  73 anim roosterattack delay 0
+  73 effect 131 on player delay 56 height 124 slot 0
+  73 hit Magic 2 delay 2
+  74 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  75 hitpoints: 99 -> 97
+  77 anim roosterattack delay 0
+  77 effect 131 on player delay 56 height 124 slot 0
+  77 hit Magic 19 delay 2
+  78 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  79 hitpoints: 99 -> 80
+  81 anim roosterattack delay 0
+  81 effect 131 on player delay 56 height 124 slot 0
+  81 hit Magic 4 delay 2
+  82 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  83 hitpoints: 99 -> 95
+  85 anim roosterattack delay 0
+  85 effect 131 on player delay 56 height 124 slot 0
+  85 hit Magic 4 delay 2
+  86 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  87 hitpoints: 99 -> 95
+  89 anim roosterattack delay 0
+  89 effect 131 on player delay 56 height 124 slot 0
+  89 hit Magic 10 delay 2
+  90 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  91 hitpoints: 99 -> 89
+  93 anim roosterattack delay 0
+  93 effect 131 on player delay 56 height 124 slot 0
+  93 hit Magic 15 delay 2
+  94 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  95 hitpoints: 99 -> 84
+  97 anim roosterattack delay 0
+  97 effect 131 on player delay 56 height 124 slot 0
+  97 hit Magic 15 delay 2
+  98 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  99 hitpoints: 99 -> 84
+  101 anim roosterattack delay 0
+  101 effect 131 on player delay 56 height 124 slot 0
+  101 hit Magic 5 delay 2
+  102 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  102 boss hitpoints: 90 -> 91
+  103 hitpoints: 99 -> 94
+  105 anim roosterattack delay 0
+  105 effect 131 on player delay 56 height 124 slot 0
+  105 hit Magic 21 delay 2
+  106 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  107 hitpoints: 99 -> 78
+  109 anim roosterattack delay 0
+  109 effect 131 on player delay 56 height 124 slot 0
+  109 hit Magic 8 delay 2
+  110 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  111 hitpoints: 99 -> 91
+  113 anim roosterattack delay 0
+  113 effect 131 on player delay 56 height 124 slot 0
+  113 hit Magic 8 delay 2
+  114 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  115 hitpoints: 99 -> 91
+  117 anim roosterattack delay 0
+  117 effect 131 on player delay 56 height 124 slot 0
+  117 hit Magic 0 delay 2
+  118 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  121 anim roosterattack delay 0
+  121 effect 131 on player delay 56 height 124 slot 0
+  121 hit Magic 9 delay 2
+  122 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  123 hitpoints: 99 -> 90
+  125 anim roosterattack delay 0
+  125 effect 131 on player delay 56 height 124 slot 0
+  125 hit Magic 1 delay 2
+  126 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  127 hitpoints: 99 -> 98
+  129 anim roosterattack delay 0
+  129 effect 131 on player delay 56 height 124 slot 0
+  129 hit Magic 13 delay 2
+  130 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  131 hitpoints: 99 -> 86
+  133 anim roosterattack delay 0
+  133 effect 131 on player delay 56 height 124 slot 0
+  133 hit Magic 16 delay 2
+  134 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  135 hitpoints: 99 -> 83
+  137 anim roosterattack delay 0
+  137 effect 131 on player delay 56 height 124 slot 0
+  137 hit Magic 10 delay 2
+  138 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  139 hitpoints: 99 -> 89
+  141 anim roosterattack delay 0
+  141 effect 131 on player delay 56 height 124 slot 0
+  141 hit Magic 14 delay 2
+  142 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  143 hitpoints: 99 -> 85
+  145 anim roosterattack delay 0
+  145 effect 131 on player delay 56 height 124 slot 0
+  145 hit Magic 0 delay 2
+  146 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  149 anim roosterattack delay 0
+  149 effect 131 on player delay 56 height 124 slot 0
+  149 hit Magic 20 delay 2
+  150 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  151 hitpoints: 99 -> 79
+  153 anim roosterattack delay 0
+  153 effect 131 on player delay 56 height 124 slot 0
+  153 hit Magic 21 delay 2
+  154 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  155 hitpoints: 99 -> 78
+  157 anim roosterattack delay 0
+  157 effect 131 on player delay 56 height 124 slot 0
+  157 hit Magic 19 delay 2
+  158 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  159 hitpoints: 99 -> 80
+  161 anim roosterattack delay 0
+  161 effect 131 on player delay 56 height 124 slot 0
+  161 hit Magic 4 delay 2
+  162 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  163 hitpoints: 99 -> 95
+  165 anim roosterattack delay 0
+  165 effect 131 on player delay 56 height 124 slot 0
+  165 hit Magic 14 delay 2
+  166 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  167 hitpoints: 99 -> 85
+  169 anim roosterattack delay 0
+  169 effect 131 on player delay 56 height 124 slot 0
+  169 hit Magic 14 delay 2
+  170 projectile MapProjAnimV2(id=130, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=0, end=CoordGrid(level=0, x=6401, z=6400))
+  171 hitpoints: 99 -> 85

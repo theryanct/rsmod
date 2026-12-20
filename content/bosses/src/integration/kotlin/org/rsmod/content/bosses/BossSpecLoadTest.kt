@@ -53,6 +53,7 @@ class BossSpecLoadTest {
         // Combat runs off the cache npc type: Normal (exact Wiki) must equal it, or the fight
         // differs from the spec. A mismatch is a source decision for the manager, not an override.
         val mismatched = ArrayList<String>()
+        val unused = WIKI_CACHE_DIFFS.keys.toMutableSet()
         for (spec in specs) {
             val type = cacheTypes.npcs.values.first { it.internalName == spec.npc.main }
             val cache =
@@ -66,13 +67,14 @@ class BossSpecLoadTest {
                 )
             for ((k, v) in cache) {
                 val wiki = (spec.normal[k] as? Number)?.toInt() ?: continue
-                if (wiki != v && "${spec.key}.$k" !in WIKI_CACHE_DIFFS) {
-                    mismatched += "${spec.key}.$k wiki=$wiki cache=$v"
-                }
+                val known = WIKI_CACHE_DIFFS["${spec.key}.$k"]
+                if (known == wiki to v) unused -= "${spec.key}.$k"
+                else if (known != null || wiki != v) mismatched += "${spec.key}.$k wiki=$wiki cache=$v"
             }
             if (spec.npc.size != type.size) mismatched += "${spec.key}.size wiki=${spec.npc.size} cache=${type.size}"
         }
         check(mismatched.isEmpty()) { "spec vs cache npc: $mismatched" }
+        check(unused.isEmpty()) { "WIKI_CACHE_DIFFS that no spec has: $unused" }
         val dupes = specs.filter { !it.questBoss }.groupBy { it.index }.filterValues { it.size > 1 }.keys
         check(dupes.isEmpty()) { "duplicate boss index: $dupes" }
     }
@@ -88,7 +90,9 @@ class BossSpecLoadTest {
             val type = cacheTypes.npcs.values.first { it.internalName == spec.npc.main }
             val used = ((type.strength + 9) * ((type.paramOrNull(params.melee_strength) ?: 0) + 64) + 320) / 640
             for (attack in spec.attacks.filter { it.style.startsWith("melee") }) {
-                if (attack.maxHit != used) wrong += "${spec.key}.${attack.name}: spec ${attack.maxHit}, game $used"
+                val diff = WIKI_MAX_HIT_DIFFS["${spec.key}.${attack.name}"]
+                if (diff == attack.maxHit to used) continue
+                if (diff != null || attack.maxHit != used) wrong += "${spec.key}.${attack.name}: spec ${attack.maxHit}, game $used"
             }
         }
         check(wrong.isEmpty()) { "melee max_hit: $wrong" }
@@ -255,6 +259,22 @@ class BossSpecLoadTest {
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
     }
 
+    @Test
+    fun `a last blow that could never work is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nlast_blow_back_to = 12\n") + "[stats.normal]\nhitpoints = 95\n"
+        check(problems(good) == "") { problems(good) }
+        val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
+        val bad =
+            mapOf(
+                good.replace("back_to = 12", "back_to = 0") to "from 1 to his hitpoints",
+                good.replace("back_to = 12", "back_to = 96") to "from 1 to his hitpoints",
+                good + form to "last_blow_back_to can't go with [[forms]]",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "last_blow_back_to needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
     /** What only the world can tell: whether a form exists, and the npc's timer. */
     @Test
     fun GameTestState.`forms with an unknown npc or another timer are refused`() =
@@ -358,9 +378,23 @@ class BossSpecLoadTest {
                 "params = { hits = [{ delay = 2, accuracy = true }] }\n"
 
         /**
-         * Known Wiki-vs-cache differences: the spec keeps the Wiki value (the drift gate checks it
-         * against the Wiki snapshot). The Wiki infoboxes give 255; the cache npc has 254.
+         * Known differences, the Wiki's number and the cache's: the spec keeps the Wiki's (the drift gate checks it
+         * against the Wiki snapshot). Any other number is red. The Evil Chicken only uses Magic, so nothing in his
+         * fight depends on his three.
          */
-        val WIKI_CACHE_DIFFS = setOf("dagannoth_prime.magic", "dagannoth_supreme.ranged")
+        val WIKI_CACHE_DIFFS =
+            mapOf(
+                "dagannoth_prime.magic" to (255 to 254),
+                "dagannoth_supreme.ranged" to (255 to 254),
+                "evil_chicken.attack" to (1 to 0),
+                "evil_chicken.strength" to (1 to 0),
+                "evil_chicken.ranged" to (1 to 0),
+            )
+
+        /**
+         * The Wiki's max hit and the game's, where the page doesn't fit its own Strength level. The spec keeps the Wiki's.
+         * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
+         */
+        val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9))
     }
 }

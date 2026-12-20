@@ -1,0 +1,40 @@
+# Black Knight Titan. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, holygrail/HolyGrail.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki: any weapon hurts him, but only Excalibur can deal the last blow; with another he goes back to full health.
+key = "black_knight_titan"
+quest_boss = true
+display = "Black Knight Titan"
+wiki_page = "Black_Knight_Titan"
+
+[npc]
+main = "black_knight_titan"
+size = 1
+aggressive = false
+last_blow_back_to = 142
+
+[stats.normal]
+hitpoints = 142
+attack = 91
+strength = 100
+defence = 91
+magic = 1
+ranged = 1
+attack_bonus = 27
+strength_bonus = 22
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 18
+def_slash = 27
+def_crush = 18
+def_magic = 1000
+def_light = 1000
+def_standard = 1000
+def_heavy = 1000
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 15
+range = 1
+speed = 7
+anim = "giant_attack"

@@ -2,23 +2,23 @@ package org.rsmod.content.quests.lostcity
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -63,6 +63,8 @@ constructor(
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
     private val rewardUpdates: QuestRewardUpdates,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(LostCity::class.java, "lost_city") }
 
@@ -95,7 +97,7 @@ constructor(
 
         // The Dramen tree and Zanaris
         onLocOpLabel(locTypes, LcLocs.dramen_tree, "Chop down") { chopDramen() }
-        onEvent<NpcKilledEvent> { spiritKilled(this) }
+        fight.start(this, SPIRIT, leaves = true)
         onOpHeldU(LcObjs.knife, LcObjs.dramen_branch) { carveStaff() }
         onLocOpLabel(locTypes, LcLocs.shed_door, "Open") { shedDoor(it) }
     }
@@ -231,14 +233,14 @@ constructor(
     /* The Dramen tree */
 
     private suspend fun ProtectedAccess.chopDramen() {
-        val alive = npcRepo.findAll(DRAMEN_TREE).any { it.type.id == LcNpcs.tree_spirit.id }
+        val alive = spawns.active(player, SPIRIT) != null
         when {
             state < MET_SHAMUS -> mes("You decide not to chop down this ancient-looking tree.")
             state == MET_SHAMUS && alive ->
                 runQuestSection(null, dialogue, SPIRIT_ALIVE, speakers = mapOf("Tree spirit" to LcNpcs.tree_spirit))
             state == MET_SHAMUS -> {
                 runQuestSection(null, dialogue, "Attempting to chop down the tree", speakers = mapOf("Tree spirit" to LcNpcs.tree_spirit))
-                npcRepo.add(Npc(npcTypes[LcNpcs.tree_spirit], SPIRIT_SPOT), SPIRIT_TICKS)
+                spawns.spawn(player, SPIRIT, LcNpcs.tree_spirit, SPIRIT_SPOT, SPIRIT_TICKS, attack = true, onKilled = ::spiritKilled)
                 mes("A Tree Spirit appears!")
             }
             !hasAxe() -> mes("You need an axe to chop this tree.")
@@ -260,9 +262,7 @@ constructor(
         }
     }
 
-    private fun spiritKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != LcNpcs.tree_spirit.id) return
-        val player = event.hero
+    private fun spiritKilled(player: Player) {
         if (player.questState(LOST_CITY) != MET_SHAMUS) return
         player.setQuestState(LOST_CITY, SPIRIT_DEAD)
         player.mes("With the Tree Spirit defeated you can now chop the tree.")
@@ -301,7 +301,10 @@ constructor(
         private const val CRAFTING_LEVEL = 31
         private const val WOODCUTTING_LEVEL = 36
         private const val SHAMUS_TICKS = 100
-        private const val SPIRIT_TICKS = 300
+        /** The spirit's spec, and its key among the player's spawns. */
+        private const val SPIRIT = "tree_spirit"
+        /** Wiki: it goes after about ten minutes, and chopping again brings it back. */
+        private const val SPIRIT_TICKS = 1000
         private const val WARRIOR = 0
 
         /** Head, weapon, body, shield, legs, hands, feet (wearpos). */
@@ -312,7 +315,6 @@ constructor(
         private val TO_ENTRANA = CoordGrid(2834, 3335, 0)
         private val TO_PORT_SARIM = CoordGrid(3048, 3234, 0)
         private val ENTRANA_DUNGEON = CoordGrid(2821, 9777, 0)
-        private val DRAMEN_TREE = CoordGrid(2860, 9734, 0)
         private val SPIRIT_SPOT = CoordGrid(2860, 9736, 0)
         private val ZANARIS = CoordGrid(2452, 4473, 0)
 

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.holygrail.HolyGrail
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
@@ -32,6 +33,7 @@ class HolyGrailPlaythroughTest {
                 HOLY_GRAIL,
                 MerlinsCrystal::class,
                 HolyGrail::class,
+                TempSpawnsScript::class,
                 NpcHitScript::class,
                 NpcDeathScript::class,
             ) {
@@ -73,7 +75,9 @@ class HolyGrailPlaythroughTest {
                 expectCarrying("magic_whistle", 2)
                 setLevel("attack", 20)
                 wear("excalibur")
-                kill("black_knight_titan", at = CoordGrid(2778, 4722, 0), scripted = true)
+                standAt(CoordGrid(2740, 3232, 0))
+                heldOp("magic_whistle", "Blow")
+                killSpawned("black_knight_titan", near = CoordGrid(2778, 4722, 0))
                 // OSRS writes no state for the Titan (the kill lasts this visit only).
                 expectState(HolyGrail.PRIEST)
                 // The realm's unhappy peasant (Wiki transcript "Peasant").

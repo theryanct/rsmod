@@ -1,14 +1,13 @@
 package org.rsmod.content.quests.witchshouse
 
 import jakarta.inject.Inject
+import jakarta.inject.Provider
 import org.rsmod.api.config.refs.stats
-import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onOpObj3
@@ -17,11 +16,13 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
@@ -67,6 +68,8 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val xpMods: XpModifiers,
+    private val fights: Provider<QuestBossFight>,
+    private val spawns: TempSpawns,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(WitchsHouse::class.java, "witchs_house") }
 
@@ -101,7 +104,7 @@ constructor(
         // The Wiki route also uses the key on the door.
         onOpLocU(WhLocs.shed_door, WhObjs.shed_key) { shedDoor(it.loc) }
         onOpObj3(WhObjs.ball) { takeBall(it.obj) }
-        onEvent<NpcKilledEvent> { experimentKilled(this) }
+        for (form in 1..WhNpcs.forms.size) fights.get().start(this, "witchs_experiment_$form")
     }
 
     /**
@@ -293,11 +296,10 @@ constructor(
             mes("The shed door is locked.")
             return
         }
+        val from = player.coords.x
         passThroughWall(door)
-        // Any form still alive in the shed counts (it moves off the spawn tile while fighting).
-        if (state == DOOR_UNLOCKED && npcsNear(EXPERIMENT_SPOT, 8).none { isExperiment(it) }) {
-            spawn(0, EXPERIMENT_SPOT)
-        }
+        val goesIn = player.coords.x > from // the shed is east of its door
+        if (goesIn && state == DOOR_UNLOCKED && spawns.active(player, EXPERIMENT) == null) spawn(player, 0, EXPERIMENT_SPOT)
     }
 
     private fun npcsNear(at: CoordGrid, radius: Int): Sequence<Npc> =
@@ -305,27 +307,22 @@ constructor(
             it.coords.level == at.level && it.coords.chebyshevDistance(at) <= radius
         }
 
-    private fun isExperiment(npc: Npc): Boolean = WhNpcs.forms.any { it.id == npc.type.id }
-
-    private fun spawn(form: Int, at: CoordGrid) {
-        npcRepo.add(Npc(npcTypes[WhNpcs.forms[form]], at), FORM_TICKS)
+    /** The player's own experiment; each form's death brings the next where it fell. */
+    private fun spawn(player: Player, form: Int, at: CoordGrid) {
+        lateinit var npc: Npc
+        npc = spawns.spawn(player, EXPERIMENT, WhNpcs.forms[form], at, FORM_TICKS, attack = true, onKilled = { formKilled(it, form, npc.coords) })
     }
 
-    private fun experimentKilled(event: NpcKilledEvent) {
-        val form = WhNpcs.forms.indexOfFirst { it.id == event.npc.type.id }
-        if (form < 0) return
-        val player = event.hero
+    private fun formKilled(player: Player, form: Int, at: CoordGrid) {
         // Only a fight that belongs to this quest step chains (leftover forms just die).
         if (player.questState(WITCHS_HOUSE) != DOOR_UNLOCKED) return
         if (form < WhNpcs.forms.lastIndex) {
-            spawn(form + 1, event.npc.coords)
+            spawn(player, form + 1, at)
             player.mes("The experiment shifts into a new form!")
             return
         }
-        if (player.questState(WITCHS_HOUSE) == DOOR_UNLOCKED) {
-            player.setQuestState(WITCHS_HOUSE, DEFEATED)
-            player.mes("You have defeated the witch's experiment. You can take the ball now.")
-        }
+        player.setQuestState(WITCHS_HOUSE, DEFEATED)
+        player.mes("You have defeated the witch's experiment. You can take the ball now.")
     }
 
     private suspend fun ProtectedAccess.takeBall(obj: Obj) {
@@ -343,6 +340,8 @@ constructor(
     }
 
     companion object {
+        /** The experiment among the player's spawns. */
+        private const val EXPERIMENT = "witchs_experiment"
         const val STARTED = 1
         /** QH 3: the magnet on the mouse (QH 2's last step) unlocked the garden door. */
         const val DOOR_UNLOCKED = 3

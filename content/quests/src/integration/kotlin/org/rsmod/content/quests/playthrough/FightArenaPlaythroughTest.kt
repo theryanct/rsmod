@@ -66,6 +66,8 @@ class FightArenaPlaythroughTest {
                 NpcDeathScript::class,
                 TempSpawnsScript::class,
             ) {
+                // The arena's beasts come straight at the player.
+                for (stat in listOf("attack", "strength", "defence", "hitpoints")) setLevel(stat, 99)
                 // Starting the quest: Lady Servil, north-east of the gnome maze.
                 talk("lady_servil", at = LADY, options = listOf("Yes."))
                 expectState(FightArena.STARTED)
@@ -104,7 +106,7 @@ class FightArenaPlaythroughTest {
                 )
                 expectState(FightArena.SAMMY_FREE)
                 // The battles: the Khazard Ogre.
-                kill("arena_ogre", at = OPPONENT)
+                killSpawned("arena_ogre", near = OPPONENT)
                 expectState(FightArena.OGRE_DOWN)
                 // QH 8 talkToKhazard: General Khazard appears by the arena door (the auto-relog
                 // despawned him: the door brings him back) and has you taken to the cells.
@@ -115,17 +117,16 @@ class FightArenaPlaythroughTest {
                 // In the cell: Hengrad starts the next fight.
                 talk("hengrad", at = HENGRAD)
                 expectState(FightArena.JAILED)
-                kill("arena_scorpion", at = OPPONENT)
+                killSpawned("arena_scorpion", near = OPPONENT)
                 expectState(FightArena.SCORPION_DOWN)
-                // A logout mid-fight: back on the arena floor the bouncer is still there to fight,
-                // and across a server restart (the temp bouncer gone before the login) he's sent in again.
+                // A logout mid-fight takes the bouncer away: back on the arena floor he's sent in again.
                 relog()
                 expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
                 relogHere()
                 expectNpc("arena_bouncer", near = OPPONENT, radius = 16)
-                kill("arena_bouncer", at = OPPONENT)
+                killSpawned("arena_bouncer", near = OPPONENT)
                 expectState(FightArena.BOUNCER_DOWN)
-                kill("general_khazard", at = OPPONENT, scripted = true)
+                killSpawned("general_khazard", near = OPPONENT)
                 expectState(FightArena.KHAZARD_DOWN)
                 // Return to Lady Servil.
                 talk("lady_servil")
