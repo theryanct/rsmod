@@ -224,6 +224,7 @@ public object BossSpecFiles {
             "moss_guardian",
             "dessous",
             "treus_dayth",
+            "giant_scarab",
         )
 }
 

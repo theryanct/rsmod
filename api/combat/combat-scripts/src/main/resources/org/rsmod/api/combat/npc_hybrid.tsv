@@ -15,6 +15,8 @@ hybrid	venenatis	10
 hybrid	venenatis_singles	10
 # Treus Dayth (Haunted Mine): his pickaxes reach "anywhere" in the crane room (Wiki); 10 is ours (spec treus_dayth).
 hybrid	hauntedmine_boss_ghost	10
+# The Giant Scarab (Contact!): stab beside the player, ranged otherwise (Wiki); 10 is ours (spec giant_scarab).
+hybrid	contact_scarab_boss	10
 # Spec-attack Wilderness bosses (BossSpecEngine spec_attacks): their spec attack range.
 hybrid	chaoselemental	8
 hybrid	chaos_fanatic	8
