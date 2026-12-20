@@ -199,9 +199,7 @@ class ArrgFightTest {
             }
         val arrg = boss()
         check(FinaleSight.target(ARRG) === player && arrg.actionDelay > arrg.currentMapClock - SPEED) {
-            "he doesn't attack:
-${seen.joinToString("
-")}"
+            "he doesn't attack:\n${seen.joinToString("\n")}"
         }
     }
 
