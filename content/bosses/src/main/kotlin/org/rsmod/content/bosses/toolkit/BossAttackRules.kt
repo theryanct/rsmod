@@ -175,6 +175,7 @@ public object BossAttackRules {
         problems += prayerProblems(spec)
         problems += formProblems(spec)
         problems += lastBlowProblems(spec)
+        problems += givesUpProblems(spec)
         if (spec.npc.hurtBy.isNotEmpty()) {
             if (!spec.questBoss) problems += "hurt_by needs a quest_boss: the boss engine doesn't read it"
             if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
@@ -213,6 +214,17 @@ public object BossAttackRules {
         if (!spec.questBoss) problems += "last_blow_back_to needs a quest_boss: the boss engine doesn't read it"
         if (back < 1 || (full != null && back > full)) problems += "last_blow_back_to is a number from 1 to his hitpoints"
         if (spec.forms.isNotEmpty()) problems += "last_blow_back_to can't go with [[forms]]"
+        return problems
+    }
+
+    private fun givesUpProblems(spec: BossSpec): List<String> {
+        val at = spec.npc.givesUpAt ?: return emptyList()
+        val problems = ArrayList<String>()
+        val full = (spec.normal["hitpoints"] as? Number)?.toInt()
+        if (!spec.questBoss) problems += "gives_up_at needs a quest_boss: the boss engine doesn't read it"
+        if (at < 1 || (full != null && at >= full)) problems += "gives_up_at is a number from 1 to below his hitpoints"
+        if (spec.forms.isNotEmpty()) problems += "gives_up_at can't go with [[forms]]"
+        if (spec.npc.lastBlowBackTo != null) problems += "gives_up_at can't go with last_blow_back_to"
         return problems
     }
 
@@ -430,6 +442,7 @@ public object BossAttackRules {
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
+            "knockback" to setOf("tiles", "stun_ticks", "anim", "message"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -439,13 +452,14 @@ public object BossAttackRules {
             "energy_drain" to listOf("percent"),
             "special_energy_drain" to listOf("percent"),
             "freeze" to listOf("ticks"),
+            "knockback" to listOf("tiles", "stun_ticks"),
         )
 
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
-    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook", "dragonfire")
+    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook", "dragonfire", "knockback")
     private val FOLLOWING_EFFECTS =
-        setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook")
+        setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook", "knockback")
     private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits" + "dragonfire"
 }

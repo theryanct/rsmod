@@ -40,7 +40,8 @@ public class QuestBossFight @Inject constructor(
      * `[[forms]]` or `hurt_by`, which has the game's one rule for hits on him: the quest's own, which comes after it.
      * [onForm]: for a boss with forms, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
      * the time he was spawned for is up, also while he attacks, as long as he is unhurt. [lastBlow]: for a boss with
-     * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him.
+     * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him. [givesUp]: for a boss with
+     * `gives_up_at`: told of the blow that brings him that low, before he is healed; false = it counts as an ordinary one.
      */
     public fun start(
         script: ScriptContext,
@@ -50,6 +51,7 @@ public class QuestBossFight @Inject constructor(
         onForm: ((Npc) -> Unit)? = null,
         leaves: Boolean = false,
         lastBlow: ((Npc, Hit) -> Boolean)? = null,
+        givesUp: ((Npc, Hit) -> Boolean)? = null,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
@@ -103,6 +105,11 @@ public class QuestBossFight @Inject constructor(
                 lastBlow(npc, hit).also { if (!it && !leaves) stays(npc) }
             }
         }
+        val givesUpAt = spec.npc.givesUpAt
+        if ((givesUpAt == null) != (givesUp == null)) {
+            throw BossSpecException("boss spec $key: gives_up_at and the quest's givesUp need each other")
+        }
+        if (givesUpAt != null && givesUp != null) BossGivesUp.start(script, attacks.npcType(spec), givesUpAt, givesUp)
         val names = setOf(spec.npc.main) + spec.npc.variants
         script.onEvent<NpcAttackHitEvent> {
             if (!leaves && npc.type.internalName in names) stays(npc)

@@ -16,6 +16,7 @@ import org.rsmod.content.bosses.toolkit.SelfStartingBosses
 import org.rsmod.content.quests.dragonslayer.DragonSlayer
 import org.rsmod.content.quests.dragonslayer.DragonSlayer.Companion.DRAGON_SLAYER
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -106,6 +107,38 @@ class DragonSlayerCrandorPlaythroughTest {
         }
     }
 
+    /**
+     * She attacks on sight from 10 tiles, and the tile outside the stalagmites is 7 from her spawn: the hunt needs a line of
+     * sight, and the stalagmites have to block it. The control from inside the wall shows that she does attack there.
+     */
+    @Test
+    fun GameTestState.`she doesn't breathe over the wall, but does attack inside it`() =
+        FinaleHits.recorded { hits ->
+            crandor {
+                setVarp("option_nodef", 1)
+                standAt(WALL.translateX(-1), teleport = true)
+                idle(20) // in a new test world's first ticks everyone counts as just out of a fight
+                worldNpc(ELVARG_BASE, at = ELVARG)
+                server("outside the wall, no hit") { player ->
+                    elvarg().infoProtocol = ShownNpcInfo
+                    repeat(WALL_TICKS) {
+                        player.restored()
+                        scope.advance()
+                    }
+                    println("OUTSIDE-WALL ${FinaleSight.look(player, ELVARG_BASE)}")
+                    assertEquals(emptyList<Int>(), hits.all.map { it.damage }, "her hits over the wall")
+                }
+                server("inside the wall, she attacks") { player ->
+                    with(scope) { player.telejump(NEAR) }
+                    repeat(WALL_TICKS) {
+                        player.restored()
+                        scope.advance()
+                    }
+                    assertTrue(hits.all.isNotEmpty(), "no attack inside: ${FinaleSight.look(player, ELVARG_BASE)}")
+                }
+            }
+        }
+
     @Test
     fun GameTestState.`a logout in the middle of the fight costs nothing`() = crandor {
         with(MEDIUM) { pack() }
@@ -194,6 +227,8 @@ class DragonSlayerCrandorPlaythroughTest {
         /** Her first breath comes within a few ticks and nearly always does damage; then the death and the respawn. */
         const val DEATH_WITHIN = 60
         const val DIES_WITHIN = 20
+        /** Long enough for her to see the player and attack, as she does within a few ticks inside the wall. */
+        const val WALL_TICKS = 30
 
         /** Her spawn's south-west tile; she covers 4 by 4. */
         val ELVARG = CoordGrid(2852, 9637, 0)
