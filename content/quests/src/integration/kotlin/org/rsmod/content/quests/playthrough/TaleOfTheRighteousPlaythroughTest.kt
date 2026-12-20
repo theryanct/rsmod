@@ -68,7 +68,7 @@ class TaleOfTheRighteousPlaythroughTest {
                 wear("shortbow")
                 wear("bronze_arrow")
                 npcOpFrom("shayzienquest_puzzle_piece", "Attack", dx = 0, dz = -1)
-                expectState(3)
+                expectState(4)
                 locOp("shayzienquest_prisondoor_r", "Open", near = GATE, side = Side.South)
                 locOp("shayzienquest_prison_skeleton_main", "Investigate", near = SKELETON, expectDialogue = true)
                 expectState(5)
@@ -130,6 +130,19 @@ class TaleOfTheRighteousPlaythroughTest {
                 expectVarbit("shayzien_page", 1)
                 heldOp("veos_kharedsts_memoirs", "Reminisce")
                 expectNear(HEARSAY, radius = 4)
+            }
+        )
+
+    /** A save from before 12-20, when the solved puzzle saved 3 (rsmod-backlog#1367): the gate opens, and the skeleton is next. */
+    @Test
+    fun GameTestState.`a saved 3 still has the puzzle solved`() =
+        runPlaythrough(
+            playthrough(TALE_OF_THE_RIGHTEOUS, TaleOfTheRighteous::class, TotrPrison::class, TempSpawnsScript::class) {
+                forceState(3)
+                standAt(GATE.translate(0, -1), teleport = true)
+                locOp("shayzienquest_prisondoor_r", "Open", near = GATE, side = Side.South)
+                locOp("shayzienquest_prison_skeleton_main", "Investigate", near = SKELETON, expectDialogue = true)
+                expectState(5)
             }
         )
 
