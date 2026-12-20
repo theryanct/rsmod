@@ -46,3 +46,5 @@ hybrid	shayzienquest_lizardman_boss	10
 hybrid	agrith_naar	10
 # Nezikchened (Legends' Quest, specs/nezikchened.toml): his magic; 10 is ours.
 hybrid	nezikchened	10
+# The Inadequacy (Dream Mentor, specs/the_inadequacy.toml): its ranged attack; 10 is ours.
+hybrid	dream_inadequacy	10

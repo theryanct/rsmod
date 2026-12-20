@@ -56,6 +56,8 @@ import org.rsmod.content.quests.taleoftherighteous.TaleOfTheRighteous.Companion.
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage.Companion.TREE_GNOME_VILLAGE
+import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
+import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow.Companion.WHAT_LIES_BELOW
 import org.rsmod.content.quests.witchshouse.WitchsHouse
@@ -390,8 +392,8 @@ class PersonalQuestBossTest {
     }
 
     /**
-     * Cyrisus' four fears come one after the other; the second and third are on the template and beaten for real. The test
-     * itself kills the first and the fourth, so it doesn't show that the food lasts for all four.
+     * Cyrisus' four fears come one after the other; the second and third are beaten for real here, the first in
+     * [InadequacyFightTest]. The test itself kills the first and the fourth, so it doesn't show that the food lasts for all four.
      */
     @Test
     fun GameTestState.`the everlasting and the untouchable`() {
@@ -408,6 +410,8 @@ class PersonalQuestBossTest {
                 forceState(DreamMentorHooks.POTION)
                 with(kit) { pack() }
                 standAt(DreamMentorHooks.ARENA_ENTRY, teleport = true)
+                // The next fear attacks at once, and must still be unhurt when its fight starts.
+                setVarp("option_nodef", 1)
                 // Logging in inside the dream starts the fight.
                 relogHere(restart = false)
                 lateinit var fight: RealFight
@@ -691,6 +695,33 @@ class PersonalQuestBossTest {
             won = { expectState(LegendsQuest.DEMON_SLAIN) },
             leaves = true,
             kit = mediumKit("Legends' Quest", 65),
+        ).play(this)
+    }
+
+    /** The coffin brings him, each time it has closed again. The kill takes the stake. */
+    @Test
+    fun GameTestState.`count draynor`() {
+        val coffin = CoordGrid(3078, 9776, 0)
+        PersonalBossFight(
+            VAMPYRE_SLAYER, listOf(VampyreSlayer::class), "count_draynor", full = 35, coffin, xs = 3072..3135, zs = 9728..9791,
+            ready = {
+                forceState(2)
+                for (obj in listOf("stake", "hammer", "garlic")) give(obj)
+            },
+            meet = {
+                idle(50) // the coffin closes
+                locOp("vampcoffin", "Open", near = coffin, radius = 3)
+            },
+            gone = {
+                expectState(2)
+                expectCarrying("stake")
+            },
+            won = {
+                expectComplete()
+                expectNotCarrying("stake")
+                expectCarrying("hammer")
+            },
+            kit = lowKit("Vampyre Slayer", 20),
         ).play(this)
     }
 

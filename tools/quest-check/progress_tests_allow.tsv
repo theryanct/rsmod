@@ -23,3 +23,7 @@ lunardiplomacy	120	spec lunar_diplomacy.toml: the fifth symbol rubbed away; goes
 lunardiplomacy	135	spec lunar_diplomacy.toml: the first talk to the Oneiromancer; goes when the lint reads specs (rsmod-backlog#1290)
 lunardiplomacy	140	spec lunar_diplomacy.toml: Baba Yaga's vial; goes when the lint reads specs (rsmod-backlog#1290)
 lunardiplomacy	145	spec lunar_diplomacy.toml: the waking sleep potion handed in; goes when the lint reads specs (rsmod-backlog#1290)
+rovingelves	1	we never set it: the first talk takes the player from 0 to 2, and Quest Helper has the same step at 0 and 1
+rovingelves	2	spec roving_elves.toml: the quest accepted from Islwyn or Eluned; goes when the lint reads specs (rsmod-backlog#1290)
+rovingelves	3	spec roving_elves.toml: Eluned sends the player for the seed; goes when the lint reads specs (rsmod-backlog#1290)
+rovingelves	4	spec roving_elves.toml: Eluned enchants the seed; goes when the lint reads specs (rsmod-backlog#1290)

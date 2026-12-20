@@ -219,6 +219,9 @@ public object BossSpecFiles {
             "nezikchened",
             "damis_first_form",
             "damis_second_form",
+            "count_draynor",
+            "the_inadequacy",
+            "moss_guardian",
         )
 }
 
