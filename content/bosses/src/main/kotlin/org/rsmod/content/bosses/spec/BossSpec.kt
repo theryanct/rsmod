@@ -217,6 +217,8 @@ public object BossSpecFiles {
             "ithoi",
             "agrith_naar",
             "nezikchened",
+            "damis_first_form",
+            "damis_second_form",
         )
 }
 

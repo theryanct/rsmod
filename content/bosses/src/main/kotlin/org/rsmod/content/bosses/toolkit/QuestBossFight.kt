@@ -60,10 +60,14 @@ public class QuestBossFight @Inject constructor(
             orders.afterAttack(spec, npc, target)
         }
         attacks.registerAttacks(spec, after) { _, _, special -> error("${spec.key}:${special.name} is not immediate") }
-        if (spec.npc.fromAfar != null) {
+        val beside = spec.specials.any { BossAttackRules.EVERY_TICKS in it.trigger }
+        if (spec.npc.fromAfar != null || beside) {
             val type = attacks.npcType(spec)
-            if (type.timer != 1) throw BossSpecException("boss spec $key: from_afar is decided every tick, so its npc needs timer = 1")
-            script.onAiTimer(type) { orders.everyTick(spec, npc) }
+            if (type.timer != 1) throw BossSpecException("boss spec $key: from_afar and every_ticks are looked at every tick, so its npc needs timer = 1")
+            script.onAiTimer(type) {
+                orders.everyTick(spec, npc)
+                if (beside) attacks.beside(spec, npc)
+            }
         }
         if (spec.forms.isNotEmpty()) {
             forms.start(script, spec, onForm = onForm ?: {}, onHit = onHit ?: { _, _ -> })

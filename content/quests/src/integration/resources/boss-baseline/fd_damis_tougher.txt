@@ -1,0 +1,239 @@
+# fd_damis_tougher: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 902 ticks, 33.26 per 100 ticks
+  Melee: 300 (100.00%), damage in 95.00%, average 13.45, highest 28
+  melee accuracy rolls: 294 landed, 6 missed
+  melee max hit: 28
+  ticks between attacks: 3 (299)
+  anim: human_unarmedpunch: 300
+  boss healed: 9
+near, rune armour, levels 75: 150 attacks in 452 ticks, 33.19 per 100 ticks
+  Melee: 150 (100.00%), damage in 26.00%, average 4.03, highest 27
+  melee accuracy rolls: 41 landed, 109 missed
+  melee max hit: 28
+  ticks between attacks: 3 (149)
+  anim: human_unarmedpunch: 150
+  boss healed: 5
+near, protection prayers: 50 attacks in 152 ticks, 32.89 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 50 landed, 0 missed
+  melee max hit: 28
+  ticks between attacks: 3 (49)
+  anim: human_unarmedpunch: 50
+  boss healed: 2
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 902 ticks, 33.26 per 100 ticks, 894 events
+  from event 0: 9f49601bbd1c11a4
+  from event 200: 44aea454261ef9bd
+  from event 400: 07ffa5372733767c
+  from event 600: 68540ef6e2b911e6
+  from event 800: fa1967332744d95c
+checksums of near, rune armour, levels 75: 150 attacks in 452 ticks, 33.19 per 100 ticks, 344 events
+  from event 0: 78710760194f4360
+  from event 200: da8a45c2a296fcd1
+checksums of near, protection prayers: 50 attacks in 152 ticks, 32.89 per 100 ticks, 102 events
+  from event 0: dc013e5127700d2a
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: fd69bb5f551b7f36
+first events
+  1 boss hitpoints: 170 -> 171
+  4 anim human_unarmedpunch delay 0
+  4 hit Melee 1 delay 1
+  5 hitpoints: 99 -> 98
+  7 anim human_unarmedpunch delay 0
+  7 hit Melee 3 delay 1
+  8 hitpoints: 99 -> 96
+  10 anim human_unarmedpunch delay 0
+  10 hit Melee 12 delay 1
+  11 hitpoints: 99 -> 87
+  13 anim human_unarmedpunch delay 0
+  13 hit Melee 2 delay 1
+  14 hitpoints: 99 -> 97
+  16 anim human_unarmedpunch delay 0
+  16 hit Melee 9 delay 1
+  17 hitpoints: 99 -> 90
+  19 anim human_unarmedpunch delay 0
+  19 hit Melee 11 delay 1
+  20 hitpoints: 99 -> 88
+  22 anim human_unarmedpunch delay 0
+  22 hit Melee 25 delay 1
+  23 hitpoints: 99 -> 74
+  25 anim human_unarmedpunch delay 0
+  25 hit Melee 6 delay 1
+  26 hitpoints: 99 -> 93
+  28 anim human_unarmedpunch delay 0
+  28 hit Melee 19 delay 1
+  29 hitpoints: 99 -> 80
+  31 anim human_unarmedpunch delay 0
+  31 hit Melee 19 delay 1
+  32 hitpoints: 99 -> 80
+  34 anim human_unarmedpunch delay 0
+  34 hit Melee 16 delay 1
+  35 hitpoints: 99 -> 83
+  37 anim human_unarmedpunch delay 0
+  37 hit Melee 9 delay 1
+  38 hitpoints: 99 -> 90
+  40 anim human_unarmedpunch delay 0
+  40 hit Melee 17 delay 1
+  41 hitpoints: 99 -> 82
+  43 anim human_unarmedpunch delay 0
+  43 hit Melee 3 delay 1
+  44 hitpoints: 99 -> 96
+  46 anim human_unarmedpunch delay 0
+  46 hit Melee 26 delay 1
+  47 hitpoints: 99 -> 73
+  49 anim human_unarmedpunch delay 0
+  49 hit Melee 25 delay 1
+  50 hitpoints: 99 -> 74
+  52 anim human_unarmedpunch delay 0
+  52 hit Melee 23 delay 1
+  53 hitpoints: 99 -> 76
+  55 anim human_unarmedpunch delay 0
+  55 hit Melee 21 delay 1
+  56 hitpoints: 99 -> 78
+  58 anim human_unarmedpunch delay 0
+  58 hit Melee 1 delay 1
+  59 hitpoints: 99 -> 98
+  61 anim human_unarmedpunch delay 0
+  61 hit Melee 17 delay 1
+  62 hitpoints: 99 -> 82
+  64 anim human_unarmedpunch delay 0
+  64 hit Melee 14 delay 1
+  65 hitpoints: 99 -> 85
+  67 anim human_unarmedpunch delay 0
+  67 hit Melee 10 delay 1
+  68 hitpoints: 99 -> 89
+  70 anim human_unarmedpunch delay 0
+  70 hit Melee 16 delay 1
+  71 hitpoints: 99 -> 83
+  73 anim human_unarmedpunch delay 0
+  73 hit Melee 5 delay 1
+  74 hitpoints: 99 -> 94
+  76 anim human_unarmedpunch delay 0
+  76 hit Melee 2 delay 1
+  77 hitpoints: 99 -> 97
+  79 anim human_unarmedpunch delay 0
+  79 hit Melee 17 delay 1
+  80 hitpoints: 99 -> 82
+  82 anim human_unarmedpunch delay 0
+  82 hit Melee 27 delay 1
+  83 hitpoints: 99 -> 72
+  85 anim human_unarmedpunch delay 0
+  85 hit Melee 19 delay 1
+  86 hitpoints: 99 -> 80
+  88 anim human_unarmedpunch delay 0
+  88 hit Melee 19 delay 1
+  89 hitpoints: 99 -> 80
+  91 anim human_unarmedpunch delay 0
+  91 hit Melee 0 delay 1
+  94 anim human_unarmedpunch delay 0
+  94 hit Melee 6 delay 1
+  95 hitpoints: 99 -> 93
+  97 anim human_unarmedpunch delay 0
+  97 hit Melee 11 delay 1
+  98 hitpoints: 99 -> 88
+  100 anim human_unarmedpunch delay 0
+  100 hit Melee 20 delay 1
+  101 hitpoints: 99 -> 79
+  102 boss hitpoints: 170 -> 171
+  103 anim human_unarmedpunch delay 0
+  103 hit Melee 0 delay 1
+  106 anim human_unarmedpunch delay 0
+  106 hit Melee 6 delay 1
+  107 hitpoints: 99 -> 93
+  109 anim human_unarmedpunch delay 0
+  109 hit Melee 19 delay 1
+  110 hitpoints: 99 -> 80
+  112 anim human_unarmedpunch delay 0
+  112 hit Melee 0 delay 1
+  115 anim human_unarmedpunch delay 0
+  115 hit Melee 4 delay 1
+  116 hitpoints: 99 -> 95
+  118 anim human_unarmedpunch delay 0
+  118 hit Melee 0 delay 1
+  121 anim human_unarmedpunch delay 0
+  121 hit Melee 23 delay 1
+  122 hitpoints: 99 -> 76
+  124 anim human_unarmedpunch delay 0
+  124 hit Melee 28 delay 1
+  125 hitpoints: 99 -> 71
+  127 anim human_unarmedpunch delay 0
+  127 hit Melee 16 delay 1
+  128 hitpoints: 99 -> 83
+  130 anim human_unarmedpunch delay 0
+  130 hit Melee 25 delay 1
+  131 hitpoints: 99 -> 74
+  133 anim human_unarmedpunch delay 0
+  133 hit Melee 10 delay 1
+  134 hitpoints: 99 -> 89
+  136 anim human_unarmedpunch delay 0
+  136 hit Melee 12 delay 1
+  137 hitpoints: 99 -> 87
+  139 anim human_unarmedpunch delay 0
+  139 hit Melee 27 delay 1
+  140 hitpoints: 99 -> 72
+  142 anim human_unarmedpunch delay 0
+  142 hit Melee 13 delay 1
+  143 hitpoints: 99 -> 86
+  145 anim human_unarmedpunch delay 0
+  145 hit Melee 16 delay 1
+  146 hitpoints: 99 -> 83
+  148 anim human_unarmedpunch delay 0
+  148 hit Melee 27 delay 1
+  149 hitpoints: 99 -> 72
+  151 anim human_unarmedpunch delay 0
+  151 hit Melee 13 delay 1
+  152 hitpoints: 99 -> 86
+  154 anim human_unarmedpunch delay 0
+  154 hit Melee 24 delay 1
+  155 hitpoints: 99 -> 75
+  157 anim human_unarmedpunch delay 0
+  157 hit Melee 8 delay 1
+  158 hitpoints: 99 -> 91
+  160 anim human_unarmedpunch delay 0
+  160 hit Melee 13 delay 1
+  161 hitpoints: 99 -> 86
+  163 anim human_unarmedpunch delay 0
+  163 hit Melee 3 delay 1
+  164 hitpoints: 99 -> 96
+  166 anim human_unarmedpunch delay 0
+  166 hit Melee 28 delay 1
+  167 hitpoints: 99 -> 71
+  169 anim human_unarmedpunch delay 0
+  169 hit Melee 23 delay 1
+  170 hitpoints: 99 -> 76
+  172 anim human_unarmedpunch delay 0
+  172 hit Melee 24 delay 1
+  173 hitpoints: 99 -> 75
+  175 anim human_unarmedpunch delay 0
+  175 hit Melee 15 delay 1
+  176 hitpoints: 99 -> 84
+  178 anim human_unarmedpunch delay 0
+  178 hit Melee 13 delay 1
+  179 hitpoints: 99 -> 86
+  181 anim human_unarmedpunch delay 0
+  181 hit Melee 22 delay 1
+  182 hitpoints: 99 -> 77
+  184 anim human_unarmedpunch delay 0
+  184 hit Melee 7 delay 1
+  185 hitpoints: 99 -> 92
+  187 anim human_unarmedpunch delay 0
+  187 hit Melee 14 delay 1
+  188 hitpoints: 99 -> 85
+  190 anim human_unarmedpunch delay 0
+  190 hit Melee 1 delay 1
+  191 hitpoints: 99 -> 98
+  193 anim human_unarmedpunch delay 0
+  193 hit Melee 0 delay 1
+  196 anim human_unarmedpunch delay 0
+  196 hit Melee 18 delay 1
+  197 hitpoints: 99 -> 81
+  199 anim human_unarmedpunch delay 0
+  199 hit Melee 22 delay 1
+  200 hitpoints: 99 -> 77
+  202 anim human_unarmedpunch delay 0
+  202 hit Melee 5 delay 1
+  203 boss hitpoints: 170 -> 171
+  203 hitpoints: 99 -> 94
+  205 anim human_unarmedpunch delay 0

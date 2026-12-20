@@ -275,6 +275,7 @@ public object BossAttackRules {
                 }
             }
             SCENE_TICKS in special.trigger -> problems += sceneProblems(spec, special)
+            spec.questBoss && EVERY_TICKS in special.trigger -> problems += besideProblems(spec, special)
             followsAttack(special) -> {
                 problems += names.filter { it !in FOLLOWING_EFFECTS }.map { "effect $it can't follow an attack" }
                 if (spec.questBoss) {
@@ -315,6 +316,20 @@ public object BossAttackRules {
             problems += hitProblems(sceneAttack(special), effect.params)
             if (hits(sceneAttack(special), effect.params).any { (it.delay ?: 0) > ticks }) problems += "a hit lands after the scene"
         }
+        return problems
+    }
+
+    /** A special for as long as he fights next to the player ([BossSpecAttacks.beside]). */
+    private fun besideProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        if ((number(special.trigger, EVERY_TICKS) ?: 0) < 1) problems += "every_ticks is a number from 1"
+        if (special.trigger.size > 1) problems += "every_ticks can't go with another trigger"
+        if (special.telegraphTicks > 0 || special.telegraphAnim != null || special.telegraphText != null) problems += "every_ticks can't be announced"
+        if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+        if (spec.attacks.any { it.special == special.name }) problems += "every_ticks can't be an attack too"
+        // His timer comes under the npc he is spawned as.
+        if (spec.forms.isNotEmpty()) problems += "every_ticks can't go with [[forms]]"
+        special.effects.filter { it.effect !in BESIDE_EFFECTS }.mapTo(problems) { "effect ${it.effect} can't come every_ticks" }
         return problems
     }
 
@@ -381,6 +396,8 @@ public object BossAttackRules {
     }
 
     internal const val SCENE_TICKS: String = "scene_ticks"
+    internal const val EVERY_TICKS: String = "every_ticks"
+    private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
     private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer")

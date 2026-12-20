@@ -425,6 +425,25 @@ class BossSpecLoadTest {
         check(listOf(70, 60, 41, 1, 0).map { after("drain_half", it) } == listOf(35, 30, 21, 1, 0))
     }
 
+    /** Damis: 5% of what is left and 1 more, each tick next to the player. */
+    @Test
+    fun `a drain every tick takes a share of what is left and a fixed amount`() {
+        val drain = BossSpecLoader.load("damis_second_form").specials.single()
+        check(listOf(99, 43, 20, 19, 1, 0).map { BossAttackRules.afterDrain(it, 43, drain.params) } == listOf(94, 40, 18, 18, 0, 0))
+        val text = QUEST_BOSS.replace("special = \"s\"\n", "projectile = \"x\"\n") + "\n[[specials]]\nname = \"s\"\n"
+        fun problems(body: String) = BossAttackRules.problems(BossSpecLoader.parseText("quest", text + body)).joinToString("; ")
+        val drains = "effect = \"stat_drain\"\nparams = { stat = \"prayer\", amount = 1 }"
+        check(problems("trigger = { every_ticks = 1 }\n$drains") == "") { problems("trigger = { every_ticks = 1 }\n$drains") }
+        val bad =
+            mapOf(
+                "trigger = { every_ticks = 0 }\n$drains" to "a number from 1",
+                "trigger = { every_ticks = 1, needs_hit = true }\n$drains" to "another trigger",
+                "trigger = { every_ticks = 1 }\neffect = \"freeze\"\nparams = { ticks = 2 }" to "can't come every_ticks",
+                "trigger = { every_ticks = 1 }\ntelegraph_text = \"Hah!\"\n$drains" to "announced",
+            )
+        for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
+    }
+
     @Test
     fun `a scene that would never work is refused`() {
         val boss = QUEST_BOSS.replace("special = \"s\"\n", "projectile = \"x\"\n")

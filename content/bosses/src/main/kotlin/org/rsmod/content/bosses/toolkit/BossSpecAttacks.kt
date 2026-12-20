@@ -33,6 +33,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.TypeListMap
@@ -152,6 +153,17 @@ constructor(
         animNamed(npc, attack.anim)
         special.telegraphText?.let { npc.say(it) }
         for (effect in special.effects) apply(effect, npc, target, damage = 0, attack)
+    }
+
+    /** His `every_ticks` specials, on each tick of his timer: only while he fights a player he stands next to. */
+    internal fun beside(spec: BossSpec, npc: Npc) {
+        val target = (npc.interaction as? InteractionPlayer)?.target ?: return
+        if (npc.hitpoints <= 0 || !NpcAttackChoosers.meleeReach(npc, target)) return
+        for (special in spec.specials) {
+            val every = (special.trigger[BossAttackRules.EVERY_TICKS] as? Number)?.toInt() ?: continue
+            if (npc.currentMapClock % every != 0) continue
+            for (effect in special.effects) apply(effect, npc, target, damage = 0, BossAttackRules.sceneAttack(special))
+        }
     }
 
     /** A scene ([BossDelayedSpecials.scene]): all of it at once. */
