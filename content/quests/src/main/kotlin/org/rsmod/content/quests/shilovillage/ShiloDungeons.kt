@@ -653,7 +653,13 @@ constructor(
                             ),
                     )
                 invDel(inv, SvObjs.bones)
-                setState(BONE_1 + placed)
+                setState(
+                    when (placed) {
+                        0 -> BONE_1
+                        1 -> BONE_2
+                        else -> BONE_3
+                    }
+                )
                 svSection(dialogue, null, "Using bones on Tomb doors", hooks)
             }
         }
@@ -705,7 +711,13 @@ constructor(
 
     private fun nazastaroolKilled(player: Player, form: Int) {
         if (player.shiloState != BONE_3 + form) return
-        player.setShiloState(NAZ_1 + form)
+        player.setShiloState(
+            when (form) {
+                0 -> NAZ_1
+                1 -> NAZ_2
+                else -> NAZ_3
+            }
+        )
         when (form) {
             0 -> {
                 player.mes(
