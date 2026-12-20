@@ -116,8 +116,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * talk with the Elder Guard plays Kruk's audience (in case his bridge ladders don't work here); the
  * mould crate drops you into its cavern with no climb back bound (teleport out); Daga's whole
  * shop waits for the quest; the zoo monkey comes from talking to the minder while disguised (no
- * cage, and teleporting doesn't lose it); the Jungle Demon is fought alone at the banana
- * plantation under the Grand Tree (falling back to the Grand Tree's courtyard
+ * cage, and teleporting doesn't lose it); the Jungle Demon is fought alone on the platform over the
+ * banana plantation under Ape Atoll (falling back to the Grand Tree's courtyard
  * if that region isn't loaded; how he fights: content/bosses specs/jungle_demon.toml), with no 10th
  * squad allies or heal-on-gnome-kill (rsmod-backlog #1374). A logout takes him away; the sigil brings him back. Ape Atoll
  * aggression is ignored. Karamja monkeys drop monkey bones while you need remains. Lines marked
@@ -220,6 +220,10 @@ constructor(
         onPlayerLogin { if (inPen(player)) player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS) }
         // Saves from when the bamboo gate left players inside the fence.
         onPlayerLogin { if (player.coords in INSIDE_FENCE) player.coords = BEFORE_GATE }
+        // Saves from when the Jungle Demon was fought in a closed cave by the hangar.
+        onPlayerLogin { if (inOldArena(player.coords)) player.coords = GRAND_TREE_COURTYARD }
+        // With him dead the sigil brings nobody here any more, and the gnomes who show the way out have left.
+        onPlayerLogin { if (onPlatform(player.coords) && player.questState(MONKEY_MADNESS_I) != SIGIL) player.coords = APE_ATOLL }
         bindTalk(MmNpcs.muruwoi) { npc ->
             if (understands()) {
                 val section = if (flag(MONKEY_DELIVERED)) "Talking to Muruwoi after bringing Awowogei a monkey" else "Talking to Muruwoi"
@@ -1274,10 +1278,17 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.afterBattle() {
-        talk(null, "Talking to Garkor after killing the Jungle Demon")
-        talk(null, "Talking to Zooknock (3)")
-        travel(APE_ATOLL)
+        // Closing their talk doesn't leave the player behind.
+        commitOnClose({ if (onPlatform(player.coords)) telejump(collision.nearestWalkable(APE_ATOLL, 3)) }) {
+            talk(null, "Talking to Garkor after killing the Jungle Demon")
+            talk(null, "Talking to Zooknock (3)")
+            travel(APE_ATOLL)
+        }
     }
+
+    private fun onPlatform(at: CoordGrid): Boolean = at.level == 1 && at.x in PLATFORM_X && at.z in PLATFORM_Z
+
+    private fun inOldArena(at: CoordGrid): Boolean = at.level == 0 && at.x in OLD_ARENA_X && at.z in OLD_ARENA_Z
 
     /** Hooks for this quest: "Otherwise:" is the fallback condition; fills the Wiki's gendered pairs. */
     private class MmHooks(
@@ -1406,7 +1417,13 @@ constructor(
         /** Quest Helper's path tile at the trapdoor (2807,2785): the floor between it and the ladder. */
         val TEMPLE_TRAPDOOR_SIDE = CoordGrid(2806, 2785, 0)
         private val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
-        private val PLANTATION = CoordGrid(2412, 9905, 0)
+        /** On the platform (Wiki "Banana plantation (Ape Atoll)": 2716,9188), south of the statue; the tile is ours. */
+        private val PLANTATION = CoordGrid(2715, 9172, 1)
+        /** The platform with its four bridges and the ledge around it. */
+        private val PLATFORM_X = 2689..2745
+        private val PLATFORM_Z = 9157..9213
+        private val OLD_ARENA_X = 2413..2420
+        private val OLD_ARENA_Z = 9907..9914
         private val GRAND_TREE_COURTYARD = CoordGrid(2465, 3484, 0)
 
         val MONKEY_MADNESS_I =

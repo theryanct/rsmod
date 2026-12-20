@@ -358,7 +358,7 @@ class MonkeyMadnessIPlaythroughTest {
         val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
         /** The amulet mould crate (map: 2782,9172; the runner names it). */
         val MOULD_CRATE = CoordGrid(2782, 9172, 0)
-        val PLANTATION = CoordGrid(2412, 9910, 0)
+        val PLANTATION = CoordGrid(2715, 9176, 1)
 
         /** Wiki: Bamboo Gate (2719/2721, 2766), Monkey dentures, the temple trapdoor, flames. */
         val BAMBOO_GATE = CoordGrid(2720, 2766, 0)

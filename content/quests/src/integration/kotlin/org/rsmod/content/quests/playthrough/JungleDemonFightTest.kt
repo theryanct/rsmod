@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -7,6 +8,8 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -21,6 +24,7 @@ import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /** What is special about Monkey Madness I's Jungle Demon (Wiki "Jungle Demon"). His whole fight is in [PersonalQuestBossTest]. */
@@ -100,32 +104,124 @@ class JungleDemonFightTest {
         for (tiles in listOf(3, 10)) assertEquals(waves, picks(tiles, of = 4), "$tiles tiles away")
     }
 
-    /** He covers nine tiles: all of them free, in sight of the player, and at a distance. */
+    /** He covers nine tiles: all of them free, and at a distance. The arena is the Wiki's, with room all around him. */
     @Test
-    fun GameTestState.`the sigil puts him on free ground five tiles from the player`() {
+    fun GameTestState.`the sigil brings them onto the platform, five tiles apart, with room to walk away and to reach him`() {
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        val routes = routeFactory
+        onPlatform {
+            wearSigil()
+            server("where they are") { player ->
+                val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here: ${FinaleSight.look(player, DEMON)}" }
+                assertTrue(player.coords.level == 1 && player.coords.x in PLATFORM_X && player.coords.z in PLATFORM_Z, "player at ${player.coords}")
+                val blocked = boss.covered().filter { map[it.x, it.z, it.level] and SOLID != 0 }
+                assertEquals(emptyList<CoordGrid>(), blocked, "he is at ${boss.coords}; in something solid")
+                assertEquals(5, NpcAttackChoosers.tilesApart(boss, player), "tiles between him at ${boss.coords} and ${player.coords}")
+                assertTrue(routes.create(player.avatar, boss.avatar).success, "no way from ${player.coords} to him at ${boss.coords}")
+                for (corner in CORNERS) {
+                    assertTrue(routes.create(player.avatar, corner).success, "no way from ${player.coords} to $corner")
+                    assertTrue(corner.chebyshevDistance(boss.coords) >= 6, "$corner is no distance from ${boss.coords}")
+                }
+            }
+        }
+    }
+
+    /** Wiki: the player can cross a bridge to safety, "he will make his way to the bridge, but won't be able to fit over it". */
+    @Test
+    fun GameTestState.`the bridges are for the player only`() {
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        for ((bridge, besides) in BRIDGES) {
+            assertEquals(0, map[bridge.x, bridge.z, bridge.level] and SOLID, "$bridge is free")
+            for (beside in besides) assertTrue(map[beside.x, beside.z, beside.level] and SOLID != 0, "$beside, next to the bridge, is solid")
+        }
+    }
+
+    @Test
+    fun GameTestState.`beaten, the gnomes take the player to ape atoll`() = onPlatform {
+        wearSigil()
+        killSpawned(DEMON, near = ARRIVES, radius = 16)
+        idle(10)
+        expectState(MonkeyMadnessI.DEMON_SLAIN)
+        expectNear(APE_ATOLL, radius = 3)
+    }
+
+    /** The sigil does nothing any more once he is dead, so nobody may be left there. */
+    @Test
+    fun GameTestState.`a save on the platform from after the win is taken to ape atoll`() = onPlatform {
+        forceState(MonkeyMadnessI.DEMON_SLAIN)
+        standAt(ARRIVES, teleport = true)
+        expectLoginRelocation(2689..2745, 9157..9213, APE_ATOLL, "the fight is over", level = 1)
+        relog()
+        expectNear(APE_ATOLL, radius = 0)
+    }
+
+    @Test
+    fun GameTestState.`who dies there comes back to lumbridge, and the sigil brings them to him again`() = onPlatform {
+        wearSigil()
+        server("a lethal hit") { it.queueHit(delay = 1, type = HitType.Typeless, damage = 200) }
+        idle(15)
+        expectNear(LUMBRIDGE, radius = 2)
+        expectState(MonkeyMadnessI.SIGIL)
+        give("mm_sigil") // The Wiki: from Death's Office.
+        wearSigil()
+        server("he is there again") { assertEquals(1, FinaleSight.count(DEMON), "of him in the world") }
+    }
+
+    /** Logged out in the fight: he is gone, and the way home is open, or the sigil brings him again. */
+    @Test
+    fun GameTestState.`who logs out there can teleport home, or fight him again`() = onPlatform {
+        wearSigil()
+        relogHere(restart = false)
+        idle(20)
+        server("he is gone") { assertEquals(0, FinaleSight.count(DEMON), "of him in the world") }
+        wearSigil()
+        server("he is there again") { assertEquals(1, FinaleSight.count(DEMON), "of him in the world") }
+        relogHere(restart = false)
+        idle(20)
+        ifButton("magic_spellbook:teleport_home_standard")
+        idle(30)
+        expectNear(LUMBRIDGE, radius = 2)
+    }
+
+    /** Until this change he was fought in a closed cave under the Grand Tree. */
+    @Test
+    fun GameTestState.`a save in the old arena is taken out of it`() = onPlatform {
+        expectLoginRelocation(2413..2420, 9907..9914, COURTYARD, "a save in the closed cave", level = 0)
+        for (tile in listOf(CoordGrid(2414, 9908, 0), CoordGrid(2416, 9911, 0), CoordGrid(2419, 9910, 0))) {
+            standAt(tile, teleport = true)
+            relog()
+            expectNear(COURTYARD, radius = 0)
+        }
+    }
+
+    private fun PlaythroughBuilder.wearSigil() {
+        heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
+    }
+
+    /** At the final battle, with the sigil and the real map of the arena. */
+    private fun GameTestState.onPlatform(block: PlaythroughBuilder.() -> Unit) {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
+            playthrough(
+                MONKEY_MADNESS_I, MonkeyMadnessI::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class,
+                PlayerDeathScript::class, homeTeleport(),
+            ) {
                 combat = true
                 forceState(MonkeyMadnessI.SIGIL)
                 setLevel("hitpoints", 99)
                 setVarp("option_nodef", 1)
                 give("mm_sigil")
                 idle(20)
-                timedRun("a logout takes him away") {
-                    heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
-                    server("where he stands") { player ->
-                        val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here: ${FinaleSight.look(player, DEMON)}" }
-                        val blocked = boss.covered().filter { map[it.x, it.z, it.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) != 0 }
-                        assertEquals(emptyList<CoordGrid>(), blocked, "he is at ${boss.coords}, the player at ${player.coords}; in something solid")
-                        assertEquals(5, NpcAttackChoosers.tilesApart(boss, player), "tiles between him at ${boss.coords} and ${player.coords}")
-                    }
-                }
+                timedRun("a logout takes him away") { block() }
             }
         ) {
-            CaveMap.load(map, 2368..2431, 9856..9919)
+            CaveMap.load(map, 2688..2751, 9152..9215, level = 1)
         }
     }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun homeTeleport(): KClass<out PluginScript> =
+        (Class.forName("org.rsmod.content.skills.magic.teleports.HomeTeleportScript") as Class<out PluginScript>).kotlin
 
     private fun Npc.covered(): List<CoordGrid> = (0..2).flatMap { dx -> (0..2).map { dz -> coords.translate(dx, dz) } }
 
@@ -139,11 +235,10 @@ class JungleDemonFightTest {
      */
     private fun GameTestState.attacks(away: CoordGrid, prayer: VarBitType? = null, ditch: Boolean = false, ticks: Int = 240): List<Hit> {
         val seen = ArrayList<Hit>()
-        val state = this
         FinaleHits.recorded { hits ->
             onBossField(DEMON, SCRIPTS, distance = away.x) { boss ->
                 player.telejump(boss.coords.translate(-away.x, -away.z))
-                if (ditch) for (dz in -1..3) boss.coords.translate(-1, dz).let { state.collision.add(it.x, it.z, it.level, CollisionFlag.BLOCK_WALK) }
+                if (ditch) FieldMap.ditch((-1..3).map { boss.coords.translate(-1, it) })
                 prayer?.let { VarPlayerIntMapSetter.set(player, it, 1) }
                 val at = boss.coords
                 val log = fightsPlayer(boss, ticks)
@@ -158,5 +253,20 @@ class JungleDemonFightTest {
     private companion object {
         const val DEMON = "mm_demon"
         val SCRIPTS = listOf(MonkeyMadnessI::class)
+        const val SOLID = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
+
+        /** Inside its railing; the statue stands in the middle. */
+        val PLATFORM_X = 2697..2734
+        val PLATFORM_Z = 9168..9205
+        val CORNERS = listOf(PLATFORM_X.first, PLATFORM_X.last).flatMap { x -> listOf(PLATFORM_Z.first, PLATFORM_Z.last).map { CoordGrid(x, it, 1) } }
+
+        /** The gap in the railing on each side, and the tiles next to it. */
+        val BRIDGES =
+            listOf(CoordGrid(2715, 9167, 1), CoordGrid(2715, 9206, 1)).map { it to listOf(it.translate(-1, 0), it.translate(1, 0)) } +
+                listOf(CoordGrid(2696, 9186, 1), CoordGrid(2735, 9187, 1)).map { it to listOf(it.translate(0, -1), it.translate(0, 1)) }
+        val ARRIVES = CoordGrid(2715, 9172, 1)
+        val APE_ATOLL = CoordGrid(2801, 2706, 0)
+        val COURTYARD = CoordGrid(2465, 3484, 0)
+        val LUMBRIDGE = CoordGrid(3221, 3218, 0)
     }
 }

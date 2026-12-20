@@ -700,9 +700,15 @@ class PersonalQuestBossTest {
         ).play(this)
     }
 
-    /** Wiki: protection prayers stop him; nobody prays here. The gnomes who fight along in OSRS are left out, so this is harder. */
+    /** As the Wiki advises: from a distance with Protect from Magic on, and standing still, so he stays away. Without the gnomes (#1374). */
     @Test
-    fun GameTestState.`the jungle demon with the low set`() = jungleDemon(lowKit("Monkey Madness I", 65))
+    fun GameTestState.`the jungle demon with the low set`() =
+        jungleDemon(
+            FightKit(
+                CombatGear.LOW_RANGED, "Wiki, Monkey Madness I: combat 65 and 43 Prayer recommended, ranged; the low set is 51", food = 10,
+                pray = "protect_from_magic", restores = 4,
+            )
+        )
 
     @Test
     fun GameTestState.`the jungle demon with the medium set`() = jungleDemon(mediumKit("Monkey Madness I", 65))
@@ -714,7 +720,7 @@ class PersonalQuestBossTest {
     /** The sigil brings the player to him. */
     private fun GameTestState.jungleDemon(kit: FightKit) =
         PersonalBossFight(
-            MONKEY_MADNESS_I, listOf(MonkeyMadnessI::class), "mm_demon", full = 170, CoordGrid(2412, 9905, 0), xs = 2368..2431, zs = 9856..9919,
+            MONKEY_MADNESS_I, listOf(MonkeyMadnessI::class), "mm_demon", full = 170, CoordGrid(2715, 9172, 1), xs = 2688..2751, zs = 9152..9215,
             ready = {
                 forceState(MonkeyMadnessI.SIGIL)
                 give("mm_sigil")
