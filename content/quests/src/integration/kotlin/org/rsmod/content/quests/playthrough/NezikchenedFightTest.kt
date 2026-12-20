@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
@@ -88,6 +89,57 @@ class NezikchenedFightTest {
             }
             endure(12)
             prayerIs(6, "in the last fight, 40 of 60 before")
+        }
+
+    /** Teleporting works while he speaks, and a death ends up far away too. */
+    @Test
+    fun GameTestState.`who is gone while he speaks keeps the prayer and gets no more hits`() =
+        scene { _ ->
+            totem(progress = 0)
+            server("gone during the speech") {
+                assertTrue(it.isFrozen(), "he has already finished speaking")
+                it.coords = LegendsQuest.OCTAGRAM_INSIDE
+            }
+            idle(2) // what was about to land
+            prayer(40)
+            idle(14)
+            server("untouched") {
+                assertEquals(listOf(40, 99), listOf(it.stat(stats.prayer), it.hitpoints), "prayer and hitpoints, far from him")
+            }
+        }
+
+    /** Poison can kill from afar. */
+    @Test
+    fun GameTestState.`a hero who dies after the player left brings nobody to the player`() =
+        scene { _ ->
+            totem(progress = LegendsQuest.VIYELDI_SLAIN)
+            endure(12)
+            server("the hero dies, the player is away") {
+                it.coords = LegendsQuest.OCTAGRAM_INSIDE
+                FinaleSight.hit(HEROES[0], it, checkNotNull(FinaleSight.npc(HEROES[0])) { "no hero" }.hitpoints)
+            }
+            endure(16)
+            server("nobody came along") {
+                assertEquals(emptyList<String>(), (HEROES + DEMON).filter { name -> FinaleSight.npc(name) != null }, "here now")
+            }
+            totem(progress = LegendsQuest.VIYELDI_SLAIN or (1 shl 22))
+            endure(12)
+            server("the next hero, back at the totem") {
+                assertEquals(listOf(HEROES[1]), HEROES.filter { name -> FinaleSight.npc(name) != null }, "here now")
+            }
+        }
+
+    @Test
+    fun GameTestState.`his last bolt doesn't reach who is away`() =
+        scene { hits ->
+            firstFight()
+            server("he dies, the player is away") {
+                it.coords = TOTEM_STAND
+                FinaleSight.hit(DEMON, it, checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints)
+            }
+            endure(10)
+            expectState(LegendsQuest.FREED)
+            server("no bolt") { assertEquals(emptyList<Int>(), hits.bolts, "bolts") }
         }
 
     /** Quest page: "it is highly recommended to turn on Protect from Melee before replacing the totem". */
