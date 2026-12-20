@@ -85,7 +85,7 @@ internal class PersonalBossFight(
                     if (hunts) {
                         check(boss in WikiAggression.load().map { it.first }) { "$boss isn't in aggressive_npcs.tsv" }
                         val type = npcTypes.values.first { it.internalName == boss }
-                        // The fully started server has set it already, for every test in this JVM: then it stays.
+                        // Shared by all tests in this JVM: a rule that is there already stays.
                         if (NpcHuntRules.huntMode(type.id, null) == null) {
                             NpcHuntRules.setHunt(type.id, huntmodes.constant_melee.id, type.huntRange)
                             hunter = type.id

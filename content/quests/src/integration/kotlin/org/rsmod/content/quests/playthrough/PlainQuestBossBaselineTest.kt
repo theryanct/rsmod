@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
+import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
 import org.rsmod.content.quests.dreammentor.DreamMentor
@@ -106,6 +107,8 @@ class PlainQuestBossBaselineTest {
             // Auto Retaliate off: only the boss fights.
             player.setVarp(varps.option_nodef, 1)
             advance(ticks = 5)
+            // Who attacks on sight, as on the live server. Shared by all tests in this JVM, so not left to the one before.
+            WikiAggression.apply(npcTypes.values)
             val type = npcTypes.values.first { it.internalName == npc }
             if (series === SERIES.first()) {
                 println(
