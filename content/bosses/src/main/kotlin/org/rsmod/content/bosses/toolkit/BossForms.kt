@@ -70,6 +70,16 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
         }
     }
 
+    /** A boss with one form and a `hurt_by`, under all his names. [onHit]: the quest's own rule for hits on him, after that one. */
+    public fun startSingle(script: ScriptContext, spec: BossSpec, onHit: (Npc, HitBuilder) -> Unit) {
+        for (name in setOf(spec.npc.main) + spec.npc.variants) {
+            script.onModifyNpcHit(npcType(spec, name)) {
+                if (!BossAttackRules.hurts(spec.npc.hurtBy, hit.type, element(hit))) hit.damage = 0
+                onHit(npc, hit)
+            }
+        }
+    }
+
     private fun change(npc: Npc, to: UnpackedNpcType, onForm: (Npc) -> Unit) {
         dealt.remove(npc)
         if (npc.hitpoints <= 0) return
@@ -83,5 +93,5 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
 
     private fun npcType(spec: BossSpec, name: String): UnpackedNpcType =
         types.npcs.types.values.firstOrNull { it.internalName == name }
-            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name' in [[forms]]")
+            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
 }

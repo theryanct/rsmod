@@ -26,8 +26,8 @@ public class QuestBossFight @Inject constructor(
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
-     * `[[forms]]`, which has the game's one rule for hits on them: the quest's own, which comes after it. [onForm]: for
-     * such a boss, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
+     * `[[forms]]` or `hurt_by`, which has the game's one rule for hits on him: the quest's own, which comes after it.
+     * [onForm]: for a boss with forms, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
      * the time he was spawned for is up, also while he attacks, as long as he is unhurt. [lastBlow]: for a boss with
      * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him.
      */
@@ -64,10 +64,13 @@ public class QuestBossFight @Inject constructor(
         }
         if (spec.forms.isNotEmpty()) {
             forms.start(script, spec, onForm = onForm ?: {}, onHit = onHit ?: { _, _ -> })
-        } else if (onHit != null) {
-            throw BossSpecException("boss spec $key has no [[forms]]: the quest registers its rule for hits itself")
-        } else if (onForm != null) {
-            throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")
+        } else {
+            if (onForm != null) throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")
+            if (spec.npc.hurtBy.isNotEmpty()) {
+                forms.startSingle(script, spec, onHit = onHit ?: { _, _ -> })
+            } else if (onHit != null) {
+                throw BossSpecException("boss spec $key has no [[forms]] or hurt_by: the quest registers its rule for hits itself")
+            }
         }
         val backTo = spec.npc.lastBlowBackTo
         if ((backTo == null) != (lastBlow == null)) {

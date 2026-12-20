@@ -55,6 +55,7 @@ aside after that is missed.
 | `form_ticks` | int? | person | With `[[forms]]`: the next form comes after this many ticks. Runs on the npc's timer, so `main` needs `timer` set to the same number. |
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |
+| `hurt_by` | [enum]? | person | Only for a `quest_boss` with one form: the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. The quest's own rule for hits on him goes to `QuestBossFight.start` (`onHit`). |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
 A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mother's colours. The first is `main`, and

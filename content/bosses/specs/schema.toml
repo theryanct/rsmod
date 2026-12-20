@@ -26,6 +26,7 @@ from_afar = { type = "enum", source = "person", values = ["every_attack", "once"
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
 last_blow_back_to = { type = "int", source = "person" }
+hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }

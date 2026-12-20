@@ -275,6 +275,27 @@ class BossSpecLoadTest {
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }
 
+    @Test
+    fun `hurt_by for a boss with one form`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nhurt_by = [\"melee\", \"water_spell\"]\n")
+        check(problems(good) == "") { problems(good) }
+        val kinds = BossSpecLoader.parseText("quest", good).npc.hurtBy
+        check(BossAttackRules.hurts(kinds, HitType.Magic, SpellElement.Water)) { "a water spell" }
+        check(!BossAttackRules.hurts(kinds, HitType.Magic, SpellElement.Fire)) { "a fire spell" }
+        val forms = "form_damage = 9\n" to "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n[[forms]]\nnpc = \"y\"\nhurt_by = [\"ranged\"]\n"
+        val bad =
+            mapOf(
+                good.replace("main = \"x\"\n", "main = \"x\"\n${forms.first}") + forms.second to "can't go with [[forms]]",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "hurt_by needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        val kind = runCatching { BossSpecLoader.parseText("quest", good.replace("water_spell", "ice_spell")) }.exceptionOrNull()
+        check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
+        val lists = listOf("npc", "forms[]").map { BossSpecLoader.schema.getValue(it).getValue("hurt_by")["values"] }
+        check(lists.distinct().size == 1) { "the two lists of names in schema.toml differ: $lists" }
+    }
+
     /** What only the world can tell: whether a form exists, and the npc's timer. */
     @Test
     fun GameTestState.`forms with an unknown npc or another timer are refused`() =

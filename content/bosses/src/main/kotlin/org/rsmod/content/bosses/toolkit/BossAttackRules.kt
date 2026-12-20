@@ -78,8 +78,11 @@ public object BossAttackRules {
     public data class Hit(val type: HitType, val maxHit: Int, val delay: Int?, val alwaysMax: Boolean, val accuracy: Boolean = false)
 
     /** `hurt_by`: whether an attack hurts a boss in this [form]. [spell]: the element of its spell, if it is one with an element. */
-    public fun hurts(form: SpecForm, attack: HitType, spell: SpellElement?): Boolean =
-        form.hurtBy.any { kind ->
+    public fun hurts(form: SpecForm, attack: HitType, spell: SpellElement?): Boolean = hurts(form.hurtBy, attack, spell)
+
+    /** The same for the names in [hurtBy]: a form's, or those of a boss with one form. */
+    public fun hurts(hurtBy: List<String>, attack: HitType, spell: SpellElement?): Boolean =
+        hurtBy.any { kind ->
             when (kind) {
                 "melee" -> attack == HitType.Melee
                 "ranged" -> attack == HitType.Ranged
@@ -150,6 +153,10 @@ public object BossAttackRules {
         if (spec.npc.fromAfar != null) problems += fromAfarProblems(spec)
         problems += formProblems(spec)
         problems += lastBlowProblems(spec)
+        if (spec.npc.hurtBy.isNotEmpty()) {
+            if (!spec.questBoss) problems += "hurt_by needs a quest_boss: the boss engine doesn't read it"
+            if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
+        }
         return problems
     }
 
