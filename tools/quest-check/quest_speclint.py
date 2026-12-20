@@ -868,7 +868,12 @@ def lint_spec(path, repo, wiki, ctx):
             if has_section and auth is not None:
                 L.err("rule_shape", where, "section and authored both set")
             runs_hand_in = any(str(a).startswith("hand_in:") for a in strs(rule.get("then")))
-            if not section_optional and not has_section and auth is None and not runs_hand_in:
+            # A talk rule whose whole conversation is Kotlin (a quiz, a hand-over the transcript has no section
+            # for): `then` is hook: actions only. Each must be in [quest] hooks and registered in the quest's
+            # hooks class (hook_declared, hook_unregistered); its lines are transcript ones or marked Authored.
+            then = strs(rule.get("then"))
+            hook_only = bool(then) and all(str(a).startswith("hook:") for a in then)
+            if not section_optional and not has_section and auth is None and not runs_hand_in and not hook_only:
                 L.err("rule_shape", where, "needs section or authored")
             if has_section:
                 all_authored = False

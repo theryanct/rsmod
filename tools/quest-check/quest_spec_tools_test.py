@@ -91,6 +91,36 @@ class RequirementsV2(Tmp):
         self.assertIn("schema_version", {f["rule"] for f in r["findings"]})
 
 
+class HookOnlyTalkRule(Tmp):
+    """rsmod-backlog#1308 (manager 12-20): a talk rule whose conversation is all Kotlin (Curpile's quiz) runs only
+    hook: actions; the hook must be declared and registered. A rule with nothing, or with a hook and anything else and
+    no section, stays red."""
+
+    ROVING = os.path.join(REPO, SL.SPEC_DIR, "roving_elves.toml")
+    ILFEEN = 'section = "Talking to Ilfeen"\n'
+
+    def lint(self, then):
+        with open(self.ROVING, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertEqual(1, text.count(self.ILFEEN))
+        p = self.spec(text.replace(self.ILFEEN, f"then = {then}\n"), name="roving_elves.toml")
+        r = SL.lint_spec(p, REPO, None, ctx())
+        return {(f["rule"], f["where"].split(".rules")[0]) for f in r["findings"] if f["severity"] == "error"}
+
+    def test_registered_hook_alone_passes(self):
+        errors = self.lint('["hook:roving_reward_bow"]')
+        self.assertFalse({e for e in errors if e[0] in ("rule_shape", "hook_declared", "hook_unregistered")}, errors)
+
+    def test_empty_rule_fails(self):
+        self.assertIn("rule_shape", {e[0] for e in self.lint("[]")})
+
+    def test_hook_with_other_actions_fails(self):
+        self.assertIn("rule_shape", {e[0] for e in self.lint('["hook:roving_reward_bow", "mes:Hi."]')})
+
+    def test_unknown_hook_fails(self):
+        self.assertIn("hook_declared", {e[0] for e in self.lint('["hook:no_such_hook"]')})
+
+
 class WikiLookup(Tmp):
     """Bug 2: page/transcript lookup only tried <root>/Transcript_<page>.md."""
 
