@@ -84,6 +84,8 @@ class DagannothMotherFightTest {
                     forceState(HorrorFromTheDeep.BABY_DEAD)
                     for (stat in listOf("attack", "strength", "defence", "hitpoints", "magic", "ranged")) setLevel(stat, 99)
                     setVarp("option_nodef", 1)
+                    // In a new test world's first ticks everyone counts as just out of a fight, and the cave is single combat.
+                    idle(20)
                     standAt(LADDER_TOP, teleport = true)
                     locOp(
                         HorrorFromTheDeepPlaythroughTest.CAVE_LADDER, "Climb",
