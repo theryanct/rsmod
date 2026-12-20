@@ -107,7 +107,10 @@ constructor(
                 var fight = false
                 val hooks = SimpleQuestHooks(options = mapOf("Okay, let's fight." to { fight = true }))
                 runQuestSection(npc, dialogue, "Introduction", hooks)
-                if (fight) startDuel(FIRST_FORM)
+                if (fight) {
+                    setStage(FIRST_FORM)
+                    startDuel(FIRST_FORM)
+                }
             }
             stage < DEFEATED -> startDuel(stage)
             stage == DEFEATED || stage == STAFF && !hasStaff() -> {
@@ -141,7 +144,6 @@ constructor(
         God.entries.any { carries(it.staff) || invTotal(worn, it.staff) > 0 }
 
     private suspend fun ProtectedAccess.startDuel(form: Int) {
-        setStage(form)
         telejump(ARENA_CENTRE)
         delay(1)
         spawnForm(player, form)
@@ -167,13 +169,16 @@ constructor(
 
     private fun formKilled(player: Player, form: Int) {
         if (player.questState(MAGE_ARENA_I) != form) return
-        if (form < LAST_FORM) {
-            player.setQuestState(MAGE_ARENA_I, form + 1)
-            spawnForm(player, form + 1)
-            return
-        }
-        player.setQuestState(MAGE_ARENA_I, DEFEATED)
-        player.praised()
+        val next =
+            when (form) {
+                FIRST_FORM -> SECOND_FORM
+                SECOND_FORM -> THIRD_FORM
+                THIRD_FORM -> FOURTH_FORM
+                FOURTH_FORM -> LAST_FORM
+                else -> DEFEATED
+            }
+        player.setQuestState(MAGE_ARENA_I, next)
+        if (next == DEFEATED) player.praised() else spawnForm(player, next)
     }
 
     /**
@@ -268,6 +273,9 @@ constructor(
 
     companion object {
         const val FIRST_FORM = 1
+        const val SECOND_FORM = 2
+        const val THIRD_FORM = 3
+        const val FOURTH_FORM = 4
         const val LAST_FORM = 5
         const val DEFEATED = 6
         const val STAFF = 7
