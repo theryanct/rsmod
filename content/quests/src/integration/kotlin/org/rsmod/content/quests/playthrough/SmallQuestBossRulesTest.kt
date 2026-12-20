@@ -81,13 +81,11 @@ class SmallQuestBossRulesTest {
                 setVarp("osf_step", OneSmallFavour.SCROLL)
                 give("favour_animate_rock")
                 setVarp("option_nodef", 1)
-                timedRun("a logout takes him away") {
-                    for ((x, z) in listOf(2621 to 9835, 2620 to 9835, 2620 to 9838, 2619 to 9840)) {
-                        standAt(CoordGrid(x, z, 0), teleport = true)
-                        heldOp("favour_animate_rock", "Read", expectDialogue = true)
-                        server("where he is, read at $x,$z") { besideThePlayer(it) }
-                        relogHere(restart = false)
-                    }
+                for ((x, z) in listOf(2621 to 9835, 2620 to 9835, 2620 to 9838, 2619 to 9840)) {
+                    standAt(CoordGrid(x, z, 0), teleport = true)
+                    heldOp("favour_animate_rock", "Read", expectDialogue = true)
+                    server("where he is, read at $x,$z") { besideThePlayer(it) }
+                    relogHere(restart = false)
                 }
             }
         ) {

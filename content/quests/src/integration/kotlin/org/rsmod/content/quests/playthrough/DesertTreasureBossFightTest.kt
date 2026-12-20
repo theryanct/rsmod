@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
@@ -57,6 +59,26 @@ class DesertTreasureBossFightTest {
                 assertEquals(1, tiles(), "tiles from the player: $seen")
                 assertEquals(listOf(5, 5, 5, 5), hits.all.map { it.damage }, "his two spells")
                 assertEquals(true, frozen, "frozen")
+            }
+        }
+
+    /** Wiki: he "hits through Protect from Magic, but it forces him into Melee range" (Nightmare Zone); the spell "always hits 5". */
+    @Test
+    fun GameTestState.`Protect from Magic brings Kamil next to the player at once, and doesn't stop his spell`() =
+        FinaleHits.recorded { hits ->
+            withHim(KAMIL, distance = 7) { boss ->
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+                fun tiles() = boss.coords.chebyshevDistance(player.coords)
+                val seen = fights(boss, ticks = 40) { tiles() == 1 }
+                assertEquals(1, tiles(), "tiles from the player: $seen")
+                assertEquals(listOf(5, 5), hits.all.map { it.damage }, "his first spell")
+            }
+            hits.all.clear()
+            withHim(KAMIL) { boss ->
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+                fights(boss, ticks = 200)
+                val spells = hits.all.filter { it.type == HitType.Magic }.map { it.damage }
+                assertEquals(setOf(5), spells.toSet(), "his spells next to the player")
             }
         }
 
