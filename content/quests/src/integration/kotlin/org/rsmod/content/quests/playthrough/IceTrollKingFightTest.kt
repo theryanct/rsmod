@@ -23,6 +23,9 @@ class IceTrollKingFightTest {
     fun GameTestState.`beside him his spell freezes for 8 ticks`() =
         FinaleHits.recorded { hits ->
             onBossField(KING, FremennikIslesTrolls::class) { boss ->
+                // Protect from Missiles stops his giant swing (Wiki), which would throw the player 3 tiles off: from there
+                // he only throws rocks, and this player doesn't walk back (run 50688093168: no spell in 300 ticks).
+                VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
                 val streaks = ArrayList<Int>()
                 var streak = 0
                 fightsPlayer(boss, ticks = 300) {
@@ -33,9 +36,9 @@ class IceTrollKingFightTest {
                 assertTrue(spells.isNotEmpty(), "his spells: ${hits.all}")
                 assertTrue(spells.all { it <= 11 }, "magic max 11: $spells")
                 assertTrue(streaks.isNotEmpty(), "frozen at all (spells $spells)")
-                // A giant swing's stun may run on from a freeze, so look for one of exactly 8, not the longest.
+                // No giant swing under the prayer, so no stun runs on from a freeze.
                 assertTrue(8 in streaks, "a freeze of 8 ticks: $streaks")
-                assertTrue(streaks.all { it <= 8 + 3 }, "no hold past a freeze and a stun: $streaks")
+                assertTrue(streaks.all { it <= 8 }, "no hold past a freeze: $streaks")
             }
         }
 

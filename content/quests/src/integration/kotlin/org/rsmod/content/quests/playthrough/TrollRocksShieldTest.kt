@@ -1,6 +1,5 @@
 package org.rsmod.content.quests.playthrough
 
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -9,72 +8,73 @@ import org.rsmod.api.combat.TrollRocks // Not used here: makes affected_tests.py
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.fremennikisles.FremennikIslesTrolls
-import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.CombatListener
 import org.rsmod.game.hit.Hit
+import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 
 /**
  * rsmod-backlog#1384, Wiki "Neitiznot shield": with it, a troll's thrown rock rolls 0-2: an ice troll female's instead of
  * 0-6, the Ice Troll King's instead of 0-7 (Mod Ash: "Changes the damage roll from 0-6 to 0-2 for trolls' rock-throwing
- * attacks"). Each troll throws from 6 tiles away; the max hit he rolls with is what the combat code reports.
+ * attacks"). Each troll throws from 6 tiles away. The female's rock is a plain npc ranged attack (NvPCombat), the King's
+ * a spec special's hit (BossSpecAttacks): both roll through TrollRocks. Without the shield some rock of [THROWS] hits
+ * above 2; with it none does.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class TrollRocksShieldTest {
     @Test
     fun GameTestState.`the Ice Troll King's rocks hit 7 at most, 2 with the shield`() {
-        assertEquals(setOf(7), rocks(KING, shield = false))
-        assertEquals(setOf(2), rocks(KING, shield = true))
+        rocks(KING, shield = false, max = 7)
+        rocks(KING, shield = true, max = TrollRocks.SHIELDED_MAX)
     }
 
     @Test
     fun GameTestState.`an ice troll female's rocks hit 6 at most, 2 with the shield`() {
-        assertEquals(setOf(6), rocks(FEMALE, shield = false))
-        assertEquals(setOf(2), rocks(FEMALE, shield = true))
+        rocks(FEMALE, shield = false, max = 6)
+        rocks(FEMALE, shield = true, max = TrollRocks.SHIELDED_MAX)
     }
 
-    /** The max hits [troll]'s ranged attacks rolled with, from afar; each one's damage is checked against its max. */
-    private fun GameTestState.rocks(troll: String, shield: Boolean): Set<Int> {
-        var seen: Set<Int> = emptySet()
+    /** [troll] throws [THROWS] rocks from afar: none above [max]; without the shield, some above the shield's 2. */
+    private fun GameTestState.rocks(troll: String, shield: Boolean, max: Int) {
         onBossField(troll, FremennikIslesTrolls::class, distance = AFAR) { npc ->
             if (shield) wearShield()
-            val rocks = Rocks(npc)
+            val rocks = Rocks()
             val previous = CombatHooks.listener
             CombatHooks.listener = rocks
             try {
-                fightsPlayer(npc, ticks = 200) { rocks.maxHits.size >= THROWS }
+                fightsPlayer(npc, ticks = 400) { rocks.damage.size >= THROWS }
             } finally {
                 CombatHooks.listener = previous
             }
-            assertTrue(rocks.maxHits.size >= THROWS, "$troll threw ${rocks.maxHits.size} rocks")
-            val top = rocks.maxHits.max()
-            assertTrue(rocks.damage.all { it <= top }, "$troll's rocks: ${rocks.damage}, max $top")
-            seen = rocks.maxHits.toSet()
+            val seen = "$troll (shield $shield) rocks: ${rocks.damage}; all hits: ${rocks.all}"
+            assertTrue(rocks.damage.size >= THROWS, "threw too few: $seen")
+            assertTrue(rocks.damage.all { it <= max }, "above $max: $seen")
+            if (!shield) assertTrue(rocks.damage.any { it > TrollRocks.SHIELDED_MAX }, "none above 2 without the shield: $seen")
         }
-        return seen
     }
 
     private fun GameTestScope.wearShield() {
         player.worn[Wearpos.LeftHand.slot] = InvObj(objTypes.values.first { it.internalName == "fremmenik_round_shield" })
     }
 
-    private class Rocks(private val troll: Npc) : CombatListener {
-        val maxHits = ArrayList<Int>()
+    /** The ranged hits queued on the player (the troll is the only attacker on the field). */
+    private class Rocks : CombatListener {
         val damage = ArrayList<Int>()
+        val all = ArrayList<String>()
 
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
-            if (target is Player) damage += hit.damage
+            if (target !is Player) return
+            all += "${hit.type} ${hit.damage}"
+            if (hit.type == HitType.Ranged) damage += hit.damage
         }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
 
-        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
-            if (source === troll && style == "ranged") maxHits += max
-        }
+        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) = Unit
 
         override fun attackDelay(player: Player, cycles: Int) = Unit
 
@@ -85,6 +85,7 @@ class TrollRocksShieldTest {
         const val KING = "fris_troll_king_true"
         const val FEMALE = "fris_trollf"
         const val AFAR = 6
-        const val THROWS = 8
+        /** Enough that without the shield one of them all but surely hits above 2. */
+        const val THROWS = 30
     }
 }
