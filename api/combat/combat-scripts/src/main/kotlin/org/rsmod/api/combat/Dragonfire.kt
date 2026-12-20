@@ -311,6 +311,24 @@ public enum class KbdBreath(public val unprotected: String) {
     }
 }
 
+/** What dragonfire.tsv comes to, per npc. */
+public object DragonfireRules {
+    /** npc to family name, in file order. */
+    public val rows: Map<String, String>
+        get() = DragonfireData.names
+
+    /** The highest hit of [npc]'s breath; the King Black Dragon's are in [KbdBreath]. */
+    public fun maxHit(npc: String, shield: Boolean, prayer: Boolean, regularAntifire: Boolean, superAntifire: Boolean): Int {
+        val antifire =
+            when {
+                superAntifire -> Dragonfire.Antifire.Super
+                regularAntifire -> Dragonfire.Antifire.Regular
+                else -> Dragonfire.Antifire.None
+            }
+        return DragonfireData.families.getValue(npc).maxHit(shield, prayer, antifire)
+    }
+}
+
 /** dragonfire.tsv, loaded once. */
 internal object DragonfireData {
     private val CHROMATIC =
@@ -356,7 +374,7 @@ internal object DragonfireData {
             drainsPrayer = true,
         )
 
-    val families: Map<String, Dragonfire.Family> by lazy {
+    val names: Map<String, String> by lazy {
         val stream =
             checkNotNull(Dragonfire::class.java.getResourceAsStream("scripts/dragonfire.tsv")) {
                 "dragonfire.tsv missing"
@@ -365,16 +383,19 @@ internal object DragonfireData {
             lines
                 .filter { it.isNotBlank() && !it.startsWith("#") }
                 .map { it.split('\t') }
-                .associate { (npc, family) ->
-                    npc to
-                        when (family) {
-                            "chromatic" -> CHROMATIC
-                            "metallic" -> METALLIC
-                            "elvarg" -> ELVARG
-                            "kbd" -> KBD
-                            else -> error("dragonfire.tsv: unknown family '$family' for $npc")
-                        }
-                }
+                .associate { (npc, family) -> npc to family }
+        }
+    }
+
+    val families: Map<String, Dragonfire.Family> by lazy {
+        names.mapValues { (npc, family) ->
+            when (family) {
+                "chromatic" -> CHROMATIC
+                "metallic" -> METALLIC
+                "elvarg" -> ELVARG
+                "kbd" -> KBD
+                else -> error("dragonfire.tsv: unknown family '$family' for $npc")
+            }
         }
     }
 }
