@@ -296,6 +296,24 @@ class BossSpecLoadTest {
         check(lists.distinct().size == 1) { "the two lists of names in schema.toml differ: $lists" }
     }
 
+    @Test
+    fun `sight and starts_itself where they would do nothing are refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good =
+            VOLLEY_BOSS.replace("quest_boss = true\n", "quest_boss = true\nstarts_itself = true\n")
+                .replace("main = \"x\"\n", "main = \"x\"\naggressive = true\nsight = 8\n")
+        check(problems(good) == "") { problems(good) }
+        val listed = good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"")
+        val bad =
+            listOf(
+                good.replace("aggressive = true\n", "") to "sight needs aggressive",
+                good.replace("sight = 8", "sight = 0") to "from 1",
+                listed to "sight needs a quest_boss",
+                listed to "starts_itself needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
     /** What only the world can tell: whether a form exists, and the npc's timer. */
     @Test
     fun GameTestState.`forms with an unknown npc or another timer are refused`() =
@@ -400,6 +418,22 @@ class BossSpecLoadTest {
         fun without(name: String) = BossAttackRules.problems(spec.copy(attacks = spec.attacks.filter { it.name != name }))
         check(without("fire_blast") == listOf("no attack next to the player against Protect from melee")) { "${without("fire_blast")}" }
         check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+    }
+
+    /** Elvarg's: a style without its effect would be refused only at the first attack, or do nothing. */
+    @Test
+    fun `dragonfire is a style and an effect that need each other`() {
+        val spec = BossSpecLoader.load("elvarg")
+        check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+        fun styled(style: String) = spec.copy(attacks = spec.attacks.map { if (it.name == "fire") it.copy(style = style) else it })
+        val magic = BossAttackRules.problems(styled("magic"))
+        check(magic == listOf("attack fire: the effect dragonfire needs style dragonfire")) { "$magic" }
+        val plain = spec.copy(attacks = spec.attacks.map { it.copy(special = null) }, specials = emptyList())
+        val without = BossAttackRules.problems(plain)
+        check(without == listOf("attack fire: style dragonfire needs a special with the effect dragonfire")) { "$without" }
+        val drain = spec.specials.single().effects.single { it.effect == "stat_drain" }.params
+        val left = listOf(99, 57, 19, 9).map { BossAttackRules.afterDrain(it, 99, drain) }
+        check(left == listOf(90, 52, 18, 9)) { "$left" }
     }
 
     /** Ithoi's Curse, and Kamil's spell through Protect from Magic. */

@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
@@ -9,6 +10,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.plugin.scripts.ScriptContext
@@ -24,7 +26,14 @@ public class QuestBossFight @Inject constructor(
     private val forms: BossForms,
 ) {
     private var started = false
+    private var byItself = false
     private lateinit var spec: BossSpec
+
+    /** [start] for a boss with `starts_itself` ([SelfStartingBosses]). */
+    internal fun startItself(script: ScriptContext, key: String) {
+        byItself = true
+        start(script, key)
+    }
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
@@ -47,9 +56,14 @@ public class QuestBossFight @Inject constructor(
         val spec = BossSpecLoader.load(key)
         this.spec = spec
         if (!spec.questBoss) throw BossSpecException("boss spec $key is not a quest_boss: the boss engine runs it")
+        if (spec.startsItself != byItself) throw BossSpecException("boss spec $key: starts_itself, so no quest starts it")
         for ((name, action) in hooks) attacks.hook(name, action)
         attacks.check(spec)
         attacks.registerEffects(spec)
+        spec.npc.sight?.let { tiles ->
+            // The main npc too: the hunt finds a player by what that player sees, but goes after them by the npc in the world.
+            for (type in attacks.allTypes(spec)) NpcHuntRules.setHunt(type.id, huntmodes.constant_ranged.id, tiles)
+        }
         if (spec.specials.any { "after_attacks" in it.trigger || BossAttackRules.SCENE_TICKS in it.trigger }) {
             delayed.use(attacks)
             delayed.register(spec)
