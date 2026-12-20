@@ -33762,6 +33762,13 @@ death_anim = 92
 [[config]]
 npc = 'elvarg_alive'
 examine = 'Roar! A dragon!'
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 30
+
+[[config]]
+npc = 'elvarg'
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 30
 
 [[config]]
 npc = 'death_growncat_black_vis'

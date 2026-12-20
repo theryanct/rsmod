@@ -35,6 +35,21 @@ class ElementalWeaknessTest {
             assertEquals(WATER_BOLT, max(king, objs.spell_water_bolt, WATER_BOLT), "water bolt on the King: unchanged")
         }
 
+    /** Wiki "Elvarg": elementalweaknesstype Water, elementalweaknesspercent 30 (both her npcs carry the row). */
+    @Test
+    fun GameTestState.`a water spell hits Elvarg 30 percent harder, a fire spell doesn't`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            for (dx in -8..8 step 8) allocZoneCollision(FIELD.translate(dx, 0))
+            player.placeAt(FIELD)
+            fun max(npc: Npc, spell: ObjType, base: Int): Int =
+                deps.maxHit.getSpellMaxHit(player, npc, spell, Spellbook.Standard, base, ATTACK_RATE, usedSunfireRune = false).last
+            for (name in listOf("elvarg", "elvarg_alive")) {
+                val elvarg = spawnNpc(FIELD.translate(-6, 2), npcTypes.values.first { it.internalName == name })
+                assertEquals(WATER_BOLT * 130 / 100, max(elvarg, objs.spell_water_bolt, WATER_BOLT), "water bolt on $name: +30%")
+                assertEquals(FIRE_BOLT, max(elvarg, objs.spell_fire_bolt, FIRE_BOLT), "fire bolt on $name: unchanged")
+            }
+        }
+
     private companion object {
         val FIELD = CoordGrid(6400, 6400)
         /** Wiki "Fire Bolt" 12, "Water Bolt" 10. */
