@@ -52,6 +52,7 @@ class NpcGoneMidTickTest {
         runGameTest(PlayerHitScript::class) {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
             player.placeAt(npc.coords.translateZ(1))
+            player.setCurrentLevel(stats.hitpoints, 10)
             val before = player.hitpoints
             npcRepo.del(npc, Int.MAX_VALUE)
             check(!npc.isSlotAssigned)
@@ -75,9 +76,28 @@ class NpcGoneMidTickTest {
             check(victim.hitpoints == 7) { "victim hitpoints ${victim.hitpoints}, before 7" }
         }
 
-    /** A hit queued while the npc was in the world still lands after it leaves (OSRS: a last hit lands). */
+    /**
+     * A ranged hit queued while the npc was in the world still lands after it leaves (OSRS: a
+     * projectile in the air lands). A melee one doesn't: StandardPlayerHitProcessor.isValid drops a
+     * melee hit whose npc can no longer be found (main's rule, unchanged; the case below).
+     */
     @Test
-    fun GameTestState.`a hit queued before the npc left the world still lands`() =
+    fun GameTestState.`a ranged hit queued before the npc left the world still lands`() =
+        runGameTest(PlayerHitScript::class) {
+            val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
+            player.placeAt(npc.coords.translateZ(1))
+            player.setCurrentLevel(stats.hitpoints, 10)
+            val before = player.hitpoints
+            player.queueHit(npc, delay = 2, HitType.Ranged, damage = 5)
+            npcRepo.del(npc, Int.MAX_VALUE)
+            check(!npc.isSlotAssigned)
+            advance(ticks = 3)
+            check(player.hitpoints == before - 5) { "hitpoints ${player.hitpoints}, before $before: the hit didn't land" }
+        }
+
+    /** A melee hit from an npc that left the world before it lands: dropped at impact (main's isValid). */
+    @Test
+    fun GameTestState.`a melee hit queued before the npc left the world doesn't land`() =
         runGameTest(PlayerHitScript::class) {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
             player.placeAt(npc.coords.translateZ(1))
@@ -87,18 +107,18 @@ class NpcGoneMidTickTest {
             npcRepo.del(npc, Int.MAX_VALUE)
             check(!npc.isSlotAssigned)
             advance(ticks = 3)
-            check(player.hitpoints == before - 5) { "hitpoints ${player.hitpoints}, before $before: the hit didn't land" }
+            check(player.hitpoints == before) { "hitpoints ${player.hitpoints}, before $before: the melee hit landed" }
         }
 
-    /** The same for an impact hit, whose hit is built at impact from the builder made when queued. */
+    /** A ranged impact hit, whose hit is built at impact from the builder made when queued: lands too. */
     @Test
-    fun GameTestState.`an impact hit queued before the npc left the world still lands`() =
+    fun GameTestState.`a ranged impact hit queued before the npc left the world still lands`() =
         runGameTest(PlayerHitScript::class) {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 0, 0), man)
             player.placeAt(npc.coords.translateZ(1))
             player.setCurrentLevel(stats.hitpoints, 10)
             val before = player.hitpoints
-            player.queueImpactHit(npc, delay = 2, HitType.Melee, damage = 5)
+            player.queueImpactHit(npc, delay = 2, HitType.Ranged, damage = 5)
             npcRepo.del(npc, Int.MAX_VALUE)
             check(!npc.isSlotAssigned)
             advance(ticks = 3)
