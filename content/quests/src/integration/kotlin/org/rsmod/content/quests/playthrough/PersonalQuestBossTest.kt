@@ -31,6 +31,8 @@ import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.lostcity.Zanaris
@@ -697,6 +699,31 @@ class PersonalQuestBossTest {
             kit = mediumKit("Legends' Quest", 65),
         ).play(this)
     }
+
+    /** Wiki: protection prayers stop him; nobody prays here. The gnomes who fight along in OSRS are left out, so this is harder. */
+    @Test
+    fun GameTestState.`the jungle demon with the low set`() = jungleDemon(lowKit("Monkey Madness I", 65))
+
+    @Test
+    fun GameTestState.`the jungle demon with the medium set`() = jungleDemon(mediumKit("Monkey Madness I", 65))
+
+    @Test
+    fun GameTestState.`the jungle demon with the end game set`() =
+        jungleDemon(FightKit(CombatGear.END_GAME_MELEE, "Wiki, Monkey Madness I: our third set, far above what it recommends", food = 17))
+
+    /** The sigil brings the player to him. */
+    private fun GameTestState.jungleDemon(kit: FightKit) =
+        PersonalBossFight(
+            MONKEY_MADNESS_I, listOf(MonkeyMadnessI::class), "mm_demon", full = 170, CoordGrid(2412, 9905, 0), xs = 2368..2431, zs = 9856..9919,
+            ready = {
+                forceState(MonkeyMadnessI.SIGIL)
+                give("mm_sigil")
+            },
+            meet = { heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true) },
+            gone = { expectState(MonkeyMadnessI.SIGIL) },
+            won = { expectState(MonkeyMadnessI.DEMON_SLAIN) },
+            kit = kit,
+        ).play(this)
 
     /** The coffin brings him, each time it has closed again. The kill takes the stake. */
     @Test

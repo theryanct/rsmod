@@ -1,0 +1,85 @@
+# The Jungle Demon. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, monkeymadness1/MonkeyMadnessI.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "Jungle Demon": he "alternates between all four wave spells", also up close; his melee "can hit you even if you're two
+# squares away"; protection prayers stop both; he doesn't move until the player does, but casts, and then he comes.
+# Ours: up close melee and magic half and half, each spell as likely as the others, his magic reaches 10 tiles, he stands 5 tiles
+# from the player at the start and follows up to 20 tiles from there.
+# Left out: the 10th Squad's gnomes, and with them his healing when they land the last blow (rsmod-backlog #1374).
+key = "jungle_demon"
+quest_boss = true
+display = "Jungle Demon"
+wiki_page = "Jungle Demon"
+
+[npc]
+main = "mm_demon"
+size = 3
+aggressive = true
+from_afar = "every_attack"
+stands_until_moved = true
+
+[stats.normal]
+hitpoints = 170
+attack = 170
+strength = 170
+defence = 170
+magic = 170
+ranged = 1
+attack_bonus = 50
+strength_bonus = 50
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 50
+def_crush = 0
+def_magic = 50
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 32
+speed = 6
+weight = 4
+melee_reach = 2
+
+[[attacks]]
+name = "wind_wave"
+style = "magic"
+max_hit = 32
+range = 10
+speed = 6
+anim = "demon_casting"
+projectile = "windwave_travel"
+impact_spotanim = "windwave_impact"
+
+[[attacks]]
+name = "water_wave"
+style = "magic"
+max_hit = 32
+range = 10
+speed = 6
+anim = "demon_casting"
+projectile = "waterwave_travel"
+impact_spotanim = "waterwave_impact"
+
+[[attacks]]
+name = "earth_wave"
+style = "magic"
+max_hit = 32
+range = 10
+speed = 6
+anim = "demon_casting"
+projectile = "earthwave_travel"
+impact_spotanim = "earthwave_impact"
+
+[[attacks]]
+name = "fire_wave"
+style = "magic"
+max_hit = 32
+range = 10
+speed = 6
+anim = "demon_casting"
+projectile = "firewave_travel"
+impact_spotanim = "firewave_impact"

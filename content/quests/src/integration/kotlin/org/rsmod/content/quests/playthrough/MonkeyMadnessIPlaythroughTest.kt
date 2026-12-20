@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
@@ -29,7 +30,7 @@ import org.rsmod.map.CoordGrid
  *   the quest's kill handler ignores them) so the next talk spawns the second at its own world
  *   spawn.
  * - The sliding puzzle is taken as solved by the quest (one Operate), the bananas are given
- *   (gathering isn't tested), and fights aren't simulated (`npcKilled`).
+ *   (gathering isn't tested), and the fight is one blow (`killSpawned`; the real one: PersonalQuestBossTest).
  * - The quest code wants Awowogei's request before the minder hands over a monkey, so the zoo
  *   comes after the throne room (the Quick guide does it first).
  *
@@ -40,7 +41,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i playthrough`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, TempSpawnsScript::class) {
                 requirements()
                 start()
                 toAtoll()
@@ -303,9 +304,10 @@ class MonkeyMadnessIPlaythroughTest {
     /** Quick guide "The final battle". */
     private fun PlaythroughBuilder.finalBattle() {
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
-        // A relog between the fight's start and the kill (the demon stays): the kill still counts.
+        // A logout takes him away, and the sigil brings a new one.
         relogHere(restart = false)
-        npcKilled("mm_demon", at = PLANTATION)
+        heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
+        killSpawned("mm_demon", near = PLANTATION)
         expectState(STATE_DEMON_SLAIN)
         // Walking off at the sigil box leaves Quest Helper 7 (Narnode again): he then pays out.
         talk("grandtree_narnode_2ops", at = NARNODE, closeAt = CloseAt.Box)

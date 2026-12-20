@@ -13,6 +13,9 @@ public sealed interface NpcAttackChoice {
     /** The npc's normal melee attack. */
     public data object Melee : NpcAttackChoice
 
+    /** The same attack from further away than [NpcAttackChoosers.meleeReach]: the chooser has checked how far. */
+    public data object LongMelee : NpcAttackChoice
+
     /**
      * A ranged attack: a ranged accuracy roll, the npc's attack anim and an arrow projectile unless
      * overridden ([anim], [impact] on the target, [travel] for the projectile gfx, [projectile] =
@@ -66,10 +69,18 @@ public object NpcAttackChoosers {
      * (npc melee). Choosers use it to decide melee; melee out of reach is not swung.
      */
     public fun meleeReach(npc: Npc, target: Player): Boolean {
+        val (dx, dz) = apart(npc, target)
+        return npc.coords.level == target.coords.level && dx + dz == 1
+    }
+
+    /** How many tiles [target] is from the nearest tile of [npc], diagonals as one (1 = beside him); on the same level. */
+    public fun tilesApart(npc: Npc, target: Player): Int = apart(npc, target).let { (dx, dz) -> maxOf(dx, dz) }
+
+    private fun apart(npc: Npc, target: Player): Pair<Int, Int> {
         val size = npc.visType.size
         val dx = maxOf(npc.coords.x - target.coords.x, target.coords.x - (npc.coords.x + size - 1), 0)
         val dz = maxOf(npc.coords.z - target.coords.z, target.coords.z - (npc.coords.z + size - 1), 0)
-        return npc.coords.level == target.coords.level && dx + dz == 1
+        return dx to dz
     }
 
     internal fun choose(npc: Npc, target: Player): NpcAttackChoice? {

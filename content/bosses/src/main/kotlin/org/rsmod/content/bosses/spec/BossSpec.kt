@@ -53,6 +53,8 @@ public data class SpecNpc(
     val aggressive: Boolean,
     /** `every_attack` or `once`: he stops to attack from where he stands (BossAttackOrders); null = the npc's own way. */
     val fromAfar: String? = null,
+    /** With `from_afar = every_attack`: he only walks once the player has left the tile he first saw them on. */
+    val standsUntilMoved: Boolean = false,
     /** Ticks until the next of the [BossSpec.forms]; null = not by time. */
     val formTicks: Int? = null,
     /** Damage dealt in one of the [BossSpec.forms] that brings the next; null = not by damage. */
@@ -88,6 +90,8 @@ public data class SpecAttack(
     val whenPrayer: String? = null,
     /** The same names: never used against a player who prays against that. */
     val unlessPrayer: String? = null,
+    /** A melee attack that also hits from this many tiles away, diagonals included; null = next to the player only. */
+    val meleeReach: Int? = null,
 )
 
 public data class SpecSpecial(
@@ -222,6 +226,7 @@ public object BossSpecFiles {
             "count_draynor",
             "the_inadequacy",
             "moss_guardian",
+            "jungle_demon",
         )
 }
 
@@ -281,6 +286,7 @@ public object BossSpecLoader {
                     respawnTicks = npc.int("respawn_ticks", 0),
                     aggressive = npc["aggressive"] as? Boolean ?: false,
                     fromAfar = npc["from_afar"] as? String,
+                    standsUntilMoved = npc["stands_until_moved"] == true,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
@@ -309,6 +315,7 @@ public object BossSpecLoader {
                         missSpotanim = it["miss_spotanim"] as? String,
                         whenPrayer = it["when_prayer"] as? String,
                         unlessPrayer = it["unless_prayer"] as? String,
+                        meleeReach = (it["melee_reach"] as? Number)?.toInt(),
                     )
                 },
             phases = data.tables("phases"),

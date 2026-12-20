@@ -14,7 +14,6 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
@@ -26,12 +25,15 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.RoomBeside
 import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -42,6 +44,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
@@ -115,7 +118,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * shop waits for the quest; the zoo monkey comes from talking to the minder while disguised (no
  * cage, and teleporting doesn't lose it); the Jungle Demon is fought alone at the banana
  * plantation under the Grand Tree (falling back to the Grand Tree's courtyard
- * if that region isn't loaded), with no 10th squad allies or heal-on-gnome-kill. Ape Atoll
+ * if that region isn't loaded; how he fights: content/bosses specs/jungle_demon.toml), with no 10th
+ * squad allies or heal-on-gnome-kill (rsmod-backlog #1374). A logout takes him away; the sigil brings him back. Ape Atoll
  * aggression is ignored. Karamja monkeys drop monkey bones while you need remains. Lines marked
  * "Authored (not Wiki)" fill gaps.
  */
@@ -126,20 +130,17 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
-    private val npcRepo: NpcRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
     private val audience: AwowogeiAudience,
+    private val spawns: TempSpawns,
+    private val demonFight: QuestBossFight,
+    private val room: RoomBeside,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MonkeyMadnessI::class.java, "monkey_madness_1") }
-
-    /** Each player's Jungle Demon, by player uid. */
-    // transient: the Jungle Demon (temp npc); the kill is the Perm DEMON_DEAD flag, and wearing the
-    // sigil again spawns one for the (new) uid.
-    private val demons = HashMap<Int, Npc>()
 
     private val speakers: Map<String, NpcType> by lazy {
         mapOf(
@@ -168,6 +169,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        demonFight.start(this, "jungle_demon")
         JournalStages.register(MONKEY_MADNESS_I) { journalStep(it) }
         // ::questcomplete only: the m'speak amulet and Karamjan greegree are made mid-quest.
         QuestRewards.keepItems(
@@ -343,7 +345,7 @@ constructor(
                 }
             SIGIL ->
                 when {
-                    demons[player.uid.packed]?.isSlotAssigned == true -> 63
+                    spawns.active(player, DEMON_KEY) != null -> 63
                     else -> 61
                 }
             else -> null
@@ -1233,7 +1235,7 @@ constructor(
             return
         }
         var go = false
-        val existing = demons[player.uid.packed]?.takeIf { it.isSlotAssigned }
+        val existing = spawns.active(player, DEMON_KEY)
         val hooks =
             mmHooks(
                 conds = mapOf("First time:" to { existing == null }, "Subsequent times:" to { existing != null }),
@@ -1243,10 +1245,10 @@ constructor(
         if (!go) return
         val arena = if (zoneReady(PLANTATION)) PLANTATION else GRAND_TREE_COURTYARD
         if (!travel(arena)) return
-        val demon = existing ?: Npc(npcTypes[MmNpcs.demon], collision.nearestWalkable(arena.translate(0, DEMON_OFFSET), 3)).also {
-            npcRepo.add(it, DEMON_TICKS)
-            demons[player.uid.packed] = it
-        }
+        val spot =
+            room.across(player.coords, npcTypes[MmNpcs.demon].size, DEMON_GAP)
+                ?: collision.nearestWalkable(player.coords.translate(0, DEMON_GAP), 3)
+        val demon = spawns.spawn(player, DEMON_KEY, MmNpcs.demon, spot, DEMON_TICKS, onKilled = ::demonKilled)
         demon.opPlayer2(player, aiInteractions)
     }
 
@@ -1255,18 +1257,16 @@ constructor(
         return collision.isZoneValid(dest) && (collision[dest.x, dest.z, dest.level] and BLOCKED) == 0
     }
 
+    private fun demonKilled(player: Player) {
+        if (player.questState(MONKEY_MADNESS_I) != SIGIL || player.flag(DEMON_DEAD)) return
+        player.setFlag(DEMON_DEAD)
+        player.setQuestState(MONKEY_MADNESS_I, DEMON_SLAIN) // QH 5 -> 6 (was: a flag at our 8).
+        launcher.launch(player) { afterBattle() }
+    }
+
     private fun npcKilled(event: NpcKilledEvent) {
         val player = event.hero
-        val type = event.npc.type
-        if (type.id == MmNpcs.demon.id) {
-            demons.remove(player.uid.packed)
-            if (player.questState(MONKEY_MADNESS_I) != SIGIL || player.flag(DEMON_DEAD)) return
-            player.setFlag(DEMON_DEAD)
-            player.setQuestState(MONKEY_MADNESS_I, DEMON_SLAIN) // QH 5 -> 6 (was: a flag at our 8).
-            launcher.launch(player) { afterBattle() }
-            return
-        }
-        if (type.name.lowercase() != "monkey") return
+        if (event.npc.type.name.lowercase() != "monkey") return
         if (player.questState(MONKEY_MADNESS_I) !in STARTED..ATOLL || player.flag(GREEGREE_MADE)) return
         val inv = player.inv
         if (MonkeyRemains.entries.any { inv.count(objTypes[it.obj()]) > 0 }) return
@@ -1372,7 +1372,9 @@ constructor(
         private const val TRAVEL_TICKS = 3
         private const val PICK_TICKS = 2
         private const val DEMON_TICKS = 1000
-        private const val DEMON_OFFSET = 5
+        private const val DEMON_KEY = "mm1_jungle_demon"
+        /** Authored: tiles between the player and him when the sigil brings them there. */
+        private const val DEMON_GAP = 5
         private const val DROP_TICKS = 200
         private const val UNDERGROUND_Z = 9000
         private const val CRASH_ISLAND_X = 2850
@@ -1488,6 +1490,16 @@ internal object MmNpcs : NpcReferences() {
     val zoo_monkey = find("mm_zoo_monkey")
     val demon = find("mm_demon")
     val daga = find("mm_daga")
+}
+
+/** Looked at every tick: whether he stands or comes (specs/jungle_demon.toml). [maxRange] is ours: he follows through the arena. */
+internal object JungleDemonEditor : NpcEditor() {
+    init {
+        edit(MmNpcs.demon) {
+            timer = 1
+            maxRange = 20
+        }
+    }
 }
 
 internal object MmLocs : LocReferences() {
