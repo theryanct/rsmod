@@ -151,6 +151,9 @@ constructor(
         }
         onEvent<NpcKilledEvent> { spyKilled(this) }
         onLocOpLabel(locTypes, EogLocs.bridge, "Walk-across") { crossBridge() }
+        // Its two pieces lie over the rift, whose tiles can't be stood on (CI run 50686171180: "I can't reach that!"
+        // from the bank end), so the bridge is used from either end, the far piece included.
+        onApLoc1(EogLocs.bridge) { if (isWithinApRange(it.loc, BRIDGE_REACH)) crossBridge() }
     }
 
     /* The crystal bridge */
@@ -581,6 +584,9 @@ constructor(
     private companion object {
         /** From the cave's floor west and east of the rift to the bowl. */
         const val RIFT_REACH = 3
+
+        /** From either end of the bridge (2388,9817 and 2388,9814) to its far piece. */
+        const val BRIDGE_REACH = 2
 
         const val REQUIRED_MAGIC = 46
         const val REQUIRED_CONSTRUCTION = 5
