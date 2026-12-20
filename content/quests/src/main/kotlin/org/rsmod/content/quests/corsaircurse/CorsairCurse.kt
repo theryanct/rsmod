@@ -6,9 +6,6 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.stat.stat
-import org.rsmod.api.player.stat.statBase
-import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLocU
@@ -106,8 +103,9 @@ constructor(
         onLocOpLabel(locTypes, CorsairLocs.telescope, "Observe") { telescope() }
         onOpLocU(CorsairLocs.driftwood, CorsairObjs.tinderbox) { lightDriftwood() }
         QuestDigSpots.register { digDoll() }
-        fight.start(this, "ithoi", hooks = mapOf("curse" to { _, target -> curse(target) }))
-        // A logout takes him away: whoever has Tock's order finds him in his hut again.
+        fight.start(this, "ithoi")
+        // A logout takes him away: who logs in with Tock's order has him in his hut again, for ITHOI_TICKS. After that they
+        // ask Tock again.
         onPlayerLogin { if (player.questState(CORSAIR_CURSE) == KILL_ORDER) spawnFighter(player) }
     }
 
@@ -302,13 +300,6 @@ constructor(
     /** The combat Ithoi in his hut (spec `ithoi`; one per player), or the one already there. */
     private fun spawnFighter(player: Player): Npc =
         spawns.spawn(player, FIGHTER, CorsairNpcs.ithoi_combat, ITHOI_HUT, ITHOI_TICKS, onKilled = ::ithoiKilled)
-
-    /** As a player's Curse: 5% off the Defence level, and nothing for who is weakened already. */
-    private fun curse(target: Player) {
-        val base = target.statBase(stats.defence)
-        if (target.stat(stats.defence) < base) return
-        target.statSub(stats.defence, constant = base * CURSE_PERCENT / 100, percent = 0)
-    }
 
     private fun ithoiKilled(player: Player) {
         if (player.questState(CORSAIR_CURSE) != KILL_ORDER) return
@@ -576,7 +567,6 @@ constructor(
 
         private const val FIGHTER = "ithoi"
         private const val ITHOI_TICKS = 1000
-        private const val CURSE_PERCENT = 5
         private const val DOLL_CRAFTING = 18
         private const val FIREMAKING_XP = 1200.0
         private const val COVE_MAX_Z = 3000

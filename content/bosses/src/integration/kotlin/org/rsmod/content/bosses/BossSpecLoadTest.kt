@@ -385,6 +385,37 @@ class BossSpecLoadTest {
         check(BossSpecLoader.loadAll().none { it.singleWithoutRoll }) { "a listed boss no longer rolls for a single attack" }
     }
 
+    /** Agrith-Naar's: the Wiki says which attack he uses for where the player is and what they pray. */
+    @Test
+    fun `attacks are chosen by the player's protection prayer`() {
+        val spec = BossSpecLoader.load("agrith_naar")
+        fun picks(close: Boolean, prayer: String?): String? {
+            val usable = spec.attacks.filter { attack -> BossAttackRules.suits(attack) { it == prayer } }
+            return BossAttackRules.choose(usable, spec.singleWithoutRoll, close) { error("a roll for one attack") }?.name
+        }
+        val close = listOf(null, "melee", "ranged", "magic").map { picks(close = true, it) }
+        check(close == listOf("melee", "fire_blast", "melee", "melee")) { "next to the player: $close" }
+        val afar = listOf(null, "melee", "ranged", "magic").map { picks(close = false, it) }
+        check(afar == listOf("fire_blast_from_afar", "fire_blast_from_afar", "fire_blast_from_afar", "grab")) { "from afar: $afar" }
+        fun without(name: String) = BossAttackRules.problems(spec.copy(attacks = spec.attacks.filter { it.name != name }))
+        check(without("fire_blast") == listOf("no attack next to the player against Protect from melee")) { "${without("fire_blast")}" }
+        check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+    }
+
+    /** Ithoi's Curse, and Kamil's spell through Protect from Magic. */
+    @Test
+    fun `a drain can spare who is lowered already, and a hit can ignore prayer`() {
+        val curse = BossSpecLoader.load("ithoi").specials.single().effects.single { it.effect == "stat_drain" }.params
+        val levels = listOf(60 to 60, 59 to 60, 99 to 99, 19 to 19, 65 to 60).map { (level, base) -> BossAttackRules.afterDrain(level, base, curse) }
+        check(levels == listOf(57, 59, 95, 19, 62)) { "$levels" }
+        val kamil = BossSpecLoader.load("kamil")
+        for (attack in kamil.attacks.filter { it.special != null }) {
+            val effect = kamil.specials.single { it.name == attack.special }.effects.single { it.effect == "hits" }
+            val hits = BossAttackRules.hits(attack, effect.params)
+            check(hits.size == 2 && hits.all { it.throughPrayer && it.alwaysMax && it.maxHit == 5 }) { "${attack.name}: $hits" }
+        }
+    }
+
     private companion object {
         const val QUEST_BOSS =
             "key = \"quest\"\nquest_boss = true\ndisplay = \"Quest\"\nwiki_page = \"Quest\"\n[npc]\nmain = \"x\"\n" +

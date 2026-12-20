@@ -84,6 +84,10 @@ public data class SpecAttack(
     val distance: String? = null,
     /** Shown on the player when the attack misses (a special's `hits`). */
     val missSpotanim: String? = null,
+    /** `melee`, `ranged` or `magic`: only used against a player who prays against that; null = whatever they pray. */
+    val whenPrayer: String? = null,
+    /** The same names: never used against a player who prays against that. */
+    val unlessPrayer: String? = null,
 )
 
 public data class SpecSpecial(
@@ -211,6 +215,7 @@ public object BossSpecFiles {
             "slagilith",
             "corrupt_lizardman",
             "ithoi",
+            "agrith_naar",
         )
 }
 
@@ -296,6 +301,8 @@ public object BossSpecLoader {
                         cooldownAttacks = it.int("cooldown_attacks", 0),
                         distance = it["distance"] as? String,
                         missSpotanim = it["miss_spotanim"] as? String,
+                        whenPrayer = it["when_prayer"] as? String,
+                        unlessPrayer = it["unless_prayer"] as? String,
                     )
                 },
             phases = data.tables("phases"),

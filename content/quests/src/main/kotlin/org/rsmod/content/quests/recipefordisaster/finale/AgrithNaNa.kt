@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.quests.framework.blocks.RoomBeside
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.PathingEntityCommon
@@ -42,8 +43,6 @@ constructor(
 
         /** The tiles in melee reach of a [size] wide boss at [boss] (its south-west tile), nearest to [from] first. */
         fun beside(boss: CoordGrid, size: Int, from: CoordGrid): List<CoordGrid> =
-            (0 until size)
-                .flatMap { listOf(boss.translate(-1, it), boss.translate(size, it), boss.translate(it, -1), boss.translate(it, size)) }
-                .sortedBy { it.chebyshevDistance(from) }
+            RoomBeside.around(boss, size, from)
     }
 }

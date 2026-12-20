@@ -2,6 +2,7 @@ package org.rsmod.content.quests.shadowofthestorm
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -11,17 +12,18 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.advanced.onWearposChange
-import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -29,6 +31,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.RoomBeside
 import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
@@ -43,7 +46,10 @@ import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.skills.crafting.FurnaceHooks
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.loc.LocTypeList
@@ -55,6 +61,7 @@ import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Shadow of the Storm (OSRS Wiki). Progress is the cache varbit `agrith_quest` with Quest Helper's
@@ -94,6 +101,10 @@ constructor(
     private val xpMods: XpModifiers,
     private val random: GameRandom,
     private val golemHooks: GolemHooks,
+    private val fight: QuestBossFight,
+    private val playerList: PlayerList,
+    private val room: RoomBeside,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(ShadowOfTheStorm::class.java, "shadow_of_the_storm") }
     private val speakers by lazy {
@@ -165,7 +176,7 @@ constructor(
         for (kiln in SotsLocs.kilns) {
             onLocOpLabel(locTypes, kiln, "Look-in") { lookInKiln(it.coords) }
         }
-        onModifyNpcHit(SotsNpcs.agrith_naar) { finalBlow(npc, hit) }
+        fight.start(this, "agrith_naar", hooks = mapOf("grab" to ::grab), lastBlow = ::bySilverlight)
         onPlayerLogin { rebuildCast(player) }
         onWearposChange {
             if (objType.id == SotsObjs.darklight.id && player.questState(SHADOW_OF_THE_STORM) == KILLED) {
@@ -754,16 +765,22 @@ constructor(
         rebuildCast(player)
     }
 
-    /** Only Silverlight (dyed or not) wielded deals the blow that kills Agrith-Naar. */
-    private fun finalBlow(npc: Npc, hit: HitBuilder) {
-        if (!hit.isFromPlayer) return
-        if (hit.isRighthandObj(SotsObjs.silverlight_dyed) || hit.isRighthandObj(SotsObjs.silverlight)) return
-        if (hit.damage >= npc.hitpoints) hit.damage = (npc.hitpoints - 1).coerceAtLeast(0)
+    /** With Silverlight (dyed or not) in hand, next to him; whatever deals the blow. Poison counts for whoever he fights. */
+    private fun bySilverlight(npc: Npc, hit: Hit): Boolean {
+        val player = if (hit.isFromPlayer) hit.resolvePlayerSource(playerList) else (npc.interaction as? InteractionPlayer)?.target
+        if (player == null || !NpcAttackChoosers.meleeReach(npc, player)) return false
+        return SotsObjs.silverlight_dyed in player.worn || SotsObjs.silverlight in player.worn
+    }
+
+    /** Telekinetic Grab: the player lands next to him. */
+    private fun grab(npc: Npc, target: Player) {
+        room.nextTo(npc.coords, npc.visType.size, from = target.coords)?.let { PathingEntityCommon.telejump(target, collision, it) }
     }
 
     private fun naarKilled(player: Player) {
         if (player.questState(SHADOW_OF_THE_STORM) != FIGHT) return
         player.setQuestState(SHADOW_OF_THE_STORM, KILLED)
+        objRepo.add(SotsObjs.vile_ashes, CAST_NAAR.at, DROP_TICKS, receiver = player)
         // "Agrith-Naar's blood has fused with the blade": the sword becomes Darklight.
         val worn = player.worn
         val slot = worn.objs.indexOfFirst { it.isType(SotsObjs.silverlight_dyed) || it.isType(SotsObjs.silverlight) }
@@ -906,8 +923,8 @@ constructor(
         private const val AFTER_RITUAL = 90
         private const val OUTSIDE = 100
         private const val SECOND_RITUAL = 110
-        private const val FIGHT = 120
-        private const val KILLED = 124
+        internal const val FIGHT = 120
+        internal const val KILLED = 124
         private const val COMPLETE = 125
 
         /** agrith_badden_uzer / agrith_reen_uzer / agrith_convinced_dave: 1 in Uzer, 2 joined. */
@@ -925,6 +942,7 @@ constructor(
         private const val REWARD_XP = 10_000.0
         private const val SIGIL_TICKS = 300
         private const val CAST_TICKS = 6_000
+        private const val DROP_TICKS = 200
 
         private const val STILL_HAS = "If the player still has Silverlight:"
         private const val LOST = "If the player lost Silverlight:"
@@ -1016,6 +1034,16 @@ internal object SotsNpcs : NpcReferences() {
     val uzer_golems = listOf(find("golem_broken_golem"), find("golem_partially_broken_golem"), golem)
 }
 
+/** Wiki: he "remains in the same position throughout the fight". */
+internal object NaarNpcEditor : NpcEditor() {
+    init {
+        edit(SotsNpcs.agrith_naar) {
+            wanderRange = 0
+            moveRestrict = nomove
+        }
+    }
+}
+
 internal object SotsObjs : ObjReferences() {
     val silverlight = find("silverlight")
     val silverlight_dyed = find("agrith_silverlight_dyed")
@@ -1030,6 +1058,7 @@ internal object SotsObjs : ObjReferences() {
     val sigil = find("agrith_sigil")
     val book = find("agrith_book")
     val silver_bar = find("silver_bar")
+    val vile_ashes = find("vile_ashes")
 
     /** Quest Helper ShadowOfTheStorm darkItems (Evil Dave's "evil" clothing). */
     val black_items =

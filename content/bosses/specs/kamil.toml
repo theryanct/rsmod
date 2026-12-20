@@ -1,10 +1,15 @@
 # Kamil. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, deserttreasure/DesertTreasureIce.kt.
 # [wiki]/[cache] keys are importer-owned.
-# Wiki "Desert Treasure I": his spell always hits 5 (the infobox: 5x2), freezes, and he uses it above all from afar.
+# Wiki "Desert Treasure I": his spell always hits 5 (the infobox: 5x2), freezes, and he uses it above all from afar; he
+# teleports when somebody blocks his way.
+# Wiki "Nightmare Zone", of that version of him: his spell "hits through Protect from Magic, but it forces him into Melee
+# range". That the prayer doesn't weaken the spell is taken from there. His melee style too: from his page there.
 # Estimates (the Wiki has no numbers): next to the player 1 attack in 4 is the spell; the freeze lasts 5 ticks ("several
-# seconds"); its two hits land after 2 ticks; from afar every second spell brings him next to the player (Wiki: he
-# teleports when somebody blocks his way). His reach is in npc_hybrid.tsv. The spell's look is Karamel's, who copies him.
-# Melee style: from his Nightmare Zone page. Left out: "You can feel an evil presence nearby...", the cold that drains stats.
+# seconds"); its two hits land after 2 ticks; from afar, without that prayer, every second spell brings him next to the
+# player. His reach is in npc_hybrid.tsv. The spell's look is Karamel's, who copies him. His melee is the bare-handed
+# punch. Recoil and poison hurt him (`typeless`); the Wiki only names melee, ranged and fire spells.
+# Left out: the freeze ends the player's attack once, but they can attack again while frozen (Wiki: "unable to move or
+# attack"); "You can feel an evil presence nearby..."; the cold that drains stats.
 key = "kamil"
 quest_boss = true
 display = "Kamil"
@@ -62,9 +67,22 @@ max_hit = 5
 range = 10
 speed = 4
 distance = "far"
+unless_prayer = "magic"
 anim = "zaros_vertical_casting"
 impact_spotanim = "ice_barrage_impact"
 special = "ice_from_afar"
+
+[[attacks]]
+name = "ice_and_step"
+style = "magic"
+max_hit = 5
+range = 10
+speed = 4
+distance = "far"
+when_prayer = "magic"
+anim = "zaros_vertical_casting"
+impact_spotanim = "ice_barrage_impact"
+special = "ice_and_step"
 
 [[specials]]
 name = "ice"
@@ -74,7 +92,7 @@ telegraph_text = "Sallamakar Ro!"
 
 [[specials.effects]]
 effect = "hits"
-params = { hits = [{ delay = 2, always_max = true }, { delay = 2, always_max = true }] }
+params = { hits = [{ delay = 2, always_max = true, through_prayer = true }, { delay = 2, always_max = true, through_prayer = true }] }
 
 [[specials.effects]]
 effect = "freeze"
@@ -88,7 +106,25 @@ telegraph_text = "Sallamakar Ro!"
 
 [[specials.effects]]
 effect = "hits"
-params = { hits = [{ delay = 2, always_max = true }, { delay = 2, always_max = true }] }
+params = { hits = [{ delay = 2, always_max = true, through_prayer = true }, { delay = 2, always_max = true, through_prayer = true }] }
+
+[[specials.effects]]
+effect = "freeze"
+params = { ticks = 5, stop_player = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "every_second_spell" }
+
+[[specials]]
+name = "ice_and_step"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+telegraph_text = "Sallamakar Ro!"
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ delay = 2, always_max = true, through_prayer = true }, { delay = 2, always_max = true, through_prayer = true }] }
 
 [[specials.effects]]
 effect = "freeze"

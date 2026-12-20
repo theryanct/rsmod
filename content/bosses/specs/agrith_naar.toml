@@ -1,0 +1,89 @@
+# Agrith-Naar. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, shadowofthestorm/ShadowOfTheStorm.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "Shadow of the Storm": he stays in the same position; melee by default, Fire Blast against Protect from Melee or out
+# of melee range; out of it and with Protect from Magic he pulls the player next to him with Telekinetic Grab. Silverlight
+# has to be equipped when the last blow is dealt, also a spell's, or he is back at 12. His own page: the player has to be
+# in melee distance then, and poison kills him too if both are so. It has no attacker: it counts for whoever he fights.
+# Estimates (the Wiki has no numbers): he reaches 10 tiles, and the pull takes one attack's time and does no damage.
+# In the quest: where the pull takes the player, the last blow, the vile ashes, that he doesn't walk.
+# Left out: the look of Telekinetic Grab (he only shows the cast).
+key = "agrith_naar"
+quest_boss = true
+display = "Agrith Naar"
+wiki_page = "Agrith_Naar"
+
+[npc]
+main = "agrith_naar"
+size = 3
+aggressive = true
+last_blow_back_to = 12
+
+[stats.normal]
+hitpoints = 95
+attack = 83
+strength = 90
+defence = 82
+magic = 100
+ranged = 100
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 10
+range = 1
+speed = 4
+distance = "near"
+unless_prayer = "melee"
+
+[[attacks]]
+name = "fire_blast"
+style = "magic"
+max_hit = 10
+range = 10
+speed = 4
+distance = "near"
+when_prayer = "melee"
+anim = "demon_update_fireball_cast"
+projectile = "fireblast_travel"
+impact_spotanim = "fireblast_impact"
+
+[[attacks]]
+name = "fire_blast_from_afar"
+style = "magic"
+max_hit = 10
+range = 10
+speed = 4
+distance = "far"
+unless_prayer = "magic"
+anim = "demon_update_fireball_cast"
+projectile = "fireblast_travel"
+impact_spotanim = "fireblast_impact"
+
+[[attacks]]
+name = "grab"
+style = "typeless"   # It only moves the player.
+max_hit = 0
+range = 10
+speed = 4
+distance = "far"
+when_prayer = "magic"
+anim = "demon_update_fireball_cast"
+special = "grab"
+
+[[specials]]
+name = "grab"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hook"
+params = { name = "grab" }

@@ -7,7 +7,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc2
@@ -25,8 +24,8 @@ import org.rsmod.content.quests.framework.QuestDialogueHooks
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.RoomBeside
 import org.rsmod.content.quests.framework.questState
-import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
@@ -37,7 +36,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Desert Treasure I, the Diamond of Ice (OSRS Wiki "Desert Treasure I", "Kamil";
@@ -63,7 +61,7 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
     private val fight: QuestBossFight,
     private val collision: CollisionFlagMap,
-    private val lines: RayCastValidator,
+    private val room: RoomBeside,
 ) : PluginScript() {
     /** How many spells in a row Kamil has cast from afar. */
     // transient: only counts within his fight.
@@ -119,7 +117,7 @@ constructor(
         for (food in DtIceObjs.sweet) {
             onOpNpcU(DtIceNpcs.child_base, food()) { feed(it.npc, food()) }
         }
-        fight.start(this, "kamil", hooks = mapOf("step_beside" to ::stepBeside))
+        fight.start(this, "kamil", hooks = mapOf("every_second_spell" to ::everySecondSpell, "step_beside" to ::stepBeside))
         onOpLoc1(DtIceLocs.gate_left) { iceGate() }
         onOpLoc1(DtIceLocs.gate_right) { iceGate() }
         for (blocked in DtIceLocs.cave_blocked) onOpLoc1(blocked) { startDialogue { mesbox(CAVE_ICED) } }
@@ -281,16 +279,15 @@ constructor(
         launcher.launch(player) { startDialogue { mesbox("A chunk of ice falls away from the cave entrance.") } }
     }
 
-    /** Every second spell from afar: to a free tile next to [target], with nothing between the two. */
-    private fun stepBeside(npc: Npc, target: Player) {
+    private fun everySecondSpell(npc: Npc, target: Player) {
         val casts = (castsFromAfar[npc] ?: 0) + 1
         castsFromAfar[npc] = casts % CASTS_BEFORE_STEP
-        if (casts < CASTS_BEFORE_STEP) return
-        val tile =
-            AgrithNaNa.beside(target.coords, size = 1, from = npc.coords).firstOrNull {
-                collision[it.x, it.z, it.level] and TAKEN == 0 && lines.hasLineOfWalk(it, target.coords)
-            }
-        if (tile != null) npc.telejump(collision, tile)
+        if (casts == CASTS_BEFORE_STEP) stepBeside(npc, target)
+    }
+
+    private fun stepBeside(npc: Npc, target: Player) {
+        castsFromAfar -= npc
+        room.find(target.coords, npc.visType.size)?.let { npc.telejump(collision, it) }
     }
 
     private fun kamilKilled(player: Player) {
@@ -308,8 +305,6 @@ constructor(
 
         private const val TROLLS = 5
         private const val CASTS_BEFORE_STEP = 2
-        private const val TAKEN =
-            CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
         private const val SMASH_TICKS = 3
         private const val FROZEN = "There is a thick layer of ice covering this troll. You will have to find some way of shattering it."
         private const val CAVE_ICED = "The entrance to the cave is covered in too much ice to get through."

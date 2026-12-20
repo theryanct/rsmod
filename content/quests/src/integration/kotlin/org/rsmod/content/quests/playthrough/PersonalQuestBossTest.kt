@@ -21,6 +21,8 @@ import org.rsmod.content.quests.fightarena.FightArena
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.golem.TheGolem
+import org.rsmod.content.quests.golem.TheGolem.Companion.THE_GOLEM
 import org.rsmod.content.quests.grandtree.GrandTree
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.holygrail.HolyGrail
@@ -42,6 +44,8 @@ import org.rsmod.content.quests.onesmallfavour.OsfWorld
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
 import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
+import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm.Companion.SHADOW_OF_THE_STORM
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -614,6 +618,33 @@ class PersonalQuestBossTest {
             returns = true,
             hunts = true,
             kit = lowKit("The Corsair Curse", 20),
+        ).play(this)
+    }
+
+    /** The portal brings him, and so does logging in again. He never moves, so the player walks up to him. */
+    @Test
+    fun GameTestState.`agrith-naar`() {
+        val at = CoordGrid(2720, 4908, 2)
+        PersonalBossFight(
+            SHADOW_OF_THE_STORM, listOf(ShadowOfTheStorm::class, TheGolem::class), "agrith_naar", full = 95, at, xs = 2688..2751, zs = 4864..4927,
+            ready = {
+                completeOtherQuest(THE_GOLEM)
+                forceState(ShadowOfTheStorm.FIGHT)
+            },
+            meet = {
+                standAt(CoordGrid(2720, 4910, 0), teleport = true)
+                locOp("golem_demon_door", "Enter", near = CoordGrid(2720, 4912, 0), radius = 8)
+                standAt(at.translate(0, -1), teleport = true)
+            },
+            gone = { expectState(ShadowOfTheStorm.FIGHT) },
+            won = {
+                expectState(ShadowOfTheStorm.KILLED)
+                pickUp("vile_ashes", near = at, placeIfMissing = false)
+                expectCarrying("vile_ashes")
+            },
+            weapon = "agrith_silverlight_dyed",
+            returns = true,
+            kit = lowKit("Shadow of the Storm", 50),
         ).play(this)
     }
 

@@ -74,6 +74,8 @@ special = { type = "string", source = "person" }
 cooldown_attacks = { type = "int", source = "wiki" }
 distance = { type = "enum", source = "person", values = ["near", "far"] }
 miss_spotanim = { type = "spotanim", source = "person" }
+when_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
+unless_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 
 ["forms[]"]
 npc = { type = "npc", source = "person" }

@@ -3,7 +3,8 @@
 # His page says bolt spells, the quest's page strike spells; strike here, because that page is about this very fight. The
 # maximum of 6 is the same either way.
 # Estimates (the Wiki has no numbers): all five spells come equally often, so Curse is 1 in 5. It always lands, and works as
-# a player's: Defence down by 5%, and nothing for who is weakened already. His range of 10 is as it was.
+# a player's: Defence down by 5%, and nothing for who is weakened already. Rounded down, so below 20 Defence it does
+# nothing. It shows a 0 on the player; a player's own Curse shows no hit. His range of 10 is as it was.
 # His row in api/combat npc_attacks.tsv stays, as the Evil Chicken's: it gives his npc that range.
 # Left out: "his hitpoints regenerate faster than normal" (the Wiki itself marks it as unsourced); items on the floor
 # being lost when he dies.
@@ -97,5 +98,5 @@ effect = "hits"
 params = { hits = [{ max_hit = 0 }] }
 
 [[specials.effects]]
-effect = "hook"
-params = { name = "curse" }
+effect = "stat_drain"
+params = { stat = "defence", percent = 5, unless_lowered = true }
