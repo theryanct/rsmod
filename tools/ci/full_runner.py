@@ -128,7 +128,11 @@ def main():
             from0 |= f0
             if f0:
                 reach = max(reach, best)
-        full = "yes" if from0 and reach >= comp else "no" if only is None or d in only else "not-run"
+        # A quest of several parts (Recipe for Disaster): in a run of picked tests, a part no test played at all wasn't run,
+        # even if another part of the same quest was (#357's release run 50676418946 played only Awowogei's). A ForceState line
+        # alone (a boss test setting the quest up) plays nothing. In the full run every part is judged, as before.
+        ran = only is None or any(r[0] == key and r[3] != "ForceState" for frows in files.values() for r in frows)
+        full = "yes" if from0 and reach >= comp else "no" if (only is None or d in only) and ran else "not-run"
         rows.append((d, name, "yes" if from0 else "NO", "yes" if reach >= comp else "NO", str(comp), full))
 
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
