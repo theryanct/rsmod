@@ -202,15 +202,25 @@ class JungleDemonFightTest {
         startsAnew()
     }
 
+    /** The demon that was wounded, to tell him from a new one. */
+    private var hurt: Npc? = null
+
     private fun PlaythroughBuilder.wounded() = server("he has lost most of his health") {
-        checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints = 40
+        val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }
+        boss.hitpoints = 40
+        hurt = boss
     }
 
     /** One of him, unhurt, where a fight begins. */
     private fun PlaythroughBuilder.startsAnew() = server("the fight starts anew") { player ->
         assertEquals(1, FinaleSight.count(DEMON), "of him in the world")
         val boss = checkNotNull(FinaleSight.npc(DEMON))
-        assertEquals(boss.baseHitpointsLvl, boss.hitpoints, "his health")
+        val trace =
+            "TRACE the same npc as the wounded one: ${boss === hurt}; slot ${boss.slotId}; he at ${boss.coords}, spawned at ${boss.spawnCoords}; " +
+                "his interaction ${boss.interaction}; player at ${player.coords}; sigil held ${player.inv.count { it?.id == PlaythroughNames.obj("mm_sigil") }}, " +
+                "worn ${player.worn.objs.count { it?.id == PlaythroughNames.obj("mm_sigil") }}"
+        println(trace)
+        assertEquals(boss.baseHitpointsLvl, boss.hitpoints, "his health; $trace")
         assertEquals(5, NpcAttackChoosers.tilesApart(boss, player), "tiles between him at ${boss.coords} and ${player.coords}")
     }
 
