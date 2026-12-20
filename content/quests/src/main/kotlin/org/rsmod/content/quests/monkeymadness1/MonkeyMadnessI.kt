@@ -223,7 +223,11 @@ constructor(
         // Saves from when the Jungle Demon was fought in a closed cave by the hangar.
         onPlayerLogin { if (inOldArena(player.coords)) player.coords = GRAND_TREE_COURTYARD }
         // With him dead the sigil brings nobody here any more, and the gnomes who show the way out have left.
-        onPlayerLogin { if (onPlatform(player.coords) && player.questState(MONKEY_MADNESS_I) != SIGIL) player.coords = APE_ATOLL }
+        onPlayerLogin {
+            if (onPlatform(player.coords) && player.questState(MONKEY_MADNESS_I) != SIGIL) {
+                player.coords = collision.nearestWalkable(APE_ATOLL, 3)
+            }
+        }
         bindTalk(MmNpcs.muruwoi) { npc ->
             if (understands()) {
                 val section = if (flag(MONKEY_DELIVERED)) "Talking to Muruwoi after bringing Awowogei a monkey" else "Talking to Muruwoi"

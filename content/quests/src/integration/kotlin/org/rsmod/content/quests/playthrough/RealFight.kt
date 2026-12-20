@@ -20,6 +20,7 @@ import org.rsmod.game.type.obj.UnpackedObjType
 /**
  * What a player takes into a fight he should win: [gear] with its levels and kind of food, [food] more of it, [restores]
  * prayer potions, and the protection prayer he keeps on. [drained]: the quest takes his prayer points on the way there.
+ * [arrows]: more of the set's ammo than its own [CombatGear.AMMO], for a long fight; nobody picks any up again.
  * [why]: where that comes from, the Wiki or our own estimate.
  */
 internal class FightKit(
@@ -29,6 +30,7 @@ internal class FightKit(
     val pray: String? = null,
     val restores: Int = 0,
     val drained: Boolean = false,
+    val arrows: Int = 0,
 ) {
     init {
         require(why.length > 12) { "say where the setup comes from" }
@@ -38,6 +40,7 @@ internal class FightKit(
 
     /** Sets the levels, puts the gear on and packs the rest. [weapon]: the quest's own, already carried. */
     fun PlaythroughBuilder.pack(weapon: String? = null) {
+        if (arrows > 0) give(checkNotNull(gear.ammo) { "$gear shoots nothing" }, arrows)
         putOn(gear, weapon = weapon)
         if (food > 0) give(gear.food, food)
         if (restores > 0) give("4doseprayerrestore", restores)
@@ -110,6 +113,7 @@ internal class RealFight(
                 CombatHooks.listener = previous
                 val above = counter.hits.count { it > 0 }
                 println("FOUGHT ${npc.type.internalName}: he attacked ${counter.hits.size} times, $above above 0, highest ${counter.hits.maxOrNull()}")
+                println("DEALT ${npc.type.internalName}: ${counter.dealt()}")
             }
         check(harmless || counter.hits.isNotEmpty()) { "${npc.type.internalName} never attacked: $result\n${story()}" }
         return hurt
@@ -119,16 +123,26 @@ internal class RealFight(
     private inner class AttackCounter(private val npc: Npc, private val next: CombatListener?) : CombatListener {
         val hits = ArrayList<Int>()
 
+        /** The other way round: the player's attacks, their accuracy rolls and their damage, to tell a weak set from an idle player. */
+        private var swung = 0
+        private val rolls = ArrayList<Boolean>()
+        private val damage = ArrayList<Int>()
+
+        fun dealt(): String =
+            "the player attacked $swung times, ${rolls.count { it }} of ${rolls.size} rolls hit, ${damage.sum()} damage in all, highest ${damage.maxOrNull()}"
+
         override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
             next?.hitQueued(target, hit, delay)
             if (target === player && hit.isFromNpc && hit.hitmark.npcSlot == npc.slotId) {
                 hits += hit.damage
                 attacked++
             }
+            if (target === npc) damage += hit.damage
         }
 
         override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
             next?.accuracy(source, target, style, success)
+            if (source === player && target === npc) rolls += success
         }
 
         override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
@@ -137,6 +151,7 @@ internal class RealFight(
 
         override fun attackDelay(player: Player, cycles: Int) {
             next?.attackDelay(player, cycles)
+            if (player === this@RealFight.player) swung++
         }
 
         override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {

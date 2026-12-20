@@ -700,13 +700,17 @@ class PersonalQuestBossTest {
         ).play(this)
     }
 
-    /** As the Wiki advises: from a distance with Protect from Magic on, and standing still, so he stays away. Without the gnomes (#1374). */
+    /**
+     * As the Wiki advises: from a distance with Protect from Magic on, and standing still, so he stays away. Without the
+     * gnomes (#1374). By the Wiki's formula an arrow hits 32% of the time for 4 on average: about 134 of them, and 100
+     * weren't enough (run 50669205967).
+     */
     @Test
     fun GameTestState.`the jungle demon with the low set`() =
         jungleDemon(
             FightKit(
                 CombatGear.LOW_RANGED, "Wiki, Monkey Madness I: combat 65 and 43 Prayer recommended, ranged; the low set is 51", food = 10,
-                pray = "protect_from_magic", restores = 4,
+                pray = "protect_from_magic", restores = 4, arrows = 200,
             )
         )
 
