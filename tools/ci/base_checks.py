@@ -8,6 +8,7 @@ its own. Written after a full suite went red on something a six-second static ch
   exclude [base]  INTEG_EXCLUDE for that run: the slow sweeps, which only the full run does. A sweep whose own
                   file, or a data file it names, changed is not excluded.
   xml <dir>       the full run's report-job checks on that run's results (JUnit XML also at module paths).
+  picked <dir>    after a run of the tests affected_tests.py picked: did exactly those run, and the same report checks.
   focused <tasks> <tests>   may this focused run go without base? Prints game=true|false (false = unit tests only).
   ran <tasks> <tests>       after a focused run: did every pattern find a test that ran, and every module run one?
   strict <filter>           the same as focused for a filtered strict run. Names that reach over a third of the quest classes
@@ -40,7 +41,7 @@ def py(*args):
     return r.returncode, r.stdout + r.stderr
 
 
-def qh_problems(out, traces=None):
+def qh_problems(out, traces=None, minimum=QH_MIN_TRACES):
     """What is wrong in qh_semantic.py's output; [] = fine. traces=None: a static run, no trace minimum."""
     lines = [x for x in out.splitlines() if x.startswith("QH-SEMANTIC ")]
     if not lines:
@@ -49,8 +50,8 @@ def qh_problems(out, traces=None):
     bad = [f"{c}={n.get(c, 'missing')} (must be 0)" for c in QH_ZERO if n.get(c) != 0]
     if n.get("quests", 0) < QH_MIN_QUESTS:
         bad.append(f"only {n.get('quests', 0)} quests compared (need {QH_MIN_QUESTS})")
-    if traces is not None and traces <= QH_MIN_TRACES:
-        bad.append(f"only {traces} QH-TRACE lines (need more than {QH_MIN_TRACES})")
+    if traces is not None and traces <= minimum:
+        bad.append(f"only {traces} QH-TRACE lines (need more than {minimum})")
     return bad
 
 
@@ -188,6 +189,73 @@ def check_static():
     return red
 
 
+def picked_problems(picks, rows, traced):
+    """picks: {(module, class)} chosen; rows: {(module, class): (cases, skipped, traces)} of the results; traced: the classes
+    that left traces in the last measured full run. -> (problems, classes whose every case is switched off)"""
+    bad = [f"{c} ({m}) was picked but left no result" for m, c in sorted(picks - set(rows))]
+    bad += [f"{c} ({m}) ran but was not picked" for m, c in sorted(set(rows) - picks)]
+    both = sorted(picks & set(rows))
+    bad += [f"{c} ({m}) ran 0 tests" for m, c in both if not rows[m, c][0]]
+    off = [(m, c) for m, c in both if rows[m, c][0] and rows[m, c][0] == rows[m, c][1]]
+    bad += [f"{c} ({m}) left no QH-TRACE line, and in a full run it does" for m, c in both
+            if (m, c) in traced and not rows[m, c][2] and (m, c) not in off]
+    return bad, [c for _, c in off]
+
+
+def result_rows(root):
+    """{(module, class): (cases, skipped, traces)}; nested classes count for their outer class."""
+    out = {}
+    for dp, _, fns in os.walk(root):
+        for fn in fns:
+            if fn.startswith("TEST-") and fn.endswith(".xml"):
+                with open(os.path.join(dp, fn), encoding="utf-8", errors="replace") as f:
+                    t = f.read()
+                key = (os.path.relpath(dp, root).replace(os.sep, "/").split("/build/")[0], fn[5:-4].split("$")[0])
+                n = (t.count("<testcase "), len(re.findall(r"<skipped\b", t)), t.count("QH-TRACE"))
+                out[key] = tuple(a + b for a, b in zip(out.get(key, (0, 0, 0)), n))
+    return out
+
+
+def times_table():
+    """{(module, class): (traces, {quests it plays in full})} of test_times.tsv."""
+    out = {}
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_times.tsv"), encoding="utf-8") as f:
+        for line in f:
+            if line.strip() and not line.startswith("#"):
+                m, c, _, traces, full = line.rstrip("\n").split("\t")
+                out[m, c] = (int(traces), {q for q in full.split(",") if q})
+    return out
+
+
+def judged_quests(picks, table, changed):
+    """The quests this set of tests must play from start to finish: those a picked class plays in a full run, and every
+    changed quest that no class played when the table was measured (a new one)."""
+    known = set().union(*(q for _, q in table.values()))
+    src = affected_tests.QUESTS_MAIN
+    touched = {c[len(src):].split("/")[0] for c in changed if c.startswith(src) and "/" in c[len(src):]} - {"framework"}
+    return set().union(*(table[p][1] for p in picks if p in table)) | (touched - known)
+
+
+def check_picked(xml):
+    with open(".data/ci/selection.tsv", encoding="utf-8") as f:
+        picks = {tuple(x.rstrip("\n").split("\t")[:2]) for x in list(f)[1:]}
+    if not picks:
+        return ["the list of picked tests is empty"]
+    rows, table = result_rows(xml), times_table()
+    traced = {k for k, (n, _) in table.items() if n}
+    red, off = picked_problems(picks, rows, traced)
+    print(f"PICKED picked={len(picks)} ran={len(rows)} testcases={sum(r[0] for r in rows.values())} QH-TRACE={sum(r[2] for r in rows.values())}")
+    for m, c in sorted(picks):
+        n = rows.get((m, c), (0, 0, 0))
+        print(f"  {c.split('.')[-1]} ({m}): {n[0]} tests" + (f", {n[1]} switched off" if n[1] else ""))
+    if off:
+        print("  switched off in the code, so nothing of them ran: " + ", ".join(off))
+    names = {c.split(".")[-1] for _, c in picks}
+    only = judged_quests(picks, table, changed_files())
+    minimum = 0 if picks & traced else -1
+    return red + report_checks(xml, lambda writer: writer in names, sum(r[2] for r in rows.values()), minimum, sorted(only))
+
+
 def check_xml(xml):
     red = []
     changed = changed_files()
@@ -197,6 +265,14 @@ def check_xml(xml):
     missing = [t for t in wanted if t[1:].rsplit(":", 1)[0].replace(":", "/") not in modules]
     if cases < 1 or missing:
         return [f"{cases} test cases ran; no results from {missing}"]
+    red += report_checks(xml, lambda writer: writer not in skipped, traces)
+    return red + ["no result from " + x for x in evidence_problems(read_rows(".data/integ/evidence.tsv"), modules, skipped)]
+
+
+def report_checks(xml, expected, traces, minimum=QH_MIN_TRACES, only=None):
+    """The full run's report-job checks on part of its results. expected(writer class): did that test have to run?
+    only: the quests whose whole playthrough ran (None: all of them)."""
+    red = []
 
     def tool(name, *args, gate=True):
         rc, out = py(*args)
@@ -208,25 +284,25 @@ def check_xml(xml):
 
     for line in open("tools/ci/report_inputs.tsv", encoding="utf-8"):
         f = line.rstrip("\n").split("\t")
-        if line.strip() and not line.startswith("#") and f[1] not in skipped and not (os.path.exists(f[0]) and os.path.getsize(f[0])):
+        if line.strip() and not line.startswith("#") and expected(f[1]) and not (os.path.exists(f[0]) and os.path.getsize(f[0])):
             red.append(f"missing report input {f[0]} ({f[1]})")
     tool("stage visibility", "tools/ci/stage_invisible.py", xml)
     tool("step visibility", "tools/ci/step_invisible.py", xml)
     tool("textshots", "tools/ci/textshots.py", xml, "--out", ".data/integ/textshots")
     out = tool("Quest Helper (walked)", "tools/quest-check/qh_semantic.py", "--trace", xml, "--out",
                ".data/integ/qh-semantic.tsv", gate=False)
-    bad = qh_problems(out, traces)
+    bad = qh_problems(out, traces, minimum)
     if bad:
         red.append("Quest Helper (walked): " + ", ".join(bad) + "".join("\n    " + x for x in qh_findings(out)))
     # quest_dod.py reads what these write; like in the full run, only its own ratchet is the gate.
     tool("integration report", "tools/ci/integ_summary.py")
     tool("quest check", "tools/quest-check/quest_check.py", gate=False)
     tool("transcripts", "tools/quest-check/transcript_diff.py", "--out", ".data/integ/transcript.tsv", gate=False)
-    tool("full runner", "tools/ci/full_runner.py", "--trace", xml, "--out", ".data/integ/full-runner.tsv")
+    tool("full runner", "tools/ci/full_runner.py", "--trace", xml, "--out", ".data/integ/full-runner.tsv",
+         *([] if only is None else ["--only", ",".join(only)]))
     tool("quest definition of done", "tools/ci/quest_dod.py")
     tool("test evidence (whole suite's list, judged below)", "tools/ci/integ_evidence.py", xml, "--out",
          ".data/integ/evidence.tsv", gate=False)
-    red += ["no result from " + x for x in evidence_problems(read_rows(".data/integ/evidence.tsv"), modules, skipped)]
     return red
 
 
@@ -258,6 +334,8 @@ def main(argv):
         red = check_static()
     elif cmd == "xml" and len(argv) == 2:
         red = check_xml(argv[1])
+    elif cmd == "picked" and len(argv) == 2:
+        red = check_picked(argv[1])
     else:
         print(__doc__)
         return 2

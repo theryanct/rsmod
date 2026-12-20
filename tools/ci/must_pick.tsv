@@ -1,0 +1,3 @@
+# Tests the daily run found red after affected_tests.py had not picked them for the change that broke them. From then on
+# a change to that path always picks that test. tools/ci/daily.py prints the row to add.
+# path (a folder ends in "/")<TAB>test class with its package<TAB>the daily run and what broke

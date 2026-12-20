@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Must-pass and must-fail cases for a release that runs only the tests it touches: the choice (affected_tests.py, uses.py), the
+plan and its daily rule (release_plan.py, daily.py), the failure report, part tests, every class once, and the judge of a
+picked set (base_checks.py picked, full_runner.py --only). No network, no game cache."""
+import datetime
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import affected_tests as at  # noqa: E402
+import base_checks as bc  # noqa: E402
+import daily  # noqa: E402
+import failures  # noqa: E402
+import part_tests  # noqa: E402
+import ran_once  # noqa: E402
+import release_plan  # noqa: E402
+
+T = " {\n    @Test\n    fun works() {}\n}\n"
+Q, PT, QT = at.QUESTS_MAIN, "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/", "org.rsmod.content.quests.playthrough."
+PICK = "content/skills/pick/src/"
+REPO = {  # a small made-up game
+    "api/shops/src/main/kotlin/org/rsmod/api/shops/Shops.kt": "package org.rsmod.api.shops\nclass Shops\n",
+    "api/shops/src/main/kotlin/org/rsmod/api/shops/Lonely.kt": "package org.rsmod.api.shops\nclass Lonely\n",
+    "api/testing/src/main/kotlin/Harness.kt": "package org.rsmod.api.testing\nclass Harness\n",
+    "api/db/schema.sql": "select 1\n",
+    PICK + "main/kotlin/Pick.kt": "package org.rsmod.content.skills.pick\nimport org.rsmod.api.shops.Shops\nclass Pick\n",
+    PICK + "main/kotlin/Deep.kt": "package org.rsmod.content.skills.pick.deep\nimport org.rsmod.content.skills.pick.Pick\nclass Deep\n",
+    PICK + "main/resources/rows.toml": "[[row]]\nobj = \"iron_pick\"\ntile = 1\n\n[[row]]\nobj = \"gold_pick\"\ntile = 1\n",
+    PICK + "integration/kotlin/PickTest.kt": "package org.rsmod.content.skills.pick\nval pick = Pick()\nclass PickTest" + T,
+    "content/other/far/src/integration/kotlin/FarTest.kt": "package org.rsmod.content.other.far\nimport org.rsmod.content.skills.pick.deep.Deep\nclass FarTest" + T,
+    Q + "golem/Golem.kt": "package org.rsmod.content.quests.golem\nclass Golem\n",
+    Q + "troll/Troll.kt": "package org.rsmod.content.quests.troll\nval item = \"iron_pick\"\nclass Troll\n",
+    "content/quests/src/main/resources/org/rsmod/content/quests/golem/talk.dialogue": "hello\n",
+    "content/quests/specs/golem_quest.toml": "key = \"golem_quest\"\n",
+    Q + "golem/GolemSpec.kt": "package org.rsmod.content.quests.golem\nval spec = \"golem_quest\"\n",
+    PT + "GolemPlaythroughTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.golem.Golem\nclass GolemPlaythroughTest" + T,
+    PT + "TrollPlaythroughTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.troll.Troll\nclass TrollPlaythroughTest" + T,
+    PT + "Helper.kt": "package org.rsmod.content.quests.playthrough\nfun walk() = 1\n",
+    PT + "WalkTest.kt": "package org.rsmod.content.quests.playthrough\nclass WalkTest {\n    @Test\n    fun a() { walk() }\n}\n",
+    "content/quests/src/integration/resources/menu/one.txt": "x\n",
+    PT + "MenuTest.kt": "package org.rsmod.content.quests.playthrough\nval all = \"menu/$name.txt\"\nclass MenuTest" + T,
+    "README.md": "words\n", "tools/x.py": "pass\n",
+}
+ALWAYS = {"QuestJournalCoverageTest"}
+
+
+def git(d, *a):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *a],
+                          cwd=d, check=True, capture_output=True, text=True).stdout
+
+
+def put(d, path, text):
+    os.makedirs(os.path.dirname(os.path.join(d, path)) or d, exist_ok=True)
+    with open(os.path.join(d, path), "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
+class Game:
+    """The made-up game in a repository of its own; choose() runs the real affected_tests.py on a change to it."""
+
+    def __init__(self, d):
+        self.d = d
+        for p, t in REPO.items():
+            put(d, p, t)
+        git(d, "init", "-q", "-b", "base")
+        git(d, "add", "-A")
+        git(d, "commit", "-q", "-m", "base")
+
+    def choose(self, changes, must=None):
+        """changes: {path: new text, None = deleted} or [paths to add a line to] -> (first line, {class: rule}, all lines)"""
+        git(self.d, "checkout", "-q", "-f", "-B", "work", "base")
+        if not isinstance(changes, dict):
+            changes = {p: REPO[p] + "// changed\n" for p in changes}
+        for p, t in changes.items():
+            if t is None:
+                os.remove(os.path.join(self.d, p))
+            else:
+                put(self.d, p, t)
+        git(self.d, "add", "-A", "--", *changes)
+        git(self.d, "commit", "-q", "-m", "change")
+        script = ("import sys; sys.path.insert(0, sys.argv[1]); import affected_tests as at; at.must_picks = lambda: " + repr(must or []) + "; sys.exit(at.main(['base']))")
+        r = subprocess.run([sys.executable, "-I", "-c", script, HERE], cwd=self.d, capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(r.stderr)
+        with open(os.path.join(self.d, ".data/ci/selection.tsv"), encoding="utf-8") as f:
+            rows = {x.split("\t")[1].split(".")[-1]: x.rstrip("\n").split("\t")[2] for x in list(f)[1:]}
+        return r.stdout.splitlines()[0], rows, r.stdout
+
+
+def choices(g):
+    def got(changes, mode, classes=None, must=None):
+        first, rows, _ = g.choose(changes, must)
+        return first.startswith("mode=" + mode) and (classes is None or set(rows) == set(classes))
+    toml = PICK + "main/resources/rows.toml"
+    yield "choice: a file of a module runs that module, and what uses it in two steps", got([PICK + "main/kotlin/Pick.kt"], "affected", ["PickTest", "FarTest"])
+    yield "choice: a shared api file reaches the tests behind what uses it", got(["api/shops/src/main/kotlin/org/rsmod/api/shops/Shops.kt"], "affected", ["PickTest"])
+    yield "choice: an api file that leads to no test runs everything", got(["api/shops/src/main/kotlin/org/rsmod/api/shops/Lonely.kt"], "full (1 changed file(s) lead to no test")
+    yield "choice: one unknown file among known ones runs everything", got([PICK + "main/kotlin/Pick.kt", "api/db/schema.sql"], "full (1 changed file(s) lead to no test")
+    yield "choice: a new kind of file runs everything", got({"content/skills/pick/odd.bin": "x"}, "full (1 changed")
+    yield "choice: core code runs everything", got(["api/testing/src/main/kotlin/Harness.kt"], "full (1 core file(s)")
+    yield "choice: a quest's code and its dialogue run that quest only", all(got([p], "affected", ["GolemPlaythroughTest"]) for p in (
+        Q + "golem/Golem.kt", "content/quests/src/main/resources/org/rsmod/content/quests/golem/talk.dialogue"))
+    yield "choice: a quest's spec runs that quest", got(["content/quests/specs/golem_quest.toml"], "affected", ["GolemPlaythroughTest"])
+    yield "choice: a changed row runs its module and the quest that names it", got({toml: REPO[toml].replace('"iron_pick"\ntile = 1', '"iron_pick"\ntile = 2')}, "affected", ["PickTest", "TrollPlaythroughTest"])
+    yield "choice: another row of that file leaves the quest alone", got({toml: REPO[toml].replace('"gold_pick"\ntile = 1', '"gold_pick"\ntile = 2')}, "affected", ["PickTest"])
+    yield "choice: a test helper runs the tests that use it", got([PT + "Helper.kt"], "affected", ["WalkTest"])
+    yield "choice: a test runs itself", got([PT + "WalkTest.kt"], "affected", ["WalkTest"])
+    yield "choice: a test's own input file runs that test", got(["content/quests/src/integration/resources/menu/one.txt"], "affected", ["MenuTest"])
+    yield "choice: documents alone need no tests", got(["README.md"], "none", [])
+    yield "choice: a tool alone is no reason to run everything or nothing", got(["tools/x.py"], "affected", [])
+    must = [(Q + "golem/", QT + "TrollPlaythroughTest", "daily run 1: the troll stood still")]
+    yield "choice: a test the daily run had caught is picked from then on", got([Q + "golem/Golem.kt"], "affected", ["GolemPlaythroughTest", "TrollPlaythroughTest"], must)
+    many = {PT + f"N{i}Test.kt": f"package org.rsmod.content.quests.playthrough\nclass N{i}Test {{\n    @Test\n    fun a() {{ run() }}\n}}\n" for i in range(41)}
+    runner = {PT + "Runner.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.skills.pick.Pick\nfun run() = 1\n"}
+    git(g.d, "checkout", "-q", "-f", "base")
+    for p, t in {**many, **runner}.items():
+        put(g.d, p, t)
+    git(g.d, "add", "-A", "--", *many, *runner)
+    git(g.d, "commit", "-q", "-m", "many tests share a helper")
+    first, rows, text = g.choose([PICK + "main/kotlin/Pick.kt"])
+    yield "choice: a helper many tests share is not followed, and the report says so with the number", (
+        first.startswith("mode=affected") and "N1Test" not in rows and "not followed: Runner.kt, shared by 41 test files" in text)
+    first, rows, _ = g.choose({PT + "Runner.kt": runner[PT + "Runner.kt"] + "// changed\n"})
+    yield "choice: when that helper itself changed, all of them are picked", first.startswith("mode=affected") and sum(c.startswith("N") for c in rows) == 41
+
+
+NOW = datetime.datetime(2026, 12, 20, 12, tzinfo=datetime.timezone.utc)
+
+
+def run(hours, conclusion, i=1, status="completed"):
+    return {"databaseId": i, "status": status, "conclusion": conclusion, "updatedAt": (NOW - datetime.timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+RED = {("content/quests", QT + "GolemPlaythroughTest")}
+
+
+def rule(runs, results):
+    return daily.rule(runs, NOW, lambda r: results[r["databaseId"]])
+
+
+def plan(ref, first, answer=("ok", "daily run 1, 5 h ago, was green", [])):
+    try:
+        return release_plan.decide("refs/heads/" + ref, first, lambda: answer, lambda: RED)
+    except ValueError:
+        return "error", "", []
+
+
+XML = ('<testsuite name="{0}" tests="3" failures="1" errors="0" time="1"><testcase name="walks()" classname="{0}"/>'
+       '<testcase name="opens the gate()" classname="{0}"><failure message="org.opentest4j.AssertionFailedError: gate ==&gt; expected: &lt;open&gt; but was: &lt;closed&gt;">at x</failure></testcase>'
+       '<testcase name="off()" classname="{0}"><skipped/></testcase></testsuite>')
+
+
+def report():
+    with tempfile.TemporaryDirectory() as d:
+        for cls in ("GolemGateTest", "GolemPlaythroughTest"):
+            put(d, f"content/quests/build/test-results/integration/TEST-{QT}{cls}.xml", XML.format(QT + cls))
+            put(d, f"{PT}{cls}.kt", f"package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.golem.Golem\nclass {cls}\n")
+        put(d, "content/bosses/build/test-results/integration/TEST-org.rsmod.content.bosses.OborFightTest.xml", '<testsuite name="x"><testca')
+        rows = failures.test_rows(d, d)
+        bad = daily.failed_classes(d)
+    log = "> Task :a\ne: file:///home/runner/work/rsmod/rsmod/content/quests/src/main/kotlin/A.kt:12:3 Unresolved reference 'x'.\ne: file:///home/runner/work/rsmod/rsmod/api/b/src/B.kt:7:1 Type mismatch\n"
+    text = failures.report(rows + failures.compile_rows(log) + failures.compile_rows(log))
+    order = [text.find(x) for x in ("== Doesn't compile (2) ==", "== Checks and server start (1) ==", "== Parts (1) ==", "quest golem", "== Whole fights and quests (1) ==")]
+    yield "report: compile errors, checks, parts, then whole quests, each once", -1 not in order and order == sorted(order) and text.startswith("FAILURES 5 in ")
+    yield "report: names the test, what it expected and what it got", "GolemGateTest: opens the gate\n      expected: gate: open\n      got:      closed" in text
+    yield "report: a cut-off result file is a failure, not a gap", "cut off" in text and ("content/bosses", "org.rsmod.content.bosses.OborFightTest") in bad
+    yield "report: nothing failed is said as such", failures.report([]).startswith("FAILURES 0")
+    yield "report: an error text without a form of its own is shown whole", failures.expected_got("java.lang.IllegalStateException: 2 of 19 ways wrong") == ("-", "2 of 19 ways wrong")
+    yield "daily: no results at all is not the same as no failure", daily.failed_classes(os.path.join(HERE, "no-such-folder")) is None
+
+
+def part_cases():
+    spec, pkg = ["new_boss"], ["newquest"]
+    main = {"content/bosses/src/main/kotlin/New.kt": 'package org.rsmod.content.bosses.newboss\nval b = "new_boss"\n',
+            Q + "newquest/New.kt": "package org.rsmod.content.quests.newquest\nclass New\n"}
+    whole = {PT + "NewPlaythroughTest.kt": 'package a\nimport org.rsmod.content.quests.newquest.New\nval s = "new_boss"\nclass NewPlaythroughTest' + T}
+    part = {PT + "NewRulesTest.kt": 'package a\nimport org.rsmod.content.quests.newquest.New\nval s = "new_boss"\nclass NewRulesTest' + T}
+    empty = {PT + "NewHelpers.kt": "package a\nimport org.rsmod.content.quests.newquest.New\n"}
+    yield "part tests: none at all is refused, for a boss and for a quest", len(part_tests.missing(spec, pkg, main)) == 2
+    yield "part tests: a playthrough alone is refused", len(part_tests.missing(spec, pkg, {**main, **whole})) == 2
+    yield "part tests: a test of the parts is enough", part_tests.missing(spec, pkg, {**main, **whole, **part}) == []
+    yield "part tests: a helper without a test is refused", part_tests.missing([], pkg, {**main, **empty}) != []
+    yield "part tests: only what main doesn't have yet counts", part_tests.new_things(
+        ["content/bosses/specs/new_boss.toml", "content/bosses/specs/schema.toml", Q + "golem/More.kt", Q + "newquest/New.kt"], [Q + "golem/Golem.kt"]) == (spec, pkg)
+
+
+A, B = ("m", "x.ATest"), ("m", "x.BTest")
+TABLE = {A: (5, {"golem"}), B: (0, set())}
+CASES = [
+    ("plan: main runs no tests again", plan("main", "")[0] == "main"),
+    ("plan: a release with a clean daily run runs its picks", plan("integ/b1", "mode=affected tasks=1 (x)")[0] == "affected"),
+    ("plan: a release follows a core change", plan("integ/b1", "mode=full (core)")[0] == "full"),
+    ("plan: a release whose changes lead to nothing runs everything", plan("integ/b1", "mode=none (docs)")[0] == "full"),
+    ("plan: a red daily run adds its tests to the release", plan("integ/b1", "mode=affected (x)", ("add", "daily run 7, 3 h ago, was red", sorted(RED)))[2]
+     == [("content/quests", QT + "GolemPlaythroughTest", "red in the daily run 7")]),
+    ("plan: a red test that no longer exists under its name runs everything", plan("integ/b1", "mode=affected (x)",
+     ("add", "daily run 7, 3 h ago, was red", [("content/quests", QT + "RenamedTest")]))[0] == "full"),
+    ("plan: without a daily run everything runs", plan("integ/b1", "mode=affected (x)", ("full", "none", []))[0] == "full"),
+    ("plan: a worker's branch doesn't ask for the daily run", plan("feat/x", "mode=affected (x)", ("full", "none", []))[0] == "affected"),
+    ("plan: a selector that says nothing is an error", plan("integ/b1", "")[0] == "error" and plan("feat/x", "boom")[0] == "error"),
+    ("daily: green", rule([run(5, "success")], {})[0] == "ok"),
+    ("daily: one still running doesn't hide the one before", rule([run(0, None, 2, "in_progress"), run(5, "success")], {})[0] == "ok"),
+    ("daily: red tests are added", rule([run(5, "failure")], {1: (RED, 0)})[::2] == ("add", sorted(RED))),
+    ("daily: a green run later ends it", rule([run(2, "success", 2), run(5, "failure")], {1: (RED, 0)})[0] == "ok"),
+    ("daily: red without a failed test runs everything", rule([run(5, "failure")], {1: (set(), 0)})[0] == "full"),
+    ("daily: red with tests that left no result runs everything", rule([run(5, "failure")], {1: (RED, 3)})[0] == "full"),
+    ("daily: one that broke without results leaves it to the one before", [rule([run(2, "failure", 2), run(20, c)], {1: (RED, 0), 2: (None, 1)})[0] for c in ("success", "failure")] == ["ok", "add"]),
+    ("daily: broken ones only, or none for 48 hours, runs everything", rule([run(2, "failure")], {1: (None, 1)})[0] == "full"
+     and rule([run(49, "success")], {})[0] == "full" and rule([], {})[0] == "full"),
+    ("daily: the merge that had missed it is named, with its files and the row to add", daily.missed_lines(RED, [
+        ("one (#2)", "affected", {"x.Other"}, ["content/a.kt"]), ("two (#1)", "full", set(), ["b.kt"]), ("three (#0)", "affected", {QT + "GolemPlaythroughTest"}, ["c.kt"])])[1:]
+     == ["  not picked for one (#2), which changed:", "    content/a.kt", "  add the file that broke it to tools/ci/must_pick.tsv:", f"    <path>\t{QT}GolemPlaythroughTest\t<this run: what broke>"]),
+    ("once: each class in one part", ran_once.problems({"p1": {A}, "p2": {B}}, 2) == []),
+    ("once: a class in two parts, a missing part and an empty part are found", [len(ran_once.problems(p, 2)) for p in ({"p1": {A}, "p2": {A, B}}, {"p1": {A}}, {"p1": {A}, "p2": set()})] == [1, 1, 1]),
+    ("once: a test file that no part ran is named", ran_once.problems({"p1": {A}, "p2": {("m", "x.C")}}, 2, {A, B}) == ["x.BTest (m) ran in no part"]),
+    ("picked: exactly the picks ran", bc.picked_problems({A, B}, {A: (2, 0, 5), B: (1, 1, 0)}, {A}) == ([], ["x.BTest"])),
+    ("picked: one that left no result, ran unasked, ran nothing or lost its traces is red", [len(bc.picked_problems(p, r, {A})[0]) for p, r in (
+        ({A, B}, {A: (2, 0, 5)}), ({A}, {A: (2, 0, 5), B: (1, 0, 0)}), ({B}, {B: (0, 0, 0)}), ({A}, {A: (2, 0, 0)}))] == [1, 1, 1, 1]),
+    ("picked: quests judged are those a pick plays in full, and a changed one no table knows", bc.judged_quests({A, B}, TABLE, [Q + "brandnew/X.kt", Q + "framework/Y.kt"]) == {"golem", "brandnew"}),
+    ("picked: a quest of which only a part was picked is not judged", bc.judged_quests({B}, TABLE, [Q + "golem/X.kt"]) == set()),
+    ("core list: every row has a reason, and the three limits are there", len(at.core_paths()) > 10 and at.limits()["hub"] >= 2 and 0 < at.limits()["large"] < 1),
+    ("core list: every entry exists", [p for p, _ in at.core_paths() if not os.path.exists(os.path.join(HERE, "..", "..", p))] == []),
+]
+
+
+def main():
+    # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
+    at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
+    assert at_always  # they don't exist in the made-up game, so a pick there is only what the rules found
+    cases = list(CASES)
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(choices(Game(d)))
+    cases += list(report()) + list(part_cases())
+    bad = [n for n, ok in cases if not ok]
+    for n in bad:
+        print("FAIL " + n)
+    print(f"RELEASE-PLAN-FIXTURES cases={len(cases)} ok={len(cases) - len(bad)}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -8,7 +8,8 @@ Writes .data/integ/full-runner.tsv (quest dir, name, from0, reaches_complete, co
 prints FULL-RUNNER full=<n>/<m>. RATCHET: every quest dir not listed in full_runner_gaps_baseline.txt
 must be full (exit 1 otherwise); a listed quest that is now full is reported so the list shrinks.
 
-Usage: python3 -I tools/ci/full_runner.py [--trace ci-xml] [--out .data/integ/full-runner.tsv]
+Usage: python3 -I tools/ci/full_runner.py [--trace ci-xml] [--out .data/integ/full-runner.tsv] [--only dir,dir]
+--only: a run of picked tests judges just these quests; the others are written as not-run.
 """
 import argparse
 import html
@@ -80,25 +81,42 @@ def chains(rows, name, force_ok=False):
     return from0, best
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--trace", default="ci-xml")
-    ap.add_argument("--out", default=os.path.join(".data", "integ", "full-runner.tsv"))
-    a = ap.parse_args()
-
-    quests = {}  # normed name -> (dir, display name, complete)
+def quest_table():
+    """{normed name: (dir, display name, complete value)}"""
+    quests = {}
     for d in sorted(os.listdir(qh.QUESTS)):
         if not os.path.isdir(os.path.join(qh.QUESTS, d)):
             continue
         for name, _var, comp, _row in qh.quest_defs(os.path.join(qh.QUESTS, d)):
             if isinstance(comp, int):
                 quests.setdefault(qh.norm(name), (d, name, comp))
+    return quests
 
-    force_ok = set()
-    if os.path.exists(FORCE_ALLOW):
-        force_ok = {l.split("	")[0].strip() for l in open(FORCE_ALLOW, encoding="utf-8") if l.strip() and not l.startswith("#")}
+
+def force_allowed():
+    if not os.path.exists(FORCE_ALLOW):
+        return set()
+    with open(FORCE_ALLOW, encoding="utf-8") as f:
+        return {l.split("\t")[0].strip() for l in f if l.strip() and not l.startswith("#")}
+
+
+def plays(rows, name, complete, force_ok=False):
+    """Does one file's trace hold the quest from 0 to complete?"""
+    from0, best = chains(rows, name, force_ok)
+    return from0 and best >= complete
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--trace", default="ci-xml")
+    ap.add_argument("--out", default=os.path.join(".data", "integ", "full-runner.tsv"))
+    ap.add_argument("--only")
+    a = ap.parse_args()
+    only = None if a.only is None else {x for x in a.only.split(",") if x}
+
+    quests, force_ok = quest_table(), force_allowed()
     files = traces_by_file(a.trace)
-    if not files:
+    if not files and only != set():
         print("FULL-RUNNER: no QH-TRACE lines found (did the playthroughs run?)")
         return 1
     rows = []
@@ -110,8 +128,8 @@ def main():
             from0 |= f0
             if f0:
                 reach = max(reach, best)
-        full = from0 and reach >= comp
-        rows.append((d, name, "yes" if from0 else "NO", "yes" if reach >= comp else "NO", str(comp), "yes" if full else "no"))
+        full = "yes" if from0 and reach >= comp else "no" if only is None or d in only else "not-run"
+        rows.append((d, name, "yes" if from0 else "NO", "yes" if reach >= comp else "NO", str(comp), full))
 
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
@@ -125,7 +143,10 @@ def main():
     gaps = {r[0] for r in rows if r[5] == "no"}
     new = sorted(gaps - baseline)
     fixed = sorted(baseline - gaps)
-    print(f"FULL-RUNNER full={len(rows) - len(gaps)}/{len(rows)} gaps={len(gaps)} baselined={len(gaps & baseline)} "
+    if only is not None:
+        fixed = sorted(d for d in fixed if any(r[0] == d and r[5] == "yes" for r in rows))
+        print(f"FULL-RUNNER picked tests only: judged {len(only)} quest(s), not run {sum(r[5] == 'not-run' for r in rows)}")
+    print(f"FULL-RUNNER full={sum(r[5] == 'yes' for r in rows)}/{len(rows)} gaps={len(gaps)} baselined={len(gaps & baseline)} "
           f"new={len(new)} fixed={len(fixed)}")
     for d in new:
         r = next(x for x in rows if x[0] == d)

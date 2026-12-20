@@ -79,7 +79,15 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
 "tools/ci/base_checks.py" = ["tools/ci/base_checks_test.py"]
 # Which tests a change starts; its cases for the boss specs run it on a made-up repository.
-"tools/ci/affected_tests.py" = ["tools/ci/base_checks_test.py"]
+"tools/ci/affected_tests.py" = ["tools/ci/base_checks_test.py", "tools/ci/release_plan_test.py"]
+# The tools of a release that runs only the tests it touches share one fixture file.
+"tools/ci/uses.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/release_plan.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/daily.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/failures.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/part_tests.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/ran_once.py" = ["tools/ci/release_plan_test.py"]
+"tools/ci/full_runner.py" = ["tools/ci/release_plan_test.py"]
 "tools/rail/questlints.sh" = ["tools/ci/base_checks_test.py"]
 "tools/quest-check/progress_tests.py" = ["tools/quest-check/progress_tests_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
@@ -134,6 +142,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/baseline_ratchet_test.py" = "BASELINE-RATCHET-FIXTURES cases="
 "tools/ci/std_random_test.py" = "STD-RANDOM-FIXTURES cases="
 "tools/ci/base_checks_test.py" = "BASE-CHECKS-FIXTURES cases="
+"tools/ci/release_plan_test.py" = "RELEASE-PLAN-FIXTURES cases="
 "tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="

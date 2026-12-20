@@ -2,7 +2,7 @@
 """Who uses this file? The search behind affected_tests.py (2026-12-19): from a changed file to the Kotlin files that use
 it, and the files that use those: two steps. Without a limit nearly every file reaches every test (Merlin's Crystal >
 QuestRewardUpdates > Lost City > the playthrough runner > 333 tests), so it would say nothing.
-Nor does it go on through a test helper that HUB or more tests share (the playthrough runner walks with the transport code,
+Nor does it go on through a test helper that very many tests share (core_paths.tsv sets both limits) (the playthrough runner walks with the transport code,
 so every quest would count as a user of every ladder): only when the helper itself changed.
 
 B uses A when B imports something A declares, shares A's package and mentions it, or names one of A's classes in a string
@@ -29,9 +29,6 @@ REGISTRIES = {"content/quests/src/main/kotlin/org/rsmod/content/quests/framework
               "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/BuiltQuests.kt"}
 
 
-STEPS, HUB = 2, 40
-
-
 class Kt:
     def __init__(self, path, text):
         m = PKG_RX.search(text)
@@ -46,8 +43,8 @@ class Kt:
 
 
 class Sources:
-    def __init__(self, root="."):
-        self.files, self._users = {}, {}
+    def __init__(self, root=".", steps=2, hub=40):
+        self.files, self._users, self.steps, self.hub_size, self.stopped = {}, {}, steps, hub, {}
         for top in ROOTS:
             for dp, dns, fns in os.walk(os.path.join(root, top)):
                 dns[:] = [d for d in dns if d not in ("build", ".gradle")]
@@ -67,7 +64,7 @@ class Sources:
                     self.by_import[".".join(parts[:n])].add(p)
             for s in STRING_RX.findall(k.text):
                 self.in_string[s].add(p)
-                for w in re.findall(r"\w+", s) + [s.rsplit("/", 1)[-1]]:
+                for w in re.findall(r"\w+", s) + s.split("/"):
                     self.in_string[w].add(p)
             for w in set(re.findall(r"\.(\w+)", k.text)):
                 self.after_dot[w].add(p)
@@ -95,10 +92,14 @@ class Sources:
     def hub(self, path):
         """A test helper that so many tests share that using it says nothing about them."""
         k = self.files[path]
-        return k.in_tests and not k.is_test and sum(self.files[u].is_test for u in self.users(path)) >= HUB
+        n = 0 if k.is_test or not k.in_tests else sum(self.files[u].is_test for u in self.users(path))
+        if n >= self.hub_size:
+            self.stopped[path] = n  # for the report: not followed, with the number of test files behind it
+        return n >= self.hub_size
 
-    def reach(self, seeds, steps=STEPS):
+    def reach(self, seeds, steps=None):
         """{file: the file it was reached from} for what uses the seeds, directly or through one other file."""
+        steps = self.steps if steps is None else steps
         seen, depth, todo = {s: None for s in seeds}, {s: 0 for s in seeds}, list(seeds)
         while todo:
             p = todo.pop(0)

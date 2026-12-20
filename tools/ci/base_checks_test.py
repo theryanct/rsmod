@@ -41,6 +41,13 @@ def gate(ref, code, mode, base, full, integ, boot="success"):
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
 
 
+def verdict(mode, static, unit, ingame):
+    """Run base.yml's closing job on these results: does it pass?"""
+    script = textwrap.dedent(job(base, "verdict").split("        run: |\n")[1])
+    env = dict(os.environ, MODE=mode, STATIC=static, UNIT=unit, INGAME=ingame)
+    return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
+
+
 def questlints(code):
     """questlints.sh in an empty tree whose only lint, progress_tests.py, exits with `code` -> (exit code, output)."""
     with tempfile.TemporaryDirectory() as d:
@@ -129,11 +136,11 @@ def affected(changed):
         "content/bosses/specs/obor.toml": 'key = "obor"\n',
         "content/bosses/specs/SCHEMA.md": "words\n",
         "content/bosses/src/main/kotlin/Engine.kt": "package org.rsmod.content.bosses.toolkit\n",
-        "content/bosses/src/integration/kotlin/OborFightTest.kt": "package org.rsmod.content.bosses\nclass OborFightTest\n",
+        "content/bosses/src/integration/kotlin/OborFightTest.kt": "package org.rsmod.content.bosses\nclass OborFightTest {\n    @Test\n    fun works() {}\n}\n",
         quests + "finale/Flambeed.kt": 'package org.rsmod.content.quests.finale\nval fight = QuestBossFight("flambeed")\n',
         quests + "golem/Golem.kt": "package org.rsmod.content.quests.golem\n",
-        tests + "FinaleTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.finale.Flambeed\nclass FinaleTest\n",
-        tests + "GolemTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.golem.Golem\nclass GolemTest\n",
+        tests + "FinaleTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.finale.Flambeed\nclass FinaleTest {\n    @Test\n    fun works() {}\n}\n",
+        tests + "GolemTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.golem.Golem\nclass GolemTest {\n    @Test\n    fun works() {}\n}\n",
     }
     with tempfile.TemporaryDirectory() as d:
         def git(*a):
@@ -201,8 +208,8 @@ CASES = [
     ("focused result: a switched-off test did not run", refused("*OffTest*", BOTH, "*Obor*,*Golem*,*OffTest*")),
     ("focused result: no test at all is refused, with and without a filter", refused("*Foo*", ":a:test", "*Foo*", {}) and refused(":a:test", ":a:test", "", {})),
     ("affected: a quest boss's spec runs the boss tests and that quest's, no other quest's",
-     affected("content/bosses/specs/flambeed.toml") == {":content:bosses:integration": [], ":content:quests:integration": ["FinaleTest"]}),
-    ("affected: any other boss's spec runs the boss tests", affected("content/bosses/specs/obor.toml") == {":content:bosses:integration": []}),
+     affected("content/bosses/specs/flambeed.toml") == {":content:bosses:integration": ["OborFightTest"], ":content:quests:integration": ["FinaleTest"]}),
+    ("affected: any other boss's spec runs the boss tests", affected("content/bosses/specs/obor.toml") == {":content:bosses:integration": ["OborFightTest"]}),
     ("affected: the specs' documentation runs nothing", affected("content/bosses/specs/SCHEMA.md") == {}),
     ("tasks: a changed boss spec runs the boss tests in base", b.tasks(["content/bosses/specs/obor.toml"], {"content/bosses"}.__contains__)
      == [":content:quests:integration", ":content:bosses:integration"]),
@@ -227,17 +234,29 @@ CASES = [
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.filter != '')",
         "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"]),
     ("wiring: when base runs", [condition(t, "base") for t in (bb, full, strict, focused)] == [
-        "needs.scope.outputs.code == 'true' && needs.scope.outputs.full == 'true'",
+        "needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main'",
         "github.event_name != 'schedule' && !inputs.base_done", "github.event_name != 'schedule' && inputs.filter == ''",
         "inputs.tests == '' && contains(inputs.module, ':content:quests:integration')"]
      and all(BASE_USES in job(t, "base") for t in (bb, full, strict, focused))),
     ("wiring: base_done is off unless the caller says so", "default: false" in full.split("base_done:")[1].split("concurrency:")[0]
      and all("      base_done: true" in job(bb, j) for j in ("full", "integ"))),
-    ("wiring: scope asks for base on every integ push and every mode=full branch",
-     "refs/heads/integ/*) full=true;;" in job(bb, "scope") and "'^mode=full' && full=true;;" in job(bb, "scope")),
-    ("wiring: base really runs its checks", "base_checks.py static\n" in job(base, "static") and "./gradlew test " in job(base, "unit")
-     and "base_checks.py xml ci-xml\n" in job(base, "ingame") and "--console=plain $tasks\n" in job(base, "ingame")
-     and "static" in needs(base, "ingame") and "continue-on-error" not in base
+    ("wiring: scope asks release_plan.py once, and base, the parts and rail-gate all follow that answer",
+     bb.count("release_plan.py \"$GITHUB_REF\" origin/main") == 1 and "mode: ${{ steps.plan.outputs.mode }}" in job(bb, "scope")
+     and "actions: read" in job(bb, "scope") and "      mode: ${{ needs.scope.outputs.mode }}" in job(bb, "base")
+     and "MODE: ${{ needs.scope.outputs.mode }}" in job(bb, "rail-gate") and "affected_tests.py" not in bb),
+    ("wiring: a run of the whole suite started by hand leaves the in-game tests to its parts", "      mode: full\n" in job(full, "base")),
+    ("wiring: the picked tests are the ones scope chose, all in one call that goes on after a failure",
+     "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(bb, "scope") and "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(base, "ingame")
+     and "./gradlew --continue --console=plain $(cat .data/ci/affected-tests.txt) " in job(base, "ingame")),
+    ("wiring: a red step piped into tee stays red", all("set -o pipefail" in s for t in WORKFLOWS.values() for s in re.split(r"\n      - ", t) if "| tee " in s and "2>&1 | tee" in s)),
+    ("wiring: the six parts are compared for classes that ran twice", "ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv" in job(full, "shard")
+     and "ran_once.py check ci-xml/.data/integ 6" in job(full, "report") and "steps.once.outcome == 'failure'" in job(full, "report")),
+    ("base verdict: green only with the in-game tests where they belong", [verdict(*x) for x in (("", S, S, S), ("affected", S, S, S), ("full", S, S, K), ("none", S, S, K))] == [True] * 4
+     and not any(verdict(*x) for x in (("affected", S, S, K), ("", S, S, K), ("affected", S, S, F), ("full", S, S, S), ("full", F, S, K), ("affected", S, F, S), ("affected", K, S, S), ("odd", S, S, S)))),
+    ("wiring: base really runs its checks", "base_checks.py static 2>&1" in job(base, "static") and "./gradlew test " in job(base, "unit")
+     and "base_checks.py xml ci-xml 2>&1" in job(base, "ingame") and "base_checks.py picked ci-xml 2>&1" in job(base, "ingame")
+     and "--console=plain $tasks 2>&1" in job(base, "ingame") and needs(base, "verdict") == {"static", "unit", "ingame"}
+     and condition(base, "verdict") == "always()" and "continue-on-error" not in base
      and '[ "$cases" -ge 1 ] || { echo "::error::no unit test ran"; exit 1; }' in job(base, "unit")),
     ("wiring: the static job has the history the progress-test lint compares with",
      "fetch-depth: 0" in job(base, "static").split("- name: Base fixtures")[0]),
@@ -246,8 +265,8 @@ CASES = [
     # GitHub takes a skipped required check as passed, so rail-gate must always run.
     ("wiring: rail-gate always runs and reads every job, and the full runs start when due",
      [condition(bb, j) for j in ("rail-gate", "full", "integ")] == ["always()",
-        "needs.boot.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')",
-        "startsWith(github.ref, 'refs/heads/integ/')"]
+        "needs.scope.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')",
+        "needs.scope.outputs.mode == 'full' && startsWith(github.ref, 'refs/heads/integ/')"]
      and needs(bb, "rail-gate") == {"scope", "boot", "base", "full", "integ"}),
     ("wiring: focused and strict refuse a disguised full run", 'base_checks.py focused "$MODULES" "$TESTS"' in job(focused, "focused")
      and 'base_checks.py strict "$FILTER"' in job(strict, "strict")),
@@ -255,13 +274,19 @@ CASES = [
      and [x for n, t in WORKFLOWS.items() for x in own_downloads(n, t)] == []),
     ("wiring: such a job without any one of the three lines is found", all(
         own_downloads("x", strict.replace(line, "# " + line)) == ["x: strict"] for line in SHARED_CACHE)),
-    ("rail-gate passes: main, docs, ordinary branch, full branch, bundle", all((
-        gate("main", "true", "none", K, K, K), gate("item/x", "false", "", K, K, K, K), gate("item/x", "true", "affected", K, K, K),
-        gate("item/x", "true", "affected", S, K, K), gate("ci/x", "true", "full", S, S, K), gate("integ/b1", "true", "", S, K, S)))),
+    ("rail-gate passes: main, docs, ordinary branch, full branch, whole bundle, bundle with picked tests", all((
+        gate("main", "true", "main", K, K, K), gate("item/x", "false", "", K, K, K, K), gate("item/x", "true", "none", S, K, K),
+        gate("item/x", "true", "affected", S, K, K), gate("ci/x", "true", "full", S, S, K), gate("integ/b1", "true", "full", S, K, S),
+        gate("integ/b1", "true", "affected", S, K, K)))),
     ("rail-gate fails: base or the full run red, skipped or cancelled when one is due", not any(
-        gate("ci/x", "true", "full", r, S, K) or gate("ci/x", "true", "full", S, r, K) or gate("integ/b1", "true", "", r, K, S)
-        or gate("integ/b1", "true", "", S, K, r) for r in (K, F, C))),
-    ("rail-gate fails: a red base on any branch", not any(gate("item/x", "true", "affected", r, K, K) for r in (F, C))),
+        gate("ci/x", "true", "full", r, S, K) or gate("ci/x", "true", "full", S, r, K) or gate("integ/b1", "true", "full", r, K, S)
+        or gate("integ/b1", "true", "full", S, K, r) or gate("integ/b1", "true", "affected", r, K, K) or gate("item/x", "true", "affected", r, K, K)
+        for r in (K, F, C))),
+    ("rail-gate fails: a release without a plan, or with one for documents only", not any(gate("integ/b1", "true", m, S, K, i) for m in ("", "none", "main") for i in (S, K))),
+    ("rail-gate fails: no plan, a plan of main's elsewhere, or another plan on main", not any(
+        (gate("item/x", "true", "", S, K, K), gate("item/x", "true", "main", K, K, K), gate("main", "true", "affected", S, K, K), gate("main", "true", "", K, K, K)))),
+    ("rail-gate fails: the picked tests and the whole suite both ran", not gate("integ/b1", "true", "affected", S, K, S)),
+    ("rail-gate fails: a red server start", not gate("integ/b1", "true", "affected", S, K, K, F)),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 
