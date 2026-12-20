@@ -48,7 +48,7 @@ public class QuestBossFight @Inject constructor(
             script.onAiTimer(type) { orders.everyTick(spec, npc) }
         }
         if (spec.forms.isNotEmpty()) {
-            forms.start(script, spec, onHit ?: { _, _ -> }, onForm ?: {})
+            forms.start(script, spec, onForm = onForm ?: {}, onHit = onHit ?: { _, _ -> })
         } else if (onHit != null) {
             throw BossSpecException("boss spec $key has no [[forms]]: the quest registers its rule for hits itself")
         } else if (onForm != null) {

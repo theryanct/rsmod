@@ -42,7 +42,7 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
      * [onHit]: the quest's own rule for hits on him, after the form's. [onForm]: called when he has just changed, and
      * shows the new form; not when he is dead, and so doesn't change.
      */
-    public fun start(script: ScriptContext, spec: BossSpec, onHit: (Npc, HitBuilder) -> Unit, onForm: (Npc) -> Unit) {
+    public fun start(script: ScriptContext, spec: BossSpec, onForm: (Npc) -> Unit = {}, onHit: (Npc, HitBuilder) -> Unit) {
         val npcs = spec.forms.associate { it.npc to npcType(spec, it.npc) }
         val ticks = spec.npc.formTicks
         // His timer keeps the value of the npc he was spawned as.
