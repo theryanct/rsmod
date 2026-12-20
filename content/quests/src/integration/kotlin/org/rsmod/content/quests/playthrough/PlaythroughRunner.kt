@@ -2376,6 +2376,7 @@ class PlaythroughRunner(
         return npc
     }
 
+    /** Fights it out under a [FightWatch]: ammo never runs out, and a player who can't fight is an error of the test. */
     private fun fight(step: PlaythroughStep.Fight) {
         if (!playthrough.combat) fail("'${step.desc}' needs `combat = true` (no PvN combat loaded)")
         // Attack would swing the staff: a mage's fight that never casts a spell.
@@ -2389,17 +2390,30 @@ class PlaythroughRunner(
             }
         }
         log("step $stepIndex fight", "${step.npc} with ${step.stats}")
-        var npc = fightTarget(step)
+        val first = fightTarget(step)
+        try {
+            // Without the runes: no spell is cast here, and a quest may count those the player carries.
+            FightWatch.over(scope, first, runes = false) { watch -> fight(step, first, watch) }
+        } catch (e: TestSetupError) {
+            fail("'${step.desc}': ${e.message}")
+        }
+    }
+
+    private fun fight(step: PlaythroughStep.Fight, first: Npc, watch: FightWatch) {
+        var npc = first
+        watch.check(unarmed = true)
         clickNpc(npc, "Attack")
         var clicks = 1
         var eats = 0
         for (t in 1..step.maxTicks) {
+            watch.refill()
             tick()
             val held = step.until(player, npc)
             if (player.hitpoints <= 0) {
+                watch.checkLost()
                 fail(
                     "the player died after $t tick(s) of fighting ${step.npc} (${npc.hitpoints} of ${npc.type.hitpoints} health left), " +
-                        "with ${step.stats} and $eats eat(s); recent messages: ${recentMessages.toList()}"
+                        "with ${step.stats} and $eats eat(s); $watch; he attacked ${watch.hits.size} times; recent messages: ${recentMessages.toList()}"
                 )
             }
             if (held) {
@@ -2415,14 +2429,20 @@ class PlaythroughRunner(
                 drive(then, expectDialogue = true) { "the dialogue after '${step.untilDesc}' (fighting ${step.npc})" }
                 return
             }
-            if (eat(step)) eats++
+            val ate = eat(step)
+            if (ate) eats++
+            watch.ticked(busy = ate)
             if (player.interaction == null && !player.isDelayed) {
-                if (!npc.isSlotAssigned || npc.hitpoints <= 0) npc = fightTarget(step)
+                if (!npc.isSlotAssigned || npc.hitpoints <= 0) {
+                    npc = fightTarget(step)
+                    watch.npc = npc
+                }
                 clickNpc(npc, "Attack")
                 clicks++
             }
         }
-        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks, $eats eats); recent messages: ${recentMessages.toList()}")
+        watch.checkLost()
+        fail("'${step.untilDesc}' never held within ${step.maxTicks} ticks of fighting ${step.npc} ($clicks clicks, $eats eats); $watch; recent messages: ${recentMessages.toList()}")
     }
 
     private fun npcOp(step: PlaythroughStep.NpcOp) {
