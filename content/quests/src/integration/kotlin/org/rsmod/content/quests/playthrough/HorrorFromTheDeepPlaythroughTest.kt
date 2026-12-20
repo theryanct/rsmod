@@ -49,6 +49,8 @@ class HorrorFromTheDeepPlaythroughTest {
                 expectNpc("horror_dagannoth_jr4", near = JOSSIK_CAVE, radius = 8)
                 npcKilled("horror_dagannoth_jr4", at = MONSTER)
                 expectState(HorrorFromTheDeep.BABY_DEAD)
+                // The runner has logged the player out and in, which takes her away: Jossik brings her back.
+                talk("horror_lighthousekeeeper_injured", at = JOSSIK_CAVE)
                 npcKilled("horror_dagganoth_air", at = MONSTER, scripted = true)
                 // Jossik, back in the Lighthouse, opens the casket. Closed-chat sweep: a kill can't be
                 // redone; after the mother's death chat is closed (state 9) this talk completes the

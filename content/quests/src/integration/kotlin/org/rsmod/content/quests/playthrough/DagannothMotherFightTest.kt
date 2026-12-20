@@ -112,7 +112,12 @@ class DagannothMotherFightTest {
     @Test
     fun GameTestState.`from afar she shoots in all six colours and says each change`() {
         val far = FightSeries("from afar", near = false, attacks = 110, levels = LOW_DEFENCE)
-        val lines = checkNotNull(fight(far, away = AWAY)).lines.map { it.substringBefore(' ').toInt() to it.substringAfter(' ') }
+        // Hits, animations and shouts are logged while a tick runs, under the number of the one before; the rest after it.
+        val lines =
+            checkNotNull(fight(far, away = AWAY)).lines.map {
+                val text = it.substringAfter(' ')
+                it.substringBefore(' ').toInt() + (if (DURING.any(text::startsWith)) 1 else 0) to text
+            }
         val changes = lines.filter { it.second.startsWith("boss form: ") }.map { (tick, text) -> tick to text.substringAfter("-> ") }
         println("changes $changes")
         assertTrue(changes.size >= 12, "two rounds of colours: $changes")
@@ -142,6 +147,32 @@ class DagannothMotherFightTest {
         val damage = lines.filter { it.second.startsWith("hit Ranged") }.map { it.second.split(' ')[2].toInt() }
         assertEquals(12, damage.max(), "her hardest hit")
     }
+
+    /** Every kind of attack on every colour, through the game's own rule for hits on her. */
+    @Test
+    fun GameTestState.`each colour is hurt by its own attack only`() =
+        mother {
+            server("every attack, in all six colours") { player ->
+                val boss = boss()
+                val seen = LinkedHashSet<String>()
+                val wrong = LinkedHashSet<String>()
+                repeat(200) {
+                    val colour = boss.visType.internalName.orEmpty().substringAfterLast('_')
+                    seen += colour
+                    for ((hurts, type, spell) in ATTACKS) {
+                        boss.hitpoints = FULL
+                        val obj = spell?.let { name -> scope.objTypes.types.getValue(PlaythroughNames.obj(name)) }
+                        val hit = boss.queueHit(player, 1, type, 10, FightWorld.modifier, sourceSecondary = obj)
+                        val expected = if (hurts == colour) 10 else 0
+                        if (hit.damage != expected) wrong += "$type $spell on $colour: ${hit.damage}, not $expected"
+                    }
+                    player.restored()
+                    scope.advance()
+                }
+                assertEquals(ORDER.toSet(), seen, "the colours she had")
+                assertEquals(emptySet<String>(), wrong)
+            }
+        }
 
     @Test fun GameTestState.`killed while white, the quest is done`() = killedWhile("air")
 
@@ -249,9 +280,12 @@ class DagannothMotherFightTest {
                 attacks(player)
             }
             climbOut()
+            // At the top of the ladder the player is still within the 17 tiles in which she doesn't give up.
+            standAt(UPSTAIRS, teleport = true)
             idle(60)
             server("she is gone") { assertNull(FinaleSight.npc(MOTHER), FinaleSight.look(it, MOTHER)) }
             expectState(HorrorFromTheDeep.BABY_DEAD)
+            standAt(LADDER_TOP, teleport = true)
             climbDown()
             server("a new one, white and unhurt") { aNewOne(boss, it) }
         }
@@ -446,6 +480,8 @@ class DagannothMotherFightTest {
         const val FULL = 120
         const val ATTACKS_WITHIN = 12
         val LADDER_TOP = CoordGrid(2515, 10005, 0)
+        /** The Lighthouse's ground floor. */
+        val UPSTAIRS = CoordGrid(2510, 3644, 0)
         /** The foot of the ladder. */
         val CAVE = CoordGrid(2515, 10008, 0)
         val JOINS = CoordGrid(2518, 10013, 0)
@@ -480,6 +516,20 @@ class DagannothMotherFightTest {
                 "fire" to (HitType.Magic to "59_fire_blast"),
                 "ranged" to (HitType.Ranged to null),
             )
+        /** An attack: the colour it hurts (none: not even one), its type and its spell. */
+        val ATTACKS =
+            listOf(
+                Triple("air", HitType.Magic, "17_wind_bolt"),
+                Triple("water", HitType.Magic, "23_water_bolt"),
+                Triple("earth", HitType.Magic, "29_earth_bolt"),
+                Triple("fire", HitType.Magic, "35_fire_bolt"),
+                Triple("melee", HitType.Melee, null),
+                Triple("ranged", HitType.Ranged, null),
+                Triple("none", HitType.Magic, "58_ice_rush"),
+                Triple("none", HitType.Magic, null),
+                Triple("none", HitType.Typeless, null),
+            )
+        val DURING = listOf("hit ", "anim ", "shout ")
         val BOLTS = mapOf("air" to "wind_bolt", "water" to "water_bolt", "earth" to "earth_bolt", "fire" to "fire_bolt")
         val RUNES = mapOf("airrune" to 500, "waterrune" to 200, "earthrune" to 300, "firerune" to 400, "chaosrune" to 200)
 

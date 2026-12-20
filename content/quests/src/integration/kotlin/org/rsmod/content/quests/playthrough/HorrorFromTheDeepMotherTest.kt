@@ -25,6 +25,8 @@ class HorrorFromTheDeepMotherTest {
         runPlaythrough(
             playthrough(HORROR_FROM_THE_DEEP, HorrorFromTheDeep::class, TempSpawnsScript::class) {
                 with(HorrorFromTheDeepPlaythroughTest) { toMother() }
+                // The runner has logged the player out and in, which takes her away: Jossik brings her back.
+                talk("horror_lighthousekeeeper_injured", at = HorrorFromTheDeepPlaythroughTest.JOSSIK_CAVE)
                 npcKilled("horror_dagganoth_air", at = HorrorFromTheDeepPlaythroughTest.MONSTER, scripted = true)
                 expectComplete()
                 expectCarrying("horror_casket")

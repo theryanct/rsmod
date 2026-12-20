@@ -551,7 +551,8 @@ constructor(
      * she has; a logout takes her away, and after [SPAWN_TICKS] she goes too, as soon as she isn't fighting.
      */
     private fun ensureMother(player: Player) {
-        val at = player.coords.translate(1, 1)
+        // Right next to the player, in reach of her melee attack; from a corner she would shoot.
+        val at = player.coords.translate(0, 1)
         val mother = spawns.spawn(player, MOTHER, HftdNpcs.mother, at, SPAWN_TICKS, onKilled = ::motherKilled)
         if (mother.hitpoints > 0) mother.opPlayer2(player, aiInteractions)
     }
