@@ -30,6 +30,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
 /** What is special about Monkey Madness I's Jungle Demon (Wiki "Jungle Demon"). His whole fight is in [PersonalQuestBossTest]. */
 @Execution(ExecutionMode.SAME_THREAD)
 class JungleDemonFightTest {
+    private lateinit var scope: GameTestScope
+
     /** Wiki: he "can hit you even if you're two squares away", and casts up close too. */
     @Test
     fun GameTestState.`his melee reaches two tiles, also diagonally, and not three`() {
@@ -126,6 +128,29 @@ class JungleDemonFightTest {
         }
     }
 
+    /** Wiki: only a bridge is safe from him. Round the edge, so that the statue is never between them; nobody tells him again. */
+    @Test
+    fun GameTestState.`he comes after the player into every corner of the platform, and attacks there`() =
+        FinaleHits.recorded { hits ->
+            onPlatform {
+                wearSigil()
+                server("round the platform") {
+                    val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }
+                    for (corner in ROUND) {
+                        val from = boss.coords
+                        with(scope) {
+                            player.telejump(corner)
+                            val before = hits.all.size
+                            leftToHimself(boss, ticks = 80) { hits.all.size >= before + 2 && NpcAttackChoosers.tilesApart(boss, player) <= 2 }
+                            val told = "at $corner; he went from $from to ${boss.coords}, his order: ${boss.mode}"
+                            assertTrue(hits.all.size >= before + 2, "${hits.all.size - before} attacks on the player $told")
+                            assertTrue(NpcAttackChoosers.tilesApart(boss, player) <= 2, "he didn't come to the player $told")
+                        }
+                    }
+                }
+            }
+        }
+
     /** Wiki: the player can cross a bridge to safety, "he will make his way to the bridge, but won't be able to fit over it". */
     @Test
     fun GameTestState.`the bridges are for the player only`() {
@@ -158,13 +183,35 @@ class JungleDemonFightTest {
     @Test
     fun GameTestState.`who dies there comes back to lumbridge, and the sigil brings them to him again`() = onPlatform {
         wearSigil()
+        wounded()
         server("a lethal hit") { it.queueHit(delay = 1, type = HitType.Typeless, damage = 200) }
         idle(15)
         expectNear(LUMBRIDGE, radius = 2)
         expectState(MonkeyMadnessI.SIGIL)
         give("mm_sigil") // The Wiki: from Death's Office.
         wearSigil()
-        server("he is there again") { assertEquals(1, FinaleSight.count(DEMON), "of him in the world") }
+        startsAnew()
+    }
+
+    @Test
+    fun GameTestState.`who teleports out of the fight meets him unhurt with the sigil`() = onPlatform {
+        wearSigil()
+        wounded()
+        standAt(COURTYARD, teleport = true)
+        wearSigil()
+        startsAnew()
+    }
+
+    private fun PlaythroughBuilder.wounded() = server("he has lost most of his health") {
+        checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints = 40
+    }
+
+    /** One of him, unhurt, where a fight begins. */
+    private fun PlaythroughBuilder.startsAnew() = server("the fight starts anew") { player ->
+        assertEquals(1, FinaleSight.count(DEMON), "of him in the world")
+        val boss = checkNotNull(FinaleSight.npc(DEMON))
+        assertEquals(boss.baseHitpointsLvl, boss.hitpoints, "his health")
+        assertEquals(5, NpcAttackChoosers.tilesApart(boss, player), "tiles between him at ${boss.coords} and ${player.coords}")
     }
 
     /** Logged out in the fight: he is gone, and the way home is open, or the sigil brings him again. */
@@ -215,6 +262,7 @@ class JungleDemonFightTest {
                 timedRun("a logout takes him away") { block() }
             }
         ) {
+            scope = this
             CaveMap.load(map, 2688..2751, 9152..9215, level = 1)
         }
     }
@@ -259,6 +307,9 @@ class JungleDemonFightTest {
         val PLATFORM_X = 2697..2734
         val PLATFORM_Z = 9168..9205
         val CORNERS = listOf(PLATFORM_X.first, PLATFORM_X.last).flatMap { x -> listOf(PLATFORM_Z.first, PLATFORM_Z.last).map { CoordGrid(x, it, 1) } }
+
+        /** [CORNERS], one after the other along the railing. */
+        val ROUND = listOf(0, 1, 3, 2).map { CORNERS[it] }
 
         /** The gap in the railing on each side, and the tiles next to it. */
         val BRIDGES =
