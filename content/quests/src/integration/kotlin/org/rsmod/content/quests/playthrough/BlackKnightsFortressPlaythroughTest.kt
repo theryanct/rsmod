@@ -89,6 +89,8 @@ class BlackKnightsFortressPlaythroughTest {
                 climb("dk_laddertop", "Climb-down", CoordGrid(3016, 3519, 2))
                 climb("dk_laddertop", "Climb-down", CoordGrid(3015, 3519, 1))
                 locOp("bksecretdoor", "Push", near = SECRET_WALL, radius = 0)
+                // The room east of the entrance, with the ladder on its north wall.
+                locOp("bkfortressdoor2", "Open", near = EAST_DOOR, from = CoordGrid(3019, 3515, 0), radius = 0)
                 climb("dk_meeting_ladder", "Climb-up", CoordGrid(3022, 3518, 0))
                 locOp("bksecretdoor", "Push", near = STORE_WALL, radius = 2)
                 // 11: the cabbage on the hole.
@@ -145,6 +147,7 @@ class BlackKnightsFortressPlaythroughTest {
         val AMIK = coords("2_46_52_16_9")
         val GUARD_DOOR = CoordGrid(3016, 3514, 0)
         val SECRET_WALL = CoordGrid(3016, 3517, 0)
+        val EAST_DOOR = CoordGrid(3020, 3515, 0)
         val MEETING_DOOR = CoordGrid(3025, 3511, 1)
         val GRILL = CoordGrid(3026, 3507, 0)
         val STORE_WALL = CoordGrid(3030, 3510, 1)
