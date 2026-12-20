@@ -34,6 +34,7 @@ import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
+import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.witchshouse.WitchsHouse
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -112,6 +113,8 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.corrupt_lizardman() = recorded("shayzienquest_lizardman_boss", TotrCave::class)
 
     @Test fun GameTestState.ithoi() = recorded("corscurs_navigator_combat", CorsairCurse::class)
+
+    @Test fun GameTestState.count_draynor() = recorded("count_draynor", VampyreSlayer::class)
 
     class Deps @Inject constructor()
 

@@ -36,7 +36,7 @@ class VampyreSlayerPlaythroughTest {
                 // Quick guide 5-7: the basement coffin, then the Count with stake and hammer.
                 give("hammer")
                 locOp("vampcoffin", "Open", near = COFFIN, radius = 3)
-                kill("count_draynor", at = COUNT, scripted = true)
+                killSpawned("count_draynor", near = COFFIN)
                 expectComplete()
                 expectNotCarrying("stake")
                 expectCarrying("hammer")
@@ -102,8 +102,6 @@ class VampyreSlayerPlaythroughTest {
         val CUPBOARD = CoordGrid(3096, 3269, 1)
         /** Count Draynor's coffin, Draynor Manor basement (Wiki map 3078,9776). */
         val COFFIN = CoordGrid(3078, 9776, 0)
-        /** Where the test spawns the Count to kill, beside the coffin. */
-        val COUNT = CoordGrid(3078, 9774, 0)
 
         const val HERE_YOU_GO = "Yes, here you go."
         const val BEST_GET_GOING = "I'd best get going."
