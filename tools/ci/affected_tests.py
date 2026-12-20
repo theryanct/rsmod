@@ -9,6 +9,8 @@ From `git diff --name-only <base>...HEAD`:
   module    content/<...>/<module>/src/...: that module's own :integration task (if it has
             src/integration), plus every content/quests integration test class that imports the
             module's packages (or, for content/quests/src/main/.../<pkg>, that quest package).
+  specs     content/bosses/specs/<key>.toml counts as content/bosses (it ships as its resource), plus the
+            tests of every quest whose code names "<key>" (a quest boss).
   tests     a changed integration test file runs itself.
   none      docs/tools-only changes run no tests (static gates still run).
 Prints `mode=<full|affected|none>` and, for affected, one gradle invocation per line to
@@ -32,6 +34,7 @@ QUESTS_RES = "content/quests/src/main/resources/org/rsmod/content/quests/"
 FULL_FILES = {"build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew"}
 QUEST_TESTS = "content/quests/src/integration/kotlin"
 QUESTS_MAIN = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
+BOSS_SPEC_RX = re.compile(r"content/bosses/specs/(\w+)\.toml")  # beside src/, see content/bosses/build.gradle.kts
 PKG_RX = re.compile(r"^package\s+([\w.]+)", re.M)
 IMPORT_RX = re.compile(r"^import\s+([\w.]+)", re.M)
 CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+)", re.M)
@@ -44,6 +47,8 @@ def git(*args):
 
 def module_of(path):
     """content/skills/fishing/src/main/... -> content/skills/fishing"""
+    if BOSS_SPEC_RX.fullmatch(path):
+        return "content/bosses"
     i = path.find("/src/")
     return path[:i] if i > 0 else None
 
@@ -202,6 +207,9 @@ def main(argv):
                     quest_pkgs.add("org.rsmod.content.quests" + ("." + rest.split("/")[0] if "/" in rest else ""))
             continue
         modules.add(m)
+        spec = BOSS_SPEC_RX.fullmatch(c)
+        if spec:
+            named.add(spec.group(1))
     runs = {}  # gradle task -> set of --tests classes (empty set = whole task)
     pkgs = set(quest_pkgs)
     for m in sorted(modules):

@@ -53,6 +53,14 @@ def style_category(style):
     return "melee" if style and style.startswith("melee") else style
 
 
+def style_like(text, current):
+    """With several Wiki styles ("[[Crush]], [[Magic]]") the first [[attacks]] entry may be any of them: the one
+    of [current]'s category, else the first."""
+    styles = [first_style(x) for x in re.split(r"[,;]|<br */?>", text)]
+    same = [s for s in styles if s and style_category(s) == style_category(current)]
+    return same[0] if same else first_style(text)
+
+
 CATEGORY_WORDS = (("melee", "melee"), ("crush", "melee"), ("slash", "melee"), ("stab", "melee"),
                   ("dragonfire", "dragonfire"), ("ranged", "ranged"), ("magic", "magic"))
 
@@ -62,11 +70,13 @@ def labelled_max_hits(text):
     Labels naming a special ("Special", "Bomb/Special", "special attack") are skipped; the first
     value per category wins."""
     out = {}
-    for val, label in re.findall(r"(\d+)\s*\(([^)]*)\)", text):
+    # "7x2 (Magic)" (Karamel), "12×2 (Ranged)" (Dagannoth mother): two hits of 7, of 12.
+    for val, label in re.findall(r"(\d+)(?:[x×]\d+)?\s*\(([^)]*)\)", text):
         label = label.replace("[", "").replace("]", "").strip().lower()
-        if "special" in label or "/" in label: continue
-        cat = next((c for k, c in CATEGORY_WORDS if re.search(r"\b" + k + r"\b", label)), None)
-        if cat and cat not in out: out[cat] = int(val)
+        cats = [next((c for k, c in CATEGORY_WORDS if re.search(r"\b" + k + r"\b", part)), None) for part in label.split("/")]
+        # "20x2 (ranged/magic)" (Gelatinnoth Mother) is one value for both; "Bomb/Special" is neither.
+        if "special" in label or None in cats: continue
+        for cat in cats: out.setdefault(cat, int(val))
     return out
 
 
@@ -107,6 +117,8 @@ def validate(spec_text, schema):
                 errs.extend([f"{where}.{k}: '{x}' not in {vals}" for x in v if x not in vals])
             if d["type"] == "table" and "keys" in d:
                 errs.extend([f"{where}.{k}: unknown key '{x}'" for x in v if x not in d["keys"]])
+            if d["type"] == "tables":
+                for i, t in enumerate(v): check(d["section"], t, f"{where}.{k}[{i}]")
 
     top = {k: v for k, v in data.items() if not isinstance(v, (dict, list)) or k in ("hooks",)}
     check("top", top, "top")
@@ -118,7 +130,19 @@ def validate(spec_text, schema):
             for sub, t in v.items(): check(f"stats.{sub}", t, f"stats.{sub}")
         else:
             check(k, v, k)
+    if data.get("quest_boss"):
+        there = set(data) | {f"stats.{k}" for k in data.get("stats", {})}
+        errs += [f"{k} does nothing for a quest_boss" for k in LISTED_BOSS_ONLY if k in there]
+    else:
+        errs += [f"missing {k}" for k in ("index", "kc_key") if k not in data]
+    for s in data.get("specials", []):
+        if ("effect" in s or "params" in s) == ("effects" in s):
+            errs.append(f"special '{s.get('name')}': either effect (with params) or effects")
     return errs
+
+
+# What only the toolkit and the arenas read (BossSpecLoader.validate has the same list).
+LISTED_BOSS_ONLY = ("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard")
 
 
 def owned(schema):
@@ -198,6 +222,8 @@ def main():
             # the value labelled with its style's category.
             if key == ("attacks", "max_hit") and labelled:
                 value = labelled.get(style_category(cur_style))
+            elif key == ("attacks", "style") and not first_attack_done and style:
+                value = f'"{style_like(pick(box, "attack style", n), kv.group(4).strip().strip(chr(34)))}"'
             elif section == "attacks" and first_attack_done:
                 key = None
             if key in own and value is not None:
