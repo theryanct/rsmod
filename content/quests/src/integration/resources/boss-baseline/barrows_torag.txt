@@ -1,0 +1,246 @@
+# barrows_torag: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 400 attacks in 2000 ticks, 20.00 per 100 ticks
+  Melee: 400 (100.00%), damage in 80.00%, average 10.01, highest 23
+  melee accuracy rolls: 327 landed, 73 missed
+  melee max hit: 23
+  ticks between attacks: 5 (399)
+  anim: human_unarmedpunch: 400
+  boss healed: 20
+  run energy lost: 86
+away, no defence: 0 attacks in 2400 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 24
+near, levels 75, protection prayers: 200 attacks in 1000 ticks, 20.00 per 100 ticks
+  Melee: 200 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 36 landed, 164 missed
+  melee max hit: 23
+  ticks between attacks: 5 (199)
+  anim: human_unarmedpunch: 200
+  boss healed: 10
+  run energy lost: 10
+near, full inventory: 100 attacks in 500 ticks, 20.00 per 100 ticks
+  Melee: 100 (100.00%), damage in 85.00%, average 10.94, highest 23
+  melee accuracy rolls: 87 landed, 13 missed
+  melee max hit: 23
+  ticks between attacks: 5 (99)
+  anim: human_unarmedpunch: 100
+  boss healed: 5
+  run energy lost: 25
+checksums of near, no defence: 400 attacks in 2000 ticks, 20.00 per 100 ticks, 1226 events
+  from event 0: f981393a9aa7bfa0
+  from event 200: c536619edcd08999
+  from event 400: e6b2947dd84cd5b8
+  from event 600: 3c63e595b68ae05b
+  from event 800: 91971776fd6056d5
+  from event 1000: aa94014ef5bb1038
+  from event 1200: 37cd44187247f614
+checksums of away, no defence: 0 attacks in 2400 ticks, 0.00 per 100 ticks, 24 events
+  from event 0: aa48e915c2b611b6
+checksums of near, levels 75, protection prayers: 200 attacks in 1000 ticks, 20.00 per 100 ticks, 420 events
+  from event 0: 5e6f322485696cce
+  from event 200: 8fe10cd2ca424862
+  from event 400: d307238dd7f6957f
+checksums of near, full inventory: 100 attacks in 500 ticks, 20.00 per 100 ticks, 315 events
+  from event 0: f981393a9aa7bfa0
+  from event 200: e7c636f830b0f53a
+first events
+  1 boss hitpoints: 70 -> 71
+  4 anim human_unarmedpunch delay 0
+  4 hit Melee 18 delay 1
+  5 hitpoints: 99 -> 81
+  9 anim human_unarmedpunch delay 0
+  9 hit Melee 18 delay 1
+  10 hitpoints: 99 -> 81
+  10 run energy: 10000 -> 8021
+  14 anim human_unarmedpunch delay 0
+  14 hit Melee 9 delay 1
+  15 hitpoints: 99 -> 90
+  19 anim human_unarmedpunch delay 0
+  19 hit Melee 8 delay 1
+  20 hitpoints: 99 -> 91
+  20 run energy: 10000 -> 8021
+  24 anim human_unarmedpunch delay 0
+  24 hit Melee 0 delay 1
+  29 anim human_unarmedpunch delay 0
+  29 hit Melee 3 delay 1
+  30 hitpoints: 99 -> 96
+  34 anim human_unarmedpunch delay 0
+  34 hit Melee 13 delay 1
+  35 hitpoints: 99 -> 86
+  35 run energy: 10000 -> 8021
+  39 anim human_unarmedpunch delay 0
+  39 hit Melee 0 delay 1
+  44 anim human_unarmedpunch delay 0
+  44 hit Melee 6 delay 1
+  45 hitpoints: 99 -> 93
+  49 anim human_unarmedpunch delay 0
+  49 hit Melee 22 delay 1
+  50 hitpoints: 99 -> 77
+  50 run energy: 10000 -> 8021
+  54 anim human_unarmedpunch delay 0
+  54 hit Melee 18 delay 1
+  55 hitpoints: 99 -> 81
+  59 anim human_unarmedpunch delay 0
+  59 hit Melee 0 delay 1
+  64 anim human_unarmedpunch delay 0
+  64 hit Melee 22 delay 1
+  65 hitpoints: 99 -> 77
+  69 anim human_unarmedpunch delay 0
+  69 hit Melee 8 delay 1
+  70 hitpoints: 99 -> 91
+  74 anim human_unarmedpunch delay 0
+  74 hit Melee 18 delay 1
+  75 hitpoints: 99 -> 81
+  79 anim human_unarmedpunch delay 0
+  79 hit Melee 12 delay 1
+  80 hitpoints: 99 -> 87
+  84 anim human_unarmedpunch delay 0
+  84 hit Melee 2 delay 1
+  85 hitpoints: 99 -> 97
+  89 anim human_unarmedpunch delay 0
+  89 hit Melee 20 delay 1
+  90 hitpoints: 99 -> 79
+  94 anim human_unarmedpunch delay 0
+  94 hit Melee 15 delay 1
+  95 hitpoints: 99 -> 84
+  99 anim human_unarmedpunch delay 0
+  99 hit Melee 0 delay 1
+  102 boss hitpoints: 70 -> 71
+  104 anim human_unarmedpunch delay 0
+  104 hit Melee 5 delay 1
+  105 hitpoints: 99 -> 94
+  109 anim human_unarmedpunch delay 0
+  109 hit Melee 4 delay 1
+  110 hitpoints: 99 -> 95
+  114 anim human_unarmedpunch delay 0
+  114 hit Melee 11 delay 1
+  115 hitpoints: 99 -> 88
+  119 anim human_unarmedpunch delay 0
+  119 hit Melee 23 delay 1
+  120 hitpoints: 99 -> 76
+  120 run energy: 10000 -> 8021
+  124 anim human_unarmedpunch delay 0
+  124 hit Melee 21 delay 1
+  125 hitpoints: 99 -> 78
+  129 anim human_unarmedpunch delay 0
+  129 hit Melee 20 delay 1
+  130 hitpoints: 99 -> 79
+  134 anim human_unarmedpunch delay 0
+  134 hit Melee 2 delay 1
+  135 hitpoints: 99 -> 97
+  139 anim human_unarmedpunch delay 0
+  139 hit Melee 22 delay 1
+  140 hitpoints: 99 -> 77
+  140 run energy: 10000 -> 8021
+  144 anim human_unarmedpunch delay 0
+  144 hit Melee 4 delay 1
+  145 hitpoints: 99 -> 95
+  145 run energy: 10000 -> 8021
+  149 anim human_unarmedpunch delay 0
+  149 hit Melee 23 delay 1
+  150 hitpoints: 99 -> 76
+  150 run energy: 10000 -> 8021
+  154 anim human_unarmedpunch delay 0
+  154 hit Melee 12 delay 1
+  155 hitpoints: 99 -> 87
+  155 run energy: 10000 -> 8021
+  159 anim human_unarmedpunch delay 0
+  159 hit Melee 16 delay 1
+  160 hitpoints: 99 -> 83
+  164 anim human_unarmedpunch delay 0
+  164 hit Melee 14 delay 1
+  165 hitpoints: 99 -> 85
+  165 run energy: 10000 -> 8021
+  169 anim human_unarmedpunch delay 0
+  169 hit Melee 6 delay 1
+  170 hitpoints: 99 -> 93
+  174 anim human_unarmedpunch delay 0
+  174 hit Melee 20 delay 1
+  175 hitpoints: 99 -> 79
+  179 anim human_unarmedpunch delay 0
+  179 hit Melee 11 delay 1
+  180 hitpoints: 99 -> 88
+  184 anim human_unarmedpunch delay 0
+  184 hit Melee 19 delay 1
+  185 hitpoints: 99 -> 80
+  189 anim human_unarmedpunch delay 0
+  189 hit Melee 4 delay 1
+  190 hitpoints: 99 -> 95
+  190 run energy: 10000 -> 8021
+  194 anim human_unarmedpunch delay 0
+  194 hit Melee 10 delay 1
+  195 hitpoints: 99 -> 89
+  199 anim human_unarmedpunch delay 0
+  199 hit Melee 16 delay 1
+  200 hitpoints: 99 -> 83
+  200 run energy: 10000 -> 8021
+  203 boss hitpoints: 70 -> 71
+  204 anim human_unarmedpunch delay 0
+  204 hit Melee 8 delay 1
+  205 hitpoints: 99 -> 91
+  205 run energy: 10000 -> 8021
+  209 anim human_unarmedpunch delay 0
+  209 hit Melee 6 delay 1
+  210 hitpoints: 99 -> 93
+  214 anim human_unarmedpunch delay 0
+  214 hit Melee 0 delay 1
+  219 anim human_unarmedpunch delay 0
+  219 hit Melee 0 delay 1
+  220 run energy: 10000 -> 8021
+  224 anim human_unarmedpunch delay 0
+  224 hit Melee 2 delay 1
+  225 hitpoints: 99 -> 97
+  229 anim human_unarmedpunch delay 0
+  229 hit Melee 0 delay 1
+  234 anim human_unarmedpunch delay 0
+  234 hit Melee 0 delay 1
+  239 anim human_unarmedpunch delay 0
+  239 hit Melee 0 delay 1
+  244 anim human_unarmedpunch delay 0
+  244 hit Melee 20 delay 1
+  245 hitpoints: 99 -> 79
+  249 anim human_unarmedpunch delay 0
+  249 hit Melee 4 delay 1
+  250 hitpoints: 99 -> 95
+  250 run energy: 10000 -> 8021
+  254 anim human_unarmedpunch delay 0
+  254 hit Melee 2 delay 1
+  255 hitpoints: 99 -> 97
+  259 anim human_unarmedpunch delay 0
+  259 hit Melee 1 delay 1
+  260 hitpoints: 99 -> 98
+  264 anim human_unarmedpunch delay 0
+  264 hit Melee 21 delay 1
+  265 hitpoints: 99 -> 78
+  265 run energy: 10000 -> 8021
+  269 anim human_unarmedpunch delay 0
+  269 hit Melee 0 delay 1
+  274 anim human_unarmedpunch delay 0
+  274 hit Melee 22 delay 1
+  275 hitpoints: 99 -> 77
+  275 run energy: 10000 -> 8021
+  279 anim human_unarmedpunch delay 0
+  279 hit Melee 23 delay 1
+  280 hitpoints: 99 -> 76
+  284 anim human_unarmedpunch delay 0
+  284 hit Melee 19 delay 1
+  285 hitpoints: 99 -> 80
+  289 anim human_unarmedpunch delay 0
+  289 hit Melee 19 delay 1
+  290 hitpoints: 99 -> 80
+  294 anim human_unarmedpunch delay 0
+  294 hit Melee 10 delay 1
+  295 hitpoints: 99 -> 89
+  299 anim human_unarmedpunch delay 0
+  299 hit Melee 2 delay 1
+  300 hitpoints: 99 -> 97
+  300 run energy: 10000 -> 8021
+  304 boss hitpoints: 70 -> 71
+  304 anim human_unarmedpunch delay 0
+  304 hit Melee 16 delay 1
+  305 hitpoints: 99 -> 83
+  309 anim human_unarmedpunch delay 0
+  309 hit Melee 9 delay 1
+  310 hitpoints: 99 -> 90
+  310 run energy: 10000 -> 8021
+  314 anim human_unarmedpunch delay 0

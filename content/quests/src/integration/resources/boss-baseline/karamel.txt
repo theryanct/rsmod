@@ -1,0 +1,611 @@
+# karamel: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence, from start 1: 800 attacks in 2398 ticks, 33.36 per 100 ticks
+  Magic+Magic: 279 (34.88%), damage in 97.85%, average 6.75, highest 14
+  Ranged: 521 (65.13%), damage in 95.39%, average 9.70, highest 20
+  ranged accuracy rolls: 513 landed, 8 missed
+  ranged max hit: 20
+  ticks between attacks: 3 (799)
+  anim: barrows_repeating_crossbow_fire: 521
+  anim: zaros_vertical_casting: 279
+  boss healed: 23
+  effect on player: 369: 279
+  frozen: 164
+  levels drained: attack: 837
+  levels drained: prayer: 837
+  levels drained: ranged: 837
+  levels drained: strength: 837
+  projectile: 598: 521
+  run energy lost: 279
+  shout: Semolina-go!: 279
+  special energy to 0: 271
+  ticks frozen in all: 164
+near, no defence, from start 2: 800 attacks in 2398 ticks, 33.36 per 100 ticks
+  Magic+Magic: 282 (35.25%), damage in 97.52%, average 6.72, highest 14
+  Ranged: 518 (64.75%), damage in 95.17%, average 9.68, highest 20
+  ranged accuracy rolls: 511 landed, 7 missed
+  ranged max hit: 20
+  ticks between attacks: 3 (799)
+  anim: barrows_repeating_crossbow_fire: 518
+  anim: zaros_vertical_casting: 282
+  boss healed: 23
+  effect on player: 369: 282
+  frozen: 166
+  levels drained: attack: 846
+  levels drained: prayer: 846
+  levels drained: ranged: 846
+  levels drained: strength: 846
+  projectile: 598: 518
+  run energy lost: 282
+  shout: Semolina-go!: 282
+  special energy to 0: 275
+  ticks frozen in all: 166
+near, no defence, from start 3: 800 attacks in 2398 ticks, 33.36 per 100 ticks
+  Magic+Magic: 283 (35.38%), damage in 97.53%, average 6.76, highest 14
+  Ranged: 517 (64.63%), damage in 94.78%, average 9.59, highest 20
+  ranged accuracy rolls: 509 landed, 8 missed
+  ranged max hit: 20
+  ticks between attacks: 3 (799)
+  anim: barrows_repeating_crossbow_fire: 517
+  anim: zaros_vertical_casting: 283
+  boss healed: 23
+  effect on player: 369: 283
+  frozen: 166
+  levels drained: attack: 849
+  levels drained: prayer: 849
+  levels drained: ranged: 849
+  levels drained: strength: 849
+  projectile: 598: 517
+  run energy lost: 283
+  shout: Semolina-go!: 283
+  special energy to 0: 277
+  ticks frozen in all: 166
+away, no defence, from start 1: 400 attacks in 1198 ticks, 33.39 per 100 ticks
+  Magic+Magic: 400 (100.00%), damage in 99.25%, average 7.19, highest 14
+  ticks between attacks: 3 (399)
+  anim: zaros_vertical_casting: 400
+  boss healed: 11
+  effect on player: 369: 400
+  frozen: 133
+  levels drained: attack: 1200
+  levels drained: prayer: 1200
+  levels drained: ranged: 1200
+  levels drained: strength: 1200
+  run energy lost: 400
+  shout: Semolina-go!: 400
+  special energy to 0: 392
+  ticks frozen in all: 133
+away, no defence, from start 2: 400 attacks in 1198 ticks, 33.39 per 100 ticks
+  Magic+Magic: 400 (100.00%), damage in 99.25%, average 7.14, highest 14
+  ticks between attacks: 3 (399)
+  anim: zaros_vertical_casting: 400
+  boss healed: 11
+  effect on player: 369: 400
+  frozen: 133
+  levels drained: attack: 1200
+  levels drained: prayer: 1200
+  levels drained: ranged: 1200
+  levels drained: strength: 1200
+  run energy lost: 400
+  shout: Semolina-go!: 400
+  special energy to 0: 392
+  ticks frozen in all: 133
+away, no defence, from start 3: 400 attacks in 1198 ticks, 33.39 per 100 ticks
+  Magic+Magic: 400 (100.00%), damage in 99.50%, average 7.11, highest 14
+  ticks between attacks: 3 (399)
+  anim: zaros_vertical_casting: 400
+  boss healed: 11
+  effect on player: 369: 400
+  frozen: 133
+  levels drained: attack: 1200
+  levels drained: prayer: 1200
+  levels drained: ranged: 1200
+  levels drained: strength: 1200
+  run energy lost: 400
+  shout: Semolina-go!: 400
+  special energy to 0: 392
+  ticks frozen in all: 133
+near, rune armour, levels 75: 200 attacks in 598 ticks, 33.44 per 100 ticks
+  Magic+Magic: 57 (28.50%), damage in 98.25%, average 7.75, highest 14
+  Ranged: 143 (71.50%), damage in 50.35%, average 4.92, highest 20
+  ranged accuracy rolls: 74 landed, 69 missed
+  ranged max hit: 20
+  ticks between attacks: 3 (199)
+  anim: barrows_repeating_crossbow_fire: 143
+  anim: zaros_vertical_casting: 57
+  boss healed: 5
+  effect on player: 369: 57
+  frozen: 40
+  levels drained: attack: 171
+  levels drained: defence: 171
+  levels drained: magic: 171
+  levels drained: prayer: 171
+  levels drained: ranged: 171
+  levels drained: strength: 171
+  projectile: 598: 143
+  run energy lost: 57
+  shout: Semolina-go!: 57
+  special energy to 0: 55
+  ticks frozen in all: 40
+near, protection prayers: 200 attacks in 598 ticks, 33.44 per 100 ticks
+  Magic+Magic: 60 (30.00%), damage in 0.00%, average 0.00, highest 0
+  Ranged: 140 (70.00%), damage in 0.00%, average 0.00, highest 0
+  ranged accuracy rolls: 137 landed, 3 missed
+  ranged max hit: 20
+  ticks between attacks: 3 (199)
+  anim: barrows_repeating_crossbow_fire: 140
+  anim: zaros_vertical_casting: 60
+  boss healed: 5
+  effect on player: 369: 60
+  frozen: 35
+  levels drained: attack: 180
+  levels drained: prayer: 180
+  levels drained: ranged: 180
+  levels drained: strength: 180
+  projectile: 598: 140
+  run energy lost: 60
+  shout: Semolina-go!: 60
+  special energy to 0: 60
+  ticks frozen in all: 35
+away, protection prayers: 100 attacks in 298 ticks, 33.56 per 100 ticks
+  Magic+Magic: 100 (100.00%), damage in 0.00%, average 0.00, highest 0
+  ticks between attacks: 3 (99)
+  anim: zaros_vertical_casting: 100
+  boss healed: 2
+  effect on player: 369: 100
+  frozen: 33
+  levels drained: attack: 300
+  levels drained: prayer: 300
+  levels drained: ranged: 300
+  levels drained: strength: 300
+  run energy lost: 100
+  shout: Semolina-go!: 100
+  special energy to 0: 98
+  ticks frozen in all: 33
+near, the player fights back: 200 attacks in 598 ticks, 33.44 per 100 ticks
+  Magic+Magic: 61 (30.50%), damage in 100.00%, average 7.64, highest 13
+  Ranged: 139 (69.50%), damage in 79.14%, average 7.60, highest 20
+  ranged accuracy rolls: 114 landed, 25 missed
+  ranged max hit: 20
+  ticks between attacks: 3 (199)
+  anim: barrows_repeating_crossbow_fire: 139
+  anim: human_unarmedblock: 102
+  anim: zaros_vertical_casting: 61
+  boss healed: 5
+  effect on player: 369: 61
+  frozen: 35
+  levels drained: attack: 183
+  levels drained: defence: 183
+  levels drained: magic: 183
+  levels drained: prayer: 183
+  levels drained: ranged: 183
+  levels drained: strength: 183
+  projectile: 598: 139
+  run energy lost: 61
+  shout: Semolina-go!: 61
+  special energy to 0: 59
+  ticks frozen in all: 35
+away, levels from 12 and not restored: 60 attacks in 178 ticks, 33.71 per 100 ticks
+  Magic+Magic: 60 (100.00%), damage in 98.33%, average 7.03, highest 14
+  ticks between attacks: 3 (59)
+  anim: zaros_vertical_casting: 60
+  boss healed: 1
+  effect on player: 369: 60
+  frozen: 20
+  levels drained: attack: 9
+  levels drained: defence: 9
+  levels drained: magic: 9
+  levels drained: prayer: 9
+  levels drained: ranged: 9
+  levels drained: strength: 9
+  run energy lost: 60
+  shout: Semolina-go!: 60
+  special energy to 0: 59
+  ticks frozen in all: 20
+checksums of near, no defence, from start 1: 800 attacks in 2398 ticks, 33.36 per 100 ticks, 5752 events
+  from event 0: d31273abddbec327
+  from event 200: 4ee598494ddbe03d
+  from event 400: 1d12bcbc17fa4615
+  from event 600: 141c4563bfbcb57b
+  from event 800: 94be55b46e3bca37
+  from event 1000: 3dd753548586b682
+  from event 1200: a30ae5f636690f54
+  from event 1400: a8f50e3efd2bee81
+  from event 1600: d7ffa993978ff3e9
+  from event 1800: dbddc4c8591bfe48
+  from event 2000: 221e3955f3270502
+  from event 2200: b81b765e9fdfc8b9
+  from event 2400: 512b5de685fb1c66
+  from event 2600: a7ba93cbf39047a8
+  from event 2800: d9af3baa3671a799
+  from event 3000: a5cee1fce35ec0ea
+  from event 3200: c47b41f6a3d2789e
+  from event 3400: 255fb6f01bc7e04f
+  from event 3600: c55b435648f09a10
+  from event 3800: 2b89dc6ed10c20d1
+  from event 4000: f9652b0f6be8f036
+  from event 4200: 2bdb4b31bad76d35
+  from event 4400: 264e634d0300e03e
+  from event 4600: e09a521d9a1c197b
+  from event 4800: 1047d07096dc50b7
+  from event 5000: 86a3fda2d7f6f64a
+  from event 5200: 8590ce563f9b323a
+  from event 5400: af686077e66174de
+  from event 5600: d0539e2147ea9846
+checksums of near, no defence, from start 2: 800 attacks in 2398 ticks, 33.36 per 100 ticks, 5778 events
+  from event 0: 6f99cbb23569a228
+  from event 200: d8d3aefcc723fe7c
+  from event 400: 6a700ad9ea925a06
+  from event 600: cf2778f55b0f98f3
+  from event 800: 6647a4d3b05bf5a2
+  from event 1000: 3578eb4f3b5c568e
+  from event 1200: 8ea87f7cf82a74ad
+  from event 1400: 996ea98c64303b03
+  from event 1600: 85cbc474d75f9988
+  from event 1800: 92a4dd488f752968
+  from event 2000: 23eb591800dac0e5
+  from event 2200: b9d2bf9dc9fb7ea6
+  from event 2400: 55172b9de3704cb2
+  from event 2600: cacce4b2f7cd7192
+  from event 2800: f6c483fe688c069e
+  from event 3000: c3b6687b159b7002
+  from event 3200: 5166955bd512d615
+  from event 3400: 41810778d1d7743b
+  from event 3600: 1ca5c1ddf7fa4600
+  from event 3800: cab433ad1f954070
+  from event 4000: 31c1f14bfdb1c921
+  from event 4200: 875ed766cc440e1c
+  from event 4400: 15d1276ee5823484
+  from event 4600: 2e90550ddda33d40
+  from event 4800: fd389eb80a858425
+  from event 5000: 7b3ba16b3eb547e1
+  from event 5200: e49188ad853aedc8
+  from event 5400: 722e2e7d86b964cd
+  from event 5600: 92d9a635fd40e2d1
+checksums of near, no defence, from start 3: 800 attacks in 2398 ticks, 33.36 per 100 ticks, 5784 events
+  from event 0: 84081147fa2473f1
+  from event 200: 6d0237081f74b66b
+  from event 400: c2b4b45506c42577
+  from event 600: 05940477d5c22140
+  from event 800: 704f839e49c52d84
+  from event 1000: 88cec473bb41790b
+  from event 1200: 0ca0c95de738d996
+  from event 1400: 4f69f87d8e36c3e2
+  from event 1600: 4ac33c9f6f1a00e9
+  from event 1800: d143570b23e5f888
+  from event 2000: 1c8854043a30dddd
+  from event 2200: 1fd3fa485fa1f61c
+  from event 2400: c331a3e40f250ae7
+  from event 2600: ad1e6af531508e1b
+  from event 2800: 332fe433149320c7
+  from event 3000: f0d4c275d572b4f2
+  from event 3200: fe15445a29d936c2
+  from event 3400: 58f11a360cf3000f
+  from event 3600: 7d331b0199e20c51
+  from event 3800: 560dd70799f26fe0
+  from event 4000: bf271f96b95b25d2
+  from event 4200: 94a15fbafd6b87fa
+  from event 4400: b2c6526955befba1
+  from event 4600: d6face3a581a7cf5
+  from event 4800: 170a0beaf67d7e3d
+  from event 5000: 448e00b871d3ce08
+  from event 5200: 1751a6086f2504bf
+  from event 5400: 3d3a581d54b2d3f6
+  from event 5600: 0c54e7f6de92bc39
+checksums of away, no defence, from start 1: 400 attacks in 1198 ticks, 33.39 per 100 ticks, 5073 events
+  from event 0: 9bb8e3e31108c513
+  from event 200: a3e6a3b3d0fd7cc0
+  from event 400: 9c96d5f3d08e0ec4
+  from event 600: f2318b3c304ff67f
+  from event 800: d0104e7154b0f08e
+  from event 1000: 32a0e0b5c480b5dd
+  from event 1200: 36c8ffe19e65469e
+  from event 1400: 98db6e0891ae9d8c
+  from event 1600: 4f78bfc3e6f7f401
+  from event 1800: 3e781cda17d5b1b7
+  from event 2000: 937d0b2c73b035b1
+  from event 2200: 924d3117aba4301c
+  from event 2400: bcbbb4c8c56b8236
+  from event 2600: ca2664e715510320
+  from event 2800: 2a0e279316ef897b
+  from event 3000: 22c68c0ce692190a
+  from event 3200: e37eb9333fab6ab5
+  from event 3400: 118b275f6a320bc5
+  from event 3600: b5249d2d12d6de2d
+  from event 3800: 18a33c3d983006b0
+  from event 4000: b7b831ad505c18ca
+  from event 4200: 85084f091e4c31da
+  from event 4400: ad251244dea61795
+  from event 4600: 7ff2181f778c8691
+  from event 4800: ff4679d27d0ecc9a
+  from event 5000: 6c7a343d7a6bc0f4
+checksums of away, no defence, from start 2: 400 attacks in 1198 ticks, 33.39 per 100 ticks, 5073 events
+  from event 0: 29af1350c1bca56f
+  from event 200: c9621c8572f95c80
+  from event 400: fa229c394a33fb88
+  from event 600: c5fa43d4b4a067ff
+  from event 800: 594ce29c139eb0d2
+  from event 1000: b0960d9aa5eb0496
+  from event 1200: 3a16672f9d1f6729
+  from event 1400: 355d84a08473c24b
+  from event 1600: 22656bb197c9f7f7
+  from event 1800: 9a208d55bea101fa
+  from event 2000: 76e30bb33a7bb000
+  from event 2200: ef381c8ac078dafa
+  from event 2400: cd9e73e045ea5674
+  from event 2600: 566037f8eb97c605
+  from event 2800: f364386ccd18e67d
+  from event 3000: 0691c65af0185dae
+  from event 3200: 53e0a3990c8954d2
+  from event 3400: b37d2759384ccda6
+  from event 3600: c3c24d71a67b9c0a
+  from event 3800: d48eb6fa1e8e01f6
+  from event 4000: 935300187234f6f0
+  from event 4200: a138780d0bae4e90
+  from event 4400: 3209c8ea0e39762c
+  from event 4600: a46e756c37aa6df4
+  from event 4800: dd77294aa02eb8ee
+  from event 5000: ec1d3a8e1a3ff1f4
+checksums of away, no defence, from start 3: 400 attacks in 1198 ticks, 33.39 per 100 ticks, 5074 events
+  from event 0: dcaa3026f36526eb
+  from event 200: c85683397166f80d
+  from event 400: 0ea11e24bbd8fe12
+  from event 600: 96c5be071cf5e917
+  from event 800: fbd7a6122f428cff
+  from event 1000: c7f2af09d18753da
+  from event 1200: a5bfd5fe32a5a418
+  from event 1400: f6c04908db2313ea
+  from event 1600: dc4384b6de5ed3cc
+  from event 1800: 46d03b74e1506ebd
+  from event 2000: 9e0f78b561c45d72
+  from event 2200: e0789d719f702ae9
+  from event 2400: 6760f359c1eaa01c
+  from event 2600: 4fa42ccfad5a9cb5
+  from event 2800: d3db9df82984eb5b
+  from event 3000: 3e7a66e839fa5a97
+  from event 3200: 467bc431389bf716
+  from event 3400: a2cac793d240cec8
+  from event 3600: 7c88b66eb19f67df
+  from event 3800: a088859cff8e8bc9
+  from event 4000: 6a9bf2a01c4cf23f
+  from event 4200: b1ac8bb3bdd767d1
+  from event 4400: 5f5024c4060b6262
+  from event 4600: bc717bd35bca0d6c
+  from event 4800: e9d905185f4d9618
+  from event 5000: a512c6f5fc645c79
+checksums of near, rune armour, levels 75: 200 attacks in 598 ticks, 33.44 per 100 ticks, 1382 events
+  from event 0: 8053bfa1c9e06cbb
+  from event 200: c004a10d1e8fa27d
+  from event 400: 4c53feae18c1edf3
+  from event 600: ea76e2467edb2322
+  from event 800: df7e8517ef66aba4
+  from event 1000: 7478334a51604e80
+  from event 1200: ae1b7f0f6e0b0d63
+checksums of near, protection prayers: 200 attacks in 598 ticks, 33.44 per 100 ticks, 1155 events
+  from event 0: 69d48bc72a832d5c
+  from event 200: a561e98abb3d6b12
+  from event 400: aa3fbe8519a65b78
+  from event 600: 31bf04928f1c2ece
+  from event 800: eb4d1459d21ddc37
+  from event 1000: daf3aa99134e9c7d
+checksums of away, protection prayers: 100 attacks in 298 ticks, 33.56 per 100 ticks, 1168 events
+  from event 0: 856c7cfc83158061
+  from event 200: cc0573638154c856
+  from event 400: 3b67075ccd27a756
+  from event 600: f6a1888e874de05e
+  from event 800: 1d4625e81394d4b8
+  from event 1000: ce98af5ecddbcc30
+checksums of near, the player fights back: 200 attacks in 598 ticks, 33.44 per 100 ticks, 1682 events
+  from event 0: e72f18b275910c5e
+  from event 200: b01870cbd6ff7812
+  from event 400: 897a6885d3be3e8d
+  from event 600: 02f6396b89582b31
+  from event 800: 2d6ee82a9d7c2e48
+  from event 1000: d9082be9fb5198d9
+  from event 1200: 750a65043c45db4b
+  from event 1400: 4f38c3937269ecbf
+  from event 1600: 0d44faca4d0613aa
+checksums of away, levels from 12 and not restored: 60 attacks in 178 ticks, 33.71 per 100 ticks, 537 events
+  from event 0: d0298907505ccb5f
+  from event 200: 746c36efd1a5f9a1
+  from event 400: 79fff0990a43df1b
+first events
+  0 anim barrows_repeating_crossbow_fire delay 0
+  0 hit Ranged 3 delay 2
+  1 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  2 hitpoints: 99 -> 96
+  3 anim barrows_repeating_crossbow_fire delay 0
+  3 hit Ranged 3 delay 2
+  4 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  5 hitpoints: 99 -> 96
+  6 anim barrows_repeating_crossbow_fire delay 0
+  6 hit Ranged 7 delay 2
+  7 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  8 hitpoints: 99 -> 92
+  9 anim barrows_repeating_crossbow_fire delay 0
+  9 hit Ranged 10 delay 2
+  10 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  11 hitpoints: 99 -> 89
+  12 anim barrows_repeating_crossbow_fire delay 0
+  12 hit Ranged 12 delay 2
+  13 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  14 hitpoints: 99 -> 87
+  15 anim barrows_repeating_crossbow_fire delay 0
+  15 hit Ranged 3 delay 2
+  16 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  17 hitpoints: 99 -> 96
+  18 anim zaros_vertical_casting delay 0
+  18 shout Semolina-go!
+  18 effect 369 on player delay 0 height 0 slot 0
+  18 hit Magic 2 delay 2
+  18 hit Magic 5 delay 2
+  19 attack: 60 -> 57
+  19 strength: 60 -> 57
+  19 ranged: 60 -> 57
+  19 prayer: 60 -> 57
+  19 run energy: 10000 -> 21
+  19 special energy: 1000 -> 0
+  19 frozen for: 0 -> 1
+  19 can't be frozen for: 0 -> 6
+  20 hitpoints: 99 -> 92
+  21 anim barrows_repeating_crossbow_fire delay 0
+  21 hit Ranged 19 delay 2
+  22 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  23 hitpoints: 99 -> 80
+  24 anim barrows_repeating_crossbow_fire delay 0
+  24 hit Ranged 4 delay 2
+  25 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  26 hitpoints: 99 -> 95
+  27 anim barrows_repeating_crossbow_fire delay 0
+  27 hit Ranged 10 delay 2
+  28 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  29 hitpoints: 99 -> 89
+  30 anim barrows_repeating_crossbow_fire delay 0
+  30 hit Ranged 12 delay 2
+  31 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  32 hitpoints: 99 -> 87
+  33 anim barrows_repeating_crossbow_fire delay 0
+  33 hit Ranged 7 delay 2
+  34 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  35 hitpoints: 99 -> 92
+  36 anim zaros_vertical_casting delay 0
+  36 shout Semolina-go!
+  36 effect 369 on player delay 0 height 0 slot 0
+  36 hit Magic 6 delay 2
+  36 hit Magic 5 delay 2
+  37 attack: 60 -> 57
+  37 strength: 60 -> 57
+  37 ranged: 60 -> 57
+  37 prayer: 60 -> 57
+  37 run energy: 10000 -> 21
+  37 special energy: 1000 -> 0
+  37 frozen for: 0 -> 1
+  37 can't be frozen for: 0 -> 6
+  38 hitpoints: 99 -> 88
+  39 anim zaros_vertical_casting delay 0
+  39 shout Semolina-go!
+  39 effect 369 on player delay 0 height 0 slot 0
+  39 hit Magic 1 delay 2
+  39 hit Magic 3 delay 2
+  40 attack: 60 -> 57
+  40 strength: 60 -> 57
+  40 ranged: 60 -> 57
+  40 prayer: 60 -> 57
+  40 run energy: 10000 -> 21
+  40 special energy: 1000 -> 0
+  41 hitpoints: 99 -> 95
+  42 anim barrows_repeating_crossbow_fire delay 0
+  42 hit Ranged 7 delay 2
+  43 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  44 hitpoints: 99 -> 92
+  45 anim barrows_repeating_crossbow_fire delay 0
+  45 hit Ranged 19 delay 2
+  46 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  47 hitpoints: 99 -> 80
+  48 anim barrows_repeating_crossbow_fire delay 0
+  48 hit Ranged 20 delay 2
+  49 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  50 hitpoints: 99 -> 79
+  51 anim barrows_repeating_crossbow_fire delay 0
+  51 hit Ranged 9 delay 2
+  52 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  53 hitpoints: 99 -> 90
+  54 anim barrows_repeating_crossbow_fire delay 0
+  54 hit Ranged 18 delay 2
+  55 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  56 hitpoints: 99 -> 81
+  57 anim barrows_repeating_crossbow_fire delay 0
+  57 hit Ranged 9 delay 2
+  58 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  59 hitpoints: 99 -> 90
+  60 anim barrows_repeating_crossbow_fire delay 0
+  60 hit Ranged 3 delay 2
+  61 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  62 hitpoints: 99 -> 96
+  63 anim barrows_repeating_crossbow_fire delay 0
+  63 hit Ranged 19 delay 2
+  64 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  65 hitpoints: 99 -> 80
+  66 anim barrows_repeating_crossbow_fire delay 0
+  66 hit Ranged 3 delay 2
+  67 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  68 hitpoints: 99 -> 96
+  69 anim barrows_repeating_crossbow_fire delay 0
+  69 hit Ranged 13 delay 2
+  70 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  71 hitpoints: 99 -> 86
+  72 anim barrows_repeating_crossbow_fire delay 0
+  72 hit Ranged 13 delay 2
+  73 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  74 hitpoints: 99 -> 86
+  75 anim barrows_repeating_crossbow_fire delay 0
+  75 hit Ranged 3 delay 2
+  76 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  77 hitpoints: 99 -> 96
+  78 anim barrows_repeating_crossbow_fire delay 0
+  78 hit Ranged 15 delay 2
+  79 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  80 hitpoints: 99 -> 84
+  81 anim barrows_repeating_crossbow_fire delay 0
+  81 hit Ranged 8 delay 2
+  82 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  83 hitpoints: 99 -> 91
+  84 anim zaros_vertical_casting delay 0
+  84 shout Semolina-go!
+  84 effect 369 on player delay 0 height 0 slot 0
+  84 hit Magic 1 delay 2
+  84 hit Magic 1 delay 2
+  85 attack: 60 -> 57
+  85 strength: 60 -> 57
+  85 ranged: 60 -> 57
+  85 prayer: 60 -> 57
+  85 run energy: 10000 -> 21
+  85 special energy: 1000 -> 0
+  85 frozen for: 0 -> 1
+  85 can't be frozen for: 0 -> 6
+  86 hitpoints: 99 -> 97
+  87 anim barrows_repeating_crossbow_fire delay 0
+  87 hit Ranged 4 delay 2
+  88 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  89 hitpoints: 99 -> 95
+  90 anim zaros_vertical_casting delay 0
+  90 shout Semolina-go!
+  90 effect 369 on player delay 0 height 0 slot 0
+  90 hit Magic 3 delay 2
+  90 hit Magic 0 delay 2
+  91 attack: 60 -> 57
+  91 strength: 60 -> 57
+  91 ranged: 60 -> 57
+  91 prayer: 60 -> 57
+  91 run energy: 10000 -> 21
+  91 special energy: 1000 -> 0
+  92 hitpoints: 99 -> 96
+  93 anim barrows_repeating_crossbow_fire delay 0
+  93 hit Ranged 18 delay 2
+  94 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  95 hitpoints: 99 -> 81
+  96 anim zaros_vertical_casting delay 0
+  96 shout Semolina-go!
+  96 effect 369 on player delay 0 height 0 slot 0
+  96 hit Magic 4 delay 2
+  96 hit Magic 6 delay 2
+  97 attack: 60 -> 57
+  97 strength: 60 -> 57
+  97 ranged: 60 -> 57
+  97 prayer: 60 -> 57
+  97 run energy: 10000 -> 21
+  97 special energy: 1000 -> 0
+  97 frozen for: 0 -> 1
+  97 can't be frozen for: 0 -> 6
+  98 boss hitpoints: 220 -> 221
+  98 hitpoints: 99 -> 89
+  99 anim barrows_repeating_crossbow_fire delay 0
+  99 hit Ranged 10 delay 2
+  100 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  101 hitpoints: 99 -> 89
+  102 anim barrows_repeating_crossbow_fire delay 0
+  102 hit Ranged 20 delay 2
+  103 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))
+  104 hitpoints: 99 -> 79
+  105 anim barrows_repeating_crossbow_fire delay 0
+  105 hit Ranged 12 delay 2
+  106 projectile MapProjAnimV2(id=598, startHeight=163, endHeight=146, startTime=41, endTime=51, angle=15, progress=11, sourceIndex=0, targetIndex=-2, xInZone=4, zInZone=3, end=CoordGrid(level=2, x=1899, z=5355))

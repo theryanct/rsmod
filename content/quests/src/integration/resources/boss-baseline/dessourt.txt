@@ -1,0 +1,452 @@
+# dessourt: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence, from start 1: 800 attacks in 2398 ticks, 33.36 per 100 ticks
+  Magic+Ranged: 167 (20.88%), damage in 100.00%, average 10.00, highest 10
+  Melee: 633 (79.13%), damage in 92.10%, average 9.11, highest 19
+  melee accuracy rolls: 623 landed, 10 missed
+  melee max hit: 19
+  ticks between attacks: 3 (799)
+  anim: dessourt_melee_attack: 633
+  anim: dessourt_tot_attack: 167
+  boss healed: 23
+  projectile: 596: 167
+  shout: Hssssssssssss: 167
+near, no defence, from start 2: 800 attacks in 2398 ticks, 33.36 per 100 ticks
+  Magic+Ranged: 162 (20.25%), damage in 100.00%, average 10.00, highest 10
+  Melee: 638 (79.75%), damage in 94.36%, average 9.68, highest 19
+  melee accuracy rolls: 628 landed, 10 missed
+  melee max hit: 19
+  ticks between attacks: 3 (799)
+  anim: dessourt_melee_attack: 638
+  anim: dessourt_tot_attack: 162
+  boss healed: 23
+  projectile: 596: 162
+  shout: Hssssssssssss: 162
+near, no defence, from start 3: 800 attacks in 2398 ticks, 33.36 per 100 ticks
+  Magic+Ranged: 158 (19.75%), damage in 100.00%, average 10.00, highest 10
+  Melee: 642 (80.25%), damage in 92.21%, average 9.01, highest 19
+  melee accuracy rolls: 623 landed, 19 missed
+  melee max hit: 19
+  ticks between attacks: 3 (799)
+  anim: dessourt_melee_attack: 642
+  anim: dessourt_tot_attack: 158
+  boss healed: 23
+  projectile: 596: 158
+  shout: Hssssssssssss: 158
+away, no defence, from start 1: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+away, no defence, from start 2: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+away, no defence, from start 3: 0 attacks in 4800 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 47
+near, rune armour, levels 75: 200 attacks in 598 ticks, 33.44 per 100 ticks
+  Magic+Ranged: 42 (21.00%), damage in 100.00%, average 10.00, highest 10
+  Melee: 158 (79.00%), damage in 27.85%, average 2.87, highest 18
+  melee accuracy rolls: 48 landed, 110 missed
+  melee max hit: 19
+  ticks between attacks: 3 (199)
+  anim: dessourt_melee_attack: 158
+  anim: dessourt_tot_attack: 42
+  boss healed: 5
+  projectile: 596: 42
+  shout: Hssssssssssss: 42
+near, protection prayers: 200 attacks in 598 ticks, 33.44 per 100 ticks
+  Magic+Ranged: 43 (21.50%), damage in 0.00%, average 0.00, highest 0
+  Melee: 157 (78.50%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 153 landed, 4 missed
+  melee max hit: 19
+  ticks between attacks: 3 (199)
+  anim: dessourt_melee_attack: 157
+  anim: dessourt_tot_attack: 43
+  boss healed: 5
+  projectile: 596: 43
+  shout: Hssssssssssss: 43
+away, protection prayers: 0 attacks in 1200 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 11
+near, the player fights back: 200 attacks in 598 ticks, 33.44 per 100 ticks
+  Magic+Ranged: 53 (26.50%), damage in 100.00%, average 10.00, highest 10
+  Melee: 147 (73.50%), damage in 69.39%, average 6.97, highest 19
+  melee accuracy rolls: 109 landed, 38 missed
+  melee max hit: 19
+  ticks between attacks: 3 (199)
+  anim: dessourt_block: 100
+  anim: dessourt_melee_attack: 147
+  anim: dessourt_tot_attack: 53
+  boss healed: 4
+  projectile: 596: 53
+  shout: Hssssssssssss: 53
+near and away by turns: 300 attacks in 1429 ticks, 20.99 per 100 ticks
+  Magic+Ranged: 111 (37.00%), damage in 100.00%, average 10.00, highest 10
+  Melee: 189 (63.00%), damage in 92.59%, average 9.46, highest 19
+  melee accuracy rolls: 183 landed, 6 missed
+  melee max hit: 19
+  ticks between attacks: 3 (240), 12 (59)
+  anim: dessourt_melee_attack: 189
+  anim: dessourt_tot_attack: 111
+  boss healed: 14
+  projectile: 596: 111
+  shout: Hssssssssssss: 111
+checksums of near, no defence, from start 1: 800 attacks in 2398 ticks, 33.36 per 100 ticks, 2875 events
+  from event 0: b64236db3edb9ec0
+  from event 200: e6d2561721f885b1
+  from event 400: 7af7865bb2a275eb
+  from event 600: 720e23ff31a4d384
+  from event 800: 8797cf4c714ae54e
+  from event 1000: 3bd93bbe54bae692
+  from event 1200: f4490d3cfead261d
+  from event 1400: e12642bac5cd04fa
+  from event 1600: 32e3766701942ba4
+  from event 1800: 228a02acb88ff02f
+  from event 2000: e033a8da45b2a3e8
+  from event 2200: 937816333913891c
+  from event 2400: c8b4d8bcc2865b14
+  from event 2600: 743df232c949e154
+  from event 2800: 870c06e669d34c0d
+checksums of near, no defence, from start 2: 800 attacks in 2398 ticks, 33.36 per 100 ticks, 2874 events
+  from event 0: 58209ec2739a8071
+  from event 200: fb27ec22c04d2733
+  from event 400: 79cdeff3326f9e53
+  from event 600: 050a516a064f34c3
+  from event 800: 127117a3a2f5a318
+  from event 1000: 7626b73e4911a84c
+  from event 1200: 2a376e3d437f341a
+  from event 1400: 8a6cb8fbb05a3323
+  from event 1600: 57f6003d0e04332d
+  from event 1800: 69b54b5843dcbf55
+  from event 2000: cb232477a091c7a4
+  from event 2200: 4c796639c06f403e
+  from event 2400: 3bcfee2ca5667df3
+  from event 2600: 976ba39c93e4795f
+  from event 2800: 4223f1cc160efcaf
+checksums of near, no defence, from start 3: 800 attacks in 2398 ticks, 33.36 per 100 ticks, 2847 events
+  from event 0: f2cda74ff3cf545c
+  from event 200: 1d2570c79dd9fcda
+  from event 400: ddcff6620dbdd8f8
+  from event 600: d59124b2fcf29dc6
+  from event 800: ee6acc4ecb7850cc
+  from event 1000: 6b71fff52301bd03
+  from event 1200: 2fcfbc926facca3b
+  from event 1400: aa983fc71fe97895
+  from event 1600: 6e92419eba77e364
+  from event 1800: 0d07b9c884068894
+  from event 2000: 98daa08d1fe8ae69
+  from event 2200: f16f3407ecb65035
+  from event 2400: 4f112f2761959b7e
+  from event 2600: f731b4ad455be705
+  from event 2800: 48fc99202dcbb979
+checksums of away, no defence, from start 1: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4848 events
+  from event 0: e6c0effb7bf5db45
+  from event 200: 9da4b2c9fbb2a638
+  from event 400: a8d067c671daeb87
+  from event 600: ffdb160bfaf89ce0
+  from event 800: dbac6b99154d7168
+  from event 1000: 138eb52db8f13ec1
+  from event 1200: fd98c6649fd2efcd
+  from event 1400: e66f2681d4ee765c
+  from event 1600: b8add9be89fa21db
+  from event 1800: 55fb37aa8fbc371f
+  from event 2000: 1eab87974472b052
+  from event 2200: cc46a38c3ad55fa8
+  from event 2400: 6263e864630aef35
+  from event 2600: 0b00fac457153616
+  from event 2800: 3c9453d10dc0ea33
+  from event 3000: 073866fedbec0455
+  from event 3200: b81b6c07b2f09345
+  from event 3400: bfceea5b4cae927b
+  from event 3600: ea90ef18b6a673d2
+  from event 3800: bf37f2450e383cec
+  from event 4000: abb9c46d08d62871
+  from event 4200: e0828a7868871edf
+  from event 4400: 233c4f98e4dbe34e
+  from event 4600: bc4ece8ffef023cb
+  from event 4800: 254a03ba37968c0a
+checksums of away, no defence, from start 2: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4848 events
+  from event 0: e6c0effb7bf5db45
+  from event 200: 9da4b2c9fbb2a638
+  from event 400: a8d067c671daeb87
+  from event 600: ffdb160bfaf89ce0
+  from event 800: dbac6b99154d7168
+  from event 1000: 138eb52db8f13ec1
+  from event 1200: fd98c6649fd2efcd
+  from event 1400: e66f2681d4ee765c
+  from event 1600: b8add9be89fa21db
+  from event 1800: 55fb37aa8fbc371f
+  from event 2000: 1eab87974472b052
+  from event 2200: cc46a38c3ad55fa8
+  from event 2400: 6263e864630aef35
+  from event 2600: 0b00fac457153616
+  from event 2800: 3c9453d10dc0ea33
+  from event 3000: 073866fedbec0455
+  from event 3200: b81b6c07b2f09345
+  from event 3400: bfceea5b4cae927b
+  from event 3600: ea90ef18b6a673d2
+  from event 3800: bf37f2450e383cec
+  from event 4000: abb9c46d08d62871
+  from event 4200: e0828a7868871edf
+  from event 4400: 233c4f98e4dbe34e
+  from event 4600: bc4ece8ffef023cb
+  from event 4800: 254a03ba37968c0a
+checksums of away, no defence, from start 3: 0 attacks in 4800 ticks, 0.00 per 100 ticks, 4848 events
+  from event 0: e6c0effb7bf5db45
+  from event 200: 9da4b2c9fbb2a638
+  from event 400: a8d067c671daeb87
+  from event 600: ffdb160bfaf89ce0
+  from event 800: dbac6b99154d7168
+  from event 1000: 138eb52db8f13ec1
+  from event 1200: fd98c6649fd2efcd
+  from event 1400: e66f2681d4ee765c
+  from event 1600: b8add9be89fa21db
+  from event 1800: 55fb37aa8fbc371f
+  from event 2000: 1eab87974472b052
+  from event 2200: cc46a38c3ad55fa8
+  from event 2400: 6263e864630aef35
+  from event 2600: 0b00fac457153616
+  from event 2800: 3c9453d10dc0ea33
+  from event 3000: 073866fedbec0455
+  from event 3200: b81b6c07b2f09345
+  from event 3400: bfceea5b4cae927b
+  from event 3600: ea90ef18b6a673d2
+  from event 3800: bf37f2450e383cec
+  from event 4000: abb9c46d08d62871
+  from event 4200: e0828a7868871edf
+  from event 4400: 233c4f98e4dbe34e
+  from event 4600: bc4ece8ffef023cb
+  from event 4800: 254a03ba37968c0a
+checksums of near, rune armour, levels 75: 200 attacks in 598 ticks, 33.44 per 100 ticks, 618 events
+  from event 0: 048e6a97b198f713
+  from event 200: 3d677e0f61d3232f
+  from event 400: 1ca3e2bda72c704e
+  from event 600: 600d1c2ce6906f50
+checksums of near, protection prayers: 200 attacks in 598 ticks, 33.44 per 100 ticks, 535 events
+  from event 0: fd32865309c8437d
+  from event 200: 7e64c17e3fdce596
+  from event 400: 0d02301c8ffee7fd
+checksums of away, protection prayers: 0 attacks in 1200 ticks, 0.00 per 100 ticks, 1212 events
+  from event 0: e6c0effb7bf5db45
+  from event 200: 9da4b2c9fbb2a638
+  from event 400: a8d067c671daeb87
+  from event 600: ffdb160bfaf89ce0
+  from event 800: dbac6b99154d7168
+  from event 1000: 138eb52db8f13ec1
+  from event 1200: 1ea808a2db369f33
+checksums of near, the player fights back: 200 attacks in 598 ticks, 33.44 per 100 ticks, 866 events
+  from event 0: 5c84b8acb8b09ee0
+  from event 200: 2cf1f66670ab616f
+  from event 400: f925c9be6aff0b56
+  from event 600: acd950a2f4bd2f79
+  from event 800: b772d623a682c97e
+checksums of near and away by turns: 300 attacks in 1429 ticks, 20.99 per 100 ticks, 1882 events
+  from event 0: ac2b1ca743ce9e45
+  from event 200: 26dbb418734addd8
+  from event 400: 70891c928b976097
+  from event 600: 5569915a00080511
+  from event 800: 913d2348d22e1bf6
+  from event 1000: 590ae8a72daf8d80
+  from event 1200: 60bc169edafa5933
+  from event 1400: fab8c5cc23f469ec
+  from event 1600: 0b20913980b6c963
+  from event 1800: 4249e7dc2d367f29
+first events
+  0 anim dessourt_tot_attack delay 0
+  0 shout Hssssssssssss
+  0 hit Magic 5 delay 2
+  0 hit Ranged 5 delay 2
+  1 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  1 hitpoints: 99 -> 89
+  2 hitpoints: 99 -> 89
+  3 anim dessourt_melee_attack delay 0
+  3 hit Melee 13 delay 1
+  4 hitpoints: 99 -> 86
+  6 anim dessourt_melee_attack delay 0
+  6 hit Melee 15 delay 1
+  7 hitpoints: 99 -> 84
+  9 anim dessourt_melee_attack delay 0
+  9 hit Melee 9 delay 1
+  10 hitpoints: 99 -> 90
+  12 anim dessourt_melee_attack delay 0
+  12 hit Melee 14 delay 1
+  13 hitpoints: 99 -> 85
+  15 anim dessourt_melee_attack delay 0
+  15 hit Melee 18 delay 1
+  16 hitpoints: 99 -> 81
+  18 anim dessourt_melee_attack delay 0
+  18 hit Melee 13 delay 1
+  19 hitpoints: 99 -> 86
+  21 anim dessourt_tot_attack delay 0
+  21 shout Hssssssssssss
+  21 hit Magic 5 delay 2
+  21 hit Ranged 5 delay 2
+  22 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  23 hitpoints: 99 -> 89
+  24 anim dessourt_melee_attack delay 0
+  24 hit Melee 1 delay 1
+  25 hitpoints: 99 -> 98
+  27 anim dessourt_melee_attack delay 0
+  27 hit Melee 18 delay 1
+  28 hitpoints: 99 -> 81
+  30 anim dessourt_melee_attack delay 0
+  30 hit Melee 12 delay 1
+  31 hitpoints: 99 -> 87
+  33 anim dessourt_tot_attack delay 0
+  33 shout Hssssssssssss
+  33 hit Magic 5 delay 2
+  33 hit Ranged 5 delay 2
+  34 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  35 hitpoints: 99 -> 89
+  36 anim dessourt_melee_attack delay 0
+  36 hit Melee 0 delay 1
+  39 anim dessourt_melee_attack delay 0
+  39 hit Melee 9 delay 1
+  40 hitpoints: 99 -> 90
+  42 anim dessourt_melee_attack delay 0
+  42 hit Melee 11 delay 1
+  43 hitpoints: 99 -> 88
+  45 anim dessourt_melee_attack delay 0
+  45 hit Melee 12 delay 1
+  46 hitpoints: 99 -> 87
+  48 anim dessourt_melee_attack delay 0
+  48 hit Melee 16 delay 1
+  49 hitpoints: 99 -> 83
+  51 anim dessourt_melee_attack delay 0
+  51 hit Melee 0 delay 1
+  54 anim dessourt_tot_attack delay 0
+  54 shout Hssssssssssss
+  54 hit Magic 5 delay 2
+  54 hit Ranged 5 delay 2
+  55 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  56 hitpoints: 99 -> 89
+  57 anim dessourt_tot_attack delay 0
+  57 shout Hssssssssssss
+  57 hit Magic 5 delay 2
+  57 hit Ranged 5 delay 2
+  58 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  59 hitpoints: 99 -> 89
+  60 anim dessourt_melee_attack delay 0
+  60 hit Melee 6 delay 1
+  61 hitpoints: 99 -> 93
+  63 anim dessourt_melee_attack delay 0
+  63 hit Melee 3 delay 1
+  64 hitpoints: 99 -> 96
+  66 anim dessourt_melee_attack delay 0
+  66 hit Melee 15 delay 1
+  67 hitpoints: 99 -> 84
+  69 anim dessourt_melee_attack delay 0
+  69 hit Melee 0 delay 1
+  72 anim dessourt_tot_attack delay 0
+  72 shout Hssssssssssss
+  72 hit Magic 5 delay 2
+  72 hit Ranged 5 delay 2
+  73 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  74 hitpoints: 99 -> 89
+  75 anim dessourt_melee_attack delay 0
+  75 hit Melee 12 delay 1
+  76 hitpoints: 99 -> 87
+  78 anim dessourt_tot_attack delay 0
+  78 shout Hssssssssssss
+  78 hit Magic 5 delay 2
+  78 hit Ranged 5 delay 2
+  79 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  80 hitpoints: 99 -> 89
+  81 anim dessourt_tot_attack delay 0
+  81 shout Hssssssssssss
+  81 hit Magic 5 delay 2
+  81 hit Ranged 5 delay 2
+  82 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  83 hitpoints: 99 -> 89
+  84 anim dessourt_tot_attack delay 0
+  84 shout Hssssssssssss
+  84 hit Magic 5 delay 2
+  84 hit Ranged 5 delay 2
+  85 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  86 hitpoints: 99 -> 89
+  87 anim dessourt_melee_attack delay 0
+  87 hit Melee 4 delay 1
+  88 hitpoints: 99 -> 95
+  90 anim dessourt_melee_attack delay 0
+  90 hit Melee 16 delay 1
+  91 hitpoints: 99 -> 83
+  93 anim dessourt_melee_attack delay 0
+  93 hit Melee 6 delay 1
+  94 hitpoints: 99 -> 93
+  96 anim dessourt_melee_attack delay 0
+  96 hit Melee 18 delay 1
+  97 hitpoints: 99 -> 81
+  98 boss hitpoints: 100 -> 101
+  99 anim dessourt_melee_attack delay 0
+  99 hit Melee 12 delay 1
+  100 hitpoints: 99 -> 87
+  102 anim dessourt_tot_attack delay 0
+  102 shout Hssssssssssss
+  102 hit Magic 5 delay 2
+  102 hit Ranged 5 delay 2
+  103 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  104 hitpoints: 99 -> 89
+  105 anim dessourt_melee_attack delay 0
+  105 hit Melee 14 delay 1
+  106 hitpoints: 99 -> 85
+  108 anim dessourt_melee_attack delay 0
+  108 hit Melee 10 delay 1
+  109 hitpoints: 99 -> 89
+  111 anim dessourt_melee_attack delay 0
+  111 hit Melee 6 delay 1
+  112 hitpoints: 99 -> 93
+  114 anim dessourt_tot_attack delay 0
+  114 shout Hssssssssssss
+  114 hit Magic 5 delay 2
+  114 hit Ranged 5 delay 2
+  115 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  116 hitpoints: 99 -> 89
+  117 anim dessourt_melee_attack delay 0
+  117 hit Melee 3 delay 1
+  118 hitpoints: 99 -> 96
+  120 anim dessourt_melee_attack delay 0
+  120 hit Melee 17 delay 1
+  121 hitpoints: 99 -> 82
+  123 anim dessourt_melee_attack delay 0
+  123 hit Melee 5 delay 1
+  124 hitpoints: 99 -> 94
+  126 anim dessourt_tot_attack delay 0
+  126 shout Hssssssssssss
+  126 hit Magic 5 delay 2
+  126 hit Ranged 5 delay 2
+  127 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  128 hitpoints: 99 -> 89
+  129 anim dessourt_melee_attack delay 0
+  129 hit Melee 9 delay 1
+  130 hitpoints: 99 -> 90
+  132 anim dessourt_tot_attack delay 0
+  132 shout Hssssssssssss
+  132 hit Magic 5 delay 2
+  132 hit Ranged 5 delay 2
+  133 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  134 hitpoints: 99 -> 89
+  135 anim dessourt_melee_attack delay 0
+  135 hit Melee 0 delay 1
+  138 anim dessourt_tot_attack delay 0
+  138 shout Hssssssssssss
+  138 hit Magic 5 delay 2
+  138 hit Ranged 5 delay 2
+  139 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  140 hitpoints: 99 -> 89
+  141 anim dessourt_melee_attack delay 0
+  141 hit Melee 4 delay 1
+  142 hitpoints: 99 -> 95
+  144 anim dessourt_tot_attack delay 0
+  144 shout Hssssssssssss
+  144 hit Magic 5 delay 2
+  144 hit Ranged 5 delay 2
+  145 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  146 hitpoints: 99 -> 89
+  147 anim dessourt_melee_attack delay 0
+  147 hit Melee 1 delay 1
+  148 hitpoints: 99 -> 98
+  150 anim dessourt_tot_attack delay 0
+  150 shout Hssssssssssss
+  150 hit Magic 5 delay 2
+  150 hit Ranged 5 delay 2
+  151 projectile MapProjAnimV2(id=596, startHeight=172, endHeight=124, startTime=51, endTime=56, angle=16, progress=64, sourceIndex=0, targetIndex=-2, xInZone=2, zInZone=3, end=CoordGrid(level=2, x=1897, z=5355))
+  152 hitpoints: 99 -> 89
+  153 anim dessourt_tot_attack delay 0

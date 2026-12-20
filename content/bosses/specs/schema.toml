@@ -2,6 +2,7 @@
 # Read by tools/bosses/wiki_boss_spec.py (it rewrites only source = wiki|cache keys) and by the
 # toolkit's spec loader (unknown sections/keys/enum values fail boot, so a typo fails CI).
 # type: string, int, bool, coord ([x,z,level]), area ([[x1,z1],[x2,z2],level]), list, table,
+#       tables (a list of tables, each with the keys of `section`),
 #       enum (value in `values`), enum_list (each in `values`), seq/npc/loc/obj/spotanim (a name
 #       that must resolve in the .sym of that kind).
 # Sections ending in [] are arrays of tables ([[attacks]]).
@@ -13,6 +14,7 @@ display = { type = "string", source = "wiki" }
 kc_key = { type = "string", source = "wiki" }
 wiki_page = { type = "string", source = "person" }
 hooks = { type = "list", source = "person" }
+quest_boss = { type = "bool", source = "person" }
 
 [npc]
 main = { type = "npc", source = "cache" }
@@ -20,6 +22,9 @@ variants = { type = "list", source = "cache" }
 size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
+from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
+form_ticks = { type = "int", source = "person" }
+form_damage = { type = "int", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -65,6 +70,12 @@ protect = { type = "enum", source = "derived", values = ["melee", "ranged", "mag
 when = { type = "string", source = "person" }
 special = { type = "string", source = "person" }
 cooldown_attacks = { type = "int", source = "wiki" }
+distance = { type = "enum", source = "person", values = ["near", "far"] }
+miss_spotanim = { type = "spotanim", source = "person" }
+
+["forms[]"]
+npc = { type = "npc", source = "person" }
+hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 
 ["phases[]"]
 below_hp_percent = { type = "int", source = "person" }
@@ -74,12 +85,19 @@ on_enter = { type = "string", source = "person" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
-effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target"] }
+effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook"] }
 trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
 telegraph_text = { type = "string", source = "person" }
 telegraph_ticks = { type = "int", source = "person" }
+params = { type = "table", source = "person" }
+immediate = { type = "bool", source = "person" }
+unless_worn = { type = "list", source = "person" }
+effects = { type = "tables", source = "person", section = "effects[]" }
+
+["effects[]"]
+effect = { type = "enum", source = "person", values = ["stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hits", "hook"] }
 params = { type = "table", source = "person" }
 
 [arena]

@@ -13,6 +13,8 @@ dependencies {
     implementation(projects.api.combat.combatScripts)
     // The Gelatinnoth Mother rolls a ranged and a magic hit in one attack (AccuracyFormulae).
     implementation(projects.api.combat.combatFormulas)
+    // Quest bosses fight by a boss spec (QuestBossFight).
+    implementation(projects.content.bosses)
     implementation(projects.api.registry)
     implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
@@ -64,8 +66,6 @@ dependencies {
     integrationImplementation(projects.content.interfaces.grandExchange)
     // Falador Easy duck kill through the Ducks death queue (FaladorDiaryEasyTest).
     integrationImplementation(projects.content.generic.genericNpcs)
-    // Ides of Milk: the pen gate is the Brutus boss arena's entry (IdesOfMilkPlaythroughTest).
-    integrationImplementation(projects.content.bosses)
     // Barbarian Training: bow lighting and the pyre bone bonus run through the real skill scripts.
     integrationImplementation(projects.content.skills.firemaking)
     integrationImplementation(projects.content.skills.prayer)
@@ -124,6 +124,9 @@ tasks.named<Test>("test") { inputs.file(rootProject.file("tools/quest-check/qh_s
 // scheduled nightly-ci restored `:content:quests:integration` FROM-CACHE without them and the report
 // job failed "missing report input". Missing files (a shard that does not run that class) are fine.
 tasks.named<Test>("integration") {
+    // The strict tests load every live script per test world: 2 GB left the garbage collector no room
+    // (StrictWarmUpRelogTest 426 s there, 37 s with room, 2026-12-19) and part 5 near its time limit.
+    maxHeapSize = "4g"
     outputs.file(rootProject.file(".data/integ/journal-coverage.tsv")).optional()
     outputs.file(rootProject.file(".data/integ/shared-npc-menu.tsv")).optional()
 }
