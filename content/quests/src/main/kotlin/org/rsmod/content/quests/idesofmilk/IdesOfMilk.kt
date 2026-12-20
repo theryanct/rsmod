@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.idesofmilk
 
 import jakarta.inject.Inject
-import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -21,7 +20,6 @@ import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
-import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
@@ -505,25 +503,16 @@ internal object IomNpcs : NpcReferences() {
 }
 
 /**
- * What the bull needs to fight like Brutus (`cowboss`), and the cache doesn't give him: the Attack option and his
- * animations. He also follows the player anywhere in the field.
+ * The cache gives the bull no Attack option, and npcs.toml (where his animations are) has no field for one. He also
+ * follows the player anywhere in the field.
  */
 internal object BullNpcEditor : NpcEditor() {
     init {
         edit(IomNpcs.bull) {
             op2 = "Attack"
             maxRange = 45
-            param[params.attack_anim] = IomSeqs.attack
-            param[params.defend_anim] = IomSeqs.defend
-            param[params.death_anim] = IomSeqs.death
         }
     }
-}
-
-internal object IomSeqs : SeqReferences() {
-    val attack = find("cow_boss_attack")
-    val defend = find("cow_boss_defend")
-    val death = find("cow_boss_death")
 }
 
 internal object IomLocs : LocReferences() {

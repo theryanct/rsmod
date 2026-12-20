@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
@@ -26,6 +27,7 @@ import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.content.quests.playthrough.IdesOfMilkPlaythroughTest.Companion.PEN_GATE
 import org.rsmod.content.quests.playthrough.IdesOfMilkPlaythroughTest.Companion.afterBull
+import org.rsmod.content.quests.playthrough.IdesOfMilkPlaythroughTest.Companion.releaseBull
 import org.rsmod.content.quests.playthrough.IdesOfMilkPlaythroughTest.Companion.toBull
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -173,6 +175,19 @@ class BullFightTest {
         server("a new one, unhurt") { aNewOne(first, it) }
     }
 
+    /** He used to appear in the pen, whose gate stays shut. Where he appears now is ours. */
+    @Test
+    fun GameTestState.`the player can walk to him from the gate, and not into the pen`() {
+        val map = checkNotNull(realCollision()) { "no real map loaded" }
+        for (from in listOf(PEN_GATE, OPEN)) {
+            assertTrue(map.walksUpTo(from, APPEARS, size = 3), "from $from")
+            assertFalse(map.walksUpTo(from, IN_THE_PEN, size = 3), "into the pen from $from")
+        }
+        field {
+            server("he is out") { assertTrue(boss().coords.z < IN_THE_PEN.z, "at ${boss().coords}") }
+        }
+    }
+
     /** Wiki "Brutus": during the quest he "does not drop anything". */
     @Test
     fun GameTestState.`killed, he leaves nothing on the ground`() = field {
@@ -288,7 +303,7 @@ class BullFightTest {
     }
 
     private fun PlaythroughBuilder.release() {
-        locOp("fencegate_l_cowboss_start", "Release", near = PEN_GATE, options = listOf("Yes."), expectDialogue = true)
+        releaseBull()
         expectNpc(BOSS, near = PEN_GATE, radius = 30)
     }
 
@@ -334,6 +349,9 @@ class BullFightTest {
         const val LANDED = 5
         val LEVEL_30 = CombatStats(attack = 30, strength = 30, defence = 30, hitpoints = 30, ranged = 1, magic = 1, prayer = 1)
 
+        /** `IdesOfMilk.BULL_SPAWN`, and where he used to appear. */
+        val APPEARS = CoordGrid(3262, 3290, 0)
+        val IN_THE_PEN = CoordGrid(3263, 3297, 0)
         /** In the middle of the field, with room to charge on every side. */
         val OPEN = CoordGrid(3251, 3287, 0)
         /** PlayerDeath's default respawn (0_50_50_21_18). */

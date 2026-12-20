@@ -56613,6 +56613,12 @@ death_anim = 13784
 defend_anim = 13787
 
 [[config]]
+npc = 'cowboss_unnamed'
+attack_anim = 13783
+death_anim = 13784
+defend_anim = 13787
+
+[[config]]
 npc = 'crab_maincrab_blushing'
 attack_anim = 1312
 defend_anim = 1313

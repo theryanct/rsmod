@@ -89,8 +89,16 @@ class IdesOfMilkPlaythroughTest {
             // pen gate's Release frees him (Ryan b143: the gate did nothing).
             talk("gillie_the_milkmaid", options = listOf("No."))
             expectState(IdesOfMilk.BULL_TASK)
-            locOp("fencegate_l_cowboss_start", "Release", near = PEN_GATE, options = listOf("Yes."), expectDialogue = true)
+            releaseBull()
             expectHeard("The bull enters. The cows scatter.")
+        }
+
+        /** From the field: the pen behind the gate is closed on every side. */
+        fun PlaythroughBuilder.releaseBull() {
+            locOp(
+                "fencegate_l_cowboss_start", "Release", near = PEN_GATE, from = PEN_GATE,
+                options = listOf("Yes."), expectDialogue = true,
+            )
         }
 
         /** From his death to Gillie's rewards. */

@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
@@ -32,6 +33,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
@@ -58,16 +60,20 @@ class HeadlessBeastFightTest {
             assertEquals(at, boss().coords, "he stands still")
             attacks(player)
         }
-        for ((dx, dz) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
-            server("a tile away ($dx, $dz)") { player ->
-                player.jump(OPEN)
+        server("one tile, each way there is room") { player ->
+            val ways = linkedMapOf((1 to 0) to 0, (-1 to 0) to 0, (0 to 1) to 0, (0 to -1) to 0)
+            repeat(8) {
                 untilRock(player)
+                val free = ways.keys.filter { (dx, dz) -> isFree(player.coords.translate(dx, dz)) }
+                val way = checkNotNull(free.minByOrNull { ways.getValue(it) }) { "no room around ${player.coords}" }
+                ways[way] = ways.getValue(way) + 1
                 val before = hits.all.size
-                player.jump(player.coords.translate(dx, dz))
-                repeat(LANDS_AFTER + 1) { tick(player) }
-                assertEquals(emptyList<Int>(), special(hits.all.drop(before)))
+                player.jump(player.coords.translate(way.first, way.second))
+                repeat(LANDS_AFTER) { tick(player) }
+                assertEquals(emptyList<Int>(), special(hits.all.drop(before)), "moved $way")
                 attacks(player)
             }
+            assertTrue(ways.values.count { it > 0 } >= 3, "moved $ways")
         }
     }
 
@@ -157,12 +163,14 @@ class HeadlessBeastFightTest {
 
     /** He is 3 by 3, and the pond is beside him. */
     @Test
-    fun GameTestState.`there is room where he appears`() {
+    fun GameTestState.`there is room where he appears, and the player can walk to him`() {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
         val solid = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
         val tiles = (0..2).flatMap { dx -> (0..2).map { dz -> BEAST.translate(dx, dz) } }
         assertEquals(emptyList<CoordGrid>(), tiles.filter { map[it.x, it.z, it.level] and solid != 0 }, "blocked")
         assertTrue(map[1191, 10020, 0] and solid != 0, "the pond is on the map")
+        assertTrue(map.walksUpTo(ARRIVES, BEAST, size = 3), "from the cave's entrance")
+        assertFalse(map.walksUpTo(CAVE, BEAST, size = 3), "from outside the cave")
     }
 
     /** The whole quest, and in it him, with clicks only and the player's own attacks. */
@@ -186,6 +194,7 @@ class HeadlessBeastFightTest {
     /** The test world and its hits; set at the start of each playthrough (these tests run one at a time). */
     private lateinit var scope: GameTestScope
     private lateinit var hits: FinaleHits
+    private lateinit var map: CollisionFlagMap
 
     private fun boss(): Npc = checkNotNull(FinaleSight.npc(BOSS)) { "he isn't here" }
 
@@ -230,6 +239,13 @@ class HeadlessBeastFightTest {
         error("no rock in $ROCK_WITHIN ticks: ${FinaleSight.look(player, BOSS)}")
     }
 
+    /** Not a wall or the pond, and not under him: in tests he steps off a player to the south only. */
+    private fun isFree(tile: CoordGrid): Boolean {
+        val at = boss().coords
+        if (tile.x in at.x..at.x + 2 && tile.z in at.z..at.z + 2) return false
+        return map[tile.x, tile.z, tile.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK) == 0
+    }
+
     private fun PlaythroughBuilder.enter() {
         locOp("ga_cave", "Enter", near = CAVE)
         expectNpc(BOSS, near = BEAST, radius = 12)
@@ -250,7 +266,7 @@ class HeadlessBeastFightTest {
     }
 
     private fun GameTestState.world(block: PlaythroughBuilder.() -> Unit) {
-        val real = realCollision()
+        map = checkNotNull(realCollision()) { "no real map loaded" }
         FinaleHits.recorded { recorded ->
             hits = recorded
             runPlaythrough(
@@ -263,7 +279,7 @@ class HeadlessBeastFightTest {
                 }
             ) {
                 scope = this
-                CaveMap.load(checkNotNull(real) { "no real map loaded" }, xs = 1152..1215, zs = 9984..10047)
+                CaveMap.load(map, xs = 1152..1215, zs = 9984..10047)
             }
         }
     }
@@ -279,6 +295,8 @@ class HeadlessBeastFightTest {
         /** In the middle of the cave's northern half, with room on every side. */
         val OPEN = CoordGrid(1189, 10024, 0)
         val BEHIND_THE_POND = CoordGrid(1194, 10013, 0)
+        /** Where the cave's entrance puts the player. */
+        val ARRIVES = CoordGrid(1191, 10026, 0)
         val CAVE_OUT = CoordGrid(1189, 10029, 0)
         val OUTSIDE = CoordGrid(1213, 3649, 0)
         /** PlayerDeath's default respawn (0_50_50_21_18). */
