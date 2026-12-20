@@ -198,15 +198,51 @@ class JungleDemonFightTest {
         wearSigil()
         wounded()
         standAt(COURTYARD, teleport = true)
-        // Worn in the very tick after the jump, the sigil's question was closed by the fight still winding down
-        // (trace 50676285424: the talk was cancelled); no teleport of the game is that quick.
-        idle(5)
+        // Worn in the very tick after the test's jump, the sigil's question was closed by the fight still winding
+        // down (trace 50676285424: the talk was cancelled); no teleport of the game is that quick.
+        fightOver()
         wearSigil()
         startsAnew()
     }
 
+    /** As a player leaves: a teleport tablet in the middle of the fight, and the sigil as soon as they are out. */
+    @Test
+    fun GameTestState.`who breaks a teleport tablet in the fight meets him unhurt with the sigil at once`() = onPlatform {
+        give(TABLET)
+        wearSigil()
+        wounded()
+        heldOp(TABLET, "Break")
+        server("out of the fight") { player ->
+            var ticks = 0
+            while (player.coords.level != 0 || player.isDelayed) {
+                check(++ticks <= TABLET_TICKS) { "still at ${player.coords} (delayed ${player.isDelayed}) $ticks ticks after the tablet" }
+                scope.advance()
+            }
+        }
+        wearSigil()
+        startsAnew()
+    }
+
+    /** The wounded demon has let go of the player, and nothing of his fight is still on its way to them. */
+    private fun PlaythroughBuilder.fightOver() = server("his fight with the player has ended") { player ->
+        val boss = checkNotNull(hurt) { "no wounded demon" }
+        var ticks = 0
+        while (boss.interaction != null || player.queueList.strongQueues > 0) {
+            check(++ticks <= WIND_DOWN) {
+                "his fight hasn't ended $ticks ticks after the player left: his interaction ${boss.interaction}, " +
+                    "${player.queueList.strongQueues} strong queue(s) on the player"
+            }
+            scope.advance()
+        }
+    }
+
+    /** The demon that was wounded, whose fight [fightOver] waits out. */
+    private var hurt: Npc? = null
+
     private fun PlaythroughBuilder.wounded() = server("he has lost most of his health") {
-        checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }.hitpoints = 40
+        val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }
+        boss.hitpoints = 40
+        hurt = boss
     }
 
     /** One of him, unhurt, where a fight begins. */
@@ -254,7 +290,7 @@ class JungleDemonFightTest {
         runPlaythrough(
             playthrough(
                 MONKEY_MADNESS_I, MonkeyMadnessI::class, TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class,
-                PlayerDeathScript::class, homeTeleport(),
+                PlayerDeathScript::class, homeTeleport(), teleportTablets(),
             ) {
                 combat = true
                 forceState(MonkeyMadnessI.SIGIL)
@@ -273,6 +309,10 @@ class JungleDemonFightTest {
     @Suppress("UNCHECKED_CAST")
     private fun homeTeleport(): KClass<out PluginScript> =
         (Class.forName("org.rsmod.content.skills.magic.teleports.HomeTeleportScript") as Class<out PluginScript>).kotlin
+
+    @Suppress("UNCHECKED_CAST")
+    private fun teleportTablets(): KClass<out PluginScript> =
+        (Class.forName("org.rsmod.content.skills.magic.teleports.TeletabScript") as Class<out PluginScript>).kotlin
 
     private fun Npc.covered(): List<CoordGrid> = (0..2).flatMap { dx -> (0..2).map { dz -> coords.translate(dx, dz) } }
 
@@ -322,5 +362,13 @@ class JungleDemonFightTest {
         val APE_ATOLL = CoordGrid(2801, 2706, 0)
         val COURTYARD = CoordGrid(2465, 3484, 0)
         val LUMBRIDGE = CoordGrid(3221, 3218, 0)
+
+        const val TABLET = "poh_tablet_varrockteleport"
+
+        /** A tablet's delay and more; the player is out of the cave by then. */
+        const val TABLET_TICKS = 10
+
+        /** Longer than any of his attacks takes to land. */
+        const val WIND_DOWN = 20
     }
 }
