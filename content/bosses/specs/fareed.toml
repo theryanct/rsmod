@@ -1,0 +1,51 @@
+# Fareed. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, deserttreasure/DesertTreasureSmoke.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Estimates (the Wiki only says "very uncommon" and "up to around 20"): his magic is 1 attack in 10, for at most 20.
+# Left out: up to 40 instead of 37 without ice gloves, the line he says when he appears, ammunition that turns to ashes.
+key = "fareed"
+quest_boss = true
+display = "Fareed"
+wiki_page = "Fareed"
+
+[npc]
+main = "firediamond_firewarrior"
+size = 1
+aggressive = true
+hurt_by = ["melee", "ranged", "water_spell", "typeless"]
+
+[stats.normal]
+hitpoints = 130
+attack = 190
+strength = 120
+defence = 135
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 120
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 100
+def_slash = 100
+def_crush = 100
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 37
+range = 1
+speed = 4
+weight = 9
+distance = "near"
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 20
+range = 1
+speed = 4
+weight = 1
+distance = "near"
