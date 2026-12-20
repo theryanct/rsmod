@@ -4879,22 +4879,37 @@ defend_anim = 1340
 [[config]]
 npc = 'horror_dagganoth_water'
 examine = 'A horror from the ocean depths...'
+attack_anim = 1341
+death_anim = 1342
+defend_anim = 1340
 
 [[config]]
 npc = 'horror_dagganoth_fire'
 examine = 'A horror from the ocean depths...'
+attack_anim = 1341
+death_anim = 1342
+defend_anim = 1340
 
 [[config]]
 npc = 'horror_dagganoth_earth'
 examine = 'A horror from the ocean depths...'
+attack_anim = 1341
+death_anim = 1342
+defend_anim = 1340
 
 [[config]]
 npc = 'horror_dagganoth_ranged'
 examine = 'A horror from the ocean depths...'
+attack_anim = 1341
+death_anim = 1342
+defend_anim = 1340
 
 [[config]]
 npc = 'horror_dagganoth_melee'
 examine = 'A horror from the ocean depths...'
+attack_anim = 1341
+death_anim = 1342
+defend_anim = 1340
 
 [[config]]
 npc = 'burgh_rescue_veliaf_hurtz'

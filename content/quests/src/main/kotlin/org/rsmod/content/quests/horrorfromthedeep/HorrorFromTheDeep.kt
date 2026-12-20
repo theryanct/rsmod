@@ -1,7 +1,6 @@
 package org.rsmod.content.quests.horrorfromthedeep
 
 import jakarta.inject.Inject
-import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
@@ -783,9 +782,6 @@ internal object MotherNpcEditor : NpcEditor() {
                 timer = 30
                 // As far as her spec's ranged attacks reach.
                 attackRange = 10
-                // The shared data has these for her white form only.
-                param[params.attack_anim] = HftdSeqs.mother_attack
-                param[params.defend_anim] = HftdSeqs.mother_defend
             }
         }
     }
@@ -848,6 +844,4 @@ internal object HftdVarBits : VarBitReferences() {
 
 internal object HftdSeqs : org.rsmod.api.type.refs.seq.SeqReferences() {
     val climb = find("human_reachforladder")
-    val mother_attack = find("horror_dagannoth_attack")
-    val mother_defend = find("horror_dagannoth_defend")
 }
