@@ -9,9 +9,9 @@
 # His special (16), Wiki: it "will send players flying across the battleground" and "can be negated with Protect from
 # Magic or Protect from Missiles": the knockback of Dad's template, with Dad's numbers (3 tiles, a 3-tick stun: ours, the
 # Wiki has none), 1 in 5 of his attacks beside the player (ours, manager's call). It is a crush blow (ours).
-# Left out: the 35% fire weakness (the spec has no weakness key); the Neitiznot shield lowering troll rocks to 2 (a rule for
-# every rock-throwing troll, rsmod-backlog#1384); the weakness key is rsmod-backlog#1385; the cave wall's damage that
-# Protect from Melee brings (manager).
+# His 35% fire weakness (Wiki) is the cache enricher's (npcs.toml), as for every npc.
+# Left out: the Neitiznot shield lowering troll rocks to 2 (a rule for every rock-throwing troll, rsmod-backlog#1384);
+# the cave wall's damage that Protect from Melee brings (manager).
 key = "ice_troll_king"
 quest_boss = true
 display = "Ice Troll King"

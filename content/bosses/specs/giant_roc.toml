@@ -7,8 +7,9 @@
 # Ours (the Wiki gives no number): the buffet is 1 in 5 of its attacks, near or far (manager's call), with Dad's knockback
 # numbers (3 tiles, a 3-tick stun); it hits up to 14 (its melee), typeless, and no prayer stops it; its ranged reaches 10
 # (npc_hybrid.tsv) and lands 2 ticks after.
-# Left out: the rocks it throws can be dodged by stepping off the tile (they land like any ranged hit here); the 35% air
-# weakness (rsmod-backlog#1385); destroying a dwarf multicannon (rsmod-backlog#1387).
+# Its 35% air weakness (Wiki) is the cache enricher's (npcs.toml), as for every npc.
+# Left out: the rocks it throws can be dodged by stepping off the tile (they land like any ranged hit here); destroying
+# a dwarf multicannon (rsmod-backlog#1387).
 key = "giant_roc"
 quest_boss = true
 display = "Giant Roc"

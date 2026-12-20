@@ -233,6 +233,7 @@ public object BossSpecFiles {
             "giant_scarab",
             "ice_troll_king",
             "giant_roc",
+            "glod",
             "elvarg",
             "dad",
         )
