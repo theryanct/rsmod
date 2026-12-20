@@ -1,0 +1,239 @@
+# black_knight_titan: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 2107 ticks, 14.24 per 100 ticks
+  Melee: 300 (100.00%), damage in 92.67%, average 7.56, highest 15
+  melee accuracy rolls: 292 landed, 8 missed
+  melee max hit: 15
+  ticks between attacks: 7 (299)
+  anim: giant_attack: 300
+  boss healed: 21
+near, rune armour, levels 75: 150 attacks in 1057 ticks, 14.19 per 100 ticks
+  Melee: 150 (100.00%), damage in 11.33%, average 1.11, highest 15
+  melee accuracy rolls: 21 landed, 129 missed
+  melee max hit: 15
+  ticks between attacks: 7 (149)
+  anim: giant_attack: 150
+  boss healed: 11
+near, protection prayers: 50 attacks in 357 ticks, 14.01 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 15
+  ticks between attacks: 7 (49)
+  anim: giant_attack: 50
+  boss healed: 4
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 2107 ticks, 14.24 per 100 ticks, 899 events
+  from event 0: dab4b7dabfb486d5
+  from event 200: 6b7d98b1af614491
+  from event 400: 1e62ec020e16f6f8
+  from event 600: 2cbf76f8a20cb297
+  from event 800: 3c9a1298cbeda48f
+checksums of near, rune armour, levels 75: 150 attacks in 1057 ticks, 14.19 per 100 ticks, 328 events
+  from event 0: 947dc3bf059de04c
+  from event 200: 0f1907ae1c855249
+checksums of near, protection prayers: 50 attacks in 357 ticks, 14.01 per 100 ticks, 104 events
+  from event 0: 608331decebcef5a
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: 4c62b45e726cb133
+first events
+  1 boss hitpoints: 112 -> 113
+  13 anim giant_attack delay 0
+  13 hit Melee 0 delay 1
+  20 anim giant_attack delay 0
+  20 hit Melee 1 delay 1
+  21 hitpoints: 99 -> 98
+  27 anim giant_attack delay 0
+  27 hit Melee 8 delay 1
+  28 hitpoints: 99 -> 91
+  34 anim giant_attack delay 0
+  34 hit Melee 13 delay 1
+  35 hitpoints: 99 -> 86
+  41 anim giant_attack delay 0
+  41 hit Melee 12 delay 1
+  42 hitpoints: 99 -> 87
+  48 anim giant_attack delay 0
+  48 hit Melee 9 delay 1
+  49 hitpoints: 99 -> 90
+  55 anim giant_attack delay 0
+  55 hit Melee 10 delay 1
+  56 hitpoints: 99 -> 89
+  62 anim giant_attack delay 0
+  62 hit Melee 8 delay 1
+  63 hitpoints: 99 -> 91
+  69 anim giant_attack delay 0
+  69 hit Melee 7 delay 1
+  70 hitpoints: 99 -> 92
+  76 anim giant_attack delay 0
+  76 hit Melee 12 delay 1
+  77 hitpoints: 99 -> 87
+  83 anim giant_attack delay 0
+  83 hit Melee 6 delay 1
+  84 hitpoints: 99 -> 93
+  90 anim giant_attack delay 0
+  90 hit Melee 12 delay 1
+  91 hitpoints: 99 -> 87
+  97 anim giant_attack delay 0
+  97 hit Melee 15 delay 1
+  98 hitpoints: 99 -> 84
+  102 boss hitpoints: 112 -> 113
+  104 anim giant_attack delay 0
+  104 hit Melee 5 delay 1
+  105 hitpoints: 99 -> 94
+  111 anim giant_attack delay 0
+  111 hit Melee 2 delay 1
+  112 hitpoints: 99 -> 97
+  118 anim giant_attack delay 0
+  118 hit Melee 2 delay 1
+  119 hitpoints: 99 -> 97
+  125 anim giant_attack delay 0
+  125 hit Melee 9 delay 1
+  126 hitpoints: 99 -> 90
+  132 anim giant_attack delay 0
+  132 hit Melee 10 delay 1
+  133 hitpoints: 99 -> 89
+  139 anim giant_attack delay 0
+  139 hit Melee 3 delay 1
+  140 hitpoints: 99 -> 96
+  146 anim giant_attack delay 0
+  146 hit Melee 15 delay 1
+  147 hitpoints: 99 -> 84
+  153 anim giant_attack delay 0
+  153 hit Melee 5 delay 1
+  154 hitpoints: 99 -> 94
+  160 anim giant_attack delay 0
+  160 hit Melee 15 delay 1
+  161 hitpoints: 99 -> 84
+  167 anim giant_attack delay 0
+  167 hit Melee 7 delay 1
+  168 hitpoints: 99 -> 92
+  174 anim giant_attack delay 0
+  174 hit Melee 0 delay 1
+  181 anim giant_attack delay 0
+  181 hit Melee 8 delay 1
+  182 hitpoints: 99 -> 91
+  188 anim giant_attack delay 0
+  188 hit Melee 7 delay 1
+  189 hitpoints: 99 -> 92
+  195 anim giant_attack delay 0
+  195 hit Melee 11 delay 1
+  196 hitpoints: 99 -> 88
+  202 anim giant_attack delay 0
+  202 hit Melee 3 delay 1
+  203 boss hitpoints: 112 -> 113
+  203 hitpoints: 99 -> 96
+  209 anim giant_attack delay 0
+  209 hit Melee 3 delay 1
+  210 hitpoints: 99 -> 96
+  216 anim giant_attack delay 0
+  216 hit Melee 9 delay 1
+  217 hitpoints: 99 -> 90
+  223 anim giant_attack delay 0
+  223 hit Melee 12 delay 1
+  224 hitpoints: 99 -> 87
+  230 anim giant_attack delay 0
+  230 hit Melee 3 delay 1
+  231 hitpoints: 99 -> 96
+  237 anim giant_attack delay 0
+  237 hit Melee 7 delay 1
+  238 hitpoints: 99 -> 92
+  244 anim giant_attack delay 0
+  244 hit Melee 2 delay 1
+  245 hitpoints: 99 -> 97
+  251 anim giant_attack delay 0
+  251 hit Melee 13 delay 1
+  252 hitpoints: 99 -> 86
+  258 anim giant_attack delay 0
+  258 hit Melee 7 delay 1
+  259 hitpoints: 99 -> 92
+  265 anim giant_attack delay 0
+  265 hit Melee 8 delay 1
+  266 hitpoints: 99 -> 91
+  272 anim giant_attack delay 0
+  272 hit Melee 13 delay 1
+  273 hitpoints: 99 -> 86
+  279 anim giant_attack delay 0
+  279 hit Melee 0 delay 1
+  286 anim giant_attack delay 0
+  286 hit Melee 2 delay 1
+  287 hitpoints: 99 -> 97
+  293 anim giant_attack delay 0
+  293 hit Melee 2 delay 1
+  294 hitpoints: 99 -> 97
+  300 anim giant_attack delay 0
+  300 hit Melee 11 delay 1
+  301 hitpoints: 99 -> 88
+  304 boss hitpoints: 112 -> 113
+  307 anim giant_attack delay 0
+  307 hit Melee 6 delay 1
+  308 hitpoints: 99 -> 93
+  314 anim giant_attack delay 0
+  314 hit Melee 1 delay 1
+  315 hitpoints: 99 -> 98
+  321 anim giant_attack delay 0
+  321 hit Melee 4 delay 1
+  322 hitpoints: 99 -> 95
+  328 anim giant_attack delay 0
+  328 hit Melee 11 delay 1
+  329 hitpoints: 99 -> 88
+  335 anim giant_attack delay 0
+  335 hit Melee 8 delay 1
+  336 hitpoints: 99 -> 91
+  342 anim giant_attack delay 0
+  342 hit Melee 1 delay 1
+  343 hitpoints: 99 -> 98
+  349 anim giant_attack delay 0
+  349 hit Melee 1 delay 1
+  350 hitpoints: 99 -> 98
+  356 anim giant_attack delay 0
+  356 hit Melee 6 delay 1
+  357 hitpoints: 99 -> 93
+  363 anim giant_attack delay 0
+  363 hit Melee 10 delay 1
+  364 hitpoints: 99 -> 89
+  370 anim giant_attack delay 0
+  370 hit Melee 7 delay 1
+  371 hitpoints: 99 -> 92
+  377 anim giant_attack delay 0
+  377 hit Melee 4 delay 1
+  378 hitpoints: 99 -> 95
+  384 anim giant_attack delay 0
+  384 hit Melee 12 delay 1
+  385 hitpoints: 99 -> 87
+  391 anim giant_attack delay 0
+  391 hit Melee 9 delay 1
+  392 hitpoints: 99 -> 90
+  398 anim giant_attack delay 0
+  398 hit Melee 6 delay 1
+  399 hitpoints: 99 -> 93
+  405 boss hitpoints: 112 -> 113
+  405 anim giant_attack delay 0
+  405 hit Melee 15 delay 1
+  406 hitpoints: 99 -> 84
+  412 anim giant_attack delay 0
+  412 hit Melee 4 delay 1
+  413 hitpoints: 99 -> 95
+  419 anim giant_attack delay 0
+  419 hit Melee 2 delay 1
+  420 hitpoints: 99 -> 97
+  426 anim giant_attack delay 0
+  426 hit Melee 2 delay 1
+  427 hitpoints: 99 -> 97
+  433 anim giant_attack delay 0
+  433 hit Melee 12 delay 1
+  434 hitpoints: 99 -> 87
+  440 anim giant_attack delay 0
+  440 hit Melee 15 delay 1
+  441 hitpoints: 99 -> 84
+  447 anim giant_attack delay 0
+  447 hit Melee 3 delay 1
+  448 hitpoints: 99 -> 96
+  454 anim giant_attack delay 0
+  454 hit Melee 6 delay 1
+  455 hitpoints: 99 -> 93
+  461 anim giant_attack delay 0
+  461 hit Melee 5 delay 1
+  462 hitpoints: 99 -> 94
+  468 anim giant_attack delay 0
+  468 hit Melee 7 delay 1
+  469 hitpoints: 99 -> 92

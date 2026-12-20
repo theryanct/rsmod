@@ -1,0 +1,239 @@
+# dream_everlasting: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1799 ticks, 16.68 per 100 ticks
+  Melee: 300 (100.00%), damage in 94.33%, average 12.68, highest 24
+  melee accuracy rolls: 293 landed, 7 missed
+  melee max hit: 24
+  ticks between attacks: 6 (299)
+  anim: dream_everlasting_attack: 300
+  boss healed: 18
+near, rune armour, levels 75: 150 attacks in 899 ticks, 16.69 per 100 ticks
+  Melee: 150 (100.00%), damage in 29.33%, average 3.47, highest 24
+  melee accuracy rolls: 48 landed, 102 missed
+  melee max hit: 24
+  ticks between attacks: 6 (149)
+  anim: dream_everlasting_attack: 150
+  boss healed: 9
+near, protection prayers: 50 attacks in 299 ticks, 16.72 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 50 landed, 0 missed
+  melee max hit: 24
+  ticks between attacks: 6 (49)
+  anim: dream_everlasting_attack: 50
+  boss healed: 3
+away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks
+  ticks between attacks: 
+  boss healed: 3
+checksums of near, no defence: 300 attacks in 1799 ticks, 16.68 per 100 ticks, 901 events
+  from event 0: ce68cf8ef9917dd8
+  from event 200: 219550fb5342cd8d
+  from event 400: b2c3b91855e039c0
+  from event 600: 22c1f889d90d8abe
+  from event 800: 4da9b4ff743161f8
+checksums of near, rune armour, levels 75: 150 attacks in 899 ticks, 16.69 per 100 ticks, 353 events
+  from event 0: 8261cefebdc5a322
+  from event 200: 538a82ad37f71053
+checksums of near, protection prayers: 50 attacks in 299 ticks, 16.72 per 100 ticks, 103 events
+  from event 0: 6dcec6581dcbb13b
+checksums of away, no defence: 0 attacks in 300 ticks, 0.00 per 100 ticks, 3 events
+  from event 0: deba58dab17c5e3d
+first events
+  1 boss hitpoints: 200 -> 201
+  4 anim dream_everlasting_attack delay 0
+  4 hit Melee 22 delay 1
+  5 hitpoints: 99 -> 77
+  10 anim dream_everlasting_attack delay 0
+  10 hit Melee 5 delay 1
+  11 hitpoints: 99 -> 94
+  16 anim dream_everlasting_attack delay 0
+  16 hit Melee 8 delay 1
+  17 hitpoints: 99 -> 91
+  22 anim dream_everlasting_attack delay 0
+  22 hit Melee 14 delay 1
+  23 hitpoints: 99 -> 85
+  28 anim dream_everlasting_attack delay 0
+  28 hit Melee 11 delay 1
+  29 hitpoints: 99 -> 88
+  34 anim dream_everlasting_attack delay 0
+  34 hit Melee 10 delay 1
+  35 hitpoints: 99 -> 89
+  40 anim dream_everlasting_attack delay 0
+  40 hit Melee 21 delay 1
+  41 hitpoints: 99 -> 78
+  46 anim dream_everlasting_attack delay 0
+  46 hit Melee 15 delay 1
+  47 hitpoints: 99 -> 84
+  52 anim dream_everlasting_attack delay 0
+  52 hit Melee 1 delay 1
+  53 hitpoints: 99 -> 98
+  58 anim dream_everlasting_attack delay 0
+  58 hit Melee 21 delay 1
+  59 hitpoints: 99 -> 78
+  64 anim dream_everlasting_attack delay 0
+  64 hit Melee 18 delay 1
+  65 hitpoints: 99 -> 81
+  70 anim dream_everlasting_attack delay 0
+  70 hit Melee 20 delay 1
+  71 hitpoints: 99 -> 79
+  76 anim dream_everlasting_attack delay 0
+  76 hit Melee 9 delay 1
+  77 hitpoints: 99 -> 90
+  82 anim dream_everlasting_attack delay 0
+  82 hit Melee 7 delay 1
+  83 hitpoints: 99 -> 92
+  88 anim dream_everlasting_attack delay 0
+  88 hit Melee 0 delay 1
+  94 anim dream_everlasting_attack delay 0
+  94 hit Melee 1 delay 1
+  95 hitpoints: 99 -> 98
+  100 anim dream_everlasting_attack delay 0
+  100 hit Melee 13 delay 1
+  101 hitpoints: 99 -> 86
+  102 boss hitpoints: 200 -> 201
+  106 anim dream_everlasting_attack delay 0
+  106 hit Melee 24 delay 1
+  107 hitpoints: 99 -> 75
+  112 anim dream_everlasting_attack delay 0
+  112 hit Melee 16 delay 1
+  113 hitpoints: 99 -> 83
+  118 anim dream_everlasting_attack delay 0
+  118 hit Melee 13 delay 1
+  119 hitpoints: 99 -> 86
+  124 anim dream_everlasting_attack delay 0
+  124 hit Melee 19 delay 1
+  125 hitpoints: 99 -> 80
+  130 anim dream_everlasting_attack delay 0
+  130 hit Melee 7 delay 1
+  131 hitpoints: 99 -> 92
+  136 anim dream_everlasting_attack delay 0
+  136 hit Melee 15 delay 1
+  137 hitpoints: 99 -> 84
+  142 anim dream_everlasting_attack delay 0
+  142 hit Melee 16 delay 1
+  143 hitpoints: 99 -> 83
+  148 anim dream_everlasting_attack delay 0
+  148 hit Melee 4 delay 1
+  149 hitpoints: 99 -> 95
+  154 anim dream_everlasting_attack delay 0
+  154 hit Melee 6 delay 1
+  155 hitpoints: 99 -> 93
+  160 anim dream_everlasting_attack delay 0
+  160 hit Melee 4 delay 1
+  161 hitpoints: 99 -> 95
+  166 anim dream_everlasting_attack delay 0
+  166 hit Melee 13 delay 1
+  167 hitpoints: 99 -> 86
+  172 anim dream_everlasting_attack delay 0
+  172 hit Melee 1 delay 1
+  173 hitpoints: 99 -> 98
+  178 anim dream_everlasting_attack delay 0
+  178 hit Melee 24 delay 1
+  179 hitpoints: 99 -> 75
+  184 anim dream_everlasting_attack delay 0
+  184 hit Melee 22 delay 1
+  185 hitpoints: 99 -> 77
+  190 anim dream_everlasting_attack delay 0
+  190 hit Melee 14 delay 1
+  191 hitpoints: 99 -> 85
+  196 anim dream_everlasting_attack delay 0
+  196 hit Melee 11 delay 1
+  197 hitpoints: 99 -> 88
+  202 anim dream_everlasting_attack delay 0
+  202 hit Melee 6 delay 1
+  203 boss hitpoints: 200 -> 201
+  203 hitpoints: 99 -> 93
+  208 anim dream_everlasting_attack delay 0
+  208 hit Melee 20 delay 1
+  209 hitpoints: 99 -> 79
+  214 anim dream_everlasting_attack delay 0
+  214 hit Melee 20 delay 1
+  215 hitpoints: 99 -> 79
+  220 anim dream_everlasting_attack delay 0
+  220 hit Melee 10 delay 1
+  221 hitpoints: 99 -> 89
+  226 anim dream_everlasting_attack delay 0
+  226 hit Melee 0 delay 1
+  232 anim dream_everlasting_attack delay 0
+  232 hit Melee 8 delay 1
+  233 hitpoints: 99 -> 91
+  238 anim dream_everlasting_attack delay 0
+  238 hit Melee 14 delay 1
+  239 hitpoints: 99 -> 85
+  244 anim dream_everlasting_attack delay 0
+  244 hit Melee 12 delay 1
+  245 hitpoints: 99 -> 87
+  250 anim dream_everlasting_attack delay 0
+  250 hit Melee 22 delay 1
+  251 hitpoints: 99 -> 77
+  256 anim dream_everlasting_attack delay 0
+  256 hit Melee 18 delay 1
+  257 hitpoints: 99 -> 81
+  262 anim dream_everlasting_attack delay 0
+  262 hit Melee 13 delay 1
+  263 hitpoints: 99 -> 86
+  268 anim dream_everlasting_attack delay 0
+  268 hit Melee 2 delay 1
+  269 hitpoints: 99 -> 97
+  274 anim dream_everlasting_attack delay 0
+  274 hit Melee 18 delay 1
+  275 hitpoints: 99 -> 81
+  280 anim dream_everlasting_attack delay 0
+  280 hit Melee 6 delay 1
+  281 hitpoints: 99 -> 93
+  286 anim dream_everlasting_attack delay 0
+  286 hit Melee 9 delay 1
+  287 hitpoints: 99 -> 90
+  292 anim dream_everlasting_attack delay 0
+  292 hit Melee 16 delay 1
+  293 hitpoints: 99 -> 83
+  298 anim dream_everlasting_attack delay 0
+  298 hit Melee 7 delay 1
+  299 hitpoints: 99 -> 92
+  304 boss hitpoints: 200 -> 201
+  304 anim dream_everlasting_attack delay 0
+  304 hit Melee 12 delay 1
+  305 hitpoints: 99 -> 87
+  310 anim dream_everlasting_attack delay 0
+  310 hit Melee 18 delay 1
+  311 hitpoints: 99 -> 81
+  316 anim dream_everlasting_attack delay 0
+  316 hit Melee 10 delay 1
+  317 hitpoints: 99 -> 89
+  322 anim dream_everlasting_attack delay 0
+  322 hit Melee 19 delay 1
+  323 hitpoints: 99 -> 80
+  328 anim dream_everlasting_attack delay 0
+  328 hit Melee 15 delay 1
+  329 hitpoints: 99 -> 84
+  334 anim dream_everlasting_attack delay 0
+  334 hit Melee 18 delay 1
+  335 hitpoints: 99 -> 81
+  340 anim dream_everlasting_attack delay 0
+  340 hit Melee 24 delay 1
+  341 hitpoints: 99 -> 75
+  346 anim dream_everlasting_attack delay 0
+  346 hit Melee 17 delay 1
+  347 hitpoints: 99 -> 82
+  352 anim dream_everlasting_attack delay 0
+  352 hit Melee 21 delay 1
+  353 hitpoints: 99 -> 78
+  358 anim dream_everlasting_attack delay 0
+  358 hit Melee 4 delay 1
+  359 hitpoints: 99 -> 95
+  364 anim dream_everlasting_attack delay 0
+  364 hit Melee 1 delay 1
+  365 hitpoints: 99 -> 98
+  370 anim dream_everlasting_attack delay 0
+  370 hit Melee 21 delay 1
+  371 hitpoints: 99 -> 78
+  376 anim dream_everlasting_attack delay 0
+  376 hit Melee 18 delay 1
+  377 hitpoints: 99 -> 81
+  382 anim dream_everlasting_attack delay 0
+  382 hit Melee 18 delay 1
+  383 hitpoints: 99 -> 81
+  388 anim dream_everlasting_attack delay 0
+  388 hit Melee 2 delay 1
+  389 hitpoints: 99 -> 97
+  394 anim dream_everlasting_attack delay 0
+  394 hit Melee 4 delay 1
+  395 hitpoints: 99 -> 95

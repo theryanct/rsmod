@@ -1,0 +1,38 @@
+# Black demon. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, grandtree/GrandTree.kt.
+# [wiki]/[cache] keys are importer-owned.
+key = "black_demon_grand_tree"
+quest_boss = true
+display = "Black demon"
+wiki_page = "Black_demon_(The_Grand_Tree)"
+
+[npc]
+main = "grandtree_blackdemon"
+size = 3
+aggressive = true
+
+[stats.normal]
+hitpoints = 157
+attack = 145
+strength = 148
+defence = 152
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = -10
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 16
+range = 1
+speed = 4
+anim = "demon_attack"

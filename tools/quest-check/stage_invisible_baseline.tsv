@@ -49,7 +49,7 @@ Shades of Mort'ton	20	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
 Shades of Mort'ton	25	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
 Shades of Mort'ton	30	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
 Shades of Mort'ton	35	3488,3287,0	nearest=shade_level1(1277)@3488,3288,0 d=1
-Shilo Village	12	2892,9488,0	nearest=zqzombie_armed3(5351)@2905,9505,0 d=17	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt:701 Nazastarool's form spawns when the player triggers the tomb files=944e92f558b8
+Shilo Village	12	2892,9488,0	nearest=zqzombie_armed3(5351)@2905,9505,0 d=17	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/shilovillage/ShiloDungeons.kt:705 Nazastarool's form spawns when the player triggers the tomb files=2d43f75782a5
 Tale of the Righteous	1	1580,10199,0	nearest=raidquest_library_traphunter(7608)@1554,10221,0 d=26
 The Corsair Curse	15	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22
 The Corsair Curse	20	2574,2835,1	nearest=corscurs_thief_sick(7977)@2557,2857,1 d=22

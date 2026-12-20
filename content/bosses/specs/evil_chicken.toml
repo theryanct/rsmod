@@ -1,0 +1,42 @@
+# Evil Chicken. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, recipefordisaster/amik/RfdAmik.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Authored (not Wiki): the range of 10 and the spell's graphics, as the game had them.
+# His row in api/combat npc_attacks.tsv stays: it is generated from the Wiki, gives his npc that range, and Monster Examine reads it.
+key = "evil_chicken"
+quest_boss = true
+display = "Evil Chicken"
+wiki_page = "Evil_Chicken_(Recipe_for_Disaster)"
+
+[npc]
+main = "chickenquest_evil_chicken"
+size = 1
+aggressive = false
+
+[stats.normal]
+hitpoints = 120
+attack = 1
+strength = 1
+defence = 126
+magic = 200
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 21
+range = 10
+speed = 4
+anim = "roosterattack"
+projectile = "fireblast_travel"
+impact_spotanim = "fireblast_impact"

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
@@ -24,7 +25,7 @@ class ShiloVillagePlaythroughTest {
     @Test
     fun GameTestState.`shilo village playthrough`() =
         runPlaythrough(
-            playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class) {
+            playthrough(SHILO_VILLAGE, ShiloVillage::class, ShiloDungeons::class, TempSpawnsScript::class) {
                 // Requirements: Jungle Potion, 32 Agility, 20 Crafting.
                 completeOtherQuest(JUNGLE_POTION)
                 setLevel("agility", 32)
@@ -253,8 +254,14 @@ class ShiloVillagePlaythroughTest {
                 expectState(ShiloVillage.real(10))
                 npcKilled("zq_mainzombie1", at = NAZ_SPAWN, scripted = true)
                 expectState(ShiloVillage.real(11))
+                // A logout takes him away; the dolmen brings back the form the player was at.
+                relogHere(restart = false)
+                expectNpc("zq_mainzombie2", near = NAZ_SPAWN, present = false)
+                locOp("zqrashdolmen", "Search", near = TOMB_DOLMEN, radius = 3)
+                expectNpc("zq_mainzombie2", near = NAZ_SPAWN)
                 npcKilled("zq_mainzombie2", at = NAZ_SPAWN, scripted = true)
                 expectState(ShiloVillage.real(12))
+                expectNpc("zq_mainzombie3", near = NAZ_SPAWN)
                 npcKilled("zq_mainzombie3", at = NAZ_SPAWN, scripted = true)
                 expectState(ShiloVillage.real(13))
                 // Rashiliyia's corpse (straight to the inventory as the ghost falls).

@@ -1,0 +1,38 @@
+# Skeleton Hellhound. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, insearchofthemyreque/InSearchOfTheMyreque.kt.
+# [wiki]/[cache] keys are importer-owned.
+key = "skeleton_hellhound_myreque"
+quest_boss = true
+display = "Skeleton Hellhound"
+wiki_page = "Skeleton_Hellhound"
+
+[npc]
+main = "skeleton_hellhound"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 55
+attack = 70
+strength = 110
+defence = 100
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 12
+range = 1
+speed = 4
+anim = "dog_update_skeleton_hellhound_attack"

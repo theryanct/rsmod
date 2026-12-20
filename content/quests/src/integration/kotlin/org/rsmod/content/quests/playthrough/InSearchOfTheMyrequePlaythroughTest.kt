@@ -6,6 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.naturespirit.NatureSpirit.Companion.NATURE_SPIRIT
@@ -37,7 +38,7 @@ class InSearchOfTheMyrequePlaythroughTest {
     @Test
     fun GameTestState.`in search of the myreque playthrough`() =
         runPlaythrough(
-            playthrough(IN_SEARCH_OF_THE_MYREQUE, InSearchOfTheMyreque::class) {
+            playthrough(IN_SEARCH_OF_THE_MYREQUE, InSearchOfTheMyreque::class, TempSpawnsScript::class) {
                 completeOtherQuest(NATURE_SPIRIT)
                 setLevel("agility", AGILITY)
                 // The skeleton hellhound attacks at once: enough hitpoints for the one-hit kill.
@@ -163,7 +164,7 @@ class InSearchOfTheMyrequePlaythroughTest {
     @Test
     fun GameTestState.`in search of the myreque needs nature spirit and 25 agility`() =
         runPlaythrough(
-            playthrough(IN_SEARCH_OF_THE_MYREQUE, InSearchOfTheMyreque::class) {
+            playthrough(IN_SEARCH_OF_THE_MYREQUE, InSearchOfTheMyreque::class, TempSpawnsScript::class) {
                 setLevel("agility", AGILITY)
                 npcOp("route_vanstrom_klause_sitting", "Talk-to", at = VANSTROM, expectDialogue = false)
                 expectState(0)
@@ -184,7 +185,7 @@ class InSearchOfTheMyrequePlaythroughTest {
     @Test
     fun GameTestState.`the canifis trapdoor opens only after the quest and the ladder leads out`() =
         runPlaythrough(
-            playthrough(COOKS_ASSISTANT, CooksAssistant::class, InSearchOfTheMyreque::class) {
+            playthrough(COOKS_ASSISTANT, CooksAssistant::class, InSearchOfTheMyreque::class, TempSpawnsScript::class) {
                 for (state in listOf(0, InSearchOfTheMyreque.STARTED, InSearchOfTheMyreque.EXIT, InSearchOfTheMyreque.ESCAPED)) {
                     setOtherQuestState(IN_SEARCH_OF_THE_MYREQUE, state)
                     standAt(TRAPDOOR_STAND, teleport = true)
