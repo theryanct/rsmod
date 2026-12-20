@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueHooks
@@ -101,6 +102,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        JournalStages.register(TAI_BWO_WANNAI_TRIO) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, TbwtNpcs.timfraku, TAI_BWO_WANNAI_TRIO, wants = { true }) { talkTimfraku(it) }
             register(npcTypes, TbwtNpcs.lubufu, TAI_BWO_WANNAI_TRIO, wants = { true }) { talkLubufu(it) }
@@ -184,6 +186,41 @@ constructor(
     }
 
     /* State */
+
+    /**
+     * The quest log's step: the first thing still to do, in the Quick guide's order. The brothers can be helped in any
+     * order and the stage only counts them, so it can't tell which one is left; nothing undone is struck through,
+     * but for the guide's preparations (its steps 1-14: what to gather before Timfraku).
+     */
+    private fun journalStep(player: Player): Int? {
+        val stage = player.questState(TAI_BWO_WANNAI_TRIO)
+        return when {
+            stage == STARTED ->
+                when {
+                    !player.flag(LUBUFU_MET) -> 16
+                    !player.flag(BAIT_ASKED) -> 17
+                    player.field(KARAMBWANJI, KARAMBWANJI_BITS) < KARAMBWANJI_NEEDED -> 18
+                    else -> 20
+                }
+            stage !in TAUGHT until COMPLETE -> null
+            !player.flag(TIADECHE_CATCH) && !player.flag(TIADECHE_DONE) -> 24
+            !player.flag(TAMAYU_DONE) ->
+                when {
+                    !player.flag(TAMAYU_MET) -> 25
+                    player.field(SPEAR, SPEAR_BITS) != SPEAR_KP || player.field(DOSES, DOSES_BITS) < FULL_DOSES -> 27
+                    else -> 28
+                }
+            !player.flag(TINSAY_DONE) ->
+                when {
+                    player.flag(TINSAY_SANDWICH) || TbwtObjs.sandwich in player.inv -> if (player.flag(TINSAY_MET)) 33 else 32
+                    TbwtObjs.monkey_skin in player.inv -> 31
+                    TbwtObjs.monkey_corpse in player.inv -> 30
+                    else -> 29
+                }
+            !player.flag(TIADECHE_DONE) -> if (TbwtObjs.crafting_manual in player.inv) 35 else 34
+            else -> 36
+        }
+    }
 
     private val ProtectedAccess.stage: Int
         get() = player.questState(TAI_BWO_WANNAI_TRIO)

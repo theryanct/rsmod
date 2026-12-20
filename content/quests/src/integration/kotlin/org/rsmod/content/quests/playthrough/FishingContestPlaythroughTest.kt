@@ -41,6 +41,8 @@ class FishingContestPlaythroughTest {
                 give("coins", 5)
                 // 6: through the Hemenster gate with the pass.
                 locOp("fishinggateclosedr", "Open", near = GATE, radius = 1, side = Side.East)
+                // The same pipe can be searched from there.
+                locOp("garlicpipe", "Search", near = WEST_PIPE, from = PIPE_BANK, radius = 0, expectDialogue = true)
                 // 7: garlic in the west pipe, the furthest from where you can stand (two tiles).
                 useOnLoc(
                     "garlic",

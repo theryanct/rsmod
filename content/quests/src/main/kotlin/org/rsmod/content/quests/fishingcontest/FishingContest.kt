@@ -26,6 +26,7 @@ import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
+import org.rsmod.content.quests.framework.onLocApLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
 import org.rsmod.content.quests.framework.passThroughWall
@@ -108,6 +109,7 @@ constructor(
         // The three pipes sit in the wall, behind water: the nearest tile you can stand on is
         // 2638,3445, next to the east pipe (Quest Helper's, 2638,3446) and two tiles from the west
         // one (2636,3446). So use them from up to two tiles away with line of sight (ap).
+        onLocApLabel(locTypes, FcLocs.pipe, "Search", range = 2) { searchPipe() }
         onApLocT(FcLocs.pipe, components.inv_items) {
             if (!isWithinApRange(it.loc, 2)) return@onApLocT
             if (it.objType?.id == FcObjs.garlic.id) {
