@@ -174,8 +174,9 @@ constructor(
             val rules = Rules(talk.rules, talk.conditions, talk.options, talk.visible)
             val useObjs = talk.useItems.flatMap { bound.sets[it] ?: listOf(obj(it)) }
             // Talk-to goes through QuestTalk, so a spec shares an npc with other quests (hand-written
-            // or spec'd) the way hand-written quests do: wanted while one of its rules applies.
-            val wants: ProtectedAccess.() -> Boolean = { rules.rules.any { r -> r.whenAll.all { test(bound, player, it) } } }
+            // or spec'd) the way hand-written quests do: wanted while one of its rules applies, or, with
+            // [[talk]] wants, while all of those hold.
+            val wants: ProtectedAccess.() -> Boolean = { talk.wanted { test(bound, player, it) } }
             for (name in talk.npcs) {
                 val npc = npc(name)
                 if (npcTypes[npc].op.none { it.equals("Talk-to", ignoreCase = true) }) {
