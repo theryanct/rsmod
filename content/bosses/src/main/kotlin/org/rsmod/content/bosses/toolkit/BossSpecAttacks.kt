@@ -6,10 +6,13 @@ import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
+import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.stat
@@ -229,7 +232,9 @@ constructor(
             }
         val asAttack = p["as_attack"] == true
         for ((hit, landed, damage) in rolled) {
-            val sent = target.queueHit(npc, hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay), hit.type, damage)
+            val delay = hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay)
+            val modifier = if (hit.throughPrayer) ThroughPrayerHitModifier else StandardPlayerHitModifier
+            val sent = target.queueHit(npc, delay, hit.type, damage, modifier = modifier)
             if (asAttack) eventBus.publish(NpcAttackHitEvent(npc, target, hit.type, sent.damage, landed))
         }
         if (asAttack) target.combatPlayDefendAnim(types.objs)
@@ -299,7 +304,8 @@ constructor(
     /**
      * `hooks = ["spec_attacks"]`: the boss fights with its spec `[[attacks]]` (weighted pick per
      * attack; a melee style, or any range-1 attack, only when the player stands in melee reach,
-     * which uses the npc's own melee). `when` limits an attack to one form (the shown npc);
+     * which uses the npc's own melee). `when` limits an attack to one form (the shown npc), `when_prayer` and
+     * `unless_prayer` to what the player prays;
      * `special` runs that `[[specials]]` entry as the attack (Vet'ion's lightning): [start] does, or
      * this class itself if it is `immediate`. The npc also needs its ranged reach in api/combat
      * npc_hybrid.tsv. A boss whose attacks name a `distance` and has none for where he is walks up.
@@ -355,6 +361,7 @@ constructor(
             val usable =
                 spec.attacks.filter {
                     BossAttackRules.reaches(it, reach) &&
+                        BossAttackRules.suits(it) { style -> target.praysAgainst(style) } &&
                         (it.whenForm == null || it.whenForm == form) &&
                         !(cooling && it.special != null) &&
                         !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
@@ -366,6 +373,15 @@ constructor(
             choices.first { it.first === attack }.second
         }
     }
+
+    /** [style]: `melee`, `ranged` or `magic`. */
+    private fun Player.praysAgainst(style: String): Boolean =
+        when (style) {
+            "melee" -> vars[varbits.protect_from_melee]
+            "ranged" -> vars[varbits.protect_from_missiles]
+            "magic" -> vars[varbits.protect_from_magic]
+            else -> error("no prayer protects from $style")
+        } == 1
 
     internal fun animNamed(npc: Npc, name: Any?) {
         val seq = (name as? String)?.let { seqsByName[it] } ?: return

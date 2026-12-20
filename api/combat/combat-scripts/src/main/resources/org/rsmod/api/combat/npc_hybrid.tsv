@@ -38,3 +38,9 @@ hybrid	hundred_minion5_melee	10
 hybrid	hundred_minion5_earth	10
 hybrid	hundred_minion5_fire	10
 hybrid	hundred_minion5_ranged	10
+# Kamil (Desert Treasure I, specs/kamil.toml): his ice spell; 10 is ours.
+hybrid	icediamond_icewarrior	10
+# Corrupt Lizardman (Tale of the Righteous, specs/corrupt_lizardman.toml): its spit; 10 is ours.
+hybrid	shayzienquest_lizardman_boss	10
+# Agrith-Naar (Shadow of the Storm, specs/agrith_naar.toml): his Fire Blast and Telekinetic Grab; 10 is ours.
+hybrid	agrith_naar	10

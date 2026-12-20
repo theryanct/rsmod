@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.FIND_DIAMONDS
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.COMPLETE
@@ -41,7 +42,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   multilocs' lit/unlit); they burn out after [BURN_TICKS] (authored: the Wiki gives no time).
  * - with all four lit, the burnt chest gives the warm key (`fd_firekey`); the key unlocks Fareed's
  *   gate (`fd_firewargate`, the gate opens freely after).
- * - Fareed (`firediamond_firewarrior`): hitting him with a weapon wielded and no ice gloves knocks
+ * - Fareed (`firediamond_firewarrior`, spec `fareed`: only water spells, melee and ranged hurt him): hitting him
+ *   from next to him with a weapon wielded and no ice gloves or smiths gloves (i) knocks
  *   the weapon off (to the inventory: nothing falls to the floor here). Killed by a player on the
  *   diamond hunt (stage 11) -> `fd_killed_firewarrior` and the Diamond of Smoke; re-entering his
  *   room without it gives it back.
@@ -53,6 +55,7 @@ constructor(
     private val players: PlayerList,
     private val clock: MapClock,
     private val launcher: ProtectedAccessLauncher,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private class Torch(val unlit: () -> org.rsmod.game.type.loc.LocType, val varbit: () -> VarBitType, val name: String)
 
@@ -77,8 +80,11 @@ constructor(
         onOpLoc1(DtSmokeLocs.gate_right) { openGate() }
         onPlayerSoftTimer(DtSmokeTimers.torches) { player.burnOut() }
         onPlayerLogin { for (torch in torches) VarPlayerIntMapSetter.set(player, torch.varbit(), 0) }
+        fight.start(this, "fareed")
         onNpcHit(DtSmokeNpcs.fareed) {
-            if (hit.isFromPlayer) hit.resolvePlayerSource(players)?.let { heatCheck(it) }
+            val player = if (hit.isFromPlayer) hit.resolvePlayerSource(players) else null
+            // Wiki: only who is close to him loses the weapon.
+            if (player != null && player.coords.chebyshevDistance(npc.coords) <= 1) heatCheck(player)
         }
         onEvent<NpcKilledEvent> { if (npc.type.id == DtSmokeNpcs.fareed.id) fareedKilled(hero, npc.coords) }
     }
@@ -173,7 +179,7 @@ constructor(
 
     private fun heatCheck(player: Player) {
         if (player.worn[Wearpos.RightHand.slot] == null) return
-        if (player.worn[Wearpos.Hands.slot]?.id == DtSmokeObjs.ice_gloves.id) return
+        if (player.worn[Wearpos.Hands.slot]?.id in setOf(DtSmokeObjs.ice_gloves.id, DtSmokeObjs.smiths_gloves_ice.id)) return
         launcher.launch(player) {
             if (wornUnequip(Wearpos.RightHand.slot) is WornUnequipResult.Success) {
                 mesbox("The heat from the warrior causes you to drop your weapon.")
@@ -222,6 +228,7 @@ internal object DtSmokeObjs : ObjReferences() {
     val tinderbox = find("tinderbox")
     val warm_key = find("fd_firekey")
     val ice_gloves = find("ice_gloves")
+    val smiths_gloves_ice = find("smithing_uniform_gloves_ice")
     val diamond = find("fd_diamond_fire")
 }
 

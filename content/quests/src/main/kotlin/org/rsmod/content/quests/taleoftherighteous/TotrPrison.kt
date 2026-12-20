@@ -249,7 +249,7 @@ constructor(
     /* The prison */
 
     private fun ProtectedAccess.toPrison() {
-        if (state == STARTED) player.totrState = PRISON
+        if (state == STARTED) player.setTotrState(PRISON)
         telejumpNear(PRISON_ARRIVAL, radius = 1)
         placePrisonLocs()
         setUpPuzzle(player)
@@ -382,7 +382,7 @@ constructor(
         if (loc != null) locRepo.change(loc, TotrLocs.crystal_white, CRYSTAL_WHITE_TICKS)
         mes("The ${crystal.name} crystal turns white.") // Authored (not Wiki).
         if (puzzle.cleansed.size == crystals.size) {
-            if (state == PRISON) player.totrState = CLEANSED
+            if (state == PRISON) player.setTotrState(CLEANSED)
             mes("You hear the cell gates unlock.") // Authored (not Wiki).
         }
     }
@@ -420,7 +420,7 @@ constructor(
             mes("Nothing interesting happens.") // wrong state: the default reply
             return
         }
-        if (state == CLEANSED) player.totrState = SKELETON
+        if (state == CLEANSED) player.setTotrState(SKELETON)
         startDialogue {
             QuestDialogueRunner(SimpleQuestHooks(), TOTR_SPEAKERS).run(this, dialogue.section("Investigating the skeleton"))
         }

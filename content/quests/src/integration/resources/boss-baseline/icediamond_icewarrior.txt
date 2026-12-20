@@ -1,0 +1,266 @@
+# icediamond_icewarrior: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks
+  Magic+Magic: 69 (23.00%), damage in 100.00%, average 10.00, highest 10
+  Melee: 231 (77.00%), damage in 95.24%, average 11.54, highest 23
+  melee accuracy rolls: 228 landed, 3 missed
+  melee max hit: 23
+  ticks between attacks: 4 (299)
+  anim: human_unarmedpunch: 231
+  anim: zaros_vertical_casting: 69
+  boss healed: 12
+  effect on player: 369: 69
+  frozen: 45
+  shout: Sallamakar Ro!: 69
+  ticks frozen in all: 180
+near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks
+  Magic+Magic: 34 (22.67%), damage in 100.00%, average 10.00, highest 10
+  Melee: 116 (77.33%), damage in 20.69%, average 2.53, highest 23
+  melee accuracy rolls: 25 landed, 91 missed
+  melee max hit: 23
+  ticks between attacks: 4 (149)
+  anim: human_unarmedpunch: 116
+  anim: zaros_vertical_casting: 34
+  boss healed: 6
+  effect on player: 369: 34
+  frozen: 22
+  shout: Sallamakar Ro!: 34
+  ticks frozen in all: 88
+near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks
+  Magic+Magic: 16 (32.00%), damage in 100.00%, average 10.00, highest 10
+  Melee: 34 (68.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 33 landed, 1 missed
+  melee max hit: 23
+  ticks between attacks: 4 (49)
+  anim: human_unarmedpunch: 34
+  anim: zaros_vertical_casting: 16
+  boss healed: 2
+  effect on player: 369: 16
+  frozen: 10
+  shout: Sallamakar Ro!: 16
+  ticks frozen in all: 40
+away, no defence: 25 attacks in 230 ticks, 10.87 per 100 ticks
+  Magic+Magic: 25 (100.00%), damage in 100.00%, average 10.00, highest 10
+  ticks between attacks: 4 (12), 14 (12)
+  anim: zaros_vertical_casting: 25
+  boss healed: 3
+  effect on player: 369: 25
+  frozen: 13
+  shout: Sallamakar Ro!: 25
+  ticks frozen in all: 52
+checksums of near, no defence: 300 attacks in 1201 ticks, 24.98 per 100 ticks, 1198 events
+  from event 0: 5c6fc63fd0e05802
+  from event 200: 0542e674a370c2c5
+  from event 400: de8d631712a751d1
+  from event 600: a8b0cbc2499a9040
+  from event 800: 57febd2d591d5c58
+  from event 1000: 04683032cb9a1259
+checksums of near, rune armour, levels 75: 150 attacks in 601 ticks, 24.96 per 100 ticks, 509 events
+  from event 0: f39cc125fd98e62c
+  from event 200: 458d4ad8e1f71d16
+  from event 400: 5159e33a617658ae
+checksums of near, protection prayers: 50 attacks in 201 ticks, 24.88 per 100 ticks, 185 events
+  from event 0: 11ab5ae7fcb30442
+checksums of away, no defence: 25 attacks in 230 ticks, 10.87 per 100 ticks, 292 events
+  from event 0: d95f78dde3211b59
+  from event 200: aa3b0a27fc168893
+first events
+  1 boss hitpoints: 100 -> 101
+  4 anim human_unarmedpunch delay 0
+  4 hit Melee 19 delay 1
+  5 hitpoints: 99 -> 80
+  8 anim human_unarmedpunch delay 0
+  8 hit Melee 9 delay 1
+  9 hitpoints: 99 -> 90
+  12 anim zaros_vertical_casting delay 0
+  12 shout Sallamakar Ro!
+  12 effect 369 on player delay 0 height 0 slot 0
+  12 hit Magic 5 delay 2
+  12 hit Magic 5 delay 2
+  13 frozen for: 0 -> 4
+  13 can't be frozen for: 0 -> 9
+  14 hitpoints: 99 -> 89
+  16 anim zaros_vertical_casting delay 0
+  16 shout Sallamakar Ro!
+  16 effect 369 on player delay 0 height 0 slot 0
+  16 hit Magic 5 delay 2
+  16 hit Magic 5 delay 2
+  18 hitpoints: 99 -> 89
+  20 anim human_unarmedpunch delay 0
+  20 hit Melee 15 delay 1
+  21 hitpoints: 99 -> 84
+  24 anim zaros_vertical_casting delay 0
+  24 shout Sallamakar Ro!
+  24 effect 369 on player delay 0 height 0 slot 0
+  24 hit Magic 5 delay 2
+  24 hit Magic 5 delay 2
+  25 frozen for: 0 -> 4
+  25 can't be frozen for: 0 -> 9
+  26 hitpoints: 99 -> 89
+  28 anim human_unarmedpunch delay 0
+  28 hit Melee 10 delay 1
+  29 hitpoints: 99 -> 89
+  32 anim human_unarmedpunch delay 0
+  32 hit Melee 18 delay 1
+  33 hitpoints: 99 -> 81
+  36 anim human_unarmedpunch delay 0
+  36 hit Melee 18 delay 1
+  37 hitpoints: 99 -> 81
+  40 anim human_unarmedpunch delay 0
+  40 hit Melee 12 delay 1
+  41 hitpoints: 99 -> 87
+  44 anim human_unarmedpunch delay 0
+  44 hit Melee 5 delay 1
+  45 hitpoints: 99 -> 94
+  48 anim human_unarmedpunch delay 0
+  48 hit Melee 18 delay 1
+  49 hitpoints: 99 -> 81
+  52 anim human_unarmedpunch delay 0
+  52 hit Melee 11 delay 1
+  53 hitpoints: 99 -> 88
+  56 anim zaros_vertical_casting delay 0
+  56 shout Sallamakar Ro!
+  56 effect 369 on player delay 0 height 0 slot 0
+  56 hit Magic 5 delay 2
+  56 hit Magic 5 delay 2
+  57 frozen for: 0 -> 4
+  57 can't be frozen for: 0 -> 9
+  58 hitpoints: 99 -> 89
+  60 anim zaros_vertical_casting delay 0
+  60 shout Sallamakar Ro!
+  60 effect 369 on player delay 0 height 0 slot 0
+  60 hit Magic 5 delay 2
+  60 hit Magic 5 delay 2
+  62 hitpoints: 99 -> 89
+  64 anim human_unarmedpunch delay 0
+  64 hit Melee 20 delay 1
+  65 hitpoints: 99 -> 79
+  68 anim human_unarmedpunch delay 0
+  68 hit Melee 12 delay 1
+  69 hitpoints: 99 -> 87
+  72 anim human_unarmedpunch delay 0
+  72 hit Melee 2 delay 1
+  73 hitpoints: 99 -> 97
+  76 anim human_unarmedpunch delay 0
+  76 hit Melee 11 delay 1
+  77 hitpoints: 99 -> 88
+  80 anim human_unarmedpunch delay 0
+  80 hit Melee 21 delay 1
+  81 hitpoints: 99 -> 78
+  84 anim human_unarmedpunch delay 0
+  84 hit Melee 4 delay 1
+  85 hitpoints: 99 -> 95
+  88 anim human_unarmedpunch delay 0
+  88 hit Melee 1 delay 1
+  89 hitpoints: 99 -> 98
+  92 anim human_unarmedpunch delay 0
+  92 hit Melee 7 delay 1
+  93 hitpoints: 99 -> 92
+  96 anim zaros_vertical_casting delay 0
+  96 shout Sallamakar Ro!
+  96 effect 369 on player delay 0 height 0 slot 0
+  96 hit Magic 5 delay 2
+  96 hit Magic 5 delay 2
+  97 frozen for: 0 -> 4
+  97 can't be frozen for: 0 -> 9
+  98 hitpoints: 99 -> 89
+  100 anim human_unarmedpunch delay 0
+  100 hit Melee 18 delay 1
+  101 hitpoints: 99 -> 81
+  102 boss hitpoints: 100 -> 101
+  104 anim human_unarmedpunch delay 0
+  104 hit Melee 4 delay 1
+  105 hitpoints: 99 -> 95
+  108 anim human_unarmedpunch delay 0
+  108 hit Melee 2 delay 1
+  109 hitpoints: 99 -> 97
+  112 anim human_unarmedpunch delay 0
+  112 hit Melee 19 delay 1
+  113 hitpoints: 99 -> 80
+  116 anim human_unarmedpunch delay 0
+  116 hit Melee 16 delay 1
+  117 hitpoints: 99 -> 83
+  120 anim human_unarmedpunch delay 0
+  120 hit Melee 19 delay 1
+  121 hitpoints: 99 -> 80
+  124 anim human_unarmedpunch delay 0
+  124 hit Melee 10 delay 1
+  125 hitpoints: 99 -> 89
+  128 anim human_unarmedpunch delay 0
+  128 hit Melee 2 delay 1
+  129 hitpoints: 99 -> 97
+  132 anim human_unarmedpunch delay 0
+  132 hit Melee 23 delay 1
+  133 hitpoints: 99 -> 76
+  136 anim human_unarmedpunch delay 0
+  136 hit Melee 20 delay 1
+  137 hitpoints: 99 -> 79
+  140 anim human_unarmedpunch delay 0
+  140 hit Melee 11 delay 1
+  141 hitpoints: 99 -> 88
+  144 anim human_unarmedpunch delay 0
+  144 hit Melee 5 delay 1
+  145 hitpoints: 99 -> 94
+  148 anim human_unarmedpunch delay 0
+  148 hit Melee 0 delay 1
+  152 anim human_unarmedpunch delay 0
+  152 hit Melee 12 delay 1
+  153 hitpoints: 99 -> 87
+  156 anim human_unarmedpunch delay 0
+  156 hit Melee 7 delay 1
+  157 hitpoints: 99 -> 92
+  160 anim human_unarmedpunch delay 0
+  160 hit Melee 8 delay 1
+  161 hitpoints: 99 -> 91
+  164 anim human_unarmedpunch delay 0
+  164 hit Melee 14 delay 1
+  165 hitpoints: 99 -> 85
+  168 anim zaros_vertical_casting delay 0
+  168 shout Sallamakar Ro!
+  168 effect 369 on player delay 0 height 0 slot 0
+  168 hit Magic 5 delay 2
+  168 hit Magic 5 delay 2
+  169 frozen for: 0 -> 4
+  169 can't be frozen for: 0 -> 9
+  170 hitpoints: 99 -> 89
+  172 anim zaros_vertical_casting delay 0
+  172 shout Sallamakar Ro!
+  172 effect 369 on player delay 0 height 0 slot 0
+  172 hit Magic 5 delay 2
+  172 hit Magic 5 delay 2
+  174 hitpoints: 99 -> 89
+  176 anim human_unarmedpunch delay 0
+  176 hit Melee 15 delay 1
+  177 hitpoints: 99 -> 84
+  180 anim human_unarmedpunch delay 0
+  180 hit Melee 3 delay 1
+  181 hitpoints: 99 -> 96
+  184 anim human_unarmedpunch delay 0
+  184 hit Melee 7 delay 1
+  185 hitpoints: 99 -> 92
+  188 anim human_unarmedpunch delay 0
+  188 hit Melee 10 delay 1
+  189 hitpoints: 99 -> 89
+  192 anim human_unarmedpunch delay 0
+  192 hit Melee 11 delay 1
+  193 hitpoints: 99 -> 88
+  196 anim human_unarmedpunch delay 0
+  196 hit Melee 6 delay 1
+  197 hitpoints: 99 -> 93
+  200 anim human_unarmedpunch delay 0
+  200 hit Melee 4 delay 1
+  201 hitpoints: 99 -> 95
+  203 boss hitpoints: 100 -> 101
+  204 anim human_unarmedpunch delay 0
+  204 hit Melee 19 delay 1
+  205 hitpoints: 99 -> 80
+  208 anim zaros_vertical_casting delay 0
+  208 shout Sallamakar Ro!
+  208 effect 369 on player delay 0 height 0 slot 0
+  208 hit Magic 5 delay 2
+  208 hit Magic 5 delay 2
+  209 frozen for: 0 -> 4
+  209 can't be frozen for: 0 -> 9
+  210 hitpoints: 99 -> 89
+  212 anim zaros_vertical_casting delay 0
+  212 shout Sallamakar Ro!
+  212 effect 369 on player delay 0 height 0 slot 0

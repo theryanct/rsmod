@@ -5,6 +5,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.druidicritual.DruidicRitual.Companion.DRUIDIC_RITUAL
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour
 import org.rsmod.content.quests.onesmallfavour.OneSmallFavour.Companion.ONE_SMALL_FAVOUR
@@ -128,7 +129,7 @@ class OneSmallFavourPlaythroughTest {
         )
 
     private companion object {
-        val SCRIPTS = arrayOf(OneSmallFavour::class, OsfWorld::class, OsfItems::class)
+        val SCRIPTS = arrayOf(OneSmallFavour::class, OsfWorld::class, OsfItems::class, TempSpawnsScript::class)
 
         val YANNI = coords("0_44_46_20_40")
         val FORESTER = coords("0_44_45_34_60")

@@ -90,7 +90,7 @@ constructor(
         get() = player.totrState
 
     private fun ProtectedAccess.setState(value: Int) {
-        player.totrState = value
+        player.setTotrState(value)
     }
 
     private fun ProtectedAccess.meetsStart(): Boolean =
@@ -321,6 +321,9 @@ constructor(
 /** The altar's "Mysterious Voice" speaks with the cache's phantom chathead. */
 internal val TOTR_SPEAKERS by lazy { mapOf("Mysterious Voice" to TotrNpcs.voice) }
 
-internal var Player.totrState: Int
+internal val Player.totrState: Int
     get() = questState(TaleOfTheRighteous.TALE_OF_THE_RIGHTEOUS)
-    set(value) = setQuestState(TaleOfTheRighteous.TALE_OF_THE_RIGHTEOUS, value)
+
+internal fun Player.setTotrState(value: Int) {
+    setQuestState(TaleOfTheRighteous.TALE_OF_THE_RIGHTEOUS, value)
+}

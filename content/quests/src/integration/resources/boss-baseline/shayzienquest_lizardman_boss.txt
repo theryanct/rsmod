@@ -1,0 +1,244 @@
+# shayzienquest_lizardman_boss: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks
+  Melee: 300 (100.00%), damage in 80.33%, average 2.75, highest 6
+  melee accuracy rolls: 277 landed, 23 missed
+  melee max hit: 6
+  ticks between attacks: 4 (299)
+  anim: shay_lizard_warrior_attack_melee: 300
+  boss healed: 12
+near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks
+  Melee: 150 (100.00%), damage in 5.33%, average 0.25, highest 6
+  melee accuracy rolls: 10 landed, 140 missed
+  melee max hit: 6
+  ticks between attacks: 4 (149)
+  anim: shay_lizard_warrior_attack_melee: 150
+  boss healed: 7
+near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks
+  Melee: 50 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 47 landed, 3 missed
+  melee max hit: 6
+  ticks between attacks: 4 (49)
+  anim: shay_lizard_warrior_attack_melee: 50
+  boss healed: 3
+away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks
+  Ranged: 25 (100.00%), damage in 76.00%, average 2.64, highest 6
+  ranged accuracy rolls: 23 landed, 2 missed
+  ranged max hit: 6
+  ticks between attacks: 4 (24)
+  anim: shay_lizard_warrior_attack_ranged: 25
+  boss healed: 2
+  projectile: 1291: 25
+checksums of near, no defence: 300 attacks in 1210 ticks, 24.79 per 100 ticks, 853 events
+  from event 0: 7f370a797d4af869
+  from event 200: 45551c970ee9adda
+  from event 400: e55fc2f05e005c8d
+  from event 600: 0ae4f9867750d21b
+  from event 800: 3b7ffc6f34c5cb61
+checksums of near, rune armour, levels 75: 150 attacks in 610 ticks, 24.59 per 100 ticks, 315 events
+  from event 0: 11477f69b855ed90
+  from event 200: 157d91ccb0f5bcc4
+checksums of near, protection prayers: 50 attacks in 210 ticks, 23.81 per 100 ticks, 103 events
+  from event 0: 0b1124e69c52ffd5
+checksums of away, no defence: 25 attacks in 110 ticks, 22.73 per 100 ticks, 95 events
+  from event 0: 2f6cedc37ba69145
+first events
+  1 boss hitpoints: 20 -> 21
+  13 anim shay_lizard_warrior_attack_melee delay 0
+  13 hit Melee 3 delay 1
+  14 hitpoints: 99 -> 96
+  17 anim shay_lizard_warrior_attack_melee delay 0
+  17 hit Melee 3 delay 1
+  18 hitpoints: 99 -> 96
+  21 anim shay_lizard_warrior_attack_melee delay 0
+  21 hit Melee 1 delay 1
+  22 hitpoints: 99 -> 98
+  25 anim shay_lizard_warrior_attack_melee delay 0
+  25 hit Melee 3 delay 1
+  26 hitpoints: 99 -> 96
+  29 anim shay_lizard_warrior_attack_melee delay 0
+  29 hit Melee 4 delay 1
+  30 hitpoints: 99 -> 95
+  33 anim shay_lizard_warrior_attack_melee delay 0
+  33 hit Melee 0 delay 1
+  37 anim shay_lizard_warrior_attack_melee delay 0
+  37 hit Melee 4 delay 1
+  38 hitpoints: 99 -> 95
+  41 anim shay_lizard_warrior_attack_melee delay 0
+  41 hit Melee 4 delay 1
+  42 hitpoints: 99 -> 95
+  45 anim shay_lizard_warrior_attack_melee delay 0
+  45 hit Melee 5 delay 1
+  46 hitpoints: 99 -> 94
+  49 anim shay_lizard_warrior_attack_melee delay 0
+  49 hit Melee 3 delay 1
+  50 hitpoints: 99 -> 96
+  53 anim shay_lizard_warrior_attack_melee delay 0
+  53 hit Melee 0 delay 1
+  57 anim shay_lizard_warrior_attack_melee delay 0
+  57 hit Melee 3 delay 1
+  58 hitpoints: 99 -> 96
+  61 anim shay_lizard_warrior_attack_melee delay 0
+  61 hit Melee 3 delay 1
+  62 hitpoints: 99 -> 96
+  65 anim shay_lizard_warrior_attack_melee delay 0
+  65 hit Melee 6 delay 1
+  66 hitpoints: 99 -> 93
+  69 anim shay_lizard_warrior_attack_melee delay 0
+  69 hit Melee 5 delay 1
+  70 hitpoints: 99 -> 94
+  73 anim shay_lizard_warrior_attack_melee delay 0
+  73 hit Melee 6 delay 1
+  74 hitpoints: 99 -> 93
+  77 anim shay_lizard_warrior_attack_melee delay 0
+  77 hit Melee 2 delay 1
+  78 hitpoints: 99 -> 97
+  81 anim shay_lizard_warrior_attack_melee delay 0
+  81 hit Melee 2 delay 1
+  82 hitpoints: 99 -> 97
+  85 anim shay_lizard_warrior_attack_melee delay 0
+  85 hit Melee 2 delay 1
+  86 hitpoints: 99 -> 97
+  89 anim shay_lizard_warrior_attack_melee delay 0
+  89 hit Melee 2 delay 1
+  90 hitpoints: 99 -> 97
+  93 anim shay_lizard_warrior_attack_melee delay 0
+  93 hit Melee 5 delay 1
+  94 hitpoints: 99 -> 94
+  97 anim shay_lizard_warrior_attack_melee delay 0
+  97 hit Melee 5 delay 1
+  98 hitpoints: 99 -> 94
+  101 anim shay_lizard_warrior_attack_melee delay 0
+  101 hit Melee 1 delay 1
+  102 boss hitpoints: 20 -> 21
+  102 hitpoints: 99 -> 98
+  105 anim shay_lizard_warrior_attack_melee delay 0
+  105 hit Melee 0 delay 1
+  109 anim shay_lizard_warrior_attack_melee delay 0
+  109 hit Melee 0 delay 1
+  113 anim shay_lizard_warrior_attack_melee delay 0
+  113 hit Melee 0 delay 1
+  117 anim shay_lizard_warrior_attack_melee delay 0
+  117 hit Melee 0 delay 1
+  121 anim shay_lizard_warrior_attack_melee delay 0
+  121 hit Melee 5 delay 1
+  122 hitpoints: 99 -> 94
+  125 anim shay_lizard_warrior_attack_melee delay 0
+  125 hit Melee 4 delay 1
+  126 hitpoints: 99 -> 95
+  129 anim shay_lizard_warrior_attack_melee delay 0
+  129 hit Melee 3 delay 1
+  130 hitpoints: 99 -> 96
+  133 anim shay_lizard_warrior_attack_melee delay 0
+  133 hit Melee 0 delay 1
+  137 anim shay_lizard_warrior_attack_melee delay 0
+  137 hit Melee 3 delay 1
+  138 hitpoints: 99 -> 96
+  141 anim shay_lizard_warrior_attack_melee delay 0
+  141 hit Melee 4 delay 1
+  142 hitpoints: 99 -> 95
+  145 anim shay_lizard_warrior_attack_melee delay 0
+  145 hit Melee 4 delay 1
+  146 hitpoints: 99 -> 95
+  149 anim shay_lizard_warrior_attack_melee delay 0
+  149 hit Melee 6 delay 1
+  150 hitpoints: 99 -> 93
+  153 anim shay_lizard_warrior_attack_melee delay 0
+  153 hit Melee 6 delay 1
+  154 hitpoints: 99 -> 93
+  157 anim shay_lizard_warrior_attack_melee delay 0
+  157 hit Melee 0 delay 1
+  161 anim shay_lizard_warrior_attack_melee delay 0
+  161 hit Melee 3 delay 1
+  162 hitpoints: 99 -> 96
+  165 anim shay_lizard_warrior_attack_melee delay 0
+  165 hit Melee 6 delay 1
+  166 hitpoints: 99 -> 93
+  169 anim shay_lizard_warrior_attack_melee delay 0
+  169 hit Melee 2 delay 1
+  170 hitpoints: 99 -> 97
+  173 anim shay_lizard_warrior_attack_melee delay 0
+  173 hit Melee 2 delay 1
+  174 hitpoints: 99 -> 97
+  177 anim shay_lizard_warrior_attack_melee delay 0
+  177 hit Melee 0 delay 1
+  181 anim shay_lizard_warrior_attack_melee delay 0
+  181 hit Melee 2 delay 1
+  182 hitpoints: 99 -> 97
+  185 anim shay_lizard_warrior_attack_melee delay 0
+  185 hit Melee 0 delay 1
+  189 anim shay_lizard_warrior_attack_melee delay 0
+  189 hit Melee 1 delay 1
+  190 hitpoints: 99 -> 98
+  193 anim shay_lizard_warrior_attack_melee delay 0
+  193 hit Melee 3 delay 1
+  194 hitpoints: 99 -> 96
+  197 anim shay_lizard_warrior_attack_melee delay 0
+  197 hit Melee 5 delay 1
+  198 hitpoints: 99 -> 94
+  201 anim shay_lizard_warrior_attack_melee delay 0
+  201 hit Melee 0 delay 1
+  203 boss hitpoints: 20 -> 21
+  205 anim shay_lizard_warrior_attack_melee delay 0
+  205 hit Melee 6 delay 1
+  206 hitpoints: 99 -> 93
+  209 anim shay_lizard_warrior_attack_melee delay 0
+  209 hit Melee 5 delay 1
+  210 hitpoints: 99 -> 94
+  213 anim shay_lizard_warrior_attack_melee delay 0
+  213 hit Melee 3 delay 1
+  214 hitpoints: 99 -> 96
+  217 anim shay_lizard_warrior_attack_melee delay 0
+  217 hit Melee 3 delay 1
+  218 hitpoints: 99 -> 96
+  221 anim shay_lizard_warrior_attack_melee delay 0
+  221 hit Melee 4 delay 1
+  222 hitpoints: 99 -> 95
+  225 anim shay_lizard_warrior_attack_melee delay 0
+  225 hit Melee 6 delay 1
+  226 hitpoints: 99 -> 93
+  229 anim shay_lizard_warrior_attack_melee delay 0
+  229 hit Melee 1 delay 1
+  230 hitpoints: 99 -> 98
+  233 anim shay_lizard_warrior_attack_melee delay 0
+  233 hit Melee 6 delay 1
+  234 hitpoints: 99 -> 93
+  237 anim shay_lizard_warrior_attack_melee delay 0
+  237 hit Melee 0 delay 1
+  241 anim shay_lizard_warrior_attack_melee delay 0
+  241 hit Melee 6 delay 1
+  242 hitpoints: 99 -> 93
+  245 anim shay_lizard_warrior_attack_melee delay 0
+  245 hit Melee 0 delay 1
+  249 anim shay_lizard_warrior_attack_melee delay 0
+  249 hit Melee 4 delay 1
+  250 hitpoints: 99 -> 95
+  253 anim shay_lizard_warrior_attack_melee delay 0
+  253 hit Melee 1 delay 1
+  254 hitpoints: 99 -> 98
+  257 anim shay_lizard_warrior_attack_melee delay 0
+  257 hit Melee 6 delay 1
+  258 hitpoints: 99 -> 93
+  261 anim shay_lizard_warrior_attack_melee delay 0
+  261 hit Melee 0 delay 1
+  265 anim shay_lizard_warrior_attack_melee delay 0
+  265 hit Melee 5 delay 1
+  266 hitpoints: 99 -> 94
+  269 anim shay_lizard_warrior_attack_melee delay 0
+  269 hit Melee 4 delay 1
+  270 hitpoints: 99 -> 95
+  273 anim shay_lizard_warrior_attack_melee delay 0
+  273 hit Melee 5 delay 1
+  274 hitpoints: 99 -> 94
+  277 anim shay_lizard_warrior_attack_melee delay 0
+  277 hit Melee 1 delay 1
+  278 hitpoints: 99 -> 98
+  281 anim shay_lizard_warrior_attack_melee delay 0
+  281 hit Melee 4 delay 1
+  282 hitpoints: 99 -> 95
+  285 anim shay_lizard_warrior_attack_melee delay 0
+  285 hit Melee 1 delay 1
+  286 hitpoints: 99 -> 98
+  289 anim shay_lizard_warrior_attack_melee delay 0
+  289 hit Melee 1 delay 1
+  290 hitpoints: 99 -> 98
+  293 anim shay_lizard_warrior_attack_melee delay 0

@@ -189,14 +189,16 @@ class ShadowOfTheStormPlaythroughTest {
         // Wiki: "Kill Agrith Naar with any weapon, but the final blow must be with Silverlight."
         give("bronze_sword")
         wear("bronze_sword")
-        hitSpawned("agrith_naar", near = NAAR, damage = 200, expectHp = 1, radius = 10)
+        hitSpawned("agrith_naar", near = NAAR, damage = 200, expectHp = 12, radius = 10)
         // "The demon will heal if you run away": out through the portal and back, he is whole.
         locOp("golem_demon_portal", "Enter", near = THRONE_EXIT, radius = 4)
         expectState(FIGHT)
         enterThroneRoom()
         hitSpawned("agrith_naar", near = NAAR, damage = 0, expectHp = NAAR_HP, radius = 10)
-        hitSpawned("agrith_naar", near = NAAR, damage = 200, expectHp = 1, radius = 10)
+        hitSpawned("agrith_naar", near = NAAR, damage = 200, expectHp = 12, radius = 10)
         wear("agrith_silverlight_dyed")
+        // Wiki: "The player must remain in melee distance when finishing him off".
+        standAt(NAAR.translate(0, -1))
         killSpawned("agrith_naar", near = NAAR, radius = 10)
         expectState(KILLED)
         unequip("darklight", options = listOf("* Attack *"), expectDialogue = true)

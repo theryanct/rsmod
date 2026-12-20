@@ -1,6 +1,8 @@
 package org.rsmod.content.quests.onesmallfavour
 
 import jakarta.inject.Inject
+import org.rsmod.annotations.InternalApi
+import org.rsmod.api.config.refs.hitmark_groups
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.diaries.AchievementDiaries
@@ -12,16 +14,21 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueueWithArgs
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.script.onOpLocU
+import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.RoomBeside
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.questState
@@ -46,12 +53,15 @@ import org.rsmod.content.travel.ships.nearestWalkable
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.Hit
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -62,7 +72,8 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * One Small Favour's places (OSRS Wiki):
  * - the H.A.M. Hideout trapdoor (3166,3252) and ladder (3149,9653), which nothing else handled;
  * - the Goblin Cave sculpture (2621,9835): searching it finds Cromperty's note; the animate rock
- *   scroll read beside it misfires into Slagilith (5 minutes), then frees Petra;
+ *   scroll read beside it misfires into Slagilith (5 minutes; spec `slagilith`, and only a pickaxe in
+ *   hand as the hit lands does full damage), then frees Petra;
  * - Hammerspike's gang: three dwarf gang members attack when he changes his mind; any three gang
  *   kills while that stands beat them;
  * - Farsight's roof (ladder 2715,3472 level 1, Agility 36; the weather vane 2702,3476 level 3): a
@@ -82,12 +93,15 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
+    private val fight: QuestBossFight,
+    private val spawns: TempSpawns,
+    private val room: RoomBeside,
+    private val objRepo: ObjRepository,
+    private val playerList: PlayerList,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(OneSmallFavour::class.java, "one_small_favour") }
 
-    /** Each player's summoned Slagilith. */
-    private val slagiliths = HashMap<Int, Npc>()
-
+    @OptIn(InternalApi::class)
     override fun ScriptContext.startup() {
         // H.A.M. Hideout.
         val closed = OsfLocs.ham_trapdoors.first()
@@ -101,9 +115,13 @@ constructor(
         bindLoc(OsfLocs.sculpture, "Search") { searchSculpture() }
         onHeldOpLabel(objTypes, OsfObjs.rock_scroll, "Read") { readScroll() }
 
-        // Hammerspike's gang and Slagilith.
+        // Hammerspike's gang.
         OsfFight.spawn = { player -> spawnGang(player) }
         onEvent<NpcKilledEvent> { killed(this) }
+
+        // Slagilith. In place of the game's own handling of a hit on an npc, which only knows the hit as it was made.
+        fight.start(this, "slagilith", leaves = true)
+        onNpcQueueWithArgs<Hit>(OsfNpcs.slagilith, OsfQueues.hit) { processQueuedHit(landingOnRock(it.args)) }
 
         // Seers' Village roof and weather vane.
         bindLoc(OsfLocs.roof_ladder, "Climb-up") { climbToRoof() }
@@ -186,8 +204,7 @@ constructor(
                 setState(SLAGILITH)
             }
             SLAGILITH -> {
-                val existing = slagiliths[player.uid.packed]
-                if (existing != null && existing.isSlotAssigned) {
+                if (spawns.active(player, SLAGILITH_KEY) != null) {
                     mes("The Slagilith is already here!") // Authored (not Wiki).
                 } else {
                     section("Using the animate rock scroll")
@@ -205,10 +222,31 @@ constructor(
     }
 
     private fun ProtectedAccess.summonSlagilith() {
-        val slagilith = Npc(npcTypes[OsfNpcs.slagilith], collision.nearestWalkable(player.coords.translate(1, 0), 2))
-        npcRepo.add(slagilith, SLAGILITH_TICKS)
-        slagiliths[player.uid.packed] = slagilith
-        slagilith.opPlayer2(player, aiInteractions)
+        val at = room.find(player.coords, npcTypes[OsfNpcs.slagilith].size) ?: collision.nearestWalkable(player.coords.translate(1, 0), 2)
+        lateinit var slagilith: Npc
+        slagilith =
+            spawns.spawn(player, SLAGILITH_KEY, OsfNpcs.slagilith, at, SLAGILITH_TICKS, attack = true, onKilled = { slagilithKilled(it, slagilith.coords) })
+    }
+
+    private fun slagilithKilled(player: Player, at: CoordGrid) {
+        if (player.osfState != SLAGILITH) return
+        player.setOsfState(SLAGILITH_DEAD)
+        for (drop in OsfObjs.slagilith_drops) objRepo.add(drop, at, DROP_TICKS, receiver = player)
+    }
+
+    /**
+     * Wiki, Mod Ash: "just reduces the damage to 33% if the attacker isn't wielding a pickaxe", any attack's, also recoil. What
+     * counts is the hand as the hit lands: the Wiki has players shoot, then take the pickaxe. Poison has no attacker.
+     */
+    private fun landingOnRock(hit: Hit): Hit {
+        if (!hit.isFromPlayer || hit.damage == 0) return hit
+        val held = hit.resolvePlayerSource(playerList)?.worn?.get(Wearpos.RightHand.slot)
+        if (held != null && objTypes[held].name.contains("pickaxe", ignoreCase = true)) return hit
+        val damage = hit.damage * ROCK_PERCENT / 100
+        if (damage > 0) return hit.copy(hitmark = hit.hitmark.copy(damage = damage))
+        val zero = hitmark_groups.zero_damage
+        val public = if (hit.hitmark.isPrivate) null else zero.tint?.id
+        return hit.copy(hitmark = hit.hitmark.copy(self = zero.lit.id, source = zero.lit.id, public = public, damage = 0))
     }
 
     /* Hammerspike's gang */
@@ -225,14 +263,7 @@ constructor(
     private fun killed(event: NpcKilledEvent) {
         val player = event.hero
         val id = event.npc.type.id
-        val state = player.osfState
-        when {
-            state == GANG && OsfNpcs.gang.any { it.id == id } -> OsfFight.killed(player)
-            state == SLAGILITH && id == OsfNpcs.slagilith.id -> {
-                slagiliths.remove(player.uid.packed)
-                player.setOsfState(SLAGILITH_DEAD)
-            }
-        }
+        if (player.osfState == GANG && OsfNpcs.gang.any { it.id == id }) OsfFight.killed(player)
     }
 
     /* Seers' Village roof */
@@ -390,7 +421,10 @@ constructor(
         val HAM_OUTSIDE = CoordGrid(3166, 3251, 0)
         val SCULPTURE_AT = CoordGrid(2621, 9835, 0)
         const val SCULPTURE_RADIUS = 8
+        const val SLAGILITH_KEY = "slagilith"
         const val SLAGILITH_TICKS = 500
+        const val ROCK_PERCENT = 33
+        const val DROP_TICKS = 200
         const val PETRA_TICKS = 30
         const val GANG_TICKS = 300
         val GANG_OFFSETS = listOf(1 to 0, -1 to 0, 0 to 1)
