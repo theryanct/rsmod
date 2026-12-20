@@ -70,7 +70,17 @@ class BlackKnightsFortressPlaythroughTest {
                 expectJournal("After going through the conversation, go back to the entrance")
                 // 8-10: back out the same way, and up to the storage room behind the east wall.
                 climb("dk_ladder", "Climb-up", CoordGrid(3021, 3510, 0))
-                locOp("bkfortressdoor3", "Open", near = MEETING_DOOR, radius = 0, from = MEETING_DOOR)
+                // The runner logged out and in below: the door has forgotten which side is inside, so
+                // it asks again (nobody is shut in: the same answer lets you out).
+                locOp(
+                    "bkfortressdoor3",
+                    "Open",
+                    near = MEETING_DOOR,
+                    from = MEETING_DOOR,
+                    radius = 0,
+                    options = listOf("I don't care. I'm going in anyway."),
+                    expectDialogue = true,
+                )
                 climb("dk_ladder", "Climb-up", CoordGrid(3025, 3513, 1))
                 climb("dk_laddertop", "Climb-down", CoordGrid(3023, 3513, 2))
                 climb("dk_ladder", "Climb-up", CoordGrid(3017, 3516, 1))

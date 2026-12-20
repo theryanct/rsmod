@@ -3007,6 +3007,11 @@ coords = '0_28_54_11_57'
 npc = 'lovakengj_minecart_tithe_farm'
 coords = '0_28_54_15_23'
 
+# Lassin (Wiki 1648,3929, blocked on the map: one tile west)
+[[spawn]]
+npc = 'lovakengj_minecart_northern_tundras'
+coords = '0_25_61_47_25'
+
 # Squirrel
 [[spawn]]
 npc = 'fai_squirrel_01'

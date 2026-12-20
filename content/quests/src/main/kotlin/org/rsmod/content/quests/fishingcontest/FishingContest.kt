@@ -105,11 +105,11 @@ constructor(
         }
         onLocOpLabel(locTypes, FcLocs.pipe, "Search") { searchPipe() }
         onOpLocU(FcLocs.pipe, FcObjs.garlic) { stuffGarlic() }
-        // Of the three wall pipes only the west one (2636,3446) passes the walk reach; the other
-        // two are seen from the path but "I can't reach that!" (QuestLocReachSweepTest): use them
-        // from an adjacent tile with line of sight (ap), as in OSRS.
+        // The three pipes sit in the wall, behind water: the nearest tile you can stand on is
+        // 2638,3445, next to the east pipe (Quest Helper's, 2638,3446) and two tiles from the west
+        // one (2636,3446). So use them from up to two tiles away with line of sight (ap).
         onApLocT(FcLocs.pipe, components.inv_items) {
-            if (!isWithinApRange(it.loc, 1)) return@onApLocT
+            if (!isWithinApRange(it.loc, 2)) return@onApLocT
             if (it.objType?.id == FcObjs.garlic.id) {
                 stuffGarlic()
             } else {
