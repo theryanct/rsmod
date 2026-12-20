@@ -79,10 +79,13 @@ class KolodionFightTest {
                 expectState(index + 1)
                 expectNpc(form, near = SPAWN, radius = 10)
                 var target: Npc? = null
-                var hurt = 0
+                var attacks = 0
+                var ready = Int.MAX_VALUE
                 val then = if (form == DEMON) emptyList<String>() else null
                 fightUntil(form, "$form is beaten", CombatStats.END_GAME, at = SPAWN, maxTicks = 1_200, spawned = true, then = then) { player, npc ->
-                    if (player.hitpoints < 99) hurt++
+                    // Each attack sets when he is ready for the next.
+                    if (npc.actionDelay > ready) attacks++
+                    ready = npc.actionDelay
                     player.restored()
                     // The step itself clicks Attack, with bare hands.
                     if (npc.hitpoints > 0 && (target !== npc || player.interaction == null)) CaveMap.cast(player, "fire_bolt", npc)
@@ -95,7 +98,7 @@ class KolodionFightTest {
                     expectNotHeard("The dark energy.")
                 }
                 // The first has 3 hitpoints: he may not get to it.
-                if (index > 0) server("$form fought back") { assertTrue(hurt >= 1, "$form hurt the player $hurt times") }
+                if (index > 0) server("$form fought back") { assertTrue(attacks >= 2, "$form attacked $attacks times") }
             }
             expectState(MageArena.DEFEATED)
             expectNear(BANK, radius = 1)
@@ -190,9 +193,10 @@ class KolodionFightTest {
             }
             assertEquals(MageArena.DEFEATED, player.questState(MAGE_ARENA_I))
             assertEquals(0, player.hitpoints, "hitpoints when he was beaten")
-            repeat(3) { scope.advance() }
-            assertTrue(player.coords.chebyshevDistance(SPAWN) <= 12, "moved to ${player.coords}")
-            player.restored()
+            // They die as anyone does: from the arena to the respawn, and never in the bank.
+            val seen = (1..15).map { scope.advance(); player.coords }
+            assertTrue(seen.none { it.chebyshevDistance(BANK) <= 12 }, "moved: $seen")
+            assertTrue(seen.last().chebyshevDistance(RESPAWN) <= 2, "where they end up: $seen")
         }
         expectState(MageArena.DEFEATED)
     }
