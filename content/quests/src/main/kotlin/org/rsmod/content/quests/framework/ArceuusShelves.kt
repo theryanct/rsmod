@@ -1,9 +1,9 @@
 package org.rsmod.content.quests.framework
 
 import jakarta.inject.Inject
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.plugin.scripts.PluginScript
@@ -24,7 +24,7 @@ public object ArceuusShelves {
 
     private class Entry(val priority: Int, val handler: suspend ProtectedAccess.(BoundLocInfo) -> Boolean)
 
-    private val handlers = CopyOnWriteArrayList<Entry>()
+    private val handlers = StartupHooks<Entry>()
 
     /** Register from a plugin's `startup()`; runs after the search delay. */
     public fun register(priority: Int, handler: suspend ProtectedAccess.(BoundLocInfo) -> Boolean) {

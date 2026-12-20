@@ -21,6 +21,7 @@ import org.rsmod.api.testing.scope.BasicGameTestScope
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.testing.util.TestRealmConfig
 import org.rsmod.events.EventBus
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.map.xtea.XteaMap
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.plugin.scripts.PluginScript
@@ -53,6 +54,9 @@ public class GameTestState {
 
     /** The booted server's incoming-hit modifiers, put back for the same reason. */
     private lateinit var bootedHitModifiers: PlayerHitModifiers.Snapshot
+
+    /** The booted server's start-up hooks, put back for the same reason. */
+    private lateinit var bootedHooks: StartupHooks.Snapshot
 
     private val logger = InlineLogger()
 
@@ -181,6 +185,7 @@ public class GameTestState {
     ) {
         OpInterceptors.restore(bootedInterceptors)
         PlayerHitModifiers.restore(bootedHitModifiers)
+        StartupHooks.restoreAll(bootedHooks)
         testBody(scope)
     }
 
@@ -209,6 +214,7 @@ public class GameTestState {
     ) {
         OpInterceptors.restore(bootedInterceptors)
         PlayerHitModifiers.restore(bootedHitModifiers)
+        StartupHooks.restoreAll(bootedHooks)
         testBody(standardScope, advancedScope)
     }
 
@@ -221,6 +227,7 @@ public class GameTestState {
             readOnly = injector.getInstance(AdvancedReadOnly::class.java)
             bootedInterceptors = OpInterceptors.snapshot()
             bootedHitModifiers = PlayerHitModifiers.snapshot()
+            bootedHooks = StartupHooks.snapshotAll()
 
             val realm = injector.getInstance(Realm::class.java)
             realm.updateConfig(TestRealmConfig.create())

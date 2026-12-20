@@ -1,7 +1,7 @@
 package org.rsmod.content.skills.cooking.scripts
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.map.CoordGrid
 
@@ -21,7 +21,7 @@ public object CookingOverrides {
         public fun product(player: Player, raw: ObjType): Product?
     }
 
-    private val overrides = CopyOnWriteArrayList<Override>()
+    private val overrides = StartupHooks<Override>()
 
     public fun register(override: Override) {
         overrides += override
@@ -35,7 +35,7 @@ public object CookingOverrides {
         public fun cooked(player: Player, raw: ObjType, cooked: ObjType, heat: CoordGrid)
     }
 
-    private val listeners = CopyOnWriteArrayList<Listener>()
+    private val listeners = StartupHooks<Listener>()
 
     public fun listen(listener: Listener) {
         listeners += listener

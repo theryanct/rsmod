@@ -1,7 +1,7 @@
 package org.rsmod.content.skills.crafting
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.type.obj.ObjType
 
 /**
@@ -13,7 +13,7 @@ import org.rsmod.game.type.obj.ObjType
  * one that does wins), `false` to fall through to the crafting menu.
  */
 public object FurnaceHooks {
-    private val hooks = CopyOnWriteArrayList<suspend (ProtectedAccess, ObjType) -> Boolean>()
+    private val hooks = StartupHooks<suspend (ProtectedAccess, ObjType) -> Boolean>()
 
     public fun register(hook: suspend (access: ProtectedAccess, used: ObjType) -> Boolean) {
         hooks += hook

@@ -1,8 +1,8 @@
 package org.rsmod.content.skills.magic.utility
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.obj.Obj
 
 /**
@@ -23,8 +23,8 @@ import org.rsmod.game.obj.Obj
  * projectile lands. The first owner wins.
  */
 public object TelegrabHooks {
-    private val vetoes = CopyOnWriteArrayList<suspend (ProtectedAccess, Obj) -> Boolean>()
-    private val takens = CopyOnWriteArrayList<suspend (ProtectedAccess, Obj) -> Unit>()
+    private val vetoes = StartupHooks<suspend (ProtectedAccess, Obj) -> Boolean>()
+    private val takens = StartupHooks<suspend (ProtectedAccess, Obj) -> Unit>()
 
     public fun veto(hook: suspend (access: ProtectedAccess, obj: Obj) -> Boolean) {
         vetoes += hook
@@ -53,7 +53,7 @@ public object TelegrabHooks {
         internal val grabbed: suspend (ProtectedAccess, Npc) -> Unit,
     )
 
-    private val npcGrabs = CopyOnWriteArrayList<NpcGrab>()
+    private val npcGrabs = StartupHooks<NpcGrab>()
 
     public fun npc(
         owns: (npc: Npc) -> Boolean,

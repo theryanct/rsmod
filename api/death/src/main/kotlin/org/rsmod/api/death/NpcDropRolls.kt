@@ -1,15 +1,15 @@
 package org.rsmod.api.death
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hook.StartupHooks
 
 /**
  * How many times an npc's drop table is rolled for a kill: 1, unless a registered source says more
  * (the boss drop multiplier in content/bosses, default 1x). The highest answer wins.
  */
 public object NpcDropRolls {
-    private val sources = CopyOnWriteArrayList<(Npc, Player) -> Int>()
+    private val sources = StartupHooks<(Npc, Player) -> Int>()
 
     /** Register from a plugin's `startup()`. */
     public fun register(source: (npc: Npc, hero: Player) -> Int) {
@@ -27,7 +27,7 @@ public object NpcDropRolls {
  * behind his pen gate). content/bosses registers its arena bosses.
  */
 public object NpcDropReach {
-    private val filters = CopyOnWriteArrayList<(Npc) -> Boolean>()
+    private val filters = StartupHooks<(Npc) -> Boolean>()
 
     /** Register from a plugin's `startup()`. */
     public fun register(filter: (npc: Npc) -> Boolean) {
@@ -43,7 +43,7 @@ public object NpcDropReach {
  * spawn (Ides of Milk's quest bull is the same npc as Brutus, but keeps its quest fight and drops).
  */
 public object BossRewards {
-    private val filters = CopyOnWriteArrayList<(Npc) -> Boolean>()
+    private val filters = StartupHooks<(Npc) -> Boolean>()
 
     /** Register from a plugin's `startup()`. */
     public fun register(filter: (npc: Npc) -> Boolean) {

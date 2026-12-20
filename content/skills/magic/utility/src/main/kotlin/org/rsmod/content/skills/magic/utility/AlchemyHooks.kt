@@ -1,7 +1,7 @@
 package org.rsmod.content.skills.magic.utility
 
-import java.util.concurrent.CopyOnWriteArrayList
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.game.hook.StartupHooks
 import org.rsmod.game.type.obj.ObjType
 
 // Authored: hook object (same shape as TelegrabHooks) for minigames that price alchemy themselves.
@@ -26,7 +26,7 @@ public object AlchemyHooks {
         public data class Pay(val coins: ObjType, val count: Int, val free: Boolean) : Answer
     }
 
-    private val hooks = CopyOnWriteArrayList<(ProtectedAccess, ObjType, Boolean) -> Answer?>()
+    private val hooks = StartupHooks<(ProtectedAccess, ObjType, Boolean) -> Answer?>()
 
     /** [hook] gets the access, the targeted item and whether the spell is High Level Alchemy. */
     public fun override(hook: (access: ProtectedAccess, obj: ObjType, high: Boolean) -> Answer?) {
