@@ -854,6 +854,14 @@ class BossSpecTool(unittest.TestCase):
         self.passes(self.attack("magic", 7), **box)
         self.fails("attacks.max_hit: 8 -> 7", self.attack("magic", 8), **box)
 
+    def test_two_hits_with_the_times_sign(self):
+        """The Dagannoth mother's box: "12×2 (Ranged)" reads as "12x2 (Ranged)" does, two hits of 12; it was read as 2."""
+        for sign in ("x", "×"):
+            box = dict(styles="[[Melee]], [[Ranged]]", max_hit="9 ([[Melee]]), 12%s2 ([[Ranged]])" % sign)
+            self.passes(self.attack("ranged", 12), **box)
+            self.fails("attacks.max_hit: 2 -> 12", self.attack("ranged", 2), **box)
+            self.fails("attacks.max_hit: 24 -> 12", self.attack("ranged", 24), **box)
+
     def test_one_value_for_two_styles(self):
         """The Gelatinnoth Mother's box: the second value was skipped, so any number passed."""
         box = dict(styles="[[Ranged]], [[Magic]], [[Stab]]", max_hit="9 (melee), 20x2 (ranged/magic)")

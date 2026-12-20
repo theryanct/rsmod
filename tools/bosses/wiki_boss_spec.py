@@ -70,8 +70,8 @@ def labelled_max_hits(text):
     Labels naming a special ("Special", "Bomb/Special", "special attack") are skipped; the first
     value per category wins."""
     out = {}
-    # "7x2 (Magic)" (Karamel): two hits of 7.
-    for val, label in re.findall(r"(\d+)(?:x\d+)?\s*\(([^)]*)\)", text):
+    # "7x2 (Magic)" (Karamel), "12×2 (Ranged)" (Dagannoth mother): two hits of 7, of 12.
+    for val, label in re.findall(r"(\d+)(?:[x×]\d+)?\s*\(([^)]*)\)", text):
         label = label.replace("[", "").replace("]", "").strip().lower()
         cats = [next((c for k, c in CATEGORY_WORDS if re.search(r"\b" + k + r"\b", part)), None) for part in label.split("/")]
         # "20x2 (ranged/magic)" (Gelatinnoth Mother) is one value for both; "Bomb/Special" is neither.
