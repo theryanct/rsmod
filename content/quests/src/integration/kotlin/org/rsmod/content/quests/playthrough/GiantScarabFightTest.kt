@@ -59,7 +59,7 @@ class GiantScarabFightTest {
                         idle(PART_TICKS)
                     }
                     server("two called, in order, and no third") { player ->
-                        assertEquals(MINIONS.take(2), called(), "with 2 alive; fight log ${ContactFightLog.events}; TRACE " + TRACE.joinToString(" | "))
+                        assertEquals(MINIONS.take(2), called(), "with 2 alive; fight log ${ContactFightLog.events}")
                         assertEquals(2, alive().size, "alive; fight log ${ContactFightLog.events}")
                         scope.npcRepo.del(alive().first(), Int.MAX_VALUE)
                         keepUp(scope, player)
@@ -113,12 +113,8 @@ class GiantScarabFightTest {
         }
 
     private fun keepUp(scope: GameTestScope, player: Player) {
-        // TRACE (removed before review): where the scarab and the player are, and what the scarab does, at each step.
-        TRACE += "player ${player.coords}; npcs " + ContactFightLog.spawned.map { "${it.type.internalName}@${it.coords} slot=${it.isSlotAssigned} hp=${it.hitpoints} int=${it.interaction}" } + "; events ${ContactFightLog.events}"
         with(scope) { player.setCurrentLevel(stats.hitpoints, 99) }
     }
-
-    private val TRACE = ArrayList<String>()
 
     private companion object {
         val CHASM_LADDER = CoordGrid(2116, 4365, 2)
