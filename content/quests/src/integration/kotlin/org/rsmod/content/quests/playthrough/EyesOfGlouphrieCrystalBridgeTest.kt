@@ -13,6 +13,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Brimstail's crystal bridge on the real map (rsmod-backlog#1305). The singing bowl stands on an island in a rift; the
@@ -52,7 +53,10 @@ class EyesOfGlouphrieCrystalBridgeTest {
             standAt(BRIMSTAIL, teleport = true)
             server("Walk-across on the real bridge") { player -> clickBridge(player) }
             idle(TICKS)
-            server("on the island") { check(it.coords.x in ISLAND_X && it.coords.z in ISLAND_Z) { "at ${it.coords}; ${describeBridges()}" } }
+            server("on the island, on open floor") {
+                check(it.coords.x in ISLAND_X && it.coords.z in ISLAND_Z) { "at ${it.coords}; ${describeBridges()}" }
+                checkFloor(it.coords)
+            }
             server("Sing-crystal on the real bowl") { player ->
                 val bowl = realLoc("eyeglo_singing_bowl") { it.coords == BOWL }
                 with(scope) { player.opLoc3(bowl) }
@@ -60,7 +64,20 @@ class EyesOfGlouphrieCrystalBridgeTest {
             idle(TICKS)
             expectCarrying("eyeglo_crystal_saw")
             expectNotCarrying("crystal_seed_old_small")
+            server("Walk-across back") { player -> clickBridge(player) }
+            idle(TICKS)
+            server("back on the cave's side, on open floor") {
+                check(it.coords.x !in ISLAND_X || it.coords.z !in ISLAND_Z) { "still on the island at ${it.coords}" }
+                checkFloor(it.coords)
+            }
         }
+
+    /** The real ground at [at] lets a player stand there (the map's own collision, copied in). */
+    private fun checkFloor(at: CoordGrid) {
+        val flags = GameTestScope::class.java.getDeclaredField("collision").apply { isAccessible = true }.get(scope) as CollisionFlagMap
+        val blocked = flags[at.x, at.z, at.level] and (CollisionFlag.GROUND_DECOR or CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)
+        check(blocked == 0) { "standing on a blocked tile $at (flags ${flags[at.x, at.z, at.level]})" }
+    }
 
     private lateinit var scope: GameTestScope
     private lateinit var mapLocs: List<LocInfo>
