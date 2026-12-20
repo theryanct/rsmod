@@ -18,8 +18,9 @@ import org.rsmod.map.CoordGrid
  * grill 3026,3507, hole 3031,3507 L1 behind the wall at 3030,3510 L1.
  *
  * The grill is in the room under the last ladder, and only the ladders lead there: secret wall, three
- * floors of ladders, the Black Knights' meeting door (3025,3511 L1; the knight it sets on you doesn't
- * fight here, combat isn't loaded). Strict mode walks all of it. Without the ladders as steps it
+ * floors of ladders, the Black Knights' meeting door (3025,3511 L1; the knight it sets on you
+ * fights only in strict mode, where combat is loaded: a level 3 player dies to him on the way back, so this
+ * one has the levels of the early quests). Strict mode walks all of it. Without the ladders as steps it
  * stopped outside the room's wall at 3024,3507 and reported the grill as out of reach.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
@@ -31,6 +32,7 @@ class BlackKnightsFortressPlaythroughTest {
         runPlaythrough(
             playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class, LadderFallback::class) {
                 setQuestPoints(12) // the start requirement (Wiki: 12 quest points)
+                setCombatStats(CombatStats.LOW)
                 // Quick guide 1: Sir Amik Varze.
                 talk(
                     "sir_amik_varze",
