@@ -15,6 +15,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.COMPLETE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.FIND_DIAMONDS
@@ -54,6 +55,7 @@ constructor(
     private val objRepo: ObjRepository,
     private val npcRepo: NpcRepository,
     private val launcher: ProtectedAccessLauncher,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DesertTreasure::class.java, "desert_treasure") }
 
@@ -89,6 +91,8 @@ constructor(
     private val summoned = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // His fight: boss spec dessous (who hits him from afar finds him beside them; the third time he goes).
+        fight.start(this, "dessous")
         with(QuestTalk) {
             register(npcTypes, DtBloodNpcs.malak, DESERT_TREASURE, wants = { wantsMalak() }) { talkMalak(it) }
             register(npcTypes, DtBloodNpcs.ruantun, DESERT_TREASURE, wants = { wantsBlood() && blood >= AGREED }) {

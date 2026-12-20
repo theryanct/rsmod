@@ -122,7 +122,7 @@ stored, so Normal stays exact Wiki.
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
+| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `hit_from_afar = N` and `hp_below_once = P` (a `quest_boss`, each alone, as a player's hit lands: `appear_beside`, `teleport_near`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
@@ -149,6 +149,8 @@ stored, so Normal stays exact Wiki.
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
 | `pierce` | The attack ignores the player's defence and protection prayer: damage rolled 0..`max_hit`, or 0..`max_hit_protected` when the matching protection prayer is on (Verac). |
+| `appear_beside` | Only with `hit_from_afar = N` (a `quest_boss`): a player whose hit lands on him while they stand more than N tiles from him finds him beside them at once (Dessous, Treus Dayth). `goes_after = N`: the Nth time he goes instead, for good, after saying `goes_say` (Dessous gets bored). One such special at most; not with `[[forms]]` or `last_blow_back_to`. |
+| `teleport_near` | Only with `hp_below_once = P` (a `quest_boss`): once, on the hit that takes him below P% of his hitpoints, he goes to a free tile at most `within` tiles from where he stands that he could walk to in a line (Treus Dayth). |
 | `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). `stop_player = true`: it also ends the player's walk and attack. |
 
 `damage_percent = [lo, hi]`, beside the `damage = [lo, hi]` of `charge`, `aoe_tiles` and `aoe_target`: that many % of the

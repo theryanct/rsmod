@@ -275,6 +275,36 @@ class BossSpecLoadTest {
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }
 
+    /** Dessous and Treus Dayth (BossHitSpecials): what comes as a player's hit lands, and what would never work. */
+    @Test
+    fun `a special when he is hit that could never work is refused`() {
+        val boss = QUEST_BOSS.replace("special = \"s\"\n", "")
+        fun problems(special: String, of: String = boss): String =
+            BossAttackRules.problems(BossSpecLoader.parseText("quest", of + "\n[[specials]]\nname = \"s\"\n" + special)).joinToString("; ")
+        val beside = "trigger = { hit_from_afar = 1 }\neffect = \"appear_beside\"\nparams = { goes_after = 3, goes_say = \"Bored.\" }\n"
+        val away = "trigger = { hp_below_once = 25 }\neffect = \"teleport_near\"\nparams = { within = 5 }\n"
+        for (good in listOf(beside, away)) check(problems(good) == "") { problems(good) }
+        val bad =
+            mapOf(
+                beside.replace("hit_from_afar = 1", "hit_from_afar = 0") to "hit_from_afar is a number from 1",
+                beside.replace("hit_from_afar = 1", "hit_from_afar = 1, on_hit_chance = 2") to "can't go with another trigger",
+                beside.replace("appear_beside", "teleport_near") to "needs the one effect appear_beside",
+                beside.replace("goes_after = 3", "goes_after = 0") to "goes_after is a number from 1",
+                beside.replace("goes_say", "goes_sey") to "goes_sey",
+                beside + "telegraph_ticks = 2\n" to "can't be announced",
+                away.replace("= 25", "= 100") to "a percent below 100",
+                away.replace("within = 5", "") to "teleport_near does nothing without within",
+                away.replace("teleport_near", "appear_beside").replace("within = 5", "") to "needs the one effect teleport_near",
+            )
+        for ((special, why) in bad) check(why in problems(special)) { "expected '$why': '${problems(special)}' for\n$special" }
+        val listed = boss.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"")
+        check("hit_from_afar needs a quest_boss" in problems(beside, listed)) { problems(beside, listed) }
+        val lastBlow = boss.replace("main = \"x\"\n", "main = \"x\"\nlast_blow_back_to = 1\n")
+        check("can't go with last_blow_back_to" in problems(beside, lastBlow)) { problems(beside, lastBlow) }
+        val twice = boss + "[[specials]]\nname = \"t\"\n" + beside
+        check("one hit_from_afar special at most" in problems(beside, twice)) { problems(beside, twice) }
+    }
+
     @Test
     fun `hurt_by for a boss with one form`() {
         fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")

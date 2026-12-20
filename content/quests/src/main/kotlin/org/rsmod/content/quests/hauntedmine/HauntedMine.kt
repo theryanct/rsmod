@@ -28,6 +28,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -100,6 +101,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val xpMods: XpModifiers,
     private val rng: GameRandom,
+    private val fight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(HauntedMine::class.java, "haunted_mine") }
 
@@ -107,6 +109,8 @@ constructor(
     private val bosses = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        // His fight: boss spec treus_dayth (pickaxes, prayer leaves 10 of 15, teleports).
+        fight.start(this, "treus_dayth")
         with(QuestTalk) {
             register(npcTypes, HmNpcs.zealot, HAUNTED_MINE, wants = { true }) { talkZealot(it) }
         }

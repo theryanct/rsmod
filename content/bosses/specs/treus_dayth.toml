@@ -1,0 +1,84 @@
+# Treus Dayth. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, hauntedmine/HauntedMine.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki (Treus Dayth, cached in wiki-cache/Treus_Dayth.wiki): max hit 15 Ranged (the pickaxes he throws, from anywhere in
+# the room) and 8 Crush, used rarely; "Protect from Missiles" cuts the pickaxes to 10 ("33%"); he "frequently teleports",
+# more often near death.
+# Ours (the Wiki gives no number): the pickaxes reach 10 tiles; one swing in five attacks where he can swing; a pickaxe
+# under Protect from Missiles lands 2 ticks after the throw. His teleports: whoever hits him from more than 1 tile away
+# finds him beside them (the manager's rule, as Dessous), and once, below 25% of his hitpoints, he goes to a free tile at
+# most 5 from where he stood that he could walk to in a line.
+# Left out (manager, 2026-12-20): the cranes and mine carts (room hazards; backlog), his air weakness and recoil immunity.
+key = "treus_dayth"
+quest_boss = true
+display = "Treus Dayth"
+wiki_page = "Treus_Dayth"
+
+[npc]
+main = "hauntedmine_boss_ghost"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 70
+strength = 70
+defence = 100
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 5
+def_slash = 5
+def_crush = 5
+def_magic = -5
+def_light = 5
+def_standard = 5
+def_heavy = 5
+
+[[attacks]]
+name = "swing"
+style = "melee_crush"
+max_hit = 8
+range = 1
+speed = 4
+weight = 1
+
+[[attacks]]
+name = "pickaxe"
+style = "ranged"
+max_hit = 15
+range = 10
+speed = 4
+weight = 4
+unless_prayer = "ranged"
+
+# Wiki: Protect from Missiles leaves 10 of his 15.
+[[attacks]]
+name = "pickaxe_prayed"
+style = "ranged"
+max_hit = 10
+range = 10
+speed = 4
+weight = 4
+when_prayer = "ranged"
+special = "prayed"
+
+[[specials]]
+name = "prayed"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ delay = 2, accuracy = true, through_prayer = true }], as_attack = true }
+
+[[specials]]
+name = "step_in"
+effect = "appear_beside"
+trigger = { hit_from_afar = 1 }
+
+[[specials]]
+name = "flee"
+effect = "teleport_near"
+trigger = { hp_below_once = 25 }
+params = { within = 5 }

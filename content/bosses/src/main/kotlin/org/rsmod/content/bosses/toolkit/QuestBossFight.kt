@@ -1,9 +1,11 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcHit
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
@@ -22,6 +24,7 @@ public class QuestBossFight @Inject constructor(
     private val delayed: BossDelayedSpecials,
     private val orders: BossAttackOrders,
     private val forms: BossForms,
+    private val hitSpecials: BossHitSpecials,
 ) {
     private var started = false
     private lateinit var spec: BossSpec
@@ -82,6 +85,11 @@ public class QuestBossFight @Inject constructor(
         val backTo = spec.npc.lastBlowBackTo
         if ((backTo == null) != (lastBlow == null)) {
             throw BossSpecException("boss spec $key: last_blow_back_to and the quest's lastBlow need each other")
+        }
+        if (spec.specials.any { BossAttackRules.onHitLanded(it) }) {
+            // Rules: never with [[forms]] or last_blow_back_to, which hold his npc's one onNpcHit.
+            script.onNpcHit(attacks.npcType(spec)) { hitSpecials.landed(spec, npc, hit) }
+            script.onEvent<NpcKilledEvent> { if (npc.type.internalName == spec.npc.main) hitSpecials.died(npc) }
         }
         if (backTo != null && lastBlow != null) {
             BossLastBlow.start(script, attacks.npcType(spec), backTo) { npc, hit ->
