@@ -66,7 +66,7 @@ class MageArenaPlaythroughTest {
     private companion object {
         val KOLODION = coords("0_39_73_41_45")
         val GUARDIAN = coords("0_39_73_13_22")
-        val FORM_SPAWN = CoordGrid(3105, 3938, 0)
+        val FORM_SPAWN = CoordGrid(3106, 3938, 0)
         val BANK = CoordGrid(2538, 4716, 0)
         val CHAMBER = CoordGrid(2508, 4689, 0)
         /**

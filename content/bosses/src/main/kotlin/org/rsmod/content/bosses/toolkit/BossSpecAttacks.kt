@@ -3,9 +3,11 @@ package org.rsmod.content.bosses.toolkit
 import jakarta.inject.Inject
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
@@ -23,6 +25,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.SpecAttack
 import org.rsmod.content.bosses.spec.SpecEffect
 import org.rsmod.content.bosses.spec.SpecSpecial
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
@@ -60,6 +63,7 @@ constructor(
     // TypeListMap: the test injector doesn't bind every list by itself.
     private val types: TypeListMap,
     private val accuracy: AccuracyFormulae,
+    private val eventBus: EventBus,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -69,7 +73,7 @@ constructor(
             ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '${spec.npc.main}'")
 
     internal val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
-    private val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
+    internal val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
     private val objsByName by lazy { types.objs.types.values.associateBy { it.internalName } }
     private val statsByName by lazy { statTypes.values.associateBy { it.internalName } }
 
@@ -94,6 +98,8 @@ constructor(
             special.unlessWorn.filter { it !in objsByName }.mapTo(problems) { "unknown obj '$it'" }
             for (e in special.effects) {
                 if (e.effect == "stat_drain") drainedStats(e.params).filter { it !in statsByName }.mapTo(problems) { "unknown stat '$it'" }
+                (e.params["anim"] as? String)?.let { if (it !in seqsByName) problems += "unknown seq '$it'" }
+                (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
                 if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
             }
         }
@@ -131,7 +137,7 @@ constructor(
         return (0 until worn.size).any { worn[it]?.id == id }
     }
 
-    private fun happens(spec: BossSpec, special: SpecSpecial, npc: Npc) {
+    internal fun happens(spec: BossSpec, special: SpecSpecial, npc: Npc) {
         // Only the listed bosses' tests read it, and it is never emptied.
         if (!spec.questBoss) BossSpecEngine.fired += "${spec.key}:${special.name}"
         CombatHooks.notify { this.special(npc, "${spec.key}:${special.name}", special.trigger) }
@@ -197,7 +203,8 @@ constructor(
     /**
      * `hits`: the attack's projectile, one roll of `lands_one_in` for all of it (no accuracy: without the param
      * it always lands), what the player sees of it, then each hit. A miss hits 0. A hit with `accuracy` can miss by
-     * itself, by the npc's accuracy for the hit's style.
+     * itself, by the npc's accuracy for the hit's style. With `as_attack` the player defends and each hit is told to
+     * everyone who follows attacks, as a plain attack's is, but with what prayer left of it.
      */
     private fun hits(npc: Npc, target: Player, attack: SpecAttack, p: Map<String, Any?>) {
         val flight =
@@ -211,17 +218,21 @@ constructor(
         }
         val rolled =
             BossAttackRules.hits(attack, p).map { hit ->
+                val landed = lands && (!hit.accuracy || accurate(npc, target, hit.type))
                 val damage =
                     when {
-                        !lands || (hit.accuracy && !accurate(npc, target, hit.type)) -> 0
+                        !landed -> 0
                         hit.alwaysMax -> hit.maxHit
                         else -> random.of(0..hit.maxHit)
                     }
-                hit to damage
+                Triple(hit, landed, damage)
             }
-        for ((hit, damage) in rolled) {
-            target.queueHit(npc, hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay), hit.type, damage)
+        val asAttack = p["as_attack"] == true
+        for ((hit, landed, damage) in rolled) {
+            val sent = target.queueHit(npc, hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay), hit.type, damage)
+            if (asAttack) eventBus.publish(NpcAttackHitEvent(npc, target, hit.type, sent.damage, landed))
         }
+        if (asAttack) target.combatPlayDefendAnim(types.objs)
     }
 
     private fun accurate(npc: Npc, target: Player, type: HitType): Boolean =
@@ -231,7 +242,7 @@ constructor(
             else -> error("accuracy of a $type hit")
         }
 
-    private fun spot(name: String): SpotanimType = spotsByName[name] ?: throw BossSpecException("unknown spotanim '$name'")
+    internal fun spot(name: String): SpotanimType = spotsByName[name] ?: throw BossSpecException("unknown spotanim '$name'")
 
     private fun seq(name: String): SeqType = seqsByName[name] ?: throw BossSpecException("unknown seq '$name'")
 

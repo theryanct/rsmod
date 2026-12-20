@@ -38,8 +38,11 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
         }
     }
 
-    /** [onHit]: the quest's own rule for hits on him, after the form's. */
-    public fun start(script: ScriptContext, spec: BossSpec, onHit: (Npc, HitBuilder) -> Unit) {
+    /**
+     * [onHit]: the quest's own rule for hits on him, after the form's. [onForm]: called when he has just changed, and
+     * shows the new form; not when he is dead, and so doesn't change.
+     */
+    public fun start(script: ScriptContext, spec: BossSpec, onForm: (Npc) -> Unit = {}, onHit: (Npc, HitBuilder) -> Unit) {
         val npcs = spec.forms.associate { it.npc to npcType(spec, it.npc) }
         val ticks = spec.npc.formTicks
         // His timer keeps the value of the npc he was spawned as.
@@ -58,18 +61,20 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
                 val total = (dealt[npc] ?: 0) + hit.damage
                 dealt[npc] = total
                 if (BossAttackRules.changesEarly(spec, total)) {
-                    change(npc, next)
+                    change(npc, next, onForm)
                     // The next form gets its full time.
                     if (ticks != null) npc.aiTimer(ticks)
                 }
             }
-            if (ticks != null) script.onAiTimer(type) { change(npc, next) }
+            if (ticks != null) script.onAiTimer(type) { change(npc, next, onForm) }
         }
     }
 
-    private fun change(npc: Npc, to: UnpackedNpcType) {
+    private fun change(npc: Npc, to: UnpackedNpcType, onForm: (Npc) -> Unit) {
         dealt.remove(npc)
-        if (npc.hitpoints > 0) npc.transmog(to, Int.MAX_VALUE)
+        if (npc.hitpoints <= 0) return
+        npc.transmog(to, Int.MAX_VALUE)
+        onForm(npc)
     }
 
     /** The element of the spell that made [hit]; null for other magic and for every other attack. */
