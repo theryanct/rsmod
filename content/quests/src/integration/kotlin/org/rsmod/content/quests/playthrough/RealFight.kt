@@ -69,6 +69,8 @@ internal class RealFight(
     private val attack: (Npc) -> Unit = { npc -> scope.clickAttack(npc) },
     /** Fights with bare fists, on purpose. */
     private val unarmed: Boolean = false,
+    /** He can't be hit just now, by a rule of his own ([FightWatch]). */
+    private val safe: (Npc) -> Boolean = { false },
     /** What led up to it, for a failure. */
     private val story: () -> String = { "" },
 ) {
@@ -101,7 +103,7 @@ internal class RealFight(
         over: (Npc) -> Boolean = { it.hitpoints <= 0 },
     ): Int {
         val hurt =
-            FightWatch.over(scope, npc, runes = true) { watch ->
+            FightWatch.over(scope, npc, runes = true, safe = safe) { watch ->
                 if (!harmless) checkPacked(npc, pray)
                 watch.check(unarmed)
                 try {

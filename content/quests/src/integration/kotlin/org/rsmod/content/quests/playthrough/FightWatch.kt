@@ -69,13 +69,15 @@ internal class EndlessSupplies(private val scope: GameTestScope, private val run
 /**
  * Watches the player fight [npc]: keeps their supplies up, counts what both sides do, and stops the test with a
  * [TestSetupError] as soon as the player stands there without attacking while nothing keeps them from it. [runes]: see
- * [EndlessSupplies]. Passes everything on to [next].
+ * [EndlessSupplies]. [safe]: he can't be hit just now, by a rule of his own (asleep, in the air, immune for a while); a boss who
+ * is hidden, delayed, can't be a target or shows no Attack is known as such without it. Passes everything on to [next].
  */
 internal class FightWatch(
     private val scope: GameTestScope,
     var npc: Npc,
     private val next: CombatListener?,
     runes: Boolean,
+    private val safe: (Npc) -> Boolean = { false },
 ) : CombatListener {
     private val player
         get() = scope.player
@@ -86,6 +88,9 @@ internal class FightWatch(
     val hits = ArrayList<Int>()
 
     private val rolls = ArrayList<Boolean>()
+    /** Accuracy rolls that succeeded while he could be hit, so without the misses, and the ticks since the first of them. */
+    private var landed = 0
+    private var sinceLanded = 0
     private val damage = ArrayList<Int>()
     private val heard = ArrayDeque<String>()
 
@@ -123,23 +128,25 @@ internal class FightWatch(
             heard += message.message
             if (heard.size > HEARD) heard.removeFirst()
         }
+        val hittable = npc.isValidTarget() && hasAttack() && !safe(npc)
         val still = player.coords == playerAt && npc.coords == npcAt
         playerAt = player.coords
         npcAt = npc.coords
         if (attacked) {
             quiet = 0
             idle = 0
-        } else if (!busy && !player.isDelayed && !player.isFrozen() && npc.isValidTarget()) {
+        } else if (!busy && !player.isDelayed && !player.isFrozen() && hittable) {
             quiet++
             if (still) idle++
         }
         attacked = false
+        if (landed > 0 && hittable) sinceLanded++
         if (idle >= PATIENCE) throw TestSetupError("the player hasn't attacked ${name()} for $idle ticks: ${why()}; $this")
     }
 
-    /** Every hit that landed did nothing: he can't be hurt with this. */
+    /** Every hit that landed did nothing, for longer than a phase in which he is immune: he can't be hurt with this. */
     fun checkStyle() {
-        if (damage.sum() == 0 && rolls.count { it } >= BLOCKED) {
+        if (damage.sum() == 0 && landed >= BLOCKED && sinceLanded >= BLOCKED_TICKS) {
             throw TestSetupError("${name()} takes no damage from ${weapon()}: the wrong weapon or style; $this")
         }
     }
@@ -192,6 +199,7 @@ internal class FightWatch(
         next?.accuracy(source, target, style, success)
         if (source === player && target === npc) {
             rolls += success
+            if (success && !safe(npc)) landed++
             attacked = true
         }
     }
@@ -219,12 +227,15 @@ internal class FightWatch(
         /** Landed hits that did nothing between them: no weapon of ours rolls that many zeros. */
         const val BLOCKED = 12
 
+        /** A boss who can't be hurt at first gets this long before it counts. */
+        const val BLOCKED_TICKS = 100
+
         private const val HEARD = 5
 
         /** Runs [fight] with a watch on [npc]. */
-        fun <T> over(scope: GameTestScope, npc: Npc, runes: Boolean, fight: (FightWatch) -> T): T {
+        fun <T> over(scope: GameTestScope, npc: Npc, runes: Boolean, safe: (Npc) -> Boolean = { false }, fight: (FightWatch) -> T): T {
             val previous = CombatHooks.listener
-            val watch = FightWatch(scope, npc, previous, runes)
+            val watch = FightWatch(scope, npc, previous, runes, safe)
             CombatHooks.listener = watch
             try {
                 return fight(watch)

@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.bigchompy.BigChompy
@@ -109,6 +112,89 @@ class FightWatchTest {
             assertTrue(TestSetupError.LABEL in said, said)
         }
 
+    /** Asleep, in the air, changing form: nobody can attack him, so nobody stands idle. */
+    @Test
+    fun GameTestState.`a boss who can't be attacked for a while stops no test`() =
+        withDemon(CombatStats.END_GAME, weapon = "rune_scimitar") { demon ->
+            var ticks = 0
+            val bot =
+                RealFight(
+                    this,
+                    tick = {
+                        if (++ticks == 10) demon.delay = demon.currentMapClock + PHASE
+                        advance()
+                    },
+                )
+            demon.baseHitpointsLvl = 400
+            demon.hitpoints = 400
+            assertNull(assertFights { bot.fight(demon) }, "the fight")
+            assertTrue(ticks > 10 + PHASE, "over after $ticks ticks, before the phase was")
+        }
+
+    /** The same for a rule of his own that only the quest knows, here a player who waits for him to come down. */
+    @Test
+    fun GameTestState.`a phase the test names as safe is no standing still`() =
+        withDemon(CombatStats.END_GAME, weapon = "rune_scimitar") { demon ->
+            var ticks = 0
+            fun inTheAir() = ticks in 10 until 10 + PHASE
+            val bot =
+                RealFight(
+                    this,
+                    tick = {
+                        ticks++
+                        if (inTheAir()) player.clearInteraction()
+                        advance()
+                    },
+                    attack = { if (!inTheAir()) player.opNpc2(it) },
+                    safe = { inTheAir() },
+                )
+            demon.baseHitpointsLvl = 400
+            demon.hitpoints = 400
+            assertNull(assertFights { bot.fight(demon) }, "the fight")
+            assertTrue(ticks > 10 + PHASE, "over after $ticks ticks, before the phase was")
+        }
+
+    /** Immune for his first 90 ticks: more than a dozen hits land and do nothing, and that is his rule, not a wrong weapon. */
+    @Test
+    fun GameTestState.`hits for nothing in a phase in which he is immune stop no test`() =
+        FinaleHits.recorded { hits ->
+            onBossField("chompybird", BigChompy::class) { bird ->
+                ready(CombatStats.END_GAME, "rune_scimitar", null, 0, sharks = 0)
+                var ticks = 0
+                val said = assertFights { RealFight(this, tick = { ticks++; advance() }).fight(bird, harmless = true) { ticks >= 90 } }
+                assertNull(said, "the fight")
+                assertTrue(hits.landedAtNpcs.size >= FightWatch.BLOCKED, "only ${hits.landedAtNpcs.size} hits landed")
+                assertEquals(0, hits.atNpcs.sumOf { it.damage }, "damage")
+            }
+        }
+
+    @Test
+    fun GameTestState.`misses are no hits for nothing`() =
+        FinaleHits.recorded { hits ->
+            withDemon(CombatStats.END_GAME, weapon = "rune_scimitar") { demon ->
+                demon.defenceLvl = 30_000
+                var ticks = 0
+                val said = assertFights { RealFight(this, tick = { ticks++; advance() }).fight(demon) { ticks >= 250 } }
+                assertNull(said, "the fight")
+                assertTrue(hits.atNpcs.size >= 40, "only ${hits.atNpcs.size} attacks")
+                assertTrue(hits.landedAtNpcs.size < FightWatch.BLOCKED, "${hits.landedAtNpcs.size} hits landed")
+            }
+        }
+
+    /** Only what the player fights with is filled up. */
+    @Test
+    fun GameTestState.`food, potions, health and prayer are never filled up`() =
+        withDemon(CombatStats.MEDIUM, weapon = "rune_scimitar", sharks = 3) { demon ->
+            player.inv[0] = InvObj(obj("4doseprayerrestore"), 1)
+            player.setCurrentLevel(stats.hitpoints, 20)
+            player.setCurrentLevel(stats.prayer, 5)
+            EndlessSupplies(this, runes = true).refill()
+            assertEquals(3, player.inv.count(obj("shark")), "sharks")
+            assertEquals(1, player.inv.count(obj("4doseprayerrestore")), "potions")
+            assertEquals(20 to 5, player.hitpoints to player.stat(stats.prayer), "health and prayer")
+            assertEquals(demon.baseHitpointsLvl, demon.hitpoints, "his hitpoints")
+        }
+
     @Test
     fun GameTestState.`a lost fight tells both sides in numbers, and isn't called an error of the setup`() =
         withDemon(WEAK, weapon = "bronze_sword", sharks = 1) { demon ->
@@ -187,6 +273,9 @@ class FightWatchTest {
 
     private companion object {
         val RIGHT_HAND = Wearpos.RightHand.slot
+
+        /** Longer than the watch's patience, and than a run about counts as an excuse. */
+        const val PHASE = 80
 
         /** Behind the slots that the tests fill themselves. */
         const val FOOD_FROM = 12
