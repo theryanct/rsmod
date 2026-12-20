@@ -78,10 +78,14 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
 "tools/ci/base_checks.py" = ["tools/ci/base_checks_test.py"]
+# Which tests a change starts; its cases for the boss specs run it on a made-up repository.
+"tools/ci/affected_tests.py" = ["tools/ci/base_checks_test.py"]
 "tools/rail/questlints.sh" = ["tools/ci/base_checks_test.py"]
 "tools/quest-check/progress_tests.py" = ["tools/quest-check/progress_tests_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
 "tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
+# The boss specs' checker and Wiki importer: its cases sit with the other spec tools'.
+"tools/bosses/wiki_boss_spec.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
 "tools/quest-check/quest_check.py" = ["tools/quest-check/quest_check_test.py"]
 "tools/quest-check/transcript_diff.py" = ["tools/quest-check/quest_check_test.py"]

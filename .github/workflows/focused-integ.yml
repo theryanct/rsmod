@@ -7,6 +7,7 @@ name: Focused integration
 # Unit tests alone (a minute or two: no game cache, no server):
 #   gh workflow run focused-integ.yml --ref <branch> -f module=:content:quests:test -f tests='*FooTest*'
 #   several patterns: -f tests='*FooTest*,*BarTest*'   several modules: -f module=':a:integration :b:integration'
+#   (every pattern goes to every module; each must match a test somewhere, and each module must run one)
 on:
   workflow_dispatch:
     inputs:
@@ -88,23 +89,23 @@ jobs:
           args=()
           IFS=',' read -ra pats <<< "$TESTS"
           for p in "${pats[@]}"; do p=$(echo "$p" | xargs); [ -n "$p" ] && args+=(--tests "$p"); done
-          # shellcheck disable=SC2086
-          ./gradlew $MODULES --continue --console=plain "${args[@]}"
+          # Gradle gives --tests only to the task before it: behind the last module, the others ran whole (12-19).
+          run=()
+          for m in $MODULES; do run+=("$m" "${args[@]}"); done
+          # Unit test tasks fail when a pattern matches nothing in them; the next step checks each pattern and module.
+          echo 'allprojects { tasks.withType(Test).configureEach { filter.failOnNoMatchingTests = false } }' > "$RUNNER_TEMP/focused.init.gradle"
+          ./gradlew -I "$RUNNER_TEMP/focused.init.gradle" "${run[@]}" --continue --console=plain
 
       # False-green guard (trust pyramid #3): the suite sets failOnNoMatchingTests=false (CI shards
-      # need it), so a filter that matches nothing passes. A focused run must have run >= 1 test.
+      # need it), so a filter that matches nothing passes. Every pattern must have found a test that ran,
+      # and every named module must have run one: in a named list, a misspelled class would look green.
       - name: Tests actually ran
         if: always()
         env:
+          MODULES: ${{ inputs.module }}
           TESTS: ${{ inputs.tests }}
         run: |
-          files=$(find . -path '*/build/test-results/*/TEST-*.xml' | wc -l)
-          cases=$(find . -path '*/build/test-results/*/TEST-*.xml' -exec grep -ho '<testcase ' {} + | wc -l)
-          echo "FOCUSED-EVIDENCE files=$files testcases=$cases filter='$TESTS'"
-          if [ "$cases" -lt 1 ]; then
-            echo "::error::no test ran for filter '$TESTS' (0 testcases): a green here would be a lie"
-            exit 1
-          fi
+          python3 -I tools/ci/base_checks.py ran "$MODULES" "$TESTS"
 
       # Event evidence: the playthroughs' textshots, one file per class (uploaded below).
       - name: Textshot evidence
