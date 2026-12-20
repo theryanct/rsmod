@@ -1,0 +1,68 @@
+# Parked: unshipped work, one branch
+
+Nothing here is live. Every branch below is a parent of this branch, so its whole code and history is kept.
+See one file: `git show <commit>:<path>`. Make the branch again: `git branch <name> <commit>`. Never merge this branch.
+
+- `chore/import-scan` a4408cf3bffe: import check before a push: also finds the same import twice and calls without their import; main's version finds neither
+- `ci/c2-interface` 4d49297172ec: check of windows and buttons: every button needs an action, every opened window its clicks; report only, with 34 own tests; not in main at all
+- `ci/world-b109` f2aacdbe0c2c: Merge origin/fix/world-shared-npc-menu-rules (HIDDEN mid-quest check) into b109 stack
+- `ci/world-bound` d3edab73ec84: world: Lassin, the conductor at the Northern Tundras minecart, isn't there; the cart itself works. The four reward shopkeepers are in main already, and so is a check (bound_npc_spawns.py)
+- `ci/world-menus` 14023047b245: Shared npc menus: not hidden mid-quest - King Roald (Priest in Peril) and Father Aereck (Restless Ghost) at every stage, Fairy Nuff after the Tanglefoot
+- `feat/firemaking-barbarian` 9d1814137270: campfires you keep burning together with logs (forester's campfire); bow lighting is in main, and so is feeding a fire by yourself. the owner parked it on 11-28: does the owner still want it? If not: A, backup only
+- `feat/gnome-gliders` 0f71f69f6295: gliders: right-click "Glider-to <place>" on a glider captain does nothing today; the branch flies you straight there
+- `feat/skilling-diaries-easy-4` a1f3cb390b03: diary: Rantz's chompy hats for real kill counts and a playable Gnome Ball goal; main only has stand-ins for both (WesternEasyScript.kt:45-110). Four new saved values, so the owner has to say yes first
+- `feat/trust-pyramid-2` 64eecd1ea68d: test: does a quest still work when you do two talks in the other order; main has no such test
+- `feat/ui-journal-pins-4` 2909d84be874: quest log: Family Crest, Haunted Mine, Recruitment Drive and Tai Bwo Wannai Trio get each step tied to the real quest stage (98 steps still untied in main); the stage numbers fit main's
+- `feat/world-deranged` 4e0cf82ea820: boss: the Deranged Archaeologist at the Tar Swamp, with fight, drops and test; not in main (backlog #380)
+- `feat/world-ent-diag` 673f368a569d: DIAG (not for merge): ENT-DIAG prints in EntTrunk kill/trunk/chop to find why the ent test's chop never runs
+- `feat/world-grotesque` 47590efd5168: boss: the Grotesque Guardians on the Slayer Tower roof, with fight, drops and test; not in main (backlog #389, #973)
+- `feat/world-gwd-generals` e350ce4e66bb: bosses: the four God Wars generals with bodyguards, rooms, drops and a fight test; main only has their data files, nothing loads them
+- `feat/world-kraken` 0dc259114675: boss: the Kraken in its cove, with fight, drops and test; not in main (backlog #385)
+- `feat/world-qh-bundle-d` 3f84bd7c660c: quests: Temple of the Eye, Heroes' Quest, Big Chompy Bird Hunting, The Ides of Milk, Fishing Contest and The Fremennik Trials save the in-between steps Quest Helper has. It changes saved numbers (Fishing Contest's trophy from 3 to 4), so it needs the owner's yes and tests with old saves
+- `feat/world-quest-ham` da7273fe03e5: quest: Another Slice of H.A.M., with talks, the fight with Sigmund, the ancient mace and a test; not in main (backlog #200, #950)
+- `feat/world-zulrah` 55f15f6dcd5c: boss: Zulrah with Zul-Andra, its priestess, drops and test; main only has her data file (backlog #371)
+- `fix/devops-fight-then-queue` 08905b1ec4c0: test runner: after a kill it waits for a talk that opens a few ticks later, instead of calling the step finished; main lacks it
+- `fix/loc-reach-overrides` c394b6e2dbd7: quest, probably P1: lets you listen at the grill in Black Knights' Fortress; in main you can't reach it, so the quest can't be finished
+- `fix/skilling-shop-bundles` f662646bb60d: shops: the Ranging Guild's ticket shop also sells arrows and other things by the bundle (50 rune arrows for 2,000 tickets); main has only three items there
+- `fix/world-b109-stack` f2aacdbe0c2c: Merge origin/fix/world-shared-npc-menu-rules (HIDDEN mid-quest check) into b109 stack
+- `fix/world-bound-npc-spawns` d3edab73ec84: world: Lassin, the conductor at the Northern Tundras minecart, isn't there; the cart itself works. The four reward shopkeepers are in main already, and so is a check (bound_npc_spawns.py)
+- `fix/world-museum-kudos` 38e61e496330: museum: the information clerk gives the rewards for 51, 101 and 151 kudos, the map and 'Check Kudos'; main says itself it isn't built (VarrockMuseumScript.kt:59). The rewards use the game's own saved values
+- `fix/world-shared-npc-menu-rules` 14023047b245: Shared npc menus: not hidden mid-quest - King Roald (Priest in Peril) and Father Aereck (Restless Ghost) at every stage, Fairy Nuff after the Tanglefoot
+- `fix/world-skotizo-magic` 1e1b90ebd78e: bosses: Skotizo casts magic when you're away from him; in main he only fights up close, though his own tips say otherwise. Also holds the Thermonuclear smoke devil (feat/world-thermy), which main lacks
+- `fix/world-strict-noop` f47e94a3d2cf: quests: in Fishing Contest the garlic also goes into the west pipe from where you stand; Sleeping Giants reacts on the click instead of a tick later; nobody gets stuck today (backlog #280)
+- `item/coldwar-doors-testonly` 13fde9ec3ead: ColdWarPlaythroughTest: click the penguin base's own doors (rsmod-backlog#1306, test only)
+- `item/dragonfire-live` 8917c60a3cfa: Dragonfire tests: approach, obstacle, and reach of the older dragons
+- `item/ds2-fleet` 8349ed8b1285: Merge main d2cb49a66 into item/ds2-fleet
+- `item/ds2-voyage` 2071c3b4df7c: test(ds2): the voyage's logout test stays where the login puts the player
+- `item/eyes-bowl` b7ecf005da21: EyesOfGlouphriePlaythroughTest: inspect the bowl from across the rift (rsmod-backlog#1305)
+- `item/eyes-waypoint-testonly` 1f501f98de80: test(quests): The Eyes of Glouphrie's strict walk goes through the stronghold gate
+- `item/fisher-king` 6157467849fb: fix(quests): Holy Grail: ask the Fisher King in any order, in one talk or two
+- `item/fisher-king-red` e503692ae43e: test(quests): Holy Grail: the Fisher King's two subjects in any order (red)
+- `item/grandtree-pillars-red` e1f736459908: red: the final watchtower test on today's main, and the tip
+- `item/hollows-bridge-testonly` 8e80c8bdb619: Red test: the rope bridge in the Hollows with real clicks (rsmod-backlog#1308)
+- `item/ladder-floors` fd214290fac1: One more closed tile by a Meiyerditch ladder
+- `item/ladder-floors-red` 68c5eaa77732: test(ladders): the map's floors are kept, and a sweep finds ladders into open air
+- `item/legends-strict-pass` fa7d780ce62d: Merge item/strict-regen: Legends' PASS needs it
+- `item/lost-items` ec8ec1cbef3d: fix(quests): Death Plateau: Harold hands over the IOU he writes again
+- `item/lost-items-red` fac53d3bd3dc: test(quests): The Golem: a lost statuette (red)
+- `item/lost-items-red-dagger` 3e1873ba9387: test(quests): Legends' Quest: a lost dagger or Holy Force spell (red)
+- `item/lost-items-red-last3` c1324c02e3ef: test(quests): lost scroll, trophy and armour (red)
+- `item/lost-items-red-plateau` 780c2e957c8b: test(quests): Death Plateau: lost boots and a lost IOU (red)
+- `item/lost-items-red-rock` 3e7a9db6de2a: test(quests): Between a Rock: lost pages and schematics (red)
+- `item/lost-items-red-tribe` f6b404bce976: test(quests): The Lost Tribe: the brooch lies in the tunnel (red)
+- `item/mm-strict-testonly` 1c99896e4ee1: Monkey Madness I test: enter the village through its gate
+- `item/open-gates-red` 02d42d9909d7: Test: every way to Azzanadra and back, with real clicks (rsmod-backlog#1313)
+- `item/qh-step-fixes` caa4cabb083a: Between a Rock: after the shot, the journal and a second cannonball lead back to Dondakan
+- `item/regen-on-release-4` 9d8212e1d42b: Test: a win during a death in which a hitpoint came back (rsmod-backlog#1288)
+- `item/regen-while-dying` f8311104a6fb: Tests: a hitpoint regained while dying (rsmod-backlog#1297, #1288)
+- `item/release-6` beb31b270d0a: Tests: the two checks that read loc_transports_open.tsv are tested on it
+- `item/slugmenace-jorral-testonly` a389e2986197: test only: The Slug Menace's player survives the Slug Prince's fight
+- `item/strict-jumps` 1c1514299c6d: Recipe for Disaster's whole quest and finale are held in strict; Daero on foot by the real doors
+- `item/strict-regen` 2575f5a7658c: Merge main (release 5, 9b44daab5)
+- `item/vorkath-b11` 47c85c9e1df5: test(vorkath): the ordinary-undead cast test no longer leans on a script error
+- `item/vorkath-crater-1202` 446e33875de7: Merge item/vorkath-b11 (47c85c9e1) into the private crater copy
+- `probe/monks-diag` 969ae6f92840: probe: tf identity
+- `probe/spread-diag` ff2528bb9aca: probe: fail with output
+- `probe/strict-jumps-count` 1c1514299c6d: Recipe for Disaster's whole quest and finale are held in strict; Daero on foot by the real doors
+- `probe/strict-jumps-old-gate` 461b26305205: PROBE, never merge: the old Awowogei test on the old gate, with the jump check
+- `probe/thin-blocks` 9691722b7222: Probe, never merged: blocks stepped through as thin walls
