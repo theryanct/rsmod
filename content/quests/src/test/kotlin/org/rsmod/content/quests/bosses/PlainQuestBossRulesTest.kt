@@ -55,8 +55,20 @@ class PlainQuestBossRulesTest {
     }
 
     @Test
+    fun `the evil chicken only uses magic, next to the player and from afar`() {
+        val spec = BossSpecLoader.load("evil_chicken")
+        val attack = spec.attacks.single()
+        assertEquals(listOf("magic", 21, 4), listOf(attack.style, attack.maxHit, attack.speed))
+        assertEquals(120, (spec.normal["hitpoints"] as Number).toInt())
+        for (close in listOf(true, false)) {
+            assertEquals(attack, BossAttackRules.choose(spec.attacks, spec.singleWithoutRoll, close) { 0 })
+        }
+        assertEquals(emptyList<Any>(), spec.specials + spec.forms)
+    }
+
+    @Test
     fun `nothing in their specs is refused`() {
-        val specs: List<BossSpec> = bosses.map { BossSpecLoader.load(it.key) }
+        val specs: List<BossSpec> = (bosses.map { it.key } + "evil_chicken").map { BossSpecLoader.load(it) }
         assertEquals(emptyList<String>(), specs.flatMap { BossAttackRules.problems(it) })
     }
 }

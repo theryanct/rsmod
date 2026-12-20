@@ -26,6 +26,7 @@ import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.lostcity.Zanaris
 import org.rsmod.content.quests.lunardiplomacy.LunarDiplomacy
 import org.rsmod.content.quests.lunardiplomacy.LunarHooks
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
@@ -34,6 +35,8 @@ import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
+import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik
+import org.rsmod.content.quests.recipefordisaster.amik.RfdAmik.Companion.RFD_AMIK
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -379,6 +382,30 @@ class PersonalQuestBossTest {
         }
     }
 
+    /** He waits to be attacked; a raw chicken on the shrine brings the player to him each time, until he is beaten. */
+    @Test
+    fun GameTestState.`the evil chicken`() =
+        PersonalBossFight(
+            RFD_AMIK, listOf(RfdAmik::class, Zanaris::class), "chickenquest_evil_chicken", full = 120, RfdAmik.CHICKEN_AT, xs = 2432..2495, zs = 4352..4415,
+            ready = {
+                forceState(RfdAmik.COOK_TOLD)
+                setVarbit("chickenquest_wom_warning", 1)
+            },
+            meet = {
+                give("raw_chicken")
+                standAt(CoordGrid(2453, 4475, 0), teleport = true)
+                useOnLoc("raw_chicken", "fairy_chicken_shrine", near = CoordGrid(2453, 4477, 0), radius = 2)
+                standAt(CoordGrid(2455, 4397, 0), teleport = true)
+            },
+            gone = { expectVarbit("chickenquest_chicken_dead", 0) },
+            won = {
+                expectVarbit("chickenquest_chicken_dead", 1)
+                pickUp("chickenquest_evil_chicken_egg", near = RfdAmik.CHICKEN_AT)
+                expectCarrying("chickenquest_evil_chicken_egg")
+            },
+            waits = true,
+        ).play(this)
+
     /** Only a last blow with Excalibur in hand as it lands kills him; after any other he is back at full health, and stays. */
     @Test
     fun GameTestState.`the black knight titan`() {
@@ -441,6 +468,21 @@ class PersonalQuestBossTest {
                 }
                 endure(8)
                 server("he is dead") { assertEquals(0, FinaleSight.count(titan)) }
+                // He never moves, so a bow reaches him from where he can't hit back.
+                standAt(CoordGrid(2740, 3232, 0))
+                heldOp("magic_whistle", "Blow")
+                server("shot at from afar, and his time is up") { player ->
+                    FinaleSight.strike(titan, player, 20)
+                    FinaleSight.leavesIn(checkNotNull(FinaleSight.npc(titan)), 5)
+                }
+                endure(40)
+                server("he is gone, and not beaten") { assertEquals(0, FinaleSight.count(titan)) }
+                heldOp("magic_whistle", "Blow") // out of the realm
+                heldOp("magic_whistle", "Blow") // and in again
+                server("a new one, at full health") {
+                    assertEquals(1, FinaleSight.count(titan))
+                    assertEquals(142, FinaleSight.npc(titan)?.hitpoints)
+                }
             },
             weapon = "excalibur",
             returns = true,
