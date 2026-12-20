@@ -25,6 +25,7 @@ respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
 sight = { type = "int", source = "person" }
+stands_until_moved = { type = "bool", source = "person" }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
 last_blow_back_to = { type = "int", source = "person" }
@@ -79,6 +80,7 @@ distance = { type = "enum", source = "person", values = ["near", "far"] }
 miss_spotanim = { type = "spotanim", source = "person" }
 when_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 unless_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
+melee_reach = { type = "int", source = "person" }
 
 ["forms[]"]
 npc = { type = "npc", source = "person" }

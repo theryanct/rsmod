@@ -62,6 +62,7 @@ aside after that is missed.
 | `aggressive` | bool | wiki | |
 | `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). Refused with attacks that aren't always possible (`cooldown_attacks`, `when`, `skip_if_inv_full`): he would stop and stay there. His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
 | `sight` | int? | person | Only for a `quest_boss` with `aggressive = true`: he attacks on sight, from this many tiles. Goes for the `variants` when there are any, which is what a player sees of an npc that isn't there for everyone; else for `main`. Not set: the npc's own way. |
+| `stands_until_moved` | bool? | person | With `from_afar = "every_attack"`: until the player leaves the tile he first saw them on, he attacks from where he stands and never walks up. Once they have moved he fights like any other, also if they go back. |
 | `form_ticks` | int? | person | With `[[forms]]`: the next form comes after this many ticks. Runs on the npc's timer, so `main` needs `timer` set to the same number. |
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |
@@ -111,6 +112,7 @@ stored, so Normal stays exact Wiki.
 | `miss_spotanim` | spotanim? | person | With a special's `hits`: shown on the player instead of `impact_spotanim` when they miss. |
 | `when_prayer` | enum? | person | (spec_attacks) `melee`, `ranged` or `magic`: only against a player with that protection prayer on. |
 | `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
+| `melee_reach` | int? | person | (spec_attacks) A melee attack that also hits from this many tiles away (2 or more), diagonals included, with nothing in between. Needs `from_afar = "every_attack"`; refused with `distance` and `special`. Not set: only next to the player, not diagonally, whatever `range` says. |
 
 ## `[[phases]]` (optional, ordered by threshold)
 | key | type | meaning |

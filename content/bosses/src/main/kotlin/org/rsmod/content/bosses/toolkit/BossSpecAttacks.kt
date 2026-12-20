@@ -27,6 +27,7 @@ import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.SpecAttack
@@ -74,6 +75,7 @@ constructor(
     private val accuracy: AccuracyFormulae,
     private val eventBus: EventBus,
     private val dragonfire: DragonfireAttack,
+    private val lines: RayCastValidator,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -440,6 +442,7 @@ constructor(
                             }
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
+                        a.meleeReach != null -> NpcAttackChoice.LongMelee
                         a.style.startsWith("melee") -> NpcAttackChoice.Melee
                         else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
                     }
@@ -450,27 +453,37 @@ constructor(
         val skipWhenFull =
             spec.attacks.filter { a -> spec.specials.firstOrNull { it.name == a.special }?.params?.get("skip_if_inv_full") == true }
                 .map { it.name }.toSet()
+        val measures = spec.attacks.any { it.meleeReach != null }
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
+            val tiles = if (measures) clearTiles(npc, target) else BossAttackRules.tilesWhen(reach)
             val form = npc.visType.internalName
             // While a `cooldown_attacks` window runs only plain attacks are picked (the chooser runs
             // every tick; the window counts real attacks, see NpcAttackHitEvent).
             val cooling = (specialCooldown[npc] ?: 0) > 0
             val usable =
                 spec.attacks.filter {
-                    BossAttackRules.reaches(it, reach) &&
+                    BossAttackRules.reaches(it, reach, tiles) &&
                         BossAttackRules.suits(it) { style -> target.praysAgainst(style) } &&
                         (it.whenForm == null || it.whenForm == form) &&
                         !(cooling && it.special != null) &&
                         !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
             val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
-            val attack = forced ?: BossAttackRules.choose(usable, spec.singleWithoutRoll, reach) { random.of(it) }
+            val attack = forced ?: BossAttackRules.choose(usable, spec.singleWithoutRoll, reach, tiles) { random.of(it) }
             // Melee out of reach isn't swung: he waits there, walking up.
             if (attack == null) return@register if (spec.byDistance) NpcAttackChoice.Melee else null
             choices.first { it.first === attack }.second
         }
+    }
+
+    /** For `melee_reach`: how far away [target] is, or out of any reach with something in between. */
+    private fun clearTiles(npc: Npc, target: Player): Int {
+        if (npc.coords.level != target.coords.level) return BossAttackRules.tilesWhen(close = false)
+        val size = npc.visType.size
+        val clear = lines.hasLineOfWalk(target.coords, npc.coords, destWidth = size, destLength = size)
+        return if (clear) NpcAttackChoosers.tilesApart(npc, target) else BossAttackRules.tilesWhen(close = false)
     }
 
     /** [style]: `melee`, `ranged` or `magic`. */

@@ -19,11 +19,18 @@ public enum class SpellElement(internal val kind: String) {
  * Every `roll` gives a number from 0 until its argument.
  */
 public object BossAttackRules {
-    /** Whether the boss can use [attack] where he is; [close] = next to the player. */
-    public fun reaches(attack: SpecAttack, close: Boolean): Boolean {
+    /**
+     * Whether the boss can use [attack] where he is; [close] = next to the player. [tiles]: how far away the player is
+     * with nothing in between, which only an attack with a `melee_reach` asks for.
+     */
+    public fun reaches(attack: SpecAttack, close: Boolean, tiles: Int = tilesWhen(close)): Boolean {
+        if (attack.meleeReach != null) return tiles <= attack.meleeReach
         val upClose = attack.style.startsWith("melee") || attack.range <= 1 || attack.distance == "near"
         return if (close) attack.distance != "far" else !upClose
     }
+
+    /** Nobody measured: 1 next to the player, otherwise out of any `melee_reach`. */
+    internal fun tilesWhen(close: Boolean): Int = if (close) 1 else Int.MAX_VALUE
 
     /** Whether the boss uses [attack] against a player who [prays] against these (`melee`, `ranged`, `magic`). */
     public fun suits(attack: SpecAttack, prays: (String) -> Boolean): Boolean =
@@ -33,8 +40,14 @@ public object BossAttackRules {
      * The boss's next attack: by weight among the [attacks] that reach, or null if none does. With
      * [singleWithoutRoll] (BossSpec.singleWithoutRoll) a single one is taken without a roll.
      */
-    public fun choose(attacks: List<SpecAttack>, singleWithoutRoll: Boolean, close: Boolean, roll: (Int) -> Int): SpecAttack? {
-        val usable = attacks.filter { reaches(it, close) }
+    public fun choose(
+        attacks: List<SpecAttack>,
+        singleWithoutRoll: Boolean,
+        close: Boolean,
+        tiles: Int = tilesWhen(close),
+        roll: (Int) -> Int,
+    ): SpecAttack? {
+        val usable = attacks.filter { reaches(it, close, tiles) }
         if (usable.isEmpty()) return null
         if (singleWithoutRoll && usable.size == 1) return usable.single()
         var left = roll(usable.sumOf { it.weight.coerceAtLeast(1) })
@@ -172,6 +185,10 @@ public object BossAttackRules {
         }
         if (spec.byDistance && spec.attacks.none { reaches(it, close = true) }) problems += "no attack for next to the player"
         if (spec.npc.fromAfar != null) problems += fromAfarProblems(spec)
+        if (spec.npc.standsUntilMoved && spec.npc.fromAfar != BossAttackOrders.EVERY_ATTACK) {
+            problems += "stands_until_moved needs from_afar = every_attack: he would stand there and do nothing"
+        }
+        for (attack in spec.attacks.filter { it.meleeReach != null }) problems += meleeReachProblems(spec, attack)
         problems += prayerProblems(spec)
         problems += formProblems(spec)
         problems += lastBlowProblems(spec)
@@ -205,6 +222,20 @@ public object BossAttackRules {
             problems += "attack ${attack.name}: when_prayer and unless_prayer rule each other out"
         }
         return problems
+    }
+
+    private fun meleeReachProblems(spec: BossSpec, attack: SpecAttack): List<String> {
+        val problems = ArrayList<String>()
+        val reach = checkNotNull(attack.meleeReach)
+        if (!attack.style.startsWith("melee")) problems += "melee_reach is for a melee style"
+        if (reach < 2) problems += "melee_reach is a number from 2"
+        if (attack.distance != null || attack.special != null) problems += "melee_reach can't go with distance or special"
+        if (spec.npc.fromAfar != BossAttackOrders.EVERY_ATTACK) {
+            problems += "melee_reach needs from_afar = every_attack: otherwise he only stops next to the player"
+        } else if (spec.attacks.none { reaches(it, close = false) && it.range >= reach }) {
+            problems += "melee_reach is further than he attacks from afar"
+        }
+        return problems.map { "attack ${attack.name}: $it" }
     }
 
     private fun lastBlowProblems(spec: BossSpec): List<String> {
