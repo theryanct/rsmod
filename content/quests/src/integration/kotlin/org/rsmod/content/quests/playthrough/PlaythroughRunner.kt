@@ -1973,9 +1973,10 @@ class PlaythroughRunner(
                 } catch (e: IllegalStateException) {
                     fail("${e.message}; recent messages: ${recentMessages.toList()}")
                 }
-                // A click the step made itself (player.opNpc2 and the like): the same guard as npcOp's.
-                (player.interaction as? InteractionNpcOp)?.let { requireCombat(it.target, it.op.slot, "server step '${step.desc}'") }
                 tick()
+                // A click the step made itself (player.opNpc2 and the like) is a queued packet, read in that tick: the same
+                // guard as npcOp's, on the interaction it started (run 50692417821: before the tick there was none yet).
+                (player.interaction as? InteractionNpcOp)?.let { requireCombat(it.target, it.op.slot, "server step '${step.desc}'") }
             }
             is PlaythroughStep.QuestGates -> player.setFeature(Feature.QuestGates, step.on)
             is PlaythroughStep.SetQuestPoints -> setQuestPoints(step.points)
