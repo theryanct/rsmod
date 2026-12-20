@@ -1,0 +1,58 @@
+# The Headless Beast of Getting Ahead. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# gettingahead/GettingAhead.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Headless Beast": he "slams the ground, causing a rock to fall from the ceiling onto the player's current location,
+# dealing 12-16 damage. This can easily be avoided simply by moving one tile away in any direction."
+# Authored (not Wiki): the rock comes after every four or five of his attacks; he stands still while it falls; protection
+# prayers don't stop it. As only his attacks count, it never comes at a player he can't reach (Wiki: the safespots around
+# the pond).
+# land_ticks is worked out from the cache: of the falling rock's 70 frames, its two faster versions shorten only the first
+# 53 and leave the last 17 as they are, so those 53 are the fall: 159 client ticks, 5.3 of ours.
+key = "headless_beast"
+quest_boss = true
+display = "Headless Beast"
+wiki_page = "Headless_Beast"
+
+[npc]
+main = "ga_beast"
+size = 3
+aggressive = true
+
+[stats.normal]
+hitpoints = 100
+attack = 60
+strength = 86
+defence = 42
+magic = 42
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 18
+def_slash = 18
+def_crush = 18
+def_magic = 6
+def_light = 52
+def_standard = 52
+def_heavy = 52
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 10
+range = 1
+speed = 4
+anim = "bear_headless_beast_attack"
+
+[[specials]]
+name = "rock"
+effect = "aoe_target"
+trigger = { after_attacks = [4, 5] }
+
+[specials.params]
+anim = "bear_headless_beast_stomp"
+tile_spotanim = "ga_beast_rock_fall"
+count = 1
+radius = 0
+land_ticks = 5
+damage = [12, 16]

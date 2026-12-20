@@ -1,22 +1,27 @@
 package org.rsmod.content.quests.idesofmilk
 
 import jakarta.inject.Inject
-import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.config.refs.queues
+import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.BossEntryOverrides
+import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -24,6 +29,7 @@ import org.rsmod.content.quests.framework.QuestDialogue.Node
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
@@ -36,6 +42,7 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -60,8 +67,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * The bull is released at the pen gate (Release, the Brutus boss arena's entry, which hands it to
  * the quest through BossEntryOverrides at 16/18) or from Gillie's offer, with the transcript's
- * "Facing the bull". Simplified: no instance; he fights like a normal npc, without his snort/charge specials; the lamp's
- * skill picker isn't limited to combat skills.
+ * "Facing the bull". His fight is content/bosses/specs/bull.toml. He is the player's own, one at a time (released again,
+ * the same one attacks), and leaves nothing. Simplified: no instance, so he fights in the field itself, with the cows
+ * still in it; the lamp's skill picker isn't limited to combat skills.
  */
 class IdesOfMilk
 @Inject
@@ -72,6 +80,9 @@ constructor(
     private val npcRepo: NpcRepository,
     private val objRepo: ObjRepository,
     private val aiInteractions: AiPlayerInteractions,
+    private val spawns: TempSpawns,
+    private val bullFight: QuestBossFight,
+    private val death: NpcDeath,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(IdesOfMilk::class.java, "ides_of_milk") }
 
@@ -112,7 +123,16 @@ constructor(
         }
         onHeldOpLabel(objTypes, IomObjs.sample_1, "Drink") { drinkFirst() }
         onHeldOpLabel(objTypes, IomObjs.sample_2, "Drink") { drinkSecond() }
-        onEvent<NpcKilledEvent> { bullKilled(this) }
+        bullFight.start(this, "bull")
+        // Wiki "Brutus": during the quest he "does not drop anything". Without a table he would leave bones.
+        onNpcQueue(IomNpcs.bull, queues.death) { death.deathNoDrops(this) }
+        PlayerHitModifiers.register { target -> bullSparesLife(target) }
+    }
+
+    /** Wiki "The Ides of Milk": his melee "cannot kill the player", and does 0 at 1 hitpoint. His specials can kill. */
+    private fun HitBuilder.bullSparesLife(target: Player) {
+        if (!isFromNpc || type != HitType.Melee || sourceUid != spawns.active(target, BULL)?.uid?.packed) return
+        damage = minOf(damage, maxOf(0, target.hitpoints - 1))
     }
 
     /**
@@ -306,14 +326,12 @@ constructor(
             SimpleQuestHooks(options = mapOf("Yes." to { release = true }, "Yes, and don't ask again." to { release = true }))
         runQuestSection(null, dialogue, "Facing the bull", hooks)
         if (!release) return
-        val bull = Npc(npcTypes[IomNpcs.brutus], BULL_SPAWN)
-        npcRepo.add(bull, BULL_TICKS)
-        bull.opPlayer2(player, aiInteractions)
+        val bull = spawns.spawn(player, BULL, IomNpcs.bull, BULL_SPAWN, BULL_TICKS, onKilled = ::bullKilled)
+        if (bull.hitpoints > 0) bull.opPlayer2(player, aiInteractions)
     }
 
-    private fun bullKilled(event: NpcKilledEvent) {
-        if (event.npc.type.id != IomNpcs.brutus.id) return
-        val player = event.hero
+    /** Only a kill by the player who released him counts ([TempSpawns]). */
+    private fun bullKilled(player: Player) {
         if (player.questState(IDES_OF_MILK) != BULL_TASK) return
         player.setQuestState(IDES_OF_MILK, BULL_KILLED)
         player.mes("You notice a strange tag float to the ground as the bull falls. It reads 'Brutus'.")
@@ -455,9 +473,11 @@ constructor(
         const val COMPLETE = 22
 
         private const val RECOMMENDED_COMBAT = 15
+        private const val BULL = "ides_of_milk_bull"
         private const val BULL_TICKS = 300
         private const val GILLIE_RANGE = 3
-        private val BULL_SPAWN = CoordGrid(3263, 3297, 0)
+        /** In the field, just outside the pen: its gate stays shut, and inside he and the player can't reach each other. */
+        private val BULL_SPAWN = CoordGrid(3262, 3290, 0)
 
         val IDES_OF_MILK =
             QuestDef(
@@ -479,7 +499,20 @@ internal object IomNpcs : NpcReferences() {
     val gillie = find("gillie_the_milkmaid")
     val seth = find("favour_seth_groats")
     val duke = find("duke_of_lumbridge")
-    val brutus = find("cowboss")
+    val bull = find("cowboss_unnamed")
+}
+
+/**
+ * The cache gives the bull no Attack option, and npcs.toml (where his animations are) has no field for one. He also
+ * follows the player anywhere in the field.
+ */
+internal object BullNpcEditor : NpcEditor() {
+    init {
+        edit(IomNpcs.bull) {
+            op2 = "Attack"
+            maxRange = 45
+        }
+    }
 }
 
 internal object IomLocs : LocReferences() {

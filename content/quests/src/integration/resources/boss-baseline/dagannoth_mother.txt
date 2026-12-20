@@ -1,0 +1,265 @@
+# dagannoth_mother: recorded by BossBaselineTest. Any difference is a change the player can notice.
+near, no defence, from start 1: 400 attacks in 1599 ticks, 25.02 per 100 ticks
+  Melee: 400 (100.00%), damage in 84.75%, average 4.10, highest 9
+  melee accuracy rolls: 381 landed, 19 missed
+  melee max hit: 9
+  ticks between attacks: 4 (399)
+  anim: horror_dagannoth_attack: 400
+  boss healed: 15
+near, no defence, from start 2: 400 attacks in 1599 ticks, 25.02 per 100 ticks
+  Melee: 400 (100.00%), damage in 88.75%, average 4.37, highest 9
+  melee accuracy rolls: 382 landed, 18 missed
+  melee max hit: 9
+  ticks between attacks: 4 (399)
+  anim: horror_dagannoth_attack: 400
+  boss healed: 15
+near, no defence, from start 3: 400 attacks in 1599 ticks, 25.02 per 100 ticks
+  Melee: 400 (100.00%), damage in 84.50%, average 4.33, highest 9
+  melee accuracy rolls: 367 landed, 33 missed
+  melee max hit: 9
+  ticks between attacks: 4 (399)
+  anim: horror_dagannoth_attack: 400
+  boss healed: 15
+near, rune armour, levels 75: 200 attacks in 799 ticks, 25.03 per 100 ticks
+  Melee: 200 (100.00%), damage in 12.00%, average 0.53, highest 9
+  melee accuracy rolls: 30 landed, 170 missed
+  melee max hit: 9
+  ticks between attacks: 4 (199)
+  anim: horror_dagannoth_attack: 200
+  boss healed: 8
+near, protection prayers: 100 attacks in 399 ticks, 25.06 per 100 ticks
+  Melee: 100 (100.00%), damage in 0.00%, average 0.00, highest 0
+  melee accuracy rolls: 95 landed, 5 missed
+  melee max hit: 9
+  ticks between attacks: 4 (99)
+  anim: horror_dagannoth_attack: 100
+  boss healed: 4
+checksums of near, no defence, from start 1: 400 attacks in 1599 ticks, 25.02 per 100 ticks, 1154 events
+  from event 0: b2036f0e107c884e
+  from event 200: 0025fd42b1f23a29
+  from event 400: 0ea2bf40e32108b6
+  from event 600: 7a1b21115be61acd
+  from event 800: e9fb2077cdeff2c5
+  from event 1000: be13e4c6968a7959
+checksums of near, no defence, from start 2: 400 attacks in 1599 ticks, 25.02 per 100 ticks, 1170 events
+  from event 0: 3fcafc1ae9af6db3
+  from event 200: bf2aca8340245856
+  from event 400: 7821aad9f80a9bb0
+  from event 600: 027a6222084c7bde
+  from event 800: 88c9b8aad8e30409
+  from event 1000: 4de77105095cd4cf
+checksums of near, no defence, from start 3: 400 attacks in 1599 ticks, 25.02 per 100 ticks, 1153 events
+  from event 0: e6076e53860c1813
+  from event 200: c702404842b8a173
+  from event 400: 317426436fc4eb76
+  from event 600: ccaefe98f3b535f1
+  from event 800: 4fddb79744707c02
+  from event 1000: 5a37edc4c0fbb656
+checksums of near, rune armour, levels 75: 200 attacks in 799 ticks, 25.03 per 100 ticks, 432 events
+  from event 0: db672e3742d20cd5
+  from event 200: c4b1ee22f9f85af3
+  from event 400: bae2b1eea2488f1c
+checksums of near, protection prayers: 100 attacks in 399 ticks, 25.06 per 100 ticks, 204 events
+  from event 0: 9fa5f9f8a3236479
+  from event 200: 386aefa0ac819924
+first events
+  2 anim horror_dagannoth_attack delay 0
+  2 hit Melee 3 delay 1
+  3 hitpoints: 99 -> 96
+  6 anim horror_dagannoth_attack delay 0
+  6 hit Melee 9 delay 1
+  7 hitpoints: 99 -> 90
+  10 anim horror_dagannoth_attack delay 0
+  10 hit Melee 6 delay 1
+  11 hitpoints: 99 -> 93
+  14 anim horror_dagannoth_attack delay 0
+  14 hit Melee 0 delay 1
+  18 anim horror_dagannoth_attack delay 0
+  18 hit Melee 5 delay 1
+  19 hitpoints: 99 -> 94
+  22 anim horror_dagannoth_attack delay 0
+  22 hit Melee 9 delay 1
+  23 hitpoints: 99 -> 90
+  26 anim horror_dagannoth_attack delay 0
+  26 hit Melee 2 delay 1
+  27 hitpoints: 99 -> 97
+  30 anim horror_dagannoth_attack delay 0
+  30 hit Melee 4 delay 1
+  31 hitpoints: 99 -> 95
+  34 anim horror_dagannoth_attack delay 0
+  34 hit Melee 4 delay 1
+  35 hitpoints: 99 -> 95
+  38 anim horror_dagannoth_attack delay 0
+  38 hit Melee 8 delay 1
+  39 hitpoints: 99 -> 91
+  42 anim horror_dagannoth_attack delay 0
+  42 hit Melee 4 delay 1
+  43 hitpoints: 99 -> 95
+  46 anim horror_dagannoth_attack delay 0
+  46 hit Melee 3 delay 1
+  47 hitpoints: 99 -> 96
+  50 anim horror_dagannoth_attack delay 0
+  50 hit Melee 1 delay 1
+  51 hitpoints: 99 -> 98
+  54 anim horror_dagannoth_attack delay 0
+  54 hit Melee 1 delay 1
+  55 hitpoints: 99 -> 98
+  58 anim horror_dagannoth_attack delay 0
+  58 hit Melee 8 delay 1
+  59 hitpoints: 99 -> 91
+  62 anim horror_dagannoth_attack delay 0
+  62 hit Melee 4 delay 1
+  63 hitpoints: 99 -> 95
+  66 anim horror_dagannoth_attack delay 0
+  66 hit Melee 1 delay 1
+  67 hitpoints: 99 -> 98
+  70 anim horror_dagannoth_attack delay 0
+  70 hit Melee 3 delay 1
+  71 hitpoints: 99 -> 96
+  74 anim horror_dagannoth_attack delay 0
+  74 hit Melee 4 delay 1
+  75 hitpoints: 99 -> 95
+  78 anim horror_dagannoth_attack delay 0
+  78 hit Melee 7 delay 1
+  79 hitpoints: 99 -> 92
+  82 anim horror_dagannoth_attack delay 0
+  82 hit Melee 0 delay 1
+  86 anim horror_dagannoth_attack delay 0
+  86 hit Melee 8 delay 1
+  87 hitpoints: 99 -> 91
+  88 boss hitpoints: 90 -> 91
+  90 anim horror_dagannoth_attack delay 0
+  90 hit Melee 1 delay 1
+  91 hitpoints: 99 -> 98
+  94 anim horror_dagannoth_attack delay 0
+  94 hit Melee 5 delay 1
+  95 hitpoints: 99 -> 94
+  98 anim horror_dagannoth_attack delay 0
+  98 hit Melee 5 delay 1
+  99 hitpoints: 99 -> 94
+  102 anim horror_dagannoth_attack delay 0
+  102 hit Melee 3 delay 1
+  103 hitpoints: 99 -> 96
+  106 anim horror_dagannoth_attack delay 0
+  106 hit Melee 1 delay 1
+  107 hitpoints: 99 -> 98
+  110 anim horror_dagannoth_attack delay 0
+  110 hit Melee 1 delay 1
+  111 hitpoints: 99 -> 98
+  114 anim horror_dagannoth_attack delay 0
+  114 hit Melee 4 delay 1
+  115 hitpoints: 99 -> 95
+  118 anim horror_dagannoth_attack delay 0
+  118 hit Melee 7 delay 1
+  119 hitpoints: 99 -> 92
+  122 anim horror_dagannoth_attack delay 0
+  122 hit Melee 6 delay 1
+  123 hitpoints: 99 -> 93
+  126 anim horror_dagannoth_attack delay 0
+  126 hit Melee 1 delay 1
+  127 hitpoints: 99 -> 98
+  130 anim horror_dagannoth_attack delay 0
+  130 hit Melee 8 delay 1
+  131 hitpoints: 99 -> 91
+  134 anim horror_dagannoth_attack delay 0
+  134 hit Melee 1 delay 1
+  135 hitpoints: 99 -> 98
+  138 anim horror_dagannoth_attack delay 0
+  138 hit Melee 1 delay 1
+  139 hitpoints: 99 -> 98
+  142 anim horror_dagannoth_attack delay 0
+  142 hit Melee 0 delay 1
+  146 anim horror_dagannoth_attack delay 0
+  146 hit Melee 3 delay 1
+  147 hitpoints: 99 -> 96
+  150 anim horror_dagannoth_attack delay 0
+  150 hit Melee 4 delay 1
+  151 hitpoints: 99 -> 95
+  154 anim horror_dagannoth_attack delay 0
+  154 hit Melee 2 delay 1
+  155 hitpoints: 99 -> 97
+  158 anim horror_dagannoth_attack delay 0
+  158 hit Melee 2 delay 1
+  159 hitpoints: 99 -> 97
+  162 anim horror_dagannoth_attack delay 0
+  162 hit Melee 3 delay 1
+  163 hitpoints: 99 -> 96
+  166 anim horror_dagannoth_attack delay 0
+  166 hit Melee 8 delay 1
+  167 hitpoints: 99 -> 91
+  170 anim horror_dagannoth_attack delay 0
+  170 hit Melee 7 delay 1
+  171 hitpoints: 99 -> 92
+  174 anim horror_dagannoth_attack delay 0
+  174 hit Melee 3 delay 1
+  175 hitpoints: 99 -> 96
+  178 anim horror_dagannoth_attack delay 0
+  178 hit Melee 1 delay 1
+  179 hitpoints: 99 -> 98
+  182 anim horror_dagannoth_attack delay 0
+  182 hit Melee 9 delay 1
+  183 hitpoints: 99 -> 90
+  186 anim horror_dagannoth_attack delay 0
+  186 hit Melee 1 delay 1
+  187 hitpoints: 99 -> 98
+  189 boss hitpoints: 90 -> 91
+  190 anim horror_dagannoth_attack delay 0
+  190 hit Melee 2 delay 1
+  191 hitpoints: 99 -> 97
+  194 anim horror_dagannoth_attack delay 0
+  194 hit Melee 2 delay 1
+  195 hitpoints: 99 -> 97
+  198 anim horror_dagannoth_attack delay 0
+  198 hit Melee 3 delay 1
+  199 hitpoints: 99 -> 96
+  202 anim horror_dagannoth_attack delay 0
+  202 hit Melee 0 delay 1
+  206 anim horror_dagannoth_attack delay 0
+  206 hit Melee 1 delay 1
+  207 hitpoints: 99 -> 98
+  210 anim horror_dagannoth_attack delay 0
+  210 hit Melee 0 delay 1
+  214 anim horror_dagannoth_attack delay 0
+  214 hit Melee 8 delay 1
+  215 hitpoints: 99 -> 91
+  218 anim horror_dagannoth_attack delay 0
+  218 hit Melee 6 delay 1
+  219 hitpoints: 99 -> 93
+  222 anim horror_dagannoth_attack delay 0
+  222 hit Melee 4 delay 1
+  223 hitpoints: 99 -> 95
+  226 anim horror_dagannoth_attack delay 0
+  226 hit Melee 4 delay 1
+  227 hitpoints: 99 -> 95
+  230 anim horror_dagannoth_attack delay 0
+  230 hit Melee 3 delay 1
+  231 hitpoints: 99 -> 96
+  234 anim horror_dagannoth_attack delay 0
+  234 hit Melee 7 delay 1
+  235 hitpoints: 99 -> 92
+  238 anim horror_dagannoth_attack delay 0
+  238 hit Melee 2 delay 1
+  239 hitpoints: 99 -> 97
+  242 anim horror_dagannoth_attack delay 0
+  242 hit Melee 7 delay 1
+  243 hitpoints: 99 -> 92
+  246 anim horror_dagannoth_attack delay 0
+  246 hit Melee 7 delay 1
+  247 hitpoints: 99 -> 92
+  250 anim horror_dagannoth_attack delay 0
+  250 hit Melee 9 delay 1
+  251 hitpoints: 99 -> 90
+  254 anim horror_dagannoth_attack delay 0
+  254 hit Melee 0 delay 1
+  258 anim horror_dagannoth_attack delay 0
+  258 hit Melee 9 delay 1
+  259 hitpoints: 99 -> 90
+  262 anim horror_dagannoth_attack delay 0
+  262 hit Melee 8 delay 1
+  263 hitpoints: 99 -> 91
+  266 anim horror_dagannoth_attack delay 0
+  266 hit Melee 3 delay 1
+  267 hitpoints: 99 -> 96
+  270 anim horror_dagannoth_attack delay 0
+  270 hit Melee 8 delay 1
+  271 hitpoints: 99 -> 91

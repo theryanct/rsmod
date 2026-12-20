@@ -1,0 +1,73 @@
+# The bull of The Ides of Milk: Brutus before he is the listed boss (brutus.toml). Format: SCHEMA.md ("Quest bosses").
+# The quest's part is in content/quests, idesofmilk/IdesOfMilk.kt; there is also why his melee never kills.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "The Ides of Milk": "After three melee attacks, he will also start using his special attacks after 1-6 hits. The
+# damage of both special attacks scale with the player's Hitpoints level, with a max hit of upwards of 19"; "Low level
+# players can expect to be hit for around 30-40% of their health"; it "ignores protection prayers".
+# Wiki "Brutus": he growls and charges 4 tiles, or snorts and stomps "between 1 and 3 times"; the first is random, then
+# they alternate. How long the player has after each warning is as in brutus.toml.
+# Authored (not Wiki): 30-40% of the Hitpoints level at every level, and from level 50 the 15-19 he does after the quest.
+key = "bull"
+quest_boss = true
+display = "Bull"
+wiki_page = "Brutus"
+
+[npc]
+main = "cowboss_unnamed"
+size = 3
+aggressive = true
+
+[stats.normal]
+hitpoints = 58
+attack = 12
+strength = 25
+defence = 10
+magic = 8
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = -7
+def_slash = -7
+def_crush = -7
+def_magic = -3
+def_light = -7
+def_standard = -7
+def_heavy = -7
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 3
+range = 1
+speed = 5
+anim = "cow_boss_attack"
+
+[[specials]]
+name = "charge"
+effect = "charge"
+trigger = { after_attacks = [1, 6], first_after = 3, cycle = "alternate" }
+telegraph_text = "*growls*"
+telegraph_anim = "cow_boss_heavy_breath"
+telegraph_ticks = 3
+
+[specials.params]
+anim = "cow_boss_charge"
+tiles = 4
+damage = [15, 19]
+damage_percent = [30, 40]
+
+[[specials]]
+name = "slam"
+effect = "aoe_tiles"
+trigger = { after_attacks = [1, 6], first_after = 3, cycle = "alternate" }
+telegraph_text = "*snorts*"
+telegraph_anim = "cow_boss_heavy_breath"
+telegraph_ticks = 4
+
+[specials.params]
+anim = "cow_boss_stomp"
+repeats = [1, 3]
+damage = [15, 19]
+damage_percent = [30, 40]
