@@ -26,6 +26,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.eadgarsruse.EadgarsRuse.Companion.EADGARS_RUSE
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -115,6 +116,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
     private val diaries: AchievementDiaries,
+    private val rocFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MyArmsBigAdventure::class.java, "my_arms_big_adventure") }
 
@@ -140,6 +142,8 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        // The Giant Roc's fight: boss spec giant_roc.
+        rocFight.start(this, "giant_roc")
         JournalStages.register(MY_ARMS_BIG_ADVENTURE) { journalStep(it) }
         // ::questcomplete only: Burntmeat hands over the burnt meat mid-quest.
         QuestRewards.keepItems(

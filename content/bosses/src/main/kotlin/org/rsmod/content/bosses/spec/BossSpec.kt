@@ -232,6 +232,7 @@ public object BossSpecFiles {
             "treus_dayth",
             "giant_scarab",
             "ice_troll_king",
+            "giant_roc",
             "elvarg",
             "dad",
         )
