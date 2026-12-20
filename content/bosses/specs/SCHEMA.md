@@ -42,9 +42,9 @@ boss engine, which runs the others, doesn't know the boss.
 (`stat_drain`, `energy_drain`, `special_energy_drain`), and not beside `[[forms]]`. His npc needs `timer = 1`.
 
 `trigger = { scene_ticks = N }`: not an attack, the quest starts it itself (`QuestBossFight.scene`), for what happens before or
-between fights. All `effects` (those of an `immediate` special; a hit names its own `style`, `max_hit` and `delay`) happen at
-once; then he only stands there for N ticks, showing `telegraph_anim` for each of the hits, and the quest goes on. With
-`N = 0` he isn't held.
+between fights. All `effects` (those of an `immediate` special) happen at once, but `hits` one by one: each names its own
+`style`, `max_hit` and `delay` (from 1), always lands, shows `telegraph_anim`, and doesn't come if the player has left. He only
+stands there for N ticks, and then the quest goes on. With `N = 0` he isn't held.
 
 `after_attacks` goes with `charge`, `aoe_tiles` and `aoe_target` only, with the same trigger for all of them, and not
 beside `[[forms]]` or `from_afar`. The player has to be able to step away: `telegraph_ticks`, or `land_ticks` for
@@ -122,7 +122,7 @@ stored, so Normal stays exact Wiki.
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `every_ticks`, `out_of_reach_ticks` (not built yet: a spec using them fails boot). |
+| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |

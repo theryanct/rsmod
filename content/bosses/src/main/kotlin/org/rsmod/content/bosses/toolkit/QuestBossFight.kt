@@ -100,12 +100,15 @@ public class QuestBossFight @Inject constructor(
 
     /**
      * Starts the spec's special [name], which has `scene_ticks`, on [player]: its effects now, then he is held for that long,
-     * and then comes [then]. If he is still there after it, he attacks [player].
+     * and then comes [then], also for a player who has left ([isNear] tells). If he is still there after it, he attacks [player].
      */
     public fun scene(npc: Npc, player: Player, name: String, then: () -> Unit = {}) {
         val special = spec.specials.single { it.name == name && BossAttackRules.SCENE_TICKS in it.trigger }
         delayed.scene(npc, spec, special, player, then)
     }
+
+    /** Whether [player] is alive, logged in and not far from [npc]: what comes later doesn't reach who teleported away. */
+    public fun isNear(npc: Npc, player: Player): Boolean = delayed.isNear(npc, player)
 
     /**
      * After each attack, and when a wrong last blow heals him. A temporary npc goes when its time is up, unless it is

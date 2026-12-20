@@ -14,6 +14,7 @@ import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
@@ -33,8 +34,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.entity.util.PathingEntityCommon
-import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.npc.UnpackedNpcType
@@ -158,7 +159,7 @@ constructor(
     /** His `every_ticks` specials, on each tick of his timer: only while he fights a player he stands next to. */
     internal fun beside(spec: BossSpec, npc: Npc) {
         val target = (npc.interaction as? InteractionPlayer)?.target ?: return
-        if (npc.hitpoints <= 0 || !NpcAttackChoosers.meleeReach(npc, target)) return
+        if (npc.hitpoints <= 0 || !target.isValidTarget() || !NpcAttackChoosers.meleeReach(npc, target)) return
         for (special in spec.specials) {
             val every = (special.trigger[BossAttackRules.EVERY_TICKS] as? Number)?.toInt() ?: continue
             if (npc.currentMapClock % every != 0) continue
@@ -166,10 +167,16 @@ constructor(
         }
     }
 
-    /** A scene ([BossDelayedSpecials.scene]): all of it at once. */
+    /** A scene ([BossDelayedSpecials.scene]): all of it at once, but not its hits ([sceneHit]). */
     internal fun runScene(spec: BossSpec, special: SpecSpecial, npc: Npc, target: Player) {
         happens(spec, special, npc)
-        for (effect in special.effects) apply(effect, npc, target, damage = 0, BossAttackRules.sceneAttack(special))
+        for (effect in special.effects) if (effect.effect != "hits") apply(effect, npc, target, damage = 0, BossAttackRules.sceneAttack(special))
+    }
+
+    /** It always lands, a tick after he swings. */
+    internal fun sceneHit(npc: Npc, target: Player, hit: BossAttackRules.Hit) {
+        val modifier = if (hit.throughPrayer) ThroughPrayerHitModifier else StandardPlayerHitModifier
+        target.queueHit(npc, 1, hit.type, if (hit.alwaysMax) hit.maxHit else random.of(0..hit.maxHit), modifier = modifier)
     }
 
     /** One effect on the player. [damage]: of the attack it follows; [attack]: the one that runs it as a special. */

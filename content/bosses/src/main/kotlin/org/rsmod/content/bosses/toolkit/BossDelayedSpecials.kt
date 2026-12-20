@@ -7,7 +7,9 @@ import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.freeze.NPC_SOURCE_RANGE
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.random.GameRandom
@@ -120,7 +122,7 @@ constructor(
         var held = false
         /** A scene: what comes after it, and when he swings ([scene]). */
         var then: () -> Unit = {}
-        var swings: Set<Int> = emptySet()
+        var swings: Map<Int, List<BossAttackRules.Hit>> = emptyMap()
 
         /** A quest's boss: the direction he warned in. Null: he aims when he moves. */
         var aim: Pair<Int, Int>? = null
@@ -148,9 +150,9 @@ constructor(
     }
 
     /**
-     * [special]'s effects happen now. For its `scene_ticks` he then only stands there, with his anim for each of its hits,
-     * and after them comes [then]; if he is still there, he goes for [target]. Without ticks all of it is now, and he does
-     * what he did before.
+     * [special]'s effects happen now, but each of its hits at its own time, if [target] is still near. For its `scene_ticks`
+     * he then only stands there, with his anim for each hit, and after them comes [then]; if he is still there, he goes for
+     * [target]. Without ticks all of it is now, and he does what he did before.
      */
     internal fun scene(npc: Npc, spec: BossSpec, special: SpecSpecial, target: Player, then: () -> Unit) {
         attacks.runScene(spec, special, npc, target)
@@ -165,11 +167,22 @@ constructor(
         // He swings the tick before each hit lands.
         run.swings =
             special.effects.filter { it.effect == "hits" }.flatMap { BossAttackRules.hits(BossAttackRules.sceneAttack(special), it.params) }
-                .mapTo(HashSet()) { now + (it.delay ?: 1) - 1 }
+                .groupBy { now + (it.delay ?: 1) - 1 }
         npc.noneMode()
-        if (now in run.swings) animNamed(npc, special.telegraphAnim)
+        swing(npc, run, now)
         start(npc, run)
     }
+
+    private fun swing(npc: Npc, run: PendingSpecial, now: Int) {
+        val hits = run.swings[now] ?: return
+        val target = run.target ?: return
+        if (npc.hitpoints <= 0 || !isNear(npc, target)) return
+        animNamed(npc, run.special.telegraphAnim)
+        for (hit in hits) attacks.sceneHit(npc, target, hit)
+    }
+
+    internal fun isNear(npc: Npc, player: Player): Boolean =
+        player.isValidTarget() && player.coords.level == npc.coords.level && npc.coords.chebyshevDistance(player.coords) <= NEAR
 
     /** An attack of the boss's: the special is due after enough of them. */
     internal fun countAttack(npc: Npc, target: Player) {
@@ -226,7 +239,7 @@ constructor(
                 }
         }
         p.held = true
-        if (now in p.swings) animNamed(npc, p.special.telegraphAnim)
+        swing(npc, p, now)
         if (npc.mode != NpcMode.None) npc.noneMode()
         npc.queue(SpecQueues.special, 1, p)
     }
@@ -465,5 +478,8 @@ constructor(
     private companion object {
         /** Authored (Wiki: "slow-moving"): ticks from the throw to the landing. */
         const val AOE_LAND_TICKS = 4
+
+        /** Ours: as far as a freeze by an npc holds. */
+        const val NEAR = NPC_SOURCE_RANGE
     }
 }

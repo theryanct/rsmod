@@ -965,7 +965,7 @@ constructor(
         }
         if (spawns.active(player, NEZIKCHENED_KEY) != null) return
         talk(npc, "Using the binding book on Ungadulu", SimpleQuestHooks(conditions = mapOf("If the player soaked Ungadulu with holy water before using the binding book:" to { false })))
-        val demon = spawns.spawn(player, NEZIKCHENED_KEY, LegendsNpcs.nezikchened, beside(player), NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedKilled)
+        val demon = rise(player, NEZIKCHENED_KEY, LegendsNpcs.nezikchened, NEZIKCHENED_TICKS, onKilled = ::nezikchenedKilled)
         // "A sense of hopelessness".
         fight.scene(demon, player, "drain")
     }
@@ -974,9 +974,17 @@ constructor(
     private fun beside(player: Player, npc: NpcType = LegendsNpcs.nezikchened): CoordGrid =
         room.find(player.coords, npcTypes[npc].size) ?: collision.nearestWalkable(player.coords.translate(1, 1), 2)
 
-    private fun nezikchenedKilled(player: Player) {
+    /** A foe of [player]'s own, beside them. Poison can kill him after the player has left: [onKilled] gets him too, to check. */
+    private fun rise(player: Player, key: String, type: NpcType, ticks: Int, attack: Boolean = true, onKilled: (Player, Npc) -> Unit): Npc {
+        lateinit var foe: Npc
+        foe = spawns.spawn(player, key, type, beside(player, type), ticks, attack, onKilled = { onKilled(it, foe) })
+        return foe
+    }
+
+    private fun nezikchenedKilled(player: Player, demon: Npc) {
         if (player.questState(LEGENDS_QUEST) !in PURE_WATER until FREED) return
         player.setQuestState(LEGENDS_QUEST, FREED)
+        if (!fight.isNear(demon, player)) return
         // The quest's page: a last Fire Blast, also through Protect from Magic. It can kill there; ours leaves 1 health.
         player.mes("Nezikchened: Ha ha ha... I shall return for thee when the time is right.")
         player.mes("As he finishes the incantation, a powerful bolt of energy strikes you.")
@@ -1284,27 +1292,30 @@ constructor(
         val section = if (hero != null) "If Viyeldi was slain" else "After defeating all the heroes, or if Viyeldi wasn't slain, continued from above"
         for (node in dialogue.section(section)) if (node is Node.Box) player.mes(node.text.replace("[Hero]", hero?.section ?: ""))
         val key = if (hero != null) SPEECH_KEY else FINAL_KEY
-        val killed: (Player) -> Unit = { if (hero != null) raiseHero(it, hero) else finalDemonSlain(it) }
-        val demon = spawns.spawn(player, key, LegendsNpcs.nezikchened, beside(player), FINAL_TICKS, onKilled = killed)
+        // Who teleported away, or died, keeps the prayer, and meets the hero on coming back.
+        val next: (Player, Npc) -> Unit = { who, foe -> if (hero != null && fight.isNear(foe, who)) raiseHero(who, hero) }
+        val demon =
+            rise(player, key, LegendsNpcs.nezikchened, FINAL_TICKS, attack = false) { who, foe ->
+                if (hero != null) next(who, foe) else finalDemonSlain(who)
+            }
         fight.scene(demon, player, "free_hits") {
-            if (hero == null) {
-                fight.scene(demon, player, "drain")
-            } else {
+            if (hero != null) {
                 spawns.despawn(player, key)
-                // Who teleported away meets the hero on coming back.
-                if (demon.coords.chebyshevDistance(player.coords) <= SPEECH_RANGE) raiseHero(player, hero)
+                next(player, demon)
+            } else if (fight.isNear(demon, player)) {
+                fight.scene(demon, player, "drain")
             }
         }
     }
 
     private fun raiseHero(player: Player, hero: Hero) {
-        spawns.spawn(player, hero.key, hero.npc, beside(player, hero.npc), FINAL_TICKS, attack = true, onKilled = { heroSlain(it, hero) })
+        rise(player, hero.key, hero.npc, FINAL_TICKS) { who, foe -> heroSlain(who, hero, foe) }
     }
 
-    private fun heroSlain(player: Player, hero: Hero) {
+    private fun heroSlain(player: Player, hero: Hero, foe: Npc) {
         VarPlayerIntMapSetter.set(player, LegendsVarps.progress, player.vars[LegendsVarps.progress] or hero.bit)
         for (node in dialogue.section(hero.section)) if (node is Node.Box) player.mes(node.text)
-        speech(player)
+        if (fight.isNear(foe, player)) speech(player)
     }
 
     private fun finalDemonSlain(player: Player) {
@@ -2041,7 +2052,6 @@ constructor(
         const val FINAL_KEY = "legends_nezikchened_final"
         const val FINAL_TICKS = 500
         const val SPEECH_KEY = "legends_nezikchened_speech"
-        const val SPEECH_RANGE = 12
         const val TRAINING_XP = 30_000.0
         val COUNT_WORDS = listOf("no", "one", "two", "three", "four")
         val TRAINING_MENU =

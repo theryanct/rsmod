@@ -314,7 +314,10 @@ public object BossAttackRules {
             if (effect.effect !in IMMEDIATE_EFFECTS) problems += "effect ${effect.effect} can't be in a scene"
             if (effect.effect != "hits") continue
             problems += hitProblems(sceneAttack(special), effect.params)
-            if (hits(sceneAttack(special), effect.params).any { (it.delay ?: 0) > ticks }) problems += "a hit lands after the scene"
+            val hits = hits(sceneAttack(special), effect.params)
+            if (hits.any { (it.delay ?: 0) > ticks }) problems += "a hit lands after the scene"
+            if (hits.any { (it.delay ?: 0) < 1 }) problems += "a scene's hit needs a delay from 1"
+            if ("lands_one_in" in effect.params || "as_attack" in effect.params || hits.any { it.accuracy }) problems += "a scene's hits just land"
         }
         return problems
     }

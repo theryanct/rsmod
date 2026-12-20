@@ -460,6 +460,8 @@ class BossSpecLoadTest {
                 scene + "telegraph_ticks = 2\n" + hit to "announced",
                 scene + "unless_worn = [\"ice_gloves\"]\n" + hit to "unless_worn",
                 scene + "effect = \"burrow\"" to "can't be in a scene",
+                scene + hit.replace("delay = 3", "delay = 0") to "a delay from 1",
+                scene + hit.replace("params = { ", "params = { lands_one_in = 2, ") to "just land",
             )
         for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
         check("an attack too" in problems(scene + hit, QUEST_BOSS)) { problems(scene + hit, QUEST_BOSS) }
