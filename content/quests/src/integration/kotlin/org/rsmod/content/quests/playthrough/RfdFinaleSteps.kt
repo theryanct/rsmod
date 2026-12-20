@@ -216,6 +216,10 @@ constructor(
 
         fun count(name: String): Int = current.npcs.count { it.type.internalName == name }
 
+        /** Every [name] npc as slot@coords (lifecycle end cycle), for a failure's trace. */
+        fun describe(name: String): String =
+            current.npcs.filter { it.type.internalName == name }.joinToString { "${it.slotId}@${it.coords} del=${it.lifecycleDelCycle}" }
+
         /** How many of [obj] lie on the floor within [radius] tiles of [at]. */
         fun onFloorNear(obj: String, at: CoordGrid, radius: Int): Int {
             val id = PlaythroughNames.obj(obj)

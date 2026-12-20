@@ -95,10 +95,14 @@ class BlackKnightsFortressPlaythroughTest {
             playthrough(BLACK_KNIGHTS_FORTRESS, BlackKnightsFortress::class, FinaleSight::class) {
                 forceState(1)
                 var before = 0
-                server("the knights that are there anyway") { before = FinaleSight.count(KNIGHT) }
+                server("the knights that are there anyway") {
+                    before = FinaleSight.count(KNIGHT)
+                    println("BKF-TRACE test before knights=${FinaleSight.describe(KNIGHT)}")
+                }
                 for (relog in listOf(false, true)) {
                     intoTheMeeting()
                     server("inside, and a knight attacks") { player ->
+                        println("BKF-TRACE test inside relog=$relog uid=${player.uid.packed} at=${player.coords} knights=${FinaleSight.describe(KNIGHT)}")
                         assertEquals(EAST_DOOR, player.coords)
                         assertEquals(before + 1, FinaleSight.count(KNIGHT), "knights, relog=$relog")
                     }
@@ -107,6 +111,7 @@ class BlackKnightsFortressPlaythroughTest {
                     server("the knights before leaving") { inRoom = FinaleSight.count(KNIGHT) }
                     locOp("bkfortressdoor2", "Open", near = EAST_DOOR, from = EAST_DOOR, radius = 0)
                     server("outside, and nobody new") { player ->
+                        println("BKF-TRACE test outside relog=$relog uid=${player.uid.packed} at=${player.coords} knights=${FinaleSight.describe(KNIGHT)}")
                         assertEquals(BEFORE_EAST_DOOR, player.coords, "relog=$relog")
                         assertEquals(inRoom, FinaleSight.count(KNIGHT), "knights, relog=$relog")
                     }
