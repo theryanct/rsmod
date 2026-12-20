@@ -39,6 +39,7 @@ import org.rsmod.game.ui.Component
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -155,30 +156,30 @@ class DagannothMotherFightTest {
     @Test
     fun GameTestState.`wherever the player stands she comes where there is room`() {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
-        val blocked = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
-        fun reach(from: CoordGrid, fits: (CoordGrid) -> Boolean): Set<CoordGrid> {
-            check(fits(from)) { "no room at $from" }
+        val walk = StepValidator(map)
+        fun reach(from: CoordGrid, size: Int): Set<CoordGrid> {
             val seen = linkedSetOf(from)
             val todo = ArrayDeque(seen)
             while (todo.isNotEmpty()) {
                 val at = todo.removeFirst()
                 for ((dx, dz) in listOf(0 to 1, 1 to 0, 0 to -1, -1 to 0)) {
                     val next = at.translate(dx, dz)
-                    if (HorrorFromTheDeep.inCave(next) && fits(next) && seen.add(next)) todo += next
+                    if (HorrorFromTheDeep.inCave(next) && walk.canTravel(at.level, at.x, at.z, dx, dz, size) && seen.add(next)) todo += next
                 }
             }
             return seen
         }
-        val tiles = reach(CAVE) { map[it.x, it.z, it.level] and blocked == 0 }
-        // The walk above only looks at whole tiles: there are no walls between them here.
-        assertEquals(emptyList<CoordGrid>(), tiles.filter { map[it.x, it.z, it.level] and 0xFF != 0 }, "walls")
-        val hers = reach(CAVE.translate(0, 1)) { HorrorFromTheDeep.hasRoom(map, it) }
+        val tiles = reach(CAVE, size = 1)
+        assertTrue(tiles.size > 200, "the whole cave: ${tiles.size} tiles")
+        assertTrue(HorrorFromTheDeep.hasRoom(map, CAVE.translate(0, 1)), "room at the foot of the ladder")
+        val hers = reach(CAVE.translate(0, 1), size = 3).filter { HorrorFromTheDeep.hasRoom(map, it) }.toSet()
         val spots = tiles.associateWith { HorrorFromTheDeep.motherSpot(map, it) }
         assertEquals(emptyMap<CoordGrid, CoordGrid>(), spots.filterValues { it !in hers }, "no room, or cut off")
         val onTop = spots.filter { (at, spot) -> at.x - spot.x in 0..2 && at.z - spot.z in 0..2 }
         assertEquals(emptyMap<CoordGrid, CoordGrid>(), onTop, "on top of the player")
         assertEquals(CAVE.translate(0, 1), spots[CAVE], "from the ladder: right next to the player")
-        println("${tiles.size} tiles, right north of the player on ${spots.count { (at, spot) -> spot == at.translate(0, 1) }}")
+        val straight = spots.count { (at, spot) -> spot == at.translate(0, 1) }
+        println("${tiles.size} tiles, right north of the player on $straight")
     }
 
     /** Every kind of attack on every colour, through the game's own rule for hits on her. */

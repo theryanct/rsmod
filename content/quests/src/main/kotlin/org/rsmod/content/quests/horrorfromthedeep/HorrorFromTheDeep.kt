@@ -664,7 +664,7 @@ constructor(
                 .minWithOrNull(compareBy({ steps(it, player) }, { it.chebyshevDistance(north) })) ?: north
         }
 
-        /** Whether she can stand with her south-west tile on [at]. */
+        /** Whether she can stand with her south-west tile on [at]: nine free tiles, with no wall on any of them. */
         fun hasRoom(map: CollisionFlagMap, at: CoordGrid): Boolean =
             (0 until MOTHER_SIZE).all { dx ->
                 (0 until MOTHER_SIZE).all { dz -> map[at.x + dx, at.z + dz, at.level] and BLOCKED == 0 }
@@ -676,7 +676,11 @@ constructor(
                 maxOf(at.z - player.z, player.z - (at.z + MOTHER_SIZE - 1), 0)
 
         private const val MOTHER_SIZE = 3
-        private const val BLOCKED = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
+        private const val BLOCKED =
+            CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or
+                CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST or
+                CollisionFlag.WALL_NORTH_EAST or CollisionFlag.WALL_SOUTH_EAST or
+                CollisionFlag.WALL_SOUTH_WEST or CollisionFlag.WALL_NORTH_WEST
 
         private val BASEMENT = CoordGrid(2518, 9994, 0)
         private val LIGHTHOUSE_LADDER = CoordGrid(2510, 3644, 0)
