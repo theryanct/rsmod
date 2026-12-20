@@ -89,7 +89,7 @@ LunarTrees	chop and deposit twenty logs before the Ethereal Perceptive	PASS	15	1
 MageArena	mage arena i playthrough	FAIL	3	28	NO_ROUTE	Talk-to arenamage1
 MerlinsCrystal	merlins crystal playthrough	FAIL	14	45	NO_ROUTE	kill sir_mordred
 MisthalinMystery	misthalin mystery playthrough	PASS	70	70	-	-
-MonkeyMadnessI	monkey madness i playthrough	FAIL	8	107	NO_ROUTE	Talk-to grandtree_narnode_2ops
+MonkeyMadnessI	monkey madness i playthrough	FAIL	57	138	REACH_REFUSED	use mm_enchanted_gold_bar on mm_iban_firewall_straight
 MonksFriend	monks friend playthrough	PASS	26	26	-	-
 MountainDaughter	mountain daughter playthrough	FAIL	18	77	NO_ROUTE	Talk-to mdaughter_hamal
 Mudfoot	mudfoots big adventure close the bounty then talk again	FAIL	14	28	NO_STATE_CHANGE	mba_outlaw_magic_combat killed
