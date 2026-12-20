@@ -121,9 +121,9 @@ constructor(
     private val ProtectedAccess.state: Int
         get() = player.questState(BLACK_KNIGHTS_FORTRESS)
 
-    // transient: the meeting room's Black Knight (temp npc); going in again spawns one for the
-    // (new) uid; no progress is kept here.
-    private val knights = HashMap<Int, Npc>()
+    // transient: the meeting room's Black Knight (temp npc), by the player's name, so a player who logged out and back
+    // in (a new uid) while his knight is still about meets the same one again, not a second; no progress is kept here.
+    private val knights = HashMap<String, Npc>()
 
     private fun ProtectedAccess.disguised(): Boolean =
         invTotal(worn, BkfObjs.helm) > 0 && invTotal(worn, BkfObjs.chainbody) > 0
@@ -203,8 +203,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.guardDoor(door: BoundLocInfo) {
-        // Leaving never needs the disguise (a player inside without it was trapped). The door's own tile is outside.
-        if (!onDoorTileSide(door, player.coords) || disguised()) {
+        // Leaving never needs the disguise (a player inside without it was trapped). The door's own tile is inside: going
+        // in from the south lands on it (focused 50672421577: with the outside as its side, the door let in a player
+        // without the disguise).
+        if (onDoorTileSide(door, player.coords) || disguised()) {
             passThroughWall(door)
             return
         }
@@ -237,12 +239,12 @@ constructor(
         if (!goIn) return
         passThroughWall(door)
         // One knight per intruder, spawned before he shouts "Die, intruder!".
-        val existing = knights[player.uid.packed]?.takeIf { it.isSlotAssigned }
+        val existing = knights[player.username.lowercase()]?.takeIf { it.isSlotAssigned }
         val knight =
             existing
                 ?: Npc(npcTypes[BkfNpcs.black_knight], player.coords.translate(1, 0)).also {
                     npcRepo.add(it, KNIGHT_TICKS)
-                    knights[player.uid.packed] = it
+                    knights[player.username.lowercase()] = it
                 }
         runQuestSection(null, dialogue, "Entering the room", speakers = speakers)
         knight.opPlayer2(player, aiInteractions)
