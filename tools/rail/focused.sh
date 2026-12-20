@@ -10,8 +10,8 @@
 # and, on failure, the failing tests with their first error lines.
 # The full-run report (tools/ci/integ_summary.py) prints the exact focused.sh line for its failures.
 #
-# Note: focused-integ cancels an in-progress run on the same branch, so one focused run per branch
-# at a time. A class name may also be a pattern fragment (e.g. JunglePotion).
+# Note: runs with other tests go side by side on one branch; the same tests again replace the older run.
+# A class name may also be a pattern fragment (e.g. JunglePotion).
 set -euo pipefail
 REPO=${GH_REPO:-theryanct/rsmod}
 GIT=${FOCUSED_GIT:-$(git rev-parse --show-toplevel)}

@@ -48,8 +48,8 @@ def verdict(mode, static, unit, ingame):
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
 
 
-def questlints(code, heavy=False, **env):
-    """questlints.sh in an empty tree whose only lint, progress_tests.py, exits with `code` -> (exit code, output). heavy: with
+def questlints(code, heavy=False, lint="progress_tests", **env):
+    """questlints.sh in an empty tree whose only lint, progress_tests.py by default, exits with `code` -> (exit code, output). heavy: with
     a stand-in for rsmod-build-scripts/heavy.py beside the tree."""
     with tempfile.TemporaryDirectory() as outer:
         d = os.path.join(outer, "repo")
@@ -60,7 +60,7 @@ def questlints(code, heavy=False, **env):
                         "sys.exit(subprocess.run([os.environ['STUB_BASH'], *sys.argv[4:]], env=dict(os.environ, HEAVY_HELD='1')).returncode)\n")
         env = {**{k: v for k, v in os.environ.items() if k != "HEAVY_HELD"}, "STUB_BASH": b.local_check.find_bash(), **env}
         os.makedirs(os.path.join(d, "tools/quest-check"))
-        with open(os.path.join(d, "tools/quest-check/progress_tests.py"), "w", encoding="utf-8") as f:
+        with open(os.path.join(d, f"tools/quest-check/{lint}.py"), "w", encoding="utf-8") as f:
             f.write(f"print('lint says {code}')\nraise SystemExit({code})\n")
         script = os.path.abspath(os.path.join(HERE, "../rail/questlints.sh")).replace(os.sep, "/")
         r = subprocess.run([b.local_check.find_bash(), script], cwd=d, capture_output=True, text=True, env=env)
@@ -354,6 +354,9 @@ CASES = [
     ("questlints: takes its turn through heavy.py beside the checkout, once, and passes the exit on", [
         (rc, out.count("HEAVY --wait 900 bash"), out.count("[1] progress_tests.py: ")) for rc, out in (
             questlints(1, heavy=True), questlints(1, heavy=True, HEAVY_HELD="1"), questlints(1))] == [(1, 1, 1), (1, 0, 1), (1, 0, 1)]),
+    # A bosses release (12-20) had an out-of-date row in quest_check's list, and only the ticket for its full run said so.
+    ("questlints: runs the static quest check, so a focused run shows an out-of-date row in its list",
+     [questlints(1, lint="quest_check")[0], "[1] quest_check.py: lint says 1" in questlints(1, lint="quest_check")[1], questlints(0, lint="quest_check")[0]] == [1, True, 0]),
     ("questlints: a red progress-test lint is red", [questlints(1)[0], "[1] progress_tests.py: lint says 1" in questlints(1)[1]] == [1, True]),
     # GitHub takes a skipped required check as passed, so rail-gate must always run.
     ("wiring: rail-gate always runs and reads every job, and the full runs start when due",
