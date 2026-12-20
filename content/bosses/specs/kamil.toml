@@ -1,0 +1,99 @@
+# Kamil. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, deserttreasure/DesertTreasureIce.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki "Desert Treasure I": his spell always hits 5 (the infobox: 5x2), freezes, and he uses it above all from afar.
+# Estimates (the Wiki has no numbers): next to the player 1 attack in 4 is the spell; the freeze lasts 5 ticks ("several
+# seconds"); its two hits land after 2 ticks; from afar every second spell brings him next to the player (Wiki: he
+# teleports when somebody blocks his way). His reach is in npc_hybrid.tsv. The spell's look is Karamel's, who copies him.
+# Melee style: from his Nightmare Zone page. Left out: "You can feel an evil presence nearby...", the cold that drains stats.
+key = "kamil"
+quest_boss = true
+display = "Kamil"
+wiki_page = "Kamil"
+
+[npc]
+main = "icediamond_icewarrior"
+size = 1
+aggressive = true
+hurt_by = ["melee", "ranged", "fire_spell", "typeless"]
+
+[stats.normal]
+hitpoints = 130
+attack = 190
+strength = 80
+defence = 135
+magic = 1
+ranged = 1
+attack_bonus = 60
+strength_bonus = 100
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 35
+def_slash = 60
+def_crush = 35
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 23
+range = 1
+speed = 4
+weight = 3
+distance = "near"
+
+[[attacks]]
+name = "ice"
+style = "magic"
+max_hit = 5
+range = 10
+speed = 4
+distance = "near"
+anim = "zaros_vertical_casting"
+impact_spotanim = "ice_barrage_impact"
+special = "ice"
+
+[[attacks]]
+name = "ice_from_afar"
+style = "magic"
+max_hit = 5
+range = 10
+speed = 4
+distance = "far"
+anim = "zaros_vertical_casting"
+impact_spotanim = "ice_barrage_impact"
+special = "ice_from_afar"
+
+[[specials]]
+name = "ice"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+telegraph_text = "Sallamakar Ro!"
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ delay = 2, always_max = true }, { delay = 2, always_max = true }] }
+
+[[specials.effects]]
+effect = "freeze"
+params = { ticks = 5, stop_player = true }
+
+[[specials]]
+name = "ice_from_afar"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+telegraph_text = "Sallamakar Ro!"
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ delay = 2, always_max = true }, { delay = 2, always_max = true }] }
+
+[[specials.effects]]
+effect = "freeze"
+params = { ticks = 5, stop_player = true }
+
+[[specials.effects]]
+effect = "hook"
+params = { name = "step_beside" }

@@ -207,6 +207,7 @@ public object BossSpecFiles {
             "black_demon_grand_tree",
             "evil_chicken",
             "fareed",
+            "kamil",
         )
 }
 

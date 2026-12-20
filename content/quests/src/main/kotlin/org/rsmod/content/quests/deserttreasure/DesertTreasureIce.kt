@@ -1,11 +1,13 @@
 package org.rsmod.content.quests.deserttreasure
 
 import jakarta.inject.Inject
+import java.util.WeakHashMap
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc2
@@ -14,6 +16,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.COMPLETE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.FIND_DIAMONDS
@@ -23,6 +26,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
 import org.rsmod.content.quests.framework.questState
+import org.rsmod.content.quests.recipefordisaster.finale.AgrithNaNa
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.npc.NpcType
@@ -32,6 +36,8 @@ import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Desert Treasure I, the Diamond of Ice (OSRS Wiki "Desert Treasure I", "Kamil";
@@ -47,7 +53,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified: the ledge, the small gate and the step-off land on the nearest free tile of the
  * level the Quest Helper steps use (no Shortest Path rows exist for them); smashing the ice takes
- * a fixed few ticks; Kamil's freeze spell is a normal attack.
+ * a fixed few ticks. Kamil's fight is spec `kamil`.
  */
 class DesertTreasureIce
 @Inject
@@ -55,7 +61,14 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val objRepo: ObjRepository,
     private val launcher: ProtectedAccessLauncher,
+    private val fight: QuestBossFight,
+    private val collision: CollisionFlagMap,
+    private val lines: RayCastValidator,
 ) : PluginScript() {
+    /** How many spells in a row Kamil has cast from afar. */
+    // transient: only counts within his fight.
+    private val castsFromAfar = WeakHashMap<Npc, Int>()
+
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DesertTreasure::class.java, "desert_treasure") }
 
     private val speakers: Map<String, NpcType> by lazy {
@@ -106,6 +119,7 @@ constructor(
         for (food in DtIceObjs.sweet) {
             onOpNpcU(DtIceNpcs.child_base, food()) { feed(it.npc, food()) }
         }
+        fight.start(this, "kamil", hooks = mapOf("step_beside" to ::stepBeside))
         onOpLoc1(DtIceLocs.gate_left) { iceGate() }
         onOpLoc1(DtIceLocs.gate_right) { iceGate() }
         for (blocked in DtIceLocs.cave_blocked) onOpLoc1(blocked) { startDialogue { mesbox(CAVE_ICED) } }
@@ -267,6 +281,18 @@ constructor(
         launcher.launch(player) { startDialogue { mesbox("A chunk of ice falls away from the cave entrance.") } }
     }
 
+    /** Every second spell from afar: to a free tile next to [target], with nothing between the two. */
+    private fun stepBeside(npc: Npc, target: Player) {
+        val casts = (castsFromAfar[npc] ?: 0) + 1
+        castsFromAfar[npc] = casts % CASTS_BEFORE_STEP
+        if (casts < CASTS_BEFORE_STEP) return
+        val tile =
+            AgrithNaNa.beside(target.coords, size = 1, from = npc.coords).firstOrNull {
+                collision[it.x, it.z, it.level] and TAKEN == 0 && lines.hasLineOfWalk(it, target.coords)
+            }
+        if (tile != null) npc.telejump(collision, tile)
+    }
+
     private fun kamilKilled(player: Player) {
         if (player.vars[DtIceVarBits.ice] != DEAL) return
         VarPlayerIntMapSetter.set(player, DtIceVarBits.ice, KAMIL_DEAD)
@@ -281,6 +307,9 @@ constructor(
         const val DIAMOND = 5
 
         private const val TROLLS = 5
+        private const val CASTS_BEFORE_STEP = 2
+        private const val TAKEN =
+            CollisionFlag.BLOCK_WALK or CollisionFlag.LOC or CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
         private const val SMASH_TICKS = 3
         private const val FROZEN = "There is a thick layer of ice covering this troll. You will have to find some way of shattering it."
         private const val CAVE_ICED = "The entrance to the cave is covered in too much ice to get through."

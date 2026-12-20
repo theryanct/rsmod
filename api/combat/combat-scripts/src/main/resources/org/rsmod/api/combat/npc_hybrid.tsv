@@ -38,3 +38,5 @@ hybrid	hundred_minion5_melee	10
 hybrid	hundred_minion5_earth	10
 hybrid	hundred_minion5_fire	10
 hybrid	hundred_minion5_ranged	10
+# Kamil (Desert Treasure I, specs/kamil.toml): his ice spell; 10 is ours.
+hybrid	icediamond_icewarrior	10
