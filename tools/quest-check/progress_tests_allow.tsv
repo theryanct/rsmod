@@ -23,5 +23,4 @@ lunardiplomacy	120	spec lunar_diplomacy.toml: the fifth symbol rubbed away; goes
 lunardiplomacy	135	spec lunar_diplomacy.toml: the first talk to the Oneiromancer; goes when the lint reads specs (rsmod-backlog#1290)
 lunardiplomacy	140	spec lunar_diplomacy.toml: Baba Yaga's vial; goes when the lint reads specs (rsmod-backlog#1290)
 lunardiplomacy	145	spec lunar_diplomacy.toml: the waking sleep potion handed in; goes when the lint reads specs (rsmod-backlog#1290)
-shilovillage	12	two of the three bones are in: our next step is the third bone, where Quest Helper is at the fight already; live behaviour, a fix changes what a saved number means, so it waits for Ryan (rsmod-backlog#1358)
 taleoftherighteous	3	known fault: the solved puzzle saves 3, where Quest Helper has the skeleton at 4; nobody gets stuck; a fix saves a new number, so it waits for Ryan (rsmod-backlog#1367)
