@@ -118,6 +118,10 @@ constructor(
         var lastStep = 0
         /** Whether a wait held him (no mode, no attacks): he re-engages his target at the end. */
         var held = false
+        /** A scene: what comes after it, and when he swings ([scene]). */
+        var then: () -> Unit = {}
+        var swings: Set<Int> = emptySet()
+
         /** A quest's boss: the direction he warned in. Null: he aims when he moves. */
         var aim: Pair<Int, Int>? = null
         var landings: List<CoordGrid> = emptyList()
@@ -141,6 +145,30 @@ constructor(
         p.lastStep = mapClock.cycle
         running[npc] = p
         npc.queue(SpecQueues.special, 1, p)
+    }
+
+    /**
+     * [special]'s effects happen now. For its `scene_ticks` he then only stands there, with his anim for each of its hits,
+     * and after them comes [then]; if he is still there, he goes for [target]. Without ticks all of it is now, and he does
+     * what he did before.
+     */
+    internal fun scene(npc: Npc, spec: BossSpec, special: SpecSpecial, target: Player, then: () -> Unit) {
+        attacks.runScene(spec, special, npc, target)
+        val ticks = (special.trigger.getValue(BossAttackRules.SCENE_TICKS) as Number).toInt()
+        if (ticks == 0) return then()
+        val now = mapClock.cycle
+        val run = PendingSpecial(spec, special, target)
+        run.step = Step.Done
+        run.waitUntil = now + ticks
+        run.held = true
+        run.then = then
+        // He swings the tick before each hit lands.
+        run.swings =
+            special.effects.filter { it.effect == "hits" }.flatMap { BossAttackRules.hits(BossAttackRules.sceneAttack(special), it.params) }
+                .mapTo(HashSet()) { now + (it.delay ?: 1) - 1 }
+        npc.noneMode()
+        if (now in run.swings) animNamed(npc, special.telegraphAnim)
+        start(npc, run)
     }
 
     /** An attack of the boss's: the special is due after enough of them. */
@@ -198,6 +226,7 @@ constructor(
                 }
         }
         p.held = true
+        if (now in p.swings) animNamed(npc, p.special.telegraphAnim)
         if (npc.mode != NpcMode.None) npc.noneMode()
         npc.queue(SpecQueues.special, 1, p)
     }
@@ -268,6 +297,9 @@ constructor(
             return
         }
         if (!p.held) return
+        // Killed in the middle of a scene: his death goes on from here, not the scene.
+        if (npc.hitpoints > 0) p.then()
+        if (!npc.isSlotAssigned) return
         val target = p.target
         if (npc.hitpoints > 0 && target != null && players.any { it === target }) {
             npc.opPlayer2(target, aiInteractions)

@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
+import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
@@ -23,6 +24,7 @@ public class QuestBossFight @Inject constructor(
     private val forms: BossForms,
 ) {
     private var started = false
+    private lateinit var spec: BossSpec
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
@@ -43,11 +45,12 @@ public class QuestBossFight @Inject constructor(
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
         val spec = BossSpecLoader.load(key)
+        this.spec = spec
         if (!spec.questBoss) throw BossSpecException("boss spec $key is not a quest_boss: the boss engine runs it")
         for ((name, action) in hooks) attacks.hook(name, action)
         attacks.check(spec)
         attacks.registerEffects(spec)
-        if (spec.specials.any { "after_attacks" in it.trigger }) {
+        if (spec.specials.any { "after_attacks" in it.trigger || BossAttackRules.SCENE_TICKS in it.trigger }) {
             delayed.use(attacks)
             delayed.register(spec)
             delayed.run(script, attacks.npcType(spec))
@@ -89,6 +92,15 @@ public class QuestBossFight @Inject constructor(
             delayed.countAttack(npc, target)
             attacks.attackEffect(npc, target, damage, accurate)
         }
+    }
+
+    /**
+     * Starts the spec's special [name], which has `scene_ticks`, on [player]: its effects now, then he is held for that long,
+     * and then comes [then]. If he is still there after it, he attacks [player].
+     */
+    public fun scene(npc: Npc, player: Player, name: String, then: () -> Unit = {}) {
+        val special = spec.specials.single { it.name == name && BossAttackRules.SCENE_TICKS in it.trigger }
+        delayed.scene(npc, spec, special, player, then)
     }
 
     /**

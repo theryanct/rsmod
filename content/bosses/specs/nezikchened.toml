@@ -1,0 +1,89 @@
+# Nezikchened. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, legends/LegendsQuest.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Three fights in Legends' Quest, all by this file. His own page: melee, "or magic if the player is out of reach".
+# Prayer, at the start of each fight, and again when a fight starts over: down to a tenth of the level (quick guide, first
+# fight; "just like before" in the others). After the Holy Force spell it is halved (the quest's page; his own page says
+# it isn't drained then). Half of what is left: ours, the page doesn't say of what.
+# Free hits: four while he speaks and the player can't move, before the last fight and, if Viyeldi was slain, before each
+# of the three heroes. Protect from Melee stops them.
+# Ours: his magic reaches 10 tiles and looks like a fire blast; the speech takes 8 ticks, with a hit every second one.
+# In the quest: where he appears, the speeches, the heroes, and the bolt after the first fight: up to 20, through Protect from
+# Magic. The page says it can kill; ours leaves 1 health (our choice).
+# Left out, no numbers on any page: how much holy water and the Holy Force spell weaken him, the weak magic the second fight opens
+# with, how often he throws the dark dagger. In the last fight the page has him use little magic up close: none here.
+key = "nezikchened"
+quest_boss = true
+display = "Nezikchened"
+wiki_page = "Nezikchened"
+
+[npc]
+main = "nezikchened"
+size = 3
+aggressive = true
+
+[stats.normal]
+hitpoints = 150
+attack = 165
+strength = 168
+defence = 167
+magic = 160
+ranged = 160
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 18
+range = 1
+speed = 5
+distance = "near"
+
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 18
+range = 10
+speed = 5
+distance = "far"
+projectile = "fireblast_travel"
+impact_spotanim = "fireblast_impact"
+
+[[specials]]
+name = "drain"
+trigger = { scene_ticks = 0 }
+effect = "stat_drain"
+params = { stat = "prayer", down_to_percent = 10 }
+
+[[specials]]
+name = "drain_half"
+trigger = { scene_ticks = 0 }
+effect = "stat_drain"
+params = { stat = "prayer", percent_left = 50 }
+
+[[specials]]
+name = "free_hits"
+trigger = { scene_ticks = 8 }
+telegraph_anim = "demon_attack"
+
+[[specials.effects]]
+effect = "freeze"
+params = { ticks = 8, immunity_ticks = 0, stop_player = true }
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [
+    { style = "melee_slash", max_hit = 18, delay = 1 },
+    { style = "melee_slash", max_hit = 18, delay = 3 },
+    { style = "melee_slash", max_hit = 18, delay = 5 },
+    { style = "melee_slash", max_hit = 18, delay = 7 },
+] }

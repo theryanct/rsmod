@@ -29,6 +29,8 @@ import org.rsmod.content.quests.holygrail.HolyGrail
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
+import org.rsmod.content.quests.legends.LegendsQuest
+import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.lostcity.Zanaris
@@ -649,6 +651,49 @@ class PersonalQuestBossTest {
         ).play(this)
     }
 
+    /** His first fight, in the flames. */
+    @Test
+    fun GameTestState.nezikchened() {
+        val at = LegendsQuest.OCTAGRAM_INSIDE
+        PersonalBossFight(
+            LEGENDS_QUEST, listOf(LegendsQuest::class), "nezikchened", full = 150, at, xs = 2752..2815, zs = 9280..9343,
+            ready = {
+                forceState(LegendsQuest.PURE_WATER)
+                give("book_of_binding")
+            },
+            meet = {
+                standAt(at, teleport = true)
+                useOnNpc("book_of_binding", "ungadulu_good")
+            },
+            gone = { expectState(LegendsQuest.PURE_WATER) },
+            won = { expectState(LegendsQuest.FREED) },
+            leaves = true,
+            kit = mediumKit("Legends' Quest", 65),
+        ).play(this)
+    }
+
+    /** His last fight, with the four free hits before it and no Protect from Melee. */
+    @Test
+    fun GameTestState.`nezikchened at the totem`() {
+        val totem = CoordGrid(2852, 2917, 0)
+        val at = CoordGrid(2853, 2916, 0)
+        PersonalBossFight(
+            LEGENDS_QUEST, listOf(LegendsQuest::class), "nezikchened", full = 150, at, xs = 2816..2879, zs = 2880..2943,
+            ready = {
+                forceState(LegendsQuest.POOL_RESTORED)
+                give("thtotempole")
+            },
+            meet = {
+                standAt(at, teleport = true)
+                useOnLoc("thtotempole", "lg_ord_totem_pole", near = totem, radius = 1, expectDialogue = true)
+            },
+            gone = { expectState(LegendsQuest.FINAL_FIGHT) },
+            won = { expectState(LegendsQuest.DEMON_SLAIN) },
+            leaves = true,
+            kit = mediumKit("Legends' Quest", 65),
+        ).play(this)
+    }
+
     private companion object {
         /** The low levels with what a player can have in Entrana's dungeon: no armour, the zombies' axe, and jewellery. */
         val ENTRANA_MELEE =
@@ -659,6 +704,10 @@ class PersonalQuestBossTest {
         /** The low set is combat level 51, and the Wiki recommends [level] for [quest]. Without prayer: these are won without. */
         fun lowKit(quest: String, level: Int, food: Int = 17) =
             FightKit(CombatGear.LOW_MELEE, "Wiki, $quest: combat $level recommended; the low set is 51", food)
+
+        /** The medium set is combat level 89. Without prayer. */
+        fun mediumKit(quest: String, level: Int, food: Int = 17) =
+            FightKit(CombatGear.MEDIUM_MELEE, "Wiki, $quest: combat $level recommended; the medium set is 89", food)
 
         /** As [lowKit], with Protect from Melee, which the set's 43 Prayer gives: only for who isn't beaten safely without. */
         fun prayingKit(quest: String, level: Int) =

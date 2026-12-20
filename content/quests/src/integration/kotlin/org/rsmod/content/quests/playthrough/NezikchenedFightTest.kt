@@ -114,7 +114,7 @@ class NezikchenedFightTest {
                     assertEquals(40, it.stat(stats.prayer), "prayer, he hasn't fought yet")
                     FinaleSight.hit(hero, it, checkNotNull(FinaleSight.npc(hero)) { "no $hero" }.hitpoints)
                 }
-                endure(12)
+                endure(16)
             }
             server("before his own fight") { assertTrue(hits.demon.size >= 16, "his hits so far: ${hits.demon}") }
             prayerIs(6, "in his own fight, 40 of 60 before")
@@ -141,7 +141,7 @@ class NezikchenedFightTest {
                     assertEquals(listOf(hero), HEROES.filter { name -> FinaleSight.npc(name) != null }, "here now")
                     FinaleSight.hit(hero, it, checkNotNull(FinaleSight.npc(hero)).hitpoints)
                 }
-                endure(12)
+                endure(16)
             }
             relogHere(restart = false)
             useOnLoc("thtotempole", "lg_ord_totem_pole", near = TOTEM, radius = 1, expectDialogue = true)
@@ -149,6 +149,19 @@ class NezikchenedFightTest {
             server("only he is here") {
                 assertEquals(emptyList<String>(), HEROES.filter { name -> FinaleSight.npc(name) != null }, "heroes who came back")
                 assertEquals(1, FinaleSight.count(DEMON), "of him")
+            }
+        }
+
+    /** Killed while he still speaks: his death brings the next hero, once. */
+    @Test
+    fun GameTestState.`killed while he speaks, he brings the hero once`() =
+        scene { _ ->
+            totem(progress = LegendsQuest.VIYELDI_SLAIN)
+            server("he dies") { FinaleSight.hit(DEMON, it, checkNotNull(FinaleSight.npc(DEMON)).hitpoints) }
+            endure(16)
+            server("one hero") {
+                assertEquals(1, FinaleSight.count(HEROES.first()), "of the first hero")
+                assertEquals(0, FinaleSight.count(DEMON), "of him")
             }
         }
 
@@ -175,6 +188,10 @@ class NezikchenedFightTest {
         scene { _ ->
             firstFight()
             stands("in the octagram")
+            server("inside the flames") {
+                val at = checkNotNull(FinaleSight.npc(DEMON)).coords
+                assertTrue(at.x in 2789..2794 && at.z in 9325..9330, "he is at $at, partly outside the octagram")
+            }
             relogHere(restart = false)
             secondFightBySpell()
             stands("at the source")

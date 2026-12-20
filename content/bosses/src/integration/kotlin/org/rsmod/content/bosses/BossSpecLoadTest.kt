@@ -416,6 +416,38 @@ class BossSpecLoadTest {
         }
     }
 
+    /** Nezikchened's two drains: never up, and of what is left. */
+    @Test
+    fun `a drain can go down to a share of the level, or take a share of what is left`() {
+        val spec = BossSpecLoader.load("nezikchened")
+        fun after(name: String, level: Int) = BossAttackRules.afterDrain(level, 60, spec.specials.single { it.name == name }.params)
+        check(listOf(70, 60, 40, 6, 3, 0).map { after("drain", it) } == listOf(6, 6, 6, 6, 3, 0))
+        check(listOf(70, 60, 41, 1, 0).map { after("drain_half", it) } == listOf(35, 30, 21, 1, 0))
+    }
+
+    @Test
+    fun `a scene that would never work is refused`() {
+        val boss = QUEST_BOSS.replace("special = \"s\"\n", "projectile = \"x\"\n")
+        fun problems(body: String, of: String = boss): String =
+            BossAttackRules.problems(BossSpecLoader.parseText("quest", of + "\n[[specials]]\nname = \"s\"\n" + body)).joinToString("; ")
+        val scene = "trigger = { scene_ticks = 4 }\n"
+        val hit = "effect = \"hits\"\nparams = { hits = [{ style = \"melee_slash\", max_hit = 5, delay = 3 }] }"
+        check(problems(scene + hit) == "") { problems(scene + hit) }
+        val bad =
+            mapOf(
+                "trigger = { scene_ticks = 2 }\n" + hit to "lands after the scene",
+                "trigger = { scene_ticks = -1 }\n" + hit to "a number from 0",
+                "trigger = { scene_ticks = 4, hp_between = [0, 50] }\n" + hit to "another trigger",
+                scene + "telegraph_ticks = 2\n" + hit to "announced",
+                scene + "unless_worn = [\"ice_gloves\"]\n" + hit to "unless_worn",
+                scene + "effect = \"burrow\"" to "can't be in a scene",
+            )
+        for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
+        check("an attack too" in problems(scene + hit, QUEST_BOSS)) { problems(scene + hit, QUEST_BOSS) }
+        val listed = boss.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"")
+        check("needs a quest_boss" in problems(scene + hit, listed)) { problems(scene + hit, listed) }
+    }
+
     private companion object {
         const val QUEST_BOSS =
             "key = \"quest\"\nquest_boss = true\ndisplay = \"Quest\"\nwiki_page = \"Quest\"\n[npc]\nmain = \"x\"\n" +

@@ -154,6 +154,12 @@ constructor(
         for (effect in special.effects) apply(effect, npc, target, damage = 0, attack)
     }
 
+    /** A scene ([BossDelayedSpecials.scene]): all of it at once. */
+    internal fun runScene(spec: BossSpec, special: SpecSpecial, npc: Npc, target: Player) {
+        happens(spec, special, npc)
+        for (effect in special.effects) apply(effect, npc, target, damage = 0, BossAttackRules.sceneAttack(special))
+    }
+
     /** One effect on the player. [damage]: of the attack it follows; [attack]: the one that runs it as a special. */
     private fun apply(effect: SpecEffect, npc: Npc, target: Player, damage: Int, attack: SpecAttack?) {
         val p = effect.params

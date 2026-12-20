@@ -23,6 +23,7 @@ import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.player.tools.hasTool
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
@@ -34,6 +35,8 @@ import org.rsmod.api.script.onOpObj3
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.RoomBeside
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -108,6 +111,9 @@ constructor(
     private val runes: MagicRuneManager,
     private val drops: QuestDrops,
     private val xpMods: XpModifiers,
+    private val fight: QuestBossFight,
+    private val room: RoomBeside,
+    private val random: GameRandom,
 ) : PluginScript() {
     private val logger = InlineLogger()
     private val dialogue by lazy { QuestDialogue.load(LegendsQuest::class.java, "legends_quest") }
@@ -134,6 +140,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         onPlayerLogin { outOfTheRock(player) }
+        // Too slow, and he goes: the fight starts over (the quest's page).
+        fight.start(this, "nezikchened", leaves = true)
         for (guard in LegendsNpcs.guards) {
             bindTalk(guard) { talkGuard(it, viaGate = false) }
         }
@@ -957,20 +965,23 @@ constructor(
         }
         if (spawns.active(player, NEZIKCHENED_KEY) != null) return
         talk(npc, "Using the binding book on Ungadulu", SimpleQuestHooks(conditions = mapOf("If the player soaked Ungadulu with holy water before using the binding book:" to { false })))
-        // "A sense of hopelessness": the Quick guide's 90% prayer drain, once per fight.
-        statSub(stats.prayer, constant = 0, percent = NEZIKCHENED_PRAYER_DRAIN)
-        val spot = collision.nearestWalkable(NEZIKCHENED_SPOT, 2)
-        spawns.spawn(player, NEZIKCHENED_KEY, LegendsNpcs.nezikchened, spot, NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedKilled)
+        val demon = spawns.spawn(player, NEZIKCHENED_KEY, LegendsNpcs.nezikchened, beside(player), NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedKilled)
+        // "A sense of hopelessness".
+        fight.scene(demon, player, "drain")
     }
+
+    /** Where he, or a hero, has room next to the player. */
+    private fun beside(player: Player, npc: NpcType = LegendsNpcs.nezikchened): CoordGrid =
+        room.find(player.coords, npcTypes[npc].size) ?: collision.nearestWalkable(player.coords.translate(1, 1), 2)
 
     private fun nezikchenedKilled(player: Player) {
         if (player.questState(LEGENDS_QUEST) !in PURE_WATER until FREED) return
         player.setQuestState(LEGENDS_QUEST, FREED)
-        // "Upon defeating Nezikchened": the parting bolt (the Quick guide: it can hit hard).
+        // The quest's page: a last Fire Blast, also through Protect from Magic. It can kill there; ours leaves 1 health.
         player.mes("Nezikchened: Ha ha ha... I shall return for thee when the time is right.")
         player.mes("As he finishes the incantation, a powerful bolt of energy strikes you.")
         val hp = player.hitpoints
-        if (hp > 1) player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(NEZIKCHENED_BOLT, hp - 1))
+        if (hp > 1) player.queueHit(delay = 1, type = HitType.Typeless, damage = minOf(random.of(0, NEZIKCHENED_BOLT), hp - 1))
         player.mes("The demon vanishes, leaving nothing but a pile of ashes where he stood.")
     }
 
@@ -1253,43 +1264,47 @@ constructor(
         when {
             state < POOL_RESTORED || state >= GILDED -> mes("Nothing interesting happens.")
             state >= DEMON_SLAIN -> finishTotem(totem)
-            spawns.active(player, FINAL_KEY) != null || HEROES.any { spawns.active(player, it.key) != null } ->
+            listOf(FINAL_KEY, SPEECH_KEY).any { spawns.active(player, it) != null } || HEROES.any { spawns.active(player, it.key) != null } ->
                 mes("The demon is still here!") // Authored.
             else -> {
                 if (state < FINAL_FIGHT) setState(FINAL_FIGHT)
                 talk(null, "Using the Yommi totem on a totem pole")
-                val spot = collision.nearestWalkable(totem.coords.translate(1, 1), 2)
-                val hero = HEROES.firstOrNull { flag(VIYELDI_SLAIN) && !flag(it.bit) }
-                if (hero != null) {
-                    talk(null, "If Viyeldi was slain")
-                    raiseHero(player, hero, spot)
-                } else {
-                    talk(null, "After defeating all the heroes, or if Viyeldi wasn't slain, continued from above")
-                    statSub(stats.prayer, constant = 0, percent = 50)
-                    raiseFinalDemon(player, spot)
-                }
+                speech(player)
             }
         }
     }
 
-    private fun raiseHero(player: Player, hero: Hero, at: CoordGrid) {
-        spawns.spawn(player, hero.key, hero.npc, at, FINAL_TICKS, attack = true, onKilled = { heroSlain(it, hero, at) })
-    }
-
-    private fun heroSlain(player: Player, hero: Hero, at: CoordGrid) {
-        VarPlayerIntMapSetter.set(player, LegendsVarps.progress, player.vars[LegendsVarps.progress] or hero.bit)
-        for (node in dialogue.section(hero.section)) if (node is Node.Box) player.mes(node.text)
-        val next = HEROES.firstOrNull { (player.vars[LegendsVarps.progress] and it.bit) == 0 }
-        if (next != null) {
-            raiseHero(player, next, at)
-        } else {
-            player.mes("Nezikchened: I'll kill thee myself!")
-            raiseFinalDemon(player, at)
+    /**
+     * He speaks, and hits four times while the player can't move. Then comes the next hero, if Viyeldi was slain and one of
+     * them is left, or else his own fight, which starts with the drained prayer.
+     */
+    private fun speech(player: Player) {
+        val done = player.vars[LegendsVarps.progress]
+        val hero = HEROES.firstOrNull { done and VIYELDI_SLAIN != 0 && done and it.bit == 0 }
+        val section = if (hero != null) "If Viyeldi was slain" else "After defeating all the heroes, or if Viyeldi wasn't slain, continued from above"
+        for (node in dialogue.section(section)) if (node is Node.Box) player.mes(node.text.replace("[Hero]", hero?.name ?: ""))
+        val key = if (hero != null) SPEECH_KEY else FINAL_KEY
+        val killed: (Player) -> Unit = { if (hero != null) raiseHero(it, hero) else finalDemonSlain(it) }
+        val demon = spawns.spawn(player, key, LegendsNpcs.nezikchened, beside(player), FINAL_TICKS, onKilled = killed)
+        fight.scene(demon, player, "free_hits") {
+            if (hero == null) {
+                fight.scene(demon, player, "drain")
+            } else {
+                spawns.despawn(player, key)
+                // Who teleported away meets the hero on coming back.
+                if (demon.coords.chebyshevDistance(player.coords) <= SPEECH_RANGE) raiseHero(player, hero)
+            }
         }
     }
 
-    private fun raiseFinalDemon(player: Player, at: CoordGrid) {
-        spawns.spawn(player, FINAL_KEY, LegendsNpcs.nezikchened, at, FINAL_TICKS, attack = true, onKilled = ::finalDemonSlain)
+    private fun raiseHero(player: Player, hero: Hero) {
+        spawns.spawn(player, hero.key, hero.npc, beside(player, hero.npc), FINAL_TICKS, attack = true, onKilled = { heroSlain(it, hero) })
+    }
+
+    private fun heroSlain(player: Player, hero: Hero) {
+        VarPlayerIntMapSetter.set(player, LegendsVarps.progress, player.vars[LegendsVarps.progress] or hero.bit)
+        for (node in dialogue.section(hero.section)) if (node is Node.Box) player.mes(node.text)
+        speech(player)
     }
 
     private fun finalDemonSlain(player: Player) {
@@ -1424,7 +1439,7 @@ constructor(
                     return
                 }
                 mesbox("The spirit's form twists and darkens... Nezikchened stands before you once more!") // Authored (not Wiki).
-                revealNezikchened(echned)
+                revealNezikchened()
             }
             state < BARGAINED -> {
                 val hadDagger = carries(LegendsObjs.dark_dagger) || carries(LegendsObjs.glowing_dagger)
@@ -1452,7 +1467,7 @@ constructor(
                     else "Talking to Echned after giving him the glowing dagger (Dark Path)"
                 talk(echned, section)
                 invDel(inv, LegendsObjs.glowing_dagger, 1)
-                revealNezikchened(echned)
+                revealNezikchened()
             }
             carries(LegendsObjs.holy_force) -> {
                 val hooks = SimpleQuestHooks(boxes = mapOf("The spirit extends a wraithlike finger towards you. You feel a searing pain jolt through your body..." to { hurt(ECHNED_WRATH); false }))
@@ -1491,16 +1506,17 @@ constructor(
         }
         talk(echned, "Using the Holy Force spell on Echned (Light Path)")
         invDel(inv, LegendsObjs.holy_force, 1)
-        revealNezikchened(echned)
+        revealNezikchened()
     }
 
-    /** Echned's true form: Nezikchened, the prayer halved (the Quick guide), fought at the source. */
-    private fun ProtectedAccess.revealNezikchened(echned: Npc) {
-        val spot = echned.coords
+    /** Echned's true form: Nezikchened, fought at the source. The prayer is halved after the Holy Force spell (the quest's page). */
+    private fun ProtectedAccess.revealNezikchened() {
         spawns.despawn(player, ECHNED_KEY)
-        if (!flag(NEZIK_REVEALED)) statSub(stats.prayer, constant = 0, percent = 50)
         setFlag(NEZIK_REVEALED)
-        spawns.spawn(player, NEZIKCHENED_SOURCE_KEY, LegendsNpcs.nezikchened, spot, NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedSourceKilled)
+        val demon =
+            spawns.spawn(player, NEZIKCHENED_SOURCE_KEY, LegendsNpcs.nezikchened, beside(player), NEZIKCHENED_TICKS, attack = true, onKilled = ::nezikchenedSourceKilled)
+        // Viyeldi slain: he got his dagger back, and there was no spell.
+        fight.scene(demon, player, if (flag(VIYELDI_SLAIN)) "drain" else "drain_half")
     }
 
     private fun nezikchenedSourceKilled(player: Player) {
@@ -2024,6 +2040,8 @@ constructor(
         const val GOOD_TOTEM_TICKS = 500
         const val FINAL_KEY = "legends_nezikchened_final"
         const val FINAL_TICKS = 500
+        const val SPEECH_KEY = "legends_nezikchened_speech"
+        const val SPEECH_RANGE = 12
         const val TRAINING_XP = 30_000.0
         val COUNT_WORDS = listOf("no", "one", "two", "three", "four")
         val TRAINING_MENU =
@@ -2080,13 +2098,13 @@ constructor(
                 )
         const val NEZIKCHENED_KEY = "legends_nezikchened"
         const val NEZIKCHENED_TICKS = 500
-        const val NEZIKCHENED_PRAYER_DRAIN = 90
-        const val NEZIKCHENED_BOLT = 15
+        const val NEZIKCHENED_BOLT = 20
 
         /** Quest Helper's fire1 zone: the flaming octagram, Ungadulu at its middle (2792,9328). */
         val OCTAGRAM_X = 2789..2796
         val OCTAGRAM_Z = 9325..9332
         val OCTAGRAM_INSIDE = CoordGrid(2791, 9328, 0)
+        /** In the octagram, where he fights. */
         val NEZIKCHENED_SPOT = CoordGrid(2793, 9330, 0)
 
         /** Behind the easternmost bookcase (QH caveRoom1P2) and the tunnel past it (caveRoom2P2). */
