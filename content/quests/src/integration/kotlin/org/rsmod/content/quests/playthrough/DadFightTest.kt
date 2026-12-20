@@ -69,8 +69,10 @@ class DadFightTest {
     /** A blow from above 10 that takes all his hitpoints: he gives up all the same, and isn't left dead without the progress. */
     @Test
     fun GameTestState.`a big blow from above 10 doesn't kill him or skip the quest step`() = FinaleHits.recorded { hits -> arena {
-        // As ArrgFightTest: the blow in one step, the ticks as steps of their own.
-        server("one blow of 60 at 40 hitpoints") { player ->
+        // In the arena: run 50679953829 had the player still in Lumbridge, 600 tiles away, and the blow queued at him (60)
+        // never landed there. The blow in one step, the ticks as steps of their own (as ArrgFightTest).
+        server("one blow of 60 at 40 hitpoints, from next to him") { player ->
+            with(scope) { player.telejump(OPEN) }
             dad().hitpoints = 40
             FinaleSight.hit(DAD, player, 60)
         }
