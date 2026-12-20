@@ -7,8 +7,11 @@ red), but only after a CI compile. This finds it before the push:
   the line before, on the same line, or carry a message over several lines);
 - the lines: the lines added since the merge base with --base (default origin/main), committed or not, in
   `*/src/main/*.kt`, that use one of the names: `.name`; `::name` and a bare `name(` (a receiver lambda,
-  with/apply, the same package) only for a name no declaration without @InternalApi shares, which could be
-  meant instead (Music::hidden). Comments, strings and imports don't count.
+  with/apply, the same package) only for a name that no other declaration callable from there shares, which
+  could be meant instead (Music::hidden): a public top-level or member one anywhere, or any one in the same
+  module (api/player's own internal processQueuedHit). Locals and other modules' internal or private ones
+  don't count. An `import ...name as alias` makes the alias that name. Comments and strings don't count,
+  but a string template's code does; an import line itself needs no opt-in.
 Kotlin enforces the opt-in only where the marker class is on the compile classpath: a module whose
 build.gradle.kts names engine.annotations, or pluginCommons (which exports it with api()). Other modules
 compile such calls (api/game-process's timer processors do), so their lines are not checked.
@@ -55,17 +58,27 @@ def mask(text):
             j = n if j < 0 else j + 2
             blank(i, j)
             i = j
-        elif text.startswith('"""', i):
-            j = text.find('"""', i + 3)
-            j = n if j < 0 else j + 3
-            blank(i, j)
-            i = j
         elif text[i] in "\"'":
-            q, j = text[i], i + 1
-            while j < n and text[j] != q and text[j] != "\n":
-                j += 2 if text[j] == "\\" else 1
-            blank(i, j + 1)
-            i = j + 1
+            q = '"""' if text.startswith('"""', i) else text[i]
+            j = i + len(q)
+            while j < n and not text.startswith(q, j) and (len(q) == 3 or text[j] != "\n"):
+                if text[j] == "\\" and len(q) == 1:
+                    blank(j, j + 2)
+                    j += 2
+                elif text.startswith("${", j) and q != "'":
+                    # A template's code stays: `"${npc.clearHeroPoints()}"` is a call.
+                    blank(j, j + 2)
+                    depth, j = 1, j + 2
+                    while j < n and depth:
+                        depth += {"{": 1, "}": -1}.get(text[j], 0)
+                        j += 1
+                    blank(j - 1, j)
+                else:
+                    blank(j, j + 1)
+                    j += 1
+            blank(i, i + len(q))
+            blank(j, j + len(q))
+            i = j + len(q)
         else:
             i += 1
     return "".join(out)
@@ -100,16 +113,80 @@ def declared_names(text):
     return {name for _, name in _internal_decls(mask(text))}
 
 
+CLASS_HEADER = re.compile(r"\b(?:class|object|interface)\b")
+HIDDEN_MODIFIER = re.compile(r"\b(?:private|internal|protected)\b")
+
+
+def _class_bodies(code):
+    """[(open, close)] offsets of the braces that hold a class, object or interface body (not a function's or a
+    lambda's): the text since the brace, semicolon or start before it names one, and no `fun`."""
+    bodies, stack, last = [], [], 0
+    for i, c in enumerate(code):
+        if c == "{":
+            header = code[last:i]
+            stack.append((i, bool(CLASS_HEADER.search(header)) and not re.search(r"\bfun\b", header)))
+            last = i + 1
+        elif c == "}":
+            if stack:
+                at, is_class = stack.pop()
+                if is_class:
+                    bodies.append((at, i))
+            last = i + 1
+        elif c == ";":
+            last = i + 1
+    return bodies, stack
+
+
+def _visible_elsewhere(code, at, bodies):
+    """Whether the declaration at [at] can be called from another module: top level or a member (not a local in a
+    function or a lambda), and not private, internal or protected."""
+    line_start = code.rfind("\n", 0, at) + 1
+    if HIDDEN_MODIFIER.search(code[line_start:at]):
+        return False
+    depth = sum(1 for i, c in enumerate(code[:at]) if c == "{") - sum(1 for c in code[:at] if c == "}")
+    if depth == 0:
+        return True
+    inner = max((b for b in bodies if b[0] < at < b[1]), key=lambda b: b[0], default=None)
+    if inner is None:
+        return False
+    # Directly in that class body: no other brace between it and the declaration is still open.
+    between = code[inner[0] + 1:at]
+    return between.count("{") == between.count("}")
+
+
+def declared_without_marker(text, names):
+    """Those of [names] that [text] declares without @InternalApi, in any visibility: within its module (an
+    internal fun) or file (a private one) a bare call may mean that one (api/player PlayerExtensions.kt:324)."""
+    code = mask(text)
+    internal = {at for at, _ in _internal_decls(code)}
+    return {m.group(1) for m in DECL.finditer(code) if m.group(1) in names and m.start() not in internal}
+
+
 def shared_names(texts, names):
-    """Those of [names] that a declaration without @InternalApi shares: a bare `name(` may be that one."""
+    """Those of [names] that another declaration, visible from other modules, shares: a bare `name(` or a
+    `::name` may be that one. A local (PlayerStatExtensions' `val clearHeroPoints`), an internal or a private
+    declaration doesn't count (worker 1's review of 6b48d4848)."""
     shared = set()
     for text in texts:
         code = mask(text)
         internal = {at for at, _ in _internal_decls(code)}
+        bodies = None
         for m in DECL.finditer(code):
-            if m.group(1) in names and m.start() not in internal:
+            if m.group(1) not in names or m.start() in internal or m.group(1) in shared:
+                continue
+            if bodies is None:
+                bodies, _ = _class_bodies(code)
+            if _visible_elsewhere(code, m.start(), bodies):
                 shared.add(m.group(1))
     return shared
+
+
+ALIAS = re.compile(r"^\s*import\s+(?:[\w.]+\.)?(\w+)\s+as\s+(\w+)", re.M)
+
+
+def aliases(text, names):
+    """{alias: name} for `import ...name as alias` of an @InternalApi name."""
+    return {m.group(2): m.group(1) for m in ALIAS.finditer(text) if m.group(1) in names}
 
 
 OPT_IN = re.compile(r"@OptIn\s*\([^)]*\bInternalApi\b|@InternalApi\b")
@@ -182,6 +259,7 @@ def flag_file(text, added, names, shared):
     if FILE_OPT_IN.search(code):
         return []
     spans = opted_in_spans(code)
+    alias_of = aliases(code, names - SKIP)
     starts = [0]
     for line in code.split("\n"):
         starts.append(starts[-1] + len(line) + 1)
@@ -195,15 +273,20 @@ def flag_file(text, added, names, shared):
             continue
         if re.match(r"\s*import\b", line):
             continue  # an import needs no opt-in; the call does
-        for name in sorted(names - SKIP):
-            e = re.escape(name)
+        hits = set()
+        # An alias from `import ...name as alias` is that name, and no other declaration shares it.
+        for spelled, name, unshared in [(m, m, m not in shared) for m in sorted(names - SKIP)] + [
+            (alias, name, True) for alias, name in sorted(alias_of.items())
+        ]:
+            e = re.escape(spelled)
             if re.search(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?" + e + r"\b", line):
                 continue
             # `Music::hidden` is another class's: a reference to a shared name can't be told apart.
             if re.search(r"\.\s*" + e + r"\b", line) or (
-                name not in shared and re.search(r"::\s*" + e + r"\b|(?<![\w.:])" + e + r"\s*\(", line)
+                unshared and re.search(r"::\s*" + e + r"\b|(?<![\w.:])" + e + r"\s*\(", line)
             ):
-                out.append((n, name))
+                hits.add(name)
+        out += [(n, name) for name in sorted(hits)]
     return out
 
 
@@ -219,8 +302,8 @@ def is_main_kt(path):
 MARKER_DEPS = ("projects.engine.annotations", "projects.api.pluginCommons")
 
 
-def module_sees_marker(root, path, cache):
-    """Whether the module holding [path] (nearest build.gradle.kts above it) has the marker on its classpath."""
+def module_of(root, path, cache):
+    """(module dir, whether it has the marker on its classpath) for the nearest build.gradle.kts above [path]."""
     d = os.path.dirname(path)
     while d:
         if d not in cache:
@@ -232,9 +315,9 @@ def module_sees_marker(root, path, cache):
             else:
                 cache[d] = None
         if cache[d] is not None:
-            return cache[d]
+            return d, cache[d]
         d = os.path.dirname(d)
-    return False
+    return "", False
 
 
 def added_lines(root, base):
@@ -261,26 +344,31 @@ def main():
     ap.add_argument("--root", default=".")
     ap.add_argument("--base", default="origin/main")
     a = ap.parse_args()
-    names, texts = set(), []
+    names, texts = set(), {}
     for path in git(a.root, "ls-files", "*.kt").splitlines():
         if not is_main_kt(path):
             continue
         with open(os.path.join(a.root, path), encoding="utf-8", errors="replace") as f:
-            texts.append(f.read())
-        if ANNOTATION in texts[-1]:
-            names |= declared_names(texts[-1])
+            texts[path] = f.read()
+        if ANNOTATION in texts[path]:
+            names |= declared_names(texts[path])
     any_decl = re.compile(r"\b(?:fun|val|var)\s[^\n]*\b(?:" + "|".join(map(re.escape, sorted(names))) + r")\b") if names else None
-    shared = shared_names([t for t in texts if any_decl and any_decl.search(t)], names)
-    flagged, files, modules = 0, 0, {}
+    declaring = {p: t for p, t in texts.items() if any_decl and any_decl.search(t)}
+    shared = shared_names(declaring.values(), names)
+    flagged, files, modules, in_module = 0, 0, {}, {}
+    for p, t in declaring.items():
+        mod, _ = module_of(a.root, p, modules)
+        in_module.setdefault(mod, set()).update(declared_without_marker(t, names))
     for path, lines in sorted(added_lines(a.root, a.base).items()):
         full = os.path.join(a.root, path)
-        if not os.path.exists(full) or not module_sees_marker(a.root, path, modules):
+        mod, sees = module_of(a.root, path, modules)
+        if not os.path.exists(full) or not sees:
             continue
         files += 1
         with open(full, encoding="utf-8", errors="replace") as f:
             text = f.read()
         by_line = dict(lines)
-        for n, name in flag_file(text, lines, names, shared):
+        for n, name in flag_file(text, lines, names, shared | in_module.get(mod, set())):
             flagged += 1
             print(f"{path}:{n}: {name}: {by_line[n].strip()}")
     if flagged:

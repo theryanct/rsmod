@@ -57,6 +57,21 @@ public class AreaIndex {
 
 // Same name, public: a bare registerAll( could be this one.
 public fun registerAll(things: List<Int>) {}
+
+// Worker 1's review of 6b48d4848: none of these makes a name shared (PlayerStatExtensions.kt:109,
+// PlayerExtensions.kt:521): a local, an internal or a private declaration can't be meant from another module.
+public fun Player.statsThing() {
+    val clearHeroPoints = 3
+    fun processQueuedHit(x: Int) {}
+}
+
+internal fun ProtectedAccess.processQueuedHit(builder: HitBuilder) {}
+
+private fun launchLenient(x: Int) {}
+
+public class Holder {
+    private val clearHeroPoints: Int = 0
+}
 """
 
 # (name, file text: the added line starts with ">>", names it must flag on that line)
@@ -102,6 +117,19 @@ CASES = [
      "    scene: suspend ProtectedAccess.() -> Unit,\n): Boolean {\n>>    launchLenient(player, scene)\n    return true\n}", []),
     ("import line", ">>import org.rsmod.api.player.ui.ifCloseInputDialog", []),
     ("reference to a shared name (Music::hidden)", ">>    repo.getAll().filterNot(Music::registerAll)", []),
+    # Worker 1's review of 6b48d4848: the ticket's own names, through a local val / an internal fun of the same name.
+    ("bare processQueuedHit (OsfWorld's shape)", "onNpcQueue(q) {\n>>    processQueuedHit(landingOnRock(it.args))\n}",
+     ["processQueuedHit"]),
+    ("npc::clearHeroPoints", ">>    val f = npc::clearHeroPoints", ["clearHeroPoints"]),
+    # Aliased imports: the alias is the name.
+    ("alias import then a call", "import org.rsmod.game.entity.clearHeroPoints as chp\nfun y() {\n>>    npc.chp()\n}",
+     ["clearHeroPoints"]),
+    ("alias import then a bare call", "import org.rsmod.api.player.protect.launchLenient as ll\n>>    ll(player) {}",
+     ["launchLenient"]),
+    ("alias of another name", "import org.foo.clearHeroPointsX as chp\n>>    npc.chp()", []),
+    # A string template's code is code.
+    ("call in a string template", '>>    val s = "${npc.clearHeroPoints()} done"', ["clearHeroPoints"]),
+    ("name as plain string text", '>>    val s = "npc.clearHeroPoints() is internal"', []),
     ("commented-out opt-in", "// @OptIn(InternalApi::class)\nfun y() {\n>>    npc.clearHeroPoints()\n}", ["clearHeroPoints"]),
 ]
 
@@ -124,12 +152,18 @@ def run_cli(tmp):
     write("content/b/build.gradle.kts", "dependencies {\n    implementation(projects.api.pluginCommons)\n}\n")
     # api/game-process compiles such calls: the marker class is not on its classpath.
     write("api/p/build.gradle.kts", "dependencies {\n    implementation(projects.engine.game)\n}\n")
+    # api/player's own `internal fun ProtectedAccess.processQueuedHit` (PlayerExtensions.kt:324): within its module a
+    # bare call may be that one.
+    write("content/b/src/main/kotlin/Own.kt", "internal fun Foo.launchLenient(x: Int) {}\n")
     git("add", "-A")
     git("commit", "-qm", "base")
     git("checkout", "-qb", "work")
     write("content/b/src/main/kotlin/B.kt", "fun b(npc: Npc) {\n    npc.clearHeroPoints()\n}\n")
     write("content/b/src/integration/kotlin/T.kt", "fun t(npc: Npc) { npc.clearHeroPoints() }\n")
     write("api/p/src/main/kotlin/P.kt", "fun p(npc: Npc) { npc.clearHeroPoints() }\n")
+    write("content/b/src/main/kotlin/C.kt", "fun Foo.c() {\n    launchLenient(1)\n}\n")
+    write("content/d/build.gradle.kts", "dependencies {\n    implementation(projects.api.pluginCommons)\n}\n")
+    write("content/d/src/main/kotlin/D.kt", "fun d() {\n    launchLenient(player) {}\n}\n")
     git("add", "-A")
     git("commit", "-qm", "work")
     p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "internal_api_scan.py"), "--root", tmp, "--base", "main"],
@@ -168,7 +202,9 @@ def main():
     check("cli exit 1 on the new call", code == 1, out)
     check("cli flags only the added main line", "content/b/src/main/kotlin/B.kt:2: clearHeroPoints" in out
           and "Old.kt" not in out and "T.kt" not in out and "P.kt" not in out, out)
-    check("cli summary", "INTERNAL-API flagged=1" in out, out)
+    check("cli: a module's own internal fun of the name", "C.kt" not in out, out)
+    check("cli: another module's internal fun doesn't count", "content/d/src/main/kotlin/D.kt:2: launchLenient" in out, out)
+    check("cli summary", "INTERNAL-API flagged=2" in out, out)
     print(f"INTERNAL-API-FIXTURES cases={total} ok={ok}")
     return 0 if ok == total else 1
 
