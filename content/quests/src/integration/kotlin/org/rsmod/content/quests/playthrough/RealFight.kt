@@ -148,8 +148,8 @@ internal class RealFight(
             val now = player.hitpoints
             lost += maxOf(0, before - now)
             lowest = minOf(lowest, now)
-            if (now <= 0 || ticks - start > maxTicks) watch.checkLost()
             check(now > 0) { "the player died: ${state()}" }
+            if (ticks - start > maxTicks) watch.checkLost()
             check(ticks - start <= maxTicks) { "not over after $maxTicks ticks: ${state()}" }
             watch.ticked(busy = ticks < busyUntil)
             watch.checkStyle()

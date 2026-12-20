@@ -23,23 +23,44 @@ import org.rsmod.game.type.obj.Wearpos
 
 /**
  * The test sent the player into a fight they can't fight: no weapon, the wrong arrows, out of reach. Never a lost fight:
- * only the boss, or levels too low for him, may win one (Ryan 2026-12-20).
+ * only the boss, or levels too low for him, may win one (Ryan 2026-12-20). [gameFault]: the setup looks right and the game
+ * may be what is broken (a boss nothing hurts, a player next to him who doesn't attack), so it says so.
  */
-internal class TestSetupError(reason: String) : AssertionError("$LABEL: $reason") {
+internal class TestSetupError(reason: String, gameFault: Boolean = false) :
+    AssertionError("${if (gameFault) LABEL_OR_GAME else LABEL}: $reason") {
     companion object {
         const val LABEL = "TEST SETUP ERROR"
+        const val LABEL_OR_GAME = "$LABEL, or a game fault"
     }
 }
 
 /**
  * What the player fights with never runs out: [refill] fills up the ammo worn, thrown weapons, the weapon's charges and,
  * with [runes], the runes carried. Nothing the player doesn't have is given, and a weapon a boss knocks away stays away.
+ * [restore] puts back the counts from before, so a later step that needs some of them still finds out what is missing.
  */
 internal class EndlessSupplies(private val scope: GameTestScope, private val runes: Boolean) {
     private val player
         get() = scope.player
 
     private val weapon: InvObj? = player.righthand
+
+    /** Per slot, what was there before its first refill. */
+    private val wornBefore = HashMap<Int, InvObj>()
+    private val invBefore = HashMap<Int, InvObj>()
+
+    /** Each slot that was filled up gets its count from before back, if it still holds the same thing. */
+    fun restore() {
+        restore(player.worn, wornBefore)
+        restore(player.inv, invBefore)
+    }
+
+    private fun restore(inv: Inventory, before: Map<Int, InvObj>) {
+        for ((slot, obj) in before) {
+            val now = inv[slot] ?: continue
+            if (now.id == obj.id) inv[slot] = now.copy(count = obj.count)
+        }
+    }
 
     fun refill() {
         fill(player.worn, Wearpos.Quiver.slot)
@@ -57,7 +78,11 @@ internal class EndlessSupplies(private val scope: GameTestScope, private val run
 
     private fun fill(inv: Inventory, slot: Int) {
         val obj = inv[slot] ?: return
-        if (obj.count < PLENTY && scope.objTypes[obj].isStackable) inv[slot] = obj.copy(count = PLENTY)
+        if (obj.count < PLENTY && scope.objTypes[obj].isStackable) {
+            val before = if (inv === player.worn) wornBefore else invBefore
+            if (before[slot]?.id != obj.id) before[slot] = obj
+            inv[slot] = obj.copy(count = PLENTY)
+        }
     }
 
     companion object {
@@ -82,7 +107,7 @@ internal class FightWatch(
     private val player
         get() = scope.player
 
-    private val supplies = EndlessSupplies(scope, runes)
+    internal val supplies = EndlessSupplies(scope, runes)
 
     /** The damage of his hits at the player, also those for 0. */
     val hits = ArrayList<Int>()
@@ -141,32 +166,46 @@ internal class FightWatch(
         }
         attacked = false
         if (landed > 0 && hittable) sinceLanded++
-        if (idle >= PATIENCE) throw TestSetupError("the player hasn't attacked ${name()} for $idle ticks: ${why()}; $this")
-    }
-
-    /** Every hit that landed did nothing, for longer than a phase in which he is immune: he can't be hurt with this. */
-    fun checkStyle() {
-        if (damage.sum() == 0 && landed >= BLOCKED && sinceLanded >= BLOCKED_TICKS) {
-            throw TestSetupError("${name()} takes no damage from ${weapon()}: the wrong weapon or style; $this")
+        if (idle >= PATIENCE) {
+            val (why, gameFault) = why()
+            throw TestSetupError("the player hasn't attacked ${name()} for $idle ticks: $why; $this", gameFault)
         }
     }
 
-    /** The fight is lost or not over in time: an error of the setup when the player wasn't fighting at all any more. */
-    fun checkLost() {
-        if (quiet >= LONG_QUIET) throw TestSetupError("the player hadn't attacked ${name()} for $quiet ticks: ${why()}; $this")
+    /**
+     * Every hit that landed did nothing, for longer than a phase in which he is immune: he can't be hurt with this. The
+     * weapon may be the wrong one, or the game may hurt him wrongly.
+     */
+    fun checkStyle() {
+        if (damage.sum() == 0 && landed >= BLOCKED && sinceLanded >= BLOCKED_TICKS) {
+            throw TestSetupError("${name()} takes no damage from ${weapon()}: the wrong weapon or style; $this", gameFault = true)
+        }
     }
 
-    private fun why(): String {
+    /**
+     * The fight is not over in time: an error of the setup when the player wasn't fighting at all any more. Not called for a
+     * player who died: that is a lost fight, whatever he was doing.
+     */
+    fun checkLost() {
+        if (quiet >= LONG_QUIET) {
+            val (why, gameFault) = why()
+            throw TestSetupError("the player hadn't attacked ${name()} for $quiet ticks: $why; $this", gameFault)
+        }
+    }
+
+    /** Why the player doesn't attack; true: nothing in the setup explains it, so the game may be at fault. */
+    private fun why(): Pair<String, Boolean> {
         val distance = npc.coords.chebyshevDistance(player.coords)
-        val reason =
+        val ammo = ammoTrouble()
+        val (reason, gameFault) =
             when {
-                player.righthand == null -> "no weapon in hand"
-                ammoTrouble() != null -> ammoTrouble()
-                !hasAttack() -> "he has no Attack option (${npc.visType.op.toList()})"
-                distance > npc.size -> "can't reach him with ${weapon()}, $distance tiles away (player at ${player.coords}, he at ${npc.coords})"
-                else -> "standing next to him with ${weapon()}"
+                player.righthand == null -> "no weapon in hand" to false
+                ammo != null -> ammo to false
+                !hasAttack() -> "he has no Attack option (${npc.visType.op.toList()})" to false
+                distance > npc.size -> "can't reach him with ${weapon()}, $distance tiles away (player at ${player.coords}, he at ${npc.coords})" to false
+                else -> "standing next to him with ${weapon()}" to true
             }
-        return "$reason; last messages: ${heard.toList()}"
+        return "$reason; last messages: ${heard.toList()}" to gameFault
     }
 
     /** What the game has against the ammo worn with this weapon, by its own rule; null: it shoots, or needs none. */
@@ -232,7 +271,10 @@ internal class FightWatch(
 
         private const val HEARD = 5
 
-        /** Runs [fight] with a watch on [npc]. */
+        /**
+         * Runs [fight] with a watch on [npc], and puts the ammo and runes back to their counts from before. The watch is
+         * [CombatHooks.listener], which is global: a test class that uses it runs `@Execution(SAME_THREAD)`.
+         */
         fun <T> over(scope: GameTestScope, npc: Npc, runes: Boolean, safe: (Npc) -> Boolean = { false }, fight: (FightWatch) -> T): T {
             val previous = CombatHooks.listener
             val watch = FightWatch(scope, npc, previous, runes, safe)
@@ -241,6 +283,7 @@ internal class FightWatch(
                 return fight(watch)
             } finally {
                 CombatHooks.listener = previous
+                watch.supplies.restore()
             }
         }
     }

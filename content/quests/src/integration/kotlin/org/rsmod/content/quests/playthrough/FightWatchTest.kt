@@ -15,6 +15,7 @@ import org.rsmod.api.player.stat.stat
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.bigchompy.BigChompy
+import org.rsmod.content.quests.bigchompy.BigChompy.Companion.BIG_CHOMPY
 import org.rsmod.content.quests.impcatcher.ImpCatcher
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.game.entity.Npc
@@ -78,6 +79,44 @@ class FightWatchTest {
             refused(it, "protect_from_melee needs level 43 Prayer", pray = "protect_from_melee")
         }
 
+    @Test
+    fun GameTestState.`a monster above the player's Slayer level is an error of the setup`() =
+        withDemon(CombatStats.MEDIUM, weapon = "rune_scimitar", npc = "molanisk") { refused(it, "molanisk needs level 39 Slayer") }
+
+    @Test
+    fun GameTestState.`an npc without Attack is an error of the setup`() =
+        withDemon(CombatStats.MEDIUM, weapon = "rune_scimitar", npc = "hans") { refused(it, "hans has no Attack option") }
+
+    /** Never next to him long enough to count as standing still, and never attacking: named when the time is up. */
+    @Test
+    fun GameTestState.`a player who runs about without attacking is named when the time is up`() =
+        withDemon(CombatStats.END_GAME, weapon = "rune_scimitar") { demon ->
+            val home = player.coords
+            var ticks = 0
+            val bot =
+                RealFight(
+                    this,
+                    tick = {
+                        player.telejump(home.translate(0, ticks++ % 2))
+                        advance()
+                    },
+                    attack = {},
+                )
+            val said = assertFights { bot.fight(demon, maxTicks = FightWatch.LONG_QUIET + 10) }.orEmpty()
+            assertTrue(TestSetupError.LABEL in said && "hadn't attacked greater_demon for" in said, said)
+            assertEquals(demon.baseHitpointsLvl, demon.hitpoints, "his hitpoints")
+        }
+
+    /** Afterwards the counts from before are back, so a later step that needs more runes than were carried still fails. */
+    @Test
+    fun GameTestState.`after the fight the arrows and runes are what they were`() =
+        withDemon(CombatStats.END_GAME, weapon = "yew_shortbow", ammo = "rune_arrow", arrows = 1) { demon ->
+            player.inv[10] = InvObj(obj("chaosrune"), 3)
+            assertNull(assertFights { RealFight(this).fight(demon) }, "the fight")
+            assertEquals(1, player.worn[Wearpos.Quiver.slot]?.count, "arrows")
+            assertEquals(3, player.inv.count(obj("chaosrune")), "chaos runes")
+        }
+
     /** The weapon goes during the fight, as a boss may knock it away. */
     @Test
     fun GameTestState.`a player who stops attacking is an error of the setup, at once`() =
@@ -110,8 +149,28 @@ class FightWatchTest {
             ready(CombatStats.END_GAME, "rune_scimitar", null, 0, sharks = 0)
             val said = assertFights { RealFight(this).fight(bird, harmless = true) }.orEmpty()
             assertTrue("chompybird takes no damage from rune_scimitar: the wrong weapon or style" in said, said)
-            assertTrue(TestSetupError.LABEL in said, said)
+            assertTrue(TestSetupError.LABEL_OR_GAME in said, said)
         }
+
+    /** The playthroughs' fight step names it too, instead of fighting on until the time is up. */
+    @Test
+    fun GameTestState.`the fight step names a weapon that can't hurt him`() {
+        val said =
+            assertThrows(PlaythroughFailure::class.java) {
+                    runPlaythrough(
+                        playthrough(BIG_CHOMPY, BigChompy::class) {
+                            combat = true
+                            setCombatStats(CombatStats.END_GAME)
+                            give("rune_scimitar")
+                            wear("rune_scimitar")
+                            fightToDeath("chompybird", CombatStats.END_GAME, at = IMP_SPAWN, maxTicks = 600)
+                        }
+                    )
+                }
+                .message
+                .orEmpty()
+        assertTrue(TestSetupError.LABEL_OR_GAME in said && "chompybird takes no damage from rune_scimitar" in said, said)
+    }
 
     /** Asleep, in the air, changing form: nobody can attack him, so nobody stands idle. */
     @Test
@@ -253,9 +312,10 @@ class FightWatchTest {
         arrows: Int = 100,
         sharks: Int = 15,
         distance: Int = 1,
+        npc: String = "greater_demon",
         block: GameTestScope.(Npc) -> Unit,
     ) =
-        onBossField("greater_demon", listOf(HeldOpScript::class), distance) { demon ->
+        onBossField(npc, listOf(HeldOpScript::class), distance) { demon ->
             ready(levels, weapon, ammo, arrows, sharks)
             block(demon)
         }

@@ -2410,7 +2410,7 @@ class PlaythroughRunner(
             tick()
             val held = step.until(player, npc)
             if (player.hitpoints <= 0) {
-                watch.checkLost()
+                // A lost fight, also when the player was chasing him: never an error of the setup.
                 fail(
                     "the player died after $t tick(s) of fighting ${step.npc} (${npc.hitpoints} of ${npc.type.hitpoints} health left), " +
                         "with ${step.stats} and $eats eat(s); $watch; he attacked ${watch.hits.size} times; recent messages: ${recentMessages.toList()}"
@@ -2432,6 +2432,7 @@ class PlaythroughRunner(
             val ate = eat(step)
             if (ate) eats++
             watch.ticked(busy = ate)
+            watch.checkStyle()
             if (player.interaction == null && !player.isDelayed) {
                 if (!npc.isSlotAssigned || npc.hitpoints <= 0) {
                     npc = fightTarget(step)
