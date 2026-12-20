@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.NpcBarriers
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
@@ -35,7 +36,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i playthrough`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class) {
                 requirements()
                 start()
                 monkeyBones()
@@ -56,7 +57,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i close at the banana hand-in`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class) {
                 requirements()
                 start()
                 toAtoll()
@@ -84,7 +85,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i close at the gold bar hand-in`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class) {
                 requirements()
                 start()
                 toAtoll()
@@ -327,7 +328,7 @@ class MonkeyMadnessIPlaythroughTest {
         // The zoo's monkey minder; a caged monkey jumps into the backpack.
         outOfMarim()
         homeFromTheAtoll()
-        talk("mm_monkey_minder", at = MONKEY_MINDER)
+        talk("mm_monkey_minder", at = MONKEY_MINDER, from = MINDER_FENCE)
         expectCarrying("mm_monkey_in_backpack")
         // Wiki: take the greegree off and the minder, confused, lets you out.
         unequip("mm_monkey_greegree_for_normal_monkey")
@@ -392,6 +393,8 @@ class MonkeyMadnessIPlaythroughTest {
         val ZOOKNOCK = coords("0_43_142_53_57")
         val MONKEY_CHILD = coords("0_42_43_56_43")
         val MONKEY_MINDER = coords("0_40_51_43_15")
+        /** Outside the monkey pen's north fence, straight up from the minder (npc_barriers.tsv: talked to over it). */
+        val MINDER_FENCE = CoordGrid(2603, 3283, 0)
         val KRUK = coords("0_42_43_41_13")
         val ELDER_GUARD = coords("0_43_43_50_7")
         val LUMDO_ATOLL = coords("0_43_42_51_19")
