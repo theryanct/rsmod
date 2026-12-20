@@ -36,8 +36,11 @@ class VampyreSlayerPlaythroughTest {
                 expectNotCarrying("beer")
                 // Quick guide 5-7: the basement coffin, then the Count with stake and hammer.
                 give("hammer")
-                locOp("vampcoffin", "Open", near = COFFIN, radius = 3)
-                killSpawned("count_draynor", near = COFFIN)
+                // PersonalQuestBossTest logs out in the fight, waits for the coffin to close and opens it again.
+                timedRun("a logout takes the Count away, and the coffin stays open for 50 ticks") {
+                    locOp("vampcoffin", "Open", near = COFFIN, radius = 3)
+                    killSpawned("count_draynor", near = COFFIN)
+                }
                 expectComplete()
                 expectNotCarrying("stake")
                 expectCarrying("hammer")
