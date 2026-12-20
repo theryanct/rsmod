@@ -408,6 +408,8 @@ class PersonalQuestBossTest {
                 forceState(DreamMentorHooks.POTION)
                 with(kit) { pack() }
                 standAt(DreamMentorHooks.ARENA_ENTRY, teleport = true)
+                // The next fear attacks at once, and must still be unhurt when its fight starts.
+                setVarp("option_nodef", 1)
                 // Logging in inside the dream starts the fight.
                 relogHere(restart = false)
                 lateinit var fight: RealFight

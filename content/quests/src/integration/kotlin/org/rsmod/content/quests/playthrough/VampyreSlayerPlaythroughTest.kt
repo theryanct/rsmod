@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
 import org.rsmod.content.quests.vampyreslayer.VampyreSlayer.Companion.VAMPYRE_SLAYER
 import org.rsmod.map.CoordGrid
@@ -88,6 +89,7 @@ class VampyreSlayerPlaythroughTest {
         val SCRIPTS =
             arrayOf<KClass<out PluginScript>>(
                 VampyreSlayer::class,
+                TempSpawnsScript::class,
                 NpcHitScript::class,
                 NpcDeathScript::class,
             )

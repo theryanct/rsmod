@@ -125,7 +125,7 @@ constructor(
         const val REWARD_SHIELD = "roving_reward_shield"
 
         private const val ENCHANTED = 4
-        private const val PLANTED = 5
+        internal const val PLANTED = 5
 
         /** The spec's max_hit. */
         private const val BLOW_MAX = 14
