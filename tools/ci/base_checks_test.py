@@ -302,6 +302,12 @@ CASES = [
     ("wiring: rail-gate reads base", "base" in needs(bb, "rail-gate") and "needs.base.result" in job(bb, "rail-gate")),
     ("wiring: shards, strict and whole-module runs wait for base",
      all("base" in needs(t, j) for t, j in ((full, "shard"), (strict, "strict"), (focused, "focused")))),
+    ("wiring: only the same run again replaces a focused or strict run, each strict part by itself",
+     not any(re.search(r"^concurrency:", t, re.M) for t in (focused, strict)) and all("key" in needs(t, j) for t, j in ((focused, "focused"), (strict, "strict")))
+     and "group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}\n" in job(focused, "focused")
+     and "group: strict-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}-${{ matrix.shard }}\n" in job(strict, "strict")
+     and 'WHAT: "${{ inputs.module }}|${{ inputs.tests }}"' in job(focused, "key")
+     and 'WHAT: "' + "|".join("${{ inputs.%s }}" % x for x in ("filter", "warm_up", "order_seed", "ambient_seed")) + '"' in job(strict, "key")),
     ("wiring: who may start without base", [condition(full, "shard"), condition(strict, "strict"), condition(focused, "focused")] == [
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)",
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.filter != '')",
@@ -344,7 +350,7 @@ CASES = [
     ("wiring: a focused run that has no base runs the same static checks next to its tests",
      condition(focused, "static") == "inputs.tests != '' || !contains(inputs.module, ':content:quests:integration')"
      and "base_checks.py static\n" in job(focused, "static") and "fetch-depth: 0" in job(focused, "static")
-     and needs(focused, "focused") == {"base"}),
+     and needs(focused, "focused") == {"base", "key"}),
     ("questlints: takes its turn through heavy.py beside the checkout, once, and passes the exit on", [
         (rc, out.count("HEAVY --wait 900 bash"), out.count("[1] progress_tests.py: ")) for rc, out in (
             questlints(1, heavy=True), questlints(1, heavy=True, HEAVY_HELD="1"), questlints(1))] == [(1, 1, 1), (1, 0, 1), (1, 0, 1)]),
