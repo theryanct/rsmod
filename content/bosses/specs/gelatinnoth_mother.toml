@@ -12,7 +12,7 @@
 key = "gelatinnoth_mother"
 quest_boss = true
 display = "Gelatinnoth Mother"
-wiki_page = "Gelatinnoth Mother"
+wiki_page = "Gelatinnoth_Mother"
 
 [npc]
 main = "hundred_minion5_air"
