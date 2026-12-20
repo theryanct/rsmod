@@ -21,11 +21,7 @@ import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Co
 import org.rsmod.content.quests.princeali.PrinceAliRescue
 import org.rsmod.content.quests.princeali.PrinceAliRescue.Companion.PRINCE_ALI_RESCUE
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.util.CombatHooks
-import org.rsmod.game.entity.util.CombatListener
-import org.rsmod.game.hit.Hit
 import org.rsmod.map.CoordGrid
 
 /**
@@ -42,10 +38,11 @@ class GiantScarabFightTest {
     fun GameTestState.`the scarab calls a mage, a bow rider and a lance rider in turn, two at most alive`() {
         ContactFightLog.events.clear()
         ContactFightLog.spawned.clear()
-        val state = this
         lateinit var scope: GameTestScope
         runPlaythrough(
             playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
+                // Real combat: without it neither side swings and no minion is called (trace, runs 50690351443/50690938351).
+                combat = true
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 give("wint_torch")
@@ -58,31 +55,19 @@ class GiantScarabFightTest {
                 timedRun("the Giant Scarab's fight: a logout ends it") {
                     locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
                     expectState(Contact.FIGHT)
-                    // The player lands 21 tiles from it and, after the cut scene, it stays at its spawn (trace, run 50689235530):
-                    // the player clicks Attack on it, as one would, and it calls its minions after its attacks.
+                    // The player lands 21 tiles from it: they click Attack on it, as one would, and it calls its minions after
+                    // its attacks.
                     server("attack the scarab") { player ->
                         val boss = ContactFightLog.spawned.last { it.isSlotAssigned && it.type.internalName == BOSS_NPC }
                         with(scope) { player.opNpc2(boss) }
-                        // TRACE (removed before review): what the scarab does after the click.
-                        CombatHooks.listener = Tracer
-                        snap(player, "after click")
-                        val c = state.collision
-                        val b = boss.coords
-                        TRACE +=
-                            "flags around the scarab (x ${b.x - 2}..${b.x + 4}, z ${b.z + 4} down to ${b.z - 2}): " +
-                                (b.z + 4 downTo b.z - 2).joinToString(" / ") { z ->
-                                    (b.x - 2..b.x + 4).joinToString(",") { x -> if (c.isZoneAllocated(x, z, 0)) Integer.toHexString(c[x, z, 0]) else "-" }
-                                }
                     }
                     // Two calls 25 ticks apart (ours), then the cap of 2 holds the third back.
                     for (part in 1..CAP_PARTS) {
-                        server("keep the player up") { player -> snap(player, "part $part"); keepUp(scope, player) }
+                        server("keep the player up") { player -> keepUp(scope, player) }
                         idle(PART_TICKS)
                     }
                     server("two called, in order, and no third") { player ->
-                        snap(player, "check")
-                        CombatHooks.listener = null
-                        assertEquals(MINIONS.take(2), called(), "with 2 alive; fight log ${ContactFightLog.events}; TRACE " + TRACE.joinToString(" | "))
+                        assertEquals(MINIONS.take(2), called(), "with 2 alive; fight log ${ContactFightLog.events}")
                         assertEquals(2, alive().size, "alive; fight log ${ContactFightLog.events}")
                         scope.npcRepo.del(alive().first(), Int.MAX_VALUE)
                         keepUp(scope, player)
@@ -134,37 +119,6 @@ class GiantScarabFightTest {
             assertTrue(player.poisonValue <= 0, "beside it: poison value ${player.poisonValue}")
             assertTrue(messages.none { MYSTIC in it }, "beside it: $messages")
         }
-
-    // TRACE (removed before review).
-    private val TRACE = ArrayList<String>()
-
-    private fun snap(player: Player, at: String) {
-        val boss = ContactFightLog.spawned.lastOrNull { it.type.internalName == BOSS_NPC }
-        TRACE +=
-            "$at: player ${player.coords} int=${player.interaction?.javaClass?.simpleName}; boss ${boss?.coords} " +
-                "slot=${boss?.isSlotAssigned} hp=${boss?.hitpoints} int=${boss?.interaction}; combat ${Tracer.seen.joinToString(",")}"
-        Tracer.seen.clear()
-    }
-
-    private object Tracer : CombatListener {
-        val seen = ArrayList<String>()
-
-        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
-            seen += "hit->${if (target is Player) "P" else "N"} ${hit.type} ${hit.damage}"
-        }
-
-        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) = Unit
-
-        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
-            seen += "max ${if (source is Player) "P" else "N"} $style $max"
-        }
-
-        override fun attackDelay(player: Player, cycles: Int) = Unit
-
-        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
-            seen += "special $name"
-        }
-    }
 
     private fun keepUp(scope: GameTestScope, player: Player) {
         with(scope) { player.setCurrentLevel(stats.hitpoints, 99) }
