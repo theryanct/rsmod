@@ -101,6 +101,35 @@ class QuestSpecsTest {
         assertTrue("moon_is_full" in error.message.orEmpty()) { error.message.orEmpty() }
     }
 
+    /** A talk rule that runs only hook: actions loads (the hook owns the chat); one with no line and no hook still fails. */
+    @Test
+    fun `a hook-only talk rule loads, an empty or mixed one does not`() {
+        fun spec(then: String) =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 2
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            hooks = ["greet"]
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            [[talk.rules]]
+            when = ["state=0"]
+            then = $then
+            """.trimIndent()
+        QuestSpecs.parseText("x", spec("""["hook:greet"]"""))
+        for (bad in listOf("""[]""", """["hook:greet", "set_state:1"]""")) {
+            val error = assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", spec(bad)) }
+            assertTrue("needs section, authored or a hand_in action" in error.message.orEmpty()) { error.message.orEmpty() }
+        }
+    }
+
     /** [quest.hook_states] is grader/lint metadata (progression check): the loader must accept it. */
     @Test
     fun `quest hook_states loads`() {
