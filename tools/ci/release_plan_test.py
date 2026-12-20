@@ -565,6 +565,13 @@ def runner_parts():
     rc, out, rows = judge(played + ["Freeing Evil Dave\t0\t1\tNpcOp"], "recipefordisaster")
     yield ("full runner: picked, a part that was started but stops early is still a gap",
            rc == 1 and "NEW GAP recipefordisaster" in out and rows.get("Freeing Evil Dave") == "no")
+    rc, out, rows = judge(["Freeing Sir Amik Varze\t0\t10\tForceState"], "recipefordisaster")
+    yield ("full runner: picked, a quest of several parts with nothing played, only set up, is still a gap",
+           rc == 1 and "NEW GAP recipefordisaster" in out and rows.get("Freeing Sir Amik Varze") == "no")
+    rc, out, rows = judge(["Cook's Assistant\t0\t1\tForceState"], "cooksassistant")
+    yield ("full runner: picked, a quest of one part that its tests didn't play, or only set up, is still a gap",
+           rc == 1 and "NEW GAP cooksassistant" in out and rows.get("Cook's Assistant") == "no"
+           and judge([], "cooksassistant")[2].get("Cook's Assistant") in ("no", None))
 
 
 def main():
