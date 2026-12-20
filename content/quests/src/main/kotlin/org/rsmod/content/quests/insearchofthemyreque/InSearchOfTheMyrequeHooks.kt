@@ -102,7 +102,9 @@ constructor(
             action("cyreg") { npc -> npc?.let { talkCyreg(it) } }
             action("curpile") { npc -> npc?.let { talkCurpile(it) } }
             action("enter_cave") { enterCave() }
-            predicate("armed") { it.hasWeapons() }
+            // The option hands the weapons over before the section reads "If the player does have the weapons:" (the
+            // hand-written quest read it before the chat): just handed over (71) still counts as having them.
+            predicate("armed") { it.hasWeapons() || it.questState(IN_SEARCH_OF_THE_MYREQUE) == WEAPONS }
             action("hand_over_weapons") { handOverWeapons() }
             action("hellhound") { spawnHellhound(player) }
             action("hellhound_again") {

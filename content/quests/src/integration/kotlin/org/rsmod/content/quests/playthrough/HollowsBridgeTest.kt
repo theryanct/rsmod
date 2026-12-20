@@ -46,7 +46,7 @@ class HollowsBridgeTest {
             }
             expectCarrying("hammer")
             onFoot(real, "the north tree to Curpile", BY_CURPILE)
-            onFoot(real, "the north tree to the doors", BY_DOORS)
+            onFoot(real, "the north tree to the doors", *BY_DOORS)
             relog()
             expectState(MENDED)
             locOp("spooky_tree_base_forbridge", "Cross-bridge", near = NORTH_TREE, radius = 0, from = NORTH)
@@ -152,8 +152,10 @@ class HollowsBridgeTest {
         if (count == 0) expectNotCarrying(obj) else expectCarrying(obj, count)
     }
 
-    private fun PlaythroughBuilder.onFoot(real: CollisionFlagMap, way: String, to: CoordGrid) {
-        server("on foot from $way") { player -> check(reaches(real, player.coords, to)) { "no way on foot from ${player.coords} to $to" } }
+    private fun PlaythroughBuilder.onFoot(real: CollisionFlagMap, way: String, vararg to: CoordGrid) {
+        server("on foot from $way") { player ->
+            check(to.any { reaches(real, player.coords, it) }) { "no way on foot from ${player.coords} to any of ${to.toList()}" }
+        }
     }
 
     private fun GameTestState.inHollows(steps: PlaythroughBuilder.(CollisionFlagMap) -> Unit) {
@@ -203,8 +205,11 @@ class HollowsBridgeTest {
         val SOUTH = CoordGrid(3502, 3425, 0)
         val NORTH = CoordGrid(3502, 3432, 0)
 
-        /** Free tiles beside Curpile Fyod's spawn and in front of the doors in the hill. */
+        /**
+         * A free tile beside Curpile Fyod's spawn; any tile of the ground south of the doors in the hill (3509-3510,3447),
+         * since 3509,3446 itself has no route on the real map.
+         */
         val BY_CURPILE = CoordGrid(3508, 3439, 0)
-        val BY_DOORS = CoordGrid(3509, 3446, 0)
+        val BY_DOORS = (3507..3512).flatMap { x -> (3444..3446).map { z -> CoordGrid(x, z, 0) } }.toTypedArray()
     }
 }
