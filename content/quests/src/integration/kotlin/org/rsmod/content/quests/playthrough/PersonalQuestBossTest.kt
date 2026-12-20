@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -10,12 +11,18 @@ import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus
 import org.rsmod.content.quests.ascentofarceuus.AscentOfArceuus.Companion.ASCENT_OF_ARCEUUS
 import org.rsmod.content.quests.fairytale1.FairytaleI
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
+import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.holygrail.HolyGrail
+import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter
 import org.rsmod.content.quests.mountaindaughter.MountainDaughter.Companion.MOUNTAIN_DAUGHTER
+import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.shilovillage.ShiloVillage
 import org.rsmod.content.quests.shilovillage.ShiloVillage.Companion.SHILO_VILLAGE
@@ -183,4 +190,44 @@ class PersonalQuestBossTest {
             gone = { expectState(InSearchOfTheMyreque.WEAPONS) },
             won = { expectState(InSearchOfTheMyreque.HELLHOUND_DEAD) },
         ).play(this)
+
+    /** Only a last blow with Excalibur kills him: with another weapon he is back at full health. */
+    @Test
+    fun GameTestState.`the black knight titan`() {
+        val at = CoordGrid(2778, 4722, 0)
+        val titan = "black_knight_titan"
+        PersonalBossFight(
+            HOLY_GRAIL, listOf(HolyGrail::class), titan, full = 142, at, xs = 2752..2815, zs = 4672..4735,
+            ready = {
+                forceState(HolyGrail.PRIEST)
+                server("Merlin's Crystal is done: Excalibur can be wielded") { it.setQuestState(MERLINS_CRYSTAL, MerlinsCrystal.COMPLETE) }
+                give("magic_whistle")
+            },
+            meet = {
+                standAt(CoordGrid(2740, 3232, 0))
+                heldOp("magic_whistle", "Blow")
+                talk(titan, at = at, options = listOf("Okay, have at ye oh evil knight!"), scripted = true)
+            },
+            gone = { expectState(HolyGrail.PRIEST) },
+            won = {
+                // Beaten for this visit: he is not back, and another whistle brings a new one.
+                expectState(HolyGrail.PRIEST)
+                standAt(CoordGrid(2740, 3232, 0))
+                heldOp("magic_whistle", "Blow")
+                give("rune_scimitar")
+                wear("rune_scimitar")
+                server("a scimitar hurts him, but not to death") { player ->
+                    FinaleSight.hit(titan, player, 140)
+                }
+                endure(3)
+                server("2 hitpoints left") { player ->
+                    assertEquals(2, FinaleSight.npc(titan)?.hitpoints)
+                    FinaleSight.hit(titan, player, 10)
+                }
+                endure(3)
+                server("back at full health") { assertEquals(142, FinaleSight.npc(titan)?.hitpoints) }
+            },
+            weapon = "excalibur",
+        ).play(this)
+    }
 }

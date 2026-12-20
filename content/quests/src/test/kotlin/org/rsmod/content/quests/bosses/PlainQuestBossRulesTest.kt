@@ -30,6 +30,7 @@ class PlainQuestBossRulesTest {
             Expected("tanglefoot", 102, "melee_slash", 11, 4),
             Expected("tree_spirit", 85, "melee_crush", 10, 4),
             Expected("skeleton_hellhound_myreque", 55, "melee_crush", 12, 4),
+            Expected("black_knight_titan", 142, "melee_crush", 15, 7, lastBlowBackTo = 142),
         )
 
     @Test

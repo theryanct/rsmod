@@ -194,6 +194,7 @@ public object BossSpecFiles {
             "tanglefoot",
             "tree_spirit",
             "skeleton_hellhound_myreque",
+            "black_knight_titan",
         )
 }
 
