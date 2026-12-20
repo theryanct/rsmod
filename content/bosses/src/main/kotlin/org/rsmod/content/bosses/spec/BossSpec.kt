@@ -32,6 +32,8 @@ public data class BossSpec(
     val questBoss: Boolean = false,
     /** `[[forms]]`: he goes round them in this order; each is hurt by its own attacks only. Empty: one form. */
     val forms: List<SpecForm> = emptyList(),
+    /** `starts_itself`: a [questBoss] that no quest's code starts ([org.rsmod.content.bosses.toolkit.SelfStartingBosses]). */
+    val startsItself: Boolean = false,
 ) {
     /** Some attack says from where it is used (`distance`). */
     val byDistance: Boolean
@@ -59,8 +61,12 @@ public data class SpecNpc(
     val formDamage: Int? = null,
     /** Hitpoints he gets back when the wrong kind of blow would kill him (BossLastBlow); null = any blow kills. */
     val lastBlowBackTo: Int? = null,
+    /** He gives up when a blow leaves him with this many hitpoints or fewer (BossGivesUp); null = he fights to the death. */
+    val givesUpAt: Int? = null,
     /** The only kinds of attack that hurt him, for a boss without [BossSpec.forms] (schema.toml has the names); empty = all. */
     val hurtBy: List<String> = emptyList(),
+    /** He attacks on sight, from this many tiles; null = the npc's own way. */
+    val sight: Int? = null,
 )
 
 public data class SpecAttack(
@@ -226,6 +232,8 @@ public object BossSpecFiles {
             "treus_dayth",
             "giant_scarab",
             "ice_troll_king",
+            "elvarg",
+            "dad",
         )
 }
 
@@ -288,7 +296,9 @@ public object BossSpecLoader {
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
+                    givesUpAt = (npc["gives_up_at"] as? Number)?.toInt(),
                     hurtBy = npc.strList("hurt_by"),
+                    sight = (npc["sight"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
@@ -349,6 +359,7 @@ public object BossSpecLoader {
             tips = data.table("tips").strList("lines"),
             estimates = data.table("estimates").filterValues { it != null }.mapValues { it.value!! },
             questBoss = quest,
+            startsItself = data["starts_itself"] == true,
             forms = data.tables("forms").map { SpecForm(npc = it.str("npc"), hurtBy = it.strList("hurt_by")) },
         )
     }

@@ -161,6 +161,11 @@ public object BossAttackRules {
             if (!reaches(attack, close = true) && !reaches(attack, close = false)) {
                 problems += "attack ${attack.name}: can never be used (distance far needs a range above 1 and no melee style)"
             }
+            val breathes = special?.effects?.any { it.effect == "dragonfire" } == true
+            if (breathes && attack.style != "dragonfire") problems += "attack ${attack.name}: the effect dragonfire needs style dragonfire"
+            if (spec.questBoss && attack.style == "dragonfire" && !breathes) {
+                problems += "attack ${attack.name}: style dragonfire needs a special with the effect dragonfire"
+            }
             if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
                 problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
             }
@@ -170,9 +175,16 @@ public object BossAttackRules {
         problems += prayerProblems(spec)
         problems += formProblems(spec)
         problems += lastBlowProblems(spec)
+        problems += givesUpProblems(spec)
         if (spec.npc.hurtBy.isNotEmpty()) {
             if (!spec.questBoss) problems += "hurt_by needs a quest_boss: the boss engine doesn't read it"
             if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
+        }
+        if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
+        spec.npc.sight?.let { tiles ->
+            if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
+            if (!spec.npc.aggressive) problems += "sight needs aggressive = true"
+            if (tiles < 1) problems += "sight is a number of tiles from 1"
         }
         return problems
     }
@@ -202,6 +214,17 @@ public object BossAttackRules {
         if (!spec.questBoss) problems += "last_blow_back_to needs a quest_boss: the boss engine doesn't read it"
         if (back < 1 || (full != null && back > full)) problems += "last_blow_back_to is a number from 1 to his hitpoints"
         if (spec.forms.isNotEmpty()) problems += "last_blow_back_to can't go with [[forms]]"
+        return problems
+    }
+
+    private fun givesUpProblems(spec: BossSpec): List<String> {
+        val at = spec.npc.givesUpAt ?: return emptyList()
+        val problems = ArrayList<String>()
+        val full = (spec.normal["hitpoints"] as? Number)?.toInt()
+        if (!spec.questBoss) problems += "gives_up_at needs a quest_boss: the boss engine doesn't read it"
+        if (at < 1 || (full != null && at >= full)) problems += "gives_up_at is a number from 1 to below his hitpoints"
+        if (spec.forms.isNotEmpty()) problems += "gives_up_at can't go with [[forms]]"
+        if (spec.npc.lastBlowBackTo != null) problems += "gives_up_at can't go with last_blow_back_to"
         return problems
     }
 
@@ -255,6 +278,11 @@ public object BossAttackRules {
         for (effect in special.effects) {
             val unknown = effect.params.keys - (PARAMS[effect.effect] ?: continue)
             if (unknown.isNotEmpty()) problems += "effect ${effect.effect} has no param $unknown"
+            effect.params["unless_prayer"]?.let { prayers ->
+                if (prayers !is List<*> || prayers.isEmpty() || prayers.any { it !in PROTECTION_STYLES }) {
+                    problems += "effect ${effect.effect}: unless_prayer is a list of ${PROTECTION_STYLES.joinToString()}"
+                }
+            }
             val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
             if (needed.isNotEmpty() && needed.none { (number(effect.params, it) ?: 0) > 0 }) {
                 problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
@@ -312,7 +340,7 @@ public object BossAttackRules {
         if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
         if (spec.attacks.any { it.special == special.name }) problems += "a scene can't be an attack too"
         for (effect in special.effects) {
-            if (effect.effect !in IMMEDIATE_EFFECTS) problems += "effect ${effect.effect} can't be in a scene"
+            if (effect.effect !in IMMEDIATE_EFFECTS || effect.effect == "dragonfire") problems += "effect ${effect.effect} can't be in a scene"
             if (effect.effect != "hits") continue
             problems += hitProblems(sceneAttack(special), effect.params)
             val hits = hits(sceneAttack(special), effect.params)
@@ -357,6 +385,7 @@ public object BossAttackRules {
         // Both hold his npc's one onNpcHit.
         if (spec.forms.isNotEmpty()) problems += "$key can't go with [[forms]]"
         if (spec.npc.lastBlowBackTo != null) problems += "$key can't go with last_blow_back_to"
+        if (spec.npc.givesUpAt != null) problems += "$key can't go with gives_up_at"
         if (spec.specials.count { key in it.trigger } > 1 && key == BossHitSpecials.HIT_FROM_AFAR) problems += "one $key special at most"
         if (effect == "appear_beside" && "goes_after" in special.params && (number(special.params, "goes_after") ?: 0) < 1) {
             problems += "goes_after is a number from 1"
@@ -438,6 +467,7 @@ public object BossAttackRules {
         mapOf(
             "hits" to setOf("hits", "lands_one_in", "as_attack"),
             "hook" to setOf("name"),
+            "dragonfire" to emptySet(),
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to
@@ -448,6 +478,7 @@ public object BossAttackRules {
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
             "appear_beside" to setOf("goes_after", "goes_say"),
             "teleport_near" to setOf("within"),
+            "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -458,13 +489,15 @@ public object BossAttackRules {
             "special_energy_drain" to listOf("percent"),
             "freeze" to listOf("ticks"),
             "teleport_near" to listOf("within"),
+            "knockback" to listOf("tiles", "stun_ticks"),
         )
 
+    private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
-    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook")
+    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook", "dragonfire", "knockback")
     private val FOLLOWING_EFFECTS =
-        setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook")
-    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits"
+        setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook", "knockback")
+    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits" + "dragonfire"
 }

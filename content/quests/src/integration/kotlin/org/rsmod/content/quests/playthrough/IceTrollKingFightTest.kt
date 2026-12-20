@@ -33,7 +33,9 @@ class IceTrollKingFightTest {
                 assertTrue(spells.isNotEmpty(), "his spells: ${hits.all}")
                 assertTrue(spells.all { it <= 11 }, "magic max 11: $spells")
                 assertTrue(streaks.isNotEmpty(), "frozen at all (spells $spells)")
-                assertEquals(8, streaks.max(), "the longest freeze: $streaks")
+                // A giant swing's stun may run on from a freeze, so look for one of exactly 8, not the longest.
+                assertTrue(8 in streaks, "a freeze of 8 ticks: $streaks")
+                assertTrue(streaks.all { it <= 8 + 3 }, "no hold past a freeze and a stun: $streaks")
             }
         }
 
@@ -53,6 +55,31 @@ class IceTrollKingFightTest {
                 assertTrue(spells.all { it == 0 }, "under the prayer: $spells")
                 assertEquals(false, frozen, "frozen under the prayer")
             }
+        }
+
+    /** Wiki: his special "will send players flying across the battleground": 3 tiles straight away (Dad's numbers, ours). */
+    @Test
+    fun GameTestState.`his giant swing throws the player 3 tiles away`() =
+        onBossField(KING, FremennikIslesTrolls::class) { boss ->
+            val start = player.coords
+            var farthest = 0
+            val seen =
+                fightsPlayer(boss, ticks = 300) {
+                    farthest = maxOf(farthest, player.coords.chebyshevDistance(start))
+                    farthest > 0
+                }
+            assertEquals(3, farthest, "thrown from $start to ${player.coords} $seen")
+            assertEquals(start.z, player.coords.z, "straight away from him (west): ${player.coords}")
+        }
+
+    /** Wiki: it "can be negated with Protect from Magic or Protect from Missiles". */
+    @Test
+    fun GameTestState.`Protect from Missiles stops his giant swing`() =
+        onBossField(KING, FremennikIslesTrolls::class) { boss ->
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
+            val start = player.coords
+            fightsPlayer(boss, ticks = 300)
+            assertEquals(start, player.coords, "never thrown")
         }
 
     /** Wiki: "standing at a distance where he will only use Ranged attacks"; his rocks hit 7 at most. */

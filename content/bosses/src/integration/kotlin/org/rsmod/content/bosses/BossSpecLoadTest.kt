@@ -301,8 +301,49 @@ class BossSpecLoadTest {
         check("hit_from_afar needs a quest_boss" in problems(beside, listed)) { problems(beside, listed) }
         val lastBlow = boss.replace("main = \"x\"\n", "main = \"x\"\nlast_blow_back_to = 1\n")
         check("can't go with last_blow_back_to" in problems(beside, lastBlow)) { problems(beside, lastBlow) }
+        // gives_up_at holds the same onNpcHit (EventBus: one handler per npc type).
+        val givesUp = boss.replace("main = \"x\"\n", "main = \"x\"\ngives_up_at = 1\n")
+        check("can't go with gives_up_at" in problems(away, givesUp)) { problems(away, givesUp) }
         val twice = boss + "[[specials]]\nname = \"t\"\n" + beside
         check("one hit_from_afar special at most" in problems(beside, twice)) { problems(beside, twice) }
+    }
+
+    @Test
+    fun `giving up that could never work is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\ngives_up_at = 10\n") + "[stats.normal]\nhitpoints = 95\n"
+        check(problems(good) == "") { problems(good) }
+        check(BossSpecLoader.parseText("quest", good).npc.givesUpAt == 10) { "gives_up_at isn't read" }
+        val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
+        val bad =
+            mapOf(
+                good.replace("up_at = 10", "up_at = 0") to "from 1 to below his hitpoints",
+                good.replace("up_at = 10", "up_at = 95") to "from 1 to below his hitpoints",
+                good + form to "gives_up_at can't go with [[forms]]",
+                good.replace("gives_up_at = 10\n", "gives_up_at = 10\nlast_blow_back_to = 12\n") to "can't go with last_blow_back_to",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "gives_up_at needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `a knockback that would do nothing is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val swing = "[[specials]]\nname = \"swing\"\ntrigger = { on_attack_percent = 33 }\neffect = \"knockback\"\nparams = { tiles = 3, stun_ticks = 3 }\n"
+        val good = VOLLEY_BOSS + swing
+        check(problems(good) == "") { problems(good) }
+        val bad =
+            mapOf(
+                good.replace("tiles = 3, stun_ticks = 3", "tiles = 0") to "does nothing without tiles or stun_ticks",
+                good.replace("stun_ticks = 3", "stun = 3") to "has no param [stun]",
+                good.replace("{ on_attack_percent = 33 }", "{ passive = true }\nimmediate = true") to "immediate, but no attack names it",
+                good.replace("{ on_attack_percent = 33 }", "{ after_attacks = [3, 5] }") to "effect knockback can't come after_attacks",
+                good.replace("stun_ticks = 3", "stun_ticks = 3, unless_prayer = [\"missiles\"]") to "unless_prayer is a list of",
+                good.replace("stun_ticks = 3", "stun_ticks = 3, unless_prayer = \"magic\"") to "unless_prayer is a list of",
+            )
+        val prayed = good.replace("stun_ticks = 3", "stun_ticks = 3, unless_prayer = [\"magic\", \"ranged\"]")
+        check(problems(prayed) == "") { problems(prayed) }
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }
 
     @Test
@@ -324,6 +365,24 @@ class BossSpecLoadTest {
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
         val lists = listOf("npc", "forms[]").map { BossSpecLoader.schema.getValue(it).getValue("hurt_by")["values"] }
         check(lists.distinct().size == 1) { "the two lists of names in schema.toml differ: $lists" }
+    }
+
+    @Test
+    fun `sight and starts_itself where they would do nothing are refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good =
+            VOLLEY_BOSS.replace("quest_boss = true\n", "quest_boss = true\nstarts_itself = true\n")
+                .replace("main = \"x\"\n", "main = \"x\"\naggressive = true\nsight = 8\n")
+        check(problems(good) == "") { problems(good) }
+        val listed = good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"")
+        val bad =
+            listOf(
+                good.replace("aggressive = true\n", "") to "sight needs aggressive",
+                good.replace("sight = 8", "sight = 0") to "from 1",
+                listed to "sight needs a quest_boss",
+                listed to "starts_itself needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }
 
     /** What only the world can tell: whether a form exists, and the npc's timer. */
@@ -432,6 +491,22 @@ class BossSpecLoadTest {
         check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
     }
 
+    /** Elvarg's: a style without its effect would be refused only at the first attack, or do nothing. */
+    @Test
+    fun `dragonfire is a style and an effect that need each other`() {
+        val spec = BossSpecLoader.load("elvarg")
+        check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+        fun styled(style: String) = spec.copy(attacks = spec.attacks.map { if (it.name == "fire") it.copy(style = style) else it })
+        val magic = BossAttackRules.problems(styled("magic"))
+        check(magic == listOf("attack fire: the effect dragonfire needs style dragonfire")) { "$magic" }
+        val plain = spec.copy(attacks = spec.attacks.map { it.copy(special = null) }, specials = emptyList())
+        val without = BossAttackRules.problems(plain)
+        check(without == listOf("attack fire: style dragonfire needs a special with the effect dragonfire")) { "$without" }
+        val drain = spec.specials.single().effects.single { it.effect == "stat_drain" }.params
+        val left = listOf(99, 57, 19, 9).map { BossAttackRules.afterDrain(it, 99, drain) }
+        check(left == listOf(90, 52, 18, 9)) { "$left" }
+    }
+
     /** Ithoi's Curse, and Kamil's spell through Protect from Magic. */
     @Test
     fun `a drain can spare who is lowered already, and a hit can ignore prayer`() {
@@ -529,7 +604,8 @@ class BossSpecLoadTest {
         /**
          * The Wiki's max hit and the game's, where the page doesn't fit its own Strength level. The spec keeps the Wiki's.
          * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
+         * The Ice Troll King's special is a blow of its own: the infobox gives "16 (special)" beside his melee 21.
          */
-        val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9))
+        val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9), "ice_troll_king.giant_swing" to (16 to 21))
     }
 }

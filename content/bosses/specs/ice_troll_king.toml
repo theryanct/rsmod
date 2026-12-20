@@ -6,9 +6,12 @@
 # Ours (the Wiki gives no number): next to the player crush 3 to magic 1, from afar only his rocks; the freeze lasts 8
 # ticks (Ice Rush's, manager's call); with Protect from Magic the spell neither hurts nor freezes (our reading of "stop");
 # his spell and rocks land 2 ticks after; his reach is 10 (npc_hybrid.tsv).
-# His knockback special (16) comes with the knockback template (Dad's), in this bundle.
+# His special (16), Wiki: it "will send players flying across the battleground" and "can be negated with Protect from
+# Magic or Protect from Missiles": the knockback of Dad's template, with Dad's numbers (3 tiles, a 3-tick stun: ours, the
+# Wiki has none), 1 in 5 of his attacks beside the player (ours, manager's call). It is a crush blow (ours).
 # Left out: the 35% fire weakness (the spec has no weakness key); the Neitiznot shield lowering troll rocks to 2 (a rule for
-# every rock-throwing troll, backlog); the cave wall's damage (manager).
+# every rock-throwing troll, rsmod-backlog#1384); the weakness key is rsmod-backlog#1385; the cave wall's damage that
+# Protect from Melee brings (manager).
 key = "ice_troll_king"
 quest_boss = true
 display = "Ice Troll King"
@@ -46,6 +49,16 @@ range = 1
 speed = 4
 weight = 3
 distance = "near"
+
+[[attacks]]
+name = "giant_swing"
+style = "melee_crush"
+max_hit = 16
+range = 1
+speed = 4
+weight = 1
+distance = "near"
+special = "giant_swing"
 
 [[attacks]]
 name = "ice"
@@ -106,3 +119,16 @@ trigger = { passive = true }   # Run by its [[attacks]] entry.
 immediate = true
 effect = "hits"
 params = { hits = [{ delay = 2, accuracy = true }], as_attack = true }
+
+[[specials]]
+name = "giant_swing"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ delay = 1, accuracy = true }], as_attack = true }
+
+[[specials.effects]]
+effect = "knockback"
+params = { tiles = 3, stun_ticks = 3, anim = "human_troll_flyback", unless_prayer = ["magic", "ranged"] }
