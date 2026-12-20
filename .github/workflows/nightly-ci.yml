@@ -343,19 +343,6 @@ jobs:
           git fetch -q --deepen=40 origin main
           python3 -I tools/ci/daily.py missed ci-xml
 
-      - name: Create Test Summary
-        if: always()
-        uses: test-summary/action@v2
-        with:
-          paths: '**/test-results/integration/TEST-*.xml'
-          output: integration-test-summary.md
-
-      - name: Show Test Summary
-        if: always()
-        run: |
-          echo "### Integration Test Summary" >> $GITHUB_STEP_SUMMARY
-          cat integration-test-summary.md >> $GITHUB_STEP_SUMMARY || true
-
       # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
       - name: Fail if any integration test failed
         if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.once.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure' || steps.textshots.outcome == 'failure' || steps.stagevis.outcome == 'failure'

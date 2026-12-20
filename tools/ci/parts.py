@@ -25,9 +25,9 @@ import ran_once  # noqa: E402
 TIMES = "tools/ci/test_times.tsv"
 QUESTS = "content/quests"
 ROOTS = ("api", "content", "engine", "server")
-# Seconds, measured in full run 50595320599: what the quest module costs before its first test (its own Gradle call, the test
+# Seconds, measured in full run 50612799535: what the quest module costs before its first test (its own Gradle call, the test
 # process, the server), and each other module, of which four run side by side.
-QUEST_START, MODULE_START, WORKERS = 70, 78, 4
+QUEST_START, MODULE_START, WORKERS = 37, 82, 4
 
 
 def read_times(path):

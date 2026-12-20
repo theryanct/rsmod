@@ -132,6 +132,15 @@ jobs:
         run: |
           python3 -I tools/ci/base_checks.py ran "$MODULES" "$TESTS"
 
+      # Only a display: the two steps above decide. test-summary/action did this until it ran out of memory on a large report
+      # and turned a run with 69 green tests red (2026-12-20, 50620807483). Before the textshots, which copy the reports.
+      - name: Failure report
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 -I tools/ci/failures.py tests . .data/focused-failures/tests.tsv > /dev/null
+          python3 -I tools/ci/failures.py show .data/focused-failures
+
       # Event evidence: the playthroughs' textshots, one file per class (uploaded below).
       - name: Textshot evidence
         if: always() && steps.what.outputs.game == 'true'
@@ -158,9 +167,3 @@ jobs:
           path: '**/build/test-results/*/TEST-*.xml'
           retention-days: 7
           if-no-files-found: warn
-
-      - name: Test summary
-        if: always()
-        uses: test-summary/action@v2
-        with:
-          paths: '**/test-results/*/TEST-*.xml'
