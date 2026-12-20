@@ -11,6 +11,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
+import org.rsmod.content.quests.framework.blocks.QuestDropsScript
 import org.rsmod.content.quests.rovingelves.RovingElves
 import org.rsmod.content.quests.rovingelves.RovingElves.Companion.ROVING_ELVES
 import org.rsmod.content.quests.waterfall.WaterfallQuest
@@ -76,7 +77,10 @@ class MossGuardianFightTest {
         val food = CombatGear.LOW_MELEE.food
         lateinit var scope: GameTestScope
         runPlaythrough(
-            playthrough(ROVING_ELVES, RovingElves::class, WaterfallQuest::class, Herblore::class, FinaleSight::class, FightWorld::class, CaveMap::class) {
+            playthrough(
+                ROVING_ELVES, RovingElves::class, WaterfallQuest::class, QuestDropsScript::class, Herblore::class, FinaleSight::class,
+                FightWorld::class, CaveMap::class,
+            ) {
                 combat = true
                 completeOtherQuest(WATERFALL_QUEST)
                 forceState(FETCH_SEED)

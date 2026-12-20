@@ -53,13 +53,15 @@ class CountDraynorFightTest {
         give("garlic")
         give("airrune", 10)
         give("mindrune", 10)
-        CaveMap.cast(player, "wind_strike", count)
-        repeat(10) {
-            advance()
-            assertEquals(listOf(30, 25, 30), levels(count).take(3))
+        FinaleHits.recorded { hits ->
+            CaveMap.cast(player, "wind_strike", count)
+            repeat(10) {
+                advance()
+                assertEquals(listOf(30, 25, 30), levels(count).take(3))
+            }
+            // Not by the runes: a test player has Infinite Runes.
+            assertTrue(hits.atNpcs.any { it.type == HitType.Magic }, "the spell never hit him: ${hits.atNpcs.map { it.type }}")
         }
-        val mind = PlaythroughNames.obj("mindrune")
-        assertEquals(9, player.inv.filterNotNull().filter { it.id == mind }.sumOf { it.count }, "mind runes left")
     }
 
     /** Wiki: 10 levels are back after 50 ticks, and his Defence of 30 after 150; only a full level is drained again. */
