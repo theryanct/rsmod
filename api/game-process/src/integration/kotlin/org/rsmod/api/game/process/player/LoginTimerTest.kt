@@ -101,7 +101,9 @@ class LoginTimerTest {
 
     private companion object {
         const val INTERVAL = 10
-        val SOFT = timerTypeFactory.create(id = 1)
-        val NORMAL = timerTypeFactory.create(id = 2)
+
+        // Far above the real ids: the test world also boots the game's own scripts, and 1 and 2 are theirs.
+        val SOFT = timerTypeFactory.create(id = 99_001)
+        val NORMAL = timerTypeFactory.create(id = 99_002)
     }
 }
