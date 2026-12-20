@@ -392,6 +392,18 @@ CASES = [
         (gate("item/x", "true", "", S, K, K), gate("item/x", "true", "main", K, K, K), gate("main", "true", "affected", S, K, K), gate("main", "true", "", K, K, K)))),
     ("rail-gate fails: the picked tests and the whole suite both ran", not gate("integ/b1", "true", "affected", S, K, S)),
     ("rail-gate fails: a red server start", not gate("integ/b1", "true", "affected", S, K, K, F)),
+    ("compile: every test source set of each touched module, unit and in-game (boss release 50691325937)",
+     b.compile_tasks(["content/quests/src/main/kotlin/x/Spec.kt", "content/quests/src/integration/kotlin/x/A.kt", "content/skills/x/src/main/X.kt",
+                      "tools/ci/x.py", "README.md"], lambda d: d.replace("\\", "/") in {
+                          "content/quests/src/test", "content/quests/src/integration", "content/skills/x/src/integration"})
+     == [":content:quests:integrationClasses", ":content:quests:testClasses", ":content:skills:x:integrationClasses"]),
+    ("compile: a change outside any module compiles nothing", b.compile_tasks(["tools/ci/x.py", "docs/a.md"], lambda d: True) == []),
+    ("wiring: the focused run compiles those tests before its own, against main, and a red compile is a red run",
+     "python3 -I tools/ci/base_checks.py compile origin/main" in job(focused, "focused")
+     and job(focused, "focused").index("Compile the tests of the touched modules") < job(focused, "focused").index("- name: Run focused tests")
+     and "fetch-depth: 0" in job(focused, "focused").split("- name: What to run")[0]
+     and '[ -z "$tasks" ] || ./gradlew $tasks --continue --console=plain' in job(focused, "focused")
+     and "continue-on-error" not in job(focused, "focused").split("Compile the tests of the touched modules")[1].split("- name:")[0]),
     ("rail-gate, short release: passes with base green and no in-game tests, on a release only", gate("integ/b1", "true", "short", S, K, K)
      and not any((gate("item/x", "true", "short", S, K, K), gate("main", "true", "short", K, K, K)))),
     ("rail-gate, short release: fails when base is not green, or the whole suite ran", not any(

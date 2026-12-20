@@ -147,6 +147,19 @@ def left_out(changed, read=lambda c: open(PLAYTHROUGHS + c + ".kt", encoding="ut
     return [c for c in SLOW if PLAYTHROUGHS + c + ".kt" not in changed and not any(d in read(c) for d in data)]
 
 
+def compile_tasks(changed, isdir=os.path.isdir):
+    """Gradle tasks that compile every test source set (unit and in-game) of each module the change touches. The focused
+    run, and so the ticket, runs them: a test that no longer compiles is red before the release run (boss release
+    50691325937 broke on src/test of content/quests, which the in-game tests alone never compile)."""
+    out = set()
+    for m in {affected_tests.module_of(p) for p in changed} - {None}:
+        gp = ":" + m.replace("/", ":")
+        for src, task in (("test", "testClasses"), ("integration", "integrationClasses")):
+            if isdir(os.path.join(m, "src", src)):
+                out.add(f"{gp}:{task}")
+    return sorted(out)
+
+
 def has_tests(module):
     return os.path.isdir(os.path.join(module, "src", "integration"))
 
@@ -344,6 +357,9 @@ def main(argv):
         for x in bad:
             print("::error::" + x)
         return 1 if bad else 0
+    if cmd == "compile":
+        print(" ".join(compile_tasks(changed_files(*argv[1:2]))))
+        return 0
     if cmd == "tasks":
         changed = changed_files(*argv[1:2])
         print(" ".join(tasks(changed, has_tests)))
