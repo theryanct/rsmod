@@ -72,6 +72,9 @@ public object NpcAttackChoosers {
         return npc.coords.level == target.coords.level && dx + dz == 1
     }
 
+    /** Whether content picks [npc]'s attacks. */
+    internal fun has(npc: Npc): Boolean = npc.type.internalName in choosers
+
     internal fun choose(npc: Npc, target: Player): NpcAttackChoice? {
         val name = npc.type.internalName ?: return null
         return choosers[name]?.invoke(npc, target)

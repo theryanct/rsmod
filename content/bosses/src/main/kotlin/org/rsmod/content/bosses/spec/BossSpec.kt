@@ -222,6 +222,7 @@ public object BossSpecFiles {
             "count_draynor",
             "the_inadequacy",
             "moss_guardian",
+            "elvarg",
         )
 }
 

@@ -402,6 +402,22 @@ class BossSpecLoadTest {
         check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
     }
 
+    /** Elvarg's: a style without its effect would be refused only at the first attack, or do nothing. */
+    @Test
+    fun `dragonfire is a style and an effect that need each other`() {
+        val spec = BossSpecLoader.load("elvarg")
+        check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+        fun styled(style: String) = spec.copy(attacks = spec.attacks.map { if (it.name == "fire") it.copy(style = style) else it })
+        val magic = BossAttackRules.problems(styled("magic"))
+        check(magic == listOf("attack fire: the effect dragonfire needs style dragonfire")) { "$magic" }
+        val plain = spec.copy(attacks = spec.attacks.map { it.copy(special = null) }, specials = emptyList())
+        val without = BossAttackRules.problems(plain)
+        check(without == listOf("attack fire: style dragonfire needs a special with the effect dragonfire")) { "$without" }
+        val drain = spec.specials.single().effects.single { it.effect == "stat_drain" }.params
+        val left = listOf(99, 57, 19, 9).map { BossAttackRules.afterDrain(it, 99, drain) }
+        check(left == listOf(90, 52, 18, 9)) { "$left" }
+    }
+
     /** Ithoi's Curse, and Kamil's spell through Protect from Magic. */
     @Test
     fun `a drain can spare who is lowered already, and a hit can ignore prayer`() {

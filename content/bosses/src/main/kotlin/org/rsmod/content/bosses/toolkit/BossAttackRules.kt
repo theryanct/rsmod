@@ -161,6 +161,11 @@ public object BossAttackRules {
             if (!reaches(attack, close = true) && !reaches(attack, close = false)) {
                 problems += "attack ${attack.name}: can never be used (distance far needs a range above 1 and no melee style)"
             }
+            val breathes = special?.effects?.any { it.effect == "dragonfire" } == true
+            if (breathes && attack.style != "dragonfire") problems += "attack ${attack.name}: the effect dragonfire needs style dragonfire"
+            if (spec.questBoss && attack.style == "dragonfire" && !breathes) {
+                problems += "attack ${attack.name}: style dragonfire needs a special with the effect dragonfire"
+            }
             if (attack.missSpotanim != null && special?.effects?.any { it.effect == "hits" } != true) {
                 problems += "attack ${attack.name}: miss_spotanim is for a special's hits"
             }
@@ -311,7 +316,7 @@ public object BossAttackRules {
         if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
         if (spec.attacks.any { it.special == special.name }) problems += "a scene can't be an attack too"
         for (effect in special.effects) {
-            if (effect.effect !in IMMEDIATE_EFFECTS) problems += "effect ${effect.effect} can't be in a scene"
+            if (effect.effect !in IMMEDIATE_EFFECTS || effect.effect == "dragonfire") problems += "effect ${effect.effect} can't be in a scene"
             if (effect.effect != "hits") continue
             problems += hitProblems(sceneAttack(special), effect.params)
             val hits = hits(sceneAttack(special), effect.params)
@@ -410,6 +415,7 @@ public object BossAttackRules {
         mapOf(
             "hits" to setOf("hits", "lands_one_in", "as_attack"),
             "hook" to setOf("name"),
+            "dragonfire" to emptySet(),
             "charge" to setOf("anim", "tiles", "damage", "damage_percent", "repeats"),
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to
@@ -432,8 +438,8 @@ public object BossAttackRules {
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
-    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook")
+    private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook", "dragonfire")
     private val FOLLOWING_EFFECTS =
         setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook")
-    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits"
+    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits" + "dragonfire"
 }

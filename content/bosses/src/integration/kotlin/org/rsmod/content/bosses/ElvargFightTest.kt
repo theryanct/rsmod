@@ -23,6 +23,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.elvarg.ElvargFight
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
@@ -97,6 +98,13 @@ class ElvargFightTest {
             check(hits.all.all { it.type == HitType.Typeless }) { "${hits.all.map { it.type }.toSet()}" }
         }
 
+    /** Nobody orders her to: the hunt does. */
+    @Test
+    fun GameTestState.`she attacks on sight`() =
+        fight(ELVARG, gap = 6, attacks = 20, minAttacks = 15, ordered = false) { hits, _, _ ->
+            check(hits.all.all { it.type == HitType.Typeless }) { "${hits.all.map { it.type }.toSet()}" }
+        }
+
     /** The Nightmare Zone's copies keep the general rule: fire only next to the player. */
     @Test
     fun GameTestState.`the nightmare zone's elvarg walks up before she breathes`() =
@@ -140,6 +148,7 @@ class ElvargFightTest {
         eachTick: GameTestScope.(Hits) -> Unit = {},
         prayer: Int = 99,
         minAttacks: Int = attacks * 3 / 4,
+        ordered: Boolean = true,
         verify: (Hits, Npc, CoordGrid) -> Unit,
     ) =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -163,7 +172,7 @@ class ElvargFightTest {
             CombatHooks.listener = hits
             try {
                 repeat(attacks * TICKS_PER_ATTACK) { tick ->
-                    if (tick % REENGAGE == 0) elvarg.opPlayer2(player, deps.ai)
+                    if (ordered && tick % REENGAGE == 0) elvarg.opPlayer2(player, deps.ai)
                     protect(deps)
                     hits.nextTick()
                     advance(ticks = 1)
@@ -253,6 +262,7 @@ class ElvargFightTest {
                 PlayerHitScript::class,
                 NpcDeathScript::class,
                 PrayerTabScript::class,
+                ElvargFight::class,
             )
     }
 }

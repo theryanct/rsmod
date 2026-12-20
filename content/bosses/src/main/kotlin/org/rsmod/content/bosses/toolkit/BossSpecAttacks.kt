@@ -1,6 +1,8 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.DragonfireAttack
+import org.rsmod.api.combat.DragonfireRules
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
@@ -69,6 +71,7 @@ constructor(
     private val types: TypeListMap,
     private val accuracy: AccuracyFormulae,
     private val eventBus: EventBus,
+    private val dragonfire: DragonfireAttack,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -105,10 +108,19 @@ constructor(
                 if (e.effect == "stat_drain") drainedStats(e.params).filter { it !in statsByName }.mapTo(problems) { "unknown stat '$it'" }
                 (e.params["anim"] as? String)?.let { if (it !in seqsByName) problems += "unknown seq '$it'" }
                 (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
+                if (e.effect == "dragonfire") problems += fireProblems(spec, special)
                 if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
             }
         }
         if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: " + problems.joinToString("; "))
+    }
+
+    /** The fire's numbers are dragonfire.tsv's: a spec that says something else would be wrong about them. */
+    private fun fireProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val npc = spec.npc.main
+        if (!DragonfireRules.breathes(npc)) return listOf("$npc has no fire in dragonfire.tsv")
+        val max = DragonfireRules.maxHit(npc, shield = false, prayer = false, regularAntifire = false, superAntifire = false)
+        return spec.attacks.filter { it.special == special.name && it.maxHit != max }.map { "attack ${it.name}: the fire of $npc hits up to $max" }
     }
 
     public fun registerEffects(spec: BossSpec) {
@@ -221,6 +233,7 @@ constructor(
             "player_teleport" -> playerTeleport(npc, target, p)
             "unequip" -> unequip(target, p)
             "hits" -> hits(npc, target, checkNotNull(attack), p)
+            "dragonfire" -> dragonfire.breathe(npc, target)
             "hook" -> hooks.getValue(p["name"] as String)(npc, target)
         }
     }

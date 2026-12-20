@@ -19,7 +19,9 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.poison.applyPoison
+import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -31,6 +33,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.util.CombatHooks
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjTypeList
 
@@ -50,12 +53,13 @@ import org.rsmod.game.type.obj.ObjTypeList
  * The anti-dragon shield, dragonfire shield and dragonfire ward all count as "shield". The
  * target's Magic defence vs the npc's Magic accuracy only picks the message ("You manage to
  * resist some of the dragon fire!" / "You're horribly burnt by the dragon fire!"), as on the
- * wiki. Elvarg's fire also drains 10% of the target's prayer.
+ * wiki. Elvarg's fire also drains 10% of the prayer the target has left.
  *
  * Antifire potions (herblore, cache varbits `antifire_potion` / `super_antifire_potion`): regular
- * caps the breath at 70% (35 for chromatics) and with a shield blocks it; super antifire blocks
- * it. Not done: long-range breath (metallic dragons / Elvarg breathe from melee distance here,
- * like chromatics).
+ * caps the breath at 70% (35 for chromatics) and with a shield blocks it, but not Elvarg's, which
+ * has numbers of its own ([WithAntifire]); super antifire blocks it. Elvarg herself picks her attacks
+ * by the boss template and breathes through [DragonfireAttack], also from a distance; here only her
+ * copies in the Nightmare Zone. Not done: metallic dragons breathe from melee distance, like chromatics.
  */
 internal class Dragonfire
 @Inject
@@ -83,6 +87,8 @@ constructor(
      * `of(1, chance)` at most [Family.breaths] (the King Black Dragon: 2 in 3).
      */
     fun shouldBreathe(access: StandardNpcAccess, target: Player): Boolean {
+        // One that picks its own attacks breathes when it picks that, and never besides.
+        if (NpcAttackChoosers.has(access.npc)) return false
         val family = family(access.npc, target) ?: return false
         return access.random.of(1, family.chance) <= family.breaths
     }
@@ -100,20 +106,9 @@ constructor(
             anim(DragonfireSeqs.breath)
             spotanim(DragonfireSpots.breath, height = BREATH_HEIGHT)
 
-            val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
-            val magicPrayer = target.vars[varbits.protect_from_magic] == 1
-            val max = family.maxHit(shield, magicPrayer, antifire(target))
-            val damage = random.of(0..max)
-            val resisted = accuracy.rollMagicAccuracy(npc, target, random)
-            target.mes(
-                if (resisted) {
-                    "You manage to resist some of the dragon fire!"
-                } else {
-                    "You're horribly burnt by the dragon fire!"
-                }
-            )
+            val damage = rollBreath(family, npc, target, random, accuracy)
             if (family.drainsPrayer) {
-                target.statSub(stats.prayer, constant = 0, percent = PRAYER_DRAIN_PERCENT)
+                target.statSub(stats.prayer, constant = target.stat(stats.prayer) * PRAYER_DRAIN_PERCENT / 100, percent = 0)
             }
 
             npc.lastAttack = mapClock
@@ -204,22 +199,14 @@ constructor(
             KbdBreath.Shock -> DragonfireSpots.kbd_shock
         }
 
-    /** Antifire potion protection: the cache varbits herblore's antifires count down. */
-    private fun antifire(target: Player): Antifire =
-        when {
-            target.vars[DragonfireVarBits.super_antifire] > 0 -> Antifire.Super
-            target.vars[DragonfireVarBits.antifire] > 0 -> Antifire.Regular
-            else -> Antifire.None
-        }
-
-    private fun invTotalWorn(player: Player, obj: Int): Int =
-        player.worn.objs.sumOf { if (it?.id == obj) it.count else 0 }
-
     enum class Antifire {
         None,
         Regular,
         Super,
     }
+
+    /** Max hits with a regular antifire, for a family where they don't follow from those without it. */
+    class WithAntifire(val unprotected: Int, val shield: Int, val magicPrayer: Int, val shieldAndPrayer: Int)
 
     class Family(
         val unprotected: Int,
@@ -232,6 +219,7 @@ constructor(
         val drainsPrayer: Boolean = false,
         /** The King Black Dragon's four breaths ([kbdBreathe]) instead of these max hits. */
         val kbd: Boolean = false,
+        val withAntifire: WithAntifire? = null,
     ) {
         fun maxHit(shield: Boolean, prayer: Boolean, antifire: Antifire): Int {
             val usePrayer = prayer && magicPrayer != null
@@ -245,13 +233,19 @@ constructor(
             return when (antifire) {
                 Antifire.None -> base
                 Antifire.Super -> 0
-                Antifire.Regular -> if (shield) 0 else base * ANTIFIRE_PERCENT / 100
+                Antifire.Regular ->
+                    when {
+                        withAntifire == null -> if (shield) 0 else base * ANTIFIRE_PERCENT / 100
+                        shield && usePrayer -> withAntifire.shieldAndPrayer
+                        shield -> withAntifire.shield
+                        usePrayer -> withAntifire.magicPrayer
+                        else -> withAntifire.unprotected
+                    }
             }
         }
     }
 
     private companion object {
-        const val BREATH_HEIGHT = 92
         const val PRAYER_DRAIN_PERCENT = 10
         const val ANTIFIRE_PERCENT = 70
         const val KBD_POISON = 8
@@ -264,6 +258,69 @@ constructor(
         const val KBD_EFFECT_ONE_IN_PROTECTED = 8
     }
 }
+
+/**
+ * Dragonfire as one attack of a boss that picks its own (the boss template's `dragonfire` effect): the fire of the npc's
+ * family in dragonfire.tsv, next to the player or from a distance. When and how often is the boss's, and so is a drain.
+ */
+public class DragonfireAttack
+@Inject
+constructor(
+    private val accuracy: AccuracyFormulae,
+    private val types: TypeListMap,
+    private val eventBus: EventBus,
+    private val worldRepo: WorldRepository,
+    private val random: GameRandom,
+) {
+    public fun breathe(npc: Npc, target: Player) {
+        val family = DragonfireData.families.getValue(checkNotNull(npc.type.internalName))
+        npc.anim(DragonfireSeqs.breath)
+        var delay = 1
+        var defendDelay = 0
+        if (NpcAttackChoosers.meleeReach(npc, target)) {
+            npc.spotanim(DragonfireSpots.breath, height = BREATH_HEIGHT)
+        } else {
+            val (serverDelay, clientDelay) =
+                worldRepo.projAnim(npc, target, DragonfireSpots.kbd_fire, projanims.magic_spell).durations
+            delay = maxOf(1, serverDelay)
+            defendDelay = clientDelay
+        }
+        val damage = rollBreath(family, npc, target, random, accuracy)
+        target.queueHit(npc, delay, HitType.Typeless, damage)
+        target.combatPlayDefendAnim(types.objs, defendDelay)
+        eventBus.publish(NpcAttackHitEvent(npc, target, HitType.Typeless, damage))
+    }
+}
+
+/** What a breath of [family] does to [target], by what they wear, pray and drank, and the message they get. */
+private fun rollBreath(family: Dragonfire.Family, npc: Npc, target: Player, random: GameRandom, accuracy: AccuracyFormulae): Int {
+    val shield = DragonfireObjs.shields.any { invTotalWorn(target, it.id) > 0 }
+    val magicPrayer = target.vars[varbits.protect_from_magic] == 1
+    val max = family.maxHit(shield, magicPrayer, antifire(target))
+    val damage = random.of(0..max)
+    val resisted = accuracy.rollMagicAccuracy(npc, target, random)
+    target.mes(
+        if (resisted) {
+            "You manage to resist some of the dragon fire!"
+        } else {
+            "You're horribly burnt by the dragon fire!"
+        }
+    )
+    return damage
+}
+
+/** Antifire potion protection: the cache varbits herblore's antifires count down. */
+private fun antifire(target: Player): Dragonfire.Antifire =
+    when {
+        target.vars[DragonfireVarBits.super_antifire] > 0 -> Dragonfire.Antifire.Super
+        target.vars[DragonfireVarBits.antifire] > 0 -> Dragonfire.Antifire.Regular
+        else -> Dragonfire.Antifire.None
+    }
+
+private fun invTotalWorn(player: Player, obj: Int): Int =
+    player.worn.objs.sumOf { if (it?.id == obj) it.count else 0 }
+
+private const val BREATH_HEIGHT = 92
 
 /** The King Black Dragon's four breaths (OSRS Wiki "Dragonfire/King Black Dragon"). */
 public enum class KbdBreath(public val unprotected: String) {
@@ -313,6 +370,9 @@ public enum class KbdBreath(public val unprotected: String) {
 
 /** What dragonfire.tsv comes to, per npc. */
 public object DragonfireRules {
+    /** Whether [npc] has a fire that [DragonfireAttack] can use. */
+    public fun breathes(npc: String): Boolean = rows[npc].let { it != null && it != "kbd" }
+
     /** npc to family name, in file order. */
     public val rows: Map<String, String>
         get() = DragonfireData.names
@@ -372,6 +432,8 @@ internal object DragonfireData {
             shieldAndPrayer = 7,
             chance = 3,
             drainsPrayer = true,
+            withAntifire =
+                Dragonfire.WithAntifire(unprotected = 55, shield = 7, magicPrayer = 40, shieldAndPrayer = 4),
         )
 
     val names: Map<String, String> by lazy {
