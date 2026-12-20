@@ -84,6 +84,29 @@ def put_scripts(d):
     for n in ("gradle_tests.sh", "gradle_retry.sh"):
         with open(os.path.join(HERE, n), encoding="utf-8") as f, open(os.path.join(d, "tools/ci", n), "w", encoding="utf-8", newline="\n") as g:
             g.write(f.read().replace("sleep $((45 * try))", "true"))
+    os.makedirs(os.path.join(d, LOGS))
+    with open(os.path.join(d, LOGS, "logback.novice.xml"), "w", encoding="utf-8") as f:
+        f.write("novice")
+
+
+LOGS = "server/logging/src/main/resources"
+
+
+def logging_settings(own=None, there=True):
+    """What the first Gradle call finds as logging settings. own: those already there; there: is the template? -> (exit, text)"""
+    with tempfile.TemporaryDirectory() as d:
+        put_scripts(d)
+        if own:
+            with open(os.path.join(d, LOGS, "logback.xml"), "w", encoding="utf-8") as f:
+                f.write(own)
+        if not there:
+            os.remove(os.path.join(d, LOGS, "logback.novice.xml"))
+        with open(os.path.join(d, "gradlew"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(f"#!/bin/bash\ncat {LOGS}/logback.xml\n")
+        os.chmod(os.path.join(d, "gradlew"), 0o755)
+        r = subprocess.run([b.local_check.find_bash(), "tools/ci/gradle_tests.sh", ":a:integration"], cwd=d,
+                           env=dict(os.environ, RSMOD_INSTALL_WITH_TESTS="1"), capture_output=True, text=True)
+    return r.returncode, "novice" in r.stdout, "own" in r.stdout
 
 
 def one_call(gradlew, with_tests="1"):
@@ -238,6 +261,12 @@ CASES = [
     ("one call: any other failure before the first test is red at once", one_call("echo 'Unresolved reference'; exit 1\n")[:2] == (1, 1)),
     ("one call: a compile error is red at once, also next to a warning that names a timeout",
      one_call("echo 'w: timeout is deprecated'; echo 'e: file:///x/A.kt:1:1 Unresolved reference'; exit 1\n")[:2] == (1, 1)),
+    ("one call: the logging settings are there before Gradle starts, own ones stay, and without any it refuses",
+     [logging_settings(), logging_settings("own"), logging_settings(there=False)] == [(0, True, False), (0, False, True), (2, False, False)]),
+    ("the failure report is a display: it can't turn a focused run red, and a red test or a missing report still does", "uses: test-summary" not in focused + full
+     and "- name: Failure report\n        if: always()\n        continue-on-error: true\n" in focused
+     and focused.count("continue-on-error") == 1 and focused.index("- name: Tests actually ran") < focused.index("- name: Failure report") < focused.index("cp {} focused-xml/")),
+    ("focused result: a cut-off report is red", not ran(":a:test", "", {"a/build/test-results/test/TEST-x.xml": "<testcase classname='x' name='y'/><system-out>cut"})[0]),
     ("one call: without the action's preparation it refuses", one_call("exit 0\n", "")[:2] == (2, 0)),
     ("wiring: where the setup is left to the tests' call, that call does it", all(
         t.count("with_tests: 'true'") == 1 and "gradle_tests.sh" in t for t in (focused, base)) and not any("with_tests" in WORKFLOWS[n] for n in WORKFLOWS if n not in ("focused-integ.yml", "base.yml"))),
