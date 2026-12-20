@@ -127,7 +127,7 @@ immediate = true
 
 [[specials.effects]]
 effect = "hits"
-params = { hits = [{ delay = 1, accuracy = true }], as_attack = true }
+params = { hits = [{ delay = 1 }], as_attack = true }   # A melee hit: no accuracy key (for ranged and magic only), as the Roc's buffet.
 
 [[specials.effects]]
 effect = "knockback"
