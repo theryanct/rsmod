@@ -17,6 +17,11 @@ if command -v cygpath >/dev/null 2>&1; then LOCAL_CHECK_BASH="$(cygpath -m "$BAS
 export LOCAL_CHECK_BASH
 py=python3
 python3 -c "" >/dev/null 2>&1 || py=python
+# Where a folder rsmod-build-scripts with heavy.py sits beside the checkout, this runs through it: one heavy check at a time.
+# heavy.py sets HEAVY_HELD for what it starts. Exit 75 = it wasn't this check's turn in time, 3 = stopped for memory.
+heavy=../rsmod-build-scripts/heavy.py
+case " $* " in *" --list "*) heavy= ;; esac
+if [ -z "${HEAVY_HELD:-}" ] && [ -f "$heavy" ]; then exec "$py" "$heavy" bash tools/rail/check.sh "$@"; fi
 rc=0
 "$py" -I tools/ci/local_check.py "$@" || rc=$?
 case " $* " in *" --list "*) exit "$rc" ;; esac

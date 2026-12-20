@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Runs the static quest-check lints the Batch boot runs (no ci-xml ones). From a worktree root.
 # Prints each lint's last line; exit 1 if any lint exits non-zero.
+# Where a folder rsmod-build-scripts with heavy.py sits beside the checkout, it runs through that (see check.sh).
 rc=0
 PY=$(command -v python || command -v python3)  # GitHub's runner may only have python3
+heavy=../rsmod-build-scripts/heavy.py
+if [ -z "${HEAVY_HELD:-}" ] && [ -f "$heavy" ]; then exec "$PY" "$heavy" bash "$0" "$@"; fi
 run() { out=$("$PY" -I "$@" 2>&1); c=$?; echo "[$c] $(basename $1): $(echo "$out" | tail -1)"; [ $c -ne 0 ] && { echo "$out" | grep -vE "^\s*$" | tail -40 | sed 's/^/    /'; rc=1; }; }
 Q=tools/quest-check
 CACHE_LINTS="completion_vars varbit_width npc_placeholder_models npc_anim_skeletons"
