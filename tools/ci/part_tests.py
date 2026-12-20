@@ -11,10 +11,12 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from uses import TEST_RX  # noqa: E402
+
 SPEC_RX = re.compile(r"content/(?:bosses|quests)/specs/(\w+)\.toml")
 QUESTS = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
 PKG_RX = re.compile(r"^package\s+([\w.]+)", re.M)
-TEST_RX = re.compile(r"^\s*@(?:Test|ParameterizedTest|TestFactory|RepeatedTest)\b", re.M)
 
 
 def git(*args):

@@ -6,7 +6,8 @@ Nor does it go on through a test helper that very many tests share (core_paths.t
 so every quest would count as a user of every ladder): only when the helper itself changed.
 
 B uses A when B imports something A declares, shares A's package and mentions it, or names one of A's classes in a string
-(Class.forName). Main code never uses tests, and a test is used only by tests that name its class (InterruptionTest). A changed `val goblin = find("goblin")` line in api/config counts as the name `goblin`, not as the whole
+(Class.forName). Comments don't count: one that said "Strike" made the runner, and so 328 test classes, a user of a
+class with that name. Main code never uses tests, and a test is used only by tests that name its class (InterruptionTest). A changed `val goblin = find("goblin")` line in api/config counts as the name `goblin`, not as the whole
 file, which every test imports. Not seen: what a script does on the fully started server without being named. The tests
 that run there are listed by booted_tests(), so a report can name them.
 """
@@ -22,15 +23,52 @@ TYPE_RX = re.compile(r"^" + WORDS + r"(?:class|interface|object|typealias)\s+`?(
 PRIVATE_RX = re.compile(r"^private\s+[^\n]*", re.M)
 DECL_RX = re.compile(r"^" + WORDS + r"(?:fun|val|var)\s+(?:<[^\n]*?>\s*)?(?:[\w<>?, *]+\.)?`?(\w+)", re.M)
 STRING_RX = re.compile(r'"([^"\n]*)"')
-TEST_RX = re.compile(r"^\s*@(?:Test|ParameterizedTest|TestFactory|RepeatedTest)\b", re.M)
+# TestWithArgs is our own (api/testing/test-params). A form missing here shows up in ran_once.py.
+TEST_RX = re.compile(r"^\s*@(?:Test|TestWithArgs|ParameterizedTest|TestFactory|RepeatedTest|TestTemplate)\b", re.M)
 BOOTED_RX = re.compile(r"\brun(?:Basic|Advanced)GameTest\b")
 # Lists of every quest: following them would reach every test. Their own tests are always picked (REGISTRY_TESTS).
 REGISTRIES = {"content/quests/src/main/kotlin/org/rsmod/content/quests/framework/QuestList.kt",
               "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/BuiltQuests.kt"}
 
+# What can start something in code: comments, strings, a character, a `name with spaces`, and the braces that end a ${...}.
+TOKEN_RX = re.compile(r"""//|/\*|\"\"\"|"|'(?:\\u\w{4}|\\.|[^'\\\n])'|`[^`\n]*`|[{}]""")
+IN_STRING = {'"': re.compile(r"""\\.|\$\{|"|\n""", re.S), '\"\"\"': re.compile(r"""\$\{|\"\"\"+""")}
+IN_COMMENT = re.compile(r"/\*|\*/")
+
+
+def code_of(text):
+    """The file without its comments; strings stay, also the code inside their ${...}. Lines keep their number."""
+    out, done, at, inside = [], 0, 0, []  # inside: the open strings (their quotes) and braces ("{", or "${" in a string)
+    while True:
+        quote = inside[-1] if inside and inside[-1] in IN_STRING else None
+        m = (IN_STRING[quote] if quote else TOKEN_RX).search(text, at)
+        if m is None:
+            return "".join(out) + text[done:]
+        token, at = m.group(), m.end()
+        if quote:
+            if token == "${":
+                inside.append(token)
+            elif token[0] != "\\":
+                inside.pop()  # the closing quote(s), or a line end that no "..." survives
+        elif token in IN_STRING or token == "{":
+            inside.append(token)
+        elif token == "}":
+            if inside:
+                inside.pop()
+        elif token in ("//", "/*"):
+            end = text.find("\n", at) if token == "//" else at
+            depth = 0 if token == "//" else 1
+            while depth:  # Kotlin's block comments nest
+                c = IN_COMMENT.search(text, end)
+                depth, end = (depth + (1 if c.group() == "/*" else -1), c.end()) if c else (0, len(text))
+            at = len(text) if end < 0 else end
+            out += [text[done:m.start()], " ", "\n" * text.count("\n", m.start(), at)]
+            done = at
+
 
 class Kt:
     def __init__(self, path, text):
+        text = code_of(text)
         m = PKG_RX.search(text)
         self.path, self.text, self.pkg = path, text, m.group(1) if m else ""
         self.imports = set(IMPORT_RX.findall(text))

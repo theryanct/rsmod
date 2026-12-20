@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import affected_tests  # noqa: E402
 import local_check  # noqa: E402
+import verify_logic  # noqa: E402
 
 # 2026-12-18 timings: these were about 400 of the quest module's 528 s of test time.
 SLOW = ("DialogueTreeWalkTest", "InterruptionTest", "SharedNpcTalkTest", "SpecPlayerTest",
@@ -191,12 +192,17 @@ def check_static():
 
 def picked_problems(picks, rows, traced):
     """picks: {(module, class)} chosen; rows: {(module, class): (cases, skipped, traces)} of the results; traced: the classes
-    that left traces in the last measured full run. -> (problems, classes whose every case is switched off)"""
+    that left traces in the last measured full run. -> (problems, classes whose every case is switched off). Such a class did
+    not run: red, unless verify_logic.py lists it with its reason, and then something else must have run."""
     bad = [f"{c} ({m}) was picked but left no result" for m, c in sorted(picks - set(rows))]
     bad += [f"{c} ({m}) ran but was not picked" for m, c in sorted(set(rows) - picks)]
     both = sorted(picks & set(rows))
     bad += [f"{c} ({m}) ran 0 tests" for m, c in both if not rows[m, c][0]]
     off = [(m, c) for m, c in both if rows[m, c][0] and rows[m, c][0] == rows[m, c][1]]
+    bad += [f"{c} ({m}): all its tests are switched off, and it is not in verify_logic.py's SWITCHED_OFF" for m, c in off
+            if c.split(".")[-1] not in verify_logic.SWITCHED_OFF]
+    if off and len(off) == len(both):
+        bad.append("no picked test ran: all of them are switched off")
     bad += [f"{c} ({m}) left no QH-TRACE line, and in a full run it does" for m, c in both
             if (m, c) in traced and not rows[m, c][2] and (m, c) not in off]
     return bad, [c for _, c in off]
@@ -249,7 +255,8 @@ def check_picked(xml):
         n = rows.get((m, c), (0, 0, 0))
         print(f"  {c.split('.')[-1]} ({m}): {n[0]} tests" + (f", {n[1]} switched off" if n[1] else ""))
     if off:
-        print("  switched off in the code, so nothing of them ran: " + ", ".join(off))
+        print("  switched off, so nothing of them ran: " + ", ".join(
+            f"{c.split('.')[-1]} ({verify_logic.SWITCHED_OFF.get(c.split('.')[-1], 'not listed')})" for c in off))
     names = {c.split(".")[-1] for _, c in picks}
     only = judged_quests(picks, table, changed_files())
     minimum = 0 if picks & traced else -1

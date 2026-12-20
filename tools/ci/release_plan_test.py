@@ -3,6 +3,7 @@
 plan and its daily rule (release_plan.py, daily.py), the failure report, part tests, every class once, and the judge of a
 picked set (base_checks.py picked, full_runner.py --only). No network, no game cache."""
 import datetime
+import json
 import os
 import subprocess
 import sys
@@ -17,6 +18,7 @@ import failures  # noqa: E402
 import part_tests  # noqa: E402
 import ran_once  # noqa: E402
 import release_plan  # noqa: E402
+import uses  # noqa: E402
 
 T = " {\n    @Test\n    fun works() {}\n}\n"
 Q, PT, QT = at.QUESTS_MAIN, "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/", "org.rsmod.content.quests.playthrough."
@@ -40,6 +42,8 @@ REPO = {  # a small made-up game
     PT + "TrollPlaythroughTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.quests.troll.Troll\nclass TrollPlaythroughTest" + T,
     PT + "Helper.kt": "package org.rsmod.content.quests.playthrough\nfun walk() = 1\n",
     PT + "WalkTest.kt": "package org.rsmod.content.quests.playthrough\nclass WalkTest {\n    @Test\n    fun a() { walk() }\n}\n",
+    PT + "QuietTest.kt": "package org.rsmod.content.quests.playthrough\n// they walk() here\n/* walk /* walk */ walk */\nclass QuietTest" + T,
+    PT + "UrlTest.kt": "package org.rsmod.content.quests.playthrough\nclass UrlTest {\n    @Test\n    fun a() { open(\"http://x/${walk()}\") }\n}\n",
     "content/quests/src/integration/resources/menu/one.txt": "x\n",
     PT + "MenuTest.kt": "package org.rsmod.content.quests.playthrough\nval all = \"menu/$name.txt\"\nclass MenuTest" + T,
     "README.md": "words\n", "tools/x.py": "pass\n",
@@ -106,7 +110,9 @@ def choices(g):
     yield "choice: a quest's spec runs that quest", got(["content/quests/specs/golem_quest.toml"], "affected", ["GolemPlaythroughTest"])
     yield "choice: a changed row runs its module and the quest that names it", got({toml: REPO[toml].replace('"iron_pick"\ntile = 1', '"iron_pick"\ntile = 2')}, "affected", ["PickTest", "TrollPlaythroughTest"])
     yield "choice: another row of that file leaves the quest alone", got({toml: REPO[toml].replace('"gold_pick"\ntile = 1', '"gold_pick"\ntile = 2')}, "affected", ["PickTest"])
-    yield "choice: a test helper runs the tests that use it", got([PT + "Helper.kt"], "affected", ["WalkTest"])
+    first, rows, _ = g.choose([PT + "Helper.kt"])
+    yield "choice: a test helper runs the tests of its package that use it, also from inside a string", first.startswith("mode=affected") and {"WalkTest", "UrlTest"} <= set(rows)
+    yield "choice: a test that only speaks of it in a comment is left alone", set(rows) == {"WalkTest", "UrlTest"}
     yield "choice: a test runs itself", got([PT + "WalkTest.kt"], "affected", ["WalkTest"])
     yield "choice: a test's own input file runs that test", got(["content/quests/src/integration/resources/menu/one.txt"], "affected", ["MenuTest"])
     yield "choice: documents alone need no tests", got(["README.md"], "none", [])
@@ -125,6 +131,58 @@ def choices(g):
         first.startswith("mode=affected") and "N1Test" not in rows and "not followed: Runner.kt, shared by 41 test files" in text)
     first, rows, _ = g.choose({PT + "Runner.kt": runner[PT + "Runner.kt"] + "// changed\n"})
     yield "choice: when that helper itself changed, all of them are picked", first.startswith("mode=affected") and sum(c.startswith("N") for c in rows) == 41
+
+
+CODE = [  # (Kotlin, what is left of it without the spaces)
+    ('val a = 1 // Strike\nval b = 2', 'vala=1\nvalb=2'),
+    ('/** [Strike]\n * x */\nclass A', '\n\nclassA'),
+    ('a /* b /* c */ d */ e', 'ae'),
+    ('val u = "http://x/*y*/" // z', 'valu="http://x/*y*/"'),
+    ('val r = """a "b" // c""" // d', 'valr="""a"b"//c"""'),
+    ('val s = "${f("http://x") /* c */}//y" // z', 'vals="${f("http://x")}//y"'),
+    ('val s = "a\\"//b" // c', 'vals="a\\"//b"'),
+    ("val q = '\"' // c\nval p = '/'", "valq='\"'\nvalp='/'"),
+    ("fun `it's \"x\" // y`() {} // c", "fun`it's\"x\"//y`(){}"),
+    ('val m = "${if (a) { "}" } else "/*"}" // c', 'valm="${if(a){"}"}else"/*"}"'),
+]
+
+
+VERIFY = """
+import json, os, sys, types
+sys.path.insert(0, sys.argv[1])
+sys.modules["check_record"] = rec = types.ModuleType("check_record")  # it lives beside the merge gate, not in this repository
+import verify as v
+got = {}
+rec.write_section = lambda repo, sha, part, row: got.update(row)
+with open("TEST-x.ATest.xml", "w") as f:
+    f.write('<testsuite name="x.ATest" tests="2" skipped="2" failures="0" errors="0"></testsuite>')
+counts = v.xml_counts(".")
+v.sh = lambda *a, check=True: os.getcwd() if a[:3] == ("git", "rev-parse", "--show-toplevel") else "a" * 40 if a[:2] == ("git", "rev-parse") else ""
+v.names = lambda *a: ["content/x/A.kt"]
+v.push_runs = lambda sha: []
+modes = []
+for rc, writes in ((0, True), (1, False), (0, False)):
+    os.makedirs(os.path.dirname(v.at.OUT), exist_ok=True)
+    open(v.at.OUT, "w").write(":x:integration --tests x.OldTest")
+    def run(*a, **k):
+        if writes:
+            open(v.at.OUT, "w").write(":x:integration --tests x.NewTest")
+        return types.SimpleNamespace(stdout="mode=affected (x)\\n", stderr="", returncode=rc)
+    v.subprocess = types.SimpleNamespace(run=run)
+    v.main(["a" * 40])
+    modes.append(got["local_mode"])
+print("GOT " + json.dumps([counts, modes]))
+"""
+
+
+def verify_cases():
+    """verify.py's own reading of files, run for real in an empty folder with made-up answers from git and GitHub."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        r = subprocess.run([sys.executable, "-I", "-c", VERIFY, HERE], cwd=d, env=dict(os.environ, HOME=d, USERPROFILE=d), capture_output=True, text=True)
+    line = next((x[4:] for x in r.stdout.splitlines() if x.startswith("GOT ")), None)
+    counts, modes = json.loads(line) if line else (r.stderr[-300:], [])
+    yield "verify: a class whose two tests are both switched off counts as 0", counts == {"ATest": [0, 0]}
+    yield f"verify: a failed selector, or one that wrote no list, gives unknown even with an old list on disk {modes}", modes == ["affected", "unknown", "unknown"]
 
 
 NOW = datetime.datetime(2026, 12, 20, 12, tzinfo=datetime.timezone.utc)
@@ -188,8 +246,10 @@ def part_cases():
 
 
 A, B = ("m", "x.ATest"), ("m", "x.BTest")
+BOT = ("content/quests", "x.BotServerTest")
 TABLE = {A: (5, {"golem"}), B: (0, set())}
 CASES = [
+    *((f"comments: {a[:40]!r}", uses.code_of(a).replace(" ", "") == b) for a, b in CODE),
     ("plan: main runs no tests again", plan("main", "")[0] == "main"),
     ("plan: a release with a clean daily run runs its picks", plan("integ/b1", "mode=affected tasks=1 (x)")[0] == "affected"),
     ("plan: a release follows a core change", plan("integ/b1", "mode=full (core)")[0] == "full"),
@@ -215,8 +275,16 @@ CASES = [
      == ["  not picked for one (#2), which changed:", "    content/a.kt", "  add the file that broke it to tools/ci/must_pick.tsv:", f"    <path>\t{QT}GolemPlaythroughTest\t<this run: what broke>"]),
     ("once: each class in one part", ran_once.problems({"p1": {A}, "p2": {B}}, 2) == []),
     ("once: a class in two parts, a missing part and an empty part are found", [len(ran_once.problems(p, 2)) for p in ({"p1": {A}, "p2": {A, B}}, {"p1": {A}}, {"p1": {A}, "p2": set()})] == [1, 1, 1]),
-    ("once: a test file that no part ran is named", ran_once.problems({"p1": {A}, "p2": {("m", "x.C")}}, 2, {A, B}) == ["x.BTest (m) ran in no part"]),
-    ("picked: exactly the picks ran", bc.picked_problems({A, B}, {A: (2, 0, 5), B: (1, 1, 0)}, {A}) == ([], ["x.BTest"])),
+    ("once: a test file that no part ran is named", ran_once.problems({"p1": {A}, "p2": {("m", "x.C")}}, 2, {A, B, ("m", "x.C")}) == ["x.BTest (m) ran in no part"]),
+    ("once: a class that ran but that the search doesn't see is named", len(ran_once.problems({"p1": {A}, "p2": {B}}, 2, {A})) == 1),
+    ("once: a class without a test that ran is red, but for the listed ones", [len(ran_once.switched_off({"p1": {A: 2, B: n, BOT: 0}})) for n in (1, 0)] == [0, 1]),
+    ("once: two classes in one file are two", ran_once.classes_of(
+        "package x\n\ninternal class ATest(x: Int) : Base() {\n    @Test\n    fun a() {}\n}\n\nclass Helper {\n    fun b() {}\n}\n\n@Tag(\"x\")\nclass BTest {\n"
+        "    @ParameterizedTest\n    fun c() {}\n    class Inner {\n        @Test\n        fun d() {}\n    }\n}\n\nabstract class Base {\n    @Test\n    fun e() {}\n}\n") == ["ATest", "BTest"]),
+    ("picked: exactly the picks ran", bc.picked_problems({A, B}, {A: (2, 0, 5), B: (1, 0, 0)}, {A}) == ([], [])),
+    ("picked: a class whose every test is switched off did not run", len(bc.picked_problems({A, B}, {A: (2, 0, 5), B: (2, 2, 0)}, {A})[0]) == 1),
+    ("picked: a listed one may be off beside one that ran, but not alone", [len(bc.picked_problems(p, {k: r for k, r in {A: (2, 0, 5), BOT: (1, 1, 0)}.items() if k in p}, {A})[0])
+     for p in ({A, BOT}, {BOT})] == [0, 1]),
     ("picked: one that left no result, ran unasked, ran nothing or lost its traces is red", [len(bc.picked_problems(p, r, {A})[0]) for p, r in (
         ({A, B}, {A: (2, 0, 5)}), ({A}, {A: (2, 0, 5), B: (1, 0, 0)}), ({B}, {B: (0, 0, 0)}), ({A}, {A: (2, 0, 0)}))] == [1, 1, 1, 1]),
     ("picked: quests judged are those a pick plays in full, and a changed one no table knows", bc.judged_quests({A, B}, TABLE, [Q + "brandnew/X.kt", Q + "framework/Y.kt"]) == {"golem", "brandnew"}),
@@ -233,7 +301,7 @@ def main():
     cases = list(CASES)
     with tempfile.TemporaryDirectory() as d:
         cases += list(choices(Game(d)))
-    cases += list(report()) + list(part_cases())
+    cases += list(report()) + list(part_cases()) + list(verify_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)
