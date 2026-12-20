@@ -215,7 +215,10 @@ class PersonalQuestBossTest {
             IN_SEARCH_OF_THE_MYREQUE, listOf(InSearchOfTheMyreque::class), "skeleton_hellhound", full = 55, CoordGrid(3510, 9840, 0),
             xs = 3456..3519, zs = 9792..9855,
             ready = { forceState(InSearchOfTheMyreque.WEAPONS) },
-            meet = { npcOp("route_veliaf_hurtz", "Talk-to", at = CoordGrid(3505, 9836, 0), expectDialogue = false) },
+            meet = {
+                npcOp("route_veliaf_hurtz", "Talk-to", at = CoordGrid(3505, 9836, 0), expectDialogue = false)
+                standAt(CoordGrid(3508, 9840, 0)) // out from behind Veliaf
+            },
             gone = { expectState(InSearchOfTheMyreque.WEAPONS) },
             won = { expectState(InSearchOfTheMyreque.HELLHOUND_DEAD) },
         ).play(this)
@@ -404,8 +407,9 @@ class PersonalQuestBossTest {
                 heldOp("magic_whistle", "Blow")
                 give("rune_scimitar")
                 wear("rune_scimitar")
+                talk(titan, at = at, options = listOf("Okay, have at ye oh evil knight!"), scripted = true)
                 server("a scimitar hurts him, but not to death") { player ->
-                    FinaleSight.strike(titan, player, 140)
+                    FinaleSight.hit(titan, player, 140)
                 }
                 endure(3)
                 server("2 hitpoints left") { player ->

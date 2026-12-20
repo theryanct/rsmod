@@ -107,11 +107,13 @@ class WitchsHousePlaythroughTest {
         if (PlaythroughMode.strict) useOnLoc("witches_shedkey", "witchsheddoor", near = SHED, radius = 8)
         else locOp("witchsheddoor", "Open", near = SHED, radius = 8, side = Side.West)
         // 4: the experiment's four forms (each death brings the next).
-        killSpawned("shapeshifterglob", near = EXPERIMENT)
-        killSpawned("shapeshifterspider", near = EXPERIMENT)
-        killSpawned("shapeshifterbear", near = EXPERIMENT)
-        expectState(WitchsHouse.DOOR_UNLOCKED)
-        killSpawned("shapeshifterwolf", near = EXPERIMENT)
+        timedRun("a logout ends the fight, which starts over with the first form") {
+            killSpawned("shapeshifterglob", near = EXPERIMENT)
+            killSpawned("shapeshifterspider", near = EXPERIMENT)
+            killSpawned("shapeshifterbear", near = EXPERIMENT)
+            expectState(WitchsHouse.DOOR_UNLOCKED)
+            killSpawned("shapeshifterwolf", near = EXPERIMENT)
+        }
         expectState(WitchsHouse.DEFEATED)
         expectJournal("Take the ball.")
         // Finishing up 1: take the ball.

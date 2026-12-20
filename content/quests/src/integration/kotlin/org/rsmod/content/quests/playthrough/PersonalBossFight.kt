@@ -16,7 +16,9 @@ import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcHuntRules
+import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -197,6 +199,8 @@ internal class PersonalBossFight(
     /** He goes for [player] and hits at them, also if it misses. */
     private fun attacks(player: Player) {
         if (waits && FinaleSight.target(boss) == null) FinaleSight.strike(boss, player, 1)
+        // An npc only looks for players while somebody's client shows him; the test world has no clients.
+        if (hunts) boss().infoProtocol = ShownNpcInfo
         val before = hits.all.size
         val seen = ArrayList<String>()
         for (i in 1..ATTACKS_WITHIN) {
@@ -205,6 +209,10 @@ internal class PersonalBossFight(
             if (hits.all.size > before) break
         }
         check(FinaleSight.target(boss) === player && hits.all.size > before) { "he doesn't attack:\n${seen.joinToString("\n")}" }
+    }
+
+    private object ShownNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
     }
 
     private companion object {
