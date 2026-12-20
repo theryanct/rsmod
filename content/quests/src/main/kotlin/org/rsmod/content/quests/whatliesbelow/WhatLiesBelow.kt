@@ -680,17 +680,17 @@ constructor(
         branch(null, "Operating the ring", text)
     }
 
+    /** The king goes first: every attack of his closes an open dialogue, and the stage would never be reached. */
     private suspend fun ProtectedAccess.summonZaff(king: Npc) {
-        if (king.hitpoints >= WEAK_HP) {
+        val strong = king.hitpoints >= WEAK_HP
+        dismissKing()
+        setStage(if (strong) TOO_SOON else DEFEATED)
+        if (strong) {
             branch(null, "While fighting King Roald", "If the player activates the ring while King Roald is at or above 5 hitpoints:")
-            dismissKing()
-            setStage(TOO_SOON)
             telejump(collision.nearestWalkable(ZAFF_SHOP_INSIDE, 3))
             return
         }
         branch(null, "While fighting King Roald", "If the player activates the ring when King Roald is below 5 hitpoints:")
-        dismissKing()
-        setStage(DEFEATED)
     }
 
     /* Zaff and King Roald */

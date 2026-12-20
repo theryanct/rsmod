@@ -103,7 +103,9 @@ class WitchsHousePlaythroughTest {
         locOp("witchfountain", "Check", near = FOUNTAIN, radius = 3)
         expectCarrying("witches_shedkey")
         // 3: the key on the shed door (the experiment's first form spawns inside).
-        useOnLoc("witches_shedkey", "witchsheddoor", near = SHED, radius = 8)
+        // The plain runner puts the player inside the shed for a use-on, and walking out brings nothing: Open, from outside.
+        if (PlaythroughMode.strict) useOnLoc("witches_shedkey", "witchsheddoor", near = SHED, radius = 8)
+        else locOp("witchsheddoor", "Open", near = SHED, radius = 8, side = Side.West)
         // 4: the experiment's four forms (each death brings the next).
         killSpawned("shapeshifterglob", near = EXPERIMENT)
         killSpawned("shapeshifterspider", near = EXPERIMENT)

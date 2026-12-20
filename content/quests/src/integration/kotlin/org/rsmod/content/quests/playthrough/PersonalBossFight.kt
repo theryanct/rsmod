@@ -4,9 +4,11 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
+import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.framework.questState
@@ -14,6 +16,7 @@ import org.rsmod.content.quests.playthrough.FinaleHits.Companion.endure
 import org.rsmod.content.quests.playthrough.FinaleHits.Companion.restored
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -49,6 +52,8 @@ internal class PersonalBossFight(
     private val weapon: String = "rune_scimitar",
     /** Logging back in brings a new one at once, where the player logged out. */
     private val returns: Boolean = false,
+    /** He sees the player by himself, as on the live server (aggressive_npcs.tsv). */
+    private val hunts: Boolean = false,
 ) {
     private lateinit var scope: GameTestScope
     private lateinit var hits: FinaleHits
@@ -56,24 +61,35 @@ internal class PersonalBossFight(
     fun play(state: GameTestState) {
         val map = checkNotNull(state.realCollision()) { "no real map loaded" }
         val all = scripts + listOf(TempSpawnsScript::class, FinaleSight::class, FightWorld::class, CaveMap::class)
-        FinaleHits.recorded { recorded ->
-            hits = recorded
-            state.runPlaythrough(
-                playthrough(quest, *all.toTypedArray()) {
-                    combat = true
-                    ready()
-                    for (stat in listOf("attack", "strength", "defence", "hitpoints", "magic", "ranged")) setLevel(stat, 99)
-                    give(weapon)
-                    wear(weapon)
-                    setVarp("option_nodef", 1)
-                    // In a new test world's first ticks everyone counts as just out of a fight.
-                    idle(20)
-                    timedRun("a logout takes him away") { fights() }
+        var hunter: Int? = null
+        try {
+            FinaleHits.recorded { recorded ->
+                hits = recorded
+                state.runPlaythrough(
+                    playthrough(quest, *all.toTypedArray()) {
+                        combat = true
+                        ready()
+                        for (stat in listOf("attack", "strength", "defence", "hitpoints", "magic", "ranged")) setLevel(stat, 99)
+                        give(weapon)
+                        wear(weapon)
+                        setVarp("option_nodef", 1)
+                        // In a new test world's first ticks everyone counts as just out of a fight.
+                        idle(20)
+                        timedRun("a logout takes him away") { fights() }
+                    }
+                ) {
+                    scope = this
+                    CaveMap.load(map, xs, zs, at.level)
+                    if (hunts) {
+                        check(boss in WikiAggression.load().map { it.first }) { "$boss isn't in aggressive_npcs.tsv" }
+                        val type = npcTypes.values.first { it.internalName == boss }
+                        NpcHuntRules.setHunt(type.id, huntmodes.constant_melee.id, type.huntRange)
+                        hunter = type.id
+                    }
                 }
-            ) {
-                scope = this
-                CaveMap.load(map, xs, zs, at.level)
             }
+        } finally {
+            hunter?.let(NpcHuntRules::clearHunt)
         }
     }
 
@@ -180,7 +196,7 @@ internal class PersonalBossFight(
 
     /** He goes for [player] and hits at them, also if it misses. */
     private fun attacks(player: Player) {
-        if (waits && FinaleSight.target(boss) == null) FinaleSight.hit(boss, player, 1)
+        if (waits && FinaleSight.target(boss) == null) FinaleSight.strike(boss, player, 1)
         val before = hits.all.size
         val seen = ArrayList<String>()
         for (i in 1..ATTACKS_WITHIN) {

@@ -86,8 +86,7 @@ class PersonalQuestBossTest {
                 give("witches_shedkey")
             },
             meet = {
-                val door = CoordGrid(2934, 3463, 0)
-                useOnLoc("witches_shedkey", "witchsheddoor", near = door, radius = 1, from = door.translateX(-1))
+                locOp("witchsheddoor", "Open", near = CoordGrid(2934, 3463, 0), radius = 1, side = Side.West)
             },
             gone = { expectState(WitchsHouse.DOOR_UNLOCKED) },
             won = {
@@ -164,7 +163,10 @@ class PersonalQuestBossTest {
             ASCENT_OF_ARCEUUS, listOf(AscentOfArceuus::class, ArcTracking::class), "arcquest_soul", full = 30, ArcTracking.SOUL_TILE,
             xs = 1216..1343, zs = 3712..3775,
             ready = { forceState(AscentOfArceuus.SOUL_FOUND) },
-            meet = { locOp("arcquest_hunting_end", "Inspect", near = ArcTracking.TRAIL_END, radius = 0) },
+            meet = {
+                locOp("arcquest_hunting_end", "Inspect", near = ArcTracking.TRAIL_END, radius = 0)
+                standAt(ArcTracking.SOUL_TILE.translate(0, 2)) // out from behind the trail's end
+            },
             gone = { expectState(AscentOfArceuus.SOUL_FOUND) },
             won = { expectState(AscentOfArceuus.SOUL_FREED) },
             leaves = true,
@@ -198,7 +200,10 @@ class PersonalQuestBossTest {
         PersonalBossFight(
             LOST_CITY, listOf(LostCity::class), "tree_spirit", full = 85, CoordGrid(2860, 9736, 0), xs = 2816..2879, zs = 9728..9791,
             ready = { forceState(LostCity.MET_SHAMUS) },
-            meet = { locOp("dramentree", "Chop down", near = CoordGrid(2860, 9734, 0), expectDialogue = true) },
+            meet = {
+                locOp("dramentree", "Chop down", near = CoordGrid(2860, 9734, 0), expectDialogue = true)
+                standAt(CoordGrid(2862, 9737, 0)) // out from behind the tree, which he can't walk round
+            },
             gone = { expectState(LostCity.MET_SHAMUS) },
             won = { expectState(LostCity.SPIRIT_DEAD) },
             leaves = true,
@@ -210,7 +215,7 @@ class PersonalQuestBossTest {
             IN_SEARCH_OF_THE_MYREQUE, listOf(InSearchOfTheMyreque::class), "skeleton_hellhound", full = 55, CoordGrid(3510, 9840, 0),
             xs = 3456..3519, zs = 9792..9855,
             ready = { forceState(InSearchOfTheMyreque.WEAPONS) },
-            meet = { talk("route_veliaf_hurtz", at = CoordGrid(3505, 9836, 0)) },
+            meet = { npcOp("route_veliaf_hurtz", "Talk-to", at = CoordGrid(3505, 9836, 0), expectDialogue = false) },
             gone = { expectState(InSearchOfTheMyreque.WEAPONS) },
             won = { expectState(InSearchOfTheMyreque.HELLHOUND_DEAD) },
         ).play(this)
@@ -221,7 +226,7 @@ class PersonalQuestBossTest {
         PersonalBossFight(
             FIGHT_ARENA, listOf(FightArena::class), "arena_bouncer", full = 116, CoordGrid(2597, 3156, 0), xs = 2560..2623, zs = 3136..3199,
             ready = { forceState(FightArena.SCORPION_DOWN) },
-            meet = { locOp("fightarena_door2", "Open", near = CoordGrid(2606, 3152, 0), expectDialogue = true) },
+            meet = { locOp("fightarena_door2", "Open", near = CoordGrid(2606, 3152, 0), options = listOf("Yes."), expectDialogue = true) },
             gone = { expectState(FightArena.SCORPION_DOWN) },
             won = {
                 expectState(FightArena.BOUNCER_DOWN)
@@ -235,10 +240,14 @@ class PersonalQuestBossTest {
         PersonalBossFight(
             GRAND_TREE, listOf(GrandTree::class), "grandtree_blackdemon", full = 157, CoordGrid(2482, 9864, 0), xs = 2432..2495, zs = 9856..9919,
             ready = { forceState(GrandTree.TRAPDOOR) },
-            meet = { locOp("grandtree_trapdoortoweropen", "Climb-down", near = CoordGrid(2486, 3464, 2), radius = 8, expectDialogue = true) },
+            meet = {
+                locOp("grandtree_trapdoortoweropen", "Climb-down", near = CoordGrid(2486, 3464, 2), radius = 8, expectDialogue = true)
+                standAt(CoordGrid(2487, 9864, 0)) // he appears further away than he goes after anyone
+            },
             gone = { expectState(GrandTree.TRAPDOOR) },
             won = { expectState(GrandTree.DEMON) },
             leaves = true,
+            hunts = true,
         ).play(this)
 
     /** Logging out of the dream wakes the player up, and the Ethereal Being offers the fight again. */
@@ -268,12 +277,12 @@ class PersonalQuestBossTest {
             playthrough(WITCHS_HOUSE, WitchsHouse::class, TempSpawnsScript::class) {
                 forceState(WitchsHouse.DOOR_UNLOCKED)
                 give("witches_shedkey")
-                useOnLoc("witches_shedkey", "witchsheddoor", near = door, radius = 1, from = door.translateX(-1))
+                locOp("witchsheddoor", "Open", near = door, radius = 1, side = Side.West)
                 expectNpc(glob, near = door, radius = 8)
                 relogHere(restart = false)
-                locOp("witchsheddoor", "Open", near = door, radius = 1, from = door)
+                useOnLoc("witches_shedkey", "witchsheddoor", near = door, radius = 1) // from inside: out
                 expectNpc(glob, near = door, radius = 8, present = false)
-                locOp("witchsheddoor", "Open", near = door, radius = 1, from = door.translateX(-1))
+                locOp("witchsheddoor", "Open", near = door, radius = 1, side = Side.West)
                 expectNpc(glob, near = door, radius = 8)
             }
         )
@@ -346,17 +355,19 @@ class PersonalQuestBossTest {
                 standAt(DreamMentorHooks.ARENA_ENTRY, teleport = true)
                 // Logging in inside the dream starts the fight.
                 relogHere(restart = false)
-                killSpawned("dream_inadequacy", near = post, radius = 16)
-                for ((fear, full) in listOf("dream_everlasting" to 230, "dream_untouchable" to 90)) {
-                    server("$fear is next") { assertEquals(full, FinaleSight.npc(fear)?.hitpoints, "hitpoints") }
-                    fightUntil(fear, "it is dead", CombatStats.END_GAME, at = post, maxTicks = 3000, spawned = true) { player, npc ->
-                        player.restored()
-                        npc.hitpoints <= 0 || !npc.isSlotAssigned
+                timedRun("a logout starts the fear over") {
+                    killSpawned("dream_inadequacy", near = post, radius = 16)
+                    for ((fear, full) in listOf("dream_everlasting" to 230, "dream_untouchable" to 90)) {
+                        server("$fear is next") { assertEquals(full, FinaleSight.npc(fear)?.hitpoints, "hitpoints") }
+                        fightUntil(fear, "it is dead", CombatStats.END_GAME, at = post, maxTicks = 3000, spawned = true) { player, npc ->
+                            player.restored()
+                            npc.hitpoints <= 0 || !npc.isSlotAssigned
+                        }
+                        endure(8)
+                        server("$fear stays dead") { assertEquals(0, FinaleSight.count(fear)) }
                     }
-                    endure(8)
-                    server("$fear stays dead") { assertEquals(0, FinaleSight.count(fear)) }
+                    killSpawned("dream_illusive", near = post, radius = 16)
                 }
-                killSpawned("dream_illusive", near = post, radius = 16)
                 idle(2)
                 expectState(DreamMentorHooks.CONQUERED)
             }
@@ -394,7 +405,7 @@ class PersonalQuestBossTest {
                 give("rune_scimitar")
                 wear("rune_scimitar")
                 server("a scimitar hurts him, but not to death") { player ->
-                    FinaleSight.hit(titan, player, 140)
+                    FinaleSight.strike(titan, player, 140)
                 }
                 endure(3)
                 server("2 hitpoints left") { player ->

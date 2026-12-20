@@ -254,8 +254,14 @@ class ShiloVillagePlaythroughTest {
                 expectState(ShiloVillage.real(10))
                 npcKilled("zq_mainzombie1", at = NAZ_SPAWN, scripted = true)
                 expectState(ShiloVillage.real(11))
+                // A logout takes him away; the dolmen brings back the form the player was at.
+                relogHere(restart = false)
+                expectNpc("zq_mainzombie2", near = NAZ_SPAWN, present = false)
+                locOp("zqrashdolmen", "Search", near = TOMB_DOLMEN, radius = 3)
+                expectNpc("zq_mainzombie2", near = NAZ_SPAWN)
                 npcKilled("zq_mainzombie2", at = NAZ_SPAWN, scripted = true)
                 expectState(ShiloVillage.real(12))
+                expectNpc("zq_mainzombie3", near = NAZ_SPAWN)
                 npcKilled("zq_mainzombie3", at = NAZ_SPAWN, scripted = true)
                 expectState(ShiloVillage.real(13))
                 // Rashiliyia's corpse (straight to the inventory as the ghost falls).
