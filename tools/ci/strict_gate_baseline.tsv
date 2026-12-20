@@ -47,7 +47,7 @@ F2pPart2	dragon slayer playthrough	FAIL	39	83	REACH_REFUSED	Open funchestshut
 FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	11	56	NO_ROUTE	Talk-to fairy_godfather_multi
 FairytaleII	fairytale ii playthrough	FAIL	11	219	NO_ROUTE	Take fairytale2_cert_large_broken_a
 FamilyCrest	family crest playthrough	FAIL	39	51	NO_ROUTE	Talk-to johnathon_fitzharmon
-FightArena	fight arena playthrough	FAIL	29	42	NO_ROUTE	kill arena_scorpion
+FightArena	fight arena playthrough	FAIL	43	46	NO_ROUTE	Talk-to lady_servil
 FishingContest	fishing contest playthrough	FAIL	10	24	REACH_REFUSED	use garlic on garlicpipe
 ForgettableTale	forgettable tale playthrough	FAIL	27	240	NO_ROUTE	Talk-to dwarfrock_engineer2
 ForsakenTower	the forsaken tower playthrough	PASS	166	166	-	-
@@ -61,13 +61,13 @@ GhostsAhoy	ghosts ahoy playthrough	FAIL	50	108	NO_ROUTE	stand at CoordGrid(0_56_
 GiantDwarf	giant dwarf playthrough	PASS	84	84	-	-
 GoblinDiplomacy	goblin diplomacy armour by talk-to	PASS	16	16	-	-
 Golem	the golem playthrough	FAIL	42	89	NO_ROUTE	Climb-down golem_insidestairs_top
-GrandTree	grand tree close at the daconia hand-in	FAIL	9	71	NO_ROUTE	Talk-to grandtree_narnode_2ops
+GrandTree	grand tree close at the daconia hand-in	PASS	75	75	-	-
 GrimTales	parts 3 and 4 the pendant, the helmet, the beans, glod and the stalk	FAIL	8	81	NO_ROUTE	Talk-to grim_miazrqa
 HandInTheSand	hand in the sand playthrough	PASS	118	118	-	-
 HauntedMine	haunted mine playthrough	FAIL	10	39	NO_ROUTE	Pick glowing_mushroom
 HazeelCult	hazeel cult hazeel side	FAIL	17	28	NO_ROUTE	Search carnilleancrate
 HeroesQuest	heroes quest playthrough	FAIL	22	52	NO_ROUTE	grip killed
-HolyGrail	holy grail playthrough	FAIL	5	58	NO_ROUTE	kill sir_mordred
+HolyGrail	holy grail playthrough	FAIL	37	66	TRANSPORT_BROKEN	Talk-to high_priest_of_entrana
 HorrorFromTheDeep	horror from the deep playthrough	FAIL	3	72	NO_ROUTE	Talk-to gunnjorn
 IcthlarinsLittleHelper	icthlarins little helper playthrough	FAIL	14	88	NO_ROUTE	Open icthalarins_ancient_temple_door_1
 IdesOfMilk	ides of milk playthrough	PASS	38	38	-	-
@@ -77,7 +77,7 @@ JunglePotion	jungle potion playthrough	PASS	40	40	-	-
 KnightsSword	knights sword playthrough	PASS	29	29	-	-
 LearningTheRopes	learning the ropes playthrough	PASS	7	7	-	-
 LegendsQuest	legends quest - start to finish	FAIL	118	223	NO_ROUTE	use opal on lg_gemplacerock
-LostCity	lost city playthrough	FAIL	21	22	RELOG_LOSS	Open zanarisdoor
+LostCity	lost city playthrough	PASS	39	39	-	-
 LostLover	lost lover playthrough	PASS	8	8	-	-
 LostTribe	lost tribe playthrough	FAIL	23	41	NO_ROUTE	Talk-to lost_tribe_mistag
 LunarDice	five numbers from the dice send you back to the centre	PASS	28	28	-	-
@@ -113,6 +113,7 @@ Regicide	regicide playthrough	FAIL	5	92	NO_ROUTE	Talk-to regicide_good_elf1
 Relog	cooks assistant survives a relog mid-quest	PASS	16	16	-	-
 RfdAwowogei	freeing king awowogei playthrough	PASS	114	114	-	-
 RfdEvilDave	freeing evil dave playthrough	PASS	87	87	-	-
+RfdFull	recipe for disaster from the cook to the culinaromancer playthrough	PASS	674	674	-	-
 RfdGoblinGenerals	freeing the goblin generals playthrough	PASS	86	86	-	-
 RfdLumbridgeGuide	freeing the lumbridge guide playthrough	PASS	86	86	-	-
 RfdMountainDwarf	freeing the mountain dwarf playthrough	PASS	94	94	-	-
@@ -159,8 +160,8 @@ VampyreSlayer	vampyre slayer playthrough	FAIL	15	20	OTHER	Open vampcoffin
 Wanted	wanted playthrough	FAIL	83	120	RELOG_LOSS	relog
 Watchtower	watchtower playthrough	FAIL	148	220	NO_ROUTE	Climb-up towerladder
 WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_waterfall_quest
-WhatLiesBelow	what lies below full playthrough	FAIL	97	110	OTHER	expect surok_king near CoordGrid(0_50_54_12_38)	false-pass
-WitchsHouse	witchs house close before the hand-in then talk again	PASS	42	42	-	-
+WhatLiesBelow	what lies below full playthrough	PASS	114	114	-	-
+WitchsHouse	witchs house close before the hand-in then talk again	PASS	55	55	-	-
 WitchsPotion	witchs potion close the hand-in then talk again	PASS	18	18	-	-
 WritingsOnTheWall	writings on the wall full playthrough	FAIL	72	127	REACH_REFUSED	Remove-plank wotw_piscarilius_cell_wall_blocked
 XMarksTheSpot	x marks the spot playthrough	PASS	34	34	-	-
