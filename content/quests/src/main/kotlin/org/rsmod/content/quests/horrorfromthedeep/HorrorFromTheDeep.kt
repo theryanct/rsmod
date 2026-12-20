@@ -650,13 +650,13 @@ constructor(
         private const val MOTHER = "horror_mother"
 
         /** The cave below the strange wall; its ladder comes out south of it, in the basement on the same level. */
-        internal fun inCave(at: CoordGrid): Boolean = at.level == 0 && at.x in 2496..2559 && at.z in 10008..10047
+        fun inCave(at: CoordGrid): Boolean = at.level == 0 && at.x in 2496..2559 && at.z in 10008..10047
 
         /**
          * Where she comes for a player at [player]: the nearest place with room for her (3 by 3). Best is right next to
          * them, in reach of her melee attack (from a corner she would shoot), and of those places north of them.
          */
-        internal fun motherSpot(map: CollisionFlagMap, player: CoordGrid): CoordGrid {
+        fun motherSpot(map: CollisionFlagMap, player: CoordGrid): CoordGrid {
             val north = player.translate(0, 1)
             val around = (-8..6).flatMap { dx -> (-8..6).map { dz -> player.translate(dx, dz) } }
             return around
@@ -665,7 +665,7 @@ constructor(
         }
 
         /** Whether she can stand with her south-west tile on [at]. */
-        internal fun hasRoom(map: CollisionFlagMap, at: CoordGrid): Boolean =
+        fun hasRoom(map: CollisionFlagMap, at: CoordGrid): Boolean =
             (0 until MOTHER_SIZE).all { dx ->
                 (0 until MOTHER_SIZE).all { dz -> map[at.x + dx, at.z + dz, at.level] and BLOCKED == 0 }
             }
