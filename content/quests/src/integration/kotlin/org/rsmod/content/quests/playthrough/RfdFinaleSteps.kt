@@ -264,6 +264,11 @@ constructor(
             }
         }
 
+        /** [npc]'s time is up in [ticks], in place of the minutes its quest gives it. */
+        fun leavesIn(npc: Npc, ticks: Int) {
+            npc.lifecycleDelCycle = npc.currentMapClock + ticks
+        }
+
         fun attacks(name: String): Boolean = find(name)?.mode in setOf(NpcMode.OpPlayer2, NpcMode.ApPlayer2)
 
         fun look(player: Player, name: String): String {

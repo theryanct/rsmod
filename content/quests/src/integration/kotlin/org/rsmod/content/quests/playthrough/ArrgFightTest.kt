@@ -83,6 +83,21 @@ class ArrgFightTest {
         }
     }
 
+    /** Wiki "Troll Romance": "he will disappear after a few minutes". Ours: not while he is hurt and fighting. */
+    @Test
+    fun GameTestState.`unhurt, he leaves when his time is up, and can be challenged again`() = arena {
+        lateinit var first: Npc
+        server("his time is up") { player ->
+            first = boss()
+            FinaleSight.leavesIn(first, 20)
+            repeat(25) { tick(player) }
+            assertNull(FinaleSight.npc(ARRG), FinaleSight.look(player, ARRG))
+        }
+        expectState(TrollRomance.FLOWER_GIVEN)
+        challenge()
+        server("a new one, unhurt") { aNewOne(first, it) }
+    }
+
     @Test
     fun GameTestState.`a logout takes him away, and a new challenge brings a new one`() = arena {
         lateinit var first: Npc

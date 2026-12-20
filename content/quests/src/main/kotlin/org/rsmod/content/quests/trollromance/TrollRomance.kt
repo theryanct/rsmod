@@ -113,7 +113,8 @@ constructor(
             }
             register(npcTypes, TrNpcs.dunstan, TROLL_ROMANCE, wants = { wantsDunstan() }) { talkDunstan(it) }
         }
-        arrgFight.start(this, "arrg")
+        // Wiki "Troll Romance": "he will disappear after a few minutes".
+        arrgFight.start(this, "arrg", leaves = true)
         onNpcQueue(TrNpcs.arrg_attackable, queues.death) {
             npc.say("Arrg!") // Wiki: "he will dramatically shout his name and fall to the ground".
             death.deathWithDrops(this)

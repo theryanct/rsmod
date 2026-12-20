@@ -25,7 +25,8 @@ public class QuestBossFight @Inject constructor(
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
      * `[[forms]]`, which has the game's one rule for hits on them: the quest's own, which comes after it. [onForm]: for
-     * such a boss, called when he has just changed and shows the new form (a shout, a message).
+     * such a boss, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
+     * the time he was spawned for is up, also while he attacks, as long as he is unhurt.
      */
     public fun start(
         script: ScriptContext,
@@ -33,6 +34,7 @@ public class QuestBossFight @Inject constructor(
         hooks: Map<String, (Npc, Player) -> Unit> = emptyMap(),
         onHit: ((Npc, HitBuilder) -> Unit)? = null,
         onForm: ((Npc) -> Unit)? = null,
+        leaves: Boolean = false,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
@@ -41,7 +43,11 @@ public class QuestBossFight @Inject constructor(
         for ((name, action) in hooks) attacks.hook(name, action)
         attacks.check(spec)
         attacks.registerEffects(spec)
-        attacks.registerAttacks(spec, after = { npc, target -> orders.afterAttack(spec, npc, target) }) { _, _, special -> error("${spec.key}:${special.name} is not immediate") }
+        val after = { npc: Npc, target: Player ->
+            if (!leaves) stays(npc)
+            orders.afterAttack(spec, npc, target)
+        }
+        attacks.registerAttacks(spec, after) { _, _, special -> error("${spec.key}:${special.name} is not immediate") }
         if (spec.npc.fromAfar != null) {
             val type = attacks.npcType(spec)
             if (type.timer != 1) throw BossSpecException("boss spec $key: from_afar is decided every tick, so its npc needs timer = 1")
@@ -54,9 +60,25 @@ public class QuestBossFight @Inject constructor(
         } else if (onForm != null) {
             throw BossSpecException("boss spec $key has no [[forms]] to tell the quest about (onForm)")
         }
+        val names = setOf(spec.npc.main) + spec.npc.variants
         script.onEvent<NpcAttackHitEvent> {
+            if (!leaves && npc.type.internalName in names) stays(npc)
             attacks.countCooldown(npc)
             attacks.attackEffect(npc, target, damage, accurate)
         }
+    }
+
+    /**
+     * After each attack. A temporary npc goes when its time is up, unless it is hurt and has a target
+     * (NpcRepository): a boss nobody has hurt yet would go in the middle of the fight.
+     */
+    private fun stays(npc: Npc) {
+        val now = npc.currentMapClock
+        if (npc.lifecycleDelCycle >= now) npc.lifecycleDelCycle = maxOf(npc.lifecycleDelCycle, now + STAYS_TICKS)
+    }
+
+    private companion object {
+        /** Ours: a minute after his last attack he may go. */
+        const val STAYS_TICKS = 100
     }
 }

@@ -299,7 +299,47 @@ class DagannothMotherFightTest {
             server("a new one, white and unhurt") { aNewOne(boss, it) }
         }
 
-    /** The 1000 ticks she stays don't end a fight; once she is left alone they end. */
+    /** A player who uses the wrong attacks leaves her unhurt. */
+    @Test
+    fun GameTestState.`unhurt, she stays for as long as she attacks`() =
+        mother {
+            server("her time runs out") { player ->
+                val boss = boss()
+                FinaleSight.leavesIn(boss, 20)
+                repeat(130) {
+                    player.restored()
+                    scope.advance()
+                }
+                assertTrue(FinaleSight.npc(MOTHER) === boss, "the same one: ${FinaleSight.look(player, MOTHER)}")
+                assertEquals(FULL, boss.hitpoints)
+                attacks(player)
+            }
+        }
+
+    /** Her spines are a special, not one of the game's own attacks. */
+    @Test
+    fun GameTestState.`each shot from afar keeps her too`() =
+        mother {
+            server("her time is nearly up at each shot") { player ->
+                val boss = boss()
+                val left = ArrayList<Int>()
+                repeat(80) {
+                    val far = AWAY.maxBy { it.chebyshevDistance(boss.coords) }
+                    if (player.coords.chebyshevDistance(boss.coords) <= 5) with(scope) { player.telejump(far) }
+                    val ready = boss.actionDelay
+                    FinaleSight.leavesIn(boss, 20)
+                    player.restored()
+                    scope.advance()
+                    val shot = boss.actionDelay > ready && player.coords.chebyshevDistance(boss.coords) > 4
+                    if (shot) left += boss.lifecycleDelCycle - boss.currentMapClock
+                }
+                println("ticks left after each shot: $left")
+                assertTrue(left.size >= 3, "shots: $left")
+                assertTrue(left.all { it >= 90 }, "ticks left after each shot: $left")
+            }
+        }
+
+    /** The 1000 ticks she stays don't end a fight; a minute after it they do. */
     @Test
     fun GameTestState.`she stays past ten minutes while she is fought, and goes once left alone`() =
         mother {
@@ -317,7 +357,7 @@ class DagannothMotherFightTest {
             climbOut()
             // At the top of the ladder the player is still within the 17 tiles in which she doesn't give up.
             standAt(UPSTAIRS, teleport = true)
-            idle(60)
+            idle(120)
             server("she is gone") { assertNull(FinaleSight.npc(MOTHER), FinaleSight.look(it, MOTHER)) }
             expectState(HorrorFromTheDeep.BABY_DEAD)
             standAt(LADDER_TOP, teleport = true)

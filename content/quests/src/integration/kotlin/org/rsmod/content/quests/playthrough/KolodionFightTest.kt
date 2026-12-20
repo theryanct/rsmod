@@ -124,6 +124,22 @@ class KolodionFightTest {
     }
 
     @Test
+    fun GameTestState.`unhurt, he stays for as long as he attacks, and goes once left alone`() = duel(stage = 3) {
+        server("his time runs out") { player ->
+            val first = boss(SPIDER)
+            FinaleSight.leavesIn(first, 20)
+            repeat(130) { tick(player) }
+            assertSame(first, FinaleSight.npc(SPIDER), FinaleSight.look(player, SPIDER))
+            assertEquals(78, first.hitpoints)
+            attacks(player, SPIDER)
+            with(scope) { player.telejump(BANK) }
+            repeat(120) { tick(player) }
+            assertNull(FinaleSight.npc(SPIDER), FinaleSight.look(player, SPIDER))
+        }
+        expectState(3)
+    }
+
+    @Test
     fun GameTestState.`a logout takes him away, and he comes back in the same form`() = duel(stage = 3) {
         lateinit var first: Npc
         server("hurt him") { first = boss(SPIDER).also { _ -> FinaleSight.hit(SPIDER, it, 40, HitType.Magic) } }

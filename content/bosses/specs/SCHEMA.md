@@ -31,7 +31,8 @@ A boss that only exists inside a quest. It is in `BossSpecFiles.quest`, not in t
 `kc_key`, no tips, auto-prayer, difficulty or extra drop roll, and no kill message of the toolkit. The collection
 log still counts and saves the kill, as for any npc. The quest's script injects a `QuestBossFight` and calls
 `start(this, "<key>", hooks, onHit)` in its startup; it keeps the arena, the owner, the spawn, the death, the drop and the
-scenes itself.
+scenes itself. He stays for at least 100 ticks after each of his attacks, however short the time he was spawned for;
+with `leaves = true` that time ends the fight of a boss who is unhurt.
 
 `hooks`, `[[phases]]`, `[arena]`, `[drops]`, `[tips]`, `[stats.story]` and `[stats.hard]` are refused: nothing would
 read them. `[[attacks]]` always run. A special has to be `immediate` or `on_attack_percent`: the boss engine, which
