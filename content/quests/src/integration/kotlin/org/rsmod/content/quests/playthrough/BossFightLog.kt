@@ -428,6 +428,11 @@ internal class BossFightTable(private val series: String, private val leftOut: L
         counts.merge(what, times, Int::plus)
     }
 
+    /** The damage of every attack of this [kind] ("Melee", "Ranged+Magic"). */
+    fun damage(kind: String): List<Int> = kinds[kind]?.damage.orEmpty()
+
+    fun ticksBetweenAttacks(): Set<Int> = gaps.keys
+
     fun count(prefix: String): Int = counts.filterKeys { it.startsWith(prefix) }.values.sum()
 
     fun print(): List<String> = buildList {

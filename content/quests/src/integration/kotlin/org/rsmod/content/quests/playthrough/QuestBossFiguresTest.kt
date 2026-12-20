@@ -20,7 +20,8 @@ import org.rsmod.plugin.scripts.PluginScript
 
 /**
  * How hard and how often Kolodion's five forms and Arrg hit, in figures ([BossFightLog]), on an empty field with
- * their quest's script loaded. They choose between attacks, so a recording can't match line by line.
+ * their quest's script loaded. They choose between attacks, so a recording can't match line by line: Arrg's figures
+ * are compared with what is written down in his test. Kolodion's are printed, for when he moves to the boss template.
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global.
  */
@@ -36,19 +37,57 @@ class QuestBossFiguresTest {
 
     @Test fun GameTestState.figures_of_kolodion_the_demon() { figures("koldemon", MageArena::class) }
 
-    @Test fun GameTestState.figures_of_arrg() { figures("trollromance_arrg_attackable", TrollRomance::class) }
+    /**
+     * His melee against the 2,000 attacks a series recorded at 17cdc7b72, when it was all he had: one
+     * every 4 ticks, 38 at most, damage in 92.05% (average of those 19.29) without defence and in 12.60% (18.81) in rune. The rocks
+     * and the attacks through prayer are new; how often they come is ours (ArrgRulesTest).
+     */
+    @Test
+    fun GameTestState.figures_of_arrg() {
+        val (open, rune, protected, away) = figures("trollromance_arrg_attackable", TrollRomance::class, ARRG_SERIES)
+        for ((table, hurts, average) in listOf(Triple(open, 92.05, 19.29), Triple(rune, 12.60, 18.81))) {
+            val melee = table.damage("Melee")
+            assertEquals(setOf(4), table.ticksBetweenAttacks(), "ticks between attacks")
+            assertEquals(setOf(38), table.maxHits["melee"]?.toSet(), "the melee maximum the game works out")
+            assertEquals(hurts, percent(melee.count { it > 0 }, melee.size), 4.0, "% of melee that does damage")
+            assertEquals(average, melee.filter { it > 0 }.average(), average * 0.15, "average of melee that does damage")
+        }
+        assertEquals(58.33, percent(open.damage("Melee").size, open.attacks), 2.0, "% normal melee")
+        assertEquals(29.17, percent(open.damage("Ranged").size, open.attacks), 2.0, "% normal rocks")
+        assertEquals(12.50, percent(open.damage("Typeless").size, open.attacks), 2.0, "% able to go through prayer")
+        val highest = listOf("Melee", "Ranged", "Typeless").map { open.damage(it).max() }
+        assertEquals(listOf(38, 30, 38), highest, "the highest melee, rock and attack through prayer")
+        assertEquals(33.33, percent(open.count("projectile: 276"), open.attacks), 2.0, "% with a rock in the air")
+        assertEquals(open.count("projectile: 276"), open.count("anim: troll_rock_throw"), "throws and rocks")
+        assertEquals(open.attacks - open.count("projectile: 276"), open.count("anim: troll_attack"), "swings")
+        for (blocked in listOf("Melee", "Ranged")) {
+            assertTrue(protected.damage(blocked).size > 1_000, blocked)
+            assertEquals(0, protected.damage(blocked).max(), "$blocked against protection prayers")
+        }
+        val through = protected.damage("Typeless")
+        assertEquals(50.0, percent(through.count { it > 0 }, through.size), 8.0, "% of those able to that do damage")
+        assertEquals(0, away.attacks, "attacks at a player he isn't next to")
+    }
+
+    private fun percent(part: Int, all: Int): Double = part * 100.0 / all
 
     class Deps @Inject constructor()
 
-    private fun GameTestState.figures(npc: String, quest: KClass<out PluginScript>) {
+    private fun GameTestState.figures(
+        npc: String,
+        quest: KClass<out PluginScript>,
+        all: List<FightSeries> = SERIES,
+    ): List<BossFightTable> {
         println("FIGURES-BEGIN $npc")
-        for (series in SERIES) {
+        val tables = all.map { series ->
             val log = fight(npc, quest, series)
             log.table.print().forEach(::println)
             log.lines.take(SHOWN).forEach { println("    $it") }
             if (series.near) assertEquals(series.attacks, log.table.attacks, "$npc, ${series.name}: attacks")
+            log.table
         }
         println("FIGURES-END $npc")
+        return tables
     }
 
     private fun GameTestState.fight(npc: String, quest: KClass<out PluginScript>, series: FightSeries): BossFightLog {
@@ -98,6 +137,13 @@ class QuestBossFiguresTest {
                 FightSeries("near, no defence", near = true, attacks = 2_000, levels = LOW_DEFENCE),
                 FightSeries("near, rune armour, levels 75", near = true, attacks = 2_000, levels = ARMOURED, worn = RUNE, start = 1_000_000),
                 FightSeries("near, protection prayers", near = true, attacks = 400, levels = LOW_DEFENCE, protected = true, start = 2_000_000),
+                FightSeries("away, no defence", near = false, attacks = 100, levels = LOW_DEFENCE, start = 3_000_000),
+            )
+        val ARRG_SERIES =
+            listOf(
+                FightSeries("near, no defence", near = true, attacks = 10_000, levels = LOW_DEFENCE),
+                FightSeries("near, rune armour, levels 75", near = true, attacks = 10_000, levels = ARMOURED, worn = RUNE, start = 1_000_000),
+                FightSeries("near, protection prayers", near = true, attacks = 4_000, levels = LOW_DEFENCE, protected = true, start = 2_000_000),
                 FightSeries("away, no defence", near = false, attacks = 100, levels = LOW_DEFENCE, start = 3_000_000),
             )
     }

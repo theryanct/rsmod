@@ -213,6 +213,16 @@ constructor(
 
         fun npc(name: String): Npc? = find(name)
 
+        fun count(name: String): Int = current.npcs.count { it.type.internalName == name }
+
+        /** How many of [obj] lie on the floor within [radius] tiles of [at]. */
+        fun onFloorNear(obj: String, at: CoordGrid, radius: Int): Int {
+            val id = PlaythroughNames.obj(obj)
+            return (-radius..radius).sumOf { dx ->
+                (-radius..radius).sumOf { dz -> current.objs.findAll(at.translate(dx, dz)).filter { it.type == id }.sumOf { it.count } }
+            }
+        }
+
         /** Melee attack bonus, then defence against light, standard and heavy ranged weapons. */
         fun bonuses(name: String): List<Int> {
             val type = checkNotNull(current.npcTypes.types[PlaythroughNames.npc(name)]) { "no npc $name" }

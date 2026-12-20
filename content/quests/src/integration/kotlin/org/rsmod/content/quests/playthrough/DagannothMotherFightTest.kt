@@ -44,7 +44,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
- * The test world's cave with its real walls, and nobody in it: earlier tests leave the tiles they stood on blocked.
+ * An area of the test world with its real walls, and nobody in it: earlier tests leave the tiles they stood on blocked.
  * Also the clicks on a spell and on an item in the inventory.
  */
 internal class CaveMap
@@ -58,10 +58,10 @@ constructor(
         current = this@CaveMap
     }
 
-    private fun copy(real: CollisionFlagMap) {
+    private fun copy(real: CollisionFlagMap, xs: IntRange, zs: IntRange) {
         val standing = CollisionFlag.BLOCK_NPCS or CollisionFlag.BLOCK_PLAYERS
-        for (x in 2504..2535) {
-            for (z in 10000..10031) {
+        for (x in xs) {
+            for (z in zs) {
                 if (!real.isZoneAllocated(x, z, 0)) continue
                 collision.allocateIfAbsent(x, z, 0)
                 collision.remove(x, z, 0, standing)
@@ -73,7 +73,8 @@ constructor(
     companion object {
         private lateinit var current: CaveMap
 
-        fun load(real: CollisionFlagMap) = current.copy(real)
+        /** Without [xs] and [zs]: the Dagannoth Mother's cave. */
+        fun load(real: CollisionFlagMap, xs: IntRange = 2504..2535, zs: IntRange = 10000..10031) = current.copy(real, xs, zs)
 
         fun cast(player: Player, spell: String, on: Npc) {
             val type = current.componentTypes[Component(PlaythroughNames.component("magic_spellbook:$spell"))]
