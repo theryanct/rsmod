@@ -543,13 +543,18 @@ constructor(
                     setFlag(HandVarBits.counter, COUNTER_VIAL)
                 }
             }
-            stage == ORB && flag(HandVarBits.serum) < SERUM_MADE ->
-                runQuestSection(
-                    npc,
-                    dialogue,
-                    "Talking to Betty without the rose tinted lens",
-                    SimpleQuestHooks(options = shopOption),
-                )
+            stage == ORB && flag(HandVarBits.serum) < SERUM_MADE -> {
+                var talked = false
+                val hooks = SimpleQuestHooks(options = mapOf(SHOP to { shop = true }, HITS to { talked = true }))
+                runQuestSection(npc, dialogue, "Talking to Betty without the rose tinted lens", hooks)
+                // Wiki destroy notes: the water and the juice "Speak to Betty in Port Sarim to get another bottle", the
+                // dye "Speak to Betty in Port Sarim to make more pink dye", the lens needs new dye.
+                if (talked && HandObjs.from_bottle.none { carries(it) }) {
+                    invAddOrDrop(objRepo, HandObjs.bottled_water)
+                    // Authored (no source): the words, and that she asks for no second vial.
+                    mes("Betty hands you another bottle of water.")
+                }
+            }
             stage == ORB -> {
                 val sand = carries(HandObjs.sand)
                 var talked = false
@@ -751,6 +756,8 @@ internal object HandObjs : ObjReferences() {
     val redberry_juice = find("handsand_redberry_juice")
     val pink_dye = find("handsand_pink_dye")
     val rose_lens = find("handsand_rose_lens")
+    /** Betty's bottle and what is made from it: with none of these left she gives another. */
+    val from_bottle = listOf(bottled_water, redberry_juice, pink_dye, rose_lens)
     val wizard_head = find("handsand_wizhead")
     val sand = find("handsand_sand")
     val beer = find("beer")
