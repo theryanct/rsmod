@@ -1,5 +1,6 @@
 # The static checks that batch boot's job `boot` must run, by step name. failures.py reads this list: a check on it that
 # is gone from the workflow or did not run is red, and so is a check in the workflow that is not on it.
+Game cache is complete
 Quest check (static)
 Quest check fixtures (G1)
 Progress test lint fixtures

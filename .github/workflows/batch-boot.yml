@@ -106,6 +106,10 @@ jobs:
       # (main pushes only; the action never saves elsewhere). Every other job then restores it
       # instead of re-downloading from OpenRS2 and repacking (2-4 min per job).
       RSMOD_GAME_CACHE_SAVE: '1'
+    # Written out, bash also stops on a red command in front of a pipe: `check | tail` must not look green.
+    defaults:
+      run:
+        shell: bash
     steps:
       # verify.py reads this line from this job's log.
       - name: Which tests this push runs
@@ -152,6 +156,12 @@ jobs:
 
       # The static checks run once, here. Each goes on after a red one, so one round shows every red one, and any red one
       # makes the job red. tools/ci/local_check.py runs the same steps on a laptop.
+      # A cache with a missing archive is red here, by that name, and not as an odd result of a later check.
+      - name: Game cache is complete
+        id: check_game_cache
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/local_check.py --cache
+
       # QUEST CHECK static half (python over content/quests; no gradle, seconds). Skipped until present.
       - name: Quest check (static)
         id: check_quest_check_static

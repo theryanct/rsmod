@@ -187,6 +187,12 @@ def case_job_env_and_defaults():
     open(p2, "w", newline="\n").write(text2.replace(
         "    steps:\n", "    defaults:\n      run:\n        shell: sh\n    steps:\n", 1))
     rc2, out2 = run(d2, "--no-cache")
+    for more, want in (("", 0), ("        working-directory: x\n", 1)):  # `shell: bash` alone is what the local check does anyway
+        d3 = mkrepo(steps)
+        with open(os.path.join(d3, lc.WORKFLOW), "w", newline="\n") as f:
+            f.write(text.replace("    steps:\n", "    env:\n      J: 'from-job'\n    defaults:\n      run:\n        shell: bash\n" + more + "    steps:\n", 1))
+        if run(d3, "--no-cache")[0] != want:
+            return False
     return rc == 0 and has(out, "ok rc=0", "UsesJobEnv") and rc2 == 1 and has(out2, "defaults:")
 
 

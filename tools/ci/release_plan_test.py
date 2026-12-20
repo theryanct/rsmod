@@ -362,6 +362,26 @@ def boot_cases():
     yield "boot: no check may be red quietly, and the report comes after the last one", (
         not any("continue-on-error" in s for s in real) and max(names.index(s["name"]) for s in static) < names.index("Failures"))
     yield "boot: a red op coverage is named in the report too", "steps.coverage.outcome" in text and any(s.get("id") == "coverage" and s["name"] == "Op coverage (C1)" for s in real)
+    job = text.split("\n  boot:\n")[1].split("\n  base:\n")[0]
+    piped = [subprocess.run([lc.find_bash(), *how, "-c", "false | tail"]).returncode for how in (
+        ("--noprofile", "--norc", "-eo", "pipefail"), ("-e",))]  # what GitHub starts with `shell: bash`, and without it
+    yield "boot: a check in front of a pipe can't hide its red", (
+        piped[0] != 0 and piped[1] == 0 and "    defaults:\n      run:\n        shell: bash\n    steps:\n" in job and job.count("shell:") == 1)
+    with tempfile.TemporaryDirectory() as d:
+        van = os.path.join(d, ".data", "cache", "vanilla")
+        os.makedirs(van)
+        for n, b in (("dat2", b"x"), ("idx255", bytes([0, 0, 1, 0, 0, 1]))):
+            with open(os.path.join(van, "main_file_cache." + n), "wb") as f:
+                f.write(b)
+        def cache():
+            r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "local_check.py"), "--cache", "--root", d], capture_output=True, text=True)
+            return r.returncode, r.stdout
+        short = cache()
+        with open(os.path.join(van, "main_file_cache.idx0"), "wb") as f:
+            f.write(b"x")
+        yield "boot: an incomplete game cache is red with its own message, first of all checks", (
+            short[0] == 1 and "::error::game cache:" in short[1] and "idx0 is missing or empty" in short[1] and cache() == (0, "GAME-CACHE complete\n")
+            and static[0]["name"] == "Game cache is complete" and "run: python3 -I tools/ci/local_check.py --cache\n" in job)
     last = text.split("      - name: Failures\n")[1].split("      - name: ")[0]
     yield "boot: the report reads every step and passes its result on", (
         "        if: always()\n" in last and "STEPS: ${{ toJSON(steps) }}" in last and "failures.py boot .data/failures/boot-static.tsv || rc=$?" in last

@@ -40,6 +40,7 @@ and its lists, shared tool modules, symbols, cache types and configs) or when th
 Usage: python3 -I tools/ci/local_check.py [--root DIR] [--list] [--no-cache] [--changed [BASE]]
   --list      classify only (no runs, no cache): the anti-drift check
   --no-cache  skip the cache preparation (fixtures with no cache steps)
+  --cache     only check that the game cache is complete (Batch boot runs this)
 Exit 0 only when no step is red and nothing is unclassified.
 """
 import fnmatch
@@ -131,6 +132,9 @@ def parse_steps(text):
     while i < n and lines[i] != "    steps:":
         if lines[i].strip() and not lines[i].startswith("    "):
             raise ValueError(f"`{JOB}` job has no steps:")
+        if lines[i:i + 3] == ["    defaults:", "      run:", "        shell: bash"] and lines[i + 3].startswith("    steps:"):
+            i += 3  # exactly what run_step does: bash --noprofile --norc -eo pipefail
+            continue
         if re.match(r"^    defaults:", lines[i]):
             raise ValueError(f"`{JOB}` job sets defaults: (shell / working-directory), which this check does not apply")
         if re.match(r"^    env:", lines[i]):
@@ -507,6 +511,10 @@ def run_step(root, script, env):
 
 def main(argv):
     root = os.path.abspath(argv[argv.index("--root") + 1]) if "--root" in argv else os.getcwd()
+    if "--cache" in argv:
+        why = prepare_cache(root)
+        print(f"::error::game cache: {why}" if why else "GAME-CACHE complete")
+        return 1 if why else 0
     t_wall = time.time()
     rows, problems = plan(root)
     names = {n for n, _, _ in rows}
