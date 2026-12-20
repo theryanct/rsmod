@@ -15,6 +15,7 @@ import org.rsmod.content.quests.ascentofarceuus.ArcTracking
 import org.rsmod.content.quests.corsaircurse.CorsairCurse
 import org.rsmod.content.quests.depthsofdespair.DepthsOfDespair
 import org.rsmod.content.quests.deserttreasure.DesertTreasureIce
+import org.rsmod.content.quests.deserttreasure.DesertTreasureShadow
 import org.rsmod.content.quests.deserttreasure.DesertTreasureSmoke
 import org.rsmod.content.quests.dreammentor.DreamMentor
 import org.rsmod.content.quests.fairytale1.FairytaleI
@@ -34,6 +35,7 @@ import org.rsmod.content.quests.shadowofthestorm.ShadowOfTheStorm
 import org.rsmod.content.quests.shilovillage.ShiloDungeons
 import org.rsmod.content.quests.taleoftherighteous.TotrCave
 import org.rsmod.content.quests.treegnomevillage.TreeGnomeVillage
+import org.rsmod.content.quests.vampyreslayer.VampyreSlayer
 import org.rsmod.content.quests.whatliesbelow.WhatLiesBelow
 import org.rsmod.content.quests.witchshouse.WitchsHouse
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -103,6 +105,10 @@ class PlainQuestBossBaselineTest {
 
     @Test fun GameTestState.kamil() = recorded("icediamond_icewarrior", DesertTreasureIce::class)
 
+    @Test fun GameTestState.damis() = recorded("fd_damis_normal", DesertTreasureShadow::class)
+
+    @Test fun GameTestState.damis_second_form() = recorded("fd_damis_tougher", DesertTreasureShadow::class)
+
     @Test fun GameTestState.nezikchened() = recorded("nezikchened", LegendsQuest::class)
 
     @Test fun GameTestState.agrith_naar() = recorded("agrith_naar", ShadowOfTheStorm::class)
@@ -112,6 +118,8 @@ class PlainQuestBossBaselineTest {
     @Test fun GameTestState.corrupt_lizardman() = recorded("shayzienquest_lizardman_boss", TotrCave::class)
 
     @Test fun GameTestState.ithoi() = recorded("corscurs_navigator_combat", CorsairCurse::class)
+
+    @Test fun GameTestState.count_draynor() = recorded("count_draynor", VampyreSlayer::class)
 
     class Deps @Inject constructor()
 

@@ -15,10 +15,12 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.COMPLETE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.FIND_DIAMONDS
@@ -71,6 +73,8 @@ constructor(
     private val mapClock: MapClock,
     private val random: GameRandom,
     private val launcher: ProtectedAccessLauncher,
+    private val firstFight: QuestBossFight,
+    private val secondFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue: QuestDialogue by lazy { QuestDialogue.load(DesertTreasure::class.java, "desert_treasure") }
 
@@ -83,6 +87,8 @@ constructor(
     private val risen = HashMap<Long, Npc>()
 
     override fun ScriptContext.startup() {
+        firstFight.start(this, "damis_first_form")
+        secondFight.start(this, "damis_second_form")
         with(QuestTalk) {
             register(npcTypes, DtShadowNpcs.rasolo, DESERT_TREASURE, wants = { wantsShadow() }) { talkRasolo(it) }
             register(npcTypes, DtShadowNpcs.hadley, DESERT_TREASURE, wants = { wantsShadow() && shadow < RING }) {
@@ -332,6 +338,13 @@ internal object DtShadowNpcs : NpcReferences() {
     val hadley = find("hadley_waterfall_quest")
     val damis = find("fd_damis_normal")
     val damis_tough = find("fd_damis_tougher")
+}
+
+/** His prayer drain is looked at every tick (specs/damis_second_form.toml). */
+internal object DamisNpcEditor : NpcEditor() {
+    init {
+        edit(DtShadowNpcs.damis_tough) { timer = 1 }
+    }
 }
 
 internal object DtShadowLocs : LocReferences() {

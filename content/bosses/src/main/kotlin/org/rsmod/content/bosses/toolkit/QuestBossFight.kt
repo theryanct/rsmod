@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
+import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
@@ -23,6 +24,7 @@ public class QuestBossFight @Inject constructor(
     private val forms: BossForms,
 ) {
     private var started = false
+    private lateinit var spec: BossSpec
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
@@ -43,11 +45,12 @@ public class QuestBossFight @Inject constructor(
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
         val spec = BossSpecLoader.load(key)
+        this.spec = spec
         if (!spec.questBoss) throw BossSpecException("boss spec $key is not a quest_boss: the boss engine runs it")
         for ((name, action) in hooks) attacks.hook(name, action)
         attacks.check(spec)
         attacks.registerEffects(spec)
-        if (spec.specials.any { "after_attacks" in it.trigger }) {
+        if (spec.specials.any { "after_attacks" in it.trigger || BossAttackRules.SCENE_TICKS in it.trigger }) {
             delayed.use(attacks)
             delayed.register(spec)
             delayed.run(script, attacks.npcType(spec))
@@ -57,10 +60,14 @@ public class QuestBossFight @Inject constructor(
             orders.afterAttack(spec, npc, target)
         }
         attacks.registerAttacks(spec, after) { _, _, special -> error("${spec.key}:${special.name} is not immediate") }
-        if (spec.npc.fromAfar != null) {
+        val beside = spec.specials.any { BossAttackRules.EVERY_TICKS in it.trigger }
+        if (spec.npc.fromAfar != null || beside) {
             val type = attacks.npcType(spec)
-            if (type.timer != 1) throw BossSpecException("boss spec $key: from_afar is decided every tick, so its npc needs timer = 1")
-            script.onAiTimer(type) { orders.everyTick(spec, npc) }
+            if (type.timer != 1) throw BossSpecException("boss spec $key: from_afar and every_ticks are looked at every tick, so its npc needs timer = 1")
+            script.onAiTimer(type) {
+                orders.everyTick(spec, npc)
+                if (beside) attacks.beside(spec, npc)
+            }
         }
         if (spec.forms.isNotEmpty()) {
             forms.start(script, spec, onForm = onForm ?: {}, onHit = onHit ?: { _, _ -> })
@@ -90,6 +97,18 @@ public class QuestBossFight @Inject constructor(
             attacks.attackEffect(npc, target, damage, accurate)
         }
     }
+
+    /**
+     * Starts the spec's special [name], which has `scene_ticks`, on [player]: its effects now, then he is held for that long,
+     * and then comes [then], also for a player who has left ([isNear] tells). If he is still there after it, he attacks [player].
+     */
+    public fun scene(npc: Npc, player: Player, name: String, then: () -> Unit = {}) {
+        val special = spec.specials.single { it.name == name && BossAttackRules.SCENE_TICKS in it.trigger }
+        delayed.scene(npc, spec, special, player, then)
+    }
+
+    /** Whether [player] is alive, logged in and not far from [npc]: what comes later doesn't reach who teleported away. */
+    public fun isNear(npc: Npc, player: Player): Boolean = delayed.isNear(npc, player)
 
     /**
      * After each attack, and when a wrong last blow heals him. A temporary npc goes when its time is up, unless it is

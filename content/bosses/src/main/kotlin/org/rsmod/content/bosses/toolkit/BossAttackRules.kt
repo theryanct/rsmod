@@ -50,12 +50,15 @@ public object BossAttackRules {
     /**
      * A stat's [level] after a `stat_drain` with these [params]: `amount`, or `percent` of its [base] level, less;
      * not below 0. A level of `only_above` or less stays as it is, and with `unless_lowered` any that is below [base].
+     * `percent_left`: that percent of [level] less. `down_to_percent`: what that percent of [base] is, unless it is lower already.
      */
     public fun afterDrain(level: Int, base: Int, params: Map<String, Any?>): Int {
         val onlyAbove = number(params, "only_above")
         if (onlyAbove != null && level <= onlyAbove) return level
         if (params["unless_lowered"] == true && level < base) return level
-        return maxOf(0, level - (number(params, "amount") ?: 0) - base * (number(params, "percent") ?: 0) / 100)
+        number(params, "down_to_percent")?.let { return minOf(level, base * it / 100) }
+        val share = base * (number(params, "percent") ?: 0) / 100 + level * (number(params, "percent_left") ?: 0) / 100
+        return maxOf(0, level - (number(params, "amount") ?: 0) - share)
     }
 
     /**
@@ -271,6 +274,8 @@ public object BossAttackRules {
                     }
                 }
             }
+            SCENE_TICKS in special.trigger -> problems += sceneProblems(spec, special)
+            spec.questBoss && EVERY_TICKS in special.trigger -> problems += besideProblems(spec, special)
             followsAttack(special) -> {
                 problems += names.filter { it !in FOLLOWING_EFFECTS }.map { "effect $it can't follow an attack" }
                 if (spec.questBoss) {
@@ -294,6 +299,49 @@ public object BossAttackRules {
         }
         return problems
     }
+
+    /** A special that the quest starts itself (`QuestBossFight.scene`). */
+    private fun sceneProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val ticks = number(special.trigger, SCENE_TICKS) ?: -1
+        if (!spec.questBoss) problems += "scene_ticks needs a quest_boss: the boss engine has no scenes"
+        if (ticks < 0) problems += "scene_ticks is a number from 0"
+        if (special.trigger.size > 1) problems += "scene_ticks can't go with another trigger"
+        if (special.telegraphTicks > 0 || special.telegraphText != null) problems += "a scene can't be announced (the quest can)"
+        if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+        if (spec.attacks.any { it.special == special.name }) problems += "a scene can't be an attack too"
+        for (effect in special.effects) {
+            if (effect.effect !in IMMEDIATE_EFFECTS) problems += "effect ${effect.effect} can't be in a scene"
+            if (effect.effect != "hits") continue
+            problems += hitProblems(sceneAttack(special), effect.params)
+            val hits = hits(sceneAttack(special), effect.params)
+            if (hits.any { (it.delay ?: 0) > ticks }) problems += "a hit lands after the scene"
+            if (hits.any { (it.delay ?: 0) < 1 }) problems += "a scene's hit needs a delay from 1"
+            if ("lands_one_in" in effect.params || "as_attack" in effect.params || hits.any { it.accuracy }) problems += "a scene's hits just land"
+        }
+        return problems
+    }
+
+    /** A special for as long as he fights next to the player ([BossSpecAttacks.beside]). */
+    private fun besideProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        if ((number(special.trigger, EVERY_TICKS) ?: 0) < 1) problems += "every_ticks is a number from 1"
+        if (special.trigger.size > 1) problems += "every_ticks can't go with another trigger"
+        if (special.telegraphTicks > 0 || special.telegraphAnim != null || special.telegraphText != null) problems += "every_ticks can't be announced"
+        if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+        if (spec.attacks.any { it.special == special.name }) problems += "every_ticks can't be an attack too"
+        // His timer comes under the npc he is spawned as.
+        if (spec.forms.isNotEmpty()) problems += "every_ticks can't go with [[forms]]"
+        special.effects.filter { it.effect !in BESIDE_EFFECTS }.mapTo(problems) { "effect ${it.effect} can't come every_ticks" }
+        return problems
+    }
+
+    /** A scene's hits belong to no attack: each names its own style and max hit. */
+    internal fun sceneAttack(special: SpecSpecial): SpecAttack =
+        SpecAttack(
+            special.name, style = "typeless", maxHit = 0, range = 1, speed = 1, weight = 0, anim = null, projectile = null,
+            impactSpotanim = null, impactDelay = 0,
+        )
 
     /** A quest boss's special that comes after attacks and takes more than a tick ([BossDelayedSpecials]). */
     private fun delayedProblems(spec: BossSpec, special: SpecSpecial): List<String> {
@@ -350,6 +398,10 @@ public object BossAttackRules {
         return problems
     }
 
+    internal const val SCENE_TICKS: String = "scene_ticks"
+    internal const val EVERY_TICKS: String = "every_ticks"
+    private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
+
     private val PRAYERS = listOf("melee", "ranged", "magic")
     private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer")
 
@@ -362,7 +414,7 @@ public object BossAttackRules {
             "aoe_tiles" to setOf("anim", "damage", "damage_percent", "repeats"),
             "aoe_target" to
                 setOf("anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats"),
-            "stat_drain" to setOf("stat", "stats", "amount", "percent", "only_above", "unless_lowered", "message"),
+            "stat_drain" to setOf("stat", "stats", "amount", "percent", "percent_left", "down_to_percent", "only_above", "unless_lowered", "message"),
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
@@ -371,7 +423,7 @@ public object BossAttackRules {
     /** Without one of these the effect would do nothing, and nobody would see why. */
     private val NEEDS_ONE_OF =
         mapOf(
-            "stat_drain" to listOf("amount", "percent"),
+            "stat_drain" to listOf("amount", "percent", "percent_left", "down_to_percent"),
             "energy_drain" to listOf("percent"),
             "special_energy_drain" to listOf("percent"),
             "freeze" to listOf("ticks"),
