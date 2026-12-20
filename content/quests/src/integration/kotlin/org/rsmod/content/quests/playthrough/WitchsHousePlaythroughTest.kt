@@ -114,7 +114,6 @@ class WitchsHousePlaythroughTest {
             killSpawned("shapeshifterbear", near = EXPERIMENT)
             expectState(WitchsHouse.DOOR_UNLOCKED)
             killSpawned("shapeshifterwolf", near = EXPERIMENT)
-            eatUntilFull()
         }
         expectState(WitchsHouse.DEFEATED)
         expectJournal("Take the ball.")
