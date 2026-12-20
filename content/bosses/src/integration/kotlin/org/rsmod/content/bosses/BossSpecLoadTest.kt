@@ -276,6 +276,40 @@ class BossSpecLoadTest {
     }
 
     @Test
+    fun `giving up that could never work is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\ngives_up_at = 10\n") + "[stats.normal]\nhitpoints = 95\n"
+        check(problems(good) == "") { problems(good) }
+        check(BossSpecLoader.parseText("quest", good).npc.givesUpAt == 10) { "gives_up_at isn't read" }
+        val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
+        val bad =
+            mapOf(
+                good.replace("up_at = 10", "up_at = 0") to "from 1 to below his hitpoints",
+                good.replace("up_at = 10", "up_at = 95") to "from 1 to below his hitpoints",
+                good + form to "gives_up_at can't go with [[forms]]",
+                good.replace("gives_up_at = 10\n", "gives_up_at = 10\nlast_blow_back_to = 12\n") to "can't go with last_blow_back_to",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "gives_up_at needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `a knockback that would do nothing is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val swing = "[[specials]]\nname = \"swing\"\ntrigger = { on_attack_percent = 33 }\neffect = \"knockback\"\nparams = { tiles = 3, stun_ticks = 3 }\n"
+        val good = VOLLEY_BOSS + swing
+        check(problems(good) == "") { problems(good) }
+        val bad =
+            mapOf(
+                good.replace("tiles = 3, stun_ticks = 3", "tiles = 0") to "does nothing without tiles or stun_ticks",
+                good.replace("stun_ticks = 3", "stun = 3") to "has no param [stun]",
+                good.replace("{ on_attack_percent = 33 }", "{ passive = true }\nimmediate = true") to "immediate, but no attack names it",
+                good.replace("{ on_attack_percent = 33 }", "{ after_attacks = [3, 5] }") to "effect knockback can't come after_attacks",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
     fun `hurt_by for a boss with one form`() {
         fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
         val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nhurt_by = [\"melee\", \"water_spell\"]\n")

@@ -65,6 +65,7 @@ aside after that is missed.
 | `form_ticks` | int? | person | With `[[forms]]`: the next form comes after this many ticks. Runs on the npc's timer, so `main` needs `timer` set to the same number. |
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |
+| `gives_up_at` | int? | person | Only for a `quest_boss`: a blow that leaves him with this many hitpoints or fewer ends the fight. He gets all his hitpoints back and stops attacking, and the quest is told who struck it: `givesUp` of `QuestBossFight.start`, which may also answer that this blow is an ordinary one (a player the quest lets finish him). From 1 to below his hitpoints; refused with `[[forms]]` and `last_blow_back_to`. |
 | `hurt_by` | [enum]? | person | Only for a `quest_boss` with one form: the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. The quest's own rule for hits on him goes to `QuestBossFight.start` (`onHit`). |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
@@ -152,6 +153,7 @@ stored, so Normal stays exact Wiki.
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
 | `pierce` | The attack ignores the player's defence and protection prayer: damage rolled 0..`max_hit`, or 0..`max_hit_protected` when the matching protection prayer is on (Verac). |
+| `knockback` | After an attack (`on_attack_percent`): the player flies up to `tiles` tiles straight away from the boss and stops before the first step that can't be walked (a wall, a closed gate), then is stunned for `stun_ticks`, also when he didn't move: no walking and no attacking, but eating still works (Wiki "Stun (status)"). `anim`: the player's, `message`: told to the player. |
 | `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). `stop_player = true`: it also ends the player's walk and attack. |
 
 `damage_percent = [lo, hi]`, beside the `damage = [lo, hi]` of `charge`, `aoe_tiles` and `aoe_target`: that many % of the

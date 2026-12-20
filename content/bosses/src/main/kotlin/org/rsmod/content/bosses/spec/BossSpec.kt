@@ -61,6 +61,8 @@ public data class SpecNpc(
     val formDamage: Int? = null,
     /** Hitpoints he gets back when the wrong kind of blow would kill him (BossLastBlow); null = any blow kills. */
     val lastBlowBackTo: Int? = null,
+    /** He gives up when a blow leaves him with this many hitpoints or fewer (BossGivesUp); null = he fights to the death. */
+    val givesUpAt: Int? = null,
     /** The only kinds of attack that hurt him, for a boss without [BossSpec.forms] (schema.toml has the names); empty = all. */
     val hurtBy: List<String> = emptyList(),
     /** He attacks on sight, from this many tiles; null = the npc's own way. */
@@ -227,6 +229,7 @@ public object BossSpecFiles {
             "the_inadequacy",
             "moss_guardian",
             "elvarg",
+            "dad",
         )
 }
 
@@ -289,6 +292,7 @@ public object BossSpecLoader {
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
+                    givesUpAt = (npc["gives_up_at"] as? Number)?.toInt(),
                     hurtBy = npc.strList("hurt_by"),
                     sight = (npc["sight"] as? Number)?.toInt(),
                 ),
