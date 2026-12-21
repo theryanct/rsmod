@@ -13711,3 +13711,8 @@ coords = '0_48_154_6_38'
 [[spawn]]
 npc = 'hundred_dave_hellrat'
 coords = '0_48_154_11_37'
+
+# Lassin (Wiki 1648,3929, blocked on the map: one tile west)
+[[spawn]]
+npc = 'lovakengj_minecart_northern_tundras'
+coords = '0_25_61_47_25'

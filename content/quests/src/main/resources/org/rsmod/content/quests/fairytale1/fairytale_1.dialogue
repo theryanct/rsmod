@@ -78,6 +78,7 @@
 1	line	Martin the Master Gardener	Well please hurry, otherwise I won't be able to make enough produce to feed my 13 children soon.
 1	action	end
 0	section	Talking to the gardeners
+0	section	Invalid Gardener
 1	select	Select an Option
 1	option	Are you a member of the Group of Advanced Gardeners?
 2	line	Player	Are you a member of the Group of Advanced Gardeners?

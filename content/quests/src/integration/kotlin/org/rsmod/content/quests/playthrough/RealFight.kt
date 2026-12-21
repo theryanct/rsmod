@@ -9,17 +9,13 @@ import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.PathingEntity
-import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.util.CombatHooks
-import org.rsmod.game.entity.util.CombatListener
-import org.rsmod.game.hit.Hit
 import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.UnpackedObjType
 
 /**
  * What a player takes into a fight he should win: [gear] with its levels and kind of food, [food] more of it, [restores]
  * prayer potions, and the protection prayer he keeps on. [drained]: the quest takes his prayer points on the way there.
+ * [arrows]: more of the set's ammo than its own [CombatGear.AMMO], for a long fight; nobody picks any up again.
  * [why]: where that comes from, the Wiki or our own estimate.
  */
 internal class FightKit(
@@ -29,6 +25,7 @@ internal class FightKit(
     val pray: String? = null,
     val restores: Int = 0,
     val drained: Boolean = false,
+    val arrows: Int = 0,
 ) {
     init {
         require(why.length > 12) { "say where the setup comes from" }
@@ -38,6 +35,7 @@ internal class FightKit(
 
     /** Sets the levels, puts the gear on and packs the rest. [weapon]: the quest's own, already carried. */
     fun PlaythroughBuilder.pack(weapon: String? = null) {
+        if (arrows > 0) give(checkNotNull(gear.ammo) { "$gear shoots nothing" }, arrows)
         putOn(gear, weapon = weapon)
         if (food > 0) give(gear.food, food)
         if (restores > 0) give("4doseprayerrestore", restores)
@@ -62,8 +60,9 @@ internal class Fought(
 
 /**
  * A fight as a player fights it: Attack is clicked, again whenever it stops; food is eaten below half health; a prayer is
- * kept on, and a dose drunk when little is left. All by the real clicks, and nothing is ever refilled, also not between two
- * fights of the same [RealFight]. The player dying fails the test.
+ * kept on, and a dose drunk when little is left. All by the real clicks. Health, prayer, food and potions are never refilled,
+ * also not between two fights of the same [RealFight]; arrows, runes and charges never run out ([EndlessSupplies]). The player
+ * dying fails the test, with the numbers of both sides; a player who can't fight fails it as a [TestSetupError].
  */
 internal class RealFight(
     private val scope: GameTestScope,
@@ -71,6 +70,10 @@ internal class RealFight(
     private val tick: () -> Unit = { scope.advance() },
     /** Clicks Attack on him. */
     private val attack: (Npc) -> Unit = { npc -> scope.clickAttack(npc) },
+    /** Fights with bare fists, on purpose. */
+    private val unarmed: Boolean = false,
+    /** He can't be hit just now, by a rule of his own ([FightWatch]). */
+    private val safe: (Npc) -> Boolean = { false },
     /** What led up to it, for a failure. */
     private val story: () -> String = { "" },
 ) {
@@ -85,6 +88,8 @@ internal class RealFight(
     private var doses = 0
     private var prayed = 0
     private var busyUntil = 0
+    private var packed = false
+    private var neverAttacked = false
 
     val result: Fought
         get() = Fought(ticks, attacked, lost, lowest, eaten, doses, prayed)
@@ -100,68 +105,57 @@ internal class RealFight(
         harmless: Boolean = false,
         over: (Npc) -> Boolean = { it.hitpoints <= 0 },
     ): Int {
-        val previous = CombatHooks.listener
-        val counter = AttackCounter(npc, previous)
-        CombatHooks.listener = counter
         val hurt =
-            try {
-                fought(npc, pray, maxTicks, over)
-            } finally {
-                CombatHooks.listener = previous
-                val above = counter.hits.count { it > 0 }
-                println("FOUGHT ${npc.type.internalName}: he attacked ${counter.hits.size} times, $above above 0, highest ${counter.hits.maxOrNull()}")
+            FightWatch.over(scope, npc, runes = true, safe = safe) { watch ->
+                if (!harmless) checkPacked(npc, pray)
+                watch.check(unarmed)
+                try {
+                    fought(npc, pray, maxTicks, over, watch)
+                } finally {
+                    val above = watch.hits.count { it > 0 }
+                    println("FOUGHT ${npc.type.internalName}: he attacked ${watch.hits.size} times, $above above 0, highest ${watch.hits.maxOrNull()}; $watch")
+                    attacked += watch.hits.size
+                    neverAttacked = watch.hits.isEmpty()
+                }
             }
-        check(harmless || counter.hits.isNotEmpty()) { "${npc.type.internalName} never attacked: $result\n${story()}" }
+        check(harmless || !neverAttacked) { "${npc.type.internalName} never attacked: $result\n${story()}" }
         return hurt
     }
 
-    /** Keeps the damage of [npc]'s hits at the player, also those for 0, and passes everything on to [next]. */
-    private inner class AttackCounter(private val npc: Npc, private val next: CombatListener?) : CombatListener {
-        val hits = ArrayList<Int>()
-
-        override fun hitQueued(target: PathingEntity, hit: Hit, delay: Int) {
-            next?.hitQueued(target, hit, delay)
-            if (target === player && hit.isFromNpc && hit.hitmark.npcSlot == npc.slotId) {
-                hits += hit.damage
-                attacked++
-            }
-        }
-
-        override fun accuracy(source: PathingEntity, target: PathingEntity, style: String, success: Boolean) {
-            next?.accuracy(source, target, style, success)
-        }
-
-        override fun maxHit(source: PathingEntity, target: PathingEntity, style: String, max: Int) {
-            next?.maxHit(source, target, style, max)
-        }
-
-        override fun attackDelay(player: Player, cycles: Int) {
-            next?.attackDelay(player, cycles)
-        }
-
-        override fun special(source: PathingEntity, name: String, trigger: Map<String, Any?>) {
-            next?.special(source, name, trigger)
-        }
+    /** Food and prayer for the first fight; a later one is fought with what is left. */
+    private fun checkPacked(npc: Npc, pray: String?) {
+        if (packed) return
+        packed = true
+        val name = npc.type.internalName
+        if (!holds(food)) throw TestSetupError("no $food in the inventory against $name")
+        if (pray == null) return
+        val level = prayer(pray).second.level
+        if (player.statBase(stats.prayer) < level) throw TestSetupError("$pray needs level $level Prayer, the player has ${player.statBase(stats.prayer)}")
+        if (player.stat(stats.prayer) == 0 && potion() == null) throw TestSetupError("$pray without prayer points or potions against $name")
     }
 
-    private fun fought(npc: Npc, pray: String?, maxTicks: Int, over: (Npc) -> Boolean): Int {
+    private fun fought(npc: Npc, pray: String?, maxTicks: Int, over: (Npc) -> Boolean, watch: FightWatch): Int {
         val name = npc.type.internalName
         val full = npc.hitpoints
         val lostBefore = lost
         val start = ticks
         val prayedBefore = prayed
-        fun state() = "$name has ${npc.hitpoints} of $full left; player at ${player.coords} with ${player.hitpoints}, he at ${npc.coords}; $result\n${story()}"
+        fun state() = "$name has ${npc.hitpoints} of $full left; player at ${player.coords} with ${player.hitpoints}, he at ${npc.coords}; $watch; he attacked ${watch.hits.size} times; $result\n${story()}"
         attack(npc)
         while (npc.isSlotAssigned && !over(npc)) {
             val before = player.hitpoints
             if (pray != null) keepPraying(pray)
+            watch.refill()
             tick()
             ticks++
             val now = player.hitpoints
             lost += maxOf(0, before - now)
             lowest = minOf(lowest, now)
             check(now > 0) { "the player died: ${state()}" }
+            if (ticks - start > maxTicks) watch.checkLost()
             check(ticks - start <= maxTicks) { "not over after $maxTicks ticks: ${state()}" }
+            watch.ticked(busy = ticks < busyUntil)
+            watch.checkStyle()
             if (now * 2 < player.baseHitpointsLvl && ticks >= busyUntil && holds(food)) {
                 held(food, "Eat")
                 eaten++
@@ -177,22 +171,30 @@ internal class RealFight(
     /** Keeps [name] on with clicks on the prayer tab, and drinks a dose when less than a third of the points is left. */
     private fun keepPraying(name: String) {
         if (player.stat(stats.prayer) * 3 < player.statBase(stats.prayer) && ticks >= busyUntil) {
-            val potion = (1..4).map { "${it}doseprayerrestore" }.firstOrNull(::holds)
+            val potion = potion()
             if (potion != null) {
                 held(potion, "Drink")
                 doses++
                 busyUntil = ticks + BUSY
             }
         }
-        val prayers = checkNotNull(ChildInjectorProbe.prayers) { "no prayers in this world" }.prayerComponents
-        val (button, prayer) =
-            prayers.entries.first { it.value.enabled.internalName in setOf(name, "prayer_" + name.replace("_", "")) }
+        val (button, prayer) = prayer(name)
         if (player.vars[prayer.enabled] != 0) {
             prayed++
         } else if (player.stat(stats.prayer) > 0) {
             scope.eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
         }
     }
+
+    private fun potion(): String? = (1..4).map { "${it}doseprayerrestore" }.firstOrNull(::holds)
+
+    /** The prayer tab's button for [name], and the prayer. */
+    private fun prayer(name: String) =
+        checkNotNull(ChildInjectorProbe.prayers) { "no prayers in this world" }
+            .prayerComponents
+            .entries
+            .first { it.value.enabled.internalName in setOf(name, "prayer_" + name.replace("_", "")) }
+            .toPair()
 
     fun obj(name: String): UnpackedObjType = scope.objTypes.types.getValue(PlaythroughNames.obj(name))
 

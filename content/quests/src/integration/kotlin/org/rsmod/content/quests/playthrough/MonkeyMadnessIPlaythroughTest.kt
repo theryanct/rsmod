@@ -8,6 +8,7 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.framework.NpcBarriers
+import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
@@ -25,7 +26,7 @@ import org.rsmod.map.CoordGrid
  * (Temple of Marimbo), Wall of flame) or the quest's own arrival pins.
  *
  * - The sliding puzzle is taken as solved by the quest (one Operate), the bananas are given
- *   (gathering isn't tested), and fights aren't simulated (`npcKilled`).
+ *   (gathering isn't tested); the final battle is a real fight.
  * - The quest code wants Awowogei's request before the minder hands over a monkey, so the zoo
  *   comes after the throne room (the Quick guide does it first).
  *
@@ -36,7 +37,9 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i playthrough`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class) {
+            playthrough(
+                MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class, TempSpawnsScript::class,
+            ) {
                 combat = true // The final battle is a real fight.
                 requirements()
                 start()
@@ -357,8 +360,9 @@ class MonkeyMadnessIPlaythroughTest {
         // Magic). The strict walk died here with the test's bare stats (run 50683748865, step 125).
         putOn(CombatGear.MEDIUM_MELEE)
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
-        // A relog between the fight's start and the kill (the demon stays): the kill still counts.
+        // A logout takes him away, and the sigil brings a new one.
         relogHere(restart = false)
+        heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         pray("protect_from_magic")
         fightToDeath("mm_demon", CombatStats.MEDIUM, at = PLANTATION, spawned = true, food = "shark", then = emptyList())
         expectState(STATE_DEMON_SLAIN)
@@ -418,7 +422,7 @@ class MonkeyMadnessIPlaythroughTest {
         val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
         /** The amulet mould crate (map: 2782,9172; the runner names it). */
         val MOULD_CRATE = CoordGrid(2782, 9172, 0)
-        val PLANTATION = CoordGrid(2412, 9910, 0)
+        val PLANTATION = CoordGrid(2715, 9176, 1)
 
         /** Wiki: Bamboo Gate (2719/2721, 2766), Monkey dentures, the temple trapdoor, flames. */
         val BAMBOO_GATE = CoordGrid(2720, 2766, 0)

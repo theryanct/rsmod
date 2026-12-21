@@ -60,6 +60,7 @@ NPC_SUFFIXES = re.compile(r"(_(quest|post|pre|multinpc|multi|child|base|vis|visi
 
 DUMPS = os.environ.get("QUEST_DUMPS", os.path.expanduser("~/code/wiki-cache/osrs-dumps/rev243"))
 CLIENT_SHARED = "tools/quest-check/client_shared_vars.txt"
+KOTLIN_TALK = "tools/quest-check/kotlin_talk_allow.tsv"
 _NAMES = {}
 
 
@@ -77,6 +78,22 @@ def cache_names(kind):
                         out[cur] = line[5:].strip().lower()
         _NAMES[kind] = out
     return _NAMES[kind]
+
+
+def kotlin_talk_allow(repo):
+    """quest key -> hooks that may own a whole talk (a [[talk]] rule that runs only hook: actions)."""
+    out = {}
+    p = os.path.join(repo, KOTLIN_TALK)
+    if not os.path.isfile(p):
+        return out
+    with open(p, encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) >= 3 and len(parts[2].strip()) >= 10:
+                out.setdefault(parts[0], set()).add(parts[1])
+    return out
 
 
 def client_shared_vars(repo):
@@ -421,6 +438,16 @@ def anchor_pkg(repo, dpath):
     """Kotlin package dir of the quest's anchor: the .dialogue's resource dir mirrored under kotlin/."""
     rel = os.path.relpath(os.path.dirname(os.path.join(repo, dpath)), os.path.join(repo, RES))
     return os.path.join(repo, QUESTS_KT, rel)
+
+
+def spec_anchor_pkg(repo, key):
+    """The package dir of the Kotlin that loads spec <key> (`QuestSpecs.load("<key>")` or `SPEC = "<key>"`), or None."""
+    pat = re.compile(r'(QuestSpecs\.load\(|SPEC\s*=\s*)"' + re.escape(key) + '"')
+    for p in glob.glob(os.path.join(repo, QUESTS_KT, "**", "*.kt"), recursive=True):
+        with open(p, encoding="utf-8", errors="replace") as fh:
+            if pat.search(fh.read()):
+                return os.path.dirname(p)
+    return None
 
 
 def pkg_source(pkg):
@@ -868,10 +895,23 @@ def lint_spec(path, repo, wiki, ctx):
             if has_section and auth is not None:
                 L.err("rule_shape", where, "section and authored both set")
             runs_hand_in = any(str(a).startswith("hand_in:") for a in strs(rule.get("then")))
-            if not section_optional and not has_section and auth is None and not runs_hand_in:
+            # A talk rule whose whole conversation is Kotlin (a quiz, a hand-over the transcript has no section
+            # for): `then` is hook: actions only, each hook named for this quest in kotlin_talk_allow.tsv (opt-in,
+            # with the reason), in [quest] hooks and registered in the quest's package (hook_declared,
+            # hook_unregistered). It counts as a real talk for no_silent_talk: the npc must speak in a transcript.
+            then = strs(rule.get("then"))
+            hook_only = (not section_optional and not has_section and auth is None and bool(then)
+                         and all(str(a).startswith("hook:") for a in then))
+            if hook_only:
+                allowed = (ctx.get("kotlin_talk") or {}).get(key, set())
+                for a in then:
+                    if str(a)[5:] not in allowed:
+                        L.err("rule_shape", where, f"'{a}' owns the talk: needs a {KOTLIN_TALK} row ({key}, hook, reason)")
+            if not section_optional and not has_section and auth is None and not runs_hand_in and not hook_only:
                 L.err("rule_shape", where, "needs section or authored")
-            if has_section:
+            if has_section or hook_only:
                 all_authored = False
+            if has_section:
                 sections_used.append((rule["section"], where + ".section"))
             if isinstance(auth, dict) and auth.get("mood") not in built["BUILT_MOODS"]:
                 L.err("built_mood", where + ".authored", f"mood '{auth.get('mood')}' is not built yet")
@@ -1177,11 +1217,14 @@ def lint_spec(path, repo, wiki, ctx):
                 for label in (t.get(tbl, {}) or {}):
                     if label.strip() not in options:
                         L.err("dialogue_option", f"{where}.{tbl}", f"option '{label}' is not in {dpath}")
-        # Hooks: every [quest].hooks name is registered by Kotlin in the anchor's package.
-        if hooks:
-            pkg = anchor_pkg(repo, dpath)
-            src = pkg_source(pkg)
-            regs = registered_hooks(src)
+    # Hooks: every [quest].hooks name is registered by Kotlin in the anchor's package (from the .dialogue's
+    # resource dir, else the package whose Kotlin loads this spec); no anchor found is an error too.
+    if hooks:
+        pkg = anchor_pkg(repo, di[0]) if di else spec_anchor_pkg(repo, key)
+        if pkg is None:
+            L.err("hook_unregistered", "[quest].hooks", f"no anchor loads spec '{key}': its hooks can't be registered")
+        else:
+            regs = registered_hooks(pkg_source(pkg))
             for h in sorted(hooks):
                 if h not in regs:
                     L.err("hook_unregistered", "[quest].hooks",
@@ -1347,7 +1390,7 @@ def make_ctx(repo):
                        "versions": read_versions(repo), "keys": read_keys(repo), "diary": read_diary(repo),
                        "built_quests": built_quests(repo), "bindings": spec_bindings(repo),
                        "sym_dups": sym_dups(os.path.join(repo, SYMS)), "spawns": npc_spawns(repo),
-                       "client_shared": client_shared_vars(repo)}
+                       "client_shared": client_shared_vars(repo), "kotlin_talk": kotlin_talk_allow(repo)}
     return _CTX[repo]
 
 

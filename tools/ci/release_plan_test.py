@@ -537,6 +537,43 @@ CASES = [
 ]
 
 
+def runner_parts():
+    """full_runner.py on a quest of several parts, with the real quest list and made-up traces. #357's release run 50676418946
+    picked only Awowogei's playthrough of Recipe for Disaster, and a boss test set Sir Amik's part up (ForceState): the other
+    parts must count as not run, but only in a run of picked tests."""
+    root = os.path.join(HERE, "..", "..")
+
+    def judge(lines, only):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "TEST-x.RfdTest.xml"), "w", encoding="utf-8") as f:
+                f.write("".join(f"QH-TRACE\t{x}\n" for x in lines))
+            r = subprocess.run([sys.executable, "-I", "tools/ci/full_runner.py", "--trace", d, "--out", os.path.join(d, "out.tsv"),
+                                *(["--only", only] if only is not None else [])], cwd=root, capture_output=True, text=True)
+            rows = {}
+            if os.path.exists(os.path.join(d, "out.tsv")):
+                rows = {x.split("\t")[1]: x.split("\t")[5].strip() for x in open(os.path.join(d, "out.tsv"), encoding="utf-8").readlines()[1:]}
+            return r.returncode, r.stdout, rows
+
+    played = ["Freeing King Awowogei\t0\t50\tNpcOp", "Freeing Sir Amik Varze\t0\t10\tForceState"]
+    rc, out, rows = judge(played, "recipefordisaster")
+    yield ("full runner: picked, one part played and one only set up: the others were not run",
+           rc == 0 and "NEW GAP" not in out and rows.get("Freeing King Awowogei") == "yes"
+           and rows.get("Freeing Sir Amik Varze") == rows.get("Freeing Evil Dave") == "not-run")
+    rc, out, rows = judge(played, None)
+    yield ("full runner: the same in the full run: a part that didn't run is a gap",
+           "NEW GAP recipefordisaster" in out and rows.get("Freeing Evil Dave") == "no" and rows.get("Freeing Sir Amik Varze") == "no")
+    rc, out, rows = judge(played + ["Freeing Evil Dave\t0\t1\tNpcOp"], "recipefordisaster")
+    yield ("full runner: picked, a part that was started but stops early is still a gap",
+           rc == 1 and "NEW GAP recipefordisaster" in out and rows.get("Freeing Evil Dave") == "no")
+    rc, out, rows = judge(["Freeing Sir Amik Varze\t0\t10\tForceState"], "recipefordisaster")
+    yield ("full runner: picked, a quest of several parts with nothing played, only set up, is still a gap",
+           rc == 1 and "NEW GAP recipefordisaster" in out and rows.get("Freeing Sir Amik Varze") == "no")
+    rc, out, rows = judge(["Cook's Assistant\t0\t1\tForceState"], "cooksassistant")
+    yield ("full runner: picked, a quest of one part that its tests didn't play, or only set up, is still a gap",
+           rc == 1 and "NEW GAP cooksassistant" in out and rows.get("Cook's Assistant") == "no"
+           and judge([], "cooksassistant")[2].get("Cook's Assistant") in ("no", None))
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -547,7 +584,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(part_ends())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(part_ends()) + list(runner_parts())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)

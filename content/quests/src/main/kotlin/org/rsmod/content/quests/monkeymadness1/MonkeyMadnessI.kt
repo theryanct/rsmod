@@ -14,7 +14,6 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
-import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
@@ -26,12 +25,15 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.builders.varp.VarpBuilder
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
+import org.rsmod.content.bosses.toolkit.RoomBeside
 import org.rsmod.content.quests.framework.CompletionVar
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -42,6 +44,7 @@ import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.QuestRewards
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.ShopGates
+import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
@@ -113,9 +116,10 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * talk with the Elder Guard plays Kruk's audience (in case his bridge ladders don't work here); the
  * mould crate drops you into its cavern with no climb back bound (teleport out); Daga's whole
  * shop waits for the quest; the zoo monkey comes from talking to the minder while disguised (no
- * cage, and teleporting doesn't lose it); the Jungle Demon is fought alone at the banana
- * plantation under the Grand Tree (falling back to the Grand Tree's courtyard
- * if that region isn't loaded), with no 10th squad allies or heal-on-gnome-kill. Ape Atoll
+ * cage, and teleporting doesn't lose it); the Jungle Demon is fought alone on the platform over the
+ * banana plantation under Ape Atoll (falling back to the Grand Tree's courtyard
+ * if that region isn't loaded; how he fights: content/bosses specs/jungle_demon.toml), with no 10th
+ * squad allies or heal-on-gnome-kill (rsmod-backlog #1374). A logout takes him away; the sigil brings him back. Ape Atoll
  * aggression is ignored. Karamja monkeys drop monkey bones while you need remains. Lines marked
  * "Authored (not Wiki)" fill gaps.
  */
@@ -126,20 +130,17 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
-    private val npcRepo: NpcRepository,
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
     private val collision: CollisionFlagMap,
     private val diaries: AchievementDiaries,
     private val audience: AwowogeiAudience,
+    private val spawns: TempSpawns,
+    private val demonFight: QuestBossFight,
+    private val room: RoomBeside,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(MonkeyMadnessI::class.java, "monkey_madness_1") }
-
-    /** Each player's Jungle Demon, by player uid. */
-    // transient: the Jungle Demon (temp npc); the kill is the Perm DEMON_DEAD flag, and wearing the
-    // sigil again spawns one for the (new) uid.
-    private val demons = HashMap<Int, Npc>()
 
     private val speakers: Map<String, NpcType> by lazy {
         mapOf(
@@ -168,6 +169,7 @@ constructor(
     }
 
     override fun ScriptContext.startup() {
+        demonFight.start(this, "jungle_demon")
         JournalStages.register(MONKEY_MADNESS_I) { journalStep(it) }
         // ::questcomplete only: the m'speak amulet and Karamjan greegree are made mid-quest.
         QuestRewards.keepItems(
@@ -218,6 +220,14 @@ constructor(
         onPlayerLogin { if (inPen(player)) player.timer(MmTimers.zoo_pen, PEN_CHECK_TICKS) }
         // Saves from when the bamboo gate left players inside the fence.
         onPlayerLogin { if (player.coords in INSIDE_FENCE) player.coords = BEFORE_GATE }
+        // Saves from when the Jungle Demon was fought in a closed cave by the hangar.
+        onPlayerLogin { if (inOldArena(player.coords)) player.coords = GRAND_TREE_COURTYARD }
+        // With him dead the sigil brings nobody here any more, and the gnomes who show the way out have left.
+        onPlayerLogin {
+            if (onPlatform(player.coords) && player.questState(MONKEY_MADNESS_I) != SIGIL) {
+                player.coords = collision.nearestWalkable(APE_ATOLL, 3)
+            }
+        }
         bindTalk(MmNpcs.muruwoi) { npc ->
             if (understands()) {
                 val section = if (flag(MONKEY_DELIVERED)) "Talking to Muruwoi after bringing Awowogei a monkey" else "Talking to Muruwoi"
@@ -343,7 +353,7 @@ constructor(
                 }
             SIGIL ->
                 when {
-                    demons[player.uid.packed]?.isSlotAssigned == true -> 63
+                    spawns.active(player, DEMON_KEY) != null -> 63
                     else -> 61
                 }
             else -> null
@@ -1233,7 +1243,7 @@ constructor(
             return
         }
         var go = false
-        val existing = demons[player.uid.packed]?.takeIf { it.isSlotAssigned }
+        val existing = spawns.active(player, DEMON_KEY)
         val hooks =
             mmHooks(
                 conds = mapOf("First time:" to { existing == null }, "Subsequent times:" to { existing != null }),
@@ -1243,10 +1253,12 @@ constructor(
         if (!go) return
         val arena = if (zoneReady(PLANTATION)) PLANTATION else GRAND_TREE_COURTYARD
         if (!travel(arena)) return
-        val demon = existing ?: Npc(npcTypes[MmNpcs.demon], collision.nearestWalkable(arena.translate(0, DEMON_OFFSET), 3)).also {
-            npcRepo.add(it, DEMON_TICKS)
-            demons[player.uid.packed] = it
-        }
+        // Who died or teleported out left him there, wounded: the sigil starts the fight anew.
+        spawns.despawn(player, DEMON_KEY)
+        val spot =
+            room.across(player.coords, npcTypes[MmNpcs.demon].size, DEMON_GAP)
+                ?: collision.nearestWalkable(player.coords.translate(0, DEMON_GAP), 3)
+        val demon = spawns.spawn(player, DEMON_KEY, MmNpcs.demon, spot, DEMON_TICKS, onKilled = ::demonKilled)
         demon.opPlayer2(player, aiInteractions)
     }
 
@@ -1255,18 +1267,16 @@ constructor(
         return collision.isZoneValid(dest) && (collision[dest.x, dest.z, dest.level] and BLOCKED) == 0
     }
 
+    private fun demonKilled(player: Player) {
+        if (player.questState(MONKEY_MADNESS_I) != SIGIL || player.flag(DEMON_DEAD)) return
+        player.setFlag(DEMON_DEAD)
+        player.setQuestState(MONKEY_MADNESS_I, DEMON_SLAIN) // QH 5 -> 6 (was: a flag at our 8).
+        launcher.launch(player) { afterBattle() }
+    }
+
     private fun npcKilled(event: NpcKilledEvent) {
         val player = event.hero
-        val type = event.npc.type
-        if (type.id == MmNpcs.demon.id) {
-            demons.remove(player.uid.packed)
-            if (player.questState(MONKEY_MADNESS_I) != SIGIL || player.flag(DEMON_DEAD)) return
-            player.setFlag(DEMON_DEAD)
-            player.setQuestState(MONKEY_MADNESS_I, DEMON_SLAIN) // QH 5 -> 6 (was: a flag at our 8).
-            launcher.launch(player) { afterBattle() }
-            return
-        }
-        if (type.name.lowercase() != "monkey") return
+        if (event.npc.type.name.lowercase() != "monkey") return
         if (player.questState(MONKEY_MADNESS_I) !in STARTED..ATOLL || player.flag(GREEGREE_MADE)) return
         val inv = player.inv
         if (MonkeyRemains.entries.any { inv.count(objTypes[it.obj()]) > 0 }) return
@@ -1274,10 +1284,17 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.afterBattle() {
-        talk(null, "Talking to Garkor after killing the Jungle Demon")
-        talk(null, "Talking to Zooknock (3)")
-        travel(APE_ATOLL)
+        // Closing their talk doesn't leave the player behind.
+        commitOnClose({ if (onPlatform(player.coords)) telejump(collision.nearestWalkable(APE_ATOLL, 3)) }) {
+            talk(null, "Talking to Garkor after killing the Jungle Demon")
+            talk(null, "Talking to Zooknock (3)")
+            travel(APE_ATOLL)
+        }
     }
+
+    private fun onPlatform(at: CoordGrid): Boolean = at.level == 1 && at.x in PLATFORM_X && at.z in PLATFORM_Z
+
+    private fun inOldArena(at: CoordGrid): Boolean = at.level == 0 && at.x in OLD_ARENA_X && at.z in OLD_ARENA_Z
 
     /** Hooks for this quest: "Otherwise:" is the fallback condition; fills the Wiki's gendered pairs. */
     private class MmHooks(
@@ -1372,7 +1389,9 @@ constructor(
         private const val TRAVEL_TICKS = 3
         private const val PICK_TICKS = 2
         private const val DEMON_TICKS = 1000
-        private const val DEMON_OFFSET = 5
+        private const val DEMON_KEY = "mm1_jungle_demon"
+        /** Authored: tiles between the player and him when the sigil brings them there. */
+        private const val DEMON_GAP = 5
         private const val DROP_TICKS = 200
         private const val UNDERGROUND_Z = 9000
         private const val CRASH_ISLAND_X = 2850
@@ -1404,7 +1423,13 @@ constructor(
         /** Quest Helper's path tile at the trapdoor (2807,2785): the floor between it and the ladder. */
         val TEMPLE_TRAPDOOR_SIDE = CoordGrid(2806, 2785, 0)
         private val MOULD_CAVERN = CoordGrid(2769, 9165, 0)
-        private val PLANTATION = CoordGrid(2412, 9905, 0)
+        /** On the platform (Wiki "Banana plantation (Ape Atoll)": 2716,9188), south of the statue; the tile is ours. */
+        private val PLANTATION = CoordGrid(2715, 9172, 1)
+        /** The platform with its four bridges and the ledge around it. */
+        private val PLATFORM_X = 2689..2745
+        private val PLATFORM_Z = 9157..9213
+        private val OLD_ARENA_X = 2413..2420
+        private val OLD_ARENA_Z = 9907..9914
         private val GRAND_TREE_COURTYARD = CoordGrid(2465, 3484, 0)
 
         val MONKEY_MADNESS_I =
@@ -1488,6 +1513,16 @@ internal object MmNpcs : NpcReferences() {
     val zoo_monkey = find("mm_zoo_monkey")
     val demon = find("mm_demon")
     val daga = find("mm_daga")
+}
+
+/** Looked at every tick: whether he stands or comes (specs/jungle_demon.toml). [maxRange] is ours: from where he starts, all of the platform. */
+internal object JungleDemonEditor : NpcEditor() {
+    init {
+        edit(MmNpcs.demon) {
+            timer = 1
+            maxRange = 40
+        }
+    }
 }
 
 internal object MmLocs : LocReferences() {

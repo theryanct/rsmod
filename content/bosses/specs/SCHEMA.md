@@ -25,6 +25,7 @@ an unknown section, key or enum value, so a typo breaks CI instead of silently d
 | `wiki_page` | string | person | Wiki page the importer reads. |
 | `hooks` | [string] | person | Named Kotlin hooks (`BossHooks.register(name)`). The same hook is never written twice. |
 | `quest_boss` | bool | person | `true`: a quest runs this boss itself, through `QuestBossFight` (see "Quest bosses"). |
+| `starts_itself` | bool? | person | Only for a `quest_boss` that needs nothing of the quest in the fight (no `hook`, no `last_blow_back_to`): the toolkit starts it at boot (`SelfStartingBosses`), and a quest that starts it too fails boot. |
 
 ## Quest bosses (`quest_boss = true`)
 A boss that only exists inside a quest. It is in `BossSpecFiles.quest`, not in the boss list: no `index`, no
@@ -60,9 +61,12 @@ aside after that is missed.
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
 | `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). Refused with attacks that aren't always possible (`cooldown_attacks`, `when`, `skip_if_inv_full`): he would stop and stay there. His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
+| `sight` | int? | person | Only for a `quest_boss` with `aggressive = true`: he attacks on sight, from this many tiles. Goes for the `variants` when there are any, which is what a player sees of an npc that isn't there for everyone; else for `main`. Not set: the npc's own way. |
+| `stands_until_moved` | bool? | person | With `from_afar = "every_attack"`: until the player leaves the tile he first saw them on, he attacks from where he stands and never walks up. Once they have moved he fights like any other, also if they go back. |
 | `form_ticks` | int? | person | With `[[forms]]`: the next form comes after this many ticks. Runs on the npc's timer, so `main` needs `timer` set to the same number. |
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |
+| `gives_up_at` | int? | person | Only for a `quest_boss`: a blow that leaves him with this many hitpoints or fewer ends the fight. He gets all his hitpoints back and stops attacking, and the quest is told who struck it: `givesUp` of `QuestBossFight.start`, which may also answer that this blow is an ordinary one (a player the quest lets finish him). From 1 to below his hitpoints; refused with `[[forms]]` and `last_blow_back_to`. |
 | `hurt_by` | [enum]? | person | Only for a `quest_boss` with one form: the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. The quest's own rule for hits on him goes to `QuestBossFight.start` (`onHit`). |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
@@ -108,6 +112,7 @@ stored, so Normal stays exact Wiki.
 | `miss_spotanim` | spotanim? | person | With a special's `hits`: shown on the player instead of `impact_spotanim` when they miss. |
 | `when_prayer` | enum? | person | (spec_attacks) `melee`, `ranged` or `magic`: only against a player with that protection prayer on. |
 | `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
+| `melee_reach` | int? | person | (spec_attacks) A melee attack that also hits from this many tiles away (2 or more), diagonals included, with nothing in between. Needs `from_afar = "every_attack"`; refused with `distance` and `special`. Not set: only next to the player, not diagonally, whatever `range` says. |
 
 ## `[[phases]]` (optional, ordered by threshold)
 | key | type | meaning |
@@ -146,9 +151,11 @@ stored, so Normal stays exact Wiki.
 | `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
 | `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max, accuracy, through_prayer }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll; `accuracy = true`, for a ranged or magic hit: it can miss by itself, by the boss's accuracy against the player's defence; `through_prayer = true`: protection prayers don't weaken it), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land (but for `accuracy`). A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. `as_attack = true`: the player defends, and each hit counts as an attack of the boss for everyone who follows those (poison from a poisonous npc), with the damage prayer leaves of it; without it nobody is told. |
 | `hook` | `name`: code of the quest's own, given to `QuestBossFight.start`. An unknown name fails boot. |
+| `dragonfire` | Of an `immediate` special, for an attack with `style = "dragonfire"` of an npc that is in dragonfire.tsv (api/combat): its family's fire, with that family's max hit for what the player wears, prays and drank; `max_hit` is the one without protection. Next to the player a breath, from afar a projectile. It drains nothing: that is a `stat_drain` after it. Not in a scene. |
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
 | `pierce` | The attack ignores the player's defence and protection prayer: damage rolled 0..`max_hit`, or 0..`max_hit_protected` when the matching protection prayer is on (Verac). |
+| `knockback` | After an attack (`on_attack_percent`): the player flies up to `tiles` tiles straight away from the boss and stops before the first step that can't be walked (a wall, a closed gate), then is stunned for `stun_ticks`, also when he didn't move: no walking and no attacking, but eating still works (Wiki "Stun (status)"). `anim`: the player's, `message`: told to the player. |
 | `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). `stop_player = true`: it also ends the player's walk and attack. |
 
 `damage_percent = [lo, hi]`, beside the `damage = [lo, hi]` of `charge`, `aoe_tiles` and `aoe_target`: that many % of the
