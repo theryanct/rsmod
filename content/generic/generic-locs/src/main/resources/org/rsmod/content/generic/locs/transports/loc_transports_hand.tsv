@@ -200,3 +200,10 @@
 50509	Climb-down	2854	3868	0	2810	10267	0		1	mah3_cellar_stairs_down
 50508	Climb-up	2811	10267	0	2856	3868	0		1	mah3_cellar_stairs
 10560	Climb-up	3190	9758	0	3190	3356	0		1	champions_ladderup
+#
+# Troll Stronghold's first climbing rocks (troll_climbingrocks 2856/2857,3612; rsmod-backlog#1395): the generated
+# file has them only southbound (3613 -> 3611). Quest Helper climbs them northbound on the way to the arena
+# (trollstronghold climbOverRocks 2856,3612), and TrollStronghold.climbRocks (CROSSINGS 2856,3611 <-> 2856,3613)
+# climbs both ways, with climbing boots worn and 15 Agility.
+3748	Climb	2856	3611	0	2856	3613	0		1	troll_climbingrocks
+3748	Climb	2857	3611	0	2857	3613	0		1	troll_climbingrocks
