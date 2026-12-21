@@ -15,6 +15,7 @@ kc_key = { type = "string", source = "wiki" }
 wiki_page = { type = "string", source = "person" }
 hooks = { type = "list", source = "person" }
 quest_boss = { type = "bool", source = "person" }
+starts_itself = { type = "bool", source = "person" }
 
 [npc]
 main = { type = "npc", source = "cache" }
@@ -23,9 +24,12 @@ size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
+sight = { type = "int", source = "person" }
+stands_until_moved = { type = "bool", source = "person" }
 form_ticks = { type = "int", source = "person" }
 form_damage = { type = "int", source = "person" }
 last_blow_back_to = { type = "int", source = "person" }
+gives_up_at = { type = "int", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 
 ["stats.normal"]
@@ -76,6 +80,7 @@ distance = { type = "enum", source = "person", values = ["near", "far"] }
 miss_spotanim = { type = "spotanim", source = "person" }
 when_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 unless_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
+melee_reach = { type = "int", source = "person" }
 
 ["forms[]"]
 npc = { type = "npc", source = "person" }
@@ -89,7 +94,7 @@ on_enter = { type = "string", source = "person" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
-effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook"] }
+effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "dragonfire", "knockback"] }
 trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive", "scene_ticks"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
@@ -101,7 +106,7 @@ unless_worn = { type = "list", source = "person" }
 effects = { type = "tables", source = "person", section = "effects[]" }
 
 ["effects[]"]
-effect = { type = "enum", source = "person", values = ["stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hits", "hook"] }
+effect = { type = "enum", source = "person", values = ["stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hits", "hook", "dragonfire", "knockback"] }
 params = { type = "table", source = "person" }
 
 [arena]

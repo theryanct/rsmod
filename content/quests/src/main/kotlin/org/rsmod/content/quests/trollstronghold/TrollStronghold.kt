@@ -7,8 +7,10 @@ import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
@@ -16,11 +18,13 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
@@ -39,6 +43,10 @@ import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.hit.Hit
+import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
@@ -46,6 +54,7 @@ import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -64,8 +73,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - 50 Dunstan, once both are free: 1 QP, 2,000 Agility XP, a law talisman (a lost one costs
  *   1,000 coins from him afterwards).
  *
- * Simplified: Dad doesn't stop to beg (beating him is the kill); freed prisoners stay in their
- * cells; the climbing-rock slip chance is a flat 1 in 10.
+ * Dad's fight is content/bosses/specs/dad.toml: his giant swing throws the player and stuns him, and a blow that
+ * leaves him with 10 hitpoints or fewer ends it. He begs; whoever beat him may leave or finish him, and either
+ * way the quest goes on. Leaving through the north gate before that, he stops you and attacks; afterwards he
+ * won't fight you again (Wiki).
+ *
+ * Simplified: freed prisoners stay in their cells; the climbing-rock slip chance is a flat 1 in 10. Left out:
+ * the spectators turning on a player who killed him.
  */
 class TrollStronghold
 @Inject
@@ -78,7 +92,13 @@ constructor(
     private val xpMods: XpModifiers,
     private val aiInteractions: AiPlayerInteractions,
     private val diaries: AchievementDiaries,
+    private val dadFight: QuestBossFight,
+    private val launcher: ProtectedAccessLauncher,
+    private val playerList: PlayerList,
 ) : PluginScript() {
+    /** Who may finish Dad off: the player who beat him and chose to (not saved: a relog or his death ends it). */
+    private val finishers = java.util.IdentityHashMap<Npc, Player>()
+
     private val dialogue by lazy { QuestDialogue.load(TrollStronghold::class.java, "troll_stronghold") }
 
     private val speakers: Map<String, NpcType> by lazy {
@@ -114,6 +134,8 @@ constructor(
             default(npcTypes, TsNpcs.dad) { talkDad(it) }
         }
         onEvent<NpcKilledEvent> { npcKilled(this) }
+        dadFight.start(this, "dad", givesUp = ::dadGivesUp)
+        OpInterceptors.register(DadAttackClaim())
 
         for (rock in TsLocs.climbingRocks) onLocOpLabel(locTypes, rock, "Climb") { climbRocks(it) }
 
@@ -311,15 +333,85 @@ constructor(
         npc.opPlayer2(player, aiInteractions)
     }
 
+    /**
+     * The blow that leaves Dad with 10 hitpoints or fewer (`gives_up_at`): true = he gives up (the boss template heals
+     * him and stops him), false = it is an ordinary blow of the player who may finish him.
+     */
+    private fun dadGivesUp(npc: Npc, hit: Hit): Boolean {
+        val player = (if (hit.isFromPlayer) hit.resolvePlayerSource(playerList) else null) ?: (npc.interaction as? InteractionPlayer)?.target
+        val finisher = finishers.remove(npc)
+        if (finisher != null && finisher === player) {
+            finishers[npc] = finisher
+            return false
+        }
+        if (player == null) return true
+        player.clearInteraction()
+        val state = player.questState(TROLL_STRONGHOLD)
+        // Beaten once is enough (Wiki: "You don't need to fight him again."); a spell cast by hand isn't refused.
+        if (state >= DAD) return true
+        if (state == STARTED) {
+            player.setQuestState(TROLL_STRONGHOLD, DAD)
+            player.mes("You have defeated Dad. The way north is open.") // Authored (not Wiki).
+        }
+        val left = maxOf(1, npc.hitpoints)
+        val begs = launcher.launch(player) { begs(npc, left) }
+        if (!begs) npc.say(BEGS)
+        return true
+    }
+
+    /** Wiki: "Stop! You win. Not hurt Dad." Finishing him sets him back to what the blow left him. */
+    private suspend fun ProtectedAccess.begs(npc: Npc, left: Int) {
+        var finish = false
+        val hooks = SimpleQuestHooks(options = mapOf("I'm not done yet! Prepare to die!" to { finish = true }))
+        runQuestSection(npc, dialogue, "After Dad has been defeated", hooks)
+        if (!finish || !npc.isSlotAssigned || npc.hitpoints <= 0) return
+        val busy = (npc.interaction as? InteractionPlayer)?.target
+        if (busy != null && busy !== player) {
+            mes("Someone else is fighting that.")
+            return
+        }
+        npc.hitpoints = minOf(npc.hitpoints, left)
+        finishers[npc] = player
+        npc.opPlayer2(player, aiInteractions)
+        opNpc2(npc)
+    }
+
+    /** Whether [player] may still fight [npc]: before he has beaten him, or to finish him off. */
+    private fun mayFight(player: Player, npc: Npc): Boolean =
+        player.questState(TROLL_STRONGHOLD) < DAD || (finishers[npc] === player && npc.hitpoints < npc.baseHitpointsLvl)
+
+    private inner class DadAttackClaim : OpInterceptors.NpcOp {
+        override fun claims(player: Player, npc: Npc, op: InteractionOp): Boolean =
+            op == InteractionOp.Op2 && npc.type.id == TsNpcs.dad.id && !mayFight(player, npc)
+
+        override suspend fun ProtectedAccess.run(npc: Npc, op: InteractionOp) {
+            mes("You don't need to fight him again.") // Wiki "Troll Stronghold".
+        }
+    }
+
     private suspend fun ProtectedAccess.arenaExit(gate: BoundLocInfo) {
         val leaving = player.coords.z < gate.coords.z
         if (leaving && state in STARTED until DAD) {
-            // Authored (not Wiki).
-            mes("Dad won't let you through until you have beaten him.")
+            val dad = dadNear()
+            val busy = (dad?.interaction as? InteractionPlayer)?.target
+            if (dad == null || dad.hitpoints <= 0 || (busy != null && busy !== player)) {
+                // Authored (not Wiki): he isn't there to stop you.
+                mes("Dad won't let you through until you have beaten him.")
+                return
+            }
+            // Wiki "Troll Stronghold": he shouts this and attacks.
+            dad.say("No human pass through arena without defeating Dad!")
+            dad.opPlayer2(player, aiInteractions)
             return
         }
         passThroughWall(gate)
     }
+
+    /** Dad in the arena, if he is there (he respawns at 2911,3612). */
+    private fun ProtectedAccess.dadNear(): Npc? =
+        npcRepo.findAll(ZoneKey.from(player.coords), ARENA_ZONES).filter { it.type.id == TsNpcs.dad.id }.minByOrNull {
+            it.coords.chebyshevDistance(player.coords)
+        }
 
     /* Moving around Trollheim and the stronghold */
 
@@ -440,11 +532,14 @@ constructor(
         val state = player.questState(TROLL_STRONGHOLD)
         if (state !in STARTED until COMPLETE) return
         when (id) {
-            TsNpcs.dad.id ->
+            TsNpcs.dad.id -> {
+                finishers.remove(event.npc)
+                // The template never lets him die before he gives up: only a test's staged kill comes here at STARTED.
                 if (state == STARTED) {
                     player.setQuestState(TROLL_STRONGHOLD, DAD)
                     player.mes("You have defeated Dad. The way north is open.") // Authored (not Wiki).
                 }
+            }
             in TsNpcs.generals.map { it.id } -> objRepo.add(TsObjs.prison_key, at, DROP_TICKS, player)
             TsNpcs.twig.id,
             TsNpcs.twig_awake.id -> objRepo.add(TsObjs.godric_key, at, DROP_TICKS, player)
@@ -467,6 +562,11 @@ constructor(
         const val PRISON = 30
         const val FREED = 40
         const val COMPLETE = 50
+
+        private const val BEGS = "Stop! You win. Not hurt Dad."
+
+        /** Zones around the north gate that cover the arena (the gate is 16 tiles from his spawn). */
+        private const val ARENA_ZONES = 3
 
         private const val RECOMMENDED_COMBAT = 50
         private const val AGILITY_LEVEL = 15
@@ -541,6 +641,13 @@ constructor(
 }
 
 // Every cache ref Troll Stronghold uses (re-check after cache updates).
+
+/** Dad follows the player anywhere in the arena: the north gate is 16 tiles from where he starts. */
+internal object DadNpcEditor : NpcEditor() {
+    init {
+        edit(TsNpcs.dad) { maxRange = 20 }
+    }
+}
 
 internal object TsNpcs : NpcReferences() {
     val denulth = find("death_ig_commander")
