@@ -28,6 +28,7 @@ HIT_KEYS = {"style", "max_hit", "delay", "always_max", "accuracy", "through_pray
 PARAMS = {
     "hits": {"hits", "lands_one_in", "as_attack"},
     "hook": {"name"},
+    "dragonfire": set(),
     "charge": {"anim", "tiles", "damage", "damage_percent", "repeats"},
     "aoe_tiles": {"anim", "damage", "damage_percent", "repeats"},
     "aoe_target": {"anim", "count", "spread", "radius", "land_ticks", "tile_spotanim", "damage", "damage_percent", "repeats"},
@@ -35,19 +36,25 @@ PARAMS = {
     "energy_drain": {"percent", "message"},
     "special_energy_drain": {"percent", "message"},
     "freeze": {"ticks", "immunity_ticks", "stop_player", "message"},
+    "knockback": {"tiles", "stun_ticks", "anim", "message"},
 }
 NEEDS_ONE_OF = {
     "stat_drain": ["amount", "percent", "percent_left", "down_to_percent"],
     "energy_drain": ["percent"],
     "special_energy_drain": ["percent"],
     "freeze": ["ticks"],
+    "knockback": ["tiles", "stun_ticks"],
 }
 DELAYED_EFFECTS = {"charge", "aoe_tiles", "aoe_target"}
 DELAYED_TRIGGERS = {"after_attacks", "first_after", "cycle"}
 FOLLOWING_TRIGGERS = {"on_attack_percent", "needs_damage", "needs_hit"}
-NEW_WITH_ATTACKS = {"hits", "special_energy_drain", "hook"}
-FOLLOWING_EFFECTS = {"stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook"}
-IMMEDIATE_EFFECTS = (FOLLOWING_EFFECTS - {"heal_by_damage"}) | {"hits"}
+NEW_WITH_ATTACKS = {"hits", "special_energy_drain", "hook", "dragonfire", "knockback"}
+FOLLOWING_EFFECTS = {
+    "stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook",
+    "knockback",
+}
+IMMEDIATE_EFFECTS = (FOLLOWING_EFFECTS - {"heal_by_damage"}) | {"hits", "dragonfire"}
+EVERY_ATTACK = "every_attack"  # BossAttackOrders.EVERY_ATTACK
 
 
 def is_num(v):
@@ -95,6 +102,11 @@ class Spec:
         self.form_ticks = number(npc, "form_ticks")
         self.form_damage = number(npc, "form_damage")
         self.last_blow_back_to = number(npc, "last_blow_back_to")
+        self.aggressive = npc.get("aggressive") is True
+        self.stands_until_moved = npc.get("stands_until_moved") is True
+        self.gives_up_at = number(npc, "gives_up_at")
+        self.sight = number(npc, "sight")
+        self.starts_itself = data.get("starts_itself") is True
         self.hurt_by = [str(x) for x in npc.get("hurt_by") or []]
         self.normal = table(table(data, "stats"), "normal")
         self.attacks = [Attack(a) for a in tables(data, "attacks")]
@@ -118,6 +130,7 @@ class Attack:
         self.miss_spotanim = s("miss_spotanim")
         self.when_prayer = s("when_prayer")
         self.unless_prayer = s("unless_prayer")
+        self.melee_reach = number(a, "melee_reach")
 
 
 class Special:
@@ -142,6 +155,8 @@ class Special:
 
 
 def reaches(attack, close):
+    # BossAttackRules.reaches with nobody measured (tilesWhen): 1 next to the player, else out of any melee_reach.
+    if attack.melee_reach is not None: return close and 1 <= attack.melee_reach
     up_close = attack.style.startswith("melee") or attack.range <= 1 or attack.distance == "near"
     return attack.distance != "far" if close else not up_close
 
@@ -169,16 +184,55 @@ def problems(spec):
             out.append(f"attack {attack.name}: its special {special.name} isn't immediate, and the boss engine doesn't run a quest_boss")
         if not reaches(attack, True) and not reaches(attack, False):
             out.append(f"attack {attack.name}: can never be used (distance far needs a range above 1 and no melee style)")
+        breathes = special is not None and any(e == "dragonfire" for e, _ in special.effects)
+        if breathes and attack.style != "dragonfire": out.append(f"attack {attack.name}: the effect dragonfire needs style dragonfire")
+        if spec.quest_boss and attack.style == "dragonfire" and not breathes:
+            out.append(f"attack {attack.name}: style dragonfire needs a special with the effect dragonfire")
         if attack.miss_spotanim is not None and not (special and any(e == "hits" for e, _ in special.effects)):
             out.append(f"attack {attack.name}: miss_spotanim is for a special's hits")
     if spec.by_distance and not any(reaches(a, True) for a in spec.attacks): out.append("no attack for next to the player")
     if spec.from_afar is not None: out += from_afar_problems(spec)
+    if spec.stands_until_moved and spec.from_afar != EVERY_ATTACK:
+        out.append("stands_until_moved needs from_afar = every_attack: he would stand there and do nothing")
+    for attack in spec.attacks:
+        if attack.melee_reach is not None: out += melee_reach_problems(spec, attack)
     out += prayer_problems(spec)
     out += form_problems(spec)
     out += last_blow_problems(spec)
+    out += gives_up_problems(spec)
     if spec.hurt_by:
         if not spec.quest_boss: out.append("hurt_by needs a quest_boss: the boss engine doesn't read it")
         if spec.forms: out.append("hurt_by under [npc] can't go with [[forms]], which have their own")
+    if spec.starts_itself and not spec.quest_boss: out.append("starts_itself needs a quest_boss: the boss engine starts the others")
+    if spec.sight is not None:
+        if not spec.quest_boss: out.append("sight needs a quest_boss: the boss engine doesn't read it")
+        if not spec.aggressive: out.append("sight needs aggressive = true")
+        if spec.sight < 1: out.append("sight is a number of tiles from 1")
+    return out
+
+
+def melee_reach_problems(spec, attack):
+    out = []
+    reach = attack.melee_reach
+    if not attack.style.startswith("melee"): out.append("melee_reach is for a melee style")
+    if reach < 2: out.append("melee_reach is a number from 2")
+    if attack.distance is not None or attack.special is not None: out.append("melee_reach can't go with distance or special")
+    if spec.from_afar != EVERY_ATTACK:
+        out.append("melee_reach needs from_afar = every_attack: otherwise he only stops next to the player")
+    elif not any(reaches(a, False) and a.range >= reach for a in spec.attacks):
+        out.append("melee_reach is further than he attacks from afar")
+    return [f"attack {attack.name}: {p}" for p in out]
+
+
+def gives_up_problems(spec):
+    at = spec.gives_up_at
+    if at is None: return []
+    out = []
+    full = number(spec.normal, "hitpoints")
+    if not spec.quest_boss: out.append("gives_up_at needs a quest_boss: the boss engine doesn't read it")
+    if at < 1 or (full is not None and at >= full): out.append("gives_up_at is a number from 1 to below his hitpoints")
+    if spec.forms: out.append("gives_up_at can't go with [[forms]]")
+    if spec.last_blow_back_to is not None: out.append("gives_up_at can't go with last_blow_back_to")
     return out
 
 
@@ -313,7 +367,7 @@ def scene_problems(spec, special):
     if special.unless_worn: out.append("unless_worn needs on_attack_percent")
     if any(a.special == special.name for a in spec.attacks): out.append("a scene can't be an attack too")
     for effect, params in special.effects:
-        if effect not in IMMEDIATE_EFFECTS: out.append(f"effect {effect} can't be in a scene")
+        if effect not in IMMEDIATE_EFFECTS or effect == "dragonfire": out.append(f"effect {effect} can't be in a scene")
         if effect != "hits": continue
         out += hit_problems(scene_attack(special), params)
         hits = hits_of(scene_attack(special), params)

@@ -142,6 +142,19 @@ CASES = [
      "boss spec demo: special roar: effect stat_drain has no param [amout]" in lint(PARAM_TYPO)),
     ("nothing left against a prayer is red", "boss spec demo: no attack next to the player against Protect from melee" in lint(PRAYER_GAP)),
     ("not TOML is red, not a crash", lint("key = ")[0].startswith("boss spec demo: not TOML")),
+    # Dad's rules (the boss release, 9f4a94f9a): melee_reach, gives_up_at, knockback, dragonfire, sight.
+    ("a melee_reach without from_afar every_attack is red",
+     "boss spec demo: attack bite: melee_reach needs from_afar = every_attack: otherwise he only stops next to the player"
+     in lint(PRAYER_GAP.replace('unless_prayer = "melee"', "melee_reach = 2"))),
+    ("gives_up_at at or above his hitpoints is red",
+     "boss spec demo: gives_up_at is a number from 1 to below his hitpoints"
+     in lint(MELEE_PLAIN.replace('main = "demo_npc"', 'main = "demo_npc"\ngives_up_at = 50') + "\n[stats.normal]\nhitpoints = 50\n")),
+    ("a knockback without tiles or stun_ticks is red",
+     "boss spec demo: special swing: effect knockback does nothing without tiles or stun_ticks"
+     in lint(MELEE_PLAIN.replace('effect = "hits"\nparams = { hits = [{ delay = 1 }], as_attack = true }',
+                                 'effect = "knockback"\nparams = { message = "Whoosh" }'))),
+    ("sight without aggressive is red",
+     "boss spec demo: sight needs aggressive = true" in lint(MELEE_PLAIN.replace('main = "demo_npc"', 'main = "demo_npc"\nsight = 8'))),
     ("every spec in the repo is green", bl.main([]) == 0),
 ]
 
