@@ -60,7 +60,8 @@ class ContactPlaythroughTest {
                 heldOp("contact_kaleef_scroll", "Read", expectDialogue = true)
                 expectState(Contact.PARCHMENT_READ)
                 // Quick guide: Maisa, "Draynor Village", "Leela".
-                talk("contact_maisa_multi", at = MAISA, options = listOf("Draynor Village.", "Leela."))
+                // Across the chasm (Wiki: "at the other end of a gaping chasm"), from its edge on Kaleef's side.
+                talk("contact_maisa_multi", at = MAISA, from = MAISA_ACROSS, options = listOf("Draynor Village.", "Leela."))
                 expectState(Contact.MAISA_AGREED)
                 // Quick guide: Osman in front of the Al Kharid palace (with Maisa's word he goes
                 // straight to the persuasion menu).
@@ -187,6 +188,8 @@ class ContactPlaythroughTest {
         val HIGH_PRIEST = CoordGrid(3281, 2770, 0)
         val JEX = CoordGrid(3312, 2799, 0)
         val MAISA = CoordGrid(2253, 4320, 0)
+        /** The chasm's edge on Kaleef's side nearest Maisa (8 off, line of sight; npc_barriers.tsv). */
+        val MAISA_ACROSS = CoordGrid(2261, 4322, 0)
         /** Prince Ali Rescue's Osman (0_51_49_22_44) and Contact!'s outside Sophanem. */
         val OSMAN = CoordGrid(3286, 3180, 0)
         val OSMAN_DESERT = CoordGrid(3285, 2812, 0)
