@@ -309,6 +309,11 @@ public object BossAttackRules {
         for (effect in special.effects) {
             val unknown = effect.params.keys - (PARAMS[effect.effect] ?: continue)
             if (unknown.isNotEmpty()) problems += "effect ${effect.effect} has no param $unknown"
+            effect.params["unless_prayer"]?.let { prayers ->
+                if (prayers !is List<*> || prayers.isEmpty() || prayers.any { it !in PROTECTION_STYLES }) {
+                    problems += "effect ${effect.effect}: unless_prayer is a list of ${PROTECTION_STYLES.joinToString()}"
+                }
+            }
             val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
             if (needed.isNotEmpty() && needed.none { (number(effect.params, it) ?: 0) > 0 }) {
                 problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
@@ -473,7 +478,7 @@ public object BossAttackRules {
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
-            "knockback" to setOf("tiles", "stun_ticks", "anim", "message"),
+            "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -486,6 +491,7 @@ public object BossAttackRules {
             "knockback" to listOf("tiles", "stun_ticks"),
         )
 
+    private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
