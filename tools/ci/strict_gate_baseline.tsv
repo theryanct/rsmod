@@ -43,7 +43,7 @@ ErnestTheChicken	ernest the chicken close the hand-in then talk again	FAIL	11	58
 EthicallyAcquiredAntiquities	ethically acquired antiquities playthrough	PASS	67	67	-	-
 EyesOfGlouphrie	eyes of glouphrie playthrough	PASS	87	87	-	-
 F2p	the restless ghost playthrough	PASS	15	15	-	-
-F2pPart2	dragon slayer playthrough	FAIL	39	83	REACH_REFUSED	Open funchestshut
+F2pPart2	dragon slayer playthrough	PASS	103	103	-	-
 FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	11	56	NO_ROUTE	Talk-to fairy_godfather_multi
 FairytaleII	fairytale ii playthrough	FAIL	11	219	NO_ROUTE	Take fairytale2_cert_large_broken_a
 FamilyCrest	family crest playthrough	FAIL	39	51	NO_ROUTE	Talk-to johnathon_fitzharmon
