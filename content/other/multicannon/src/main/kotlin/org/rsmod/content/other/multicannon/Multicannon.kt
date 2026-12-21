@@ -35,6 +35,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.type.builders.controller.ControllerBuilder
 import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.proj.ProjAnimReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -54,6 +55,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.proj.ProjAnimTypeList
 import org.rsmod.map.CoordGrid
@@ -323,6 +325,12 @@ constructor(
             worldRepo.locAnim(loc, CannonSeqs.turn[cannon.dir])
             return
         }
+        if (CannonNpcs.destroyers.any { target.type.id == it.id }) {
+            // Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." (rsmod-backlog#1387)
+            owner.mes("Your cannon has been destroyed! Speak to Nulodion to obtain a new one.") // Authored.
+            remove(cannon, lost = true)
+            return
+        }
         worldRepo.locAnim(loc, CannonSeqs.fire[cannon.dir])
         shoot(cannon, owner, target)
     }
@@ -435,6 +443,12 @@ internal object CannonObjs : ObjReferences() {
     val parts: List<ObjType> = listOf(base, find("twpart2"), find("twpart3"), find("twpart4"))
     val steel = find("mcannonball")
     val granite = find("granite_cannonball")
+}
+
+/** Npcs that destroy a cannon that would fire at them (the cannon is lost; Nulodion replaces it). */
+internal object CannonNpcs : NpcReferences() {
+    /** Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." */
+    val destroyers: List<NpcType> = listOf(find("myarm_giant_roc"))
 }
 
 internal object CannonLocs : LocReferences() {
