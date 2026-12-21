@@ -362,11 +362,14 @@ class MonkeyMadnessIPlaythroughTest {
         // The set's 3 sharks lost to the demon on the boss template (strict 50703649712: dead at step 159); 17 is what
         // PersonalQuestBossTest's won medium fight against him carries.
         give(CombatGear.MEDIUM_MELEE.food, 17 - CombatGear.FOOD)
+        // As players do, the prayer goes on before the sigil: he casts the moment the player lands (strict 50704718790
+        // died again with 17 sharks while the prayer only came after the second teleport).
+        pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         // A logout takes him away, and the sigil brings a new one.
         relogHere(restart = false)
-        heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         pray("protect_from_magic")
+        heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         fightToDeath("mm_demon", CombatStats.MEDIUM, at = PLANTATION, spawned = true, food = "shark", then = emptyList())
         expectState(STATE_DEMON_SLAIN)
         homeFromTheAtoll()
