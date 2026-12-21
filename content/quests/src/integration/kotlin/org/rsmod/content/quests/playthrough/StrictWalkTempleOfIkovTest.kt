@@ -41,8 +41,8 @@ class StrictWalkTempleOfIkovTest {
                 expectNear(LADDER_FOOT, radius = 1)
                 locOp("ikov_dooroffearl", "Open", near = FEAR_GATE)
                 expectNear(FEAR_GATE, radius = 2)
-                server("through the door, north of it") { player ->
-                    check(player.coords.z > FEAR_GATE.z) { "still south of the Chamber of Fear's door: ${player.coords}" }
+                server("through the door (its wall is the tile's south edge: IkovDungeon.openFearGate's outside is z < the door's)") { player ->
+                    check(player.coords.z >= FEAR_GATE.z) { "still south of the Chamber of Fear's door: ${player.coords}" }
                 }
             }
         )
