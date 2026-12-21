@@ -75,20 +75,28 @@ class DadFightTest {
     @Test
     fun GameTestState.`while one player finishes him another can't attack him, and the kill stays the first player's`() = arena {
         beat(then = listOf("I'm not done yet! Prepare to die!"))
-        server("another player attacks him all the while; the first player's blows kill him") { player ->
+        // The engine's single-combat rule refuses the other player only while the first fought him in the last 8 ticks
+        // (constants.combat_activecombat_delay): the first player stops a while, as one may to eat or look around.
+        server("the first player stops; another player attacks him all the while") { player ->
             val other = scope.registerPlayer(DAD_SPAWN.translate(-2, 0), uuid = OTHER_UUID)
             with(scope) {
                 for (stat in listOf(stats.hitpoints, stats.attack, stats.strength, stats.defence)) other.setBaseLevel(stat, 99)
             }
             other.restored()
-            var t = 0
-            while (t++ < DIES_WITHIN && FinaleSight.npc(DAD)?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) {
+            repeat(PAUSE_TICKS) { t ->
+                player.clearInteraction()
                 val dad = dad()
                 assertTrue(dad.hitpoints <= GIVES_UP_AT, "${dad.hitpoints} hitpoints after $t ticks: he gave up again, healed")
                 if (other.interaction == null) with(scope) { other.opNpc2(dad) }
                 other.restored()
                 tick(player)
             }
+            assertTrue(dad().hitpoints <= GIVES_UP_AT, "${dad().hitpoints} hitpoints: he gave up again, healed")
+        }
+        server("the first player's blows kill him") { player ->
+            with(scope) { player.opNpc2(dad()) }
+            var t = 0
+            while (t++ < DIES_WITHIN && FinaleSight.npc(DAD)?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) tick(player)
             assertTrue(FinaleSight.npc(DAD)?.let { !it.isSlotAssigned || it.hitpoints <= 0 } ?: true, FinaleSight.look(player, DAD))
         }
         expectState(TrollStronghold.DAD)
@@ -389,6 +397,8 @@ class DadFightTest {
         const val DIES_WITHIN = 40
         /** A second player's account number; not the default, which is the first player's own. */
         const val OTHER_UUID = 777L
+        /** The first player's pause: past the engine's 8-tick single-combat window, with time for the other's blows. */
+        const val PAUSE_TICKS = 25
         const val GATE_TICKS = 30
         const val SWING_TICKS = 60
         const val GEAR_TICKS = 1500
