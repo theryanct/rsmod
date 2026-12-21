@@ -63,7 +63,8 @@ class MageArenaPlaythroughTest {
                 give("firerune", 750)
                 give("deathrune", 150)
                 give("4doseprayerrestore", PRAYER_POTIONS)
-                give("shark", 21)
+                // Room left for the god cape and staff after the duel (the Wiki: "making space in your inventory").
+                give("shark", 17)
                 // In a new test world's first ticks everyone counts as just out of a fight.
                 idle(20)
                 pray("protect_from_magic")

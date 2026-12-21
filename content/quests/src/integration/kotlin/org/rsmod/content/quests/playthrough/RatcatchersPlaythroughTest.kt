@@ -8,6 +8,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.framework.BuiltQuests
 import org.rsmod.content.generic.locs.ladders.LadderFallback
+import org.rsmod.content.generic.locs.transports.TransportFallback
 import org.rsmod.content.other.pets.PetHooks
 import org.rsmod.content.other.pets.Pets
 import org.rsmod.content.other.pets.petKey
@@ -171,7 +172,7 @@ class RatcatchersPlaythroughTest {
     @Test
     fun GameTestState.`part 3 hooknosed jack, the poisoned rat holes, pox and the king rat`() {
         runPlaythrough(
-            playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersJack::class, Pets::class, LadderFallback::class) {
+            playthrough(RATCATCHERS, Ratcatchers::class, RatcatchersJack::class, Pets::class, LadderFallback::class, TransportFallback::class) {
                 setVarbit("ratcatch_var", RatcatchersJack.SENT_TO_JACK)
                 give("vial_empty")
                 give("kwuarm")
