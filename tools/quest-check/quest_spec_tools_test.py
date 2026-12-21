@@ -91,6 +91,72 @@ class RequirementsV2(Tmp):
         self.assertIn("schema_version", {f["rule"] for f in r["findings"]})
 
 
+class HookOnlyTalkRule(Tmp):
+    """rsmod-backlog#1308 (manager 12-20): a talk rule whose conversation is all Kotlin (Curpile's quiz) runs only
+    hook: actions. Opt-in per quest and hook (kotlin_talk_allow.tsv, with the reason); the hook must be declared and
+    registered (also without a .dialogue file); the talk still counts as one for no_silent_talk (an error, not the
+    all-authored warning). A rule with nothing, or with a hook and anything else and no section, stays red."""
+
+    ROVING = os.path.join(REPO, SL.SPEC_DIR, "roving_elves.toml")
+    ILFEEN = 'section = "Talking to Ilfeen"\n'
+    ILFEEN_AFTER = 'section = "Talking to Ilfeen for the first time after the quest"\n'
+    HOOKS = 'hooks = ["roving_reward_bow", "roving_reward_shield"]\n'
+
+    def lint(self, then, allow=("roving_reward_bow",), edit=lambda t: t, wiki=None):
+        with open(self.ROVING, encoding="utf-8") as fh:
+            text = fh.read()
+        for line in (self.ILFEEN, self.HOOKS):
+            self.assertEqual(1, text.count(line))
+        p = self.spec(edit(text.replace(self.ILFEEN, f"then = {then}\n")), name="roving_elves.toml")
+        c = ctx()
+        c["kotlin_talk"] = {"roving_elves": set(allow)}
+        r = SL.lint_spec(p, REPO, wiki, c)
+        return {(f["rule"], f["where"].split(".rules")[0]) for f in r["findings"] if f["severity"] == "error"}
+
+    def rules(self, errors):
+        return {e[0] for e in errors}
+
+    def test_allowed_registered_hook_alone_passes(self):
+        errors = self.lint('["hook:roving_reward_bow"]')
+        self.assertFalse({e for e in errors if e[0] in ("rule_shape", "hook_declared", "hook_unregistered")}, errors)
+
+    def test_hook_alone_without_an_allow_row_fails(self):
+        self.assertIn("rule_shape", self.rules(self.lint('["hook:roving_reward_bow"]', allow=())))
+
+    def test_empty_rule_fails(self):
+        self.assertIn("rule_shape", self.rules(self.lint("[]")))
+
+    def test_hook_with_other_actions_fails(self):
+        self.assertIn("rule_shape", self.rules(self.lint('["hook:roving_reward_bow", "mes:Hi."]')))
+
+    def test_unknown_hook_fails(self):
+        self.assertIn("hook_declared", self.rules(self.lint('["hook:no_such_hook"]', allow=("no_such_hook",))))
+
+    def declare_ghost(self, text):
+        return text.replace(self.HOOKS, 'hooks = ["roving_reward_bow", "roving_reward_shield", "ghost_hook"]\n')
+
+    def test_declared_but_unregistered_hook_fails(self):
+        errors = self.lint('["hook:ghost_hook"]', allow=("ghost_hook",), edit=self.declare_ghost)
+        self.assertIn("hook_unregistered", self.rules(errors))
+
+    def test_unregistered_hook_fails_without_a_dialogue_file(self):
+        def edit(text):
+            text = self.declare_ghost(text)
+            self.assertEqual(1, text.count('dialogue = "roving_elves"\n'))
+            return text.replace('dialogue = "roving_elves"\n', "")
+        errors = self.lint('["hook:ghost_hook"]', allow=("ghost_hook",), edit=edit)
+        self.assertIn("hook_unregistered", self.rules(errors))
+
+    def test_a_kotlin_only_talk_for_an_npc_in_no_transcript_fails(self):
+        def edit(text):
+            self.assertEqual(1, text.count(self.ILFEEN_AFTER))
+            text = text.replace(self.ILFEEN_AFTER, 'then = ["hook:roving_reward_bow"]\n')
+            return text.replace('npcs = ["roving_ilfeen_1op", "roving_ilfeen_2ops"]', 'npcs = ["hans"]')
+        self.touch("Roving_Elves.wiki", "nothing")
+        errors = self.lint('["hook:roving_reward_bow"]', edit=edit, wiki=os.path.join(self.dir, "wiki"))
+        self.assertIn("no_silent_talk", self.rules(errors))
+
+
 class WikiLookup(Tmp):
     """Bug 2: page/transcript lookup only tried <root>/Transcript_<page>.md."""
 

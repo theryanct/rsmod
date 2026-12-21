@@ -59,6 +59,10 @@ constructor(
                 combat.attack(this, target, CombatAttack.NpcMelee(npc.resolveMeleeAttackType()))
                 return
             }
+            NpcAttackChoice.LongMelee -> {
+                combat.attack(this, target, CombatAttack.NpcMelee(npc.resolveMeleeAttackType()))
+                return
+            }
             is NpcAttackChoice.Ranged -> {
                 val name = npc.type.internalName.orEmpty()
                 combat.attack(

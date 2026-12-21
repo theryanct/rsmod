@@ -1,0 +1,73 @@
+# Elvarg. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, dragonslayer/DragonSlayer.kt.
+# [wiki]/[cache] keys are importer-owned.
+# "Unlike other chromatic dragons, Elvarg has a ranged dragonfire attack"; next to her "she will not solely use her dragonfire
+# attack but also melee attacks". What the fire does through a shield, Protect from Magic and antifires is the Wiki's table
+# "Dragonfire/Elvarg" (Dragonfire.kt in api/combat). "Every dragonfire attack will deduct 10% of the Player's remaining Prayer
+# points, rounded down", also one that does no damage.
+# The world has the npc elvarg, which a player who is between the start of the quest and her death sees as elvarg_alive.
+# Estimates: next to the player one attack in three is fire, as it was here before (no page gives a share); her fire reaches 10
+# tiles, and she sees as far (the Wiki gives no number); the fire from afar looks like the King Black Dragon's.
+# In the quest: who can meet her, her death, her head.
+# Left out: Magic, which her page names as a third style without a max hit; the water weakness; and her attack, block and death animations (no source for their names).
+key = "elvarg"
+quest_boss = true
+starts_itself = true
+display = "Elvarg"
+wiki_page = "Elvarg"
+
+[npc]
+main = "elvarg"
+variants = ["elvarg_alive"]
+size = 4
+respawn_ticks = 50
+aggressive = true
+sight = 10
+
+[stats.normal]
+hitpoints = 80
+attack = 70
+strength = 70
+defence = 70
+magic = 70
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 20
+def_slash = 40
+def_crush = 40
+def_magic = 30
+def_light = 20
+def_standard = 20
+def_heavy = 20
+
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 8
+range = 1
+speed = 4
+weight = 2
+distance = "near"
+
+[[attacks]]
+name = "fire"
+style = "dragonfire"
+max_hit = 70
+range = 10
+speed = 4
+weight = 1
+special = "fire"
+
+[[specials]]
+name = "fire"
+trigger = { passive = true }
+immediate = true
+
+[[specials.effects]]
+effect = "dragonfire"
+
+[[specials.effects]]
+effect = "stat_drain"
+params = { stat = "prayer", percent_left = 10 }
