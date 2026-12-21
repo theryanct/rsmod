@@ -183,12 +183,17 @@ class RatcatchersPlaythroughTest {
 
                 repeat(4) { useOnHeld("rat_poison", "cheese") }
                 expectCarrying("ratcatchers_poisonedcheese")
-                standAt(LOFT, teleport = true)
+                // Up the warehouse's real ladder, as a player climbs it (B4 strict run 50774040529 step 16: the loft
+                // tile the test stood on has no way out to the rat holes).
+                locOp("fai_varrock_ladder", "Climb-up", near = LADDER, radius = 2)
+                expectLevel(1)
                 for ((i, hole) in RAT_HOLES.withIndex()) {
                     useOnLoc("ratcatchers_poisonedcheese", "ratcatchers_rathole${i + 1}", near = hole, radius = 1)
                 }
                 expectState(RatcatchersJack.RATS_POISONED)
 
+                locOp("fai_varrock_laddertop", "Climb-down", near = LADDER_TOP, radius = 2)
+                expectLevel(0)
                 standAt(JACK.translate(0, -1), teleport = true)
                 talk("vc_hooknosed_jack", at = JACK)
                 expectState(RatcatchersJack.POX_SICK)
@@ -206,13 +211,16 @@ class RatcatchersPlaythroughTest {
                 // A wily cat (12 hp, max hit 2) that hits for 2 every round while the king rat
                 // misses: five rounds (rolls: cat hit, cat damage, rat hit).
                 give("wileycatobject")
-                standAt(LOFT, teleport = true)
+                locOp("fai_varrock_ladder", "Climb-up", near = LADDER, radius = 2)
+                expectLevel(1)
                 useOnLoc("wileycatobject", "vc_blank_walldecor", near = WALL_HOLE, radius = 2, options = listOf("Yes", "Be careful in there, cat!"))
                 pinRandom(0, 2, 9999, 0, 2, 9999, 0, 2, 9999, 0, 2, 9999, 0, 2)
                 idle(24)
                 expectState(RatcatchersJack.KING_RAT_DEAD)
                 expectCarrying("wileycatobject")
 
+                locOp("fai_varrock_laddertop", "Climb-down", near = LADDER_TOP, radius = 2)
+                expectLevel(0)
                 standAt(JACK.translate(0, -1), teleport = true)
                 talk("vc_hooknosed_jack", at = JACK)
                 expectState(RatcatchersJack.SENT_TO_JOE)
@@ -378,8 +386,9 @@ class RatcatchersPlaythroughTest {
         val JACK = CoordGrid(3269, 3401, 0)
         /** apothecary spawn, quests npcs.toml 0_49_53_59_12. */
         val APOTHECARY = CoordGrid(3195, 3404, 0)
-        /** The warehouse loft, beside the ladder top (fai_varrock_laddertop 3268,3379,1). */
-        val LOFT = CoordGrid(3268, 3380, 1)
+        /** The warehouse's ladder and its top a floor up (fai_varrock_ladder / fai_varrock_laddertop, cache map). */
+        val LADDER = CoordGrid(3268, 3379, 0)
+        val LADDER_TOP = CoordGrid(3268, 3379, 1)
         /** ratcatchers_rathole1-4 (cache map). */
         val RAT_HOLES = listOf(CoordGrid(3265, 3378, 1), CoordGrid(3273, 3377, 1), CoordGrid(3273, 3381, 1), CoordGrid(3271, 3384, 1))
         /** vc_blank_walldecor (cache map). */
