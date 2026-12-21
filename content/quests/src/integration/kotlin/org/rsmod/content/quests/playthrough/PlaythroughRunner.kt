@@ -49,6 +49,7 @@ import org.rsmod.content.generic.locs.ladders.LadderFallback
 import org.rsmod.content.generic.locs.ladders.LadderScript
 import org.rsmod.content.generic.locs.staircase.SpiralStaircaseScript
 import org.rsmod.content.generic.locs.transports.TransportFallback
+import org.rsmod.content.interfaces.prayer.tab.Prayer
 import org.rsmod.content.other.teleportjewellery.TeleportJewelleryScript
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.content.quests.framework.BuiltQuests
@@ -1454,7 +1455,12 @@ class PlaythroughRunner(
         if (fresh.isEmpty()) return
         midRelogged += fresh
         val why = "auto: quest temp npc ${fresh.joinToString { describe(it) }} alive"
+        val prayed = prayersOn()
         midRelog(why, restart = false)
+        // A player back from a logout turns their prayers on again before carrying on: the redo below can
+        // walk straight back into the fight (MM1's sigil lands next to the Jungle Demon, who casts at once:
+        // strict 50705657928 and 50708015020 died there, rsmod-backlog#1394).
+        restorePrayers(prayed, why)
         val gone = fresh.filter { deps.npcList[it.slotId] !== it }
         if (gone.isEmpty()) return
         // A persisted follower (Followers.persist) is re-created on login: already restored, no
@@ -2357,12 +2363,36 @@ class PlaythroughRunner(
             log("step $stepIndex pray", "${step.prayer} already on")
             return
         }
-        scope.eventBus.publish(IfOverlayButton(player, component, -1, null, IfButtonOp.Op1))
-        repeat(PRAY_TICKS) { if (player.vars[prayer.enabled] == 0) tick() }
-        if (player.vars[prayer.enabled] == 0) {
+        if (!clickPrayer(component, prayer)) {
             fail("${step.prayer} did not turn on (prayer ${player.stat(org.rsmod.api.config.refs.stats.prayer)}); recent messages: ${recentMessages.toList()}")
         }
         log("step $stepIndex pray", "${step.prayer} on")
+    }
+
+    /** Clicks [prayer]'s button on the prayer tab, as the player; whether it is on after [PRAY_TICKS]. */
+    private fun clickPrayer(component: ComponentType, prayer: Prayer): Boolean {
+        scope.eventBus.publish(IfOverlayButton(player, component, -1, null, IfButtonOp.Op1))
+        repeat(PRAY_TICKS) { if (player.vars[prayer.enabled] == 0) tick() }
+        return player.vars[prayer.enabled] != 0
+    }
+
+    /** The prayers that are on now, with their buttons (none in a playthrough without combat). */
+    private fun prayersOn(): List<Pair<ComponentType, Prayer>> {
+        if (!playthrough.combat) return emptyList()
+        val repo = ChildInjectorProbe.prayers ?: return emptyList()
+        return repo.prayerComponents.entries.filter { player.vars[it.value.enabled] != 0 }.map { it.toPair() }
+    }
+
+    /** Turns [prayed] back on where the relog turned them off, as a player back from a logout does. */
+    private fun restorePrayers(prayed: List<Pair<ComponentType, Prayer>>, why: String) {
+        val off = prayed.filter { (_, prayer) -> player.vars[prayer.enabled] == 0 }
+        if (off.isEmpty()) return
+        for ((component, prayer) in off) {
+            if (!clickPrayer(component, prayer)) {
+                fail("MID-RELOG ($why): ${prayer.enabled.internalName} was on before the relog and did not turn on again (prayer ${player.stat(org.rsmod.api.config.refs.stats.prayer)}); recent messages: ${recentMessages.toList()}")
+            }
+        }
+        log("step $stepIndex mid-relog", "prayers on again after the login: ${off.joinToString { it.second.enabled.internalName.orEmpty() }}")
     }
 
     /** The npc [step] fights: the game's own live spawn near `at` ([PlaythroughStep.Fight.spawned]) or a staged one. */
