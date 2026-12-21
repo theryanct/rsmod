@@ -18,6 +18,11 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
         return "docs", None, {"docs-only": {"check": "docs-only"}}
     if branch.startswith("integ/"):
         rows["bundle"] = {"check": "bundle"}
+        if ci_mode == "short":  # a release that skipped its release run (Ryan 2026-12-20): what CI can't see is checked here
+            rows.pop("integration", None)
+            rows["short-release"] = {"check": "short-release"}
+            rows["ticket"] = {"check": "ticket"}
+            return "short", None, rows
         if ci_mode == "affected":  # a release that ran only the tests it touches: the choice is recomputed here
             rows.pop("integration", None)
             rows["test-mode"] = {"check": "test-mode"}
@@ -54,7 +59,7 @@ def run_gate(run_id, status, sha):
 
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
-    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle") + RAIL_ROWS:
+    if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket") + RAIL_ROWS:
         return check
     if name == "integration":
         return "suite" if mode in ("full", "bundle") else "none"
@@ -63,6 +68,17 @@ def dispatch(name, check, mode):
     if check == "junit":
         return "junit"
     return "none"
+
+
+def ticket(record, sha):
+    """A short release: the laptop's ticket (full_run_gate.py ticket) passed for exactly this sha. record: its JSON or None."""
+    if record is None:
+        return False, f"no ticket for {sha[:9]}: full_run_gate.py ticket <branch> first"
+    if record.get("sha") != sha:
+        return False, f"the ticket is for {str(record.get('sha'))[:9]}, not {sha[:9]}"
+    if record.get("ok") is not True:
+        return False, f"the ticket for {sha[:9]} did not pass: {(record.get('missing') or ['?'])[0]}"
+    return True, f"ticket passed for {sha[:9]} (focused {record.get('focused')}, strict {record.get('strict')})"
 
 
 def test_mode(ci_mode, local_mode):
