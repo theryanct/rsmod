@@ -472,7 +472,7 @@ public object BossAttackRules {
             "stat_drain" to setOf("stat", "stats", "amount", "percent", "percent_left", "down_to_percent", "only_above", "unless_lowered", "message"),
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
-            "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "message"),
+            "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "stun", "message"),
             "knockback" to setOf("tiles", "stun_ticks", "anim", "message"),
         )
 
