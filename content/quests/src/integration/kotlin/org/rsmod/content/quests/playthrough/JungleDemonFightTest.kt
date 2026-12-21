@@ -184,12 +184,15 @@ class JungleDemonFightTest {
             with(scope) { boss.queueHit(player, 1, HitType.Typeless, boss.hitpoints) }
             var ticks = 0
             while (boss.isSlotAssigned) {
-                check(++ticks <= BUSY_TICKS) { "he isn't dead $ticks ticks after the hit" }
+                check(++ticks <= DEATH_TICKS) { "he isn't gone $ticks ticks after the hit (${boss.hitpoints} hitpoints)" }
                 check(player.isDelayed) { "the player was no longer busy when he died" }
                 scope.advance()
             }
         }
-        idle(10)
+        idle(BUSY_TICKS)
+        // The gnomes' talk, closed as a player may close it: that too takes them to Ape Atoll (commitOnClose).
+        server("the player closes what the gnomes say") {}
+        idle(5)
         expectState(MonkeyMadnessI.DEMON_SLAIN)
         expectNear(APE_ATOLL, radius = 3)
     }
@@ -392,8 +395,11 @@ class JungleDemonFightTest {
         /** A tablet's delay and more; the player is out of the cave by then. */
         const val TABLET_TICKS = 10
 
-        /** The player's delay while he dies: longer than the killing hit takes to land. */
-        const val BUSY_TICKS = 5
+        /** From the killing hit until he is gone: the hit, his death animation, his despawn. */
+        const val DEATH_TICKS = 50
+
+        /** The player's delay while he dies: longer than [DEATH_TICKS]. */
+        const val BUSY_TICKS = 60
 
         /** Longer than any of his attacks takes to land. */
         const val WIND_DOWN = 20
