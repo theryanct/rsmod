@@ -60,7 +60,10 @@ class HauntedMineLiftLandingTest {
         runPlaythrough(
             playthrough(HAUNTED_MINE, HauntedMine::class) {
                 downTheLift()
-                locOp("lift_flooded", "Go-up", near = FLOODED_LIFT, radius = 2)
+                // Clicked from where the lift leaves the player, as a player does: the lift stands in the pool, past the
+                // blocked edge, so no walk reaches it (Wiki: "click on it and you will automatically swim towards it").
+                expectNear(LANDING, radius = 0)
+                locOp("lift_flooded", "Go-up", near = FLOODED_LIFT, radius = 2, from = LANDING)
                 expectNear(LIFT_TOP, radius = 1)
             }
         )
@@ -88,5 +91,7 @@ class HauntedMineLiftLandingTest {
         val BOSS_STAIRS_BOTTOM = CoordGrid(2811, 4453, 0)
         val CRYSTAL_STAIRS_BOTTOM = CoordGrid(2758, 4453, 0)
         val LIFT_TOP = CoordGrid(2805, 4493, 0)
+        /** HauntedMine.kt LIFT_BOTTOM: where the lift leaves the player. */
+        val LANDING = CoordGrid(2724, 4452, 0)
     }
 }
