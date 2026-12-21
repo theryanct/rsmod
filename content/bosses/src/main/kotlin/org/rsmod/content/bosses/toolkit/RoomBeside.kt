@@ -23,6 +23,21 @@ public class RoomBeside @Inject constructor(private val collision: CollisionFlag
         return sides.firstOrNull { at -> covered(at, size).all { isFree(it) && lines.hasLineOfWalk(it, player) } }
     }
 
+    /**
+     * The same with [gap] tiles between the player and his nearest tile (1 = beside them), north of them if there is
+     * room, else the place nearest to that; with no room at that distance, nearer. Null when there is none at all.
+     */
+    public fun across(player: CoordGrid, size: Int, gap: Int): CoordGrid? =
+        (gap downTo 1).firstNotNullOfOrNull { tiles ->
+            val offsets = (1 - size - tiles..tiles)
+            offsets
+                .flatMap { dx -> offsets.map { dz -> dx to dz } }
+                .filter { (dx, dz) -> maxOf(dx, 1 - size - dx, dz, 1 - size - dz) == tiles }
+                .map { (dx, dz) -> player.translate(dx, dz) }
+                .sortedBy { it.chebyshevDistance(player.translate(0, tiles)) }
+                .firstOrNull { at -> covered(at, size).all { isFree(it) && lines.hasLineOfWalk(it, player) } }
+        }
+
     /** The free tile beside an npc of [size] at [npc] for a player who comes from [from], the nearest first, or null. */
     public fun nextTo(npc: CoordGrid, size: Int, from: CoordGrid): CoordGrid? {
         val its = covered(npc, size)

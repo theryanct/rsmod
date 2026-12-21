@@ -8,19 +8,19 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Level 35 Crafting
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to the <col=800000>Zealot</col> outside the <col=800000>mine</col>.</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<col=000080>Pickpocket him for the <col=800000>zealot's key</col>.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
 line	
 line	<col=000080>Climb over the cart to the south and crawl-down the cart tunnel.</col>
-step	4	-	Quick guide step 4
+step	4	2	Quick guide step 4
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Climb over the cart to the south and crawl-down the cart tunnel.</str>
 line	
 line	<col=000080>Run directly west through the cave and crawl-through the cart tunnel.</col>
-step	5	-	Quick guide step 5
+step	5	2	Quick guide step 5
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Run directly west through the cave and crawl-through the cart tunnel.</str>
 line	
 line	<col=000080>Re-enter the cave via the southern entrance.</col>
-step	6	-	Quick guide step 6
+step	6	2	Quick guide step 6
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Re-enter the cave via the southern entrance.</str>
 line	
 line	<col=000080>Descend the nearby ladder.</col>
-step	7	-	Quick guide step 7
+step	7	2	Quick guide step 7
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Descend the nearby ladder.</str>
 line	
 line	<col=000080>Go down the ladder directly east.</col>
-step	8	-	Quick guide step 8
+step	8	2	Quick guide step 8
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -80,7 +80,7 @@ line
 line	<str>Go down the ladder directly east.</str>
 line	
 line	<col=000080>Avoid touching mine carts.</col>
-step	9	-	Quick guide step 9
+step	9	2	Quick guide step 9
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -98,7 +98,7 @@ line
 line	<str>Avoid touching mine carts.</str>
 line	
 line	<col=000080>Go south along the moving cart's tracks using the alcove for cover, then slightly west.</col>
-step	10	-	Quick guide step 10
+step	10	2	Quick guide step 10
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -118,7 +118,7 @@ line
 line	<str>Go south along the moving cart's tracks using the alcove for cover, then slightly west.</str>
 line	
 line	<col=000080>Climb down the ladder.</col>
-step	11	-	Quick guide step 11
+step	11	2	Quick guide step 11
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -140,7 +140,7 @@ line
 line	<str>Climb down the ladder.</str>
 line	
 line	<col=000080>Pick a glowing fungus. Don't take any random events that teleport you out of the mine from now on or your fungus will turn to ash.</col>
-step	12	-	Quick guide step 12
+step	12	2	Quick guide step 12
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -164,7 +164,7 @@ line
 line	<str>Pick a glowing fungus. Don't take any random events that teleport you out of the mine from now on or your fungus will turn to ash.</str>
 line	
 line	<col=000080>Go NW and place the fungus in the searchable cart.</col>
-step	13	-	Quick guide step 13
+step	13	2	Quick guide step 13
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -190,7 +190,7 @@ line
 line	<str>Go NW and place the fungus in the searchable cart.</str>
 line	
 line	<col=000080>Go NW to check the <col=800000>points settings</col>. (Board on a wall)</col>
-step	14	-	Quick guide step 14
+step	14	2	Quick guide step 14
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -218,7 +218,7 @@ line
 line	<str>Go NW to check the points settings. (Board on a wall)</str>
 line	
 line	<col=000080>Write down which levers need to change to match the correct setting to get to the ladder in the top-right corner.</col>
-step	15	-	Quick guide step 15
+step	15	2	Quick guide step 15
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -248,7 +248,7 @@ line
 line	<str>Write down which levers need to change to match the correct setting to get to the ladder in the top-right corner.</str>
 line	
 line	<col=000080>Go south-east and pull the needed levers (between A-E).</col>
-step	16	-	Quick guide step 16
+step	16	2	Quick guide step 16
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -280,7 +280,7 @@ line
 line	<str>Go south-east and pull the needed levers (between A-E).</str>
 line	
 line	<col=000080>Go north-west and pull the needed levers (between F-K).</col>
-step	17	-	Quick guide step 17
+step	17	2	Quick guide step 17
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -314,7 +314,7 @@ line
 line	<str>Go north-west and pull the needed levers (between F-K).</str>
 line	
 line	<col=000080>Return to the point settings and click start.</col>
-step	18	-	Quick guide step 18
+step	18	2	Quick guide step 18
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -350,7 +350,7 @@ line
 line	<str>Return to the point settings and click start.</str>
 line	
 line	<col=000080>Leave the cave by going back the way you came</col>
-step	19	-	Quick guide step 19
+step	19	2	Quick guide step 19
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -388,7 +388,7 @@ line
 line	<str>Leave the cave by going back the way you came</str>
 line	
 line	<col=000080>Crawl-down the Cart tunnel to the north</col>
-step	20	-	Quick guide step 20
+step	20	2	Quick guide step 20
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -428,7 +428,7 @@ line
 line	<str>Crawl-down the Cart tunnel to the north</str>
 line	
 line	<col=000080>Climb down the nearby ladder.</col>
-step	21	-	Quick guide step 21
+step	21	2	Quick guide step 21
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -470,7 +470,7 @@ line
 line	<str>Climb down the nearby ladder.</str>
 line	
 line	<col=000080>Go NE and climb down the ladder by the door.</col>
-step	22	-	Quick guide step 22
+step	22	2	Quick guide step 22
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -514,7 +514,7 @@ line
 line	<str>Go NE and climb down the ladder by the door.</str>
 line	
 line	<col=000080>Go west then north and climb down the ladder.</col>
-step	23	-	Quick guide step 23
+step	23	2	Quick guide step 23
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -560,7 +560,7 @@ line
 line	<str>Go west then north and climb down the ladder.</str>
 line	
 line	<col=000080>Search the cart for the fungus and take it. Do not drop until you have completed the quest!</col>
-step	24	-	Quick guide step 24
+step	24	2	Quick guide step 24
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -608,7 +608,7 @@ line
 line	<str>Search the cart for the fungus and take it. Do not drop until you have completed the quest!</str>
 line	
 line	<col=000080>Climb up the ladder and start saving your run energy after you turn the water valve in the next step.</col>
-step	25	-	Quick guide step 25
+step	25	2	Quick guide step 25
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -658,7 +658,7 @@ line
 line	<str>Climb up the ladder and start saving your run energy after you turn the water valve in the next step.</str>
 line	
 line	<col=000080>Go all the way east then south past the moving cart.</col>
-step	26	-	Quick guide step 26
+step	26	2	Quick guide step 26
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -710,7 +710,7 @@ line
 line	<str>Go all the way east then south past the moving cart.</str>
 line	
 line	<col=000080>Climb down the ladder.</col>
-step	27	-	Quick guide step 27
+step	27	2	Quick guide step 27
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -764,7 +764,7 @@ line
 line	<str>Climb down the ladder.</str>
 line	
 line	<col=000080>Head south and use the Zealot's key on the water valve.</col>
-step	28	-	Quick guide step 28
+step	28	2	Quick guide step 28
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -820,7 +820,7 @@ line
 line	<str>Head south and use the Zealot's key on the water valve.</str>
 line	
 line	<col=000080>Quickly run to the lift and take it down.</col>
-step	29	-	Quick guide step 29
+step	29	4	Quick guide step 29
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -878,7 +878,7 @@ line
 line	<str>Quickly run to the lift and take it down.</str>
 line	
 line	<col=000080>Go south then East and down the stairs.</col>
-step	30	-	Quick guide step 30
+step	30	4	Quick guide step 30
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -938,7 +938,7 @@ line
 line	<str>Go south then East and down the stairs.</str>
 line	
 line	<col=000080>Go through the door.</col>
-step	31	-	Quick guide step 31
+step	31	4	Quick guide step 31
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -1000,7 +1000,7 @@ line
 line	<str>Go through the door.</str>
 line	
 line	<col=000080>Pick up the innocent-looking key to start the boss fight.</col>
-step	32	-	Quick guide step 32
+step	32	6	Quick guide step 32
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -1064,7 +1064,7 @@ line
 line	<str>Pick up the innocent-looking key to start the boss fight.</str>
 line	
 line	<col=000080>Kill <col=800000>Treus Dayth</col>. It is recommended to pray <col=800000>Protect from Missiles</col> throughout the fight. A good way to fight this boss is to run near him after attacking; the goal is to force him into the north-eastern corner. Once this occurs, run west to the end of the detached northern shaft and attack him from a distance. This prevents him from teleporting around the mine while also negating crane damage, which should make the fight easier.</col>
-step	33	-	Quick guide step 33
+step	33	9	Quick guide step 33
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -1130,7 +1130,7 @@ line
 line	<str>Kill Treus Dayth. It is recommended to pray Protect from Missiles throughout the fight. A good way to fight this boss is to run near him after attacking; the goal is to force him into the north-eastern corner. Once this occurs, run west to the end of the detached northern shaft and attack him from a distance. This prevents him from teleporting around the mine while also negating crane damage, which should make the fight easier.</str>
 line	
 line	<col=000080>Pick up the key</col>
-step	34	-	Quick guide step 34
+step	34	9	Quick guide step 34
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -1198,7 +1198,7 @@ line
 line	<str>Pick up the key</str>
 line	
 line	<col=000080>Go back up the eastern stairs.</col>
-step	35	-	Quick guide step 35
+step	35	9	Quick guide step 35
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>
@@ -1268,7 +1268,7 @@ line
 line	<str>Go back up the eastern stairs.</str>
 line	
 line	<col=000080>Go west and down those stairs. You will need the <col=800000>Glowing fungus</col> to act as a light source.</col>
-step	36	-	Quick guide step 36
+step	36	9	Quick guide step 36
 line	<str>Talk to the Zealot outside the mine.</str>
 line	
 line	<str>Pickpocket him for the zealot's key.</str>

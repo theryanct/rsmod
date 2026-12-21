@@ -28,6 +28,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogue.Node
@@ -107,6 +108,7 @@ constructor(
     private val bosses = HashMap<Int, Npc>()
 
     override fun ScriptContext.startup() {
+        JournalStages.register(HAUNTED_MINE) { journalStep(it) }
         with(QuestTalk) {
             register(npcTypes, HmNpcs.zealot, HAUNTED_MINE, wants = { true }) { talkZealot(it) }
         }
@@ -178,6 +180,10 @@ constructor(
         }
         onOpHeldU(HmObjs.ball_of_wool, HmObjs.salve_shard) { stringShard() }
     }
+
+    /** Stage 1 covers two steps of the quest log: the Zealot's key, then the way in. */
+    private fun journalStep(player: Player): Int? =
+        if (player.questState(HAUNTED_MINE) == STARTED && HmObjs.lift_key !in player.inv) 2 else null
 
     private val ProtectedAccess.stage: Int
         get() = player.questState(HAUNTED_MINE)

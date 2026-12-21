@@ -20,11 +20,21 @@ on:
         required: false
         default: ''
 
-concurrency:
-  group: focused-integ-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
+  # A fingerprint of what this run tests, for the test job's concurrency group: runs with other tests go side by side on one branch,
+  # the same run again replaces the older one. Not the inputs themselves: a group name has a length limit, a list of classes has none.
+  key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      id: ${{ steps.key.outputs.id }}
+    steps:
+      - id: key
+        env:
+          WHAT: "${{ inputs.module }}|${{ inputs.tests }}"
+        run: echo "id=$(printf %s "$WHAT" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
   # The whole quest module in one piece is a full run: base first (like nightly-ci.yml).
   base:
     if: inputs.tests == '' && contains(inputs.module, ':content:quests:integration')
@@ -53,15 +63,21 @@ jobs:
           python3 -I tools/ci/base_checks.py static
 
   focused:
-    needs: base
+    needs: [base, key]
     if: "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"
+    concurrency:
+      group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
     steps:
+      # All history: the compile step below compares with the merge base on origin/main.
       - name: Checkout sources
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Refuses what would be a full run that skipped base; unit tests alone need no game cache.
       - name: What to run
@@ -99,6 +115,15 @@ jobs:
         uses: ./.github/actions/rsmod-install
         with:
           with_tests: 'true'
+
+      # Every test source set of each touched module must compile, not only the tests this run picks: boss release
+      # 50691325937 broke on a unit test (src/test) that no in-game run had compiled. The ticket counts only a green run.
+      - name: Compile the tests of the touched modules
+        run: |
+          set -o pipefail
+          tasks=$(python3 -I tools/ci/base_checks.py compile origin/main)
+          echo "COMPILE-TESTS ${tasks:-none}"
+          [ -z "$tasks" ] || ./gradlew $tasks --continue --console=plain
 
       - name: Run focused tests
         env:

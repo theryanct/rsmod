@@ -1,0 +1,36 @@
+{{Infobox Monster
+|name = Dad
+|members = Yes
+|combat = 101
+|size = 3
+|examine = An unusually large troll.
+|xpbonus = -97.5
+|max hit = 27
+|aggressive = No
+|poisonous = No
+|attack style = [[Crush]]
+|attack speed = 8
+|slayxp = 126
+|cat = Trolls
+|hitpoints = 120
+|att = 60
+|str = 120
+|def = 50
+|mage = 0
+|range = 0
+|attbns = 40
+|strbns = 70
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab = 25
+|dslash = 25
+|dcrush = 40
+|dmagic = 200
+|dlight = 200
+|dstandard = 200
+|dheavy = 200
+|elementalweaknesstype = Earth
+|elementalweaknesspercent = 40
+}}

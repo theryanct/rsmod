@@ -26,6 +26,9 @@ Per mode (worker branches):
               and boot did not run: the only row is `docs-only` (scope said code=false, rail-gate
               success). Scope saying code=false while the diff has code fails that row.
 A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
+A bundle whose plan was `short` (no in-game tests, Ryan 2026-12-20) gets two rows CI can't decide: `short-release`
+(tools/ci/short_release.py again, now: a red run since CI decided wins) and `ticket` (the laptop's full_run_gate.py
+ticket passed for this very sha), with the bundle row; no integration row.
 Bundles (integ/**, R0b) whose plan was `affected` get test-mode and selected-tests like a worker head,
 with the bundle row below. The others: integration + quest-spawns read the run's `integ / *` jobs the same way, and
 the `bundle` row (tools/ci/bundle_check.py, option B) requires every constituent to carry a SHIP
@@ -62,6 +65,7 @@ import bundle_check  # noqa: E402
 import verify_modes as vm  # noqa: E402
 import verify_logic as vl  # noqa: E402
 import rail_rows as rr  # noqa: E402
+import short_release  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 
@@ -409,6 +413,13 @@ def main(argv):
                     lines += [f"kept path: {p}" for p in rail["kept"] if rr.is_test_path(p)]
             elif kind == "bundle":
                 ok, lines, detail = bundle_row(root, sha, run, tmp)
+            elif kind == "short-release":  # again at the merge: a red run since CI decided wins
+                ok, lines = short_release.check(sha, "origin/main")
+                detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]
+            elif kind == "ticket":
+                tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
+                ok, detail = vl.ticket(json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None, sha)
+                lines = [f"ticket record: {tp}"]
             elif kind == "suite":
                 full_cache = full_cache or full_suite(run, sha, f["signals"], tmp, suite)
                 ok, lines, detail = full_cache[:3]

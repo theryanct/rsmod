@@ -85,6 +85,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/uses.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/release_plan.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/daily.py" = ["tools/ci/release_plan_test.py"]
+# Whether a release may skip its release run (Ryan 2026-12-20); its merges are tested on a real little repository.
+"tools/ci/short_release.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/failures.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/part_tests.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/ran_once.py" = ["tools/ci/release_plan_test.py"]

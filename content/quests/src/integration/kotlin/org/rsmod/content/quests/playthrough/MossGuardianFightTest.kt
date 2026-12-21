@@ -94,7 +94,7 @@ class MossGuardianFightTest {
                 server("he is beaten") {
                     val npc = FinaleSight.npc(GUARDIAN) ?: scope.spawnNpc(POST, scope.npcTypes.values.first { it.internalName == GUARDIAN })
                     assertEquals(120, npc.hitpoints, "hitpoints")
-                    val fight = RealFight(scope, food = food)
+                    val fight = RealFight(scope, food = food, unarmed = true)
                     fight.fight(npc, "protect_from_melee", maxTicks = 3000)
                     println("WON-FIGHT $GUARDIAN: ${fight.result}; the low levels, unarmed, in the tomb that refuses gear")
                 }

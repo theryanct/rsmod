@@ -290,6 +290,7 @@ OWN_BASE = [("integ / base", "skipped")]
 CALLER_BASE = [("base / static", "success"), ("base / unit", "success"), ("base / ingame", "success"), ("base / verdict", "success")]
 NO_SUITE = [j for j in JOBS if not j[0].startswith("integ / ")] + [("integ", "skipped"), ("full", "skipped")]
 PICKED = ["mode=affected (decided in scope)"] + BOOT
+SHORT = ["mode=short (decided in scope)"] + BOOT
 
 
 def jobs_with(name, conclusion):
@@ -510,6 +511,13 @@ CASES = [  # (name, builder, expected ok)
     ("fail (iv): the picked tests and the whole suite both ran", run_case(jobs=JOBS + CALLER_BASE, boot=PICKED), False),
     ("fail (iv): a later mode line says the whole suite, and it did not run", run_case(jobs=NO_SUITE + CALLER_BASE, boot=PICKED + ["mode=full (decided in scope)"]), False),
     ("fail (iv): mode=full without the suite, base green", run_case(jobs=NO_SUITE + CALLER_BASE, boot=["mode=full (decided in scope)"] + BOOT), False),
+    ("pass (iv): a short release, static checks and unit tests green, no in-game tests",
+     run_case(jobs=NO_SUITE + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "skipped")], boot=SHORT), True),
+    ("fail (iv): a short release whose in-game tests ran anyway, or whose suite ran", run_case(jobs=NO_SUITE + CALLER_BASE, boot=SHORT), False),
+    ("fail (iv): a short release with the whole suite", run_case(jobs=JOBS + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "skipped")], boot=SHORT), False),
+    ("fail (iv): a short release with a red unit test, or without base's verdict", run_case(
+        jobs=NO_SUITE + [("base / static", "success"), ("base / unit", "failure"), ("base / ingame", "skipped"), ("base / verdict", "failure")], boot=SHORT), False),
+    ("fail (iv): a short release without base at all", run_case(jobs=NO_SUITE, boot=SHORT), False),
     ("fail (iv): the suite's own base skipped, Batch boot's skipped", run_case(jobs=JOBS + OWN_BASE + [("base", "skipped")]), False),
     ("fail (iv): a shard skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE + [("integ / shard 9", "skipped")]), False),
     ("fail (iv): no integ report job", run_case(jobs=[j for j in JOBS if j[0] != "integ / report"]), False),
