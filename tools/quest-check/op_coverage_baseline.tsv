@@ -640,12 +640,6 @@ loc	26123	op3	Break	10807	Smashed window
 loc	26194	op1	Pull	12084	Lever
 loc	26199	op1	Deposit	12589	Grinder
 loc	26206	op1	Open	4922	Seed vault
-loc	26245	op1	Cross	13877	Rope bridge
-loc	26245	op1	Repair	13877	Broken rope bridge
-loc	26246	op1	Cross	13877	Rope bridge
-loc	26246	op1	Repair	13877	Broken rope bridge
-loc	26247	op1	Cross	13877	Rope bridge
-loc	26247	op1	Repair	13877	Broken rope bridge
 loc	26255	op1	Read	11929	Sign
 loc	26270	op1	Drink	10288	<col=ff9040>Spectator potion
 loc	26277	op1	Check	10288	Super ranging potion
@@ -1924,8 +1918,6 @@ loc	49923	op1	Jump	8036	Stepping Stone
 loc	49926	op1	Enter	8036	Passage
 loc	49999	op2	Reload	13137	Steps
 loc	49999	op2	Reload	13393	Steps
-loc	5002	op1	Cross	13877	Rope bridge
-loc	5003	op2	Climb	13877	Tree
 loc	50116	op1	Read	12854	Varrock Census
 loc	50116	op1	Read	15693	Varrock Census
 loc	50118	op1	Search	15693	Scrolls
