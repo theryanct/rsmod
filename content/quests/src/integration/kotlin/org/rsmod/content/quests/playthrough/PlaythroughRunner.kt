@@ -3320,13 +3320,20 @@ class PlaythroughRunner(
             if (dialogue == null) {
                 stuckTicks = 0
                 idleTicks = if (isIdle()) idleTicks + 1 else 0
-                if (idleTicks >= SETTLE_TICKS) {
+                // A dialogue that is expected but opens from a timer (MM1's zoo minder once the greegree is off) may
+                // come a few ticks late: wait for it rather than settle. Only a step that would fail otherwise waits.
+                val awaiting = expectDialogue && !sawDialogue && !lenientRedo && tick < EXPECTED_DIALOGUE_GRACE_TICKS
+                if (idleTicks >= SETTLE_TICKS && !awaiting) {
                     settled = true
                     break
                 }
                 continue
             }
             idleTicks = 0
+            if (expectDialogue && !sawDialogue && tick > 1) {
+                // Visible in the step log: a dialogue the game opens late (a timer's) stays noticed.
+                log("step $stepIndex dialogue", "opened after $tick ticks")
+            }
             sawDialogue = true
             driveSawDialogue = true
             if (closed && softClosed && closeAfterPages != null && reopens < MAX_REOPENS) {
@@ -4660,6 +4667,9 @@ class PlaythroughRunner(
         const val OBSERVER_UUID = 1L
         const val MAX_TICKS = 300
         const val SETTLE_TICKS = 2
+
+        /** How long a step that expects a dialogue waits for one to open before settling without it. */
+        const val EXPECTED_DIALOGUE_GRACE_TICKS = 6
         const val STUCK_TICKS = 5
         const val WIDE_RADIUS = 96
         val AUTO_RELOG: Boolean = System.getenv("PLAYTHROUGH_AUTO_RELOG") != "0"

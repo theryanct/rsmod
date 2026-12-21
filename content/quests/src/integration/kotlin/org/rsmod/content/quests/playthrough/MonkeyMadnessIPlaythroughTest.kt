@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.NpcBarriers
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
@@ -24,13 +25,8 @@ import org.rsmod.map.CoordGrid
  * module's `npcs.toml`); loc coords are the Wiki's (Monkey dentures, Bamboo Gate, Trapdoor
  * (Temple of Marimbo), Wall of flame) or the quest's own arrival pins.
  *
- * - The runner keeps one npc per sym name and teleports the player next to it, but Daero and
- *   Waydar each stand in two places (above ground and in the hangar / Crash Island). The first
- *   copy is removed with `kill` (NpcHitScript applies the hit, NpcDeathScript removes the npc;
- *   the quest's kill handler ignores them) so the next talk spawns the second at its own world
- *   spawn.
  * - The sliding puzzle is taken as solved by the quest (one Operate), the bananas are given
- *   (gathering isn't tested), and the fight is one blow (`killSpawned`; the real one: PersonalQuestBossTest).
+ *   (gathering isn't tested); the final battle is a real fight.
  * - The quest code wants Awowogei's request before the minder hands over a monkey, so the zoo
  *   comes after the throne room (the Quick guide does it first).
  *
@@ -41,9 +37,13 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i playthrough`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, TempSpawnsScript::class) {
+            playthrough(
+                MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class, TempSpawnsScript::class,
+            ) {
+                combat = true // The final battle is a real fight.
                 requirements()
                 start()
+                monkeyBones()
                 toAtoll()
                 amuletParts()
                 amulet()
@@ -61,7 +61,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i close at the banana hand-in`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class) {
                 requirements()
                 start()
                 toAtoll()
@@ -89,7 +89,7 @@ class MonkeyMadnessIPlaythroughTest {
     @Test
     fun GameTestState.`monkey madness i close at the gold bar hand-in`() =
         runPlaythrough(
-            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class) {
+            playthrough(MONKEY_MADNESS_I, MonkeyMadnessI::class, NpcHitScript::class, NpcDeathScript::class, NpcBarriers::class) {
                 requirements()
                 start()
                 toAtoll()
@@ -138,6 +138,13 @@ class MonkeyMadnessIPlaythroughTest {
         expectCarrying("mm_gnome_royal_seal")
     }
 
+    /** Quick guide "Starting out" 3: a monkey's bones, while on Karamja. */
+    private fun PlaythroughBuilder.monkeyBones() {
+        npcKilled("monkey", at = KARAMJA_MONKEY)
+        pickUp("mm_normal_monkey_bones", near = KARAMJA_MONKEY, radius = 3)
+        expectCarrying("mm_normal_monkey_bones")
+    }
+
     /** Quick guide "Starting out" 2-15: the shipyard, the orders, the hangar and Crash Island. */
     private fun PlaythroughBuilder.toAtoll() {
         // The shipyard: the foreman, then G.L.O. Caranock in the building south of the gate.
@@ -156,8 +163,7 @@ class MonkeyMadnessIPlaythroughTest {
         expectVarbit("mm_daero", 4)
         expectNotCarrying("mm_narnode_orders")
         expectNear(HANGAR_ARRIVAL, radius = 4)
-        // Talk (not Travel) to Daero inside the hangar (see the class doc for the kill).
-        kill("mm_daero", harnessOnly = true)
+        // Talk (not Travel) to Daero inside the hangar.
         talk("mm_daero", at = DAERO_HANGAR)
         // The reinitialisation panel (the quest takes the sliding puzzle as solved).
         locOp("bunker_controlpanal", "Operate", near = HANGAR_ARRIVAL, radius = 24)
@@ -169,7 +175,6 @@ class MonkeyMadnessIPlaythroughTest {
         expectNear(CRASH_ISLAND, radius = 4)
         // Lumdo refuses; Waydar orders him; Lumdo rows you to Ape Atoll.
         talk("mm_lumdo", at = LUMDO_CRASH)
-        kill("mm_waydar", harnessOnly = true)
         talk(
             "mm_waydar",
             at = WAYDAR_CRASH,
@@ -181,12 +186,46 @@ class MonkeyMadnessIPlaythroughTest {
         expectNear(APE_ATOLL, radius = 4)
     }
 
-    /** Quick guide "Ape Atoll" and "Obtaining amulet parts": jail, Garkor, dentures, mould. */
-    private fun PlaythroughBuilder.partsFromTheTown() {
-        // Shot and jailed at the bamboo gate; pick the cell's lock.
+    /** Shot and jailed at the bamboo gate, the only way into Marim without a greegree; pick the cell's lock. */
+    private fun PlaythroughBuilder.jailedAndOut() {
         locOp("mm_bamboo_largedoor", "Open", near = BAMBOO_GATE, radius = 3, side = Side.South)
         expectNear(JAIL_CELL, radius = 2)
         locOp("mm_jail_door", "Pick-lock", near = JAIL_CELL, radius = 4)
+    }
+
+    /** Out of Marim: the gate opens from the inside for everyone. */
+    private fun PlaythroughBuilder.outOfMarim() {
+        locOp("mm_bamboo_largedoor", "Open", near = BAMBOO_GATE, radius = 3, side = Side.North)
+        expectNear(BEFORE_GATE, radius = 1, walkable = true)
+    }
+
+    /** Into Marim holding a greegree: the gate lets you through. */
+    private fun PlaythroughBuilder.intoMarimDisguised() {
+        locOp("mm_bamboo_largedoor", "Open", near = BAMBOO_GATE, radius = 3, side = Side.South)
+        expectNear(BEHIND_GATE, radius = 1, walkable = true)
+    }
+
+    /** Lumdo's boat and Waydar's glider, back to the Gnome Stronghold. */
+    private fun PlaythroughBuilder.homeFromTheAtoll() {
+        npcOp("mm_lumdo", "Travel", at = LUMDO_ATOLL, expectDialogue = false)
+        expectNear(CRASH_ISLAND, radius = 4)
+        npcOp("mm_waydar", "Travel", at = WAYDAR_CRASH, expectDialogue = false)
+        expectNear(GLIDER_HOME, radius = 4)
+    }
+
+    /** The same way back: Daero, Waydar and Lumdo by their Travel options. */
+    private fun PlaythroughBuilder.backToTheAtoll() {
+        npcOp("mm_daero", "Travel", at = DAERO_TREE, expectDialogue = false)
+        expectNear(HANGAR_ARRIVAL, radius = 4)
+        npcOp("mm_waydar", "Travel", at = WAYDAR_HANGAR, expectDialogue = false)
+        expectNear(CRASH_ISLAND, radius = 4)
+        npcOp("mm_lumdo", "Travel", at = LUMDO_CRASH, expectDialogue = false)
+        expectNear(APE_ATOLL, radius = 4)
+    }
+
+    /** Quick guide "Ape Atoll" and "Obtaining amulet parts": jail, Garkor, dentures, mould. */
+    private fun PlaythroughBuilder.partsFromTheTown() {
+        jailedAndOut()
         // Garkor (all his dialogue, or Zooknock won't make the amulet).
         talk("mm_garkor", at = GARKOR)
         // The U-shaped building: the dentures, then the crate over the hole to the mould cavern.
@@ -226,6 +265,7 @@ class MonkeyMadnessIPlaythroughTest {
 
     /** Quick guide "Meeting Zooknock" 7-10: the temple trapdoor, the wall of flame, the wool. */
     private fun PlaythroughBuilder.amulet() {
+        jailedAndOut()
         locOp(
             "mm_temple_trapdoor",
             "Open|Climb-down",
@@ -233,13 +273,15 @@ class MonkeyMadnessIPlaythroughTest {
             radius = 3,
         )
         expectNear(TEMPLE_DUNGEON, radius = 4)
-        useOnLoc("mm_enchanted_gold_bar", "mm_iban_firewall_straight", near = FLAME_WALL, radius = 10)
+        useOnLoc("mm_enchanted_gold_bar", "mm_iban_firewall_diagonal", near = FLAME_WALL, radius = 1)
         expectNotCarrying("mm_enchanted_gold_bar")
         expectCarrying("mm_amulet_of_monkey_speak_without_string")
         give("ball_of_wool")
         useOnHeld("ball_of_wool", "mm_amulet_of_monkey_speak_without_string")
         expectCarrying("mm_amulet_of_monkey_speak")
         wear("mm_amulet_of_monkey_speak")
+        locOp("mm_climbing_rope_bottom_temple", "Climb", near = TEMPLE_DUNGEON, radius = 4)
+        expectNear(TEMPLE_TRAPDOOR, radius = 2, walkable = true)
     }
 
     /** Quick guide "Well I'll be a monkey's uncle" 2-3. */
@@ -260,11 +302,9 @@ class MonkeyMadnessIPlaythroughTest {
         expectCarrying("mm_monkey_talisman")
     }
 
-    /** Quick guide "Starting out" 3 (a monkey's bones) and "The greegree" 4. */
+    /** Quick guide "The greegree" 4: back through Zooknock's tunnel with the talisman and the bones. */
     private fun PlaythroughBuilder.greegree() {
-        npcKilled("monkey", at = KARAMJA_MONKEY)
-        pickUp("mm_normal_monkey_bones", near = KARAMJA_MONKEY, radius = 3)
-        expectCarrying("mm_normal_monkey_bones")
+        outOfMarim()
         useOnNpc("mm_monkey_talisman", "mm_zooknock")
         useOnNpc("mm_normal_monkey_bones", "mm_zooknock")
         expectNotCarrying("mm_monkey_talisman")
@@ -277,6 +317,7 @@ class MonkeyMadnessIPlaythroughTest {
         heldOp("mm_monkey_greegree_for_normal_monkey", "Hold") // Greegrees are held, not worn.
         // Held = wielded in the weapon slot: it leaves the pack (Garkor checks it is worn).
         expectNotCarrying("mm_monkey_greegree_for_normal_monkey")
+        intoMarimDisguised()
         // Garkor sees a Karamjan monkey; the Elder Guard; Kruk escorts you to the throne.
         talk("mm_garkor")
         expectState(STATE_DISGUISED)
@@ -289,8 +330,20 @@ class MonkeyMadnessIPlaythroughTest {
         expectNear(THRONE_ROOM, radius = 3)
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
         // The zoo's monkey minder; a caged monkey jumps into the backpack.
-        talk("mm_monkey_minder", at = MONKEY_MINDER)
+        outOfMarim()
+        homeFromTheAtoll()
+        talk("mm_monkey_minder", at = MONKEY_MINDER, from = MINDER_FENCE)
         expectCarrying("mm_monkey_in_backpack")
+        // Wiki: take the greegree off and the minder, confused, lets you out.
+        // He notices on his next look (a 2-tick timer) and talks: the player reads it to the end, as a client does.
+        unequip("mm_monkey_greegree_for_normal_monkey", expectDialogue = true)
+        expectNear(MonkeyMadnessI.PEN_EXIT, radius = 2)
+        backToTheAtoll()
+        heldOp("mm_monkey_greegree_for_normal_monkey", "Hold")
+        intoMarimDisguised()
+        // The Elder Guard lets you in: Kruk vouched for you.
+        talk("mm_elder_guard_1", at = ELDER_GUARD)
+        expectNear(THRONE_ROOM, radius = 3)
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
         expectNotCarrying("mm_monkey_in_backpack")
         locOp("mm_throne", "Talk-to", near = THRONE_ROOM, radius = 8, expectDialogue = true)
@@ -303,12 +356,17 @@ class MonkeyMadnessIPlaythroughTest {
 
     /** Quick guide "The final battle". */
     private fun PlaythroughBuilder.finalBattle() {
+        // The demon strikes as soon as the sigil takes you to the arena: a player comes ready for it (Wiki: Protect from
+        // Magic). The strict walk died here with the test's bare stats (run 50683748865, step 125).
+        putOn(CombatGear.MEDIUM_MELEE)
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         // A logout takes him away, and the sigil brings a new one.
         relogHere(restart = false)
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
-        killSpawned("mm_demon", near = PLANTATION)
+        pray("protect_from_magic")
+        fightToDeath("mm_demon", CombatStats.MEDIUM, at = PLANTATION, spawned = true, food = "shark", then = emptyList())
         expectState(STATE_DEMON_SLAIN)
+        homeFromTheAtoll()
         // Walking off at the sigil box leaves Quest Helper 7 (Narnode again): he then pays out.
         talk("grandtree_narnode_2ops", at = NARNODE, closeAt = CloseAt.Box)
         expectState(STATE_REPORTED)
@@ -344,14 +402,20 @@ class MonkeyMadnessIPlaythroughTest {
         val ZOOKNOCK = coords("0_43_142_53_57")
         val MONKEY_CHILD = coords("0_42_43_56_43")
         val MONKEY_MINDER = coords("0_40_51_43_15")
+        /** Outside the monkey pen's north fence, straight up from the minder (npc_barriers.tsv: talked to over it). */
+        val MINDER_FENCE = CoordGrid(2603, 3283, 0)
         val KRUK = coords("0_42_43_41_13")
         val ELDER_GUARD = coords("0_43_43_50_7")
+        val LUMDO_ATOLL = coords("0_43_42_51_19")
         val KARAMJA_MONKEY = coords("0_44_49_4_57")
 
         /** The quest's arrival pins (MonkeyMadnessI companion). */
         val HANGAR_ARRIVAL = CoordGrid(2392, 9888, 0)
         val CRASH_ISLAND = CoordGrid(2893, 2725, 0)
         val APE_ATOLL = CoordGrid(2801, 2706, 0)
+        val GLIDER_HOME = CoordGrid(2393, 3465, 0)
+        val BEFORE_GATE = CoordGrid(2720, 2765, 0)
+        val BEHIND_GATE = CoordGrid(2720, 2767, 0)
         val JAIL_CELL = CoordGrid(2771, 2793, 0)
         val THRONE_ROOM = CoordGrid(2802, 2763, 0)
         val TEMPLE_DUNGEON = CoordGrid(2807, 9201, 0)
@@ -364,6 +428,7 @@ class MonkeyMadnessIPlaythroughTest {
         val BAMBOO_GATE = CoordGrid(2720, 2766, 0)
         val DENTURE_CRATE = CoordGrid(2767, 2770, 0)
         val TEMPLE_TRAPDOOR = CoordGrid(2807, 2785, 0)
-        val FLAME_WALL = CoordGrid(2811, 9191, 0)
+        /** Quest Helper useBarOnFlame: the diagonal wall of flame (strict 50674525372: the straight piece at 2811,9191 was out of reach). */
+        val FLAME_WALL = CoordGrid(2810, 9209, 0)
     }
 }
