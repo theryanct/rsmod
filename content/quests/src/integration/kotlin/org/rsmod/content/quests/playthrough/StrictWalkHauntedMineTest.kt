@@ -56,7 +56,7 @@ class StrictWalkHauntedMineTest {
         val LADDER_1SW_FOOT = CoordGrid(2735, 4503, 0)
         val LADDER_1E = CoordGrid(2725, 4486, 0)
         val LADDER_1E_FOOT = CoordGrid(2790, 4486, 0)
-        /** HauntedMinePlaythroughTest FUNGUS. */
-        val FUNGUS = CoordGrid(2778, 4486, 0)
+        /** A fungus spawn by level 4's ladder (Wiki: "the ladder by the glowing fungus spawn"); 2778,4486 is walled off from it. */
+        val FUNGUS = CoordGrid(2793, 4494, 0)
     }
 }

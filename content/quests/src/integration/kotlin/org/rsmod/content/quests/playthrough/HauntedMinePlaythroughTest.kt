@@ -102,7 +102,9 @@ class HauntedMinePlaythroughTest {
         val ZEALOT = coords("0_53_50_52_58")
         val OBSTACLE_CART = CoordGrid(3445, 3236, 0)
         val SECONDARY_ENTRANCE = CoordGrid(3440, 3232, 0)
-        val FUNGUS = CoordGrid(2778, 4486, 0)
+        // A fungus spawn by the ladder from level 3 (Wiki: "the ladder by the glowing fungus spawn"); strict play can't
+        // reach 2778,4486 from there (item/strict-walk-hauntedmine, focused 50794454350).
+        val FUNGUS = CoordGrid(2793, 4494, 0)
         val START_CART = CoordGrid(2778, 4506, 0)
         val END_CART = CoordGrid(2774, 4537, 0)
         val LEVERS = CoordGrid(2777, 4525, 0)
