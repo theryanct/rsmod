@@ -364,7 +364,7 @@ class MonkeyMadnessIPlaythroughTest {
         give(BOLTS, EXTRA_BOLTS)
         wear(BOLTS)
         give(CombatGear.MEDIUM_RANGED.food, 17 - CombatGear.FOOD)
-        give("4doseprayerrestore", 2)
+        give("4doseprayerrestore", PRAYER_POTIONS)
         pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         // A logout takes him away, and the sigil brings a new one.
@@ -372,11 +372,12 @@ class MonkeyMadnessIPlaythroughTest {
         // Wiki: come with full prayer points and prayer potions. The first arrival's prayer ran dry before the second
         // (probe/midrelog-mm1, strict 50709967681: "You have run out of prayer points", step 162).
         // A potion waits out the last one's delay: right after a drink the next did nothing (probe strict 50710999703).
-        heldOp("4doseprayerrestore", "Drink")
-        idle(POTION_TICKS)
-        heldOp("3doseprayerrestore", "Drink")
-        idle(POTION_TICKS)
-        heldOp("2doseprayerrestore", "Drink")
+        // One dose from each of three full potions: whether a drink takes a dose depends on what the run did before
+        // (focused 50720967017 took none at full prayer), and a full one is always still there to drink from.
+        repeat(PRAYER_POTIONS) {
+            heldOp("4doseprayerrestore", "Drink")
+            idle(POTION_TICKS)
+        }
         pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         fightToDeath("mm_demon", CombatStats.MEDIUM, at = PLANTATION, spawned = true, food = "shark", then = emptyList())
@@ -399,6 +400,9 @@ class MonkeyMadnessIPlaythroughTest {
 
         /** Ticks between two drinks of a potion. */
         const val POTION_TICKS = 3
+
+        /** Prayer potions for the second arrival: one dose drunk from each. */
+        const val PRAYER_POTIONS = 3
 
         /** Real OSRS values (Quest Helper MonkeyMadnessI). */
         const val STATE_TRIP = 2
