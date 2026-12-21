@@ -9,7 +9,7 @@ BetweenARock	between a rock playthrough	FAIL	2	69	NO_ROUTE	Talk-to dwarfrock_eng
 BigChompyBirdHunting	big chompy spit roast needs cooking 30	PASS	50	50	-	-
 Biohazard	biohazard playthrough	FAIL	42	85	NO_ROUTE	kill mournerstew2
 BirdsAndWasps	birds and the wasps playthrough	FAIL	9	30	NO_ROUTE	Talk-to baw_bea_multi
-BlackKnightsFortress	black knights fortress playthrough	FAIL	12	23	REACH_REFUSED	Listen-at witchgrill
+BlackKnightsFortress	black knights fortress playthrough	PASS	47	47	-	-
 BoneVoyage	bone voyage playthrough	FAIL	80	85	UNHANDLED_RESUME	Travel fossil_rowboat_camp
 ChildrenOfTheSun	children of the sun playthrough	PASS	24	24	-	-
 ClientOfKourend	client of kourend playthrough	FAIL	3	36	RELOG_LOSS	set varbit veos_pisc_vis = 2
