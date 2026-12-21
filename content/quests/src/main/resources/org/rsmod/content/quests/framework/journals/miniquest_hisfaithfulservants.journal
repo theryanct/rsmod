@@ -1,0 +1,18 @@
+# Hand-written: the Wiki has no journal transcript or Quick guide for this miniquest; text from its page.
+before	<col=000080>I can start this mini-quest by speaking to the <col=800000>Strange Old Man</col> at the</col>
+before	<col=800000>Barrows</col><col=000080>.</col>
+before
+before	<col=000080>Difficulty:</col>
+before	<col=800000>Experienced</col>
+before	<col=000080>Length:</col>
+before	<col=800000>Short</col>
+before
+before	<col=000080>Requirements:</col>
+req	Priest in Peril
+step	1	2	Started
+line	<col=000080>The <col=800000>Strange Old Man</col> wants the <col=800000>strange icon</col> from the Barrows chest.</col>
+line	<col=000080>I need to slay all six <col=800000>Barrows Brothers</col>, search the <col=800000>chest</col></col>
+line	<col=000080>and bring him the icon.</col>
+done	<str>I brought the Strange Old Man the strange icon from the Barrows chest.</str>
+done
+done	<col=ff0000>QUEST COMPLETE!</col>
