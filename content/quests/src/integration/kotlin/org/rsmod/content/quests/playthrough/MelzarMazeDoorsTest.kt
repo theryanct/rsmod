@@ -33,7 +33,7 @@ class MelzarMazeDoorsTest {
         PlaythroughMode.reset()
     }
 
-    private class Door(val loc: String, val key: String, val at: CoordGrid, val start: CoordGrid, val through: CoordGrid)
+    internal class Door(val loc: String, val key: String, val at: CoordGrid, val start: CoordGrid, val through: CoordGrid)
 
     @Test
     fun GameTestState.`strict - the red door opens with its key, closes behind, and the way back is free`() = rightDoor(RED)
@@ -78,9 +78,9 @@ class MelzarMazeDoorsTest {
     }
 
     /**
-     * The whole maze as Quest Helper walks it (dragonslayer enterMelzarsMaze .. openMelzarChest), every key in the pack
-     * from the start (the fights that drop them are other tests'): each step is walked to by the strict walker on the
-     * real map, each right door takes its key, and the chest gives Melzar's map piece.
+     * The whole maze as Quest Helper walks it (dragonslayer enterMelzarsMaze .. openMelzarChest, [walkMelzarMaze]):
+     * each step is walked to by the strict walker on the real map, each right door takes its key, and the chest gives
+     * Melzar's map piece. The dragon slayer playthroughs walk the same route.
      */
     @Test
     fun GameTestState.`strict - the whole maze from the maze door to the chest`() {
@@ -90,23 +90,7 @@ class MelzarMazeDoorsTest {
                 forceState(DragonSlayer.EXPLAINED)
                 standAt(OUTSIDE, teleport = true)
                 give("melzarkey")
-                for (door in listOf(RED, ORANGE, YELLOW, BLUE, MAGENTA, GREEN)) give(door.key)
-                locOp("melzardoor", "Open", near = MELZAR_DOOR, radius = 0)
-                locOp(RED.loc, "Open", near = RED.at, radius = 0, from = RED.start)
-                expectNotCarrying(RED.key)
-                locOp("ladder", "Climb-up", near = CoordGrid(2928, 3256, 0), radius = 0)
-                locOp(ORANGE.loc, "Open", near = ORANGE.at, radius = 0, from = ORANGE.start)
-                expectNotCarrying(ORANGE.key)
-                locOp("ladder", "Climb-up", near = CoordGrid(2934, 3254, 1), radius = 0)
-                locOp(YELLOW.loc, "Open", near = YELLOW.at, radius = 0, from = YELLOW.start)
-                expectNotCarrying(YELLOW.key)
-                locOp("laddertop", "Climb-down", near = CoordGrid(2940, 3240, 2), radius = 0)
-                locOp("laddertop", "Climb-down", near = CoordGrid(2937, 3240, 1), radius = 0)
-                locOp("funladdertop", "Climb-down", near = CoordGrid(2932, 3240, 0), radius = 0)
-                for (door in listOf(BLUE, MAGENTA, GREEN)) {
-                    locOp(door.loc, "Open", near = door.at, radius = 0, from = door.start)
-                    expectNotCarrying(door.key)
-                }
+                walkMelzarMaze()
                 locOp("funchestshut", "Open", near = CHEST, radius = 0, expectDialogue = true)
                 expectCarrying("mappart1")
             }
@@ -164,7 +148,7 @@ class MelzarMazeDoorsTest {
         check(shut != open && opened == open) { "${door.loc} at ${door.at} should be ${if (open) "open" else "shut"}; locs there: $names" }
     }
 
-    private companion object {
+    internal companion object {
         const val KEY_GONE = "The key disintegrates as it unlocks the door."
         /** Ours: the Wiki gives no line for a wrong door (DragonSlayer.WRONG_DOOR). */
         const val WRONG_DOOR = "The door leads you back the way you came."
@@ -192,5 +176,35 @@ class MelzarMazeDoorsTest {
         val RAT_ROOM = CoordGrid(2933, 3250, 0)
         /** The first floor's start, where the ghost is (Quest Helper killGhost). */
         val GHOST_ROOM = CoordGrid(2927, 3253, 1)
+    }
+}
+
+/**
+ * Melzar's Maze from outside the maze door (maze key in the pack) to the green door's far side, by Quest Helper's route
+ * (dragonslayer enterMelzarsMaze .. openGreenDoor): each floor's right door takes its key and the ladders lead on. The
+ * fights that drop the colour keys are not played here, so each key is given just before its door. Every step is a real
+ * click that the strict walker reaches on the real map.
+ */
+internal fun PlaythroughBuilder.walkMelzarMaze() {
+    val doors = MelzarMazeDoorsTest
+    locOp("melzardoor", "Open", near = doors.MELZAR_DOOR, radius = 0)
+    for (door in listOf(doors.RED, doors.ORANGE, doors.YELLOW)) {
+        give(door.key)
+        locOp(door.loc, "Open", near = door.at, radius = 0, from = door.start)
+        expectNotCarrying(door.key)
+        when (door) {
+            doors.RED -> locOp("ladder", "Climb-up", near = CoordGrid(2928, 3256, 0), radius = 0)
+            doors.ORANGE -> locOp("ladder", "Climb-up", near = CoordGrid(2934, 3254, 1), radius = 0)
+            else -> {
+                locOp("laddertop", "Climb-down", near = CoordGrid(2940, 3240, 2), radius = 0)
+                locOp("laddertop", "Climb-down", near = CoordGrid(2937, 3240, 1), radius = 0)
+                locOp("funladdertop", "Climb-down", near = CoordGrid(2932, 3240, 0), radius = 0)
+            }
+        }
+    }
+    for (door in listOf(doors.BLUE, doors.MAGENTA, doors.GREEN)) {
+        give(door.key)
+        locOp(door.loc, "Open", near = door.at, radius = 0, from = door.start)
+        expectNotCarrying(door.key)
     }
 }
