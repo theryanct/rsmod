@@ -248,6 +248,23 @@ def xml_counts(d, qualified=False):
     return counts
 
 
+def focused_counts(run_ids, tmp):
+    """The JUnit counts of green focused runs together (a twin run with the same files has its own sha in the name).
+    -> ({class: (ran, red)}, [artifact names])."""
+    counts, names = {}, []
+    for rid in run_ids:
+        info = json.loads(sh("gh", "run", "view", str(rid), "-R", REPO, "--json", "databaseId,status,conclusion,headSha"))
+        if info.get("conclusion") != "success":
+            continue
+        d, an = Run(info).xml([f"focused-xml-{info['headSha']}-{a}" for a in (1, 2, 3)], tmp)
+        if d:
+            names.append(an)
+            for c, (t, r) in xml_counts(d).items():
+                t0, r0 = counts.get(c, (0, 0))
+                counts[c] = (t0 + t, r0 + r)
+    return counts, names
+
+
 def full_suite(run, sha, signals, tmp, prefix=FULL_JOB):
     """I/O for verify_logic.suite: the prefix jobs' signals, the junit-xml artifact, integ_evidence."""
     found = run.signals(signals, prefix)
@@ -429,10 +446,18 @@ def main(argv):
                 ok, lines, detail = vl.ci_run(run.id, run.info["event"], run.info["conclusion"],
                                               run.signals(f["signals"], f.get("job")))
             elif kind == "junit":
-                src, arg = vl.junit_source(mode, sha, run.id, run.info["conclusion"])
+                tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
+                src, arg = vl.junit_source(mode, sha, run.id, run.info["conclusion"],
+                                           json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None)
                 d = an = None
                 if src == "fail":
                     detail = arg
+                elif src == "focused":
+                    counts, artifacts = focused_counts(arg, tmp)
+                    if counts:
+                        ok, lines, detail = vl.junit(f["tests"], counts, ", ".join(artifacts))
+                    else:
+                        detail = f"no focused-xml artifact on the ticket's focused run(s) {arg}"
                 elif src == "suite":
                     full_cache = full_cache or full_suite(run, sha, fmap["integration"]["signals"], tmp, suite)
                     d, an = full_cache[3:]
