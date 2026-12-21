@@ -17,6 +17,7 @@ import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.gatheredStacksInto
 import org.rsmod.api.player.features.invAddGatheredOrDrop
 import org.rsmod.api.player.features.isFeatureOn
+import org.rsmod.api.player.freeze.stun
 import org.rsmod.api.player.hit.takeStandardHit
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -275,6 +276,8 @@ constructor(
         takeStandardHit(HitType.Typeless, pickpocket.damage, source = npc)
         spotanim(spotanims.stunned, height = 100)
         mes("You have been stunned!")
+        // Wiki "Stun (status)": a stun, not a bind (Auto Retaliate reads it; rsmod-backlog#1399).
+        player.stun(pickpocket.stunTicks)
         delay(pickpocket.stunTicks)
     }
 
