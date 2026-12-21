@@ -153,7 +153,7 @@ TowerOfLife	tower of life full playthrough	FAIL	60	123	NO_ROUTE	Fix tol_cage_bro
 TreeGnomeVillage	tree gnome village playthrough	FAIL	14	60	OTHER	kill the spawned khazard_warlord_combat
 TribalTotem	tribal totem playthrough	PASS	23	23	-	-
 TrollRomance	troll romance playthrough	FAIL	40	70	NO_ROUTE	Enter trollromance_caveentrance
-TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	3	38	NO_ROUTE	troll_champion killed
+TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	30	65	NO_ROUTE	fight troll_champion until Dad gives up
 Ui	recruitment drive playthrough	FAIL	0	36	CRASH	-
 UndergroundPass	underground pass close at each hand-in	FAIL	4	168	NO_ROUTE	Talk-to caveguide1
 VampyreSlayer	vampyre slayer playthrough	FAIL	15	20	OTHER	Open vampcoffin
