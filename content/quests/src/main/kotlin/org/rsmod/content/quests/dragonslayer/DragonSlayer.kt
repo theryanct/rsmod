@@ -399,10 +399,11 @@ constructor(
      * The Exit door (rsmod-backlog#1379) is the way out: the chest room's ladder comes up in the north-east room, and
      * this door lets the player from there into the first hall. It opens only from the north-east room, the side of
      * its own tile (2938,3252; the wall is on the tile's west edge). From the hall, which needs no key, it is locked,
-     * or the hall would reach the chest without the maze. The basement's Exit doors open both ways, as before.
+     * or the hall would reach the chest without the maze. The basement's three Exit doors (2924,9654, 2927,9649 and
+     * 2931,9640, also on level 0) open both ways, as before.
      */
     private suspend fun ProtectedAccess.mazeExit(door: BoundLocInfo) {
-        val fromHall = door.coords.level == 0 && !sameSideOfWall(door, player.coords, door.coords)
+        val fromHall = door.coords == FUNEXIT_GROUND_FLOOR && !sameSideOfWall(door, player.coords, door.coords)
         if (fromHall) {
             mes("This door is locked.")
             return
@@ -867,6 +868,8 @@ constructor(
         private val MELZAR_DOOR_OUTSIDE = CoordGrid(2941, 3248, 0)
         private val RAT_ROOM = CoordGrid(2933, 3250, 0)
         private val GHOST_ROOM = CoordGrid(2927, 3253, 1)
+        /** The one Exit door that opens one way only ([mazeExit]); the basement's open both ways. */
+        private val FUNEXIT_GROUND_FLOOR = CoordGrid(2938, 3252, 0)
 
         private val MAZE_DOORS: Map<CoordGrid, MazeDoor> =
             mapOf(

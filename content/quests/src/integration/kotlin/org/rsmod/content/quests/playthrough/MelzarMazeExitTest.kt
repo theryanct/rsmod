@@ -72,7 +72,34 @@ class MelzarMazeExitTest {
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
 
+    /**
+     * The basement's three Exit doors (cache map: funexit at 2924,9654, 2927,9649 and 2931,9640, also on level 0) open
+     * both ways: from the door's own tile the player goes through, and from there back onto it. Worker 3's review of
+     * 4a1e67621: a level-0 test made them one-way too.
+     */
+    @Test
+    fun GameTestState.`strict - the basement exit doors open from both sides`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER, DragonSlayer::class) {
+                for (door in BASEMENT_EXITS) {
+                    standAt(door, teleport = true)
+                    locOp("funexit", "Open", near = door, radius = 0)
+                    idle(3)
+                    server("through the exit door at $door") { player ->
+                        check(player.coords != door) { "still on the exit door's tile $door" }
+                    }
+                    locOp("funexit", "Open", near = door, radius = 0)
+                    idle(3)
+                    expectNear(door, radius = 0)
+                }
+            }
+        )
+    }
+
     private companion object {
+        /** The basement's Exit doors (cache map). */
+        val BASEMENT_EXITS = listOf(CoordGrid(2924, 9654, 0), CoordGrid(2927, 9649, 0), CoordGrid(2931, 9640, 0))
         /** The Exit door: a straight wall on the west edge of 2938,3252 (angle 0). */
         val EXIT_DOOR = CoordGrid(2938, 3252, 0)
         /** The first hall's side of the Exit door, reached from Melzar's door without a key. */
