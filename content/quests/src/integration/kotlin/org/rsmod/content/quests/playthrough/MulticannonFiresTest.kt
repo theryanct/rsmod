@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -111,6 +112,21 @@ class MulticannonFiresTest {
     @Test
     fun GameTestState.`the king black dragon destroys a cannon that fires at it`() = assertDestroys("king_dragon")
 
+    /**
+     * rsmod-backlog#1407 part 2. Wiki (Dwarf multicannon, Prohibited areas), each boss arena that has
+     * its own message there: no cannon is set up at the boss's spawn, and the Wiki's message is sent.
+     */
+    @Test
+    fun GameTestState.`no cannon can be set up in the boss lairs the Wiki names`() {
+        for ((lair, tile, message) in NO_CANNON_LAIRS) {
+            runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+                val heard = trySetUp(deps, tile)
+                assertTrue(cannonOrNull(tile.translate(-1, -1)) == null) { "$lair: a cannon was set up at $tile; heard $heard" }
+                assertTrue(message in heard) { "$lair: no \"$message\"; heard $heard" }
+            }
+        }
+    }
+
     /** A cannon loaded next to [npc] is destroyed with no hit on it, and lost (Nulodion replaces it). */
     private fun GameTestState.assertDestroys(npc: String) =
         runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
@@ -155,11 +171,27 @@ class MulticannonFiresTest {
         return loc!!
     }
 
-    private fun GameTestScope.cannonOrNull(): BoundLocInfo? {
+    private fun GameTestScope.cannonOrNull(origin: CoordGrid = SPOT.translate(-1, -1)): BoundLocInfo? {
         val type = locTypes.values.first { it.internalName == "dwarf_multicannon1" }
-        val origin = SPOT.translate(-1, -1)
         val loc = findLocs(origin).firstOrNull { it.coords == origin && it.id == type.id } ?: return null
         return BoundLocInfo(loc, type)
+    }
+
+    /** The Set-up click on the carried base at [tile] (Dwarf Cannon done); the game messages sent meanwhile. */
+    private fun GameTestScope.trySetUp(deps: PlaythroughDeps, tile: CoordGrid): List<String> {
+        player.placeAt(tile)
+        VarPlayerIntMapSetter.set(player, deps.varpTypes.values.first { it.internalName == "mcannon" }, DWARF_CANNON_DONE)
+        for ((slot, part) in CANNON_PARTS.withIndex()) player.inv[slot] = InvObj(obj(part), 1)
+        val base = obj(CANNON_PARTS[0])
+        val click = IfOverlayButton(player, components.inv_items, 0, base, IfButtonOp.Op2)
+        assertTrue(eventBus.publish(click), "no inventory click handler (HeldOpScript)")
+        val heard = ArrayList<String>()
+        // advance() clears the client's messages: collect them each tick.
+        repeat(SET_UP_TICKS) {
+            advance(ticks = 1)
+            heard += client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        return heard
     }
 
     /** The Fire click with [BALLS] cannonballs carried; all of them are loaded. */
@@ -248,6 +280,15 @@ class MulticannonFiresTest {
         /** mcannon_state bit 1: lost (Multicannon). */
         const val LOST = 2
         val CANNON_PARTS = listOf("twpart1", "twpart2", "twpart3", "twpart4")
+
+        /** Each lair's boss spawn (its boss spec) and the Wiki's message there (Dwarf multicannon). */
+        val NO_CANNON_LAIRS =
+            listOf(
+                Triple("Bryophyta's lair", CoordGrid(3219, 9932), "You can't set up a cannon here."),
+                Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
+                Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
+                Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+            )
 
         const val BLOCKS_SIGHT =
             CollisionFlag.LOC or
