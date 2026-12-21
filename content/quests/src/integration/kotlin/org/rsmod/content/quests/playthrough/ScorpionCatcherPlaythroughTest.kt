@@ -86,7 +86,7 @@ class ScorpionCatcherPlaythroughTest {
         expectCarrying("dusty_key")
         // Out of the cell again, and through the dusty-key gate to the first scorpion (strict play stopped there next).
         locOp("dungeonjail", "Open", near = VELRAK, radius = 4)
-        locOp("deepdungeondoor", "Open", near = SCORPION_A, radius = 8)
+        locOp("deepdungeondoor", "Open", near = DUSTY_GATE, radius = 2)
         // Catching opens no dialogue (just "You catch a scorpion!").
         useOnNpc("scorpioncageempty", "questscorpiona", at = SCORPION_A, expectDialogue = false)
         expectCarrying("scorpioncagea")
@@ -112,6 +112,8 @@ class ScorpionCatcherPlaythroughTest {
         val SEER = coords("0_42_54_17_27")
         val JAILER = coords("0_45_151_53_29")
         val VELRAK = coords("0_45_151_51_22")
+        /** The dusty-key gate (deepdungeondoor, cache map). */
+        val DUSTY_GATE = coords("0_45_153_44_11")
         val ABBOT = coords("0_47_54_44_34")
         /** Kharid scorpions (quests npcs.toml; match the Quick guide's maps). */
         val SCORPION_A = coords("0_44_153_61_4")
