@@ -53,6 +53,8 @@ class MudfootPlaythroughTest {
 
     /** Quick guide 1-6: Harlan's bounty, Mudfoot, the store, the windmill, woods and graveyard. */
     private fun PlaythroughBuilder.toAllBeaten() {
+        // Strict mode loads combat: a level 3 player died to the outlaw at Quick guide 5 (strict 50774040529).
+        setCombatStats(CombatStats.LOW)
         // Quick guide 1: Captain Harlan. Walking off right after "Yes." leaves Quest Helper 2
         // (talk to Harlan); talking to him again finishes his chat.
         talk(
