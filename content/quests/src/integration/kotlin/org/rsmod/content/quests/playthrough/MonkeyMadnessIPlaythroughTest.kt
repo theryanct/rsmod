@@ -364,10 +364,16 @@ class MonkeyMadnessIPlaythroughTest {
         give(BOLTS, EXTRA_BOLTS)
         wear(BOLTS)
         give(CombatGear.MEDIUM_RANGED.food, 17 - CombatGear.FOOD)
+        give("4doseprayerrestore", 2)
         pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         // A logout takes him away, and the sigil brings a new one.
         relogHere(restart = false)
+        // Wiki: come with full prayer points and prayer potions. The first arrival's prayer ran dry before the second
+        // (probe/midrelog-mm1, strict 50709967681: "You have run out of prayer points", step 162).
+        heldOp("4doseprayerrestore", "Drink")
+        heldOp("3doseprayerrestore", "Drink")
+        heldOp("2doseprayerrestore", "Drink")
         pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         fightToDeath("mm_demon", CombatStats.MEDIUM, at = PLANTATION, spawned = true, food = "shark", then = emptyList())
