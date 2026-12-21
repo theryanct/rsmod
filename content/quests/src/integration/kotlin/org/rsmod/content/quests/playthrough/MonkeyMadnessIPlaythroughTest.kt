@@ -356,14 +356,14 @@ class MonkeyMadnessIPlaythroughTest {
 
     /** Quick guide "The final battle". */
     private fun PlaythroughBuilder.finalBattle() {
-        // The demon strikes as soon as the sigil takes you to the arena: a player comes ready for it (Wiki: Protect from
-        // Magic). The strict walk died here with the test's bare stats (run 50683748865, step 125).
-        putOn(CombatGear.MEDIUM_MELEE)
-        // The set's 3 sharks lost to the demon on the boss template (strict 50703649712: dead at step 159); 17 is what
-        // PersonalQuestBossTest's won medium fight against him carries.
-        give(CombatGear.MEDIUM_MELEE.food, 17 - CombatGear.FOOD)
-        // As players do, the prayer goes on before the sigil: he casts the moment the player lands (strict 50704718790
-        // died again with 17 sharks while the prayer only came after the second teleport).
+        // The Wiki's way: from afar with Protect from Magic on before the sigil, so he stands and casts (stands_until_moved)
+        // and the prayer takes it all. Beside him with the melee set the strict walk died at the teleport, also with 17
+        // sharks and the prayer on (strict 50703649712, 50704718790, 50705657928): his melee hits up to 32.
+        putOn(CombatGear.MEDIUM_RANGED)
+        // 170 hitpoints: the quiver's 100 bolts mustn't be what ends the fight, also when many miss.
+        give(BOLTS, EXTRA_BOLTS)
+        wear(BOLTS)
+        give(CombatGear.MEDIUM_RANGED.food, 17 - CombatGear.FOOD)
         pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         // A logout takes him away, and the sigil brings a new one.
@@ -384,6 +384,10 @@ class MonkeyMadnessIPlaythroughTest {
     }
 
     private companion object {
+        /** The medium ranged set's bolts: with the quiver's 100, 500 in all, more than his 170 hitpoints need. */
+        val BOLTS = checkNotNull(CombatGear.MEDIUM_RANGED.ammo)
+        const val EXTRA_BOLTS = 400
+
         /** Real OSRS values (Quest Helper MonkeyMadnessI). */
         const val STATE_TRIP = 2
         const val STATE_ATOLL = 3
