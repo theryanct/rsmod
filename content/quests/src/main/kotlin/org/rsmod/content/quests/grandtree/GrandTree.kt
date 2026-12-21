@@ -175,7 +175,10 @@ constructor(
             telejump(TOWER_LANDING)
         }
         onLocOpLabel(locTypes, GtLocs.down_tree, "Climb-down") { telejump(TREE_FOOT) }
-        onPlayerLogin { leaveTheAir(player) }
+        onPlayerLogin {
+            leaveTheAir(player)
+            leaveTheCell(player)
+        }
         onLocOpLabel(locTypes, GtLocs.tower_trapdoor, "Climb-down") { enterTunnel() }
         onLocOpLabel(locTypes, GtLocs.tunnel_ladder, "Climb-up") { climbTunnelLadder(it) }
         for (root in GtLocs.roots) onLocOpLabel(locTypes, root, "Search") { searchRoot(it) }
@@ -551,9 +554,10 @@ constructor(
         // OSRS stays at 70 in the cell (QH: Charlie, then the King outside it) until he frees you.
         telejump(CELL)
         // The cell door has no ops in the cache: the King lets you out at the end of his apology. A
-        // chat closed (or a logout) before then lets you out too, or the cell's blocked floor would
-        // hold you for good (rsmod-backlog#1287): only his lines are skipped, and Charlie repeats the
-        // password later ("When speaking to Charlie again"), the journal the glider.
+        // chat closed before then lets you out too, or the cell's blocked floor would hold you for
+        // good (rsmod-backlog#1287): only his lines are skipped, and Charlie repeats the password
+        // later ("When speaking to Charlie again"), the journal the glider. A logout mid-scene is
+        // leaveTheCell's, at login.
         commitOnClose({
             if (state == JOURNAL) {
                 telejump(CELL_EXIT)
@@ -727,6 +731,17 @@ constructor(
         if (at.level != TOWER_LANDING.level || at.x !in 2480..2495 || at.z !in 3456..3471) return
         if (at.x in 2485..2488 && at.z in 3463..3467) return
         player.coords = TOWER_LANDING
+    }
+
+    /**
+     * A logout during the cell scene: a logout doesn't cancel the open dialogue's script (no
+     * `commitOnClose`), so the save keeps 70 on the cell's blocked floor. At login the player is let
+     * out as the King does, as a closed chat is (rsmod-backlog#1287).
+     */
+    private fun leaveTheCell(player: Player) {
+        if (player.coords != CELL || player.questState(GRAND_TREE) != JOURNAL) return
+        player.coords = CELL_EXIT
+        player.setQuestState(GRAND_TREE, FREED)
     }
 
     private suspend fun ProtectedAccess.placeTwig(pillar: Int, twig: Int) {
