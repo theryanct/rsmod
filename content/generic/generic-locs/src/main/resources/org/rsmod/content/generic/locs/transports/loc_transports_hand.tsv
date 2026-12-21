@@ -162,6 +162,8 @@
 48041	Climb-up	2595	6407	0	2595	6406	1		1	lassar_ladder_bottom
 4774	Climb-up	2729	2766	0	2730	2766	2		1	mm_bamboo_ladder_watchtower_east
 4775	Climb-up	2713	2766	0	2712	2766	2		1	mm_bamboo_ladder_watchtower_west
+4777	Climb-down	2713	2766	2	2712	2766	0		1	mm_bamboo_ladder_top_watchtower_west
+4776	Climb-down	2729	2766	2	2730	2766	0		1	mm_bamboo_ladder_top_watchtower_east
 56606	Climb-up	1284	9496	0	1283	9496	1		1	moki_stairs
 56606	Climb-up	1286	9480	0	1285	9480	1		1	moki_stairs
 56606	Climb-up	1301	9496	0	1304	9496	1		1	moki_stairs

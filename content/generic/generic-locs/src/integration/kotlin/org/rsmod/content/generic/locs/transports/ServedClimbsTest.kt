@@ -328,6 +328,8 @@ class ServedClimbsTest {
                 10558, 14995, 14996, 50508, 50509,
                 // Melzar's Maze: ladder_cellar (2939,3257) above the chest room's ladder (rsmod-backlog#1379).
                 17384,
+                // Ape Atoll's watchtower ladders at the bottom (the tops' Climb-down lands beside them).
+                4774, 4775,
             )
     }
 }
