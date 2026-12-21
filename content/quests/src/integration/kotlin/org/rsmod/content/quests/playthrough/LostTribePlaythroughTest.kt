@@ -162,6 +162,10 @@ class LostTribePlaythroughTest {
         // The goblin generals in Goblin Village teach the old greetings.
         talk("general_wartface_green", at = WARTFACE, options = GENERALS)
         expectState(LostTribe.GENERALS)
+        // Wiki: "return to the cellar tunnel": through the hole dug earlier (a quest-code transport a strict walk can't plan
+        // through, #1306; B4 strict 50774040529 stopped here).
+        locOp("lost_tribe_cavewall_hole_walldecor", "Squeeze-through", near = CELLAR_HOLE, radius = 4)
+        expectNear(TUNNEL_SIDE, radius = 1)
         // Mistag at the end of the mines: the Goblin Bow (chosen from a menu here).
         talk("lost_tribe_mistag", at = MISTAG, options = listOf("Perform the Goblin Bow."))
         expectState(LostTribe.MET)
@@ -224,6 +228,8 @@ class LostTribePlaythroughTest {
 
         /** The cellar's blocked hole (LostTribe CELLAR_SIDE/TUNNEL_SIDE are either side). */
         val CELLAR_HOLE = CoordGrid(3220, 9618, 0)
+        /** LostTribe TUNNEL_SIDE: where the squeeze through the hole leaves the player. */
+        val TUNNEL_SIDE = CoordGrid(3222, 9618, 0)
         /** Wiki maps: Reldo's bookcase, Sigmund's chest (1st floor), the H.A.M. hideout crate. */
         val BOOKCASE = CoordGrid(3207, 3496, 0)
         val CHEST = CoordGrid(3209, 3217, 1)
