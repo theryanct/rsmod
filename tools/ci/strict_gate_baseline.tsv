@@ -9,7 +9,7 @@ BetweenARock	between a rock playthrough	FAIL	2	69	NO_ROUTE	Talk-to dwarfrock_eng
 BigChompyBirdHunting	big chompy spit roast needs cooking 30	PASS	50	50	-	-
 Biohazard	biohazard playthrough	FAIL	42	85	NO_ROUTE	kill mournerstew2
 BirdsAndWasps	birds and the wasps playthrough	FAIL	9	30	NO_ROUTE	Talk-to baw_bea_multi
-BlackKnightsFortress	black knights fortress playthrough	FAIL	12	23	REACH_REFUSED	Listen-at witchgrill
+BlackKnightsFortress	black knights fortress playthrough	PASS	47	47	-	-
 BoneVoyage	bone voyage playthrough	FAIL	80	85	UNHANDLED_RESUME	Travel fossil_rowboat_camp
 ChildrenOfTheSun	children of the sun playthrough	PASS	24	24	-	-
 ClientOfKourend	client of kourend playthrough	FAIL	3	36	RELOG_LOSS	set varbit veos_pisc_vis = 2
@@ -41,9 +41,9 @@ EnlightenedJourney	enlightened journey playthrough	PASS	60	60	-	-
 EnterTheAbyss	enter the abyss close at the orb hand-in	PASS	19	19	-	-
 ErnestTheChicken	ernest the chicken close the hand-in then talk again	FAIL	11	58	NO_ROUTE	Pull leverd_up
 EthicallyAcquiredAntiquities	ethically acquired antiquities playthrough	PASS	67	67	-	-
-EyesOfGlouphrie	eyes of glouphrie playthrough	FAIL	5	84	NO_ROUTE	Inspect eyeglo_singing_bowl
+EyesOfGlouphrie	eyes of glouphrie playthrough	PASS	87	87	-	-
 F2p	the restless ghost playthrough	PASS	15	15	-	-
-F2pPart2	dragon slayer playthrough	FAIL	39	83	REACH_REFUSED	Open funchestshut
+F2pPart2	dragon slayer playthrough	PASS	103	103	-	-
 FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	11	56	NO_ROUTE	Talk-to fairy_godfather_multi
 FairytaleII	fairytale ii playthrough	FAIL	11	219	NO_ROUTE	Take fairytale2_cert_large_broken_a
 FamilyCrest	family crest playthrough	FAIL	39	51	NO_ROUTE	Talk-to johnathon_fitzharmon
@@ -72,7 +72,7 @@ HorrorFromTheDeep	horror from the deep playthrough	FAIL	3	72	NO_ROUTE	Talk-to gu
 IcthlarinsLittleHelper	icthlarins little helper playthrough	FAIL	14	88	NO_ROUTE	Open icthalarins_ancient_temple_door_1
 IdesOfMilk	ides of milk playthrough	PASS	38	38	-	-
 InAidOfTheMyreque	part 8 ivandis' tomb, the rod and veliaf	FAIL	14	37	NO_ROUTE	use hammer on burgh_ivandis_boardedupdoor
-InSearchOfTheMyreque	in search of the myreque playthrough	FAIL	32	81	NO_ROUTE	Talk-to route_curpile_fyod_child
+InSearchOfTheMyreque	in search of the myreque playthrough	PASS	98	98	-	-
 JunglePotion	jungle potion playthrough	PASS	40	40	-	-
 KnightsSword	knights sword playthrough	PASS	29	29	-	-
 LearningTheRopes	learning the ropes playthrough	PASS	7	7	-	-
@@ -89,7 +89,7 @@ LunarTrees	chop and deposit twenty logs before the Ethereal Perceptive	PASS	15	1
 MageArena	mage arena i playthrough	FAIL	3	28	NO_ROUTE	Talk-to arenamage1
 MerlinsCrystal	merlins crystal playthrough	FAIL	14	45	NO_ROUTE	kill sir_mordred
 MisthalinMystery	misthalin mystery playthrough	PASS	70	70	-	-
-MonkeyMadnessI	monkey madness i playthrough	FAIL	8	107	NO_ROUTE	Talk-to grandtree_narnode_2ops
+MonkeyMadnessI	monkey madness i playthrough	PASS	170	170	-	-
 MonksFriend	monks friend playthrough	PASS	26	26	-	-
 MountainDaughter	mountain daughter playthrough	FAIL	18	77	NO_ROUTE	Talk-to mdaughter_hamal
 Mudfoot	mudfoots big adventure close the bounty then talk again	FAIL	14	28	NO_STATE_CHANGE	mba_outlaw_magic_combat killed
@@ -153,7 +153,7 @@ TowerOfLife	tower of life full playthrough	FAIL	60	123	NO_ROUTE	Fix tol_cage_bro
 TreeGnomeVillage	tree gnome village playthrough	FAIL	14	60	OTHER	kill the spawned khazard_warlord_combat
 TribalTotem	tribal totem playthrough	PASS	23	23	-	-
 TrollRomance	troll romance playthrough	FAIL	40	70	NO_ROUTE	Enter trollromance_caveentrance
-TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	3	38	NO_ROUTE	troll_champion killed
+TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	35	70	REACH_REFUSED	fight troll_champion until Dad gives up
 Ui	recruitment drive playthrough	FAIL	0	36	CRASH	-
 UndergroundPass	underground pass close at each hand-in	FAIL	4	168	NO_ROUTE	Talk-to caveguide1
 VampyreSlayer	vampyre slayer playthrough	FAIL	15	20	OTHER	Open vampcoffin

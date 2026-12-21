@@ -1,0 +1,494 @@
+# In Search of the Myreque: drafted by tools/quest-spec-gen/quest_spec_gen.py (--golden) from the OSRS Wiki, then filled
+# from the quest's own Kotlin as it played before the move to this spec (rsmod-backlog#1308): same stages, varbits, items,
+# xp and lines. Kotlin parts are hooks in InSearchOfTheMyrequeHooks.kt: Cyreg's talk (his planks), Curpile's quiz, the caves,
+# the weapons and the skeleton hellhound, the members' spoken bits, and the rope bridge (HollowsBridge).
+
+schema_version = 5
+
+[quest]
+key = "in_search_of_the_myreque"
+name = "In Search of the Myreque"
+wiki_page = "In_Search_of_the_Myreque"
+varp = "routequest"
+complete = 105
+quest_points = 2
+scroll_obj = "steel_longsword"
+dialogue = "in_search_of_the_myreque"
+qh = "insearchofthemyreque"
+hooks = ["refuse", "cyreg", "curpile", "enter_cave", "armed", "hand_over_weapons", "hellhound", "hellhound_again", "spoken_harold", "spoken_radigad", "spoken_polmafi", "spoken_sani", "spoken_ivan", "aid_wants"]
+# Quest Helper values: 5 started, 10 Cyreg once, 15 convinced, 20 boat fixed, 25 in the Hollows, 52 bridge mended,
+# 55 Curpile, 60 in the hideout, 65 Veliaf, 71 weapons, 85 hellhound dead, 90 the way out, 97 out, 105 complete.
+hook_states = { cyreg = [10, 15, 20], curpile = [55], enter_cave = [60], hand_over_weapons = [71], "kotlin:hellhound_killed" = ["71->85"], "kotlin:bridge" = ["25->52"] }
+
+[requirements]
+# The Wiki also lists Priest in Peril and The Restless Ghost: Nature Spirit needs both.
+quests = ["Nature Spirit"]
+skills = [{ stat = "agility", level = 25, boostable = true }]
+
+[items]
+weapons = ["steel_longsword", "steel_sword", "steel_mace", "steel_warhammer", "steel_dagger"]
+
+# Vanstrom Klause, in the Canifis pub.
+
+[[talk]]
+npcs = ["route_vanstrom_klause_sitting"]
+
+[[talk.rules]]
+when = ["state=0", "!quest:Nature Spirit"]
+then = ["hook:refuse"]
+
+[[talk.rules]]
+when = ["state=0", "skill:agility<25"]
+then = ["hook:refuse"]
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Vanstrom Klause"
+
+[[talk.rules]]
+when = ["started"]
+section = "Talking to Vanstrom Klause again"
+
+[talk.options]
+"Yes." = ["set_state:5"]
+
+# Cyreg Paddlehorn by his boat in Mort'ton: talked round, then he takes three planks with a druid pouch (hook).
+
+[[talk]]
+npcs = ["route_cyreg_paddlehorn"]
+use_items = ["woodplank"]
+
+[[talk.rules]]
+when = ["state<5"]
+section = "Talking to Cyreg again"
+
+[[talk.rules]]
+when = ["state>=20"]
+section = "Talking to Cyreg after fixing the boaty"
+
+[[talk.rules]]
+when = ["state in 5..19"]
+then = ["hook:cyreg"]
+
+# The Swamp Boaty: 10 coins a trip, free with a Ring of Charos (a).
+
+[[interact]]
+loc = "route_rowboat_mortton"
+op = "Board"
+
+[[interact.rules]]
+when = ["state<20", "!complete"]
+then = ["mes:The boatman won't take you anywhere just yet."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["wears:ring_of_charos_unlocked", "state=20"]
+then = ["mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0", "set_state:25"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["wears:ring_of_charos_unlocked"]
+then = ["mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries:coins:10"]
+then = ["mes:You need 10 coins to pay the boatman."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=20"]
+then = ["take:coins:10", "mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0", "set_state:25"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["take:coins:10", "mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0"]  # Authored (not Wiki).
+
+[[interact]]
+loc = "route_rowboat_mortton"
+op = "Quick-board"
+
+[[interact.rules]]
+when = ["state<20", "!complete"]
+then = ["mes:The boatman won't take you anywhere just yet."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["wears:ring_of_charos_unlocked", "state=20"]
+then = ["mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0", "set_state:25"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["wears:ring_of_charos_unlocked"]
+then = ["mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries:coins:10"]
+then = ["mes:You need 10 coins to pay the boatman."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=20"]
+then = ["take:coins:10", "mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0", "set_state:25"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["take:coins:10", "mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0"]  # Authored (not Wiki).
+
+# Cyreg's op3 "Travel" (shown once the boat is fixed) makes the same trip.
+[[interact]]
+npc = "route_cyreg_paddlehorn"
+op = "Travel"
+
+[[interact.rules]]
+when = ["state<20", "!complete"]
+then = ["mes:The boatman won't take you anywhere just yet."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["wears:ring_of_charos_unlocked", "state=20"]
+then = ["mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0", "set_state:25"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["wears:ring_of_charos_unlocked"]
+then = ["mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries:coins:10"]
+then = ["mes:You need 10 coins to pay the boatman."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=20"]
+then = ["take:coins:10", "mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0", "set_state:25"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["take:coins:10", "mes:The boatman rows you through the swamp to the Hollows.", "tele:3499,3380,0"]  # Authored (not Wiki).
+
+# Back from the Hollows. Morytania Medium: "Board the Swampy boat at the Hollows."
+[[interact]]
+loc = "route_rowboat_hollows"
+op = "Board"
+
+[[interact.rules]]
+when = ["state<20", "!complete"]
+then = ["mes:The boatman won't take you anywhere just yet."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["wears:ring_of_charos_unlocked"]
+then = ["mes:The boatman rows you back to Mort'ton.", "tele:3522,3286,0", "diary:MorytaniaSwampBoaty"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["!carries:coins:10"]
+then = ["mes:You need 10 coins to pay the boatman."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["take:coins:10", "mes:The boatman rows you back to Mort'ton.", "tele:3522,3286,0", "diary:MorytaniaSwampBoaty"]  # Authored (not Wiki).
+
+# Curpile Fyod, past the rope bridge: three of his six questions (hook).
+
+[[talk]]
+npcs = ["route_curpile_fyod_child"]
+
+[[talk.rules]]
+when = ["state>=55"]
+section = "Talking to Curpile Fyod again after convincing him"
+
+[[talk.rules]]
+when = []
+then = ["hook:curpile"]
+
+# The doors in the hill behind Curpile's tree, then the caves (hook: the tunnels' cave or the hideout's own).
+
+[[interact]]
+loc = "freedomfighterentrancel"
+op = "Open"
+
+[[interact.rules]]
+when = ["state<55", "!complete"]
+then = ["mes:The doors won't budge."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["tele:3488,9816,0"]
+
+[[interact]]
+loc = "freedomfighterentrancer"
+op = "Open"
+
+[[interact.rules]]
+when = ["state<55", "!complete"]
+then = ["mes:The doors won't budge."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["tele:3488,9816,0"]
+
+[[interact]]
+loc = "route_cavewalltunnel"
+op = "Enter"
+
+[[interact.rules]]
+when = []
+then = ["hook:enter_cave"]
+
+# Veliaf Hurtz: the weapons, the hellhound (hook), the way out.
+
+[[talk]]
+npcs = ["route_veliaf_hurtz"]
+use_items = "weapons"
+
+[[talk.rules]]
+when = ["state<65"]
+section = "Talking to Veliaf"
+then = ["set_state:65"]
+
+[[talk.rules]]
+when = ["state=65"]
+section = "Speaking to Veliaf after introduced to other members"
+after = [{ if = ["state=71"], do = ["hook:hellhound"] }]
+
+[[talk.rules]]
+when = ["state=71"]
+then = ["hook:hellhound_again"]
+
+[[talk.rules]]
+when = ["state in 72..104"]
+section = "Veliaf Hurtz"
+after = [{ if = ["state=85"], do = ["set_state:90"] }]
+
+[talk.conditions]
+"If the player does have the weapons:" = "hook:armed"
+"If the player does not have the weapons:" = "!hook:armed"
+"If first time speaking:" = "state>=0"
+"If speaking again:" = "state<0"
+
+[talk.options]
+"Let's talk about the weapons." = ["hook:hand_over_weapons"]
+
+# The other five, in the hideout: their own talk at every stage (the npc's conversation when no quest wants the player;
+# In Aid of the Myreque has its own for Radigad, Polmafi and Ivan). At 65 each sets its bit of thsfm_spoken_allmyreque.
+
+[[talk]]
+npcs = ["route_harold_evans_vis"]
+default = true
+wants = ["started", "state<105"]
+
+[[talk.rules]]
+when = ["state<65"]
+section = "Harold Evans"
+
+[[talk.rules]]
+when = ["state in 65..84"]
+section = "Harold Evans (2)"
+after = [{ if = ["state=65"], do = ["hook:spoken_harold"] }]
+
+[[talk.rules]]
+when = ["state>=85"]
+section = "Harold Evans (2)"
+
+[talk.conditions]
+"If first time speaking:" = "state>=0"
+"If speaking again:" = "state<0"
+
+[[talk]]
+npcs = ["route_radigad_ponfit"]
+default = true
+wants = ["started", "state<105", "!hook:aid_wants"]
+
+[[talk.rules]]
+when = ["state<65"]
+section = "Radigad Ponfit"
+
+[[talk.rules]]
+when = ["state in 65..84"]
+section = "Radigad Ponfit (2)"
+after = [{ if = ["state=65"], do = ["hook:spoken_radigad"] }]
+
+[[talk.rules]]
+when = ["state>=85"]
+section = "Radigad Ponfit (3)"
+
+[talk.conditions]
+"If first time speaking:" = "state>=0"
+"If speaking again:" = "state<0"
+
+[[talk]]
+npcs = ["route_polmafi_ferdygris"]
+default = true
+wants = ["started", "state<105", "!hook:aid_wants"]
+
+[[talk.rules]]
+when = ["state<65"]
+section = "Polmafi Ferdygris"
+
+[[talk.rules]]
+when = ["state in 65..84"]
+section = "Polmafi Ferdygris (2)"
+after = [{ if = ["state=65"], do = ["hook:spoken_polmafi"] }]
+
+[[talk.rules]]
+when = ["state>=85"]
+section = "Polmafi Ferdygris (3)"
+
+[talk.conditions]
+"If first time speaking:" = "state>=0"
+"If speaking again:" = "state<0"
+
+[[talk]]
+npcs = ["route_sani_piliu_vis"]
+default = true
+wants = ["started", "state<105"]
+
+[[talk.rules]]
+when = ["state<65"]
+section = "Sani Piliu"
+
+[[talk.rules]]
+when = ["state in 65..84"]
+section = "Sani Piliu (2)"
+after = [{ if = ["state=65"], do = ["hook:spoken_sani"] }]
+
+[[talk.rules]]
+when = ["state>=85"]
+section = "Sani Piliu (2)"
+
+[talk.conditions]
+"If first time speaking:" = "state>=0"
+"If speaking again:" = "state<0"
+
+[[talk]]
+npcs = ["route_ivan_strom"]
+default = true
+wants = ["started", "state<105", "!hook:aid_wants"]
+
+[[talk.rules]]
+when = ["state<65"]
+section = "Ivan Strom"
+
+[[talk.rules]]
+when = ["state in 65..84"]
+section = "Ivan Strom (2)"
+after = [{ if = ["state=65"], do = ["hook:spoken_ivan"] }]
+
+[[talk.rules]]
+when = ["state>=85"]
+section = "Ivan Strom (3)"
+
+[talk.conditions]
+"If first time speaking:" = "state>=0"
+"If speaking again:" = "state<0"
+
+# The way out (Wiki/QH 90): the hideout's cave, the false wall to the north, the Canifis tavern basement ladder.
+# route_cavewalltunnel_escape isn't placed in this cache's map; its ops do the same as the ladder.
+
+[[interact]]
+loc = "thrttavernbasementfalsewall"
+op = "Search"
+
+[[interact.rules]]
+when = ["state<90", "!complete"]
+then = ["mes:You search the wall but find nothing."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["at:3400,9700,3600,9836,0"]
+then = ["mes:You find a hidden passage through the wall.", "tele:3480,9837,0"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["mes:You find a hidden passage through the wall.", "tele:3480,9836,0"]  # Authored (not Wiki).
+
+[[interact]]
+loc = "thrttavernbasementladder"
+op = "Climb-up"
+
+[[interact.rules]]
+when = ["state<90", "!complete"]
+then = ["mes:You should speak to Veliaf before leaving."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=90"]
+then = ["mes:You crawl through the tunnel and climb up into Canifis.", "tele:3493,3470,0", "set_state:97"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["mes:You crawl through the tunnel and climb up into Canifis.", "tele:3493,3470,0"]  # Authored (not Wiki).
+
+[[interact]]
+loc = "route_cavewalltunnel_escape"
+op = "Escape"
+
+[[interact.rules]]
+when = ["state<90", "!complete"]
+then = ["mes:You should speak to Veliaf before leaving."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=90"]
+then = ["mes:You crawl through the tunnel and climb up into Canifis.", "tele:3493,3470,0", "set_state:97"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["mes:You crawl through the tunnel and climb up into Canifis.", "tele:3493,3470,0"]  # Authored (not Wiki).
+
+[[interact]]
+loc = "route_cavewalltunnel_escape"
+op = "Quick-escape"
+
+[[interact.rules]]
+when = ["state<90", "!complete"]
+then = ["mes:You should speak to Veliaf before leaving."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = ["state=90"]
+then = ["mes:You crawl through the tunnel and climb up into Canifis.", "tele:3493,3470,0", "set_state:97"]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["mes:You crawl through the tunnel and climb up into Canifis.", "tele:3493,3470,0"]  # Authored (not Wiki).
+
+# The trapdoor behind the Canifis tavern, the way back in. Wiki "Mort Myre Swamp": the hideout "can only be accessed for
+# further use after the quest is complete".
+[[interact]]
+loc = "thrt_tavern_trap_door"
+op = "Open"
+
+[[interact.rules]]
+when = ["!complete"]
+then = ["mes:The trapdoor won't open."]  # Authored (not Wiki).
+
+[[interact.rules]]
+when = []
+then = ["tele:3477,9845,0"]
+
+# The Stranger in Vanstrom's chair (shown from 85, thsfm_vanstrom_hide).
+
+[[talk]]
+npcs = ["canafis_stranger"]
+
+[[talk.rules]]
+when = ["state in 97..104"]
+section = "Finishing Up"
+then = ["complete"]
+
+[[talk.rules]]
+when = ["complete"]
+section = "Finishing Up"
+
+# Bound by the hooks (InSearchOfTheMyrequeHooks.kt): the rope bridge in the Hollows.
+[[external]]
+loc = "route_treebase_initial"
+owner = "InSearchOfTheMyrequeHooks"
+op = "Climb"
+
+[[external]]
+loc = "route_treebase_done"
+owner = "InSearchOfTheMyrequeHooks"
+op = "Cross-bridge"
+
+[[external]]
+loc = "route_swampbridge_broken"
+owner = "InSearchOfTheMyrequeHooks"
+op = "Repair"
+
+[[external]]
+loc = "swamp_bridge1"
+owner = "InSearchOfTheMyrequeHooks"
+op = "Cross"
+
+[rewards]
+lines = ["600 Attack XP", "600 Defence XP", "600 Strength XP", "600 Hitpoints XP", "600 Crafting XP", "Access to the Hollows"]
+xp = [{ stat = "attack", amount = 600 }, { stat = "defence", amount = 600 }, { stat = "strength", amount = 600 }, { stat = "hitpoints", amount = 600 }, { stat = "crafting", amount = 600 }]

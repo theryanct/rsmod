@@ -135,6 +135,10 @@ class EyesOfGlouphriePlaythroughTest {
                 expectComplete()
                 expectCarrying("crystal_seed_old_small")
 
+                // The crystal bridge has appeared (eyeglo_crystal_bridge, set on completion): over it to the bowl's island.
+                expectVarbit("eyeglo_crystal_bridge", EyesOfGlouphrie.BRIDGE_BUILT)
+                locOp("eyeglo_brimstails_bridge_multiloc_north", "Walk-across", near = BRIDGE_NORTH, radius = 0)
+                expectNear(ISLAND_END, radius = 0)
                 // Western Provinces Medium: the seed on the singing bowl.
                 locOp("eyeglo_singing_bowl", "Sing-crystal", near = BOWL, radius = 1)
                 expectCarrying("eyeglo_crystal_saw")
@@ -167,6 +171,9 @@ class EyesOfGlouphriePlaythroughTest {
         /** The cave floor east of the rift: as near to the bowl as a player gets during the quest. */
         val ACROSS_RIFT = CoordGrid(2391, 9813, 0)
         val MACHINE = CoordGrid(2390, 9826, 0)
+        /** The crystal bridge's north piece (map loc), and the island's tile at its south end. */
+        val BRIDGE_NORTH = CoordGrid(2388, 9816, 0)
+        val ISLAND_END = CoordGrid(2388, 9814, 0)
         val EXCHANGER = CoordGrid(2391, 9826, 0)
         val HAZELMERE = coords("1_41_48_54_14")
         val KING_SPAWN = coords("0_38_54_34_40")
