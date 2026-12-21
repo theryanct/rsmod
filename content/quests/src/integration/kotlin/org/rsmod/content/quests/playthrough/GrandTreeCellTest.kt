@@ -23,8 +23,7 @@ import org.rsmod.map.CoordGrid
 /**
  * Glough's cell (rsmod-backlog#1287 follow-up): its door has no options and its floor is blocked, and only the end of
  * the "Imprisoned" talk let the player out (the King). Closing that talk, or logging out with it open, left them in
- * the cell for good. Now either lets them out as the King does (a close at once; a logout at the next login, since a
- * logout doesn't cancel the open script); Charlie repeats the password afterwards.
+ * the cell for good. Now either lets them out as the King does; Charlie repeats the password afterwards.
  *
  * Direct game tests: the cell checks need the talk held open (the player in the cell, the scene running), which no
  * playthrough step does.
