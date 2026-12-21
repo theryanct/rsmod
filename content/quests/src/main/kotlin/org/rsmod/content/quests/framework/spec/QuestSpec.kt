@@ -125,7 +125,20 @@ public data class QuestSpec(
         val visible: Map<String, String>,
         /** v3: this talk is also the npc's conversation when no quest wants the player. */
         val default: Boolean,
-    )
+        /**
+         * When the quest wants the player (its entry in a shared npc's menu): a rule applies and, as well, all of these
+         * hold. Empty (absent): a rule applies. Lets a [default] talk keep its plain conversation without offering the
+         * quest there.
+         */
+        val wants: List<String> = emptyList(),
+    ) {
+        /**
+         * Whether the quest wants the player here ([holds] tests one predicate): a rule applies, and [wants] (if given)
+         * holds too. [wants] only narrows: an offer with no rule to run would be a silent Talk-to.
+         */
+        public fun wanted(holds: (String) -> Boolean): Boolean =
+            wants.all(holds) && rules.any { r -> r.whenAll.all(holds) }
+    }
 
     /**
      * A loc or npc op (by label) or an item used on it, outside Talk-to (v2); v4: [obj], an item
@@ -424,7 +437,12 @@ public object QuestSpecs {
                     authored = authored,
                 )
             }
-        return QuestSpec.Talk(t.strings("npcs"), useItems, rules, conditions, options, visible, t["default"] as? Boolean ?: false)
+        if ("wants" in t && (t["wants"] !is List<*> || t.strings("wants").isEmpty())) {
+            throw QuestSpecException("[[talk]] wants must be a list of at least one predicate")
+        }
+        return QuestSpec.Talk(
+            t.strings("npcs"), useItems, rules, conditions, options, visible, t["default"] as? Boolean ?: false, t.strings("wants"),
+        )
     }
 
     /** Every predicate/action in [spec] is one the runner builds, with its set or section named. */
@@ -502,6 +520,7 @@ public object QuestSpecs {
             talk.conditions.forEach { (text, p) -> predicate(p, "talk[$t].conditions '$text'") }
             talk.options.forEach { (label, actions) -> actions.forEach { action(it, "talk[$t].options '$label'") } }
             talk.visible.forEach { (label, p) -> predicate(p, "talk[$t].visible '$label'") }
+            talk.wants.forEach { predicate(it, "talk[$t].wants") }
         }
         for ((i, it) in spec.interacts.withIndex()) {
             val where = "interact[$i]"

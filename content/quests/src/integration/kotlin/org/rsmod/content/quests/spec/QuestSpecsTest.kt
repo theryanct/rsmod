@@ -130,6 +130,68 @@ class QuestSpecsTest {
         }
     }
 
+    /**
+     * `[[talk]] wants` (opt-in): the quest is in the shared npc's menu only while all of it holds. The default talk still
+     * has a rule before the start and after the end, and there the quest is not offered; without `wants` it was, by the
+     * old "any rule applies". An empty `wants` or an unbuilt predicate fails the load.
+     */
+    @Test
+    fun `talk wants keeps the quest out of the shared menu where only the plain talk has a rule`() {
+        fun spec(wants: String?) =
+            """
+            schema_version = 1
+            [quest]
+            key = "x"
+            name = "X"
+            wiki_page = "X"
+            varp = "imp"
+            complete = 105
+            quest_points = 1
+            scroll_obj = "amulet_of_accuracy"
+            dialogue = "imp_catcher"
+            [[talk]]
+            npcs = ["wizard_mizgog_quest"]
+            default = true
+            ${if (wants != null) "wants = $wants" else ""}
+            [[talk.rules]]
+            when = ["state<5"]
+            authored = { mood = "neutral", text = "Before." }
+            [[talk.rules]]
+            when = ["state in 5..104"]
+            authored = { mood = "neutral", text = "During." }
+            [[talk.rules]]
+            when = ["state>=105"]
+            authored = { mood = "neutral", text = "After." }
+            """.trimIndent()
+        // The state predicates this spec uses, for one quest state.
+        fun holds(state: Int): (String) -> Boolean = { p ->
+            when (p) {
+                "started" -> state > 0
+                "state<5" -> state < 5
+                "state in 5..104" -> state in 5..104
+                "state>=105" -> state >= 105
+                "state<105" -> state < 105
+                else -> error("predicate '$p' not in this test")
+            }
+        }
+        val plain = QuestSpecs.parseText("x", spec(null)).talks.single()
+        val gated = QuestSpecs.parseText("x", spec("""["started", "state<105"]""")).talks.single()
+        for (state in listOf(0, 105)) {
+            assertTrue(plain.wanted(holds(state))) { "without wants, state $state has a rule, so the quest is offered" }
+            assertTrue(!gated.wanted(holds(state))) { "with wants, state $state (the plain talk's rule only) offers no quest" }
+        }
+        assertTrue(gated.wanted(holds(50))) { "with wants, the running quest is offered" }
+        // wants only narrows: where it holds but no rule does, nothing is offered (no silent Talk-to).
+        val wide = QuestSpecs.parseText("x", spec("""["state<105"]""")).talks.single()
+        val ruleless = wide.copy(rules = wide.rules.filter { "state<5" !in it.whenAll })
+        val setup = ruleless.wants.all(holds(0)) && ruleless.rules.none { r -> r.whenAll.all(holds(0)) }
+        assertTrue(setup) { "setup: wants holds at 0, no rule does" }
+        assertTrue(!ruleless.wanted(holds(0))) { "wants holds but no rule applies at 0: the quest is not offered" }
+        for (bad in listOf("[]", """["moon_is_full"]""", "\"started\"")) {
+            assertThrows<QuestSpecException>(bad) { QuestSpecs.parseText("x", spec(bad)) }
+        }
+    }
+
     /** [quest.hook_states] is grader/lint metadata (progression check): the loader must accept it. */
     @Test
     fun `quest hook_states loads`() {
