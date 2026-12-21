@@ -170,6 +170,33 @@ class JungleDemonFightTest {
         expectNear(APE_ATOLL, radius = 3)
     }
 
+    /**
+     * rsmod-backlog#1383: a player who is busy as he dies (here: delayed, as by an animation of their own) still gets the
+     * gnomes' scene and goes to Ape Atoll; it used to be dropped, leaving them on the platform.
+     */
+    @Test
+    fun GameTestState.`beaten while the player is busy, the gnomes still take them to ape atoll`() = onPlatform {
+        wearSigil()
+        server("he dies while the player is delayed") { player ->
+            val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }
+            boss.heroPoints(player, boss.hitpoints)
+            player.delay(BUSY_TICKS)
+            with(scope) { boss.queueHit(player, 1, HitType.Typeless, boss.hitpoints) }
+            var ticks = 0
+            while (boss.isSlotAssigned) {
+                check(++ticks <= DEATH_TICKS) { "he isn't gone $ticks ticks after the hit (${boss.hitpoints} hitpoints)" }
+                check(player.isDelayed) { "the player was no longer busy when he died" }
+                scope.advance()
+            }
+        }
+        idle(BUSY_TICKS)
+        // The gnomes' talk, closed as a player may close it: that too takes them to Ape Atoll (commitOnClose).
+        server("the player closes what the gnomes say") {}
+        idle(5)
+        expectState(MonkeyMadnessI.DEMON_SLAIN)
+        expectNear(APE_ATOLL, radius = 3)
+    }
+
     /** The sigil does nothing any more once he is dead, so nobody may be left there. */
     @Test
     fun GameTestState.`a save on the platform from after the win is taken to ape atoll`() = onPlatform {
@@ -367,6 +394,12 @@ class JungleDemonFightTest {
 
         /** A tablet's delay and more; the player is out of the cave by then. */
         const val TABLET_TICKS = 10
+
+        /** From the killing hit until he is gone: the hit, his death animation, his despawn. */
+        const val DEATH_TICKS = 50
+
+        /** The player's delay while he dies: longer than [DEATH_TICKS]. */
+        const val BUSY_TICKS = 60
 
         /** Longer than any of his attacks takes to land. */
         const val WIND_DOWN = 20

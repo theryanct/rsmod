@@ -49,6 +49,7 @@ import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.commitOnClose
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.isQuestComplete
+import org.rsmod.content.quests.framework.launchWinScene
 import org.rsmod.content.quests.framework.onHeldOpLabel
 import org.rsmod.content.quests.framework.onLocOpLabel
 import org.rsmod.content.quests.framework.onNpcOpLabel
@@ -1271,7 +1272,9 @@ constructor(
         if (player.questState(MONKEY_MADNESS_I) != SIGIL || player.flag(DEMON_DEAD)) return
         player.setFlag(DEMON_DEAD)
         player.setQuestState(MONKEY_MADNESS_I, DEMON_SLAIN) // QH 5 -> 6 (was: a flag at our 8).
-        launcher.launch(player) { afterBattle() }
+        // A busy player (an animation, a delay) still gets the gnomes and the way out: launch() would refuse them and
+        // leave them on the platform (rsmod-backlog#1383). A dying one dies as usual and goes on from Narnode.
+        launcher.launchWinScene(player) { afterBattle() }
     }
 
     private fun npcKilled(event: NpcKilledEvent) {
