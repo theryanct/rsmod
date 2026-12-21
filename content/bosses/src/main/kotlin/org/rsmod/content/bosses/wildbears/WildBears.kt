@@ -8,6 +8,7 @@ import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
 import org.rsmod.api.player.hit.queueHit
@@ -42,7 +43,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * Callisto and Artio (OSRS Wiki "Callisto", "Callisto/Strategies", "Artio"): the hook
  * `wild_bear_attacks` of specs/callisto.toml and specs/artio.toml. Arenas, stats, drops and KC come
  * from the specs; per bear only the numbers differ ([Bear]):
- * - Melee when he can reach the player, ranged (his crescent projectile) when he cannot.
+ * - Melee when he can reach the player: in the open he walks in to melee. Ranged (his crescent projectile) only while
+ *   his next step toward the player is blocked ("until he can reach his target").
  * - His melee is "extremely accurate" with a minimum hit (Mod Ash: 35 Callisto, 15 Artio) and
  *   Protect from Melee only reduces it by ~50%.
  * - Occasionally (spec `[estimates] knockback_one_in`; unsourced: Wiki says "occasionally send out
@@ -69,7 +71,10 @@ constructor(
         val roars: MutableSet<Int> = HashSet(),
         /** Live traps: tile -> ticks left. */
         val traps: MutableMap<CoordGrid, Int> = HashMap(),
+        /** His per-tick timer runs (traps to count down, or a walk in to watch). */
         var trapsQueued: Boolean = false,
+        /** The player he walks in to (reach 1); his way is checked each tick until he reaches them or it closes. */
+        var walkingTo: Player? = null,
     )
 
     private class Estimates(val knockbackOneIn: Int, val stunTicks: Int, val trapCount: Int, val trapTicks: Int, val bindTicks: Int)
@@ -116,6 +121,17 @@ constructor(
             state.roars += roar
             return NpcAttackChoice.Special(bear.speed) { boss, _ -> roar(bear, boss) }
         }
+        // "If he cannot attack with melee, he will begin using a much weaker ranged attack until he can reach
+        // his target" (Wiki "Callisto/Strategies"): in the open he walks in; he shoots only when his way is blocked.
+        if (!NpcAttackChoosers.meleeReach(npc, target) && canStepToward(npc, target)) {
+            setReach(npc, 1)
+            state.walkingTo = target
+            tickEvery(npc, state)
+            return NpcAttackChoice.Melee
+        }
+        // Next to the player or blocked: his ranged reach, so he is asked again when the player steps away.
+        setReach(npc, RANGED_REACH)
+        state.walkingTo = null
         if (WildBears.forceOrb ?: (random.of(estimates(bear).knockbackOneIn) == 0)) {
             return NpcAttackChoice.Special(bear.speed) { boss, player -> sendOrb(boss, player) }
         }
@@ -127,6 +143,25 @@ constructor(
             impact = BearSpots.ranged_impact,
             travel = BearSpots.ranged_projectile,
         )
+    }
+
+    /**
+     * His ap range: 1 walks him in to melee, [RANGED_REACH] lets him attack from afar. Kept in [NpcApRanges] (his mode
+     * rebuilds the interaction every tick) and set on the live interaction for this tick, as Obor's.
+     */
+    private fun setReach(npc: Npc, range: Int) {
+        NpcApRanges[npc] = range
+        npc.interaction?.apRange = range
+    }
+
+    /** Whether his next step toward [target] is open, as an npc steps: diagonally, else along x, else along z. */
+    private fun canStepToward(npc: Npc, target: Player): Boolean {
+        val (dx, dz) = awayFrom(npc, target.coords)
+        val size = npc.visType.size
+        val at = npc.coords
+        return listOf(dx to dz, dx to 0, 0 to dz).any { (x, z) ->
+            (x != 0 || z != 0) && steps.canTravel(at.level, at.x, at.z, x, z, size)
+        }
     }
 
     /* Melee: minimum hit, ~50% through Protect from Melee */
@@ -215,6 +250,11 @@ constructor(
         }
         WildBears.lastTraps.clear()
         WildBears.lastTraps += state.traps.keys
+        tickEvery(npc, state)
+    }
+
+    /** Starts his per-tick timer ([trapTick]) unless it runs. */
+    private fun tickEvery(npc: Npc, state: State) {
         if (!state.trapsQueued) {
             state.trapsQueued = true
             // A repeating npc timer, not a queue re-added from its own handler: that re-ran inside one tick
@@ -223,13 +263,26 @@ constructor(
         }
     }
 
+    /**
+     * His walk in: once he is next to the player, or his way closes, his ranged reach again, so he is asked for an
+     * attack (melee, or a shot while blocked) as before. Without it a closed way would leave him standing.
+     */
+    private fun walkTick(npc: Npc, state: State) {
+        val target = state.walkingTo ?: return
+        if (!target.isSlotAssigned || NpcAttackChoosers.meleeReach(npc, target) || !canStepToward(npc, target)) {
+            state.walkingTo = null
+            setReach(npc, RANGED_REACH)
+        }
+    }
+
     private fun trapTick(npc: Npc) {
         val state = states[npc] ?: return npc.clearTimer(BearTimers.traps)
         val bear = bearOf(npc)
+        walkTick(npc, state)
         // Each check is one tick: count the traps' remaining ticks down and drop expired ones.
         for (c in state.traps.keys.toList()) state.traps[c] = state.traps.getValue(c) - 1
         state.traps.values.removeAll { it <= 0 }
-        if (bear == null || npc.hitpoints <= 0 || state.traps.isEmpty()) {
+        if (bear == null || npc.hitpoints <= 0 || (state.traps.isEmpty() && state.walkingTo == null)) {
             state.trapsQueued = false
             npc.clearTimer(BearTimers.traps)
             return
@@ -251,6 +304,7 @@ constructor(
 
     private fun clear(npc: Npc) {
         states.remove(npc)
+        NpcApRanges.clear(npc)
         pendingMelee.keys.removeAll { (it shr 32).toInt() == npc.slotId }
     }
 
@@ -265,6 +319,8 @@ constructor(
         /** "At specific health intervals (66% and 33%)". */
         val ROARS = listOf(66, 33)
         const val LAST_ROAR = 33
+        /** His reach when he can't walk in (api/combat npc_hybrid.tsv). */
+        const val RANGED_REACH = 10
         /** Strategies: "The attack will attempt to knock the player back 3 tiles" ... 5 / +15 / 50. */
         const val KNOCKBACK_TILES = 3
         const val KNOCKBACK_BASE_DAMAGE = 5
@@ -291,7 +347,7 @@ internal object BearQueues : QueueReferences() {
 }
 
 internal object BearTimers : TimerReferences() {
-    /** Custom timer (65794, world range): the bear traps' per-tick check. */
+    /** Custom timer (65794, world range): the bears' per-tick check (traps, and a walk in to melee). */
     val traps = find("wild_bear_traps_tick")
 }
 
