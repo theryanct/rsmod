@@ -8,6 +8,7 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.features.setThievingSuccessTenths
+import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -60,6 +61,25 @@ class PickpocketStunHitTest {
             assertTrue(player.isDelayed) { "no longer stunned when the hit landed" }
         }
 
+    /**
+     * rsmod-backlog#1399. Wiki "Stun (status)": a failed pickpocket stuns the player, and stuns
+     * "disable a player's ability to perform several game actions such as attacking and moving". The
+     * stun is marked (Player.stun, what Auto Retaliate reads) for the row's stun time, not only held
+     * by the script's delay.
+     */
+    @Test
+    fun GameTestState.`a failed pickpocket marks the player stunned for the stun time`() =
+        runGameTest(Thieving::class) {
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            failPickpocket()
+            assertTrue(player.isStunned()) { "a failed pickpocket did not mark the stun (Player.stun)" }
+            val left = player.stunnedUntil - player.currentMapClock
+            assertTrue(left in MAN_STUN_TICKS - 1..MAN_STUN_TICKS) { "stun ticks left $left, want about $MAN_STUN_TICKS" }
+            advance(ticks = MAN_STUN_TICKS)
+            assertTrue(!player.isStunned()) { "still stunned $MAN_STUN_TICKS ticks after the fail" }
+        }
+
     /** Pickpockets a level-1 man on a pinned failing roll; returns on the tick of the fail message. */
     private fun GameTestScope.failPickpocket() {
         player.setFeature(Feature.AutoRepeatThieving, false)
@@ -98,6 +118,8 @@ class PickpocketStunHitTest {
         const val PRAYER = 49
         /** thieving.tsv "Man" damage (Wiki "Man": 1). */
         const val MAN_DAMAGE = 1
+        /** thieving.tsv "Man" stun (Wiki "Man": 4.8s = 8 ticks). */
+        const val MAN_STUN_TICKS = 8
         const val FAIL_WINDOW = 6
         const val HIT_WINDOW = 2
         const val FAIL = "You fail to pick the"
