@@ -21,9 +21,13 @@ class MageArenaPlaythroughTest {
         runPlaythrough(
             playthrough(MAGE_ARENA_I, MageArena::class, TempSpawnsScript::class) {
                 setLevel("magic", 60)
-                // Kolodion's forms hit back (and poison) in strict play: a starting-level player died there and
-                // respawned in Lumbridge (B4 strict run 50774040529 step 4). A player fit for the duel.
-                for (stat in listOf("hitpoints", "defence")) setLevel(stat, 99)
+                // Kolodion hits back in strict play (god spells up to 20, and poisonous: Wiki Kolodion infobox), and a
+                // starting-level player died there (B4 strict run 50774040529 step 4). The Wiki's recommended player:
+                // Combat 55 (Mage Arena I infobox) and 37 Prayer for Protect from Magic (Kolodion, Strategy). With 60
+                // Magic, 55 Hitpoints and 40 Defence make combat level 57.
+                setLevel("hitpoints", 55)
+                setLevel("defence", 40)
+                setLevel("prayer", 37)
                 talk(
                     "arenamage1",
                     at = KOLODION,
