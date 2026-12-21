@@ -234,6 +234,7 @@ public object BossSpecFiles {
             "moss_guardian",
             "ice_troll_king",
             "giant_roc",
+            "giant_scarab",
             "elvarg",
             "dad",
             "jungle_demon",
