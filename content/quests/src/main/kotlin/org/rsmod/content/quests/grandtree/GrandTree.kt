@@ -550,6 +550,10 @@ constructor(
         runQuestSection(npc, dialogue, "Suspicions", speakers = speakers)
         // OSRS stays at 70 in the cell (QH: Charlie, then the King outside it) until he frees you.
         telejump(CELL)
+        imprisoned()
+    }
+
+    private suspend fun ProtectedAccess.imprisoned() {
         runQuestSection(null, dialogue, "Imprisoned", speakers = speakers)
         // The cell door has no ops in the cache: the King lets you out at the end of his apology.
         telejump(CELL_EXIT)
@@ -605,6 +609,11 @@ constructor(
                 runQuestSection(npc, dialogue, "Interrogating the Prisoner")
                 setState(INTERROGATED)
             }
+            // Jailed, and the talk closed before the King came (or a relog): Wiki Quick guide "Talk to
+            // Charlie ... The king appears", so Charlie plays the cell scene again (the door has no ops).
+            JOURNAL ->
+                if (player.coords == CELL) imprisoned()
+                else runQuestSection(npc, dialogue, "When talking to Charlie again")
             FREED -> runQuestSection(npc, dialogue, "When speaking to Charlie again")
             // Back with the lumber order: Charlie points to Anita's key (QH 90 -> 100).
             ORDER -> {
