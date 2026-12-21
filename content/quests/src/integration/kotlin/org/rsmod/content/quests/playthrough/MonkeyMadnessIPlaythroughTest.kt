@@ -363,7 +363,9 @@ class MonkeyMadnessIPlaythroughTest {
         // 170 hitpoints: the quiver's 100 bolts mustn't be what ends the fight, also when many miss.
         give(BOLTS, EXTRA_BOLTS)
         wear(BOLTS)
-        give(CombatGear.MEDIUM_RANGED.food, 17 - CombatGear.FOOD)
+        // Room for Narnode's reward after: 5 quest items, the sharks, the potions, the coins and 3 diamonds fill 28 slots
+        // (one more shark and the diamonds go on the floor, focused 50721750809).
+        give(CombatGear.MEDIUM_RANGED.food, 16 - CombatGear.FOOD)
         give("4doseprayerrestore", PRAYER_POTIONS)
         pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
