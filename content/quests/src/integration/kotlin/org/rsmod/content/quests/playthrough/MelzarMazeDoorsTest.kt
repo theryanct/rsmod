@@ -83,7 +83,7 @@ class MelzarMazeDoorsTest {
      * real map, each right door takes its key, and the chest gives Melzar's map piece.
      */
     @Test
-    fun GameTestState.`strict - the whole maze from Melzar's door to the chest`() {
+    fun GameTestState.`strict - the whole maze from the maze door to the chest`() {
         PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(DRAGON_SLAYER, DragonSlayer::class) {
