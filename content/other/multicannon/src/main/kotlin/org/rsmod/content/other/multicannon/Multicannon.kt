@@ -326,7 +326,7 @@ constructor(
             return
         }
         if (CannonNpcs.destroyers.any { target.type.id == it.id }) {
-            // Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." (rsmod-backlog#1387)
+            // The Giant Roc, the Kalphite Queen, the King Black Dragon: see CannonNpcs.destroyers (rsmod-backlog#1387, #1407).
             owner.mes("Your cannon has been destroyed! Speak to Nulodion to obtain a new one.") // Authored.
             remove(cannon, lost = true)
             return
@@ -447,8 +447,19 @@ internal object CannonObjs : ObjReferences() {
 
 /** Npcs that destroy a cannon that would fire at them (the cannon is lost; Nulodion replaces it). */
 internal object CannonNpcs : NpcReferences() {
-    /** Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." */
-    val destroyers: List<NpcType> = listOf(find("myarm_giant_roc"))
+    /**
+     * Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one."
+     * Wiki (Kalphite Lair): "The cannon will be destroyed by the queen if used in her vicinity" (both
+     * her forms). Wiki (Dwarf multicannon): "The Kalphite Queen, King Black Dragon, [...] may also
+     * destroy a cannon if a player attempts to use it" (rsmod-backlog#1407).
+     */
+    val destroyers: List<NpcType> =
+        listOf(
+            find("myarm_giant_roc"),
+            find("kalphite_queen"),
+            find("kalphite_flyingqueen"),
+            find("king_dragon"),
+        )
 }
 
 internal object CannonLocs : LocReferences() {
