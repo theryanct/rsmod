@@ -115,9 +115,9 @@ class WorldBossRealFightTest {
                 locOp(lair.entrance, lair.op, near = lair.outside, radius = 4)
                 expectNear(lair.inside, radius = 2)
                 lair.climb?.let { (rocks, down) ->
-                    // From the fence's gap above the rocks, where the walk from the gate ends (else the runner may set the
-                    // player beside them below, and the climb takes him back up).
-                    locOp(rocks, "Climb", near = down, radius = 3, from = lair.above)
+                    // The rocks are four 1x1 locs (3091-3092, 9805-9806): the top one, from the fence's gap above it, where the
+                    // walk from the gate ends (the bottom one is only reached from below, and climbing it takes the player up).
+                    locOp(rocks, "Climb", near = checkNotNull(lair.above), radius = 1, from = lair.above)
                     expectNear(down, radius = 1)
                 }
                 server("${lair.npc} is beaten with $kit") { player ->
