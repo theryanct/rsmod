@@ -8,10 +8,13 @@
 # his spell and rocks land 2 ticks after; his reach is 10 (npc_hybrid.tsv).
 # His special (16), Wiki: it "will send players flying across the battleground" and "can be negated with Protect from
 # Magic or Protect from Missiles": the knockback of Dad's template, with Dad's numbers (3 tiles, a 3-tick stun: ours, the
-# Wiki has none), 1 in 5 of his attacks beside the player (ours, manager's call). It is a crush blow (ours).
-# His 35% fire weakness (Wiki) is the cache enricher's (npcs.toml), as for every npc.
-# Left out: the Neitiznot shield lowering troll rocks to 2 (a rule for every rock-throwing troll, rsmod-backlog#1384);
-# the cave wall's damage that Protect from Melee brings (manager).
+# Wiki has none), 1 in 5 of his attacks beside the player (ours, manager's call).
+# Wiki: "Using Protect from Melee results in the Troll King knocking the player into the cave wall for very high damage":
+# so the swing is typeless, its 16 (the infobox's "(special)") is never cut by a prayer, and Protect from Melee leaves the
+# throw on. Our reading of "negated" by Protect from Magic or Missiles: the throw and its stun stop, the 16 still lands
+# (the Wiki gives no damage for the negated swing). The cave wall's own extra damage has no number on the Wiki: left out.
+# His 35% fire weakness (Wiki) is the cache enricher's (npcs.toml), as for every npc. The Neitiznot shield's cut of his
+# thrown rocks is TrollRocks' (rsmod-backlog#1384), a rule for every rock-throwing troll.
 key = "ice_troll_king"
 quest_boss = true
 display = "Ice Troll King"
@@ -52,7 +55,7 @@ distance = "near"
 
 [[attacks]]
 name = "giant_swing"
-style = "melee_crush"
+style = "typeless"   # Protect from Melee doesn't stop it (Wiki); see the top.
 max_hit = 16
 range = 1
 speed = 4
@@ -127,7 +130,7 @@ immediate = true
 
 [[specials.effects]]
 effect = "hits"
-params = { hits = [{ delay = 1 }], as_attack = true }   # A melee hit: no accuracy key (for ranged and magic only), as the Roc's buffet.
+params = { hits = [{ delay = 1 }], as_attack = true }   # Typeless: no accuracy key (for ranged and magic only), no prayer stops it.
 
 [[specials.effects]]
 effect = "knockback"

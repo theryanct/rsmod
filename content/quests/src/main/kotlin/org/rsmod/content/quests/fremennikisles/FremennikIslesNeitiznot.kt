@@ -579,10 +579,11 @@ constructor(
     private fun ProtectedAccess.hasSpace(): Boolean =
         inv.freeSpace() > 0 || invTotal(inv, FrisObjs.coins) > 0
 
-    private fun ProtectedAccess.pay(amount: Int, next: Int): suspend () -> Boolean = {
+    /** Thakkrad pays [amount] if there is room for it, and then [reached] sets the stage it brings. */
+    private fun ProtectedAccess.pay(amount: Int, reached: () -> Unit): suspend () -> Boolean = {
         if (hasSpace()) {
             invAddOrDrop(objRepo, FrisObjs.coins, amount)
-            setState(next)
+            reached()
         }
         true
     }
@@ -609,7 +610,7 @@ constructor(
                 val hooks =
                     SimpleQuestHooks(
                         conditions = spaceConditions(),
-                        boxes = mapOf(THAKKRAD_PAYS_BRIDGES to pay(BRIDGES_REWARD, BRIDGES_DONE)),
+                        boxes = mapOf(THAKKRAD_PAYS_BRIDGES to pay(BRIDGES_REWARD) { player.setQuestState(FREMENNIK_ISLES, BRIDGES_DONE) }),
                         rewrites = { rewrite(it) },
                     )
                 runQuestSection(
@@ -778,7 +779,7 @@ constructor(
             val chosen = skill ?: return
             if (state !in HANDED until BOTH_CHOSEN) return
             statAdvance(chosen, COMBAT_REWARD_XP * xpMods.get(player, chosen))
-            setState(state + 1)
+            setState(if (state == HANDED) ONE_CHOSEN else BOTH_CHOSEN)
         }
         if (state == BOTH_CHOSEN) completeQuest(FREMENNIK_ISLES)
     }
@@ -937,7 +938,7 @@ constructor(
                         "If the player has at least 8 noted ropes in their inventory:" to { noted },
                         "If the player has at least 8 ropes in their inventory:" to { carried },
                     ) + spaceConditions(),
-                boxes = mapOf(THAKKRAD_PAYS_ROPE to pay(ROPE_REWARD, LOGS_ASKED)),
+                boxes = mapOf(THAKKRAD_PAYS_ROPE to pay(ROPE_REWARD) { player.setQuestState(FREMENNIK_ISLES, LOGS_ASKED) }),
                 rewrites = { rewrite(it) },
             )
         runQuestSection(npc, dialogue, "Talking to Mawnis Burowgar", hooks, hall)
@@ -955,7 +956,7 @@ constructor(
         val hooks =
             SimpleQuestHooks(
                 conditions = spaceConditions(),
-                boxes = mapOf(THAKKRAD_PAYS_ROPE to pay(ROPE_REWARD, LOGS_ASKED)),
+                boxes = mapOf(THAKKRAD_PAYS_ROPE to pay(ROPE_REWARD) { player.setQuestState(FREMENNIK_ISLES, LOGS_ASKED) }),
                 rewrites = { rewrite(it) },
             )
         runQuestSection(npc, dialogue, "Rope delivery", hooks, hall)
@@ -990,7 +991,7 @@ constructor(
                         "Without the items in your inventory:" to { !logs },
                         "With the items in your inventory:" to { logs },
                     ) + spaceConditions(),
-                boxes = mapOf(THAKKRAD_PAYS_LOGS to pay(LOGS_REWARD, REPAIRING)),
+                boxes = mapOf(THAKKRAD_PAYS_LOGS to pay(LOGS_REWARD) { player.setQuestState(FREMENNIK_ISLES, FremennikIslesBridges.REPAIRING) }),
                 rewrites = { rewrite(it) },
             )
         runQuestSection(npc, dialogue, "Split log delivery", hooks, hall)
@@ -1107,6 +1108,7 @@ constructor(
         const val REPORT_REWARD = 2500
 
         /** 330 head handed, 331 one combat skill chosen, 332 both. */
+        const val ONE_CHOSEN = 331
         const val BOTH_CHOSEN = 332
         /** Transcript: "I'm going to have to charge you 50,000 coins". */
         const val HELM_PRICE = 50000
