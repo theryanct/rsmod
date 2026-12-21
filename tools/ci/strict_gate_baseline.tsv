@@ -15,7 +15,7 @@ ChildrenOfTheSun	children of the sun playthrough	PASS	24	24	-	-
 ClientOfKourend	client of kourend playthrough	PASS	37	37	-	-
 ClockTower	clock tower close the reward then talk again	PASS	32	32	-	-
 ColdWar	cold war playthrough	FAIL	197	235	NO_ROUTE	Talk-to peng_larry_ice
-Contact	contact playthrough	FAIL	24	41	NO_ROUTE	Talk-to contact_maisa_multi
+Contact	contact playthrough	PASS	51	51	-	-
 CorsairCurse	corsair curse playthrough	FAIL	9	59	REACH_REFUSED	Talk-to corscurs_thief_sick
 CrabQuest	crab quest playthrough	PASS	64	64	-	-
 CreatureOfFenkenstrain	creature of fenkenstrain full playthrough	FAIL	10	108	REACH_REFUSED	Talk-to fenk_fenkenstrain_model
