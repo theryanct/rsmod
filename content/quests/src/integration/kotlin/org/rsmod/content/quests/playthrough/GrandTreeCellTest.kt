@@ -41,13 +41,19 @@ class GrandTreeCellTest {
         }
     }
 
+    /**
+     * A real logout, not GameTestScope.relog() (which saves without the chat close a real logout does): the game cycle
+     * closes the chat (PlayerMainProcess), then logs out and queues the save at the logout event (PlayerLogoutProcess;
+     * CommitOnCloseLogoutTest checks that order and the save). So the player is out when the logout starts.
+     */
     @Test
     fun GameTestState.`a logout with the cell talk open lets the player out as the king does`() {
         resetQuestTalk()
         runInjectedGameTest(PlaythroughDeps::class, null, GrandTree::class) { deps ->
             jailedWithTalkOpen(deps)
-            val back = relog()
-            assertFreed(back)
+            player.manualLogout = true
+            advanceUntil({ player.loggingOut }, timeoutTicks = LOGOUT_TICKS) { "never logged out in $LOGOUT_TICKS ticks" }
+            assertFreed(player)
         }
     }
 
@@ -118,5 +124,6 @@ class GrandTreeCellTest {
         val GLOUGH = CoordGrid(2478, 3463, 1)
         val STAND = CoordGrid(2477, 3463, 1)
         const val MAX_TICKS = 40
+        const val LOGOUT_TICKS = 30
     }
 }
