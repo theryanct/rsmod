@@ -282,6 +282,17 @@ jobs:
             python3 -I tools/quest-check/quest_spec_tools_test.py
           else echo "::error::quest spec lint: tool missing (restore it or remove this gate)"; exit 1; fi
 
+      # Boss specs (content/bosses/specs/*.toml): BossAttackRules' rules in Python, pre-boot. A broken rule
+      # otherwise fails every in-game test at boot (run 50686804857). Its fixtures keep it in step with the Kotlin.
+      - name: Boss spec lint
+        id: check_boss_spec_lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          if [ -f tools/quest-check/boss_speclint.py ]; then
+            python3 -I tools/quest-check/boss_speclint.py
+            python3 -I tools/quest-check/boss_speclint_test.py
+          else echo "::error::boss spec lint: tool missing (restore it or remove this gate)"; exit 1; fi
+
       # Runtime-only quest npcs (temp-spawned by quest code or listed in
       # tools/wiki-spawns/runtime_spawned_npcs.txt) must not also be world spawns (Ryan 2026-11-30:
       # Merlin's Crystal's beggar and Morgan Le Faye stood there before the quest summoned them).

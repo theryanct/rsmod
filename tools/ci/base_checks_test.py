@@ -362,6 +362,12 @@ CASES = [
     ("questlints: runs the static quest check, so a focused run shows an out-of-date row in its list",
      [questlints(1, lint="quest_check")[0], "[1] quest_check.py: lint says 1" in questlints(1, lint="quest_check")[1], questlints(0, lint="quest_check")[0]] == [1, True, 0]),
     # #357 (12-20) added a row to op_coverage_baseline.tsv without saying why; only the ticket for its full run noticed.
+    ("questlints: runs the boss spec lint, so a broken boss rule is red before the push, not at boot in CI",
+     [questlints(1, lint="boss_speclint")[0], "[1] boss_speclint.py: lint says 1" in questlints(1, lint="boss_speclint")[1],
+      questlints(0, lint="boss_speclint")[0]] == [1, True, 0]),
+    ("questlints: runs the boss spec lint's fixtures, which keep it in step with BossAttackRules.kt",
+     [questlints(1, lint="boss_speclint_test")[0], "[1] boss_speclint_test.py: lint says 1" in questlints(1, lint="boss_speclint_test")[1],
+      questlints(0, lint="boss_speclint_test")[0]] == [1, True, 0]),
     ("questlints: runs the baseline ratchet, so a grown exception list is red before the push",
      [questlints(1, lint="baseline_ratchet", where="tools/ci")[0],
       "[1] baseline_ratchet.py: lint says 1" in questlints(1, lint="baseline_ratchet", where="tools/ci")[1],

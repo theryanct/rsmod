@@ -98,6 +98,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/progress_tests.py" = ["tools/quest-check/progress_tests_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
 "tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
+# The boss specs' rules without a boot (BossAttackRules.kt in Python); its fixtures also hold the parity with the Kotlin.
+"tools/quest-check/boss_speclint.py" = ["tools/quest-check/boss_speclint_test.py"]
 # The boss specs' checker and Wiki importer: its cases sit with the other spec tools'.
 "tools/bosses/wiki_boss_spec.py" = ["tools/quest-check/quest_spec_tools_test.py"]
 # G1: the quest static checks and their shared QuestDef discovery share one fixture file.
@@ -153,6 +155,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
+"tools/quest-check/boss_speclint_test.py" = "BOSS-SPECLINT-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
 "tools/ci/cache_prune.py" = "CACHE-PRUNE-FIXTURES cases="
 "tools/ci/metrics_ci_test.py" = "METRICS-CI-FIXTURES cases="

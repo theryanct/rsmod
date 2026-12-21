@@ -14,6 +14,7 @@ Hand-in use-on check
 Inline quest rewards check
 Silent quest npc check
 Quest spec lint
+Boss spec lint
 Runtime quest npc spawn check
 Bound npc spawn check
 Loc clickable check
