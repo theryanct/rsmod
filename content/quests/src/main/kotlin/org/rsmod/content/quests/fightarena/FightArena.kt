@@ -394,9 +394,14 @@ constructor(
         /** States with an opponent on the arena floor (JAILED: the scorpion, after Hengrad). */
         private val ARENA_FIGHTS = setOf(SAMMY_FREE, JAILED, SCORPION_DOWN, BOUNCER_DOWN)
 
-        /** The arena floor inside its walls (the door, fightarena_door2, is at 2606,3152). */
+        /**
+         * The arena floor inside its walls (the door, fightarena_door2, is at 2606,3152). The real map's floor also
+         * takes in 2604..2605,3152, west of the diagonal door: a player who walks to the door can stand there
+         * (rsmod-backlog#1411).
+         */
         fun inArena(coords: CoordGrid): Boolean =
-            coords.level == 0 && coords.x in 2583..2607 && coords.z in 3153..3170
+            coords.level == 0 &&
+                (coords.x in 2583..2607 && coords.z in 3153..3170 || coords.z == 3152 && coords.x in 2604..2605)
         /** Quest Helper's talkToKhazard tile. */
         private val KHAZARD_AT = CoordGrid(2605, 3153, 0)
         private const val KHAZARD_KEY = "fightarena_khazard"
