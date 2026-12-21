@@ -41,3 +41,7 @@ insearchofthemyreque	80	we never set it: Veliaf takes the weapons and the hellho
 insearchofthemyreque	95	we never set it: the ladder up to Canifis goes 90 -> 97 in one step; Quest Helper shows the same steps at 90, 95, 97 and 100
 insearchofthemyreque	100	we never set it: the ladder up to Canifis goes 90 -> 97 in one step; Quest Helper shows the same steps at 90, 95, 97 and 100
 insearchofthemyreque	105	the quest's complete value: the Stranger's talk completes it (the spec's complete action, QuestDef complete = 105)
+eyesofglouphrie	9	we never set it: Hazelmere's story goes 5 -> 10 -> 15 in one talk; Quest Helper's 9, 11 and 12 are his story's steps, not ours
+eyesofglouphrie	11	we never set it: Hazelmere's story goes 5 -> 10 -> 15 in one talk; Quest Helper's 9, 11 and 12 are his story's steps, not ours
+eyesofglouphrie	12	we never set it: Hazelmere's story goes 5 -> 10 -> 15 in one talk; Quest Helper's 9, 11 and 12 are his story's steps, not ours
+eyesofglouphrie	23	we never set it: the machine goes 22 -> 25 in one repair; Quest Helper's 23 is not ours

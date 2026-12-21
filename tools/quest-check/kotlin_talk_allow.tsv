@@ -6,3 +6,8 @@ in_search_of_the_myreque	refuse	Vanstrom's requirement refusal is a game message
 in_search_of_the_myreque	cyreg	Cyreg's planks: the transcript sections run with a pouch/planks state the hook holds over the chat (rsmod-backlog#1308)
 in_search_of_the_myreque	curpile	Curpile's quiz: three random questions of six, built in Kotlin from the transcript (rsmod-backlog#1308)
 in_search_of_the_myreque	hellhound_again	Veliaf at 71: the Authored warning and the hellhound set on the player again; no transcript section
+the_eyes_of_glouphrie	brimstail_repaired	his transcript section has a blank action that hands out the first two discs and rolls the machine numbers
+the_eyes_of_glouphrie	brimstail_discs	his transcript section has a blank action that tops up three random discs
+the_eyes_of_glouphrie	brimstail_standard	his standard dialogue: a box hands out the post-quest seed and options show before or after the quest
+the_eyes_of_glouphrie	hazelmere	the mind-speech story: a 46 Magic check, a transcript action at 10 and a blank action with the violet pentagon at 15
+the_eyes_of_glouphrie	narnode_reward	the completion box completes the quest inside the transcript section

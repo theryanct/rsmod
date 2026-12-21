@@ -41,7 +41,7 @@ EnlightenedJourney	enlightened journey playthrough	PASS	60	60	-	-
 EnterTheAbyss	enter the abyss close at the orb hand-in	PASS	19	19	-	-
 ErnestTheChicken	ernest the chicken close the hand-in then talk again	FAIL	11	58	NO_ROUTE	Pull leverd_up
 EthicallyAcquiredAntiquities	ethically acquired antiquities playthrough	PASS	67	67	-	-
-EyesOfGlouphrie	eyes of glouphrie playthrough	FAIL	5	84	NO_ROUTE	Inspect eyeglo_singing_bowl
+EyesOfGlouphrie	eyes of glouphrie playthrough	PASS	87	87	-	-
 F2p	the restless ghost playthrough	PASS	15	15	-	-
 F2pPart2	dragon slayer playthrough	FAIL	39	83	REACH_REFUSED	Open funchestshut
 FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	11	56	NO_ROUTE	Talk-to fairy_godfather_multi
