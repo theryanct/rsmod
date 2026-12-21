@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import java.io.File
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -13,6 +14,7 @@ import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.multicannon.CannonNoGoAreas
 import org.rsmod.content.other.multicannon.Multicannon
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
@@ -127,6 +129,38 @@ class MulticannonFiresTest {
         }
     }
 
+    /**
+     * The no-cannon table against the boss specs, read as files (multicannon and bosses don't depend
+     * on each other): each boss row is its spec's arena box, on a spec with `cannon = false`; and
+     * every `cannon = false` spec has a row or is in [NO_WIKI_MESSAGE], so a new one gets a decision.
+     */
+    @Test
+    fun `the no-cannon table matches the boss specs`() {
+        val specs = File(StandIns.repoRoot(), "content/bosses/specs")
+        val problems = ArrayList<String>()
+        val rows = CannonNoGoAreas.areas.filter { it.boss != null }.associateBy { it.boss!! }
+        for ((boss, area) in rows) {
+            val text = File(specs, "$boss.toml").takeIf { it.isFile }?.readText()
+            if (text == null) {
+                problems += "$boss: no spec file"
+                continue
+            }
+            if (!CANNON_FALSE.containsMatchIn(text)) problems += "$boss: the spec doesn't say cannon = false"
+            val m = AREA.find(text)
+            val box = m?.groupValues?.drop(1)?.map { it.toInt() }
+            val ours = listOf(area.southWest.x, area.southWest.z, area.northEast.x, area.northEast.z, area.southWest.level)
+            if (box != ours || area.northEast.level != area.southWest.level) {
+                problems += "$boss: table box $ours, spec arena $box"
+            }
+        }
+        val noCannon = specs.listFiles().orEmpty().filter { it.extension == "toml" && CANNON_FALSE.containsMatchIn(it.readText()) }
+        for (key in noCannon.map { it.nameWithoutExtension }.sorted()) {
+            if (key !in rows && key !in NO_WIKI_MESSAGE) problems += "$key: cannon = false, but no table row and not in NO_WIKI_MESSAGE"
+        }
+        for (key in NO_WIKI_MESSAGE) if (key in rows) problems += "$key: both a table row and in NO_WIKI_MESSAGE"
+        assertTrue(problems.isEmpty()) { problems.joinToString("\n") }
+    }
+
     /** A cannon loaded next to [npc] is destroyed with no hit on it, and lost (Nulodion replaces it). */
     private fun GameTestState.assertDestroys(npc: String) =
         runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
@@ -185,8 +219,9 @@ class MulticannonFiresTest {
         val base = obj(CANNON_PARTS[0])
         val click = IfOverlayButton(player, components.inv_items, 0, base, IfButtonOp.Op2)
         assertTrue(eventBus.publish(click), "no inventory click handler (HeldOpScript)")
-        val heard = ArrayList<String>()
-        // advance() clears the client's messages: collect them each tick.
+        // The click runs at once (red run 50756477049 heard no "You add the base."), and advance()
+        // clears the client's messages: collect them before the first tick, then each tick.
+        val heard = ArrayList(client.filterIsInstance<MessageGame>().map { it.message })
         repeat(SET_UP_TICKS) {
             advance(ticks = 1)
             heard += client.filterIsInstance<MessageGame>().map { it.message }
@@ -280,6 +315,20 @@ class MulticannonFiresTest {
         /** mcannon_state bit 1: lost (Multicannon). */
         const val LOST = 2
         val CANNON_PARTS = listOf("twpart1", "twpart2", "twpart3", "twpart4")
+
+        val CANNON_FALSE = Regex("""(?m)^cannon\s*=\s*false""")
+        val AREA = Regex("""(?m)^area\s*=\s*\[\[(\d+),\s*(\d+)],\s*\[(\d+),\s*(\d+)],\s*(\d+)]""")
+
+        /**
+         * `cannon = false` bosses left out of CannonNoGoAreas: the Wiki's Prohibited areas list gives
+         * no message for their lair (Calvar'ion's Skeletal Tomb, Spindel's Web Chasm, ...), two different
+         * ones (Skotizo: the Catacombs), or names an instance that is open map here (Brutus).
+         */
+        val NO_WIKI_MESSAGE =
+            setOf(
+                "artio", "brutus", "calvarion", "chaos_elemental", "chaos_fanatic", "crazy_archaeologist",
+                "obor", "sarachnis", "scorpia", "skotizo", "spindel",
+            )
 
         /** Each lair's boss spawn (its boss spec) and the Wiki's message there (Dwarf multicannon). */
         val NO_CANNON_LAIRS =

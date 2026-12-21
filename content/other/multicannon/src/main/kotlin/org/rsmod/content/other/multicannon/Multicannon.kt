@@ -156,6 +156,10 @@ constructor(
             mes("You can't set up a cannon here.")
             return
         }
+        CannonNoGoAreas.at(player.coords)?.let { area ->
+            mes(area.message)
+            return
+        }
         val stages =
             listOf(CannonLocs.base, CannonLocs.stand, CannonLocs.barrels, CannonLocs.cannon)
         var placed: LocInfo? = null
@@ -460,6 +464,41 @@ internal object CannonNpcs : NpcReferences() {
             find("kalphite_flyingqueen"),
             find("king_dragon"),
         )
+}
+
+/**
+ * Areas where no cannon can be set up, each with the Wiki's message for it (Dwarf multicannon,
+ * "Prohibited areas"; rsmod-backlog#1407). So far the boss lairs whose boss spec says
+ * `cannon = false` and that the Wiki list names with a message; [Area.boss] is that spec's key,
+ * and the area is the spec's arena box (MulticannonFiresTest checks both against the spec files).
+ * Left out, no Wiki message for the lair: Artio, the Chaos Elemental, the Chaos Fanatic, the Crazy
+ * Archaeologist, Obor, Sarachnis, Scorpia, Calvar'ion (Skeletal Tomb), Spindel (Web Chasm);
+ * Skotizo (the Wiki gives two different Catacombs messages); Brutus (the Wiki's arena is his
+ * instance; ours is the open Lumbridge cow field).
+ */
+public object CannonNoGoAreas {
+    public class Area(
+        public val name: String,
+        public val boss: String?,
+        public val southWest: CoordGrid,
+        public val northEast: CoordGrid,
+        public val message: String,
+    ) {
+        public fun contains(coords: CoordGrid): Boolean =
+            coords.level == southWest.level &&
+                coords.x in southWest.x..northEast.x &&
+                coords.z in southWest.z..northEast.z
+    }
+
+    public val areas: List<Area> =
+        listOf(
+            Area("Bryophyta's lair", "bryophyta", CoordGrid(3204, 9918, 0), CoordGrid(3240, 9950, 0), "You can't set up a cannon here."),
+            Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
+            Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
+            Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
+        )
+
+    public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
 }
 
 internal object CannonLocs : LocReferences() {
