@@ -72,9 +72,12 @@ class ScorpionCatcherPlaythroughTest {
         talk("seer", at = SEER, options = listOf("I need to locate some scorpions."))
         expectState(ScorpionCatcher.SEER)
         // First scorpion: the dusty key (jailer -> jail key -> Velrak), then Taverley Dungeon.
-        // The kill exercises the jail key drop; the ground take isn't loaded and Velrak's cell
-        // door isn't walked (the runner puts the player next to him).
+        // The jail key the jailer drops opens Velrak's cell (strict play: the door said "This door is locked."
+        // without it, B4 strict run 50774040529 step 9).
         kill("jailer", at = JAILER)
+        pickUp("jail_key", near = JAILER, radius = 8, placeIfMissing = false)
+        expectCarrying("jail_key")
+        locOp("dungeonjail", "Open", near = VELRAK, radius = 4)
         talk(
             "velrak_the_explorer",
             at = VELRAK,
