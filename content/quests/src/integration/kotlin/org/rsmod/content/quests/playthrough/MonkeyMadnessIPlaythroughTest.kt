@@ -371,8 +371,11 @@ class MonkeyMadnessIPlaythroughTest {
         relogHere(restart = false)
         // Wiki: come with full prayer points and prayer potions. The first arrival's prayer ran dry before the second
         // (probe/midrelog-mm1, strict 50709967681: "You have run out of prayer points", step 162).
+        // A potion waits out the last one's delay: right after a drink the next did nothing (probe strict 50710999703).
         heldOp("4doseprayerrestore", "Drink")
+        idle(POTION_TICKS)
         heldOp("3doseprayerrestore", "Drink")
+        idle(POTION_TICKS)
         heldOp("2doseprayerrestore", "Drink")
         pray("protect_from_magic")
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
@@ -393,6 +396,9 @@ class MonkeyMadnessIPlaythroughTest {
         /** The medium ranged set's bolts: with the quiver's 100, 500 in all, more than his 170 hitpoints need. */
         val BOLTS = checkNotNull(CombatGear.MEDIUM_RANGED.ammo)
         const val EXTRA_BOLTS = 400
+
+        /** Ticks between two drinks of a potion. */
+        const val POTION_TICKS = 3
 
         /** Real OSRS values (Quest Helper MonkeyMadnessI). */
         const val STATE_TRIP = 2
