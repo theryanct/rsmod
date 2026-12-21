@@ -70,6 +70,8 @@ import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
+# The release run's own mode, as its boot job prints it: a short release (no in-game shards) as well.
+RUN_MODE_RX = re.compile(r"^mode=(full|affected|none|short)\b")
 FULL_JOB = vl.FULL_JOB
 
 
@@ -129,7 +131,7 @@ class Run:
         return self._log
 
     def mode(self):
-        hits = [m.group(1) for j, t in self.log() if j == "boot" for m in [MODE_RX.match(t)] if m]
+        hits = [m.group(1) for j, t in self.log() if j == "boot" for m in [RUN_MODE_RX.match(t)] if m]
         return hits[-1] if hits else None
 
     def signals(self, signals, job=None):
