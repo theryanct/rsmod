@@ -20,6 +20,7 @@ import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_AS
 import org.rsmod.content.skills.herblore.Herblore
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * The world bosses of the boss template, each won in a real fight in his own lair ([RealFight]): the player walks in by
@@ -67,10 +68,12 @@ class WorldBossRealFightTest {
 
     /**
      * A boss's lair: [npc] spawns there when a player comes in by [entrance] ([op], clicked from [outside]) and the player
-     * lands at [inside]. [xs] by [zs]: the map squares of the lair.
+     * lands at [inside]. [xs] by [zs]: the map squares of the lair. [kills]: his kill count's key. [climb]: rocks to climb
+     * from where the player lands down into the fight, and the tile below them.
      */
     private class Lair(
         val npc: String,
+        val kills: String,
         val script: KClass<out PluginScript>,
         val entrance: String,
         val op: String,
@@ -78,16 +81,27 @@ class WorldBossRealFightTest {
         val inside: CoordGrid,
         val xs: IntRange,
         val zs: IntRange,
+        val climb: Pair<String, CoordGrid>? = null,
     )
 
     private fun GameTestState.fight(lair: Lair, kit: FightKit) {
         val map = checkNotNull(realCollision()) { "no real map loaded" }
-        lateinit var scope: GameTestScope
         val scripts =
             listOf(
                 lair.script, BossToolkitScript::class, BossSpecEngineScript::class, BossArenaScript::class, Herblore::class,
                 FinaleSight::class, FightWorld::class, CaveMap::class,
             )
+        FinaleHits.recorded { hits -> play(lair, kit, map, scripts, hits) }
+    }
+
+    private fun GameTestState.play(
+        lair: Lair,
+        kit: FightKit,
+        map: CollisionFlagMap,
+        scripts: List<KClass<out PluginScript>>,
+        hits: FinaleHits,
+    ) {
+        lateinit var scope: GameTestScope
         runPlaythrough(
             playthrough(COOKS_ASSISTANT, CooksAssistant::class, *scripts.toTypedArray()) {
                 combat = true
@@ -100,14 +114,23 @@ class WorldBossRealFightTest {
                 standAt(lair.outside, teleport = true)
                 locOp(lair.entrance, lair.op, near = lair.outside, radius = 4)
                 expectNear(lair.inside, radius = 2)
+                lair.climb?.let { (rocks, down) ->
+                    locOp(rocks, "Climb", near = down, radius = 3)
+                    expectNear(down, radius = 1)
+                }
                 server("${lair.npc} is beaten with $kit") { player ->
                     for (i in 1..SPAWNS_WITHIN) if (FinaleSight.npc(lair.npc) == null) scope.advance()
                     val npc = checkNotNull(FinaleSight.npc(lair.npc)) { "${lair.npc} never came: ${FinaleSight.look(player, lair.npc)}" }
                     assertEquals(npc.baseHitpointsLvl, npc.hitpoints, "his hitpoints before the fight")
                     val fight = RealFight(scope, food = kit.gear.food)
-                    fight.fight(npc, kit.pray, maxTicks = MAX_TICKS)
-                    for (i in 1..DIES_WITHIN) if (npc.isSlotAssigned) scope.advance()
-                    check(!npc.isSlotAssigned) { "${lair.npc} is dead, but still here" }
+                    try {
+                        fight.fight(npc, kit.pray, maxTicks = MAX_TICKS)
+                    } finally {
+                        // What hit the player, in order: a lost fight's evidence (Typeless: his orb and traps).
+                        println("HITS-AT-PLAYER ${lair.npc}: ${hits.all.joinToString(" ") { "${it.type}:${it.damage}" }}")
+                    }
+                    for (i in 1..DIES_WITHIN) if (player.collectionLog.kills[lair.kills] != 1) scope.advance()
+                    assertEquals(1, player.collectionLog.kills[lair.kills], "${lair.npc}'s kill count")
                     println("WON-FIGHT ${lair.npc}: ${fight.result}; $kit")
                 }
             }
@@ -124,24 +147,29 @@ class WorldBossRealFightTest {
         const val MISSILES = "protect_from_missiles"
         const val MELEE = "protect_from_melee"
 
-        /** specs/obor.toml [arena]; the gate of his lair (cache map: hillgiant_boss_entrance_l/_r at 3095,9832-9833). */
+        /**
+         * specs/obor.toml [arena]; the gate of his lair (cache map: hillgiant_boss_entrance_l/_r at 3095,9832-9833). The
+         * player lands in the safe zone behind the spiked fence and climbs down the rocks (3091,9805) to fight him (Wiki
+         * "Obor"; Obor.kt puts the player on z 9804).
+         */
         val OBOR =
             Lair(
-                "hillgiant_boss", OborScript::class, "hillgiant_boss_entrance_r", "Open",
+                "hillgiant_boss", "obor", OborScript::class, "hillgiant_boss_entrance_r", "Open",
                 outside = CoordGrid(3096, 9833, 0), inside = CoordGrid(3091, 9813, 0), xs = 3072..3135, zs = 9776..9839,
+                climb = "hillgiant_boss_climbingrocks" to CoordGrid(3091, 9804, 0),
             )
 
         /** specs/callisto.toml [arena]; the den's entrance (cache map: wild_callisto_entrance01 at 3291,3849). */
         val CALLISTO =
             Lair(
-                "callisto", WildBearsScript::class, "wild_callisto_entrance01", "Enter",
+                "callisto", "callisto", WildBearsScript::class, "wild_callisto_entrance01", "Enter",
                 outside = CoordGrid(3293, 3848, 0), inside = CoordGrid(3359, 10336, 0), xs = 3344..3375, zs = 10304..10343,
             )
 
         /** specs/artio.toml [arena]; Hunter's End's entrance (cache map: wild_callisto_singles_entrance01 at 3115,3676). */
         val ARTIO =
             Lair(
-                "callisto_singles", WildBearsScript::class, "wild_callisto_singles_entrance01", "Enter",
+                "callisto_singles", "artio", WildBearsScript::class, "wild_callisto_singles_entrance01", "Enter",
                 outside = CoordGrid(3116, 3675, 0), inside = CoordGrid(1759, 11549, 0), xs = 1744..1775, zs = 11528..11559,
             )
     }
