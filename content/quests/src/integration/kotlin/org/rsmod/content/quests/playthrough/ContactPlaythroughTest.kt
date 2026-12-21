@@ -67,6 +67,8 @@ class ContactPlaythroughTest {
                 // straight to the persuasion menu).
                 talk("osman", at = OSMAN, options = listOf(WEDGE))
                 expectState(Contact.OSMAN_PERSUADED)
+                // Wiki requirements: "A Shantay pass (entry to the Kharidian Desert)" (strict 50812373776 stopped at the gate).
+                give("shantay_pass")
                 // Quick guide: Osman outside the gates; cut scene 2.
                 talk("contact_osman_desert_multi", at = OSMAN_DESERT)
                 expectState(Contact.OSMAN_INSIDE)
