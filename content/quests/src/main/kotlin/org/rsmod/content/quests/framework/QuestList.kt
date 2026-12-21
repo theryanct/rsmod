@@ -48,6 +48,7 @@ import org.rsmod.content.quests.eyesofglouphrie.EyesOfGlouphrie.Companion.EYES_O
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
+import org.rsmod.content.quests.familypest.FamilyPest.Companion.FAMILY_PEST
 import org.rsmod.content.quests.fenkenstrain.CreatureOfFenkenstrain.Companion.CREATURE_OF_FENKENSTRAIN
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
@@ -222,6 +223,7 @@ public object BuiltQuests {
             FAIRYTALE_I,
             FAIRYTALE_II,
             FAMILY_CREST,
+            FAMILY_PEST,
             FIGHT_ARENA,
             LUNAR_DIPLOMACY,
             THE_GOLEM,
