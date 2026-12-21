@@ -233,6 +233,7 @@ public object BossSpecFiles {
             "the_inadequacy",
             "moss_guardian",
             "ice_troll_king",
+            "giant_roc",
             "elvarg",
             "dad",
             "jungle_demon",
