@@ -14,6 +14,7 @@ import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.freeze.stun
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.player.hit.queueHit
@@ -364,6 +365,7 @@ constructor(
         target.abortRoute()
         target.clearInteraction()
         target.freeze(ticks, source = npc, immunityTicks = 0)
+        target.stun(ticks)
         target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
         target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
     }

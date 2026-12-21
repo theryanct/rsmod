@@ -1,6 +1,6 @@
 """OSRS Wiki `aggressive = Yes` monsters -> world-spawns aggressive_npcs.tsv (runtime hunt modes).
 
-Args: monsters.json npc.sym out.tsv
+Args: monsters.json npc.sym out.tsv [content_dir]
 
 monsters.json comes from `fetch_wiki_spawns.py monsters.json "Infobox Monster"`.
 
@@ -10,11 +10,34 @@ whose `aggressive` field is Yes gets a row: `npc  style  page`, style `melee` or
 (ranged/magic-only attackers keep their distance). WikiAggression applies the rows at startup as
 NpcHuntRules overrides (constant_melee / constant_ranged hunt modes: they skip players over 2x
 the npc's combat level outside the Wilderness and keep hunting after a fight).
+
+Ids whose names match SPECIAL_ID (quest, tutorial, instance copies, ...) are skipped, except one
+that the world spawns (an `npc = '...'` line in content/**/src/main/resources/**/npcs*.toml) and
+that the Wiki calls aggressive without a condition (rsmod-backlog#1360: the Sand Snake,
+`hosidiusquest_snake`). Only plain numeric ids count: `hist308` / `override7852` are other npcs'
+ids from the past or from another page (Mr Hyde's hist ids made the emblem trader aggressive).
 """
-import json, re, sys
+import json, pathlib, re, sys
 
 SPECIAL_ID = re.compile(r"tut|quest|qip_|cutscene|_in_|instance|dummy|_cs_|_cs$|deadman|leagues|_dt_|pvpa|br_|poh_|nzone")
 YES = re.compile(r"^\s*(yes|true)\b", re.I)
+UNCONDITIONAL = re.compile(r"^\s*(yes|true)\s*$", re.I)
+PLAIN_ID = re.compile(r"(?<![A-Za-z\d])\d+")
+NPC_LINE = re.compile(r"""^\s*npc\s*=\s*['"]([^'"]+)['"]""", re.M)
+
+
+def world_spawns(content):
+    """Npc names spawned by the world: every npcs*.toml under a src/main/resources folder."""
+    names = set()
+    for f in pathlib.Path(content).rglob("npcs*.toml"):
+        if "/src/main/resources/" in f.as_posix():
+            names.update(NPC_LINE.findall(f.read_text(encoding="utf-8")))
+    return names
+
+
+def keep(name, aggressive, spawned):
+    """A special id is kept only as an unconditionally aggressive world spawn."""
+    return not SPECIAL_ID.search(name) or (name in spawned and bool(UNCONDITIONAL.match(aggressive)))
 
 
 def templates(text, name):
@@ -54,6 +77,9 @@ def main(argv):
     for line in open(argv[1], encoding="utf-8"):
         p = line.rstrip("\n").split("\t")
         if len(p) >= 2 and p[0].isdigit(): sym[int(p[0])] = p[1]
+    spawned = world_spawns(argv[3] if len(argv) > 3 else "content")
+    if not spawned:
+        sys.exit("no world spawns found: run from the repo root, or pass content_dir")
     rows, seen = [], set()
     for title, text in sorted(pages.items()):
         for body in templates(text, "Infobox Monster"):
@@ -64,9 +90,9 @@ def main(argv):
                 aggressive = f.get("aggressive" + s, f.get("aggressive", ""))
                 if not YES.match(aggressive): continue
                 style = style_of(f.get("attack style" + s, f.get("attack style", "")))
-                for npc_id in (int(x) for x in re.findall(r"\d+", f.get("id" + s, f.get("id", "")) or "")):
+                for npc_id in (int(x) for x in PLAIN_ID.findall(f.get("id" + s, f.get("id", "")) or "")):
                     name = sym.get(npc_id)
-                    if not name or SPECIAL_ID.search(name) or name in seen: continue
+                    if not name or not keep(name, aggressive, spawned) or name in seen: continue
                     seen.add(name)
                     rows.append((name, style, title))
     with open(argv[2], "w", encoding="utf-8", newline="\n") as out:
