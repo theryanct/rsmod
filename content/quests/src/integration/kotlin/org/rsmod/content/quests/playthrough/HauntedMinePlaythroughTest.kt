@@ -49,6 +49,13 @@ class HauntedMinePlaythroughTest {
                 locOp("hauntedmine_obstacle_cart", "Climb-over", near = OBSTACLE_CART)
                 locOp("hauntedmine_secondary_entrance", "Crawl-down", near = SECONDARY_ENTRANCE)
                 expectState(HauntedMine.INSIDE)
+                // Quick guide, cave levels 1-3: out by the west cart tunnel and in by the southern one, then down a
+                // ladder on each level (the mine's ladders are quest code, which strict play's walker can't plan across:
+                // StrictWalkHauntedMineTest).
+                locOp("hauntedmine_laddertop", "Climb-down", near = TUNNEL_LADDER, radius = 1)
+                locOp("hauntedmine_laddertop_1sw", "Climb-down", near = LEVEL2_LADDER, radius = 1)
+                locOp("hauntedmine_laddertop_1e", "Climb-down", near = LEVEL3_LADDER, radius = 1)
+                expectNear(LEVEL4_ARRIVAL, radius = 1)
                 // Quick guide 4-5: a glowing fungus into the cart, the points set, Start.
                 locOp("glowing_mushroom", "Pick", near = FUNGUS)
                 expectCarrying("glowing_fungus")
@@ -105,6 +112,11 @@ class HauntedMinePlaythroughTest {
         // A fungus spawn by the ladder from level 3 (Wiki: "the ladder by the glowing fungus spawn"); strict play can't
         // reach 2778,4486 from there (item/strict-walk-hauntedmine, focused 50794454350).
         val FUNGUS = CoordGrid(2793, 4494, 0)
+        /** Real-map ladders down from cave levels 1-3 (rev 243), and level 4's arrival (StrictWalkHauntedMineTest). */
+        val TUNNEL_LADDER = CoordGrid(3422, 9625, 0)
+        val LEVEL2_LADDER = CoordGrid(2798, 4567, 0)
+        val LEVEL3_LADDER = CoordGrid(2725, 4486, 0)
+        val LEVEL4_ARRIVAL = CoordGrid(2790, 4486, 0)
         val START_CART = CoordGrid(2778, 4506, 0)
         val END_CART = CoordGrid(2774, 4537, 0)
         val LEVERS = CoordGrid(2777, 4525, 0)
