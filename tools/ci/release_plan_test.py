@@ -257,7 +257,12 @@ for rc, writes in ((0, True), (1, False), (0, False)):
     v.subprocess = types.SimpleNamespace(run=run)
     v.main(["a" * 40])
     modes.append(got["local_mode"])
-print("GOT " + json.dumps([counts, modes]))
+run = v.Run({"databaseId": 1, "status": "completed"})  # the release run's mode, as its boot job prints it
+ci = []
+for line in ("mode=short (decided in scope)", "mode=affected (decided in scope)", "mode=full (decided in scope)", "mode=shorter"):
+    run._log = [("scope", "mode=none"), ("boot", line)]
+    ci.append(run.mode())
+print("GOT " + json.dumps([counts, modes, ci]))
 """
 
 
@@ -266,9 +271,11 @@ def verify_cases():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         r = subprocess.run([sys.executable, "-I", "-c", VERIFY, HERE], cwd=d, env=dict(os.environ, HOME=d, USERPROFILE=d), capture_output=True, text=True)
     line = next((x[4:] for x in r.stdout.splitlines() if x.startswith("GOT ")), None)
-    counts, modes = json.loads(line) if line else (r.stderr[-300:], [])
+    counts, modes, ci = json.loads(line) if line else (r.stderr[-300:], [], [])
     yield "verify: a class whose two tests are both switched off counts as 0", counts == {"ATest": [0, 0]}
     yield f"verify: a failed selector, or one that wrote no list, gives unknown even with an old list on disk {modes}", modes == ["affected", "unknown", "unknown"]
+    yield (f"verify: a short release run is read as short, from the boot job, so the merge check takes the short route"
+           f" (content-a2 50713143460 was judged as a full run without its suite) {ci}"), ci == ["short", "affected", "full", None]
 
 
 def part_ends(script=os.path.join(HERE, "integ_shard.sh")):
