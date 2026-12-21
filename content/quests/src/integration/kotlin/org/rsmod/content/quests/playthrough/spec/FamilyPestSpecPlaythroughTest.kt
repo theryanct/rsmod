@@ -28,10 +28,14 @@ class FamilyPestSpecPlaythroughTest {
         runSpecPlaythrough("family_pest", FAMILY_PEST, FamilyPest::class, FamilyCrest::class) { spec ->
             completeOtherQuest(FAMILY_CREST)
             standAt(spec.side(spec.npcAt("dimintheis"), 1, 0), teleport = true)
+            // Family Crest's lost-gauntlets replacement is his "Other" now (no gauntlets owned).
+            talk("dimintheis", at = spec.npcAt("dimintheis"), options = listOf("Other"))
+            expectState(0)
+            expectCarrying("steel_gauntlets")
             talk(
                 "dimintheis",
                 at = spec.npcAt("dimintheis"),
-                options = listOf(PEST, "Have you got any quests for me?", "Oh come on, however menial, I want to help!"),
+                options = listOf("Have you got any quests for me?", "Oh come on, however menial, I want to help!"),
             )
             expectState(1)
 
@@ -43,11 +47,11 @@ class FamilyPestSpecPlaythroughTest {
 
             // Back without the coins: he asks for them, the player has none (state 2).
             standAt(spec.side(spec.npcAt("dimintheis"), 1, 0), teleport = true)
-            talk("dimintheis", at = spec.npcAt("dimintheis"), options = listOf(PEST, "Family Pest"))
+            talk("dimintheis", at = spec.npcAt("dimintheis"), options = listOf("Family Pest"))
             expectState(2)
 
             give("coins", 500_000)
-            talk("dimintheis", at = spec.npcAt("dimintheis"), options = listOf(PEST, "Family Pest", "Yes"))
+            talk("dimintheis", at = spec.npcAt("dimintheis"), options = listOf("Family Pest", "Yes"))
             expectComplete()
             expectNotCarrying("coins")
 
@@ -55,11 +59,11 @@ class FamilyPestSpecPlaythroughTest {
             talk(
                 "dimintheis",
                 at = spec.npcAt("dimintheis"),
-                options = listOf(PEST, "Could I get another pair of gauntlets?", "Yes please!"),
+                options = listOf("Could I get another pair of gauntlets?", "Yes please!"),
             )
-            expectCarrying("steel_gauntlets")
+            expectCarrying("steel_gauntlets", 2)
             standAt(spec.side(spec.npcAt("avan_fitzharmon_avan_2ops"), 1, 0), teleport = true)
-            talk("avan_fitzharmon_avan_2ops", at = spec.npcAt("avan_fitzharmon_avan_2ops"), options = listOf(PEST))
+            talk("avan_fitzharmon_avan_2ops", at = spec.npcAt("avan_fitzharmon_avan_2ops"))
             expectCarrying("gauntlets_of_goldsmithing")
         }
 
@@ -80,10 +84,6 @@ class FamilyPestSpecPlaythroughTest {
     /** A son not yet visited: his first talk marks him (the last one's branch is the hook's). */
     private fun PlaythroughBuilder.son(npc: String, at: CoordGrid) {
         standAt(at.translate(1, 0), teleport = true)
-        talk(npc, at = at, options = listOf(PEST, "Family Pest"))
-    }
-
-    private companion object {
-        const val PEST = "Speak about Family Pest"
+        talk(npc, at = at, options = listOf("Family Pest"))
     }
 }

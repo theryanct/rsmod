@@ -23,7 +23,7 @@ qh = "familypest"
 list_row = "miniquest_familypest"
 # Two of the three sons already visited: the one being talked to is the last (his "last brother"
 # branch). Registered by FamilyPest.kt (the three flags in one test; a spec predicate is one var).
-hooks = ["last_brother"]
+hooks = ["last_brother", "lost_gauntlets"]
 
 [requirements]
 quests = ["Family Crest"]  # Wiki Quest details
@@ -42,7 +42,9 @@ step = 3
 when = ["state=1"]
 step = 2
 
-# Dimintheis: shared with Family Crest (QuestTalk menu). Only wanted once Family Crest is done.
+# Dimintheis: Family Crest's until it is done (FamilyCrest.kt wants it only before completion),
+# then this quest's. The sons: only their after-Family-Crest forms (the 2-op multinpc children,
+# crestquest 11-12), whose everyday talk (gauntlet imbuing) is Family Crest's default.
 [[talk]]
 npcs = ["dimintheis"]
 wants = ["quest:family_crest"]
@@ -80,9 +82,11 @@ section = "Dimintheis"
 "Yes" = ["take:coins:500000", "complete"]
 "Refuse" = ["set_state:2"]
 "Yes please!" = ["give:steel_gauntlets"]
+# His everyday talk: Family Crest's lost-gauntlets replacement (FamilyPest.kt), now behind "Other".
+"Other" = ["hook:lost_gauntlets"]
 
 [[talk]]
-npcs = ["avan_fitzharmon_avan_1op", "avan_fitzharmon_avan_2ops"]
+npcs = ["avan_fitzharmon_avan_2ops"]
 
 [[talk.rules]]
 when = ["started", "!complete", "not_flag:family_quest_avan"]
@@ -103,7 +107,7 @@ then = ["give:gauntlets_of_goldsmithing"]
 "If Avan is the last brother the player talks to:" = "hook:last_brother"
 
 [[talk]]
-npcs = ["caleb_fitzharmon_1op", "caleb_fitzharmon_2ops"]
+npcs = ["caleb_fitzharmon_2ops"]
 
 [[talk.rules]]
 when = ["started", "!complete", "not_flag:family_quest_caleb"]
@@ -124,7 +128,7 @@ then = ["give:gauntlets_of_cooking"]
 "If Caleb is the last brother the player talks to:" = "hook:last_brother"
 
 [[talk]]
-npcs = ["johnathon_fitzharmon_1op", "johnathon_fitzharmon_2ops"]
+npcs = ["johnathon_fitzharmon_2ops"]
 
 [[talk.rules]]
 when = ["started", "!complete", "not_flag:family_quest_johnathon"]
