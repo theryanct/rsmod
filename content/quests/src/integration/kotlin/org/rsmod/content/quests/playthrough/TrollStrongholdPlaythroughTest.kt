@@ -19,8 +19,8 @@ import org.rsmod.map.CoordGrid
  *
  * Dad is fought for real with the low melee set, until he gives up and the player leaves him (his fight in all
  * its parts: DadFightTest). The other fights aren't simulated (`npcKilled`); the Wiki allows killing Twig and Berry instead of a
- * pickpocket (the pickpocket rolls up to 95%, and a failure wakes the guard). The climbing rocks
- * (a 1 in 10 slip) are skipped: travel isn't under test.
+ * pickpocket (the pickpocket rolls up to 95%, and a failure wakes the guard). The climbing boots are bought first, as
+ * Quest Helper does, because the walk to the arena climbs the rocks (rsmod-backlog#1395).
  *
  * Same-thread: the quest framework's `QuestTalk` registry is global and reset per playthrough.
  */
@@ -31,7 +31,7 @@ class TrollStrongholdPlaythroughTest {
         runPlaythrough(
             playthrough(TROLL_STRONGHOLD, TrollStronghold::class) {
                 combat = true
-                completeOtherQuest(DEATH_PLATEAU)
+                prerequisites()
                 toFreed()
                 // Quick guide: out through the secret exit, then Dunstan in Burthorpe.
                 locOp("troll_stronghold_exit", "Open", near = BACK_EXIT, radius = 2)
@@ -49,7 +49,7 @@ class TrollStrongholdPlaythroughTest {
         runPlaythrough(
             playthrough(TROLL_STRONGHOLD, TrollStronghold::class) {
                 combat = true
-                completeOtherQuest(DEATH_PLATEAU)
+                prerequisites()
                 toFreed()
                 talkAndClose("death_smithy", closeAfter = 1, at = DUNSTAN)
                 expectState(TrollStronghold.FREED)
@@ -97,6 +97,29 @@ class TrollStrongholdPlaythroughTest {
             }
         )
 
+    /** The quest's requirements (Wiki): Death Plateau, and 15 Agility for the climbing rocks on the way to the arena. */
+    private fun PlaythroughBuilder.prerequisites() {
+        completeOtherQuest(DEATH_PLATEAU)
+        setLevel("agility", AGILITY)
+    }
+
+    /**
+     * Quest Helper's first steps (getCoinsOrBoots, buyClimbingBoots): climbing boots from Tenzing for 12 coins
+     * (TrollStronghold.BOOTS_PRICE), worn. Every climbing rock on the way to the arena needs them (rsmod-backlog#1395).
+     * His menu loops ("Was there anything else?"), so the chat is closed two pages after the purchase.
+     */
+    private fun PlaythroughBuilder.buyBoots() {
+        give("coins", 12)
+        talk(
+            "death_sherpa",
+            at = TENZING,
+            options = listOf("Can I buy some Climbing boots?", "OK, sounds good."),
+            closeAt = CloseAt.AfterPages(2),
+        )
+        expectCarrying("death_climbingboots")
+        wear("death_climbingboots")
+    }
+
     /** Quick guide 1: Denulth, south of the Burthorpe teleport. */
     private fun PlaythroughBuilder.start() {
         talk(
@@ -110,6 +133,9 @@ class TrollStrongholdPlaythroughTest {
     /** Quick guide 1-10: from Denulth to both prisoners freed. */
     private fun PlaythroughBuilder.toFreed() {
         start()
+        // Quick guide 2: the climbing boots, then the stile and the climbing rocks on the way to the arena (the
+        // walker takes them: rsmod-backlog#1395).
+        buyBoots()
         // Quick guide 3-4: Dad, the arena's champion, then the north gate.
         // Wiki: "Fight Dad until he gives up"; then he begs, and leaving him is enough.
         putOn(CombatGear.LOW_MELEE)
@@ -162,6 +188,8 @@ class TrollStrongholdPlaythroughTest {
         val DAD = coords("0_45_56_31_28")
         /** Lobsters on top of the set's 3, and the ticks the low set takes at most. */
         const val DAD_FOOD = 12
+        /** The quest's Agility requirement (Wiki; TrollStronghold.AGILITY_LEVEL). */
+        const val AGILITY = 15
         const val DAD_TICKS = 1500
         val TWIG = coords("0_44_157_16_31")
         val BERRY = coords("0_44_157_16_35")

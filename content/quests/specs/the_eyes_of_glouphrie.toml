@@ -1,0 +1,263 @@
+# The Eyes of Glouphrie: moved to this spec from the quest's own Kotlin (rsmod-backlog#1305), as it played before: same
+# stages, varbits, items, xp and lines. Kotlin parts are hooks in EyesOfGlouphrieHooks.kt: the start gates, Brimstail's
+# disc hand-outs and his own talk after the quest, Hazelmere's mind-speech story, King Narnode's reward, the bowl, the
+# anti-illusion machine and Oaknock's exchanger (dialogue menus, the manager's "option B"), the six spies and the
+# crystal bridge.
+
+schema_version = 5
+
+[quest]
+key = "the_eyes_of_glouphrie"
+name = "The Eyes of Glouphrie"
+wiki_page = "The_Eyes_of_Glouphrie"
+varbit = "eyeglo_quest"
+complete = 60
+quest_points = 2
+scroll_obj = "eyeglo_violet_pentagon"
+dialogue = "eyes_of_glouphrie"
+qh = "theeyesofglouphrie"
+list_row = "quest_eyesofglouphrie"
+hooks = ["start", "karam_seen", "teleport", "brimstail_repaired", "brimstail_discs", "brimstail_standard", "hazelmere", "narnode_reward", "inspect_bowl", "sing_crystal", "repair"]
+# Quest Helper values: 1 look around (bowl + machine -> 2), 5 Hazelmere (10 his story, 15 told), 20 the sabotage,
+# 21 Brimstail told, 22 the damage inspected, 25 repaired, 27 Brimstail's discs, 30 front panel unlocked, 35 Brimstail
+# on the control panel, 36 running, 40 Brimstail's warning, 45 the King told, 50 the six spies dead, 60 complete.
+hook_states = { start = [1], inspect_bowl = [2], hazelmere = [10, 15], repair = [22, 25], brimstail_repaired = [27], narnode_reward = ["complete"], "kotlin:unlock" = ["1->2", "27->30"], "kotlin:operate" = ["30->36", "35->36"], "kotlin:spy_killed" = ["40->50", "45->50"] }
+
+# Requirements (Wiki): The Grand Tree and 5 Construction (hook:start, on Brimstail's "Yes." inside his talk, which
+# everyone gets for his teleport, so no start rule), 46 Magic (hook:hazelmere, his story).
+
+[items]
+saw_or_seed = ["crystal_seed_old_small", "eyeglo_crystal_saw"]
+
+# Brimstail, in his cave under the Stronghold. Also his own talk after the quest (default), and his teleport to the
+# Rune Essence Mine in every one of his sections (Western Provinces Easy).
+
+[[talk]]
+npcs = ["gnome_brimstail_1op", "gnome_brimstail_2op"]
+default = true
+wants = ["!complete"]
+
+[[talk.rules]]
+when = ["state=0"]
+section = "Getting started"
+
+[[talk.rules]]
+when = ["state=1"]
+section = "Talking to Brimstail again before looking at the room"
+
+[[talk.rules]]
+when = ["state=2"]
+section = "After looking at the room"
+
+[[talk.rules]]
+when = ["state in 5..14"]
+section = "Talking to Brimstail again before going to Hazelmere"
+
+[[talk.rules]]
+when = ["state=15"]
+section = "Returning to Brimstail"
+
+[[talk.rules]]
+when = ["state=20"]
+section = "Speaking to Brimstail after the sabotage"
+
+[[talk.rules]]
+when = ["state=21"]
+section = "Talking to Brimstail again without inspecting the machine"
+
+[[talk.rules]]
+when = ["state in 22..24"]
+section = "Talking to Brimstail again after inspecting the machine"
+
+[[talk.rules]]
+when = ["state=25"]
+then = ["hook:brimstail_repaired"]
+
+[[talk.rules]]
+when = ["state in 27..29"]
+then = ["hook:brimstail_discs"]
+
+[[talk.rules]]
+when = ["state=30"]
+section = "Talking to Brimstail after unlocking the machine's front panel"
+
+[[talk.rules]]
+when = ["state=35"]
+then = ["hook:brimstail_discs"]
+
+[[talk.rules]]
+when = ["state=36"]
+section = "Talking to Brimstail after activating the machine"
+
+[[talk.rules]]
+when = ["state in 40..45", "var:eyeglo_killed_eye_1=2"]
+section = "Talking to Brimstail after killing his evil creature"
+
+[[talk.rules]]
+when = ["state in 40..45"]
+section = "Talking to Brimstail again"
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Talking to Brimstail after killing all evil creatures"
+
+# After the quest (and any value between the Wiki's stages): his standard dialogue, the post-quest seed.
+[[talk.rules]]
+when = []
+then = ["hook:brimstail_standard"]
+
+[talk.conditions]
+"If the player has progressed far enough into Monkey Madness I:" = "hook:karam_seen"
+"If the player hasn't progressed far enough into Monkey Madness I:" = "!hook:karam_seen"
+"If the player doesn't have a bucket of sap:" = "!carries:ics_little_sap_bucket"
+"If the player has a bucket of sap:" = "carries:ics_little_sap_bucket"
+
+[talk.options]
+"Can you teleport me to the Rune Essence Mine?" = ["hook:teleport"]
+"Yes." = ["hook:start"]
+"Of course!" = ["hook:start"]
+"Of course, I'd love to!" = ["set_state:5"]
+"I've visited Hazelmere, he told me all sorts of interesting things." = ["set_var:eyeglo_machine_broken=1", "set_state:20"]
+"The machine is broken, I suspect sabotage...!" = ["set_state:21"]
+"I think Oaknock's machine is now unlocked, what do I do now?" = ["set_state:35"]
+"Phew! I've got that machine working now. What do I need to do now?" = ["set_state:40"]
+
+# Hazelmere, on his island east of Yanille: his mind-speech story (hook), then his reminder. Before and after the quest
+# he has his own talk (HazelmereTalk, the npc's default).
+
+[[talk]]
+npcs = ["grandtree_hazelmere"]
+wants = ["state in 5..15"]
+
+[[talk.rules]]
+when = ["state in 5..14"]
+then = ["hook:hazelmere"]
+
+[[talk.rules]]
+when = ["state=15"]
+section = "Talking to Hazelmere again before going back to Brimstail"
+
+# King Narnode, at the Grand Tree: the spies, then the reward (hook: the quest's completion box).
+
+[[talk]]
+npcs = ["grandtree_narnode_1op", "grandtree_narnode_2ops"]
+wants = ["state in 40..50"]
+
+[[talk.rules]]
+when = ["state=40"]
+section = "Talking to Narnode"
+then = ["set_state:45"]
+
+[[talk.rules]]
+when = ["state=45"]
+section = "Talking to Narnode again"
+
+[[talk.rules]]
+when = ["state=50"]
+then = ["hook:narnode_reward"]
+
+# The singing bowl, on its island in the rift (Inspect from across it: the approach is EyesOfGlouphrieHooks').
+
+[[interact]]
+loc = "eyeglo_singing_bowl"
+op = "Inspect"
+
+[[interact.rules]]
+when = []
+then = ["hook:inspect_bowl"]
+
+[[interact]]
+loc = "eyeglo_singing_bowl"
+op = "Sing-crystal"
+
+[[interact.rules]]
+when = []
+then = ["hook:sing_crystal"]
+
+[[interact]]
+loc = "eyeglo_singing_bowl"
+use = "saw_or_seed"
+
+[[interact.rules]]
+when = []
+then = ["hook:sing_crystal"]
+
+# Oaknock's anti-illusion machine: its panel and its broken parts (Unlock, Operate and the exchanger are
+# EyesOfGlouphrieHooks').
+
+[[interact]]
+loc = "eyeglo_machine_clue_panel"
+op = "Inspect"
+
+[[interact.rules]]
+when = []
+section = "Inspecting the machine panel"
+
+[[interact]]
+loc = "eyeglo_gnome_machine_02_broken"
+op = "Repair"
+
+[[interact.rules]]
+when = []
+then = ["hook:repair"]
+
+[[interact]]
+loc = "eyeglo_gnome_machine_01_broken"
+op = "Repair"
+
+[[interact.rules]]
+when = []
+then = ["hook:repair"]
+
+[[interact]]
+loc = "eyeglo_gnome_machine_03_broken"
+op = "Repair"
+
+[[interact.rules]]
+when = []
+then = ["hook:repair"]
+
+# Magic glue (Wiki: crush the mud rune, then use it on the bucket of sap).
+
+[[interact]]
+obj = "pestle_and_mortar"
+use = ["mudrune"]
+
+[[interact.rules]]
+when = []
+then = ["take:mudrune", "give:eyeglo_ground_mud_runes", "mes:You grind the mud rune into a fine powder."]  # Authored (not Wiki).
+
+[[interact]]
+obj = "eyeglo_ground_mud_runes"
+use = ["ics_little_sap_bucket"]
+
+[[interact.rules]]
+when = []
+then = ["take:eyeglo_ground_mud_runes", "take:ics_little_sap_bucket", "give:eyeglo_magic_glue", "section:Making magic glue"]
+
+# Bound by the hooks (EyesOfGlouphrieHooks.kt): the machine's Unlock and Operate and Oaknock's exchanger (dialogue
+# menus, the manager's "option B"; a disc used on them too), and the crystal bridge.
+[[external]]
+loc = "eyeglo_gnome_machine_02_locked"
+owner = "EyesOfGlouphrieHooks"
+op = "Unlock"
+
+[[external]]
+loc = "eyeglo_gnome_machine_02_fixed"
+owner = "EyesOfGlouphrieHooks"
+op = "Operate"
+
+[[external]]
+loc = "eyeglo_gnome_machine_03_fixed"
+owner = "EyesOfGlouphrieHooks"
+op = "Use"
+
+[[external]]
+loc = "eyeglo_brimstails_bridge_fixed"
+owner = "EyesOfGlouphrieHooks"
+op = "Walk-across"
+
+[rewards]
+lines = ["12,000 Magic XP", "2,500 Woodcutting XP", "6,000 Runecraft XP", "250 Construction XP", "A crystal saw seed"]
+xp = [{ stat = "magic", amount = 12000 }, { stat = "woodcutting", amount = 2500 }, { stat = "runecrafting", amount = 6000 }, { stat = "construction", amount = 250 }]
+items = [{ obj = "crystal_seed_old_small", count = 1 }]

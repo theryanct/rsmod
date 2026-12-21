@@ -22,7 +22,6 @@ Getting Ahead # PENDING skilling: no QuestRewards grant; Wiki lists 3,000 Coins,
 The Giant Dwarf # PENDING skilling: no QuestRewards grant; Wiki lists 2,500 Mining XP, 2,500 Smithing XP, 2,500 Crafting XP, 1,500 Magic XP, 1,500 Thieving XP, 1,500 Firemaking XP
 The Hand in the Sand # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Thieving XP, 9,000 Crafting XP
 Haunted Mine # PENDING ui: no QuestRewards grant; Wiki lists 22,000 Strength XP
-In Search of the Myreque # PENDING ui: no QuestRewards grant; Wiki lists 600 Attack XP, 600 Defence XP, 600 Strength XP, 600 Hitpoints XP, 600 Crafting XP
 Making History # PENDING ui: no QuestRewards grant; Wiki lists 1,000 Crafting XP, 1,000 Prayer XP, 750 Coins, Enchanted key
 Mountain Daughter # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Prayer XP, 1,000 Attack XP
 The Queen of Thieves # PENDING skilling: no QuestRewards grant; Wiki lists 2,000 Thieving XP, 2,000 coins

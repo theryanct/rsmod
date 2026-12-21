@@ -15,15 +15,15 @@ import org.rsmod.map.CoordGrid
 /**
  * In Search of the Myreque, one step per OSRS Wiki Quick guide step, from state 0 to complete
  * through the real ops: Vanstrom Klause in the Canifis pub, Cyreg Paddlehorn in Mort'ton (turned
- * away once, then talked round), his Swamp Boaty to the Hollows, Curpile Fyod's three questions,
+ * away once, then talked round), his Swamp Boaty to the Hollows, the rope bridge mended piece by
+ * piece (a plank and 75 steel nails each, with a hammer), Curpile Fyod's three questions,
  * the doors in the hill and the tunnels' cave, Veliaf and the five other Myreque, the weapons, the
  * skeleton hellhound, Veliaf's way out (the hideout's cave, the tavern basement's false wall and
  * ladder) and the Stranger in Vanstrom's chair. Every Quest Helper value the quest writes is
- * asserted in order (5, 10, 15, 20, 25, 55, 60, 65, 71, 85, 90, 97, 105), with a relog after each
+ * asserted in order (5, 10, 15, 20, 25, 52, 55, 60, 65, 71, 85, 90, 97, 105), with a relog after each
  * stage (not while the hellhound is up: it lives in the script's memory).
  *
- * Not played (the quest's documented simplification): the Hollows' tree bridge (no planks or
- * nails for it; the boat's three planks are the only ones used). Curpile's three questions are
+ * Curpile's three questions are
  * `rng.pick` over his six: the test random is seeded with zeros right before the talk, so they are
  * the first three of his list (Sani Piliu, Ivan Strom, Veliaf Hurtz). The hellhound is the
  * quest's own spawn, killed with `killSpawned` (combat isn't under test).
@@ -59,7 +59,10 @@ class InSearchOfTheMyrequePlaythroughTest {
                 give("steel_mace")
                 give("steel_warhammer")
                 give("steel_dagger")
-                give("woodplank", 3)
+                // Three planks for the boat, three for the bridge.
+                give("woodplank", 6)
+                give("nails", 225)
+                give("hammer")
                 give("coins", FARE)
                 // Cyreg Paddlehorn by his boat: turned away the first time (QH 10)...
                 talk("route_cyreg_paddlehorn", at = CYREG, options = listOf("Okay, thanks."))
@@ -69,13 +72,13 @@ class InSearchOfTheMyrequePlaythroughTest {
                 talk("route_cyreg_paddlehorn", options = CONVINCE)
                 expectHeard("Well return to me once you have.")
                 expectState(InSearchOfTheMyreque.CYREG)
-                expectCarrying("woodplank", 3)
+                expectCarrying("woodplank", 6)
                 relog()
                 // With the pouch: the planks mend the boat (QH 20).
                 give("druid_pouch")
                 talk("route_cyreg_paddlehorn")
                 expectState(InSearchOfTheMyreque.BOAT_FIXED)
-                expectNotCarrying("woodplank")
+                expectCarrying("woodplank", 3)
                 relog()
                 // The Swamp Boaty to the Hollows (10 coins).
                 locOp("route_rowboat_mortton", "Board", near = BOAT_MORTTON, radius = 2)
@@ -83,6 +86,19 @@ class InSearchOfTheMyrequePlaythroughTest {
                 expectNear(HOLLOWS, radius = 1)
                 expectNotCarrying("coins")
                 relog()
+
+                // The rope bridge: up the south tree, three pieces to mend, down by the north tree.
+                locOp("spooky_tree_base_forbridge", "Climb", near = SOUTH_TREE, radius = 0, from = SOUTH_FOOT)
+                expectNear(DECK[0], radius = 0)
+                for (piece in 1..3) {
+                    locOp("route_swampbridge_$piece", "Repair", near = DECK[piece], radius = 0, from = DECK[piece - 1])
+                    expectVarbit("bridgerung$piece", 1)
+                    relog()
+                }
+                expectState(InSearchOfTheMyreque.BRIDGE_REPAIRED)
+                expectNear(NORTH_FOOT, radius = 0)
+                expectNotCarrying("woodplank")
+                expectNotCarrying("nails")
 
                 // Curpile Fyod: three questions, all right.
                 seed()
@@ -238,6 +254,10 @@ class InSearchOfTheMyrequePlaythroughTest {
 
         /** Real map locs (maplocs). */
         val BOAT_MORTTON = CoordGrid(3523, 3284, 0)
+        val SOUTH_TREE = CoordGrid(3502, 3426, 0)
+        val DECK = (3427..3430).map { CoordGrid(3502, it, 0) }
+        val SOUTH_FOOT = CoordGrid(3502, 3425, 0)
+        val NORTH_FOOT = CoordGrid(3502, 3432, 0)
         val DOORS = CoordGrid(3509, 3447, 0)
         val TUNNEL_CAVE = CoordGrid(3492, 9823, 0)
         val HIDEOUT_CAVE = CoordGrid(3505, 9831, 0)
