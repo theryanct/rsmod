@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio
 import org.rsmod.content.quests.taibwowannaitrio.TaiBwoWannaiTrio.Companion.TAI_BWO_WANNAI_TRIO
@@ -39,6 +40,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                         listOf("I am a roving adventurer.", "Trufitus sent me.", "Your gratitude is all I deserve.", "Yes."),
                 )
                 expectState(TaiBwoWannaiTrio.STARTED)
+                expectJournal("Talk to Lubufu")
                 // Quick guide 2: Lubufu on the Brimhaven shore wants 20 raw karambwanji.
                 talk("tbwt_lubufu", at = LUBUFU, options = listOf("Who are you?"))
                 talk(
@@ -51,10 +53,13 @@ class TaiBwoWannaiTrioPlaythroughTest {
                             "You sound like you could do with the help.",
                         ),
                 )
+                expectJournal("give him 20 raw karambwanji")
                 give("tbwt_raw_karambwanji", 21)
                 talk("tbwt_lubufu")
+                expectJournal("accept his offer")
                 talk("tbwt_lubufu", options = listOf("What do you use to catch Karambwan?", "Yes!"))
                 expectState(TaiBwoWannaiTrio.TAUGHT)
+                expectJournal("baited vessel on Tiadeche")
                 expectCarrying("tbwt_karambwan_vessel")
                 // Quick guide 3: Tiadeche catches a karambwan with a loaded vessel.
                 talk("tbwt_tiadeche_multinpc_shore", at = TIADECHE, options = listOf("Is there anything I can do to help?"))
@@ -62,6 +67,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 expectCarrying("tbwt_karambwan_vessel_loaded_with_karambwanji")
                 useOnNpc("tbwt_karambwan_vessel_loaded_with_karambwanji", "tbwt_tiadeche_multinpc_shore", options = listOf("Yes"), at = TIADECHE)
                 expectCarrying("tbwt_raw_karambwan")
+                expectJournal("Go to Tamayu")
                 // Tiadeche kept the loaded vessel; Lubufu hands his apprentice another ("Subsequent
                 // dialogue with Lubufu"), wanted later for Tinsay. Asked for here, on the way back
                 // from the shore, before the trip south to Cairn Isle.
@@ -83,16 +89,20 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 // Quick guide 5: Tamayu and the Shaikahan: the agility potion and the kp spear.
                 talk("tbwt_tamayu_multinpc_jungle", at = TAMAYU)
                 talk("tbwt_tamayu_multinpc_jungle", options = listOf("When will you succeed?", "Yes"))
+                expectJournal("karambwan-poisoned spear on him")
                 give("4dose1agility")
                 useOnNpc("4dose1agility", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
                 useOnNpc("tbwt_iron_spear_kp", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
+                expectJournal("watch him kill")
                 // Join his next hunt with both: he slays the Shaikahan (Tamayu home: state 3).
                 talk("tbwt_tamayu_multinpc_jungle", options = listOf("Take me on your next hunt for the Shaikahan."))
                 expectState(3)
+                expectJournal("Kill a nearby monkey")
                 // He skins a monkey corpse for the sandwich.
                 give("tbwt_monkey_corpse")
                 useOnNpc("tbwt_monkey_corpse", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
                 expectCarrying("tbwt_monkey_skin")
+                expectJournal("seaweed on the skin")
                 // Quick guide 6: Tinsay on Cairn Isle: rum, a sandwich, marinated jogre bones.
                 talk("tbwt_tinsay_multinpc_island", at = TINSAY)
                 give("banana")
@@ -104,6 +114,7 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 give("seaweed")
                 useOnHeld("seaweed", "tbwt_monkey_skin")
                 talk("tbwt_tinsay_multinpc_island", options = listOf("Yes."))
+                expectJournal("Talk to Tinsay")
                 give("tbwt_jogre_bones")
                 give("tinderbox")
                 useOnHeld("tinderbox", "tbwt_jogre_bones")
@@ -116,16 +127,46 @@ class TaiBwoWannaiTrioPlaythroughTest {
                 useOnLoc("tbwt_burnt_jogre_bones_in_raw_karambwanji_paste", "fire", near = TINSAY_FIRE, radius = 2)
                 expectCarrying("tbwt_burnt_jogre_bones_marinated_in_karambwanji")
                 talk("tbwt_tinsay_multinpc_island", options = listOf("Yes."))
+                expectJournal("remaining karambwan vessel")
                 // Lubufu's replacement vessel on Tinsay: his crafting manual, for Tiadeche.
                 useOnNpc("tbwt_karambwan_vessel", "tbwt_tinsay_multinpc_island", at = TINSAY)
                 expectCarrying("tbwt_crafting_manual")
+                expectJournal("use the manual on him")
                 useOnNpc("tbwt_crafting_manual", "tbwt_tiadeche_multinpc_shore", at = TIADECHE)
                 expectState(TaiBwoWannaiTrio.ALL_HOME)
+                expectJournal("Return to Timfraku")
                 // Quick guide 7: back to Timfraku.
                 talk("tbwt_timfraku", at = TIMFRAKU, options = listOf("Eternal gratitude accepted."))
                 expectComplete()
             }
         )
+
+    /** Tamayu first: the log goes on naming Tiadeche, who is still to be helped. */
+    @Test
+    fun GameTestState.`the log names the brother who is left`() =
+        runPlaythrough(
+            playthrough(TAI_BWO_WANNAI_TRIO, TaiBwoWannaiTrio::class) {
+                forceState(TaiBwoWannaiTrio.TAUGHT)
+                talk("tbwt_tamayu_multinpc_jungle", at = TAMAYU)
+                talk("tbwt_tamayu_multinpc_jungle", options = listOf("When will you succeed?", "Yes"))
+                give("4dose1agility")
+                give("tbwt_iron_spear_kp")
+                useOnNpc("4dose1agility", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
+                useOnNpc("tbwt_iron_spear_kp", "tbwt_tamayu_multinpc_jungle", at = TAMAYU)
+                talk("tbwt_tamayu_multinpc_jungle", options = listOf("Take me on your next hunt for the Shaikahan."))
+                expectState(3)
+                expectJournal("baited vessel on Tiadeche")
+            }
+        )
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, TAI_BWO_WANNAI_TRIO.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) { "journal current line is '$current', expected '$text'" }
+        }
+    }
 
     private companion object {
         val TIMFRAKU = coords("1_43_48_31_16")

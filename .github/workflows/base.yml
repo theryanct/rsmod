@@ -12,7 +12,7 @@ on:
       mode:
         description: >-
           affected = the in-game tests release_plan.py picked; full or none = no in-game tests here (the parts of the
-          whole suite run them, or there are none); empty = the quest module and each changed module's own
+          whole suite run them, or there are none); short = none at all (a release whose short runs passed); empty = the quest module and each changed module's own
         type: string
         required: false
         default: ''
@@ -250,5 +250,5 @@ jobs:
           INGAME: ${{ needs.ingame.result }}
         run: |
           echo "BASE-VERDICT mode=$MODE static=$STATIC unit=$UNIT ingame=$INGAME"
-          case "$MODE" in ''|affected) want=success;; full|none) want=skipped;; *) echo "::error::unknown mode '$MODE'"; exit 1;; esac
+          case "$MODE" in ''|affected) want=success;; full|none|short) want=skipped;; *) echo "::error::unknown mode '$MODE'"; exit 1;; esac
           [ "$STATIC" = success ] && [ "$UNIT" = success ] && [ "$INGAME" = "$want" ] || { echo "::error::base is red (in-game tests should be $want)"; exit 1; }

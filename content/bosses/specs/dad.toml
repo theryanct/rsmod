@@ -1,0 +1,52 @@
+# Dad, the troll champion of Troll Stronghold, in the troll arena. Format: SCHEMA.md ("Quest bosses"). The quest's part is
+# in content/quests, trollstronghold/TrollStronghold.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki "Dad": crush up to 27 every 8 ticks; not aggressive. Wiki "Troll Stronghold": "a 1/3 chance of doing a giant swing
+# that sends players flying through the air, knocking them back and momentarily stunning them"; next to a wall there is
+# no knockback, but the stun stays. He gives up when he is nearly beaten ("Stop! You win. Not hurt Dad."), and the
+# player may still kill him; either way the quest goes on.
+# Authored (not Wiki), the Wiki has no numbers: he flies 3 tiles, the stun lasts 3 ticks, and he gives up at 10
+# hitpoints. Not as on the Wiki: Protect from Melee blocks his hits but not the throw (the Wiki says it "will block all
+# damage", not whether he still throws).
+key = "dad"
+quest_boss = true
+display = "Dad"
+wiki_page = "Dad"
+
+[npc]
+main = "troll_champion"
+size = 3
+aggressive = false
+gives_up_at = 10
+
+[stats.normal]
+hitpoints = 120
+attack = 60
+strength = 120
+defence = 50
+magic = 0
+ranged = 0
+attack_bonus = 40
+strength_bonus = 70
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 25
+def_slash = 25
+def_crush = 40
+def_magic = 200
+def_light = 200
+def_standard = 200
+def_heavy = 200
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 27
+speed = 8
+weight = 1
+distance = "near"
+
+[[specials]]
+name = "giant_swing"
+trigger = { on_attack_percent = 33 }
+effect = "knockback"
+params = { tiles = 3, stun_ticks = 3, anim = "human_troll_flyback" }

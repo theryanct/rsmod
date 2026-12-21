@@ -6,10 +6,13 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossForms
 import org.rsmod.content.bosses.toolkit.SpellElement
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -276,6 +279,40 @@ class BossSpecLoadTest {
     }
 
     @Test
+    fun `giving up that could never work is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\ngives_up_at = 10\n") + "[stats.normal]\nhitpoints = 95\n"
+        check(problems(good) == "") { problems(good) }
+        check(BossSpecLoader.parseText("quest", good).npc.givesUpAt == 10) { "gives_up_at isn't read" }
+        val form = "[[forms]]\nnpc = \"x\"\nhurt_by = [\"melee\"]\n"
+        val bad =
+            mapOf(
+                good.replace("up_at = 10", "up_at = 0") to "from 1 to below his hitpoints",
+                good.replace("up_at = 10", "up_at = 95") to "from 1 to below his hitpoints",
+                good + form to "gives_up_at can't go with [[forms]]",
+                good.replace("gives_up_at = 10\n", "gives_up_at = 10\nlast_blow_back_to = 12\n") to "can't go with last_blow_back_to",
+                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "gives_up_at needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `a knockback that would do nothing is refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val swing = "[[specials]]\nname = \"swing\"\ntrigger = { on_attack_percent = 33 }\neffect = \"knockback\"\nparams = { tiles = 3, stun_ticks = 3 }\n"
+        val good = VOLLEY_BOSS + swing
+        check(problems(good) == "") { problems(good) }
+        val bad =
+            mapOf(
+                good.replace("tiles = 3, stun_ticks = 3", "tiles = 0") to "does nothing without tiles or stun_ticks",
+                good.replace("stun_ticks = 3", "stun = 3") to "has no param [stun]",
+                good.replace("{ on_attack_percent = 33 }", "{ passive = true }\nimmediate = true") to "immediate, but no attack names it",
+                good.replace("{ on_attack_percent = 33 }", "{ after_attacks = [3, 5] }") to "effect knockback can't come after_attacks",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
     fun `hurt_by for a boss with one form`() {
         fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
         val good = VOLLEY_BOSS.replace("main = \"x\"\n", "main = \"x\"\nhurt_by = [\"melee\", \"water_spell\"]\n")
@@ -294,6 +331,24 @@ class BossSpecLoadTest {
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
         val lists = listOf("npc", "forms[]").map { BossSpecLoader.schema.getValue(it).getValue("hurt_by")["values"] }
         check(lists.distinct().size == 1) { "the two lists of names in schema.toml differ: $lists" }
+    }
+
+    @Test
+    fun `sight and starts_itself where they would do nothing are refused`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good =
+            VOLLEY_BOSS.replace("quest_boss = true\n", "quest_boss = true\nstarts_itself = true\n")
+                .replace("main = \"x\"\n", "main = \"x\"\naggressive = true\nsight = 8\n")
+        check(problems(good) == "") { problems(good) }
+        val listed = good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"")
+        val bad =
+            listOf(
+                good.replace("aggressive = true\n", "") to "sight needs aggressive",
+                good.replace("sight = 8", "sight = 0") to "from 1",
+                listed to "sight needs a quest_boss",
+                listed to "starts_itself needs a quest_boss",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }
 
     /** What only the world can tell: whether a form exists, and the npc's timer. */
@@ -400,6 +455,89 @@ class BossSpecLoadTest {
         fun without(name: String) = BossAttackRules.problems(spec.copy(attacks = spec.attacks.filter { it.name != name }))
         check(without("fire_blast") == listOf("no attack next to the player against Protect from melee")) { "${without("fire_blast")}" }
         check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+    }
+
+    /** Elvarg's: a style without its effect would be refused only at the first attack, or do nothing. */
+    @Test
+    fun `dragonfire is a style and an effect that need each other`() {
+        val spec = BossSpecLoader.load("elvarg")
+        check(BossAttackRules.problems(spec).isEmpty()) { "${BossAttackRules.problems(spec)}" }
+        fun styled(style: String) = spec.copy(attacks = spec.attacks.map { if (it.name == "fire") it.copy(style = style) else it })
+        val magic = BossAttackRules.problems(styled("magic"))
+        check(magic == listOf("attack fire: the effect dragonfire needs style dragonfire")) { "$magic" }
+        val plain = spec.copy(attacks = spec.attacks.map { it.copy(special = null) }, specials = emptyList())
+        val without = BossAttackRules.problems(plain)
+        check(without == listOf("attack fire: style dragonfire needs a special with the effect dragonfire")) { "$without" }
+        val drain = spec.specials.single().effects.single { it.effect == "stat_drain" }.params
+        val left = listOf(99, 57, 19, 9).map { BossAttackRules.afterDrain(it, 99, drain) }
+        check(left == listOf(90, 52, 18, 9)) { "$left" }
+    }
+
+    /** `melee_reach`: two tiles and no further, and without it only next to the player. */
+    @Test
+    fun `a melee attack can reach two tiles, if the spec says so`() {
+        val text = QUEST_BOSS.replace("main = \"x\"\n", "main = \"x\"\nfrom_afar = \"every_attack\"\n").replace("special = \"s\"\n", "")
+        val reach = text.replace("distance = \"near\"", "melee_reach = 2")
+        fun swings(boss: String) =
+            BossSpecLoader.parseText("quest", boss).attacks.single { it.name == "swing" }.let { swing ->
+                (1..3).filter { BossAttackRules.reaches(swing, close = it == 1, tiles = it) }
+            }
+        check(swings(text) == listOf(1) && swings(reach) == listOf(1, 2)) { "without ${swings(text)}, with ${swings(reach)}" }
+        fun problems(boss: String) = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        check(problems(reach) == "") { problems(reach) }
+        val bad =
+            mapOf(
+                reach.replace("melee_reach = 2", "melee_reach = 1") to "a number from 2",
+                reach.replace("melee_reach = 2", "melee_reach = 2\ndistance = \"near\"") to "can't go with distance",
+                reach.replace("melee_reach = 2", "melee_reach = 11") to "further than he attacks from afar",
+                reach.replace("melee_crush", "ranged") to "for a melee style",
+                reach.replace("from_afar = \"every_attack\"\n", "") to "melee_reach needs from_afar",
+                text.replace("every_attack\"\n", "once\"\nstands_until_moved = true\n") to "stands_until_moved needs from_afar",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}'" }
+    }
+
+    /** `stands_until_moved`: the order to attack from where he stands, also between two attacks, until the player has moved once. */
+    @Test
+    fun GameTestState.`a boss can stand still until the player moves, if the spec says so`() =
+        runInjectedGameTest(BossAttackOrders::class) { orders ->
+            val text = QUEST_BOSS.replace("main = \"x\"\n", "main = \"x\"\nfrom_afar = \"every_attack\"\n").replace("special = \"s\"\n", "")
+            val start = CoordGrid(6400, 6400)
+            for (dx in -8..8 step 8) allocZoneCollision(start.translate(dx, 0))
+            fun modes(boss: String): List<NpcMode?> {
+                val spec = BossSpecLoader.parseText("quest", boss)
+                player.placeAt(start)
+                val npc = spawnNpc(start.translate(5, 0), npcTypes.values.first { it.internalName == "man" })
+                npc.actionDelay = npc.currentMapClock + 10 // His next attack is far off: any other boss walks up now.
+                npc.opPlayer2(player)
+                return listOf(0, 1, 0).map { moved ->
+                    player.placeAt(start.translate(0, moved))
+                    orders.everyTick(spec, npc)
+                    npc.mode
+                }
+            }
+            val walks = NpcMode.OpPlayer2
+            val normal = modes(text)
+            check(normal == listOf(walks, walks, walks)) { "without it: $normal" }
+            val stands = modes(text.replace("every_attack\"\n", "every_attack\"\nstands_until_moved = true\n"))
+            check(stands == listOf(NpcMode.ApPlayer2, walks, walks)) { "stands, the player moves, and goes back: $stands" }
+        }
+
+    /** Both are off for everyone else: who may use what from where is what it was before them. */
+    @Test
+    fun `only the jungle demon stands still or reaches two tiles`() {
+        val specs = BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()
+        val using = specs.filter { spec -> spec.npc.standsUntilMoved || spec.attacks.any { it.meleeReach != null } }
+        check(using.map { it.key } == listOf("jungle_demon")) { "${using.map { it.key }}" }
+        for (spec in specs - using.toSet()) {
+            for (attack in spec.attacks) {
+                val upClose = attack.style.startsWith("melee") || attack.range <= 1 || attack.distance == "near"
+                for (tiles in listOf(1, 2, 3, Int.MAX_VALUE)) {
+                    check(BossAttackRules.reaches(attack, close = true, tiles) == (attack.distance != "far")) { "${spec.key} ${attack.name}, close, $tiles" }
+                    check(BossAttackRules.reaches(attack, close = false, tiles) == !upClose) { "${spec.key} ${attack.name}, away, $tiles" }
+                }
+            }
+        }
     }
 
     /** Ithoi's Curse, and Kamil's spell through Protect from Magic. */

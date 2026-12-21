@@ -5,6 +5,8 @@
   affected      static checks, unit tests, server start, and the in-game tests affected_tests.py picked (base.yml).
   full          the same, with the six parts of the whole suite instead of the picks (nightly-ci.yml). No test runs twice.
   none          a worker branch that changes documents only.
+  short         a release (integ/**) whose short runs passed (short_release.py): static checks, unit tests and the server
+                start, no in-game tests (Ryan 2026-12-20). The daily run on main stays the safety net.
 A release (integ/**) also follows the daily run on main: see daily.py. Prints `mode=<...> (why)`; the picks are in .data/ci.
 Anything that goes wrong here ends with an error, never with a smaller plan.
 Usage: python3 -I tools/ci/release_plan.py <git ref> [base, default origin/main]
@@ -18,13 +20,27 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import daily  # noqa: E402
 import ran_once  # noqa: E402
+import short_release  # noqa: E402
 
 PICKS, TABLE = os.path.join(".data", "ci", "affected-tests.txt"), os.path.join(".data", "ci", "selection.tsv")
 
 
-def decide(ref, first, daily_rule, in_source):
+def decide(ref, first, daily_rule, in_source, short_rule=lambda: (False, [])):
     """-> (mode, why, extra [(module, class, why)]). first: the selector's first line. daily_rule() is asked for releases only.
-    in_source() -> {(module, class)} of every test file: a red test that is gone or renamed can't be picked, so everything runs."""
+    in_source() -> {(module, class)} of every test file: a red test that is gone or renamed can't be picked, so everything runs.
+    short_rule() -> (short, reasons), short_release.py: a release whose short runs passed skips its release run."""
+    mode, why, extra = plan_of(ref, first, daily_rule, in_source)
+    if mode in ("affected", "full") and ref.startswith("refs/heads/integ/"):
+        short, reasons = short_rule()
+        for r in reasons:
+            print("  not short: " + r)
+        if short:
+            return "short", "every merge clean, no harness, CI or gate file, every item and the release commit green in " \
+                            "focused and strict runs, the daily run green", []
+    return mode, why, extra
+
+
+def plan_of(ref, first, daily_rule, in_source):
     if ref == "refs/heads/main":
         return "main", "the release ran its tests before the merge", []
     m = re.match(r"mode=(full|affected|none)\b ?(.*)", first)
@@ -72,7 +88,7 @@ def main(argv):
             return 1
         first, _, rest = r.stdout.partition("\n")
         print("\n".join("  " + x for x in rest.splitlines()))
-    mode, why, extra = decide(ref, first, daily.fetch, ran_once.expected)
+    mode, why, extra = decide(ref, first, daily.fetch, ran_once.expected, lambda: short_release.check("HEAD", base))
     if mode == "affected":
         have = read_table()
         known = {(m, c) for m, c, _ in have}
