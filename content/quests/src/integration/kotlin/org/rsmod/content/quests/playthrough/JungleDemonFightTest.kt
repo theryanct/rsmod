@@ -170,6 +170,30 @@ class JungleDemonFightTest {
         expectNear(APE_ATOLL, radius = 3)
     }
 
+    /**
+     * rsmod-backlog#1383: a player who is busy as he dies (here: delayed, as by an animation of their own) still gets the
+     * gnomes' scene and goes to Ape Atoll; it used to be dropped, leaving them on the platform.
+     */
+    @Test
+    fun GameTestState.`beaten while the player is busy, the gnomes still take them to ape atoll`() = onPlatform {
+        wearSigil()
+        server("he dies while the player is delayed") { player ->
+            val boss = checkNotNull(FinaleSight.npc(DEMON)) { "he isn't here" }
+            boss.heroPoints(player, boss.hitpoints)
+            player.delay(BUSY_TICKS)
+            with(scope) { boss.queueHit(player, 1, HitType.Typeless, boss.hitpoints) }
+            var ticks = 0
+            while (boss.isSlotAssigned) {
+                check(++ticks <= BUSY_TICKS) { "he isn't dead $ticks ticks after the hit" }
+                check(player.isDelayed) { "the player was no longer busy when he died" }
+                scope.advance()
+            }
+        }
+        idle(10)
+        expectState(MonkeyMadnessI.DEMON_SLAIN)
+        expectNear(APE_ATOLL, radius = 3)
+    }
+
     /** The sigil does nothing any more once he is dead, so nobody may be left there. */
     @Test
     fun GameTestState.`a save on the platform from after the win is taken to ape atoll`() = onPlatform {
@@ -367,6 +391,9 @@ class JungleDemonFightTest {
 
         /** A tablet's delay and more; the player is out of the cave by then. */
         const val TABLET_TICKS = 10
+
+        /** The player's delay while he dies: longer than the killing hit takes to land. */
+        const val BUSY_TICKS = 5
 
         /** Longer than any of his attacks takes to land. */
         const val WIND_DOWN = 20
