@@ -33,8 +33,9 @@ class SoulsBanePlaythroughTest {
         runPlaythrough(
             playthrough(SOULS_BANE, SoulsBane::class, NpcHitScript::class, NpcDeathScript::class) {
                 strictTeleportArea(2944..3135, 5120..5311, "Tolna's rift: the quest telejumps between its rooms")
-                // Strict mode loads combat: a level 3 player died in Tolna's last fight (strict 50774040529).
-                setCombatStats(CombatStats.LOW)
+                // Strict mode loads combat: the test player died in Tolna's last fight (strict 50774040529). Wiki "A Soul's
+                // Bane": recommended Combat 30; all 24s is combat 30.
+                setCombatStats(CombatStats(attack = 24, strength = 24, defence = 24, hitpoints = 24, ranged = 24, magic = 24, prayer = 24))
                 // Starting out: Launa by the rift.
                 talk("soulbane_launa_multi", at = LAUNA, options = listOf("Yes"))
                 expectState(SoulsBane.STARTED)

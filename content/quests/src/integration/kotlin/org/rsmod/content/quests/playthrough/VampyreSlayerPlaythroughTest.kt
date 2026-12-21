@@ -69,8 +69,9 @@ class VampyreSlayerPlaythroughTest {
 
     /** Quick guide 1-3: Morgan, the garlic, Dr Harlow (no beer yet). */
     private fun PlaythroughBuilder.toHarlowAsked() {
-        // Strict mode loads combat: a level 3 player died to Count Draynor (strict 50774040529).
-        setCombatStats(CombatStats.LOW)
+        // Strict mode loads combat: the test player died to Count Draynor (strict 50774040529). Wiki "Vampyre Slayer":
+        // recommended Combat 20; all 16s is combat 20.
+        setCombatStats(CombatStats(attack = 16, strength = 16, defence = 16, hitpoints = 16, ranged = 16, magic = 16, prayer = 16))
         // Declining ("No.") starts nothing: only "Yes." moves the quest (ESC-139).
         talk("morgan", at = MORGAN, options = listOf("No."))
         expectState(0)
