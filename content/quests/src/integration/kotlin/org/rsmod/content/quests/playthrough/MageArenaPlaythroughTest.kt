@@ -1,9 +1,13 @@
 package org.rsmod.content.quests.playthrough
 
+import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.components
 import org.rsmod.api.death.plugin.PlayerDeathScript
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.generic.food.Eating
 import org.rsmod.content.generic.poison.Poison
@@ -12,10 +16,15 @@ import org.rsmod.content.quests.magearena.MageArena
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.content.quests.magearena.WildernessAccess
 import org.rsmod.content.skills.herblore.Herblore
-import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionNpcT
+import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * Mage Arena I (Wiki Quick guide): with 60 Magic, talk to Kolodion and duel his five forms, step
@@ -37,7 +46,7 @@ class MageArenaPlaythroughTest {
         runPlaythrough(
             playthrough(
                 MAGE_ARENA_I, MageArena::class, WildernessAccess::class, TempSpawnsScript::class, PlayerDeathScript::class,
-                Poison::class, FightWorld::class, CaveMap::class, Herblore::class, Eating::class, FightSips::class,
+                Poison::class, FightWorld::class, CaveMap::class, Herblore::class, Eating::class, MageArenaSips::class,
             ) {
                 combat = true
                 setLevel("magic", 60)
@@ -76,7 +85,7 @@ class MageArenaPlaythroughTest {
                         ) { player, npc ->
                             tick++
                             // A dose of prayer potion before Protect from Magic runs dry (16 points a dose at 37 Prayer).
-                            if (player.prayerLvl <= PRAY_LOW && tick - sipped >= SIP_TICKS && FightSips.drink(player, PRAYER_DOSES)) {
+                            if (player.prayerLvl <= PRAY_LOW && tick - sipped >= SIP_TICKS && MageArenaSips.drink(player, PRAYER_DOSES)) {
                                 sipped = tick
                             }
                             // The step itself clicks Attack, with bare hands: the player casts instead, again whenever the
@@ -142,5 +151,36 @@ class MageArenaPlaythroughTest {
         /** The Wiki recommended player (see the class doc); ranged and melee unused against him. */
         val PLAYER = CombatStats(attack = 1, strength = 1, defence = 40, hitpoints = 55, ranged = 1, magic = 60, prayer = 37)
         val FORMS = listOf("kolhuman", "kologre", "kolspider", "kolethereal", "koldemon")
+    }
+}
+
+/**
+ * A potion drunk from the backpack during a fight step, as the player clicks it (the inventory's Drink op), for the duel's
+ * fightUntil condition that runs every tick (the fight step itself only eats its food). Load it with the playthrough's
+ * scripts. Only this test uses it.
+ */
+internal class MageArenaSips @Inject constructor(private val eventBus: EventBus, private val objTypes: ObjTypeList) : PluginScript() {
+    override fun ScriptContext.startup() {
+        current = this@MageArenaSips
+    }
+
+    companion object {
+        private lateinit var current: MageArenaSips
+
+        /** Drinks a dose of the first of [names] the player carries; false when they carry none. */
+        fun drink(player: Player, names: List<String>): Boolean {
+            for (name in names) {
+                val type = current.objTypes.types.getValue(PlaythroughNames.obj(name))
+                val slot = player.inv.indices.firstOrNull { player.inv[it]?.id == type.id } ?: continue
+                val op = type.iop.indexOfFirst { it.equals("Drink", true) }
+                if (op < 0) error("$name has no Drink op (iops=${type.iop.toList()})")
+                current.eventBus.publish(IfOverlayButton(player, components.inv_items, slot, type, OPS[op]))
+                return true
+            }
+            return false
+        }
+
+        /** The inventory's buttons for iops 1-5 (as PlaythroughRunner's HELD_BUTTON_OPS). */
+        private val OPS = listOf(IfButtonOp.Op2, IfButtonOp.Op3, IfButtonOp.Op4, IfButtonOp.Op6, IfButtonOp.Op7)
     }
 }
