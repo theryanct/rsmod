@@ -92,19 +92,39 @@ class MulticannonFiresTest {
      * when the cannon would fire at it, the cannon is destroyed instead, with no hit, and lost (Nulodion replaces it).
      */
     @Test
-    fun GameTestState.`the giant roc destroys a cannon that fires at it`() =
+    fun GameTestState.`the giant roc destroys a cannon that fires at it`() = assertDestroys(ROC)
+
+    /**
+     * rsmod-backlog#1407. Wiki (Kalphite Lair): "The cannon will be destroyed by the queen if used in
+     * her vicinity". Both her forms (crawling, then airborne).
+     */
+    @Test
+    fun GameTestState.`the kalphite queen destroys a cannon that fires at her`() {
+        assertDestroys("kalphite_queen")
+        assertDestroys("kalphite_flyingqueen")
+    }
+
+    /**
+     * rsmod-backlog#1407. Wiki (Dwarf multicannon): "The Kalphite Queen, King Black Dragon, [...] may
+     * also destroy a cannon if a player attempts to use it".
+     */
+    @Test
+    fun GameTestState.`the king black dragon destroys a cannon that fires at it`() = assertDestroys("king_dragon")
+
+    /** A cannon loaded next to [npc] is destroyed with no hit on it, and lost (Nulodion replaces it). */
+    private fun GameTestState.assertDestroys(npc: String) =
         runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
-            val roc = setUp(deps, target = ROC)
+            val target = setUp(deps, target = npc)
             assertOpenGround(deps)
-            watching(roc) { hits ->
+            watching(target) { hits ->
                 load()
                 var ticks = 0
                 while (cannonOrNull() != null && ticks++ < MAX_TICKS) advance(ticks = 1)
-                assertTrue(cannonOrNull() == null) { "the cannon still stands after $MAX_TICKS ticks; hits on the roc $hits" }
-                assertTrue(hits.isEmpty()) { "the cannon hit the roc: $hits" }
+                assertTrue(cannonOrNull() == null) { "$npc: the cannon still stands after $MAX_TICKS ticks; hits $hits" }
+                assertTrue(hits.isEmpty()) { "$npc: the cannon hit it: $hits" }
             }
             val state = deps.varpTypes.values.first { it.internalName == "mcannon_state" }
-            assertEquals(LOST, player.vars[state], "the cannon's state (2: lost, for Nulodion)")
+            assertEquals(LOST, player.vars[state], "$npc: the cannon's state (2: lost, for Nulodion)")
         }
 
     /** The cannon set up at [SPOT] through the Set-up click, the player beside it, and the man (or [target]). */
