@@ -84,6 +84,9 @@ class ScorpionCatcherPlaythroughTest {
             options = listOf("So... do you know anywhere good to explore?", "Yes please!"),
         )
         expectCarrying("dusty_key")
+        // Out of the cell again, and through the dusty-key gate to the first scorpion (strict play stopped there next).
+        locOp("dungeonjail", "Open", near = VELRAK, radius = 4)
+        locOp("deepdungeondoor", "Open", near = SCORPION_A, radius = 8)
         // Catching opens no dialogue (just "You catch a scorpion!").
         useOnNpc("scorpioncageempty", "questscorpiona", at = SCORPION_A, expectDialogue = false)
         expectCarrying("scorpioncagea")
