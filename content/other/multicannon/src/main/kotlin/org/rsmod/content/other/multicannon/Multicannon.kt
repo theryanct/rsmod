@@ -147,6 +147,11 @@ constructor(
             mes("You need the base, stand, barrels and furnace to set up a cannon.")
             return
         }
+        // A no-cannon area says so wherever the player stands in it, room or not.
+        CannonNoGoAreas.at(player.coords)?.let { area ->
+            mes(area.message)
+            return
+        }
         val origin = player.coords.translate(-1, -1)
         if (!vacant(origin)) {
             mes("There isn't enough space to set up here.")
@@ -326,7 +331,7 @@ constructor(
             return
         }
         if (CannonNpcs.destroyers.any { target.type.id == it.id }) {
-            // Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." (rsmod-backlog#1387)
+            // The Giant Roc, the Kalphite Queen, the King Black Dragon: see CannonNpcs.destroyers (rsmod-backlog#1387, #1407).
             owner.mes("Your cannon has been destroyed! Speak to Nulodion to obtain a new one.") // Authored.
             remove(cannon, lost = true)
             return
@@ -447,8 +452,54 @@ internal object CannonObjs : ObjReferences() {
 
 /** Npcs that destroy a cannon that would fire at them (the cannon is lost; Nulodion replaces it). */
 internal object CannonNpcs : NpcReferences() {
-    /** Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." */
-    val destroyers: List<NpcType> = listOf(find("myarm_giant_roc"))
+    /**
+     * Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one."
+     * Wiki (Kalphite Lair): "The cannon will be destroyed by the queen if used in her vicinity" (both
+     * her forms). Wiki (Dwarf multicannon): "The Kalphite Queen, King Black Dragon, [...] may also
+     * destroy a cannon if a player attempts to use it" (rsmod-backlog#1407).
+     */
+    val destroyers: List<NpcType> =
+        listOf(
+            find("myarm_giant_roc"),
+            find("kalphite_queen"),
+            find("kalphite_flyingqueen"),
+            find("king_dragon"),
+        )
+}
+
+/**
+ * Areas where no cannon can be set up, each with the Wiki's message for it (Dwarf multicannon,
+ * "Prohibited areas"; rsmod-backlog#1407). So far the boss lairs whose boss spec says
+ * `cannon = false` and that the Wiki list names with a message; [Area.boss] is that spec's key,
+ * and the area is the spec's arena box (MulticannonFiresTest checks both against the spec files).
+ * Left out, no Wiki message for the lair: Artio, the Chaos Elemental, the Chaos Fanatic, the Crazy
+ * Archaeologist, Obor, Sarachnis, Scorpia, Calvar'ion (Skeletal Tomb), Spindel (Web Chasm);
+ * Skotizo (the Wiki gives two different Catacombs messages); Brutus (the Wiki's arena is his
+ * instance; ours is the open Lumbridge cow field).
+ */
+public object CannonNoGoAreas {
+    public class Area(
+        public val name: String,
+        public val boss: String?,
+        public val southWest: CoordGrid,
+        public val northEast: CoordGrid,
+        public val message: String,
+    ) {
+        public fun contains(coords: CoordGrid): Boolean =
+            coords.level == southWest.level &&
+                coords.x in southWest.x..northEast.x &&
+                coords.z in southWest.z..northEast.z
+    }
+
+    public val areas: List<Area> =
+        listOf(
+            Area("Bryophyta's lair", "bryophyta", CoordGrid(3204, 9918, 0), CoordGrid(3240, 9950, 0), "You can't set up a cannon here."),
+            Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
+            Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
+            Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
+        )
+
+    public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
 }
 
 internal object CannonLocs : LocReferences() {

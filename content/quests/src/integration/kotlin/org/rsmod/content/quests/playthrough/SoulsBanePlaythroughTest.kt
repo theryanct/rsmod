@@ -33,6 +33,9 @@ class SoulsBanePlaythroughTest {
         runPlaythrough(
             playthrough(SOULS_BANE, SoulsBane::class, NpcHitScript::class, NpcDeathScript::class) {
                 strictTeleportArea(2944..3135, 5120..5311, "Tolna's rift: the quest telejumps between its rooms")
+                // Strict mode loads combat: the test player died in Tolna's last fight (strict 50774040529). Wiki "A Soul's
+                // Bane": recommended Combat 30; all 24s is combat 30.
+                setCombatStats(WIKI_LEVEL)
                 // Starting out: Launa by the rift.
                 talk("soulbane_launa_multi", at = LAUNA, options = listOf("Yes"))
                 expectState(SoulsBane.STARTED)
@@ -101,10 +104,14 @@ class SoulsBanePlaythroughTest {
                 // Tolna's three heads, one after another.
                 locOp("soul_bane_hwall_void_exit", "Use", near = HOPE_EXIT, radius = 1, expectDialogue = true)
                 expectJournal("Kill the 3 heads.")
-                killSpawned("soulbane_final_tolna1", near = FINAL_TOLNA)
-                killSpawned("soulbane_final_tolna2", near = FINAL_TOLNA)
+                // Tolna's heads are fought for real at the Wiki's recommended level, with armour and food (the first room's
+                // melee weapons are the quest's own, so the kit goes on only here).
+                combat = true
+                with(TOLNA_KIT) { pack() }
+                fightToDeath("soulbane_final_tolna1", WIKI_LEVEL, at = FINAL_TOLNA, maxTicks = 1500, spawned = true, food = TOLNA_KIT.gear.food)
+                fightToDeath("soulbane_final_tolna2", WIKI_LEVEL, at = FINAL_TOLNA, maxTicks = 1500, spawned = true, food = TOLNA_KIT.gear.food)
                 expectState(SoulsBane.HOPE_DONE)
-                killSpawned("soulbane_final_tolna3", near = FINAL_TOLNA)
+                fightToDeath("soulbane_final_tolna3", WIKI_LEVEL, at = FINAL_TOLNA, maxTicks = 1500, spawned = true, food = TOLNA_KIT.gear.food)
                 expectState(SoulsBane.BODY_DONE)
                 expectJournal("Talk to Tolna.")
                 // Human Tolna sends you back up; Tolna again on the surface.
@@ -129,6 +136,23 @@ class SoulsBanePlaythroughTest {
     }
 
     private companion object {
+        /** Wiki "A Soul's Bane": recommended Combat 30; all 24s is combat 30. */
+        val WIKI_LEVEL = CombatStats(attack = 24, strength = 24, defence = 24, hitpoints = 24, ranged = 24, magic = 24, prayer = 24)
+
+        /** Mithril melee (every piece needs at most 20) with lobsters: the Wiki asks for armour, a weapon and food, no kind. */
+        val TOLNA_KIT =
+            FightKit(
+                CombatGear(
+                    "souls bane melee",
+                    WIKI_LEVEL,
+                    weapon = "mithril_scimitar",
+                    armour = listOf("mithril_full_helm", "mithril_platebody", "mithril_platelegs", "mithril_kiteshield"),
+                    food = "lobster",
+                ),
+                why = "Wiki: Combat 30, armour, a weapon and food; mithril and lobsters are our pick for that level",
+                food = 15,
+            )
+
         /** Launa by the rift (Quest Helper 3307,3454). */
         val LAUNA = coords("0_51_53_45_61")
         val TOLNA_SURFACE = coords("0_51_53_44_60")

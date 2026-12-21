@@ -195,7 +195,7 @@ constructor(
                 when {
                     flag(MORDRED_DOWN) -> 9
                     near(MORDRED_SPOT, KEEP_RADIUS) -> 8
-                    here.level <= 1 && here.x in KEEP_X && here.z in KEEP_Z -> 7
+                    inKeep(here) -> 7
                     near(CATHERBY_CRATE, KEEP_RADIUS) -> 5
                     else -> 4
                 }
@@ -704,9 +704,37 @@ constructor(
         /** Arhein's crate in Catherby and beside its twin in Keep Le Faye's store (merlincrate_empty2, 2779,3401,0). */
         private val CATHERBY_CRATE = CoordGrid(2801, 3441, 0)
         private val KEEP_ARRIVAL = CoordGrid(2778, 3401, 0)
-        /** Keep Le Faye inside its outer walls (real map), the crate's store included. */
-        private val KEEP_X = 2764..2780
-        private val KEEP_Z = 3395..3409
+        /**
+         * Keep Le Faye inside its outer walls: the first floor's ground on the real map, an octagon (x per row,
+         * z 3395..3409; the walls stand on both floors), and on the ground floor the crate's store east of it.
+         * The old box (x 2764..2780) took in ground outside the east corners and missed the west row x 2763
+         * (rsmod-backlog#1287).
+         */
+        private val KEEP_ROWS =
+            mapOf(
+                3409 to 2768..2771,
+                3408 to 2768..2771,
+                3407 to 2766..2773,
+                3406 to 2765..2774,
+                3405 to 2764..2775,
+                3404 to 2763..2775,
+                3403 to 2763..2775,
+                3402 to 2763..2775,
+                3401 to 2763..2775,
+                3400 to 2763..2775,
+                3399 to 2763..2775,
+                3398 to 2764..2775,
+                3397 to 2765..2775,
+                3396 to 2766..2775,
+                3395 to 2768..2771,
+            )
+        private val KEEP_STORE_X = 2776..2779
+        private val KEEP_STORE_Z = 3400..3401
+
+        private fun inKeep(c: CoordGrid): Boolean =
+            c.level <= 1 &&
+                (KEEP_ROWS[c.z]?.contains(c.x) == true ||
+                    c.level == 0 && c.x in KEEP_STORE_X && c.z in KEEP_STORE_Z)
         private val MORDRED_SPOT = CoordGrid(2770, 3402, 2)
         private val MORGAN_SPOT = CoordGrid(2770, 3404, 2)
         private val BEGGAR_SPOT = CoordGrid(3014, 3247, 0)

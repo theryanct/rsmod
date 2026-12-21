@@ -4,7 +4,8 @@
 # attack energy, with the shout "Semolina-go!". Next to her she mostly uses her ranged attack instead, up to 20, with the
 # animation of Karil's crossbow. Both every 3 ticks.
 # Wiki "Karamel (Nightmare Zone)": the drain is 3 levels. Wiki "Nightmare Zone": for Prayer, it stops at 3 or less.
-# Wiki "Defeating the Culinaromancer": the freeze stops the player's attack.
+# Wiki "Defeating the Culinaromancer": the freeze stops the player's attack. It is a stun (`stun = true`): Auto Retaliate
+# waits it out.
 # Authored (not Wiki): which stats (all the combat ones and Prayer), that each stops at 3 or less as Prayer does, that
 # the stun also holds the player still (the Nightmare Zone page says that version's doesn't), the spell's hits landing
 # after 2 ticks, her reach (npc_hybrid.tsv), that the spell always takes effect (the Wiki calls her ranged attack "very
@@ -83,4 +84,4 @@ params = { percent = 100 }
 
 [[specials.effects]]
 effect = "freeze"
-params = { ticks = 2, stop_player = true }
+params = { ticks = 2, stop_player = true, stun = true }

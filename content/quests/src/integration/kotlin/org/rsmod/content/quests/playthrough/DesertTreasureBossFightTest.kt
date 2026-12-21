@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -50,15 +51,19 @@ class DesertTreasureBossFightTest {
         FinaleHits.recorded { hits ->
             withHim(KAMIL, distance = 7) { boss ->
                 var frozen = false
+                var stunned = false
                 fun tiles() = boss.coords.chebyshevDistance(player.coords)
                 val seen =
                     fightsPlayer(boss, ticks = 40) {
                         frozen = frozen || player.isFrozen()
+                        stunned = stunned || player.isStunned()
                         tiles() == 1
                     }
                 assertEquals(1, tiles(), "tiles from the player: $seen")
                 assertEquals(listOf(5, 5, 5, 5), hits.all.map { it.damage }, "his two spells")
                 assertEquals(true, frozen, "frozen")
+                // rsmod-backlog#1399. Wiki "Desert Treasure I": "unable to move or attack"; "Stun (status)" lists Kamil.
+                assertEquals(true, stunned, "stunned (Player.stun, not only bound)")
             }
         }
 

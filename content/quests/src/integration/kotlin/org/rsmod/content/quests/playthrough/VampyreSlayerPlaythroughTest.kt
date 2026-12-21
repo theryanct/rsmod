@@ -36,10 +36,13 @@ class VampyreSlayerPlaythroughTest {
                 expectNotCarrying("beer")
                 // Quick guide 5-7: the basement coffin, then the Count with stake and hammer.
                 give("hammer")
+                // The Count is fought for real at the Wiki's recommended level, with its combat gear and food.
+                combat = true
+                with(COUNT_KIT) { pack() }
                 // PersonalQuestBossTest logs out in the fight, waits for the coffin to close and opens it again.
                 timedRun("a logout takes the Count away, and the coffin stays open for 50 ticks") {
                     locOp("vampcoffin", "Open", near = COFFIN, radius = 3)
-                    killSpawned("count_draynor", near = COFFIN)
+                    fightToDeath("count_draynor", WIKI_LEVEL, at = COFFIN, maxTicks = 1500, spawned = true, food = COUNT_KIT.gear.food)
                 }
                 expectComplete()
                 expectNotCarrying("stake")
@@ -69,6 +72,9 @@ class VampyreSlayerPlaythroughTest {
 
     /** Quick guide 1-3: Morgan, the garlic, Dr Harlow (no beer yet). */
     private fun PlaythroughBuilder.toHarlowAsked() {
+        // Strict mode loads combat: the test player died to Count Draynor (strict 50774040529). Wiki "Vampyre Slayer":
+        // recommended Combat 20; all 16s is combat 20.
+        setCombatStats(WIKI_LEVEL)
         // Declining ("No.") starts nothing: only "Yes." moves the quest (ESC-139).
         talk("morgan", at = MORGAN, options = listOf("No."))
         expectState(0)
@@ -107,6 +113,23 @@ class VampyreSlayerPlaythroughTest {
         val CUPBOARD = CoordGrid(3096, 3269, 1)
         /** Count Draynor's coffin, Draynor Manor basement (Wiki map 3078,9776). */
         val COFFIN = CoordGrid(3078, 9776, 0)
+
+        /** Wiki "Vampyre Slayer": recommended Combat 20; all 16s is combat 20. */
+        val WIKI_LEVEL = CombatStats(attack = 16, strength = 16, defence = 16, hitpoints = 16, ranged = 16, magic = 16, prayer = 16)
+
+        /** Steel melee (every piece needs at most 5) with trout: the Wiki asks for combat equipment and food, no kind. */
+        val COUNT_KIT =
+            FightKit(
+                CombatGear(
+                    "vampyre slayer melee",
+                    WIKI_LEVEL,
+                    weapon = "steel_scimitar",
+                    armour = listOf("steel_full_helm", "steel_platebody", "steel_platelegs", "steel_kiteshield"),
+                    food = "trout",
+                ),
+                why = "Wiki: Combat 20, combat equipment; steel and trout are our pick for that level",
+                food = 10,
+            )
 
         const val HERE_YOU_GO = "Yes, here you go."
         const val BEST_GET_GOING = "I'd best get going."
