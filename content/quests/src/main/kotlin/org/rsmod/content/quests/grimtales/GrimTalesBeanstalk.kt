@@ -4,7 +4,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.content
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
-import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.disablePrayers
@@ -25,6 +24,7 @@ import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -62,7 +62,8 @@ private val Player.glodKey: Long
  * bones (Wiki, 100%). Sylas takes the goblin (40); a Shrink-me-quick on the stalk thins it (3) and
  * any axe chops it (50); Sylas then rewards you (complete 60).
  *
- * Glod's specials (boost, bellow, taunt, quake, heal) are scripted on his attacks (see glodAttacked);
+ * Glod's fight is content/bosses/specs/glod.toml; his specials (boost, bellow, taunt, quake, heal) are its hook
+ * glod_turn, after each of his attacks (see glodAttacked);
  * the enricher gives him crush melee, a 50% earth weakness and poison/venom immunity (Wiki).
  * Authored: climbing again after Glod died with the goblin unowned puts it back on the cloud; Sylas re-gives
  * lost beans; a watering can loses one dose; the chopped stalk becomes the stump (stalk state 4).
@@ -79,6 +80,7 @@ constructor(
     private val aiInteractions: AiPlayerInteractions,
     private val collision: CollisionFlagMap,
     private val random: GameRandom,
+    private val glodFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(GrimTales::class.java, "grimtales") }
     // transient: Glod despawns on logout; climbing again respawns him while grim_giant_dead is 0.
@@ -102,7 +104,8 @@ constructor(
         onLocOpLabel(locTypes, GtbLocs.shrunk, "Chop") { chopStalk() }
         onLocOpLabel(locTypes, GtbLocs.top, "Climb-down") { telejump(STALK_FOOT) }
         onEvent<NpcKilledEvent> { glodKilled(this) }
-        onEvent<NpcAttackHitEvent> { if (npc.type.id == GtbNpcs.glod.id) glodAttacked(npc, target) }
+        // Glod's fight: boss spec glod; his random turns are its hook glod_turn, after each of his attacks.
+        glodFight.start(this, "glod", hooks = mapOf("glod_turn" to ::glodAttacked))
         onPlayerLogout { despawnGlod(player) }
     }
 
