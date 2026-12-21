@@ -152,6 +152,7 @@
 16556	Climb-down	2954	3497	2	2953	3497	0		1	goblin_ladder_top
 17385	Climb-up	2632	9694	0	2631	3294	0		1	ladder_from_cellar
 17385	Climb-up	2637	9808	0	2637	3409	0		1	ladder_from_cellar
+17385	Climb-up	2939	9657	0	2939	3256	0		1	ladder_from_cellar
 48040	Climb-up	2650	6438	0	2650	6439	1		1	lassar_ladder
 48041	Climb-up	2595	6407	0	2595	6406	1		1	lassar_ladder_bottom
 4774	Climb-up	2729	2766	0	2730	2766	2		1	mm_bamboo_ladder_watchtower_east

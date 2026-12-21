@@ -152,6 +152,7 @@ constructor(
 
         // Melzar's Maze
         onLocOpLabel(locTypes, Ds1Locs.maze_door, "Open") { mazeDoor(it) }
+        onLocOpLabel(locTypes, Ds1Locs.maze_exit, "Open") { mazeExit(it) }
         for ((door, key) in Ds1Locs.colour_doors) {
             onLocOpLabel(locTypes, door, "Open") { colourDoor(it, key) }
         }
@@ -384,6 +385,21 @@ constructor(
         // old `x > door.x` check never fired from the outside tile and the maze was unlocked).
         val outside = sameSideOfWall(door, player.coords, door.coords)
         if (!carries(Ds1Objs.maze_key) && outside) {
+            mes("This door is locked.")
+            return
+        }
+        passThroughWall(door)
+    }
+
+    /**
+     * The Exit door (rsmod-backlog#1379) is the way out: the chest room's ladder comes up in the north-east room, and
+     * this door lets the player from there into the first hall. It opens only from the north-east room, the side of
+     * its own tile (2938,3252; the wall is on the tile's west edge). From the hall, which needs no key, it is locked,
+     * or the hall would reach the chest without the maze. The basement's Exit doors open both ways, as before.
+     */
+    private suspend fun ProtectedAccess.mazeExit(door: BoundLocInfo) {
+        val fromHall = door.coords.level == 0 && !sameSideOfWall(door, player.coords, door.coords)
+        if (fromHall) {
             mes("This door is locked.")
             return
         }
@@ -930,6 +946,8 @@ internal object Ds1Npcs : NpcReferences() {
 
 internal object Ds1Locs : LocReferences() {
     val maze_door = find("melzardoor")
+    /** "Exit door": one on the ground floor (north-east room, one-way) and two in the basement. */
+    val maze_exit = find("funexit")
     val colour_doors =
         listOf(
             find("reddoor") to Ds1Objs.red_key,
