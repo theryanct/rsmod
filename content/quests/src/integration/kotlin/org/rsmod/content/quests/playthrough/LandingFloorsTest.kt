@@ -64,7 +64,11 @@ class LandingFloorsTest {
         )
     }
 
-    /** Glough's guards: closed on the 7th page or later, in the cell beside Charlie's (2464,3495). Its door has no options. */
+    /**
+     * Glough's guards: the cell beside Charlie's (2464,3495), on its blocked floor; its door has no options. Closed on
+     * the 7th page (Charlie's first line in the cell), the player is let out as the King does (rsmod-backlog#1287,
+     * GrandTreeCellTest), so the cell is checked by its scene: Charlie speaks through the bars from his own cell.
+     */
     @Test
     fun GameTestState.`the grand tree's arrest puts the player in the cell beside charlie`() {
         runPlaythrough(
@@ -72,8 +76,9 @@ class LandingFloorsTest {
                 forceState(GrandTree.JOURNAL)
                 give("grandtree_journal")
                 talkAndClose("grandtree_glough", closeAfter = 7)
-                server("in the cell") { player ->
-                    check(player.coords == CoordGrid(2464, 3496, 3)) { "jailed at ${player.coords}, not in the cell at 2464,3496,3" }
+                expectHeard("So they got you as well?")
+                server("let out beside the cell") { player ->
+                    check(player.coords == CoordGrid(2466, 3496, 3)) { "at ${player.coords}, not let out at 2466,3496,3" }
                 }
             }
         )
