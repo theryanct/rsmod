@@ -54,10 +54,13 @@ class ClientOfKourendPlaythroughTest {
     fun GameTestState.`client of kourend playthrough`() =
         runPlaythrough(
             playthrough(CLIENT_OF_KOUREND, ClientOfKourend::class, VeosBoat::class) {
-                // X Marks the Spot complete (its quest varbit) and the travel variant shown.
+                // X Marks the Spot complete (its quest varbit) and the travel variant shown. After it Veos has left
+                // Lumbridge (XMarksTheSpot.showVeos: veos_lumbridge_vis 0); without that the strict warm-up relog read the
+                // login's own correction as a loss (B4 strict run 50774040529, cluequest_main bit 29, which is that varbit).
                 setVarbit("cluequest", 8)
                 setVarbit("veos_sarim_vis", 4)
                 setVarbit("veos_pisc_vis", 2)
+                setVarbit("veos_lumbridge_vis", 0)
                 // Getting started 1: Veos's boat from Port Sarim.
                 npcOp("veos_sarim", "Port Piscarilius", at = VEOS_SARIM, expectDialogue = false)
                 // 2-3: Veos at Port Piscarilius, the enchanted scroll.
