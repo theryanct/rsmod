@@ -14,7 +14,7 @@ scroll_obj = "hfs_reward_lamp"
 dialogue = "his_faithful_servants"
 qh = "hisfaithfulservants"
 list_row = "miniquest_hisfaithfulservants"
-hooks = ["hfs_tome", "hfs_reclaim", "hfs_lamp_missing", "hfs_map_missing", "hfs_both_missing", "hfs_warnings_built"]
+hooks = ["hfs_reclaim", "hfs_lamp_missing", "hfs_map_missing", "hfs_both_missing", "hfs_warnings_built"]
 # QH: 0 talk to the Strange Old Man, 2 kill the six brothers and search the chest for the strange icon
 # (HisFaithfulServants.kt adds it to the chest while the state is 2), then hand it in: complete (10).
 # No hook sets a state.
@@ -56,16 +56,12 @@ when = ["complete"]
 authored = { mood = "neutral", text = "Dig, dig, dig!" }  # Authored (not Wiki): no transcript line after the miniquest.
 
 [talk.conditions]
-# The option's hook hands the tome over before these are read, so the first ask shows "Read it! Read it!"
-# with the transcript's box as a game message (the spec has no box hooks).
-"If the player does not have the crumbling tome in their inventory:" = "!carries:barrows_book_history"
+# "If the player does not have the crumbling tome in their inventory:" stays unmapped (false): he doesn't hand
+# it over here (the tome's world ground spawns at the Barrows stand in; HisFaithfulServants.kt).
 "If the player has the crumbling tome in their inventory:" = "carries:barrows_book_history"
 "If the player has not claimed the lamp nor the map:" = "hook:hfs_both_missing"
 "If the player has not claimed the lamp:" = "hook:hfs_lamp_missing"
 "If the player has not claimed the map:" = "hook:hfs_map_missing"
-
-[talk.options]
-"Can you tell me more about the brothers?" = ["hook:hfs_tome"]
 
 [talk.visible]
 # The combined crypt warnings aren't built: the option stays out of his menus until they are.

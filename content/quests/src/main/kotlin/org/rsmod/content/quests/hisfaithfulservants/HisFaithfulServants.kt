@@ -11,7 +11,6 @@ import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.content.bosses.barrows.BarrowsChestExtras
 import org.rsmod.content.quests.framework.QuestDef
-import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.framework.spec.QuestSpecRunner
@@ -32,7 +31,8 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Simplified: the Crypt map sets `barrows_map`, but the crypt minimap reveal itself isn't built; the
  * combined crypt warnings ("I wanted to ask you about warnings.") aren't built, so that option is
- * hidden.
+ * hidden. He doesn't hand over the crumbling tome (its world ground spawns at the Barrows stand in;
+ * ground_spawn_quest_items forbids a quest giving an item the world already spawns).
  */
 class HisFaithfulServants
 @Inject
@@ -50,7 +50,6 @@ constructor(
 
     private fun hooks(): QuestSpecHooks =
         QuestSpecHooks().apply {
-            action(TOME) { giveTome() }
             action(RECLAIM) { reclaim() }
             predicate(LAMP_MISSING) { lampMissing(it) }
             predicate(MAP_MISSING) { mapMissing(it) }
@@ -62,13 +61,6 @@ constructor(
         if (!allSixKilled || player.questState(HIS_FAITHFUL_SERVANTS) != STARTED) return
         if (owns(player, HfsObjs.icon) || inv.freeSpace() == 0) return
         invAdd(inv, HfsObjs.icon)
-    }
-
-    /** "Book tell you more! Take it!": the crumbling tome, when the player isn't carrying one. */
-    private fun ProtectedAccess.giveTome() {
-        if (carries(HfsObjs.tome)) return
-        invAddOrDrop(objRepo, HfsObjs.tome)
-        mes("The Strange Old Man gives you a book.")
     }
 
     private fun ProtectedAccess.reclaim() {
@@ -95,7 +87,6 @@ constructor(
 
     companion object {
         const val SPEC = "his_faithful_servants"
-        private const val TOME = "hfs_tome"
         private const val RECLAIM = "hfs_reclaim"
         private const val LAMP_MISSING = "hfs_lamp_missing"
         private const val MAP_MISSING = "hfs_map_missing"
@@ -114,7 +105,7 @@ constructor(
                     questPoints = spec.questPoints,
                     rewards = spec.rewards.lines,
                     scrollObj = { HfsObjs.lamp },
-                    listRow = spec.listRow,
+                    listRow = "miniquest_hisfaithfulservants",
                 )
             }
 
@@ -145,7 +136,6 @@ internal object HfsVarBits : VarBitReferences() {
 
 internal object HfsObjs : ObjReferences() {
     val icon = find("barrows_icon")
-    val tome = find("barrows_book_history")
     val lamp = find("hfs_reward_lamp")
     val map = find("barrows_map")
 }
