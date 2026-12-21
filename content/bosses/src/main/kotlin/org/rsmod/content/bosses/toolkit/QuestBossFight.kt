@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.huntmodes
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
@@ -9,6 +10,7 @@ import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.plugin.scripts.ScriptContext
@@ -24,14 +26,22 @@ public class QuestBossFight @Inject constructor(
     private val forms: BossForms,
 ) {
     private var started = false
+    private var byItself = false
     private lateinit var spec: BossSpec
+
+    /** [start] for a boss with `starts_itself` ([SelfStartingBosses]). */
+    internal fun startItself(script: ScriptContext, key: String) {
+        byItself = true
+        start(script, key)
+    }
 
     /**
      * Once, in the script's startup. [hooks]: what the spec's `hook` effects do, by name. [onHit]: for a boss with
      * `[[forms]]` or `hurt_by`, which has the game's one rule for hits on him: the quest's own, which comes after it.
      * [onForm]: for a boss with forms, called when he has just changed and shows the new form (a shout, a message). [leaves]: he goes when
      * the time he was spawned for is up, also while he attacks, as long as he is unhurt. [lastBlow]: for a boss with
-     * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him.
+     * `last_blow_back_to`: whether this blow, which takes his last hitpoints, kills him. [givesUp]: for a boss with
+     * `gives_up_at`: told of the blow that brings him that low, before he is healed; false = it counts as an ordinary one.
      */
     public fun start(
         script: ScriptContext,
@@ -41,15 +51,21 @@ public class QuestBossFight @Inject constructor(
         onForm: ((Npc) -> Unit)? = null,
         leaves: Boolean = false,
         lastBlow: ((Npc, Hit) -> Boolean)? = null,
+        givesUp: ((Npc, Hit) -> Boolean)? = null,
     ) {
         check(!started) { "a second boss needs a QuestBossFight of its own: $key" }
         started = true
         val spec = BossSpecLoader.load(key)
         this.spec = spec
         if (!spec.questBoss) throw BossSpecException("boss spec $key is not a quest_boss: the boss engine runs it")
+        if (spec.startsItself != byItself) throw BossSpecException("boss spec $key: starts_itself, so no quest starts it")
         for ((name, action) in hooks) attacks.hook(name, action)
         attacks.check(spec)
         attacks.registerEffects(spec)
+        spec.npc.sight?.let { tiles ->
+            // The main npc too: the hunt finds a player by what that player sees, but goes after them by the npc in the world.
+            for (type in attacks.allTypes(spec)) NpcHuntRules.setHunt(type.id, huntmodes.constant_ranged.id, tiles)
+        }
         if (spec.specials.any { "after_attacks" in it.trigger || BossAttackRules.SCENE_TICKS in it.trigger }) {
             delayed.use(attacks)
             delayed.register(spec)
@@ -89,6 +105,11 @@ public class QuestBossFight @Inject constructor(
                 lastBlow(npc, hit).also { if (!it && !leaves) stays(npc) }
             }
         }
+        val givesUpAt = spec.npc.givesUpAt
+        if ((givesUpAt == null) != (givesUp == null)) {
+            throw BossSpecException("boss spec $key: gives_up_at and the quest's givesUp need each other")
+        }
+        if (givesUpAt != null && givesUp != null) BossGivesUp.start(script, attacks.npcType(spec), givesUpAt, givesUp)
         val names = setOf(spec.npc.main) + spec.npc.variants
         script.onEvent<NpcAttackHitEvent> {
             if (!leaves && npc.type.internalName in names) stays(npc)

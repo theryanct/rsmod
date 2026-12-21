@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.hauntedmine.HauntedMine
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
@@ -39,9 +40,11 @@ class HauntedMinePlaythroughTest {
                         ),
                 )
                 expectState(HauntedMine.STARTED)
+                expectJournal("Pickpocket him")
                 // Quick guide 2: his key, by pickpocket.
                 npcOp("saradominist_zealot", "Pickpocket", at = ZEALOT, expectDialogue = false)
                 expectCarrying("hauntedmine_lift_key")
+                expectJournal("Climb over the cart")
                 // Quick guide 3: over the mine cart and down the cart tunnel.
                 locOp("hauntedmine_obstacle_cart", "Climb-over", near = OBSTACLE_CART)
                 locOp("hauntedmine_secondary_entrance", "Crawl-down", near = SECONDARY_ENTRANCE)
@@ -85,6 +88,15 @@ class HauntedMinePlaythroughTest {
                 expectCarrying("crystalshard_necklace_unstrung")
             }
         )
+
+    /** The journal's current (dark blue) line, as the modal renders it, contains [text]. */
+    private fun PlaythroughBuilder.expectJournal(text: String) {
+        server("journal shows: $text") { player ->
+            val lines = QuestJournalText.render(player, HAUNTED_MINE.listRow)
+            val current = lines.lastOrNull { it.startsWith("<col=000080>") }?.replace(Regex("<[^>]+>"), "")
+            check(current != null && current.contains(text)) { "journal current line is '$current', expected '$text'" }
+        }
+    }
 
     private companion object {
         val ZEALOT = coords("0_53_50_52_58")

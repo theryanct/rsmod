@@ -1,11 +1,14 @@
 package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
+import org.rsmod.api.combat.DragonfireAttack
+import org.rsmod.api.combat.DragonfireRules
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.events.NpcAttackHitEvent
@@ -24,6 +27,7 @@ import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.route.RayCastValidator
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.SpecAttack
@@ -46,6 +50,7 @@ import org.rsmod.game.type.spot.SpotanimType
 import org.rsmod.game.type.stat.StatType
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.StepValidator
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -69,18 +74,27 @@ constructor(
     private val types: TypeListMap,
     private val accuracy: AccuracyFormulae,
     private val eventBus: EventBus,
+    private val dragonfire: DragonfireAttack,
+    private val lines: RayCastValidator,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
     /** The npc the spec's fight belongs to. */
-    internal fun npcType(spec: BossSpec): UnpackedNpcType =
-        types.npcs.types.values.firstOrNull { it.internalName == spec.npc.main }
-            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '${spec.npc.main}'")
+    internal fun npcType(spec: BossSpec): UnpackedNpcType = npcType(spec, spec.npc.main)
+
+    /** The boss's main npc and what players may see in its place. */
+    internal fun allTypes(spec: BossSpec): List<UnpackedNpcType> =
+        (listOf(spec.npc.main) + spec.npc.variants).map { npcType(spec, it) }
+
+    private fun npcType(spec: BossSpec, name: String): UnpackedNpcType =
+        types.npcs.types.values.firstOrNull { it.internalName == name }
+            ?: throw BossSpecException("boss spec ${spec.key}: unknown npc '$name'")
 
     internal val seqsByName by lazy { seqTypes.values.associateBy { it.internalName } }
     internal val spotsByName by lazy { types.spotanims.types.values.associateBy { it.internalName } }
     private val objsByName by lazy { types.objs.types.values.associateBy { it.internalName } }
     private val statsByName by lazy { statTypes.values.associateBy { it.internalName } }
+    private val steps by lazy { StepValidator(collision) }
 
     /* on_attack_percent: effects on the player each boss attack may apply (Barrows set effects). */
 
@@ -105,10 +119,19 @@ constructor(
                 if (e.effect == "stat_drain") drainedStats(e.params).filter { it !in statsByName }.mapTo(problems) { "unknown stat '$it'" }
                 (e.params["anim"] as? String)?.let { if (it !in seqsByName) problems += "unknown seq '$it'" }
                 (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
+                if (e.effect == "dragonfire") problems += fireProblems(spec, special)
                 if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
             }
         }
         if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: " + problems.joinToString("; "))
+    }
+
+    /** The fire's numbers are dragonfire.tsv's: a spec that says something else would be wrong about them. */
+    private fun fireProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val npc = spec.npc.main
+        if (!DragonfireRules.breathes(npc)) return listOf("$npc has no fire in dragonfire.tsv")
+        val max = DragonfireRules.maxHit(npc, shield = false, prayer = false, regularAntifire = false, superAntifire = false)
+        return spec.attacks.filter { it.special == special.name && it.maxHit != max }.map { "attack ${it.name}: the fire of $npc hits up to $max" }
     }
 
     public fun registerEffects(spec: BossSpec) {
@@ -219,8 +242,10 @@ constructor(
                 }
             }
             "player_teleport" -> playerTeleport(npc, target, p)
+            "knockback" -> knockback(npc, target, p)
             "unequip" -> unequip(target, p)
             "hits" -> hits(npc, target, checkNotNull(attack), p)
+            "dragonfire" -> dragonfire.breathe(npc, target)
             "hook" -> hooks.getValue(p["name"] as String)(npc, target)
         }
     }
@@ -310,6 +335,57 @@ constructor(
         if (moved > 0) (p["message"] as? String)?.let { target.mes(it) }
     }
 
+    /**
+     * `knockback` (Dad's giant swing): the player flies up to `tiles` tiles straight away from him, tile by tile, and
+     * stops before the first step that can't be walked (a wall, a closed gate), so he never lands on a blocked tile or
+     * behind one. Then he is stunned for `stun_ticks`, also when he didn't move (Wiki: near a wall only the stun).
+     */
+    internal fun knockback(npc: Npc, target: Player, p: Map<String, Any?>) {
+        val tiles = (p["tiles"] as? Number)?.toInt() ?: 0
+        val (dx, dz) = awayFrom(npc, target.coords)
+        var at = target.coords
+        var moved = 0
+        while (moved < tiles && (dx != 0 || dz != 0)) {
+            if (!steps.canTravel(at.level, at.x, at.z, dx, dz)) break
+            at = at.translate(dx, dz)
+            moved++
+        }
+        (p["anim"] as? String)?.let { target.anim(seq(it)) }
+        if (moved > 0) PathingEntityCommon.telejump(target, collision, at)
+        (p["stun_ticks"] as? Number)?.toInt()?.takeIf { it > 0 }?.let { stun(npc, target, it) }
+        (p["message"] as? String)?.let { target.mes(it) }
+    }
+
+    /**
+     * Wiki "Stun (status)": no walking and no attacking for [ticks], but eating and teleporting still work. The walk
+     * is a freeze without immunity after it; the attack waits for the player's action delay, which eating only adds to.
+     */
+    private fun stun(npc: Npc, target: Player, ticks: Int) {
+        target.abortRoute()
+        target.clearInteraction()
+        target.freeze(ticks, source = npc, immunityTicks = 0)
+        target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
+        target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
+    }
+
+    /** The step that moves [from] straight away from [npc]'s footprint (0,0 under him). */
+    private fun awayFrom(npc: Npc, from: CoordGrid): Pair<Int, Int> {
+        val size = npc.visType.size
+        val dx =
+            when {
+                from.x < npc.coords.x -> -1
+                from.x > npc.coords.x + size - 1 -> 1
+                else -> 0
+            }
+        val dz =
+            when {
+                from.z < npc.coords.z -> -1
+                from.z > npc.coords.z + size - 1 -> 1
+                else -> 0
+            }
+        return dx to dz
+    }
+
     /** A free tile [min]-[max] tiles from [from] that is farther from [npc] than [from] (20 tries). */
     private fun awayTile(npc: Npc, from: CoordGrid, min: Int, max: Int): CoordGrid? {
         val centre = npc.coords.translate(npc.type.size / 2, npc.type.size / 2)
@@ -366,6 +442,7 @@ constructor(
                             }
                         a.style == "ranged" -> NpcAttackChoice.Ranged(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
                         a.style == "magic" -> NpcAttackChoice.Magic(a.maxHit, a.speed, anim = seq, impact = impact, travel = travel)
+                        a.meleeReach != null -> NpcAttackChoice.LongMelee
                         a.style.startsWith("melee") -> NpcAttackChoice.Melee
                         else -> throw BossSpecException("boss spec ${spec.key}: attack style '${a.style}' has no spec_attacks mapping")
                     }
@@ -376,27 +453,37 @@ constructor(
         val skipWhenFull =
             spec.attacks.filter { a -> spec.specials.firstOrNull { it.name == a.special }?.params?.get("skip_if_inv_full") == true }
                 .map { it.name }.toSet()
+        val measures = spec.attacks.any { it.meleeReach != null }
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
+            val tiles = if (measures) clearTiles(npc, target) else BossAttackRules.tilesWhen(reach)
             val form = npc.visType.internalName
             // While a `cooldown_attacks` window runs only plain attacks are picked (the chooser runs
             // every tick; the window counts real attacks, see NpcAttackHitEvent).
             val cooling = (specialCooldown[npc] ?: 0) > 0
             val usable =
                 spec.attacks.filter {
-                    BossAttackRules.reaches(it, reach) &&
+                    BossAttackRules.reaches(it, reach, tiles) &&
                         BossAttackRules.suits(it) { style -> target.praysAgainst(style) } &&
                         (it.whenForm == null || it.whenForm == form) &&
                         !(cooling && it.special != null) &&
                         !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
             val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
-            val attack = forced ?: BossAttackRules.choose(usable, spec.singleWithoutRoll, reach) { random.of(it) }
+            val attack = forced ?: BossAttackRules.choose(usable, spec.singleWithoutRoll, reach, tiles) { random.of(it) }
             // Melee out of reach isn't swung: he waits there, walking up.
             if (attack == null) return@register if (spec.byDistance) NpcAttackChoice.Melee else null
             choices.first { it.first === attack }.second
         }
+    }
+
+    /** For `melee_reach`: how far away [target] is, or out of any reach with something in between. */
+    private fun clearTiles(npc: Npc, target: Player): Int {
+        if (npc.coords.level != target.coords.level) return BossAttackRules.tilesWhen(close = false)
+        val size = npc.visType.size
+        val clear = lines.hasLineOfWalk(target.coords, npc.coords, destWidth = size, destLength = size)
+        return if (clear) NpcAttackChoosers.tilesApart(npc, target) else BossAttackRules.tilesWhen(close = false)
     }
 
     /** [style]: `melee`, `ranged` or `magic`. */
@@ -416,6 +503,8 @@ constructor(
     internal companion object {
         private const val AWAY_TRIES = 20
         private const val IMPACT_HEIGHT = 124
+        /** As the stun of a pickpocket or a wall beast. */
+        private const val STUN_HEIGHT = 100
         val BLOCKING =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or
                 CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST

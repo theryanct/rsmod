@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.toolkit.QuestBossFight // Not used here: makes affected_tests.py run this test when the boss template changes.
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
+import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.trollstronghold.TrollStronghold
 import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.map.CoordGrid
@@ -15,7 +17,8 @@ import org.rsmod.map.CoordGrid
  * prison door, Twig and Berry's cell keys, both cells, the secret exit and Dunstan. Loc coords are
  * the real map's (the runner takes the closest loc of that name).
  *
- * Fights aren't simulated (`npcKilled`); the Wiki allows killing Twig and Berry instead of a
+ * Dad is fought for real with the low melee set, until he gives up and the player leaves him (his fight in all
+ * its parts: DadFightTest). The other fights aren't simulated (`npcKilled`); the Wiki allows killing Twig and Berry instead of a
  * pickpocket (the pickpocket rolls up to 95%, and a failure wakes the guard). The climbing rocks
  * (a 1 in 10 slip) are skipped: travel isn't under test.
  *
@@ -27,6 +30,7 @@ class TrollStrongholdPlaythroughTest {
     fun GameTestState.`troll stronghold playthrough`() =
         runPlaythrough(
             playthrough(TROLL_STRONGHOLD, TrollStronghold::class) {
+                combat = true
                 completeOtherQuest(DEATH_PLATEAU)
                 toFreed()
                 // Quick guide: out through the secret exit, then Dunstan in Burthorpe.
@@ -44,6 +48,7 @@ class TrollStrongholdPlaythroughTest {
     fun GameTestState.`troll stronghold close at dunstan then talk again`() =
         runPlaythrough(
             playthrough(TROLL_STRONGHOLD, TrollStronghold::class) {
+                combat = true
                 completeOtherQuest(DEATH_PLATEAU)
                 toFreed()
                 talkAndClose("death_smithy", closeAfter = 1, at = DUNSTAN)
@@ -106,7 +111,13 @@ class TrollStrongholdPlaythroughTest {
     private fun PlaythroughBuilder.toFreed() {
         start()
         // Quick guide 3-4: Dad, the arena's champion, then the north gate.
-        npcKilled("troll_champion", at = DAD)
+        // Wiki: "Fight Dad until he gives up"; then he begs, and leaving him is enough.
+        putOn(CombatGear.LOW_MELEE)
+        give(CombatGear.LOW_MELEE.food, DAD_FOOD)
+        fightUntil("troll_champion", "Dad gives up", CombatStats.LOW, at = DAD, maxTicks = DAD_TICKS, food = CombatGear.LOW_MELEE.food,
+            then = listOf("I'll be going now.")) { player, _ ->
+            player.questState(TROLL_STRONGHOLD) >= TrollStronghold.DAD
+        }
         expectState(TrollStronghold.DAD)
         locOp("troll_stronghold_arena_exit_left", "Open", near = ARENA_GATE, radius = 1, side = Side.South)
         // Quick guide 5: through the troll pass.
@@ -149,6 +160,9 @@ class TrollStrongholdPlaythroughTest {
         val TENZING = coords("0_44_55_5_36")
         val DUNSTAN = coords("0_45_55_39_54")
         val DAD = coords("0_45_56_31_28")
+        /** Lobsters on top of the set's 3, and the ticks the low set takes at most. */
+        const val DAD_FOOD = 12
+        const val DAD_TICKS = 1500
         val TWIG = coords("0_44_157_16_31")
         val BERRY = coords("0_44_157_16_35")
         /** The general by the stronghold's top-floor counter (world spawn). */

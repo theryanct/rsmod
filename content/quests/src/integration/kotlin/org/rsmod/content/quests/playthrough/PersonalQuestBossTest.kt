@@ -31,6 +31,8 @@ import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.legends.LegendsQuest
 import org.rsmod.content.quests.legends.LegendsQuest.Companion.LEGENDS_QUEST
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI
+import org.rsmod.content.quests.monkeymadness1.MonkeyMadnessI.Companion.MONKEY_MADNESS_I
 import org.rsmod.content.quests.lostcity.LostCity
 import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
 import org.rsmod.content.quests.lostcity.Zanaris
@@ -697,6 +699,41 @@ class PersonalQuestBossTest {
             kit = mediumKit("Legends' Quest", 65),
         ).play(this)
     }
+
+    /**
+     * As the Wiki advises: from a distance with Protect from Magic on, and standing still, so he stays away. Without the
+     * gnomes (#1374). By the Wiki's formula an arrow hits 32% of the time for 4 on average: about 134 of them, and 100
+     * weren't enough (run 50669205967).
+     */
+    @Test
+    fun GameTestState.`the jungle demon with the low set`() =
+        jungleDemon(
+            FightKit(
+                CombatGear.LOW_RANGED, "Wiki, Monkey Madness I: combat 65 and 43 Prayer recommended, ranged; the low set is 51", food = 10,
+                pray = "protect_from_magic", restores = 4, arrows = 200,
+            )
+        )
+
+    @Test
+    fun GameTestState.`the jungle demon with the medium set`() = jungleDemon(mediumKit("Monkey Madness I", 65))
+
+    @Test
+    fun GameTestState.`the jungle demon with the end game set`() =
+        jungleDemon(FightKit(CombatGear.END_GAME_MELEE, "Wiki, Monkey Madness I: our third set, far above what it recommends", food = 17))
+
+    /** The sigil brings the player to him. */
+    private fun GameTestState.jungleDemon(kit: FightKit) =
+        PersonalBossFight(
+            MONKEY_MADNESS_I, listOf(MonkeyMadnessI::class), "mm_demon", full = 170, CoordGrid(2715, 9172, 1), xs = 2688..2751, zs = 9152..9215,
+            ready = {
+                forceState(MonkeyMadnessI.SIGIL)
+                give("mm_sigil")
+            },
+            meet = { heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true) },
+            gone = { expectState(MonkeyMadnessI.SIGIL) },
+            won = { expectState(MonkeyMadnessI.DEMON_SLAIN) },
+            kit = kit,
+        ).play(this)
 
     /** The coffin brings him, each time it has closed again. The kill takes the stake. */
     @Test

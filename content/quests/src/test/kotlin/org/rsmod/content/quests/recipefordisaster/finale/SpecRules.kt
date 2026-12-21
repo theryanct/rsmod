@@ -25,7 +25,7 @@ internal class SpecRules(key: String) {
     val speed: Int = spec.attacks.map { it.speed }.distinct().single()
 
     fun uses(name: String, close: Boolean, roll: (Int) -> Int): Boolean =
-        BossAttackRules.choose(spec.attacks, spec.singleWithoutRoll, close, roll)?.name == name
+        BossAttackRules.choose(spec.attacks, spec.singleWithoutRoll, close, roll = roll)?.name == name
 
     /** The time every form has. */
     val formTicks: Int

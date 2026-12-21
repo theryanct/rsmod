@@ -72,6 +72,8 @@ class MuseumDisplaysScript @Inject constructor() : PluginScript() {
         timelineModels = TimelineComponents.allModels
         digsiteModels = DigsiteComponents.allModels
         for (case in cases) onOpLoc1(case.loc) { study(case) }
+        // The information booth's "Look at" (MuseumClerkScript has its "Check Kudos").
+        onOpLoc1(ClerkLocs.booth) { lookAtMap() }
         for (map in DisplayLocs.maps) {
             onOpLoc1(map) { lookAtMap() }
             onOpLoc2(map) { takeMap() }
