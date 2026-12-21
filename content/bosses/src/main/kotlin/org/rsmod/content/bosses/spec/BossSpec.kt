@@ -32,6 +32,8 @@ public data class BossSpec(
     val questBoss: Boolean = false,
     /** `[[forms]]`: he goes round them in this order; each is hurt by its own attacks only. Empty: one form. */
     val forms: List<SpecForm> = emptyList(),
+    /** `starts_itself`: a [questBoss] that no quest's code starts ([org.rsmod.content.bosses.toolkit.SelfStartingBosses]). */
+    val startsItself: Boolean = false,
 ) {
     /** Some attack says from where it is used (`distance`). */
     val byDistance: Boolean
@@ -53,14 +55,20 @@ public data class SpecNpc(
     val aggressive: Boolean,
     /** `every_attack` or `once`: he stops to attack from where he stands (BossAttackOrders); null = the npc's own way. */
     val fromAfar: String? = null,
+    /** With `from_afar = every_attack`: he only walks once the player has left the tile he first saw them on. */
+    val standsUntilMoved: Boolean = false,
     /** Ticks until the next of the [BossSpec.forms]; null = not by time. */
     val formTicks: Int? = null,
     /** Damage dealt in one of the [BossSpec.forms] that brings the next; null = not by damage. */
     val formDamage: Int? = null,
     /** Hitpoints he gets back when the wrong kind of blow would kill him (BossLastBlow); null = any blow kills. */
     val lastBlowBackTo: Int? = null,
+    /** He gives up when a blow leaves him with this many hitpoints or fewer (BossGivesUp); null = he fights to the death. */
+    val givesUpAt: Int? = null,
     /** The only kinds of attack that hurt him, for a boss without [BossSpec.forms] (schema.toml has the names); empty = all. */
     val hurtBy: List<String> = emptyList(),
+    /** He attacks on sight, from this many tiles; null = the npc's own way. */
+    val sight: Int? = null,
 )
 
 public data class SpecAttack(
@@ -88,6 +96,8 @@ public data class SpecAttack(
     val whenPrayer: String? = null,
     /** The same names: never used against a player who prays against that. */
     val unlessPrayer: String? = null,
+    /** A melee attack that also hits from this many tiles away, diagonals included; null = next to the player only. */
+    val meleeReach: Int? = null,
 )
 
 public data class SpecSpecial(
@@ -222,6 +232,9 @@ public object BossSpecFiles {
             "count_draynor",
             "the_inadequacy",
             "moss_guardian",
+            "elvarg",
+            "dad",
+            "jungle_demon",
         )
 }
 
@@ -281,10 +294,13 @@ public object BossSpecLoader {
                     respawnTicks = npc.int("respawn_ticks", 0),
                     aggressive = npc["aggressive"] as? Boolean ?: false,
                     fromAfar = npc["from_afar"] as? String,
+                    standsUntilMoved = npc["stands_until_moved"] == true,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
                     formDamage = (npc["form_damage"] as? Number)?.toInt(),
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
+                    givesUpAt = (npc["gives_up_at"] as? Number)?.toInt(),
                     hurtBy = npc.strList("hurt_by"),
+                    sight = (npc["sight"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
@@ -309,6 +325,7 @@ public object BossSpecLoader {
                         missSpotanim = it["miss_spotanim"] as? String,
                         whenPrayer = it["when_prayer"] as? String,
                         unlessPrayer = it["unless_prayer"] as? String,
+                        meleeReach = (it["melee_reach"] as? Number)?.toInt(),
                     )
                 },
             phases = data.tables("phases"),
@@ -345,6 +362,7 @@ public object BossSpecLoader {
             tips = data.table("tips").strList("lines"),
             estimates = data.table("estimates").filterValues { it != null }.mapValues { it.value!! },
             questBoss = quest,
+            startsItself = data["starts_itself"] == true,
             forms = data.tables("forms").map { SpecForm(npc = it.str("npc"), hurtBy = it.strList("hurt_by")) },
         )
     }

@@ -13,6 +13,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.interact.InteractionPlayer
+import org.rsmod.map.CoordGrid
 
 /**
  * A spec's `from_afar`: when the boss stops to attack from where he stands, and when he comes after the player.
@@ -24,6 +25,19 @@ public class BossAttackOrders @Inject constructor(private val aiInteractions: Ai
     // transient: who has made his one attack and not reached the player since; a boss lives for one fight.
     private val done: MutableSet<Npc> = Collections.newSetFromMap(WeakHashMap())
 
+    private class Seen(val at: CoordGrid, var moved: Boolean = false)
+
+    // transient: where each boss with `stands_until_moved` first saw the player.
+    private val seen: MutableMap<Npc, Seen> = WeakHashMap()
+
+    /** `stands_until_moved`: whether [target] is still where he first saw them. Once they have left, he never stands again. */
+    private fun stands(spec: BossSpec, npc: Npc, target: Player): Boolean {
+        if (!spec.npc.standsUntilMoved) return false
+        val first = seen.getOrPut(npc) { Seen(target.coords) }
+        if (target.coords != first.at) first.moved = true
+        return !first.moved
+    }
+
     public fun everyTick(spec: BossSpec, npc: Npc) {
         val target = (npc.interaction as? InteractionPlayer)?.target ?: return
         if (npc.hitpoints <= 0) return
@@ -31,7 +45,7 @@ public class BossAttackOrders @Inject constructor(private val aiInteractions: Ai
         when (spec.npc.fromAfar) {
             EVERY_ATTACK -> {
                 // The order comes a tick early, so the attack itself isn't late.
-                val stop = !close && npc.actionDelay <= npc.currentMapClock + 1
+                val stop = stands(spec, npc, target) || (!close && npc.actionDelay <= npc.currentMapClock + 1)
                 if (stop && npc.mode == NpcMode.OpPlayer2) {
                     stand(spec, npc, target)
                 } else if (!stop && npc.mode == NpcMode.ApPlayer2) {

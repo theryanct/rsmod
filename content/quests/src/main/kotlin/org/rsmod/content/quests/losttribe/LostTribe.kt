@@ -337,7 +337,7 @@ constructor(
 
     /** The witness's account: the "Do you know..." option whose lines are spoken by [NPC]. */
     private fun witnessNodes(): List<QuestDialogue.Node> {
-        val options = dialogue.section("Asking Donie or Gee").filterIsInstance<QuestDialogue.Node.Option>()
+        val options = dialogue.section(WITNESS_SECTION).filterIsInstance<QuestDialogue.Node.Option>()
         val account =
             options.firstOrNull { option ->
                 option.children.any { it is QuestDialogue.Node.Line && it.speaker == "NPC" }
@@ -470,6 +470,9 @@ constructor(
         const val COMPLETE = 11
 
         private const val WITNESS_MASK = 0x7
+
+        /** The Wiki's generic witness menu (cook, Hans, Bob, Aereck, Donie or Gee: whoever saw it). */
+        const val WITNESS_SECTION = "Talking to the NPC who saw the goblin"
         private const val WITNESSED = 1 shl 3
         /** The Duke has told you about the missing silverware (still stage 9). */
         private const val INFORMED = 1 shl 4

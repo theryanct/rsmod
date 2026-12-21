@@ -15,6 +15,7 @@ import org.rsmod.game.type.obj.UnpackedObjType
 /**
  * What a player takes into a fight he should win: [gear] with its levels and kind of food, [food] more of it, [restores]
  * prayer potions, and the protection prayer he keeps on. [drained]: the quest takes his prayer points on the way there.
+ * [arrows]: more of the set's ammo than its own [CombatGear.AMMO], for a long fight; nobody picks any up again.
  * [why]: where that comes from, the Wiki or our own estimate.
  */
 internal class FightKit(
@@ -24,6 +25,7 @@ internal class FightKit(
     val pray: String? = null,
     val restores: Int = 0,
     val drained: Boolean = false,
+    val arrows: Int = 0,
 ) {
     init {
         require(why.length > 12) { "say where the setup comes from" }
@@ -33,6 +35,7 @@ internal class FightKit(
 
     /** Sets the levels, puts the gear on and packs the rest. [weapon]: the quest's own, already carried. */
     fun PlaythroughBuilder.pack(weapon: String? = null) {
+        if (arrows > 0) give(checkNotNull(gear.ammo) { "$gear shoots nothing" }, arrows)
         putOn(gear, weapon = weapon)
         if (food > 0) give(gear.food, food)
         if (restores > 0) give("4doseprayerrestore", restores)

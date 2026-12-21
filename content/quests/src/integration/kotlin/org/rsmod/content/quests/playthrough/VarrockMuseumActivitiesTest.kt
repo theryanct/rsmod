@@ -6,17 +6,30 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.diaries.AchievementDiaries
+import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.doors.DoorFallback
 import org.rsmod.content.other.diaries.MuseumCleaningScript
+import org.rsmod.content.other.diaries.MuseumClerkScript
 import org.rsmod.content.other.diaries.MuseumDisplaysScript
 import org.rsmod.content.other.diaries.NaturalHistoryQuizScript
 import org.rsmod.content.other.diaries.VarrockMuseumScript
 import org.rsmod.content.quests.cooksassistant.CooksAssistant
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
+import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
 import org.rsmod.content.quests.digsite.DigSite.Companion.DIG_SITE
+import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
+import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
+import org.rsmod.content.quests.makinghistory.MakingHistory.Companion.MAKING_HISTORY
+import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
+import org.rsmod.content.quests.observatory.ObservatoryQuest.Companion.OBSERVATORY_QUEST
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
+import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
+import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav
 import org.rsmod.content.quests.shieldofarrav.ShieldOfArrav.Companion.SHIELD_OF_ARRAV
+import org.rsmod.content.quests.templeofikov.TempleOfIkov.Companion.TEMPLE_OF_IKOV
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -278,7 +291,82 @@ class VarrockMuseumActivitiesTest {
             expectCarrying("vm_museum_map")
         }
 
+    /**
+     * 52 kudos by clicks only (one quiz display by its plaque, ten quests told to Minas), then the
+     * information clerk's 51+ reward, the booth's Look at and Check Kudos, and Haig Halen's diary
+     * task.
+     */
+    @Test
+    fun GameTestState.`the clerk rewards 51 kudos once and the booth shows map and kudos`() =
+        museum(
+            NaturalHistoryQuizScript::class,
+            VarrockMuseumScript::class,
+            MuseumClerkScript::class,
+            MuseumDisplaysScript::class,
+            ShieldOfArrav::class,
+            // Three Study draws: lizard questions 0, 1, 2.
+            seeds = listOf(0, 1, 2),
+        ) {
+            standAt(BASEMENT, teleport = true)
+            talk("vm_nathis_apprentice", at = ORLANDO, options = listOf("Sure thing."))
+            for (answer in listOf("03", "02", "02")) {
+                locOp("vm_plaque_lizard", "Study", near = NORTH_PLAQUES, radius = 20)
+                ifButton("vm_natural_history:vm_nathis_answer_$answer")
+            }
+            expectVarbit("vm_kudos", 2)
+            for (quest in TEN_QUESTS) completeOtherQuest(quest)
+            talk("vm_timeline_historian", at = MINAS, options = listOf(INFORMATION))
+            expectVarbit("vm_kudos", 52)
+            var mining = 0
+            server("mining xp before the clerk") { p -> mining = p.statMap.getXP(stats.mining) }
+            talk(
+                "vm_info_booth_lady",
+                at = CLERK,
+                options = listOf("Yes, teach me something in those skills.", "Find out about Kudos.", "Bye"),
+            )
+            expectHeard("You feel more knowledgeable in the Mining skill.")
+            expectHeard("Unfortunately, you haven't earned enough Kudos yet")
+            expectVarbit("vm_reward_50", 1)
+            expectVarbit("vm_reward_100", 0)
+            server("1,000 Mining xp") { p ->
+                assertEquals(mining + REWARD_XP, p.statMap.getXP(stats.mining), "mining xp")
+            }
+            // Claimed once, also after a relog: the next Talk-to is the plain welcome.
+            relog()
+            talk("vm_info_booth_lady", at = CLERK, options = listOf("Take a map of the Museum"))
+            expectHeard("Welcome to Varrock Museum. How can I help you today?")
+            expectCarrying("vm_museum_map")
+            server("no second reward") { p ->
+                assertEquals(mining + REWARD_XP, p.statMap.getXP(stats.mining), "mining xp")
+            }
+            locOp("vm_information_booth", "Look at", near = BOOTH, radius = 3, settle = false)
+            server("the museum map is open", keepModal = true) { p ->
+                val map = PlaythroughNames.component("vm_museum_map:vm_map_close") ushr 16
+                check(map in p.ui.modals.values) { "vm_museum_map not open: ${p.ui.modals.values}" }
+            }
+            locOp("vm_information_booth", "Check Kudos", near = BOOTH, radius = 3, settle = false)
+            server("the kudos list is open", keepModal = true) { p ->
+                check(KUDOS_INFO in p.ui.modals.values) { "vm_kudos_info not open: ${p.ui.modals.values}" }
+            }
+            talk("curator", at = CURATOR)
+            server("Haig Halen's kudos task") { p ->
+                check(AchievementDiaries().taskBits(p, DiaryRegion.Varrock) != 0L) { "no Varrock diary task done" }
+            }
+        }
+
     private companion object {
+        /** Information clerk (Wiki 3254,3454), the booth (3253,3455) and Curator Haig Halen. */
+        val CLERK = CoordGrid(3254, 3454, 0)
+        val BOOTH = CoordGrid(3253, 3455, 0)
+        val CURATOR = CoordGrid(3256, 3448, 0)
+        /** Interface `vm_kudos_info`. */
+        const val KUDOS_INFO = 600
+        /** Ten quests Minas credits without an item: fifty kudos (as in VarrockDiaryEasyTest). */
+        val TEN_QUESTS =
+            listOf(
+                DEMON_SLAYER, SHIELD_OF_ARRAV, RUNE_MYSTERIES, OBSERVATORY_QUEST, MERLINS_CRYSTAL,
+                GRAND_TREE, PRIEST_IN_PERIL, MAKING_HISTORY, TEMPLE_OF_IKOV, HAZEEL_CULT,
+            )
         /** Ground-floor Dig Site cases (cache map: vase 24541 3262,3454; case 36 12137 3262,3448). */
         val DIGSITE_CASES = CoordGrid(3260, 3451, 0)
         val CASE_38 = CoordGrid(3262, 3454, 0)
