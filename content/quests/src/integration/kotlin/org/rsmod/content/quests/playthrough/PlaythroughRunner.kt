@@ -64,6 +64,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.interact.InteractionNpcOp
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
@@ -1973,6 +1974,9 @@ class PlaythroughRunner(
                     fail("${e.message}; recent messages: ${recentMessages.toList()}")
                 }
                 tick()
+                // A click the step made itself (player.opNpc2 and the like) is a queued packet, read in that tick: the same
+                // guard as npcOp's, on the interaction it started (run 50692417821: before the tick there was none yet).
+                (player.interaction as? InteractionNpcOp)?.let { requireCombat(it.target, it.op.slot, "server step '${step.desc}'") }
             }
             is PlaythroughStep.QuestGates -> player.setFeature(Feature.QuestGates, step.on)
             is PlaythroughStep.SetQuestPoints -> setQuestPoints(step.points)
@@ -2589,6 +2593,7 @@ class PlaythroughRunner(
                     "the click is not offered"
             )
         }
+        requireCombat(npc, slot, "npcOp '$op'")
         val diagnosis = npcDiagnosis(npc, slot, op)
         val traced = interactionOp(slot)
         traceOp = { "op$slot '$op': " + PlaythroughTrace.npcClaim(scope.eventBus, deps.npcInteractions.opTrigger(player, npc, traced), player, npc, traced) }
@@ -4518,6 +4523,19 @@ class PlaythroughRunner(
     }
 
     /* Diagnostics */
+
+    /**
+     * Without `combat = true` no combat script is loaded: an Attack click that no quest script binds does nothing, and a
+     * test waiting for the fight waits for nothing (the Giant Scarab's minion test, run 50690938351). Fails at the click.
+     */
+    private fun requireCombat(npc: Npc, slot: Int, what: String) {
+        if (playthrough.combat) return
+        val shown = deps.npcInteractions.multiNpc(npc.visType, player.vars) ?: npc.visType
+        if (!shown.op.getOrNull(slot - 1).equals("Attack", ignoreCase = true)) return
+        val trigger = deps.npcInteractions.opTrigger(player, npc, interactionOp(slot))
+        if (trigger != null && scope.eventBus.contains(trigger::class.java, trigger.id)) return
+        fail("$what: Attack on ${describe(npc)}, but combat scripts not loaded: set combat = true")
+    }
 
     private fun npcDiagnosis(npc: Npc, slot: Int, label: String): String {
         val trigger = deps.npcInteractions.opTrigger(player, npc, interactionOp(slot))

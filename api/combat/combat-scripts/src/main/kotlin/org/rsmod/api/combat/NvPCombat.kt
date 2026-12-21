@@ -111,11 +111,12 @@ constructor(
             } else {
                 accuracy.rollRangedAccuracy(npc, target, random)
             }
-        val damage = if (successfulHit) random.of(0..attack.maxHit) else 0
+        val maxHit = if (magic) attack.maxHit else TrollRocks.maxHit(attack.npc, target, attack.maxHit)
+        val damage = if (successfulHit) random.of(0..maxHit) else 0
         CombatHooks.notify {
             val style = if (magic) "magic" else "ranged"
             this.accuracy(npc, target, style, successfulHit)
-            this.maxHit(npc, target, style, attack.maxHit)
+            this.maxHit(npc, target, style, maxHit)
         }
         // A projectile-less attack shows its impact (e.g. falling rocks) hit or miss.
         if ((successfulHit || !attack.projectile) && impact != null) {

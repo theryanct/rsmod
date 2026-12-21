@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -65,6 +66,7 @@ constructor(
     private val npcTypes: NpcTypeList,
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
+    private val kingFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy {
         QuestDialogue.load(FremennikIsles::class.java, "the_fremennik_isles")
@@ -91,6 +93,8 @@ constructor(
     private val battles = HashMap<Int, Battle>()
 
     override fun ScriptContext.startup() {
+        // The Ice Troll King's fight: boss spec ice_troll_king.
+        kingFight.start(this, "ice_troll_king")
         onOpLoc1(FrisTrollLocs.trapdoor_east) { enterCave() }
         onOpLoc1(FrisTrollLocs.trapdoor_west) { wrongCave(WEST_CAVE) }
         onOpLoc1(FrisTrollLocs.trapdoor_central) { wrongCave(null) }

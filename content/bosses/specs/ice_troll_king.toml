@@ -1,0 +1,134 @@
+# The Ice Troll King. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, fremennikisles/FremennikIslesTrolls.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki (Ice Troll King, cached in wiki-cache/Ice_Troll_King.wiki): crush 21, Magic 11 "that freezes players", Ranged 7 (he
+# throws rocks), every 4 ticks. "Protect from Magic will also stop his attack that is similar to Ice Barrage"; "standing at
+# a distance where he will only use Ranged attacks".
+# Ours (the Wiki gives no number): next to the player crush 3 to magic 1, from afar only his rocks; the freeze lasts 8
+# ticks (Ice Rush's, manager's call); with Protect from Magic the spell neither hurts nor freezes (our reading of "stop");
+# his spell and rocks land 2 ticks after; his reach is 10 (npc_hybrid.tsv).
+# His special (16), Wiki: it "will send players flying across the battleground" and "can be negated with Protect from
+# Magic or Protect from Missiles": the knockback of Dad's template, with Dad's numbers (3 tiles, a 3-tick stun: ours, the
+# Wiki has none), 1 in 5 of his attacks beside the player (ours, manager's call). It is a crush blow (ours).
+# His 35% fire weakness (Wiki) is the cache enricher's (npcs.toml), as for every npc.
+# Left out: the Neitiznot shield lowering troll rocks to 2 (a rule for every rock-throwing troll, rsmod-backlog#1384);
+# the cave wall's damage that Protect from Melee brings (manager).
+key = "ice_troll_king"
+quest_boss = true
+display = "Ice Troll King"
+wiki_page = "Ice_Troll_King"
+
+[npc]
+main = "fris_troll_king_true"
+size = 2
+aggressive = true
+
+[stats.normal]
+hitpoints = 150
+attack = 100
+strength = 100
+defence = 80
+magic = 1
+ranged = 1
+attack_bonus = 60
+strength_bonus = 60
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 45
+def_slash = 45
+def_crush = 45
+def_magic = 2000
+def_light = 2000
+def_standard = 2000
+def_heavy = 2000
+
+[[attacks]]
+name = "crush"
+style = "melee_crush"
+max_hit = 21
+range = 1
+speed = 4
+weight = 3
+distance = "near"
+
+[[attacks]]
+name = "giant_swing"
+style = "melee_crush"
+max_hit = 16
+range = 1
+speed = 4
+weight = 1
+distance = "near"
+special = "giant_swing"
+
+[[attacks]]
+name = "ice"
+style = "magic"
+max_hit = 11
+range = 10
+speed = 4
+weight = 1
+distance = "near"
+unless_prayer = "magic"
+impact_spotanim = "ice_barrage_impact"
+special = "ice"
+
+[[attacks]]
+name = "ice_prayed"
+style = "magic"
+max_hit = 11
+range = 10
+speed = 4
+weight = 1
+distance = "near"
+when_prayer = "magic"
+impact_spotanim = "ice_barrage_impact"
+special = "ice_prayed"
+
+[[attacks]]
+name = "rocks"
+style = "ranged"
+max_hit = 7
+range = 10
+speed = 4
+distance = "far"
+special = "rocks"
+
+[[specials]]
+name = "ice"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ delay = 2, accuracy = true }], as_attack = true }
+
+[[specials.effects]]
+effect = "freeze"
+params = { ticks = 8, stop_player = true }
+
+[[specials]]
+name = "ice_prayed"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ delay = 2, accuracy = true }], as_attack = true }
+
+[[specials]]
+name = "rocks"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+effect = "hits"
+params = { hits = [{ delay = 2, accuracy = true }], as_attack = true }
+
+[[specials]]
+name = "giant_swing"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ delay = 1 }], as_attack = true }   # A melee hit: no accuracy key (for ranged and magic only), as the Roc's buffet.
+
+[[specials.effects]]
+effect = "knockback"
+params = { tiles = 3, stun_ticks = 3, anim = "human_troll_flyback", unless_prayer = ["magic", "ranged"] }

@@ -3830,6 +3830,8 @@ examine = 'A very, very large mountain-dwelling bird.'
 attack_anim = 5023
 death_anim = 5033
 defend_anim = 5026
+elemental_weakness_type = 'Air'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'myarm_giant_roc_shadow'
@@ -3994,6 +3996,8 @@ examine = 'A huge scarab.'
 attack_anim = 5457
 defend_anim = 5458
 death_anim = 9801
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'contact_dummy_boss'
@@ -16538,6 +16542,8 @@ examine = 'Eeek! A big ghost!'
 attack_anim = 5540
 death_anim = 5542
 defend_anim = 5541
+elemental_weakness_type = 'Air'
+elemental_weakness_percent = 25
 
 [[config]]
 npc = 'hauntedmine_boss_ghost_faded'
@@ -25620,6 +25626,8 @@ examine = 'An impressive-looking troll.'
 death_anim = 287
 attack_anim = 284
 defend_anim = 285
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'fris_baby_troll_lowxp'
@@ -33758,6 +33766,13 @@ death_anim = 92
 [[config]]
 npc = 'elvarg_alive'
 examine = 'Roar! A dragon!'
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 30
+
+[[config]]
+npc = 'elvarg'
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 30
 
 [[config]]
 npc = 'death_growncat_black_vis'

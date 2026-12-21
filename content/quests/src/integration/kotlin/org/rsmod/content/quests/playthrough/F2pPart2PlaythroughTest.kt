@@ -46,6 +46,8 @@ class F2pPart2PlaythroughTest {
     fun GameTestState.`elvarg can be attacked on crandor`() =
         runPlaythrough(
             playthrough(DRAGON_SLAYER, DragonSlayer::class) {
+                // The refusal ("You can't attack this npc.") is the combat scripts': without them the click proves nothing.
+                combat = true
                 forceState(DragonSlayer.WRECKED)
                 npcOp("elvarg", "Attack", at = ELVARG, expectDialogue = false)
                 server("in combat with Elvarg") { player ->
