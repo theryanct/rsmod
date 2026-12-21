@@ -277,6 +277,12 @@ public class Player(
     public var freezeSource: PathingEntity? = null
     public var freezeRange: Int = 0
     public var freezeMessageClock: Int = -1
+
+    /**
+     * Stun: no movement and no attacks while `currentMapClock < stunnedUntil` (api/player freeze), as the npc's. Not
+     * saved: a logout ends it.
+     */
+    public var stunnedUntil: Int = -1
     public var skillAnimDelay: Int = -1
     public var refaceDelay: Int = -1
 
