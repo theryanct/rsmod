@@ -359,6 +359,9 @@ class MonkeyMadnessIPlaythroughTest {
         // The demon strikes as soon as the sigil takes you to the arena: a player comes ready for it (Wiki: Protect from
         // Magic). The strict walk died here with the test's bare stats (run 50683748865, step 125).
         putOn(CombatGear.MEDIUM_MELEE)
+        // The set's 3 sharks lost to the demon on the boss template (strict 50703649712: dead at step 159); 17 is what
+        // PersonalQuestBossTest's won medium fight against him carries.
+        give(CombatGear.MEDIUM_MELEE.food, 17 - CombatGear.FOOD)
         heldOp("mm_sigil", "Wear", options = listOf("Yes"), expectDialogue = true)
         // A logout takes him away, and the sigil brings a new one.
         relogHere(restart = false)
