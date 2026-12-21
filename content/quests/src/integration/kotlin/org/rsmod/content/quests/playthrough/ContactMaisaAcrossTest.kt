@@ -38,6 +38,10 @@ class ContactMaisaAcrossTest {
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 forceState(Contact.PARCHMENT_READ)
+                // A light that never goes out, as ContactPlaythroughTest: unlit, the chasm's insects bite until the player
+                // dies (red 50810765093 respawned in Lumbridge and routed from there).
+                give("wint_torch")
+                setLevel("hitpoints", 99)
                 standAt(STRICT_STOP, teleport = true)
                 // Quick guide: Maisa, "Draynor Village", "Leela".
                 talk("contact_maisa_multi", at = MAISA, from = CHASM_EDGE, options = listOf("Draynor Village.", "Leela."))
