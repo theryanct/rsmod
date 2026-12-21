@@ -51,7 +51,7 @@ constructor(private val spec: QuestSpecRunner, private val eog: EyesOfGlouphrieH
     }
 
     public companion object {
-        public const val SPEC: String = "the_eyes_of_glouphrie"
+        const val SPEC = "the_eyes_of_glouphrie"
 
         public const val STARTED: Int = 1
         public const val LOOKED: Int = 2
