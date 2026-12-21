@@ -85,7 +85,7 @@ constructor(
     private fun squareKey(sx: Int, sz: Int): Int = (sx shl 16) or (sz and 0xFFFF)
 
     private fun Npc.resumePausedProcess() {
-        if (canProcess) {
+        if (isActive) {
             advanceActiveCoroutine()
         }
     }
@@ -95,37 +95,37 @@ constructor(
     }
 
     private fun Npc.processHunt() {
-        if (canProcess) {
+        if (isActive) {
             hunt.process(this)
         }
     }
 
     private fun Npc.processRegen() {
-        if (canProcess) {
+        if (isActive) {
             regen.process(this)
         }
     }
 
     private fun Npc.processAiTimer() {
-        if (canProcess) {
+        if (isActive) {
             aiTimers.process(this)
         }
     }
 
     private fun Npc.processAiQueues() {
-        if (canProcess) {
+        if (isActive) {
             aiQueues.process(this)
         }
     }
 
     private fun Npc.processQueues() {
-        if (canProcess) {
+        if (isActive) {
             queues.process(this)
         }
     }
 
     private fun Npc.processTimers() {
-        if (canProcess) {
+        if (isActive) {
             timers.process(this)
         }
     }
@@ -133,16 +133,25 @@ constructor(
     // Stun (api/npc freeze): no mode (attacks, chasing) and no interaction while stunned. Queues,
     // timers and scripts still run.
     private fun Npc.processModes() {
-        if (canProcess && !isStunned()) {
+        if (isActive && !isStunned()) {
             modes.process(this)
         }
     }
 
     private fun Npc.processInteractions() {
-        if (canProcess && !isStunned()) {
+        if (isActive && !isStunned()) {
             interactions.process(this)
         }
     }
+
+    /**
+     * Can act this tick and is still in the world: an npc that one of its own stages took out of the
+     * world (a queue that deletes it, a death that despawns it) does nothing more this tick, as in
+     * OSRS. Without this its later stages ran on an npc with no slot, and its attack queued a hit
+     * from slot -1 (rsmod-backlog#1390, RfdFinaleAgrithTest).
+     */
+    private val Npc.isActive: Boolean
+        get() = canProcess && isSlotAssigned
 
     private inline fun Npc.tryOrDespawn(block: Npc.() -> Unit) =
         scriptErrors.guard(this, "main", block)

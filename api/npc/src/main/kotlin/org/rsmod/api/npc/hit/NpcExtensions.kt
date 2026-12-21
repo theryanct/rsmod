@@ -68,6 +68,7 @@ public fun Npc.queueHit(
     sourceWeapon: ObjType? = null,
     sourceSecondary: ObjType? = null,
 ): Hit {
+    if (!source.isSlotAssigned) return droppedHit(type, hitmark)
     val builder =
         InternalNpcHits.createBuilder(
             source = source,
@@ -221,6 +222,25 @@ public fun Npc.visHitmark(): HitmarkTypeGroup {
     val hitmark = HitmarkTypeGroup(lit, tint, max)
     this.cachedHitmark = hitmark
     return hitmark
+}
+
+/**
+ * A hit from an npc that already left the world (no slot: deleted, despawned): not queued and not
+ * dealt, as in OSRS, where a removed npc is gone at once. Building it would throw
+ * (`Hitmark.fromNpcSource` needs a slot; rsmod-backlog#1390). Returns what [Npc.queueHit] promises:
+ * the hit that will be dealt, here none (0, no source).
+ */
+private fun droppedHit(type: HitType, hitmark: HitmarkTypeGroup): Hit {
+    val builder =
+        InternalNpcHits.createBuilder(
+            type = type,
+            damage = 0,
+            righthand = null,
+            secondaryObj = null,
+            hitmark = hitmark,
+            clientDelay = 0,
+        )
+    return builder.build()
 }
 
 private fun Npc.modifyAndQueueHit(delay: Int, builder: HitBuilder, modifier: NpcHitModifier): Hit {
