@@ -72,7 +72,13 @@ class ContactPlaythroughTest {
                 // Quick guide: Osman outside the gates; cut scene 2.
                 talk("contact_osman_desert_multi", at = OSMAN_DESERT)
                 expectState(Contact.OSMAN_INSIDE)
-                // Quick guide: back down to the chasm; cut scene 3 and the Giant Scarab.
+                // Quick guide: back down to the chasm; cut scene 3 and the Giant Scarab. The way in again, as the first time:
+                // the temple trapdoor and the barricaded ladder (quest-code transports a strict walk can't plan through, #1306;
+                // strict 50813225913 stopped here).
+                locOp("contact_temple_trapdoor_open", "Climb-down", near = TEMPLE_TRAPDOOR)
+                expectNear(CELLAR, radius = 4)
+                locOp("contact_ladder_barricaded", "Climb-down", near = CELLAR)
+                expectNear(DUNGEON, radius = 4)
                 locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
                 expectState(Contact.FIGHT)
                 killSpawned("contact_scarab_boss", near = BOSS, radius = 12)

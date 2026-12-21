@@ -35,13 +35,14 @@ class ContactMaisaAcrossTest {
         PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(CONTACT, Contact::class, ContactDungeon::class, PrinceAliRescue::class, IcthlarinsLittleHelper::class) {
+                // A light that never goes out, as ContactPlaythroughTest: unlit, the chasm's insects bite until the player
+                // dies (red 50810765093 respawned in Lumbridge and routed from there). First, as there: the strict warm-up
+                // relogs then absorb the collection log's login catch-up for it (50813235630 flagged it on a later relog).
+                give("wint_torch")
+                setLevel("hitpoints", 99)
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 forceState(Contact.PARCHMENT_READ)
-                // A light that never goes out, as ContactPlaythroughTest: unlit, the chasm's insects bite until the player
-                // dies (red 50810765093 respawned in Lumbridge and routed from there).
-                give("wint_torch")
-                setLevel("hitpoints", 99)
                 standAt(STRICT_STOP, teleport = true)
                 // Quick guide: Maisa, "Draynor Village", "Leela".
                 talk("contact_maisa_multi", at = MAISA, from = CHASM_EDGE, options = listOf("Draynor Village.", "Leela."))
