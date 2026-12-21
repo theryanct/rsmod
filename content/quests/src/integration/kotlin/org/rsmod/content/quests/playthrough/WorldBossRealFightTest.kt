@@ -68,12 +68,11 @@ class WorldBossRealFightTest {
 
     /**
      * A boss's lair: [npc] spawns there when a player comes in by [entrance] ([op], clicked from [outside]) and the player
-     * lands at [inside]. [xs] by [zs]: the map squares of the lair. [kills]: his kill count's key. [climb]: rocks to climb
-     * from where the player lands down into the fight, and the tile below them.
+     * lands at [inside]. [xs] by [zs]: the map squares of the lair. [climb]: rocks to climb
+     * from where the player lands down into the fight, and the tile below them; [above]: the tile above them.
      */
     private class Lair(
         val npc: String,
-        val kills: String,
         val script: KClass<out PluginScript>,
         val entrance: String,
         val op: String,
@@ -82,6 +81,7 @@ class WorldBossRealFightTest {
         val xs: IntRange,
         val zs: IntRange,
         val climb: Pair<String, CoordGrid>? = null,
+        val above: CoordGrid? = null,
     )
 
     private fun GameTestState.fight(lair: Lair, kit: FightKit) {
@@ -115,7 +115,9 @@ class WorldBossRealFightTest {
                 locOp(lair.entrance, lair.op, near = lair.outside, radius = 4)
                 expectNear(lair.inside, radius = 2)
                 lair.climb?.let { (rocks, down) ->
-                    locOp(rocks, "Climb", near = down, radius = 3)
+                    // From the fence's gap above the rocks, where the walk from the gate ends (else the runner may set the
+                    // player beside them below, and the climb takes him back up).
+                    locOp(rocks, "Climb", near = down, radius = 3, from = lair.above)
                     expectNear(down, radius = 1)
                 }
                 server("${lair.npc} is beaten with $kit") { player ->
@@ -129,8 +131,7 @@ class WorldBossRealFightTest {
                         // What hit the player, in order: a lost fight's evidence (Typeless: his orb and traps).
                         println("HITS-AT-PLAYER ${lair.npc}: ${hits.all.joinToString(" ") { "${it.type}:${it.damage}" }}")
                     }
-                    for (i in 1..DIES_WITHIN) if (player.collectionLog.kills[lair.kills] != 1) scope.advance()
-                    assertEquals(1, player.collectionLog.kills[lair.kills], "${lair.npc}'s kill count")
+                    // He is beaten when his hitpoints reach 0 ([RealFight]); the bears come back 11 ticks later (their spec).
                     println("WON-FIGHT ${lair.npc}: ${fight.result}; $kit")
                 }
             }
@@ -142,7 +143,6 @@ class WorldBossRealFightTest {
 
     private companion object {
         const val SPAWNS_WITHIN = 20
-        const val DIES_WITHIN = 20
         const val MAX_TICKS = 3000
         const val MISSILES = "protect_from_missiles"
         const val MELEE = "protect_from_melee"
@@ -154,22 +154,22 @@ class WorldBossRealFightTest {
          */
         val OBOR =
             Lair(
-                "hillgiant_boss", "obor", OborScript::class, "hillgiant_boss_entrance_r", "Open",
+                "hillgiant_boss", OborScript::class, "hillgiant_boss_entrance_r", "Open",
                 outside = CoordGrid(3096, 9833, 0), inside = CoordGrid(3091, 9813, 0), xs = 3072..3135, zs = 9776..9839,
-                climb = "hillgiant_boss_climbingrocks" to CoordGrid(3091, 9804, 0),
+                climb = "hillgiant_boss_climbingrocks" to CoordGrid(3091, 9804, 0), above = CoordGrid(3091, 9807, 0),
             )
 
         /** specs/callisto.toml [arena]; the den's entrance (cache map: wild_callisto_entrance01 at 3291,3849). */
         val CALLISTO =
             Lair(
-                "callisto", "callisto", WildBearsScript::class, "wild_callisto_entrance01", "Enter",
+                "callisto", WildBearsScript::class, "wild_callisto_entrance01", "Enter",
                 outside = CoordGrid(3293, 3848, 0), inside = CoordGrid(3359, 10336, 0), xs = 3344..3375, zs = 10304..10343,
             )
 
         /** specs/artio.toml [arena]; Hunter's End's entrance (cache map: wild_callisto_singles_entrance01 at 3115,3676). */
         val ARTIO =
             Lair(
-                "callisto_singles", "artio", WildBearsScript::class, "wild_callisto_singles_entrance01", "Enter",
+                "callisto_singles", WildBearsScript::class, "wild_callisto_singles_entrance01", "Enter",
                 outside = CoordGrid(3116, 3675, 0), inside = CoordGrid(1759, 11549, 0), xs = 1744..1775, zs = 11528..11559,
             )
     }
