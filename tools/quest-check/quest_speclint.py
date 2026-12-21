@@ -945,6 +945,14 @@ def lint_spec(path, repo, wiki, ctx):
                 sym("obj", u, f"talk[{t}].use_items")
         all_authored = rules(talk.get("rules"), f"talk[{t}]", False)
         cond_opts(talk, f"talk[{t}]")
+        # [[talk]] wants (opt-in): when the quest wants the player in a shared npc's menu; all must hold. Absent: any rule.
+        if "wants" in talk:
+            wants = talk.get("wants")
+            if not isinstance(wants, list) or not wants or not all(isinstance(w, str) and w.strip() for w in wants):
+                L.err("rule_shape", f"talk[{t}].wants", "wants must be a non-empty list of predicates")
+            else:
+                for w in wants:
+                    predicate(w, f"talk[{t}].wants")
         talk_npcs.append((t, npcs, all_authored))
         dialogue_users.append((f"talk[{t}]", talk))
     for i, it in enumerate(data.get("interact", []) or []):

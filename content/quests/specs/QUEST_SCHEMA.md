@@ -158,6 +158,10 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
 - `default = true` (v3): the block is also the npc's conversation when no quest wants the player
   (`QuestTalk.default`; one per npc, a second fails the boot). For npc standard dialogue a quest
   owns, e.g. Hazelmere before/after EoG.
+- `wants = [predicates]` (opt-in): the quest is in a shared npc's menu only while all of these hold,
+  as well as "while any rule holds" (it only narrows: never an offer with no rule to run). For a `default` talk with plain lines before and after the
+  quest that must not offer it there (the Myreque members, shared with In Aid of the Myreque).
+  Non-empty, built predicates only; absent, nothing changes.
 - `use_items = [...]` or `use_items = "<set>"`: using any of these on the npc runs the same talk
   (HandIns.useOnTalk); the no-Talk-fallback rule makes the generator flag npcs with no transcript.
 - `[[talk.rules]]`: tried in order; the first whose `when` holds runs. `start = true` marks the

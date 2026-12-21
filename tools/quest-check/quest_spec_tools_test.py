@@ -91,6 +91,41 @@ class RequirementsV2(Tmp):
         self.assertIn("schema_version", {f["rule"] for f in r["findings"]})
 
 
+class TalkWants(Tmp):
+    """rsmod-backlog#1308 (manager 12-20): [[talk]] wants (opt-in) says when the quest wants the player in a shared
+    npc's menu, in place of "any rule applies". It must be a non-empty list of built predicates; a hook: one must be
+    declared. Absent, nothing changes."""
+
+    ROVING = os.path.join(REPO, SL.SPEC_DIR, "roving_elves.toml")
+    ISLWYN = 'npcs = ["roving_islwyn_1op", "roving_islwyn_2ops"]\n'
+
+    def lint(self, wants):
+        with open(self.ROVING, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertEqual(1, text.count(self.ISLWYN))
+        p = self.spec(text.replace(self.ISLWYN, self.ISLWYN + f"wants = {wants}\n"), name="roving_elves.toml")
+        r = SL.lint_spec(p, REPO, None, ctx())
+        return {(f["rule"], f["where"]) for f in r["findings"] if f["severity"] == "error"}
+
+    def wants_errors(self, wants):
+        return {e[0] for e in self.lint(wants) if e[1].startswith("talk[0].wants")}
+
+    def test_built_predicates_pass(self):
+        self.assertEqual(set(), self.wants_errors('["started", "state<100"]'))
+
+    def test_unbuilt_predicate_fails(self):
+        self.assertIn("built_predicate", self.wants_errors('["moon_is_full"]'))
+
+    def test_empty_list_fails(self):
+        self.assertIn("rule_shape", self.wants_errors("[]"))
+
+    def test_not_a_list_fails(self):
+        self.assertIn("rule_shape", self.wants_errors('"started"'))
+
+    def test_undeclared_hook_fails(self):
+        self.assertIn("hook_declared", {e[0] for e in self.lint('["hook:no_such_hook"]')})
+
+
 class HookOnlyTalkRule(Tmp):
     """rsmod-backlog#1308 (manager 12-20): a talk rule whose conversation is all Kotlin (Curpile's quiz) runs only
     hook: actions. Opt-in per quest and hook (kotlin_talk_allow.tsv, with the reason); the hook must be declared and
