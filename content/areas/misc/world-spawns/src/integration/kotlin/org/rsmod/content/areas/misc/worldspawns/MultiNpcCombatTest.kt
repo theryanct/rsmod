@@ -83,8 +83,8 @@ class MultiNpcCombatTest {
                 player.vars.backing[varp.id] = 8
                 val npc = spawnBeside(elvarg)
                 var ticks = 0
-                while (!npc.hasInteraction() && ticks++ < REAL_TICKS) advance(ticks = 1)
-                assertTrue(npc.hasInteraction()) {
+                while (npc.interaction == null && ticks++ < REAL_TICKS) advance(ticks = 1)
+                assertTrue(npc.interaction != null) {
                     "Elvarg (elvarg_alive aggressive) never started an attack in $REAL_TICKS ticks " +
                         "(huntPlayer ${npc.huntPlayer}, huntClock ${npc.huntClock})"
                 }
