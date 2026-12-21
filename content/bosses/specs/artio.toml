@@ -1,6 +1,7 @@
 # Artio, Hunter's End (level 21 Wilderness): the weaker, singles variant of Callisto. Format:
 # SCHEMA.md. [wiki]/[cache] keys are importer-owned. Same hook as Callisto (`wild_bear_attacks`,
-# content/bosses wildbears/WildBears.kt): melee min hit 15 (Mod Ash, Wiki), otherwise as Callisto.
+# content/bosses wildbears/WildBears.kt): melee min hit 15 (Mod Ash, Wiki), otherwise as Callisto: she walks in
+# to melee, and shoots only while her way is blocked.
 key = "artio"
 index = 31
 display = "Artio"

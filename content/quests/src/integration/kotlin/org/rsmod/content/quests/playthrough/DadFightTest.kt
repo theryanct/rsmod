@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
@@ -63,6 +64,33 @@ class DadFightTest {
             assertTrue(dad.hitpoints <= GIVES_UP_AT, "${dad.hitpoints} hitpoints: the blow's hitpoints weren't kept")
             var t = 0
             while (t++ < DIES_WITHIN && FinaleSight.npc(DAD)?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) tick(player)
+            assertTrue(FinaleSight.npc(DAD)?.let { !it.isSlotAssigned || it.hitpoints <= 0 } ?: true, FinaleSight.look(player, DAD))
+        }
+        expectState(TrollStronghold.DAD)
+    }
+
+    /**
+     * rsmod-backlog#1386: while one player finishes him, another player's attack is refused (the engine's single-combat
+     * rule, "Someone else is fighting that."): a blow of theirs would make him give up again, back at full health, and
+     * take the first player's kill. Green on main from the start; it keeps it so.
+     */
+    @Test
+    fun GameTestState.`while one player finishes him another can't attack him, and the kill stays the first player's`() = arena {
+        beat(then = listOf("I'm not done yet! Prepare to die!"))
+        server("another player attacks him all the while; the first player's blows kill him") { player ->
+            val other = scope.registerPlayer(DAD_SPAWN.translate(-2, 0), uuid = OTHER_UUID)
+            with(scope) {
+                for (stat in listOf(stats.hitpoints, stats.attack, stats.strength, stats.defence)) other.setBaseLevel(stat, 99)
+            }
+            other.restored()
+            var t = 0
+            while (t++ < DIES_WITHIN && FinaleSight.npc(DAD)?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) {
+                val dad = dad()
+                assertTrue(dad.hitpoints <= GIVES_UP_AT, "${dad.hitpoints} hitpoints after $t ticks: he gave up again, healed")
+                if (other.interaction == null) with(scope) { other.opNpc2(dad) }
+                other.restored()
+                tick(player)
+            }
             assertTrue(FinaleSight.npc(DAD)?.let { !it.isSlotAssigned || it.hitpoints <= 0 } ?: true, FinaleSight.look(player, DAD))
         }
         expectState(TrollStronghold.DAD)
@@ -386,6 +414,8 @@ class DadFightTest {
         const val EXTRA_FOOD = 12
         const val ATTACKS_WITHIN = 20
         const val DIES_WITHIN = 40
+        /** A second player's account number; not the default, which is the first player's own. */
+        const val OTHER_UUID = 777L
         const val GATE_TICKS = 30
         const val SWING_TICKS = 60
         /** dad.toml giant_swing stun_ticks. */
