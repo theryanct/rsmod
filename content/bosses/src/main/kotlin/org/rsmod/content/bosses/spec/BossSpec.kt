@@ -232,6 +232,7 @@ public object BossSpecFiles {
             "count_draynor",
             "the_inadequacy",
             "moss_guardian",
+            "giant_scarab",
             "elvarg",
             "dad",
             "jungle_demon",
