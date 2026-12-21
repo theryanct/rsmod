@@ -98,7 +98,7 @@ class WorldQuestBossFightTest {
                 server("$name is beaten with $kit") { player ->
                     val npc = FinaleSight.npc(name) ?: scope.spawnNpc(at, scope.npcTypes.values.first { it.internalName == name })
                     assertEquals(npc.baseHitpointsLvl, npc.hitpoints, "his hitpoints before the fight")
-                    if (spells.isNotEmpty()) with(scope) { player.telejump(openTileNear(map, npc.coords)) }
+                    if (spells.isNotEmpty()) with(scope) { player.telejump(openTileNear(map, npc)) }
                     var next = 0
                     val fight =
                         if (spells.isEmpty()) {
@@ -124,18 +124,22 @@ class WorldQuestBossFightTest {
         }
     }
 
-    /** A tile 4 to 6 from [centre] that nothing stands on, for casting from. */
-    private fun openTileNear(map: CollisionFlagMap, centre: CoordGrid): CoordGrid {
+    /**
+     * An open tile beside [npc], for casting from where he can hit back: from 4 tiles off he never came (run 50698535723:
+     * dead after 29 ticks without one attack, which RealFight refuses).
+     */
+    private fun openTileNear(map: CollisionFlagMap, npc: Npc): CoordGrid {
         val blocked = CollisionFlag.BLOCK_WALK or CollisionFlag.LOC
-        for (distance in 4..6) {
-            for (dx in -distance..distance) {
-                for (dz in listOf(-distance, distance)) {
-                    val tile = centre.translate(dx, dz)
-                    if (map.isZoneAllocated(tile.x, tile.z, tile.level) && map[tile.x, tile.z, tile.level] and blocked == 0) return tile
-                }
+        val size = npc.type.size
+        val sw = npc.coords
+        for (dx in -1..size) {
+            for (dz in -1..size) {
+                if (dx in 0 until size && dz in 0 until size) continue
+                val tile = sw.translate(dx, dz)
+                if (map.isZoneAllocated(tile.x, tile.z, tile.level) && map[tile.x, tile.z, tile.level] and blocked == 0) return tile
             }
         }
-        error("no open tile near $centre")
+        error("no open tile beside ${npc.type.internalName} at $sw")
     }
 
     private companion object {
