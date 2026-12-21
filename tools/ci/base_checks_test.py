@@ -41,6 +41,34 @@ def gate(ref, code, mode, base, full, integ, boot="success"):
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
 
 
+GRAPH_BUILDS = {  # a made-up build: who compiles against api/combat?
+    "api/combat": "",
+    "api/testing": "api(projects.api.combat)",           # passes it on to every in-game test (the convention)
+    "content/x": "implementation(projects.api.combat)",  # uses it directly
+    "content/y": "implementation(projects.content.x)",   # uses x, which keeps combat to itself: not affected
+    "content/w": "api(projects.api.combat)",             # passes it on ...
+    "content/z": "implementation(projects.content.w)",   # ... so z compiles against it
+    "content/q": "",                                     # in-game tests only: api/testing by the convention
+    "content/u": "implementation(projects.content.y)",
+}
+
+
+def compile_graph(changed):
+    has = {m + "/src/" + ("integration" if m == "content/q" else "test") for m in GRAPH_BUILDS}
+    return b.compile_tasks(changed, lambda d: d.replace("\\", "/") in has, graph=b.module_graph(GRAPH_BUILDS, {"content/q"}))
+
+
+_REAL = []
+
+
+def real_graph():
+    if not _REAL:
+        root = os.path.join(HERE, "..", "..")
+        builds = b.read_builds(root)
+        _REAL.append(b.module_graph(builds, {m for m in builds if os.path.isdir(os.path.join(root, m, "src", "integration"))}))
+    return _REAL[0]
+
+
 def verdict(mode, static, unit, ingame):
     """Run base.yml's closing job on these results: does it pass?"""
     script = textwrap.dedent(job(base, "verdict").split("        run: |\n")[1])
@@ -366,6 +394,14 @@ CASES = [
      [questlints(1, lint="baseline_ratchet", where="tools/ci")[0],
       "[1] baseline_ratchet.py: lint says 1" in questlints(1, lint="baseline_ratchet", where="tools/ci")[1],
       questlints(0, lint="baseline_ratchet", where="tools/ci")[0]] == [1, True, 0]),
+    ("questlints: runs the @InternalApi call scan, so a main-source call without the opt-in is red before the push (#1382)",
+     [questlints(1, lint="internal_api_scan", where="tools/ci")[0],
+      "[1] internal_api_scan.py: lint says 1" in questlints(1, lint="internal_api_scan", where="tools/ci")[1],
+      questlints(0, lint="internal_api_scan", where="tools/ci")[0]] == [1, True, 0]),
+    ("questlints: runs the @InternalApi scan's own fixtures, so a broken scanner is red before it is trusted (#1382)",
+     [questlints(1, lint="internal_api_scan_test", where="tools/ci")[0],
+      "[1] internal_api_scan_test.py: lint says 1" in questlints(1, lint="internal_api_scan_test", where="tools/ci")[1],
+      questlints(0, lint="internal_api_scan_test", where="tools/ci")[0]] == [1, True, 0]),
     ("questlints: a red progress-test lint is red", [questlints(1)[0], "[1] progress_tests.py: lint says 1" in questlints(1)[1]] == [1, True]),
     # GitHub takes a skipped required check as passed, so rail-gate must always run.
     ("wiring: rail-gate always runs and reads every job, and the full runs start when due",
@@ -392,6 +428,41 @@ CASES = [
         (gate("item/x", "true", "", S, K, K), gate("item/x", "true", "main", K, K, K), gate("main", "true", "affected", S, K, K), gate("main", "true", "", K, K, K)))),
     ("rail-gate fails: the picked tests and the whole suite both ran", not gate("integ/b1", "true", "affected", S, K, S)),
     ("rail-gate fails: a red server start", not gate("integ/b1", "true", "affected", S, K, K, F)),
+    ("compile: every test source set of each touched module, unit and in-game (boss release 50691325937)",
+     b.compile_tasks(["content/quests/src/main/kotlin/x/Spec.kt", "content/quests/src/integration/kotlin/x/A.kt", "content/skills/x/src/main/X.kt",
+                      "tools/ci/x.py", "README.md"], lambda d: d.replace("\\", "/") in {
+                          "content/quests/src/test", "content/quests/src/integration", "content/skills/x/src/integration"},
+                     graph={"content/quests": set(), "content/skills/x": set()})
+     == [":content:quests:integrationClasses", ":content:quests:testClasses", ":content:skills:x:integrationClasses"]),
+    ("compile: a change outside any module compiles nothing", b.compile_tasks(["tools/ci/x.py", "docs/a.md"], lambda d: True, graph={}) == []),
+    ("compile: the break sits in a module that uses the changed one: its tests are compiled too, through api(...) chains and the"
+     " in-game convention, but not past an implementation(...) edge", compile_graph(["api/combat/src/main/X.kt"]) == [
+         ":api:combat:testClasses", ":api:testing:testClasses", ":content:q:integrationClasses", ":content:w:testClasses",
+         ":content:x:testClasses", ":content:z:testClasses"]),
+    ("compile: a build file that names a module nobody knows, or no graph at all, compiles every test set", [
+        b.module_graph({"content/a": "implementation(projects.content.gone)"}), b.compile_tasks(["content/a/src/main/A.kt"], lambda d: True, graph=None)]
+     == [None, ["integrationClasses", "testClasses"]]),
+    ("compile: a group reference (server/shared takes every plugin) means every module under it, and kebab names map to accessors",
+     b.module_graph({"server/shared": 'fun p() = project(":content").subprojects', "content/a": "", "content/b-c": "implementation(projects.content.a)"})
+     == {"server/shared": {("content/a", False), ("content/b-c", False)}, "content/a": set(), "content/b-c": {("content/a", False)}}),
+    ("compile: the real build files read whole; a change to the combat scripts compiles the quests' unit tests",
+     real_graph() is not None and ":content:quests:testClasses" in b.compile_tasks(["api/combat/combat-scripts/src/main/kotlin/X.kt"], graph=real_graph())
+     and len(b.compile_tasks(["content/skills/fishing/src/main/X.kt"], graph=real_graph())) < 20),
+    ("wiring: the focused run compiles those tests before its own, against main, and a red compile is a red run",
+     "python3 -I tools/ci/base_checks.py compile origin/main" in job(focused, "focused")
+     and job(focused, "focused").index("Compile the tests of the touched modules") < job(focused, "focused").index("- name: Run focused tests")
+     and "fetch-depth: 0" in job(focused, "focused").split("- name: What to run")[0]
+     and '[ -z "$tasks" ] || ./gradlew $tasks --continue --console=plain' in job(focused, "focused")
+     and "continue-on-error" not in job(focused, "focused").split("Compile the tests of the touched modules")[1].split("- name:")[0]),
+    ("rail-gate, short release: passes with base green and no in-game tests, on a release only", gate("integ/b1", "true", "short", S, K, K)
+     and not any((gate("item/x", "true", "short", S, K, K), gate("main", "true", "short", K, K, K)))),
+    ("rail-gate, short release: fails when base is not green, or the whole suite ran", not any(
+        [gate("integ/b1", "true", "short", r, K, K) for r in (K, F, C)] + [gate("integ/b1", "true", "short", S, K, S), gate("integ/b1", "true", "short", S, S, K)])),
+    ("rail-gate, short release: checks the short runs again before it passes", "if: needs.scope.outputs.mode == 'short'" in job(bb, "rail-gate")
+     and "python3 -I tools/ci/short_release.py HEAD origin/main" in job(bb, "rail-gate")
+     and "actions: read" in job(bb, "rail-gate") and "fetch-depth: 0" in job(bb, "rail-gate")),
+    ("base verdict, short release: static and unit tests green, the in-game part skipped",
+     verdict("short", S, S, K) and not any((verdict("short", S, S, S), verdict("short", F, S, K), verdict("short", S, F, K)))),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 

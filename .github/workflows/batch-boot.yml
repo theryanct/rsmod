@@ -7,6 +7,8 @@ name: Batch boot
 # Which in-game tests run is decided once, in `scope` (tools/ci/release_plan.py, Ryan 2026-12-19): a release (integ/**) and
 # a worker branch run the tests their changes touch (job `base`); a change to core code, a large bundle or anything the
 # choice can't judge runs the whole suite in six parts instead (job `integ` or `full`). The daily run does it all on main.
+# A release whose short runs passed (tools/ci/short_release.py, Ryan 2026-12-20) is `short`: base without its in-game
+# part, and boot; rail-gate checks the short runs again.
 # R0b (2026-12-12, v8 §4): ONE required check, `rail-gate`, on this push run. `scope` decides whether
 # the push is code at all (docs-only pushes skip boot and still get a green gate).
 on:
@@ -495,6 +497,13 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/base_checks_test.py
 
+      # tools/ci/internal_api_scan.py (rsmod-backlog#1382): main-source calls to @InternalApi members
+      # without the opt-in; questlints runs the scan, its fixtures print here for ci-rail.
+      - name: Internal API scan fixtures
+        id: check_internal_api_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/internal_api_scan_test.py
+
       - name: Release plan fixtures
         id: check_release_plan_fixtures
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -666,9 +675,23 @@ jobs:
     if: always()
     needs: [scope, boot, base, full, integ]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions: {}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # short: the focused, strict and daily runs
     steps:
+      # A short release (no in-game tests, Ryan 2026-12-20) is checked again here, at the end: a red focused or strict run
+      # that came in since `scope` decided wins.
+      - name: Checkout sources (short release)
+        if: needs.scope.outputs.mode == 'short'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Short release, checked again
+        if: needs.scope.outputs.mode == 'short'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/ci/short_release.py HEAD origin/main
       - name: Rail gate
         env:
           SCOPE: ${{ needs.scope.result }}
@@ -696,6 +719,7 @@ jobs:
             refs/heads/main:*) fail "main with mode '$MODE'";;
             refs/heads/integ/*:full) integ=success;;
             refs/heads/integ/*:affected) ;;
+            refs/heads/integ/*:short) ;;  # no in-game tests; checked again below
             refs/heads/integ/*) fail "a release needs mode full or affected, not '$MODE'";;
             *:full) full=success;;
             *:affected|*:none) ;;

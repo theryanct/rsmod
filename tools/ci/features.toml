@@ -85,6 +85,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/uses.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/release_plan.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/daily.py" = ["tools/ci/release_plan_test.py"]
+# Whether a release may skip its release run (Ryan 2026-12-20); its merges are tested on a real little repository.
+"tools/ci/short_release.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/failures.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/part_tests.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/ran_once.py" = ["tools/ci/release_plan_test.py"]
@@ -95,6 +97,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/gradle_tests.sh" = ["tools/ci/base_checks_test.py"]
 "tools/ci/gradle_retry.sh" = ["tools/ci/base_checks_test.py"]
 "tools/rail/questlints.sh" = ["tools/ci/base_checks_test.py"]
+# rsmod-backlog#1382: added main-source calls to @InternalApi members without the opt-in (questlints runs it).
+"tools/ci/internal_api_scan.py" = ["tools/ci/internal_api_scan_test.py"]
 "tools/quest-check/progress_tests.py" = ["tools/quest-check/progress_tests_test.py"]
 "tools/rail/check.sh" = ["tools/ci/local_check_test.py"]
 "tools/quest-check/quest_speclint.py" = ["tools/quest-check/quest_spec_tools_test.py"]
@@ -148,6 +152,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/baseline_ratchet_test.py" = "BASELINE-RATCHET-FIXTURES cases="
 "tools/ci/std_random_test.py" = "STD-RANDOM-FIXTURES cases="
 "tools/ci/base_checks_test.py" = "BASE-CHECKS-FIXTURES cases="
+"tools/ci/internal_api_scan_test.py" = "INTERNAL-API-FIXTURES cases="
 "tools/ci/release_plan_test.py" = "RELEASE-PLAN-FIXTURES cases="
 "tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="

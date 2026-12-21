@@ -23,7 +23,9 @@ Walks `git log --first-parent base..sha` with base = merge-base(origin/main, sha
   (iv) the bundle head has a finished push Batch boot run from an integ/** branch that concluded
       success, with every `integ / *` job (shards + report), boot (with its C1 op_coverage line)
       and rail-gate green; when boot says `mode=affected`, base with its picked in-game tests
-      stands in for the `integ / *` jobs, and none of those may have run;
+      stands in for the `integ / *` jobs, and none of those may have run; when it says `mode=short`
+      (a release whose short runs passed, Ryan 2026-12-20), base's static checks and unit tests are
+      green, its in-game part is skipped, and no `integ / *` job ran;
   (v) every merge on the line is clean: `git merge-tree --write-tree` of its two parents gives the
       merge commit's own tree. A merge that differs (a resolved conflict, or anything added in the
       merge) needs a SHIP record on the merge commit itself, as (i);
@@ -127,6 +129,12 @@ def run_problems(info, jobs, boot_lines):
             out.append("mode=affected, but base with its picked in-game tests is not green")
         if integ:
             out.append(f"mode=affected, but {len(integ)} `{INTEG_JOB}*` job(s) ran")
+    elif mode.startswith("mode=short "):  # no in-game tests (Ryan 2026-12-20): static checks and unit tests green
+        if not vl.base_ran(jobs, ("skipped",)):
+            out.append("mode=short, but base (static checks and unit tests, no in-game tests) is not green")
+        ran = [n for n, c in integ if c != "skipped"]
+        if ran:
+            out.append(f"mode=short, but {len(ran)} `{INTEG_JOB}*` job(s) ran")
     else:
         if not any(n == INTEG_JOB + "report" for n, _ in integ) or len(integ) < 2:
             out.append(f"no `{INTEG_JOB}*` shards + report jobs ({len(integ)} found)")
