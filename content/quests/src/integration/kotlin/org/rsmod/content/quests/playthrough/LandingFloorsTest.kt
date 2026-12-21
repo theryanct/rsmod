@@ -15,8 +15,6 @@ import org.rsmod.content.quests.framework.QuestJournalText
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoy.Companion.GHOSTS_AHOY
 import org.rsmod.content.quests.ghostsahoy.GhostsAhoyBook
-import org.rsmod.content.quests.grandtree.GrandTree
-import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal
 import org.rsmod.content.quests.merlinscrystal.MerlinsCrystal.Companion.MERLINS_CRYSTAL
 import org.rsmod.content.quests.touristtrap.TouristTrap
@@ -64,25 +62,8 @@ class LandingFloorsTest {
         )
     }
 
-    /**
-     * Glough's guards: the cell beside Charlie's (2464,3495), on its blocked floor; its door has no options. Closed on
-     * the 7th page (Charlie's first line in the cell), the player is let out as the King does (rsmod-backlog#1287,
-     * GrandTreeCellTest), so the cell is checked by its scene: Charlie speaks through the bars from his own cell.
-     */
-    @Test
-    fun GameTestState.`the grand tree's arrest puts the player in the cell beside charlie`() {
-        runPlaythrough(
-            playthrough(GRAND_TREE, GrandTree::class) {
-                forceState(GrandTree.JOURNAL)
-                give("grandtree_journal")
-                talkAndClose("grandtree_glough", closeAfter = 7)
-                expectHeard("So they got you as well?")
-                server("let out beside the cell") { player ->
-                    check(player.coords == CoordGrid(2466, 3496, 3)) { "at ${player.coords}, not let out at 2466,3496,3" }
-                }
-            }
-        )
-    }
+    // Glough's guards (the cell beside Charlie's, 2464,3496,3): GrandTreeCellTest checks the landing with the cell
+    // scene held open, since a closed scene now lets the player out (rsmod-backlog#1287).
 
     @Test
     fun GameTestState.`desert treasure's ice ledge leads to the small gate`() {
