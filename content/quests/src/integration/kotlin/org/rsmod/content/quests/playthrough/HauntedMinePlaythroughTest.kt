@@ -71,6 +71,14 @@ class HauntedMinePlaythroughTest {
                 }
                 useOnLoc("glowing_fungus", "hauntedmine_puzzle_cart", near = START_CART)
                 locOp("hauntedmine_points_info", "Check", near = POINTS_INFO, options = listOf("Press Start."), expectDialogue = true)
+                // Quick guide, finding the cart again: back up the three ladders, out of the cave and down the north cart
+                // tunnel, then down the ladder by it, the one by the door, and the one west then north.
+                locOp("hauntedmine_ladder_1w", "Climb-up", near = LEVEL4_UP, radius = 1)
+                locOp("hauntedmine_ladder_1ne", "Climb-up", near = LEVEL3_UP, radius = 1)
+                locOp("hauntedmine_ladder", "Climb-up", near = LEVEL2_UP, radius = 1)
+                locOp("hauntedmine_laddertop", "Climb-down", near = NORTH_TUNNEL_LADDER, radius = 1)
+                locOp("hauntedmine_laddertop_1sw", "Climb-down", near = DOOR_LADDER, radius = 1)
+                locOp("hauntedmine_laddertop_1e", "Climb-down", near = CART_LADDER, radius = 1)
                 locOp("hauntedmine_puzzle_cart", "Search", near = END_CART, options = listOf("Take it."), expectDialogue = true)
                 expectCarrying("glowing_fungus")
                 // Quick guide 6: the zealot's key on the water valve, then down the lift.
@@ -117,6 +125,14 @@ class HauntedMinePlaythroughTest {
         val LEVEL2_LADDER = CoordGrid(2798, 4567, 0)
         val LEVEL3_LADDER = CoordGrid(2725, 4486, 0)
         val LEVEL4_ARRIVAL = CoordGrid(2790, 4486, 0)
+        /** Up again: the ladders by the fungus spawn, north then east, and west (rev 243 map). */
+        val LEVEL4_UP = CoordGrid(2789, 4486, 0)
+        val LEVEL3_UP = CoordGrid(2734, 4503, 0)
+        val LEVEL2_UP = CoordGrid(2782, 4569, 0)
+        /** Down to the end cart: by the north cart tunnel, by the door, and west then north. */
+        val NORTH_TUNNEL_LADDER = CoordGrid(3413, 9633, 0)
+        val DOOR_LADDER = CoordGrid(2797, 4599, 0)
+        val CART_LADDER = CoordGrid(2710, 4540, 0)
         val START_CART = CoordGrid(2778, 4506, 0)
         val END_CART = CoordGrid(2774, 4537, 0)
         val LEVERS = CoordGrid(2777, 4525, 0)
