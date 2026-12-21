@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul
 import org.rsmod.content.quests.bearyoursoul.BearYourSoul.Companion.BEAR_YOUR_SOUL
+import org.rsmod.content.quests.clientofkourend.VeosBoat
 import org.rsmod.map.CoordGrid
 
 /**
@@ -42,7 +43,36 @@ class StrictWalkBearYourSoulTest {
         )
     }
 
+    /**
+     * The first leg, from strict's own stop tile (the crypt's dig spot, a surface area of Arceuus: BearYourSoul CRYPT_X/Z,
+     * level 0, no loc in or out): the walker reaches Veos on the Port Piscarilius dock in strict mode and his boat takes
+     * the player to Port Sarim, on the mainland (VeosBoat, after X Marks the Spot). Port Sarim to Taverley Dungeon is
+     * mainland walking; the test above covers the lair's crawl.
+     */
+    @Test
+    fun GameTestState.`strict - from the crypt out of kourend by veos's boat`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(BEAR_YOUR_SOUL, BearYourSoul::class, VeosBoat::class) {
+                forceState(BearYourSoul.TOLD)
+                give("arceuus_soulbearer_damaged")
+                // X Marks the Spot complete (its quest varbit) and Veos's travel variant shown (ClientOfKourendPlaythroughTest).
+                setVarbit("cluequest", 8)
+                setVarbit("veos_sarim_vis", 4)
+                setVarbit("veos_pisc_vis", 2)
+                standAt(STRICT_STOP, teleport = true)
+                npcOp("veos", "Port Sarim", at = VEOS_PISC, expectDialogue = false)
+                expectNear(PORT_SARIM, radius = 4)
+            }
+        )
+    }
+
     private companion object {
+        /** B4 strict run 50774040529, BearYourSoul step 13: "no route from 0_26_59_36_18" (the crypt's dig spot). */
+        val STRICT_STOP = CoordGrid(1700, 3794, 0)
+        /** ClientOfKourendPlaythroughTest VEOS_PISC; VeosBoat's Port Sarim landing. */
+        val VEOS_PISC = coords("0_28_57_32_42")
+        val PORT_SARIM = CoordGrid(3054, 3252, 0)
         /** BearYourSoul.kt: where the lair's crawl back puts you (Taverley Dungeon), and the lair's arrival. */
         val TAVERLEY_SIDE = CoordGrid(2872, 9847, 0)
         val LAIR_ARRIVAL = CoordGrid(1310, 1239, 0)
