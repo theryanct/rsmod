@@ -22,7 +22,6 @@ quests/src/main/kotlin/org/rsmod/content/quests/gardenoftranquillity/GotqStatues
 quests/src/main/kotlin/org/rsmod/content/quests/gettingahead/GettingAhead.kt	beasts	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/giantdwarf/GiantDwarfConsortium.kt	errands	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/hauntedmine/HauntedMine.kt	bosses	ui	PENDING owner review
-quests/src/main/kotlin/org/rsmod/content/quests/insearchofthemyreque/InSearchOfTheMyreque.kt	hounds	ui	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/makinghistory/MakingHistory.kt	lastBand	ui	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/mountaindaughter/MountainDaughter.kt	fighters	skilling	PENDING owner review
 quests/src/main/kotlin/org/rsmod/content/quests/onesmallfavour/OneSmallFavour.kt	askedShanks	skilling	PENDING owner review
