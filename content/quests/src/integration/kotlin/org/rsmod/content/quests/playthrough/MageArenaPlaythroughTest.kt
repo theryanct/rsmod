@@ -21,6 +21,9 @@ class MageArenaPlaythroughTest {
         runPlaythrough(
             playthrough(MAGE_ARENA_I, MageArena::class, TempSpawnsScript::class) {
                 setLevel("magic", 60)
+                // Kolodion's forms hit back (and poison) in strict play: a starting-level player died there and
+                // respawned in Lumbridge (B4 strict run 50774040529 step 4). A player fit for the duel.
+                for (stat in listOf("hitpoints", "defence")) setLevel(stat, 99)
                 talk(
                     "arenamage1",
                     at = KOLODION,
