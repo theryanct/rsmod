@@ -77,6 +77,43 @@ class MelzarMazeDoorsTest {
         )
     }
 
+    /**
+     * The whole maze as Quest Helper walks it (dragonslayer enterMelzarsMaze .. openMelzarChest), every key in the pack
+     * from the start (the fights that drop them are other tests'): each step is walked to by the strict walker on the
+     * real map, each right door takes its key, and the chest gives Melzar's map piece.
+     */
+    @Test
+    fun GameTestState.`strict - the whole maze from Melzar's door to the chest`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(DRAGON_SLAYER, DragonSlayer::class) {
+                forceState(DragonSlayer.EXPLAINED)
+                standAt(OUTSIDE, teleport = true)
+                give("melzarkey")
+                for (door in listOf(RED, ORANGE, YELLOW, BLUE, MAGENTA, GREEN)) give(door.key)
+                locOp("melzardoor", "Open", near = MELZAR_DOOR, radius = 0)
+                locOp(RED.loc, "Open", near = RED.at, radius = 0, from = RED.start)
+                expectNotCarrying(RED.key)
+                locOp("ladder", "Climb-up", near = CoordGrid(2928, 3256, 0), radius = 0)
+                locOp(ORANGE.loc, "Open", near = ORANGE.at, radius = 0, from = ORANGE.start)
+                expectNotCarrying(ORANGE.key)
+                locOp("ladder", "Climb-up", near = CoordGrid(2934, 3254, 1), radius = 0)
+                locOp(YELLOW.loc, "Open", near = YELLOW.at, radius = 0, from = YELLOW.start)
+                expectNotCarrying(YELLOW.key)
+                locOp("laddertop", "Climb-down", near = CoordGrid(2940, 3240, 2), radius = 0)
+                locOp("laddertop", "Climb-down", near = CoordGrid(2937, 3240, 1), radius = 0)
+                locOp("funladdertop", "Climb-down", near = CoordGrid(2932, 3240, 0), radius = 0)
+                for (door in listOf(BLUE, MAGENTA, GREEN)) {
+                    locOp(door.loc, "Open", near = door.at, radius = 0, from = door.start)
+                    expectNotCarrying(door.key)
+                }
+                locOp("funchestshut", "Open", near = CHEST, radius = 0, expectDialogue = true)
+                expectCarrying("mappart1")
+            }
+        )
+        assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
+    }
+
     private fun GameTestState.rightDoor(door: Door) {
         PlaythroughMode.strict = true
         var world: GameTestScope? = null
@@ -148,6 +185,9 @@ class MelzarMazeDoorsTest {
 
         /** Outside Melzar's door (melzardoor 2941,3248; its Open row's outside tile). */
         val OUTSIDE = CoordGrid(2941, 3248, 0)
+        val MELZAR_DOOR = CoordGrid(2941, 3248, 0)
+        /** Melzar's chest (funchestshut; Quest Helper openMelzarChest). */
+        val CHEST = CoordGrid(2935, 9657, 0)
         /** The ground floor's start, where the zombie rat is (Quest Helper killRat). */
         val RAT_ROOM = CoordGrid(2933, 3250, 0)
         /** The first floor's start, where the ghost is (Quest Helper killGhost). */
