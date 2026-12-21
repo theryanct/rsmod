@@ -48,12 +48,8 @@ class WorldBossRealFightTest {
     fun GameTestState.`obor is beaten in melee with the end game set`() =
         fight(OBOR, FightKit(CombatGear.END_GAME_MELEE, "Wiki, Obor/Strategy Melee: well above its 50s; the end game set is 99", food = 8, pray = MISSILES, restores = 2))
 
-    /* Callisto (Wiki "Callisto/Strategies"): Ranged 75, Prayer 44 and combat 90 at least, 90+ recommended; he is weakest to
-     * ranged, and Protect from Melee halves his swipe. Only the end game set reaches that. */
-
-    @Test
-    fun GameTestState.`callisto is beaten from range with the end game set`() =
-        fight(CALLISTO, FightKit(CombatGear.END_GAME_RANGED, "Wiki, Callisto/Strategies: Ranged 90+, Prayer 74+ recommended; the end game set is 99", food = 20, pray = MELEE, restores = 4, arrows = 300))
+    /* Callisto's real fight is item/callisto-real-fight: the Wiki's way needs Protect from Magic for his orb, one prayer
+     * more than RealFight keeps on. */
 
     /* Artio (Wiki "Artio"): "a weaker variant of Callisto", "safer and easier", with no levels of her own; so Callisto's
      * advice, one set lower: the medium set, and the end game set. */
@@ -157,13 +153,6 @@ class WorldBossRealFightTest {
                 "hillgiant_boss", OborScript::class, "hillgiant_boss_entrance_r", "Open",
                 outside = CoordGrid(3096, 9833, 0), inside = CoordGrid(3091, 9813, 0), xs = 3072..3135, zs = 9776..9839,
                 climb = "hillgiant_boss_climbingrocks" to CoordGrid(3091, 9804, 0), above = CoordGrid(3091, 9807, 0),
-            )
-
-        /** specs/callisto.toml [arena]; the den's entrance (cache map: wild_callisto_entrance01 at 3291,3849). */
-        val CALLISTO =
-            Lair(
-                "callisto", WildBearsScript::class, "wild_callisto_entrance01", "Enter",
-                outside = CoordGrid(3293, 3848, 0), inside = CoordGrid(3359, 10336, 0), xs = 3344..3375, zs = 10304..10343,
             )
 
         /** specs/artio.toml [arena]; Hunter's End's entrance (cache map: wild_callisto_singles_entrance01 at 3115,3676). */
