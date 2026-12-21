@@ -2,6 +2,11 @@
 # The hook's Kotlin conversation uses the quest's transcript lines or lines marked "Authored (not Wiki)"; the npc must
 # still speak in a transcript (no_silent_talk stays an error).
 # spec key	hook	why the conversation is Kotlin (10 characters or more)
+the_eyes_of_glouphrie	brimstail_repaired	his transcript section has a blank action that hands out the first two discs and rolls the machine numbers
+the_eyes_of_glouphrie	brimstail_discs	his transcript section has a blank action that tops up three random discs
+the_eyes_of_glouphrie	brimstail_standard	his standard dialogue: a box hands out the post-quest seed and options show before or after the quest
+the_eyes_of_glouphrie	hazelmere	the mind-speech story: a 46 Magic check, a transcript action at 10 and a blank action with the violet pentagon at 15
+the_eyes_of_glouphrie	narnode_reward	the completion box completes the quest inside the transcript section
 in_search_of_the_myreque	refuse	Vanstrom's requirement refusal is a game message, not a chat (Authored, kept from the hand-written quest)
 in_search_of_the_myreque	cyreg	Cyreg's planks: the transcript sections run with a pouch/planks state the hook holds over the chat (rsmod-backlog#1308)
 in_search_of_the_myreque	curpile	Curpile's quiz: three random questions of six, built in Kotlin from the transcript (rsmod-backlog#1308)

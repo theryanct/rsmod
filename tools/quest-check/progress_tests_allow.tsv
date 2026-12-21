@@ -27,6 +27,10 @@ rovingelves	1	we never set it: the first talk takes the player from 0 to 2, and 
 rovingelves	2	spec roving_elves.toml: the quest accepted from Islwyn or Eluned; goes when the lint reads specs (rsmod-backlog#1290)
 rovingelves	3	spec roving_elves.toml: Eluned sends the player for the seed; goes when the lint reads specs (rsmod-backlog#1290)
 rovingelves	4	spec roving_elves.toml: Eluned enchants the seed; goes when the lint reads specs (rsmod-backlog#1290)
+eyesofglouphrie	9	we never set it: Hazelmere's story goes 5 -> 10 -> 15 in one talk; Quest Helper's 9, 11 and 12 are his story's steps, not ours
+eyesofglouphrie	11	we never set it: Hazelmere's story goes 5 -> 10 -> 15 in one talk; Quest Helper's 9, 11 and 12 are his story's steps, not ours
+eyesofglouphrie	12	we never set it: Hazelmere's story goes 5 -> 10 -> 15 in one talk; Quest Helper's 9, 11 and 12 are his story's steps, not ours
+eyesofglouphrie	23	we never set it: the machine goes 22 -> 25 in one repair; Quest Helper's 23 is not ours
 insearchofthemyreque	67	we never set it: Veliaf takes the weapons and the hellhound attacks in one step (65 -> 71 -> 85); Quest Helper's cutscene and fight counters are not ours
 insearchofthemyreque	70	we never set it: Veliaf takes the weapons and the hellhound attacks in one step (65 -> 71 -> 85); Quest Helper's cutscene and fight counters are not ours
 insearchofthemyreque	72	we never set it: Veliaf takes the weapons and the hellhound attacks in one step (65 -> 71 -> 85); Quest Helper's cutscene and fight counters are not ours
