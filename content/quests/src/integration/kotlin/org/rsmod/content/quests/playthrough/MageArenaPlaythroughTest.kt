@@ -5,12 +5,16 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.food.Eating
 import org.rsmod.content.generic.poison.Poison
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.magearena.MageArena
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
 import org.rsmod.content.quests.magearena.WildernessAccess
+import org.rsmod.content.skills.herblore.Herblore
+import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.interact.InteractionNpcT
 import org.rsmod.map.CoordGrid
 
 /**
@@ -33,7 +37,7 @@ class MageArenaPlaythroughTest {
         runPlaythrough(
             playthrough(
                 MAGE_ARENA_I, MageArena::class, WildernessAccess::class, TempSpawnsScript::class, PlayerDeathScript::class,
-                Poison::class, FightWorld::class, CaveMap::class,
+                Poison::class, FightWorld::class, CaveMap::class, Herblore::class, Eating::class, FightSips::class,
             ) {
                 combat = true
                 setLevel("magic", 60)
@@ -50,7 +54,7 @@ class MageArenaPlaythroughTest {
                 give("firerune", 750)
                 give("deathrune", 150)
                 give("4doseprayerrestore", PRAYER_POTIONS)
-                give("shark", 17)
+                give("shark", 21)
                 // In a new test world's first ticks everyone counts as just out of a fight.
                 idle(20)
                 pray("protect_from_magic")
@@ -60,19 +64,26 @@ class MageArenaPlaythroughTest {
                     for ((index, form) in FORMS.withIndex()) {
                         expectState(index + 1)
                         expectNpc(form, near = FORM_SPAWN, radius = 10)
-                        // Between forms: prayer back up (16 points a dose at 37 Prayer; a full potion is always left to
-                        // drink from), and Protect from Magic on again if it ran dry.
-                        if (index > 0) repeat(2) { heldOp("4doseprayerrestore", "Drink") }
                         pray("protect_from_magic")
                         var target: Npc? = null
+                        var sipped = -SIP_TICKS
+                        var tick = 0
                         // The last form's defeat opens Kolodion's chat: paged by the step.
                         val then = if (index == FORMS.lastIndex) emptyList<String>() else null
                         fightUntil(
                             form, "$form is beaten", PLAYER, at = FORM_SPAWN, maxTicks = 1_200, spawned = true, then = then,
                             food = "shark",
                         ) { player, npc ->
-                            // The step itself clicks Attack, with bare hands: the player casts instead.
-                            if (npc.hitpoints > 0 && (target !== npc || player.interaction == null)) CaveMap.cast(player, "fire_blast", npc)
+                            tick++
+                            // A dose of prayer potion before Protect from Magic runs dry (16 points a dose at 37 Prayer).
+                            if (player.prayerLvl <= PRAY_LOW && tick - sipped >= SIP_TICKS && FightSips.drink(player, PRAYER_DOSES)) {
+                                sipped = tick
+                            }
+                            // The step itself clicks Attack, with bare hands: the player casts instead, again whenever the
+                            // last cast is over (any other interaction is that punch).
+                            if (npc.hitpoints > 0 && (target !== npc || player.interaction !is InteractionNpcT)) {
+                                CaveMap.cast(player, "fire_blast", npc)
+                            }
                             target = npc
                             npc.hitpoints <= 0 || !npc.isSlotAssigned
                         }
@@ -122,9 +133,13 @@ class MageArenaPlaythroughTest {
          * chamber, the Wiki's map-26 pins shifted by +576, +5640, as is the guardian at 2508,4696).
          */
         val SARADOMIN_STATUE = CoordGrid(2500, 4720, 0)
+        /** Four potions: 16 doses, sipped as the prayer runs low. */
+        const val PRAYER_POTIONS = 4
+        /** Lowest doses first, as a player empties one potion before the next. */
+        val PRAYER_DOSES = (1..4).map { "${it}doseprayerrestore" }
+        const val PRAY_LOW = 10
+        const val SIP_TICKS = 3
         /** The Wiki recommended player (see the class doc); ranged and melee unused against him. */
-        /** One dose drunk from each, two before each form after the first. */
-        const val PRAYER_POTIONS = 8
         val PLAYER = CombatStats(attack = 1, strength = 1, defence = 40, hitpoints = 55, ranged = 1, magic = 60, prayer = 37)
         val FORMS = listOf("kolhuman", "kologre", "kolspider", "kolethereal", "koldemon")
     }
