@@ -14,6 +14,9 @@ for t in quest_check bound_npc_spawns give_shortcuts handin_use_on inline_reward
 done
 # Exception lists only shrink, unless a commit says why (#357 grew one, and only the ticket said so).
 [ -f tools/ci/baseline_ratchet.py ] && git rev-parse -q --verify origin/main >/dev/null && run tools/ci/baseline_ratchet.py
+# Added main-source calls to an @InternalApi member with no opt-in: Kotlin refuses them (Dad's red compile, #1382).
+[ -f tools/ci/internal_api_scan_test.py ] && run tools/ci/internal_api_scan_test.py
+[ -f tools/ci/internal_api_scan.py ] && git rev-parse -q --verify origin/main >/dev/null && run tools/ci/internal_api_scan.py
 [ -f $Q/transcript_diff.py ] && run $Q/transcript_diff.py --baseline $Q/transcript_baseline.tsv
 [ -f $Q/loc_clickable_check.py ] && [ -d .data/cache/vanilla ] && run $Q/loc_clickable_check.py .data/cache/vanilla
 # Landings on open air: the fixtures need no game cache, the check itself does.
