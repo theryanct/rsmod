@@ -38,7 +38,7 @@ class ContactMaisaAcrossTest {
                 completeOtherQuest(ICTHLARINS_LITTLE_HELPER)
                 completeOtherQuest(PRINCE_ALI_RESCUE)
                 forceState(Contact.PARCHMENT_READ)
-                standAt(KALEEF, teleport = true)
+                standAt(STRICT_STOP, teleport = true)
                 // Quick guide: Maisa, "Draynor Village", "Leela".
                 talk("contact_maisa_multi", at = MAISA, from = CHASM_EDGE, options = listOf("Draynor Village.", "Leela."))
                 expectState(Contact.MAISA_AGREED)
@@ -47,8 +47,10 @@ class ContactMaisaAcrossTest {
     }
 
     private companion object {
-        /** ContactPlaythroughTest KALEEF and MAISA (her spawn, 0_35_67_13_32). */
-        val KALEEF = CoordGrid(2284, 4315, 0)
+        /** B4 strict run 50774040529, Contact step 25: "no route from 0_35_67_46_27", beside Kaleef's body (its own tile
+         * 2284,4315 is blocked). */
+        val STRICT_STOP = coords("0_35_67_46_27")
+        /** ContactPlaythroughTest MAISA (her spawn, 0_35_67_13_32). */
         val MAISA = CoordGrid(2253, 4320, 0)
         /** The chasm's edge on Kaleef's side nearest her (probe 50807150312: 8 tiles off, line of sight). */
         val CHASM_EDGE = CoordGrid(2261, 4322, 0)
