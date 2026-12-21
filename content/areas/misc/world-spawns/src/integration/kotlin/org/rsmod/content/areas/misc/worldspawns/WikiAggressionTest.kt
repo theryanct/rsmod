@@ -25,6 +25,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.misc.worldspawns.WikiAggression
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcHuntRules
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.entity.npc.NpcWanderRules
 import org.rsmod.game.type.npc.UnpackedNpcType
@@ -121,6 +122,28 @@ class WikiAggressionTest {
                 "dark wizard walked into melee range (${npc.coords} vs ${player.coords})",
             )
         }
+
+    /**
+     * rsmod-backlog#1360: the list skipped every npc with "quest" (and the like) in its name, also
+     * ones the world spawns: the Sand Snake (`hosidiusquest_snake`, Wiki "Sand Snake": aggressive
+     * Yes) waited to be attacked. And Wiki `hist` ids (old ids, now other npcs) made the emblem
+     * trader (Mr Hyde's hist308) and the Abyssal Sire's sleeping stasis aggressive.
+     */
+    @Test
+    fun GameTestState.`world-spawned quest npcs follow the Wiki, other npcs' old ids don't count`() {
+        val types = cacheTypes.npcs.values
+        WikiAggression.apply(types)
+        fun hunts(name: String): Boolean {
+            val type = types.first { it.internalName == name }
+            val mode = NpcHuntRules.huntMode(type.id, type.huntMode)
+            return mode != null && NpcHuntRules.huntRange(type.id, type.huntRange) > 0
+        }
+        assertTrue(hunts("hosidiusquest_snake"), "the Sand Snake is aggressive on the Wiki")
+        assertTrue(hunts("wbr_bear"), "the Escape Caves grizzly bear is aggressive on the Wiki")
+        for (name in listOf("emblem_trader", "abyssalsire_sire_stasis_sleeping", "kourend_protester", "ram_bartender")) {
+            assertTrue(!hunts(name), "$name is aggressive only through another npc's old Wiki id")
+        }
+    }
 
     private fun GameTestState.aggressiveType(name: String): UnpackedNpcType {
         val types = cacheTypes.npcs.values

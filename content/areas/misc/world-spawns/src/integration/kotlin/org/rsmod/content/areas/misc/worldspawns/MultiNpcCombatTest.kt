@@ -67,6 +67,33 @@ class MultiNpcCombatTest {
             }
         }
 
+    /**
+     * rsmod-backlog#1378: the hunt above picks the player, but the game's own ticks must also start
+     * the attack. NpcHuntProcessor read the base's hunt mode (null) and never acted on the target.
+     */
+    @Test
+    fun GameTestState.`a multinpc whose child is aggressive attacks on sight in real ticks`() =
+        runInjectedGameTest(Deps::class, CombatTestModule, *COMBAT_SCRIPTS) { deps ->
+            val elvarg = npcType("elvarg")
+            val alive = npcType("elvarg_alive")
+            val varp = checkNotNull(cacheTypes.varps[elvarg.multiVarp]) { "elvarg multivar" }
+            NpcHuntRules.setHunt(alive.id, huntmodes.constant_melee.id, HUNT_RANGE)
+            try {
+                setupPlayer(PLAYER_SPOT.translate(0, 120))
+                player.vars.backing[varp.id] = 8
+                val npc = spawnBeside(elvarg)
+                var ticks = 0
+                while (npc.interaction == null && ticks++ < REAL_TICKS) advance(ticks = 1)
+                assertTrue(npc.interaction != null) {
+                    "Elvarg (elvarg_alive aggressive) never started an attack in $REAL_TICKS ticks " +
+                        "(huntPlayer ${npc.huntPlayer}, huntClock ${npc.huntClock})"
+                }
+                deps.npcs.del(npc)
+            } finally {
+                NpcHuntRules.clearHunt(alive.id)
+            }
+        }
+
     @Test
     fun GameTestState.`sweep multinpc spawns - attack op`() =
         runInjectedGameTest(Deps::class, CombatTestModule, *COMBAT_SCRIPTS) { deps ->
@@ -299,6 +326,8 @@ class MultiNpcCombatTest {
             "content/areas/misc/world-spawns/src/integration/resources/multinpc_combat_baseline.tsv"
         const val HUNT_RANGE = 8
         const val HUNT_ATTEMPTS = 40
+        /** Real game ticks for an aggressive npc beside the player to start its attack. */
+        const val REAL_TICKS = 20
         /** The op, any walk to melee range (a Wiki wander step) and the swing. */
         const val ATTACK_TICKS = 8
         val NPC_LINE = Regex("""^\s*npc\s*=\s*['"]([^'"]+)['"]""", RegexOption.MULTILINE)
