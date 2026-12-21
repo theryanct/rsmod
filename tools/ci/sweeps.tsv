@@ -9,6 +9,7 @@ content/generic/generic-locs/src/main/kotlin/.*	-	ShortcutBindingsTest,Stronghol
 content/quests/src/main/kotlin/.*\.kt	-	QuestLocReachSweepTest	reads the objects of every quest's code
 content/quests/src/main/kotlin/.*\.kt	line \bon(Op|Ap)?Loc\w*\(|^\s*\w*Locs\.\w+\s*,	ShortcutBindingsTest	asks for a script on every crossing of the map, also those a quest binds
 (api|content|server)/.*/src/main/.*\.kt	file :\s*PluginModule\s*\(	StrictWalkCorsairDeckTest	checks that a test world with every live script and module can be built
+content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every boss spec: each cannon = false spec needs a no-cannon row or a reason
 # Not needed here: -<TAB>-<TAB>test<TAB>reason
 -	-	AgilityLocReachSweepTest	asks only for agility objects: their module always runs it
 -	-	BossRegistryTest	reads the boss specs: the `specs` rule always runs the boss module
@@ -24,4 +25,8 @@ content/quests/src/main/kotlin/.*\.kt	line \bon(Op|Ap)?Loc\w*\(|^\s*\w*Locs\.\w+
 -	-	StrictPinIsolationTest	checks the test harness with a script of its own
 -	-	StrictQuestReportTest	never runs here: it is the strict run itself
 -	-	StrictWarmUpRelogTest	checks the test harness with a script of its own
+-	-	StrictWalkBearYourSoulTest	one walk in the world with every script; what it names leads to it
+-	-	StrictWalkColdWarDoorsTest	Cold War's doors in the world with every script; what it names leads to it
+-	-	StrictWalkHazeelCultTest	one walk in the world with every script; what it names leads to it
+-	-	StrictWalkLegendsCaveExitTest	one cave exit in the world with every script; what it names leads to it
 -	-	WildernessDitchWarningTest	one screen in the world with every script; what it names leads to it
