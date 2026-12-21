@@ -261,6 +261,31 @@ print("GOT " + json.dumps([counts, modes]))
 """
 
 
+def short_pick_cases():
+    """short_pick.py on affected_tests' real list for content-a3 (61 classes in 6 modules)."""
+    import short_pick as sp
+    pick = sp.parse(open(os.path.join(HERE, "short_pick_a3_fixture.txt"), encoding="utf-8").read())
+    module, tests = sp.inputs(pick)
+    names = sorted({c.split(".")[-1] for cs in pick.values() for c in cs})
+    a3 = {c: (2, 0) for c in ("BlackKnightsFortressPlaythroughTest", "EnterTheAbyssPlaythroughTest", "GrimstoneAndHotVentsTest",
+                              "InterruptionTest", "ShortcutBindingsTest", "StrictWalkCorsairDeckTest", "StrictWalkTwinsTest",
+                              "ThrowerTrollMaxHitTest")}
+    every = {c: (1, 0) for c in names}
+    yield "short pick: a3's list reads as 61 classes in 6 modules", (len(names), len(pick)) == (61, 6)
+    yield ("short pick: the focused inputs name every module once and every class by its full name",
+           module.split() == list(pick) and len(tests.split(",")) == 61 and all("." in t and "*" not in t for t in tests.split(",")))
+    yield "short pick: a3's real focused run misses 53 of the 61", len(sp.missing(pick, a3)) == 53
+    yield "short pick: every class run green covers it", sp.missing(pick, every) == []
+    yield "short pick: one red class is missing", sp.missing(pick, dict(every, RantzCaveTest=(3, 1))) == ["RantzCaveTest"]
+    yield "short pick: a class with no test that ran is missing", sp.missing(pick, dict(every, SignReadTest=(0, 0))) == ["SignReadTest"]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        for c, (t, r) in a3.items():
+            open(os.path.join(d, f"TEST-x.{c}.xml"), "w").write(
+                f'<testsuite name="x.{c}" tests="{t}" skipped="1" failures="{r}" errors="0"></testsuite>')
+        yield "short pick: JUnit counts leave out skipped tests", sp.counts_of([d])["GrimstoneAndHotVentsTest"] == (1, 0)
+    yield "short pick: the dispatch line carries both inputs", f"-f module='{module}'" in sp.dispatch_line(pick, "x") and f"-f tests='{tests}'" in sp.dispatch_line(pick, "x")
+
+
 def verify_cases():
     """verify.py's own reading of files, run for real in an empty folder with made-up answers from git and GitHub."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
@@ -707,7 +732,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(part_ends()) + list(runner_parts())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)

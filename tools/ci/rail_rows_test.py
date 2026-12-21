@@ -3,6 +3,7 @@
 Prints RAIL-ROWS-FIXTURES cases=N ok=K; exit 1 when any case decides wrongly.
 Usage: python3 -I tools/ci/rail_rows_test.py
 """
+import json
 import os
 import re
 import sys
@@ -195,6 +196,104 @@ def merged_range_heads():
 MERGED_B, MERGED_C, CHARGED_C = merged_range_heads()
 
 
+
+# verify.main end to end on a short release, as content-a3 (495b4967e, run 50724387266) really was: its boot and scope
+# lines, its changed paths and the classes affected_tests picked. GitHub, git and the ticket are made up; every row
+# the short plan has besides these is answered by a stub, so only the plan and selected-tests are judged here.
+SHORT_E2E = """
+import json, os, shutil, sys, types
+sys.path.insert(0, sys.argv[1])
+case = sys.argv[2]
+sys.modules["check_record"] = rec = types.ModuleType("check_record")
+got = {}
+rec.write_section = lambda repo, sha, part, row: got.update(row) or "record"
+rec.load = lambda repo, sha: {}
+import verify as v
+SHA, BASE, RUN, FOCUSED = "4" * 40, "d" * 40, 50724387266, 50720822817
+PATHS = [
+    "api/combat/combat-scripts/src/integration/kotlin/org/rsmod/api/combat/ThrowerTrollMaxHitTest.kt",
+    "content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports_gated.tsv",
+    "content/generic/generic-locs/src/main/resources/org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv",
+    "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/BlackKnightsFortressPlaythroughTest.kt",
+    "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/EnterTheAbyssPlaythroughTest.kt",
+    "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/GrimstoneAndHotVentsTest.kt",
+    "content/quests/src/main/kotlin/org/rsmod/content/quests/blackknights/BlackKnightsFortress.kt",
+    "tools/quest-check/op_coverage_baseline.tsv"]
+LIST = open(os.path.join(sys.argv[1], "short_pick_a3_fixture.txt"), encoding="utf-8").read()  # affected_tests' own
+PICKED = sorted({w.split(".")[-1] for line in LIST.splitlines() for k, w in enumerate(line.split()) if k and line.split()[k - 1] == "--tests"})
+ran = {c: (2, 0) for c in PICKED + ["InterruptionTest"]}
+if case == "a3":  # what a3's focused run 50720822817 really held: 8 chosen classes
+    ran = {c: (2, 0) for c in ("BlackKnightsFortressPlaythroughTest", "EnterTheAbyssPlaythroughTest", "GrimstoneAndHotVentsTest",
+                               "InterruptionTest", "ShortcutBindingsTest", "StrictWalkCorsairDeckTest", "StrictWalkTwinsTest",
+                               "ThrowerTrollMaxHitTest")}
+if case == "missing":
+    del ran["StrictWalkTwinsTest"]
+if case == "red":
+    ran["GrimstoneAndHotVentsTest"] = (2, 1)
+home = os.path.join(os.getcwd(), "home")
+os.makedirs(os.path.join(home, ".claude", "checks", "full-run-gate", "tickets"))
+os.environ["HOME"] = os.environ["USERPROFILE"] = home
+if case != "noticket":
+    json.dump({"sha": SHA, "ok": True, "focused": [FOCUSED], "strict": [50722112028]},
+              open(os.path.join(home, ".claude", "checks", "full-run-gate", "tickets", SHA + ".json"), "w"))
+
+def sh(*a, check=True):
+    if a[:3] == ("git", "rev-parse", "--show-toplevel"):
+        return os.getcwd()
+    if a[:2] == ("git", "rev-parse"):
+        return SHA
+    if a[:2] == ("git", "merge-base"):
+        return BASE
+    if a[:3] == ("gh", "run", "view") and a[3] == str(FOCUSED):
+        return json.dumps({"databaseId": FOCUSED, "status": "completed", "conclusion": "success", "headSha": SHA})
+    if a[:3] == ("gh", "run", "download") and a[3] == str(FOCUSED) and a[a.index("-n") + 1] == f"focused-xml-{SHA}-1":
+        d = a[a.index("-D") + 1]
+        os.makedirs(d, exist_ok=True)
+        for c, (t, r) in ran.items():
+            open(os.path.join(d, f"TEST-x.{c}.xml"), "w").write(
+                f'<testsuite name="x.{c}" tests="{t}" skipped="0" failures="{r}" errors="0"></testsuite>')
+        return ""
+    return ""
+v.sh = sh
+v.names = lambda *a: PATHS
+v.push_runs = lambda sha: [{"databaseId": RUN, "status": "completed", "conclusion": "success", "event": "push",
+                            "headBranch": "integ/content-a3"}]
+BOOT = ["mode=short (decided in scope)", "BOOT-OK"]
+SCOPE = ["SCOPE code=true (main/integ)", "mode=short (every merge clean, no harness, CI or gate file, every item and"
+         " the release commit green in focused and strict runs, the daily run green)"]
+v.Run.log = lambda self: [("scope", t) for t in SCOPE] + [("boot", t) for t in BOOT]
+v.Run.jobs = lambda self: [(j, "success") for j in ("scope", "base / static", "base / unit", "boot", "rail-gate")] + [
+    ("base / ingame", "skipped")]
+def run(cmd, **k):
+    os.makedirs(os.path.dirname(v.at.OUT), exist_ok=True)
+    open(v.at.OUT, "w").write(LIST)
+    return types.SimpleNamespace(stdout="mode=affected (picked)\\n", stderr="", returncode=0)
+v.subprocess = types.SimpleNamespace(run=run)
+v.short_release = types.SimpleNamespace(check=lambda sha, base: (True, ["stub"]))
+v.bundle_row = lambda *a: (True, [], "stub")
+real = v.vl.dispatch
+v.vl.dispatch = lambda name, check, mode: real(name, check, mode) if name in ("selected-tests", "ticket", "short-release", "integration") else "stub"
+v.main([SHA])
+rows = {r["feature"]: (r["status"], r["detail"]) for r in got["results"]}
+print("GOT " + json.dumps([got["test_mode"], sorted(rows), rows.get("selected-tests")]))
+"""
+
+
+def short_e2e(case):
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        r = subprocess.run([sys.executable, "-I", "-c", SHORT_E2E, os.path.dirname(os.path.abspath(__file__)), case],
+                           cwd=d, capture_output=True, text=True)
+    line = next((x[4:] for x in r.stdout.splitlines() if x.startswith("GOT ")), None)
+    return json.loads(line) if line else ["crash", r.stderr[-400:], None]
+
+
+def short_ok(case):
+    mode, rows, sel = short_e2e(case)
+    return mode == "short" and "integration" not in rows and {"selected-tests", "ticket", "short-release"} <= set(rows) and sel
+
+
 def run_modes():
     """The release run's mode as verify.py reads it from the boot job's log (content-a2 50713143460: a short
     run was read as no mode, judged as a full run without its suite)."""
@@ -209,6 +308,16 @@ def run_modes():
 
 
 CASES = [
+    ("short e2e (content-a3): the short plan, and selected-tests read from the ticket's focused run, all 61 picked classes there",
+     (lambda r: r and (r[0], "61 class(es)" in r[1]))(short_ok("all")), ("pass", True)),
+    ("short e2e: a3 as it really was, its focused run held 8 chosen classes of the 61 picked: selected-tests fails",
+     (lambda r: r and (r[0], "DialogueTreeWalkTest" in r[1]))(short_ok("a3")), ("fail", True)),
+    ("short e2e: a picked class missing from the focused run fails selected-tests",
+     (lambda r: r and (r[0], "StrictWalkTwinsTest" in r[1]))(short_ok("missing")), ("fail", True)),
+    ("short e2e: a picked class red in the focused run fails selected-tests",
+     (lambda r: r and (r[0], "GrimstoneAndHotVentsTest" in r[1]))(short_ok("red")), ("fail", True)),
+    ("short e2e: no ticket, no focused run to read: selected-tests fails",
+     (lambda r: r and (r[0], "no ticket" in r[1]))(short_ok("noticket")), ("fail", True)),
     ("verify: the release run's mode from its boot job, short as well; only the boot job counts, and only a whole word",
      run_modes(), ["short", "affected", "full", None]),
     ("constituent: clean item has no problems and no classes", crow(), ([], {})),
