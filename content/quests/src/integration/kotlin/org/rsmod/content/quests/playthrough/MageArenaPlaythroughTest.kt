@@ -3,55 +3,74 @@ package org.rsmod.content.quests.playthrough
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.poison.Poison
 import org.rsmod.content.quests.framework.blocks.TempSpawnsScript
 import org.rsmod.content.quests.magearena.MageArena
 import org.rsmod.content.quests.magearena.MageArena.Companion.MAGE_ARENA_I
+import org.rsmod.content.quests.magearena.WildernessAccess
+import org.rsmod.game.entity.Npc
 import org.rsmod.map.CoordGrid
 
 /**
  * Mage Arena I (Wiki Quick guide): with 60 Magic, talk to Kolodion and duel his five forms, step
  * into the bank's magic pool, pray at a god statue for its cape, show it to the chamber guardian
- * for the god staff, then talk to Kolodion. Kills publish the kill event (combat isn't under test).
+ * for the god staff, then talk to Kolodion.
+ *
+ * The duel is fought for real, with the player's own spells (KolodionFightTest's clicks-only pattern). His forms
+ * hit back and poison (Wiki "Kolodion"), and faked kills died to them in strict play (B4 strict run 50774040529;
+ * 50780100826 and 50781995076 with the Wiki's levels and prayer). The player is the Wiki's: 60 Magic (required),
+ * Combat 55 recommended (Mage Arena I infobox: 55 Hitpoints and 40 Defence make 57), 37 Prayer for Protect from
+ * Magic, the strongest spell they have (Fire Bolt here), and good food (Kolodion, Strategy). Nothing is refilled.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MageArenaPlaythroughTest {
     @Test
-    fun GameTestState.`mage arena i playthrough`() =
+    fun GameTestState.`mage arena i playthrough`() {
+        val real = realCollision()
         runPlaythrough(
-            playthrough(MAGE_ARENA_I, MageArena::class, TempSpawnsScript::class) {
+            playthrough(
+                MAGE_ARENA_I, MageArena::class, WildernessAccess::class, TempSpawnsScript::class, PlayerDeathScript::class,
+                Poison::class, FightWorld::class, CaveMap::class,
+            ) {
+                combat = true
                 setLevel("magic", 60)
-                // Kolodion hits back in strict play (god spells up to 20, and poisonous: Wiki Kolodion infobox), and a
-                // starting-level player died there (B4 strict run 50774040529 step 4). The Wiki's recommended player:
-                // Combat 55 (Mage Arena I infobox) and 37 Prayer for Protect from Magic (Kolodion, Strategy). With 60
-                // Magic, 55 Hitpoints and 40 Defence make combat level 57.
                 setLevel("hitpoints", 55)
                 setLevel("defence", 40)
                 setLevel("prayer", 37)
-                // Those levels alone still died in strict (run 50780100826: poisoned, then dead before the second talk).
-                // The Wiki's strategy is to protect: Protect from Magic stops his spells and their poison
-                // (KolodionFightTest "50 spells against the prayer"). combat = true loads the prayer tab.
-                combat = true
+                // Auto Retaliate off: the player casts, rather than punching back while the chat with Kolodion is open.
+                setVarp("option_nodef", 1)
+                // Fire Bolt (Wiki): 3 air, 4 fire and 1 chaos rune a cast. Lobsters for food.
+                give("airrune", 600)
+                give("firerune", 800)
+                give("chaosrune", 200)
+                give("lobster", 20)
+                // In a new test world's first ticks everyone counts as just out of a fight.
+                idle(20)
                 pray("protect_from_magic")
-                talk(
-                    "arenamage1",
-                    at = KOLODION,
-                    options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."),
-                )
-                expectState(MageArena.FIRST_FORM)
-                // The relog after the start despawns his form (TempSpawns); talking to him again
-                // restarts the duel at the current form, as in game. Each next form spawns on the kill.
-                npcOp("arenamage1", "Talk-to", at = KOLODION, expectDialogue = false)
-                idle(2)
-                for ((index, form) in FORMS.withIndex()) {
-                    // Each new form's relog (DoD mid-relog) despawns it: Kolodion restarts the duel.
-                    if (index > 0) {
-                        npcOp("arenamage1", "Talk-to", at = KOLODION, expectDialogue = false)
-                        idle(2)
+                // A logout ends the duel (KolodionFightTest): no relogs inside it.
+                timedRun("a logout ends the duel") {
+                    talk("arenamage1", at = KOLODION, options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."))
+                    for ((index, form) in FORMS.withIndex()) {
+                        expectState(index + 1)
+                        expectNpc(form, near = FORM_SPAWN, radius = 10)
+                        var target: Npc? = null
+                        // The last form's defeat opens Kolodion's chat: paged by the step.
+                        val then = if (index == FORMS.lastIndex) emptyList<String>() else null
+                        fightUntil(
+                            form, "$form is beaten", PLAYER, at = FORM_SPAWN, maxTicks = 1_200, spawned = true, then = then,
+                            food = "lobster",
+                        ) { player, npc ->
+                            // The step itself clicks Attack, with bare hands: the player casts instead.
+                            if (npc.hitpoints > 0 && (target !== npc || player.interaction == null)) CaveMap.cast(player, "fire_bolt", npc)
+                            target = npc
+                            npc.hitpoints <= 0 || !npc.isSlotAssigned
+                        }
                     }
-                    npcKilled(form, at = FORM_SPAWN, scripted = true)
+                    expectState(MageArena.DEFEATED)
+                    expectNear(BANK, radius = 1)
                 }
-                expectState(MageArena.DEFEATED)
                 locOp("magearena_waterportal1", "Step-into", near = BANK)
                 locOp("magearena_statue_saradomin", "Pray-at", near = SARADOMIN_STATUE)
                 expectCarrying("saradomin_cape")
@@ -62,7 +81,14 @@ class MageArenaPlaythroughTest {
                 talk("arenamage1", at = KOLODION, options = listOf("I think I've had enough for now."))
                 expectComplete()
             }
-        )
+        ) {
+            // The arena's and the bank's real walls (KolodionFightTest).
+            real?.let { map ->
+                CaveMap.load(map, xs = 3080..3135, zs = 3904..3967)
+                CaveMap.load(map, xs = 2528..2551, zs = 4704..4727)
+            }
+        }
+    }
 
     /** Without 60 Magic Kolodion turns you away and the quest doesn't start. */
     @Test
@@ -87,6 +113,8 @@ class MageArenaPlaythroughTest {
          * chamber, the Wiki's map-26 pins shifted by +576, +5640, as is the guardian at 2508,4696).
          */
         val SARADOMIN_STATUE = CoordGrid(2500, 4720, 0)
+        /** The Wiki recommended player (see the class doc); ranged and melee unused against him. */
+        val PLAYER = CombatStats(attack = 1, strength = 1, defence = 40, hitpoints = 55, ranged = 1, magic = 60, prayer = 37)
         val FORMS = listOf("kolhuman", "kologre", "kolspider", "kolethereal", "koldemon")
     }
 }
