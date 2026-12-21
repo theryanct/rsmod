@@ -95,10 +95,18 @@ def ci_run(run_id, event, conclusion, found):
     return ok, lines, f"run {run_id} {conclusion}" + (f"; missing signal(s) {missing}" if missing else "")
 
 
-def junit_source(mode, sha, run_id, conclusion):
-    """-> ("suite", None) | ("artifact", name) | ("fail", detail): where a junit row's XML comes from."""
+def junit_source(mode, sha, run_id, conclusion, ticket_record=None):
+    """-> ("suite", None) | ("artifact", name) | ("focused", [run ids]) | ("fail", detail): where a junit row's XML comes
+    from. A short release ran no in-game tests itself: its picked classes must have run in the release commit's own
+    green focused runs, the ones its passed ticket names (content-a3 50724387266 failed here for want of this)."""
     if conclusion != "success":
         return "fail", f"run {run_id} {conclusion}"
+    if mode == "short":
+        ok, detail = ticket(ticket_record, sha)
+        if not ok:
+            return "fail", detail
+        ids = [int(i) for i in ticket_record.get("focused") or []]
+        return ("focused", ids) if ids else ("fail", f"the ticket for {sha[:9]} names no focused run")
     if mode in ("full", "bundle"):
         return "suite", None
     if mode == "affected":
