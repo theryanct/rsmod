@@ -12,7 +12,7 @@ BirdsAndWasps	birds and the wasps playthrough	FAIL	9	30	NO_ROUTE	Talk-to baw_bea
 BlackKnightsFortress	black knights fortress playthrough	PASS	47	47	-	-
 BoneVoyage	bone voyage playthrough	FAIL	80	85	UNHANDLED_RESUME	Travel fossil_rowboat_camp
 ChildrenOfTheSun	children of the sun playthrough	PASS	24	24	-	-
-ClientOfKourend	client of kourend playthrough	FAIL	3	36	RELOG_LOSS	set varbit veos_pisc_vis = 2
+ClientOfKourend	client of kourend playthrough	PASS	37	37	-	-
 ClockTower	clock tower close the reward then talk again	PASS	32	32	-	-
 ColdWar	cold war playthrough	FAIL	197	235	NO_ROUTE	Talk-to peng_larry_ice
 Contact	contact playthrough	FAIL	24	41	NO_ROUTE	Talk-to contact_maisa_multi
@@ -47,7 +47,7 @@ F2pPart2	dragon slayer playthrough	PASS	103	103	-	-
 FairytaleI	fairytale i close the godfather hand-in then talk again	FAIL	11	56	NO_ROUTE	Talk-to fairy_godfather_multi
 FairytaleII	fairytale ii playthrough	FAIL	11	219	NO_ROUTE	Take fairytale2_cert_large_broken_a
 FamilyCrest	family crest playthrough	FAIL	39	51	NO_ROUTE	Talk-to johnathon_fitzharmon
-FightArena	fight arena playthrough	FAIL	43	46	NO_ROUTE	Talk-to lady_servil
+FightArena	fight arena playthrough	PASS	46	46	-	-
 FishingContest	fishing contest playthrough	FAIL	10	24	REACH_REFUSED	use garlic on garlicpipe
 ForgettableTale	forgettable tale playthrough	FAIL	27	240	NO_ROUTE	Talk-to dwarfrock_engineer2
 ForsakenTower	the forsaken tower playthrough	PASS	166	166	-	-
@@ -55,7 +55,7 @@ FremennikIsles	the whole quest from mord to the kingly helm	FAIL	29	212	TRANSPOR
 FremennikTrials	fremennik trials playthrough	FAIL	142	190	NO_ROUTE	Open viking_cupboardhigh
 GardenOfDeath	garden of death playthrough	FAIL	26	100	NO_ROUTE	Climb-down|Enter|Climb tgod_garden_2_entry
 GardenOfTranquillity	garden of tranquillity playthrough	FAIL	123	217	NOOP	Big-push garden_trolley from (-1, 0)
-GertrudesCat	gertrudes cat playthrough	FAIL	23	35	NO_ROUTE	use seasoned_sardine on gertrudescat
+GertrudesCat	gertrudes cat playthrough	PASS	37	37	-	-
 GettingAhead	getting ahead playthrough	PASS	51	51	-	-
 GhostsAhoy	ghosts ahoy playthrough	FAIL	50	108	NO_ROUTE	stand at CoordGrid(0_56_55_22_43)
 GiantDwarf	giant dwarf playthrough	PASS	84	84	-	-
@@ -76,18 +76,18 @@ InSearchOfTheMyreque	in search of the myreque playthrough	PASS	98	98	-	-
 JunglePotion	jungle potion playthrough	PASS	40	40	-	-
 KnightsSword	knights sword playthrough	PASS	29	29	-	-
 LearningTheRopes	learning the ropes playthrough	PASS	7	7	-	-
-LegendsQuest	legends quest - start to finish	FAIL	118	223	NO_ROUTE	use opal on lg_gemplacerock
+LegendsQuest	legends quest - start to finish	FAIL	141	225	NO_ROUTE	Take tall_reeds
 LostCity	lost city playthrough	PASS	39	39	-	-
 LostLover	lost lover playthrough	PASS	8	8	-	-
 LostTribe	lost tribe playthrough	FAIL	23	41	NO_ROUTE	Talk-to lost_tribe_mistag
 LunarDice	five numbers from the dice send you back to the centre	PASS	28	28	-	-
 LunarDream	brazier and kindling take you into the dream, the being starts the trials	PASS	36	36	-	-
 LunarMe	the being sends you to fight me, me's defeat moves the quest to 180	FAIL	3	9	NO_ROUTE	Talk-to lunar_moon_dream_man
-LunarMimic	copy the mimic's five emotes and go back to the centre	FAIL	3	42	NO_ROUTE	Talk-to lunar_moon_dream_music_game_man
+LunarMimic	copy the mimic's five emotes and go back to the centre	PASS	44	44	-	-
 LunarNumbers	six number sequences finish the Numerator's trial	PASS	57	57	-	-
 LunarTrees	chop and deposit twenty logs before the Ethereal Perceptive	PASS	15	15	-	-
-MageArena	mage arena i playthrough	FAIL	3	28	NO_ROUTE	Talk-to arenamage1
-MerlinsCrystal	merlins crystal playthrough	FAIL	14	45	NO_ROUTE	kill sir_mordred
+MageArena	mage arena i playthrough	PASS	55	55	-	-
+MerlinsCrystal	merlins crystal playthrough	PASS	45	45	-	-
 MisthalinMystery	misthalin mystery playthrough	PASS	70	70	-	-
 MonkeyMadnessI	monkey madness i playthrough	PASS	170	170	-	-
 MonksFriend	monks friend playthrough	PASS	26	26	-	-
@@ -108,7 +108,7 @@ PrinceAliRescue	prince ali rescue playthrough	PASS	52	52	-	-
 QueenOfThieves	queen of thieves playthrough	PASS	38	38	-	-
 RagAndBoneMan	rag and bone man i playthrough	PASS	66	66	-	-
 RagAndBoneManII	rag and bone man ii playthrough	PASS	120	120	-	-
-Ratcatchers	part 3 hooknosed jack, the poisoned rat holes, pox and the king rat	FAIL	15	41	NO_ROUTE	use ratcatchers_poisonedcheese on ratcatchers_rathole1
+Ratcatchers	part 3 hooknosed jack, the poisoned rat holes, pox and the king rat	PASS	47	47	-	-
 Regicide	regicide playthrough	FAIL	5	92	NO_ROUTE	Talk-to regicide_good_elf1
 Relog	cooks assistant survives a relog mid-quest	PASS	16	16	-	-
 RfdAwowogei	freeing king awowogei playthrough	PASS	114	114	-	-
@@ -124,7 +124,7 @@ RibbitingTale	the ribbiting tale playthrough	PASS	67	67	-	-
 RomeoAndJuliet	romeo and juliet close the message hand-in then talk again	PASS	21	21	-	-
 RuffSituation	a ruff situation full playthrough	PASS	92	92	-	-
 RumDeal	rum deal playthrough	PASS	78	78	-	-
-ScorpionCatcher	scorpion catcher close the hand-in then talk again	FAIL	8	26	NO_ROUTE	Talk-to velrak_the_explorer
+ScorpionCatcher	scorpion catcher close the hand-in then talk again	PASS	32	32	-	-
 SeaSlug	sea slug close the reward then talk again	FAIL	12	46	NO_ROUTE	Talk-to bailey
 ShadesOfMortton	shades of mortton playthrough	PASS	138	138	-	-
 ShadowOfTheStorm	shadow of the storm playthrough	FAIL	7	107	NO_ROUTE	Talk-to agrith_badden_uzer
