@@ -88,6 +88,13 @@ class ContactPlaythroughTest {
                 expectState(Contact.REPORT)
                 pickUp("contact_keris", near = BOSS, radius = 12)
                 expectCarrying("contact_keris")
+                // Out the way in: the chasm ladder, the labyrinth, then the dungeon's and the cellar's ladders up (quest-code
+                // transports a strict walk can't plan through, #1306; strict 50814864602 stopped here).
+                locOp("contact_boss_ug_ladder", "Climb-up", near = CHASM_LANDING, radius = 4)
+                locOp("contact_ug_entrance_ladder", "Climb-up", near = DUNGEON, radius = 6)
+                expectNear(CELLAR, radius = 4)
+                locOp("contact_bank_broke_ladder", "Climb-up", near = CELLAR, radius = 6)
+                expectNear(ContactDungeon.TEMPLE_LANDING, radius = 4)
                 // Quick guide: the High Priest.
                 talk("ics_little_hipriest_town", at = HIGH_PRIEST)
                 expectComplete()
