@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -200,6 +201,17 @@ class DadFightTest {
         stunned(player)
     }
 
+    /**
+     * Wiki "Stun (status)": "Stuns disable a player's ability to perform several game actions such as attacking and moving."
+     * With Auto Retaliate on, his hit doesn't start an attack from where the swing threw the player (rsmod-backlog#1395:
+     * "A magical force stops you from moving." and "I can't reach that!" after every swing).
+     */
+    @Test
+    fun GameTestState.`stunned, the player doesn't retaliate`() = throws(OPEN, retaliate = true) { player, from, to ->
+        assertEquals(3, from.chebyshevDistance(to), "from $from to $to")
+        stunned(player)
+    }
+
     /* The whole fight with each set of gear: real attacks, real food */
 
     @Test
@@ -260,6 +272,7 @@ class DadFightTest {
         moves: Boolean? = true,
         food: Boolean = false,
         prayer: Boolean = false,
+        retaliate: Boolean = false,
         check: (Player, CoordGrid, CoordGrid) -> Unit,
     ) = FinaleHits.recorded { hits ->
         BossSpecEngine.alwaysTrigger = true
@@ -267,15 +280,18 @@ class DadFightTest {
             arena {
                 if (food) give(FOOD, 2)
                 if (prayer) pray("protect_from_melee")
+                if (retaliate) setVarp("option_nodef", 0)
                 server("he comes and swings") { player ->
                     with(scope) { player.telejump(at) }
                     tick(player)
                     FinaleSight.strike(DAD, player, 0)
                     var thrown: Pair<CoordGrid, CoordGrid>? = null
+                    val heard = mutableListOf<String>()
                     for (t in 1..SWING_TICKS) {
                         val before = player.coords
                         val seen = hits.specials.count { it == SWING }
                         tick(player)
+                        heard += scope.client.filterIsInstance<MessageGame>().map { it.message }
                         if (hits.specials.count { it == SWING } > seen) {
                             thrown = before to player.coords
                             break
@@ -284,6 +300,15 @@ class DadFightTest {
                     val (from, to) = checkNotNull(thrown) { "no giant swing: ${FinaleSight.look(player, DAD)}" }
                     if (moves != null) assertEquals(moves, from != to, "moved from $from to $to")
                     check(player, from, to)
+                    if (retaliate) {
+                        // The rest of the stun: it ends with the player still where the swing threw him.
+                        repeat(STUN_TICKS) {
+                            tick(player)
+                            heard += scope.client.filterIsInstance<MessageGame>().map { it.message }
+                        }
+                        val refused = heard.filter { it == "I can't reach that!" || it == "A magical force stops you from moving." }
+                        assertTrue(refused.isEmpty(), "a stunned player tried to retaliate: $heard")
+                    }
                     if (prayer) assertTrue(hits.all.all { it.damage == 0 }, "hits through the prayer: ${hits.all.map { it.damage }}")
                 }
             }
@@ -361,6 +386,8 @@ class DadFightTest {
         const val DIES_WITHIN = 40
         const val GATE_TICKS = 30
         const val SWING_TICKS = 60
+        /** dad.toml giant_swing stun_ticks. */
+        const val STUN_TICKS = 3
         const val GEAR_TICKS = 1500
 
         /** His world spawn (the quest's npcs.toml, 0_45_56_31_28). */
