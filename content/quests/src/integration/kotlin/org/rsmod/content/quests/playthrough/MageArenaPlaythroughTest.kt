@@ -28,6 +28,11 @@ class MageArenaPlaythroughTest {
                 setLevel("hitpoints", 55)
                 setLevel("defence", 40)
                 setLevel("prayer", 37)
+                // Those levels alone still died in strict (run 50780100826: poisoned, then dead before the second talk).
+                // The Wiki's strategy is to protect: Protect from Magic stops his spells and their poison
+                // (KolodionFightTest "50 spells against the prayer"). combat = true loads the prayer tab.
+                combat = true
+                pray("protect_from_magic")
                 talk(
                     "arenamage1",
                     at = KOLODION,
