@@ -167,8 +167,9 @@ constructor(
         for (lift in HmLocs.lifts) onLocOpLabel(locTypes, lift, "Go-down") { goDownLift() }
         onLocOpLabel(locTypes, HmLocs.lift_flooded, "Go-up") { telejump(LIFT_TOP) }
         // Wiki: "return to the lift, click on it and you will automatically swim towards it": it stands in the pool, past
-        // the blocked edge, so it is used from the track too.
-        onLocApLabel(locTypes, HmLocs.lift_flooded, "Go-up") { telejump(LIFT_TOP) }
+        // the blocked edge, so it is used from the track too: LIFT_BOTTOM is 4 tiles off with line of sight (the ap
+        // default range 1 refused it: "I can't reach that!").
+        onLocApLabel(locTypes, HmLocs.lift_flooded, "Go-up", range = LIFT_AP_RANGE) { telejump(LIFT_TOP) }
 
         onLocOpLabel(locTypes, HmLocs.dark_stairs_top, "Walk-down") { walkDownDarkStairs(it) }
         onLocOpLabel(locTypes, HmLocs.light_stairs_bottom, "Walk-up") { walkUpStairs(it) }
@@ -692,6 +693,8 @@ constructor(
         /** South of the pool's edge, on the track (Wiki: "From the flooded chamber, walk south onto the track"). The pool
          * north of it (2725,4454, the old landing) joins neither staircase: z 4453 is blocked ground. */
         private val LIFT_BOTTOM = CoordGrid(2724, 4452, 0)
+        /** Up to the landing's 4 tiles from the flooded lift (2726,4456), with a tile to spare; line of sight still applies. */
+        private const val LIFT_AP_RANGE = 5
         private val CRYSTAL_STAIRS_BOTTOM = CoordGrid(2758, 4453, 0)
         private val BOSS_STAIRS_BOTTOM = CoordGrid(2811, 4453, 0)
         private val CRYSTAL_STAIRS_TOP = CoordGrid(2693, 4439, 0)
