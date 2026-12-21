@@ -12,6 +12,7 @@ import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.onEvent
@@ -25,6 +26,7 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varbit.VarBitReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.content.quests.framework.JournalStages
 import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.QuestDialogue
@@ -48,6 +50,7 @@ import org.rsmod.content.quests.framework.stepThroughWall
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -99,6 +102,7 @@ constructor(
     private val locTypes: LocTypeList,
     private val objTypes: ObjTypeList,
     private val objRepo: ObjRepository,
+    private val locRepo: LocRepository,
     private val xpMods: XpModifiers,
     private val cutscenes: CutsceneRunner,
     private val diaries: AchievementDiaries,
@@ -153,8 +157,8 @@ constructor(
         // Melzar's Maze
         onLocOpLabel(locTypes, Ds1Locs.maze_door, "Open") { mazeDoor(it) }
         onLocOpLabel(locTypes, Ds1Locs.maze_exit, "Open") { mazeExit(it) }
-        for ((door, key) in Ds1Locs.colour_doors) {
-            onLocOpLabel(locTypes, door, "Open") { colourDoor(it, key) }
+        for (door in Ds1Locs.colour_doors) {
+            onLocOpLabel(locTypes, door.shut, "Open") { colourDoor(it, door) }
         }
         onLocOpLabel(locTypes, Ds1Locs.wardrobe, "Open") { searchWardrobe() }
         onLocOpLabel(locTypes, Ds1Locs.bookshelves, "Search") {
@@ -406,19 +410,47 @@ constructor(
         passThroughWall(door)
     }
 
-    /** Each colour door eats its key, only once the player is through (Wiki transcript line). */
-    private suspend fun ProtectedAccess.colourDoor(door: BoundLocInfo, key: ObjType) {
-        if (!carries(key)) {
+    /**
+     * A colour door of Melzar's Maze (rsmod-backlog#1379). From its floor's side ([MazeDoor.start]) it needs its key: the
+     * door opens on the map, the player walks through, it shuts behind them and the key is gone ("Once a key is used with
+     * a door, it will disappear", Wiki Key (Melzar's Maze)). A wrong door then sends the player back ([MazeDoor.backTo]).
+     * From the far side it opens with no key (ours: the Wiki doesn't say), so nobody is shut in a room.
+     */
+    private suspend fun ProtectedAccess.colourDoor(door: BoundLocInfo, colour: Ds1Locs.ColourDoor) {
+        val maze = MAZE_DOORS[door.coords]
+        if (maze == null) {
+            logger.warn { "DS1 maze door ${door.coords} is not in MAZE_DOORS: it opens both ways with no key" }
+            openColourDoor(door, colour)
+            return
+        }
+        if (!sameSideOfWall(door, player.coords, maze.start)) {
+            openColourDoor(door, colour)
+            return
+        }
+        if (!carries(colour.key)) {
             mes("This door is locked.")
             return
         }
+        if (!openColourDoor(door, colour)) return
+        invDel(inv, colour.key)
+        mes("The key disintegrates as it unlocks the door.")
+        val back = maze.backTo ?: return
+        delay(1)
+        mes(WRONG_DOOR)
+        telejump(back)
+    }
+
+    /** Opens [door] on the map for [DOOR_OPEN_TICKS] (its open twin swung on its hinge) and steps the player through. */
+    private suspend fun ProtectedAccess.openColourDoor(door: BoundLocInfo, colour: Ds1Locs.ColourDoor): Boolean {
         val start = player.coords
+        locRepo.del(door, DOOR_OPEN_TICKS)
+        val opened = DoorTranslations.translateOpen(door.coords, door.shape, door.angle)
+        locRepo.add(opened, colour.open, DOOR_OPEN_TICKS, door.turnAngle(rotations = 1), door.shape)
         if (!stepThroughWall(door)) {
             logger.warn { "DS1 maze door ${door.coords} angle=${door.angleId}: stuck at $start" }
-            return
+            return false
         }
-        invDel(inv, key)
-        mes("The key disintegrates as it unlocks the door.")
+        return true
     }
 
     private suspend fun ProtectedAccess.searchWardrobe() {
@@ -814,6 +846,50 @@ constructor(
         private const val NAILS_PER_PLANK = 30
         private const val DROP_TICKS = 200
 
+        /** How long a colour door of Melzar's Maze stands open once used: it shuts behind the player. */
+        private const val DOOR_OPEN_TICKS = 5
+
+        /** Ours: the Wiki gives no line for a wrong door of Melzar's Maze. */
+        const val WRONG_DOOR = "The door leads you back the way you came."
+
+        /**
+         * A colour door of Melzar's Maze: [start] is a tile on its floor's side (the side the floor's start reaches on
+         * the real map with every door shut, probe run 50703396107); [backTo] is where a wrong door sends the player, null
+         * for the right one. OSRS Wiki, Melzar's Maze: "Only one door leads players to the next floor; the rest will send
+         * them back to the previous floor." The right doors are Quest Helper's (tools/quest-check/qh_steps.tsv,
+         * dragonslayer openRedDoor 2926,3253,0, openOrangeDoor 2931,3253,1, openYellowDoor 2924,3249,2, openBlueDoor,
+         * openMagntaDoor, openGreenDoor). Back to: the ground floor's wrong doors to outside Melzar's door (its Open
+         * row's outside tile), the first floor's to the ground floor's start (the zombie rat, Quest Helper killRat), the
+         * second floor's to the first floor's start (the ghost, killGhost). The basement has one door of each colour.
+         */
+        private class MazeDoor(val start: CoordGrid, val backTo: CoordGrid? = null)
+
+        private val MAZE_OUTSIDE = CoordGrid(2941, 3248, 0)
+        private val MAZE_RAT_ROOM = CoordGrid(2933, 3250, 0)
+        private val MAZE_GHOST_ROOM = CoordGrid(2927, 3253, 1)
+
+        private val MAZE_DOORS: Map<CoordGrid, MazeDoor> =
+            mapOf(
+                // Ground floor, red: the floor's side is east (the door tile).
+                CoordGrid(2926, 3253, 0) to MazeDoor(CoordGrid(2926, 3253, 0)),
+                CoordGrid(2926, 3248, 0) to MazeDoor(CoordGrid(2926, 3248, 0), MAZE_OUTSIDE),
+                CoordGrid(2926, 3244, 0) to MazeDoor(CoordGrid(2926, 3244, 0), MAZE_OUTSIDE),
+                // First floor, orange: the floor's side is west.
+                CoordGrid(2931, 3253, 1) to MazeDoor(CoordGrid(2930, 3253, 1)),
+                CoordGrid(2931, 3247, 1) to MazeDoor(CoordGrid(2930, 3247, 1), MAZE_RAT_ROOM),
+                CoordGrid(2931, 3250, 1) to MazeDoor(CoordGrid(2930, 3250, 1), MAZE_RAT_ROOM),
+                CoordGrid(2931, 3256, 1) to MazeDoor(CoordGrid(2930, 3256, 1), MAZE_RAT_ROOM),
+                // Second floor, yellow: the floor's side is north, or west for the door at 2936,3256.
+                CoordGrid(2924, 3249, 2) to MazeDoor(CoordGrid(2924, 3250, 2)),
+                CoordGrid(2928, 3249, 2) to MazeDoor(CoordGrid(2928, 3250, 2), MAZE_GHOST_ROOM),
+                CoordGrid(2931, 3249, 2) to MazeDoor(CoordGrid(2931, 3250, 2), MAZE_GHOST_ROOM),
+                CoordGrid(2936, 3256, 2) to MazeDoor(CoordGrid(2935, 3256, 2), MAZE_GHOST_ROOM),
+                // Basement: blue, magenta, green in a row.
+                CoordGrid(2931, 9644, 0) to MazeDoor(CoordGrid(2931, 9644, 0)),
+                CoordGrid(2929, 9652, 0) to MazeDoor(CoordGrid(2929, 9651, 0)),
+                CoordGrid(2936, 9655, 0) to MazeDoor(CoordGrid(2936, 9655, 0)),
+            )
+
         /** A few of the Oracle's standard answers (Transcript:Oracle). */
         private val ORACLE_WISDOM =
             listOf(
@@ -948,14 +1024,17 @@ internal object Ds1Locs : LocReferences() {
     val maze_door = find("melzardoor")
     /** "Exit door": one on the ground floor (north-east room, one-way) and two in the basement. */
     val maze_exit = find("funexit")
+    /** A colour door, the open twin it swings to (loc.sym `<colour>door_open`) and its key. */
+    class ColourDoor(val shut: LocType, val open: LocType, val key: ObjType)
+
     val colour_doors =
         listOf(
-            find("reddoor") to Ds1Objs.red_key,
-            find("orangedoor") to Ds1Objs.orange_key,
-            find("yellowdoor") to Ds1Objs.yellow_key,
-            find("bluedoor") to Ds1Objs.blue_key,
-            find("magentadoor") to Ds1Objs.magenta_key,
-            find("greendoor") to Ds1Objs.green_key,
+            ColourDoor(find("reddoor"), find("reddoor_open"), Ds1Objs.red_key),
+            ColourDoor(find("orangedoor"), find("orangedoor_open"), Ds1Objs.orange_key),
+            ColourDoor(find("yellowdoor"), find("yellowdoor_open"), Ds1Objs.yellow_key),
+            ColourDoor(find("bluedoor"), find("bluedoor_open"), Ds1Objs.blue_key),
+            ColourDoor(find("magentadoor"), find("magentadoor_open"), Ds1Objs.magenta_key),
+            ColourDoor(find("greendoor"), find("greendoor_open"), Ds1Objs.green_key),
         )
     val wardrobe = find("dragonslayer_spookywardrobe")
     val bookshelves = find("dragon_slayer_qip_spookybookshelves")
