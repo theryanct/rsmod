@@ -12,6 +12,7 @@ import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
@@ -319,6 +320,7 @@ class DadFightTest {
 
     private fun stunned(player: Player) {
         assertTrue(player.isFrozen(), "can walk")
+        assertTrue(player.isStunned(), "not stunned (only bound)")
         assertTrue(player.actionDelay > player.currentMapClock, "can attack (action delay ${player.actionDelay}, now ${player.currentMapClock})")
         assertNull(player.interaction, "still attacking")
     }
