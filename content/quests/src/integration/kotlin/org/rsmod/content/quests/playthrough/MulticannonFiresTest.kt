@@ -87,8 +87,28 @@ class MulticannonFiresTest {
             }
         }
 
-    /** The cannon set up at [SPOT] through the Set-up click, the player beside it, and the man. */
-    private fun GameTestScope.setUp(deps: PlaythroughDeps): Npc {
+    /**
+     * rsmod-backlog#1387. Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." Ours:
+     * when the cannon would fire at it, the cannon is destroyed instead, with no hit, and lost (Nulodion replaces it).
+     */
+    @Test
+    fun GameTestState.`the giant roc destroys a cannon that fires at it`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+            val roc = setUp(deps, target = ROC)
+            assertOpenGround(deps)
+            watching(roc) { hits ->
+                load()
+                var ticks = 0
+                while (cannonOrNull() != null && ticks++ < MAX_TICKS) advance(ticks = 1)
+                assertTrue(cannonOrNull() == null) { "the cannon still stands after $MAX_TICKS ticks; hits on the roc $hits" }
+                assertTrue(hits.isEmpty()) { "the cannon hit the roc: $hits" }
+            }
+            val state = deps.varpTypes.values.first { it.internalName == "mcannon_state" }
+            assertEquals(LOST, player.vars[state], "the cannon's state (2: lost, for Nulodion)")
+        }
+
+    /** The cannon set up at [SPOT] through the Set-up click, the player beside it, and the man (or [target]). */
+    private fun GameTestScope.setUp(deps: PlaythroughDeps, target: String = "man"): Npc {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         VarPlayerIntMapSetter.set(player, deps.varpTypes.values.first { it.internalName == "mcannon" }, DWARF_CANNON_DONE)
@@ -102,7 +122,7 @@ class MulticannonFiresTest {
         cannon()
         // Beside the cannon's west side, so Fire and Empty are plain adjacent ops.
         player.placeAt(SPOT.translate(-2, 0))
-        val man = spawnNpc(SPOT.translate(MAN, MAN), npcTypes.values.first { it.internalName == "man" })
+        val man = spawnNpc(SPOT.translate(MAN, MAN), npcTypes.values.first { it.internalName == target })
         man.baseHitpointsLvl = NPC_HP
         man.hitpoints = NPC_HP
         man.mode = NpcMode.None
@@ -110,11 +130,16 @@ class MulticannonFiresTest {
     }
 
     private fun GameTestScope.cannon(): BoundLocInfo {
+        val loc = cannonOrNull()
+        assertNotNull(loc, "no cannon set up at ${SPOT.translate(-1, -1)} (inv ${player.inv.indices.map { player.inv[it]?.id }})")
+        return loc!!
+    }
+
+    private fun GameTestScope.cannonOrNull(): BoundLocInfo? {
         val type = locTypes.values.first { it.internalName == "dwarf_multicannon1" }
         val origin = SPOT.translate(-1, -1)
-        val loc = findLocs(origin).firstOrNull { it.coords == origin && it.id == type.id }
-        assertNotNull(loc, "no cannon set up at $origin (inv ${player.inv.indices.map { player.inv[it]?.id }})")
-        return BoundLocInfo(loc!!, type)
+        val loc = findLocs(origin).firstOrNull { it.coords == origin && it.id == type.id } ?: return null
+        return BoundLocInfo(loc, type)
     }
 
     /** The Fire click with [BALLS] cannonballs carried; all of them are loaded. */
@@ -198,6 +223,10 @@ class MulticannonFiresTest {
         const val MAX_TICKS = 20
         const val TWO_TURNS = 16
         const val DWARF_CANNON_DONE = 11
+        const val ROC = "myarm_giant_roc"
+
+        /** mcannon_state bit 1: lost (Multicannon). */
+        const val LOST = 2
         val CANNON_PARTS = listOf("twpart1", "twpart2", "twpart3", "twpart4")
 
         const val BLOCKS_SIGHT =
