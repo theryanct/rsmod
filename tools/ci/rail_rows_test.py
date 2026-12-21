@@ -195,7 +195,22 @@ def merged_range_heads():
 MERGED_B, MERGED_C, CHARGED_C = merged_range_heads()
 
 
+def run_modes():
+    """The release run's mode as verify.py reads it from the boot job's log (content-a2 50713143460: a short
+    run was read as no mode, judged as a full run without its suite)."""
+    import types
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+    run, got = verify.Run({"databaseId": 1, "status": "completed"}), []
+    for line in ("mode=short (decided in scope)", "mode=affected (decided in scope)", "mode=full (decided in scope)", "mode=shorter"):
+        run._log = [("scope", "mode=none"), ("boot", line)]
+        got.append(run.mode())
+    return got
+
+
 CASES = [
+    ("verify: the release run's mode from its boot job, short as well; only the boot job counts, and only a whole word",
+     run_modes(), ["short", "affected", "full", None]),
     ("constituent: clean item has no problems and no classes", crow(), ([], {})),
     ("constituent: baseline grew without a reason -> ratchet-guard",
      heads(crow(added={"tools/ci/full_runner_gaps_baseline.txt": 3})), ["ratchet-guard"]),
