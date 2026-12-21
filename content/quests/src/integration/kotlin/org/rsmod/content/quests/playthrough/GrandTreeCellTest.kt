@@ -17,6 +17,7 @@ import org.rsmod.content.quests.grandtree.GrandTree
 import org.rsmod.content.quests.grandtree.GrandTree.Companion.GRAND_TREE
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.UnpackedObjType
 import org.rsmod.map.CoordGrid
 
 /**
@@ -100,6 +101,8 @@ class GrandTreeCellTest {
             }
         client.queue(deps.resumePauseButton, ResumePauseButton(CombinedId(button.interfaceId, button.component), -1))
     }
+
+    private fun GameTestScope.objType(name: String): UnpackedObjType = objTypes.values.first { it.internalName == name }
 
     private fun assertFreed(player: Player) {
         assertEquals(GrandTree.FREED, player.questState(GRAND_TREE), "let out (80)")
