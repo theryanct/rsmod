@@ -85,7 +85,9 @@ class HauntedMinePlaythroughTest {
                 useOnLoc("hauntedmine_lift_key", "hauntedmine_lift_valve", near = LIFT_VALVE, expectDialogue = true)
                 locOp("lift_side_l", "Go-down", near = LIFT_VALVE, expectDialogue = true)
                 expectState(HauntedMine.LIFT)
-                // Quick guide 7: the crane chamber's innocent-looking key raises Treus Dayth.
+                // Quick guide 7: south then east and down the stairs; the crane chamber's innocent-looking key raises
+                // Treus Dayth.
+                locOp("hauntedmine_dark_stairs_top", "Walk-down", near = BOSS_STAIRS, radius = 1)
                 locOp("hauntedmine_boss_door", "Open", near = BOSS_DOOR)
                 npcOp("hauntedmine_boss_key", "Take", at = BOSS_KEY, expectDialogue = true)
                 expectState(HauntedMine.ENCOUNTERED)
@@ -93,11 +95,12 @@ class HauntedMinePlaythroughTest {
                 expectState(HauntedMine.KILLED)
                 npcOp("hauntedmine_boss_key", "Take", at = BOSS_KEY, expectDialogue = false)
                 expectCarrying("hauntedmine_reward_key")
-                // Quick guide 8: through the key's doors and the dark stairs (the fungus lights
-                // them) to the crystals; a chiselled shard completes the quest.
+                // Quick guide 8: back up the eastern stairs, west and down the dark stairs (the fungus lights them),
+                // through the key's doors to the crystals; a chiselled shard completes the quest.
                 give("chisel")
-                locOp("hauntedmine_rewarddoor_l", "Open", near = REWARD_DOORS)
+                locOp("hauntedmine_light_stairs_bottom", "Walk-up", near = BOSS_STAIRS_UP, radius = 1)
                 locOp("hauntedmine_dark_stairs_top", "Walk-down", near = DARK_STAIRS)
+                locOp("hauntedmine_rewarddoor_l", "Open", near = REWARD_DOORS)
                 locOp("largecrystals", "Cut", near = CRYSTALS, expectDialogue = true)
                 expectComplete()
                 expectCarrying("crystalshard_necklace_unstrung")
@@ -139,6 +142,9 @@ class HauntedMinePlaythroughTest {
         val POINTS_INFO = CoordGrid(2769, 4522, 0)
         val LIFT_VALVE = CoordGrid(2808, 4496, 0)
         val BOSS_DOOR = CoordGrid(2799, 4453, 0)
+        /** The boss's stairs down (rev 243 map) and up again. */
+        val BOSS_STAIRS = CoordGrid(2746, 4436, 0)
+        val BOSS_STAIRS_UP = CoordGrid(2812, 4452, 0)
         val BOSS_KEY = coords("0_43_69_36_39")
         val REWARD_DOORS = CoordGrid(2773, 4450, 0)
         val DARK_STAIRS = CoordGrid(2692, 4436, 0)
