@@ -69,7 +69,9 @@ class WorldBossRealFightTest {
     /**
      * A boss's lair: [npc] spawns there when a player comes in by [entrance] ([op], clicked from [outside]) and the player
      * lands at [inside]. [xs] by [zs]: the map squares of the lair. [climb]: rocks to climb
-     * from where the player lands down into the fight, and the tile below them; [above]: the tile above them.
+     * from where the player lands down into the fight, and the tile below them; [above]: the tile above them. [away]: where
+     * the player walks to meet him, away from the walls (his orb does 50 to a player it pushes into one: Wiki
+     * "Callisto/Strategies").
      */
     private class Lair(
         val npc: String,
@@ -82,6 +84,7 @@ class WorldBossRealFightTest {
         val zs: IntRange,
         val climb: Pair<String, CoordGrid>? = null,
         val above: CoordGrid? = null,
+        val away: CoordGrid? = null,
     )
 
     private fun GameTestState.fight(lair: Lair, kit: FightKit) {
@@ -114,6 +117,7 @@ class WorldBossRealFightTest {
                 standAt(lair.outside, teleport = true)
                 locOp(lair.entrance, lair.op, near = lair.outside, radius = 4)
                 expectNear(lair.inside, radius = 2)
+                lair.away?.let { standAt(it) }
                 lair.climb?.let { (rocks, down) ->
                     // The rocks are four 1x1 locs (3091-3092, 9805-9806): the top one, from the fence's gap above it, where the
                     // walk from the gate ends (the bottom one is only reached from below, and climbing it takes the player up).
@@ -164,6 +168,7 @@ class WorldBossRealFightTest {
             Lair(
                 "callisto", WildBearsScript::class, "wild_callisto_entrance01", "Enter",
                 outside = CoordGrid(3293, 3848, 0), inside = CoordGrid(3359, 10336, 0), xs = 3344..3375, zs = 10304..10343,
+                away = CoordGrid(3359, 10328, 0),
             )
 
         /** specs/artio.toml [arena]; Hunter's End's entrance (cache map: wild_callisto_singles_entrance01 at 3115,3676). */
