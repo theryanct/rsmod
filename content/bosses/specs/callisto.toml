@@ -1,6 +1,8 @@
 # Callisto, Callisto's Den (level 40 Wilderness). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
 # Hook `wild_bear_attacks` (content/bosses wildbears/WildBears.kt, shared with Artio): melee when
-# adjacent (min hit 35, ~50% through Protect from Melee), ranged when he cannot reach, the slow
+# adjacent (min hit 35, ~50% through Protect from Melee); in the open he walks in to melee, and shoots (ranged)
+# only while his way is blocked: "If he cannot attack with melee, he will begin using a much weaker ranged attack
+# until he can reach his target" (Wiki "Callisto/Strategies"). Also the slow
 # magic knockback orb, and the bear traps from 66% and 33% health (Wiki "Callisto/Strategies").
 # Not built: the melee splash onto other players near the target (multi-player only), the boss
 # unfreezing as he roars (npcs have no freeze here), the guaranteed first freeze.
