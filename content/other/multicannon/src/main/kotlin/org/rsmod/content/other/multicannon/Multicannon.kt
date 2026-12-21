@@ -147,6 +147,11 @@ constructor(
             mes("You need the base, stand, barrels and furnace to set up a cannon.")
             return
         }
+        // A no-cannon area says so wherever the player stands in it, room or not.
+        CannonNoGoAreas.at(player.coords)?.let { area ->
+            mes(area.message)
+            return
+        }
         val origin = player.coords.translate(-1, -1)
         if (!vacant(origin)) {
             mes("There isn't enough space to set up here.")
@@ -154,10 +159,6 @@ constructor(
         }
         if (nearBank(player.coords)) {
             mes("You can't set up a cannon here.")
-            return
-        }
-        CannonNoGoAreas.at(player.coords)?.let { area ->
-            mes(area.message)
             return
         }
         val stages =
