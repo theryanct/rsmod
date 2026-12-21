@@ -16,6 +16,7 @@ content/quests/src/main/kotlin/.*\.kt	line \bon(Op|Ap)?Loc\w*\(|^\s*\w*Locs\.\w+
 -	-	CraftingStationBindingsTest	asks only for crafting stations: their module always runs it
 -	-	F2pPart2PlaythroughTest	looks up one spawn, wormbrain, by its name
 -	-	GodWarsDungeonTest	one dungeon in the world with every script; what it names leads to it
+-	-	HauntedMineLiftLandingTest	the Haunted Mine lift and its landing in the world with every script; what it names leads to it
 -	-	MarimGateTest	one gate in the world with every script; what it names leads to it
 -	-	MelzarMazeExitTest	one maze exit in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it
