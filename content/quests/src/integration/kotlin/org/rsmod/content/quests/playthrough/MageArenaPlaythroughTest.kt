@@ -67,13 +67,19 @@ class MageArenaPlaythroughTest {
                 give("shark", 17)
                 // In a new test world's first ticks everyone counts as just out of a fight.
                 idle(20)
-                pray("protect_from_magic")
                 // A logout ends the duel (KolodionFightTest): no relogs inside it.
                 timedRun("a logout ends the duel") {
                     talk("arenamage1", at = KOLODION, options = listOf("Can I fight here?", "Yes indeedy.", "Okay, let's fight."))
                     for ((index, form) in FORMS.withIndex()) {
                         expectState(index + 1)
                         expectNpc(form, near = FORM_SPAWN, radius = 10)
+                        // Protect from Magic once each form is out, after a dose if the prayer is low (a player who left
+                        // it on through a long chat with Kolodion has drained it: InterruptionTest closedChatGroup10,
+                        // focused 50797476735).
+                        server("a dose of prayer potion if the prayer is low") { player ->
+                            if (player.prayerLvl <= PRAY_LOW) MageArenaSips.drink(player, PRAYER_DOSES)
+                        }
+                        idle(2)
                         pray("protect_from_magic")
                         var target: Npc? = null
                         var sipped = -SIP_TICKS
