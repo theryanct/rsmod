@@ -219,9 +219,13 @@ PATHS = [
     "content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough/GrimstoneAndHotVentsTest.kt",
     "content/quests/src/main/kotlin/org/rsmod/content/quests/blackknights/BlackKnightsFortress.kt",
     "tools/quest-check/op_coverage_baseline.tsv"]
-PICKED = ["BlackKnightsFortressPlaythroughTest", "EnterTheAbyssPlaythroughTest", "GrimstoneAndHotVentsTest",
-          "ShortcutBindingsTest", "StrictWalkCorsairDeckTest", "StrictWalkTwinsTest", "ThrowerTrollMaxHitTest"]
+LIST = open(os.path.join(sys.argv[1], "short_pick_a3_fixture.txt"), encoding="utf-8").read()  # affected_tests' own
+PICKED = sorted({w.split(".")[-1] for line in LIST.splitlines() for k, w in enumerate(line.split()) if k and line.split()[k - 1] == "--tests"})
 ran = {c: (2, 0) for c in PICKED + ["InterruptionTest"]}
+if case == "a3":  # what a3's focused run 50720822817 really held: 8 chosen classes
+    ran = {c: (2, 0) for c in ("BlackKnightsFortressPlaythroughTest", "EnterTheAbyssPlaythroughTest", "GrimstoneAndHotVentsTest",
+                               "InterruptionTest", "ShortcutBindingsTest", "StrictWalkCorsairDeckTest", "StrictWalkTwinsTest",
+                               "ThrowerTrollMaxHitTest")}
 if case == "missing":
     del ran["StrictWalkTwinsTest"]
 if case == "red":
@@ -262,7 +266,7 @@ v.Run.jobs = lambda self: [(j, "success") for j in ("scope", "base / static", "b
     ("base / ingame", "skipped")]
 def run(cmd, **k):
     os.makedirs(os.path.dirname(v.at.OUT), exist_ok=True)
-    open(v.at.OUT, "w").write(" ".join(f"--tests *.{c}" for c in PICKED))
+    open(v.at.OUT, "w").write(LIST)
     return types.SimpleNamespace(stdout="mode=affected (picked)\\n", stderr="", returncode=0)
 v.subprocess = types.SimpleNamespace(run=run)
 v.short_release = types.SimpleNamespace(check=lambda sha, base: (True, ["stub"]))
@@ -304,8 +308,10 @@ def run_modes():
 
 
 CASES = [
-    ("short e2e (content-a3): the short plan, and selected-tests read from the ticket's focused run, every picked class there",
-     (lambda r: r and r[0])(short_ok("all")), "pass"),
+    ("short e2e (content-a3): the short plan, and selected-tests read from the ticket's focused run, all 61 picked classes there",
+     (lambda r: r and (r[0], "61 class(es)" in r[1]))(short_ok("all")), ("pass", True)),
+    ("short e2e: a3 as it really was, its focused run held 8 chosen classes of the 61 picked: selected-tests fails",
+     (lambda r: r and (r[0], "DialogueTreeWalkTest" in r[1]))(short_ok("a3")), ("fail", True)),
     ("short e2e: a picked class missing from the focused run fails selected-tests",
      (lambda r: r and (r[0], "StrictWalkTwinsTest" in r[1]))(short_ok("missing")), ("fail", True)),
     ("short e2e: a picked class red in the focused run fails selected-tests",
