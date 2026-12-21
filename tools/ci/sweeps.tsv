@@ -17,6 +17,7 @@ content/quests/src/main/kotlin/.*\.kt	line \bon(Op|Ap)?Loc\w*\(|^\s*\w*Locs\.\w+
 -	-	F2pPart2PlaythroughTest	looks up one spawn, wormbrain, by its name
 -	-	GodWarsDungeonTest	one dungeon in the world with every script; what it names leads to it
 -	-	MarimGateTest	one gate in the world with every script; what it names leads to it
+-	-	MelzarMazeExitTest	one maze exit in the world with every script; what it names leads to it
 -	-	RfdRealFightsTest	looks up its spawns by names that stand in the test
 -	-	StrictNoRouteSearchTest	checks the test walker's own messages
 -	-	StrictPinIsolationTest	checks the test harness with a script of its own
