@@ -21,7 +21,7 @@ class GrandTreeCellTest {
         runPlaythrough(
             playthrough(GRAND_TREE, GrandTree::class) {
                 arrestedAndClosed()
-                talk("grandtree_charlie_multi")
+                talk("grandtree_charlie_multi", from = CELL) // through the bars, from inside the cell
                 freed()
             }
         )
@@ -35,7 +35,7 @@ class GrandTreeCellTest {
                 server("still in the cell after the relog") { player ->
                     check(player.coords == CELL) { "at ${player.coords}, not in the cell" }
                 }
-                talk("grandtree_charlie_multi")
+                talk("grandtree_charlie_multi", from = CELL) // through the bars, from inside the cell
                 freed()
             }
         )
