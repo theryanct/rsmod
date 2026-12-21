@@ -864,26 +864,26 @@ constructor(
          */
         private class MazeDoor(val start: CoordGrid, val backTo: CoordGrid? = null)
 
-        private val MAZE_OUTSIDE = CoordGrid(2941, 3248, 0)
-        private val MAZE_RAT_ROOM = CoordGrid(2933, 3250, 0)
-        private val MAZE_GHOST_ROOM = CoordGrid(2927, 3253, 1)
+        private val MELZAR_DOOR_OUTSIDE = CoordGrid(2941, 3248, 0)
+        private val RAT_ROOM = CoordGrid(2933, 3250, 0)
+        private val GHOST_ROOM = CoordGrid(2927, 3253, 1)
 
         private val MAZE_DOORS: Map<CoordGrid, MazeDoor> =
             mapOf(
                 // Ground floor, red: the floor's side is east (the door tile).
                 CoordGrid(2926, 3253, 0) to MazeDoor(CoordGrid(2926, 3253, 0)),
-                CoordGrid(2926, 3248, 0) to MazeDoor(CoordGrid(2926, 3248, 0), MAZE_OUTSIDE),
-                CoordGrid(2926, 3244, 0) to MazeDoor(CoordGrid(2926, 3244, 0), MAZE_OUTSIDE),
+                CoordGrid(2926, 3248, 0) to MazeDoor(CoordGrid(2926, 3248, 0), MELZAR_DOOR_OUTSIDE),
+                CoordGrid(2926, 3244, 0) to MazeDoor(CoordGrid(2926, 3244, 0), MELZAR_DOOR_OUTSIDE),
                 // First floor, orange: the floor's side is west.
                 CoordGrid(2931, 3253, 1) to MazeDoor(CoordGrid(2930, 3253, 1)),
-                CoordGrid(2931, 3247, 1) to MazeDoor(CoordGrid(2930, 3247, 1), MAZE_RAT_ROOM),
-                CoordGrid(2931, 3250, 1) to MazeDoor(CoordGrid(2930, 3250, 1), MAZE_RAT_ROOM),
-                CoordGrid(2931, 3256, 1) to MazeDoor(CoordGrid(2930, 3256, 1), MAZE_RAT_ROOM),
+                CoordGrid(2931, 3247, 1) to MazeDoor(CoordGrid(2930, 3247, 1), RAT_ROOM),
+                CoordGrid(2931, 3250, 1) to MazeDoor(CoordGrid(2930, 3250, 1), RAT_ROOM),
+                CoordGrid(2931, 3256, 1) to MazeDoor(CoordGrid(2930, 3256, 1), RAT_ROOM),
                 // Second floor, yellow: the floor's side is north, or west for the door at 2936,3256.
                 CoordGrid(2924, 3249, 2) to MazeDoor(CoordGrid(2924, 3250, 2)),
-                CoordGrid(2928, 3249, 2) to MazeDoor(CoordGrid(2928, 3250, 2), MAZE_GHOST_ROOM),
-                CoordGrid(2931, 3249, 2) to MazeDoor(CoordGrid(2931, 3250, 2), MAZE_GHOST_ROOM),
-                CoordGrid(2936, 3256, 2) to MazeDoor(CoordGrid(2935, 3256, 2), MAZE_GHOST_ROOM),
+                CoordGrid(2928, 3249, 2) to MazeDoor(CoordGrid(2928, 3250, 2), GHOST_ROOM),
+                CoordGrid(2931, 3249, 2) to MazeDoor(CoordGrid(2931, 3250, 2), GHOST_ROOM),
+                CoordGrid(2936, 3256, 2) to MazeDoor(CoordGrid(2935, 3256, 2), GHOST_ROOM),
                 // Basement: blue, magenta, green in a row.
                 CoordGrid(2931, 9644, 0) to MazeDoor(CoordGrid(2931, 9644, 0)),
                 CoordGrid(2929, 9652, 0) to MazeDoor(CoordGrid(2929, 9651, 0)),
