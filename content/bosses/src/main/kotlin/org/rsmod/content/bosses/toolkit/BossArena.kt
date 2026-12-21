@@ -356,7 +356,8 @@ public object BossArenas {
     internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit) {
         this.specs = specs
         this.enterAction = enter
-        resetHooks.clear()
+        // Not resetHooks: boss scripts may start before this one (ClassGraph order, rsmod-backlog#1249);
+        // onReset replaces a hook from the same place instead.
         owned.clear()
     }
 
@@ -381,7 +382,6 @@ public object BossArenas {
         enterAction?.invoke(player, spec)
     }
 
-    /** Runs [hook] on every reset of boss [key] (clear special/phase state). */
     /** Run after a player leaves [key]'s arena through its exit (never cleared: register any time). */
     internal val exitHooks = java.util.concurrent.ConcurrentHashMap<String, MutableList<(Player) -> Unit>>()
 
@@ -389,8 +389,16 @@ public object BossArenas {
         exitHooks.getOrPut(key) { java.util.concurrent.CopyOnWriteArrayList() } += hook
     }
 
+    /**
+     * Runs [hook] on every reset of boss [key] (clear special/phase state). Works whether the boss
+     * script starts before or after [BossArenaScript] (rsmod-backlog#1249). A hook from the same
+     * place (the same lambda, so the same class) replaces the earlier one: a script started again (a
+     * new world, each test) keeps one hook per boss, on its live state.
+     */
     public fun onReset(key: String, hook: () -> Unit) {
-        resetHooks.getOrPut(key) { ArrayList() } += hook
+        val hooks = resetHooks.getOrPut(key) { ArrayList() }
+        hooks.removeAll { it.javaClass == hook.javaClass }
+        hooks += hook
     }
 }
 
