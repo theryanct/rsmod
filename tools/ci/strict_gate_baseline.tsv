@@ -92,7 +92,7 @@ MisthalinMystery	misthalin mystery playthrough	PASS	70	70	-	-
 MonkeyMadnessI	monkey madness i playthrough	PASS	170	170	-	-
 MonksFriend	monks friend playthrough	PASS	26	26	-	-
 MountainDaughter	mountain daughter playthrough	FAIL	18	77	NO_ROUTE	Talk-to mdaughter_hamal
-Mudfoot	mudfoots big adventure close the bounty then talk again	FAIL	14	28	NO_STATE_CHANGE	mba_outlaw_magic_combat killed
+Mudfoot	mudfoots big adventure close the bounty then talk again	FAIL	21	35	NO_STATE_CHANGE	mba_outlaw_magic_combat killed
 MurderMystery	murder mystery playthrough	PASS	90	90	-	-
 MyArmsBigAdventure	my arms big adventure playthrough	PASS	114	114	-	-
 NatureSpirit	nature spirit playthrough	FAIL	28	53	OTHER	expect not carrying mortmyremushroom
@@ -134,7 +134,7 @@ ShiloVillage	shilo village playthrough	FAIL	35	90	NOTHING	use zqzadimusbones on 
 Skippy	skippy and the mogres playthrough	PASS	12	12	-	-
 SleepingGiants	sleeping giants playthrough	FAIL	64	86	NOOP	Dunk-preform giants_foundry_lava_pool for up to 80 ticks until heat 1000
 SlugMenace	slug menace playthrough	FAIL	18	90	NO_ROUTE	Push slug2_hidden_entrance
-SoulsBane	a souls bane playthrough	FAIL	70	81	OTHER	kill the spawned soulbane_final_tolna2
+SoulsBane	a souls bane playthrough	PASS	112	112	-	-
 SpiritOfAdventure	spirit of adventure playthrough	PASS	24	24	-	-
 SpiritsOfTheElid	spirits of the elid playthrough	FAIL	25	88	REACH_REFUSED	expect carrying 1 x elid_key
 SwanSong	swan song playthrough	FAIL	20	123	OTHER	expect within 1 of CoordGrid(0_36_57_40_8)
@@ -156,7 +156,7 @@ TrollRomance	troll romance playthrough	FAIL	40	70	NO_ROUTE	Enter trollromance_ca
 TrollStronghold	troll stronghold close at dunstan then talk again	FAIL	35	70	REACH_REFUSED	fight troll_champion until Dad gives up
 Ui	recruitment drive playthrough	FAIL	0	36	CRASH	-
 UndergroundPass	underground pass close at each hand-in	FAIL	4	168	NO_ROUTE	Talk-to caveguide1
-VampyreSlayer	vampyre slayer playthrough	FAIL	15	20	OTHER	Open vampcoffin
+VampyreSlayer	vampyre slayer playthrough	PASS	53	53	-	-
 Wanted	wanted playthrough	FAIL	83	120	RELOG_LOSS	relog
 Watchtower	watchtower playthrough	FAIL	148	220	NO_ROUTE	Climb-up towerladder
 WaterfallQuest	waterfall quest playthrough	FAIL	4	52	NO_ROUTE	Talk-to hudon_waterfall_quest
