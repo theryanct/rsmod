@@ -22,7 +22,8 @@ import org.rsmod.map.CoordGrid
  * hit back and poison (Wiki "Kolodion"), and faked kills died to them in strict play (B4 strict run 50774040529;
  * 50780100826 and 50781995076 with the Wiki's levels and prayer). The player is the Wiki's: 60 Magic (required),
  * Combat 55 recommended (Mage Arena I infobox: 55 Hitpoints and 40 Defence make 57), 37 Prayer for Protect from
- * Magic, the strongest spell they have (Fire Bolt here), and good food (Kolodion, Strategy). Nothing is refilled.
+ * Magic with prayer potions, the strongest spell they have (Fire Blast here), and good food (Kolodion, Strategy).
+ * Nothing is refilled.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class MageArenaPlaythroughTest {
@@ -41,11 +42,15 @@ class MageArenaPlaythroughTest {
                 setLevel("prayer", 37)
                 // Auto Retaliate off: the player casts, rather than punching back while the chat with Kolodion is open.
                 setVarp("option_nodef", 1)
-                // Fire Bolt (Wiki): 3 air, 4 fire and 1 chaos rune a cast. Lobsters for food.
+                // The Wiki's kit (Kolodion, Strategy; Mage Arena I): the strongest spell (Fire Blast at 59 Magic: 4 air,
+                // 5 fire and 1 death rune a cast), prayer potions for Protect from Magic, and good food. With Fire Bolt and
+                // lobsters alone the player died to the demon, who casts every 4 ticks (strict 50784225502, step 28).
+                // Accuracy checked against the Wiki's formula on all five forms (probe/kolodion-accuracy 50785219498).
                 give("airrune", 600)
-                give("firerune", 800)
-                give("chaosrune", 200)
-                give("lobster", 20)
+                give("firerune", 750)
+                give("deathrune", 150)
+                give("4doseprayerrestore", PRAYER_POTIONS)
+                give("shark", 17)
                 // In a new test world's first ticks everyone counts as just out of a fight.
                 idle(20)
                 pray("protect_from_magic")
@@ -55,15 +60,19 @@ class MageArenaPlaythroughTest {
                     for ((index, form) in FORMS.withIndex()) {
                         expectState(index + 1)
                         expectNpc(form, near = FORM_SPAWN, radius = 10)
+                        // Between forms: prayer back up (16 points a dose at 37 Prayer; a full potion is always left to
+                        // drink from), and Protect from Magic on again if it ran dry.
+                        if (index > 0) repeat(2) { heldOp("4doseprayerrestore", "Drink") }
+                        pray("protect_from_magic")
                         var target: Npc? = null
                         // The last form's defeat opens Kolodion's chat: paged by the step.
                         val then = if (index == FORMS.lastIndex) emptyList<String>() else null
                         fightUntil(
                             form, "$form is beaten", PLAYER, at = FORM_SPAWN, maxTicks = 1_200, spawned = true, then = then,
-                            food = "lobster",
+                            food = "shark",
                         ) { player, npc ->
                             // The step itself clicks Attack, with bare hands: the player casts instead.
-                            if (npc.hitpoints > 0 && (target !== npc || player.interaction == null)) CaveMap.cast(player, "fire_bolt", npc)
+                            if (npc.hitpoints > 0 && (target !== npc || player.interaction == null)) CaveMap.cast(player, "fire_blast", npc)
                             target = npc
                             npc.hitpoints <= 0 || !npc.isSlotAssigned
                         }
@@ -114,6 +123,8 @@ class MageArenaPlaythroughTest {
          */
         val SARADOMIN_STATUE = CoordGrid(2500, 4720, 0)
         /** The Wiki recommended player (see the class doc); ranged and melee unused against him. */
+        /** One dose drunk from each, two before each form after the first. */
+        const val PRAYER_POTIONS = 8
         val PLAYER = CombatStats(attack = 1, strength = 1, defence = 40, hitpoints = 55, ranged = 1, magic = 60, prayer = 37)
         val FORMS = listOf("kolhuman", "kologre", "kolspider", "kolethereal", "koldemon")
     }
