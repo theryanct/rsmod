@@ -497,6 +497,13 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/base_checks_test.py
 
+      # tools/ci/internal_api_scan.py (rsmod-backlog#1382): main-source calls to @InternalApi members
+      # without the opt-in; questlints runs the scan, its fixtures print here for ci-rail.
+      - name: Internal API scan fixtures
+        id: check_internal_api_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/internal_api_scan_test.py
+
       - name: Release plan fixtures
         id: check_release_plan_fixtures
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
