@@ -160,12 +160,22 @@ class KrakenFightTest {
             // Probe (manager, 12-22): does the attack drop after each shot? Click again when it does, and say what
             // he looked like at that tick: a real player would have to click again too (a game bug), or not.
             val drops = ArrayList<String>()
+            val trace = ArrayList<String>()
+            var last = ""
             while (player.collectionLog.kills["kraken"] != 1 && ticks < KILL_TICKS) {
                 if (kraken.hitpoints > 1) kraken.hitpoints = 1
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
                 ticks++
                 seen += messages()
+                // Last probe (manager): each change of the player's attack state, his range and the Kraken's.
+                val now =
+                    "inter=${player.interaction?.javaClass?.simpleName} wait=${player.actionDelay - player.currentMapClock} " +
+                        "shot=${arrows - arrowsLeft()} at=${player.coords} in7=${player.isWithinDistance(kraken, 7)} " +
+                        "k=${kraken.coords} size=${kraken.type.size}/${kraken.visType.size} mode=${kraken.mode} " +
+                        "kdelay=${kraken.actionDelay - kraken.currentMapClock} hp=${kraken.hitpoints}"
+                if (now != last) trace += "t$ticks $now"
+                last = now
                 if (player.interaction == null && kraken.hitpoints > 0) {
                     drops += "t$ticks shot=${arrows - arrowsLeft()} delayed=${!kraken.isNotDelayed} visible=${kraken.isVisible} " +
                         "targetable=${kraken.isTargetable} mode=${kraken.mode} shown=${kraken.transmog?.internalName} " +
@@ -173,7 +183,9 @@ class KrakenFightTest {
                     player.opNpc2(kraken)
                 }
             }
-            check(drops.isEmpty()) { "PROBE: the attack dropped ${drops.size}x, killed=${player.collectionLog.kills["kraken"] == 1}: $drops" }
+            check(drops.isEmpty()) {
+                "PROBE: the attack dropped ${drops.size}x, killed=${player.collectionLog.kills["kraken"] == 1}: $drops; trace: ${trace.joinToString(" | ")}"
+            }
             assertTrue(player.collectionLog.kills["kraken"] == 1) {
                 "kill count not +1: ${player.collectionLog.kills}; ${state(kraken)}; arrows shot ${arrows - arrowsLeft()}; " +
                     "player interaction=${player.interaction} delayed=${player.isDelayed}; kraken targetable=${kraken.isTargetable} " +
