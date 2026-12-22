@@ -40,6 +40,7 @@ import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 /**
  * Scurrius (specs/scurrius.toml, scurrius/Scurrius.kt) with the real combat scripts and the boss engine, in his lair's
@@ -49,7 +50,12 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ScurriusFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList, collision: CollisionFlagMap) {
+        // The failure messages read the test world's collision (GameTestScope keeps its own private).
+        init {
+            probeCollision = collision
+        }
+    }
 
     @Test
     fun GameTestState.`at 80 percent he goes to a food pile, eats without his tail and heals`() =
@@ -192,7 +198,8 @@ class ScurriusFightTest {
             "mode=${npc.mode} size=$size flags own=[$own] east=[$east] west=[$west] player=${flags(player.coords)}"
     }
 
-    private fun GameTestScope.flags(at: CoordGrid): String = Integer.toHexString(collision[at.x, at.z, at.level])
+    private fun GameTestScope.flags(at: CoordGrid): String =
+        probeCollision?.let { Integer.toHexString(it[at.x, at.z, at.level]) } ?: "?"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
@@ -243,3 +250,6 @@ class ScurriusFightTest {
             )
     }
 }
+
+/** The test world's collision, for [ScurriusFightTest]'s failure messages (set by its Deps). */
+private var probeCollision: CollisionFlagMap? = null
