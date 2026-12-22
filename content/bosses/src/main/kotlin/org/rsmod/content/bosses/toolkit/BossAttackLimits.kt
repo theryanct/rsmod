@@ -9,7 +9,8 @@ import org.rsmod.game.entity.Player
 /**
  * The attacks a boss's own script allows him for now, within his `[[phases]]` ones (Scurrius eating: magic, ranged,
  * bricks and rats; melee again after his tenth bite). Kept by npc, for every engine that runs him: his own script
- * needn't hold the engine's instance. A reset of his arena or a respawn clears it ([BossSpecAttacks]).
+ * needn't hold the engine's instance. A reset of his arena or a respawn clears it, for every boss the spec engine
+ * runs, with `[[phases]]` or not ([BossSpecAttacks.registerLimitClear]).
  */
 public object BossAttackLimits {
     private val limits: MutableMap<Npc, Set<String>> = Collections.synchronizedMap(IdentityHashMap())
