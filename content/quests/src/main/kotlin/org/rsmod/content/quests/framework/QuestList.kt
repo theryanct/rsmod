@@ -22,6 +22,7 @@ import org.rsmod.content.quests.contact.Contact.Companion.CONTACT
 import org.rsmod.content.quests.cooksassistant.CooksAssistant.Companion.COOKS_ASSISTANT
 import org.rsmod.content.quests.corsaircurse.CorsairCurse.Companion.CORSAIR_CURSE
 import org.rsmod.content.quests.crabquest.CrabQuest.Companion.CRAB_QUEST
+import org.rsmod.content.quests.curseoftheemptylord.CurseOfTheEmptyLord.Companion.CURSE_OF_THE_EMPTY_LORD
 import org.rsmod.content.quests.daddyshome.DaddysHome.Companion.DADDYS_HOME
 import org.rsmod.content.quests.deathplateau.DeathPlateau.Companion.DEATH_PLATEAU
 import org.rsmod.content.quests.demonslayer.DemonSlayer.Companion.DEMON_SLAYER
@@ -197,6 +198,7 @@ public object BuiltQuests {
             CORSAIR_CURSE,
             CREATURE_OF_FENKENSTRAIN,
             CRAB_QUEST,
+            CURSE_OF_THE_EMPTY_LORD,
             DADDYS_HOME,
             DEATH_PLATEAU,
             DEMON_SLAYER,

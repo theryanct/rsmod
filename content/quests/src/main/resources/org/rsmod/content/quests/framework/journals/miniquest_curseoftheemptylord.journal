@@ -1,0 +1,47 @@
+# Hand-written (not generated): the Wiki has neither a journal transcript nor a quick-guide checklist for Curse
+# of the Empty Lord. Authored (not Wiki) step text from the Wiki walkthrough; one step per ghost's story (stages 1-5).
+before	<col=000080>Talk to the mysterious ghost (<col=800000>Valdez</col>) near <col=800000>Glarial's Tomb</col>.</col>
+before
+before	<col=000080>Difficulty:</col>
+before	<col=800000>Experienced</col>
+before	<col=000080>Length:</col>
+before	<col=800000>Medium</col>
+before
+before	<col=000080>Requirements:</col>
+req	<col=800000>Started Desert Treasure I and The Restless Ghost</col>
+before
+before	<col=000080>Wear a <col=800000>ring of visibility</col> to see the ghosts and a <col=800000>ghostspeak amulet</col> to understand them.</col>
+step	1	1	After hearing Valdez's story
+line	<str>Valdez told me how the thief Rennard stole the godstaff of Armadyl from him.</str>
+line
+line	<col=000080>I should find <col=800000>Rennard</col> where Valdez said he was last heard of.</col>
+step	2	2	After hearing Rennard's story
+line	<str>Valdez told me how the thief Rennard stole the godstaff of Armadyl from him.</str>
+line	<str>Rennard told me he hired the messenger Kharrim to find a buyer for the staff.</str>
+line
+line	<col=000080>I should find <col=800000>Kharrim</col> where Rennard said he was last heard of.</col>
+step	3	3	After hearing Kharrim's story
+line	<str>Valdez told me how the thief Rennard stole the godstaff of Armadyl from him.</str>
+line	<str>Rennard told me he hired the messenger Kharrim to find a buyer for the staff.</str>
+line	<str>Kharrim told me he sold it to Zamorak, and named the spy Lennissa.</str>
+line
+line	<col=000080>I should find <col=800000>Lennissa</col> where Kharrim said she might be.</col>
+step	4	4	After hearing Lennissa's story
+line	<str>Valdez told me how the thief Rennard stole the godstaff of Armadyl from him.</str>
+line	<str>Rennard told me he hired the messenger Kharrim to find a buyer for the staff.</str>
+line	<str>Kharrim told me he sold it to Zamorak, and named the spy Lennissa.</str>
+line	<str>Lennissa told me she passed the news to the mage Dhalak.</str>
+line
+line	<col=000080>I should find <col=800000>Dhalak</col> where Lennissa said he might be.</col>
+step	5	5	After hearing Dhalak's story
+line	<str>Valdez told me how the thief Rennard stole the godstaff of Armadyl from him.</str>
+line	<str>Rennard told me he hired the messenger Kharrim to find a buyer for the staff.</str>
+line	<str>Kharrim told me he sold it to Zamorak, and named the spy Lennissa.</str>
+line	<str>Lennissa told me she passed the news to the mage Dhalak.</str>
+line	<str>Dhalak told me he hid the staff's power, and named the swordsman Viggora.</str>
+line
+line	<col=000080>I should find <col=800000>Viggora</col> where Dhalak said he might be.</col>
+done	<str>I heard the stories of Valdez, Rennard, Kharrim, Lennissa, Dhalak and Viggora, and learnt</str>
+done	<str>that the Empty Lord they were cursed by was Zaros.</str>
+done
+done	<col=ff0000>QUEST COMPLETE!</col>
