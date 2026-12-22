@@ -65,13 +65,13 @@ range = 1
 speed = 6
 anim = "luc2_undead_demon_melee"
 
-# Out of reach: magic or ranged, at random (the Wiki gives no split: even).
+# His style decides (TormentedDemon.kt limits the choice to it): magic or ranged hits from any distance, next to him too
+# (Wiki: he keeps his style until his prayer or the fire bomb changes it, or melee can't reach).
 [[attacks]]
 name = "fireball"
 style = "magic"
 max_hit = 31
 range = 10
-distance = "far"
 speed = 6
 anim = "luc2_undead_demon_firey_balls"
 projectile = "luc2_undead_demon_fireball_proj"
@@ -82,7 +82,6 @@ name = "ribs"
 style = "ranged"
 max_hit = 31
 range = 10
-distance = "far"
 speed = 6
 anim = "luc2_undead_demon_spare_ribs"
 projectile = "luc2_rib_bone_shard_projectile"
