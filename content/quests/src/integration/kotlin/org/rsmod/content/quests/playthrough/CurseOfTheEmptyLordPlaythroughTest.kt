@@ -11,6 +11,7 @@ import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_T
 import org.rsmod.content.quests.playthrough.spec.runSpecPlaythrough
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
+import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher
 import org.rsmod.map.CoordGrid
 
 /**
@@ -46,7 +47,8 @@ class CurseOfTheEmptyLordPlaythroughTest {
      */
     @Test
     fun GameTestState.`sequence 2 playthrough`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
+        // ScorpionCatcher binds the monastery ladder's Climb-up (Abbot Langley's join dialogue).
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class, ScorpionCatcher::class) {
             ready(sequence = 2)
             completeOtherQuest(PRIEST_IN_PERIL)
             setLevel("prayer", 31)
@@ -170,7 +172,8 @@ class CurseOfTheEmptyLordPlaythroughTest {
             expectCarrying("secret_ghost_cloak")
             expectVarbit("secret_ghost6_backstory", 1)
             relogHere()
-            talk("secret_ghost14", at = VIGGORA_1)
+            // His "again" chat (the Wiki's menu: his story or more robes); the miniquest completes after either.
+            talk("secret_ghost14", at = VIGGORA_1, options = listOf("Talk about Viggora's story."))
             expectComplete()
             expectCarrying("secret_ghost_cloak")
         }
