@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.playthrough.spec
+package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -6,8 +6,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
-import org.rsmod.content.quests.playthrough.PlaythroughBuilder
-import org.rsmod.content.quests.playthrough.PlaythroughNames
+import org.rsmod.content.quests.playthrough.spec.runSpecPlaythrough
 import org.rsmod.content.quests.valetotems.ValeTotemsMiniquest
 import org.rsmod.content.quests.valetotems.ValeTotemsMiniquest.Companion.VALE_TOTEMS
 import org.rsmod.content.skills.fletching.ValeTotems
@@ -21,9 +20,12 @@ import org.rsmod.map.CoordGrid
  * - a half-built totem stays across a relog, and the talk picks up from it;
  * - a player who had a finished totem at site 1 before the gate completes it from there (no decoration to add);
  * - a new player is refused at the other sites; each kind of earlier use lets a player in at 0.
+ *
+ * It sits in this package, not playthrough.spec, because the strict report only scans this package's *PlaythroughTest
+ * classes.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-class ValeTotemsSpecPlaythroughTest {
+class ValeTotemsPlaythroughTest {
     @Test
     fun GameTestState.`vale totems spec playthrough`() =
         runSpecPlaythrough(SPEC, VALE_TOTEMS, ValeTotemsMiniquest::class, ValeTotems::class) { _ ->
