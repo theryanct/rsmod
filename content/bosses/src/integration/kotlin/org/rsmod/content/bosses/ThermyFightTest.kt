@@ -160,6 +160,8 @@ class ThermyFightTest {
         // Wiki: Slayer 93 to hurt him (the cache-enricher's slayer_req); below it the player can't attack.
         player.setBaseLevel(stats.slayer, SLAYER_LEVEL)
         player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
+        // The test clock starts near 0, and for the first 8 ticks isInPvpCombat holds ("I'm already under attack.").
+        advance(ticks = CLOCK_WARMUP)
         BossArenas.enter(player, ThermyScript.KEY)
         val thermy = checkNotNull(deps.npcs.firstOrNull { it.type.internalName == "smoke_devil_boss" }) { "no Thermy spawned" }
         thermy.infoProtocol = ObservedNpcInfo
@@ -209,6 +211,8 @@ class ThermyFightTest {
         val INSIDE = CoordGrid(2370, 9453)
         const val PLAYER_HP = 99
         const val SLAYER_LEVEL = 93
+        /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest waits 10 the same way). */
+        const val CLOCK_WARMUP = 10
         /** Wind Wave's base max hit. */
         const val BASE_HIT = 20
         const val LOW_HP = 15
