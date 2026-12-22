@@ -172,6 +172,8 @@ class TormentedDemonFightTest {
     fun GameTestState.`killed with bombs in the air the bombs land and he respawns afresh`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val td = setUp()
+            // A world spawn respawns (npcRepo.add with no end does this; the test's spawnNpc doesn't: CI 51197217634).
+            td.respawns = true
             script().startFight(td, HitType.Melee)
             player.placeAt(td.coords.translate(-1, 0))
             pray(HitType.Melee)
