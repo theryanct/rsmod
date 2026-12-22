@@ -154,14 +154,21 @@ class KrakenFightTest {
             disturb(kraken)
             val spot = kraken.coords
             var ticks = 0
+            val arrows = arrowsLeft()
+            val seen = ArrayList<String>()
             player.opNpc2(kraken)
             while (player.collectionLog.kills["kraken"] != 1 && ticks < KILL_TICKS) {
                 if (kraken.hitpoints > 1) kraken.hitpoints = 1
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
                 ticks++
+                seen += messages()
             }
-            assertTrue(player.collectionLog.kills["kraken"] == 1) { "kill count not +1: ${player.collectionLog.kills}; ${state(kraken)}" }
+            assertTrue(player.collectionLog.kills["kraken"] == 1) {
+                "kill count not +1: ${player.collectionLog.kills}; ${state(kraken)}; arrows shot ${arrows - arrowsLeft()}; " +
+                    "player interaction=${player.interaction} delayed=${player.isDelayed}; kraken targetable=${kraken.isTargetable} " +
+                    "slot=${kraken.isSlotAssigned} mode=${kraken.mode}; messages by tick: ${seen.filter { it != "[])" && it.isNotBlank() }.distinct()}"
+            }
             advance(ticks = 2)
             assertTrue(droppedAt(deps, spot).isNotEmpty()) { "no Kraken drop near $spot" }
         }
