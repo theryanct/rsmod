@@ -230,11 +230,13 @@ constructor(
                 if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
             }
             // Freeze/bind (api/player PlayerFreeze): params ticks, optional immunity_ticks,
-            // message (sent only when the freeze lands, not during immunity).
+            // message (sent only when the freeze lands, not during immunity), stun (a Wiki stun, not
+            // only a bind: also Player.stun for the same ticks, which Auto Retaliate reads; rsmod-backlog#1399).
             "freeze" -> {
                 val ticks = (p["ticks"] as? Number)?.toInt() ?: return
                 val immunity = (p["immunity_ticks"] as? Number)?.toInt() ?: FREEZE_IMMUNITY_TICKS
                 if (target.freeze(ticks, source = npc, immunityTicks = immunity)) {
+                    if (p["stun"] == true) target.stun(ticks)
                     if (p["stop_player"] == true) {
                         target.abortRoute()
                         target.clearInteraction()

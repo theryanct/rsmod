@@ -56,6 +56,29 @@ class FightArenaPlaythroughTest {
             }
         )
 
+    /**
+     * rsmod-backlog#1411: after Khazard the door lets you out from its arena-side tiles. Strict play (run 50642729724)
+     * walked to 2605,3152, west of the diagonal door: arena floor on the real map, but outside the old arena box, so
+     * the door said "The door is securely locked." and there was no way back to Lady Servil.
+     */
+    @Test
+    fun GameTestState.`fight arena door lets you out after khazard from west of the door`() = leaveAfterKhazard(WEST_OF_DOOR)
+
+    @Test
+    fun GameTestState.`fight arena door lets you out after khazard from north of the door`() = leaveAfterKhazard(INSIDE_DOOR)
+
+    private fun GameTestState.leaveAfterKhazard(from: CoordGrid) =
+        runPlaythrough(
+            playthrough(FIGHT_ARENA, FightArena::class) {
+                forceState(FightArena.KHAZARD_DOWN)
+                standAt(from, teleport = true)
+                locOp("fightarena_door2", "Open", near = ARENA_DOOR, from = from)
+                expectNotHeard("The door is securely locked.")
+                expectNear(OUTSIDE_DOOR, radius = 1, walkable = true)
+                expectState(FightArena.KHAZARD_DOWN)
+            }
+        )
+
     @Test
     fun GameTestState.`fight arena playthrough`() =
         runPlaythrough(
@@ -150,5 +173,9 @@ class FightArenaPlaythroughTest {
         /** Where the quest spawns each arena opponent. */
         val OPPONENT = CoordGrid(2597, 3156, 0)
         val INSIDE_DOOR = CoordGrid(2605, 3153, 0)
+        /** Arena floor west of the diagonal door (real map), where strict play stood (#1411). */
+        val WEST_OF_DOOR = CoordGrid(2605, 3152, 0)
+        /** The door's outside tiles: 2607,3152 and 2606,3151. */
+        val OUTSIDE_DOOR = CoordGrid(2607, 3151, 0)
     }
 }
