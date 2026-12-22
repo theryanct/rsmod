@@ -43,6 +43,7 @@ constructor(
     private val attacks: BossSpecAttacks,
     private val delayed: BossDelayedSpecials,
     private val npcTypes: NpcTypeList,
+    private val forms: BossForms,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         delayed.use(attacks)
@@ -60,6 +61,8 @@ constructor(
                 }
             }
             attacks.registerEffects(spec)
+            // A quest boss's hurt_by is QuestBossFight's, with the quest's own rule after it.
+            if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
             if (hitTime.isNotEmpty()) hitModifiers[spec.npc.main] = spec to hitTime
             delayed.register(spec)
@@ -80,6 +83,8 @@ constructor(
             }
         }
         onEvent<NpcAttackHitEvent> {
+            // every_attacks: a plain attack counts here, a counted special as it starts (its own as_attack hits don't).
+            attacks.countFightAttack(npc)
             attacks.countCooldown(npc)
             delayed.countAttack(npc, target)
             attacks.attackEffect(npc, target, damage, accurate)
@@ -172,7 +177,8 @@ constructor(
                 "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "dragonfire",
             )
         val BUILT_TRIGGERS =
-            setOf("on_hit_chance", "hp_between", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive")
+            setOf("on_hit_chance", "hp_between", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive") +
+                BossAttackRules.EVERY_ATTACKS_ONLY + BossAttackRules.EVERY_ATTACKS
     }
 }
 
