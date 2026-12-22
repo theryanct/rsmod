@@ -83,6 +83,13 @@ constructor(
         }
 
     private fun sleep(kraken: Npc) {
+        // Wiki "Kraken" (trivia, Mod Reach): an engine bug, adopted as a feature, set his intended Defence 150 and
+        // Magic 390 (still in the cache) to 1. The live game fights with 1: hit him as easily as the Wiki's numbers
+        // say, and his own magic has "very poor accuracy".
+        kraken.baseDefenceLvl = LIVE_LEVEL
+        kraken.defenceLvl = LIVE_LEVEL
+        kraken.baseMagicLvl = LIVE_LEVEL
+        kraken.magicLvl = LIVE_LEVEL
         kraken.transmog(npcTypes[KrakenNpcs.whirlpool], Int.MAX_VALUE)
         removeTentacles(kraken)
         val tentacleType = npcTypes[KrakenNpcs.tentacle]
@@ -136,6 +143,8 @@ constructor(
         /** Wiki "Enormous Tentacle": max hit 2, attack speed 4. */
         public const val TENTACLE_MAX_HIT: Int = 2
         public const val TENTACLE_SPEED: Int = 4
+        /** His Defence and Magic in the live game (Wiki infobox; see [sleep]). */
+        public const val LIVE_LEVEL: Int = 1
 
         /**
          * Estimate: the four small whirlpools, from his south-west tile (he is 4 wide, they are 2): two in front by the
