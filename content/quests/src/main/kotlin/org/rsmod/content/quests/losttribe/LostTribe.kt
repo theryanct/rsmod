@@ -118,7 +118,7 @@ constructor(
             forwardBase(npcTypes, LtNpcs.mistag_base, LtNpcs.mistags.first())
         }
         for (pickaxe in LtObjs.pickaxes) onOpLocU(LtLocs.rubble, pickaxe) { clearRubble() }
-        onLocOpLabel(locTypes, LtLocs.cellar_hole, "Squeeze-through") { squeezeCellar(it.coords) }
+        onLocOpLabel(locTypes, LtLocs.cellar_hole, "Squeeze-through") { squeezeCellar() }
         onLocOpLabel(locTypes, LtLocs.bookcase, "Search") { searchBookcase() }
         onNpcOpLabel(npcTypes, LtNpcs.sigmund, "Pickpocket") { pickpocketSigmund() }
         onOpNpc3(LtNpcs.sigmund_base) { pickpocketSigmund() }
@@ -363,8 +363,14 @@ constructor(
         setState(TUNNEL)
     }
 
-    private suspend fun ProtectedAccess.squeezeCellar(hole: CoordGrid) {
-        telejump(if (player.coords.x < hole.x) TUNNEL_SIDE else CELLAR_SIDE)
+    /**
+     * The hole has a face on each side of its two walls: the cellar's (lost_tribe_cellar_wall, decor on 3219,9618, used
+     * standing on that tile) and the tunnel's (lost_tribe_cellar_wall_back, 3221,9618, used from 3222). Which side the
+     * player is on decides, not the clicked face: "west of the clicked face" sent a player at the cellar face (x = its x)
+     * back into the cellar, so the tunnel was never reached (strict 50820822592).
+     */
+    private suspend fun ProtectedAccess.squeezeCellar() {
+        telejump(if (player.coords.x < TUNNEL_SIDE.x) TUNNEL_SIDE else CELLAR_SIDE)
     }
 
     private suspend fun ProtectedAccess.searchBookcase() {

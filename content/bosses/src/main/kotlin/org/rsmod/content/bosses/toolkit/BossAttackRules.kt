@@ -334,6 +334,11 @@ public object BossAttackRules {
         for (effect in special.effects) {
             val unknown = effect.params.keys - (PARAMS[effect.effect] ?: continue)
             if (unknown.isNotEmpty()) problems += "effect ${effect.effect} has no param $unknown"
+            effect.params["unless_prayer"]?.let { prayers ->
+                if (prayers !is List<*> || prayers.isEmpty() || prayers.any { it !in PROTECTION_STYLES }) {
+                    problems += "effect ${effect.effect}: unless_prayer is a list of ${PROTECTION_STYLES.joinToString()}"
+                }
+            }
             val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
             if (needed.isNotEmpty() && needed.none { (number(effect.params, it) ?: 0) > 0 }) {
                 problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
@@ -355,6 +360,7 @@ public object BossAttackRules {
             }
             SCENE_TICKS in special.trigger -> problems += sceneProblems(spec, special)
             spec.questBoss && EVERY_TICKS in special.trigger -> problems += besideProblems(spec, special)
+            onHitLanded(special) -> problems += hitLandedProblems(spec, special)
             followsAttack(special) -> {
                 problems += names.filter { it !in FOLLOWING_EFFECTS }.map { "effect $it can't follow an attack" }
                 if (spec.questBoss) {
@@ -412,6 +418,28 @@ public object BossAttackRules {
         // His timer comes under the npc he is spawned as.
         if (spec.forms.isNotEmpty()) problems += "every_ticks can't go with [[forms]]"
         special.effects.filter { it.effect !in BESIDE_EFFECTS }.mapTo(problems) { "effect ${it.effect} can't come every_ticks" }
+        return problems
+    }
+
+    /** A special that comes as a player's hit lands on him ([BossHitSpecials]). */
+    internal fun onHitLanded(special: SpecSpecial): Boolean = BossHitSpecials.HIT_FROM_AFAR in special.trigger
+
+    private fun hitLandedProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val key = BossHitSpecials.HIT_FROM_AFAR
+        if (!spec.questBoss) problems += "$key needs a quest_boss: the boss engine doesn't read it"
+        if (special.trigger.size > 1) problems += "$key can't go with another trigger"
+        if ((number(special.trigger, key) ?: 0) < 1) problems += "$key is a number from 1"
+        if (special.effects.map { it.effect } != listOf("appear_beside")) problems += "$key needs the one effect appear_beside"
+        if (special.telegraphTicks > 0 || special.telegraphAnim != null || special.telegraphText != null) problems += "$key can't be announced"
+        if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+        if (spec.attacks.any { it.special == special.name }) problems += "$key can't be an attack too"
+        // Each holds his npc's one onNpcHit.
+        if (spec.forms.isNotEmpty()) problems += "$key can't go with [[forms]]"
+        if (spec.npc.lastBlowBackTo != null) problems += "$key can't go with last_blow_back_to"
+        if (spec.npc.givesUpAt != null) problems += "$key can't go with gives_up_at"
+        if (spec.specials.count { key in it.trigger } > 1) problems += "one $key special at most"
+        if ("goes_after" in special.params && (number(special.params, "goes_after") ?: 0) < 1) problems += "goes_after is a number from 1"
         return problems
     }
 
@@ -497,8 +525,9 @@ public object BossAttackRules {
             "stat_drain" to setOf("stat", "stats", "amount", "percent", "percent_left", "down_to_percent", "only_above", "unless_lowered", "message"),
             "energy_drain" to setOf("percent", "message"),
             "special_energy_drain" to setOf("percent", "message"),
+            "appear_beside" to setOf("goes_after", "goes_say"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "stun", "message"),
-            "knockback" to setOf("tiles", "stun_ticks", "anim", "message"),
+            "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -511,6 +540,7 @@ public object BossAttackRules {
             "knockback" to listOf("tiles", "stun_ticks"),
         )
 
+    private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")

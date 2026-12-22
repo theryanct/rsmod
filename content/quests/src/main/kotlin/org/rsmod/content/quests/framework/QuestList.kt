@@ -48,6 +48,7 @@ import org.rsmod.content.quests.eyesofglouphrie.EyesOfGlouphrie.Companion.EYES_O
 import org.rsmod.content.quests.fairytale1.FairytaleI.Companion.FAIRYTALE_I
 import org.rsmod.content.quests.fairytale2.FairytaleII.Companion.FAIRYTALE_II
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
+import org.rsmod.content.quests.familypest.FamilyPest.Companion.FAMILY_PEST
 import org.rsmod.content.quests.fenkenstrain.CreatureOfFenkenstrain.Companion.CREATURE_OF_FENKENSTRAIN
 import org.rsmod.content.quests.fightarena.FightArena.Companion.FIGHT_ARENA
 import org.rsmod.content.quests.fishingcontest.FishingContest.Companion.FISHING_CONTEST
@@ -69,6 +70,7 @@ import org.rsmod.content.quests.handinthesand.HandInTheSand.Companion.HAND_IN_TH
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants.Companion.HIS_FAITHFUL_SERVANTS
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
@@ -222,6 +224,7 @@ public object BuiltQuests {
             FAIRYTALE_I,
             FAIRYTALE_II,
             FAMILY_CREST,
+            FAMILY_PEST,
             FIGHT_ARENA,
             LUNAR_DIPLOMACY,
             THE_GOLEM,
@@ -243,6 +246,7 @@ public object BuiltQuests {
             HAUNTED_MINE,
             HAZEEL_CULT,
             HEROES_QUEST,
+            HIS_FAITHFUL_SERVANTS,
             HOLY_GRAIL,
             HORROR_FROM_THE_DEEP,
             ICTHLARINS_LITTLE_HELPER,

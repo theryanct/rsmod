@@ -8,13 +8,13 @@ before	<col=800000>Short</col>
 before	
 before	<col=000080>Requirements:</col>
 req	Family Crest
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Speak to <col=800000>Dimintheis</col> (south-east Varrock).</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Speak to Dimintheis (south-east Varrock).</str>
 line	
 line	<col=000080>Speak to the brothers in any order.</col>
-step	3	-	Quick guide step 3
+step	3	2	Quick guide step 3
 line	<str>Speak to Dimintheis (south-east Varrock).</str>
 line	
 line	<str>Speak to the brothers in any order.</str>
