@@ -70,8 +70,6 @@ internal class TeleportEdge(
     val name: String,
     /** The quest varp and value the spell needs (TeleportQuestGate), or null. */
     val quest: Pair<String, Int>? = null,
-    /** The deepest Wilderness level it works from (jewellery.tsv max_wilderness_level; standard spells 20). */
-    val maxWilderness: Int = TransportGraph.STANDARD_MAX_WILDERNESS,
 ) : TransportEdge() {
     override val origin: CoordGrid
         get() = dest
@@ -122,12 +120,7 @@ internal class TransportGraph(
                 val x = d[4].toIntOrNull() ?: continue
                 val z = d[5].toIntOrNull() ?: continue
                 val level = d[6].toIntOrNull() ?: 0
-                val maxWilderness = d[7].toIntOrNull() ?: STANDARD_MAX_WILDERNESS
-                out +=
-                    TeleportEdge(
-                        CoordGrid(x, z, level), null, emptyMap(), 0, item[2], d[3], TELEPORT_COST, "${item[5]} Rub > ${d[3]}",
-                        maxWilderness = maxWilderness,
-                    )
+                out += TeleportEdge(CoordGrid(x, z, level), null, emptyMap(), 0, item[2], d[3], TELEPORT_COST, "${item[5]} Rub > ${d[3]}")
             }
         }
         return out
@@ -275,21 +268,6 @@ internal class TransportGraph(
         fun key(x: Int, z: Int, level: Int): Int = (level shl 28) or (x shl 14) or z
 
         const val JEWELLERY = "org/rsmod/content/other/teleportjewellery/jewellery.tsv"
-        /** Standard-spellbook teleports and the default for jewellery rows without a limit. */
-        const val STANDARD_MAX_WILDERNESS = 20
-
-        /**
-         * The Wilderness level at [c], as TeleportJewelleryScript.wildernessLevel reads it (surface x 2944-3391,
-         * z 3520-3967, and its dungeons from z 9920): 0 outside.
-         */
-        fun wildernessLevel(c: CoordGrid): Int {
-            if (c.x !in 2944..3391) return 0
-            return when (c.z) {
-                in 3520..3967 -> (c.z - 3520) / 8 + 1
-                in 9920..10367 -> (c.z - 9920) / 8 + 1
-                else -> 0
-            }
-        }
         const val TELEPORT_COST = 12
         val JEWELLERY_FAMILIES = listOf("games_necklace", "ring_of_dueling", "amulet_of_glory", "skills_necklace", "combat_bracelet")
 
