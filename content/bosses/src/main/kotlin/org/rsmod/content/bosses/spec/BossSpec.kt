@@ -193,6 +193,7 @@ public object BossSpecFiles {
             "calvarion",
             "skotizo",
             "thermonuclear_smoke_devil",
+            "tormented_demon",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

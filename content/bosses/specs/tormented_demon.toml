@@ -1,0 +1,123 @@
+# Tormented Demon (Ancient Guthixian Temple; 26 world spawns, tormented_demon_1 and _2). Format: SCHEMA.md. [wiki]/[cache]
+# keys are importer-owned. Wiki "Tormented Demon" + "Tormented Demon/Strategies":
+# - Melee if he can reach, else magic or ranged, max 31, every 6 ticks.
+# - He prays against one style. After every 150 damage since his last swap he prays the style that last hurt him and
+#   stops attacking for 6 ticks (BossPrayerSwitch).
+# - Fire shield: 20% less damage from anything but demonbane and abyssal weapons. It drops after the player's first
+#   attack and after each fire bomb, and stays down until he is attacked once.
+# - Defenceless about 30 ticks into the fight, until after his fire bomb (then the 30 ticks start again): every player
+#   attack hits (the accuracy hook, PlayerAccuracyOverrides).
+# - Every 10th attack (~60 ticks) the fire bomb: a bind, two bombs (the player's tile and one walkable tile next to it)
+#   that land 2 ticks after the bind ends; then he always changes style.
+# All of it is tormenteddemon/TormentedDemon.kt (the td_bomb hook and his hit modifier).
+# NOT BUILT (TD is not complete; rsmod-backlog#1464): the shield-down bonus (+X^2-16 by weapon speed, the attack at 4
+#   ticks), which needs an attack-type/spell hook in PvNCombat; demonbane SPELLS still meet the shield (a hit doesn't
+#   say its spell); cannon immunity; healing to full when forced out of combat; the several-demons behaviour (staggered
+#   styles, single bombs from a third demon).
+key = "tormented_demon"
+index = 43
+display = "Tormented Demon"
+kc_key = "tormented demon"
+wiki_page = "Tormented_Demon"
+hooks = ["spec_attacks", "td_bomb"]
+
+[npc]
+main = "tormented_demon_1"
+variants = []
+# Both cache ids are world-spawned (13 each) and fought the same.
+spawns_as = ["tormented_demon_2"]
+size = 3
+respawn_ticks = 21
+aggressive = false
+
+[stats.normal]
+hitpoints = 600
+attack = 255
+strength = 255
+defence = 150
+magic = 255
+ranged = 255
+attack_bonus = 400
+strength_bonus = 10
+magic_bonus = 300
+ranged_bonus = 300
+def_stab = 75
+def_slash = 175
+def_crush = 68
+def_magic = 5
+def_light = 140
+def_standard = 150
+def_heavy = 90
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Melee: only in reach (Wiki "Melee if it can reach").
+[[attacks]]
+name = "melee"
+style = "melee_slash"   # Wiki infobox attack style (importer).
+max_hit = 31
+range = 1
+speed = 6
+anim = "luc2_undead_demon_melee"
+
+# Out of reach: magic or ranged, at random (the Wiki gives no split: even).
+[[attacks]]
+name = "fireball"
+style = "magic"
+max_hit = 31
+range = 10
+distance = "far"
+speed = 6
+anim = "luc2_undead_demon_firey_balls"
+projectile = "luc2_undead_demon_fireball_proj"
+impact_spotanim = "luc2_undead_demon_fireball_impact"
+
+[[attacks]]
+name = "ribs"
+style = "ranged"
+max_hit = 31
+range = 10
+distance = "far"
+speed = 6
+anim = "luc2_undead_demon_spare_ribs"
+projectile = "luc2_rib_bone_shard_projectile"
+impact_spotanim = "luc2_rib_bone_shard_spotanim"
+
+# The fire bomb (td_bomb): his 10th attack, the 20th...
+[[attacks]]
+name = "bomb"
+style = "magic"
+max_hit = 31   # Wiki infobox max (importer); a bomb deals its own (estimates).
+range = 10
+speed = 6
+anim = "luc2_undead_demon_explosion_fire"
+special = "bomb"
+
+[[specials]]
+name = "bomb"
+trigger = { every_attacks = 10, at = 0 }   # "roughly every 60 ticks (36s; 10 attacks)"
+immediate = true
+effect = "hook"
+params = { name = "td_bomb" }
+
+[estimates]
+# The bind is "brief": 2 ticks, then the bombs land 2 ticks later (Wiki: "players have 2 ticks to move").
+bomb_bind_ticks = 2
+# "they will take 40+ damage": 40-45 (the Wiki infobox's 45 special max).
+bomb_damage_min = 40
+bomb_damage_max = 45
+
+[drops]
+table = "13599"
+
+[tips]
+lines = [
+  "He prays against one style and switches to the last one that hurt him every 150 damage: bring two styles.",
+  "Every 10th attack he binds you and drops two fire bombs: step off both tiles at once.",
+  "Demonbane and abyssal weapons get through his fire shield; anything else does 20% less while it is up.",
+]
