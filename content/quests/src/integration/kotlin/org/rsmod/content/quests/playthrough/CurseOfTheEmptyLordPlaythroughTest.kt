@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.other.diaries.KandarinHardScript
 import org.rsmod.content.quests.curseoftheemptylord.CurseOfTheEmptyLord
 import org.rsmod.content.quests.curseoftheemptylord.CurseOfTheEmptyLord.Companion.CURSE_OF_THE_EMPTY_LORD
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
@@ -25,7 +26,7 @@ import org.rsmod.map.CoordGrid
 class CurseOfTheEmptyLordPlaythroughTest {
     @Test
     fun GameTestState.`curse of the empty lord playthrough`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1)
             story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
             story("secret_ghost2", RENNARD_1, state = 2, piece = "secret_ghost_gloves", backstory = 2)
@@ -45,15 +46,15 @@ class CurseOfTheEmptyLordPlaythroughTest {
      */
     @Test
     fun GameTestState.`sequence 2 playthrough`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 2)
             completeOtherQuest(PRIEST_IN_PERIL)
             setLevel("prayer", 31)
             story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
             story("secret_ghost3", RENNARD_2, state = 2, piece = "secret_ghost_gloves", backstory = 2)
-            // The Bandit Camp is Wilderness level 23: a real player walks south to level 20 before any
+            // The Bandit Camp is Wilderness level 23: a real player walks south to level 20 or below before any
             // teleport out (Ring of dueling and the standard spells stop at 20).
-            standAt(WILDERNESS_20)
+            standAt(WILDERNESS_19)
             story("secret_ghost9", KHARRIM_2, state = 3, piece = "secret_ghost_boots", backstory = 3)
             story("secret_ghost12", LENNISSA_2, state = 4, piece = "secret_ghost_bottom", backstory = 4)
             // Dhalak is up the Edgeville Monastery's ladder: a non-member's first climb only lets them join the order
@@ -71,7 +72,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
      */
     @Test
     fun GameTestState.`sequence 3 playthrough`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 3)
             story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
             story("secret_ghost4", RENNARD_3, state = 2, piece = "secret_ghost_gloves", backstory = 2)
@@ -86,7 +87,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
     /** After the miniquest, Valdez and another ghost (Kharrim, in his place) give a lost piece again. */
     @Test
     fun GameTestState.`valdez and the others give the robes again`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1)
             forceState(6)
             talk("secret_ghost1", options = listOf(RECLAIM, "Ghostly robe top."), at = VALDEZ)
@@ -99,7 +100,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
     /** A piece asked for with a full inventory lands at the player's feet: nothing is lost. */
     @Test
     fun GameTestState.`a piece asked for with a full inventory is not lost`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1)
             forceState(6)
             give("bronze_dagger", 28)
@@ -112,7 +113,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
 
     @Test
     fun GameTestState.`without ghostspeak the ghost only says woo`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1, amulet = false)
             talk("secret_ghost1", at = VALDEZ)
             expectState(0)
@@ -121,9 +122,13 @@ class CurseOfTheEmptyLordPlaythroughTest {
 
     @Test
     fun GameTestState.`valdez needs desert treasure and the restless ghost started`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1, started = false)
             talk("secret_ghost1", at = VALDEZ)
+            // He is seen and talks (every wrong-location variant opens with the player's "Hello there."), but not
+            // his story: Valdez's own opening is "Hello." / "H-hello!".
+            expectHeard("Hello there.")
+            expectNotHeard("H-hello!")
             expectState(0)
             expectNotCarrying("secret_ghost_top")
         }
@@ -131,7 +136,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
     /** Valdez's story rolls the sequence when there is none (1-3), before his hint about Rennard. */
     @Test
     fun GameTestState.`valdez rolls the sequence`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 0)
             pinRandom(3)
             talk("secret_ghost1", options = listOf(STORY), at = VALDEZ)
@@ -142,7 +147,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
     /** Rennard at his sequence-2 place (the Wilderness Bandit Camp) on sequence 1: a wrong-location line, no story. */
     @Test
     fun GameTestState.`a ghost at another sequence's place tells nothing`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1)
             forceState(1)
             talk("secret_ghost3", at = RENNARD_2)
@@ -157,7 +162,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
      */
     @Test
     fun GameTestState.`viggora's story closed part-way completes on the next talk`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1)
             forceState(5)
             talk("secret_ghost14", options = listOf(STORY), at = VIGGORA_1, closeAt = CloseAt.AfterPages(VIGGORA_STORY_STARTED))
@@ -173,7 +178,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
     /** After the miniquest, Viggora gives any piece again (here the cloak, from the menu's second page). */
     @Test
     fun GameTestState.`viggora gives the robes again`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
             ready(sequence = 1)
             forceState(6)
             talk("secret_ghost14", options = listOf("Ask for more ghostly robes.", "More...", "Ghostly cloak."), at = VIGGORA_1)
@@ -195,8 +200,11 @@ class CurseOfTheEmptyLordPlaythroughTest {
         val RENNARD_3 = CoordGrid(3163, 2981, 0)
         val KHARRIM_1 = CoordGrid(2954, 3821, 0)
         val KHARRIM_2 = CoordGrid(3160, 3670, 0)
-        /** Open ground south of the Bandit Camp, Wilderness level 20 ((3672 - 3520) / 8 + 1). */
-        val WILDERNESS_20 = CoordGrid(3040, 3672, 0)
+        /**
+         * South of the Bandit Camp, Wilderness level 19 ((3671 - 3520) / 8 + 1): the tile strict's walker reached
+         * when sent to 3040,3672, which can't be stood on (strict 51153968528).
+         */
+        val WILDERNESS_19 = CoordGrid(3039, 3671, 0)
         /** The Edgeville Monastery's south-east ladder (BrotherJeredCapeTest.EAST_LADDER). */
         val MONASTERY_LADDER = CoordGrid(3057, 3483, 0)
         val KHARRIM_3 = CoordGrid(3076, 3861, 0)
