@@ -339,7 +339,7 @@ constructor(
             BossArenas.resetHooks[spec.key]?.forEach { it() }
             return
         }
-        val names = setOf(spec.npc.main) + spec.npc.variants
+        val names = spec.npc.names
         for (npc in bossNpcs(spec, names)) {
             // A special he was running ends here, and a burrowed boss is back up.
             npc.clearQueue(SpecQueues.special)
@@ -369,7 +369,7 @@ public object BossArenas {
     private var enterAction: ((Player, BossSpec) -> Unit)? = null
     internal val resetHooks = HashMap<String, MutableList<() -> Unit>>()
     private val spawnHooks = HashMap<String, MutableList<(Npc) -> Unit>>()
-    /** Npc name (`main` and variants) -> spec key, only for specs with a spawn hook: every other npc is one lookup. */
+    /** Npc name (`main`, variants, spawns_as) -> spec key, only for specs with a spawn hook: every other npc is one lookup. */
     private var hooked: Map<String, String> = emptyMap()
 
     /** `spawn_mode = on_entry` npcs the arena spawned (identity). */
@@ -390,7 +390,7 @@ public object BossArenas {
      */
     public fun isBoss(npc: Npc): Boolean {
         val name = npc.type.internalName ?: return true
-        val spec = specs.firstOrNull { it.npc.main == name || name in it.npc.variants } ?: return true
+        val spec = specs.firstOrNull { name in it.npc.names } ?: return true
         return spec.arena.spawnMode != "on_entry" || npc in owned
     }
 
@@ -440,7 +440,7 @@ public object BossArenas {
         hooked =
             specs
                 .filter { it.key in spawnHooks }
-                .flatMap { spec -> (listOf(spec.npc.main) + spec.npc.variants).map { it to spec.key } }
+                .flatMap { spec -> spec.npc.names.map { it to spec.key } }
                 .toMap()
     }
 

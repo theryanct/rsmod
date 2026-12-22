@@ -20,6 +20,7 @@ starts_itself = { type = "bool", source = "person" }
 [npc]
 main = { type = "npc", source = "cache" }
 variants = { type = "list", source = "cache" }
+spawns_as = { type = "list", source = "cache" }
 size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
