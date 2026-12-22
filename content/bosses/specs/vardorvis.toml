@@ -13,7 +13,7 @@
 # the comments, each beside the Wiki's words.
 # Not built (rsmod-backlog): Awakened; the quest form and the DT2 gate (DT2 isn't built; Ryan: unlocks stay); the
 # immunity to magic and ranged until the tendrils rise (they rise as he is first attacked); the perfect-kill loot; his
-# single spike "if he is somehow unable to attack them" (needs an unreachable condition: as `distance = "far"` he spiked
+# single spike "if he is somehow unable to attack them" (rsmod-backlog#1470, needs an unreachable condition: as `distance = "far"` he spiked
 # from his reach and never walked in, CI 51195808248).
 key = "vardorvis"
 index = 39
