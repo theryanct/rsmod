@@ -417,6 +417,19 @@ public object Bosses {
                         "Below 200 she spits lava every 5th attack: step off the pools.",
                     ),
             ),
+            BossDef(
+                index = 39,
+                display = "Vardorvis",
+                kcName = "vardorvis",
+                npcs = listOf("vardorvis"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Pray melee: he only melees you, and heals half of what he deals.",
+                        "Watch the axes come in from the edges and step out of their path; they bleed you, more while you run.",
+                        "Below 570 keep Protect from Missiles ready for his head's gaze, and click every spore when he strangles you.",
+                    ),
+            ),
         )
 }
 

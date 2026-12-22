@@ -102,6 +102,22 @@ class BossSpecLoadTest {
         check(wrong.isEmpty()) { "melee max_hit: $wrong" }
     }
 
+    /** `[arena] stand_ins` and `notices` (SCHEMA.md) load as tables; anything else in them fails the load. */
+    @Test
+    fun `arena stand-ins and notices load, and a non-table fails`() {
+        val spec = BossSpecLoader.load("vardorvis")
+        check(spec.arena.standIns.map { it["into"] } == listOf("dt2_stranglewood_boss_entry_op", "dt2_stranglewood_boat_vis", "vardorvis_scoreboard_vis")) {
+            "${spec.arena.standIns}"
+        }
+        check(spec.arena.notices.count { it["scoreboard"] == "vardorvis_scoreboard" } == 3) { "${spec.arena.notices}" }
+        check(spec.arena.notices.single { it["awakened"] == true }["op"] == "Read (Awakened)") { "${spec.arena.notices}" }
+        val base = "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[npc]\nmain = \"x\"\n[arena]\n"
+        for (key in listOf("stand_ins", "notices")) {
+            val error = runCatching { BossSpecLoader.parseText("bad_$key", "$base$key = [\"rocks\"]\n") }.exceptionOrNull()
+            check(error is BossSpecException && key in error.message!!) { "$key of strings: $error" }
+        }
+    }
+
     @Test
     fun `a typo in a spec fails`() {
         val bad =

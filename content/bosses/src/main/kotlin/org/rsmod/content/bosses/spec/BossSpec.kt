@@ -72,6 +72,10 @@ public data class SpecNpc(
     val hurtLessDivisor: Int? = null,
     /** He attacks on sight, from this many tiles; null = the npc's own way. */
     val sight: Int? = null,
+    /** `heal_percent`: he heals this share of the damage his hits deal ([org.rsmod.content.bosses.toolkit.BossHitRulesScript]). */
+    val healPercent: Int? = null,
+    /** `hp_scaled`: stat -> its level with no hitpoints left, in a straight line from his own. */
+    val hpScaled: Map<String, Int> = emptyMap(),
 )
 
 public data class SpecAttack(
@@ -147,6 +151,10 @@ public data class SpecArena(
     val reset: List<String>,
     val requires: Map<String, Any?>,
     val cannon: Boolean,
+    /** `stand_ins`: `{ from, into, at }` loc swaps placed at startup (see SCHEMA.md). */
+    val standIns: List<Map<String, Any?>> = emptyList(),
+    /** `notices`: `{ loc, op, say | scoreboard }` options of locs by the arena (see SCHEMA.md). */
+    val notices: List<Map<String, Any?>> = emptyList(),
     /** `world` or `on_entry` (see SCHEMA.md). */
     val spawnMode: String,
 )
@@ -183,6 +191,7 @@ public object BossSpecFiles {
             "skotizo",
             "thermonuclear_smoke_devil",
             "cerberus",
+            "vardorvis",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -315,6 +324,8 @@ public object BossSpecLoader {
                     hurtLessBy = npc.strList("hurt_less_by"),
                     hurtLessDivisor = (npc["hurt_less_divisor"] as? Number)?.toInt(),
                     sight = (npc["sight"] as? Number)?.toInt(),
+                    healPercent = (npc["heal_percent"] as? Number)?.toInt(),
+                    hpScaled = npc.table("hp_scaled").mapValues { (k, v) -> (v as? Number)?.toInt() ?: throw BossSpecException("[npc] hp_scaled.$k is a level") },
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
@@ -372,6 +383,14 @@ public object BossSpecLoader {
                     requires = arena.table("requires"),
                     cannon = arena["cannon"] as? Boolean ?: true,
                     spawnMode = arena["spawn_mode"] as? String ?: "world",
+                    standIns = (arena["stand_ins"] as? List<*>).orEmpty().map { t ->
+                        @Suppress("UNCHECKED_CAST")
+                        (t as? Map<String, Any?>) ?: throw BossSpecException("boss spec: arena.stand_ins holds tables")
+                    },
+                    notices = (arena["notices"] as? List<*>).orEmpty().map { t ->
+                        @Suppress("UNCHECKED_CAST")
+                        (t as? Map<String, Any?>) ?: throw BossSpecException("boss spec: arena.notices holds tables")
+                    },
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
@@ -439,6 +458,13 @@ public object BossSpecLoader {
         val entry = data.table("arena").table("entry")
         if ("peek" in entry && entry["kind"] != "loc_op") errors += "arena.entry.peek needs kind = \"loc_op\""
         if (("peek_npc" in entry) != ("peek_npc_op" in entry)) errors += "arena.entry: peek_npc and peek_npc_op go together"
+        // heal_percent and hp_scaled (BossHitRulesScript): a share, and levels the npc can have.
+        val npcTable = data.table("npc")
+        val heal = npcTable["heal_percent"]
+        if (heal != null && (heal !is Number || heal.toInt() !in 1..100)) errors += "npc.heal_percent is a share from 1 to 100"
+        for ((stat, level) in npcTable.table("hp_scaled")) {
+            if (level !is Number || level.toInt() !in 1..5000) errors += "npc.hp_scaled.$stat is a level from 1"
+        }
         if (data["quest_boss"] == true) {
             val stats = data.table("stats").keys.map { "stats.$it" }
             for (k in LISTED_BOSS_ONLY) if (k in data || k in stats) errors += "$k does nothing for a quest_boss"

@@ -657,6 +657,12 @@ public object BossAttackRules {
             "appear_beside" to setOf("goes_after", "goes_say"),
             "freeze" to setOf("ticks", "immunity_ticks", "stop_player", "stun", "message"),
             "knockback" to setOf("tiles", "stun_ticks", "anim", "message", "unless_prayer"),
+            "dash_strikes" to setOf("count_by_hp", "first_ticks", "land_ticks", "max_hit", "anim", "warn_spotanim", "strike_spotanim"),
+            "sweeping_hazards" to
+                setOf("npc", "size", "paths", "steps", "windup_ticks", "windup_anim", "anim", "count_by_hp", "extra_percent", "extra_above", "extra_below", "max_hit", "prayer_blocks", "bleed"),
+            "gaze" to setOf("npc", "spread", "flight_ticks", "projectile", "style", "prayer_drain", "lock_ticks", "message", "locked_message"),
+            "qte" to
+                setOf("interface", "model", "varbit", "fewest", "most", "window_ticks", "damage", "setup_script", "fade_script", "message", "escape_message", "fail_message"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -667,6 +673,10 @@ public object BossAttackRules {
             "special_energy_drain" to listOf("percent"),
             "freeze" to listOf("ticks"),
             "knockback" to listOf("tiles", "stun_ticks"),
+            "dash_strikes" to listOf("max_hit"),
+            "sweeping_hazards" to listOf("npc"),
+            "gaze" to listOf("npc"),
+            "qte" to listOf("interface"),
         )
 
     private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
@@ -676,5 +686,5 @@ public object BossAttackRules {
     private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook", "dragonfire", "knockback")
     private val FOLLOWING_EFFECTS =
         setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook", "knockback")
-    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits" + "dragonfire"
+    private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits" + "dragonfire" + BossMovesScript.EFFECTS
 }

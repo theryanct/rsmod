@@ -461,6 +461,8 @@ constructor(
             "hits" -> hits(npc, target, checkNotNull(attack), p)
             "dragonfire" -> dragonfire.breathe(npc, target)
             "hook" -> runHook(p["name"] as String, npc, target)
+            // Multi-tick specials (BossMovesScript).
+            in BossMovesScript.EFFECTS -> eventBus.publish(BossMoveEvent(npc, target, effect))
         }
     }
 

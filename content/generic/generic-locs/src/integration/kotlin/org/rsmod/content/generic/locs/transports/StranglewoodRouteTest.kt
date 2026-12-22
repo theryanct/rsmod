@@ -1,0 +1,110 @@
+package org.rsmod.content.generic.locs.transports
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.map.CoordGrid
+import org.rsmod.routefinder.RouteFinding
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
+
+/**
+ * The Stranglewood rowboat rows of `loc_transports_hand.tsv` (the Wiki's one way to Vardorvis), on the booted
+ * server's real map (a test scope's own collision starts empty): both landings are walkable, and from the
+ * Stranglewood landing a player walks to Vardorvis's rocks (bosses specs/vardorvis.toml: entered from the west,
+ * left to 1117,3429) and back from there to the rowboat out.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class StranglewoodRouteTest {
+    @Test
+    fun GameTestState.`both rowboat landings are walkable`() = runAdvancedGameTest { advanced ->
+        val real = advanced.readOnly.collision
+        val rows = rows()
+        check(rows.map { it.loc }.toSet() == setOf(BOAT_IN, BOAT_OUT)) { "the rows' locs: ${rows.map { it.loc }}" }
+        val bad = rows.filter { !walkable(real, it.dest) }.map { "${it.loc} ${it.origin} -> ${it.dest}" }
+        check(bad.isEmpty()) { "Landings blocked or unloaded:\n" + bad.joinToString("\n") }
+        // Each origin is a tile the player stands on to board, next to its boat.
+        val origins = rows.filter { !walkable(real, it.origin) }.map { "${it.loc} ${it.origin}" }
+        check(origins.isEmpty()) { "Origins blocked or unloaded:\n" + origins.joinToString("\n") }
+    }
+
+    @Test
+    fun GameTestState.`from the stranglewood landing a player walks to vardorvis's rocks and back to the boat`() =
+        runAdvancedGameTest { advanced ->
+            val routes = RouteFinding(advanced.readOnly.collision)
+            val landing = rows().first { it.loc == BOAT_IN }.dest
+            val there = walk(routes, landing, ROCKS_WEST)
+            check(there.reached) { "landing $landing to the rocks' west side $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}" }
+            val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
+            check(back.reached) { "exit land $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
+        }
+
+    private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<CoordGrid>)
+
+    /**
+     * Walks [from] to next to [to] in legs (one route search covers a 128-tile square around its start): each leg goes
+     * as near as it can; a leg that gets no nearer stops the walk.
+     */
+    private fun walk(routes: RouteFinding, from: CoordGrid, to: CoordGrid): Walk {
+        var at = from
+        val legs = ArrayList<CoordGrid>()
+        repeat(MAX_LEGS) {
+            if (dist(at, to) <= 1) return Walk(true, at, legs)
+            val route =
+                routes.findRoute(
+                    level = at.level,
+                    srcX = at.x,
+                    srcZ = at.z,
+                    destX = to.x,
+                    destZ = to.z,
+                    moveNear = true,
+                    maxWaypoints = 400,
+                )
+            if (!route.success) return Walk(false, at, legs)
+            val end = route.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, at.level) } ?: at
+            if (dist(end, to) >= dist(at, to)) return Walk(false, at, legs)
+            at = end
+            legs += end
+        }
+        return Walk(dist(at, to) <= 1, at, legs)
+    }
+
+    private fun dist(a: CoordGrid, b: CoordGrid): Int = maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.z - b.z))
+
+    private fun walkable(map: CollisionFlagMap, c: CoordGrid): Boolean =
+        map.isZoneAllocated(c.x, c.z, c.level) && map[c.x, c.z, c.level] and BLOCKING == 0
+
+    private data class Row(val loc: Int, val origin: CoordGrid, val dest: CoordGrid)
+
+    private fun rows(): List<Row> {
+        val text =
+            checkNotNull(javaClass.classLoader.getResourceAsStream(HAND)) { "$HAND not found" }
+                .bufferedReader()
+                .use { it.readText() }
+        return text.lines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.split('\t') }
+            .filter { it.getOrNull(10).orEmpty().startsWith("dt2_stranglewood_boat") }
+            .map { p ->
+                val n = p.subList(2, 8).map(String::toInt)
+                Row(p[0].toInt(), CoordGrid(n[0], n[1], n[2]), CoordGrid(n[3], n[4], n[5]))
+            }
+            .also { check(it.size == 4) { "${it.size} Stranglewood rowboat rows, not 4" } }
+    }
+
+    private companion object {
+        const val HAND = "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv"
+        /** loc.sym: dt2_stranglewood_boat_vis (Kebos side) and dt2_stranglewood_boat_out (Stranglewood side). */
+        const val BOAT_IN = 48721
+        const val BOAT_OUT = 48720
+        /** The rowboat out's placed tile (Stranglewood side). */
+        val BOAT_OUT_AT = CoordGrid(1193, 3453)
+        /** West of Vardorvis's rocks (dt2_stranglewood_boss_entry at 1118,3428), where Climb-over starts (SP 1117,3428). */
+        val ROCKS_WEST = CoordGrid(1117, 3428)
+        /** specs/vardorvis.toml exit land (via the rocks). */
+        val EXIT_LAND = CoordGrid(1117, 3429)
+        const val MAX_LEGS = 8
+        val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
+    }
+}
