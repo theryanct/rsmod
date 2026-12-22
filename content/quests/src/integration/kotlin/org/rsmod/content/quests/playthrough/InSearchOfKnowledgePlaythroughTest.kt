@@ -74,6 +74,8 @@ class InSearchOfKnowledgePlaythroughTest {
     @Test
     fun GameTestState.`a tome with missing pages stays with the player`() =
         runSpecPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+            // Started means healed: a real player at 1+ has Aimeri at status 5 (the healed form Quest Helper names).
+            setVarbit("hosdun_aimeri_status", 5)
             forceState(1)
             give("hosdun_sun_tome")
             setVarbit("hosdun_sun_pages", 3)
@@ -94,6 +96,8 @@ class InSearchOfKnowledgePlaythroughTest {
         var world: GameTestScope? = null
         runPlaythrough(
             specPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+                // Started means healed: a real player at 1+ has Aimeri at status 5 (the healed form Quest Helper names).
+                setVarbit("hosdun_aimeri_status", 5)
                 forceState(InSearchOfKnowledge.STARTED)
                 for (tome in TOMES) give(tome)
                 for (pages in PAGE_VARBITS) setVarbit(pages, 4)
@@ -120,6 +124,8 @@ class InSearchOfKnowledgePlaythroughTest {
         var world: GameTestScope? = null
         runPlaythrough(
             specPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+                // Started means healed: a real player at 1+ has Aimeri at status 5 (the healed form Quest Helper names).
+                setVarbit("hosdun_aimeri_status", 5)
                 forceState(InSearchOfKnowledge.HANDED)
                 for (pages in PAGE_VARBITS) setVarbit(pages, 4)
                 for (returned in RETURNED_VARBITS) setVarbit(returned, 1)
