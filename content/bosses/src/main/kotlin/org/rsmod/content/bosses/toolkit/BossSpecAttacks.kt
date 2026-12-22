@@ -261,10 +261,17 @@ constructor(
         if (spec.phases.isEmpty()) return
         phases[spec.npc.main] = phasesOf(spec)
         BossArenas.onReset(spec.key) { resetPhases(spec) }
-        BossArenas.onSpawn(spec.key) { npc ->
-            phaseIn.remove(npc)
-            BossAttackLimits.limit(npc, null)
-        }
+        BossArenas.onSpawn(spec.key) { npc -> phaseIn.remove(npc) }
+    }
+
+    /**
+     * Any limit his script set ([BossAttackLimits]) ends with a reset of his arena or a respawn: for every boss the
+     * engine runs, with `[[phases]]` or not (a hook may limit him without phases).
+     */
+    public fun registerLimitClear(spec: BossSpec) {
+        val names = setOf(spec.npc.main) + spec.npc.variants
+        BossArenas.onReset(spec.key) { BossAttackLimits.clear(names) }
+        BossArenas.onSpawn(spec.key) { npc -> BossAttackLimits.limit(npc, null) }
     }
 
     private fun phasesOf(spec: BossSpec): List<BossPhase> =
@@ -303,11 +310,17 @@ constructor(
         if (event.answered) return
         // Never silently nothing: his script isn't running, or doesn't know this name.
         unanswered += "${npc.type.internalName}:$name"
+        while (unanswered.size > UNANSWERED_KEPT) unanswered.removeAt(0)
         logger.error { "boss hook '$name' of ${npc.type.internalName} at ${npc.coords}: no script answered its BossHookEvent" }
     }
 
-    /** Hooks published that no script answered ("npc:name"), oldest first: tests fail on them. */
+    /**
+     * Hooks published that no script answered ("npc:name"), oldest first: tests fail on them. Only the last
+     * [UNANSWERED_KEPT] are kept (a live server would otherwise grow it each unanswered run; the log has them all).
+     */
     public val unanswered: MutableList<String> = ArrayList()
+
+    private val UNANSWERED_KEPT = 64
 
     private val logger = InlineLogger()
 
@@ -678,6 +691,7 @@ constructor(
         val measures = spec.attacks.any { it.meleeReach != null }
         val counted = spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }.map { it.name }.toSet()
         registerCounted(spec)
+        registerLimitClear(spec)
         registerPhases(spec)
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
