@@ -187,6 +187,9 @@ constructor(
         val type = npcTypes.values.firstOrNull { it.internalName == npcName } ?: error("boss spec ${spec.key}: no npc '$npcName'")
         val op = type.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
         if (op == 0) error("boss spec ${spec.key}: npc '$npcName' has no op '$label' (${type.op.toList()})")
+        // The script api has no isNpcOpBound: a second spec on the same npc op fails boot here.
+        val other = peekNpcOps.putIfAbsent(type.id to op, spec.key)
+        if (other != null) error("boss spec ${spec.key}: npc '$npcName' op '$label' is already the peek of $other")
         when (op) {
             1 -> onOpNpc1(type) { peek(spec) }
             2 -> onOpNpc2(type) { peek(spec) }
@@ -195,6 +198,9 @@ constructor(
             5 -> onOpNpc5(type) { peek(spec) }
         }
     }
+
+    /** Npc peek ops bound by [bindPeek] -> the spec that owns each. */
+    private val peekNpcOps = HashMap<Pair<Int, Int>, String>()
 
     private fun ProtectedAccess.peek(spec: BossSpec) {
         mes(BossArenas.peekMessage(players.count { spec.contains(it.coords) }))

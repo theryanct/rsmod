@@ -417,6 +417,19 @@ public object Bosses {
                         "Kill his giant rats with any hit; below 30% he uses only magic and ranged.",
                     ),
             ),
+            BossDef(
+                index = 38,
+                display = "Cerberus",
+                kcName = "cerberus",
+                npcs = listOf("cerberus_attacking"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Pray against each style: she opens with magic, ranged and a bite, and repeats it every 10th attack.",
+                        "Below 400 her souls attack west to east: pray against each in turn (a spectral spirit shield halves the drain).",
+                        "Below 200 she spits lava every 5th attack: step off the pools.",
+                    ),
+            ),
         )
 }
 

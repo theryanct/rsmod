@@ -181,6 +181,7 @@ public object BossSpecFiles {
             "skotizo",
             "thermonuclear_smoke_devil",
             "scurrius",
+            "cerberus",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
