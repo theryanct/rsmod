@@ -177,7 +177,18 @@ class ThermyFightTest {
     }
 
     private fun GameTestScope.state(thermy: Npc): String =
-        "player hp=${player.hitpoints} at ${player.coords}; thermy hp=${thermy.hitpoints} at ${thermy.coords}"
+        "player hp=${player.hitpoints} at ${player.coords} interaction=${player.interaction} delayed=${player.isDelayed}; " +
+            "thermy hp=${thermy.hitpoints} at ${thermy.coords} mode=${thermy.mode} targetable=${thermy.isTargetable} " +
+            "visible=${thermy.isVisible} delayed=${thermy.isDelayed} slot=${thermy.isSlotAssigned}; ${messages()}"
+
+    /** The player's game messages (assertMessageSent lists them all when the text isn't there). */
+    private fun GameTestScope.messages(): String =
+        try {
+            assertMessageSent("\u0000no such message")
+            "messages: ?"
+        } catch (e: AssertionError) {
+            e.message.orEmpty().substringAfter("(messages=", "messages: ?")
+        }
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
