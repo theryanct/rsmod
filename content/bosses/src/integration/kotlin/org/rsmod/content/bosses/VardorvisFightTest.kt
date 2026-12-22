@@ -177,7 +177,8 @@ class VardorvisFightTest {
             val board = deps.interfaces.values.first { it.internalName == "vardorvis_scoreboard" }
             val tablet = findLocTypes { it.internalName == "vardorvis_scoreboard_vis" }.first()
             val loc = placeMapLoc(TABLET, tablet, LocShape.CentrepieceStraight, LocAngle.West)
-            player.placeAt(TABLET.translate(0, -2))
+            // Beside it, as the rocks test: from two tiles off the empty test map's route said "I can't reach that!" (CI 51199504601).
+            player.placeAt(TABLET.translate(0, -1))
             player.collectionLog.kills["vardorvis"] = 3
             advance(ticks = 10)
             // His stand-in places its own tablet here as the player logs in (vardorvis_scoreboard into this one): op the
@@ -201,7 +202,7 @@ class VardorvisFightTest {
             check(texts["pkc_content"] == "3" && texts["gkc_content"] == "3" && texts["pd_content"] == BossArenas.NOT_KEPT) { "$texts" }
             val chestType = findLocTypes { it.internalName == "dt2_stranglewood_lore_chest_6" }.first()
             val chest = placeMapLoc(CHEST, chestType, LocShape.CentrepieceStraight, LocAngle.West)
-            player.placeAt(CHEST.translate(0, -2))
+            player.placeAt(CHEST.translate(0, -1))
             advance(ticks = 2)
             opLabel(chest, chestType.op.toList(), "Search")
             check(saysWithin(CHEST_LINE, OP_TICKS)) { "no chest line: ${waited.joinToString(" | ")}" }

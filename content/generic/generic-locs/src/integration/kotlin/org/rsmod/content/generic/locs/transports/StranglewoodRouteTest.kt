@@ -32,7 +32,10 @@ class StranglewoodRouteTest {
     @Test
     fun GameTestState.`from the stranglewood landing a player walks to vardorvis's rocks and back to the boat`() =
         runAdvancedGameTest { advanced ->
-            val routes = RouteFinding(advanced.readOnly.collision)
+            // A wide search: the way from the landing to his rocks is the long way round
+            // (Wiki, Vardorvis Strategies: "running the long way to the ritual site"), past a 128-tile square's reach
+            // (CI 51199504601: stuck at 1158,3428 with the rocks 41 tiles west, walled off nearer).
+            val routes = RouteFinding(advanced.readOnly.collision, searchMapSize = WIDE, ringBufferSize = WIDE * WIDE)
             val landing = rows().first { it.loc == BOAT_IN }.dest
             val there = walk(routes, landing, ROCKS_WEST)
             check(there.reached) {
@@ -132,7 +135,9 @@ class StranglewoodRouteTest {
         val EXIT_LAND = CoordGrid(1117, 3429)
         const val MAX_LEGS = 16
         /** Inside one search's 128-tile square, with room; then shorter, for a leg that gets no nearer. */
-        val LEGS = listOf(60, 30, 15, 8)
+        val LEGS = listOf(WIDE / 2 - 10, 60, 30, 15, 8)
+        /** The test's search square (the game's is 128). */
+        const val WIDE = 320
         /** The failure's rough fill: how far from the landing, and at most how many tiles. */
         const val FILL = 120
         const val FILL_MAX = 60_000
