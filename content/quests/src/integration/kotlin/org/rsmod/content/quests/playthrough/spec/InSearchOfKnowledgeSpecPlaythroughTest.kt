@@ -19,8 +19,8 @@ import org.rsmod.map.CoordGrid
  * - the three musty bookshelves give the tomes, and pages go on their tomes: all four at once, or one, then the
  *   final three;
  * - Logosia takes the three repaired tomes, and her reward lamp completes it.
- * Its parts: anything but food on him; a tome with missing pages isn't taken; a hand-in cut after the tomes are
- * given (and a logout) leaves 2, and the next talk gives the reward once.
+ * Its parts: his talk and anything but food on him; a tome with missing pages isn't taken; a hand-in closed
+ * part-way (and a logout) takes nothing; all three handed with no reward yet (2) pays on the next talk, once.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class InSearchOfKnowledgeSpecPlaythroughTest {
@@ -60,6 +60,9 @@ class InSearchOfKnowledgeSpecPlaythroughTest {
     @Test
     fun GameTestState.`anything but food on aimeri feeds him nothing`() =
         runSpecPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+            // The injured Aimeri's talk (Kotlin): he asks for food and nothing changes.
+            talk("hosdun_aimeri", at = spec.npcAt("hosdun_aimeri_healed"))
+            expectVarbit("hosdun_aimeri_status", 0)
             give("bones")
             useOnNpc("bones", "hosdun_aimeri", at = spec.npcAt("hosdun_aimeri_healed"))
             expectCarrying("bones")
@@ -81,32 +84,48 @@ class InSearchOfKnowledgeSpecPlaythroughTest {
         }
 
     /**
-     * Logosia's hand-in cut once the tomes are given (the box "You hand Logosia the tomes.", page 4), with a logout:
-     * the tomes are hers and the state is 2, with no lamp yet; the next talk gives the lamp and completes, once.
+     * Logosia's hand-in closed part-way (after the box "You hand Logosia the tomes.", page 4), with a logout: the
+     * hand-over runs after her chat, so nothing is taken and the state stays 1; handing a tome again completes it
+     * with one lamp.
      */
     @Test
-    fun GameTestState.`a hand-in cut after the tomes are given rewards once on the next talk`() {
+    fun GameTestState.`a hand-in closed part-way takes nothing and the next one rewards once`() {
         var world: GameTestScope? = null
-        fun PlaythroughBuilder.holdsExactly(obj: String, count: Int) =
-            server("holds exactly $count x $obj") { p ->
-                val type = world!!.objTypes.values.first { it.internalName == obj }
-                val held = p.inv.count(type)
-                check(held == count) { "holds $held x $obj, not $count" }
-            }
         runPlaythrough(
             specPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
-                forceState(1)
+                forceState(InSearchOfKnowledge.STARTED)
                 for (tome in TOMES) give(tome)
                 for (pages in PAGE_VARBITS) setVarbit(pages, 4)
                 standAt(BY_LOGOSIA, teleport = true)
                 talk("arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"), closeAt = CloseAt.AfterPages(AFTER_GIVE))
                 relogHere()
-                expectState(InSearchOfKnowledge.HANDED)
-                for (tome in TOMES) expectNotCarrying(tome)
+                expectState(InSearchOfKnowledge.STARTED)
+                for (tome in TOMES) expectCarrying(tome)
+                for (returned in RETURNED_VARBITS) expectVarbit(returned, 0)
                 expectNotCarrying("hosdun_miniquest_reward")
+                useOnNpc("hosdun_moon_tome", "arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"))
+                expectComplete()
+                for (tome in TOMES) expectNotCarrying(tome)
+                holdsExactly({ world!! }, "hosdun_miniquest_reward", 1)
+            }
+        ) {
+            world = this
+        }
+    }
+
+    /** Every tome with Logosia but no reward yet (2, as after a hand-over the reward never followed): one talk pays, once. */
+    @Test
+    fun GameTestState.`all tomes handed and no reward yet pays on the next talk`() {
+        var world: GameTestScope? = null
+        runPlaythrough(
+            specPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+                forceState(InSearchOfKnowledge.HANDED)
+                for (pages in PAGE_VARBITS) setVarbit(pages, 4)
+                for (returned in RETURNED_VARBITS) setVarbit(returned, 1)
+                standAt(BY_LOGOSIA, teleport = true)
                 talk("arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"))
                 expectComplete()
-                holdsExactly("hosdun_miniquest_reward", 1)
+                holdsExactly({ world!! }, "hosdun_miniquest_reward", 1)
             }
         ) {
             world = this
@@ -117,6 +136,14 @@ class InSearchOfKnowledgeSpecPlaythroughTest {
         const val SPEC = "in_search_of_knowledge"
         val TOMES = listOf("hosdun_sun_tome", "hosdun_moon_tome", "hosdun_temple_tome")
         val PAGE_VARBITS = listOf("hosdun_sun_pages", "hosdun_moon_pages", "hosdun_temple_pages")
+        val RETURNED_VARBITS = listOf("hosdun_sun_tome_returned", "hosdun_moon_tome_returned", "hosdun_temple_tome_returned")
+
+        fun PlaythroughBuilder.holdsExactly(world: () -> GameTestScope, obj: String, count: Int) =
+            server("holds exactly $count x $obj") { p ->
+                val id = world().objTypes.values.first { it.internalName == obj }.id
+                val held = p.inv.objs.sumOf { if (it != null && it.id == id) it.count else 0 }
+                check(held == count) { "holds $held x $obj, not $count" }
+            }
         /** Pages into Logosia's hand-in: the show box, "I have not seen this before.", "these tomes", the hand box. */
         const val AFTER_GIVE = 4
         /** Beside Logosia's desk (1633,3808). */

@@ -14,15 +14,18 @@ scroll_obj = "hosdun_miniquest_reward"
 dialogue = "in_search_of_knowledge"
 qh = "insearchofknowledge"
 list_row = "miniquest_insearchofknowledge"
-hooks = ["isok_start", "isok_food", "isok_not_food", "isok_handover", "isok_finish", "isok_add_pages",
-  "isok_one_page", "isok_final_page", "isok_all_pages", "isok_full_tome", "isok_missing_pages",
-  "isok_one_other", "isok_two_other", "isok_handed_now", "isok_all_returned", "isok_unbuilt"]
+hooks = ["isok_start", "isok_unbuilt",
+  "isok_add_sun", "isok_add_moon", "isok_add_temple",
+  "isok_one_sun", "isok_one_moon", "isok_one_temple", "isok_final_sun", "isok_final_moon", "isok_final_temple",
+  "isok_all_sun", "isok_all_moon", "isok_all_temple", "isok_sun_missing", "isok_moon_missing", "isok_temple_missing",
+  "isok_full_tome", "isok_handing", "isok_one_other", "isok_two_other", "isok_all_three", "isok_handover", "isok_finish"]
 
 [quest.hook_states]
 isok_start = [1]  # "Who are you?" answered while healed (the branch's "I'll keep my eyes open.")
 isok_handover = [2]  # the last of the three tomes handed in: 2 until the reward
 isok_finish = ["complete"]
 
+# No requirements (Wiki: "None"), so no rule has start = true.
 [requirements]
 quests = []
 skills = []
@@ -30,27 +33,15 @@ skills = []
 [items]
 tomes = ["hosdun_sun_tome", "hosdun_moon_tome", "hosdun_temple_tome"]
 
-# Brother Aimeri: hosdun_aimeri, multinpc on hosdun_aimeri_status (0-4 injured, 5 healed).
+# Brother Aimeri: hosdun_aimeri, multinpc on hosdun_aimeri_status (0-4 injured, 5 healed). The injured one is the
+# anchor's (InSearchOfKnowledge.kt): his talk ("Starting out") and any item used on him (food heals him a step,
+# anything else is refused). The healed one talks here.
 [[talk]]
-npcs = ["hosdun_aimeri_injured", "hosdun_aimeri_healed"]
+npcs = ["hosdun_aimeri_healed"]
 default = true
 
 [[talk.rules]]
-when = ["var:hosdun_aimeri_status<5"]
-section = "Starting out"
-
-[[talk.rules]]
-start = true
-when = ["state=0"]
 section = "After healing Brother Aimeri"
-
-[[talk.rules]]
-when = ["var:hosdun_aimeri_status>=5"]
-section = "After healing Brother Aimeri"
-
-[talk.conditions]
-"If the player has food in inventory:" = "hook:isok_food"
-"If the player has no food in inventory:" = "!hook:isok_food"
 
 [talk.options]
 # Wiki: the miniquest starts when the player says "I'll keep my eyes open." in this branch.
@@ -61,15 +52,12 @@ section = "After healing Brother Aimeri"
 "Ask about the cursed altar." = "hook:isok_unbuilt"
 "Ask about the Temple Key" = "hook:isok_unbuilt"
 
-# Feeding him: five pieces of cooked fish, meat or vegetables used on him (Wiki), one each. Any item
-# used on him is the anchor's (InSearchOfKnowledge.kt): food raises hosdun_aimeri_status, anything else
-# runs the transcript's "If player uses anything other than food on him:" branch.
 [[external]]
 npc = "hosdun_aimeri_injured"
 owner = "InSearchOfKnowledge"
 op = "use"
 
-# Showing Aimeri the pages and the tomes.
+# Showing Aimeri the pages and the tomes. A table like [interact.conditions] belongs to the [[interact]] just above it.
 [[interact]]
 npc = "hosdun_aimeri_healed"
 use = ["hosdun_sun_page"]
@@ -93,22 +81,27 @@ npc = "hosdun_aimeri_healed"
 use = ["hosdun_sun_tome"]
 [[interact.rules]]
 section = "Tome of the Sun"
+[interact.conditions]
+"If the tome is missing pages:" = "hook:isok_sun_missing"
+"If the final temple page has been added to the tome:" = "!hook:isok_sun_missing"
 
 [[interact]]
 npc = "hosdun_aimeri_healed"
 use = ["hosdun_moon_tome"]
 [[interact.rules]]
 section = "Tome of the Moon"
+[interact.conditions]
+"If the tome is missing pages:" = "hook:isok_moon_missing"
+"If the final temple page has been added to the tome:" = "!hook:isok_moon_missing"
 
 [[interact]]
 npc = "hosdun_aimeri_healed"
 use = ["hosdun_temple_tome"]
 [[interact.rules]]
 section = "Tome of the Temple"
-
 [interact.conditions]
-"If the tome is missing pages:" = "hook:isok_missing_pages"
-"If the final temple page has been added to the tome:" = "!hook:isok_missing_pages"
+"If the tome is missing pages:" = "hook:isok_temple_missing"
+"If the final temple page has been added to the tome:" = "!hook:isok_temple_missing"
 
 # The musty bookshelves in the temple library (Wiki: all but the north-western one hold a tome).
 [[interact]]
@@ -135,61 +128,68 @@ when = ["started", "!owns:hosdun_temple_tome", "not_flag:hosdun_temple_tome_retu
 section = "South-western bookshelves"
 then = ["give:hosdun_temple_tome"]
 
-# The pages used on their tome, up to four each (hosdun_<x>_pages).
+# The pages used on their tome, up to four each (hosdun_<x>_pages). The section reads the counts before the
+# hook adds the pages, so a closed chat adds nothing.
 [[interact]]
 obj = "hosdun_sun_tome"
 use = ["hosdun_sun_page"]
 [[interact.rules]]
 when = ["var:hosdun_sun_pages<4"]
-then = ["hook:isok_add_pages", "section:Adding pages to the Tome of the Sun"]
+section = "Adding pages to the Tome of the Sun"
+then = ["hook:isok_add_sun"]
+[interact.conditions]
+"Adding one page to the Tome of the Sun:" = "hook:isok_one_sun"
+"Adding the final page to the Tome of the Sun:" = "hook:isok_final_sun"
+"Adding all four pages to the Tome of the Sun at once:" = "hook:isok_all_sun"
 
 [[interact]]
 obj = "hosdun_moon_tome"
 use = ["hosdun_moon_page"]
 [[interact.rules]]
 when = ["var:hosdun_moon_pages<4"]
-then = ["hook:isok_add_pages", "section:Adding pages to the Tome of the Moon"]
+section = "Adding pages to the Tome of the Moon"
+then = ["hook:isok_add_moon"]
+[interact.conditions]
+"Adding one page to the Tome of the Moon:" = "hook:isok_one_moon"
+"Adding the final page to the Tome of the Moon:" = "hook:isok_final_moon"
+"Adding all four pages to the Tome of the Moon at once:" = "hook:isok_all_moon"
 
 [[interact]]
 obj = "hosdun_temple_tome"
 use = ["hosdun_temple_page"]
 [[interact.rules]]
 when = ["var:hosdun_temple_pages<4"]
-then = ["hook:isok_add_pages", "section:Adding pages to the Tome of the Temple"]
-
+section = "Adding pages to the Tome of the Temple"
+then = ["hook:isok_add_temple"]
 [interact.conditions]
-"Adding one page to the Tome of the Sun:" = "hook:isok_one_page"
-"Adding the final page to the Tome of the Sun:" = "hook:isok_final_page"
-"Adding all four pages to the Tome of the Sun at once:" = "hook:isok_all_pages"
-"Adding one page to the Tome of the Moon:" = "hook:isok_one_page"
-"Adding the final page to the Tome of the Moon:" = "hook:isok_final_page"
-"Adding all four pages to the Tome of the Moon at once:" = "hook:isok_all_pages"
-"Adding one page to the Tome of the Temple:" = "hook:isok_one_page"
-"Adding the final page to the Tome of the Temple:" = "hook:isok_final_page"
-"Adding all four pages to the Tome of the Temple at once:" = "hook:isok_all_pages"
+"Adding one page to the Tome of the Temple:" = "hook:isok_one_temple"
+"Adding the final page to the Tome of the Temple:" = "hook:isok_final_temple"
+"Adding all four pages to the Tome of the Temple at once:" = "hook:isok_all_temple"
 
-# Logosia takes the repaired tomes. The hand-over hook takes every carried repaired tome and marks it
-# (hosdun_<x>_tome_returned), then the section's branches follow what was handed; with all three in,
-# state 2 until the reward, so a talk cut after the hand-over gives the reward on the next one.
+# Logosia takes the repaired tomes. The section's branches read what is carried and what she already has; the
+# hand-over (every carried repaired tome, marked hosdun_<x>_tome_returned) and the reward follow it, so a chat
+# closed part-way takes nothing. All three in: state 2 until the reward.
 [[talk]]
 npcs = ["arceuus_library_librarian"]
 use_items = "tomes"
 
 [[talk.rules]]
 when = ["state=1", "hook:isok_full_tome"]
-then = ["hook:isok_handover", "section:Giving Logosia the tomes", "hook:isok_finish"]
+section = "Giving Logosia the tomes"
+then = ["hook:isok_handover", "hook:isok_finish"]
 
 [[talk.rules]]
 when = ["state=2"]
-then = ["section:Giving Logosia the tomes", "hook:isok_finish"]
+section = "Giving Logosia the tomes"
+then = ["hook:isok_finish"]
 
 [talk.conditions]
 # The transcript's "continue / below / above" jumps are flattened in the .dialogue: this first branch is the
-# hand-over itself (a tome taken in this talk), not a loop back.
-"If the player has not handed in all three tomes:" = "hook:isok_handed_now"
+# hand-over itself (a tome being handed in this talk), not a loop back.
+"If the player has not handed in all three tomes:" = "hook:isok_handing"
 "If the player has one other tome in their inventory:" = "hook:isok_one_other"
 "If the player has the two other tomes in their inventory:" = "hook:isok_two_other"
-"If the player has handed in all three tomes:" = "hook:isok_all_returned"
+"If the player has handed in all three tomes:" = "hook:isok_all_three"
 
 [rewards]
 lines = ["A Lamp of knowledge (10,000 experience in a skill of level 40 or more)"]

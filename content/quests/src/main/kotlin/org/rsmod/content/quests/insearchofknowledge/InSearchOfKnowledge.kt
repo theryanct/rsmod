@@ -3,6 +3,7 @@ package org.rsmod.content.quests.insearchofknowledge
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
@@ -17,6 +18,7 @@ import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.content.quests.framework.spec.QuestSpecHooks
 import org.rsmod.content.quests.framework.spec.QuestSpecRunner
 import org.rsmod.content.quests.framework.spec.QuestSpecs
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.varbit.VarBitType
@@ -25,14 +27,18 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 /**
  * In Search of Knowledge (OSRS Wiki miniquest, Forthos Dungeon). The spec
- * content/quests/specs/in_search_of_knowledge.toml holds the talks, the bookshelves, the pages on the tomes
- * and the reward; this anchor holds the QuestDef, feeding Brother Aimeri and the hooks.
+ * content/quests/specs/in_search_of_knowledge.toml holds the healed Aimeri's talk, the bookshelves, the pages on the
+ * tomes, Logosia and the reward; this anchor holds the QuestDef, the injured Aimeri (talk and Use) and the hooks.
  *
- * Varbit `hosdun_knowledge_search` (Quest Helper's values): 0 not started; 1 Aimeri fed (five pieces of
- * cooked fish, meat or vegetables used on him: `hosdun_aimeri_status` 0-4 injured, 5 healed) and asked who
- * he is; 2 all three repaired tomes handed to Logosia (`hosdun_<x>_tome_returned`), until her reward;
- * complete (3). A tome is repaired with its four tattered pages (`hosdun_<x>_pages`, 0-4); the pages
- * already drop from the dungeon's monsters (drop_tables.tsv).
+ * Varbit `hosdun_knowledge_search` (Quest Helper's values): 0 not started; [STARTED] Aimeri fed (five pieces of
+ * cooked fish, meat or vegetables used on him: `hosdun_aimeri_status` 0-4 injured, 5 healed) and asked who he is;
+ * [HANDED] all three repaired tomes with Logosia (`hosdun_<x>_tome_returned`), until her reward; complete (3).
+ * A tome is repaired with its four tattered pages (`hosdun_<x>_pages`, 0-4); the pages already drop from the
+ * dungeon's monsters (drop_tables.tsv).
+ *
+ * Every branch predicate reads the saved varbits and the inventory BEFORE the change: the spec runs the section
+ * first and the hook (pages added, tomes taken) after it, so a chat closed part-way changes nothing and nothing
+ * is kept in memory.
  *
  * Simplified: Logosia's post-miniquest page buying (1,000 coins a page) and "I'm going to stop looking
  * for temple, sun and moon pages" (`hosdun_page_prevention`) aren't built: the Wiki has no transcript
@@ -42,29 +48,39 @@ class InSearchOfKnowledge @Inject constructor(private val spec: QuestSpecRunner)
     private val dialogue by lazy { QuestDialogue.load(InSearchOfKnowledge::class.java, SPEC) }
 
     override fun ScriptContext.startup() {
-        // A Use on hosdun_aimeri resolves its multinpc child first (NpcUInteractions.opTrigger).
-        onOpNpcU(IsokNpcs.aimeri_injured) { feed(it.objType) }
+        // The injured Aimeri (hosdun_aimeri_status 0-4) is all Kotlin: his talk asks for food, and any Use on him
+        // feeds him or refuses. A Use or talk on hosdun_aimeri resolves its multinpc child first.
+        onOpNpc1(IsokNpcs.aimeri_injured) { talkInjured(it.npc) }
+        onOpNpcU(IsokNpcs.aimeri_injured) { feed(it.npc, it.objType) }
         with(spec) { bind(IN_SEARCH_OF_KNOWLEDGE, SPEC, InSearchOfKnowledge::class.java, hooks()) }
     }
 
     private fun hooks(): QuestSpecHooks =
         QuestSpecHooks().apply {
-            action("isok_start") { if (healed(player) && player.questState(IN_SEARCH_OF_KNOWLEDGE) == 0) setState(1) }
-            predicate("isok_food") { player -> player.inv.objs.any { it != null && it.id in FOOD_IDS } }
-            predicate("isok_not_food") { false } // Only the Use path (feed) shows that branch.
+            action("isok_start") { if (healed(player) && player.questState(IN_SEARCH_OF_KNOWLEDGE) == 0) setState(STARTED) }
             predicate("isok_unbuilt") { false }
-            action("isok_add_pages") { addPages() }
-            predicate("isok_one_page") { lastAdd[it.uid.packed]?.let { (added, now) -> added in 1..3 && now < 4 } == true }
-            predicate("isok_final_page") { lastAdd[it.uid.packed]?.let { (added, now) -> added in 1..3 && now == 4 } == true }
-            predicate("isok_all_pages") { lastAdd[it.uid.packed]?.first == 4 }
-            predicate("isok_missing_pages") { player -> shownTome(player)?.let { pages(player, it) < 4 } ?: true }
-            predicate("isok_full_tome") { player -> Tome.entries.any { carriesFull(player, it) } }
+            action("isok_add_sun") { addPages(Tome.Sun) }
+            action("isok_add_moon") { addPages(Tome.Moon) }
+            action("isok_add_temple") { addPages(Tome.Temple) }
+            predicate("isok_one_sun") { onePage(it, Tome.Sun) }
+            predicate("isok_one_moon") { onePage(it, Tome.Moon) }
+            predicate("isok_one_temple") { onePage(it, Tome.Temple) }
+            predicate("isok_final_sun") { finalPage(it, Tome.Sun) }
+            predicate("isok_final_moon") { finalPage(it, Tome.Moon) }
+            predicate("isok_final_temple") { finalPage(it, Tome.Temple) }
+            predicate("isok_all_sun") { allPages(it, Tome.Sun) }
+            predicate("isok_all_moon") { allPages(it, Tome.Moon) }
+            predicate("isok_all_temple") { allPages(it, Tome.Temple) }
+            predicate("isok_sun_missing") { pages(it, Tome.Sun) < MAX_PAGES }
+            predicate("isok_moon_missing") { pages(it, Tome.Moon) < MAX_PAGES }
+            predicate("isok_temple_missing") { pages(it, Tome.Temple) < MAX_PAGES }
+            predicate("isok_full_tome") { handing(it) > 0 }
+            predicate("isok_handing") { handing(it) > 0 }
+            predicate("isok_one_other") { handing(it) == 2 }
+            predicate("isok_two_other") { handing(it) == 3 }
+            predicate("isok_all_three") { returned(it) + handing(it) == Tome.entries.size }
             action("isok_handover") { handOver() }
-            predicate("isok_one_other") { (lastHand[it.uid.packed] ?: 0) == 2 }
-            predicate("isok_two_other") { (lastHand[it.uid.packed] ?: 0) == 3 }
-            predicate("isok_handed_now") { (lastHand[it.uid.packed] ?: 0) > 0 }
-            predicate("isok_all_returned") { allReturned(it) }
-            action("isok_finish") { if (allReturned(player) && player.questState(IN_SEARCH_OF_KNOWLEDGE) == HANDED) completeQuest(IN_SEARCH_OF_KNOWLEDGE) }
+            action("isok_finish") { if (returned(player) == Tome.entries.size && player.questState(IN_SEARCH_OF_KNOWLEDGE) == HANDED) completeQuest(IN_SEARCH_OF_KNOWLEDGE) }
         }
 
     /** The three tomes, each with its page, its page count and its "returned" mark. */
@@ -74,30 +90,47 @@ class InSearchOfKnowledge @Inject constructor(private val spec: QuestSpecRunner)
         Temple({ IsokObjs.temple_tome }, { IsokObjs.temple_page }, { IsokVarBits.temple_pages }, { IsokVarBits.temple_returned }),
     }
 
-    /** Per player: the last page use (pages added, the tome's count after), for the section's branches. */
-    private val lastAdd = HashMap<Long, Pair<Int, Int>>()
-    /** Per player: how many tomes the last hand-over took, for Logosia's branches. */
-    private val lastHand = HashMap<Long, Int>()
+    private fun held(player: Player, obj: ObjType): Int = player.inv.objs.sumOf { if (it != null && it.id == obj.id) it.count else 0 }
 
     private fun pages(player: Player, tome: Tome): Int = player.vars[tome.pages()]
 
-    private fun carriesFull(player: Player, tome: Tome): Boolean =
-        pages(player, tome) >= MAX_PAGES && player.inv.objs.any { it?.id == tome.tome().id }
+    /** The pages the next page Use adds to [tome]: all carried, up to its four. */
+    private fun toAdd(player: Player, tome: Tome): Int =
+        if (held(player, tome.tome()) == 0) 0 else minOf(held(player, tome.page()), MAX_PAGES - pages(player, tome)).coerceAtLeast(0)
 
-    private fun allReturned(player: Player): Boolean = Tome.entries.all { player.vars[it.returned()] != 0 }
+    private fun allPages(player: Player, tome: Tome): Boolean = pages(player, tome) == 0 && toAdd(player, tome) == MAX_PAGES
+
+    private fun finalPage(player: Player, tome: Tome): Boolean =
+        toAdd(player, tome) > 0 && pages(player, tome) + toAdd(player, tome) == MAX_PAGES && !allPages(player, tome)
+
+    private fun onePage(player: Player, tome: Tome): Boolean = toAdd(player, tome) > 0 && pages(player, tome) + toAdd(player, tome) < MAX_PAGES
+
+    private fun isReturned(player: Player, tome: Tome): Boolean = player.vars[tome.returned()] != 0
+
+    /** Repaired tomes carried and not yet with Logosia: what the next hand-over takes. */
+    private fun handing(player: Player): Int =
+        Tome.entries.count { !isReturned(player, it) && pages(player, it) >= MAX_PAGES && held(player, it.tome()) > 0 }
+
+    private fun returned(player: Player): Int = Tome.entries.count { isReturned(player, it) }
 
     private fun healed(player: Player): Boolean = player.vars[IsokVarBits.aimeri_status] >= HEALED
 
-    /** The tome being shown to Aimeri: the one the player carries (one Use at a time). */
-    private fun shownTome(player: Player): Tome? = Tome.entries.firstOrNull { t -> player.inv.objs.any { it?.id == t.tome().id } }
-
     private fun ProtectedAccess.setState(value: Int) = player.setQuestState(IN_SEARCH_OF_KNOWLEDGE, value)
 
+    private fun hasFood(player: Player): Boolean = player.inv.objs.any { it != null && it.id in FOOD_IDS }
+
+    private suspend fun ProtectedAccess.talkInjured(npc: Npc) {
+        val food = hasFood(player)
+        val conditions: Map<String, () -> Boolean> = mapOf(HAS_FOOD to { food }, NO_FOOD to { !food }, NOT_FOOD to { false })
+        runQuestSection(npc, dialogue, STARTING_OUT, SimpleQuestHooks(conditions = conditions))
+    }
+
     /** Wiki: every food used on him heals him a step; five heal him (hosdun_aimeri_status 5). */
-    private suspend fun ProtectedAccess.feed(obj: ObjType) {
+    private suspend fun ProtectedAccess.feed(npc: Npc, obj: ObjType) {
         if (healed(player)) return
         if (obj.id !in FOOD_IDS) {
-            runQuestSection(null, dialogue, "Starting out", SimpleQuestHooks(conditions = mapOf(NOT_FOOD to { true })))
+            val conditions: Map<String, () -> Boolean> = mapOf(HAS_FOOD to { false }, NO_FOOD to { false }, NOT_FOOD to { true })
+            runQuestSection(npc, dialogue, STARTING_OUT, SimpleQuestHooks(conditions = conditions))
             return
         }
         invDel(inv, obj, 1)
@@ -106,39 +139,39 @@ class InSearchOfKnowledge @Inject constructor(private val spec: QuestSpecRunner)
         mes(if (status >= HEALED) "Brother Aimeri looks much better." else "Brother Aimeri eats the food.") // Authored (not Wiki).
     }
 
-    /** All the carried pages of the tome used, up to its four. */
-    private fun ProtectedAccess.addPages() {
-        val tome = Tome.entries.firstOrNull { t -> inv.count(t.page()) > 0 && player.inv.objs.any { it?.id == t.tome().id } } ?: return
-        val before = pages(player, tome)
-        val added = minOf(inv.count(tome.page()), MAX_PAGES - before)
+    /** All the carried pages of [tome] used on it, up to its four (after the section, which read the counts). */
+    private fun ProtectedAccess.addPages(tome: Tome) {
+        val added = toAdd(player, tome)
         if (added <= 0) return
+        val before = pages(player, tome)
         invDel(inv, tome.page(), added)
         VarPlayerIntMapSetter.set(player, tome.pages(), before + added)
-        lastAdd[player.uid.packed] = added to (before + added)
     }
 
-    /** Takes every carried repaired tome and marks it handed; all three in: state 2 until the reward. */
+    /** Takes every carried repaired tome and marks it handed; all three in: [HANDED] until the reward. */
     private fun ProtectedAccess.handOver() {
-        var taken = 0
         for (tome in Tome.entries) {
-            if (!carriesFull(player, tome) || player.vars[tome.returned()] != 0) continue
+            if (isReturned(player, tome) || pages(player, tome) < MAX_PAGES || held(player, tome.tome()) == 0) continue
             invDel(inv, tome.tome(), 1)
             VarPlayerIntMapSetter.set(player, tome.returned(), 1)
-            taken++
         }
-        lastHand[player.uid.packed] = taken
-        if (allReturned(player) && player.questState(IN_SEARCH_OF_KNOWLEDGE) < HANDED) setState(HANDED)
+        if (returned(player) == Tome.entries.size && player.questState(IN_SEARCH_OF_KNOWLEDGE) < HANDED) setState(HANDED)
     }
 
     companion object {
         const val SPEC = "in_search_of_knowledge"
+        private const val STARTING_OUT = "Starting out"
+        private const val HAS_FOOD = "If the player has food in inventory:"
+        private const val NO_FOOD = "If the player has no food in inventory:"
         private const val NOT_FOOD = "If player uses anything other than food on him:"
         private const val HEALED = 5
         private const val MAX_PAGES = 4
+        /** Aimeri healed and asked who he is (Quest Helper's 1: the bookshelves and the pages). */
+        const val STARTED = 1
         /** All three tomes with Logosia, before her reward (Quest Helper's 2). */
         const val HANDED = 2
 
-        /** Wiki: cooked fish, meat or vegetables (Quest Helper's FISH_FOOD list plus cooked meat and vegetables). */
+        /** Wiki: cooked fish, meat or vegetables (Quest Helper's FISH_FOOD list plus cooked meat and chicken). */
         private val FOOD_IDS: Set<Int> by lazy { IsokObjs.food.map { it.id }.toSet() }
 
         val IN_SEARCH_OF_KNOWLEDGE: QuestDef =
