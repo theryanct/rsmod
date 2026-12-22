@@ -122,15 +122,27 @@ constructor(
                 (e.params["anim"] as? String)?.let { if (it !in seqsByName) problems += "unknown seq '$it'" }
                 (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
                 if (e.effect == "dragonfire") problems += fireProblems(spec, special)
-                if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
+                if (e.effect == "hook") problems += hookProblems(spec, e.params["name"] as? String, "hook")
             }
         }
         for (phase in spec.phases) {
             val hook = phase["on_enter"] as? String ?: continue
-            if (hook !in hooks) problems += "nobody registered the phase hook '$hook'"
+            problems += hookProblems(spec, hook, "phase hook")
         }
         if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: " + problems.joinToString("; "))
     }
+
+    /**
+     * A quest's boss: its owner registered [name] ([hook]). A listed boss: his spec names it in `hooks`, and his own
+     * script answers its [BossHookEvent] (nobody else starts it, so the scripts' start order doesn't matter).
+     */
+    private fun hookProblems(spec: BossSpec, name: String?, what: String): List<String> =
+        when {
+            name == null -> listOf("a $what without a name")
+            spec.questBoss && name !in hooks -> listOf("nobody registered the $what '$name'")
+            !spec.questBoss && name !in hooks && name !in spec.hooks -> listOf("the $what '$name' isn't in the spec's hooks")
+            else -> emptyList()
+        }
 
     /** The fire's numbers are dragonfire.tsv's: a spec that says something else would be wrong about them. */
     private fun fireProblems(spec: BossSpec, special: SpecSpecial): List<String> {
@@ -243,9 +255,6 @@ constructor(
     /** The phase each such boss is in (its index; none: above every threshold). */
     private val phaseIn = java.util.IdentityHashMap<Npc, Int>()
 
-    /** Attacks a boss's own hook allows for now ([limitAttacks]), within his phase's. */
-    private val limits = java.util.IdentityHashMap<Npc, Set<String>>()
-
     /** [spec]'s `[[phases]]`, read once ([registerAttacks] does it; tests may alone). */
     public fun registerPhases(spec: BossSpec) {
         if (spec.phases.isEmpty()) return
@@ -253,7 +262,7 @@ constructor(
         BossArenas.onReset(spec.key) { resetPhases(spec) }
         BossArenas.onSpawn(spec.key) { npc ->
             phaseIn.remove(npc)
-            limits.remove(npc)
+            BossAttackLimits.limit(npc, null)
         }
     }
 
@@ -270,15 +279,21 @@ constructor(
     public fun resetPhases(spec: BossSpec) {
         val names = setOf(spec.npc.main) + spec.npc.variants
         phaseIn.keys.removeIf { it.type.internalName in names }
-        limits.keys.removeIf { it.type.internalName in names }
+        BossAttackLimits.clear(names)
+    }
+
+    /** [BossAttackLimits.limit]. */
+    public fun limitAttacks(npc: Npc, names: Set<String>?) {
+        BossAttackLimits.limit(npc, names)
     }
 
     /**
-     * Only [names] of [npc]'s attacks for now (Scurrius eating: magic, ranged, bricks and rats), or every attack his phase
-     * allows again (null). Nothing allowed: he waits. A reset or a respawn clears it.
+     * The hook [name]: one its owner registered with [hook] (a quest's boss), else [BossHookEvent] for a listed boss's own
+     * script (Scurrius), which `check` made sure his spec names in `hooks`.
      */
-    public fun limitAttacks(npc: Npc, names: Set<String>?) {
-        if (names == null) limits.remove(npc) else limits[npc] = names
+    private fun runHook(name: String, npc: Npc, target: Player) {
+        val action = hooks[name]
+        if (action != null) action(npc, target) else eventBus.publish(BossHookEvent(npc, target, name))
     }
 
     /**
@@ -297,17 +312,17 @@ constructor(
      * (Wiki Scurrius/Strategies: healed above 30% he "will reset back to phase 2 and attempt to heal again").
      */
     public fun allowedAttacks(npc: Npc, target: Player): Set<String>? {
-        val list = phases[npc.type.internalName ?: return limits[npc]]
+        val list = phases[npc.type.internalName ?: return BossAttackLimits.of(npc)]
         var allowed: Set<String>? = null
         if (list != null) {
             val now = phaseOf(npc)
             if ((phaseIn[npc] ?: -1) != now) {
                 phaseIn[npc] = now
-                if (now >= 0) list[now].onEnter?.let { name -> hooks.getValue(name)(npc, target) }
+                if (now >= 0) list[now].onEnter?.let { name -> runHook(name, npc, target) }
             }
             if (now >= 0) allowed = list[now].attacks
         }
-        val limit = limits[npc] ?: return allowed
+        val limit = BossAttackLimits.of(npc) ?: return allowed
         return if (allowed == null) limit else allowed intersect limit
     }
 
@@ -420,7 +435,7 @@ constructor(
             "unequip" -> unequip(target, p)
             "hits" -> hits(npc, target, checkNotNull(attack), p)
             "dragonfire" -> dragonfire.breathe(npc, target)
-            "hook" -> hooks.getValue(p["name"] as String)(npc, target)
+            "hook" -> runHook(p["name"] as String, npc, target)
         }
     }
 

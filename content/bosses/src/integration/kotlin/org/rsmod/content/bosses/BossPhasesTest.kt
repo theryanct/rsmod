@@ -119,10 +119,16 @@ class BossPhasesTest {
                     "need the spec_attacks hook" to PHASED.replace("hooks = [\"spec_attacks\"]", "hooks = []"),
                 )
             for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
-            // A hook nobody registers.
+            // A listed boss's hook nobody registers here and his spec doesn't name in hooks.
             val text = PHASED.replace("on_enter = \"eat\"", "on_enter = \"nobody_eats\"")
             val unregistered = runCatching { deps.attacks.check(BossSpecLoader.parseText("phased", text)) }.exceptionOrNull()
-            check(unregistered is BossSpecException && "phase hook 'nobody_eats'" in unregistered.message.orEmpty()) { "unregistered hook: $unregistered" }
+            check(unregistered is BossSpecException && "the phase hook 'nobody_eats' isn't in the spec's hooks" in unregistered.message.orEmpty()) {
+                "unregistered hook: $unregistered"
+            }
+            // Named in hooks: his own script answers its BossHookEvent, whatever order the scripts start in.
+            val named = text.replace("hooks = [\"spec_attacks\"]", "hooks = [\"spec_attacks\", \"nobody_eats\", \"centre\"]")
+            val ok = runCatching { deps.attacks.check(BossSpecLoader.parseText("phased", named)) }.exceptionOrNull()
+            check(ok == null) { "a hook his spec names: $ok" }
         }
 
     /** The boss of [PHASED], its hooks writing into [entered]; a fresh npc. */

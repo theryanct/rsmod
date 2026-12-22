@@ -123,7 +123,7 @@ to an earlier phase (Scurrius). Above every threshold he uses all his attacks, u
 |---|---|---|
 | `below_hp_percent` | int? | From 1 to 99, going down from phase to phase: the phase holds while his hitpoints are below this share. Only the first phase may leave it out: then it is his first phase, above every threshold (Scurrius: tail and bricks until 80%). |
 | `attacks` | [string]? | Only these of his `[[attacks]]` in this phase. Left out: all of them. |
-| `on_enter` | string? | A Kotlin hook (`BossSpecAttacks.hook`) run once each time he enters the phase, from either side. It may limit his attacks for a while (`BossSpecAttacks.limitAttacks`; everything limited away: he waits); a reset or a respawn clears that. |
+| `on_enter` | string? | A hook run once each time he enters the phase, from either side: a quest's boss registers it (`QuestBossFight.start`); a listed boss names it in `hooks` and his own script answers its `BossHookEvent` (so does a `hook` effect of his). It may limit his attacks for a while (`BossAttackLimits.limit`; everything limited away: he waits); a reset or a respawn clears that. |
 | `transform` | string? | Not built yet (no boss needs it): a spec using it fails boot. |
 
 ## `[[specials]]` (person; small vocabulary)
