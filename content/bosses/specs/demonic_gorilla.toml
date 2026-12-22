@@ -1,0 +1,118 @@
+# Demonic gorilla (Crash Site Cavern; 28 world spawns of the six combat ids). Format: SCHEMA.md. [wiki]/[cache] keys are
+# importer-owned. Wiki "Demonic gorilla" + "Demonic gorilla/Strategies":
+# - All three styles, one at a time, every 5 ticks, starting at random. After three missed hits (no damage, prayed or
+#   not; the boulder doesn't count) he screams "Rhaaaaaaa!" and changes to one of the other two (BossMisses).
+# - He prays against one style, complete immunity: which of his three ids he is shows it (the cache draws the
+#   overhead). After he has been dealt damage at least four times and 70 damage in the styles he isn't protecting, he
+#   prays against the style of the hit that took it there and beats his chest (BossPrayerSwitch, minHits = 4; the
+#   id change is BossStyleForms). The players attacking him stop and must click him again.
+# - Boulder toss, only in ranged or magic: a shadow on the player's tile, a boulder lands there and takes 33% of the
+#   hitpoints of a player still on it. It isn't one of the three missed hits.
+# All of it is demonicgorilla/DemonicGorilla.kt (the gorilla_boulder hook and his hit modifier).
+# NOT BUILT (rsmod-backlog, see the SHIP): Verac's set getting through his prayer; burn cleared on a prayer change;
+#   the style reset "after a certain period of time out of combat" (no period on the Wiki); the anti-safespot change
+#   when he can't reach in melee; the four noted herbs and the doubled tree-herb seeds (the drop tool).
+key = "demonic_gorilla"
+index = 44
+display = "Demonic gorilla"
+kc_key = "demonic gorilla"
+wiki_page = "Demonic_gorilla"
+hooks = ["spec_attacks", "gorilla_boulder"]
+
+[npc]
+main = "mm2_demon_gorilla_1_melee"
+variants = []
+# Each colour has one id per protection prayer (melee, ranged, magic), all world-spawned; he changes between his
+# colour's three as his prayer changes (BossStyleForms).
+spawns_as = ["mm2_demon_gorilla_1_ranged", "mm2_demon_gorilla_1_magic", "mm2_demon_gorilla_2_melee", "mm2_demon_gorilla_2_ranged", "mm2_demon_gorilla_2_magic"]
+size = 2
+respawn_ticks = 100
+aggressive = true
+
+[stats.normal]
+hitpoints = 380
+attack = 205
+strength = 195
+defence = 200
+magic = 195
+ranged = 195
+attack_bonus = 43
+strength_bonus = 29
+magic_bonus = 40
+ranged_bonus = 43
+def_stab = 0
+def_slash = 0
+def_crush = 0
+def_magic = 20
+def_light = 0
+def_standard = 0
+def_heavy = 0
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# His style decides (DemonicGorilla.kt limits the choice to it). Each hits up to 30 (Strategies; the infobox's 31).
+[[attacks]]
+name = "punch"
+style = "melee_crush"
+max_hit = 31
+range = 1
+speed = 5
+anim = "demonic_gorilla_punch"
+
+[[attacks]]
+name = "rock"
+style = "ranged"
+max_hit = 31
+range = 10
+speed = 5
+anim = "demonic_gorilla_range"
+projectile = "mm2_gorilla_stone"
+impact_spotanim = "mm2_gorilla_stonesplat"
+weight = 4   # Estimate: one attack in five is the boulder (no rate on the Wiki).
+
+[[attacks]]
+name = "orb"
+style = "magic"
+max_hit = 31
+range = 10
+speed = 5
+anim = "demonic_gorilla_magic"
+projectile = "mm2_gorilla_spell"
+impact_spotanim = "mm2_gorilla_spellsplat"
+weight = 4   # Estimate, as for the rock.
+
+# The boulder toss (gorilla_boulder): in ranged or magic only (his script allows it with those two).
+[[attacks]]
+name = "boulder"
+style = "ranged"
+max_hit = 31   # Wiki infobox max (importer); the boulder deals its own (33% of current hitpoints).
+range = 10
+speed = 5
+anim = "demonic_gorilla_smash_chest"
+special = "boulder"
+weight = 1
+
+[[specials]]
+name = "boulder"
+trigger = { passive = true }
+immediate = true
+effect = "hook"
+params = { name = "gorilla_boulder" }
+
+[estimates]
+# The boulder lands this many ticks after the toss (no figure on the Wiki; both forks use 5).
+boulder_land_ticks = 5
+
+[drops]
+table = "7144"
+
+[tips]
+lines = [
+  "He prays against one style and switches to your last one after four hits and 70 damage: bring two styles.",
+  "After three missed hits he screams and changes style: count them and switch your prayer.",
+  "In ranged or magic he drops a boulder on your tile: step off it.",
+]

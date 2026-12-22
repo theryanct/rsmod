@@ -418,6 +418,24 @@ public object Bosses {
                         "Demonbane and abyssal weapons get through his fire shield; anything else does 20% less while it is up.",
                     ),
             ),
+            BossDef(
+                index = 44,
+                display = "Demonic gorilla",
+                kcName = "demonic gorilla",
+                npcs =
+                    listOf(
+                        "mm2_demon_gorilla_1_melee", "mm2_demon_gorilla_1_ranged", "mm2_demon_gorilla_1_magic",
+                        "mm2_demon_gorilla_2_melee", "mm2_demon_gorilla_2_ranged", "mm2_demon_gorilla_2_magic",
+                    ),
+                // He changes style after three misses: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "He prays against one style and switches to your last one after four hits and 70 damage: bring two styles.",
+                        "After three missed hits he screams and changes style: count them and switch your prayer.",
+                        "In ranged or magic he drops a boulder on your tile: step off it.",
+                    ),
+            ),
         )
 }
 

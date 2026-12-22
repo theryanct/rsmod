@@ -161,6 +161,26 @@ class MulticannonFiresTest {
         assertTrue(problems.isEmpty()) { problems.joinToString("\n") }
     }
 
+    /**
+     * Wiki "Demonic gorilla": they "cannot be damaged with a Dwarf multicannon" (infobox immunecannon = Yes). One in
+     * another prayer's id (his transmog, CannonImmuneNpcs checks both) is never fired at, and no cannonball is used.
+     */
+    @Test
+    fun GameTestState.`cannon never fires at a demonic gorilla in any of his ids`() =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+            val gorilla = setUp(deps, target = "mm2_demon_gorilla_1_melee")
+            gorilla.transmog(npcTypes.values.first { it.internalName == "mm2_demon_gorilla_1_ranged" }, Int.MAX_VALUE)
+            assertOpenGround(deps)
+            watching(gorilla) { hits ->
+                load()
+                advance(ticks = MAX_TICKS)
+                assertTrue(hits.isEmpty()) { "the cannon hit a demonic gorilla: $hits" }
+            }
+            player.opLoc3(cannon())
+            advance(ticks = 2)
+            assertEquals(BALLS, ballsHeld(), "Empty didn't return every cannonball: one was fired at the gorilla")
+        }
+
     /** A cannon loaded next to [npc] is destroyed with no hit on it, and lost (Nulodion replaces it). */
     private fun GameTestState.assertDestroys(npc: String) =
         runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->

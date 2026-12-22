@@ -21,6 +21,8 @@ public class BossPrayerSwitch(
     private val pauseTicks: Int,
     /** Hits that dealt damage needed since his last switch, as well as [switchAfterDamage]; 1: damage alone (TD). */
     private val minHits: Int = 1,
+    /** How his prayer shows: null, the overhead icon; else this (demonic gorillas change npc id, BossStyleForms). */
+    private val show: ((Npc, HitType) -> Unit)? = null,
 ) {
     init {
         require(styles.isNotEmpty() && HitType.Typeless !in styles) { "a prayer switch protects melee, ranged or magic" }
@@ -86,6 +88,7 @@ public class BossPrayerSwitch(
     }
 
     private fun showIcon(npc: Npc, style: HitType) {
+        show?.let { return it(npc, style) }
         npc.infoProtocol.setHeadIcon(HEAD_ICON_SLOT, PRAYER_HEAD_ICONS, iconIndex(style))
     }
 

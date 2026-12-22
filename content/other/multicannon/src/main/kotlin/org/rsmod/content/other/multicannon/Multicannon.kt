@@ -356,6 +356,7 @@ constructor(
                     npc.coords.level == centre.level &&
                     sector(centre, npc.coords) == cannon.dir &&
                     npc.isValidTarget() &&
+                    !CannonImmuneNpcs.immune(npc) &&
                     npcInteractions.hasOp(npc, owner.vars, InteractionOp.Op2) &&
                     rayCast.hasLineOfSight(centre, npc.coords, extraFlag = BLOCK_PLAYERS)
             }
@@ -501,6 +502,21 @@ public object CannonNoGoAreas {
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
+}
+
+/**
+ * Npcs a cannon never fires at, by internal name (the npc it spawned as and the one it shows): the Wiki infobox's
+ * `immunecannon = Yes`. So far the demonic gorillas (Wiki "Demonic gorilla": they "cannot be damaged with a Dwarf
+ * multicannon"), all six combat ids, as each is one of the prayers a gorilla changes between.
+ */
+public object CannonImmuneNpcs {
+    public val names: Set<String> =
+        setOf(
+            "mm2_demon_gorilla_1_melee", "mm2_demon_gorilla_1_ranged", "mm2_demon_gorilla_1_magic",
+            "mm2_demon_gorilla_2_melee", "mm2_demon_gorilla_2_ranged", "mm2_demon_gorilla_2_magic",
+        )
+
+    public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names
 }
 
 internal object CannonLocs : LocReferences() {
