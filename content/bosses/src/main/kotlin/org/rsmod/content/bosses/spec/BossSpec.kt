@@ -195,6 +195,7 @@ public object BossSpecFiles {
             "thermonuclear_smoke_devil",
             "cerberus",
             "vardorvis",
+            "amoxliatl",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
