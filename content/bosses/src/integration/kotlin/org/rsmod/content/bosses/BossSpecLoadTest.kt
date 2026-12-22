@@ -353,13 +353,47 @@ class BossSpecLoadTest {
         val bad =
             mapOf(
                 good.replace("main = \"x\"\n", "main = \"x\"\n${forms.first}") + forms.second to "can't go with [[forms]]",
-                good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "hurt_by needs a quest_boss",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        // The boss engine reads it too now (BossSpecEngine): the Kraken, hurt by magic only.
+        val engineBoss = problems(good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\""))
+        check("hurt_by" !in engineBoss) { engineBoss }
         val kind = runCatching { BossSpecLoader.parseText("quest", good.replace("water_spell", "ice_spell")) }.exceptionOrNull()
         check(kind is BossSpecException && "ice_spell" in kind.message!!) { "$kind" }
         val lists = listOf("npc", "forms[]").map { BossSpecLoader.schema.getValue(it).getValue("hurt_by")["values"] }
         check(lists.distinct().size == 1) { "the two lists of names in schema.toml differ: $lists" }
+    }
+
+    /** The Kraken (Wiki): hurt by magic; ranged does 1/7 of its damage, at least 1 when it hits; melee nothing. */
+    @Test
+    fun `hurt_less_by divides the damage of those attacks`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace(
+            "main = \"x\"\n",
+            "main = \"x\"\nhurt_by = [\"magic\"]\nhurt_less_by = [\"ranged\"]\nhurt_less_divisor = 7\n",
+        )
+        check(problems(good) == "") { problems(good) }
+        val npc = BossSpecLoader.parseText("quest", good).npc
+        fun damage(type: HitType, dealt: Int) = BossAttackRules.damage(npc, type, null, dealt)
+        val got =
+            listOf(
+                damage(HitType.Magic, 30), damage(HitType.Ranged, 30), damage(HitType.Ranged, 13), damage(HitType.Ranged, 6),
+                damage(HitType.Ranged, 0), damage(HitType.Melee, 30), damage(HitType.Typeless, 5),
+            )
+        check(got == listOf(30, 4, 1, 1, 0, 0, 0)) { "magic 30, ranged 30/13/6/0, melee 30, typeless 5: $got" }
+        val everyKind = BossSpecLoader.parseText("quest", VOLLEY_BOSS).npc
+        check(BossAttackRules.damage(everyKind, HitType.Ranged, null, 30) == 30) { "no hurt_by: everything hurts fully" }
+        val bad =
+            mapOf(
+                good.replace("hurt_less_divisor = 7\n", "") to "need each other",
+                good.replace("hurt_less_by = [\"ranged\"]\n", "") to "need each other",
+                good.replace("hurt_by = [\"magic\"]\n", "") to "hurt_less_by needs hurt_by",
+                good.replace("[\"ranged\"]", "[\"magic\"]") to "in hurt_by too",
+                good.replace("divisor = 7", "divisor = 1") to "a number from 2",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        val lists = listOf("hurt_by", "hurt_less_by").map { BossSpecLoader.schema.getValue("npc").getValue(it)["values"] }
+        check(lists.distinct().size == 1) { "hurt_by and hurt_less_by name the kinds differently: $lists" }
     }
 
     @Test

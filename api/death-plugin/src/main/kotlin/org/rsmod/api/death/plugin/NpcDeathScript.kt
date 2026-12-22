@@ -3,6 +3,7 @@ package org.rsmod.api.death.plugin
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.queues
 import org.rsmod.api.death.NpcDeath
+import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.game.entity.Npc
@@ -13,7 +14,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class NpcDeathScript @Inject constructor(private val death: NpcDeath) : PluginScript() {
     override fun ScriptContext.startup() {
         onNpcQueue(queues.death) { death.deathWithDrops(this) }
-        onEvent<NpcStateEvents.Respawn> { npc.respawn() }
+        onEvent<NpcStateEvents.Respawn> {
+            npc.respawn()
+            // After the reset: what listens to this changes the npc for good.
+            eventBus.publish(NpcRespawnedEvent(npc))
+        }
     }
 
     private fun Npc.respawn() {
