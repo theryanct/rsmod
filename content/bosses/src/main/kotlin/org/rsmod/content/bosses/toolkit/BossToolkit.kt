@@ -430,6 +430,19 @@ public object Bosses {
                         "Below 570 keep Protect from Missiles ready for his head's gaze, and click every spore when he strangles you.",
                     ),
             ),
+            BossDef(
+                index = 40,
+                display = "Amoxliatl",
+                kcName = "amoxliatl",
+                npcs = listOf("amoxliatl"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Pray magic, and step off each icy pool: it hurts every tick you stand on it.",
+                        "When she turns your prayers off, put Protect from Magic back on before her icicle lands.",
+                        "Smash her ice blocks with melee before they shatter, or she heals and the floor freezes round them.",
+                    ),
+            ),
         )
 }
 
