@@ -17,8 +17,6 @@ import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.freeze.stun
-import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
-import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
@@ -413,8 +411,7 @@ constructor(
 
     /** It always lands, a tick after he swings. */
     internal fun sceneHit(npc: Npc, target: Player, hit: BossAttackRules.Hit) {
-        val modifier = if (hit.throughPrayer) ThroughPrayerHitModifier else StandardPlayerHitModifier
-        target.queueHit(npc, 1, hit.type, if (hit.alwaysMax) hit.maxHit else random.of(0..hit.maxHit), modifier = modifier)
+        target.queueHit(npc, 1, hit.type, if (hit.alwaysMax) hit.maxHit else random.of(0..hit.maxHit), modifier = hit.modifier)
     }
 
     /** One effect on the player. [damage]: of the attack it follows; [attack]: the one that runs it as a special. */
@@ -503,8 +500,7 @@ constructor(
         val asAttack = p["as_attack"] == true
         for ((hit, landed, damage) in rolled) {
             val delay = hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay)
-            val modifier = if (hit.throughPrayer) ThroughPrayerHitModifier else StandardPlayerHitModifier
-            val sent = target.queueHit(npc, delay, hit.type, damage, modifier = modifier)
+            val sent = target.queueHit(npc, delay, hit.type, damage, modifier = hit.modifier)
             if (asAttack) eventBus.publish(NpcAttackHitEvent(npc, target, hit.type, sent.damage, landed))
         }
         if (asAttack) target.combatPlayDefendAnim(types.objs)

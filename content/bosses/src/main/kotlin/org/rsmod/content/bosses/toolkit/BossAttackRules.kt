@@ -1,5 +1,8 @@
 package org.rsmod.content.bosses.toolkit
 
+import org.rsmod.api.player.hit.modifier.PlayerHitModifier
+import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
+import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
 import org.rsmod.content.bosses.spec.SpecForm
@@ -104,7 +107,18 @@ public object BossAttackRules {
         val alwaysMax: Boolean,
         val accuracy: Boolean = false,
         val throughPrayer: Boolean = false,
-    )
+        /** `prayer_blocks`: the share the protection prayer takes away; null = all of it. */
+        val prayerBlocks: Int? = null,
+    ) {
+        /** How the hit meets the player's protection prayer. */
+        public val modifier: PlayerHitModifier
+            get() =
+                when {
+                    throughPrayer -> ThroughPrayerHitModifier
+                    prayerBlocks != null -> PartialPrayerHitModifier(prayerBlocks)
+                    else -> StandardPlayerHitModifier
+                }
+    }
 
     /** `hurt_by`: whether an attack hurts a boss in this [form]. [spell]: the element of its spell, if it is one with an element. */
     public fun hurts(form: SpecForm, attack: HitType, spell: SpellElement?): Boolean = hurts(form.hurtBy, attack, spell)
@@ -169,8 +183,12 @@ public object BossAttackRules {
                 alwaysMax = hit["always_max"] == true,
                 accuracy = hit["accuracy"] == true,
                 throughPrayer = hit["through_prayer"] == true,
+                prayerBlocks = (hit["prayer_blocks"] as? Number)?.toInt(),
             )
         }
+
+    /** The hit type of an attack `style` (null for dragonfire). */
+    public fun styleType(style: String): HitType? = hitType(style)
 
     private fun hitType(style: String): HitType? =
         when {
@@ -189,6 +207,21 @@ public object BossAttackRules {
     public fun problems(spec: BossSpec): List<String> {
         val problems = ArrayList<String>()
         problems += phaseProblems(spec)
+        // prayer_blocks: a share from 0 to 99, the same for every attack of a style (BossPrayerBlockScript keys it by style).
+        val blockShares = HashMap<HitType, MutableSet<Int>>()
+        for (attack in spec.attacks) {
+            val share = attack.prayerBlocks ?: continue
+            val type = hitType(attack.style)
+            if (share !in 0..99) problems += "attack ${attack.name}: prayer_blocks is a share from 0 to 99"
+            if (type == null || type == HitType.Typeless) problems += "attack ${attack.name}: prayer_blocks needs a style a prayer protects from"
+            else blockShares.getOrPut(type) { HashSet() } += share
+        }
+        for ((type, set) in blockShares) {
+            if (set.size > 1) problems += "prayer_blocks: the $type attacks give different shares $set"
+            if (spec.attacks.any { hitType(it.style) == type && it.prayerBlocks == null }) {
+                problems += "prayer_blocks: every $type attack gives the same share (one has none)"
+            }
+        }
         for (special in spec.specials) {
             for (problem in problems(spec, special)) problems += "special ${special.name}: $problem"
         }
@@ -580,6 +613,9 @@ public object BossAttackRules {
             if ("always_max" in hit && hit["always_max"] !is Boolean) problems += "a hit's always_max is true or false"
             if ("accuracy" in hit && hit["accuracy"] !is Boolean) problems += "a hit's accuracy is true or false"
             if ("through_prayer" in hit && hit["through_prayer"] !is Boolean) problems += "a hit's through_prayer is true or false"
+            val blocks = hit["prayer_blocks"]
+            if (blocks != null && (blocks !is Number || blocks.toInt() !in 0..99)) problems += "a hit's prayer_blocks is a share from 0 to 99"
+            if (blocks != null && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_blocks, not both"
             if (hit["accuracy"] == true) {
                 if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
@@ -603,7 +639,7 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =

@@ -83,6 +83,7 @@ miss_spotanim = { type = "spotanim", source = "person" }
 when_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 unless_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 melee_reach = { type = "int", source = "person" }
+prayer_blocks = { type = "int", source = "wiki" }
 
 ["forms[]"]
 npc = { type = "npc", source = "person" }

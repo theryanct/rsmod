@@ -101,6 +101,8 @@ public data class SpecAttack(
     val unlessPrayer: String? = null,
     /** A melee attack that also hits from this many tiles away, diagonals included; null = next to the player only. */
     val meleeReach: Int? = null,
+    /** `prayer_blocks` (see SCHEMA.md): the share the protection prayer takes away; null = all of it. */
+    val prayerBlocks: Int? = null,
 )
 
 public data class SpecSpecial(
@@ -337,6 +339,7 @@ public object BossSpecLoader {
                         whenPrayer = it["when_prayer"] as? String,
                         unlessPrayer = it["unless_prayer"] as? String,
                         meleeReach = (it["melee_reach"] as? Number)?.toInt(),
+                        prayerBlocks = (it["prayer_blocks"] as? Number)?.toInt(),
                     )
                 },
             phases = data.tables("phases"),

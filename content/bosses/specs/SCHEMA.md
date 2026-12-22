@@ -114,6 +114,7 @@ stored, so Normal stays exact Wiki.
 | `miss_spotanim` | spotanim? | person | With a special's `hits`: shown on the player instead of `impact_spotanim` when they miss. |
 | `when_prayer` | enum? | person | (spec_attacks) `melee`, `ranged` or `magic`: only against a player with that protection prayer on. |
 | `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
+| `prayer_blocks` | int? | wiki | The share (0-99) of this attack that the matching protection prayer takes away, instead of all of it (Vardorvis's melee: 75). Attacks of one style give the same share. A special's `hits` take it too (`hits = [{ .., prayer_blocks = 50 }]`, Vardorvis's axes), not with `through_prayer`. |
 | `melee_reach` | int? | person | (spec_attacks) A melee attack that also hits from this many tiles away (2 or more), diagonals included, with nothing in between. Needs `from_afar = "every_attack"`; refused with `distance` and `special`. Not set: only next to the player, not diagonally, whatever `range` says. |
 
 ## `[[phases]]` (optional; a `spec_attacks` boss, not with `[[forms]]`; highest threshold first)

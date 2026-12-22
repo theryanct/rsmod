@@ -9,6 +9,7 @@ import org.rsmod.content.bosses.spec.SpecForm
 import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossForms
+import org.rsmod.content.bosses.toolkit.PartialPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpellElement
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
@@ -323,6 +324,28 @@ class BossSpecLoadTest {
                 good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "gives_up_at needs a quest_boss",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `a prayer that only blocks part of a hit is checked`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("delay = 2, accuracy = true", "delay = 2, accuracy = true, prayer_blocks = 50")
+        check(problems(good) == "") { problems(good) }
+        val plain = VOLLEY_BOSS.replace("speed = 4\n", "speed = 4\nprayer_blocks = 75\n")
+        check(problems(plain) == "") { problems(plain) }
+        val bad =
+            mapOf(
+                good.replace("prayer_blocks = 50", "prayer_blocks = 100") to "a share from 0 to 99",
+                good.replace("prayer_blocks = 50", "prayer_blocks = 50, through_prayer = true") to "not both",
+                plain.replace("prayer_blocks = 75", "prayer_blocks = 120") to "prayer_blocks is a share from 0 to 99",
+                plain.replace("style = \"ranged\"", "style = \"typeless\"") to "a style a prayer protects from",
+                plain + "[[attacks]]\nname = \"bolt\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\nprayer_blocks = 25\n" to
+                    "different shares",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        // Each hit says how the prayer meets it.
+        val rules = BossAttackRules.hits(BossSpecLoader.parseText("quest", good).attacks.single(), mapOf("hits" to listOf(mapOf("prayer_blocks" to 50))))
+        check(rules.single().modifier is PartialPrayerHitModifier) { "a prayer_blocks hit isn't partial: ${rules.single()}" }
     }
 
     @Test
