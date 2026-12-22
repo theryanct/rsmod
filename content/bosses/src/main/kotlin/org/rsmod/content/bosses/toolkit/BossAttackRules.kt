@@ -188,6 +188,7 @@ public object BossAttackRules {
     /** What [spec] asks for that would silently do nothing. */
     public fun problems(spec: BossSpec): List<String> {
         val problems = ArrayList<String>()
+        problems += phaseProblems(spec)
         for (special in spec.specials) {
             for (problem in problems(spec, special)) problems += "special ${special.name}: $problem"
         }
@@ -430,6 +431,38 @@ public object BossAttackRules {
         } else {
             if (names.size != 1) problems += "several effects need immediate"
             problems += names.filter { it in NEW_WITH_ATTACKS }.map { "effect $it needs immediate" }
+        }
+        return problems
+    }
+
+    /**
+     * `[[phases]]` ([BossSpecAttacks.allowedAttacks]): each below a share of his hitpoints, from 1 to 99, highest first,
+     * none twice; `attacks` names his own attacks; `on_enter` a hook (its owner registers it, [BossSpecAttacks.check]).
+     * `transform` isn't built: no boss needs it yet.
+     */
+    internal fun phaseProblems(spec: BossSpec): List<String> {
+        if (spec.phases.isEmpty()) return emptyList()
+        val problems = ArrayList<String>()
+        if (SPEC_ATTACKS !in spec.hooks) problems += "[[phases]] need the spec_attacks hook: they choose his attacks"
+        if (spec.forms.isNotEmpty()) problems += "[[phases]] can't go with [[forms]]"
+        val names = spec.attacks.map { it.name }.toSet()
+        var last = 100
+        for ((i, phase) in spec.phases.withIndex()) {
+            val below = (phase["below_hp_percent"] as? Number)?.toInt()
+            if (below == null || below !in 1..99) problems += "phase ${i + 1}: below_hp_percent is from 1 to 99"
+            else if (below >= last) problems += "phase ${i + 1}: below_hp_percent goes down from phase to phase"
+            if (below != null) last = below
+            if ("transform" in phase) problems += "phase ${i + 1}: transform is not built yet"
+            val attacks = phase["attacks"]
+            if (attacks != null) {
+                val list = (attacks as? List<*>)?.map { it as? String }
+                if (list == null || list.any { it == null }) problems += "phase ${i + 1}: attacks is a list of attack names"
+                else {
+                    list.filter { it !in names }.mapTo(problems) { "phase ${i + 1}: no attack '$it'" }
+                    if (list.isEmpty()) problems += "phase ${i + 1}: attacks is empty (leave it out for all of them)"
+                }
+            }
+            if ("on_enter" in phase && phase["on_enter"] !is String) problems += "phase ${i + 1}: on_enter is a hook's name"
         }
         return problems
     }

@@ -116,13 +116,15 @@ stored, so Normal stays exact Wiki.
 | `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
 | `melee_reach` | int? | person | (spec_attacks) A melee attack that also hits from this many tiles away (2 or more), diagonals included, with nothing in between. Needs `from_afar = "every_attack"`; refused with `distance` and `special`. Not set: only next to the player, not diagonally, whatever `range` says. |
 
-## `[[phases]]` (optional, ordered by threshold)
+## `[[phases]]` (optional; a `spec_attacks` boss, not with `[[forms]]`; highest threshold first)
+He is in the last phase whose threshold his CURRENT hitpoints are below, read before each attack: healing takes him back
+to an earlier phase (Scurrius). Above every threshold he uses all his attacks.
 | key | type | meaning |
 |---|---|---|
-| `below_hp_percent` | int | The phase starts when HP drops below this. |
-| `transform` | string? | Variant npc to switch to. |
-| `attacks` | [string]? | Restricts the attack pool by name. |
-| `on_enter` | special? | A special that fires once when the phase starts. |
+| `below_hp_percent` | int | From 1 to 99, going down from phase to phase: the phase holds while his hitpoints are below this share. |
+| `attacks` | [string]? | Only these of his `[[attacks]]` in this phase. Left out: all of them. |
+| `on_enter` | string? | A Kotlin hook (`BossSpecAttacks.hook`) run once each time he enters the phase, from either side. It may limit his attacks for a while (`BossSpecAttacks.limitAttacks`; everything limited away: he waits); a reset or a respawn clears that. |
+| `transform` | string? | Not built yet (no boss needs it): a spec using it fails boot. |
 
 ## `[[specials]]` (person; small vocabulary)
 | key | type | meaning |

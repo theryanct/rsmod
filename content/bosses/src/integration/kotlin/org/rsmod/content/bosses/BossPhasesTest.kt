@@ -1,0 +1,145 @@
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecException
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
+
+/**
+ * `[[phases]]` (rsmod-backlog#1337 part 2, for Scurrius): his attacks by his CURRENT hitpoints, so healing takes him back
+ * a phase; `on_enter` runs each time he enters one (Wiki Scurrius/Strategies: healed above 30% he "will reset back to
+ * phase 2 and attempt to heal again"); his hook's [BossSpecAttacks.limitAttacks] narrows them, a reset clears it.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class BossPhasesTest {
+    class Deps @Inject constructor(val attacks: BossSpecAttacks, val npcTypes: NpcTypeList)
+
+    @Test
+    fun GameTestState.`across the 30 percent line down, up and down each entry runs its hook once`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val entered = ArrayList<String>()
+            val (spec, boss) = deps.fight(entered)
+            fun at(hp: Int): Set<String>? {
+                boss.hitpoints = hp
+                return deps.attacks.allowedAttacks(boss, player)
+            }
+            check(at(HP) == null && entered.isEmpty()) { "full hitpoints: a phase ran $entered" }
+            check(at(EATING_HP) == PHASE_2 && entered == listOf("eat")) { "below 80%: $entered" }
+            check(at(EATING_HP - 10) == PHASE_2 && entered == listOf("eat")) { "still phase 2: the hook ran again $entered" }
+            check(at(CENTRE_HP) == PHASE_3 && entered == listOf("eat", "centre")) { "below 30%: $entered" }
+            check(at(EATING_HP) == PHASE_2 && entered == listOf("eat", "centre", "eat")) { "healed above 30%: $entered" }
+            check(at(CENTRE_HP) == PHASE_3 && entered == listOf("eat", "centre", "eat", "centre")) { "down again: $entered" }
+            // Exactly at 30%: not below it.
+            check(at(HP * 30 / 100) == PHASE_2 && entered.last() == "eat") { "at exactly 30%: $entered" }
+            deps.attacks.resetPhases(spec)
+        }
+
+    @Test
+    fun GameTestState.`his hook's limit narrows the phase, everything limited away is nothing, and a reset clears it`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val entered = ArrayList<String>()
+            val (spec, boss) = deps.fight(entered)
+            boss.hitpoints = EATING_HP
+            deps.attacks.limitAttacks(boss, setOf("bolts", "tail"))
+            val limited = deps.attacks.allowedAttacks(boss, player)
+            check(limited == setOf("bolts")) { "phase 2 has no tail: $limited" }
+            deps.attacks.limitAttacks(boss, emptySet())
+            check(deps.attacks.allowedAttacks(boss, player)?.isEmpty() == true) { "limited away: he must wait" }
+            deps.attacks.resetPhases(spec)
+            check(deps.attacks.allowedAttacks(boss, player) == PHASE_2) { "the reset kept the limit" }
+            // The reset forgot his phase too: he enters it again.
+            check(entered == listOf("eat", "eat")) { "after the reset: $entered" }
+            deps.attacks.resetPhases(spec)
+        }
+
+    @Test
+    fun GameTestState.`a boss without phases uses every attack`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            // Another npc than the phased tests' (their registration must not count here).
+            val spec = BossSpecLoader.parseText("plain", PHASED.substringBefore("[[phases]]").replace("rat_boss_instance", "rat_boss_normal"))
+            deps.attacks.registerPhases(spec)
+            val boss = Npc(deps.npcTypes.values.first { it.internalName == spec.npc.main }, CoordGrid(3200, 3200))
+            boss.hitpoints = 1
+            check(deps.attacks.allowedAttacks(boss, player) == null) { "a boss without phases was limited" }
+        }
+
+    @Test
+    fun GameTestState.`phases that could never work are refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("phased", text)).joinToString("; ")
+            check(problems(PHASED).isEmpty()) { "the good spec: ${problems(PHASED)}" }
+            val bad =
+                mapOf(
+                    "below_hp_percent is from 1 to 99" to PHASED.replace("below_hp_percent = 80", "below_hp_percent = 100"),
+                    "goes down from phase to phase" to PHASED.replace("below_hp_percent = 30", "below_hp_percent = 80"),
+                    "no attack 'swipe'" to PHASED.replace("attacks = [\"bolts\", \"fur\"]\non_enter = \"centre\"", "attacks = [\"swipe\"]\non_enter = \"centre\""),
+                    "transform is not built yet" to PHASED.replace("on_enter = \"centre\"", "on_enter = \"centre\"\ntransform = \"rat_boss_normal\""),
+                    "attacks is empty" to PHASED.replace("attacks = [\"bolts\", \"fur\"]\non_enter = \"centre\"", "attacks = []\non_enter = \"centre\""),
+                    "need the spec_attacks hook" to PHASED.replace("hooks = [\"spec_attacks\"]", "hooks = []"),
+                )
+            for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+            // A hook nobody registers.
+            val text = PHASED.replace("on_enter = \"eat\"", "on_enter = \"nobody_eats\"")
+            val unregistered = runCatching { deps.attacks.check(BossSpecLoader.parseText("phased", text)) }.exceptionOrNull()
+            check(unregistered is BossSpecException && "phase hook 'nobody_eats'" in unregistered.message.orEmpty()) { "unregistered hook: $unregistered" }
+        }
+
+    /** The boss of [PHASED], its hooks writing into [entered]; a fresh npc. */
+    private fun Deps.fight(entered: MutableList<String>): Pair<BossSpec, Npc> {
+        val spec = BossSpecLoader.parseText("phased", PHASED)
+        attacks.hook("eat") { _, _ -> entered += "eat" }
+        attacks.hook("centre") { _, _ -> entered += "centre" }
+        attacks.check(spec)
+        attacks.registerPhases(spec)
+        attacks.resetPhases(spec)
+        val npc = Npc(npcTypes.values.first { it.internalName == spec.npc.main }, CoordGrid(3200, 3200))
+        check(npc.baseHitpointsLvl == HP) { "the test npc has ${npc.baseHitpointsLvl} hitpoints, not $HP" }
+        return spec to npc
+    }
+
+    private object Module : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        /** rat_boss_instance's hitpoints (Wiki Scurrius, solo). */
+        const val HP = 500
+        /** 32%: below 80, above 30. */
+        const val EATING_HP = 160
+        /** 28%. */
+        const val CENTRE_HP = 140
+        val PHASE_2 = setOf("bolts", "fur", "bricks")
+        val PHASE_3 = setOf("bolts", "fur")
+
+        /** Shaped like solo Scurrius: tail until 80%, then eating (no tail), then the centre (bolts and fur only). */
+        const val PHASED =
+            "key = \"phased\"\nindex = 99\ndisplay = \"Phased\"\nkc_key = \"phased\"\nwiki_page = \"Phased\"\nhooks = [\"spec_attacks\"]\n" +
+                "[npc]\nmain = \"rat_boss_instance\"\n[stats.normal]\nhitpoints = 500\n" +
+                "[[attacks]]\nname = \"tail\"\nstyle = \"melee_slash\"\nmax_hit = 13\nspeed = 4\n" +
+                "[[attacks]]\nname = \"bolts\"\nstyle = \"magic\"\nmax_hit = 8\nrange = 10\nspeed = 4\n" +
+                "[[attacks]]\nname = \"fur\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\n" +
+                "[[attacks]]\nname = \"bricks\"\nstyle = \"magic\"\nmax_hit = 0\nrange = 10\nspeed = 4\n" +
+                "[[phases]]\nbelow_hp_percent = 80\nattacks = [\"bolts\", \"fur\", \"bricks\"]\non_enter = \"eat\"\n" +
+                "[[phases]]\nbelow_hp_percent = 30\nattacks = [\"bolts\", \"fur\"]\non_enter = \"centre\"\n"
+    }
+}

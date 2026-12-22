@@ -125,6 +125,10 @@ constructor(
                 if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
             }
         }
+        for (phase in spec.phases) {
+            val hook = phase["on_enter"] as? String ?: continue
+            if (hook !in hooks) problems += "nobody registered the phase hook '$hook'"
+        }
         if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: " + problems.joinToString("; "))
     }
 
@@ -223,6 +227,81 @@ constructor(
         fightAttacks.keys.removeIf { it.type.internalName in names }
         skipRolls.keys.removeIf { it.type.internalName in names }
         ownHitsLeft.keys.removeIf { it.type.internalName in names }
+    }
+
+    /* [[phases]]: the attacks he uses by his current hitpoints (Scurrius), and a hook as he enters one. */
+
+    /** One `[[phases]]` entry: below [belowPercent] of his hitpoints only [attacks] (null: all), [onEnter] as he enters. */
+    public class BossPhase(public val belowPercent: Int, public val attacks: Set<String>?, public val onEnter: String?)
+
+    /** Bosses with `[[phases]]` (by main npc), highest threshold first. */
+    private val phases = HashMap<String, List<BossPhase>>()
+
+    /** The phase each such boss is in (its index; none: above every threshold). */
+    private val phaseIn = java.util.IdentityHashMap<Npc, Int>()
+
+    /** Attacks a boss's own hook allows for now ([limitAttacks]), within his phase's. */
+    private val limits = java.util.IdentityHashMap<Npc, Set<String>>()
+
+    /** [spec]'s `[[phases]]`, read once ([registerAttacks] does it; tests may alone). */
+    public fun registerPhases(spec: BossSpec) {
+        if (spec.phases.isEmpty()) return
+        phases[spec.npc.main] = phasesOf(spec)
+        BossArenas.onReset(spec.key) { resetPhases(spec) }
+        BossArenas.onSpawn(spec.key) { npc ->
+            phaseIn.remove(npc)
+            limits.remove(npc)
+        }
+    }
+
+    private fun phasesOf(spec: BossSpec): List<BossPhase> =
+        spec.phases.map { p ->
+            BossPhase(
+                belowPercent = (p.getValue("below_hp_percent") as Number).toInt(),
+                attacks = (p["attacks"] as? List<*>)?.map { it as String }?.toSet(),
+                onEnter = p["on_enter"] as? String,
+            )
+        }
+
+    /** [spec]'s boss is reset (and the player who fought him gone): no phase, no limit. */
+    public fun resetPhases(spec: BossSpec) {
+        val names = setOf(spec.npc.main) + spec.npc.variants
+        phaseIn.keys.removeIf { it.type.internalName in names }
+        limits.keys.removeIf { it.type.internalName in names }
+    }
+
+    /**
+     * Only [names] of [npc]'s attacks for now (Scurrius eating: magic, ranged, bricks and rats), or every attack his phase
+     * allows again (null). Nothing allowed: he waits. A reset or a respawn clears it.
+     */
+    public fun limitAttacks(npc: Npc, names: Set<String>?) {
+        if (names == null) limits.remove(npc) else limits[npc] = names
+    }
+
+    /** The phase [npc] is in now (-1: above every threshold), by his current hitpoints: healing takes him back. */
+    public fun phaseOf(npc: Npc): Int {
+        val list = phases[npc.type.internalName ?: return -1] ?: return -1
+        val percent = npc.hitpoints * 100 / npc.baseHitpointsLvl.coerceAtLeast(1)
+        return list.indexOfLast { percent < it.belowPercent }
+    }
+
+    /**
+     * The attack names [npc] may use now (null: all). Entering a phase, from either side, runs its `on_enter` hook once
+     * (Wiki Scurrius/Strategies: healed above 30% he "will reset back to phase 2 and attempt to heal again").
+     */
+    public fun allowedAttacks(npc: Npc, target: Player): Set<String>? {
+        val list = phases[npc.type.internalName ?: return limits[npc]]
+        var allowed: Set<String>? = null
+        if (list != null) {
+            val now = phaseOf(npc)
+            if ((phaseIn[npc] ?: -1) != now) {
+                phaseIn[npc] = now
+                if (now >= 0) list[now].onEnter?.let { name -> hooks.getValue(name)(npc, target) }
+            }
+            if (now >= 0) allowed = list[now].attacks
+        }
+        val limit = limits[npc] ?: return allowed
+        return if (allowed == null) limit else allowed intersect limit
     }
 
     /** A plain attack counts down a `cooldown_attacks` window (Chaos Fanatic: 12 reds). */
@@ -562,6 +641,7 @@ constructor(
         val measures = spec.attacks.any { it.meleeReach != null }
         val counted = spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }.map { it.name }.toSet()
         registerCounted(spec)
+        registerPhases(spec)
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
@@ -570,7 +650,7 @@ constructor(
             // While a `cooldown_attacks` window runs only plain attacks are picked (the chooser runs
             // every tick; the window counts real attacks, see NpcAttackHitEvent).
             val cooling = (specialCooldown[npc] ?: 0) > 0
-            val usable =
+            val reachable =
                 spec.attacks.filter {
                     BossAttackRules.reaches(it, reach, tiles) &&
                         BossAttackRules.suits(it) { style -> target.praysAgainst(style) } &&
@@ -578,6 +658,10 @@ constructor(
                         !(cooling && it.special != null) &&
                         !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
+            // [[phases]] and his hook's limit: everything limited away, he waits (no walking up to melee).
+            val allowed = allowedAttacks(npc, target)
+            if (allowed != null && allowed.isEmpty()) return@register null
+            val usable = if (allowed == null) reachable else reachable.filter { it.name in allowed }
             val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
             // every_attacks: on its attack the due special is the attack (out of its reach, a plain one); its
             // attack is never picked by weight.
