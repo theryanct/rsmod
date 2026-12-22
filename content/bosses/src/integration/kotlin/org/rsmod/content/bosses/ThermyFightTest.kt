@@ -44,6 +44,8 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -149,6 +151,40 @@ class ThermyFightTest {
         assertTrue(max(CombatSpellAttributes.FireSpell) == BASE_HIT) { "fire spell max ${max(CombatSpellAttributes.FireSpell)}" }
     }
 
+    /**
+     * The crevice's Peek (op coverage: a cache option with no handler fails boot) says who is in the room: no one,
+     * then the player once they are inside (counted by the arena's area).
+     */
+    @Test
+    fun GameTestState.`peeking through the crevice counts the players in his room`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(CREVICE.translate(dx, dz))
+            val type = findLocTypes { it.internalName == "slayer_cave_smokedevil_boss_entrance" }.first()
+            val op = type.op.indexOfFirst { it.equals("Peek", ignoreCase = true) } + 1
+            check(op == 2) { "the crevice's Peek moved: ${type.op.toList()}" }
+            // As the real map has it: a wall on the east edge of its tile, used from the east.
+            val crevice = placeMapLoc(CREVICE, type, LocShape.WallStraight, LocAngle.East)
+            player.placeAt(CREVICE.translate(1, 0))
+            advance(ticks = CLOCK_WARMUP)
+            player.opLoc2(crevice)
+            val empty = BossArenas.peekMessage(0)
+            var said = false
+            val seen = ArrayList<String>()
+            for (t in 0 until PEEK_TICKS) {
+                advance(ticks = 1)
+                val sent = runCatching { assertMessageSent(empty) }
+                if (sent.isSuccess) {
+                    said = true
+                    break
+                }
+                seen += "t$t: ${sent.exceptionOrNull()?.message?.substringAfter("(messages=")} route=${player.routeDestination.toList()} " +
+                    "interaction=${player.interaction}"
+            }
+            assertTrue(said) { "no '$empty' within $PEEK_TICKS ticks: at ${player.coords}, ops ${type.op.toList()}; ${seen.joinToString(" | ")}" }
+            assertTrue(player.coords == CREVICE.translate(1, 0)) { "peeking moved the player to ${player.coords}" }
+            assertTrue(BossArenas.peekMessage(1) != empty && "2" in BossArenas.peekMessage(2)) { "peek lines don't count" }
+        }
+
     /** Through the crevice's entry: the arena spawns him (on_entry). */
     private fun GameTestScope.enterLair(deps: Deps): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
@@ -209,6 +245,9 @@ class ThermyFightTest {
         /** specs/thermonuclear_smoke_devil.toml: his spawn, and a tile inside the lair within his reach of 8. */
         val SPAWN = CoordGrid(2360, 9452)
         val INSIDE = CoordGrid(2370, 9453)
+        /** The boss crevice (loc 535), the real map's tile; Peek is its op2. */
+        val CREVICE = CoordGrid(2378, 9452)
+        const val PEEK_TICKS = 6
         const val PLAYER_HP = 99
         const val SLAYER_LEVEL = 93
         /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest waits 10 the same way). */
