@@ -76,8 +76,9 @@ class BossBetweenAttacksTest {
     fun `between_attacks that could never work is refused`() {
         fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("between", text)).joinToString("; ")
         check(problems(BETWEEN).isEmpty()) { "the good spec: ${problems(BETWEEN)}" }
+        // A list of pairs, not a map: two cases share their expected message.
         val bad =
-            mapOf(
+            listOf(
                 "between_attacks is [lo, hi], from 1" to BETWEEN.replace("between_attacks = [2, 4] }\nimmediate = true\neffect = \"prayers_off\"", "between_attacks = [0, 4] }\nimmediate = true\neffect = \"prayers_off\""),
                 "between_attacks is [lo, hi], from 1" to BETWEEN.replace("trigger = { between_attacks = [2, 4] }\nimmediate = true\neffect = \"prayers_off\"", "trigger = { between_attacks = [4, 2] }\nimmediate = true\neffect = \"prayers_off\""),
                 "the same count" to BETWEEN.replace("between_attacks = [2, 4], not_in", "between_attacks = [2, 5], not_in"),

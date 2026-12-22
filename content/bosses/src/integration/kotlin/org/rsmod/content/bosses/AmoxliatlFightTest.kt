@@ -133,8 +133,9 @@ class AmoxliatlFightTest {
             relog()
             advance(ticks = 2)
             val barrierType = findLocTypes { it.internalName == "amoxliatl_exit" }.first()
-            val barrier = findLocs(BARRIER).firstOrNull { it.id == barrierType.id }
-            check(barrier != null) { "no ice barrier at $BARRIER after a login: ${findLocs(BARRIER).map { it.id }.toList()}" }
+            val placed = findLocs(BARRIER).firstOrNull { it.id == barrierType.id }
+            check(placed != null) { "no ice barrier at $BARRIER after a login: ${findLocs(BARRIER).map { it.id }.toList()}" }
+            val barrier = BoundLocInfo(placed, barrierType)
             advance(ticks = 8)
             opLabel(door, doorType.op.toList(), "Pass-through")
             advanceUntil({ player.coords.x in 1348..1376 && player.coords.z in 4494..4528 }, timeoutTicks = OP_TICKS) {
