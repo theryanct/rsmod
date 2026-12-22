@@ -6,6 +6,7 @@ import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
+import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.script.onEvent
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
@@ -24,7 +25,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 public class PartialPrayerHitModifier(private val percent: Int) : PlayerHitModifier {
     override fun HitBuilder.modify(target: Player) {
         if (prayed(type, target)) damage = damage * (100 - percent) / 100
-        PlayerHitModifiers.apply(this, target)
+        // The content modifiers, as StandardPlayerHitModifier runs them after its prayer (PlayerHitModifiers.apply is
+        // internal to the api): the share is already taken, so the rest goes through as a prayer-proof hit would.
+        with(ThroughPrayerHitModifier) { modify(target) }
     }
 }
 
