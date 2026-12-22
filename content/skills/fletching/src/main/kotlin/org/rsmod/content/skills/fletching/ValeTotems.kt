@@ -16,6 +16,7 @@ import org.rsmod.api.script.isLocOpBound
 import org.rsmod.api.script.onOpHeldLabel
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -144,6 +145,7 @@ constructor(
         onOpHeldLabel(objTypes, VtObjs.vale_offerings, "Rummage") { rummage(1) }
         onOpHeldLabel(objTypes, VtObjs.vale_offerings, "Hasty-rummage") { rummage(HASTY_ROLLS) }
         onOpHeldLabel(objTypes, VtObjs.vale_offerings, "Inspect") { inspectOfferings() }
+        onOpNpc3(VtNpcs.ranulph_trade) { trade() }
         onPlayerSoftTimer(VtTimers.visit) { visit(player) }
         onPlayerQueueWithArgs<DecorateJob>(VtQueues.decorate) { decorateOne(it.args) }
         onPlayerLogin { if (activeSites(player) > 0) player.softTimer(VtTimers.visit, VISIT_TICKS) }
@@ -514,6 +516,15 @@ constructor(
         mes("There are ${"%,d".format(player.bit(site.points))} offerings here.") // Authored.
     }
 
+    /**
+     * Ranulph's Trade (Wiki: the Vale Research Exchange, bought with research points). Its interface isn't in
+     * the cache syms, so it says the player's points and that the exchange can't be used yet.
+     */
+    private fun ProtectedAccess.trade() {
+        val points = player.vars[VtVarps.research_points]
+        mes("You have ${"%,d".format(points)} research points. The Vale Research Exchange isn't open yet.") // Authored (not Wiki).
+    }
+
     private fun ProtectedAccess.inspectOfferings() {
         val held = invTotal(inv, VtObjs.vale_offerings)
         val points = player.vars[VtVarps.research_points]
@@ -763,6 +774,8 @@ internal object VtVarps : VarpReferences() {
 
 internal object VtNpcs : NpcReferences() {
     val ranulph = find("ent_totems_intro_ranulph_1op")
+    /** His form after the miniquest's 60 (cache multinpc): Talk-to and Trade (op3). */
+    val ranulph_trade = find("ent_totems_intro_ranulph_2op")
     val isadora = find("ent_totems_intro_child_vis")
 }
 
