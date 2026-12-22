@@ -157,13 +157,23 @@ class KrakenFightTest {
             val arrows = arrowsLeft()
             val seen = ArrayList<String>()
             player.opNpc2(kraken)
+            // Probe (manager, 12-22): does the attack drop after each shot? Click again when it does, and say what
+            // he looked like at that tick: a real player would have to click again too (a game bug), or not.
+            val drops = ArrayList<String>()
             while (player.collectionLog.kills["kraken"] != 1 && ticks < KILL_TICKS) {
                 if (kraken.hitpoints > 1) kraken.hitpoints = 1
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
                 ticks++
                 seen += messages()
+                if (player.interaction == null && kraken.hitpoints > 0) {
+                    drops += "t$ticks shot=${arrows - arrowsLeft()} delayed=${!kraken.isNotDelayed} visible=${kraken.isVisible} " +
+                        "targetable=${kraken.isTargetable} mode=${kraken.mode} shown=${kraken.transmog?.internalName} " +
+                        "hp=${kraken.hitpoints}"
+                    player.opNpc2(kraken)
+                }
             }
+            check(drops.isEmpty()) { "PROBE: the attack dropped ${drops.size}x, killed=${player.collectionLog.kills["kraken"] == 1}: $drops" }
             assertTrue(player.collectionLog.kills["kraken"] == 1) {
                 "kill count not +1: ${player.collectionLog.kills}; ${state(kraken)}; arrows shot ${arrows - arrowsLeft()}; " +
                     "player interaction=${player.interaction} delayed=${player.isDelayed}; kraken targetable=${kraken.isTargetable} " +
