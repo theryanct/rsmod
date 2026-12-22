@@ -142,6 +142,28 @@ class KrakenFightTest {
             assertTrue(droppedAt(deps, spot).isNotEmpty()) { "no Kraken drop near $spot" }
         }
 
+    /**
+     * Wiki "Kraken" trivia: the live game fights him with Defence and Magic 1 (the cache's 150 and 390 are the intended
+     * numbers an adopted engine bug set to 1). Asleep, risen and after a respawn.
+     */
+    @Test
+    fun GameTestState.`he has defence and magic 1 asleep, risen and after a respawn`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val kraken = enter(deps)
+            fun levels(): String = "defence ${kraken.baseDefenceLvl}/${kraken.defenceLvl} magic ${kraken.baseMagicLvl}/${kraken.magicLvl}"
+            fun live(): Boolean = listOf(kraken.baseDefenceLvl, kraken.defenceLvl, kraken.baseMagicLvl, kraken.magicLvl).all { it == 1 }
+            assertTrue(live()) { "asleep: ${levels()}" }
+            val explosive = objTypes.values.first { it.internalName == "fishing_explosive" }
+            player.inv[0] = InvObj(explosive, 1)
+            deps.npcT.interact(player, kraken, components.inv_items, 0, explosive)
+            advanceUntil({ kraken.transmog == null }, timeoutTicks = WAIT_TICKS) { "the explosive didn't raise him; ${state(kraken)}" }
+            assertTrue(live()) { "risen: ${levels()}" }
+            deps.npcRepo.despawn(kraken, RESPAWN_TICKS)
+            advance(ticks = RESPAWN_TICKS + 2)
+            assertTrue(kraken.isSlotAssigned && kraken.transmog != null) { "no respawn as the whirlpool; ${state(kraken)}" }
+            assertTrue(live()) { "after a respawn: ${levels()}" }
+        }
+
     /** Wiki infobox: Earth weakness 50%. An earth spell's max hit gains 50% of its base; a fire spell's doesn't. */
     @Test
     fun GameTestState.`an earth spell hits him harder and a fire spell does not`() = runGameTest {
@@ -272,6 +294,8 @@ class KrakenFightTest {
         const val CLOCK_WARMUP = 10
         const val ARROWS = 500
         const val WAIT_TICKS = 30
+        /** A short respawn for the test (as BossSpawnHookTest). */
+        const val RESPAWN_TICKS = 3
         const val FIGHT_TICKS = 40
         const val KILL_TICKS = 80
         /** An arrow fired from the bridge lands within this. */
