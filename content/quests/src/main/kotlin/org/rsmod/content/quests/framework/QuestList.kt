@@ -77,6 +77,7 @@ import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Co
 import org.rsmod.content.quests.idesofmilk.IdesOfMilk.Companion.IDES_OF_MILK
 import org.rsmod.content.quests.impcatcher.ImpCatcher.Companion.IMP_CATCHER
 import org.rsmod.content.quests.inaidofthemyreque.InAidOfTheMyreque.Companion.IN_AID_OF_THE_MYREQUE
+import org.rsmod.content.quests.insearchofknowledge.InSearchOfKnowledge.Companion.IN_SEARCH_OF_KNOWLEDGE
 import org.rsmod.content.quests.insearchofthemyreque.InSearchOfTheMyreque.Companion.IN_SEARCH_OF_THE_MYREQUE
 import org.rsmod.content.quests.junglepotion.JunglePotion.Companion.JUNGLE_POTION
 import org.rsmod.content.quests.knightssword.KnightsSword.Companion.KNIGHTS_SWORD
@@ -253,6 +254,7 @@ public object BuiltQuests {
             IDES_OF_MILK,
             IMP_CATCHER,
             IN_AID_OF_THE_MYREQUE,
+            IN_SEARCH_OF_KNOWLEDGE,
             IN_SEARCH_OF_THE_MYREQUE,
             JUNGLE_POTION,
             KNIGHTS_SWORD,
