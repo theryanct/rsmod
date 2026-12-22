@@ -34,3 +34,4 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	WildernessDitchWarningTest	one screen in the world with every script; what it names leads to it
 -	-	StrictWalkHauntedMineTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLostTribeHamTest	one walk in the world with every script; what it names leads to it
+-	-	StrictWalkTempleOfIkovTest	one walk in the world with every script; what it names leads to it
