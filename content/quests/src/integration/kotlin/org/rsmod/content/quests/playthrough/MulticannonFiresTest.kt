@@ -337,6 +337,8 @@ class MulticannonFiresTest {
                 Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
                 Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
                 Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+                // The bridge in front of the Kraken (his spawn is the whirlpool, in the water).
+                Triple("Kraken Cove", CoordGrid(2280, 10030), "Lieve McCracken won't be happy if you set up a cannon here."),
             )
 
         const val BLOCKS_SIGHT =

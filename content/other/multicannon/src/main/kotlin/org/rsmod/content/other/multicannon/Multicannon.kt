@@ -497,6 +497,8 @@ public object CannonNoGoAreas {
             Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
             Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
             Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
+            // The Wiki's message covers all of Kraken Cove; only his room (the spec's arena) is marked so far.
+            Area("Kraken Cove", "kraken", CoordGrid(2265, 10022, 0), CoordGrid(2295, 10045, 0), "Lieve McCracken won't be happy if you set up a cannon here."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }

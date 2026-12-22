@@ -15,6 +15,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.areas
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
@@ -41,6 +42,7 @@ import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.collection.CollectionLogScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
@@ -48,6 +50,7 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 
 /**
@@ -69,6 +72,7 @@ class KrakenFightTest {
         val npcs: NpcList,
         val npcRepo: NpcRepository,
         val npcT: NpcTInteractions,
+        val index: AreaIndex,
     )
 
     @Test
@@ -100,6 +104,23 @@ class KrakenFightTest {
             }
             disturb(kraken)
             assertTrue(kraken.transmog == null) { "all four tentacles up and he still sleeps" }
+        }
+
+    /**
+     * Wiki "Multicombat area": "Inner Kraken Cove" (our multiway.json: x 2270-2290, z 10022-10044, his room). The four
+     * tentacles are woken one after another and the player is never refused ("I'm already under attack.").
+     */
+    @Test
+    fun GameTestState.`all four tentacles are woken one after another in his multi-combat room`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            enter(deps)
+            val tentacles = tentacles(deps)
+            assertTrue(tentacles.size == 4) { "tentacles: ${tentacles.map { it.coords }}" }
+            for (tentacle in tentacles) {
+                val heard = disturb(tentacle)
+                assertTrue(heard.none { REFUSED in it }) { "refused at ${tentacle.coords}: $heard" }
+                assertTrue(tentacle.transmog == null) { "tentacle at ${tentacle.coords} still asleep" }
+            }
         }
 
     @Test
@@ -190,6 +211,11 @@ class KrakenFightTest {
     /** Through the crevice: the arena spawns him (on_entry). The player stands on the bridge with a bow. */
     private fun GameTestScope.enter(deps: Deps): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        // The map's area index marks multiway zones at boot from multiway.json; the test map has none, so mark his
+        // room's zones (multiway.json: x 2270-2290, z 10022-10044) as SweepingMeleeSpecialTest does.
+        val zones = HashSet<ZoneKey>()
+        for (x in ROOM_X) for (z in ROOM_Z) zones += ZoneKey.from(CoordGrid(x, z))
+        for (zone in zones) deps.index.registerAll(zone, listOf(areas.multiway.id.toShort()).iterator())
         player.placeAt(BRIDGE)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
@@ -215,8 +241,8 @@ class KrakenFightTest {
     private fun GameTestScope.tentacles(deps: Deps): List<Npc> =
         deps.npcs.filter { it.type.internalName == KrakenScript.TENTACLE && it.hitpoints > 0 }
 
-    /** One of the player's arrows flies at [npc] and lands (its "Disturb"): then the player stops. */
-    private fun GameTestScope.disturb(npc: Npc) {
+    /** One of the player's arrows flies at [npc] and lands (its "Disturb"): then the player stops. Its messages. */
+    private fun GameTestScope.disturb(npc: Npc): List<String> {
         val arrows = arrowsLeft()
         player.opNpc2(npc)
         // advance() clears the captured messages every tick: keep each tick's.
@@ -234,6 +260,7 @@ class KrakenFightTest {
         }
         player.clearInteraction()
         advance(ticks = LAND_TICKS)
+        return seen
     }
 
     private fun GameTestScope.arrowsLeft(): Int = player.worn[Wearpos.Quiver.slot]?.count ?: 0
@@ -292,6 +319,10 @@ class KrakenFightTest {
         const val SLAYER_LEVEL = 87
         /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest waits 10 the same way). */
         const val CLOCK_WARMUP = 10
+        /** multiway.json's polygon for his room, x 2270-2290 and z 10022-10044. */
+        val ROOM_X = 2270..2290
+        val ROOM_Z = 10022..10044
+        const val REFUSED = "I'm already under attack."
         const val ARROWS = 500
         const val WAIT_TICKS = 30
         /** A short respawn for the test (as BossSpawnHookTest). */

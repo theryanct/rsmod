@@ -182,6 +182,13 @@ never written by hand: the drop tool generates it from the Wiki, and the bosses'
 to it so that boss npcs that are never world-spawned still get their table. Pets are not listed
 here; `content/other/pets` rolls them at Wiki rates with dupe protection.
 
+## A new boss also needs (checked by "every boss" tests a focused run doesn't name)
+- Clue rows in `api/death/.../clue_drops.tsv` for its main npc id, from the Wiki's DropsLineClue lines
+  (`BossClueDropsTest`, in `:content:bosses:integration`), or its name in that test's NO_WIKI_CLUE with the reason.
+- `cannon = false`: a row in `CannonNoGoAreas` (content/other/multicannon) with the Wiki's message and the arena box,
+  or its key in NO_WIKI_MESSAGE with the reason (`MulticannonFiresTest`, in `:content:quests:integration`).
+- So the item's focused run names both modules and `*BossClueDropsTest*,*MulticannonFiresTest*`.
+
 ## `[tips]`
 `lines = [...]`: shown once (the first time the player fights the boss), the first line also on
 the boss's examine.
