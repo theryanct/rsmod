@@ -44,6 +44,8 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -161,20 +163,25 @@ class ThermyFightTest {
             val type = findLocTypes { it.internalName == "slayer_cave_smokedevil_boss_entrance" }.first()
             val op = type.op.indexOfFirst { it.equals("Peek", ignoreCase = true) } + 1
             check(op == 2) { "the crevice's Peek moved: ${type.op.toList()}" }
-            val crevice = placeMapLoc(CREVICE, type)
+            // As the real map has it: a wall on the east edge of its tile, used from the east.
+            val crevice = placeMapLoc(CREVICE, type, LocShape.WallStraight, LocAngle.East)
             player.placeAt(CREVICE.translate(1, 0))
             advance(ticks = CLOCK_WARMUP)
             player.opLoc2(crevice)
             val empty = BossArenas.peekMessage(0)
             var said = false
+            val seen = ArrayList<String>()
             for (t in 0 until PEEK_TICKS) {
                 advance(ticks = 1)
-                if (runCatching { assertMessageSent(empty) }.isSuccess) {
+                val sent = runCatching { assertMessageSent(empty) }
+                if (sent.isSuccess) {
                     said = true
                     break
                 }
+                seen += "t$t: ${sent.exceptionOrNull()?.message?.substringAfter("(messages=")} route=${player.routeDestination.toList()} " +
+                    "interaction=${player.interaction}"
             }
-            assertTrue(said) { "no '$empty' within $PEEK_TICKS ticks: at ${player.coords}" }
+            assertTrue(said) { "no '$empty' within $PEEK_TICKS ticks: at ${player.coords}, ops ${type.op.toList()}; ${seen.joinToString(" | ")}" }
             assertTrue(player.coords == CREVICE.translate(1, 0)) { "peeking moved the player to ${player.coords}" }
             assertTrue(BossArenas.peekMessage(1) != empty && "2" in BossArenas.peekMessage(2)) { "peek lines don't count" }
         }
