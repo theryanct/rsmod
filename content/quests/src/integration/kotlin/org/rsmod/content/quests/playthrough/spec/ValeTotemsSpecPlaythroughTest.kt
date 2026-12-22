@@ -176,7 +176,12 @@ class ValeTotemsSpecPlaythroughTest {
         talk(RANULPH_NPC, at = RANULPH)
         expectHeard("You've quite the hand at carving, my friend.")
         expectVarbit("ent_totems_decorate_chat", 1)
-        give("oak_shortbow", 4)
+        // One click places them one by one, 2 ticks apart (longer than a step waits for a dialogue): the first
+        // three in a held op, then the last one's dialogue.
+        give("oak_shortbow", 3)
+        locOpFor(SITE_1, "Decorate", near = SITE_1_AT, ticks = 16)
+        expectVarbit("ent_totems_site_1_decorations", 3)
+        give("oak_shortbow", 1)
         locOp(SITE_1, "Decorate", near = SITE_1_AT, expectDialogue = true)
         expectHeard("You add the final decoration to the totem.")
         expectState(DECORATED)
