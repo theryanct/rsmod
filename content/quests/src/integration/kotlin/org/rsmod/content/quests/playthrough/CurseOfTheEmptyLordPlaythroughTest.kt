@@ -56,6 +56,9 @@ class CurseOfTheEmptyLordPlaythroughTest {
             standAt(WILDERNESS_20)
             story("secret_ghost9", KHARRIM_2, state = 3, piece = "secret_ghost_boots", backstory = 3)
             story("secret_ghost12", LENNISSA_2, state = 4, piece = "secret_ghost_bottom", backstory = 4)
+            // Dhalak is up the Edgeville Monastery's ladder: a non-member's first climb only lets them join the order
+            // (Abbot Langley, Prayer 31); the climb itself is the next one, as for a real player.
+            locOp("monasteryladder", "Climb-up", near = MONASTERY_LADDER, radius = 2, options = listOf("Well can I join your order?"), expectDialogue = true)
             story("secret_ghost6", DHALAK_2, state = 5, piece = "secret_ghost_hat", backstory = 5)
             talk("secret_ghost15", options = listOf(STORY), at = VIGGORA_2)
             expectComplete()
@@ -194,6 +197,8 @@ class CurseOfTheEmptyLordPlaythroughTest {
         val KHARRIM_2 = CoordGrid(3160, 3670, 0)
         /** Open ground south of the Bandit Camp, Wilderness level 20 ((3672 - 3520) / 8 + 1). */
         val WILDERNESS_20 = CoordGrid(3040, 3672, 0)
+        /** The Edgeville Monastery's south-east ladder (BrotherJeredCapeTest.EAST_LADDER). */
+        val MONASTERY_LADDER = CoordGrid(3057, 3483, 0)
         val KHARRIM_3 = CoordGrid(3076, 3861, 0)
         val LENNISSA_1 = CoordGrid(2846, 3349, 0)
         val LENNISSA_2 = CoordGrid(3041, 3203, 0)
