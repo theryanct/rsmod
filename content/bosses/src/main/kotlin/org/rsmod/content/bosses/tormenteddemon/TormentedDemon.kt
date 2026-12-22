@@ -92,7 +92,7 @@ constructor(
         }
         onEvent<NpcKilledEvent> { if (isTd(npc)) end(npc) }
         PlayerAccuracyOverrides.registerSureHit(KEY) { _, npc -> defenceless(npc) }
-        live = this
+        live = this@TormentedDemonScript
     }
 
     private fun isTd(npc: Npc): Boolean = npc.type.internalName in NAMES
