@@ -61,20 +61,18 @@ class ScurriusFightTest {
                 "he never started eating; ${state(boss)}"
             }
             var lowest = boss.hitpoints
-            var healed = false
+            var healedAt: CoordGrid? = null
             repeat(EAT_TICKS) {
                 holdPlayer()
                 advance(ticks = 1)
+                if (boss.hitpoints > lowest && healedAt == null) healedAt = boss.coords
                 lowest = minOf(lowest, boss.hitpoints)
-                if (boss.hitpoints > lowest) healed = true
                 val limit = BossAttackLimits.of(boss)
                 check(limit == null || "tail" !in limit) { "his tail while he eats: $limit" }
             }
-            check(healed) { "he never healed at the pile; ${state(boss)}" }
-            val pile = ScurriusScript.PILES.minBy { maxOf(kotlin.math.abs(it.x - boss.coords.x), kotlin.math.abs(it.z - boss.coords.z)) }
-            check(maxOf(kotlin.math.abs(pile.x - boss.coords.x), kotlin.math.abs(pile.z - boss.coords.z)) <= 3) {
-                "not beside a pile; ${state(boss)}"
-            }
+            val at = checkNotNull(healedAt) { "he never healed at the pile; ${state(boss)}" }
+            val pile = ScurriusScript.PILES.minBy { maxOf(kotlin.math.abs(it.x - at.x), kotlin.math.abs(it.z - at.z)) }
+            check(maxOf(kotlin.math.abs(pile.x - at.x), kotlin.math.abs(pile.z - at.z)) <= 3) { "he healed at $at, not beside a pile" }
             check(BossAttackLimits.of(boss) == null) { "still limited after ten bites: ${BossAttackLimits.of(boss)}" }
         }
 
@@ -125,11 +123,16 @@ class ScurriusFightTest {
             advanceUntil({ rat.hitpoints <= 0 || !rat.isSlotAssigned }, timeoutTicks = 20) { "the rat lived: hp ${rat.hitpoints}" }
         }
 
+    /**
+     * A rat reaches and hits the player (without the prayer, in 40 ticks); through Protect from Melee no hit is more
+     * than a quarter of its max (4: 1). The cut itself, by the numbers: a quarter, rounded down.
+     */
     @Test
     fun GameTestState.`a rat hits through Protect from Melee at a quarter`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            check(ScurriusScript.ratDamage(4, praying = true) == 1 && ScurriusScript.ratDamage(3, praying = true) == 0) { "a quarter, rounded down" }
+            check(ScurriusScript.ratDamage(4, praying = false) == 4) { "unprayed: as rolled" }
             setUp()
-            VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
             val rat = spawnNpc(player.coords.translate(-1, 0), npcTypes.values.first { it.internalName == ScurriusScript.RAT })
             rat.infoProtocol = ObservedNpcInfo
             rat.opPlayer2(player, deps.ai)
@@ -137,12 +140,16 @@ class ScurriusFightTest {
             repeat(RAT_TICKS) {
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
                 advance(ticks = 1)
-                val hit = PLAYER_HP - player.hitpoints
-                // His max 4, a quarter through the prayer: 1.
-                check(hit <= 1) { "a rat hit $hit through Protect from Melee" }
-                taken += hit
+                taken += PLAYER_HP - player.hitpoints
             }
-            check(taken > 0) { "no rat damage through Protect from Melee in $RAT_TICKS ticks" }
+            check(taken > 0) { "the rat never hit an unpraying player in $RAT_TICKS ticks: rat at ${rat.coords}, interaction=${rat.interaction}" }
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
+            repeat(RAT_TICKS) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                val hit = PLAYER_HP - player.hitpoints
+                check(hit <= 1) { "a rat hit $hit through Protect from Melee" }
+            }
         }
 
     private fun rats(deps: Deps): List<Npc> = deps.npcs.filter { it.type.internalName == ScurriusScript.RAT && it.hitpoints > 0 }

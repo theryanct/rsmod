@@ -53,9 +53,13 @@ constructor(
     private val collision: CollisionFlagMap,
     private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
-    private class Eating(val pile: CoordGrid, var bites: Int = 0)
+    private class Eating(val pile: CoordGrid, val target: Player, var bites: Int = 0, var nextBite: Int = 0, var tick: Int = 0)
+
+    /** Where he is going, out of his fight (a Food Pile, the centre), and whom he fights again there. */
+    private class Trip(val to: CoordGrid, val target: Player, val reach: Int)
 
     private val eating = IdentityHashMap<Npc, Eating>()
+    private val trips = IdentityHashMap<Npc, Trip>()
     private val waves = IdentityHashMap<Npc, Int>()
     private val rats = ArrayList<Npc>()
 
@@ -67,7 +71,7 @@ constructor(
     override fun ScriptContext.startup() {
         spec = BossSpecLoader.loadAll().first { it.key == KEY }
         onEvent<BossHookEvent> { if (npc.type.internalName == MAIN) answerHook(this) }
-        onAiTimer(ScurriusNpcs.boss) { bite(npc) }
+        onAiTimer(ScurriusNpcs.boss) { tick(npc) }
         onModifyNpcHit(ScurriusNpcs.boss) { if (npc in eating) hit.damage = hit.damage * EATING_DAMAGE_PERCENT / 100 }
         // Wiki "Giant rat (Scurrius)": "They will always die in a single hit from any weapon."
         onModifyNpcHit(ScurriusNpcs.rat) { if (hit.isFromPlayer) hit.damage = maxOf(hit.damage, npc.hitpoints) }
@@ -80,14 +84,15 @@ constructor(
         BossArenas.onReset(KEY) { reset() }
         BossArenas.onSpawn(KEY) { npc ->
             eating.remove(npc)
+            trips.remove(npc)
             waves.remove(npc)
         }
     }
 
     private fun answerHook(event: BossHookEvent) {
         when (event.name) {
-            "scurrius_eat" -> startEating(event.npc)
-            "scurrius_centre" -> toCentre(event.npc)
+            "scurrius_eat" -> startEating(event.npc, event.target)
+            "scurrius_centre" -> toCentre(event.npc, event.target)
             "scurrius_rats" -> summonRats(event.npc, event.target)
             else -> return
         }
@@ -96,22 +101,41 @@ constructor(
 
     /* Phase two: the Food Piles */
 
-    private fun startEating(npc: Npc) {
+    private fun startEating(npc: Npc, target: Player) {
         val pile = PILES.minBy { it.chebyshev(npc.coords) }
-        eating[npc] = Eating(pile)
+        eating[npc] = Eating(pile, target)
         BossAttackLimits.limit(npc, EATING)
-        npc.walk(pile)
-        npc.aiTimer(BITE_TICKS)
+        travel(npc, Trip(pile, target, REACH))
     }
 
-    private fun bite(npc: Npc) {
-        val meal = eating[npc] ?: return
+    /**
+     * He leaves his fight to walk there: no mode, so his chase doesn't take the route back (set each tick: the hunt,
+     * before the ai timer, engages him again), as the boss engine holds a boss in a special. There he fights again.
+     */
+    private fun travel(npc: Npc, trip: Trip) {
+        trips[npc] = trip
+        npc.noneMode()
+        npc.walk(trip.to)
+        npc.aiTimer(1)
+    }
+
+    private fun tick(npc: Npc) {
         if (npc.hitpoints <= 0) return
-        // Still on his way (his fight's chase may have turned him): a bite once he is beside the pile.
-        if (meal.pile.chebyshev(npc.coords) > REACH) {
-            npc.walk(meal.pile)
-            return
+        val trip = trips[npc]
+        if (trip != null) {
+            if (trip.to.chebyshev(npc.coords) > trip.reach) {
+                npc.noneMode()
+                npc.walk(trip.to)
+                return
+            }
+            trips.remove(npc)
+            if (trip.target.isSlotAssigned) npc.opPlayer2(trip.target, aiInteractions)
         }
+        val meal = eating[npc] ?: return
+        // His fight's chase took him off the pile: back to it before the next bite.
+        if (meal.pile.chebyshev(npc.coords) > REACH) return travel(npc, Trip(meal.pile, meal.target, REACH))
+        if (++meal.tick < meal.nextBite) return
+        meal.nextBite = meal.tick + BITE_TICKS
         meal.bites++
         npc.anim(if (meal.bites % 2 == 0) ScurriusSeqs.feeding_2 else ScurriusSeqs.feeding_1)
         if (meal.bites % 2 == 0) {
@@ -130,9 +154,9 @@ constructor(
 
     /* Phase three: the centre */
 
-    private fun toCentre(npc: Npc) {
+    private fun toCentre(npc: Npc, target: Player) {
         stopEating(npc)
-        npc.walk(CENTRE)
+        travel(npc, Trip(CENTRE, target, 0))
     }
 
     /* The giant rats */
@@ -169,12 +193,13 @@ constructor(
         if (rat.type.internalName != RAT) return
         val rolled = pendingRatHits[key(slot, target)]?.pollFirst() ?: return
         // Wiki "Giant rat (Scurrius)": Protect from Melee "reduces their overall damage by 75%".
-        hit.damage = if (target.vars[varbits.protect_from_melee] == 1) rolled * (100 - RAT_PRAYER_CUT) / 100 else rolled
+        hit.damage = ratDamage(rolled, praying = target.vars[varbits.protect_from_melee] == 1)
     }
 
     private fun reset() {
         for (boss in eating.keys.toList()) stopEating(boss)
         eating.clear()
+        trips.clear()
         waves.clear()
         for (rat in rats) if (rat.isSlotAssigned && rat.hitpoints > 0) npcRepo.del(rat, Int.MAX_VALUE)
         rats.clear()
@@ -201,6 +226,9 @@ constructor(
         public const val RATS_PER_WAVE: Int = 6
         public const val WAVES: Int = 12
         public const val RAT_PRAYER_CUT: Int = 75
+
+        /** A rat's [rolled] hit as it lands: a quarter through Protect from Melee (rounded down). */
+        public fun ratDamage(rolled: Int, praying: Boolean): Int = if (praying) rolled * (100 - RAT_PRAYER_CUT) / 100 else rolled
         /** Rats stay until killed or the lair resets (5 minutes as a cap). */
         private const val RAT_TICKS = 500
         /** Wiki "Food Pile" map: the three 2x2 piles' south-west tiles. */
