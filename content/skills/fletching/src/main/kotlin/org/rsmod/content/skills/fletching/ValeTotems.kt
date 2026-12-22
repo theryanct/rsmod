@@ -21,6 +21,7 @@ import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.queue.QueueReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -33,6 +34,7 @@ import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.obj.ObjType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.varbit.VarBitType
+import org.rsmod.game.type.varp.VarpType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -51,7 +53,15 @@ import org.rsmod.plugin.scripts.ScriptContext
  * Simplified (see ~/code/rsmod-vale-totems-notes.md): the spirit npcs are not spawned, so the
  * spirits are named in the carve menu; spirits are rolled when a totem is built and kept until it
  * collapses; one soft timer visits every finished totem each 80 ticks; no ent trails, admiring,
- * Construction xp, miniquest gate or Vale Research Exchange (no shop interface in the cache syms).
+ * Construction xp or Vale Research Exchange (no shop interface in the cache syms).
+ *
+ * The Vale Totems miniquest (content/quests ValeTotemsMiniquest, varbit `ent_totems_intro`, complete 100) gates
+ * the totems (Wiki: the miniquest gives "access to the minigame"). Its steps at the intro site (site 1, north of
+ * Ranulph) run here while it is 30-99: building needs no knife, carving and decorating wait for Ranulph's and
+ * Isadora's chats (`ent_totems_carve_chat` / `_decorate_chat`), a wrong animal is refused, and at 50 the
+ * offerings give 100 vale offerings and move it to 60. Ents don't visit site 1 before it is complete. A player
+ * who used the totems before the gate (intro 0 with any totem progress, research points, offerings or a
+ * Vale Totems collection log item) keeps using them.
  */
 class ValeTotems
 @Inject
@@ -188,7 +198,12 @@ constructor(
 
     private suspend fun ProtectedAccess.build(loc: BoundLocInfo) {
         val site = siteOf(loc) ?: return
+        if (!allowed(site)) return
         if (player.bit(site.base) != 0) return
+        if (inIntro(site)) {
+            introBuild(site)
+            return
+        }
         if (player.bit(site.points) >= OFFERING_SOFT_CAP) {
             mes("You should take some of the offerings already here before building a new totem.")
             return
@@ -235,7 +250,13 @@ constructor(
 
     private suspend fun ProtectedAccess.carve(loc: BoundLocInfo) {
         val site = siteOf(loc) ?: return
+        if (!allowed(site)) return
         val wood = player.wood(site) ?: return
+        val intro = inIntro(site)
+        if (intro && player.bit(VtVarBits.carve_chat) == 0) {
+            mesbox("You're not quite sure how to carve the totem. Ranulph and Isadora might be able to help.")
+            return
+        }
         if (!hasKnife()) {
             mes("You need a knife to carve the totem.") // Authored.
             return
@@ -257,6 +278,18 @@ constructor(
                     )
             }
             if (animal !in 0 until ANIMALS) return
+            if (intro && animal !in spirits) {
+                startDialogue {
+                    chatNpcSpecific("Isadora", VtNpcs.isadora, neutral, "That's not right!")
+                    chatNpcSpecific(
+                        "Ranulph",
+                        VtNpcs.ranulph,
+                        neutral,
+                        "Remember, you need to make carvings of the animal spirits that are currently in this area.",
+                    )
+                }
+                return
+            }
             anim(VtSeqs.fletching)
             weakDelay(2)
             // The site may have changed while the menu was open (another click, a collapse).
@@ -266,6 +299,11 @@ constructor(
             fletchXp(wood.actionXp)
         }
         if (player.bit(site.carved) == 1) return
+        if (intro) {
+            player.setBit(site.carved, 1)
+            mesbox("You finish carving the totem, but it still seems to be missing something. Ranulph and Isadora might know what to do next.")
+            return
+        }
         val wasActive = activeSites(player)
         player.setBit(site.carved, 1)
         val wrong = player.wrongCarvings(site)
@@ -279,9 +317,11 @@ constructor(
 
     /* Decorate: four fletched items of the totem's wood, first held type first. */
 
-    private fun ProtectedAccess.decorate(loc: BoundLocInfo) {
+    private suspend fun ProtectedAccess.decorate(loc: BoundLocInfo) {
         val site = siteOf(loc) ?: return
+        if (!allowed(site)) return
         val wood = player.wood(site) ?: return
+        if (inIntro(site) && !introCanDecorate(site, wood)) return
         decorateNext(site, wood, preferred = null)
     }
 
@@ -306,7 +346,7 @@ constructor(
         weakQueue(VtQueues.decorate, 2, DecorateJob(site, wood, item))
     }
 
-    private fun ProtectedAccess.decorateOne(job: DecorateJob) {
+    private suspend fun ProtectedAccess.decorateOne(job: DecorateJob) {
         val site = job.site
         val wood = job.wood
         if (player.wood(site) != wood || player.bit(site.decorations) >= MAX_DECORATIONS) return
@@ -314,6 +354,13 @@ constructor(
         player.setBit(site.decorations, player.bit(site.decorations) + 1)
         val wrong = player.wrongCarvings(site)
         fletchXp(wood.decorationXp * (1.0 - WRONG_PENALTY * wrong))
+        if (inIntro(site) && player.bit(site.decorations) >= MAX_DECORATIONS) {
+            startDialogue {
+                mesbox("You add the final decoration to the totem.")
+                chatPlayer(neutral, "There we go! I's say that's the totem finished!")
+            }
+            return
+        }
         decorateNext(site, wood, preferred = job.item)
     }
 
@@ -324,6 +371,7 @@ constructor(
     private fun visit(player: Player) {
         for (site in sites) {
             if (!player.isFinished(site)) continue
+            if (site === sites[INTRO_SITE] && player.bit(VtVarBits.intro) < INTRO_COMPLETE) continue
             val wood = player.wood(site) ?: continue
             val decorations = player.bit(site.decorations).coerceIn(0, MAX_DECORATIONS)
             val wrong = player.wrongCarvings(site)
@@ -353,8 +401,13 @@ constructor(
 
     /* Offerings pile. */
 
-    private fun ProtectedAccess.claim(loc: BoundLocInfo) {
+    private suspend fun ProtectedAccess.claim(loc: BoundLocInfo) {
         val site = siteOf(loc) ?: return
+        if (!allowed(site)) return
+        if (inIntro(site)) {
+            introClaim(site)
+            return
+        }
         val points = player.bit(site.points)
         if (points <= 0) return
         val offerings = player.minigamePoints(points)
@@ -364,6 +417,91 @@ constructor(
         }
         player.setBit(site.points, 0)
         mes("You claim ${"%,d".format(offerings)} vale offerings.") // Authored.
+    }
+
+    /* The Vale Totems miniquest: its gate and its steps at the intro site. */
+
+    /**
+     * Whether the player may use [site]: after the miniquest; at the intro site during it (30-99); before it
+     * (0) only with evidence of earlier use. Otherwise an Authored (not Wiki) refusal naming the miniquest.
+     */
+    private fun ProtectedAccess.allowed(site: Site): Boolean {
+        val intro = player.bit(VtVarBits.intro)
+        val ok =
+            when {
+                intro >= INTRO_COMPLETE -> true
+                intro >= INTRO_STARTED -> site === sites[INTRO_SITE]
+                else -> usedBefore()
+            }
+        if (!ok) mes("You need to complete the Vale Totems miniquest to use the totems.") // Authored (not Wiki).
+        return ok
+    }
+
+    /** Totem use from before the gate: any site's progress, research points, offerings, or a Vale Totems log item. */
+    private fun ProtectedAccess.usedBefore(): Boolean =
+        VtVarps.sites.any { player.vars[it] != 0 } ||
+            player.vars[VtVarps.research_points] > 0 ||
+            invTotal(inv, VtObjs.vale_offerings) > 0 ||
+            invTotal(bank, VtObjs.vale_offerings) > 0 ||
+            VtObjs.logged.any { (player.collectionLog.obtained[it.id] ?: 0) > 0 }
+
+    private fun ProtectedAccess.inIntro(site: Site): Boolean =
+        site === sites[INTRO_SITE] && player.bit(VtVarBits.intro) in INTRO_STARTED until INTRO_COMPLETE
+
+    /** Transcript "Fixing the totem": any logs (oak or better), no knife. */
+    private suspend fun ProtectedAccess.introBuild(site: Site) {
+        val wood = woods.lastOrNull { invTotal(inv, it.logs) > 0 && player.fletchingLvl >= it.level }
+        if (wood == null) {
+            mesbox("You don't have any logs to build a totem with.")
+            return
+        }
+        if (invDel(inv, wood.logs, 1).failure) return
+        anim(VtSeqs.fletching)
+        delay(2)
+        val index = woods.indexOf(wood) + 1
+        player.setBit(site.carved, 0)
+        player.setBit(site.base, index)
+        for (part in site.parts) player.setBit(part, index)
+        for (animal in site.animals) player.setBit(animal, 0)
+        player.setBit(site.decorations, 0)
+        player.setBit(site.decay, wood.visits)
+        if (player.activeSpirits(site).size != SPIRITS) rollSpirits(player, site)
+        fletchXp(wood.actionXp)
+        mesbox("You erect a ${wood.name.lowercase()} totem. It's now ready to be carved. Ranulph and Isadora might be able to tell you how.")
+    }
+
+    /** Transcript "Decorating the totem" refusals; true when the minigame's decorating may go on. */
+    private suspend fun ProtectedAccess.introCanDecorate(site: Site, wood: Wood): Boolean {
+        if (player.bit(site.carved) != 1) return false
+        if (player.bit(VtVarBits.decorate_chat) == 0) {
+            mesbox("You're not quite sure how to decorate the totem. Ranulph and Isadora might be able to help.")
+            return false
+        }
+        if (player.bit(site.decorations) >= MAX_DECORATIONS) {
+            mesbox("You have already fully decorated the totem. Ranulph and Isadora might know what to do next.")
+            return false
+        }
+        val usable = wood.decorations.filter { player.fletchingLvl >= it.second }.map { it.first }
+        if (usable.any { invTotal(inv, it) > 0 }) return true
+        val anyDecoration = woods.any { w -> w.decorations.any { invTotal(inv, it.first) > 0 } }
+        if (anyDecoration) {
+            mesbox("You may only add decorations which match the wood used to build the totem.")
+        } else {
+            mesbox("You don't have anything to decorate the totem with.")
+        }
+        return false
+    }
+
+    /** Transcript "Claiming": at 50 the ents' gift is 100 offerings, and the miniquest moves to 60. */
+    private suspend fun ProtectedAccess.introClaim(site: Site) {
+        if (player.bit(VtVarBits.intro) != INTRO_OFFERINGS) return
+        if (invAdd(inv, VtObjs.vale_offerings, INTRO_GIFT).failure) {
+            mes("You don't have enough inventory space.")
+            return
+        }
+        player.setBit(site.points, 0)
+        player.setBit(VtVarBits.intro, INTRO_CLAIMED)
+        mesbox("You collect 100 offerings.")
     }
 
     private fun ProtectedAccess.inspect(loc: BoundLocInfo) {
@@ -445,6 +583,14 @@ constructor(
         const val ROOTS_WEIGHT = 24
         const val NESTS_WEIGHT = 50
         val ANIMAL_NAMES = listOf("Buffalo", "Jaguar", "Eagle", "Snake", "Scorpion")
+
+        /** `ent_totems_intro` (content/quests ValeTotemsMiniquest): 30 started ... 50 offerings, 60 claimed. */
+        const val INTRO_SITE = 0
+        const val INTRO_STARTED = 30
+        const val INTRO_OFFERINGS = 50
+        const val INTRO_CLAIMED = 60
+        const val INTRO_COMPLETE = 100
+        const val INTRO_GIFT = 100
     }
 }
 
@@ -550,6 +696,8 @@ internal object VtObjs : ObjReferences() {
     val vale_offerings = find("ent_totems_loot")
     val bowstring_spool = find("bowstring_spool")
     val greenman_mask = find("greenman_mask")
+    /** The Vale Totems collection log items that show earlier use (the miniquest gate's carve-out). */
+    val logged: List<ObjType> by lazy { listOf(bowstring_spool, fletching_knife, greenman_mask) }
     val dirty_arrowtips = find("dirty_arrowtips")
     val ent_branch = find("ent_branch")
     val flax_bale = find("flax_bale")
@@ -594,11 +742,22 @@ internal object VtVarBits : VarBitReferences() {
     val points = site("points")
     val spirits: List<List<VarBitType>> =
         (1..8).map { n -> listOf("a", "b", "c", "d", "e").map { find("ent_totems_site_${n}_multianimal_${it}_1") } }
+    /** The miniquest's progress and its two chat bits (content/quests ValeTotemsMiniquest). */
+    val intro = find("ent_totems_intro")
+    val carve_chat = find("ent_totems_carve_chat")
+    val decorate_chat = find("ent_totems_decorate_chat")
 }
 
 internal object VtVarps : VarpReferences() {
     /** Cache varp; the Vale Research Exchange that spends it isn't in the cache syms yet. */
     val research_points = find("ent_totems_research_points")
+    /** Every site's two state varps (ent_totems_site_N_a/b): any set means the totems were used. */
+    val sites: List<VarpType> = (1..8).flatMap { n -> listOf(find("ent_totems_site_${n}_a"), find("ent_totems_site_${n}_b")) }
+}
+
+internal object VtNpcs : NpcReferences() {
+    val ranulph = find("ent_totems_intro_ranulph_1op")
+    val isadora = find("ent_totems_intro_child_vis")
 }
 
 internal object VtSeqs : SeqReferences() {

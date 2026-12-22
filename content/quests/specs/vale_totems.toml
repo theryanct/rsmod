@@ -1,0 +1,149 @@
+# Vale Totems (miniquest): drafted by rsmod-build-scripts/quest_spec_gen.py from the OSRS Wiki (wiki-cache), then
+# written by hand against the Wiki page, its transcript and the cache. No Quest Helper row.
+
+schema_version = 5
+
+[quest]
+key = "vale_totems"
+name = "Vale Totems"
+wiki_page = "Vale_Totems_(miniquest)"
+varbit = "ent_totems_intro"
+# Ours (no Quest Helper row): 30 the totem is broken (Isadora shows from 30, cache multinpc), 50 the ents' offerings,
+# 60 claimed, 100 complete (cache dbrow miniquest_valetotems; Ranulph's Talk-only form is 0-60, cache multinpc).
+complete = 100
+quest_points = 0
+scroll_obj = "ent_totems_intro_book"
+dialogue = "vale_totems"
+list_row = "miniquest_valetotems"
+hooks = ["vale_built", "vale_carved", "vale_decorated", "vale_offerings"]
+
+# Wiki Quest details: Children of the Sun; Fletching 20 (boostable).
+[requirements]
+quests = ["Children of the Sun"]
+skills = [{ stat = "fletching", level = 20, boostable = true }]
+
+[items]
+# Wiki: oak logs or better, a knife (Isadora gives one), four fletched items of the same wood.
+logs = ["oak_logs", "willow_logs", "maple_logs", "yew_logs", "magic_logs", "redwood_logs"]
+
+# The totem is site 1 of the minigame (1370,3375, north of Ranulph). Building, carving, decorating and claiming
+# are its loc ops in content/skills/fletching ValeTotems.kt, which runs the miniquest's steps there while it is
+# 30-99 (the transcript's "Fixing the totem" ... "Claiming" boxes) and gates the other sites until it is complete.
+# The talks below pick the step from site 1's varbits (hooks) and the two chat bits.
+[speakers]
+Ranulph = "ent_totems_intro_ranulph_1op"
+Isadora = "ent_totems_intro_child_vis"
+
+# Ranulph (multinpc: Talk-to only to 60, Talk-to and Trade after).
+[[talk]]
+npcs = ["ent_totems_intro_ranulph_1op", "ent_totems_intro_ranulph_2op"]
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to Ranulph"
+
+[[talk.rules]]
+when = ["state=30", "!hook:vale_built"]
+section = "Talking to Ranulph or Isadora before fixing the totem"
+
+[[talk.rules]]
+when = ["state=30", "!flag:ent_totems_carve_chat"]
+section = "Talking to Ranulph or Isadora"
+then = ["set_flag:ent_totems_carve_chat"]
+
+[[talk.rules]]
+when = ["state=30", "!hook:vale_carved"]
+section = "Talking to Ranulph or Isadora again before carving the animals"
+after = [{ if = ["inv_space"], do = ["give:knife"] }]
+
+[[talk.rules]]
+when = ["state=30", "!flag:ent_totems_decorate_chat"]
+section = "Talking to Ranulph or Isadora (2)"
+then = ["set_flag:ent_totems_decorate_chat"]
+
+[[talk.rules]]
+when = ["state=30", "!hook:vale_decorated"]
+section = "Talking to Ranulph or Isadora again before decorating the totem"
+
+# The ents' visit (a cutscene in OSRS, its lines kept) leaves the offerings.
+[[talk.rules]]
+when = ["state=30"]
+section = "Talking to Ranulph or Isadora (3)"
+then = ["set_state:50", "hook:vale_offerings"]
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Talking to Ranulph or Isadora (3)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Finishing up"
+then = ["give:ent_totems_intro_book", "complete"]
+
+[[talk.rules]]
+when = ["complete"]
+authored = { mood = "happy", text = "Be sure to check in once in a while to compare findings!" }  # Authored (not Wiki).
+
+[talk.conditions]
+"If the player's inventory is full:" = "!inv_space"
+
+[talk.options]
+"Yes." = ["set_state:30", "set_flag:ent_totems_broken_chat"]
+
+# Isadora (multinpc: shown 30-100).
+[[talk]]
+npcs = ["ent_totems_intro_child_vis"]
+
+[[talk.rules]]
+when = ["state=30", "!hook:vale_built"]
+section = "Talking to Ranulph or Isadora before fixing the totem"
+
+[[talk.rules]]
+when = ["state=30", "!flag:ent_totems_carve_chat"]
+section = "Talking to Ranulph or Isadora"
+then = ["set_flag:ent_totems_carve_chat"]
+
+[[talk.rules]]
+when = ["state=30", "!hook:vale_carved"]
+section = "Talking to Ranulph or Isadora again before carving the animals"
+after = [{ if = ["inv_space"], do = ["give:knife"] }]
+
+[[talk.rules]]
+when = ["state=30", "!flag:ent_totems_decorate_chat"]
+section = "Talking to Ranulph or Isadora (2)"
+then = ["set_flag:ent_totems_decorate_chat"]
+
+[[talk.rules]]
+when = ["state=30", "!hook:vale_decorated"]
+section = "Talking to Ranulph or Isadora again before decorating the totem"
+
+[[talk.rules]]
+when = ["state=30"]
+section = "Talking to Ranulph or Isadora (3)"
+then = ["set_state:50", "hook:vale_offerings"]
+
+[[talk.rules]]
+when = ["state=50"]
+section = "Talking to Ranulph or Isadora (3)"
+
+[[talk.rules]]
+when = ["state=60"]
+section = "Finishing up"
+then = ["give:ent_totems_intro_book", "complete"]
+
+[[talk.rules]]
+when = ["complete"]
+authored = { mood = "happy", text = "The ents like it when you help!" }  # Authored (not Wiki).
+
+[talk.conditions]
+"If the player's inventory is full:" = "!inv_space"
+
+[rewards]
+lines = ["Sacraments of Ent Folk", "Access to the Vale Totems minigame"]
+items = []
+
+[test]
+start = [1366, 3365, 0]
+npc_at = { ent_totems_intro_ranulph_1op = [1366, 3367, 0], ent_totems_intro_child_vis = [1366, 3369, 0] }
+loc_at = { ent_totems_site_1_base = [1370, 3375, 0] }
