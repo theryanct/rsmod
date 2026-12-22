@@ -74,12 +74,13 @@ class InSearchOfKnowledgePlaythroughTest {
     @Test
     fun GameTestState.`a tome with missing pages stays with the player`() =
         runSpecPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+            // To Logosia first, where these parts play: before it the runner's start tile is by Aimeri, still injured (unfed) at value 0.
+            standAt(BY_LOGOSIA, teleport = true)
             // Started means healed: a real player at 1+ has Aimeri at status 5 (the healed form Quest Helper names).
             setVarbit("hosdun_aimeri_status", 5)
             forceState(1)
             give("hosdun_sun_tome")
             setVarbit("hosdun_sun_pages", 3)
-            standAt(BY_LOGOSIA, teleport = true)
             npcOp("arceuus_library_librarian", "Talk-to", at = spec.npcAt("arceuus_library_librarian"), expectDialogue = false)
             expectCarrying("hosdun_sun_tome")
             expectVarbit("hosdun_sun_tome_returned", 0)
@@ -96,12 +97,13 @@ class InSearchOfKnowledgePlaythroughTest {
         var world: GameTestScope? = null
         runPlaythrough(
             specPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+                // To Logosia first, where these parts play: before it the runner's start tile is by Aimeri, still injured (unfed) at value 0.
+                standAt(BY_LOGOSIA, teleport = true)
                 // Started means healed: a real player at 1+ has Aimeri at status 5 (the healed form Quest Helper names).
                 setVarbit("hosdun_aimeri_status", 5)
                 forceState(InSearchOfKnowledge.STARTED)
                 for (tome in TOMES) give(tome)
                 for (pages in PAGE_VARBITS) setVarbit(pages, 4)
-                standAt(BY_LOGOSIA, teleport = true)
                 talk("arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"), closeAt = CloseAt.AfterPages(AFTER_GIVE))
                 relogHere()
                 expectState(InSearchOfKnowledge.STARTED)
@@ -124,12 +126,13 @@ class InSearchOfKnowledgePlaythroughTest {
         var world: GameTestScope? = null
         runPlaythrough(
             specPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
+                // To Logosia first, where these parts play: before it the runner's start tile is by Aimeri, still injured (unfed) at value 0.
+                standAt(BY_LOGOSIA, teleport = true)
                 // Started means healed: a real player at 1+ has Aimeri at status 5 (the healed form Quest Helper names).
                 setVarbit("hosdun_aimeri_status", 5)
                 forceState(InSearchOfKnowledge.HANDED)
                 for (pages in PAGE_VARBITS) setVarbit(pages, 4)
                 for (returned in RETURNED_VARBITS) setVarbit(returned, 1)
-                standAt(BY_LOGOSIA, teleport = true)
                 talk("arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"))
                 expectComplete()
                 holdsExactly({ world!! }, "hosdun_miniquest_reward", 1)
