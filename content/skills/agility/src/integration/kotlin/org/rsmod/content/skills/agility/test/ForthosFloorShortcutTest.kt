@@ -31,12 +31,14 @@ class ForthosFloorShortcutTest {
             player.placeAt(SOUTH)
             val xp = player.statMap.getFineXP(stats.agility)
             player.opLoc1(floor)
-            advanceUntil({ player.coords == NORTH }, timeoutTicks = 12) {
-                "not on the north side (at ${player.coords})"
+            // The xp is paid as the jump ends, not on the landing tile's first tick (CI 51187674076).
+            advanceUntil({ player.statMap.getFineXP(stats.agility) == xp + XP_FINE }, timeoutTicks = 12) {
+                "Wiki: 10 xp; xp ${player.statMap.getFineXP(stats.agility) - xp} fine, at ${player.coords}"
             }
+            assertEquals(NORTH, player.coords, "not on the north side")
             advance(2)
             assertEquals(NORTH, player.coords, "moved off the landing")
-            assertEquals(xp + XP_FINE, player.statMap.getFineXP(stats.agility), "Wiki: 10 xp")
+            assertEquals(xp + XP_FINE, player.statMap.getFineXP(stats.agility), "Wiki: 10 xp, once")
             player.opLoc1(floor)
             // The xp is paid as the jump back ends (CI 51185429587: stopping at the south tile alone was too early).
             advanceUntil({ player.statMap.getFineXP(stats.agility) == xp + 2 * XP_FINE }, timeoutTicks = 12) {
