@@ -254,10 +254,12 @@ def focused_counts(run_ids, tmp):
     -> ({class: (ran, red)}, [artifact names])."""
     counts, names = {}, []
     for rid in run_ids:
-        info = json.loads(sh("gh", "run", "view", str(rid), "-R", REPO, "--json", "databaseId,status,conclusion,headSha"))
+        info = json.loads(sh("gh", "run", "view", str(rid), "-R", REPO, "--json",
+                             "databaseId,status,conclusion,headSha,attempt"))
         if info.get("conclusion") != "success":
             continue
-        d, an = Run(info).xml([f"focused-xml-{info['headSha']}-{a}" for a in (1, 2, 3)], tmp)
+        want = vl.focused_artifact(info["headSha"], info.get("attempt"))  # its own attempt's XML (W3, #371)
+        d, an = Run(info).xml([want], tmp) if want else (None, None)
         if d:
             names.append(an)
             for c, (t, r) in xml_counts(d).items():
@@ -310,8 +312,12 @@ def short_scenario_counts(sha, tmp):
     -> ({qualified class: (ran, red)} or None, lines). None makes the bundle row fail as before."""
     rec = ticket_record(sha)
     runs = {}
-    for i in [int(x) for x in (rec or {}).get("focused") or []]:
-        out = sh("gh", "run", "view", str(i), "-R", REPO, "--json", "databaseId,status,conclusion,headSha", check=False)
+    for x in (rec or {}).get("focused") or []:
+        if not str(x).isdigit():
+            continue  # short_focused names the bad entry and fails the row
+        i = int(x)
+        out = sh("gh", "run", "view", str(i), "-R", REPO, "--json", "databaseId,status,conclusion,headSha,attempt",
+                 check=False)
         try:
             info = json.loads(out)
         except json.JSONDecodeError:
@@ -326,7 +332,8 @@ def short_scenario_counts(sha, tmp):
     results = []
     for i in ids:
         info = runs[i]
-        d, an = Run(info).xml([f"focused-xml-{info['headSha']}-{a}" for a in (1, 2, 3)], tmp)
+        want = vl.focused_artifact(info["headSha"], info.get("attempt"))  # its own attempt's XML, not attempt 1's
+        d, an = Run(info).xml([want], tmp) if want else (None, None)
         results.append((i, an if d else None, xml_counts(d, qualified=True) if d else {}))
     counts, more = vl.merge_focused(results)
     return counts, lines + more

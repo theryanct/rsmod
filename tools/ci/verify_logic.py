@@ -128,7 +128,10 @@ def short_focused(record, sha, sha_tree, runs):
     ok, detail = ticket(record, sha)
     if not ok:
         return None, [detail]
-    ids = [int(i) for i in record.get("focused") or []]
+    try:
+        ids = [int(i) for i in record.get("focused") or []]
+    except (TypeError, ValueError):
+        return None, [f"the ticket for {sha[:9]} names a focused run that is not a run id: {record.get('focused')}"]
     if not ids:
         return None, [f"the ticket for {sha[:9]} names no focused run"]
     if not sha_tree:
@@ -146,6 +149,17 @@ def short_focused(record, sha, sha_tree, runs):
                                   f"is not {sha[:9]}'s tree {sha_tree[:9]}"]
         lines.append(f"focused run {i} on {head[:9]}: green, tree {tree[:9]} = {sha[:9]}'s")
     return ids, lines
+
+
+def focused_artifact(head_sha, attempt):
+    """The focused-xml artifact of a run's own attempt (focused-integ.yml uploads it with `if: always()` and the
+    suffix run_attempt): a run red on attempt 1 and green on a rerun is judged by its green attempt, never attempt 1's
+    red XML, and an attempt past 3 is read too (W3's review of 40d749477). None when the attempt is unknown."""
+    try:
+        a = int(attempt)
+    except (TypeError, ValueError):
+        return None
+    return f"focused-xml-{head_sha}-{a}" if a >= 1 else None
 
 
 def merge_focused(results):

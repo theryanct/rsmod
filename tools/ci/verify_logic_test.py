@@ -209,6 +209,13 @@ CASES = [
     ("focused counts: a run without its artifact gives none", vl.merge_focused([(5, "a", {QC: (3, 0)}), (7, None, {})])[0], None),
     ("focused counts: an artifact with no class gives none", vl.merge_focused([(5, "a", {})])[0], None),
     ("focused counts: no run gives none", vl.merge_focused([])[0], None),
+    # W3 review of 40d749477: the artifact of the run's own (last) attempt, never attempt 1's of a rerun
+    ("focused artifact: the run's own attempt", [vl.focused_artifact(SHA, a) for a in (1, 2, 4, "3")],
+     [f"focused-xml-{SHA}-{a}" for a in (1, 2, 4, 3)]),
+    ("focused artifact: no attempt, or not a number, gives none",
+     [vl.focused_artifact(SHA, a) for a in (None, 0, "", "x", -1)], [None] * 5),
+    ("short focused: a bad focused entry in the ticket is a gap, not a crash",
+     short(dict(TICKET, focused=[5, "x"])), None),
 ]
 
 
