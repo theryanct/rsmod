@@ -125,7 +125,10 @@ class TormentedDemonFightTest {
             TdFight.reset()
             script().startFight(td, HitType.Melee)
             player.placeAt(td.coords.translate(-1, 0))
+            // The player fights back (CI 51192841272: left alone he gave up after 5 attacks), praying against his melee.
+            pray(HitType.Melee)
             td.opPlayer2(player, deps.ai)
+            player.opNpc2(td)
             advanceUntil({ script().bombTiles(td).isNotEmpty() }, timeoutTicks = BOMB_WAIT) {
                 holdPlayer()
                 "no fire bomb after ${TdFight.attacks} attacks; ${state(td)}"
@@ -298,7 +301,8 @@ class TormentedDemonFightTest {
         const val PLAYER_HP = 99
         const val HIT_TICKS = 2
         const val ROLLS = 200
-        const val BOMB_WAIT = 90
+        /** Ten attacks at his speed 6, and room for the first to start. */
+        const val BOMB_WAIT = 75
         const val BOMB_LAND = 6
         /** 15 minutes. */
         const val KILL_TICKS = 1500
