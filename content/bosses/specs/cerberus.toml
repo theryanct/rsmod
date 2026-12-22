@@ -60,7 +60,7 @@ anim = "cerberus_bite"
 weight = 2   # Estimate: in reach she bites about as often as she uses each ball (the Wiki gives no split).
 
 # Ranged: she stands on her hind legs and kicks out a translucent spiky ball. The projectile names are the cache's
-# hellhound ones (hh_bone_ball_*, unverified against the live game).
+# hellhound ones (hh_bone_ball_*). Estimate: not checked against the live game.
 [[attacks]]
 name = "spikes"
 style = "ranged"
@@ -70,9 +70,9 @@ speed = 6
 anim = "cerberus_attack_range"
 projectile = "hh_bone_ball_spin"
 impact_spotanim = "hh_bone_ball_burst"
-weight = 1
+weight = 1   # Estimate (the Wiki gives no split).
 
-# Magic: she lowers her head and fires a smooth black ball (hh_hellfire_*, unverified as above).
+# Magic: she lowers her head and fires a smooth black ball (hh_hellfire_*; estimate, as above).
 [[attacks]]
 name = "black_ball"
 style = "magic"
@@ -82,7 +82,7 @@ speed = 6
 anim = "cerberus_fire_breath"
 projectile = "hh_hellfire_burst"
 impact_spotanim = "hh_hellfire_hit"
-weight = 1
+weight = 1   # Estimate (the Wiki gives no split).
 
 # The triple attack: magic, ranged, then melee at any range, 2 ticks apart; up to 23 each, prayer blocks each.
 [[attacks]]
@@ -119,7 +119,7 @@ name = "triple"
 trigger = { every_attacks = 10, at = 1, priority = 1 }   # Her 1st attack, then the 11th, 21st...
 immediate = true
 effect = "hits"
-# Each 2 ticks after the last (launch); landing estimates: the balls in flight 2 ticks, the bite at once.
+# Each 2 ticks after the last (launch). Estimate: the balls fly 2 ticks, the bite lands at once.
 params = { hits = [{ style = "magic", delay = 2, accuracy = true }, { style = "ranged", delay = 4, accuracy = true }, { style = "melee_stab", delay = 4 }] }
 
 [[specials]]
@@ -148,6 +148,7 @@ soul_first_ticks = 4
 soul_gap_ticks = 2
 
 [arena]
+# Backlog rsmod-backlog#1450: the other two rooms, her sitting form, the reset flames, Ward of Arceuus.
 # The west room (real map: bone walls x 1226-1253, z 1225-1251; the soul river behind her to z 1257). Her spawn is
 # the Wiki's map pin. In by any Iron Winch's Turn (the hub, 1291,1254 west), out by the portcullis (1239,1225).
 area = [[1226, 1225], [1253, 1257], 0]
