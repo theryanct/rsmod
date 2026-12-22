@@ -118,6 +118,8 @@ jobs:
 
       # Every test source set of each touched module must compile, not only the tests this run picks: boss release
       # 50691325937 broke on a unit test (src/test) that no in-game run had compiled. The ticket counts only a green run.
+      # A touched module's unit tests also run here (:test), so a unit test that reads changed data is red before the
+      # release run (C3 release 51129184097, rsmod-backlog#1435).
       - name: Compile the tests of the touched modules
         run: |
           set -o pipefail

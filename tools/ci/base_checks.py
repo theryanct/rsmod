@@ -218,8 +218,11 @@ def compile_tasks(changed, isdir=os.path.isdir, graph=None):
     """Gradle tasks that compile every test source set (unit and in-game) of each module the change touches and of every
     module that depends on one of them. The focused run, and so the ticket, runs them: a test that no longer compiles is
     red before the release run (boss release 50691325937 broke on src/test of content/quests, which the in-game tests
-    alone never compile; an api change breaks the tests of the modules that use it). graph: module_graph(); None when it
-    can't be read: then every test set of every module."""
+    alone never compile; an api change breaks the tests of the modules that use it). The unit tests of each touched module
+    also RUN (`:test`): a unit test that reads the changed data goes red before the release run, not in it (C3 release
+    51129184097: the boss specs gave the King and the Roc a throw, and content/quests' DadRulesTest, a unit test, only
+    failed there; rsmod-backlog#1435). graph: module_graph(); None when it can't be read: then every test set of every
+    module, compiled."""
     touched = {affected_tests.module_of(p) for p in changed} - {None}
     if not touched:
         return []
@@ -228,7 +231,7 @@ def compile_tasks(changed, isdir=os.path.isdir, graph=None):
     out = set()
     for m in dependents(graph, touched):
         gp = ":" + m.replace("/", ":")
-        for src, task in (("test", "testClasses"), ("integration", "integrationClasses")):
+        for src, task in (("test", "test" if m in touched else "testClasses"), ("integration", "integrationClasses")):
             if isdir(os.path.join(m, "src", src)):
                 out.add(f"{gp}:{task}")
     return sorted(out)

@@ -433,11 +433,15 @@ CASES = [
                       "tools/ci/x.py", "README.md"], lambda d: d.replace("\\", "/") in {
                           "content/quests/src/test", "content/quests/src/integration", "content/skills/x/src/integration"},
                      graph={"content/quests": set(), "content/skills/x": set()})
-     == [":content:quests:integrationClasses", ":content:quests:testClasses", ":content:skills:x:integrationClasses"]),
+     == [":content:quests:integrationClasses", ":content:quests:test", ":content:skills:x:integrationClasses"]),
+    ("compile: a touched module's unit tests run (:test), a dependent's are only compiled (C3 release 51129184097, #1435)",
+     b.compile_tasks(["content/quests/src/main/kotlin/x/Spec.kt"], lambda d: True,
+                     graph={"content/quests": set(), "content/w": {("content/quests", False)}})
+     == [":content:quests:integrationClasses", ":content:quests:test", ":content:w:integrationClasses", ":content:w:testClasses"]),
     ("compile: a change outside any module compiles nothing", b.compile_tasks(["tools/ci/x.py", "docs/a.md"], lambda d: True, graph={}) == []),
     ("compile: the break sits in a module that uses the changed one: its tests are compiled too, through api(...) chains and the"
      " in-game convention, but not past an implementation(...) edge", compile_graph(["api/combat/src/main/X.kt"]) == [
-         ":api:combat:testClasses", ":api:testing:testClasses", ":content:q:integrationClasses", ":content:w:testClasses",
+         ":api:combat:test", ":api:testing:testClasses", ":content:q:integrationClasses", ":content:w:testClasses",
          ":content:x:testClasses", ":content:z:testClasses"]),
     ("compile: a build file that names a module nobody knows, or no graph at all, compiles every test set", [
         b.module_graph({"content/a": "implementation(projects.content.gone)"}), b.compile_tasks(["content/a/src/main/A.kt"], lambda d: True, graph=None)]
