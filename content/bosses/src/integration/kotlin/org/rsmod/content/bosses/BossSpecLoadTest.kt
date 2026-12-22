@@ -10,6 +10,8 @@ import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossForms
 import org.rsmod.content.bosses.toolkit.PartialPrayerHitModifier
+import org.rsmod.content.bosses.toolkit.SpecialStandardHitModifier
+import org.rsmod.content.bosses.toolkit.SpecialThroughPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpellElement
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
@@ -168,9 +170,16 @@ class BossSpecLoadTest {
                 now + "effect = \"energy_drain\"" to "energy_drain does nothing without percent",
                 now + "effect = \"special_energy_drain\"" to "special_energy_drain does nothing without percent",
                 now + "effect = \"freeze\"" to "freeze does nothing without ticks",
+                // The effects read numbers, and a name where one is needed (CI 51191323876: a name was taken as missing).
+                now + "effect = \"freeze\"\nparams = { ticks = \"3\" }" to "freeze does nothing without ticks",
+                now + "effect = \"sweeping_hazards\"\nparams = { npc = 5 }" to "sweeping_hazards does nothing without npc",
+                now + "effect = \"gaze\"\nparams = { npc = \" \" }" to "gaze does nothing without npc",
                 "trigger = { on_attack_percent = 100 }\neffect = \"unequip\"" to "special s isn't immediate",
             )
         for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
+        for (body in listOf(now + "effect = \"sweeping_hazards\"\nparams = { npc = \"x\" }", now + "effect = \"gaze\"\nparams = { npc = \"x\" }")) {
+            check("does nothing" !in problems(body)) { "a named npc is given: '${problems(body)}' for\n$body" }
+        }
 
         // An attack for afar that can't reach: with a melee style, or with the range forgotten.
         val farSwing = QUEST_BOSS.replace("distance = \"near\"", "distance = \"far\"")
@@ -369,6 +378,10 @@ class BossSpecLoadTest {
         // Each hit says how the prayer meets it.
         val rules = BossAttackRules.hits(BossSpecLoader.parseText("quest", good).attacks.single(), mapOf("hits" to listOf(mapOf("prayer_blocks" to 50))))
         check(rules.single().modifier is PartialPrayerHitModifier) { "a prayer_blocks hit isn't partial: ${rules.single()}" }
+        // Every special's hit is marked one, so a plain attack's give-back of the same style is never taken by it.
+        val attack = BossSpecLoader.parseText("quest", good).attacks.single()
+        val others = BossAttackRules.hits(attack, mapOf("hits" to listOf(emptyMap<String, Any>(), mapOf("through_prayer" to true)))).map { it.modifier }
+        check(others == listOf(SpecialStandardHitModifier, SpecialThroughPrayerHitModifier)) { "a special's hits aren't marked: $others" }
     }
 
     @Test

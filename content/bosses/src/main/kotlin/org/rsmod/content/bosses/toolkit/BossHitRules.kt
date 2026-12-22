@@ -6,6 +6,7 @@ import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.api.player.hit.modifier.PlayerHitModifiers
+import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.script.onEvent
 import org.rsmod.content.bosses.spec.BossSpec
@@ -26,19 +27,40 @@ public class PartialPrayerHitModifier(private val percent: Int) : PlayerHitModif
     override fun HitBuilder.modify(target: Player) {
         if (prayed(type, target)) damage = damage * (100 - percent) / 100
         // The content modifiers, as StandardPlayerHitModifier runs them after its prayer (PlayerHitModifiers.apply is
-        // internal to the api): the share is already taken, so the rest goes through as a prayer-proof hit would. A plain
-        // attack's give-back ([BossHitRulesScript]) isn't for this hit: it would take that attack's rolled damage.
-        partialHit = true
-        try {
-            with(ThroughPrayerHitModifier) { modify(target) }
-        } finally {
-            partialHit = false
-        }
+        // internal to the api): the share is already taken, so the rest goes through as a prayer-proof hit would.
+        asSpecialHit { with(ThroughPrayerHitModifier) { modify(target) } }
     }
 }
 
-/** While a [PartialPrayerHitModifier] runs the content modifiers: its hit is a special's, not a plain attack's. */
-private var partialHit = false
+/** A special's hit that the protection prayer meets as any hit: [StandardPlayerHitModifier], marked a special's. */
+public object SpecialStandardHitModifier : PlayerHitModifier {
+    override fun HitBuilder.modify(target: Player) {
+        asSpecialHit { with(StandardPlayerHitModifier) { modify(target) } }
+    }
+}
+
+/** A special's hit that no prayer weakens: [ThroughPrayerHitModifier], marked a special's. */
+public object SpecialThroughPrayerHitModifier : PlayerHitModifier {
+    override fun HitBuilder.modify(target: Player) {
+        asSpecialHit { with(ThroughPrayerHitModifier) { modify(target) } }
+    }
+}
+
+/**
+ * Runs [modify] marked as a special's hit: a plain attack's give-back ([BossHitRulesScript], `prayer_blocks`) isn't for
+ * it, as it would take that attack's rolled damage.
+ */
+private inline fun asSpecialHit(modify: () -> Unit) {
+    specialHit = true
+    try {
+        modify()
+    } finally {
+        specialHit = false
+    }
+}
+
+/** While a special's hit runs the content modifiers ([asSpecialHit]): not a plain attack's. */
+private var specialHit = false
 
 internal fun prayed(type: HitType, target: Player): Boolean =
     when (type) {
@@ -103,7 +125,7 @@ public class BossHitRulesScript @Inject constructor(private val npcList: NpcList
         val npc = npcList[slot] ?: return
         val name = npc.type.internalName ?: return
         val percent = shares[name]?.get(hit.type)
-        if (percent != null && !partialHit) {
+        if (percent != null && !specialHit) {
             val rolled = pending[key(slot, target)]?.removeFirstOrNull()
             if (rolled != null && prayed(hit.type, target)) hit.damage = rolled * (100 - percent) / 100
         }

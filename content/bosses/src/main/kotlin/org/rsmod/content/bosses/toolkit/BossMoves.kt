@@ -9,7 +9,6 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.area.AreaBlocks
 import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.freeze.freeze
-import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -273,7 +272,7 @@ constructor(
     private fun axeHit(npc: Npc, player: Player, p: Map<String, Any?>) {
         val max = (p["max_hit"] as? Number)?.toInt() ?: 0
         val share = (p["prayer_blocks"] as? Number)?.toInt()
-        val modifier = share?.let { PartialPrayerHitModifier(it) } ?: StandardPlayerHitModifier
+        val modifier = share?.let { PartialPrayerHitModifier(it) } ?: SpecialStandardHitModifier
         player.queueHit(npc, 1, HitType.Melee, random.of(0..max), modifier = modifier)
         val bleed = p["bleed"] as? Map<*, *> ?: return
         val damage = (bleed["damage"] as Number).toInt()

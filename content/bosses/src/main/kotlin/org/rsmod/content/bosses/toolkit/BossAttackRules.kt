@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
-import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
-import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
 import org.rsmod.content.bosses.spec.SpecForm
@@ -96,7 +94,12 @@ public object BossAttackRules {
 
     private fun number(params: Map<*, *>, key: String): Int? = (params[key] as? Number)?.toInt()
 
-    private fun given(value: Any?): Boolean = (value is Number && value.toInt() > 0) || (value is String && value.isNotBlank())
+    /** [key]'s [value] says something: a name for a [NAME_KEYS] key, else a number above 0 (the effects read numbers). */
+    private fun given(key: String, value: Any?): Boolean =
+        if (key in NAME_KEYS) value is String && value.isNotBlank() else value is Number && value.toInt() > 0
+
+    /** [NEEDS_ONE_OF] keys that hold a name. */
+    private val NAME_KEYS = setOf("npc", "interface")
 
     /**
      * One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit];
@@ -116,9 +119,9 @@ public object BossAttackRules {
         public val modifier: PlayerHitModifier
             get() =
                 when {
-                    throughPrayer -> ThroughPrayerHitModifier
+                    throughPrayer -> SpecialThroughPrayerHitModifier
                     prayerBlocks != null -> PartialPrayerHitModifier(prayerBlocks)
-                    else -> StandardPlayerHitModifier
+                    else -> SpecialStandardHitModifier
                 }
     }
 
@@ -378,8 +381,8 @@ public object BossAttackRules {
                 }
             }
             val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
-            // A number above 0, or a name (sweeping_hazards' npc, the qte's interface).
-            if (needed.isNotEmpty() && needed.none { given(effect.params[it]) }) {
+            // A number above 0, or for a name key (sweeping_hazards' and gaze's npc, the qte's interface) a name.
+            if (needed.isNotEmpty() && needed.none { given(it, effect.params[it]) }) {
                 problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
             }
         }
