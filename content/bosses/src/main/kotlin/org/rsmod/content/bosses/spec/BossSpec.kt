@@ -179,6 +179,7 @@ public object BossSpecFiles {
             "vetion",
             "calvarion",
             "skotizo",
+            "thermonuclear_smoke_devil",
             "scurrius",
         )
 
@@ -431,6 +432,10 @@ public object BossSpecLoader {
                 }
             }
         }
+        // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
+        val entry = data.table("arena").table("entry")
+        if ("peek" in entry && entry["kind"] != "loc_op") errors += "arena.entry.peek needs kind = \"loc_op\""
+        if (("peek_npc" in entry) != ("peek_npc_op" in entry)) errors += "arena.entry: peek_npc and peek_npc_op go together"
         if (data["quest_boss"] == true) {
             val stats = data.table("stats").keys.map { "stats.$it" }
             for (k in LISTED_BOSS_ONLY) if (k in data || k in stats) errors += "$k does nothing for a quest_boss"

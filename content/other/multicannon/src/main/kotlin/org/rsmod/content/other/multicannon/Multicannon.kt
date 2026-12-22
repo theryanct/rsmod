@@ -475,7 +475,8 @@ internal object CannonNpcs : NpcReferences() {
  * Left out, no Wiki message for the lair: Artio, the Chaos Elemental, the Chaos Fanatic, the Crazy
  * Archaeologist, Obor, Sarachnis, Scorpia, Calvar'ion (Skeletal Tomb), Spindel (Web Chasm);
  * Skotizo (the Wiki gives two different Catacombs messages); Brutus (the Wiki's arena is his
- * instance; ours is the open Lumbridge cow field).
+ * instance; ours is the open Lumbridge cow field); the Thermonuclear smoke devil (the Wiki: he destroys
+ * a cannon set up in his room, no message).
  */
 public object CannonNoGoAreas {
     public class Area(
