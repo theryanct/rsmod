@@ -38,6 +38,7 @@ class BossPhasesTest {
                 boss.hitpoints = hp
                 return deps.attacks.allowedAttacks(boss, player)
             }
+            deps.attacks.unanswered.clear()
             check(at(HP) == null && entered.isEmpty()) { "full hitpoints: a phase ran $entered" }
             check(at(EATING_HP) == PHASE_2 && entered == listOf("eat")) { "below 80%: $entered" }
             check(at(EATING_HP - 10) == PHASE_2 && entered == listOf("eat")) { "still phase 2: the hook ran again $entered" }
@@ -46,6 +47,8 @@ class BossPhasesTest {
             check(at(CENTRE_HP) == PHASE_3 && entered == listOf("eat", "centre", "eat", "centre")) { "down again: $entered" }
             // Exactly at 30%: not below it.
             check(at(HP * 30 / 100) == PHASE_2 && entered.last() == "eat") { "at exactly 30%: $entered" }
+            // A registered hook runs once, by itself: it never also goes out as a BossHookEvent.
+            check(deps.attacks.unanswered.isEmpty()) { "registered hooks went out as events: ${deps.attacks.unanswered}" }
             deps.attacks.resetPhases(spec)
         }
 
@@ -129,6 +132,16 @@ class BossPhasesTest {
             val named = text.replace("hooks = [\"spec_attacks\"]", "hooks = [\"spec_attacks\", \"nobody_eats\", \"centre\"]")
             val ok = runCatching { deps.attacks.check(BossSpecLoader.parseText("phased", named)) }.exceptionOrNull()
             check(ok == null) { "a hook his spec names: $ok" }
+            // ...but nobody answers it here: the engine records it (and logs an error), never silently nothing.
+            val spec = BossSpecLoader.parseText("phased", named)
+            deps.attacks.registerPhases(spec)
+            deps.attacks.resetPhases(spec)
+            val boss = Npc(deps.npcTypes.values.first { it.internalName == spec.npc.main }, CoordGrid(3200, 3200))
+            boss.hitpoints = EATING_HP
+            deps.attacks.unanswered.clear()
+            deps.attacks.allowedAttacks(boss, player)
+            check(deps.attacks.unanswered == listOf("rat_boss_instance:nobody_eats")) { "unanswered: ${deps.attacks.unanswered}" }
+            deps.attacks.resetPhases(spec)
         }
 
     /** The boss of [PHASED], its hooks writing into [entered]; a fresh npc. */

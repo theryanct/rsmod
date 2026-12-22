@@ -31,4 +31,12 @@ public object BossAttackLimits {
  * A listed boss's hook [name] (a `[[phases]]` `on_enter` or a `hook` effect), for his own script: published by the boss
  * engine when nothing registered it there (a quest's boss registers its own: `QuestBossFight.start`).
  */
-public class BossHookEvent(public val npc: Npc, public val target: Player, public val name: String) : UnboundEvent
+public class BossHookEvent(public val npc: Npc, public val target: Player, public val name: String) : UnboundEvent {
+    /** Set by the script that ran it ([answer]); the engine logs an error for an event nobody answered. */
+    public var answered: Boolean = false
+        private set
+
+    public fun answer() {
+        answered = true
+    }
+}

@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.combat.DragonfireAttack
 import org.rsmod.api.combat.DragonfireRules
@@ -293,8 +294,22 @@ constructor(
      */
     private fun runHook(name: String, npc: Npc, target: Player) {
         val action = hooks[name]
-        if (action != null) action(npc, target) else eventBus.publish(BossHookEvent(npc, target, name))
+        if (action != null) {
+            action(npc, target)
+            return
+        }
+        val event = BossHookEvent(npc, target, name)
+        eventBus.publish(event)
+        if (event.answered) return
+        // Never silently nothing: his script isn't running, or doesn't know this name.
+        unanswered += "${npc.type.internalName}:$name"
+        logger.error { "boss hook '$name' of ${npc.type.internalName} at ${npc.coords}: no script answered its BossHookEvent" }
     }
+
+    /** Hooks published that no script answered ("npc:name"), oldest first: tests fail on them. */
+    public val unanswered: MutableList<String> = ArrayList()
+
+    private val logger = InlineLogger()
 
     /**
      * The phase [npc] is in now, by his current hitpoints (healing takes him back): the last whose threshold they are
