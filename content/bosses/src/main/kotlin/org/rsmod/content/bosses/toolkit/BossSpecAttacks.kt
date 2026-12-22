@@ -344,6 +344,9 @@ constructor(
      * behind one. Then he is stunned for `stun_ticks`, also when he didn't move (Wiki: near a wall only the stun).
      */
     internal fun knockback(npc: Npc, target: Player, p: Map<String, Any?>) {
+        // `unless_prayer`: protection prayers that stop the throw and the stun (the Ice Troll King: Magic or Missiles).
+        val stoppedBy = (p["unless_prayer"] as? List<*>)?.map { it.toString() }.orEmpty()
+        if (stoppedBy.any { target.praysAgainst(it) }) return
         val tiles = (p["tiles"] as? Number)?.toInt() ?: 0
         val (dx, dz) = awayFrom(npc, target.coords)
         var at = target.coords
@@ -366,7 +369,17 @@ constructor(
     private fun stun(npc: Npc, target: Player, ticks: Int) {
         target.abortRoute()
         target.clearInteraction()
-        target.freeze(ticks, source = npc, immunityTicks = 0)
+        if (!target.freeze(ticks, source = npc, immunityTicks = 0)) {
+            // Already frozen, or immune after a freeze (the Ice Troll King's ice): a stun is no freeze and still holds
+            // him, so the hold lasts at least the stun, and any immunity he had runs on from its end.
+            val until = target.currentMapClock + ticks
+            if (target.frozenUntil < until) {
+                target.frozenUntil = until
+                target.freezeSource = npc
+                target.freezeRange = NPC_STUN_RANGE
+            }
+            target.freezeImmuneUntil = maxOf(target.freezeImmuneUntil, target.frozenUntil)
+        }
         target.stun(ticks)
         target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
         target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
@@ -509,6 +522,8 @@ constructor(
         private const val IMPACT_HEIGHT = 124
         /** As the stun of a pickpocket or a wall beast. */
         private const val STUN_HEIGHT = 100
+        /** As freeze()'s npc default: the stun ends if he is farther than this. */
+        private const val NPC_STUN_RANGE = 12
         val BLOCKING =
             CollisionFlag.LOC or CollisionFlag.BLOCK_WALK or CollisionFlag.WALL_NORTH or
                 CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST

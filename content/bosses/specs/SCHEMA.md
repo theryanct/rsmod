@@ -155,7 +155,7 @@ stored, so Normal stays exact Wiki.
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
 | `pierce` | The attack ignores the player's defence and protection prayer: damage rolled 0..`max_hit`, or 0..`max_hit_protected` when the matching protection prayer is on (Verac). |
-| `knockback` | After an attack (`on_attack_percent`): the player flies up to `tiles` tiles straight away from the boss and stops before the first step that can't be walked (a wall, a closed gate), then is stunned for `stun_ticks`, also when he didn't move: no walking and no attacking, but eating still works (Wiki "Stun (status)"). `anim`: the player's, `message`: told to the player. |
+| `knockback` | After an attack (`on_attack_percent`): the player flies up to `tiles` tiles straight away from the boss and stops before the first step that can't be walked (a wall, a closed gate), then is stunned for `stun_ticks`, also when he didn't move: no walking and no attacking, but eating still works (Wiki "Stun (status)"). `anim`: the player's, `message`: told to the player. `unless_prayer = [styles]`: none of it (no throw, no stun) while the player prays against any of these (the Ice Troll King: magic, ranged). |
 | `freeze` | On the player hit: `ticks` of freeze (api/player freeze; 5-tick immunity, broken by range/death). `stop_player = true`: it also ends the player's walk and attack. `stun = true`: a stun, not only a bind (Wiki "Stun (status)"): `Player.stun` for the same ticks, which Auto Retaliate reads. |
 
 `damage_percent = [lo, hi]`, beside the `damage = [lo, hi]` of `charge`, `aoe_tiles` and `aoe_target`: that many % of the
