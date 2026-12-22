@@ -180,6 +180,8 @@ class KrakenFightTest {
         player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
         player.worn[Wearpos.RightHand.slot] = InvObj(objTypes.values.first { it.internalName == "magic_shortbow" })
         player.worn[Wearpos.Quiver.slot] = InvObj(objTypes.values.first { it.internalName == "rune_arrow" }, ARROWS)
+        // The test clock starts near 0, and for the first 8 ticks isInPvpCombat holds ("I'm already under attack.").
+        advance(ticks = CLOCK_WARMUP)
         BossArenas.enter(player, KrakenScript.KEY)
         player.placeAt(BRIDGE)
         val kraken = checkNotNull(deps.npcs.firstOrNull { it.type.internalName == KrakenScript.MAIN }) { "no Kraken spawned" }
@@ -247,6 +249,8 @@ class KrakenFightTest {
         /** Earth Wave's base max hit. */
         const val BASE_HIT = 19
         const val SLAYER_LEVEL = 87
+        /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest waits 10 the same way). */
+        const val CLOCK_WARMUP = 10
         const val ARROWS = 500
         const val WAIT_TICKS = 30
         const val FIGHT_TICKS = 40
