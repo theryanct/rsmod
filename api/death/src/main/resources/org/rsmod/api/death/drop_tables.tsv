@@ -10327,6 +10327,7 @@ table	3600	# Frogeel
 always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
+
 table	499	# Thermonuclear smoke devil
 always	592	1	1	0	# ashes
 main	1213	1	1	0	5	107	# rune_dagger
@@ -10372,6 +10373,75 @@ tertiary	12002	1	1	0	1	350	# occult_necklace
 tertiary	11998	1	1	0	1	512	# smoke_battlestaff
 tertiary	3140	1	1	0	1	2000	# dragon_chainbody
 tertiary	25524	1	1	0	1	2000	# jar_of_smoke
+
+table	7222	# Scurrius / MVP
+always	532	1	1	0	# big_bones
+always	2134	1	1	0	# raw_rat_meat
+main	1123	1	1	0	3	50	# adamant_platebody
+main	1147	1	1	0	3	50	# rune_med_helm
+main	1163	1	1	0	3	50	# rune_full_helm
+main	1185	1	1	0	3	50	# rune_sq_shield
+main	1113	1	1	0	3	50	# rune_chainbody
+main	1373	1	1	0	3	50	# rune_battleaxe
+main	890	20	50	0	3	50	# adamant_arrow
+main	892	20	50	0	3	50	# rune_arrow
+main	562	70	125	0	3	50	# chaosrune
+main	560	40	90	0	3	100	# deathrune
+main	563	10	30	0	3	100	# lawrune
+main	333	1	3	0	3	50	# trout
+main	361	1	3	0	3	50	# tuna
+main	385	1	1	0	3	100	# shark
+main	379	1	3	0	3	50	# lobster
+main	173	1	1	0	3	100	# 1doserangerspotion
+main	161	1	1	0	3	100	# 1dose2strength
+main	1985	1	1	0	1	100	# cheese
+main	2434	1	1	0	3	50	# 4doseprayerrestore
+main	995	1000	9000	0	3	50	# coins
+tertiary	28798	1	1	0	1	33	# rat_boss_spine
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
+table	5862	# Cerberus
+always	25778	1	1	0	# infernal_ashes
+main	13231	1	1	0	1	520	# primordial_crystal
+main	13229	1	1	0	1	520	# pegasian_crystal
+main	13227	1	1	0	1	520	# eternal_crystal
+main	13233	1	1	0	1	520	# smouldering_stone
+main	1127	1	1	0	1	26	# rune_platebody
+main	1113	1	1	0	2	65	# rune_chainbody
+main	1319	1	1	0	2	65	# rune_2h_sword
+main	2503	1	1	0	3	130	# black_dragonhide_body
+main	1359	1	1	0	3	130	# rune_axe
+main	1275	1	1	0	3	130	# rune_pickaxe
+main	1391	6	6	1	3	130	# battlestaff
+main	1163	1	1	0	3	130	# rune_full_helm
+main	3053	1	1	0	1	65	# lava_battlestaff
+main	3202	1	1	0	1	65	# rune_halberd
+main	554	300	300	0	3	65	# firerune
+main	566	100	100	0	3	65	# soulrune
+main	7936	300	300	1	1	26	# blankrune_high
+main	565	60	60	0	2	65	# bloodrune
+main	2	50	50	0	2	65	# mcannonball
+main	9381	40	40	0	2	65	# xbows_crossbow_bolts_runite_unfeathered
+main	560	100	100	0	3	130	# deathrune
+main	453	120	120	1	3	65	# coal
+main	3024	2	2	0	3	65	# 4dose2restore
+main	7218	3	3	0	3	65	# summer_pie
+main	995	10000	20000	0	1	26	# coins
+main	536	20	20	1	1	26	# dragon_bones
+main	1724	1	1	0	1	26	# blessedsnake
+main	245	15	15	1	1	26	# wine_of_zamorak
+main	592	50	50	1	2	65	# ashes
+main	569	20	20	1	2	65	# fire_orb
+main	219	6	6	1	2	65	# unidentified_torstol
+main	451	5	5	1	3	130	# runite_ore
+main	1617	5	5	1	3	130	# uncut_diamond
+main	5304	3	3	0	1	65	# torstol_seed
+main	5295	2	2	0	1	65	# ranarr_seed
+main	13249	7	7	0	1	65	# teleportscroll_cerberus
+sharedref	rdt	3	130
+tertiary	26996	1	1	0	1	15	# arceuus_corpse_hellhound_initial
+tertiary	13245	1	1	0	1	2000	# jar_of_souls
 # Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Demonic gorilla" (wiki-cache), only this table taken. The four noted herbs are hand-added: the tool logs their {{#expr}} rarities as unparsed (as for Drake); herbbase = 18/500/128, so kwuarm 40x = 9/800, cadantine and dwarf weed 32x = 9/1000, lantadyme 24x = 27/4000, 7-13 noted. Not here: the tree-herb seed table's doubled quantity (multiplier=2), which the format cannot say (rsmod-backlog#1472).
 table	7144,7145,7146,7147,7148,7149	# Demonic gorilla
 always	25772	1	1	0	# malicious_ashes

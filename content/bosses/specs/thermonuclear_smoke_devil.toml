@@ -77,7 +77,7 @@ smoke_ticks = 20
 area = [[2346, 9420], [2376, 9469], 0]
 spawn = [2360, 9452, 0]
 spawn_mode = "on_entry"
-entry = { kind = "loc_op", target = "slayer_cave_smokedevil_boss_entrance", op = "Use", land = [2376, 9452, 0] }
+entry = { kind = "loc_op", target = "slayer_cave_smokedevil_boss_entrance", op = "Use", peek = "Peek", land = [2376, 9452, 0] }
 exit = { kind = "loc_op", target = "slayer_cave_smokedevil_boss_exit", op = "Use", land = [2379, 9452, 0] }
 safe_logout = [2379, 9452, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]

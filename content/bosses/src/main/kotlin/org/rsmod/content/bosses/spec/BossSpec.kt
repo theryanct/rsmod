@@ -157,6 +157,8 @@ public data class SpecArena(
     val safeLogout: SpecCoord?,
     val reset: List<String>,
     val requires: Map<String, Any?>,
+    /** `heal` (see SCHEMA.md): a loc that restores all Hitpoints, once per `cooldown_ticks`. */
+    val heal: Map<String, Any?>,
     val cannon: Boolean,
     /** `world` or `on_entry` (see SCHEMA.md). */
     val spawnMode: String,
@@ -193,6 +195,8 @@ public object BossSpecFiles {
             "calvarion",
             "skotizo",
             "thermonuclear_smoke_devil",
+            "scurrius",
+            "cerberus",
             "tormented_demon",
         )
 
@@ -381,6 +385,7 @@ public object BossSpecLoader {
                     safeLogout = arena["safe_logout"]?.let { coord(it) },
                     reset = arena.strList("reset"),
                     requires = arena.table("requires"),
+                    heal = arena.table("heal"),
                     cannon = arena["cannon"] as? Boolean ?: true,
                     spawnMode = arena["spawn_mode"] as? String ?: "world",
                 ),
@@ -446,6 +451,16 @@ public object BossSpecLoader {
                 }
             }
         }
+        // `heal` needs its loc, option, cooldown and all three lines.
+        val heal = data.table("arena").table("heal")
+        if (heal.isNotEmpty()) {
+            for (k in listOf("target", "op", "message", "too_soon", "in_combat")) if (k !in heal) errors += "arena.heal needs $k"
+            if (((heal["cooldown_ticks"] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.heal needs cooldown_ticks above 0"
+        }
+        // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
+        val entry = data.table("arena").table("entry")
+        if ("peek" in entry && entry["kind"] != "loc_op") errors += "arena.entry.peek needs kind = \"loc_op\""
+        if (("peek_npc" in entry) != ("peek_npc_op" in entry)) errors += "arena.entry: peek_npc and peek_npc_op go together"
         if (data["quest_boss"] == true) {
             val stats = data.table("stats").keys.map { "stats.$it" }
             for (k in LISTED_BOSS_ONLY) if (k in data || k in stats) errors += "$k does nothing for a quest_boss"
