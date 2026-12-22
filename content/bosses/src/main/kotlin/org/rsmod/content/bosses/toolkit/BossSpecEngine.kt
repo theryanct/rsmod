@@ -62,7 +62,11 @@ constructor(
             }
             attacks.registerEffects(spec)
             // A quest boss's hurt_by is QuestBossFight's, with the quest's own rule after it.
-            if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
+            if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) {
+                forms.startSingle(this, spec) { npc, hit ->
+                    for (modify in BossHitHooks.modifiers(spec.npc.main)) modify(npc, hit)
+                }
+            }
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
             if (hitTime.isNotEmpty()) hitModifiers[spec.npc.main] = spec to hitTime
             delayed.register(spec)

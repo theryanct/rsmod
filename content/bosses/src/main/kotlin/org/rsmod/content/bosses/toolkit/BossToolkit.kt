@@ -19,6 +19,7 @@ import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
 import org.rsmod.content.interfaces.prayer.tab.configs.PrayerTabQueues
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -60,6 +61,19 @@ public object BossHitHooks {
 
     public operator fun get(npc: String): Collection<NpcHitEvents.Impact.() -> Unit> =
         hooks[npc]?.values.orEmpty()
+
+    private val modifiers = HashMap<String, LinkedHashMap<String, (Npc, HitBuilder) -> Unit>>()
+
+    /**
+     * Adds [owner]'s change to a hit on spec boss [npc] before it lands, after the spec's hurt_by (the
+     * engine owns the boss's one onModifyNpcHit); re-registering the same owner replaces it.
+     */
+    public fun modify(npc: String, owner: String, hook: (Npc, HitBuilder) -> Unit) {
+        modifiers.getOrPut(npc) { LinkedHashMap() }[owner] = hook
+    }
+
+    internal fun modifiers(npc: String): Collection<(Npc, HitBuilder) -> Unit> =
+        modifiers[npc]?.values.orEmpty()
 }
 
 /** Every built boss. Append only ([BossDef.index] is saved). */
