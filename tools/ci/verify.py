@@ -28,7 +28,8 @@ Per mode (worker branches):
 A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
 A bundle whose plan was `short` (no in-game tests, Ryan 2026-12-20) gets two rows CI can't decide: `short-release`
 (tools/ci/short_release.py again, now: a red run since CI decided wins) and `ticket` (the laptop's full_run_gate.py
-ticket passed for this very sha), with the bundle row; no integration row.
+ticket passed for this very sha), with the bundle row; no integration row. Its run has no JUnit XML, so the bundle
+row finds the constituents' scenario classes in the ticket's green focused runs on this sha or its tree (#371).
 Bundles (integ/**, R0b) whose plan was `affected` get test-mode and selected-tests like a worker head,
 with the bundle row below. The others: integration + quest-spawns read the run's `integ / *` jobs the same way, and
 the `bundle` row (tools/ci/bundle_check.py, option B) requires every constituent to carry a SHIP
@@ -297,18 +298,59 @@ def constituent_rail(item, ship_text, run, base, head):
     return rr.constituent_rows(rail, paths_nr, pkgs)
 
 
+def ticket_record(sha):
+    """The laptop's ticket for exactly this sha (full_run_gate.py ticket), or None."""
+    tp = os.path.join(os.path.expanduser("~"), ".claude", "checks", "full-run-gate", "tickets", sha + ".json")
+    return json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None
+
+
+def short_scenario_counts(sha, tmp):
+    """A short release ran no in-game tests, so its run has no JUnit XML: its constituents' scenario classes come
+    from the passed ticket's focused runs (verify_logic.short_focused decides which count; #371).
+    -> ({qualified class: (ran, red)} or None, lines). None makes the bundle row fail as before."""
+    rec = ticket_record(sha)
+    runs = {}
+    for i in [int(x) for x in (rec or {}).get("focused") or []]:
+        out = sh("gh", "run", "view", str(i), "-R", REPO, "--json", "databaseId,status,conclusion,headSha", check=False)
+        try:
+            info = json.loads(out)
+        except json.JSONDecodeError:
+            continue
+        info["tree"] = sh("git", "rev-parse", "--verify", "-q", info["headSha"] + "^{tree}", check=False).strip()
+        runs[i] = info
+    sha_tree = sh("git", "rev-parse", "--verify", "-q", sha + "^{tree}", check=False).strip()
+    ids, lines = vl.short_focused(rec, sha, sha_tree, runs)
+    lines = ["short release: scenario classes from the ticket's focused runs"] + lines
+    if ids is None:
+        return None, lines
+    results = []
+    for i in ids:
+        info = runs[i]
+        d, an = Run(info).xml([f"focused-xml-{info['headSha']}-{a}" for a in (1, 2, 3)], tmp)
+        results.append((i, an if d else None, xml_counts(d, qualified=True) if d else {}))
+    counts, more = vl.merge_focused(results)
+    return counts, lines + more
+
+
 def bundle_row(root, sha, run, tmp):
-    """The `bundle` row: bundle_check.check with this head's run, its JUnit XML and the rail."""
+    """The `bundle` row: bundle_check.check with this head's run, its JUnit XML (a short release: the ticket's
+    focused runs' XML) and the rail."""
     if run is None:
         return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
                                   rail=None, counts=None)
     boot = [t for j, t in run.log() if j == "boot"] if run.done else []
-    wanted = f"junit-affected-{sha}-{run.id}" if run.done and run.mode() == "affected" else f"junit-xml-{sha}-{run.id}"
-    d, _ = run.xml([wanted], tmp) if run.done else (None, None)
-    counts = xml_counts(d, qualified=True) if d else None
-    return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
-                              run=(run.info, run.jobs() if run.done else [], boot),
-                              rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts)
+    mode = run.mode() if run.done else None
+    pre = []
+    if run.done and vl.bundle_counts_source(mode) == "focused":
+        counts, pre = short_scenario_counts(sha, tmp)
+    else:
+        wanted = f"junit-affected-{sha}-{run.id}" if mode == "affected" else f"junit-xml-{sha}-{run.id}"
+        d, _ = run.xml([wanted], tmp) if run.done else (None, None)
+        counts = xml_counts(d, qualified=True) if d else None
+    ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
+                                           run=(run.info, run.jobs() if run.done else [], boot),
+                                           rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts)
+    return ok, pre + lines, detail
 
 
 def main(argv):
