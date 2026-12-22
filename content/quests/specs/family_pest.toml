@@ -1,0 +1,158 @@
+# Family Pest (OSRS Wiki miniquest, after Family Crest). Dimintheis sends the player to his three
+# sons (any order), none of whom needs help; back at Dimintheis he asks for 500,000 coins. Paying
+# finishes it: after that Dimintheis and each son hand out their gauntlets free, as many as wanted
+# (Wiki "Reward"). All talk: Wiki transcript "Transcript:Family Pest", Quest Helper familypest.
+#
+# Progress: varbit family_quest_progress (dbrow miniquest_familypest, end state 3). 1 started
+# (sons to visit; Quest Helper's family_quest_caleb/avan/johnathon mark each), 2 the coins asked
+# for and not yet paid ("Talking to Dimintheis again before handing out the money"), 3 complete.
+# Quest Helper shows the same step at 1 and 2.
+
+schema_version = 5
+
+[quest]
+key = "family_pest"
+name = "Family Pest"
+wiki_page = "Family_Pest"
+varbit = "family_quest_progress"
+complete = 3
+quest_points = 0
+scroll_obj = "steel_gauntlets"
+dialogue = "family_pest"
+qh = "familypest"
+list_row = "miniquest_familypest"
+# Two of the three sons already visited: the one being talked to is the last (his "last brother"
+# branch). Registered by FamilyPest.kt (the three flags in one test; a spec predicate is one var).
+hooks = ["last_brother", "lost_gauntlets"]
+
+[requirements]
+quests = ["Family Crest"]  # Wiki Quest details
+skills = []  # Wiki Quest details
+
+[items]
+coins = ["coins"]
+
+# Journal: step 2 ("Speak to the brothers") once started; step 3 ("Return ... with 500,000 coins")
+# once all three are visited, before the coins are asked for (state 1) as after (state 2).
+[[journal]]
+when = ["state=1", "flag:family_quest_avan", "flag:family_quest_caleb", "flag:family_quest_johnathon"]
+step = 3
+
+[[journal]]
+when = ["state=1"]
+step = 2
+
+# Dimintheis: Family Crest's until it is done (FamilyCrest.kt wants it only before completion),
+# then this quest's. The sons: only their after-Family-Crest forms (the 2-op multinpc children,
+# crestquest 11-12), whose everyday talk (gauntlet imbuing) is Family Crest's default.
+[[talk]]
+npcs = ["dimintheis"]
+wants = ["quest:family_crest"]
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to Dimintheis"
+
+[[talk.rules]]
+when = ["state=1", "flag:family_quest_avan", "flag:family_quest_caleb", "flag:family_quest_johnathon"]
+section = "Talking to Dimintheis (2)"
+after = [{ if = ["state=1"], do = ["set_state:2"] }]
+
+[[talk.rules]]
+when = ["state=1"]
+section = "Talking to Dimintheis again"
+
+[[talk.rules]]
+when = ["state=2"]
+section = "Talking to Dimintheis again before handing out the money"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Dimintheis"
+
+[talk.conditions]
+"If the player does not have enough coins:" = "!carries:coins:500000"
+
+[talk.visible]
+"Yes" = "carries:coins:500000"
+
+[talk.options]
+"Oh come on, however menial, I want to help!" = ["set_state:1"]
+"Yes" = ["take:coins:500000", "complete"]
+"Refuse" = ["set_state:2"]
+"Yes please!" = ["give:steel_gauntlets"]
+# His everyday talk: Family Crest's lost-gauntlets replacement (FamilyPest.kt), now behind "Other".
+"Other" = ["hook:lost_gauntlets"]
+
+[[talk]]
+npcs = ["avan_fitzharmon_avan_2ops"]
+
+[[talk.rules]]
+when = ["started", "!complete", "not_flag:family_quest_avan"]
+section = "Talking to Avan"
+then = ["set_flag:family_quest_avan"]
+
+[[talk.rules]]
+when = ["started", "!complete"]
+section = "Talking to Avan again"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Avan (2)"
+then = ["give:gauntlets_of_goldsmithing"]
+
+[talk.conditions]
+"If Avan is not the last brother the player talks to:" = "!hook:last_brother"
+"If Avan is the last brother the player talks to:" = "hook:last_brother"
+
+[[talk]]
+npcs = ["caleb_fitzharmon_2ops"]
+
+[[talk.rules]]
+when = ["started", "!complete", "not_flag:family_quest_caleb"]
+section = "Talking to Caleb"
+then = ["set_flag:family_quest_caleb"]
+
+[[talk.rules]]
+when = ["started", "!complete"]
+section = "Talking to Caleb again"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Caleb (2)"
+then = ["give:gauntlets_of_cooking"]
+
+[talk.conditions]
+"If Caleb is not the last brother the player talks to:" = "!hook:last_brother"
+"If Caleb is the last brother the player talks to:" = "hook:last_brother"
+
+[[talk]]
+npcs = ["johnathon_fitzharmon_2ops"]
+
+[[talk.rules]]
+when = ["started", "!complete", "not_flag:family_quest_johnathon"]
+section = "Talking to Johnathon"
+then = ["set_flag:family_quest_johnathon"]
+
+[[talk.rules]]
+when = ["started", "!complete"]
+section = "Talking to Johnathon again"
+
+[[talk.rules]]
+when = ["complete"]
+section = "Johnathon (2)"
+then = ["give:gauntlets_of_chaos"]
+
+[talk.conditions]
+"If Johnathon is not the last brother the player talks to:" = "!hook:last_brother"
+"If Johnathon is the last brother the player talks to:" = "hook:last_brother"
+
+[rewards]
+lines = ["Steel gauntlets and their three upgrades free from Dimintheis and his sons, as many as you like"]
+xp = []
+items = []
+
+[test]
+start = [3281, 3404, 0]
+npc_at = { dimintheis = [3281, 3404, 0], avan_fitzharmon_avan_2ops = [3297, 3280, 0], caleb_fitzharmon_2ops = [2819, 3451, 0], johnathon_fitzharmon_2ops = [3278, 3505, 1] }
