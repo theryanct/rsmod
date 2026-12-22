@@ -480,6 +480,9 @@ constructor(
             return false
         }
         if (player.bit(site.decorations) >= MAX_DECORATIONS) {
+            // A totem already finished here before the miniquest (pre-gate use) counts as decorated, else the
+            // talk would wait at 30 for a decoration that can't be added.
+            if (player.bit(VtVarBits.intro) == INTRO_STARTED) player.setBit(VtVarBits.intro, INTRO_DECORATED)
             mesbox("You have already fully decorated the totem. Ranulph and Isadora might know what to do next.")
             return false
         }
