@@ -39,6 +39,18 @@ class ValeTotemsMiniquest @Inject constructor(private val spec: QuestSpecRunner)
         const val CARVED = "vale_carved"
         const val OFFERINGS = "vale_offerings"
 
+        /** Quest Helper's start cutscene values; Ranulph's talk runs the whole scene, so they are never written here. */
+        const val CUTSCENE_ENT = 10
+        const val CUTSCENE_TOTEM = 20
+        /** The spec's set_state:30 (Ranulph's "Yes."): the totem broken, build it. */
+        const val STARTED = 30
+        /** ValeTotems.kt's INTRO_DECORATED: the last decoration added. */
+        const val DECORATED = 40
+        /** The spec's set_state:50: the ents' gift left at the totem. */
+        const val GIFT_LEFT = 50
+        /** ValeTotems.kt's INTRO_CLAIMED: the gift claimed. */
+        const val CLAIMED = 60
+
         val VALE_TOTEMS: QuestDef =
             QuestSpecs.load(SPEC).let { spec ->
                 QuestDef(

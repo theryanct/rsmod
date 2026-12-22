@@ -5,11 +5,9 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.invs
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.childrenofthesun.ChildrenOfTheSun.Companion.CHILDREN_OF_THE_SUN
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
 import org.rsmod.content.quests.playthrough.PlaythroughNames
-import org.rsmod.content.quests.playthrough.runPlaythrough
 import org.rsmod.content.quests.valetotems.ValeTotemsMiniquest
 import org.rsmod.content.quests.valetotems.ValeTotemsMiniquest.Companion.VALE_TOTEMS
 import org.rsmod.content.skills.fletching.ValeTotems
@@ -112,18 +110,13 @@ class ValeTotemsSpecPlaythroughTest {
 
     @Test
     fun GameTestState.`offerings banked let a player in before the miniquest`() {
-        var world: GameTestScope? = null
-        runPlaythrough(
-            specPlaythrough(SPEC, VALE_TOTEMS, ValeTotemsMiniquest::class, ValeTotems::class) { _ ->
-                server("10 offerings in the bank") { p ->
-                    val bank = p.invMap.getOrPut(world!!.cacheTypes.invs[invs.bank])
-                    bank[0] = InvObj(PlaythroughNames.obj("ent_totems_loot"), 10)
-                }
-                tryBuild()
-                expectVarbit("ent_totems_site_2_base", 1)
+        runSpecPlaythrough(SPEC, VALE_TOTEMS, ValeTotemsMiniquest::class, ValeTotems::class) { _ ->
+            server("10 offerings in the bank") { p ->
+                val bank = p.invMap.getOrPut(cacheTypes.invs[invs.bank])
+                bank[0] = InvObj(cacheTypes.objs.getValue(PlaythroughNames.obj("ent_totems_loot")), 10)
             }
-        ) {
-            world = this
+            tryBuild()
+            expectVarbit("ent_totems_site_2_base", 1)
         }
     }
 
@@ -156,7 +149,7 @@ class ValeTotemsSpecPlaythroughTest {
     private fun PlaythroughBuilder.build() {
         give("oak_logs")
         locOp(SITE_1, "Build", near = SITE_1_AT, expectDialogue = true)
-        expectHeard("You erect a oak totem.")
+        expectHeard("You erect an oak totem.")
         expectVarbit("ent_totems_site_1_base", 1)
         expectNotCarrying("oak_logs")
     }

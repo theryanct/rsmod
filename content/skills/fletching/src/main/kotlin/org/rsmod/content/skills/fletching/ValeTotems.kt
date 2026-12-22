@@ -469,7 +469,7 @@ constructor(
         player.setBit(site.decay, wood.visits)
         if (player.activeSpirits(site).size != SPIRITS) rollSpirits(player, site)
         fletchXp(wood.actionXp)
-        mesbox("You erect a ${wood.name.lowercase()} totem. It's now ready to be carved. Ranulph and Isadora might be able to tell you how.")
+        mesbox("You erect ${if (wood.name == "Oak") "an" else "a"} ${wood.name.lowercase()} totem. It's now ready to be carved. Ranulph and Isadora might be able to tell you how.")
     }
 
     /** Transcript "Decorating the totem" refusals; true when the minigame's decorating may go on. */

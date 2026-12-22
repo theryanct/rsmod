@@ -47,9 +47,10 @@
 1	line	Isadora	Hurry up! You don't want the ents to stay sad, do you?
 1	line	Ranulph	I reckon you'll just need one set of logs. Oak logs should be enough, but I do wonder if using better wood would help it survive the elements better...
 1	action	end
+# Fixing the totem: ValeTotems.kt shows these boxes itself, with the wood used (here oak, its usual one).
 0	section	Fixing the totem
 1	cond	If the player has any type of logs in their inventory:
-2	box	You erect a [wood type] totem. It's now ready to be carved. Ranulph and Isadora might be able to tell you how.
+2	box	You erect an oak totem. It's now ready to be carved. Ranulph and Isadora might be able to tell you how.
 2	action	end
 1	cond	If the player has no logs in their inventory:
 2	box	You don't have any logs to build a totem with.
