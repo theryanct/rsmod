@@ -67,6 +67,32 @@ class BossPhasesTest {
             deps.attacks.resetPhases(spec)
         }
 
+    /** Scurrius's first phase: tail and bricks only until 80% (Wiki Scurrius/Strategies, Phase one). */
+    @Test
+    fun GameTestState.`a first phase without a threshold holds above every threshold`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val text = PHASED.replace("[[phases]]\nbelow_hp_percent = 80", "[[phases]]\nattacks = [\"tail\", \"bricks\"]\n[[phases]]\nbelow_hp_percent = 80")
+            val spec = BossSpecLoader.parseText("phased", text)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the start phase: ${BossAttackRules.problems(spec)}" }
+            deps.attacks.hook("eat") { _, _ -> }
+            deps.attacks.hook("centre") { _, _ -> }
+            deps.attacks.registerPhases(spec)
+            deps.attacks.resetPhases(spec)
+            val boss = Npc(deps.npcTypes.values.first { it.internalName == spec.npc.main }, CoordGrid(3200, 3200))
+            boss.hitpoints = HP
+            check(deps.attacks.allowedAttacks(boss, player) == setOf("tail", "bricks")) { "full: ${deps.attacks.allowedAttacks(boss, player)}" }
+            boss.hitpoints = EATING_HP
+            check(deps.attacks.allowedAttacks(boss, player) == PHASE_2) { "below 80%: ${deps.attacks.allowedAttacks(boss, player)}" }
+            boss.hitpoints = HP
+            check(deps.attacks.allowedAttacks(boss, player) == setOf("tail", "bricks")) { "healed to full: ${deps.attacks.allowedAttacks(boss, player)}" }
+            // Only the first may leave it out, and not as the only phase.
+            val second = PHASED.replace("[[phases]]\nbelow_hp_percent = 30\n", "[[phases]]\n")
+            check("below_hp_percent is from 1 to 99" in BossAttackRules.problems(BossSpecLoader.parseText("phased", second)).joinToString()) { "a second phase without one" }
+            val alone = PHASED.substringBefore("[[phases]]") + "[[phases]]\nattacks = [\"tail\"]\n"
+            check("needs a phase after it" in BossAttackRules.problems(BossSpecLoader.parseText("phased", alone)).joinToString()) { "a lone start phase" }
+            deps.attacks.resetPhases(spec)
+        }
+
     @Test
     fun GameTestState.`a boss without phases uses every attack`() =
         runInjectedGameTest(Deps::class, Module) { deps ->

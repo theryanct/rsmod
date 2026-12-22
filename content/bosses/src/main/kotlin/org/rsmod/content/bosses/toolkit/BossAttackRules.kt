@@ -449,7 +449,10 @@ public object BossAttackRules {
         var last = 100
         for ((i, phase) in spec.phases.withIndex()) {
             val below = (phase["below_hp_percent"] as? Number)?.toInt()
-            if (below == null || below !in 1..99) problems += "phase ${i + 1}: below_hp_percent is from 1 to 99"
+            // Only the first may leave it out: his first phase, above every threshold.
+            if (below == null && i == 0 && "below_hp_percent" !in phase) {
+                if (spec.phases.size == 1) problems += "phase 1: a first phase without below_hp_percent needs a phase after it"
+            } else if (below == null || below !in 1..99) problems += "phase ${i + 1}: below_hp_percent is from 1 to 99"
             else if (below >= last) problems += "phase ${i + 1}: below_hp_percent goes down from phase to phase"
             if (below != null) last = below
             if ("transform" in phase) problems += "phase ${i + 1}: transform is not built yet"

@@ -231,8 +231,11 @@ constructor(
 
     /* [[phases]]: the attacks he uses by his current hitpoints (Scurrius), and a hook as he enters one. */
 
-    /** One `[[phases]]` entry: below [belowPercent] of his hitpoints only [attacks] (null: all), [onEnter] as he enters. */
-    public class BossPhase(public val belowPercent: Int, public val attacks: Set<String>?, public val onEnter: String?)
+    /**
+     * One `[[phases]]` entry: below [belowPercent] of his hitpoints only [attacks] (null: all), [onEnter] as he enters.
+     * [belowPercent] null: his first phase, above every threshold (Scurrius: tail and bricks only).
+     */
+    public class BossPhase(public val belowPercent: Int?, public val attacks: Set<String>?, public val onEnter: String?)
 
     /** Bosses with `[[phases]]` (by main npc), highest threshold first. */
     private val phases = HashMap<String, List<BossPhase>>()
@@ -257,7 +260,7 @@ constructor(
     private fun phasesOf(spec: BossSpec): List<BossPhase> =
         spec.phases.map { p ->
             BossPhase(
-                belowPercent = (p.getValue("below_hp_percent") as Number).toInt(),
+                belowPercent = (p["below_hp_percent"] as? Number)?.toInt(),
                 attacks = (p["attacks"] as? List<*>)?.map { it as String }?.toSet(),
                 onEnter = p["on_enter"] as? String,
             )
@@ -278,11 +281,15 @@ constructor(
         if (names == null) limits.remove(npc) else limits[npc] = names
     }
 
-    /** The phase [npc] is in now (-1: above every threshold), by his current hitpoints: healing takes him back. */
+    /**
+     * The phase [npc] is in now, by his current hitpoints (healing takes him back): the last whose threshold they are
+     * below; above every threshold his first phase if it has none, else -1 (all his attacks).
+     */
     public fun phaseOf(npc: Npc): Int {
         val list = phases[npc.type.internalName ?: return -1] ?: return -1
         val percent = npc.hitpoints * 100 / npc.baseHitpointsLvl.coerceAtLeast(1)
-        return list.indexOfLast { percent < it.belowPercent }
+        val below = list.indexOfLast { it.belowPercent != null && percent < it.belowPercent }
+        return if (below < 0 && list.first().belowPercent == null) 0 else below
     }
 
     /**

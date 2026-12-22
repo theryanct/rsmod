@@ -118,10 +118,10 @@ stored, so Normal stays exact Wiki.
 
 ## `[[phases]]` (optional; a `spec_attacks` boss, not with `[[forms]]`; highest threshold first)
 He is in the last phase whose threshold his CURRENT hitpoints are below, read before each attack: healing takes him back
-to an earlier phase (Scurrius). Above every threshold he uses all his attacks.
+to an earlier phase (Scurrius). Above every threshold he uses all his attacks, unless his first phase has no threshold.
 | key | type | meaning |
 |---|---|---|
-| `below_hp_percent` | int | From 1 to 99, going down from phase to phase: the phase holds while his hitpoints are below this share. |
+| `below_hp_percent` | int? | From 1 to 99, going down from phase to phase: the phase holds while his hitpoints are below this share. Only the first phase may leave it out: then it is his first phase, above every threshold (Scurrius: tail and bricks until 80%). |
 | `attacks` | [string]? | Only these of his `[[attacks]]` in this phase. Left out: all of them. |
 | `on_enter` | string? | A Kotlin hook (`BossSpecAttacks.hook`) run once each time he enters the phase, from either side. It may limit his attacks for a while (`BossSpecAttacks.limitAttacks`; everything limited away: he waits); a reset or a respawn clears that. |
 | `transform` | string? | Not built yet (no boss needs it): a spec using it fails boot. |
