@@ -38,7 +38,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   and attack once each, west to east. Prayed against as the soul attacks: [SOUL_DRAIN] prayer (half with a spectral
  *   spirit shield); otherwise [SOUL_DAMAGE] damage. Gone when they're done or she dies.
  * - `cerberus_lava`: three pools, one on the player's tile and two at random in the room; standing on one burns
- *   [LAVA_SPAWN_DAMAGE] to whoever stands on its tile as it spawns (antifire or not), then [LAVA_DAMAGE] every
+ *   [LAVA_SPAWN_DAMAGE] to whoever stands on its tile as it forms (antifire or not), then [LAVA_DAMAGE] every
  *   [LAVA_EVERY] ticks (less with an antifire potion) until it dissipates or she dies.
  */
 public class CerberusScript
@@ -147,12 +147,6 @@ constructor(
             world.spotanimMap(CerberusSpots.lava, tile, height = 0, delay = 0)
             fight.pools += Pool(tile, burnsFrom = fight.tick + LAVA_LAND_TICKS, until = fight.tick + LAVA_LAND_TICKS + LAVA_TICKS)
         }
-        // Wiki Cerberus/Strategies: "Standing on the tile when it spawns deals 10 damage"; antifire "won't help
-        // against the initial hit" (Mod Ash), only against the burning after it.
-        for (player in players) {
-            if (player.coords.level != boss.coords.level || player.coords !in tiles) continue
-            player.queueHit(delay = 0, type = HitType.Typeless, damage = LAVA_SPAWN_DAMAGE)
-        }
     }
 
     private fun burn(fight: Fight, boss: Npc) {
@@ -161,9 +155,16 @@ constructor(
         if (live.isEmpty()) return
         for (player in players) {
             if (player.coords.level != boss.coords.level) continue
-            if (live.none { it.tile == player.coords }) continue
+            val pool = live.firstOrNull { it.tile == player.coords } ?: continue
+            // Wiki Cerberus/Strategies: "Standing on the tile when it spawns deals 10 damage", once it has formed (a
+            // player who sees it forming can step off); antifire "won't help against the initial hit" (Mod Ash).
             val antifire = player.vars[CerberusVarBits.antifire] > 0 || player.vars[CerberusVarBits.super_antifire] > 0
-            val damage = if (antifire) LAVA_DAMAGE * LAVA_ANTIFIRE_PERCENT / 100 else LAVA_DAMAGE
+            val damage =
+                when {
+                    fight.tick == pool.burnsFrom -> LAVA_SPAWN_DAMAGE
+                    antifire -> LAVA_DAMAGE * LAVA_ANTIFIRE_PERCENT / 100
+                    else -> LAVA_DAMAGE
+                }
             player.queueHit(delay = 0, type = HitType.Typeless, damage = damage)
         }
     }
