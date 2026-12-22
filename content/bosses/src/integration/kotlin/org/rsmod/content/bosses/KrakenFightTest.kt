@@ -3,15 +3,20 @@ package org.rsmod.content.bosses
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import java.util.EnumSet
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.formulas.attributes.CombatSpellAttributes
+import org.rsmod.api.combat.formulas.attributes.collector.CombatNpcAttributeCollector
+import org.rsmod.api.combat.formulas.maxhit.magic.MagicMaxHitOperations
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -52,6 +57,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * - The large whirlpool doesn't respond until all four tentacles are up, then he rises.
  * - A fishing explosive on the large whirlpool raises all five at once.
  * - His attack goes through Protect from Magic.
+ * - Earth spells hit him 50% harder (Wiki elemental weakness).
  * - Ranged hurts him a seventh (BossSpecLoadTest covers the rule); a kill counts and drops from his Wiki table.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -136,6 +142,29 @@ class KrakenFightTest {
             assertTrue(droppedAt(deps, spot).isNotEmpty()) { "no Kraken drop near $spot" }
         }
 
+    /** Wiki infobox: Earth weakness 50%. An earth spell's max hit gains 50% of its base; a fire spell's doesn't. */
+    @Test
+    fun GameTestState.`an earth spell hits him harder and a fire spell does not`() = runGameTest {
+        val type = npcTypes.values.first { it.internalName == KrakenScript.MAIN }
+        val attributes = CombatNpcAttributeCollector().collect(type, currHp = KRAKEN_HP, maxHp = KRAKEN_HP, slayerTask = false)
+        val percent = type.param(params.elemental_weakness_percent)
+        assertTrue(percent == 50) { "weakness percent $percent, not 50" }
+        fun max(spell: CombatSpellAttributes): Int =
+            MagicMaxHitOperations.modifySpellDamageRange(
+                    modifiedDamage = BASE_HIT,
+                    baseDamage = BASE_HIT,
+                    attackRate = 5,
+                    targetWeaknessPercent = percent,
+                    spellAttributes = EnumSet.of(spell),
+                    npcAttributes = attributes,
+                )
+                .last
+        assertTrue(max(CombatSpellAttributes.EarthSpell) == BASE_HIT + BASE_HIT * 50 / 100) {
+            "earth spell max ${max(CombatSpellAttributes.EarthSpell)}; attributes $attributes"
+        }
+        assertTrue(max(CombatSpellAttributes.FireSpell) == BASE_HIT) { "fire spell max ${max(CombatSpellAttributes.FireSpell)}" }
+    }
+
     /** Through the crevice: the arena spawns him (on_entry). The player stands on the bridge with a bow. */
     private fun GameTestScope.enter(deps: Deps): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
@@ -215,6 +244,8 @@ class KrakenFightTest {
         const val SMALL_WHIRLPOOL = "slayer_kraken_boss_tentacle_whirlpool"
         const val KRAKEN_HP = 255
         const val PLAYER_HP = 99
+        /** Earth Wave's base max hit. */
+        const val BASE_HIT = 19
         const val SLAYER_LEVEL = 87
         const val ARROWS = 500
         const val WAIT_TICKS = 30

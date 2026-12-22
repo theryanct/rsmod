@@ -2513,6 +2513,9 @@ slayer_req = 87
 npc = 'slayer_kraken_boss'
 examine = "We'll fight, until world's end."
 slayer_req = 87
+# Wiki Kraken infobox: elemental weakness Earth, 50%.
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'poh_venenatis_pet'
