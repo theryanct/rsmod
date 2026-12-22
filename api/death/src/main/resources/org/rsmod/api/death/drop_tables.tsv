@@ -10400,7 +10400,6 @@ main	995	1000	9000	0	3	50	# coins
 tertiary	28798	1	1	0	1	33	# rat_boss_spine
 tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
 tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
-tertiary	28801	1	1	0	1	3000	# scurriuspet
 
 table	5862	# Cerberus
 always	25778	1	1	0	# infernal_ashes
