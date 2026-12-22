@@ -127,13 +127,32 @@ class CerberusFightTest {
             player.opNpc2(boss)
             // Her npc types carry slayer_req 91 (cache enricher npcs.toml: attacking, sitting, resetting). The
             // check runs when the player's first swing is due, not on the click: wait for it.
+            // advance() clears the captured messages before each tick: gather them tick by tick.
             val full = boss.baseHitpointsLvl
+            var told = false
             repeat(SLAYER_TICKS) {
                 holdPlayer()
                 advance(ticks = 1)
+                // assertMessageSent reads only this tick's capture (no rsprot type needed here).
+                if (!told) told = runCatching { assertMessageSent(SLAYER_MESSAGE) }.isSuccess
             }
             check(boss.hitpoints == full) { "Slayer 90 wounded her; ${state(boss)}" }
-            assertMessageSent("You need a higher Slayer level to know how to wound this monster.")
+            check(told) { "no Slayer message at 90 in $SLAYER_TICKS ticks; ${state(boss)}" }
+            // At 91 the same attack wounds her.
+            for (stat in listOf(stats.attack, stats.strength)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            player.setBaseLevel(stats.slayer, SLAYER_LEVEL)
+            player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
+            player.opNpc2(boss)
+            var ticks = 0
+            while (boss.hitpoints == full && ticks < KILL_TICKS) {
+                holdPlayer()
+                advance(ticks = 1)
+                ticks++
+            }
+            check(boss.hitpoints < full) { "Slayer 91 never wounded her in $KILL_TICKS ticks; ${state(boss)}" }
         }
 
     @Test
@@ -234,6 +253,7 @@ class CerberusFightTest {
         const val PLAYER_HP = 99
         const val SLAYER_LEVEL = 91
         const val SLAYER_TICKS = 20
+        const val SLAYER_MESSAGE = "You need a higher Slayer level to know how to wound this monster."
         const val SOULS_HP = 390
         const val LAVA_HP = 190
         const val SOUL_WAIT = 30
