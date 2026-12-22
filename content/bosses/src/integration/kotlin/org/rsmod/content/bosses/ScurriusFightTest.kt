@@ -35,6 +35,7 @@ import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.map.CoordGrid
@@ -48,7 +49,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ScurriusFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList)
 
     @Test
     fun GameTestState.`at 80 percent he goes to a food pile, eats without his tail and heals`() =
@@ -98,18 +99,16 @@ class ScurriusFightTest {
             BossSpecEngine.forceSpecial = "rats"
             try {
                 boss.opPlayer2(player, deps.ai)
-                advanceUntil({ rats().size >= ScurriusScript.RATS_PER_WAVE }, timeoutTicks = 20) { "no rats; ${state(boss)}" }
-                check(rats().size == ScurriusScript.RATS_PER_WAVE) { "first wave: ${rats().size} rats" }
+                advanceUntil({ rats(deps).size >= ScurriusScript.RATS_PER_WAVE }, timeoutTicks = 20) { "no rats; ${state(boss)}" }
+                check(rats(deps).size == ScurriusScript.RATS_PER_WAVE) { "first wave: ${rats(deps).size} rats" }
                 val all = ScurriusScript.RATS_PER_WAVE * ScurriusScript.WAVES
-                advanceUntil({ rats().size >= all }, timeoutTicks = 200) {
+                // Twelve waves at his speed (4 ticks), then as long again: never a thirteenth.
+                repeat(WAVE_TICKS) {
                     holdPlayer()
-                    "only ${rats().size} rats after twelve waves' time; ${state(boss)}"
-                }
-                repeat(40) {
-                    holdPlayer()
+                    boss.hitpoints = EATING_HP
                     advance(ticks = 1)
                 }
-                check(rats().size == all) { "more than twelve waves: ${rats().size} rats" }
+                check(rats(deps).size == all) { "${rats(deps).size} rats, not twelve waves of six; ${state(boss)}" }
             } finally {
                 BossSpecEngine.alwaysTrigger = false
                 BossSpecEngine.forceSpecial = null
@@ -146,8 +145,7 @@ class ScurriusFightTest {
             check(taken > 0) { "no rat damage through Protect from Melee in $RAT_TICKS ticks" }
         }
 
-    private fun GameTestScope.rats(): List<Npc> =
-        npcList.filterNotNull().filter { it.type.internalName == ScurriusScript.RAT && it.hitpoints > 0 }
+    private fun rats(deps: Deps): List<Npc> = deps.npcs.filter { it.type.internalName == ScurriusScript.RAT && it.hitpoints > 0 }
 
     private fun GameTestScope.holdPlayer() {
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
@@ -199,6 +197,8 @@ class ScurriusFightTest {
         /** To a pile and ten bites, 3 ticks apart, with room to walk. */
         const val EAT_TICKS = 60
         const val RAT_TICKS = 40
+        /** Twelve waves 4 ticks apart, twice over. */
+        const val WAVE_TICKS = 2 * 12 * 4 + 20
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
