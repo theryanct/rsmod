@@ -9,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.quests.barcrawl.Barcrawl.Companion.BARCRAWL
 import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher
 import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher.Companion.SCORPION_CATCHER
+import org.rsmod.map.CoordGrid
 
 /**
  * Scorpion Catcher, one step per OSRS Wiki Quick guide step: Thormac's cage, the Seer, the three
@@ -72,15 +73,23 @@ class ScorpionCatcherPlaythroughTest {
         talk("seer", at = SEER, options = listOf("I need to locate some scorpions."))
         expectState(ScorpionCatcher.SEER)
         // First scorpion: the dusty key (jailer -> jail key -> Velrak), then Taverley Dungeon.
-        // The kill exercises the jail key drop; the ground take isn't loaded and Velrak's cell
-        // door isn't walked (the runner puts the player next to him).
+        // The jail key the jailer drops opens Velrak's cell (strict play: the door said "This door is locked."
+        // without it, B4 strict run 50774040529 step 9).
         kill("jailer", at = JAILER)
+        pickUp("jail_key", near = JAILER, radius = 8, placeIfMissing = false)
+        expectCarrying("jail_key")
+        locOp("dungeonjail", "Open", near = VELRAK, radius = 4)
         talk(
             "velrak_the_explorer",
             at = VELRAK,
             options = listOf("So... do you know anywhere good to explore?", "Yes please!"),
         )
         expectCarrying("dusty_key")
+        // Out of the cell again, and through the dusty-key gate to the first scorpion (strict play stopped there next).
+        locOp("dungeonjail", "Open", near = VELRAK, radius = 4)
+        locOp("deepdungeondoor", "Open", near = DUSTY_GATE, radius = 2)
+        // Quick guide: south of the Agility shortcut, search the old wall into the scorpion's small room.
+        locOp("scorpionwall", "Search", near = OLD_WALL, radius = 2)
         // Catching opens no dialogue (just "You catch a scorpion!").
         useOnNpc("scorpioncageempty", "questscorpiona", at = SCORPION_A, expectDialogue = false)
         expectCarrying("scorpioncagea")
@@ -106,6 +115,10 @@ class ScorpionCatcherPlaythroughTest {
         val SEER = coords("0_42_54_17_27")
         val JAILER = coords("0_45_151_53_29")
         val VELRAK = coords("0_45_151_51_22")
+        /** The dusty-key gate (deepdungeondoor, cache map). */
+        val DUSTY_GATE = coords("0_45_153_44_11")
+        /** The old wall (scorpionwall, cache map: 2875,9799, south edge). */
+        val OLD_WALL = CoordGrid(2875, 9799, 0)
         val ABBOT = coords("0_47_54_44_34")
         /** Kharid scorpions (quests npcs.toml; match the Quick guide's maps). */
         val SCORPION_A = coords("0_44_153_61_4")

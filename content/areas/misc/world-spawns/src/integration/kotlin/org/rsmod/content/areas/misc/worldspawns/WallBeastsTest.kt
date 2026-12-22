@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
@@ -49,6 +50,24 @@ class WallBeastsTest {
             assertTrue(player.isDelayed) { "no longer stunned when the hit landed" }
         }
 
+    /**
+     * rsmod-backlog#1399. Wiki (Wall beast): the player is "grabbed and hurt without a chance to
+     * retaliate": the grab marks the stun (Player.stun, what Auto Retaliate reads) for its 3 ticks
+     * (Authored, WallBeasts.STUN_TICKS), not only the script's delay.
+     */
+    @Test
+    fun GameTestState.`the grab marks the player stunned`() =
+        runGameTest(WallBeasts::class) {
+            spawnNpc(HOLE, npcTypes.values.first { it.internalName == "swamp_wallbeast" })
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            player.placeAt(HOLE.translate(1, 0))
+            advanceUntil({ "A giant hand appears and grabs your head." in client.mapOf<MessageGame, String> { it.message } }, timeoutTicks = 4)
+            assertTrue(player.isStunned()) { "the grab did not mark the stun (Player.stun)" }
+            advance(ticks = STUN_TICKS)
+            assertTrue(!player.isStunned()) { "still stunned $STUN_TICKS ticks after the grab" }
+        }
+
     @Test
     fun GameTestState.`spiny helmet - repelled, the wall beast emerges`() =
         runGameTest(WallBeasts::class) {
@@ -68,5 +87,7 @@ class WallBeastsTest {
         const val PLAYER_HP = 99
         /** WallBeasts.GRAB_MAX_HIT (Wiki max hit 18). */
         const val GRAB_MAX_HIT = 18
+        /** WallBeasts.STUN_TICKS (Authored). */
+        const val STUN_TICKS = 3
     }
 }

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
@@ -121,7 +122,8 @@ class RfdFinaleKaramelTest {
             var attacking = false
             fightUntil("hundred_minion3", "the attack is stopped", CombatStats.END_GAME, at = RfdFinale.BOSS_POST, maxTicks = 100, spawned = true) { player, _ ->
                 player.restored()
-                val stopped = attacking && player.interaction == null && player.isFrozen()
+                // rsmod-backlog#1399. Wiki "Karamel": her magic "will also briefly stun the player" (Player.stun, not only bound).
+                val stopped = attacking && player.interaction == null && player.isFrozen() && player.isStunned()
                 attacking = player.interaction != null
                 stopped
             }

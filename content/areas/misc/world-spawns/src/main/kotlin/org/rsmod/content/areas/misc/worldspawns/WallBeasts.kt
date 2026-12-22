@@ -6,6 +6,7 @@ import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.freeze.stun
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.hit.takeStandardHit
 import org.rsmod.api.player.output.mes
@@ -97,6 +98,8 @@ constructor(
                 takeStandardHit(HitType.Typeless, damage, source = npc)
                 spotanim(spotanims.stunned, height = 100)
                 mes("You have been stunned!")
+                // Wiki: "without a chance to retaliate": a stun (Auto Retaliate reads it; rsmod-backlog#1399).
+                player.stun(STUN_TICKS)
                 delay(STUN_TICKS)
             }
         // A busy player (mid-script) can't be stunned: the hit still lands, queued, as before.

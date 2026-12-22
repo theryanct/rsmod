@@ -29,14 +29,12 @@ import org.rsmod.content.quests.framework.blocks.TempSpawns
 import org.rsmod.content.quests.framework.carries
 import org.rsmod.content.quests.framework.completeQuest
 import org.rsmod.content.quests.framework.onLocOpLabel
-import org.rsmod.content.quests.framework.passThroughWall
 import org.rsmod.content.quests.framework.questState
 import org.rsmod.content.quests.framework.questTalk
 import org.rsmod.content.quests.framework.runQuestSection
 import org.rsmod.content.quests.framework.setQuestState
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
-import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -122,7 +120,7 @@ constructor(
         onLocOpLabel(locTypes, FaLocs.sammy_cell, "Open") {
             runQuestSection(null, dialogue, "Opening a prison gate")
         }
-        onLocOpLabel(locTypes, FaLocs.arena_door, "Open") { arenaDoor(it) }
+        onLocOpLabel(locTypes, FaLocs.arena_door, "Open") { arenaDoor() }
         // A logout mid-fight loses the (temp) opponent, and the inside door won't let you out:
         // logging back in on the arena floor brings the current opponent back.
         onPlayerLogin {
@@ -272,7 +270,7 @@ constructor(
         enterArena()
     }
 
-    private suspend fun ProtectedAccess.arenaDoor(door: BoundLocInfo) {
+    private suspend fun ProtectedAccess.arenaDoor() {
         // The door is diagonal: its arena-side tiles include 2606,3153 (north of it), not only west.
         val inside = inArena(player.coords)
         if (state == OGRE_DOWN) {
@@ -291,7 +289,8 @@ constructor(
                 if (state in ARENA_FIGHTS) enterArena(teleport = false)
                 return
             }
-            passThroughWall(door)
+            // The door is diagonal: passThroughWall's straight-wall pair would land on the door's own (blocked) tile.
+            telejump(OUTSIDE_DOOR)
             return
         }
         if (state in SAMMY_FREE until KHAZARD_DOWN) {
@@ -391,12 +390,19 @@ constructor(
         private val ARENA = CoordGrid(2602, 3155, 0)
         private val ARENA_OPPONENT = CoordGrid(2597, 3156, 0)
         private val CELL = CoordGrid(2600, 3144, 0)
+        /** Outside the diagonal arena door, east of it (real map: walkable, off the arena floor). */
+        private val OUTSIDE_DOOR = CoordGrid(2607, 3152, 0)
         /** States with an opponent on the arena floor (JAILED: the scorpion, after Hengrad). */
         private val ARENA_FIGHTS = setOf(SAMMY_FREE, JAILED, SCORPION_DOWN, BOUNCER_DOWN)
 
-        /** The arena floor inside its walls (the door, fightarena_door2, is at 2606,3152). */
+        /**
+         * The arena floor inside its walls (the door, fightarena_door2, is at 2606,3152). The real map's floor also
+         * takes in 2604..2605,3152, west of the diagonal door: a player who walks to the door can stand there
+         * (rsmod-backlog#1411).
+         */
         fun inArena(coords: CoordGrid): Boolean =
-            coords.level == 0 && coords.x in 2583..2607 && coords.z in 3153..3170
+            coords.level == 0 &&
+                (coords.x in 2583..2607 && coords.z in 3153..3170 || coords.z == 3152 && coords.x in 2604..2605)
         /** Quest Helper's talkToKhazard tile. */
         private val KHAZARD_AT = CoordGrid(2605, 3153, 0)
         private const val KHAZARD_KEY = "fightarena_khazard"
