@@ -1,5 +1,6 @@
 package org.rsmod.content.bosses.toolkit
 
+import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.combat.DragonfireAttack
 import org.rsmod.api.combat.DragonfireRules
@@ -122,11 +123,27 @@ constructor(
                 (e.params["anim"] as? String)?.let { if (it !in seqsByName) problems += "unknown seq '$it'" }
                 (e.params["tile_spotanim"] as? String)?.let { if (it !in spotsByName) problems += "unknown spotanim '$it'" }
                 if (e.effect == "dragonfire") problems += fireProblems(spec, special)
-                if (e.effect == "hook" && e.params["name"] !in hooks) problems += "nobody registered the hook '${e.params["name"]}'"
+                if (e.effect == "hook") problems += hookProblems(spec, e.params["name"] as? String, "hook")
             }
+        }
+        for (phase in spec.phases) {
+            val hook = phase["on_enter"] as? String ?: continue
+            problems += hookProblems(spec, hook, "phase hook")
         }
         if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: " + problems.joinToString("; "))
     }
+
+    /**
+     * A quest's boss: its owner registered [name] ([hook]). A listed boss: his spec names it in `hooks`, and his own
+     * script answers its [BossHookEvent] (nobody else starts it, so the scripts' start order doesn't matter).
+     */
+    private fun hookProblems(spec: BossSpec, name: String?, what: String): List<String> =
+        when {
+            name == null -> listOf("a $what without a name")
+            spec.questBoss && name !in hooks -> listOf("nobody registered the $what '$name'")
+            !spec.questBoss && name !in hooks && name !in spec.hooks -> listOf("the $what '$name' isn't in the spec's hooks")
+            else -> emptyList()
+        }
 
     /** The fire's numbers are dragonfire.tsv's: a spec that says something else would be wrong about them. */
     private fun fireProblems(spec: BossSpec, special: SpecSpecial): List<String> {
@@ -139,6 +156,202 @@ constructor(
     public fun registerEffects(spec: BossSpec) {
         val onAttack = spec.specials.filter(BossAttackRules::followsAttack)
         if (onAttack.isNotEmpty()) attackEffects[spec.npc.main] = spec to onAttack
+    }
+
+    /* every_attacks: specials on fixed attacks of the fight (Cerberus's triple, souls and lava). */
+
+    /** Bosses with `every_attacks` specials (by main npc), lowest `priority` first. */
+    private val countedSpecials = HashMap<String, List<SpecSpecial>>()
+
+    /** Attacks each such boss has made this fight; its reset and its respawn clear it. */
+    private val fightAttacks = java.util.IdentityHashMap<Npc, Int>()
+
+    /** The `skip_percent` roll for one attack (number, special, skipped): the chooser runs every tick, the roll once. */
+    private val skipRolls = java.util.IdentityHashMap<Npc, Triple<Int, String, Boolean>>()
+
+    /** `as_attack` hits of a counted special still to come: part of the attack it already counted. */
+    private val ownHitsLeft = java.util.IdentityHashMap<Npc, Int>()
+
+    /** One plain attack of [npc]'s (NpcAttackHitEvent): only bosses with `every_attacks` specials count. */
+    public fun countFightAttack(npc: Npc) {
+        if ((npc.type.internalName ?: return) !in countedSpecials) return
+        val own = ownHitsLeft[npc] ?: 0
+        if (own > 0) {
+            if (own == 1) ownHitsLeft.remove(npc) else ownHitsLeft[npc] = own - 1
+            return
+        }
+        fightAttacks[npc] = (fightAttacks[npc] ?: 0) + 1
+    }
+
+    /** [special] (`every_attacks`) is [npc]'s attack: it counts once, its own `as_attack` hits don't. */
+    public fun countSpecialAttack(npc: Npc, special: SpecSpecial) {
+        fightAttacks[npc] = (fightAttacks[npc] ?: 0) + 1
+        skipRolls.remove(npc)
+        val own =
+            special.effects.filter { it.effect == "hits" && it.params["as_attack"] == true }
+                .sumOf { (it.params["hits"] as? List<*>)?.size ?: 0 }
+        if (own > 0) ownHitsLeft[npc] = own else ownHitsLeft.remove(npc)
+    }
+
+    /** Attacks [npc] has made this fight (tests). */
+    public fun fightAttacks(npc: Npc): Int = fightAttacks[npc] ?: 0
+
+    /**
+     * The `every_attacks` special due on [npc]'s next attack: the lowest `priority` among those whose `n % every_attacks
+     * == at` and whose `hp_below` gate is open (hitpoints strictly below it). The others due on it don't come later. With
+     * `skip_percent` that attack is a plain one instead (rolled once per attack). Null: a plain attack.
+     */
+    public fun dueSpecial(npc: Npc): SpecSpecial? {
+        val specials = countedSpecials[npc.type.internalName ?: return null] ?: return null
+        val n = fightAttacks(npc) + 1
+        val due =
+            specials.firstOrNull { s ->
+                val every = (s.trigger.getValue(BossAttackRules.EVERY_ATTACKS) as Number).toInt()
+                val at = (s.trigger[BossAttackRules.AT] as? Number)?.toInt() ?: 0
+                val below = (s.trigger[BossAttackRules.HP_BELOW] as? Number)?.toInt()
+                n % every == at && (below == null || npc.hitpoints < below)
+            } ?: return null
+        val skip = (due.trigger[BossAttackRules.SKIP_PERCENT] as? Number)?.toInt() ?: 0
+        if (skip <= 0) return due
+        val roll =
+            skipRolls[npc]?.takeIf { it.first == n && it.second == due.name }
+                ?: Triple(n, due.name, !BossSpecEngine.alwaysTrigger && random.of(1, 100) <= skip).also { skipRolls[npc] = it }
+        return if (roll.third) null else due
+    }
+
+    /** [spec]'s `every_attacks` specials ([registerAttacks] does it; tests may alone). */
+    public fun registerCounted(spec: BossSpec) {
+        val counted =
+            spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }
+                .sortedBy { (it.trigger[BossAttackRules.PRIORITY] as? Number)?.toInt() ?: 0 }
+        if (counted.isEmpty()) return
+        countedSpecials[spec.npc.main] = counted
+        BossArenas.onReset(spec.key) { resetFight(spec) }
+        BossArenas.onSpawn(spec.key) { npc ->
+            fightAttacks.remove(npc)
+            skipRolls.remove(npc)
+            ownHitsLeft.remove(npc)
+        }
+    }
+
+    /** [spec]'s boss is reset ([BossArenas.onReset]): his next fight counts from its first attack again. */
+    public fun resetFight(spec: BossSpec) {
+        val names = setOf(spec.npc.main) + spec.npc.variants
+        fightAttacks.keys.removeIf { it.type.internalName in names }
+        skipRolls.keys.removeIf { it.type.internalName in names }
+        ownHitsLeft.keys.removeIf { it.type.internalName in names }
+    }
+
+    /* [[phases]]: the attacks he uses by his current hitpoints (Scurrius), and a hook as he enters one. */
+
+    /**
+     * One `[[phases]]` entry: below [belowPercent] of his hitpoints only [attacks] (null: all), [onEnter] as he enters.
+     * [belowPercent] null: his first phase, above every threshold (Scurrius: tail and bricks only).
+     */
+    public class BossPhase(public val belowPercent: Int?, public val attacks: Set<String>?, public val onEnter: String?)
+
+    /** Bosses with `[[phases]]` (by main npc), highest threshold first. */
+    private val phases = HashMap<String, List<BossPhase>>()
+
+    /** The phase each such boss is in (its index; none: above every threshold). */
+    private val phaseIn = java.util.IdentityHashMap<Npc, Int>()
+
+    /** [spec]'s `[[phases]]`, read once ([registerAttacks] does it; tests may alone). */
+    public fun registerPhases(spec: BossSpec) {
+        if (spec.phases.isEmpty()) return
+        phases[spec.npc.main] = phasesOf(spec)
+        BossArenas.onReset(spec.key) { resetPhases(spec) }
+        BossArenas.onSpawn(spec.key) { npc -> phaseIn.remove(npc) }
+    }
+
+    /**
+     * Any limit his script set ([BossAttackLimits]) ends with a reset of his arena or a respawn: for every boss the
+     * engine runs, with `[[phases]]` or not (a hook may limit him without phases).
+     */
+    public fun registerLimitClear(spec: BossSpec) {
+        val names = setOf(spec.npc.main) + spec.npc.variants
+        BossArenas.onReset(spec.key) { BossAttackLimits.clear(names) }
+        BossArenas.onSpawn(spec.key) { npc -> BossAttackLimits.limit(npc, null) }
+    }
+
+    private fun phasesOf(spec: BossSpec): List<BossPhase> =
+        spec.phases.map { p ->
+            BossPhase(
+                belowPercent = (p["below_hp_percent"] as? Number)?.toInt(),
+                attacks = (p["attacks"] as? List<*>)?.map { it as String }?.toSet(),
+                onEnter = p["on_enter"] as? String,
+            )
+        }
+
+    /** [spec]'s boss is reset (and the player who fought him gone): no phase, no limit. */
+    public fun resetPhases(spec: BossSpec) {
+        val names = setOf(spec.npc.main) + spec.npc.variants
+        phaseIn.keys.removeIf { it.type.internalName in names }
+        BossAttackLimits.clear(names)
+    }
+
+    /** [BossAttackLimits.limit]. */
+    public fun limitAttacks(npc: Npc, names: Set<String>?) {
+        BossAttackLimits.limit(npc, names)
+    }
+
+    /**
+     * The hook [name]: one its owner registered with [hook] (a quest's boss), else [BossHookEvent] for a listed boss's own
+     * script (Scurrius), which `check` made sure his spec names in `hooks`.
+     */
+    private fun runHook(name: String, npc: Npc, target: Player) {
+        val action = hooks[name]
+        if (action != null) {
+            action(npc, target)
+            return
+        }
+        val event = BossHookEvent(npc, target, name)
+        eventBus.publish(event)
+        if (event.answered) return
+        // Never silently nothing: his script isn't running, or doesn't know this name.
+        unanswered += "${npc.type.internalName}:$name"
+        while (unanswered.size > UNANSWERED_KEPT) unanswered.removeAt(0)
+        logger.error { "boss hook '$name' of ${npc.type.internalName} at ${npc.coords}: no script answered its BossHookEvent" }
+    }
+
+    /**
+     * Hooks published that no script answered ("npc:name"), oldest first: tests fail on them. Only the last
+     * [UNANSWERED_KEPT] are kept (a live server would otherwise grow it each unanswered run; the log has them all).
+     */
+    public val unanswered: MutableList<String> = ArrayList()
+
+    private val UNANSWERED_KEPT = 64
+
+    private val logger = InlineLogger()
+
+    /**
+     * The phase [npc] is in now, by his current hitpoints (healing takes him back): the last whose threshold they are
+     * below; above every threshold his first phase if it has none, else -1 (all his attacks).
+     */
+    public fun phaseOf(npc: Npc): Int {
+        val list = phases[npc.type.internalName ?: return -1] ?: return -1
+        val percent = npc.hitpoints * 100 / npc.baseHitpointsLvl.coerceAtLeast(1)
+        val below = list.indexOfLast { it.belowPercent != null && percent < it.belowPercent }
+        return if (below < 0 && list.first().belowPercent == null) 0 else below
+    }
+
+    /**
+     * The attack names [npc] may use now (null: all). Entering a phase, from either side, runs its `on_enter` hook once
+     * (Wiki Scurrius/Strategies: healed above 30% he "will reset back to phase 2 and attempt to heal again").
+     */
+    public fun allowedAttacks(npc: Npc, target: Player): Set<String>? {
+        val list = phases[npc.type.internalName ?: return BossAttackLimits.of(npc)]
+        var allowed: Set<String>? = null
+        if (list != null) {
+            val now = phaseOf(npc)
+            if ((phaseIn[npc] ?: -1) != now) {
+                phaseIn[npc] = now
+                if (now >= 0) list[now].onEnter?.let { name -> runHook(name, npc, target) }
+            }
+            if (now >= 0) allowed = list[now].attacks
+        }
+        val limit = BossAttackLimits.of(npc) ?: return allowed
+        return if (allowed == null) limit else allowed intersect limit
     }
 
     /** A plain attack counts down a `cooldown_attacks` window (Chaos Fanatic: 12 reds). */
@@ -250,7 +463,7 @@ constructor(
             "unequip" -> unequip(target, p)
             "hits" -> hits(npc, target, checkNotNull(attack), p)
             "dragonfire" -> dragonfire.breathe(npc, target)
-            "hook" -> hooks.getValue(p["name"] as String)(npc, target)
+            "hook" -> runHook(p["name"] as String, npc, target)
         }
     }
 
@@ -454,6 +667,7 @@ constructor(
                         special != null ->
                             NpcAttackChoice.Special(a.speed) { npc, target ->
                                 if (a.cooldownAttacks > 0) specialCooldown[npc] = a.cooldownAttacks
+                                if (BossAttackRules.EVERY_ATTACKS in special.trigger) countSpecialAttack(npc, special)
                                 if (special.immediate) {
                                     runNow(spec, a, special, npc, target)
                                     after(npc, target)
@@ -475,6 +689,10 @@ constructor(
             spec.attacks.filter { a -> spec.specials.firstOrNull { it.name == a.special }?.params?.get("skip_if_inv_full") == true }
                 .map { it.name }.toSet()
         val measures = spec.attacks.any { it.meleeReach != null }
+        val counted = spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }.map { it.name }.toSet()
+        registerCounted(spec)
+        registerLimitClear(spec)
+        registerPhases(spec)
         NpcAttackChoosers.register(spec.npc.main) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
@@ -483,7 +701,7 @@ constructor(
             // While a `cooldown_attacks` window runs only plain attacks are picked (the chooser runs
             // every tick; the window counts real attacks, see NpcAttackHitEvent).
             val cooling = (specialCooldown[npc] ?: 0) > 0
-            val usable =
+            val reachable =
                 spec.attacks.filter {
                     BossAttackRules.reaches(it, reach, tiles) &&
                         BossAttackRules.suits(it) { style -> target.praysAgainst(style) } &&
@@ -491,8 +709,16 @@ constructor(
                         !(cooling && it.special != null) &&
                         !(it.name in skipWhenFull && target.inv.freeSpace() == 0)
                 }
+            // [[phases]] and his hook's limit: everything limited away, he waits (no walking up to melee).
+            val allowed = allowedAttacks(npc, target)
+            if (allowed != null && allowed.isEmpty()) return@register null
+            val usable = if (allowed == null) reachable else reachable.filter { it.name in allowed }
             val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
-            val attack = forced ?: BossAttackRules.choose(usable, spec.singleWithoutRoll, reach, tiles) { random.of(it) }
+            // every_attacks: on its attack the due special is the attack (out of its reach, a plain one); its
+            // attack is never picked by weight.
+            val due = if (forced == null && counted.isNotEmpty()) dueSpecial(npc)?.let { s -> usable.firstOrNull { it.special == s.name } } else null
+            val plain = if (counted.isEmpty()) usable else usable.filter { it.special !in counted }
+            val attack = forced ?: due ?: BossAttackRules.choose(plain, spec.singleWithoutRoll, reach, tiles) { random.of(it) }
             // Melee out of reach isn't swung: he waits there, walking up.
             if (attack == null) return@register if (spec.byDistance) NpcAttackChoice.Melee else null
             choices.first { it.first === attack }.second
