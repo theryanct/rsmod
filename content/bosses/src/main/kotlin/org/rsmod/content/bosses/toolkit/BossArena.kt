@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -18,6 +19,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -29,6 +31,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatTypeList
@@ -51,6 +54,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *
  * A reset heals the boss to full, clears its target, puts it back on its spawn and runs the boss's
  * [BossArenas.onReset] hooks (special/phase state).
+ *
+ * [BossArenas.onSpawn] hooks run each time a boss npc appears: spawned (an on-entry arena's own, a world
+ * spawn) and after every respawn, once the respawn has reset it (a boss that starts as something else,
+ * like the Kraken's whirlpool).
  */
 public class BossArenaScript
 @Inject
@@ -86,6 +93,7 @@ constructor(
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
         BossRewards.register { npc -> BossArenas.isBoss(npc) }
         onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
+        bindSpawnHooks()
         // The safe-logout move is for a fight in progress: an on-entry arena with no boss out is just
         // the area (Brutus's covers the whole cow field, Gillie included; a relog there moved the
         // player out, IdesOfMilkPlaythroughTest run 47731081437).
@@ -101,6 +109,16 @@ constructor(
             if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
             for (s in empty) reset(s)
         }
+    }
+
+    /**
+     * Spawned: Create, published for every npc added (Spawn is keyed by npc type). Respawned: NpcRespawnedEvent, which
+     * NpcDeathScript publishes after its respawn reset (transmog, queues, vars), so the hook's change stays whatever
+     * order the scripts started in. Not NpcStateEvents.Respawn: its listeners run in the order scripts started.
+     */
+    private fun ScriptContext.bindSpawnHooks() {
+        onEvent<NpcStateEvents.Create> { BossArenas.spawned(npc) }
+        onEvent<NpcRespawnedEvent> { BossArenas.spawned(npc) }
     }
 
     /*
@@ -301,10 +319,11 @@ constructor(
         val spawn = checkNotNull(spec.arena.spawn) { "boss spec ${spec.key}: on_entry needs arena.spawn" }
         val type = npcTypes.values.first { it.internalName == spec.npc.main }
         val npc = Npc(type, spawn.grid())
+        // Owned before it is added: the spawn hooks ask isBoss.
+        BossArenas.owned += npc
         // Respawns while someone is inside; reset (arena empty) deletes it for good.
         npcRepo.add(npc, Int.MAX_VALUE)
         spawned[spec.key] = npc
-        BossArenas.owned += npc
     }
 
     /**
@@ -349,6 +368,9 @@ public object BossArenas {
     internal var specs: List<BossSpec> = emptyList()
     private var enterAction: ((Player, BossSpec) -> Unit)? = null
     internal val resetHooks = HashMap<String, MutableList<() -> Unit>>()
+    private val spawnHooks = HashMap<String, MutableList<(Npc) -> Unit>>()
+    /** Npc name (`main` and variants) -> spec key, only for specs with a spawn hook: every other npc is one lookup. */
+    private var hooked: Map<String, String> = emptyMap()
 
     /** `spawn_mode = on_entry` npcs the arena spawned (identity). */
     internal val owned: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
@@ -356,6 +378,7 @@ public object BossArenas {
     internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit) {
         this.specs = specs
         this.enterAction = enter
+        indexSpawnHooks()
         // Not resetHooks: boss scripts may start before this one (ClassGraph order, rsmod-backlog#1249);
         // onReset replaces a hook from the same place instead.
         owned.clear()
@@ -399,6 +422,32 @@ public object BossArenas {
         val hooks = resetHooks.getOrPut(key) { ArrayList() }
         hooks.removeAll { it.javaClass == hook.javaClass }
         hooks += hook
+    }
+
+    /**
+     * Runs [hook] on boss [key]'s npc (`main` or a variant, the arena's own for an on-entry boss) each time it
+     * appears: spawned, and after every respawn, once the respawn has reset it. Like [onReset], a hook from the
+     * same place replaces the earlier one, and it works whichever script starts first.
+     */
+    public fun onSpawn(key: String, hook: (Npc) -> Unit) {
+        val hooks = spawnHooks.getOrPut(key) { ArrayList() }
+        hooks.removeAll { it.javaClass == hook.javaClass }
+        hooks += hook
+        indexSpawnHooks()
+    }
+
+    private fun indexSpawnHooks() {
+        hooked =
+            specs
+                .filter { it.key in spawnHooks }
+                .flatMap { spec -> (listOf(spec.npc.main) + spec.npc.variants).map { it to spec.key } }
+                .toMap()
+    }
+
+    internal fun spawned(npc: Npc) {
+        val key = hooked[npc.type.internalName ?: return] ?: return
+        if (!isBoss(npc)) return
+        spawnHooks[key]?.forEach { it(npc) }
     }
 }
 
