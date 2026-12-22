@@ -147,3 +147,8 @@ web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?e
 smoke_damage = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?(?:take|receive|deal)s? (\d+) damage' }
 smoke_ticks = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 ankou_one_in = { type = "int", source = "estimate", probe = '(?is)dark ankou.{0,200}?(1/\d+|\d+ ticks|every \d+)' }
+lava_ticks = { type = "int", source = "estimate", probe = '(?is)lava pools? will dissipate.{0,80}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+lava_land_ticks = { type = "int", source = "estimate", probe = '(?is)pools? form.{0,120}?(\d+ ticks)' }
+lava_antifire_percent = { type = "int", source = "estimate", probe = '(?is)antifire.{0,120}?(\d+%)' }
+soul_first_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?first.{0,60}?(\d+ ticks)' }
+soul_gap_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?(\d+ ticks) apart' }
