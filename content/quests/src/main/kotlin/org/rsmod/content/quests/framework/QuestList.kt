@@ -70,6 +70,7 @@ import org.rsmod.content.quests.handinthesand.HandInTheSand.Companion.HAND_IN_TH
 import org.rsmod.content.quests.hauntedmine.HauntedMine.Companion.HAUNTED_MINE
 import org.rsmod.content.quests.hazeelcult.HazeelCult.Companion.HAZEEL_CULT
 import org.rsmod.content.quests.heroesquest.HeroesQuest.Companion.HEROES_QUEST
+import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants.Companion.HIS_FAITHFUL_SERVANTS
 import org.rsmod.content.quests.holygrail.HolyGrail.Companion.HOLY_GRAIL
 import org.rsmod.content.quests.horrorfromthedeep.HorrorFromTheDeep.Companion.HORROR_FROM_THE_DEEP
 import org.rsmod.content.quests.icthlarinslittlehelper.IcthlarinsLittleHelper.Companion.ICTHLARINS_LITTLE_HELPER
@@ -245,6 +246,7 @@ public object BuiltQuests {
             HAUNTED_MINE,
             HAZEEL_CULT,
             HEROES_QUEST,
+            HIS_FAITHFUL_SERVANTS,
             HOLY_GRAIL,
             HORROR_FROM_THE_DEEP,
             ICTHLARINS_LITTLE_HELPER,
