@@ -349,6 +349,11 @@ class BossSpecLoadTest {
         check(problems(good) == "") { problems(good) }
         val plain = VOLLEY_BOSS.replace("speed = 4\n", "speed = 4\nprayer_blocks = 75\n")
         check(problems(plain) == "") { problems(plain) }
+        // An attack that runs a special may leave it out: its special hits by its own params (Vardorvis's axes).
+        val bolt = "[[attacks]]\nname = \"bolt\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\n"
+        val special = plain.replace("speed = 4\nprayer_blocks = 75\nspecial = \"s\"\n", "speed = 4\nprayer_blocks = 75\n") +
+            bolt + "special = \"s\"\n"
+        check(problems(special) == "") { problems(special) }
         val bad =
             mapOf(
                 good.replace("prayer_blocks = 50", "prayer_blocks = 100") to "a share from 0 to 99",
@@ -357,6 +362,8 @@ class BossSpecLoadTest {
                 plain.replace("style = \"ranged\"", "style = \"typeless\"") to "a style a prayer protects from",
                 plain + "[[attacks]]\nname = \"bolt\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\nprayer_blocks = 25\n" to
                     "different shares",
+                special + bolt.replace("\"bolt\"", "\"bolt2\"") to
+                    "every plain Ranged attack gives the same share (one has none)",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
         // Each hit says how the prayer meets it.

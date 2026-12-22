@@ -96,6 +96,8 @@ public object BossAttackRules {
 
     private fun number(params: Map<*, *>, key: String): Int? = (params[key] as? Number)?.toInt()
 
+    private fun given(value: Any?): Boolean = (value is Number && value.toInt() > 0) || (value is String && value.isNotBlank())
+
     /**
      * One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit];
      * [accuracy] = it can miss, by the boss's accuracy against the player's defence; [throughPrayer] = no prayer weakens it.
@@ -207,7 +209,9 @@ public object BossAttackRules {
     public fun problems(spec: BossSpec): List<String> {
         val problems = ArrayList<String>()
         problems += phaseProblems(spec)
-        // prayer_blocks: a share from 0 to 99, the same for every attack of a style (BossPrayerBlockScript keys it by style).
+        // prayer_blocks: a share from 0 to 99, the same for every attack of a style that gives one (BossHitRulesScript
+        // keys it by style). A plain attack of that style must give it; an attack that runs a special may leave it out,
+        // as its special hits by its own params (Vardorvis's darts and axes).
         val blockShares = HashMap<HitType, MutableSet<Int>>()
         for (attack in spec.attacks) {
             val share = attack.prayerBlocks ?: continue
@@ -218,8 +222,8 @@ public object BossAttackRules {
         }
         for ((type, set) in blockShares) {
             if (set.size > 1) problems += "prayer_blocks: the $type attacks give different shares $set"
-            if (spec.attacks.any { hitType(it.style) == type && it.prayerBlocks == null }) {
-                problems += "prayer_blocks: every $type attack gives the same share (one has none)"
+            if (spec.attacks.any { it.special == null && hitType(it.style) == type && it.prayerBlocks == null }) {
+                problems += "prayer_blocks: every plain $type attack gives the same share (one has none)"
             }
         }
         for (special in spec.specials) {
@@ -374,7 +378,8 @@ public object BossAttackRules {
                 }
             }
             val needed = NEEDS_ONE_OF[effect.effect].orEmpty()
-            if (needed.isNotEmpty() && needed.none { (number(effect.params, it) ?: 0) > 0 }) {
+            // A number above 0, or a name (sweeping_hazards' npc, the qte's interface).
+            if (needed.isNotEmpty() && needed.none { given(effect.params[it]) }) {
                 problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
             }
         }

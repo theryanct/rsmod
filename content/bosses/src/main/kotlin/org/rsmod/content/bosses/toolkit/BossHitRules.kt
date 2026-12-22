@@ -26,10 +26,19 @@ public class PartialPrayerHitModifier(private val percent: Int) : PlayerHitModif
     override fun HitBuilder.modify(target: Player) {
         if (prayed(type, target)) damage = damage * (100 - percent) / 100
         // The content modifiers, as StandardPlayerHitModifier runs them after its prayer (PlayerHitModifiers.apply is
-        // internal to the api): the share is already taken, so the rest goes through as a prayer-proof hit would.
-        with(ThroughPrayerHitModifier) { modify(target) }
+        // internal to the api): the share is already taken, so the rest goes through as a prayer-proof hit would. A plain
+        // attack's give-back ([BossHitRulesScript]) isn't for this hit: it would take that attack's rolled damage.
+        partialHit = true
+        try {
+            with(ThroughPrayerHitModifier) { modify(target) }
+        } finally {
+            partialHit = false
+        }
     }
 }
+
+/** While a [PartialPrayerHitModifier] runs the content modifiers: its hit is a special's, not a plain attack's. */
+private var partialHit = false
 
 internal fun prayed(type: HitType, target: Player): Boolean =
     when (type) {
@@ -94,7 +103,7 @@ public class BossHitRulesScript @Inject constructor(private val npcList: NpcList
         val npc = npcList[slot] ?: return
         val name = npc.type.internalName ?: return
         val percent = shares[name]?.get(hit.type)
-        if (percent != null) {
+        if (percent != null && !partialHit) {
             val rolled = pending[key(slot, target)]?.removeFirstOrNull()
             if (rolled != null && prayed(hit.type, target)) hit.damage = rolled * (100 - percent) / 100
         }
