@@ -113,11 +113,12 @@ constructor(
     /**
      * A respawn resets the npc (NpcDeathScript: transmog, queues, vars), and those handlers run in the order they
      * were added, which is the order scripts started in. So ours for respawns is added at the first spawn, when
-     * every script has started (the map's npcs spawn after that, NpcRepository.addDelayed): it runs last.
+     * every script has started (the map's npcs are added after that, NpcRepository.addDelayed): it runs last. Create,
+     * not Spawn: Spawn is keyed by npc type, Create is published for every npc added.
      */
     private fun ScriptContext.bindSpawnHooks() {
         var respawnBound = false
-        onEvent<NpcStateEvents.Spawn> {
+        onEvent<NpcStateEvents.Create> {
             if (!respawnBound) {
                 respawnBound = true
                 onEvent<NpcStateEvents.Respawn> { BossArenas.spawned(npc) }
