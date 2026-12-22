@@ -14,6 +14,8 @@
 #   ticks), which needs an attack-type/spell hook in PvNCombat; demonbane SPELLS still meet the shield (a hit doesn't
 #   say its spell); cannon immunity; healing to full when forced out of combat; the several-demons behaviour (staggered
 #   styles, single bombs from a third demon).
+# Test limit: the solo-kill test clicks the protection prayers (they drain) but eats and drinks at the Wiki's numbers,
+#   not through the food/potion scripts, which the bosses test world doesn't load (rsmod-backlog#1469).
 key = "tormented_demon"
 index = 43
 display = "Tormented Demon"

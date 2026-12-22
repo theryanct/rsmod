@@ -28,6 +28,7 @@ import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
@@ -40,12 +41,15 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.collection.CollectionLogScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerDrainScript
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.interf.IfButtonOp
 import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -64,7 +68,12 @@ import org.rsmod.plugin.scripts.PluginScript
 class TormentedDemonFightTest {
     class Deps
     @Inject
-    constructor(val ai: AiPlayerInteractions, val modifier: NpcHitModifier, val attacks: PlayerAttackManager)
+    constructor(
+        val ai: AiPlayerInteractions,
+        val modifier: NpcHitModifier,
+        val attacks: PlayerAttackManager,
+        val prayers: PrayerRepository,
+    )
 
     @Test
     fun GameTestState.`his fire shield cuts 20 percent until his first attack and an abyssal weapon goes through`() =
@@ -157,7 +166,7 @@ class TormentedDemonFightTest {
 
     @Test
     fun GameTestState.`a solo kill with ordinary gear for his level`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class) { _ ->
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class, PrayerDrainScript::class) { deps ->
             val td = setUp()
             for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.ranged)) {
                 player.setBaseLevel(stat, 90)
@@ -165,6 +174,9 @@ class TormentedDemonFightTest {
             }
             player.setBaseLevel(stats.hitpoints, 90)
             player.setCurrentLevel(stats.hitpoints, 90)
+            // Prayer 70 for his level; the protection prayers are clicked on the prayer tab and drain (PrayerDrainScript).
+            player.setBaseLevel(stats.prayer, PRAYER_LEVEL)
+            player.setCurrentLevel(stats.prayer, PRAYER_LEVEL)
             wear(Wearpos.Hat, "rune_full_helm")
             wear(Wearpos.Torso, "rune_platebody")
             wear(Wearpos.Legs, "rune_platelegs")
@@ -176,11 +188,13 @@ class TormentedDemonFightTest {
             player.placeAt(td.coords.translate(-1, 0))
             player.opNpc2(td)
             var ticks = 0
-            var healed = 0
-            var prayed = 0
+            var sharks = 0
+            var doses = 0
+            var drained = 0
+            var lastPrayer = player.prayerLvl
             while (player.collectionLog.kills["tormented demon"] != 1 && ticks < KILL_TICKS) {
-                // Pray against his style (his first attack's is melee in reach).
-                pray(script().style(td) ?: HitType.Melee)
+                // Pray against his style (his first attack's is melee in reach), with a click on the prayer tab.
+                clickProtect(deps, script().style(td) ?: HitType.Melee)
                 // His prayer on the style in hand: switch weapons and attack again.
                 val style = if (melee) HitType.Melee else HitType.Ranged
                 if (TormentedDemonScript.PRAYER.protecting(td) == style && td.hitpoints > 0) {
@@ -204,23 +218,30 @@ class TormentedDemonFightTest {
                         player.opNpc2(td)
                     }
                 }
-                // Supplies: food (sharks, 20 each) below half, prayer kept up.
+                // Supplies, at the Wiki's numbers (this test world has no food or potion scripts: rsmod-backlog#1469): a
+                // shark heals 20 below half, a prayer potion dose restores 7 + 25% of the level below a third.
                 if (player.hitpoints < 45) {
-                    healed += 20
-                    player.setCurrentLevel(stats.hitpoints, player.hitpoints + 20)
+                    sharks++
+                    player.setCurrentLevel(stats.hitpoints, minOf(90, player.hitpoints + 20))
                 }
-                if (player.prayerLvl < 50) {
-                    prayed += 99 - player.prayerLvl
-                    player.setCurrentLevel(stats.prayer, 99)
+                drained += maxOf(0, lastPrayer - player.prayerLvl)
+                if (player.prayerLvl * 3 < PRAYER_LEVEL) {
+                    doses++
+                    player.setCurrentLevel(stats.prayer, minOf(PRAYER_LEVEL, player.prayerLvl + 7 + PRAYER_LEVEL / 4))
                 }
+                lastPrayer = player.prayerLvl
                 check(player.hitpoints > 0) { "the player died at tick $ticks; ${state(td)}" }
                 advance(ticks = 1)
                 ticks++
             }
-            println("TD solo kill: $ticks ticks, ${healed / 20} sharks, $prayed prayer points")
+            val potions = (doses + 3) / 4
+            println("TD solo kill: $ticks ticks, $sharks sharks, $doses prayer potion doses ($potions potions), $drained prayer drained")
             check(player.collectionLog.kills["tormented demon"] == 1) {
-                "no kill in $KILL_TICKS ticks (${healed / 20} sharks, $prayed prayer points); ${state(td)}"
+                "no kill in $KILL_TICKS ticks ($sharks sharks, $doses doses); ${state(td)}"
             }
+            check(drained > 0) { "the prayers never drained: not clicked on" }
+            // One inventory: 28 slots less the other weapon.
+            check(sharks + potions <= INVENTORY - 1) { "$sharks sharks and $potions prayer potions: more than one inventory" }
         }
 
     /* Helpers */
@@ -245,6 +266,19 @@ class TormentedDemonFightTest {
         VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, if (style == HitType.Melee) 1 else 0)
         VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, if (style == HitType.Ranged) 1 else 0)
         VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, if (style == HitType.Magic) 1 else 0)
+    }
+
+    /** Turns on the protection prayer against [style] with a click on its prayer tab button, as a player does. */
+    private fun GameTestScope.clickProtect(deps: Deps, style: HitType) {
+        val varbit =
+            when (style) {
+                HitType.Melee -> varbits.protect_from_melee
+                HitType.Ranged -> varbits.protect_from_missiles
+                else -> varbits.protect_from_magic
+            }
+        if (player.vars[varbit] != 0 || player.prayerLvl == 0) return
+        val button = deps.prayers.prayerComponents.entries.first { it.value.enabled.internalName == varbit.internalName }.key
+        eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
     }
 
     private fun GameTestScope.holdPlayer() {
@@ -299,6 +333,8 @@ class TormentedDemonFightTest {
         /** A spot in the Ancient Guthixian Temple's range of pins (the Wiki's 4038-4151, 4363-4467). */
         val SPOT = CoordGrid(4100, 4400)
         const val PLAYER_HP = 99
+        const val PRAYER_LEVEL = 70
+        const val INVENTORY = 28
         const val HIT_TICKS = 2
         const val ROLLS = 200
         /** Ten attacks at his speed 6, and room for the first to start. */
