@@ -4,16 +4,19 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * The Stranglewood rowboat rows of `loc_transports_hand.tsv` (the Wiki's one way to Vardorvis), on the booted
  * server's real map (a test scope's own collision starts empty): both landings are walkable, and from the
  * Stranglewood landing a player walks to Vardorvis's rocks (bosses specs/vardorvis.toml: entered from the west,
- * left to 1117,3429) and back from there to the rowboat out.
+ * left to 1117,3428) and back from there to the rowboat out.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class StranglewoodRouteTest {
@@ -32,42 +35,132 @@ class StranglewoodRouteTest {
     @Test
     fun GameTestState.`from the stranglewood landing a player walks to vardorvis's rocks and back to the boat`() =
         runAdvancedGameTest { advanced ->
-            val routes = RouteFinding(advanced.readOnly.collision)
+            // A wide search: the way from the landing to his rocks is the long way round
+            // (Wiki, Vardorvis Strategies: "running the long way to the ritual site"), past a 128-tile square's reach
+            // (CI 51199504601: stuck at 1158,3428 with the rocks 41 tiles west, walled off nearer).
+            val routes = RouteFinding(advanced.readOnly.collision, searchMapSize = WIDE, ringBufferSize = WIDE * WIDE)
             val landing = rows().first { it.loc == BOAT_IN }.dest
             val there = walk(routes, landing, ROCKS_WEST)
-            check(there.reached) { "landing $landing to the rocks' west side $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}" }
+            check(there.reached) {
+                "landing $landing to the rocks' west side $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}; " +
+                    reach(advanced.readOnly.collision, landing, ROCKS_WEST)
+            }
             val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
             check(back.reached) { "exit land $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
         }
 
-    private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<CoordGrid>)
+    /**
+     * The whole visit on the real map, each leg a route or the game's reach check: the boat landing walks to the rocks'
+     * west tile, which reaches the rocks (Climb-over in lands at the spec's entry land, walkable, inside the ring); the
+     * entry land reaches the rocks too (Climb-over out lands at the exit land); the exit land, also the safe_logout
+     * tile, reaches the rocks again and walks to his tablet at its real place (a route that ends at the tablet's reach,
+     * no fallback), and walks to the rowboat out. The printed route is the landing's way to the rocks.
+     */
+    @Test
+    fun GameTestState.`the whole visit to vardorvis works on the real map`() =
+        runAdvancedGameTest { advanced ->
+            val real = advanced.readOnly.collision
+            val registry = advanced.readOnly.locRegistry
+            val routes = RouteFinding(real, searchMapSize = WIDE, ringBufferSize = WIDE * WIDE)
+            fun placed(at: CoordGrid): BoundLocInfo {
+                val loc = registry.findAll(ZoneKey.from(at)).firstOrNull { it.coords == at && it.layer == CENTREPIECE_LAYER }
+                    ?: error("no loc at $at: ${registry.findAll(ZoneKey.from(at)).filter { it.coords == at }.map { it.id }.toList()}")
+                return BoundLocInfo(loc, checkNotNull(cacheTypes.locs[loc.id]))
+            }
+            val rocks = placed(ROCKS)
+            val tablet = placed(TABLET)
+            val landing = rows().first { it.loc == BOAT_IN }.dest
+            val there = walk(routes, landing, ROCKS_WEST)
+            check(there.reached) { "landing $landing to $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}" }
+            println("Stranglewood landing $landing to the rocks' west tile $ROCKS_WEST: ${there.legs}")
+            check(reaches(real, ROCKS_WEST, rocks)) { "the rocks' west tile $ROCKS_WEST doesn't reach the rocks (${rocks.id} at $ROCKS)" }
+            check(walkable(real, ENTRY_LAND)) { "Climb-over in lands on $ENTRY_LAND: blocked" }
+            check(reaches(real, ENTRY_LAND, rocks)) { "from inside ($ENTRY_LAND) the rocks are out of reach: no way out" }
+            check(walkable(real, EXIT_LAND)) { "Climb-over out lands on $EXIT_LAND: blocked" }
+            check(reaches(real, EXIT_LAND, rocks)) { "from the exit land $EXIT_LAND the rocks are out of reach: no way back in" }
+            val toTablet =
+                routes.findRoute(
+                    level = EXIT_LAND.level, srcX = EXIT_LAND.x, srcZ = EXIT_LAND.z, destX = tablet.coords.x, destZ = tablet.coords.z,
+                    destWidth = tablet.width, destLength = tablet.length, locAngle = tablet.angleId, locShape = tablet.shapeId,
+                    blockAccessFlags = tablet.forceApproachFlags, moveNear = false, maxWaypoints = 400,
+                )
+            check(toTablet.success && !toTablet.alternative) {
+                "from $EXIT_LAND no route to his tablet (${tablet.id} at ${tablet.coords}, ${tablet.width}x${tablet.length}): " +
+                    "success=${toTablet.success} alternative=${toTablet.alternative} ${toTablet.waypoints.toList()}"
+            }
+            val end = toTablet.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, EXIT_LAND.level) } ?: EXIT_LAND
+            check(reaches(real, end, tablet)) { "the route to his tablet ends at $end, out of its reach" }
+            val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
+            check(back.reached) { "exit land and safe_logout $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
+        }
+
+    private fun reaches(map: CollisionFlagMap, from: CoordGrid, loc: BoundLocInfo): Boolean =
+        ReachStrategy.reached(
+            flags = map,
+            level = from.level,
+            srcX = from.x,
+            srcZ = from.z,
+            destX = loc.coords.x,
+            destZ = loc.coords.z,
+            destWidth = loc.width,
+            destLength = loc.length,
+            srcSize = 1,
+            locAngle = loc.angleId,
+            locShape = loc.shapeId,
+            blockAccessFlags = loc.forceApproachFlags,
+        )
+
+    private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<String>)
 
     /**
      * Walks [from] to next to [to] in legs (one route search covers a 128-tile square around its start, so each leg
-     * aims at most [LEG] tiles each way): each leg goes as near as it can; a leg that gets no nearer stops the walk.
+     * aims at most [LEGS] tiles each way): each leg goes as near as it can; a leg that gets no nearer stops the walk.
      */
     private fun walk(routes: RouteFinding, from: CoordGrid, to: CoordGrid): Walk {
         var at = from
-        val legs = ArrayList<CoordGrid>()
+        val legs = ArrayList<String>()
         repeat(MAX_LEGS) {
             if (dist(at, to) <= 1) return Walk(true, at, legs)
-            val route =
-                routes.findRoute(
-                    level = at.level,
-                    srcX = at.x,
-                    srcZ = at.z,
-                    destX = at.x + (to.x - at.x).coerceIn(-LEG, LEG),
-                    destZ = at.z + (to.z - at.z).coerceIn(-LEG, LEG),
-                    moveNear = true,
-                    maxWaypoints = 400,
-                )
-            if (!route.success) return Walk(false, at, legs)
-            val end = route.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, at.level) } ?: at
-            if (dist(end, to) >= dist(at, to)) return Walk(false, at, legs)
-            at = end
-            legs += end
+            // A leg aimed at a walled-off tile with nothing reachable near it fails (moveNear looks only round the
+            // destination, CI 51197942258: the first 60-tile leg): shorter legs aim nearer.
+            var next: CoordGrid? = null
+            for (leg in LEGS) {
+                val dest = CoordGrid(at.x + (to.x - at.x).coerceIn(-leg, leg), at.z + (to.z - at.z).coerceIn(-leg, leg), at.level)
+                val route = routes.findRoute(level = at.level, srcX = at.x, srcZ = at.z, destX = dest.x, destZ = dest.z, moveNear = true, maxWaypoints = 400)
+                val end = route.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, at.level) } ?: at
+                val nearer = route.success && dist(end, to) < dist(at, to)
+                legs += "$leg->$dest ${if (route.success) "ok" else "fail"} ${route.waypoints.size}wp end $end"
+                if (nearer) {
+                    next = end
+                    break
+                }
+            }
+            at = next ?: return Walk(false, at, legs)
         }
         return Walk(dist(at, to) <= 1, at, legs)
+    }
+
+    /**
+     * For a failure: the open tiles reachable from [from] (4-way, walls ignored: a rough fill of the real map within
+     * [FILL] tiles), how many, their box and the one nearest [to].
+     */
+    private fun reach(map: CollisionFlagMap, from: CoordGrid, to: CoordGrid): String {
+        val seen = HashSet<CoordGrid>()
+        val queue = ArrayDeque<CoordGrid>()
+        if (walkable(map, from)) queue += from.also { seen += it }
+        while (queue.isNotEmpty() && seen.size < FILL_MAX) {
+            val c = queue.removeFirst()
+            for ((dx, dz) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+                val n = c.translate(dx, dz)
+                if (dist(n, from) > FILL || n in seen || !walkable(map, n)) continue
+                seen += n
+                queue += n
+            }
+        }
+        if (seen.isEmpty()) return "the landing itself isn't walkable"
+        val near = seen.minBy { dist(it, to) }
+        return "fill ${seen.size} tiles, x ${seen.minOf { it.x }}..${seen.maxOf { it.x }}, z ${seen.minOf { it.z }}..${seen.maxOf { it.z }}, " +
+            "nearest to $to: $near (${dist(near, to)} away)"
     }
 
     private fun dist(a: CoordGrid, b: CoordGrid): Int = maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.z - b.z))
@@ -103,10 +196,21 @@ class StranglewoodRouteTest {
         /** West of Vardorvis's rocks (dt2_stranglewood_boss_entry at 1118,3428), where Climb-over starts (SP 1117,3428). */
         val ROCKS_WEST = CoordGrid(1117, 3428)
         /** specs/vardorvis.toml exit land (via the rocks). */
-        val EXIT_LAND = CoordGrid(1117, 3429)
+        val EXIT_LAND = CoordGrid(1117, 3428)
+        /** specs/vardorvis.toml: his rocks (dt2_stranglewood_boss_entry), the entry land, his tablet (2x2). */
+        val ROCKS = CoordGrid(1118, 3428)
+        val ENTRY_LAND = CoordGrid(1120, 3427)
+        val TABLET = CoordGrid(1116, 3426)
+        /** The layer of centrepiece locs (the rocks and the tablet; a multiloc base, ops or not). */
+        const val CENTREPIECE_LAYER = 2
         const val MAX_LEGS = 16
-        /** Inside one search's 128-tile square, with room. */
-        const val LEG = 60
+        /** Inside one search's 128-tile square, with room; then shorter, for a leg that gets no nearer. */
+        val LEGS = listOf(WIDE / 2 - 10, 60, 30, 15, 8)
+        /** The test's search square (the game's is 128). */
+        const val WIDE = 320
+        /** The failure's rough fill: how far from the landing, and at most how many tiles. */
+        const val FILL = 120
+        const val FILL_MAX = 60_000
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }

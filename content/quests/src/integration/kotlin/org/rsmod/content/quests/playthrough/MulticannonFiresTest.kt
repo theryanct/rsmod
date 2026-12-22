@@ -339,6 +339,8 @@ class MulticannonFiresTest {
                 Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
                 Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
                 Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+                // Inside, by the way in (his spawn is where he stands).
+                Triple("Scurrius' Lair", CoordGrid(3291, 9867), "It's far too damp for you to set up a cannon in here."),
                 // Inside, by the portcullis (her spawn is where she sits).
                 Triple("Cerberus' Lair", CoordGrid(1240, 1230), "Your cannon would melt if you set it up here."),
             )

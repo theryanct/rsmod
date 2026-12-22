@@ -12,7 +12,9 @@
 # Moves: the toolkit's BossMovesScript (dash_strikes, sweeping_hazards, gaze, qte). Estimates are in [estimates] and
 # the comments, each beside the Wiki's words.
 # Not built (rsmod-backlog): Awakened; the quest form and the DT2 gate (DT2 isn't built; Ryan: unlocks stay); the
-# immunity to magic and ranged until the tendrils rise (they rise as he is first attacked); the perfect-kill loot.
+# immunity to magic and ranged until the tendrils rise (they rise as he is first attacked); the perfect-kill loot; his
+# single spike "if he is somehow unable to attack them" (rsmod-backlog#1470, needs an unreachable condition: as `distance = "far"` he spiked
+# from his reach and never walked in, CI 51195808248).
 key = "vardorvis"
 index = 39
 display = "Vardorvis"
@@ -79,16 +81,6 @@ distance = "near"
 special = "darts"
 weight = 1
 
-# "Vardorvis will launch a singular spike at the player if he is somehow unable to attack them."
-[[attacks]]
-name = "spike"
-style = "typeless"
-max_hit = 25
-range = 12
-speed = 5
-distance = "far"
-special = "spike"
-
 # Swinging Axes: the first after three autos (Strategies), then every third attack (estimate: the Wiki gives no rate).
 [[attacks]]
 name = "axes"
@@ -144,13 +136,6 @@ effect = "dash_strikes"
 # Estimates: the darts a tick apart from the next tick, the vines 3 ticks after the crack (the fork's timings).
 params = { count_by_hp = [[500, 1], [130, 2], [0, 3]], first_ticks = 1, land_ticks = 3, max_hit = 25, anim = "npc_vardorvis_01_dash_01", warn_spotanim = "vfx_vardorvis_spike_warning_01", strike_spotanim = "vfx_vardorvis_spike_combined" }
 
-[[specials]]
-name = "spike"
-trigger = { passive = true }
-immediate = true
-effect = "dash_strikes"
-params = { count_by_hp = [[0, 1]], first_ticks = 0, land_ticks = 3, max_hit = 25, warn_spotanim = "vfx_vardorvis_spike_warning_01", strike_spotanim = "vfx_vardorvis_spike_combined" }
-
 # Paths: the fork's eight (the arena's edges and corners, 5 tiles out, a 2-tile inset), each [dx, dz, step x, step z]
 # from his spawn; they sweep 2, 2, 2 and 1 tiles a tick after a 4-tick windup (fork). 1/4 for the third axe: estimate.
 [[specials]]
@@ -197,8 +182,10 @@ area = [[1120, 3409], [1138, 3427], 0]
 spawn = [1128, 3417, 0]
 spawn_mode = "on_entry"
 entry = { kind = "loc_op", target = "dt2_stranglewood_boss_entry_op", op = "Climb-over", land = [1120, 3427, 0] }
-exit = { kind = "via_entry", land = [1117, 3429, 0] }
-safe_logout = [1117, 3429, 0]
+# Out to the rocks' west tile, where Climb-over starts: 1117,3429 (one north) is a pocket cut off from the rowboat on
+# the real map (CI 51201219055: from it a player got no further than 1136,3443).
+exit = { kind = "via_entry", land = [1117, 3428, 0] }
+safe_logout = [1117, 3428, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false
 # DT2 stand-ins (rsmod-backlog: the DT2 gate): the cache shows the rocks' Climb-over, and the Kebos rowboat at all,

@@ -73,7 +73,9 @@ class VardorvisFightTest {
     @Test
     fun GameTestState.`his axes come in from the edges`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp()
+            // Beside him: the axes are a melee attack (no `distance`), so from SPOT his gazes (always due under
+            // alwaysTrigger) kept him at range (CI 51197942258).
+            val boss = setUp(at = BESIDE)
             BossSpecEngine.alwaysTrigger = true
             BossSpecEngine.forceSpecial = "axes"
             try {
@@ -175,19 +177,32 @@ class VardorvisFightTest {
             val board = deps.interfaces.values.first { it.internalName == "vardorvis_scoreboard" }
             val tablet = findLocTypes { it.internalName == "vardorvis_scoreboard_vis" }.first()
             val loc = placeMapLoc(TABLET, tablet, LocShape.CentrepieceStraight, LocAngle.West)
-            player.placeAt(TABLET.translate(0, -2))
+            // Beside it, as the rocks test: from two tiles off the empty test map's route said "I can't reach that!" (CI 51199504601).
+            player.placeAt(TABLET.translate(0, -1))
             player.collectionLog.kills["vardorvis"] = 3
             advance(ticks = 10)
-            opLabel(loc, tablet.op.toList(), "Read")
-            advanceUntil({ player.ui.containsModal(board) }, timeoutTicks = OP_TICKS) {
-                "Read opened no scoreboard: player at ${player.coords} interaction=${player.interaction} " +
-                    "modals=${player.ui.modals.values.toList()}; tablet ${tablet.width}x${tablet.length} at ${loc.coords} ops=${tablet.op.toList()}"
+            // His stand-in places its own tablet here as the player logs in (vardorvis_scoreboard into this one): op the
+            // one standing now, not the one placed above (CI 51197942258: "I can't reach that!").
+            val standing = findLocs(TABLET).filter { it.id == tablet.id }.toList()
+            check(standing.isNotEmpty()) { "no tablet at $TABLET: ${findLocs(TABLET).map { it.id }.toList()}" }
+            opLabel(BoundLocInfo(standing.last(), tablet), tablet.op.toList(), "Read")
+            val seen = ArrayList<String>()
+            repeat(OP_TICKS) { t ->
+                if (player.ui.containsModal(board)) return@repeat
+                advance(ticks = 1)
+                val sent = runCatching { assertMessageSent(NO_SUCH_LINE) }.exceptionOrNull()?.message?.substringAfter("(messages=")
+                seen += "t$t at ${player.coords} interaction=${player.interaction} messages=$sent"
+            }
+            check(player.ui.containsModal(board)) {
+                "Read opened no scoreboard: modals=${player.ui.modals.values.toList()}; tablet ${tablet.width}x${tablet.length} " +
+                    "at ${loc.coords} ops=${tablet.op.toList()}; locs there ${findLocs(TABLET).map { "${it.id}/${it.layer}" }.toList()}; " +
+                    seen.joinToString(" | ")
             }
             val texts = BossArenas.scoreboardTexts(3)
             check(texts["pkc_content"] == "3" && texts["gkc_content"] == "3" && texts["pd_content"] == BossArenas.NOT_KEPT) { "$texts" }
             val chestType = findLocTypes { it.internalName == "dt2_stranglewood_lore_chest_6" }.first()
             val chest = placeMapLoc(CHEST, chestType, LocShape.CentrepieceStraight, LocAngle.West)
-            player.placeAt(CHEST.translate(0, -2))
+            player.placeAt(CHEST.translate(0, -1))
             advance(ticks = 2)
             opLabel(chest, chestType.op.toList(), "Search")
             check(saysWithin(CHEST_LINE, OP_TICKS)) { "no chest line: ${waited.joinToString(" | ")}" }
@@ -317,10 +332,12 @@ class VardorvisFightTest {
         /** His rocks (real map), the entry and exit lands (specs), his tablet and DT2's lore chest 6 (real map). */
         val ROCKS = CoordGrid(1118, 3428)
         val ENTRY_LAND = CoordGrid(1120, 3427)
-        val EXIT_LAND = CoordGrid(1117, 3429)
+        val EXIT_LAND = CoordGrid(1117, 3428)
         val TABLET = CoordGrid(1116, 3426)
         val CHEST = CoordGrid(1113, 3438)
         const val CHEST_LINE = "You search the chest but find nothing."
+        /** Asked for to list the tick's messages in a failure. */
+        const val NO_SUCH_LINE = "(no such line)"
         const val LOCKED = "You've been injured and can't use protection prayers!"
         const val STRANGLED = "<col=ff3045>The tendrils tighten around you, damaging you in the process!</col>"
         const val PLAYER_HP = 99
