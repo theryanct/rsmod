@@ -355,6 +355,8 @@ constructor(
         val wrong = player.wrongCarvings(site)
         fletchXp(wood.decorationXp * (1.0 - WRONG_PENALTY * wrong))
         if (inIntro(site) && player.bit(site.decorations) >= MAX_DECORATIONS) {
+            // Quest Helper valetotems: 40 is "talk to Isadora after decorating the totem".
+            player.setBit(VtVarBits.intro, INTRO_DECORATED)
             startDialogue {
                 mesbox("You add the final decoration to the totem.")
                 chatPlayer(neutral, "There we go! I's say that's the totem finished!")
@@ -587,6 +589,7 @@ constructor(
         /** `ent_totems_intro` (content/quests ValeTotemsMiniquest): 30 started ... 50 offerings, 60 claimed. */
         const val INTRO_SITE = 0
         const val INTRO_STARTED = 30
+        const val INTRO_DECORATED = 40
         const val INTRO_OFFERINGS = 50
         const val INTRO_CLAIMED = 60
         const val INTRO_COMPLETE = 100

@@ -1,0 +1,148 @@
+# Generated from the OSRS Wiki page "Transcript:Vale Totems (miniquest)" by tools/quests/transcript_to_dialogue.py
+0	section	Talking to Ranulph
+1	line	Player	Hello.
+1	line	Ranulph	Oh, sorry! I was lost in thought. You gave me quite the start!
+1	box	Start the Vale Totems miniquest?
+1	option	Yes.
+2	line	Player	Does something have you preoccupied?
+2	line	Ranulph	Yes! It's these ents you see! I'd never seen anything like them until I came here. Look, here comes one now...
+2	line	Player	Interesting... It's like some sort of ritual.
+2	line	Ranulph	Exactly! These totems are dotted all around here. They seem to be very important to the ents, but I don't know why.
+2	line	Player	Have you asked around?
+2	line	Ranulph	Yes, but the locals didn't really give me much to go on. All they told me is that the ents, totems and spirits are all part of the natural cycle here in the valley.
+2	line	Player	Hmm... Well, why don't we take a closer look at this totem?
+2	line	Ranulph	Good idea. If nothing else, it will be useful to document the carvings on it. Come, let's have a look...
+2	line	Player	It's a beautiful totem.
+2	line	Ranulph	Indeed! Look at this bit!
+2	line	Isadora	Uh oh! The funny man broke the totem!
+2	line	Ranulph	Oh... There's a child.
+2	line	Isadora	Excuse me? I have a name! I'm Isadora, and you're the funny man who gets confused by the ents! I've been watching you.
+2	line	Ranulph	Well, actually my name is Ranulph, not funny man...
+2	line	Isadora	Funny man Ranulph broke the totem! Ents won't be happy with you!
+2	line	Ranulph	Hmm... I think the child's assessment is correct. The ents probably won't be happy about what we've done.
+2	line	Player	I'm not sure 'we' is the right word...
+2	line	Isadora	It's okay, funny man. The totems always end up breaking. The ents get sad for a while, but if you fix them, they end up all happy again!
+2	line	Player	So we need to fix the totem. How?
+2	line	Ranulph	Let's see... First, we'll need some lumber to rebuild the pole. I reckon one set of logs will do it.
+2	line	Player	Any specific type?
+2	line	Ranulph	It looks like it was made from oak, so presumably oak logs should be enough. However, I do wonder if using better wood would help it survive the elements better...
+2	line	Player	Or survive interference from... you know... us.
+2	line	Ranulph	Hmm... The pole is only going to be the beginning though. We're going to need to carve it... I really should have made more notes on the carvings...
+2	line	Isadora	Notes? Notes are boring! I know how to carve them! Daddy showed me!
+2	line	Player	Well, I guess you can consult with Isadora on how to carve the totem. While you do that, I'll get to work on rebuilding the pole.
+2	action	end
+1	option	No.
+2	line	Player	Ah, sorry to have disturbed you then.
+2	line	Ranulph	Not a problem.
+2	action	end
+0	section	Talking to Ranulph after starting the quest before finding out why he's distracted
+1	line	Player	Hello again. If you don't mind me saying, you seem quite preoccupied.
+1	action	above
+0	section	Talking to Ranulph after watching the ent interact with the totem
+1	line	Ranulph	Did you see what that ent did?
+1	action	above
+0	section	Talking to Ranulph or Isadora before fixing the totem
+1	line	Ranulph	Any luck getting that totem rebuilt?
+1	line	Player	I'm still working on it.
+1	line	Isadora	Hurry up! You don't want the ents to stay sad, do you?
+1	line	Ranulph	I reckon you'll just need one set of logs. Oak logs should be enough, but I do wonder if using better wood would help it survive the elements better...
+1	action	end
+0	section	Fixing the totem
+1	cond	If the player has any type of logs in their inventory:
+2	box	You erect a [wood type] totem. It's now ready to be carved. Ranulph and Isadora might be able to tell you how.
+2	action	end
+1	cond	If the player has no logs in their inventory:
+2	box	You don't have any logs to build a totem with.
+2	action	end
+0	section	Learning to carve
+0	section	Attempting to carve before learning how
+1	box	You're not quite sure how to carve the totem. Ranulph and Isadora might be able to help.
+1	action	end
+0	section	Talking to Ranulph or Isadora
+1	line	Ranulph	That's a good start.
+1	line	Player	What's next?
+1	line	Isadora	Now you need to carve the animals!
+1	line	Ranulph	Yes, according to Isadora, the carvings that were on the totem represented the animal spirits around it. However, the animals were disturbed when the totem fell. Some left, but new ones arrived.
+1	line	Player	Meaning?
+1	line	Isadora	Meaning you need to carve the right ones, silly.
+1	line	Ranulph	The right ones being the animals that are currently in this area.
+1	line	Player	I supposed that makes sense. I'll give it a go.
+1	action	end
+0	section	Talking to Ranulph or Isadora again before carving the animals
+1	line	Isadora	Have you carved the animals yet?
+1	line	Player	I'm still working on it.
+1	line	Ranulph	Don't forget, you'll need to make carvings of the animal spirits that are currently in this area.
+1	cond	If the player's inventory is full:
+2	line	Isadora	But you won't be able to do it without a knife! Make some space and I'll give you one!
+2	action	end
+1	line	Isadora	But you won't be able to do it without a knife! Here!
+1	box	Isadora gives you a knife.
+1	action	end
+0	section	If the player carves an animal not nearby
+1	line	Isadora	That's not right!
+1	line	Ranulph	Remember, you need to make carvings of the animal spirits that are currently in this area.
+1	action	end
+0	section	Finishing the carvings
+1	box	You finish carving the totem, but it still seems to be missing something. Ranulph and Isadora might know what to do next.
+1	action	end
+0	section	Next steps
+0	section	Attempting to decorate before knowing how to
+1	box	You're not quite sure how to decorate the totem. Ranulph and Isadora might be able to help.
+1	action	end
+0	section	Talking to Ranulph or Isadora
+1	line	Ranulph	You've quite the hand at carving, my friend.
+1	line	Player	Thank you.
+1	line	Ranulph	Now, the finishing touches. Apparently, the ents appreciate it when wooden items are returned to the forest.
+1	line	Isadora	Yes! You need to help them finish the cycle!
+1	line	Player	Cycle?
+1	line	Ranulph	The cycle of life, death and decay, I suppose.
+1	line	Isadora	Funny man Ranulph is learning!
+1	line	Player	Okay then. So wooden items? You mean things like bows and shields?
+1	line	Ranulph	Exactly! Try decorating the totem with those kinds of items. I reckon four should do. Oh, and be sure to use the same wood you used for the totem itself.
+1	line	Player	Okay, I'll be back once I've done that.
+1	action	end
+0	section	Talking to Ranulph or Isadora again before decorating the totem
+1	line	Ranulph	How's the decorating of that totem going?
+1	line	Player	I'm still working on it.
+1	line	Isadora	You need to use the wooden things. Bows! Shields!
+1	line	Ranulph	What Isadora said basically. I reckon four should do. Oh, and be sure to use the same wood you used for the totem itself.
+1	action	end
+0	section	Decorating the totem
+1	cond	If the player does not have any fletched items to decorate with:
+2	box	You don't have anything to decorate the totem with.
+1	cond	If the player does not have the same wood of the unstrung bow/shield as the totem:
+2	box	You may only add decorations which match the wood used to build the totem.
+2	action	end
+1	cond	If the player is finished decorating the totem:
+2	box	You add the final decoration to the totem.
+2	line	Player	There we go! I's say that's the totem finished!
+2	action	end
+1	cond	If the player attempts to decorate the built totem:
+2	box	You have already fully decorated the totem. Ranulph and Isadora might know what to do next.
+2	action	end
+0	section	Claiming the offerings
+0	section	Talking to Ranulph or Isadora
+1	line	Ranulph	Look at that! I think it looks even better than it did before!
+1	line	Isadora	You did a good job! Now we have to see if you've made the ents happy again!
+1	action	(Cutscene begins.)
+1	line	Ranulph	I couldn't have imagined a better outcome! Not only have the ents accepted our new totem, but they've also left something behind!
+1	line	Isadora	It's a gift! The ents are happy again! They're saying thank you for helping! Go on, take it!
+1	action	end
+0	section	Claiming
+1	box	You collect 100 offerings.
+1	action	end
+0	section	Finishing up
+1	line	Ranulph	Well, this is definitely the most 'dialogue' I've had with the ents. Isadora here has been a great help as well!
+1	line	Isadora	Thanks, funny man Ranulph. You're not so bad yourself!
+1	line	Player	So what now?
+1	line	Ranulph	It seems the ents are very appreciative of those who maintain their totems. Given you seem to have a knack for it, you might want to keep helping them. They have plenty of other totem sites in the valley.
+1	line	Isadora	Yes! The ents like it when you help! They'll give you more gifts!
+1	line	Ranulph	As for me, I'm going to keep studying them. I've learnt so much today, both from Isadora and from the ents themselves. I've already documented it all, but I'm sure there's more to discover!
+1	line	Ranulph	Speaking of which, here, take a notebook for yourself. I've left a copy of my notes in it, but you can also use it to document your own findings.
+1	box	Ranulph gives you a notebook.
+1	line	Ranulph	Be sure to check in once in a while to compare findings. I'll happily trade items I find around the valley in exchange for your research assistance!
+1	line	Player	Sounds great, thanks!
+1	line	Isadora	Goddbye, other funny person. You did great!
+1	line	Player	Thanks, Isadora.
+1	line	Ranulph	Until next time, friend.
+1	action	end

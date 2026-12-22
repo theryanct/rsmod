@@ -1,5 +1,5 @@
 # Vale Totems (miniquest): drafted by rsmod-build-scripts/quest_spec_gen.py from the OSRS Wiki (wiki-cache), then
-# written by hand against the Wiki page, its transcript and the cache. No Quest Helper row.
+# written by hand against the Wiki page, its transcript, Quest Helper valetotems and the cache.
 
 schema_version = 5
 
@@ -8,14 +8,16 @@ key = "vale_totems"
 name = "Vale Totems"
 wiki_page = "Vale_Totems_(miniquest)"
 varbit = "ent_totems_intro"
-# Ours (no Quest Helper row): 30 the totem is broken (Isadora shows from 30, cache multinpc), 50 the ents' offerings,
-# 60 claimed, 100 complete (cache dbrow miniquest_valetotems; Ranulph's Talk-only form is 0-60, cache multinpc).
+# Quest Helper valetotems: 30 the totem is broken (Isadora shows from 30, cache multinpc), 40 decorated (set by
+# ValeTotems.kt's last decoration), 50 the ents' offerings, 60 claimed, 100 complete (cache dbrow miniquest_valetotems;
+# Ranulph's Talk-only form is 0-60, cache multinpc). QH's 10 and 20 are the start cutscene's, which runs as talk here.
 complete = 100
 quest_points = 0
 scroll_obj = "ent_totems_intro_book"
 dialogue = "vale_totems"
 list_row = "miniquest_valetotems"
-hooks = ["vale_built", "vale_carved", "vale_decorated", "vale_offerings"]
+qh = "valetotems"
+hooks = ["vale_built", "vale_carved", "vale_offerings"]
 
 # Wiki Quest details: Children of the Sun; Fletching 20 (boostable).
 [requirements]
@@ -63,12 +65,12 @@ section = "Talking to Ranulph or Isadora (2)"
 then = ["set_flag:ent_totems_decorate_chat"]
 
 [[talk.rules]]
-when = ["state=30", "!hook:vale_decorated"]
+when = ["state=30"]
 section = "Talking to Ranulph or Isadora again before decorating the totem"
 
 # The ents' visit (a cutscene in OSRS, its lines kept) leaves the offerings.
 [[talk.rules]]
-when = ["state=30"]
+when = ["state=40"]
 section = "Talking to Ranulph or Isadora (3)"
 then = ["set_state:50", "hook:vale_offerings"]
 
@@ -115,11 +117,11 @@ section = "Talking to Ranulph or Isadora (2)"
 then = ["set_flag:ent_totems_decorate_chat"]
 
 [[talk.rules]]
-when = ["state=30", "!hook:vale_decorated"]
+when = ["state=30"]
 section = "Talking to Ranulph or Isadora again before decorating the totem"
 
 [[talk.rules]]
-when = ["state=30"]
+when = ["state=40"]
 section = "Talking to Ranulph or Isadora (3)"
 then = ["set_state:50", "hook:vale_offerings"]
 
