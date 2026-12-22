@@ -8,10 +8,12 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossSpecAttacks
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
@@ -70,6 +72,31 @@ class BossEveryAttacksTest {
             assertTrue(deps.attacks.fightAttacks(boss) == 0) { "reset kept ${deps.attacks.fightAttacks(boss)}" }
             val fired = fight(deps.attacks, boss, attacks = 7)
             assertTrue(fired[1] == "triple" && fired[7] == "souls" && fired.size == 2) { "after the reset: $fired" }
+            deps.attacks.resetFight(spec)
+        }
+
+    /**
+     * A world boss with no [arena] (the Tormented Demon: his fire bomb is his 10th attack): killed mid-fight, the one
+     * that respawns counts from his first attack again. BossArenas indexed its spawn hooks only for specs with an
+     * [arena], so this count went on into the respawn (W2 12-22).
+     */
+    @Test
+    fun GameTestState.`a boss with no arena counts from his first attack again after a respawn`() =
+        runInjectedGameTest(Deps::class, Module, BossArenaScript::class, NpcDeathScript::class) { deps ->
+            val spec = BossSpecLoader.loadAll().first { it.key == "tormented_demon" }
+            check(spec.arena.southWest == null) { "the Tormented Demon has an [arena] now: pick another spec" }
+            deps.attacks.registerCounted(spec)
+            for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(WORLD.translate(dx, dz))
+            val td = Npc(deps.npcTypes.values.first { it.internalName == spec.npc.main }, WORLD)
+            npcRepo.add(td, Int.MAX_VALUE)
+            repeat(4) { deps.attacks.countFightAttack(td) }
+            assertTrue(deps.attacks.fightAttacks(td) == 4) { "counted ${deps.attacks.fightAttacks(td)}" }
+            npcRepo.despawn(td, RESPAWN_TICKS)
+            advance(ticks = RESPAWN_TICKS + 2)
+            assertTrue(td.isSlotAssigned) { "no respawn" }
+            assertTrue(deps.attacks.fightAttacks(td) == 0) { "the respawn kept ${deps.attacks.fightAttacks(td)} attacks" }
+            deps.attacks.countFightAttack(td)
+            assertTrue(deps.attacks.fightAttacks(td) == 1) { "after the respawn: ${deps.attacks.fightAttacks(td)}" }
             deps.attacks.resetFight(spec)
         }
 
@@ -146,6 +173,9 @@ class BossEveryAttacksTest {
     private fun assertTrue(ok: Boolean, message: () -> String) = check(ok, message)
 
     private companion object {
+        /** Open map, far from any boss arena. */
+        val WORLD = CoordGrid(4100, 4400)
+        const val RESPAWN_TICKS = 3
         const val HP_BELOW = 400
         /** Below every hp_below of [COUNTED]. */
         const val LOW = 100
