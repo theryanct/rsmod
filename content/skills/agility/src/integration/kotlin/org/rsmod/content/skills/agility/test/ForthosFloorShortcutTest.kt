@@ -41,6 +41,8 @@ class ForthosFloorShortcutTest {
             advanceUntil({ player.coords == SOUTH }, timeoutTicks = 12) {
                 "not back on the south side (at ${player.coords})"
             }
+            // As above: the xp comes after the landing tile.
+            advance(2)
             assertEquals(xp + 2 * XP_FINE, player.statMap.getFineXP(stats.agility), "Wiki: 10 xp back")
         }
 
