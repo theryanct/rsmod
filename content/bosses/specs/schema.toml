@@ -120,6 +120,7 @@ safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }
 requires = { type = "table", source = "person", keys = ["light_source", "quest", "skill", "per_entry_cost", "diary", "diary_live"] }
 cannon = { type = "bool", source = "person" }
+heal = { type = "table", source = "person", keys = ["target", "op", "cooldown_ticks", "out_of_combat", "message", "too_soon", "in_combat"] }
 spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] }
 
 [drops]
@@ -147,6 +148,8 @@ web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?e
 smoke_damage = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?(?:take|receive|deal)s? (\d+) damage' }
 smoke_ticks = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 ankou_one_in = { type = "int", source = "estimate", probe = '(?is)dark ankou.{0,200}?(1/\d+|\d+ ticks|every \d+)' }
+bite_ticks = { type = "int", source = "estimate", probe = '(?is)eat(?:s|ing)?.{0,160}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+eating_damage_percent = { type = "int", source = "estimate", probe = '(?is)eating.{0,160}?damage reduction (?:of )?(\d+%)' }
 lava_ticks = { type = "int", source = "estimate", probe = '(?is)lava pools? will dissipate.{0,80}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
 lava_land_ticks = { type = "int", source = "estimate", probe = '(?is)pools? form.{0,120}?(\d+ ticks)' }
 lava_antifire_percent = { type = "int", source = "estimate", probe = '(?is)antifire.{0,120}?(\d+%)' }

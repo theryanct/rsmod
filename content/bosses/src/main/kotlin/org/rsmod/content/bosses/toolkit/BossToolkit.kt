@@ -405,6 +405,19 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 37,
+                display = "Scurrius",
+                kcName = "scurrius",
+                npcs = listOf("rat_boss_instance"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee until he is below 30%: his tail is his fastest, most accurate attack.",
+                        "Step off the shadows: falling bricks hit hard.",
+                        "Kill his giant rats with any hit; below 30% he uses only magic and ranged.",
+                    ),
+            ),
+            BossDef(
                 index = 38,
                 display = "Cerberus",
                 kcName = "cerberus",
