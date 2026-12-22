@@ -142,7 +142,7 @@ class ScurriusFightTest {
                 advance(ticks = 1)
                 taken += PLAYER_HP - player.hitpoints
             }
-            check(taken > 0) { "the rat never hit an unpraying player in $RAT_TICKS ticks: rat at ${rat.coords}, interaction=${rat.interaction}" }
+            check(taken > 0) { "the rat never hit an unpraying player in $RAT_TICKS ticks: rat at ${rat.coords}, interaction=${rat.interaction} ${moves(rat)}" }
             VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
             repeat(RAT_TICKS) {
                 player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
@@ -177,7 +177,12 @@ class ScurriusFightTest {
 
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}; scurrius hp=${boss.hitpoints} at ${boss.coords} " +
-            "limit=${BossAttackLimits.of(boss)} interaction=${boss.interaction}"
+            "limit=${BossAttackLimits.of(boss)} interaction=${boss.interaction} ${moves(boss)}"
+
+    /** Why an npc may not walk: its move restriction (no strategy: every route dropped), speed and route. */
+    private fun moves(npc: Npc): String =
+        "moveRestrict=${npc.moveRestrict} strategy=${npc.collisionStrategy} speed=${npc.moveSpeed}/${npc.defaultMoveSpeed} " +
+            "route=${npc.routeDestination.toList()} mode=${npc.mode}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
