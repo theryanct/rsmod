@@ -180,9 +180,19 @@ class ScurriusFightTest {
             "limit=${BossAttackLimits.of(boss)} interaction=${boss.interaction} ${moves(boss)}"
 
     /** Why an npc may not walk: its move restriction (no strategy: every route dropped), speed and route. */
-    private fun moves(npc: Npc): String =
-        "moveRestrict=${npc.moveRestrict} strategy=${npc.collisionStrategy} speed=${npc.moveSpeed}/${npc.defaultMoveSpeed} " +
-            "route=${npc.routeDestination.toList()} mode=${npc.mode}"
+    private fun GameTestScope.moves(npc: Npc): String {
+        val c = npc.coords
+        val size = npc.visType.size
+        // Collision flags (hex) of his own footprint and the column east of it, then the tile west of it (a step's
+        // way blocked shows here).
+        val own = (0 until size).joinToString(",") { dx -> (0 until size).joinToString("/") { dz -> flags(c.translate(dx, dz)) } }
+        val east = (0 until size).joinToString("/") { dz -> flags(c.translate(size, dz)) }
+        val west = (0 until size).joinToString("/") { dz -> flags(c.translate(-1, dz)) }
+        return "moveRestrict=${npc.moveRestrict} speed=${npc.moveSpeed}/${npc.defaultMoveSpeed} route=${npc.routeDestination.toList()} " +
+            "mode=${npc.mode} size=$size flags own=[$own] east=[$east] west=[$west] player=${flags(player.coords)}"
+    }
+
+    private fun GameTestScope.flags(at: CoordGrid): String = Integer.toHexString(collision[at.x, at.z, at.level])
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
