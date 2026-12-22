@@ -326,6 +326,42 @@ class BossSpecLoadTest {
     }
 
     @Test
+    fun `a heal that could never work is refused`() {
+        fun spec(heal: String) =
+            "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nheal = $heal\n[npc]\nmain = \"x\"\n"
+        val good = "{ target = \"a\", op = \"Eat\", cooldown_ticks = 1000, out_of_combat = true, message = \"m\", too_soon = \"s\", in_combat = \"c\" }"
+        BossSpecLoader.parseText("heal", spec(good))
+        val bad =
+            mapOf(
+                good.replace("cooldown_ticks = 1000", "cooldown_ticks = 0") to "cooldown_ticks above 0",
+                good.replace(", too_soon = \"s\"", "") to "arena.heal needs too_soon",
+                good.replace("op = \"Eat\", ", "") to "arena.heal needs op",
+            )
+        for ((heal, why) in bad) {
+            val error = runCatching { BossSpecLoader.parseText("heal", spec(heal)) }.exceptionOrNull()
+            check(error is BossSpecException && why in error.message!!) { "expected '$why': $error for $heal" }
+        }
+    }
+
+    @Test
+    fun `a peek that could never work is refused`() {
+        fun spec(entry: String) =
+            "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nentry = $entry\n[npc]\nmain = \"x\"\n"
+        val good = "{ kind = \"loc_op\", target = \"a\", op = \"Use\", peek = \"Peek\", peek_npc = \"b\", peek_npc_op = \"Listen\" }"
+        BossSpecLoader.parseText("peek", spec(good))
+        val bad =
+            mapOf(
+                good.replace("\"loc_op\"", "\"dig\"") to "peek needs kind",
+                good.replace(", peek_npc_op = \"Listen\"", "") to "peek_npc and peek_npc_op go together",
+                good.replace("peek = ", "peak = ") to "peak",
+            )
+        for ((entry, why) in bad) {
+            val error = runCatching { BossSpecLoader.parseText("peek", spec(entry)) }.exceptionOrNull()
+            check(error is BossSpecException && why in error.message!!) { "expected '$why': $error for $entry" }
+        }
+    }
+
+    @Test
     fun `a knockback that would do nothing is refused`() {
         fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
         val swing = "[[specials]]\nname = \"swing\"\ntrigger = { on_attack_percent = 33 }\neffect = \"knockback\"\nparams = { tiles = 3, stun_ticks = 3 }\n"

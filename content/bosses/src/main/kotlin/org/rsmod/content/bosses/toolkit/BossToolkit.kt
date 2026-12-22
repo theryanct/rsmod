@@ -405,6 +405,32 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 37,
+                display = "Scurrius",
+                kcName = "scurrius",
+                npcs = listOf("rat_boss_instance"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee until he is below 30%: his tail is his fastest, most accurate attack.",
+                        "Step off the shadows: falling bricks hit hard.",
+                        "Kill his giant rats with any hit; below 30% he uses only magic and ranged.",
+                    ),
+            ),
+            BossDef(
+                index = 38,
+                display = "Cerberus",
+                kcName = "cerberus",
+                npcs = listOf("cerberus_attacking"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Pray against each style: she opens with magic, ranged and a bite, and repeats it every 10th attack.",
+                        "Below 400 her souls attack west to east: pray against each in turn (a spectral spirit shield halves the drain).",
+                        "Below 200 she spits lava every 5th attack: step off the pools.",
+                    ),
+            ),
+            BossDef(
                 index = 43,
                 display = "Tormented Demon",
                 kcName = "tormented demon",
