@@ -45,6 +45,6 @@ insearchofthemyreque	80	we never set it: Veliaf takes the weapons and the hellho
 insearchofthemyreque	95	we never set it: the ladder up to Canifis goes 90 -> 97 in one step; Quest Helper shows the same steps at 90, 95, 97 and 100
 insearchofthemyreque	100	we never set it: the ladder up to Canifis goes 90 -> 97 in one step; Quest Helper shows the same steps at 90, 95, 97 and 100
 insearchofthemyreque	105	the quest's complete value: the Stranger's talk completes it (the spec's complete action, QuestDef complete = 105)
-hisfaithfulservants	4	we never set it: the Strange Old Man's first talk sets 2 and the icon's hand-in completes it (10); Quest Helper's 4 repeats the chest steps of 2
-hisfaithfulservants	6	we never set it: the icon's hand-in goes 2 -> 10 in one talk; Quest Helper's 6 and 8 are the hand-in talk's own steps, not ours
-hisfaithfulservants	8	we never set it: the icon's hand-in goes 2 -> 10 in one talk; Quest Helper's 6 and 8 are the hand-in talk's own steps, not ours
+hisfaithfulservants	4	Quest Helper treats it like 2 (the same Barrows steps); no source for what sets it
+hisfaithfulservants	6	resume point of an interrupted hand-in (Wiki given-the-icon); ours restarts the talk, proven by HisFaithfulServantsPartsTest cut + logout (rsmod-backlog#1431)
+hisfaithfulservants	8	resume point of an interrupted hand-in (Wiki destroyed-the-icon); ours restarts the talk, proven by HisFaithfulServantsPartsTest cut + logout (rsmod-backlog#1431)

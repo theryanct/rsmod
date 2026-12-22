@@ -58,9 +58,11 @@
 1	line	Player	Yes, I have it here.
 1	line	Strange Old Man	At last! Quick! Give it!
 1	box	You give the icon to the Strange Old Man.
+1	line	Strange Old Man	You did it! Now for me.
 1	box	Before you can react, the Strange Old Man casts a spell. The icon disintegrates in his hands.
 1	line	Strange Old Man	It's all little bits now.
 1	line	Player	What? But why? I thought you needed it!
+1	line	Strange Old Man	Yes! Needed it for him, but not to keep! His friend asked him to protect it, but he made a new plan, a better plan!
 1	line	Player	What are you on about?
 1	line	Strange Old Man	The old plan is gone. We're not doing it that way. His friend won't be happy, but it was for the best!
 1	line	Strange Old Man	Now we're doing it his way...

@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.barrows.BarrowsScript
 import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants
 import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants.Companion.HIS_FAITHFUL_SERVANTS
+import org.rsmod.content.quests.playthrough.CloseAt
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
 import org.rsmod.map.CoordGrid
 
@@ -58,8 +59,41 @@ class HisFaithfulServantsPartsTest {
             expectNotCarrying("barrows_icon")
         }
 
+    /**
+     * The hand-in cut at Quest Helper's two resume points, each with a logout after it: after the icon is given (the
+     * Wiki's "given-the-icon", QH 6) and after he destroys it ("destroyed-the-icon", QH 8). Ours takes the icon and
+     * completes only once the talk ends (the rule's `then`), so a cut leaves the player at 2 with the icon and no
+     * reward, the talk is done again from the start, and the reward comes once.
+     */
+    @Test
+    fun GameTestState.`a hand-in cut after the give or the destroy is done again, reward once`() =
+        runSpecPlaythrough("his_faithful_servants", HIS_FAITHFUL_SERVANTS, HisFaithfulServants::class) { spec ->
+            forceState(HisFaithfulServants.STARTED)
+            give("barrows_icon")
+            for (pages in listOf(AFTER_GIVE, AFTER_DESTROY)) {
+                talk("barrows_oldman", at = spec.npcAt("barrows_oldman"), closeAt = CloseAt.AfterPages(pages))
+                relogHere()
+                expectState(HisFaithfulServants.STARTED)
+                expectCarrying("barrows_icon")
+                expectNotCarrying("hfs_reward_lamp")
+                expectNotCarrying("barrows_map")
+            }
+            talk("barrows_oldman", at = spec.npcAt("barrows_oldman"))
+            expectComplete()
+            expectNotCarrying("barrows_icon")
+            expectCarrying("hfs_reward_lamp", 1)
+            expectCarrying("barrows_map", 1)
+            talk("barrows_oldman", at = spec.npcAt("barrows_oldman"), options = listOf("I'll leave you to it then..."))
+            expectCarrying("hfs_reward_lamp", 1)
+            expectCarrying("barrows_map", 1)
+        }
+
     private companion object {
         const val INVENTORY_SLOTS = 28
+        /** Pages into the hand-in: "Icon?", "Yes, I have it here.", "At last!", the give box, then "You did it!". */
+        const val AFTER_GIVE = 4
+        /** ... the destroy box, "It's all little bits now.", "What? But why?", then "Yes! Needed it for him...". */
+        const val AFTER_DESTROY = 8
     }
 }
 

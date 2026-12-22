@@ -8,8 +8,9 @@ import org.rsmod.content.quests.framework.spec.QuestSpecs
 /**
  * His Faithful Servants' saved progress numbers mean what Quest Helper's say. The spec writes them: the Strange Old
  * Man's first talk sets [HisFaithfulServants.STARTED] (kill the six brothers, search the chest), handing in the icon
- * completes it. Quest Helper's 4 (the same chest steps) and 6 and 8 (mid hand-in talk) are not ours:
- * progress_tests_allow.tsv. HisFaithfulServantsPlaythroughTest reaches both numbers in game.
+ * completes it. Quest Helper's 4 is treated like 2 (no source for what sets it); its 6 and 8 are resume points of an
+ * interrupted hand-in, where ours restarts the talk (HisFaithfulServantsPartsTest, rsmod-backlog#1431):
+ * progress_tests_allow.tsv. HisFaithfulServantsPlaythroughTest reaches both our numbers in game.
  */
 class HisFaithfulServantsProgressTest {
     @Test
