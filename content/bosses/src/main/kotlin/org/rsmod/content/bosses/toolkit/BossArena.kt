@@ -144,7 +144,8 @@ constructor(
     /*
      * Entry: `kind = "loc_op"` binds the op(s) labelled `op` (one label or several) on each `target`
      * loc. With `exit.kind = "via_entry"` the same loc works both ways (Sarachnis's thick web): used
-     * from inside the arena, it leaves to `exit.land`.
+     * from inside the arena, it leaves to `exit.land`. A player who stepped off the area to reach the loc (Vardorvis's
+     * rocks sit outside his ring's corner) is inside if they stand nearer the entry's land than the exit's.
      */
 
     private fun ScriptContext.bindEntry(spec: BossSpec) {
@@ -159,7 +160,7 @@ constructor(
             if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
             if (isLocOpBound(loc, op)) continue
             val use: suspend ProtectedAccess.() -> Unit = {
-                if (twoWay && spec.contains(player.coords)) leaveVia(spec) else enterVia(spec)
+                if (twoWay && insideSide(spec, player.coords)) leaveVia(spec) else enterVia(spec)
             }
             when (op) {
                 1 -> onOpLoc1(loc) { use() }
@@ -300,6 +301,17 @@ constructor(
 
     private fun ProtectedAccess.peek(spec: BossSpec) {
         mes(BossArenas.peekMessage(players.count { spec.contains(it.coords) }))
+    }
+
+    /** For a `via_entry` loc: in the area, or nearer the entry's land than the exit's. */
+    private fun insideSide(spec: BossSpec, at: CoordGrid): Boolean {
+        if (spec.contains(at)) return true
+        fun land(t: Map<String, Any?>): CoordGrid? =
+            (t["land"] as? List<*>)?.map { (it as Number).toInt() }?.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
+        val inLand = land(spec.arena.entry) ?: return false
+        val outLand = land(spec.arena.exit) ?: return false
+        fun dist(c: CoordGrid) = maxOf(kotlin.math.abs(c.x - at.x), kotlin.math.abs(c.z - at.z))
+        return dist(inLand) < dist(outLand)
     }
 
     /** Leave through the exit: optional message, land outside, then the boss's exit hooks. */

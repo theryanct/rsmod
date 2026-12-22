@@ -60,7 +60,8 @@ class VardorvisFightTest {
     @Test
     fun GameTestState.`his darts crack the player's tile and strike it`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp()
+            // Darts are a "near" attack: the player beside him.
+            val boss = setUp(at = BESIDE)
             // Three darts (below 130), so a zero roll on each is unlikely; his melee may add to the losses.
             boss.hitpoints = DARTS_HP
             val start = boss.coords
@@ -178,7 +179,10 @@ class VardorvisFightTest {
             player.collectionLog.kills["vardorvis"] = 3
             advance(ticks = 10)
             opLabel(loc, tablet.op.toList(), "Read")
-            advanceUntil({ player.ui.containsModal(board) }, timeoutTicks = OP_TICKS) { "Read opened no scoreboard" }
+            advanceUntil({ player.ui.containsModal(board) }, timeoutTicks = OP_TICKS) {
+                "Read opened no scoreboard: player at ${player.coords} interaction=${player.interaction} " +
+                    "modals=${player.ui.modals.values.toList()}; tablet ${tablet.width}x${tablet.length} at ${loc.coords} ops=${tablet.op.toList()}"
+            }
             val texts = BossArenas.scoreboardTexts(3)
             check(texts["pkc_content"] == "3" && texts["gkc_content"] == "3" && texts["pd_content"] == BossArenas.NOT_KEPT) { "$texts" }
             val chestType = findLocTypes { it.internalName == "dt2_stranglewood_lore_chest_6" }.first()
@@ -241,9 +245,9 @@ class VardorvisFightTest {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
     }
 
-    private fun GameTestScope.setUp(): Npc {
+    private fun GameTestScope.setUp(at: CoordGrid = SPOT): Npc {
         allocArena()
-        player.placeAt(SPOT)
+        player.placeAt(at)
         player.setBossDifficulty(BossDifficulty.Normal)
         player.setBossAutoPrayer(false)
         player.setBaseLevel(stats.hitpoints, PLAYER_HP)
@@ -287,7 +291,7 @@ class VardorvisFightTest {
 
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} prayer=${player.prayerLvl} at ${player.coords}; vardorvis hp=${boss.hitpoints} " +
-            "at ${boss.coords} interaction=${boss.interaction} fired=${BossSpecEngine.fired}"
+            "at ${boss.coords} interaction=${boss.interaction} mode=${boss.mode} fired=${BossSpecEngine.fired}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
@@ -308,6 +312,8 @@ class VardorvisFightTest {
         /** His spawn (Wiki pin, specs arena.spawn) and a player tile two west of him. */
         val SPAWN = CoordGrid(1128, 3417)
         val SPOT = CoordGrid(1125, 3417)
+        /** The tile west of him (he is 2x2). */
+        val BESIDE = CoordGrid(1127, 3417)
         /** His rocks (real map), the entry and exit lands (specs), his tablet and DT2's lore chest 6 (real map). */
         val ROCKS = CoordGrid(1118, 3428)
         val ENTRY_LAND = CoordGrid(1120, 3427)

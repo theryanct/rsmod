@@ -60,3 +60,5 @@ hybrid	elvarg	10
 hybrid	smoke_devil_boss	8
 # Cerberus: bites beside the player, ranged and magic from afar (Wiki); 10 covers her room (spec cerberus).
 hybrid	cerberus_attacking	10
+# Vardorvis: melee and darts beside the player, a spike when he can't reach them (Wiki); 12 covers his ring (spec vardorvis).
+hybrid	vardorvis	12

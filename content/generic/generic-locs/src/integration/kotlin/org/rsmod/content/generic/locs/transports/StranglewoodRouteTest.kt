@@ -43,8 +43,8 @@ class StranglewoodRouteTest {
     private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<CoordGrid>)
 
     /**
-     * Walks [from] to next to [to] in legs (one route search covers a 128-tile square around its start): each leg goes
-     * as near as it can; a leg that gets no nearer stops the walk.
+     * Walks [from] to next to [to] in legs (one route search covers a 128-tile square around its start, so each leg
+     * aims at most [LEG] tiles each way): each leg goes as near as it can; a leg that gets no nearer stops the walk.
      */
     private fun walk(routes: RouteFinding, from: CoordGrid, to: CoordGrid): Walk {
         var at = from
@@ -56,8 +56,8 @@ class StranglewoodRouteTest {
                     level = at.level,
                     srcX = at.x,
                     srcZ = at.z,
-                    destX = to.x,
-                    destZ = to.z,
+                    destX = at.x + (to.x - at.x).coerceIn(-LEG, LEG),
+                    destZ = at.z + (to.z - at.z).coerceIn(-LEG, LEG),
                     moveNear = true,
                     maxWaypoints = 400,
                 )
@@ -104,7 +104,9 @@ class StranglewoodRouteTest {
         val ROCKS_WEST = CoordGrid(1117, 3428)
         /** specs/vardorvis.toml exit land (via the rocks). */
         val EXIT_LAND = CoordGrid(1117, 3429)
-        const val MAX_LEGS = 8
+        const val MAX_LEGS = 16
+        /** Inside one search's 128-tile square, with room. */
+        const val LEG = 60
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }

@@ -39,9 +39,12 @@ public data class BossSpec(
     val byDistance: Boolean
         get() = attacks.any { it.distance != null }
 
-    /** An attack that is the only one possible is taken without a roll. The listed bosses without `distance` do roll. */
+    /**
+     * A quest boss's attack that is the only one possible is taken without a roll. A listed boss always rolls, with
+     * `distance` too (Vardorvis): its rolls stay as they were.
+     */
     val singleWithoutRoll: Boolean
-        get() = byDistance || (questBoss && attacks.size == 1)
+        get() = questBoss && (byDistance || attacks.size == 1)
 }
 
 /** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
