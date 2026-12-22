@@ -150,6 +150,35 @@ class ThermyFightTest {
     }
 
     /** Through the crevice's entry: the arena spawns him (on_entry). */
+    /**
+     * The crevice's Peek (op coverage: a cache option with no handler fails boot) says who is in the room: no one,
+     * then the player once they are inside (counted by the arena's area).
+     */
+    @Test
+    fun GameTestState.`peeking through the crevice counts the players in his room`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(CREVICE.translate(dx, dz))
+            val type = findLocTypes { it.internalName == "slayer_cave_smokedevil_boss_entrance" }.first()
+            val op = type.op.indexOfFirst { it.equals("Peek", ignoreCase = true) } + 1
+            check(op == 2) { "the crevice's Peek moved: ${type.op.toList()}" }
+            val crevice = placeMapLoc(CREVICE, type)
+            player.placeAt(CREVICE.translate(1, 0))
+            advance(ticks = CLOCK_WARMUP)
+            player.opLoc2(crevice)
+            val empty = BossArenas.peekMessage(0)
+            var said = false
+            for (t in 0 until PEEK_TICKS) {
+                advance(ticks = 1)
+                if (runCatching { assertMessageSent(empty) }.isSuccess) {
+                    said = true
+                    break
+                }
+            }
+            assertTrue(said) { "no '$empty' within $PEEK_TICKS ticks: at ${player.coords}" }
+            assertTrue(player.coords == CREVICE.translate(1, 0)) { "peeking moved the player to ${player.coords}" }
+            assertTrue(BossArenas.peekMessage(1) != empty && "2" in BossArenas.peekMessage(2)) { "peek lines don't count" }
+        }
+
     private fun GameTestScope.enterLair(deps: Deps): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
         player.placeAt(INSIDE)
@@ -209,6 +238,9 @@ class ThermyFightTest {
         /** specs/thermonuclear_smoke_devil.toml: his spawn, and a tile inside the lair within his reach of 8. */
         val SPAWN = CoordGrid(2360, 9452)
         val INSIDE = CoordGrid(2370, 9453)
+        /** The boss crevice (loc 535), the real map's tile; Peek is its op2. */
+        val CREVICE = CoordGrid(2378, 9452)
+        const val PEEK_TICKS = 6
         const val PLAYER_HP = 99
         const val SLAYER_LEVEL = 93
         /** Past isInPvpCombat's 8 ticks from clock 0 (OborFightTest waits 10 the same way). */
