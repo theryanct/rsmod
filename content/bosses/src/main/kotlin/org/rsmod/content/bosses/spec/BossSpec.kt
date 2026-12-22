@@ -67,6 +67,9 @@ public data class SpecNpc(
     val givesUpAt: Int? = null,
     /** The only kinds of attack that hurt him, for a boss without [BossSpec.forms] (schema.toml has the names); empty = all. */
     val hurtBy: List<String> = emptyList(),
+    /** Kinds of attack that hurt him less: a hit above 0 does max(1, damage / [hurtLessDivisor]) (the Kraken: ranged). */
+    val hurtLessBy: List<String> = emptyList(),
+    val hurtLessDivisor: Int? = null,
     /** He attacks on sight, from this many tiles; null = the npc's own way. */
     val sight: Int? = null,
 )
@@ -300,6 +303,8 @@ public object BossSpecLoader {
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
                     givesUpAt = (npc["gives_up_at"] as? Number)?.toInt(),
                     hurtBy = npc.strList("hurt_by"),
+                    hurtLessBy = npc.strList("hurt_less_by"),
+                    hurtLessDivisor = (npc["hurt_less_divisor"] as? Number)?.toInt(),
                     sight = (npc["sight"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
