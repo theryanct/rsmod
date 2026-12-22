@@ -10372,3 +10372,31 @@ tertiary	12002	1	1	0	1	350	# occult_necklace
 tertiary	11998	1	1	0	1	512	# smoke_battlestaff
 tertiary	3140	1	1	0	1	2000	# dragon_chainbody
 tertiary	25524	1	1	0	1	2000	# jar_of_smoke
+# Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Demonic gorilla" (wiki-cache), only this table taken. Not generated: the four noted herbs (the tool logs their {{#expr}} rarities as unparsed, as for Drake), and the tree-herb seed table is not doubled (multiplier=2).
+table	7144,7145,7146,7147,7148,7149	# Demonic gorilla
+always	25772	1	1	0	# malicious_ashes
+main	19529	1	1	0	1	300	# zenyte_shard
+main	19592	1	1	0	1	500	# ballista_limbs
+main	19601	1	1	0	1	500	# ballista_spring
+main	19586	1	1	0	1	750	# ballista_frame_light
+main	19589	1	1	0	1	1500	# ballista_frame_heavy
+main	19610	1	1	0	1	1500	# ballista_rope
+main	1079	1	1	0	7	100	# rune_platelegs
+main	1093	1	1	0	7	100	# rune_plateskirt
+main	1113	1	1	0	1	25	# rune_chainbody
+main	4587	1	1	0	1	50	# dragon_scimitar
+main	563	50	75	0	7	100	# lawrune
+main	560	50	75	0	7	100	# deathrune
+main	9144	100	150	0	1	20	# xbows_crossbow_bolts_runite
+sharedref	treeherbseed	1	20
+main	139	2	2	0	2	25	# 3doseprayerrestore
+main	385	2	3	0	7	100	# shark
+main	995	5000	10000	0	1	20	# coins
+main	6689	1	1	0	1	20	# 2dosepotionofsaradomin
+main	2361	6	6	1	1	25	# adamantite_bar
+main	19584	750	1250	0	1	20	# javelin_shaft
+main	19580	45	55	0	1	20	# rune_javelin_head
+main	19582	27	33	0	1	20	# dragon_javelin_head
+main	1601	4	6	1	17	500	# diamond
+main	2363	3	3	1	3	100	# runite_bar
+sharedref	rdt	1	100
