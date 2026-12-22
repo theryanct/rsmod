@@ -10,6 +10,7 @@ import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants
 import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants.Companion.HIS_FAITHFUL_SERVANTS
 import org.rsmod.content.quests.playthrough.CloseAt
 import org.rsmod.content.quests.playthrough.PlaythroughBuilder
+import org.rsmod.content.quests.playthrough.runPlaythrough
 import org.rsmod.map.CoordGrid
 
 /**
