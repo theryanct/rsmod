@@ -60,16 +60,25 @@ class ContactPlaythroughTest {
                 heldOp("contact_kaleef_scroll", "Read", expectDialogue = true)
                 expectState(Contact.PARCHMENT_READ)
                 // Quick guide: Maisa, "Draynor Village", "Leela".
-                talk("contact_maisa_multi", at = MAISA, options = listOf("Draynor Village.", "Leela."))
+                // Across the chasm (Wiki: "at the other end of a gaping chasm"), from its edge on Kaleef's side.
+                talk("contact_maisa_multi", at = MAISA, from = MAISA_ACROSS, options = listOf("Draynor Village.", "Leela."))
                 expectState(Contact.MAISA_AGREED)
                 // Quick guide: Osman in front of the Al Kharid palace (with Maisa's word he goes
                 // straight to the persuasion menu).
                 talk("osman", at = OSMAN, options = listOf(WEDGE))
                 expectState(Contact.OSMAN_PERSUADED)
+                // Wiki requirements: "A Shantay pass (entry to the Kharidian Desert)" (strict 50812373776 stopped at the gate).
+                give("shantay_pass")
                 // Quick guide: Osman outside the gates; cut scene 2.
                 talk("contact_osman_desert_multi", at = OSMAN_DESERT)
                 expectState(Contact.OSMAN_INSIDE)
-                // Quick guide: back down to the chasm; cut scene 3 and the Giant Scarab.
+                // Quick guide: back down to the chasm; cut scene 3 and the Giant Scarab. The way in again, as the first time:
+                // the temple trapdoor and the barricaded ladder (quest-code transports a strict walk can't plan through, #1306;
+                // strict 50813225913 stopped here).
+                locOp("contact_temple_trapdoor_open", "Climb-down", near = TEMPLE_TRAPDOOR)
+                expectNear(CELLAR, radius = 4)
+                locOp("contact_ladder_barricaded", "Climb-down", near = CELLAR)
+                expectNear(DUNGEON, radius = 4)
                 locOp("contact_ug_boss_ladder", "Climb-down", near = CHASM_LADDER, from = CHASM_LADDER.translateZ(1), expectDialogue = true)
                 expectState(Contact.FIGHT)
                 killSpawned("contact_scarab_boss", near = BOSS, radius = 12)
@@ -79,6 +88,13 @@ class ContactPlaythroughTest {
                 expectState(Contact.REPORT)
                 pickUp("contact_keris", near = BOSS, radius = 12)
                 expectCarrying("contact_keris")
+                // Out the way in: the chasm ladder, the labyrinth, then the dungeon's and the cellar's ladders up (quest-code
+                // transports a strict walk can't plan through, #1306; strict 50814864602 stopped here).
+                locOp("contact_boss_ug_ladder", "Climb-up", near = CHASM_LANDING, radius = 4)
+                locOp("contact_ug_entrance_ladder", "Climb-up", near = DUNGEON, radius = 6)
+                expectNear(CELLAR, radius = 4)
+                locOp("contact_bank_broke_ladder", "Climb-up", near = CELLAR, radius = 6)
+                expectNear(ContactDungeon.TEMPLE_LANDING, radius = 4)
                 // Quick guide: the High Priest.
                 talk("ics_little_hipriest_town", at = HIGH_PRIEST)
                 expectComplete()
@@ -187,6 +203,8 @@ class ContactPlaythroughTest {
         val HIGH_PRIEST = CoordGrid(3281, 2770, 0)
         val JEX = CoordGrid(3312, 2799, 0)
         val MAISA = CoordGrid(2253, 4320, 0)
+        /** The chasm's edge on Kaleef's side nearest Maisa (8 off, line of sight; npc_barriers.tsv). */
+        val MAISA_ACROSS = CoordGrid(2261, 4322, 0)
         /** Prince Ali Rescue's Osman (0_51_49_22_44) and Contact!'s outside Sophanem. */
         val OSMAN = CoordGrid(3286, 3180, 0)
         val OSMAN_DESERT = CoordGrid(3285, 2812, 0)

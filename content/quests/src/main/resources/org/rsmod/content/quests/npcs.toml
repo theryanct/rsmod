@@ -3652,6 +3652,11 @@ coords = '3_23_155_46_9'
 npc = 'ds2_zombie_magic'
 coords = '3_23_155_54_36'
 
+# His Faithful Servants: the Strange Old Man at the Barrows (Quest Helper 3564,3294).
+[[spawn]]
+npc = 'barrows_oldman'
+coords = '0_55_51_44_30'
+
 # Curse of the Empty Lord: the ghosts (cache multinpcs secret_ghost1..16 on shadow_realm_visibility: seen only
 # with a ring of visibility). Quest Helper's tiles; the parent order per ghost is the Wiki sequence 1/2/3.
 # Valdez, Glarial's Tomb.
