@@ -149,6 +149,7 @@ damage = [15, 22]  # Wiki: 15-22 in solo mode.
 name = "rats"
 effect = "hook"
 trigger = { passive = true }   # Run by its [[attacks]] entry.
+immediate = true               # As he screeches (a hook needs immediate).
 
 [specials.params]
 name = "scurrius_rats"
