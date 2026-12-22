@@ -498,6 +498,7 @@ public object CannonNoGoAreas {
             Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
             Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
             Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
+            Area("Scurrius' Lair", "scurrius", CoordGrid(3288, 9857, 0), CoordGrid(3309, 9878, 0), "It's far too damp for you to set up a cannon in here."),
             // The three rooms are alike, 64 tiles apart; only the west one is built (spec cerberus).
             Area("Cerberus' Lair", "cerberus", CoordGrid(1226, 1225, 0), CoordGrid(1253, 1257, 0), "Your cannon would melt if you set it up here."),
         )

@@ -58,6 +58,8 @@ hybrid	dream_inadequacy	10
 hybrid	elvarg	10
 # Thermonuclear smoke devil: his typeless "magical ranged" attack reaches 8 tiles (Wiki attack range, specs/thermonuclear_smoke_devil.toml).
 hybrid	smoke_devil_boss	8
+# Scurrius (solo): tail beside the player, magic, ranged, bricks and rats from afar (Wiki); 10 covers his lair (spec scurrius).
+hybrid	rat_boss_instance	10
 # Cerberus: bites beside the player, ranged and magic from afar (Wiki); 10 covers her room (spec cerberus).
 hybrid	cerberus_attacking	10
 # Vardorvis: melee and darts beside the player, a spike when he can't reach them (Wiki); 12 covers his ring (spec vardorvis).
