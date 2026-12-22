@@ -126,6 +126,30 @@ class TalkWants(Tmp):
         self.assertIn("hook_declared", {e[0] for e in self.lint('["hook:no_such_hook"]')})
 
 
+class Speakers(Tmp):
+    """[speakers] (v5 extension 12-22, item/spec-speakers): each dialogue speaker names an npc in .data/symbols/npc.sym;
+    an unknown name is an error, a name of another kind says which kind it is."""
+
+    ROVING = os.path.join(REPO, SL.SPEC_DIR, "roving_elves.toml")
+    ISLWYN = 'Islwyn = "roving_islwyn_1op"\n'
+
+    def errors(self, line):
+        with open(self.ROVING, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertEqual(1, text.count(self.ISLWYN))
+        r = SL.lint_spec(self.spec(text.replace(self.ISLWYN, line), name="roving_elves.toml"), REPO, None, ctx())
+        return {(f["rule"], f["where"]) for f in r["findings"] if f["severity"] == "error" and f["where"].startswith("[speakers]")}
+
+    def test_npc_sym_passes(self):
+        self.assertEqual(set(), self.errors(self.ISLWYN))
+
+    def test_unknown_name_fails(self):
+        self.assertEqual({("sym_missing", "[speakers].Islwyn")}, self.errors('Islwyn = "roving_islwyn_no_such_npc"\n'))
+
+    def test_another_kind_fails(self):
+        self.assertEqual({("sym_kind", "[speakers].Islwyn")}, self.errors('Islwyn = "coins"\n'))
+
+
 class HookOnlyTalkRule(Tmp):
     """rsmod-backlog#1308 (manager 12-20): a talk rule whose conversation is all Kotlin (Curpile's quiz) runs only
     hook: actions. Opt-in per quest and hook (kotlin_talk_allow.tsv, with the reason); the hook must be declared and
