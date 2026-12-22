@@ -147,8 +147,11 @@ class InSearchOfKnowledgePlaythroughTest {
             }
         /** Pages into Logosia's hand-in: the show box, "I have not seen this before.", "these tomes", the hand box. */
         const val AFTER_GIVE = 4
-        /** Beside Logosia's desk (1633,3808). */
-        val BY_LOGOSIA = CoordGrid(1633, 3806, 0)
+        /**
+         * Beside Logosia's desk (1633,3808): the tile strict's walk from the Forthos Dungeon reaches (strict
+         * 51144194438; 1633,3806 is not reachable on foot).
+         */
+        val BY_LOGOSIA = CoordGrid(1634, 3807, 0)
         /** The Undead Druids' spawn beside the bookshelves (npcs_members.toml 0_28_155_10_17). */
         val DRUIDS = CoordGrid(1802, 9937, 0)
         /** Quest Helper's bookshelf tiles. */
