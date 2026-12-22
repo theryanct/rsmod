@@ -288,6 +288,13 @@ def template_field(text, template, field):
     return f.group(1).strip() if f else None
 
 
+def reward_section(text):
+    """The body of a top-level ==Reward== / ==Rewards== section (to the next level-2 heading). Miniquest pages
+    (In Search of Knowledge, Curse of the Empty Lord) list their rewards there, with no {{Quest rewards}}."""
+    m = re.search(r"^==\s*Rewards?\s*==\s*$(.*?)(?=^==[^=]|\Z)", text, re.M | re.S | re.I)
+    return m.group(1) if m else None
+
+
 def read(wiki, name, exts=(".wiki", ".md", ".json")):
     p = SL.wiki_find(wiki, name, exts)
     return SL.wiki_text(p) if p else None
@@ -762,6 +769,10 @@ def grade(path, repo, wiki, notes):
 
     # Rewards.
     qr = template_field(main, "Quest rewards", "rewards") or ""
+    if not re.search(r"\{\{\s*Quest rewards\b", main, re.I):
+        # A page with no {{Quest rewards}} at all (miniquests) lists its rewards under ==Reward==. Only then: a
+        # quest page's template stays the one source, and spec rewards not in that section still fail.
+        qr = reward_section(main) or ""
     qp = template_field(main, "Quest rewards", "qp")
     parts, bad = 0, 0
     if qp is not None:

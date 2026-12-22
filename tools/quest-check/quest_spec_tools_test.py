@@ -423,6 +423,76 @@ class CacheNames(unittest.TestCase):
         self.assertEqual("5", G.template_field(page, "Quest rewards", "qp"))
         self.assertIn("antique lamp", G.template_field(page, "Quest rewards", "rewards"))
 
+    def _grade_page(self, page, spec_text):
+        """Grade [spec_text] (Imp Catcher's spec) against [page] as Imp_Catcher.wiki, its transcript copied."""
+        wiki = os.path.expanduser("~/code/wiki-cache")
+        d = tempfile.mkdtemp(prefix="grade-reward-")
+        try:
+            with open(os.path.join(d, "Imp_Catcher.wiki"), "w", encoding="utf-8") as fh:
+                fh.write(page)
+            tr = os.path.join(wiki, "Transcript_Imp_Catcher.md")
+            if os.path.isfile(tr):
+                shutil.copy(tr, d)
+            sp = os.path.join(d, "imp_catcher.toml")
+            with open(sp, "w", encoding="utf-8") as fh:
+                fh.write(spec_text)
+            SL._WIKI_INDEX.clear()
+            return G.grade(sp, REPO, d, [])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+            SL._WIKI_INDEX.clear()
+
+    def _imp_page(self):
+        real = os.path.join(os.path.expanduser("~/code/wiki-cache"), "Imp_Catcher.wiki")
+        if not os.path.isfile(real) or not SL.cache_names("obj"):
+            self.skipTest("wiki-cache / osrs-dumps not present")
+        return open(real, encoding="utf-8").read()
+
+    @staticmethod
+    def _as_miniquest(page):
+        """The page as a miniquest page: no {{Quest rewards}}, its bullets under a plain ==Reward== section (the
+        page's own ==Rewards== heading above the template goes with it)."""
+        start = page.index("==Rewards==\n{{Quest rewards")
+        end = page.index("\n}}", start) + 3
+        return page[:start] + "==Reward==\n*{{SCP|Magic|875}} [[Magic]] experience\n*The [[amulet of accuracy]]\n" + page[end:]
+
+    def test_miniquest_reward_section(self):
+        # In Search of Knowledge (12-22): a miniquest page has no {{Quest rewards}}, only ==Reward==; its lamp
+        # was "not a Wiki reward" (wrong_reward, a gate error) for every miniquest.
+        self.assertEqual("\n*A [[lamp of knowledge]].\n",
+                         G.reward_section("==Walkthrough==\nx\n==Reward==\n*A [[lamp of knowledge]].\n==Trivia==\ny"))
+        self.assertIn("[[a]]", G.reward_section("==Rewards==\n*[[a]]\n===Sub===\n*[[b]]\n"))  # level-3 stays inside
+        self.assertIsNone(G.reward_section("==Walkthrough==\n*[[a]]\n"))
+        page, spec = self._imp_page(), open(IMP, encoding="utf-8").read()
+        r = self._grade_page(self._as_miniquest(page), spec)
+        self.assertNotIn("wrong_reward", {f["rule"] for f in r["findings"]}, r["findings"])
+
+    def test_miniquest_wrong_reward_still_fails(self):
+        page, spec = self._imp_page(), open(IMP, encoding="utf-8").read()
+        wrong = spec.replace('{ obj = "amulet_of_accuracy"', '{ obj = "shark"', 1)
+        self.assertNotEqual(spec, wrong)
+        r = self._grade_page(self._as_miniquest(page), wrong)
+        msgs = [f["msg"] for f in r["findings"] if f["rule"] == "wrong_reward" and f["severity"] == "error"]
+        self.assertTrue(any("'shark'" in m for m in msgs), r["findings"])
+        self.assertFalse(r["pass"])
+
+    def test_quest_rewards_template_unchanged(self):
+        # A page WITH {{Quest rewards}} never reads ==Reward==: the template stays the one source.
+        page, spec = self._imp_page(), open(IMP, encoding="utf-8").read()
+        calls = []
+        orig = G.reward_section
+        G.reward_section = lambda text: calls.append(text) or orig(text)
+        try:
+            # An extra ==Reward== naming another item must not count for a templated page.
+            r = self._grade_page(page.replace("==Transcript==", "==Reward==\n*A [[shark]]\n\n==Transcript==", 1),
+                                 spec.replace('{ obj = "amulet_of_accuracy"', '{ obj = "shark"', 1))
+        finally:
+            G.reward_section = orig
+        self.assertEqual([], calls)
+        self.assertIn("wrong_reward", {f["rule"] for f in r["findings"] if f["severity"] == "error"})
+        r = self._grade_page(page, spec)
+        self.assertNotIn("wrong_reward", {f["rule"] for f in r["findings"]}, r["findings"])
+
     def test_hooks_apply_block_and_consts(self):
         # ASH: QuestSpecHooks().apply { action(HAM_BUSH) { } } with const val HAM_BUSH = "ham_bush".
         src = 'const val HAM_BUSH = "ham_bush"\nval h = QuestSpecHooks().apply {\n    action(HAM_BUSH) { }\n    predicate("sigmund") { true }\n}\nhooks.action("swamp") { }\n'
