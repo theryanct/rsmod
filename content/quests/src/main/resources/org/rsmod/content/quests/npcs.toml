@@ -3651,3 +3651,8 @@ coords = '3_23_155_46_9'
 [[spawn]]
 npc = 'ds2_zombie_magic'
 coords = '3_23_155_54_36'
+
+# His Faithful Servants: the Strange Old Man at the Barrows (Quest Helper 3564,3294).
+[[spawn]]
+npc = 'barrows_oldman'
+coords = '0_55_51_44_30'

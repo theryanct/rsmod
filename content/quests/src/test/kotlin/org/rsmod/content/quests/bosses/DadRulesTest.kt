@@ -34,12 +34,15 @@ class DadRulesTest {
     @Test
     fun `he gives up at 10 hitpoints`() = assertEquals(10, dad.npc.givesUpAt)
 
-    /** The two parts are opt-in: no other boss changes. */
+    /**
+     * The two parts are opt-in. Only Dad gives up; the throw (knockback) is also used, on purpose, by the Ice Troll
+     * King and the Giant Roc (their specs). Spec list order.
+     */
     @Test
-    fun `only dad gives up or throws`() {
+    fun `only dad gives up, and only dad, the troll king and the roc throw`() {
         val specs = (BossSpecFiles.all + BossSpecFiles.quest).map { BossSpecLoader.load(it) }
         assertEquals(listOf("dad"), specs.filter { it.npc.givesUpAt != null }.map { it.key })
         val throwers = specs.filter { spec -> spec.specials.any { s -> s.effects.any { it.effect == "knockback" } } }
-        assertEquals(listOf("dad"), throwers.map { it.key })
+        assertEquals(listOf("ice_troll_king", "giant_roc", "dad"), throwers.map { it.key })
     }
 }

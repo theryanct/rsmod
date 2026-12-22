@@ -1,0 +1,76 @@
+# His Faithful Servants (miniquest): drafted by rsmod-build-scripts/quest_spec_gen.py from the OSRS Wiki
+# (wiki-cache), then written by hand against the Wiki page, its transcript and Quest Helper.
+
+schema_version = 5
+
+[quest]
+key = "his_faithful_servants"
+name = "His Faithful Servants"
+wiki_page = "His_Faithful_Servants"
+varbit = "hfs"
+complete = 10  # dbrow miniquest_hisfaithfulservants endstate
+quest_points = 0
+scroll_obj = "hfs_reward_lamp"
+dialogue = "his_faithful_servants"
+qh = "hisfaithfulservants"
+list_row = "miniquest_hisfaithfulservants"
+hooks = ["hfs_reclaim", "hfs_lamp_missing", "hfs_map_missing", "hfs_both_missing", "hfs_warnings_built"]
+# QH: 0 talk to the Strange Old Man, 2 kill the six brothers and search the chest for the strange icon
+# (HisFaithfulServants.kt adds it to the chest while the state is 2), then hand it in: complete (10).
+# No hook sets a state.
+
+[requirements]
+quests = ["Priest in Peril"]  # Wiki Quest details
+
+[[talk]]
+npcs = ["barrows_oldman"]
+
+[[talk.rules]]
+start = true
+when = ["state=0"]
+section = "Talking to the Strange Old Man"
+then = ["set_state:2"]
+
+[[talk.rules]]
+when = ["state=2", "carries:barrows_icon"]
+section = "Giving the strange icon"
+then = ["take:barrows_icon", "complete"]
+
+[[talk.rules]]
+when = ["state=2"]
+section = "Talking to him again without the icon"
+
+# The lamp or the map lost before it was used: he gives it again (Wiki; the items' destroy notes).
+[[talk.rules]]
+when = ["complete", "hook:hfs_lamp_missing"]
+section = "If the player claims the lamp or map later"
+then = ["hook:hfs_reclaim"]
+
+[[talk.rules]]
+when = ["complete", "hook:hfs_map_missing"]
+section = "If the player claims the lamp or map later"
+then = ["hook:hfs_reclaim"]
+
+[[talk.rules]]
+when = ["complete"]
+authored = { mood = "neutral", text = "Dig, dig, dig!" }  # Authored (not Wiki): no transcript line after the miniquest.
+
+[talk.conditions]
+# "If the player does not have the crumbling tome in their inventory:" stays unmapped (false): he doesn't hand
+# it over here (the tome's world ground spawns at the Barrows stand in; HisFaithfulServants.kt).
+"If the player has the crumbling tome in their inventory:" = "carries:barrows_book_history"
+"If the player has not claimed the lamp nor the map:" = "hook:hfs_both_missing"
+"If the player has not claimed the lamp:" = "hook:hfs_lamp_missing"
+"If the player has not claimed the map:" = "hook:hfs_map_missing"
+
+[talk.visible]
+# The combined crypt warnings aren't built: the option stays out of his menus until they are.
+"I wanted to ask you about warnings." = "hook:hfs_warnings_built"
+
+[rewards]
+lines = ["A Dusty lamp (20,000 Prayer experience)", "A Crypt map"]
+items = [{ obj = "hfs_reward_lamp", count = 1 }, { obj = "barrows_map", count = 1 }]
+
+[test]
+start = [3564, 3292, 0]
+npc_at = { barrows_oldman = [3564, 3294, 0] }

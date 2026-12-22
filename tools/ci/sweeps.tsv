@@ -15,9 +15,11 @@ api/death/src/main/resources/.*/drop_tables\.tsv	line hosdun_\w+_page	InSearchOf
 -	-	AgilityLocReachSweepTest	asks only for agility objects: their module always runs it
 -	-	BossRegistryTest	reads the boss specs: the `specs` rule always runs the boss module
 -	-	BrotherJeredCapeTest	one walk and one purchase in the world with every script; what it names leads to it
+-	-	ContactMaisaAcrossTest	one talk across Contact!'s chasm in the world with every script; what it names leads to it
 -	-	CraftingStationBindingsTest	asks only for crafting stations: their module always runs it
 -	-	F2pPart2PlaythroughTest	looks up one spawn, wormbrain, by its name
 -	-	GodWarsDungeonTest	one dungeon in the world with every script; what it names leads to it
+-	-	HauntedMineLiftLandingTest	the Haunted Mine lift and its landing in the world with every script; what it names leads to it
 -	-	MarimGateTest	one gate in the world with every script; what it names leads to it
 -	-	MelzarMazeExitTest	one maze exit in the world with every script; what it names leads to it
 -	-	MelzarMazeDoorsTest	the maze's colour doors in the world with every script; what it names leads to it
@@ -31,3 +33,6 @@ api/death/src/main/resources/.*/drop_tables\.tsv	line hosdun_\w+_page	InSearchOf
 -	-	StrictWalkHazeelCultTest	one walk in the world with every script; what it names leads to it
 -	-	StrictWalkLegendsCaveExitTest	one cave exit in the world with every script; what it names leads to it
 -	-	WildernessDitchWarningTest	one screen in the world with every script; what it names leads to it
+-	-	StrictWalkHauntedMineTest	one walk in the world with every script; what it names leads to it
+-	-	StrictWalkLostTribeHamTest	one walk in the world with every script; what it names leads to it
+-	-	StrictWalkTempleOfIkovTest	one walk in the world with every script; what it names leads to it
