@@ -1,0 +1,198 @@
+# Scurrius, the Rat King (Varrock Sewers): the solo version, his private instance (rat_boss_instance, Wiki version
+# "Solo"). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned. Facts: ~/code/rsmod-FACTS-scurrius.md.
+# Wiki "Scurrius" + "Scurrius/Strategies":
+# - Phase one: his tail (melee, no warning) and Falling Bricks. At 80% he goes to a Food Pile and eats: magic, ranged,
+#   bricks and rats only while he eats (10 bites, he heals on 5 of them, 5 or 10 each), then his tail again. Below 30%
+#   he goes to the centre: magic and ranged "at a faster rate", bricks (several in a row) and rats. Healed above 30%
+#   he goes back to phase two and eats again. The scurrius hooks (scurrius/Scurrius.kt) move him, eat and summon.
+# - Rats: six level-46 giant rats at a time, at most 12 waves; any hit kills one; they hit through Protect from Melee
+#   at a quarter (Wiki "Giant rat (Scurrius)": the prayer cuts their damage by 75%); they stay after he dies.
+# Not built: the public (group) version; the 15-second wait before entering again; his loot on his centre tile.
+key = "scurrius"
+index = 37
+display = "Scurrius"
+kc_key = "scurrius"
+wiki_page = "Scurrius"
+hooks = ["spec_attacks", "scurrius_eat", "scurrius_centre", "scurrius_rats"]
+
+[npc]
+main = "rat_boss_instance"
+variants = []
+size = 3
+respawn_ticks = 30
+aggressive = true
+
+[stats.normal]
+hitpoints = 500
+attack = 300
+strength = 100
+defence = 60
+magic = 50
+ranged = 50
+attack_bonus = 150
+strength_bonus = 10
+magic_bonus = 150
+ranged_bonus = 150
+def_stab = 20
+def_slash = 20
+def_crush = 20
+def_magic = 10
+def_light = 20
+def_standard = 20
+def_heavy = 20
+immune_poison = false
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Bolts of Electricity: magic, max 8 solo, damage on impact (Protect from Magic blocks it).
+[[attacks]]
+name = "bolts"
+style = "magic"
+max_hit = 8
+range = 10
+speed = 4
+anim = "npc_rat_boss_attack_magic_01"
+projectile = "vfx_rat_boss_proj_magic_01"
+impact_spotanim = "vfx_rat_boss_proj_magic_impact_01"
+impact_delay = 2
+weight = 2   # Estimate (the Wiki gives no split).
+
+# Tail Swipe: melee, max 13; his fastest and most accurate attack, phases one and two only.
+[[attacks]]
+name = "tail"
+style = "melee_crush"   # The Wiki doesn't name the melee type (his defences are the same for all three).
+max_hit = 13
+range = 1
+speed = 4
+anim = "npc_rat_boss_attack_melee_01"
+weight = 4   # Estimate: his main attack until 30% (Strategies: pray melee until then).
+
+# Flying Fur: ranged, max 7 solo, damage on impact (Protect from Missiles blocks it).
+[[attacks]]
+name = "fur"
+style = "ranged"
+max_hit = 7
+range = 10
+speed = 4
+anim = "npc_rat_boss_attack_ranged_01"
+projectile = "vfx_rat_boss_proj_ranged_01"
+impact_spotanim = "vfx_rat_boss_proj_ranged_impact_01"
+impact_delay = 2
+weight = 2   # Estimate (the Wiki gives no split).
+
+# Phase three: the same bolts and fur "at a faster rate than during the first two phases" (estimate: 3 ticks; the Wiki
+# gives no number).
+[[attacks]]
+name = "bolts_fast"
+style = "magic"
+max_hit = 8
+range = 10
+speed = 3
+anim = "npc_rat_boss_attack_magic_01"
+projectile = "vfx_rat_boss_proj_magic_01"
+impact_spotanim = "vfx_rat_boss_proj_magic_impact_01"
+impact_delay = 2
+
+[[attacks]]
+name = "fur_fast"
+style = "ranged"
+max_hit = 7
+range = 10
+speed = 3
+anim = "npc_rat_boss_attack_ranged_01"
+projectile = "vfx_rat_boss_proj_ranged_01"
+impact_spotanim = "vfx_rat_boss_proj_ranged_impact_01"
+impact_delay = 2
+
+# Falling Bricks: he jumps; one brick on the player's tile, the rest at random around; 15-22 solo. Weight: the Wiki says
+# "occasionally" (estimate: 1 in 5 of his attacks; in phase three, with only two others, more often).
+[[attacks]]
+name = "bricks"
+style = "magic"
+max_hit = 8   # Wiki magic max (importer); the special deals its own damage (none for the rats)
+range = 10
+speed = 4
+anim = "npc_rat_boss_attack_stomp_01"
+weight = 1
+special = "falling_bricks"
+
+# Minions: he screeches and six giant rats appear (scurrius_rats). The Wiki says "periodically" (estimate: weight 1).
+[[attacks]]
+name = "rats"
+style = "magic"
+max_hit = 8   # Wiki magic max (importer); the special deals its own damage (none for the rats)
+range = 10
+speed = 4
+anim = "npc_rat_boss_attack_summon_01"
+weight = 1
+special = "rats"
+
+[[specials]]
+name = "falling_bricks"
+effect = "aoe_target"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+
+[specials.params]
+anim = "npc_rat_boss_attack_stomp_01"
+tile_spotanim = "vfx_rat_boss_falling_debris_01"
+count = 5          # Estimate: the Wiki says one on the player's tile and "others ... randomly around the arena".
+spread = 6         # Estimate: around the arena (its floor is about 20 by 20 tiles).
+radius = 0         # The tile it lands on.
+land_ticks = 3     # Estimate: the looming shadow's warning.
+damage = [15, 22]  # Wiki: 15-22 in solo mode.
+
+[[specials]]
+name = "rats"
+effect = "hook"
+trigger = { passive = true }   # Run by its [[attacks]] entry.
+
+[specials.params]
+name = "scurrius_rats"
+
+# Phase one: his tail and bricks only (Strategies, Phase one).
+[[phases]]
+attacks = ["tail", "bricks"]
+
+# Phase two (80%): to a Food Pile to eat; while he eats no tail (scurrius_eat limits it).
+[[phases]]
+below_hp_percent = 80
+attacks = ["tail", "bolts", "fur", "bricks", "rats"]
+on_enter = "scurrius_eat"
+
+# Phase three (30%): the centre, magic and ranged faster, bricks and rats.
+[[phases]]
+below_hp_percent = 30
+attacks = ["bolts_fast", "fur_fast", "bricks", "rats"]
+on_enter = "scurrius_centre"
+
+[estimates]
+# "He will eat every few seconds": a bite every 3 ticks (1.8 seconds), 10 bites.
+bite_ticks = 3
+# "While he is eating, he has a slight damage reduction": hits on him do 90% while he eats.
+eating_damage_percent = 90
+
+[arena]
+# His lair east of the broken bars (real map: the lair's walls and floor decor span x 3288-3309, z 9857-9878; the
+# broken bars 3282,9867 and the sewage water 3288,9867 are 2x2). Scurrius at the Wiki's 3299,9867.
+area = [[3288, 9857], [3309, 9878], 0]
+spawn = [3299, 9867, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "rat_boss_entrance", op = "Climb-through (private)", land = [3290, 9867, 0] }
+exit = { kind = "loc_op", target = "rat_boss_exit", op = "Cross", land = [3281, 9867, 0] }
+safe_logout = [3281, 9867, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "7222"
+
+[tips]
+lines = [
+  "Protect from Melee until he is below 30%: his tail is his fastest, most accurate attack.",
+  "Step off the shadows: falling bricks hit hard.",
+  "Kill his giant rats with any hit; below 30% he uses only magic and ranged.",
+]

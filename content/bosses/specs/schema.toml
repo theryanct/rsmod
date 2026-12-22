@@ -145,3 +145,5 @@ spiderling_max_hit_bonus = { type = "int", source = "estimate", probe = '(?is)sp
 web_ticks = { type = "int", source = "estimate", probe = '(?is)web.{0,120}?(?:lasts?|disappears?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?every (\d+) ticks' }
 ankou_one_in = { type = "int", source = "estimate", probe = '(?is)dark ankou.{0,200}?(1/\d+|\d+ ticks|every \d+)' }
+bite_ticks = { type = "int", source = "estimate", probe = '(?is)eat(?:s|ing)?.{0,160}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+eating_damage_percent = { type = "int", source = "estimate", probe = '(?is)eating.{0,160}?damage reduction (?:of )?(\d+%)' }

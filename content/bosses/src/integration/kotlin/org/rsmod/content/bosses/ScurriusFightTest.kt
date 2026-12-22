@@ -1,0 +1,223 @@
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.scurrius.ScurriusScript
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * Scurrius (specs/scurrius.toml, scurrius/Scurrius.kt) with the real combat scripts and the boss engine, in his lair's
+ * coordinates on an empty test map. His hooks reach his script as BossHookEvents: at 80% he goes to a Food Pile and
+ * eats (no tail, heals on every second bite); below 30% he goes to the centre; his rats come six a wave, at most twelve
+ * waves, die to any hit, and hit through Protect from Melee at a quarter.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class ScurriusFightTest {
+    class Deps @Inject constructor(val ai: AiPlayerInteractions)
+
+    @Test
+    fun GameTestState.`at 80 percent he goes to a food pile, eats without his tail and heals`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            boss.hitpoints = EATING_HP
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ BossAttackLimits.of(boss) == ScurriusScript.EATING }, timeoutTicks = 10) {
+                "he never started eating; ${state(boss)}"
+            }
+            var lowest = boss.hitpoints
+            var healed = false
+            repeat(EAT_TICKS) {
+                holdPlayer()
+                advance(ticks = 1)
+                lowest = minOf(lowest, boss.hitpoints)
+                if (boss.hitpoints > lowest) healed = true
+                val limit = BossAttackLimits.of(boss)
+                check(limit == null || "tail" !in limit) { "his tail while he eats: $limit" }
+            }
+            check(healed) { "he never healed at the pile; ${state(boss)}" }
+            val pile = ScurriusScript.PILES.minBy { maxOf(kotlin.math.abs(it.x - boss.coords.x), kotlin.math.abs(it.z - boss.coords.z)) }
+            check(maxOf(kotlin.math.abs(pile.x - boss.coords.x), kotlin.math.abs(pile.z - boss.coords.z)) <= 3) {
+                "not beside a pile; ${state(boss)}"
+            }
+            check(BossAttackLimits.of(boss) == null) { "still limited after ten bites: ${BossAttackLimits.of(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`below 30 percent he stops eating and goes to the centre`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            boss.hitpoints = EATING_HP
+            boss.opPlayer2(player, deps.ai)
+            advanceUntil({ BossAttackLimits.of(boss) != null }, timeoutTicks = 10) { "he never started eating; ${state(boss)}" }
+            boss.hitpoints = CENTRE_HP
+            advanceUntil({ BossAttackLimits.of(boss) == null }, timeoutTicks = 10) { "still eating below 30%; ${state(boss)}" }
+            advanceUntil({ boss.coords == ScurriusScript.CENTRE }, timeoutTicks = 20) { "never at the centre; ${state(boss)}" }
+        }
+
+    @Test
+    fun GameTestState.`his rats come six a wave, at most twelve waves`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            boss.hitpoints = EATING_HP
+            BossSpecEngine.alwaysTrigger = true
+            BossSpecEngine.forceSpecial = "rats"
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ rats().size >= ScurriusScript.RATS_PER_WAVE }, timeoutTicks = 20) { "no rats; ${state(boss)}" }
+                check(rats().size == ScurriusScript.RATS_PER_WAVE) { "first wave: ${rats().size} rats" }
+                val all = ScurriusScript.RATS_PER_WAVE * ScurriusScript.WAVES
+                advanceUntil({ rats().size >= all }, timeoutTicks = 200) {
+                    holdPlayer()
+                    "only ${rats().size} rats after twelve waves' time; ${state(boss)}"
+                }
+                repeat(40) {
+                    holdPlayer()
+                    advance(ticks = 1)
+                }
+                check(rats().size == all) { "more than twelve waves: ${rats().size} rats" }
+            } finally {
+                BossSpecEngine.alwaysTrigger = false
+                BossSpecEngine.forceSpecial = null
+            }
+        }
+
+    @Test
+    fun GameTestState.`a rat dies to any hit`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            setUp()
+            val rat = spawnNpc(player.coords.translate(-1, 0), npcTypes.values.first { it.internalName == ScurriusScript.RAT })
+            rat.infoProtocol = ObservedNpcInfo
+            player.opNpc2(rat)
+            advanceUntil({ rat.hitpoints <= 0 || !rat.isSlotAssigned }, timeoutTicks = 20) { "the rat lived: hp ${rat.hitpoints}" }
+        }
+
+    @Test
+    fun GameTestState.`a rat hits through Protect from Melee at a quarter`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            setUp()
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
+            val rat = spawnNpc(player.coords.translate(-1, 0), npcTypes.values.first { it.internalName == ScurriusScript.RAT })
+            rat.infoProtocol = ObservedNpcInfo
+            rat.opPlayer2(player, deps.ai)
+            var taken = 0
+            repeat(RAT_TICKS) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                val hit = PLAYER_HP - player.hitpoints
+                // His max 4, a quarter through the prayer: 1.
+                check(hit <= 1) { "a rat hit $hit through Protect from Melee" }
+                taken += hit
+            }
+            check(taken > 0) { "no rat damage through Protect from Melee in $RAT_TICKS ticks" }
+        }
+
+    private fun GameTestScope.rats(): List<Npc> =
+        npcList.filterNotNull().filter { it.type.internalName == ScurriusScript.RAT && it.hitpoints > 0 }
+
+    private fun GameTestScope.holdPlayer() {
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+    }
+
+    private fun GameTestScope.setUp(): Npc {
+        for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        player.placeAt(SPOT)
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        player.setBaseLevel(stats.prayer, 99)
+        player.setCurrentLevel(stats.prayer, 99)
+        advance(ticks = 10)
+        val boss = spawnNpc(SPAWN, npcTypes.values.first { it.internalName == ScurriusScript.MAIN })
+        boss.infoProtocol = ObservedNpcInfo
+        // As if his lair's entry spawned him (spawn_mode on_entry).
+        BossArenas.adopt(boss)
+        return boss
+    }
+
+    private fun GameTestScope.state(boss: Npc): String =
+        "player hp=${player.hitpoints} at ${player.coords}; scurrius hp=${boss.hitpoints} at ${boss.coords} " +
+            "limit=${BossAttackLimits.of(boss)} interaction=${boss.interaction}"
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        /** His spawn (Wiki pin) and a player tile in the lair, east of the way in. */
+        val SPAWN = CoordGrid(3299, 9867)
+        val SPOT = CoordGrid(3294, 9867)
+        const val PLAYER_HP = 99
+        /** 78% of 500: phase two. */
+        const val EATING_HP = 390
+        /** 25% of 500: phase three. */
+        const val CENTRE_HP = 125
+        /** To a pile and ten bites, 3 ticks apart, with room to walk. */
+        const val EAT_TICKS = 60
+        const val RAT_TICKS = 40
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> =
+            Class.forName("org.rsmod.api.combat.scripts.$name").kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("PvNCombatScript"),
+                script("NvPCombatScript"),
+                script("NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                PrayerTabScript::class,
+                BossToolkitScript::class,
+                BossSpecEngineScript::class,
+                ScurriusScript::class,
+            )
+    }
+}

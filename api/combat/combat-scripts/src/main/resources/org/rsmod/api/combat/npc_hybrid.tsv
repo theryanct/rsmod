@@ -56,3 +56,5 @@ hybrid	nezikchened	10
 hybrid	dream_inadequacy	10
 # Elvarg (Dragon Slayer I, specs/elvarg.toml): her fire; 10 is ours.
 hybrid	elvarg	10
+# Scurrius (solo): tail beside the player, magic, ranged, bricks and rats from afar (Wiki); 10 covers his lair (spec scurrius).
+hybrid	rat_boss_instance	10
