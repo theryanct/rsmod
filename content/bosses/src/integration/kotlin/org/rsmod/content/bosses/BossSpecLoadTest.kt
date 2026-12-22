@@ -278,6 +278,35 @@ class BossSpecLoadTest {
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
     }
 
+    /** Dessous (BossHitSpecials): what comes as a player's hit lands, and what would never work. */
+    @Test
+    fun `a special when he is hit that could never work is refused`() {
+        val boss = QUEST_BOSS.replace("special = \"s\"\n", "")
+        fun problems(special: String, of: String = boss): String =
+            BossAttackRules.problems(BossSpecLoader.parseText("quest", of + "\n[[specials]]\nname = \"s\"\n" + special)).joinToString("; ")
+        val beside = "trigger = { hit_from_afar = 1 }\neffect = \"appear_beside\"\nparams = { goes_after = 3, goes_say = \"Bored.\" }\n"
+        check(problems(beside) == "") { problems(beside) }
+        val bad =
+            mapOf(
+                beside.replace("hit_from_afar = 1", "hit_from_afar = 0") to "hit_from_afar is a number from 1",
+                beside.replace("hit_from_afar = 1", "hit_from_afar = 1, on_hit_chance = 2") to "can't go with another trigger",
+                beside.replace("appear_beside", "knockback") to "needs the one effect appear_beside",
+                beside.replace("goes_after = 3", "goes_after = 0") to "goes_after is a number from 1",
+                beside.replace("goes_say", "goes_sey") to "goes_sey",
+                beside + "telegraph_ticks = 2\n" to "can't be announced",
+            )
+        for ((special, why) in bad) check(why in problems(special)) { "expected '$why': '${problems(special)}' for\n$special" }
+        val listed = boss.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"")
+        check("hit_from_afar needs a quest_boss" in problems(beside, listed)) { problems(beside, listed) }
+        val lastBlow = boss.replace("main = \"x\"\n", "main = \"x\"\nlast_blow_back_to = 1\n")
+        check("can't go with last_blow_back_to" in problems(beside, lastBlow)) { problems(beside, lastBlow) }
+        // gives_up_at holds the same onNpcHit (EventBus: one handler per npc type).
+        val givesUp = boss.replace("main = \"x\"\n", "main = \"x\"\ngives_up_at = 1\n")
+        check("can't go with gives_up_at" in problems(beside, givesUp)) { problems(beside, givesUp) }
+        val twice = boss + "[[specials]]\nname = \"t\"\n" + beside
+        check("one hit_from_afar special at most" in problems(beside, twice)) { problems(beside, twice) }
+    }
+
     @Test
     fun `giving up that could never work is refused`() {
         fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
@@ -671,7 +700,8 @@ class BossSpecLoadTest {
         /**
          * The Wiki's max hit and the game's, where the page doesn't fit its own Strength level. The spec keeps the Wiki's.
          * The warlord has Strength 78 and no bonus, like "Me" of Lunar Diplomacy, whose page does say 9.
+         * Glod: the infobox's 25 against 13 from Strength 120 and no bonus (16 even boosted).
          */
-        val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9))
+        val WIKI_MAX_HIT_DIFFS = mapOf("khazard_warlord.melee" to (10 to 9), "glod.melee" to (25 to 13))
     }
 }

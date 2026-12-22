@@ -34,6 +34,7 @@ class InterruptionTest {
     @Test fun GameTestState.`enlightened journey`() = sweep(EnlightenedJourneyPlaythroughTest::class)
     @Test fun GameTestState.`fairytale ii`() = sweep(FairytaleIIPlaythroughTest::class)
     @Test fun GameTestState.`getting ahead`() = sweep(GettingAheadPlaythroughTest::class)
+    @Test fun GameTestState.`his faithful servants`() = sweep(HisFaithfulServantsPlaythroughTest::class)
 
     @Test fun GameTestState.`lost lover`() = sweep(LostLoverPlaythroughTest::class)
     @Test fun GameTestState.`one small favour`() = sweep(OneSmallFavourPlaythroughTest::class)

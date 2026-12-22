@@ -1,0 +1,98 @@
+# Generated from the OSRS Wiki page "Transcript:His Faithful Servants" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+0	section	Talking to the Strange Old Man
+1	line	Strange Old Man	It's time.
+1	line	Player	Time for what?
+1	line	Strange Old Man	Time to dig. To dig, dig, dig. But no normal dig. We now have new purpose!
+1	line	Player	What do you mean? What purpose?
+1	line	Strange Old Man	The brothers six! Dutiful servants of Saradomin... At least, that's what they'd tell you! Ha! Not so. Not so.
+1	line	Strange Old Man	They made a pact you see! Strength in life for servitude in death.
+1	line	Player	Servitude?
+1	line	Strange Old Man	Yes! They guard it for him! That was their purpose, but that time is up now. He wants it back! You can get it! You can dig!
+1	line	Player	You want me to bring you something?
+1	line	Strange Old Man	The icon! He needs it now! You must dig, dig, dig. Slay the brothers six! It's okay, it won't hurt them... much. The icon will be in the chest!
+1	line	Player	Right... So you want me to go and kill the six brothers and bring you back an icon?
+1	line	Strange Old Man	Yes! Do this! Do this! Maybe little prize for you if you do. But first you must dig! Dig, dig, dig!
+1	line	Player	Okay...
+1	select	Select an Option
+1	option	Can you tell me more about the brothers?
+2	line	Player	Can you tell me more about the brothers?
+2	cond	If the player does not have the crumbling tome in their inventory:
+3	line	Strange Old Man	The brothers? His faithful servants! Book tell you more! Take it! I don't even want it!
+3	box	The Strange Old Man gives you a book.
+3	action	end
+2	cond	If the player has the crumbling tome in their inventory:
+3	line	Strange Old Man	The brothers? His faithful servants! Book tell you more! Read it! Read it!
+3	action	end
+1	option	I wanted to ask you about warnings.
+2	line	Player	I wanted to ask you about warnings.
+2	line	Strange Old Man	Yes?
+2	action	If the warnings are not combined:
+3	line	Player	Currently when I'm trying to go plundering the catacombs here, my mind is plagued by several inconvenient warnings about the dangers below.
+3	line	Player	I was wondering, do you know of a way to condense these warnings into a single one?
+3	action	continue
+2	action	If the warnings are combined:
+3	line	Player	Thanks for having those mental warnings I was having condensed into a single one, but I miss having them seperated.
+3	line	Player	Is there any chance you'd be willing to change it back for me?
+3	action	continue
+2	line	Strange Old Man	AAAAAAAAARRRRRRGGGGGHHHHHHHH!
+2	line	Player	I'm guessing that was a yes? In that case, thanks.
+2	action	end
+1	option	I'll be back soon.
+2	line	Player	I'll be back soon.
+2	action	end
+0	section	Talking to him again without the icon
+1	line	Strange Old Man	Icon?
+1	line	Player	I don't have it yet.
+1	line	Strange Old Man	Slow! No slow! Only fast! Fast dig! Dig, dig, dig!
+1	select	Select an Option
+1	option	Can you tell me more about the brothers?
+2	action	above
+1	option	I wanted to ask you about warnings.
+2	action	above
+1	option	Okay, I'll be back soon.
+2	line	Player	Okay, I'll be back soon.
+2	action	end
+0	section	Giving the strange icon
+1	line	Strange Old Man	Icon?
+1	line	Player	Yes, I have it here.
+1	line	Strange Old Man	At last! Quick! Give it!
+1	box	You give the icon to the Strange Old Man.
+1	line	Strange Old Man	You did it! Now for me.
+1	box	Before you can react, the Strange Old Man casts a spell. The icon disintegrates in his hands.
+1	line	Strange Old Man	It's all little bits now.
+1	line	Player	What? But why? I thought you needed it!
+1	line	Strange Old Man	Yes! Needed it for him, but not to keep! His friend asked him to protect it, but he made a new plan, a better plan!
+1	line	Player	What are you on about?
+1	line	Strange Old Man	The old plan is gone. We're not doing it that way. His friend won't be happy, but it was for the best!
+1	line	Strange Old Man	Now we're doing it his way...
+1	line	Strange Old Man	Anyway, job well done! Still more digging though. Always dig. Dig, dig, dig!
+1	line	Strange Old Man	Oh, and don't forget your prize! He made it very clear you had to have a prize!
+1	box	The Strange Old Man gives you a lamp and a map.
+1	line	Player	Thanks... I guess.
+1	action	end
+0	section	If the player gives the strange old man the icon
+1	action	given-the-icon
+0	section	If the strange old man destroyed the icon
+1	line	Player	Why did you destroy the icon? I though you needed it!
+1	action	destroyed-the-icon
+0	section	If the player claims the lamp or map later
+1	line	Strange Old Man	This is for you. Take it! Take it!
+1	cond	If the player has not claimed the lamp nor the map:
+2	box	The Strange Old Man has given you a lamp and a map.
+2	action	continues
+1	cond	If the player has not claimed the lamp:
+2	box	The Strange Old Man has given you a lamp.
+2	action	continues
+1	cond	If the player has not claimed the map:
+2	box	The Strange Old Man has given you a map.
+2	action	continues
+1	line	Player	Thanks.
+1	select	Select an Option
+1	option	Can you tell me more about the brothers?
+2	action	above
+1	option	I wanted to ask you about warnings.
+2	action	above
+1	option	I'll leave you to it then...
+2	line	Player	I'll leave you to it then...
+2	action	end

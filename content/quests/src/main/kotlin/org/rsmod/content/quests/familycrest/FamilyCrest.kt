@@ -102,9 +102,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         with(QuestTalk) {
-            register(npcTypes, CrestNpcs.dimintheis, FAMILY_CREST, wants = { true }) {
+            // Family Crest's entry until it is complete; then Family Pest has him (its "Other" gives
+            // lost gauntlets back), and without it loaded his after-quest talk is the default.
+            register(npcTypes, CrestNpcs.dimintheis, FAMILY_CREST, wants = { stage < COMPLETE }) {
                 talkDimintheis(it)
             }
+            default(npcTypes, CrestNpcs.dimintheis) { talkDimintheis(it) }
             register(npcTypes, CrestNpcs.caleb, FAMILY_CREST, wants = { true }) { talkCaleb(it) }
             register(npcTypes, CrestNpcs.avan_man, FAMILY_CREST, wants = { true }) { talkMan(it) }
             register(npcTypes, CrestNpcs.avan, FAMILY_CREST, wants = { true }) { talkAvan(it) }
@@ -130,10 +133,10 @@ constructor(
                 }
                 default(npcTypes, npc) { target -> startDialogue(target) { chatNpc(neutral, asker.greeting) } }
             }
+            // The sons after the quest (their 2-op forms): imbuing is their everyday talk, the
+            // default beside Family Pest's entry ("Something else" in its menu).
             for (brother in Brother.entries) {
-                register(npcTypes, brother.npc, FAMILY_CREST, wants = { true }) {
-                    imbue(it, brother, talk = true)
-                }
+                default(npcTypes, brother.npc) { imbue(it, brother, talk = true) }
             }
         }
         for (brother in Brother.entries) {

@@ -1,0 +1,51 @@
+# Dessous. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests, deserttreasure/DesertTreasureBlood.kt.
+# [wiki]/[cache] keys are importer-owned.
+# Wiki (Dessous, cached in wiki-cache/Dessous.wiki): "a rapid 3-tick melee attack which is accurate and can hit up to 19";
+# "If players try to hit Dessous from a long distance away, he will teleport next to them, and if Dessous teleports three
+# times he will get 'bored of toying with you' and go back to his grave" (the pot has to be filled again).
+# In the quest: the pot poured on the grave calls him up; the blessed pot is what makes him killable.
+# Ours (the Wiki gives no number): "a long distance" is more than 1 tile from him when the hit lands; the third time he
+# says his line and goes instead of teleporting (a teleport that he leaves at once would show nothing); the line's
+# wording around the Wiki's quote.
+# Left out (manager, 2026-12-20): his bats (the Magic and Ranged hits of 5) and the style switch by prayer that goes with them.
+key = "dessous"
+quest_boss = true
+display = "Dessous"
+wiki_page = "Dessous"
+
+[npc]
+main = "blooddiamond_vampirewarrior"
+size = 1
+aggressive = true
+
+[stats.normal]
+hitpoints = 200
+attack = 99
+strength = 99
+defence = 99
+magic = 1
+ranged = 1
+attack_bonus = 50
+strength_bonus = 50
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 10
+def_slash = 150
+def_crush = 150
+def_magic = 0
+def_light = 0
+def_standard = 0
+def_heavy = 0
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 19
+range = 1
+speed = 3
+
+[[specials]]
+name = "toying"
+effect = "appear_beside"
+trigger = { hit_from_afar = 1 }
+params = { goes_after = 3, goes_say = "I grow bored of toying with you." }
