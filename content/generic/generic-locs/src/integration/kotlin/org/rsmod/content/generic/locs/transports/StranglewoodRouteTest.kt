@@ -35,7 +35,10 @@ class StranglewoodRouteTest {
             val routes = RouteFinding(advanced.readOnly.collision)
             val landing = rows().first { it.loc == BOAT_IN }.dest
             val there = walk(routes, landing, ROCKS_WEST)
-            check(there.reached) { "landing $landing to the rocks' west side $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}" }
+            check(there.reached) {
+                "landing $landing to the rocks' west side $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}; " +
+                    reach(advanced.readOnly.collision, landing, ROCKS_WEST)
+            }
             val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
             check(back.reached) { "exit land $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
         }
@@ -68,6 +71,29 @@ class StranglewoodRouteTest {
             legs += end
         }
         return Walk(dist(at, to) <= 1, at, legs)
+    }
+
+    /**
+     * For a failure: the open tiles reachable from [from] (4-way, walls ignored: a rough fill of the real map within
+     * [FILL] tiles), how many, their box and the one nearest [to].
+     */
+    private fun reach(map: CollisionFlagMap, from: CoordGrid, to: CoordGrid): String {
+        val seen = HashSet<CoordGrid>()
+        val queue = ArrayDeque<CoordGrid>()
+        if (walkable(map, from)) queue += from.also { seen += it }
+        while (queue.isNotEmpty() && seen.size < FILL_MAX) {
+            val c = queue.removeFirst()
+            for ((dx, dz) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+                val n = c.translate(dx, dz)
+                if (dist(n, from) > FILL || n in seen || !walkable(map, n)) continue
+                seen += n
+                queue += n
+            }
+        }
+        if (seen.isEmpty()) return "the landing itself isn't walkable"
+        val near = seen.minBy { dist(it, to) }
+        return "fill ${seen.size} tiles, x ${seen.minOf { it.x }}..${seen.maxOf { it.x }}, z ${seen.minOf { it.z }}..${seen.maxOf { it.z }}, " +
+            "nearest to $to: $near (${dist(near, to)} away)"
     }
 
     private fun dist(a: CoordGrid, b: CoordGrid): Int = maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.z - b.z))
@@ -107,6 +133,9 @@ class StranglewoodRouteTest {
         const val MAX_LEGS = 16
         /** Inside one search's 128-tile square, with room. */
         const val LEG = 60
+        /** The failure's rough fill: how far from the landing, and at most how many tiles. */
+        const val FILL = 120
+        const val FILL_MAX = 60_000
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 }

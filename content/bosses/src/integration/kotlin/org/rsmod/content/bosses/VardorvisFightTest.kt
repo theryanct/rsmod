@@ -179,9 +179,16 @@ class VardorvisFightTest {
             player.collectionLog.kills["vardorvis"] = 3
             advance(ticks = 10)
             opLabel(loc, tablet.op.toList(), "Read")
-            advanceUntil({ player.ui.containsModal(board) }, timeoutTicks = OP_TICKS) {
-                "Read opened no scoreboard: player at ${player.coords} interaction=${player.interaction} " +
-                    "modals=${player.ui.modals.values.toList()}; tablet ${tablet.width}x${tablet.length} at ${loc.coords} ops=${tablet.op.toList()}"
+            val seen = ArrayList<String>()
+            repeat(OP_TICKS) { t ->
+                if (player.ui.containsModal(board)) return@repeat
+                advance(ticks = 1)
+                val sent = runCatching { assertMessageSent(NO_SUCH_LINE) }.exceptionOrNull()?.message?.substringAfter("(messages=")
+                seen += "t$t at ${player.coords} interaction=${player.interaction} messages=$sent"
+            }
+            check(player.ui.containsModal(board)) {
+                "Read opened no scoreboard: modals=${player.ui.modals.values.toList()}; tablet ${tablet.width}x${tablet.length} " +
+                    "at ${loc.coords} ops=${tablet.op.toList()}; " + seen.joinToString(" | ")
             }
             val texts = BossArenas.scoreboardTexts(3)
             check(texts["pkc_content"] == "3" && texts["gkc_content"] == "3" && texts["pd_content"] == BossArenas.NOT_KEPT) { "$texts" }
@@ -321,6 +328,8 @@ class VardorvisFightTest {
         val TABLET = CoordGrid(1116, 3426)
         val CHEST = CoordGrid(1113, 3438)
         const val CHEST_LINE = "You search the chest but find nothing."
+        /** Asked for to list the tick's messages in a failure. */
+        const val NO_SUCH_LINE = "(no such line)"
         const val LOCKED = "You've been injured and can't use protection prayers!"
         const val STRANGLED = "<col=ff3045>The tendrils tighten around you, damaging you in the process!</col>"
         const val PLAYER_HP = 99

@@ -14,6 +14,7 @@ import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.freeze.stun
@@ -718,7 +719,19 @@ constructor(
             val plain = if (counted.isEmpty()) usable else usable.filter { it.special !in counted }
             val attack = forced ?: due ?: BossAttackRules.choose(plain, spec.singleWithoutRoll, reach, tiles) { random.of(it) }
             // Melee out of reach isn't swung: he waits there, walking up.
-            if (attack == null) return@register if (spec.byDistance) NpcAttackChoice.Melee else null
+            if (attack == null) {
+                if (!spec.byDistance) return@register null
+                // A listed boss (npc_hybrid reach, asked from afar) walks up: nothing he has reaches from here
+                // (Vardorvis, CI 51195808248: he stood at his reach and never came in). His mode rebuilds the
+                // interaction each tick, so NpcApRanges holds it (as Obor's).
+                if (!spec.questBoss) {
+                    NpcApRanges[npc] = 1
+                    npc.interaction?.apRange = 1
+                }
+                return@register NpcAttackChoice.Melee
+            }
+            // Something reaches: his own reach again.
+            if (spec.byDistance && !spec.questBoss) NpcApRanges.clear(npc)
             choices.first { it.first === attack }.second
         }
     }

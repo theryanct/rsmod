@@ -17,6 +17,8 @@ import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifOpenFullOverlay
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -73,6 +75,7 @@ constructor(
     private val queues: WorldQueueList,
     private val clock: MapClock,
     private val types: TypeListMap,
+    private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private lateinit var events: EventBus
 
@@ -177,7 +180,11 @@ constructor(
         for (i in 0 until darts) {
             later(fight, npc, first + i) {
                 if (!target.isSlotAssigned || target.coords.level != npc.coords.level) return@later
-                beside(npc, target)?.let { PathingEntityCommon.teleport(npc, collision, it) }
+                beside(npc, target)?.let {
+                    PathingEntityCommon.teleport(npc, collision, it)
+                    // A teleport ends his interaction: he goes on fighting the player (CI 51195808248: he stopped).
+                    npc.opPlayer2(target, aiInteractions)
+                }
                 (p["anim"] as? String)?.let { name -> types.seqs.types.values.firstOrNull { it.internalName == name } }?.let { npc.anim(it) }
                 npc.facePlayer(target)
                 val crack = target.coords
