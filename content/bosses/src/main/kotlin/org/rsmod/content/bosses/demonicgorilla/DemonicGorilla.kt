@@ -6,6 +6,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
@@ -47,7 +48,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * - `gorilla_boulder` (an attack of his ranged or magic style only): a shadow on the target's tile; the boulder lands
  *   there boulder_land_ticks later (estimate) from the world queue, and a player still on it loses 33% of current
  *   hitpoints.
- * Not built (rsmod-backlog, see the spec's header): Verac's set through his prayer (no npc has Verac's effect yet), burn
+ * Not built (rsmod-backlog#1472, see the spec's header): Verac's set through his prayer (no npc has Verac's effect yet), burn
  * cleared on a prayer change, the style reset out of combat, the anti-safespot change in melee.
  */
 public class DemonicGorillaScript

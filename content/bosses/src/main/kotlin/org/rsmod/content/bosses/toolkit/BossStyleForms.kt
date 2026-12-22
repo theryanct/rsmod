@@ -28,7 +28,7 @@ public class BossStyleForms(private val groups: List<Map<HitType, String>>) {
     public fun styleOf(name: String): HitType? = groupOf(name)?.entries?.firstOrNull { it.value == name }?.key
 
     /** The style [npc] shows now (his transmog, else his spawn). */
-    public fun shown(npc: Npc): HitType? = styleOf(npc.visType.internalName ?: return null)
+    public fun shown(npc: Npc): HitType? = npc.visType.internalName?.let(::styleOf)
 
     /** The npc of [name]'s group for [style]; null when [name] isn't a form or its group has no such style. */
     public fun formFor(name: String, style: HitType): String? = groupOf(name)?.get(style)

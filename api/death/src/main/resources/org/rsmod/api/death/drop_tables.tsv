@@ -10372,7 +10372,7 @@ tertiary	12002	1	1	0	1	350	# occult_necklace
 tertiary	11998	1	1	0	1	512	# smoke_battlestaff
 tertiary	3140	1	1	0	1	2000	# dragon_chainbody
 tertiary	25524	1	1	0	1	2000	# jar_of_smoke
-# Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Demonic gorilla" (wiki-cache), only this table taken. Not generated: the four noted herbs (the tool logs their {{#expr}} rarities as unparsed, as for Drake), and the tree-herb seed table is not doubled (multiplier=2).
+# Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Demonic gorilla" (wiki-cache), only this table taken. The four noted herbs are hand-added: the tool logs their {{#expr}} rarities as unparsed (as for Drake); herbbase = 18/500/128, so kwuarm 40x = 9/800, cadantine and dwarf weed 32x = 9/1000, lantadyme 24x = 27/4000, 7-13 noted. Not here: the tree-herb seed table's doubled quantity (multiplier=2), which the format cannot say (rsmod-backlog#1472).
 table	7144,7145,7146,7147,7148,7149	# Demonic gorilla
 always	25772	1	1	0	# malicious_ashes
 main	19529	1	1	0	1	300	# zenyte_shard
@@ -10388,6 +10388,10 @@ main	4587	1	1	0	1	50	# dragon_scimitar
 main	563	50	75	0	7	100	# lawrune
 main	560	50	75	0	7	100	# deathrune
 main	9144	100	150	0	1	20	# xbows_crossbow_bolts_runite
+main	213	7	13	1	9	800	# unidentified_kwuarm
+main	215	7	13	1	9	1000	# unidentified_cadantine
+main	2485	7	13	1	27	4000	# unidentified_lantadyme
+main	217	7	13	1	9	1000	# unidentified_dwarf_weed
 sharedref	treeherbseed	1	20
 main	139	2	2	0	2	25	# 3doseprayerrestore
 main	385	2	3	0	7	100	# shark

@@ -3,7 +3,8 @@
 # - All three styles, one at a time, every 5 ticks, starting at random. After three missed hits (no damage, prayed or
 #   not; the boulder doesn't count) he screams "Rhaaaaaaa!" and changes to one of the other two (BossMisses).
 # - He prays against one style, complete immunity: which of his three ids he is shows it (the cache draws the
-#   overhead). After he has been dealt damage at least four times and 70 damage in the styles he isn't protecting, he
+#   overhead: head icon 440 index 0 melee on 7144/7147, 1 missiles on 7145/7148, 2 magic on 7146/7149, read from the
+#   enriched cache 12-22; DemonicGorillaFightTest checks it). After he has been dealt damage at least four times and 70 damage in the styles he isn't protecting, he
 #   prays against the style of the hit that took it there and beats his chest (BossPrayerSwitch, minHits = 4; the
 #   id change is BossStyleForms). The players attacking him stop and must click him again.
 # - Boulder toss, only in ranged or magic: a shadow on the player's tile, a boulder lands there and takes 33% of the
@@ -11,7 +12,8 @@
 # All of it is demonicgorilla/DemonicGorilla.kt (the gorilla_boulder hook and his hit modifier).
 # NOT BUILT (rsmod-backlog, see the SHIP): Verac's set getting through his prayer; burn cleared on a prayer change;
 #   the style reset "after a certain period of time out of combat" (no period on the Wiki); the anti-safespot change
-#   when he can't reach in melee; the four noted herbs and the doubled tree-herb seeds (the drop tool).
+#   when he can't reach in melee; the doubled tree-herb seed quantity (no quantity multiplier in drop_tables.tsv).
+#   All in rsmod-backlog#1472.
 key = "demonic_gorilla"
 index = 44
 display = "Demonic gorilla"

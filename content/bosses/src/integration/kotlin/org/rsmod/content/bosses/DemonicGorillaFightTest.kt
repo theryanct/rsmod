@@ -22,6 +22,7 @@ import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.spells.MagicSpellModule
@@ -69,8 +70,13 @@ class DemonicGorillaFightTest {
                     val icon = "${type.headIconGraphic.contentToString()}/${type.headIconIndex.contentToString()}"
                     icons[name] = icon
                     seen += icon
-                    // The prayer overhead sprites: 0 Protect from Melee, 1 Missiles, 2 Magic (BossPrayerSwitch's 440).
-                    check(type.headIconIndex.contentEquals(intArrayOf(index))) { "$name doesn't draw ${style}'s overhead: $icons" }
+                    // The prayer overheads (sprite 440): Protect from Melee, Missiles, Magic in that order (read from the
+                    // laptop's enriched cache 12-22: index 0, 1, 2; the decoder may store them one up, so relative to melee's).
+                    val melee = npcTypes.values.first { it.internalName == "mm2_demon_gorilla_${colour}_melee" }
+                    check(type.headIconGraphic.contentEquals(intArrayOf(PRAYER_ICONS))) { "$name: not the prayer overheads: $icons" }
+                    check(type.headIconIndex.size == 1 && type.headIconIndex[0] == melee.headIconIndex[0] + index) {
+                        "$name doesn't draw ${style}'s overhead: $icons"
+                    }
                 }
                 check(seen.size == 3) { "colour $colour's ids share an overhead: $icons" }
             }
@@ -231,6 +237,8 @@ class DemonicGorillaFightTest {
         /** In the Crash Site Cavern's range of pins (the Wiki's 2072-2157, 5641-5681). */
         val SPOT = CoordGrid(2110, 5660)
         const val PLAYER_HP = 99
+        /** The cache's prayer overhead sprites (BossPrayerSwitch's PRAYER_HEAD_ICONS). */
+        const val PRAYER_ICONS = 440
         const val HIT_TICKS = 2
         /** His cache respawn (100) and room to spare. */
         const val RESPAWN_WAIT = 150
