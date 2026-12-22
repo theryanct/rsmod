@@ -392,6 +392,19 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 35,
+                display = "Thermonuclear smoke devil",
+                kcName = "thermonuclear smoke devil",
+                npcs = listOf("smoke_devil_boss"),
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Wear a facemask, gas mask or Slayer helmet: the smoke in his lair hurts you without one.",
+                        "Protection prayers don't block his attack.",
+                        "He is weak to air spells.",
+                    ),
+            ),
+            BossDef(
                 index = 38,
                 display = "Cerberus",
                 kcName = "cerberus",

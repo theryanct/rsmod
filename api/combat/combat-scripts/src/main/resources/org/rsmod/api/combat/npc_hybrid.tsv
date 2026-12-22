@@ -56,5 +56,7 @@ hybrid	nezikchened	10
 hybrid	dream_inadequacy	10
 # Elvarg (Dragon Slayer I, specs/elvarg.toml): her fire; 10 is ours.
 hybrid	elvarg	10
+# Thermonuclear smoke devil: his typeless "magical ranged" attack reaches 8 tiles (Wiki attack range, specs/thermonuclear_smoke_devil.toml).
+hybrid	smoke_devil_boss	8
 # Cerberus: bites beside the player, ranged and magic from afar (Wiki); 10 covers her room (spec cerberus).
 hybrid	cerberus_attacking	10

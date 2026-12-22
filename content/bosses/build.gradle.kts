@@ -21,6 +21,8 @@ dependencies {
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.combat.combatScripts)
     integrationImplementation(projects.api.combat.combatCommons)
+    // ThermyFightTest: his elemental weakness through the game's own max-hit rules.
+    integrationImplementation(projects.api.combat.combatFormulas)
     integrationImplementation(projects.api.hitPlugin)
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(libs.guice)
