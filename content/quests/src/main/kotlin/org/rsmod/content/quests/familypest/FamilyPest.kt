@@ -51,6 +51,11 @@ constructor(private val spec: QuestSpecRunner, private val objRepo: ObjRepositor
         const val LAST_BROTHER = "last_brother"
         const val LOST_GAUNTLETS = "lost_gauntlets"
 
+        /** The spec's set_state:1 (Dimintheis' "I want to help!"): visit the three sons. */
+        const val STARTED = 1
+        /** The spec's set_state:2 (all three visited, or "Refuse"): the 500,000 coins asked for, not yet paid. */
+        const val COINS_ASKED = 2
+
         val FAMILY_PEST: QuestDef =
             QuestSpecs.load(SPEC).let { spec ->
                 QuestDef(

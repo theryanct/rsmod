@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.playthrough.spec
+package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -8,17 +8,18 @@ import org.rsmod.content.quests.familycrest.FamilyCrest
 import org.rsmod.content.quests.familycrest.FamilyCrest.Companion.FAMILY_CREST
 import org.rsmod.content.quests.familypest.FamilyPest
 import org.rsmod.content.quests.familypest.FamilyPest.Companion.FAMILY_PEST
-import org.rsmod.content.quests.playthrough.PlaythroughBuilder
+import org.rsmod.content.quests.playthrough.spec.runSpecPlaythrough
 import org.rsmod.map.CoordGrid
 
 /**
  * Family Pest start to finish with Family Crest loaded (Dimintheis and his sons are shared through
  * QuestTalk): Dimintheis sends the player to his sons (1), the three sons in turn (the
  * last one's branch), Dimintheis asks for 500,000 coins (2, the player has none yet), paying
- * finishes it (3), then each of them hands out his gauntlets free (Wiki "Reward").
+ * finishes it (3), then each of them hands out his gauntlets free (Wiki "Reward"). In this package (not
+ * playthrough.spec) so the strict report, which only scans this package's *PlaythroughTest classes, plays it.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-class FamilyPestSpecPlaythroughTest {
+class FamilyPestPlaythroughTest {
     @Test
     fun GameTestState.`family pest spec playthrough`() =
         runSpecPlaythrough("family_pest", FAMILY_PEST, FamilyPest::class, FamilyCrest::class) { spec ->
@@ -33,18 +34,18 @@ class FamilyPestSpecPlaythroughTest {
                 at = spec.npcAt("dimintheis"),
                 options = listOf("Have you got any quests for me?", "Oh come on, however menial, I want to help!"),
             )
-            expectState(1)
+            expectState(FamilyPest.STARTED)
 
             son("avan_fitzharmon_avan_2ops", spec.npcAt("avan_fitzharmon_avan_2ops"))
             son("caleb_fitzharmon_2ops", spec.npcAt("caleb_fitzharmon_2ops"))
-            expectState(1)
+            expectState(FamilyPest.STARTED)
             son("johnathon_fitzharmon_2ops", spec.npcAt("johnathon_fitzharmon_2ops"))
-            expectState(1)
+            expectState(FamilyPest.STARTED)
 
             // Back without the coins: he asks for them, the player has none (state 2).
             standAt(spec.side(spec.npcAt("dimintheis"), 1, 0), teleport = true)
             talk("dimintheis", at = spec.npcAt("dimintheis"), options = listOf("Family Pest"))
-            expectState(2)
+            expectState(FamilyPest.COINS_ASKED)
 
             give("coins", 500_000)
             talk("dimintheis", at = spec.npcAt("dimintheis"), options = listOf("Family Pest", "Yes"))
