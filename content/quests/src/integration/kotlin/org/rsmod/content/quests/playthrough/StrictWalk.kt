@@ -510,7 +510,7 @@ internal class StrictWalker(
         if (edge in deadEdges) return false
         if (!real.isZoneAllocated(edge.dest.x, edge.dest.z, edge.dest.level)) return false
         // A real player can't teleport from deeper Wilderness than the teleport allows (Ring of dueling 20).
-        if (edge is TeleportEdge && TransportGraph.wildernessLevel(player.coords) > edge.maxWilderness) return false
+        if (edge is TeleportEdge && !edge.usableFrom(player.coords)) return false
         if (edge is TeleportEdge && edge.quest != null) {
             val (name, value) = edge.quest
             val varp = deps.varpTypes[PlaythroughNames.varp(name)] ?: return false

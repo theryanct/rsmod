@@ -78,6 +78,9 @@ internal class TeleportEdge(
 
     override val desc: String
         get() = "$name -> $dest"
+
+    /** False from deeper Wilderness than [maxWilderness], where the server refuses the teleport. */
+    fun usableFrom(at: CoordGrid): Boolean = TransportGraph.wildernessLevel(at) <= maxWilderness
 }
 
 /**
