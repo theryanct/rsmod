@@ -31,6 +31,7 @@ Cold War	90	2647,10384,0	nearest=peng_kgp_tie(842)@2635,10382,0 d=12
 Cook's Assistant	0	3212,3246,0	nearest=mba_outlaw_ranged_general_store(16833)@3212,3245,0 d=1
 Cook's Assistant	1	3212,3246,0	nearest=mba_outlaw_ranged_general_store(16833)@3212,3245,0 d=1
 Crab Quest	47	3049,2658,0	nearest=hunting_bird_jungle(5549)@3048,2656,0 d=2	TRIGGER-SPAWN: content/quests/src/main/kotlin/org/rsmod/content/quests/crabquest/CrabQuest.kt:550 a bandmate crab spawns when the player investigates its tree or palm files=892c99bba963
+Curse of the Empty Lord	0	2556,3445,0	nearest=secret_ghost1(6104)@2556,3445,0 d=0	QH-MISMATCH: QH files its five later ghost NpcSteps (Rennard, Kharrim, Lennissa, Dhalak, Viggora) at value 0 on Valdez's tile by Glarial's Tomb, but each stands only at his three sequence places (cite: content/quests/src/main/kotlin/org/rsmod/content/quests/curseoftheemptylord/CurseOfTheEmptyLord.kt:50 Ghost.places); Valdez himself, the one ghost there, is seen with the ring of visibility (STAGE-SPAWN) | QH: Talk to the Mysterious Ghost Viggora. / Dhalak. / Lennissa. / Kharrim. / Rennard. files=b71266fede1a
 Elemental Workshop II	5	1954,5147,2	nearest=elem2_cart_npc(6285)@1952,5146,2 d=2
 Enakhra's Lament	30	3092,9308,1	nearest=enakh_dummy_fountain_multinpc(6145)@3091,9307,1 d=1
 Enakhra's Lament	30	3116,9323,1	nearest=enakh_dummy_furnace_multinpc(6146)@3115,9323,1 d=1
