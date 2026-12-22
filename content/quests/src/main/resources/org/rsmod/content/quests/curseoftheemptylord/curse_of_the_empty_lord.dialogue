@@ -678,3 +678,36 @@
 3	option	Ghostly cloak.
 4	line	Mysterious ghost	Here you go.
 4	action	end
+
+# Authored (not Wiki): any ghost gives the robes again after the miniquest, in his place (Wiki: "Any part of the set can
+# be reclaimed ... in the same locations"); the request and menu are Viggora's.
+0	section	Asking a ghost for more ghostly robes
+1	line	Player	Hello.
+1	line	Mysterious ghost	Hello yourself.
+1	option	Ask for more ghostly robes.
+2	line	Player	Could I have more of those ghostly robes you gave me?
+2	line	Mysterious ghost	It seems as though the curse that keeps me here extends to my very clothing... which piece do you want?
+2	select	Select an Option
+2	option	Ghostly hood.
+3	line	Mysterious ghost	Here you go.
+3	action	end
+2	option	Ghostly robe top.
+3	line	Mysterious ghost	Here you go.
+3	action	end
+2	option	Ghostly robe bottom.
+3	line	Mysterious ghost	Here you go.
+3	action	end
+2	option	More...
+3	select	Select an Option
+3	option	Ghostly gloves.
+4	line	Mysterious ghost	Here you go.
+4	action	end
+3	option	Ghostly boots.
+4	line	Mysterious ghost	Here you go.
+4	action	end
+3	option	Ghostly cloak.
+4	line	Mysterious ghost	Here you go.
+4	action	end
+1	option	Goodbye.
+2	line	Player	Goodbye.
+2	action	end

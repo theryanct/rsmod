@@ -55,6 +55,11 @@ when = ["state=0"]
 section = "Talking to any Mysterious ghost in the wrong location"
 
 # A save with progress but no sequence (never by play): the hint can't play, so roll it for the next talk.
+# After the miniquest he gives the robes again (Wiki: any ghost, in the same locations).
+[[talk.rules]]
+when = ["complete"]
+section = "Asking a ghost for more ghostly robes"
+
 [[talk.rules]]
 when = ["started", "var:secret_ghost_randomiser=0"]
 section = "Talking to Valdez again"
@@ -66,6 +71,12 @@ section = "Talking to Valdez again"
 
 [talk.options]
 "Tell me your story" = ["hook:cotel_roll", "give:secret_ghost_top", "set_flag:secret_ghost1_backstory", "set_state:1"]
+"Ghostly hood." = ["give:secret_ghost_hat"]
+"Ghostly robe top." = ["give:secret_ghost_top"]
+"Ghostly robe bottom." = ["give:secret_ghost_bottom"]
+"Ghostly gloves." = ["give:secret_ghost_gloves"]
+"Ghostly boots." = ["give:secret_ghost_boots"]
+"Ghostly cloak." = ["give:secret_ghost_cloak"]
 
 [talk.conditions]
 "If Rennard is near the Pirates' Hideout:" = "var:secret_ghost_randomiser=1"
@@ -84,6 +95,11 @@ section = "Talking to any Mysterious ghost without a ghostspeak amulet"
 when = ["state=1", "hook:cotel_at_rennard"]
 section = "Talking to Rennard"
 
+# After the miniquest he gives the robes again (Wiki: any ghost, in the same locations).
+[[talk.rules]]
+when = ["complete", "hook:cotel_at_rennard"]
+section = "Asking a ghost for more ghostly robes"
+
 [[talk.rules]]
 when = ["state>=2", "hook:cotel_at_rennard"]
 section = "Talking to Rennard again"
@@ -94,6 +110,12 @@ section = "Talking to any Mysterious ghost in the wrong location"
 
 [talk.options]
 "Tell me your story" = ["give:secret_ghost_gloves", "set_flag:secret_ghost2_backstory", "set_state:2"]
+"Ghostly hood." = ["give:secret_ghost_hat"]
+"Ghostly robe top." = ["give:secret_ghost_top"]
+"Ghostly robe bottom." = ["give:secret_ghost_bottom"]
+"Ghostly gloves." = ["give:secret_ghost_gloves"]
+"Ghostly boots." = ["give:secret_ghost_boots"]
+"Ghostly cloak." = ["give:secret_ghost_cloak"]
 
 [talk.conditions]
 "If Kharrim is in the Chaos Temple (church):" = "var:secret_ghost_randomiser=1"
@@ -112,6 +134,11 @@ section = "Talking to any Mysterious ghost without a ghostspeak amulet"
 when = ["state=2", "hook:cotel_at_kharrim"]
 section = "Talking to Kharrim"
 
+# After the miniquest he gives the robes again (Wiki: any ghost, in the same locations).
+[[talk.rules]]
+when = ["complete", "hook:cotel_at_kharrim"]
+section = "Asking a ghost for more ghostly robes"
+
 [[talk.rules]]
 when = ["state>=3", "hook:cotel_at_kharrim"]
 section = "Talking to Kharrim again"
@@ -122,6 +149,12 @@ section = "Talking to any Mysterious ghost in the wrong location"
 
 [talk.options]
 "Tell me your story" = ["give:secret_ghost_boots", "set_flag:secret_ghost3_backstory", "set_state:3"]
+"Ghostly hood." = ["give:secret_ghost_hat"]
+"Ghostly robe top." = ["give:secret_ghost_top"]
+"Ghostly robe bottom." = ["give:secret_ghost_bottom"]
+"Ghostly gloves." = ["give:secret_ghost_gloves"]
+"Ghostly boots." = ["give:secret_ghost_boots"]
+"Ghostly cloak." = ["give:secret_ghost_cloak"]
 
 [talk.conditions]
 "If Lennissa is in the Entrana church:" = "var:secret_ghost_randomiser=1"
@@ -140,6 +173,11 @@ section = "Talking to any Mysterious ghost without a ghostspeak amulet"
 when = ["state=3", "hook:cotel_at_lennissa"]
 section = "Talking to Lennissa"
 
+# After the miniquest he gives the robes again (Wiki: any ghost, in the same locations).
+[[talk.rules]]
+when = ["complete", "hook:cotel_at_lennissa"]
+section = "Asking a ghost for more ghostly robes"
+
 [[talk.rules]]
 when = ["state>=4", "hook:cotel_at_lennissa"]
 section = "Talking to Lennissa again"
@@ -150,6 +188,12 @@ section = "Talking to any Mysterious ghost in the wrong location"
 
 [talk.options]
 "Tell me your story" = ["give:secret_ghost_bottom", "set_flag:secret_ghost4_backstory", "set_state:4"]
+"Ghostly hood." = ["give:secret_ghost_hat"]
+"Ghostly robe top." = ["give:secret_ghost_top"]
+"Ghostly robe bottom." = ["give:secret_ghost_bottom"]
+"Ghostly gloves." = ["give:secret_ghost_gloves"]
+"Ghostly boots." = ["give:secret_ghost_boots"]
+"Ghostly cloak." = ["give:secret_ghost_cloak"]
 
 [talk.conditions]
 "If Dhalak is in the Wizards' Tower:" = "var:secret_ghost_randomiser=1"
@@ -168,6 +212,11 @@ section = "Talking to any Mysterious ghost without a ghostspeak amulet"
 when = ["state=4", "hook:cotel_at_dhalak"]
 section = "Talking to Dhalak"
 
+# After the miniquest he gives the robes again (Wiki: any ghost, in the same locations).
+[[talk.rules]]
+when = ["complete", "hook:cotel_at_dhalak"]
+section = "Asking a ghost for more ghostly robes"
+
 [[talk.rules]]
 when = ["state>=5", "hook:cotel_at_dhalak"]
 section = "Talking to Dhalak again"
@@ -178,6 +227,12 @@ section = "Talking to any Mysterious ghost in the wrong location"
 
 [talk.options]
 "Tell me your story" = ["give:secret_ghost_hat", "set_flag:secret_ghost5_backstory", "set_state:5"]
+"Ghostly hood." = ["give:secret_ghost_hat"]
+"Ghostly robe top." = ["give:secret_ghost_top"]
+"Ghostly robe bottom." = ["give:secret_ghost_bottom"]
+"Ghostly gloves." = ["give:secret_ghost_gloves"]
+"Ghostly boots." = ["give:secret_ghost_boots"]
+"Ghostly cloak." = ["give:secret_ghost_cloak"]
 
 [talk.conditions]
 "If the player does not have level 99 Magic:" = "!base:magic>=99"

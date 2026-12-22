@@ -47,13 +47,13 @@ class CurseOfTheEmptyLord @Inject constructor(private val spec: QuestSpecRunner,
         }
 
     /** The five ghosts after Valdez and their places for sequences 1, 2 and 3 (Quest Helper's tiles). */
-    enum class Ghost(vararg val places: CoordGrid) {
-        Rennard(CoordGrid(3019, 3946, 0), CoordGrid(3031, 3703, 0), CoordGrid(3163, 2981, 0)),
-        Kharrim(CoordGrid(2954, 3821, 0), CoordGrid(3160, 3670, 0), CoordGrid(3076, 3861, 0)),
-        Lennissa(CoordGrid(2846, 3349, 0), CoordGrid(3041, 3203, 0), CoordGrid(2396, 3476, 0)),
-        Dhalak(CoordGrid(3109, 3163, 0), CoordGrid(3052, 3497, 1), CoordGrid(3052, 3378, 1)),
+    enum class Ghost(val places: List<CoordGrid>) {
+        Rennard(listOf(CoordGrid(3019, 3946, 0), CoordGrid(3031, 3703, 0), CoordGrid(3163, 2981, 0))),
+        Kharrim(listOf(CoordGrid(2954, 3821, 0), CoordGrid(3160, 3670, 0), CoordGrid(3076, 3861, 0))),
+        Lennissa(listOf(CoordGrid(2846, 3349, 0), CoordGrid(3041, 3203, 0), CoordGrid(2396, 3476, 0))),
+        Dhalak(listOf(CoordGrid(3109, 3163, 0), CoordGrid(3052, 3497, 1), CoordGrid(3052, 3378, 1))),
         // Sequence 1 from the cache (dbrow cluehelper_target_npc_viggora_1); Quest Helper has 3295,3934.
-        Viggora(CoordGrid(3293, 3933, 1), CoordGrid(3447, 3547, 1), CoordGrid(3121, 9995, 0)),
+        Viggora(listOf(CoordGrid(3293, 3933, 1), CoordGrid(3447, 3547, 1), CoordGrid(3121, 9995, 0))),
     }
 
     private fun atPlace(player: Player, ghost: Ghost): Boolean {

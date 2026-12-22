@@ -8,6 +8,7 @@ import org.rsmod.content.quests.curseoftheemptylord.CurseOfTheEmptyLord
 import org.rsmod.content.quests.curseoftheemptylord.CurseOfTheEmptyLord.Companion.CURSE_OF_THE_EMPTY_LORD
 import org.rsmod.content.quests.deserttreasure.DesertTreasure.Companion.DESERT_TREASURE
 import org.rsmod.content.quests.playthrough.spec.runSpecPlaythrough
+import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.content.quests.restlessghost.RestlessGhost.Companion.RESTLESS_GHOST
 import org.rsmod.map.CoordGrid
 
@@ -35,6 +36,72 @@ class CurseOfTheEmptyLordPlaythroughTest {
             expectComplete()
             expectCarrying("secret_ghost_cloak")
             expectVarbit("secret_ghost6_backstory", 1)
+        }
+
+    /**
+     * Sequence 2: Rennard in the Wilderness Bandit Camp, Kharrim in the Graveyard of Shadows, Lennissa on the Port
+     * Sarim docks, Dhalak upstairs in the Edgeville Monastery (Prayer 31 for its ladder), Viggora upstairs in the
+     * Slayer Tower (Morytania: Priest in Peril).
+     */
+    @Test
+    fun GameTestState.`sequence 2 playthrough`() =
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+            ready(sequence = 2)
+            completeOtherQuest(PRIEST_IN_PERIL)
+            setLevel("prayer", 31)
+            story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
+            story("secret_ghost3", RENNARD_2, state = 2, piece = "secret_ghost_gloves", backstory = 2)
+            story("secret_ghost9", KHARRIM_2, state = 3, piece = "secret_ghost_boots", backstory = 3)
+            story("secret_ghost12", LENNISSA_2, state = 4, piece = "secret_ghost_bottom", backstory = 4)
+            story("secret_ghost6", DHALAK_2, state = 5, piece = "secret_ghost_hat", backstory = 5)
+            talk("secret_ghost15", options = listOf(STORY), at = VIGGORA_2)
+            expectComplete()
+            expectCarrying("secret_ghost_cloak")
+        }
+
+    /**
+     * Sequence 3: Rennard in the Big Heist Lodge, Kharrim in the Lava Maze, Lennissa by the Gnome Stronghold ball
+     * field, Dhalak upstairs in the Falador Party Room, Viggora in the Edgeville Dungeon.
+     */
+    @Test
+    fun GameTestState.`sequence 3 playthrough`() =
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+            ready(sequence = 3)
+            story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
+            story("secret_ghost4", RENNARD_3, state = 2, piece = "secret_ghost_gloves", backstory = 2)
+            story("secret_ghost10", KHARRIM_3, state = 3, piece = "secret_ghost_boots", backstory = 3)
+            story("secret_ghost13", LENNISSA_3, state = 4, piece = "secret_ghost_bottom", backstory = 4)
+            story("secret_ghost7", DHALAK_3, state = 5, piece = "secret_ghost_hat", backstory = 5)
+            talk("secret_ghost16", options = listOf(STORY), at = VIGGORA_3)
+            expectComplete()
+            expectCarrying("secret_ghost_cloak")
+        }
+
+    /** After the miniquest, Valdez and another ghost (Kharrim, in his place) give a lost piece again. */
+    @Test
+    fun GameTestState.`valdez and the others give the robes again`() =
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+            ready(sequence = 1)
+            forceState(6)
+            talk("secret_ghost1", options = listOf(RECLAIM, "Ghostly robe top."), at = VALDEZ)
+            expectCarrying("secret_ghost_top")
+            talk("secret_ghost8", options = listOf(RECLAIM, "More...", "Ghostly boots."), at = KHARRIM_1)
+            expectCarrying("secret_ghost_boots")
+            expectComplete()
+        }
+
+    /** A piece asked for with a full inventory lands at the player's feet: nothing is lost. */
+    @Test
+    fun GameTestState.`a piece asked for with a full inventory is not lost`() =
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class) {
+            ready(sequence = 1)
+            forceState(6)
+            give("bronze_dagger", 28)
+            talk("secret_ghost1", options = listOf(RECLAIM, "More...", "Ghostly cloak."), at = VALDEZ)
+            expectNotCarrying("secret_ghost_cloak")
+            heldOp("bronze_dagger", "Drop")
+            pickUp("secret_ghost_cloak", near = VALDEZ, placeIfMissing = false)
+            expectCarrying("secret_ghost_cloak")
         }
 
     @Test
@@ -111,6 +178,7 @@ class CurseOfTheEmptyLordPlaythroughTest {
     private companion object {
         const val SPEC = "curse_of_the_empty_lord"
         const val STORY = "Tell me your story"
+        const val RECLAIM = "Ask for more ghostly robes."
         /** Viggora's intro (16 lines), the menu and two lines of his story. */
         const val VIGGORA_STORY_STARTED = 19
 
@@ -118,10 +186,19 @@ class CurseOfTheEmptyLordPlaythroughTest {
         val VALDEZ = CoordGrid(2556, 3445, 0)
         val RENNARD_1 = CoordGrid(3019, 3946, 0)
         val RENNARD_2 = CoordGrid(3031, 3703, 0)
+        val RENNARD_3 = CoordGrid(3163, 2981, 0)
         val KHARRIM_1 = CoordGrid(2954, 3821, 0)
+        val KHARRIM_2 = CoordGrid(3160, 3670, 0)
+        val KHARRIM_3 = CoordGrid(3076, 3861, 0)
         val LENNISSA_1 = CoordGrid(2846, 3349, 0)
+        val LENNISSA_2 = CoordGrid(3041, 3203, 0)
+        val LENNISSA_3 = CoordGrid(2396, 3476, 0)
         val DHALAK_1 = CoordGrid(3109, 3163, 0)
+        val DHALAK_2 = CoordGrid(3052, 3497, 1)
+        val DHALAK_3 = CoordGrid(3052, 3378, 1)
         val VIGGORA_1 = CoordGrid(3293, 3933, 1)
+        val VIGGORA_2 = CoordGrid(3447, 3547, 1)
+        val VIGGORA_3 = CoordGrid(3121, 9995, 0)
 
         /**
          * Desert Treasure I and The Restless Ghost started (unless not [started]), the ring of visibility worn (the
