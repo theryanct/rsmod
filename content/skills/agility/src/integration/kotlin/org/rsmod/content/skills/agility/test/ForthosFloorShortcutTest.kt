@@ -38,12 +38,11 @@ class ForthosFloorShortcutTest {
             assertEquals(NORTH, player.coords, "moved off the landing")
             assertEquals(xp + XP_FINE, player.statMap.getFineXP(stats.agility), "Wiki: 10 xp")
             player.opLoc1(floor)
-            advanceUntil({ player.coords == SOUTH }, timeoutTicks = 12) {
-                "not back on the south side (at ${player.coords})"
+            // The xp is paid as the jump back ends (CI 51185429587: stopping at the south tile alone was too early).
+            advanceUntil({ player.statMap.getFineXP(stats.agility) == xp + 2 * XP_FINE }, timeoutTicks = 12) {
+                "Wiki: 10 xp back; xp ${player.statMap.getFineXP(stats.agility) - xp} fine, at ${player.coords}"
             }
-            // As above: the xp comes after the landing tile.
-            advance(2)
-            assertEquals(xp + 2 * XP_FINE, player.statMap.getFineXP(stats.agility), "Wiki: 10 xp back")
+            assertEquals(SOUTH, player.coords, "not back on the south side")
         }
 
     @Test
