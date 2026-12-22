@@ -38,7 +38,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   and attack once each, west to east. Prayed against as the soul attacks: [SOUL_DRAIN] prayer (half with a spectral
  *   spirit shield); otherwise [SOUL_DAMAGE] damage. Gone when they're done or she dies.
  * - `cerberus_lava`: three pools, one on the player's tile and two at random in the room; standing on one burns
- *   [LAVA_DAMAGE] every [LAVA_EVERY] ticks (less with an antifire potion) until it dissipates or she dies.
+ *   [LAVA_SPAWN_DAMAGE] to whoever stands on its tile as it spawns (antifire or not), then [LAVA_DAMAGE] every
+ *   [LAVA_EVERY] ticks (less with an antifire potion) until it dissipates or she dies.
  */
 public class CerberusScript
 @Inject
@@ -146,6 +147,12 @@ constructor(
             world.spotanimMap(CerberusSpots.lava, tile, height = 0, delay = 0)
             fight.pools += Pool(tile, burnsFrom = fight.tick + LAVA_LAND_TICKS, until = fight.tick + LAVA_LAND_TICKS + LAVA_TICKS)
         }
+        // Wiki Cerberus/Strategies: "Standing on the tile when it spawns deals 10 damage"; antifire "won't help
+        // against the initial hit" (Mod Ash), only against the burning after it.
+        for (player in players) {
+            if (player.coords.level != boss.coords.level || player.coords !in tiles) continue
+            player.queueHit(delay = 0, type = HitType.Typeless, damage = LAVA_SPAWN_DAMAGE)
+        }
     }
 
     private fun burn(fight: Fight, boss: Npc) {
@@ -209,6 +216,7 @@ constructor(
         public val SOUL_GAP_TICKS: Int by lazy { estimate("soul_gap_ticks") }
         /** Strategies: "Standing on a pool after it spawns deals 15 damage every two ticks." */
         public const val LAVA_DAMAGE: Int = 15
+        public const val LAVA_SPAWN_DAMAGE: Int = 10
         public const val LAVA_EVERY: Int = 2
         public const val LAVA_POOLS: Int = 3
         private const val LAVA_TRIES = 40

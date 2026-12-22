@@ -115,6 +115,8 @@ class CerberusFightTest {
             val losses = lavaLosses(deps, boss, antifire = true)
             val reduced = CerberusScript.LAVA_DAMAGE * CerberusScript.LAVA_ANTIFIRE_PERCENT / 100
             check(reduced in losses) { "no $reduced from her lava with an antifire potion: $losses" }
+            // The spawn's own hit is never reduced (#1452).
+            check(CerberusScript.LAVA_SPAWN_DAMAGE in losses) { "no unreduced ${CerberusScript.LAVA_SPAWN_DAMAGE} as the pool spawned: $losses" }
         }
 
     @Test
