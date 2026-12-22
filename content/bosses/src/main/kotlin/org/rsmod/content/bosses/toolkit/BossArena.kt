@@ -78,14 +78,16 @@ constructor(
     private val spawned = HashMap<String, Npc>()
 
     override fun ScriptContext.startup() {
-        val arenas = BossSpecLoader.loadAll().filter { it.arena.southWest != null }
+        val loaded = BossSpecLoader.loadAll()
+        val arenas = loaded.filter { it.arena.southWest != null }
         // Ryan: no PER-ENTRY costs (keys, KC doors, anything consumed or re-earned each visit).
         // One-time unlocks (quest/skill) stay. `per_entry_cost` must stay empty: warned and ignored.
         for (spec in arenas) {
             val cost = spec.arena.requires["per_entry_cost"]
             if (cost != null) logger.warn { "boss spec ${spec.key}: [arena] requires.per_entry_cost = $cost ignored (no per-entry costs)" }
         }
-        BossArenas.install(arenas, ::enter)
+        // Spawn hooks for every spec, [arena] or not (a world boss's respawn resets his counts too).
+        BossArenas.install(arenas, ::enter, all = loaded)
         for (spec in arenas) {
             bindEntry(spec)
             bindExit(spec)
@@ -366,6 +368,8 @@ constructor(
 /** The arenas of every loaded boss spec, and the hooks boss scripts use. */
 public object BossArenas {
     internal var specs: List<BossSpec> = emptyList()
+    /** Every loaded spec, [arena] or not: [onSpawn] hooks are for any boss (a world boss with no [arena] respawns too). */
+    private var allSpecs: List<BossSpec> = emptyList()
     private var enterAction: ((Player, BossSpec) -> Unit)? = null
     internal val resetHooks = HashMap<String, MutableList<() -> Unit>>()
     private val spawnHooks = HashMap<String, MutableList<(Npc) -> Unit>>()
@@ -375,8 +379,9 @@ public object BossArenas {
     /** `spawn_mode = on_entry` npcs the arena spawned (identity). */
     internal val owned: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
 
-    internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit) {
+    internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit, all: List<BossSpec> = specs) {
         this.specs = specs
+        this.allSpecs = all
         this.enterAction = enter
         indexSpawnHooks()
         // Not resetHooks: boss scripts may start before this one (ClassGraph order, rsmod-backlog#1249);
@@ -426,7 +431,8 @@ public object BossArenas {
 
     /**
      * Runs [hook] on boss [key]'s npc (`main` or a variant, the arena's own for an on-entry boss) each time it
-     * appears: spawned, and after every respawn, once the respawn has reset it. Like [onReset], a hook from the
+     * appears: spawned, and after every respawn, once the respawn has reset it; for any loaded spec, with an [arena]
+     * or without (W2 12-22: the Tormented Demon's every_attacks count went on into his respawn). Like [onReset], a hook from the
      * same place replaces the earlier one, and it works whichever script starts first.
      */
     public fun onSpawn(key: String, hook: (Npc) -> Unit) {
@@ -438,7 +444,7 @@ public object BossArenas {
 
     private fun indexSpawnHooks() {
         hooked =
-            specs
+            allSpecs
                 .filter { it.key in spawnHooks }
                 .flatMap { spec -> spec.npc.names.map { it to spec.key } }
                 .toMap()
