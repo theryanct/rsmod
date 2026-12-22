@@ -56,7 +56,7 @@ constructor(
     /** [spec]'s `after_attacks` specials come with [countAttack]. */
     internal fun register(spec: BossSpec) {
         val afterAttacks = spec.specials.filter { "after_attacks" in it.trigger }
-        if (afterAttacks.isNotEmpty()) attackSpecials[spec.npc.main] = spec to afterAttacks
+        if (afterAttacks.isNotEmpty()) for (n in spec.npc.fought) attackSpecials[n] = spec to afterAttacks
     }
 
     /** Runs the specials of every npc that has no [run] of its own. */

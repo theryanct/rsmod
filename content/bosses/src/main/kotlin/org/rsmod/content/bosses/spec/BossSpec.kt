@@ -72,7 +72,20 @@ public data class SpecNpc(
     val hurtLessDivisor: Int? = null,
     /** He attacks on sight, from this many tiles; null = the npc's own way. */
     val sight: Int? = null,
-)
+    /**
+     * Other base npcs the world spawns as this boss (Tormented Demon: tormented_demon_1 and _2): each gets everything
+     * the engine keys by [main] (attack chooser, specials, hit hooks). Unlike [variants], they are not forms of one npc.
+     */
+    val spawnsAs: List<String> = emptyList(),
+) {
+    /** [main] and [spawnsAs]: the base npcs fought as this boss. */
+    val fought: List<String>
+        get() = listOf(main) + spawnsAs
+
+    /** Every npc name of this boss: [main], [variants] and [spawnsAs]. */
+    val names: Set<String>
+        get() = setOf(main) + variants + spawnsAs
+}
 
 public data class SpecAttack(
     val name: String,
@@ -184,6 +197,7 @@ public object BossSpecFiles {
             "thermonuclear_smoke_devil",
             "scurrius",
             "cerberus",
+            "tormented_demon",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -316,6 +330,7 @@ public object BossSpecLoader {
                     hurtLessBy = npc.strList("hurt_less_by"),
                     hurtLessDivisor = (npc["hurt_less_divisor"] as? Number)?.toInt(),
                     sight = (npc["sight"] as? Number)?.toInt(),
+                    spawnsAs = npc.strList("spawns_as"),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
