@@ -57,6 +57,12 @@ public data class QuestSpec(
      * own state varp/varbit is never pinnable. SpecPlayer only; the game never reads it.
      */
     val pins: Map<String, Pin> = emptyMap(),
+    /**
+     * `[speakers]` (v5 extension, 12-22): a dialogue speaker name (as the `.dialogue` lines write it) -> the npc
+     * whose chathead says that name's lines when another npc is talked to (Vale Totems: Ranulph and Isadora in
+     * one conversation). Optional: without it every non-player line is the talked-to npc's, as before.
+     */
+    val speakers: Map<String, String> = emptyMap(),
 ) {
     public data class Pin(val value: Int, val reason: String)
 
@@ -243,6 +249,7 @@ public object QuestSpecs {
         setOf(
             "schema_version", "quest", "requirements", "items", "journal", "talk", "interact",
             "spawns", "followers", "drops", "rewards", "test", "hand_ins", "external", "item_sources", "specplayer",
+            "speakers",
         )
 
     /** Keys per table the loader reads; any other key there is not built yet. */
@@ -388,6 +395,7 @@ public object QuestSpecs {
                         val m = p as? Map<String, Any?> ?: emptyMap()
                         QuestSpec.Pin((m["value"] as? Number)?.toInt() ?: -1, (m["reason"] as? String).orEmpty())
                     },
+                speakers = data.table("speakers").mapValues { (_, v) -> v.toString() },
             )
         for ((v, pin) in spec.pins) {
             if (pin.reason.isBlank()) errors += "[specplayer] pin '$v' needs a reason"

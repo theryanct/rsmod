@@ -58,6 +58,8 @@ class CabinFeverSpecPlaythroughTest {
                     listOf("Yes, I've always wanted to be a pirate!", "Yes, I am a man of my word."),
             )
             expectState(10)
+            // No [speakers] in this spec: its lines keep the talked npc's own (active) head, no set head.
+            expectChathead("fever_teach", shown = false)
             locOp("fever_gangplank", "Cross", near = GANGPLANK, from = CoordGrid(3709, 3496, 0))
             expectNear(CoordGrid(3713, 3496, 1))
             talk("fever_port_ship_teach", at = PORT_BILL, options = listOf("Let's go Cap'n!"))

@@ -166,6 +166,11 @@ loc = "baxtorian_door_2_waterfall_quest"
 owner = "WaterfallQuest"
 op = "Open"
 
+# The "Talking to Islwyn or Eluned" section has both elves' lines, whichever of them is talked to.
+[speakers]
+Islwyn = "roving_islwyn_1op"
+Eluned = "roving_female_woodelf_1op"
+
 [rewards]
 lines = ["10,000 Strength XP", "Ability to wield the Crystal shield and the Crystal bow (with 50 Agility and 70 Ranged for the bow, and 50 Agility and 70 Defence for the shield)", "Crystal shield or Crystal bow with 500 charges"]
 xp = [{ stat = "strength", amount = 10000 }]
