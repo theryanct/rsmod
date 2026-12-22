@@ -32,7 +32,12 @@ class LunarMimicPlaythroughTest {
                     level = 2,
                 )
                 forceState(LunarHooks.TRIALS)
-                standAt(ISLAND, teleport = true)
+                // Onto his island as a player gets there: the centre's spring platform (LunarHooks lands the player on a
+                // free tile beside the island's platform). A teleport to ISLAND put strict play on a walled-in tile
+                // (B4 strict 50774040529, step 4; probe/lunarmimic-landing 50792746102 walked this way to him).
+                standAt(CENTRE_SIDE, teleport = true)
+                locOp("quest_lunar_spring_music_multi", "Step-on", near = CENTRE_PLATFORM, radius = 1)
+                expectNear(ISLAND, radius = 2)
                 // His first spot: 1 (Cry).
                 pinRandom(1)
                 talk(

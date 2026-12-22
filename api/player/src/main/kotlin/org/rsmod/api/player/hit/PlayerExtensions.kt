@@ -71,6 +71,7 @@ public fun Player.queueHit(
     sourceSecondary: ObjType? = null,
     modifier: PlayerHitModifier = StandardPlayerHitModifier,
 ): Hit {
+    if (!source.isSlotAssigned) return droppedHit(type, hitmark, specific)
     val cappedDamage = min(hitpoints, damage)
     val builder =
         InternalPlayerHits.createBuilder(
@@ -293,6 +294,7 @@ public fun ProtectedAccess.takeStandardHit(
     specific: Boolean = false,
     modifier: PlayerHitModifier = StandardPlayerHitModifier,
 ): Hit {
+    if (source != null && !source.isSlotAssigned) return player.droppedHit(type, hitmark, specific)
     val cappedDamage = min(player.hitpoints, damage)
     val builder =
         if (source != null) {
@@ -374,6 +376,7 @@ public fun Player.queueImpactHit(
     sourceSecondary: ObjType? = null,
     modifier: PlayerHitModifier = StandardPlayerHitModifier,
 ) {
+    if (!source.isSlotAssigned) return // An npc that left the world: dropped (see droppedHit).
     val builder =
         InternalPlayerHits.createBuilder(
             source = source,
@@ -515,6 +518,26 @@ private fun Player.strongQueueImpactHit(
 private fun Player.queueImpactHit(delay: Int, builder: HitBuilder, modifier: PlayerHitModifier) {
     val deferred = DeferredPlayerHit(builder, modifier)
     queue(hit_queues.impact, delay, deferred)
+}
+
+/**
+ * A hit from an npc that already left the world (no slot: deleted, despawned): not queued and not
+ * dealt, as in OSRS, where a removed npc is gone at once. Building it would throw
+ * (`Hitmark.fromNpcSource` needs a slot; rsmod-backlog#1390, RfdFinaleAgrithTest). Returns what
+ * [Player.queueHit] promises: the hit that will be dealt, here none (0, no source).
+ */
+private fun Player.droppedHit(type: HitType, hitmark: HitmarkTypeGroup, specific: Boolean): Hit {
+    val builder =
+        InternalPlayerHits.createBuilder(
+            type = type,
+            damage = 0,
+            righthand = null,
+            secondaryObj = null,
+            hitmark = hitmark,
+            clientDelay = 0,
+            specific = specific,
+        )
+    return builder.build()
 }
 
 /* Internal functions. */

@@ -14,6 +14,7 @@ import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.deathResetTimers
 import org.rsmod.api.player.disablePrayers
+import org.rsmod.api.player.freeze.unstun
 import org.rsmod.api.player.poison.setPoisonValue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.basePrayerLvl
@@ -152,6 +153,7 @@ constructor(
     private fun ProtectedAccess.resetPlayerState(stats: StatTypeList) {
         player.disablePrayers()
         player.deathResetTimers()
+        player.unstun()
         // OSRS: dying cures poison and venom (immunity is lost too).
         player.setPoisonValue(0)
 

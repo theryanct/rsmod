@@ -86,12 +86,14 @@ constructor(
     private val npcInteractions: AiNpcInteractions,
     private val objInteractions: AiObjInteractions,
     private val locInteractions: AiLocInteractions,
+    private val playerHunt: NpcPlayerHuntProcessor,
 ) {
     public fun process(npc: Npc) {
         if (!npc.isValidTarget() || npc.isDelayed) {
             return
         }
-        val huntType = huntModes[npc.huntMode] ?: return
+        // A multinpc base hunts with an aggressive child's mode (as the player hunt picked its target).
+        val huntType = huntModes[playerHunt.effectiveHunt(npc)?.first ?: npc.huntMode] ?: return
         npc.nonPlayerHunt(huntType)
         npc.incrementHuntClock(huntType)
         npc.consumeHuntTarget(huntType)

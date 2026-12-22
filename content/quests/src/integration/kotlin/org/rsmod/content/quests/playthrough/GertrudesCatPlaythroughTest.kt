@@ -141,6 +141,10 @@ class GertrudesCatPlaythroughTest {
         expectCarrying("seasoned_sardine")
         expectNotCarrying("raw_sardine")
         expectNotCarrying("doogleleaves")
+        // Back from Gertrude's house: up the lumber mill's ladder again, as a player climbs it (B4 strict run
+        // 50774040529 step 24 stopped looking for a way up to Fluffs).
+        locOp("fai_varrock_ladder", "Climb-up", near = LADDER, radius = 2)
+        expectLevel(1)
         useOnNpc("seasoned_sardine", "gertrudescat")
         expectState(GertrudesCat.FED)
         expectNotCarrying("seasoned_sardine")

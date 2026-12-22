@@ -203,9 +203,7 @@ class F2pPart2PlaythroughTest {
                 expectNotCarrying("mappart2")
                 // Melzar's chest: the same hint.
                 give("melzarkey")
-                locOp("melzardoor", "Open", near = MELZAR_DOOR, radius = 2)
-                give("greenkey")
-                locOp("greendoor", "Open", near = GREEN_DOOR, radius = 2)
+                walkMelzarMaze()
                 locOp("funchestshut", "Open", near = MAZE_CHEST, radius = 2, expectDialogue = true)
                 expectHeard(DragonSlayer.HINT_GUILDMASTER)
                 expectNotCarrying("mappart1")
@@ -241,9 +239,7 @@ class F2pPart2PlaythroughTest {
                     expectDialogue = true,
                 )
                 expectCarrying("mappart2")
-                locOp("melzardoor", "Open", near = MELZAR_DOOR, radius = 2)
-                give("greenkey")
-                locOp("greendoor", "Open", near = GREEN_DOOR, radius = 2)
+                walkMelzarMaze()
                 locOp("funchestshut", "Open", near = MAZE_CHEST, radius = 2, expectDialogue = true)
                 expectCarrying("mappart1")
                 talk(
@@ -264,7 +260,8 @@ class F2pPart2PlaythroughTest {
      * the red door took his key and left him on his own side). The engine reaches a straight
      * door from the door tile, the tile across it and the two tiles along it; the along-wall
      * tiles used to tie and land the player on the door tile. Red door 2926,3253: west edge.
-     * Green door 2936,9655: north edge.
+     * Green door 2936,9655: north edge. Only the floor's side needs the key: the way back is free
+     * (rsmod-backlog#1379, MelzarMazeDoorsTest).
      */
     @Test
     fun GameTestState.`melzar maze colour doors step to the far side`() =
@@ -273,16 +270,19 @@ class F2pPart2PlaythroughTest {
                 forceState(DragonSlayer.EXPLAINED)
                 val east = CoordGrid(2926, 3253, 0)
                 val west = CoordGrid(2925, 3253, 0)
-                // Along the wall (the old tie), from the door tile, and back from inside.
-                val cases = listOf(CoordGrid(2926, 3252, 0) to west, east to west, west to east)
-                for ((from, to) in cases) {
+                // Along the wall (the old tie) and from the door tile: the floor's side, the key goes.
+                for (from in listOf(CoordGrid(2926, 3252, 0), east)) {
                     give("redkey")
                     locOp("reddoor", "Open", near = RED_DOOR, radius = 0, from = from)
-                    expectNear(to, radius = 0)
+                    expectNear(west, radius = 0)
                     expectNotCarrying("redkey")
                     idle(3)
-                    expectNear(to, radius = 0)
+                    expectNear(west, radius = 0)
                 }
+                // Back from inside: no key needed.
+                locOp("reddoor", "Open", near = RED_DOOR, radius = 0, from = west)
+                expectNear(east, radius = 0)
+                idle(3)
                 // No key: locked, nobody moves.
                 locOp("reddoor", "Open", near = RED_DOOR, radius = 0, from = east)
                 expectNear(east, radius = 0)
@@ -536,7 +536,7 @@ class F2pPart2PlaythroughTest {
         val ELVARG = coords("0_44_150_36_37")
 
         /* Loc tiles (cache map). */
-        val MELZAR_DOOR = CoordGrid(2941, 3248, 0)
+        /** The green door, on the north edge of its tile: the tile is the demon's side, the key's side (#1379). */
         val GREEN_DOOR = CoordGrid(2936, 9655, 0)
         val RED_DOOR = CoordGrid(2926, 3253, 0)
         val MAZE_CHEST = CoordGrid(2935, 9657, 0)
@@ -790,13 +790,10 @@ class F2pPart2PlaythroughTest {
             locOp("dragon_slayer_qip_magic_door", "Open", near = MAGIC_DOOR, radius = 2)
             locOp("oraclechestshut", "Open", near = ORACLE_CHEST, radius = 2, expectDialogue = true)
             expectCarrying("mappart2")
-            // Melzar's piece: the maze door (maze key), the green door (the lesser demon's key,
-            // which the door eats), the chest. The maze fights drop their keys on the floor.
-            locOp("melzardoor", "Open", near = MELZAR_DOOR, radius = 2)
+            // Melzar's piece: the maze door (maze key), each floor's right door (each eats its key),
+            // the chest. The maze fights drop their keys on the floor.
             expectCarrying("melzarkey")
-            give("greenkey")
-            locOp("greendoor", "Open", near = GREEN_DOOR, radius = 2)
-            expectNotCarrying("greenkey")
+            walkMelzarMaze()
             locOp("funchestshut", "Open", near = MAZE_CHEST, radius = 2, expectDialogue = true)
             expectCarrying("mappart1")
             // Lozar's piece: pay Wormbrain in the Port Sarim jail 10,000 coins.

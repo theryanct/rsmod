@@ -7,6 +7,7 @@ import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
@@ -38,6 +39,8 @@ import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.flag.CollisionFlag
 
 /**
  * Callisto with the real combat scripts (Normal = exact Wiki stats), hook WildBearsScript (Wiki
@@ -47,7 +50,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class WildBearsFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions)
+    class Deps @Inject constructor(val ai: AiPlayerInteractions, val collision: CollisionFlagMap)
 
     @Test
     fun GameTestState.`callisto's melee goes half through protect from melee with a 35 minimum`() =
@@ -127,7 +130,41 @@ class WildBearsFightTest {
             }
         }
 
-    private fun GameTestScope.setUp(): Npc {
+    /** "...a much weaker ranged attack until he can reach his target": in the open he walks in and his first hit is melee. */
+    @Test
+    fun GameTestState.`in the open callisto walks in to melee instead of shooting`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            WildBears.forceOrb = false
+            try {
+                val bear = setUp(gap = GAP)
+                bear.opPlayer2(player, deps.ai)
+                advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) { "Callisto never hit; ${state(bear)}" }
+                check(NpcAttackChoosers.meleeReach(bear, player)) { "his first hit came from afar; ${state(bear)}" }
+            } finally {
+                WildBears.forceOrb = null
+            }
+        }
+
+    /** With his way blocked (a ditch between them, seen over) he can't reach the player, so he shoots. */
+    @Test
+    fun GameTestState.`with his way blocked callisto shoots from where he stands`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            WildBears.forceOrb = false
+            try {
+                val bear = setUp(gap = GAP)
+                val ditch = player.coords.x - GAP / 2
+                for (dz in -16..16) deps.collision.add(ditch, player.coords.z + dz, 0, CollisionFlag.BLOCK_WALK)
+                val from = bear.coords
+                bear.opPlayer2(player, deps.ai)
+                advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) { "Callisto never hit; ${state(bear)}" }
+                check(!NpcAttackChoosers.meleeReach(bear, player) && bear.coords.x < ditch) { "he hit from beside the player; ${state(bear)}" }
+                check(bear.coords.x >= from.x) { "he walked away; ${state(bear)}" }
+            } finally {
+                WildBears.forceOrb = null
+            }
+        }
+
+    private fun GameTestScope.setUp(gap: Int = 0): Npc {
         for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         player.setBossDifficulty(BossDifficulty.Normal)
@@ -138,7 +175,7 @@ class WildBearsFightTest {
         player.setCurrentLevel(stats.prayer, 99)
         advance(ticks = 10)
         val type = npcTypes.values.first { it.internalName == "callisto" }
-        val bear = spawnNpc(player.coords.translate(-type.size, 0), type)
+        val bear = spawnNpc(player.coords.translate(-type.size - gap, 0), type)
         bear.infoProtocol = ObservedNpcInfo
         // As if the den's entry spawned him (spawn_mode on_entry).
         BossArenas.adopt(bear)
@@ -169,6 +206,8 @@ class WildBearsFightTest {
         val DEN_NE = CoordGrid(3370, 10339, 0)
         const val PLAYER_HP = 99
         const val FIGHT_TICKS = 60
+        /** Tiles between Callisto and the player, inside his reach of 10. */
+        const val GAP = 6
         const val ORB_WATCH_TICKS = 15
         const val TRAP_TICKS = 5
         const val KNOCKBACK_TILES = 3
