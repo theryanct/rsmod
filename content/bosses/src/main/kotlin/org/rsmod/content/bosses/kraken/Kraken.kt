@@ -1,0 +1,167 @@
+package org.rsmod.content.bosses.kraken
+
+import jakarta.inject.Inject
+import org.rsmod.api.combat.NpcAttackChoice
+import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.combat.commons.npc.combatDefaultRetaliateOp
+import org.rsmod.api.config.refs.queues
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.output.mes
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.script.onApNpcU
+import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.obj.ObjReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossHitHooks
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * The Kraken's hook `kraken_whirlpools` (specs/kraken.toml). Wiki "Kraken", "Kraken/Strategies", "Enormous Tentacle":
+ * - He sleeps as the large whirlpool; four Enormous Tentacles sleep as small whirlpools around him. Each time he
+ *   appears (BossArenas.onSpawn: on entry, and after each respawn) he and four fresh tentacles go back to sleep.
+ * - A player's attack on a small whirlpool ("Disturb") raises its tentacle, which fights back. One on the large
+ *   whirlpool raises him only once all four tentacles are up ("disturbing the larger whirlpool without disturbing all
+ *   four smaller ones will not produce a response"). The disturbing hit does no damage.
+ * - A fishing explosive used on the large whirlpool raises all five at once.
+ * - Asleep, none of them fights back. Tentacles stay after he dies (they "continue to attack the player after it has
+ *   been killed"); the arena's reset removes them.
+ * - Tentacles: typeless magic, max 2, every 4 ticks (protection prayers don't help).
+ * Estimates (no source): where the four small whirlpools are ([TENTACLE_SPOTS]); a tentacle's hit always lands, 0-2.
+ */
+public class KrakenScript
+@Inject
+constructor(
+    private val npcRepo: NpcRepository,
+    private val npcTypes: NpcTypeList,
+    private val players: PlayerList,
+    private val ai: AiPlayerInteractions,
+    private val random: GameRandom,
+) : PluginScript() {
+    private val tentacles = java.util.IdentityHashMap<Npc, List<Npc>>()
+
+    override fun ScriptContext.startup() {
+        BossArenas.onSpawn(KEY) { kraken -> sleep(kraken) }
+        BossArenas.onReset(KEY) { for (kraken in tentacles.keys.toList()) removeTentacles(kraken) }
+        BossHitHooks.modify(MAIN, "kraken:whirlpool") { kraken, hit -> disturbKraken(kraken, hit) }
+        onModifyNpcHit(KrakenNpcs.tentacle) { disturbTentacle(npc, hit) }
+        onNpcQueue(KrakenNpcs.boss, queues.com_retaliate_player) { if (!asleep(npc)) npc.combatDefaultRetaliateOp(ai) }
+        onNpcQueue(KrakenNpcs.tentacle, queues.com_retaliate_player) { if (!asleep(npc)) npc.combatDefaultRetaliateOp(ai) }
+        NpcAttackChoosers.register(TENTACLE) { npc, _ -> if (asleep(npc)) IDLE else tentacleAttack }
+        // From the bridge: the whirlpool is out in the water (an ap trigger, thrown from range).
+        onApNpcU(KrakenNpcs.whirlpool, KrakenObjs.fishing_explosive) {
+            val kraken = it.npc
+            if (!asleep(kraken) || !BossArenas.isBoss(kraken)) return@onApNpcU
+            invDel(player.inv, KrakenObjs.fishing_explosive, 1)
+            mes("You throw the explosive into the whirlpool.")
+            for (tentacle in tentacles[kraken].orEmpty()) if (asleep(tentacle)) rise(tentacle, player)
+            rise(kraken, player)
+        }
+    }
+
+    private val tentacleAttack =
+        NpcAttackChoice.Special(TENTACLE_SPEED) { npc, target ->
+            npc.anim(KrakenSeqs.tentacle_attack)
+            target.queueHit(npc, delay = 1, type = HitType.Typeless, damage = random.of(0..TENTACLE_MAX_HIT))
+        }
+
+    private fun sleep(kraken: Npc) {
+        kraken.transmog(npcTypes[KrakenNpcs.whirlpool], Int.MAX_VALUE)
+        removeTentacles(kraken)
+        val tentacleType = npcTypes[KrakenNpcs.tentacle]
+        val sleeping = npcTypes[KrakenNpcs.tentacle_whirlpool]
+        tentacles[kraken] =
+            TENTACLE_SPOTS.map { (dx, dz) ->
+                Npc(tentacleType, kraken.coords.translate(dx, dz)).also { tentacle ->
+                    npcRepo.add(tentacle, TENTACLE_TICKS)
+                    tentacle.transmog(sleeping, Int.MAX_VALUE)
+                }
+            }
+    }
+
+    private fun removeTentacles(kraken: Npc) {
+        for (tentacle in tentacles.remove(kraken).orEmpty()) {
+            if (tentacle.isSlotAssigned && tentacle.hitpoints > 0) npcRepo.del(tentacle, Int.MAX_VALUE)
+        }
+    }
+
+    private fun disturbKraken(kraken: Npc, hit: HitBuilder) {
+        if (!asleep(kraken)) return
+        hit.damage = 0
+        val player = attacker(hit) ?: return
+        if (tentacles[kraken].orEmpty().any(::asleep)) return
+        rise(kraken, player)
+    }
+
+    private fun disturbTentacle(tentacle: Npc, hit: HitBuilder) {
+        if (!asleep(tentacle)) return
+        hit.damage = 0
+        rise(tentacle, attacker(hit) ?: return)
+    }
+
+    private fun rise(npc: Npc, player: Player) {
+        npc.resetTransmog()
+        npc.anim(if (npc.type.internalName == MAIN) KrakenSeqs.arise else KrakenSeqs.tentacle_spawn)
+        npc.opPlayer2(player, ai)
+    }
+
+    private fun attacker(hit: HitBuilder): Player? {
+        if (!hit.isFromPlayer) return null
+        return PlayerUid(hit.sourceUid ?: return null).resolve(players)
+    }
+
+    private fun asleep(npc: Npc): Boolean = npc.transmog != null
+
+    public companion object {
+        public const val KEY: String = "kraken"
+        public const val MAIN: String = "slayer_kraken_boss"
+        public const val TENTACLE: String = "slayer_kraken_boss_tentacle"
+        /** Wiki "Enormous Tentacle": max hit 2, attack speed 4. */
+        public const val TENTACLE_MAX_HIT: Int = 2
+        public const val TENTACLE_SPEED: Int = 4
+
+        /**
+         * Estimate: the four small whirlpools, from his south-west tile (he is 4 wide, they are 2): two in front by the
+         * bridge's end and two behind ("a range of 7 or more tiles is needed to reach the back two from the bridge").
+         */
+        public val TENTACLE_SPOTS: List<Pair<Int, Int>> = listOf(-3 to -3, 5 to -3, -3 to 3, 5 to 3)
+
+        /** Tentacles live until killed, the next sleep or the arena's reset (an hour as a cap). */
+        private const val TENTACLE_TICKS = 6000
+        private val IDLE = NpcAttackChoice.Special(TENTACLE_SPEED) { _, _ -> }
+
+        /** Where a tentacle sits for a kraken at [kraken]. */
+        public fun tentacleSpots(kraken: CoordGrid): List<CoordGrid> = TENTACLE_SPOTS.map { (dx, dz) -> kraken.translate(dx, dz) }
+    }
+}
+
+internal object KrakenNpcs : NpcReferences() {
+    val boss = find("slayer_kraken_boss")
+    val whirlpool = find("slayer_kraken_boss_whirlpool")
+    val tentacle = find("slayer_kraken_boss_tentacle")
+    val tentacle_whirlpool = find("slayer_kraken_boss_tentacle_whirlpool")
+}
+
+internal object KrakenObjs : ObjReferences() {
+    val fishing_explosive = find("fishing_explosive")
+}
+
+internal object KrakenSeqs : SeqReferences() {
+    val arise = find("slayer_kraken_arise")
+    val tentacle_spawn = find("tentacle_monster_spawn")
+    val tentacle_attack = find("tentacle_monster_attack")
+}

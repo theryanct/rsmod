@@ -52,7 +52,7 @@ damage_percent = 50
 damage_percent = 125
 
 # Wiki: typeless magic (100% prayer penetration), max 28, every 4 ticks; the hit lands before the projectile arrives.
-# The projectile looks like Fire Wave. Only once he has risen: as the whirlpool he does nothing.
+# The projectile looks like Fire Wave. Only once he has risen (asleep he never fights back: kraken/Kraken.kt).
 [[attacks]]
 name = "fire_wave"
 style = "magic"
@@ -65,28 +65,12 @@ impact_delay = 1
 when = "slayer_kraken_boss"
 special = "magic_through_prayer"
 
-[[attacks]]
-name = "asleep"
-style = "magic"
-max_hit = 28
-range = 10
-speed = 4
-when = "slayer_kraken_boss_whirlpool"
-special = "asleep"
-
 [[specials]]
 name = "magic_through_prayer"
 trigger = { passive = true }   # Run by its [[attacks]] entry.
 immediate = true
 effect = "hits"
 params = { hits = [{ through_prayer = true, delay = 1 }] }
-
-[[specials]]
-name = "asleep"
-trigger = { passive = true }   # Run by its [[attacks]] entry.
-immediate = true
-effect = "hook"
-params = { name = "kraken_asleep" }
 
 [arena]
 # The boss room north of the crevice (real map: entrance 2280,10017 on its tile's south edge, exit 2280,10021 on its

@@ -179,6 +179,7 @@ public object BossSpecFiles {
             "vetion",
             "calvarion",
             "skotizo",
+            "kraken",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
