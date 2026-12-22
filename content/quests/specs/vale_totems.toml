@@ -81,7 +81,7 @@ section = "Talking to Ranulph or Isadora (3)"
 [[talk.rules]]
 when = ["state=60"]
 section = "Finishing up"
-then = ["give:ent_totems_intro_book", "complete"]
+then = ["complete"]
 
 [[talk.rules]]
 when = ["complete"]
@@ -132,7 +132,7 @@ section = "Talking to Ranulph or Isadora (3)"
 [[talk.rules]]
 when = ["state=60"]
 section = "Finishing up"
-then = ["give:ent_totems_intro_book", "complete"]
+then = ["complete"]
 
 [[talk.rules]]
 when = ["complete"]
@@ -143,7 +143,8 @@ authored = { mood = "happy", text = "The ents like it when you help!" }  # Autho
 
 [rewards]
 lines = ["Sacraments of Ent Folk", "Access to the Vale Totems minigame"]
-items = []
+# Wiki: the Sacraments of Ent Folk come with the reward (completeQuest grants them, so ::questcomplete does too).
+items = [{ obj = "ent_totems_intro_book", count = 1 }]
 
 [test]
 start = [1366, 3365, 0]
