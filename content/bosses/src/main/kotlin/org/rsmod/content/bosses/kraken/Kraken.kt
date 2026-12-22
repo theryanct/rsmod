@@ -59,6 +59,9 @@ constructor(
         BossArenas.onReset(KEY) { for (kraken in tentacles.keys.toList()) removeTentacles(kraken) }
         BossHitHooks.modify(MAIN, "kraken:whirlpool") { kraken, hit -> disturbKraken(kraken, hit) }
         onModifyNpcHit(KrakenNpcs.tentacle) { disturbTentacle(npc, hit) }
+        // NpcHitEvents.Modify is keyed on the shown npc: asleep, each is its whirlpool.
+        onModifyNpcHit(KrakenNpcs.whirlpool) { if (npc.type.internalName == MAIN) disturbKraken(npc, hit) }
+        onModifyNpcHit(KrakenNpcs.tentacle_whirlpool) { if (npc.type.internalName == TENTACLE) disturbTentacle(npc, hit) }
         onNpcQueue(KrakenNpcs.boss, queues.com_retaliate_player) { if (!asleep(npc)) npc.combatDefaultRetaliateOp(ai) }
         onNpcQueue(KrakenNpcs.tentacle, queues.com_retaliate_player) { if (!asleep(npc)) npc.combatDefaultRetaliateOp(ai) }
         NpcAttackChoosers.register(TENTACLE) { npc, _ -> if (asleep(npc)) IDLE else tentacleAttack }

@@ -666,6 +666,9 @@ class BossSpecLoadTest {
                 "evil_chicken.attack" to (1 to 0),
                 "evil_chicken.strength" to (1 to 0),
                 "evil_chicken.ranged" to (1 to 0),
+                // The Kraken's infobox gives 1 for both; his combat level 291 (the same infobox) comes from the cache's.
+                "kraken.defence" to (1 to 150),
+                "kraken.magic" to (1 to 390),
             )
 
         /**

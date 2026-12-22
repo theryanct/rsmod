@@ -197,8 +197,18 @@ class KrakenFightTest {
     private fun GameTestScope.disturb(npc: Npc) {
         val arrows = arrowsLeft()
         player.opNpc2(npc)
-        advanceUntil({ arrowsLeft() < arrows }, timeoutTicks = WAIT_TICKS) {
-            "no arrow at ${npc.type.internalName} at ${npc.coords}; player at ${player.coords}"
+        // advance() clears the captured messages every tick: keep each tick's.
+        val seen = ArrayList<String>()
+        var ticks = 0
+        while (arrowsLeft() >= arrows && ticks < WAIT_TICKS) {
+            advance(ticks = 1)
+            ticks++
+            seen += messages()
+        }
+        check(arrowsLeft() < arrows) {
+            "no arrow at ${npc.type.internalName} (shown ${npc.visType.internalName}) at ${npc.coords}; player at ${player.coords} " +
+                "interaction=${player.interaction} delayed=${player.isDelayed}; npc targetable=${npc.isTargetable} " +
+                "visible=${npc.isVisible} slot=${npc.isSlotAssigned} mode=${npc.mode}; messages by tick: $seen"
         }
         player.clearInteraction()
         advance(ticks = LAND_TICKS)
@@ -224,6 +234,15 @@ class KrakenFightTest {
     private fun GameTestScope.state(kraken: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}; kraken hp=${kraken.hitpoints} at ${kraken.coords} " +
             "shown ${kraken.transmog?.internalName}"
+
+    /** The player's game messages this tick (assertMessageSent lists them all when the text isn't there). */
+    private fun GameTestScope.messages(): String =
+        try {
+            assertMessageSent("\u0000no such message")
+            "?"
+        } catch (e: AssertionError) {
+            e.message.orEmpty().substringAfter("(messages=", "?")
+        }
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true
