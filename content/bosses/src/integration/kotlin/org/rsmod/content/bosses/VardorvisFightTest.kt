@@ -73,7 +73,9 @@ class VardorvisFightTest {
     @Test
     fun GameTestState.`his axes come in from the edges`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
-            val boss = setUp()
+            // Beside him: the axes are a melee attack (no `distance`), so from SPOT his gazes (always due under
+            // alwaysTrigger) kept him at range (CI 51197942258).
+            val boss = setUp(at = BESIDE)
             BossSpecEngine.alwaysTrigger = true
             BossSpecEngine.forceSpecial = "axes"
             try {
@@ -178,7 +180,11 @@ class VardorvisFightTest {
             player.placeAt(TABLET.translate(0, -2))
             player.collectionLog.kills["vardorvis"] = 3
             advance(ticks = 10)
-            opLabel(loc, tablet.op.toList(), "Read")
+            // His stand-in places its own tablet here as the player logs in (vardorvis_scoreboard into this one): op the
+            // one standing now, not the one placed above (CI 51197942258: "I can't reach that!").
+            val standing = findLocs(TABLET).filter { it.id == tablet.id }.toList()
+            check(standing.isNotEmpty()) { "no tablet at $TABLET: ${findLocs(TABLET).map { it.id }.toList()}" }
+            opLabel(BoundLocInfo(standing.last(), tablet), tablet.op.toList(), "Read")
             val seen = ArrayList<String>()
             repeat(OP_TICKS) { t ->
                 if (player.ui.containsModal(board)) return@repeat
@@ -188,7 +194,8 @@ class VardorvisFightTest {
             }
             check(player.ui.containsModal(board)) {
                 "Read opened no scoreboard: modals=${player.ui.modals.values.toList()}; tablet ${tablet.width}x${tablet.length} " +
-                    "at ${loc.coords} ops=${tablet.op.toList()}; " + seen.joinToString(" | ")
+                    "at ${loc.coords} ops=${tablet.op.toList()}; locs there ${findLocs(TABLET).map { "${it.id}/${it.layer}" }.toList()}; " +
+                    seen.joinToString(" | ")
             }
             val texts = BossArenas.scoreboardTexts(3)
             check(texts["pkc_content"] == "3" && texts["gkc_content"] == "3" && texts["pd_content"] == BossArenas.NOT_KEPT) { "$texts" }

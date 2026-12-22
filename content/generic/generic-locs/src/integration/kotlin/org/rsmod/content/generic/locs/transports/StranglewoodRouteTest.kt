@@ -43,32 +43,32 @@ class StranglewoodRouteTest {
             check(back.reached) { "exit land $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
         }
 
-    private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<CoordGrid>)
+    private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<String>)
 
     /**
      * Walks [from] to next to [to] in legs (one route search covers a 128-tile square around its start, so each leg
-     * aims at most [LEG] tiles each way): each leg goes as near as it can; a leg that gets no nearer stops the walk.
+     * aims at most [LEGS] tiles each way): each leg goes as near as it can; a leg that gets no nearer stops the walk.
      */
     private fun walk(routes: RouteFinding, from: CoordGrid, to: CoordGrid): Walk {
         var at = from
-        val legs = ArrayList<CoordGrid>()
+        val legs = ArrayList<String>()
         repeat(MAX_LEGS) {
             if (dist(at, to) <= 1) return Walk(true, at, legs)
-            val route =
-                routes.findRoute(
-                    level = at.level,
-                    srcX = at.x,
-                    srcZ = at.z,
-                    destX = at.x + (to.x - at.x).coerceIn(-LEG, LEG),
-                    destZ = at.z + (to.z - at.z).coerceIn(-LEG, LEG),
-                    moveNear = true,
-                    maxWaypoints = 400,
-                )
-            if (!route.success) return Walk(false, at, legs)
-            val end = route.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, at.level) } ?: at
-            if (dist(end, to) >= dist(at, to)) return Walk(false, at, legs)
-            at = end
-            legs += end
+            // A leg aimed at a walled-off tile with nothing reachable near it fails (moveNear looks only round the
+            // destination, CI 51197942258: the first 60-tile leg): shorter legs aim nearer.
+            var next: CoordGrid? = null
+            for (leg in LEGS) {
+                val dest = CoordGrid(at.x + (to.x - at.x).coerceIn(-leg, leg), at.z + (to.z - at.z).coerceIn(-leg, leg), at.level)
+                val route = routes.findRoute(level = at.level, srcX = at.x, srcZ = at.z, destX = dest.x, destZ = dest.z, moveNear = true, maxWaypoints = 400)
+                val end = route.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, at.level) } ?: at
+                val nearer = route.success && dist(end, to) < dist(at, to)
+                legs += "$leg->$dest ${if (route.success) "ok" else "fail"} ${route.waypoints.size}wp end $end"
+                if (nearer) {
+                    next = end
+                    break
+                }
+            }
+            at = next ?: return Walk(false, at, legs)
         }
         return Walk(dist(at, to) <= 1, at, legs)
     }
@@ -131,8 +131,8 @@ class StranglewoodRouteTest {
         /** specs/vardorvis.toml exit land (via the rocks). */
         val EXIT_LAND = CoordGrid(1117, 3429)
         const val MAX_LEGS = 16
-        /** Inside one search's 128-tile square, with room. */
-        const val LEG = 60
+        /** Inside one search's 128-tile square, with room; then shorter, for a leg that gets no nearer. */
+        val LEGS = listOf(60, 30, 15, 8)
         /** The failure's rough fill: how far from the landing, and at most how many tiles. */
         const val FILL = 120
         const val FILL_MAX = 60_000
