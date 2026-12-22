@@ -14,6 +14,7 @@ content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every
 -	-	AgilityLocReachSweepTest	asks only for agility objects: their module always runs it
 -	-	BossRegistryTest	reads the boss specs: the `specs` rule always runs the boss module
 -	-	BrotherJeredCapeTest	one walk and one purchase in the world with every script; what it names leads to it
+-	-	ContactMaisaAcrossTest	one talk across Contact!'s chasm in the world with every script; what it names leads to it
 -	-	CraftingStationBindingsTest	asks only for crafting stations: their module always runs it
 -	-	F2pPart2PlaythroughTest	looks up one spawn, wormbrain, by its name
 -	-	GodWarsDungeonTest	one dungeon in the world with every script; what it names leads to it
