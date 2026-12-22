@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.SpecAttack
 import org.rsmod.content.bosses.spec.SpecForm
+import org.rsmod.content.bosses.spec.SpecNpc
 import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.game.hit.HitType
 
@@ -120,6 +121,30 @@ public object BossAttackRules {
             }
         }
 
+    /**
+     * The damage a hit of [attack] does to a boss with one form: all of it from the kinds in `hurt_by` (or from any
+     * kind, without one), max(1, damage / `hurt_less_divisor`) from those in `hurt_less_by` when it is above 0 (Wiki,
+     * Kraken: ranged), else 0.
+     */
+    public fun damage(npc: SpecNpc, attack: HitType, spell: SpellElement?, damage: Int): Int {
+        if (npc.hurtBy.isEmpty() || hurts(npc.hurtBy, attack, spell)) return damage
+        val divisor = npc.hurtLessDivisor ?: return 0
+        if (damage <= 0 || !hurts(npc.hurtLessBy, attack, spell)) return 0
+        return maxOf(1, damage / divisor)
+    }
+
+    private fun hurtLessProblems(npc: SpecNpc): List<String> {
+        val problems = ArrayList<String>()
+        val divisor = npc.hurtLessDivisor
+        if (npc.hurtLessBy.isEmpty() != (divisor == null)) problems += "hurt_less_by and hurt_less_divisor need each other"
+        if (npc.hurtLessBy.isEmpty()) return problems
+        if (npc.hurtBy.isEmpty()) problems += "hurt_less_by needs hurt_by: without it every attack hurts him fully"
+        val both = npc.hurtLessBy.intersect(npc.hurtBy.toSet())
+        if (both.isNotEmpty()) problems += "hurt_less_by $both are in hurt_by too"
+        if (divisor != null && divisor < 2) problems += "hurt_less_divisor is a number from 2"
+        return problems
+    }
+
     /** The form after the one that shows [npc]: the next in the spec, and the first after the last. */
     public fun nextForm(spec: BossSpec, npc: String): String {
         val ring = spec.forms.map { it.npc }
@@ -194,9 +219,9 @@ public object BossAttackRules {
         problems += lastBlowProblems(spec)
         problems += givesUpProblems(spec)
         if (spec.npc.hurtBy.isNotEmpty()) {
-            if (!spec.questBoss) problems += "hurt_by needs a quest_boss: the boss engine doesn't read it"
             if (spec.forms.isNotEmpty()) problems += "hurt_by under [npc] can't go with [[forms]], which have their own"
         }
+        problems += hurtLessProblems(spec.npc)
         if (spec.startsItself && !spec.questBoss) problems += "starts_itself needs a quest_boss: the boss engine starts the others"
         spec.npc.sight?.let { tiles ->
             if (!spec.questBoss) problems += "sight needs a quest_boss: the boss engine doesn't read it"
