@@ -2,24 +2,29 @@ package org.rsmod.content.bosses.toolkit
 
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
+import org.rsmod.api.config.constants
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.BossRewards
 import org.rsmod.api.death.NpcRespawnedEvent
-import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
 import org.rsmod.api.diaries.DiaryTask
 import org.rsmod.api.diaries.DiaryTier
+import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
-import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
@@ -94,6 +99,7 @@ constructor(
         for (spec in arenas) {
             bindEntry(spec)
             bindPeek(spec)
+            bindHeal(spec)
             bindExit(spec)
         }
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
@@ -110,6 +116,8 @@ constructor(
             }
         }
         onPlayerLogout {
+            // `arena.heal` cooldowns are kept in memory: a logout resets them.
+            player.uuid?.let(lastHealed::remove)
             val spec = arenaAt(player.coords) ?: return@onPlayerLogout
             val empty = sharing(spec).filter { "on_logout" in it.arena.reset && isEmpty(it, except = player) }
             if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
@@ -197,6 +205,53 @@ constructor(
             4 -> onOpNpc4(type) { peek(spec) }
             5 -> onOpNpc5(type) { peek(spec) }
         }
+    }
+
+    /*
+     * Heal: `arena.heal` binds its `op` on each `target` loc: all Hitpoints back, once per `cooldown_ticks` per player
+     * (in memory: across leaving and coming back; a logout clears it), refused in combat with `out_of_combat`.
+     */
+
+    /** Player uuid -> spec key -> the map clock of their last heal. */
+    private val lastHealed = HashMap<Long, HashMap<String, Int>>()
+
+    private fun ScriptContext.bindHeal(spec: BossSpec) {
+        val heal = spec.arena.heal
+        if (heal.isEmpty()) return
+        val label = heal["op"] as String
+        val byName = locTypes.values.associateBy { it.internalName }
+        for (name in targets(heal["target"])) {
+            val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+            val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+            if (op == 0) error("boss spec ${spec.key}: loc '$name' has no heal op '$label' (${loc.op.toList()})")
+            if (isLocOpBound(loc, op)) error("boss spec ${spec.key}: loc '$name' op '$label' bound twice")
+            when (op) {
+                1 -> onOpLoc1(loc) { heal(spec) }
+                2 -> onOpLoc2(loc) { heal(spec) }
+                3 -> onOpLoc3(loc) { heal(spec) }
+                4 -> onOpLoc4(loc) { heal(spec) }
+                5 -> onOpLoc5(loc) { heal(spec) }
+            }
+        }
+    }
+
+    private fun ProtectedAccess.heal(spec: BossSpec) {
+        val heal = spec.arena.heal
+        val key = player.uuid ?: return
+        val now = mapClock
+        val last = lastHealed[key]?.get(spec.key)
+        if (last != null && now - last < (heal["cooldown_ticks"] as Number).toInt()) {
+            mes(heal["too_soon"] as String)
+            return
+        }
+        if (heal["out_of_combat"] == true && player.vars[varps.lastcombat] + constants.combat_activecombat_delay > now) {
+            mes(heal["in_combat"] as String)
+            return
+        }
+        val missing = player.statBase(stats.hitpoints) - player.hitpoints
+        if (missing > 0) player.statHeal(stats.hitpoints, missing, percent = 0)
+        lastHealed.getOrPut(key) { HashMap() }[spec.key] = now
+        mes(heal["message"] as String)
     }
 
     /** Npc peek ops bound by [bindPeek] -> the spec that owns each. */

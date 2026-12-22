@@ -182,8 +182,13 @@ eating_damage_percent = 90
 area = [[3288, 9857], [3309, 9878], 0]
 spawn = [3299, 9867, 0]
 spawn_mode = "on_entry"
-entry = { kind = "loc_op", target = "rat_boss_entrance", op = "Climb-through (private)", land = [3290, 9867, 0] }
-exit = { kind = "loc_op", target = "rat_boss_exit", op = "Cross", land = [3281, 9867, 0] }
+# Solo only (Ryan): the public room's "Climb-through (normal)" leads to the same lair as the private instance, and
+# "Peek (normal)" tells who is in it; "Quick-escape" leaves as "Cross" does.
+entry = { kind = "loc_op", target = "rat_boss_entrance", op = ["Climb-through (normal)", "Climb-through (private)"], peek = "Peek (normal)", land = [3290, 9867, 0] }
+exit = { kind = "loc_op", target = "rat_boss_exit", op = ["Cross", "Quick-escape"], land = [3281, 9867, 0] }
+# Wiki "Food Pile": players "can also eat them every ten minutes to fully restore their Hitpoints, but only when out of
+# combat" (1000 ticks); the lines are Authored (not Wiki).
+heal = { target = ["rat_boss_food_pile", "rat_boss_food_pile2"], op = "Eat", cooldown_ticks = 1000, out_of_combat = true, message = "You eat from the food pile and feel restored.", too_soon = "You've eaten from the food pile too recently.", in_combat = "You can't eat from the food pile while you're in combat." }
 safe_logout = [3281, 9867, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false

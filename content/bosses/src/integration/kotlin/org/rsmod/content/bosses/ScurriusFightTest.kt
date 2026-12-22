@@ -13,6 +13,7 @@ import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -27,6 +28,7 @@ import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.scurrius.ScurriusScript
+import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
@@ -38,6 +40,9 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -165,6 +170,87 @@ class ScurriusFightTest {
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
     }
 
+    /*
+     * Every option on his lair's locs has a handler (op coverage). Solo only: the public room's way in leads to the
+     * same lair; Peek tells who is in it; Quick-escape leaves as Cross does.
+     */
+
+    @Test
+    fun GameTestState.`the public way in leads to his lair, peek counts the players, and quick-escape leaves`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+            val bars = findLocTypes { it.internalName == "rat_boss_entrance" }.first()
+            val sewage = findLocTypes { it.internalName == "rat_boss_exit" }.first()
+            // As the real map has them: 2x2 centrepieces, the bars facing north, the sewage south.
+            val barsLoc = placeMapLoc(BARS, bars, LocShape.CentrepieceStraight, LocAngle.North)
+            val sewageLoc = placeMapLoc(SEWAGE, sewage, LocShape.CentrepieceStraight, LocAngle.South)
+            player.placeAt(BARS.translate(-1, 0))
+            advance(ticks = 10)
+            opLabel(barsLoc, bars.op.toList(), "Peek (normal)")
+            assertTrue(saysWithin(BossArenas.peekMessage(0), OP_TICKS)) { "no peek line: at ${player.coords}; ${waited.joinToString(" | ")}" }
+            opLabel(barsLoc, bars.op.toList(), "Climb-through (normal)")
+            advanceUntil({ player.coords.x >= LAIR_WEST }, timeoutTicks = OP_TICKS) { "the public way in didn't lead in: at ${player.coords}" }
+            opLabel(sewageLoc, sewage.op.toList(), "Quick-escape")
+            advanceUntil({ player.coords.x < BARS.x }, timeoutTicks = OP_TICKS) { "Quick-escape didn't leave: at ${player.coords}" }
+        }
+
+    /**
+     * Wiki "Food Pile": eaten every ten minutes it restores all Hitpoints, only out of combat. The ten minutes hold
+     * after leaving and coming back.
+     */
+    @Test
+    fun GameTestState.`a food pile heals to full once every ten minutes and not in combat`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+            val type = findLocTypes { it.internalName == "rat_boss_food_pile" }.first()
+            val pile = placeMapLoc(PILE, type, LocShape.CentrepieceStraight, LocAngle.North)
+            player.placeAt(PILE.translate(-1, 0))
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, HURT_HP)
+            advance(ticks = 20)
+            VarPlayerIntMapSetter.set(player, varps.lastcombat, mapClock.cycle)
+            player.opLoc1(pile)
+            advance(ticks = OP_TICKS)
+            assertTrue(player.hitpoints == HURT_HP) { "ate in combat: hp ${player.hitpoints}" }
+            advance(ticks = 20)
+            player.opLoc1(pile)
+            advanceUntil({ player.hitpoints == PLAYER_HP }, timeoutTicks = OP_TICKS) { "the pile didn't heal: hp ${player.hitpoints}" }
+            // Out of the lair and back: still too soon.
+            player.placeAt(BARS.translate(-1, 0))
+            advance(ticks = 2)
+            player.placeAt(PILE.translate(-1, 0))
+            player.setCurrentLevel(stats.hitpoints, HURT_HP)
+            player.opLoc1(pile)
+            advance(ticks = OP_TICKS)
+            assertTrue(player.hitpoints == HURT_HP) { "ate again within ten minutes: hp ${player.hitpoints}" }
+        }
+
+    private fun GameTestScope.opLabel(loc: BoundLocInfo, ops: List<String?>, label: String) {
+        when (ops.indexOfFirst { it.equals(label, ignoreCase = true) } + 1) {
+            1 -> player.opLoc1(loc)
+            2 -> player.opLoc2(loc)
+            3 -> player.opLoc3(loc)
+            4 -> player.opLoc4(loc)
+            5 -> player.opLoc5(loc)
+            else -> error("no '$label' in $ops")
+        }
+    }
+
+    /** Each tick's messages while waiting for a line (for the failure message). */
+    private val waited = ArrayList<String>()
+
+    /** True if [message] is sent within [ticks] (advance() clears the captured messages each tick). */
+    private fun GameTestScope.saysWithin(message: String, ticks: Int): Boolean {
+        waited.clear()
+        repeat(ticks) { t ->
+            advance(ticks = 1)
+            val sent = runCatching { assertMessageSent(message) }
+            if (sent.isSuccess) return true
+            waited += "t$t: ${sent.exceptionOrNull()?.message?.substringAfter("(messages=")} interaction=${player.interaction}"
+        }
+        return false
+    }
+
     private fun GameTestScope.setUp(): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
         player.placeAt(SPOT)
@@ -247,6 +333,13 @@ class ScurriusFightTest {
         /** To a pile and ten bites, 3 ticks apart, with room to walk. */
         const val EAT_TICKS = 60
         const val RAT_TICKS = 40
+        /** The broken bars and the sewage water (2x2, real map), a Food Pile, and the lair's west wall. */
+        val BARS = CoordGrid(3282, 9867)
+        val SEWAGE = CoordGrid(3288, 9867)
+        val PILE = CoordGrid(3307, 9867)
+        const val LAIR_WEST = 3288
+        const val OP_TICKS = 8
+        const val HURT_HP = 40
         /** Twelve waves 4 ticks apart, twice over. */
         const val WAVE_TICKS = 2 * 12 * 4 + 20
 

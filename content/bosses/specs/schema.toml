@@ -120,6 +120,7 @@ safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }
 requires = { type = "table", source = "person", keys = ["light_source", "quest", "skill", "per_entry_cost", "diary", "diary_live"] }
 cannon = { type = "bool", source = "person" }
+heal = { type = "table", source = "person", keys = ["target", "op", "cooldown_ticks", "out_of_combat", "message", "too_soon", "in_combat"] }
 spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] }
 
 [drops]
