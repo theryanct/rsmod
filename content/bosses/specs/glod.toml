@@ -1,0 +1,51 @@
+# Glod, the cloud giant of Grim Tales. Format: SCHEMA.md ("Quest bosses"). The quest's part is in content/quests,
+# grimtales/GrimTalesBeanstalk.kt. [wiki]/[cache] keys are importer-owned.
+# Wiki (Glod, cached in wiki-cache/Glod.wiki): crush up to 25 every 4 ticks. He boosts his Attack and Strength, bellows
+# the player away or into charging him, disables their prayers and drains "2% of their current Prayer points plus 20",
+# and under 75 hitpoints "he can randomly regenerate a relatively modest amount of health" (Mod Ash: "He does random
+# things periodically"). These are the quest's hook glod_turn, after each of his attacks (moved there from his old
+# hand-written fight; its comments say which numbers are ours).
+# His max hit is the Wiki's 25: his Strength (120, 150 boosted) and no bonus would give 13 (BossSpecLoadTest's list of
+# differences).
+# His 50% earth weakness and poison/venom immunity (Wiki) are the cache enricher's (npcs.toml).
+key = "glod"
+quest_boss = true
+display = "Glod"
+wiki_page = "Glod"
+
+[npc]
+main = "grim_glod"
+size = 4
+aggressive = true
+
+[stats.normal]
+hitpoints = 160
+attack = 115
+strength = 120
+defence = 110
+magic = 1
+ranged = 1
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 105
+def_slash = 110
+def_crush = 130
+def_magic = 125
+def_light = 100
+def_standard = 80
+def_heavy = 100
+
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 25
+range = 1
+speed = 4
+
+[[specials]]
+name = "glod_turn"
+effect = "hook"
+trigger = { on_attack_percent = 100 }
+params = { name = "glod_turn" }
