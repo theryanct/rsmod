@@ -51,6 +51,9 @@ class CurseOfTheEmptyLordPlaythroughTest {
             setLevel("prayer", 31)
             story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
             story("secret_ghost3", RENNARD_2, state = 2, piece = "secret_ghost_gloves", backstory = 2)
+            // The Bandit Camp is Wilderness level 23: a real player walks south to level 20 before any
+            // teleport out (Ring of dueling and the standard spells stop at 20).
+            standAt(WILDERNESS_20)
             story("secret_ghost9", KHARRIM_2, state = 3, piece = "secret_ghost_boots", backstory = 3)
             story("secret_ghost12", LENNISSA_2, state = 4, piece = "secret_ghost_bottom", backstory = 4)
             story("secret_ghost6", DHALAK_2, state = 5, piece = "secret_ghost_hat", backstory = 5)
@@ -189,6 +192,8 @@ class CurseOfTheEmptyLordPlaythroughTest {
         val RENNARD_3 = CoordGrid(3163, 2981, 0)
         val KHARRIM_1 = CoordGrid(2954, 3821, 0)
         val KHARRIM_2 = CoordGrid(3160, 3670, 0)
+        /** Open ground south of the Bandit Camp, Wilderness level 20 ((3672 - 3520) / 8 + 1). */
+        val WILDERNESS_20 = CoordGrid(3040, 3672, 0)
         val KHARRIM_3 = CoordGrid(3076, 3861, 0)
         val LENNISSA_1 = CoordGrid(2846, 3349, 0)
         val LENNISSA_2 = CoordGrid(3041, 3203, 0)
