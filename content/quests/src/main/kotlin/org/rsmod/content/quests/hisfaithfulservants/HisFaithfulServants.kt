@@ -93,7 +93,8 @@ constructor(
         private const val BOTH_MISSING = "hfs_both_missing"
         private const val WARNINGS_BUILT = "hfs_warnings_built"
 
-        private const val STARTED = 2
+        /** The spec's set_state:2 (Strange Old Man's first talk): kill the six brothers and search the chest. */
+        const val STARTED = 2
         private const val LAMP_XP = 20_000.0
 
         val HIS_FAITHFUL_SERVANTS: QuestDef =

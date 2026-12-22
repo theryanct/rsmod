@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.playthrough.spec
+package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -10,8 +10,10 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.barrows.BarrowsScript
 import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants
 import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants.Companion.HIS_FAITHFUL_SERVANTS
-import org.rsmod.content.quests.playthrough.PlaythroughBuilder
-import org.rsmod.content.quests.playthrough.PlaythroughNames
+import org.rsmod.content.quests.playthrough.spec.HFS_BROTHERS
+import org.rsmod.content.quests.playthrough.spec.SpecTest
+import org.rsmod.content.quests.playthrough.spec.hfsSearchChest
+import org.rsmod.content.quests.playthrough.spec.runSpecPlaythrough
 import org.rsmod.content.quests.priestinperil.PriestInPeril.Companion.PRIEST_IN_PERIL
 import org.rsmod.map.CoordGrid
 
@@ -19,16 +21,17 @@ import org.rsmod.map.CoordGrid
  * His Faithful Servants start to finish (Quest Helper's order), with Priest in Peril done: the
  * Strange Old Man starts it (2); a chest searched with all six brothers dead gives the strange icon; handing it in completes it (10)
  * with the Dusty lamp (20,000 Prayer xp) and the Crypt map; a lost, unused reward is given again.
- * The parts and refusals: HisFaithfulServantsPartsTest.
+ * The parts and refusals: HisFaithfulServantsPartsTest. In this package (not playthrough.spec) so the strict report,
+ * which only scans this package's *PlaythroughTest classes, plays it.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-class HisFaithfulServantsSpecPlaythroughTest {
+class HisFaithfulServantsPlaythroughTest {
     @Test
     fun GameTestState.`his faithful servants spec playthrough`() =
         runSpecPlaythrough("his_faithful_servants", HIS_FAITHFUL_SERVANTS, HisFaithfulServants::class, BarrowsScript::class) { spec ->
             completeOtherQuest(PRIEST_IN_PERIL)
             talk("barrows_oldman", at = spec.npcAt("barrows_oldman"), options = listOf("Can you tell me more about the brothers?"))
-            expectState(2)
+            expectState(HisFaithfulServants.STARTED)
             hfsSearchChest(HFS_BROTHERS)
             expectCarrying("barrows_icon")
             standAt(BY_OLD_MAN, teleport = true)
