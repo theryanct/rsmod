@@ -154,7 +154,8 @@ constructor(
             (p[k] as? String)?.let { if (spot(it) == null) problems += "unknown spotanim '$it'" }
         }
         // Amoxliatl's: every range a [lo, hi] (lo <= hi), and every pool a loc, its ticks and its damage.
-        for (k in listOf("count", "damage", "heal")) if (k in p && !isRange(p[k])) problems += "$k is [lo, hi]"
+        // Only for these effects: qte's damage is one number (Vardorvis, CI 51199511438 failed boot on it).
+        if (move.effect in RANGED_EFFECTS) for (k in listOf("count", "damage", "heal")) if (k in p && !isRange(p[k])) problems += "$k is [lo, hi]"
         val pools = listOfNotNull(p.takeIf { move.effect == "lasting_pool" }, (p["pool"] as? Map<*, *>)?.takeIf { move.effect == "breakable_blocks" })
         if (move.effect == "breakable_blocks" && p["pool"] !is Map<*, *>) problems += "breakable_blocks needs pool = { loc, ticks, damage }"
         if (move.effect == "breakable_blocks" && !isRange(p["count"])) problems += "breakable_blocks needs count = [lo, hi]"
@@ -609,6 +610,8 @@ constructor(
     public companion object {
         /** The effects this script runs (BossSpecAttacks passes them on as [BossMoveEvent]s). */
         public val EFFECTS: Set<String> = setOf("dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks")
+        /** The effects whose count, damage and heal are [lo, hi] ranges (Amoxliatl's). */
+        private val RANGED_EFFECTS: Set<String> = setOf("scatter_strikes", "lasting_pool", "breakable_blocks")
 
         /** Tiles a dart can't land on (the fork's mask: scenery, walls, npcs and players). */
         private const val BLOCKED: Int =
