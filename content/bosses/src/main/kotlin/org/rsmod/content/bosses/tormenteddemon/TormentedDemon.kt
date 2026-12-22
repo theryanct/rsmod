@@ -5,6 +5,7 @@ import java.util.IdentityHashMap
 import org.rsmod.api.combat.NpcAttackChoosers
 import org.rsmod.api.combat.manager.PlayerAccuracyOverrides
 import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.hit.queueHit
@@ -19,17 +20,18 @@ import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
 import org.rsmod.content.bosses.spec.BossSpecLoader
-import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.BossPrayerSwitch
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.movement.MoveSpeed
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -50,6 +52,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  *   out of reach), he switches to magic or ranged.
  * - `td_bomb` (the spec's 10th attack): the player is bound for the spec's bomb_bind_ticks with run off, and two bombs
  *   land [BOMB_LAND_TICKS] ticks after the bind ends: on the player's tile and on one walkable tile next to it.
+ *   They land from the world queue, so his death doesn't stop them; his fight (shield, defenceless count, style) ends
+ *   with his death, and a respawned demon starts afresh.
  * Not built: rsmod-backlog#1464 (shield-down bonus, demonbane spells, cannon immunity, healing out of combat, several
  * demons at once). Authored (not Wiki): his first prayer is random, and his first style is the one of his first attack.
  */
@@ -60,8 +64,8 @@ constructor(
     private val players: PlayerList,
     private val world: WorldRepository,
     private val collision: CollisionFlagMap,
+    private val worldQueues: WorldQueueList,
 ) : PluginScript() {
-    private class Bomb(val tile: CoordGrid, val landsAt: Int)
 
     private class Fight {
         var style: HitType? = null
@@ -71,15 +75,20 @@ constructor(
         var target: Player? = null
         var lastCoords: CoordGrid? = null
         var stillOutOfReach = 0
-        var runBackAt = -1
-        var ranOff: Player? = null
-        val bombs = ArrayList<Bomb>()
     }
 
     private val fights = IdentityHashMap<Npc, Fight>()
 
+    /**
+     * Bombs in the air, by the demon that threw them (tests). They land from the world queue, not his timer: "Fire bombs
+     * will still cause damage even if the demon is killed while they are airborne" (W1 review 12-22).
+     */
+    private val airborne = IdentityHashMap<Npc, MutableList<CoordGrid>>()
+
     override fun ScriptContext.startup() {
-        BossArenas.onSpawn(KEY) { npc -> spawned(npc) }
+        // His spec has no [arena], so BossArenas.onSpawn never fires for him: the same two events it listens to (W1 review).
+        onEvent<NpcStateEvents.Create> { if (isTd(npc)) spawned(npc) }
+        onEvent<NpcRespawnedEvent> { if (isTd(npc)) spawned(npc) }
         for (type in TdNpcs.all) {
             onModifyNpcHit(type) { playerHit(npc, hit) }
             onAiTimer(type) { tick(npc) }
@@ -167,18 +176,19 @@ constructor(
         val now = npc.currentMapClock
         val bind = estimate("bomb_bind_ticks")
         target.freeze(bind, source = npc)
+        // "the player's run will be re-enabled": from the world queue too, so his death doesn't leave it off.
         if (target.varMoveSpeed == MoveSpeed.Run) {
             target.varMoveSpeed = MoveSpeed.Walk
-            fight.ranOff = target
-            fight.runBackAt = now + bind
+            worldQueues.add(bind) { if (target.varMoveSpeed == MoveSpeed.Walk) target.varMoveSpeed = MoveSpeed.Run }
         }
-        val landsAt = now + bind + BOMB_LAND_TICKS
         val tiles = ArrayList<CoordGrid>()
         tiles += target.coords
         nextTo(target.coords).takeIf { it.isNotEmpty() }?.let { tiles += it[random.of(it.size)] }
+        val inAir = airborne.getOrPut(npc) { ArrayList() }
         for (tile in tiles) {
             world.spotanimMap(TdSpots.bomb_marker, tile, height = 0, delay = 0)
-            fight.bombs += Bomb(tile, landsAt)
+            inAir += tile
+            worldQueues.add(bind + BOMB_LAND_TICKS) { land(npc, tile) }
         }
         // "They will drop this shield ... after each fire bomb attack"; the 30 ticks start again; the style always changes.
         if (fight.shieldUp) npc.spotanim(TdSpots.shield_down)
@@ -198,16 +208,16 @@ constructor(
         return out
     }
 
-    private fun land(fight: Fight, now: Int) {
-        val due = fight.bombs.filter { it.landsAt <= now }
-        if (due.isEmpty()) return
-        fight.bombs.removeAll(due)
-        for (bomb in due) {
-            world.spotanimMap(TdSpots.explosion, bomb.tile, height = 0, delay = 0)
-            for (player in players) {
-                if (player.coords != bomb.tile) continue
-                player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(estimate("bomb_damage_min"), estimate("bomb_damage_max")))
-            }
+    /** One bomb lands on [tile], whether [npc] still lives or not. */
+    private fun land(npc: Npc, tile: CoordGrid) {
+        airborne[npc]?.let { inAir ->
+            inAir.remove(tile)
+            if (inAir.isEmpty()) airborne.remove(npc)
+        }
+        world.spotanimMap(TdSpots.explosion, tile, height = 0, delay = 0)
+        for (player in players) {
+            if (player.coords != tile) continue
+            player.queueHit(delay = 0, type = HitType.Typeless, damage = random.of(estimate("bomb_damage_min"), estimate("bomb_damage_max")))
         }
     }
 
@@ -215,22 +225,8 @@ constructor(
 
     private fun tick(npc: Npc) {
         val fight = fights[npc] ?: return
-        val now = npc.currentMapClock
-        // Wiki Strategies: "Fire bombs will still cause damage even if the demon is killed while they are airborne."
-        land(fight, now)
-        if (fight.runBackAt in 0..now) runBack(fight)
-        if (npc.hitpoints <= 0 || !npc.isSlotAssigned) {
-            if (fight.bombs.isEmpty() && fight.runBackAt < 0) fights.remove(npc)
-            return
-        }
+        if (npc.hitpoints <= 0 || !npc.isSlotAssigned) return
         outOfReach(npc, fight)
-    }
-
-    /** "the player's run will be re-enabled". */
-    private fun runBack(fight: Fight) {
-        fight.ranOff?.let { if (it.varMoveSpeed == MoveSpeed.Walk) it.varMoveSpeed = MoveSpeed.Run }
-        fight.ranOff = null
-        fight.runBackAt = -1
     }
 
     /** In melee and standing still out of reach of his target: he switches to magic or ranged (Wiki). */
@@ -246,12 +242,9 @@ constructor(
         if (fight.stillOutOfReach >= STUCK_TICKS) setStyle(npc, fight, if (random.of(2) == 0) HitType.Magic else HitType.Ranged)
     }
 
+    /** His fight ends with his death or a respawn: the next starts afresh (bombs in the air land on their own). */
     private fun end(npc: Npc) {
-        val fight = fights[npc]
-        if (fight != null && fight.bombs.isEmpty()) {
-            fight.ranOff?.let { if (it.varMoveSpeed == MoveSpeed.Walk) it.varMoveSpeed = MoveSpeed.Run }
-            fights.remove(npc)
-        }
+        fights.remove(npc)
         PRAYER.stop(npc)
         BossAttackLimits.limit(npc, null)
     }
@@ -261,7 +254,7 @@ constructor(
 
     public fun style(npc: Npc): HitType? = fights[npc]?.style
 
-    public fun bombTiles(npc: Npc): List<CoordGrid> = fights[npc]?.bombs?.map { it.tile }.orEmpty()
+    public fun bombTiles(npc: Npc): List<CoordGrid> = airborne[npc]?.toList().orEmpty()
 
     public fun isDefenceless(npc: Npc): Boolean = defenceless(npc)
 

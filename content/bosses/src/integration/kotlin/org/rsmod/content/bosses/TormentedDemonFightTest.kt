@@ -164,6 +164,53 @@ class TormentedDemonFightTest {
             check(script().bombTiles(td).isEmpty()) { "bombs never landed" }
         }
 
+    /**
+     * W1 review 12-22: killed with his bombs in the air, the bombs still land (Wiki Strategies), and the demon that
+     * respawns starts a new fight: not defenceless at once, his shield up and dropping on the first hit.
+     */
+    @Test
+    fun GameTestState.`killed with bombs in the air the bombs land and he respawns afresh`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val td = setUp()
+            script().startFight(td, HitType.Melee)
+            player.placeAt(td.coords.translate(-1, 0))
+            pray(HitType.Melee)
+            td.opPlayer2(player, deps.ai)
+            player.opNpc2(td)
+            advanceUntil({ script().bombTiles(td).isNotEmpty() }, timeoutTicks = BOMB_WAIT) {
+                holdPlayer()
+                "no fire bomb after ${TdFight.attacks} attacks; ${state(td)}"
+            }
+            // The last blow lands while the bombs fall.
+            pray(checkNotNull(script().style(td)))
+            holdPlayer()
+            val spot = player.coords
+            td.hitpoints = 1
+            td.queueHit(player, 1, HitType.Typeless, 5, deps.modifier)
+            var lost = 0
+            repeat(BOMB_LAND) {
+                player.placeAt(spot)
+                val before = player.hitpoints
+                advance(ticks = 1)
+                lost = maxOf(lost, before - player.hitpoints)
+                holdPlayer()
+            }
+            check(td.hitpoints <= 0 || !td.isSlotAssigned) { "he didn't die: ${state(td)}" }
+            check(lost in 40..45) { "a bomb in the air at his death did $lost, not 40-45" }
+            check(script().bombTiles(td).isEmpty()) { "bombs never landed after his death" }
+            check(!script().isDefenceless(td)) { "still defenceless after his death" }
+            player.clearInteraction()
+            advanceUntil({ td.isSlotAssigned && td.hitpoints == td.baseHitpointsLvl }, timeoutTicks = RESPAWN_WAIT) {
+                "no respawn in $RESPAWN_WAIT ticks (respawn rate ${td.type.respawnRate})"
+            }
+            check(!script().isDefenceless(td)) { "the respawned demon is defenceless at once" }
+            check(script().shieldUp(td)) { "the respawned demon's shield is down" }
+            TormentedDemonScript.PRAYER.start(td, HitType.Magic)
+            check(hitFor(deps, td, HitType.Melee, 50) == 40) { "the respawned demon's shield didn't cut the first hit: ${state(td)}" }
+            check(!script().shieldUp(td)) { "the respawned demon's shield didn't drop on the first hit" }
+            check(!script().isDefenceless(td)) { "defenceless from his first hit after the respawn" }
+        }
+
     @Test
     fun GameTestState.`a solo kill with ordinary gear for his level`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class, PrayerDrainScript::class) { deps ->
@@ -340,6 +387,8 @@ class TormentedDemonFightTest {
         /** Ten attacks at his speed 6, and room for the first to start. */
         const val BOMB_WAIT = 75
         const val BOMB_LAND = 6
+        /** His cache respawn and room to spare. */
+        const val RESPAWN_WAIT = 150
         /** 15 minutes. */
         const val KILL_TICKS = 1500
 
