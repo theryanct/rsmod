@@ -22,7 +22,6 @@ import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.interact.AiPlayerInteractions
-import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -86,6 +85,7 @@ class ThermyFightTest {
             assertTrue(player.hitpoints == PLAYER_HP) { "hurt with a facemask on: hp ${player.hitpoints}; ${state(thermy)}" }
         }
 
+    /** The player attacks him (Slayer 93, Wiki) and he fights back: Protect from Missiles doesn't stop his hits. */
     @Test
     fun GameTestState.`his attack goes through protect from missiles`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -94,7 +94,7 @@ class ThermyFightTest {
             player.setBaseLevel(stats.prayer, 99)
             player.setCurrentLevel(stats.prayer, 99)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_missiles, 1)
-            thermy.opPlayer2(player, deps.ai)
+            player.opNpc2(thermy)
             advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
                 "no hit through Protect from Missiles; ${state(thermy)}"
             }
@@ -157,6 +157,9 @@ class ThermyFightTest {
         player.setBossAutoPrayer(false)
         player.setBaseLevel(stats.hitpoints, PLAYER_HP)
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        // Wiki: Slayer 93 to hurt him (the cache-enricher's slayer_req); below it the player can't attack.
+        player.setBaseLevel(stats.slayer, SLAYER_LEVEL)
+        player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
         BossArenas.enter(player, ThermyScript.KEY)
         val thermy = checkNotNull(deps.npcs.firstOrNull { it.type.internalName == "smoke_devil_boss" }) { "no Thermy spawned" }
         thermy.infoProtocol = ObservedNpcInfo
@@ -194,6 +197,7 @@ class ThermyFightTest {
         val SPAWN = CoordGrid(2360, 9452)
         val INSIDE = CoordGrid(2370, 9453)
         const val PLAYER_HP = 99
+        const val SLAYER_LEVEL = 93
         /** Wind Wave's base max hit. */
         const val BASE_HIT = 20
         const val LOW_HP = 15
