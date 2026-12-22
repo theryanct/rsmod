@@ -4,16 +4,19 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.RouteFinding
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
  * The Stranglewood rowboat rows of `loc_transports_hand.tsv` (the Wiki's one way to Vardorvis), on the booted
  * server's real map (a test scope's own collision starts empty): both landings are walkable, and from the
  * Stranglewood landing a player walks to Vardorvis's rocks (bosses specs/vardorvis.toml: entered from the west,
- * left to 1117,3429) and back from there to the rowboat out.
+ * left to 1117,3428) and back from there to the rowboat out.
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class StranglewoodRouteTest {
@@ -45,6 +48,67 @@ class StranglewoodRouteTest {
             val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
             check(back.reached) { "exit land $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
         }
+
+    /**
+     * The whole visit on the real map, each leg a route or the game's reach check: the boat landing walks to the rocks'
+     * west tile, which reaches the rocks (Climb-over in lands at the spec's entry land, walkable, inside the ring); the
+     * entry land reaches the rocks too (Climb-over out lands at the exit land); the exit land, also the safe_logout
+     * tile, reaches the rocks again and walks to his tablet at its real place (a route that ends at the tablet's reach,
+     * no fallback), and walks to the rowboat out. The printed route is the landing's way to the rocks.
+     */
+    @Test
+    fun GameTestState.`the whole visit to vardorvis works on the real map`() =
+        runAdvancedGameTest { advanced ->
+            val real = advanced.readOnly.collision
+            val registry = advanced.readOnly.locRegistry
+            val routes = RouteFinding(real, searchMapSize = WIDE, ringBufferSize = WIDE * WIDE)
+            fun placed(at: CoordGrid): BoundLocInfo {
+                val loc = registry.findAll(ZoneKey.from(at)).firstOrNull { it.coords == at && it.layer == CENTREPIECE_LAYER }
+                    ?: error("no loc at $at: ${registry.findAll(ZoneKey.from(at)).filter { it.coords == at }.map { it.id }.toList()}")
+                return BoundLocInfo(loc, checkNotNull(cacheTypes.locs[loc.id]))
+            }
+            val rocks = placed(ROCKS)
+            val tablet = placed(TABLET)
+            val landing = rows().first { it.loc == BOAT_IN }.dest
+            val there = walk(routes, landing, ROCKS_WEST)
+            check(there.reached) { "landing $landing to $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}" }
+            println("Stranglewood landing $landing to the rocks' west tile $ROCKS_WEST: ${there.legs}")
+            check(reaches(real, ROCKS_WEST, rocks)) { "the rocks' west tile $ROCKS_WEST doesn't reach the rocks (${rocks.id} at $ROCKS)" }
+            check(walkable(real, ENTRY_LAND)) { "Climb-over in lands on $ENTRY_LAND: blocked" }
+            check(reaches(real, ENTRY_LAND, rocks)) { "from inside ($ENTRY_LAND) the rocks are out of reach: no way out" }
+            check(walkable(real, EXIT_LAND)) { "Climb-over out lands on $EXIT_LAND: blocked" }
+            check(reaches(real, EXIT_LAND, rocks)) { "from the exit land $EXIT_LAND the rocks are out of reach: no way back in" }
+            val toTablet =
+                routes.findRoute(
+                    level = EXIT_LAND.level, srcX = EXIT_LAND.x, srcZ = EXIT_LAND.z, destX = tablet.coords.x, destZ = tablet.coords.z,
+                    destWidth = tablet.width, destLength = tablet.length, locAngle = tablet.angleId, locShape = tablet.shapeId,
+                    blockAccessFlags = tablet.forceApproachFlags, moveNear = false, maxWaypoints = 400,
+                )
+            check(toTablet.success && !toTablet.alternative) {
+                "from $EXIT_LAND no route to his tablet (${tablet.id} at ${tablet.coords}, ${tablet.width}x${tablet.length}): " +
+                    "success=${toTablet.success} alternative=${toTablet.alternative} ${toTablet.waypoints.toList()}"
+            }
+            val end = toTablet.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, EXIT_LAND.level) } ?: EXIT_LAND
+            check(reaches(real, end, tablet)) { "the route to his tablet ends at $end, out of its reach" }
+            val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
+            check(back.reached) { "exit land and safe_logout $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
+        }
+
+    private fun reaches(map: CollisionFlagMap, from: CoordGrid, loc: BoundLocInfo): Boolean =
+        ReachStrategy.reached(
+            flags = map,
+            level = from.level,
+            srcX = from.x,
+            srcZ = from.z,
+            destX = loc.coords.x,
+            destZ = loc.coords.z,
+            destWidth = loc.width,
+            destLength = loc.length,
+            srcSize = 1,
+            locAngle = loc.angleId,
+            locShape = loc.shapeId,
+            blockAccessFlags = loc.forceApproachFlags,
+        )
 
     private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<String>)
 
@@ -132,7 +196,13 @@ class StranglewoodRouteTest {
         /** West of Vardorvis's rocks (dt2_stranglewood_boss_entry at 1118,3428), where Climb-over starts (SP 1117,3428). */
         val ROCKS_WEST = CoordGrid(1117, 3428)
         /** specs/vardorvis.toml exit land (via the rocks). */
-        val EXIT_LAND = CoordGrid(1117, 3429)
+        val EXIT_LAND = CoordGrid(1117, 3428)
+        /** specs/vardorvis.toml: his rocks (dt2_stranglewood_boss_entry), the entry land, his tablet (2x2). */
+        val ROCKS = CoordGrid(1118, 3428)
+        val ENTRY_LAND = CoordGrid(1120, 3427)
+        val TABLET = CoordGrid(1116, 3426)
+        /** The layer of centrepiece locs (the rocks and the tablet; a multiloc base, ops or not). */
+        const val CENTREPIECE_LAYER = 2
         const val MAX_LEGS = 16
         /** Inside one search's 128-tile square, with room; then shorter, for a leg that gets no nearer. */
         val LEGS = listOf(WIDE / 2 - 10, 60, 30, 15, 8)

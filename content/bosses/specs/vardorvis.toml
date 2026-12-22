@@ -182,8 +182,10 @@ area = [[1120, 3409], [1138, 3427], 0]
 spawn = [1128, 3417, 0]
 spawn_mode = "on_entry"
 entry = { kind = "loc_op", target = "dt2_stranglewood_boss_entry_op", op = "Climb-over", land = [1120, 3427, 0] }
-exit = { kind = "via_entry", land = [1117, 3429, 0] }
-safe_logout = [1117, 3429, 0]
+# Out to the rocks' west tile, where Climb-over starts: 1117,3429 (one north) is a pocket cut off from the rowboat on
+# the real map (CI 51201219055: from it a player got no further than 1136,3443).
+exit = { kind = "via_entry", land = [1117, 3428, 0] }
+safe_logout = [1117, 3428, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false
 # DT2 stand-ins (rsmod-backlog: the DT2 gate): the cache shows the rocks' Climb-over, and the Kebos rowboat at all,

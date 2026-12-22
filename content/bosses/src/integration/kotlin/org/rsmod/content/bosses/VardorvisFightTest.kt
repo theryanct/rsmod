@@ -332,7 +332,7 @@ class VardorvisFightTest {
         /** His rocks (real map), the entry and exit lands (specs), his tablet and DT2's lore chest 6 (real map). */
         val ROCKS = CoordGrid(1118, 3428)
         val ENTRY_LAND = CoordGrid(1120, 3427)
-        val EXIT_LAND = CoordGrid(1117, 3429)
+        val EXIT_LAND = CoordGrid(1117, 3428)
         val TABLET = CoordGrid(1116, 3426)
         val CHEST = CoordGrid(1113, 3438)
         const val CHEST_LINE = "You search the chest but find nothing."
