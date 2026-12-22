@@ -1,4 +1,4 @@
-package org.rsmod.content.quests.playthrough.spec
+package org.rsmod.content.quests.playthrough
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -7,9 +7,8 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.insearchofknowledge.InSearchOfKnowledge
 import org.rsmod.content.quests.insearchofknowledge.InSearchOfKnowledge.Companion.IN_SEARCH_OF_KNOWLEDGE
-import org.rsmod.content.quests.playthrough.CloseAt
-import org.rsmod.content.quests.playthrough.PlaythroughBuilder
-import org.rsmod.content.quests.playthrough.runPlaythrough
+import org.rsmod.content.quests.playthrough.spec.runSpecPlaythrough
+import org.rsmod.content.quests.playthrough.spec.specPlaythrough
 import org.rsmod.map.CoordGrid
 
 /**
@@ -23,9 +22,9 @@ import org.rsmod.map.CoordGrid
  * part-way (and a logout) takes nothing; all three handed with no reward yet (2) pays on the next talk, once.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-class InSearchOfKnowledgeSpecPlaythroughTest {
+class InSearchOfKnowledgePlaythroughTest {
     @Test
-    fun GameTestState.`in search of knowledge spec playthrough`() =
+    fun GameTestState.`in search of knowledge playthrough`() =
         runSpecPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
             healAndStart(spec.npcAt("hosdun_aimeri_healed"))
             expectState(1)
@@ -33,24 +32,26 @@ class InSearchOfKnowledgeSpecPlaythroughTest {
             expectCarrying("hosdun_sun_tome")
             expectCarrying("hosdun_moon_tome")
             expectCarrying("hosdun_temple_tome")
-            // Sun: all four at once. Moon: one, then the final three. Temple: all four.
-            give("hosdun_sun_page", 4)
+            // Pages from real Undead Druid kills (their drop table, no give). Sun: all four at once. Moon: one, then
+            // the final three. Temple: all four.
+            repeat(4) { killForDrop("hosdun_druid", "hosdun_sun_page", at = DRUIDS) }
             useOnHeld("hosdun_sun_page", "hosdun_sun_tome", expectDialogue = true)
             expectVarbit("hosdun_sun_pages", 4)
-            give("hosdun_moon_page", 1)
+            killForDrop("hosdun_druid", "hosdun_moon_page", at = DRUIDS)
             useOnHeld("hosdun_moon_page", "hosdun_moon_tome", expectDialogue = true)
             expectVarbit("hosdun_moon_pages", 1)
-            give("hosdun_moon_page", 3)
+            repeat(3) { killForDrop("hosdun_druid", "hosdun_moon_page", at = DRUIDS) }
             useOnHeld("hosdun_moon_page", "hosdun_moon_tome", expectDialogue = true)
             expectVarbit("hosdun_moon_pages", 4)
-            give("hosdun_temple_page", 4)
+            repeat(4) { killForDrop("hosdun_druid", "hosdun_temple_page", at = DRUIDS) }
             useOnHeld("hosdun_temple_page", "hosdun_temple_tome", expectDialogue = true)
             expectVarbit("hosdun_temple_pages", 4)
             expectNotCarrying("hosdun_sun_page")
             expectNotCarrying("hosdun_moon_page")
             expectNotCarrying("hosdun_temple_page")
-            // The repaired tome to Logosia: she takes the other two as well, and rewards.
-            standAt(BY_LOGOSIA, teleport = true)
+            // The repaired tome to Logosia: walked (strict plans the real route out of the dungeon to the
+            // Arceuus Library); she takes the other two as well, and rewards.
+            standAt(BY_LOGOSIA)
             useOnNpc("hosdun_sun_tome", "arceuus_library_librarian", at = spec.npcAt("arceuus_library_librarian"))
             expectComplete()
             for (tome in TOMES) expectNotCarrying(tome)
@@ -148,6 +149,8 @@ class InSearchOfKnowledgeSpecPlaythroughTest {
         const val AFTER_GIVE = 4
         /** Beside Logosia's desk (1633,3808). */
         val BY_LOGOSIA = CoordGrid(1633, 3806, 0)
+        /** The Undead Druids' spawn beside the bookshelves (npcs_members.toml 0_28_155_10_17). */
+        val DRUIDS = CoordGrid(1802, 9937, 0)
         /** Quest Helper's bookshelf tiles. */
         val TEMPLE_SHELF = CoordGrid(1796, 9935, 0)
         val SUN_SHELF = CoordGrid(1805, 9935, 0)

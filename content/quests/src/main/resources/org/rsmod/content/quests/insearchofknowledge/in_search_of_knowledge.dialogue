@@ -139,12 +139,14 @@
 1	box	You show Logosia the tome.
 1	cond	If the player has not handed in all three tomes:
 2	line	Logosia	I have not seen this before. Your donation to the library is appreciated.
+1	action	continue
 1	cond	If the player has one other tome in their inventory:
 2	line	Player	You can have this tome which I discovered aswell.
 2	box	You hand Logosia the tome.
 1	cond	If the player has the two other tomes in their inventory:
 2	line	Player	You can have these tomes which I discovered aswell.
 2	box	You hand Logosia the tomes.
+1	action	continue
 1	cond	If the player has handed in all three tomes:
 2	line	Logosia	Your contributions to the library have been noticed. We would like to reward you for your assistance.
 2	box	You receive an experience lamp as a reward.

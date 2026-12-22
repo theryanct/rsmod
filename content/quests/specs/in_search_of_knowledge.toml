@@ -32,6 +32,10 @@ skills = []
 
 [items]
 tomes = ["hosdun_sun_tome", "hosdun_moon_tome", "hosdun_temple_tome"]
+# Wiki Quest details items (categories, not checked by the quest): the webs in the Forthos Dungeon want a slash weapon,
+# a knife or aranea boots; the undead druids' room wants combat equipment.
+slash_weapon = ["knife", "rune_scimitar", "aranea_boots"]
+combat_equipment = ["rune_scimitar", "rune_full_helm", "rune_platebody"]
 
 # Brother Aimeri: hosdun_aimeri, multinpc on hosdun_aimeri_status (0-4 injured, 5 healed). The injured one is the
 # anchor's (InSearchOfKnowledge.kt): his talk ("Starting out") and any item used on him (food heals him a step,
@@ -190,6 +194,13 @@ then = ["hook:isok_finish"]
 "If the player has one other tome in their inventory:" = "hook:isok_one_other"
 "If the player has the two other tomes in their inventory:" = "hook:isok_two_other"
 "If the player has handed in all three tomes:" = "hook:isok_all_three"
+
+# Where SpecPlayer gets each page (Wiki: any Forthos Dungeon monster drops them; the Undead Druids beside the
+# bookshelves drop each at 1/20, drop_tables.tsv). Registered as quest drops, so NotedDrops never notes them.
+[item_sources]
+hosdun_sun_page = "drop:hosdun_druid@1802,9937,0"
+hosdun_moon_page = "drop:hosdun_druid@1802,9937,0"
+hosdun_temple_page = "drop:hosdun_druid@1802,9937,0"
 
 [rewards]
 lines = ["A Lamp of knowledge (10,000 experience in a skill of level 40 or more)"]

@@ -10,6 +10,7 @@ content/quests/src/main/kotlin/.*\.kt	-	QuestLocReachSweepTest	reads the objects
 content/quests/src/main/kotlin/.*\.kt	line \bon(Op|Ap)?Loc\w*\(|^\s*\w*Locs\.\w+\s*,	ShortcutBindingsTest	asks for a script on every crossing of the map, also those a quest binds
 (api|content|server)/.*/src/main/.*\.kt	file :\s*PluginModule\s*\(	StrictWalkCorsairDeckTest	checks that a test world with every live script and module can be built
 content/bosses/specs/\w+\.toml	file ^cannon\s*=	MulticannonFiresTest	reads every boss spec: each cannon = false spec needs a no-cannon row or a reason
+api/death/src/main/resources/.*/drop_tables\.tsv	line hosdun_\w+_page	InSearchOfKnowledgePlaythroughTest	farms its tattered pages from the Undead Druids' real drop table
 # Not needed here: -<TAB>-<TAB>test<TAB>reason
 -	-	AgilityLocReachSweepTest	asks only for agility objects: their module always runs it
 -	-	BossRegistryTest	reads the boss specs: the `specs` rule always runs the boss module
