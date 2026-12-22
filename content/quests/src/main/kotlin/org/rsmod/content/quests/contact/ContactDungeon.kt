@@ -5,6 +5,9 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.poison.applyPoison
+import org.rsmod.api.player.poison.poisonValue
+import org.rsmod.api.player.poison.setPoisonValue
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
@@ -20,6 +23,7 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.timer.TimerReferences
+import org.rsmod.content.bosses.toolkit.QuestBossFight
 import org.rsmod.content.quests.framework.QuestDialogue
 import org.rsmod.content.quests.framework.QuestDialogueRunner
 import org.rsmod.content.quests.framework.SimpleQuestHooks
@@ -72,6 +76,7 @@ constructor(
     private val random: GameRandom,
     private val aiInteractions: AiPlayerInteractions,
     private val launcher: ProtectedAccessLauncher,
+    private val scarabFight: QuestBossFight,
 ) : PluginScript() {
     private val dialogue by lazy { QuestDialogue.load(Contact::class.java, "contact") }
 
@@ -89,6 +94,9 @@ constructor(
     private class Fight(val boss: Npc) {
         val minions = ArrayList<Npc>()
         var ticks = 0
+        /** Minions called so far (the next one's kind: [MINIONS] in turn) and the fight tick of the last. */
+        var called = 0
+        var calledAt = 0
     }
 
     private enum class Kind { Spike, Spear, Crusher, SandPit, Scarab }
@@ -96,6 +104,8 @@ constructor(
     private class Hazard(val kind: Kind, val origin: CoordGrid, val angle: Int)
 
     override fun ScriptContext.startup() {
+        // The Giant Scarab's fight: boss spec giant_scarab; its minions and its poison from afar are hooks here.
+        scarabFight.start(this, "giant_scarab", hooks = mapOf("mystic_poison" to ::mysticPoison, "call_minion" to ::callMinion))
         bind(ContactLocs.temple_trapdoor, "Climb-down") { enterCellar() }
         bind(ContactLocs.cellar_ladder_up, "Climb-up") { climb(TEMPLE_LANDING) }
         bind(ContactLocs.cellar_trapdoor, "Climb-down") { enterDungeon() }
@@ -376,6 +386,7 @@ constructor(
         val boss = Npc(npcTypes[ContactNpcs.scarab_boss], BOSS_SPAWN)
         npcRepo.add(boss, FIGHT_TICKS)
         fights[player.uid.packed] = Fight(boss)
+        ContactFightLog.spawned(boss)
         boss.opPlayer2(player, aiInteractions)
     }
 
@@ -383,15 +394,46 @@ constructor(
         if (!fight.boss.isSlotAssigned) return
         fight.ticks++
         fight.minions.removeAll { !it.isSlotAssigned }
-        if (fight.ticks % SUMMON_TICKS == 0 && fight.minions.size < MAX_MINIONS) {
-            val type = listOf(ContactNpcs.lance_summon, ContactNpcs.bow_summon, ContactNpcs.mage_summon)[random.of(0, 2)]
-            val minion = Npc(npcTypes[type], fight.boss.coords.translate(random.of(-2, 2), random.of(-2, 2)))
-            npcRepo.add(minion, FIGHT_TICKS)
-            fight.minions += minion
-            minion.opPlayer2(player, aiInteractions)
-            player.mes("The Giant Scarab summons help!") // Authored (not Wiki).
-        }
         if (fight.ticks % DOUSE_TICKS == 0) douse(player)
+    }
+
+    /**
+     * Spec hook `call_minion`, after each of its attacks: at most one minion every [SUMMON_TICKS] of the fight (ours), with
+     * no more than [MAX_MINIONS] alive (ours), in the Wiki's order ("magic, then ranged, then melee, before repeating").
+     */
+    private fun callMinion(boss: Npc, player: Player) {
+        val fight = fights[player.uid.packed]?.takeIf { it.boss === boss } ?: return
+        fight.minions.removeAll { !it.isSlotAssigned }
+        if (fight.ticks - fight.calledAt < SUMMON_TICKS || fight.minions.size >= MAX_MINIONS) return
+        val type = MINIONS[fight.called % MINIONS.size]()
+        fight.called++
+        fight.calledAt = fight.ticks
+        val minion = Npc(npcTypes[type], boss.coords.translate(random.of(-2, 2), random.of(-2, 2)))
+        npcRepo.add(minion, FIGHT_TICKS)
+        fight.minions += minion
+        ContactFightLog.spawned(minion)
+        ContactFightLog.note("called ${npcTypes[type].internalName}, ${fight.minions.size} alive")
+        minion.opPlayer2(player, aiInteractions)
+        player.mes("The Giant Scarab summons help!") // Authored (not Wiki).
+    }
+
+    /**
+     * Spec hook `mystic_poison`, after each of its attacks. Wiki: out of melee distance "The vast scarab clacks its mandibles
+     * and you are mystically poisoned", "negating the player's anti-poison timer", poison that hits for 9.
+     */
+    private fun mysticPoison(boss: Npc, player: Player) {
+        if (tilesFrom(boss, player.coords) <= 1) return
+        if (player.poisonValue < 0) player.setPoisonValue(0)
+        player.applyPoison(MYSTIC_POISON)
+        player.mes("The vast scarab clacks its mandibles and you are mystically poisoned.")
+    }
+
+    /** The tiles between [tile] and the nearest tile under [npc] (1 = beside it). */
+    private fun tilesFrom(npc: Npc, tile: CoordGrid): Int {
+        val size = npc.type.size
+        val x = tile.x.coerceIn(npc.coords.x, npc.coords.x + size - 1)
+        val z = tile.z.coerceIn(npc.coords.z, npc.coords.z + size - 1)
+        return maxOf(kotlin.math.abs(tile.x - x), kotlin.math.abs(tile.z - z))
     }
 
     private fun endFight(player: Player, why: String, keepState: Boolean = false) {
@@ -459,6 +501,9 @@ constructor(
         private const val SWARM_TICKS = 200
         private const val FIGHT_TICKS = 3000
         private const val SUMMON_TICKS = 25
+        /** Wiki: "the scarab will cycle through them in the order magic, then ranged, then melee". */
+        private val MINIONS = listOf({ ContactNpcs.mage_summon }, { ContactNpcs.bow_summon }, { ContactNpcs.lance_summon })
+        private const val MYSTIC_POISON = 9
         private const val MAX_MINIONS = 2
         private const val DOUSE_TICKS = 40
         private const val KERIS_TICKS = 300
@@ -487,6 +532,14 @@ internal object ContactBattles {
 /** Test seam: the chasm fight's last transitions (why a fight started or ended), newest last. */
 public object ContactFightLog {
     public val events: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
+
+    /** The Giant Scarabs and minions spawned, oldest first (a test finds them here). */
+    public val spawned: MutableList<org.rsmod.game.entity.Npc> = java.util.Collections.synchronizedList(ArrayList())
+
+    internal fun spawned(npc: org.rsmod.game.entity.Npc) {
+        spawned += npc
+        if (spawned.size > MAX) spawned.removeAt(0)
+    }
 
     internal fun note(event: String) {
         events += event

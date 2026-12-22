@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.barrows
 
 import jakarta.inject.Inject
+import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.components
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.NpcKilledEvent
@@ -93,6 +94,7 @@ constructor(
     private val locRepo: LocRepository,
     private val players: PlayerList,
     private val diaries: AchievementDiaries,
+    private val chestExtras: BarrowsChestExtras,
 ) : PluginScript() {
     /** Brothers raised for each player this run (despawned when he leaves or logs out). */
     private val raised = HashMap<Int, MutableMap<Brother, Npc>>()
@@ -242,6 +244,7 @@ constructor(
             val type = objTypes.values.first { it.internalName == name }
             invAddOrDropLogged(objRepo, type, count)
         }
+        chestExtras.run(this, allSixKilled = brothers.size == Brother.entries.size)
         val chests = player.vars[BarrowsVarps.total_chests] + 1
         VarPlayerIntMapSetter.set(player, BarrowsVarps.total_chests, chests)
         mes("Your Barrows chest count is: <col=ff0000>$chests</col>.")
@@ -526,6 +529,24 @@ enum class Brother(
     fun cryptLanding(): CoordGrid = CoordGrid(lx, lz, 3)
 
     fun killedVarbit() = BarrowsVarBits.killed.getValue(this)
+}
+
+/**
+ * Items other content adds to a Barrows chest search (His Faithful Servants' strange icon). Each
+ * extra runs as the searching player after the loot, before the run ends; [allSixKilled] says
+ * whether all six brothers died this run.
+ */
+@Singleton
+class BarrowsChestExtras @Inject constructor() {
+    private val extras = mutableListOf<ProtectedAccess.(allSixKilled: Boolean) -> Unit>()
+
+    fun register(extra: ProtectedAccess.(allSixKilled: Boolean) -> Unit) {
+        extras += extra
+    }
+
+    internal fun run(access: ProtectedAccess, allSixKilled: Boolean) {
+        for (extra in extras) access.extra(allSixKilled)
+    }
 }
 
 internal object BarrowsLocs : LocReferences() {
