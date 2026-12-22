@@ -54,6 +54,7 @@ class ScurriusFightTest {
         // The failure messages read the test world's collision (GameTestScope keeps its own private).
         init {
             probeCollision = collision
+            probeNpcs = npcs
         }
     }
 
@@ -195,7 +196,27 @@ class ScurriusFightTest {
         val east = (0 until size).joinToString("/") { dz -> flags(c.translate(size, dz)) }
         val west = (0 until size).joinToString("/") { dz -> flags(c.translate(-1, dz)) }
         return "moveRestrict=${npc.moveRestrict} speed=${npc.moveSpeed}/${npc.defaultMoveSpeed} route=${npc.routeDestination.toList()} " +
-            "mode=${npc.mode} size=$size flags own=[$own] east=[$east] west=[$west] player=${flags(player.coords)}"
+            "mode=${npc.mode} size=$size flags own=[$own] east=[$east] west=[$west] player=${flags(player.coords)} " +
+            "near=${near(npc)} grid(N=npc-block P=player-block W=walk-block, north row first, x ${c.x - 3}..${c.x + size + 2})=${grid(c, size)}"
+    }
+
+    private fun near(npc: Npc): String =
+        probeNpcs?.filter { it.coords.level == npc.coords.level && it.coords.chebyshevDistance(npc.coords) <= 10 }
+            ?.joinToString(",") { "${it.type.internalName}@${it.coords.x},${it.coords.z}/s${it.visType.size}/${it.isSlotAssigned}" } ?: "?"
+
+    private fun grid(c: CoordGrid, size: Int): String {
+        val map = probeCollision ?: return "?"
+        return (c.z + size + 1 downTo c.z - 2).joinToString("|") { z ->
+            (c.x - 3..c.x + size + 2).joinToString("") { x ->
+                val f = map[x, z, c.level]
+                when {
+                    (f and 0x80000) != 0 -> "N"
+                    (f and 0x100) != 0 || (f and 0x200000) != 0 -> "W"
+                    (f and 0x100000) != 0 -> "P"
+                    else -> "."
+                }
+            }
+        }
     }
 
     private fun GameTestScope.flags(at: CoordGrid): String =
@@ -253,3 +274,4 @@ class ScurriusFightTest {
 
 /** The test world's collision, for [ScurriusFightTest]'s failure messages (set by its Deps). */
 private var probeCollision: CollisionFlagMap? = null
+private var probeNpcs: NpcList? = null
