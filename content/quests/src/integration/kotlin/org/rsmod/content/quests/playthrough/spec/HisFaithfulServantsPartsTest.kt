@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.barrows.BarrowsScript
 import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants
 import org.rsmod.content.quests.hisfaithfulservants.HisFaithfulServants.Companion.HIS_FAITHFUL_SERVANTS
@@ -66,8 +67,17 @@ class HisFaithfulServantsPartsTest {
      * reward, the talk is done again from the start, and the reward comes once.
      */
     @Test
-    fun GameTestState.`a hand-in cut after the give or the destroy is done again, reward once`() =
-        runSpecPlaythrough("his_faithful_servants", HIS_FAITHFUL_SERVANTS, HisFaithfulServants::class) { spec ->
+    fun GameTestState.`a hand-in cut after the give or the destroy is done again, reward once`() {
+        var world: GameTestScope? = null
+        /** Exactly [count] of [obj] in the inventory (expectCarrying is "at least"). */
+        fun PlaythroughBuilder.holdsExactly(obj: String, count: Int) =
+            server("holds exactly $count x $obj") { p ->
+                val type = world!!.objTypes.values.first { it.internalName == obj }
+                val held = p.inv.count(type)
+                check(held == count) { "holds $held x $obj, not $count" }
+            }
+        runPlaythrough(
+            specPlaythrough("his_faithful_servants", HIS_FAITHFUL_SERVANTS, HisFaithfulServants::class) { spec ->
             forceState(HisFaithfulServants.STARTED)
             give("barrows_icon")
             for (pages in listOf(AFTER_GIVE, AFTER_DESTROY)) {
@@ -81,12 +91,18 @@ class HisFaithfulServantsPartsTest {
             talk("barrows_oldman", at = spec.npcAt("barrows_oldman"))
             expectComplete()
             expectNotCarrying("barrows_icon")
-            expectCarrying("hfs_reward_lamp", 1)
-            expectCarrying("barrows_map", 1)
-            talk("barrows_oldman", at = spec.npcAt("barrows_oldman"), options = listOf("I'll leave you to it then..."))
-            expectCarrying("hfs_reward_lamp", 1)
-            expectCarrying("barrows_map", 1)
+            holdsExactly("hfs_reward_lamp", 1)
+            holdsExactly("barrows_map", 1)
+            // After the quest he only says "Dig, dig, dig!" (focused 51126237449): no second reward.
+            talk("barrows_oldman", at = spec.npcAt("barrows_oldman"))
+            expectComplete()
+            holdsExactly("hfs_reward_lamp", 1)
+            holdsExactly("barrows_map", 1)
+            }
+        ) {
+            world = this
         }
+    }
 
     private companion object {
         const val INVENTORY_SLOTS = 28
