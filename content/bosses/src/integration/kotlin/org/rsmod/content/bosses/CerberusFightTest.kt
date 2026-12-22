@@ -41,6 +41,8 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -259,23 +261,31 @@ class CerberusFightTest {
             val empty = BossArenas.peekMessage(0)
             val winch = findLocTypes { it.internalName == "hellhound_winch" }.first()
             check(winch.op.indexOfFirst { it.equals("Peek", ignoreCase = true) } == 1) { "the winch's Peek moved: ${winch.op.toList()}" }
-            val loc = placeMapLoc(WINCH, winch)
-            player.placeAt(WINCH.translate(1, 0))
+            // As the real map has it (a 2x2 centrepiece, angle east); the player stands east of its footprint.
+            val loc = placeMapLoc(WINCH, winch, LocShape.CentrepieceStraight, LocAngle.East)
+            player.placeAt(WINCH.translate(2, 0))
             advance(ticks = PEEK_WARMUP)
             player.opLoc2(loc)
-            assertTrue(saysWithin(empty, PEEK_TICKS)) { "the winch's Peek didn't say '$empty': at ${player.coords}" }
+            assertTrue(saysWithin(empty, PEEK_TICKS)) { "the winch's Peek didn't say '$empty': at ${player.coords}; ${waited.joinToString(" | ")}" }
             val type = npcTypes.values.first { it.internalName == "keeper_of_keys" }
             check(type.op.indexOfFirst { it.equals("Listen", ignoreCase = true) } == 2) { "the Key Master's Listen moved: ${type.op.toList()}" }
             val keeper = spawnNpc(player.coords.translate(0, 1), type)
             player.opNpc3(keeper)
-            assertTrue(saysWithin(empty, PEEK_TICKS)) { "the Key Master's Listen didn't say '$empty': at ${player.coords}" }
+            assertTrue(saysWithin(empty, PEEK_TICKS)) { "the Key Master's Listen didn't say '$empty': at ${player.coords}; ${waited.joinToString(" | ")}" }
         }
+
+    /** Each tick's messages, route and interaction while waiting for a line (for the failure message). */
+    private val waited = ArrayList<String>()
 
     /** True if [message] is sent within [ticks] (advance() clears the captured messages each tick). */
     private fun GameTestScope.saysWithin(message: String, ticks: Int): Boolean {
-        repeat(ticks) {
+        waited.clear()
+        repeat(ticks) { t ->
             advance(ticks = 1)
-            if (runCatching { assertMessageSent(message) }.isSuccess) return true
+            val sent = runCatching { assertMessageSent(message) }
+            if (sent.isSuccess) return true
+            waited += "t$t: ${sent.exceptionOrNull()?.message?.substringAfter("(messages=")} route=${player.routeDestination.toList()} " +
+                "interaction=${player.interaction}"
         }
         return false
     }
