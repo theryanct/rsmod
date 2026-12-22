@@ -154,7 +154,8 @@ soul_gap_ticks = 2
 area = [[1226, 1225], [1253, 1257], 0]
 spawn = [1238, 1250, 0]
 spawn_mode = "on_entry"
-entry = { kind = "loc_op", target = "hellhound_winch", op = "Turn", land = [1240, 1227, 0] }
+# Peek (each winch) and the Key Master's Listen tell who is in (Wiki: Listen "conveys the same information").
+entry = { kind = "loc_op", target = "hellhound_winch", op = "Turn", peek = "Peek", peek_npc = "keeper_of_keys", peek_npc_op = "Listen", land = [1240, 1227, 0] }
 exit = { kind = "loc_op", target = "hellhound_iron_gate_active", op = "Exit", land = [1291, 1251, 0] }
 safe_logout = [1291, 1251, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]

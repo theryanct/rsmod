@@ -248,6 +248,38 @@ class CerberusFightTest {
         }
     }
 
+    /**
+     * Each winch's Peek and the Key Master's Listen (Wiki: it "conveys the same information") say who is in her room
+     * (op coverage: a cache option with no handler fails boot).
+     */
+    @Test
+    fun GameTestState.`a winch's peek and the key master's listen count the players in her room`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(WINCH.translate(dx, dz))
+            val empty = BossArenas.peekMessage(0)
+            val winch = findLocTypes { it.internalName == "hellhound_winch" }.first()
+            check(winch.op.indexOfFirst { it.equals("Peek", ignoreCase = true) } == 1) { "the winch's Peek moved: ${winch.op.toList()}" }
+            val loc = placeMapLoc(WINCH, winch)
+            player.placeAt(WINCH.translate(1, 0))
+            advance(ticks = PEEK_WARMUP)
+            player.opLoc2(loc)
+            assertTrue(saysWithin(empty, PEEK_TICKS)) { "the winch's Peek didn't say '$empty': at ${player.coords}" }
+            val type = npcTypes.values.first { it.internalName == "keeper_of_keys" }
+            check(type.op.indexOfFirst { it.equals("Listen", ignoreCase = true) } == 2) { "the Key Master's Listen moved: ${type.op.toList()}" }
+            val keeper = spawnNpc(player.coords.translate(0, 1), type)
+            player.opNpc3(keeper)
+            assertTrue(saysWithin(empty, PEEK_TICKS)) { "the Key Master's Listen didn't say '$empty': at ${player.coords}" }
+        }
+
+    /** True if [message] is sent within [ticks] (advance() clears the captured messages each tick). */
+    private fun GameTestScope.saysWithin(message: String, ticks: Int): Boolean {
+        repeat(ticks) {
+            advance(ticks = 1)
+            if (runCatching { assertMessageSent(message) }.isSuccess) return true
+        }
+        return false
+    }
+
     private companion object {
         /** Her spawn (Wiki pin) and a player tile in her room, in her reach for magic and ranged. */
         val SPAWN = CoordGrid(1238, 1250)
@@ -262,6 +294,10 @@ class CerberusFightTest {
         const val LAVA_WATCH = 14
         const val KILL_TICKS = 60
         const val ANTIFIRE_TIME = 20
+        /** The hub's west Iron Winch (real map); Peek is its op2. */
+        val WINCH = CoordGrid(1291, 1254)
+        const val PEEK_WARMUP = 10
+        const val PEEK_TICKS = 8
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

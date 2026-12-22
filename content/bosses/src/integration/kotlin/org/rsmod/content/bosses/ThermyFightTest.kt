@@ -149,7 +149,6 @@ class ThermyFightTest {
         assertTrue(max(CombatSpellAttributes.FireSpell) == BASE_HIT) { "fire spell max ${max(CombatSpellAttributes.FireSpell)}" }
     }
 
-    /** Through the crevice's entry: the arena spawns him (on_entry). */
     /**
      * The crevice's Peek (op coverage: a cache option with no handler fails boot) says who is in the room: no one,
      * then the player once they are inside (counted by the arena's area).
@@ -179,6 +178,7 @@ class ThermyFightTest {
             assertTrue(BossArenas.peekMessage(1) != empty && "2" in BossArenas.peekMessage(2)) { "peek lines don't count" }
         }
 
+    /** Through the crevice's entry: the arena spawns him (on_entry). */
     private fun GameTestScope.enterLair(deps: Deps): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
         player.placeAt(INSIDE)
