@@ -20,7 +20,7 @@ import org.rsmod.map.CoordGrid
  * - a half-built totem stays across a relog, and the talk picks up from it;
  * - a player who had a finished totem at site 1 before the gate completes it from there (no decoration to add);
  * - a new player is refused at the other sites; each kind of earlier use lets a player in at 0;
- * - Ranulph's Trade (his form after 60) answers with the research points (the exchange isn't built).
+ * - after it, Ranulph's Trade (his form from 60) answers with the research points (the exchange isn't built).
  *
  * It sits in this package, not playthrough.spec, because the strict report only scans this package's *PlaythroughTest
  * classes.
@@ -43,6 +43,10 @@ class ValeTotemsPlaythroughTest {
             standAt(BY_SITE_2, teleport = true)
             locOp(SITE_2, "Build", near = SITE_2_AT)
             expectVarbit("ent_totems_site_2_base", 1)
+            // Complete, Ranulph shows his Trade form (op coverage: a cache option with no handler fails boot); the
+            // Vale Research Exchange isn't built, so it says the player's research points.
+            npcOp(RANULPH_NPC, "Trade", at = RANULPH, expectDialogue = false)
+            expectMessage(TRADE_LINE)
         }
 
     @Test
@@ -131,15 +135,6 @@ class ValeTotemsPlaythroughTest {
             }
             tryBuild()
             expectVarbit("ent_totems_site_2_base", 1)
-        }
-
-    /** Ranulph's form after 60 has Trade (op3; op coverage: a cache option with no handler fails boot). */
-    @Test
-    fun GameTestState.`ranulph's trade says the research points`() =
-        runSpecPlaythrough(SPEC, VALE_TOTEMS, ValeTotemsMiniquest::class, ValeTotems::class) { _ ->
-            setVarp("ent_totems_research_points", 7)
-            npcOp(RANULPH_TRADE_NPC, "Trade", at = RANULPH, expectDialogue = false)
-            expectMessage(TRADE_LINE)
         }
 
     private fun PlaythroughBuilder.requirements() {
@@ -231,8 +226,7 @@ class ValeTotemsPlaythroughTest {
         const val REFUSAL = "You need to complete the Vale Totems miniquest to use the totems."
 
         const val RANULPH_NPC = "ent_totems_intro_ranulph_1op"
-        const val RANULPH_TRADE_NPC = "ent_totems_intro_ranulph_2op"
-        const val TRADE_LINE = "You have 7 research points. The Vale Research Exchange isn't open yet."
+        const val TRADE_LINE = "You have 0 research points. The Vale Research Exchange isn't open yet."
         const val ISADORA_NPC = "ent_totems_intro_child_vis"
         const val SITE_1 = "ent_totems_site_1_base"
         const val SITE_2 = "ent_totems_site_2_base"
