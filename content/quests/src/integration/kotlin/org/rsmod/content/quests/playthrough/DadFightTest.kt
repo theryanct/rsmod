@@ -1,5 +1,6 @@
 package org.rsmod.content.quests.playthrough
 
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -7,10 +8,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.config.refs.components
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.death.plugin.PlayerDeathScript
 import org.rsmod.api.player.features.Feature
 import org.rsmod.api.player.features.setFeature
 import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.baseHitpointsLvl
 import org.rsmod.api.player.stat.hitpoints
@@ -61,6 +64,33 @@ class DadFightTest {
             assertTrue(dad.hitpoints <= GIVES_UP_AT, "${dad.hitpoints} hitpoints: the blow's hitpoints weren't kept")
             var t = 0
             while (t++ < DIES_WITHIN && FinaleSight.npc(DAD)?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) tick(player)
+            assertTrue(FinaleSight.npc(DAD)?.let { !it.isSlotAssigned || it.hitpoints <= 0 } ?: true, FinaleSight.look(player, DAD))
+        }
+        expectState(TrollStronghold.DAD)
+    }
+
+    /**
+     * rsmod-backlog#1386: while one player finishes him, another player's attack is refused (the engine's single-combat
+     * rule, "Someone else is fighting that."): a blow of theirs would make him give up again, back at full health, and
+     * take the first player's kill. Green on main from the start; it keeps it so.
+     */
+    @Test
+    fun GameTestState.`while one player finishes him another can't attack him, and the kill stays the first player's`() = arena {
+        beat(then = listOf("I'm not done yet! Prepare to die!"))
+        server("another player attacks him all the while; the first player's blows kill him") { player ->
+            val other = scope.registerPlayer(DAD_SPAWN.translate(-2, 0), uuid = OTHER_UUID)
+            with(scope) {
+                for (stat in listOf(stats.hitpoints, stats.attack, stats.strength, stats.defence)) other.setBaseLevel(stat, 99)
+            }
+            other.restored()
+            var t = 0
+            while (t++ < DIES_WITHIN && FinaleSight.npc(DAD)?.let { it.isSlotAssigned && it.hitpoints > 0 } == true) {
+                val dad = dad()
+                assertTrue(dad.hitpoints <= GIVES_UP_AT, "${dad.hitpoints} hitpoints after $t ticks: he gave up again, healed")
+                if (other.interaction == null) with(scope) { other.opNpc2(dad) }
+                other.restored()
+                tick(player)
+            }
             assertTrue(FinaleSight.npc(DAD)?.let { !it.isSlotAssigned || it.hitpoints <= 0 } ?: true, FinaleSight.look(player, DAD))
         }
         expectState(TrollStronghold.DAD)
@@ -200,6 +230,17 @@ class DadFightTest {
         stunned(player)
     }
 
+    /**
+     * Wiki "Stun (status)": "Stuns disable a player's ability to perform several game actions such as attacking and moving."
+     * With Auto Retaliate on, his hit doesn't start an attack from where the swing threw the player (rsmod-backlog#1395:
+     * "A magical force stops you from moving." and "I can't reach that!" after every swing).
+     */
+    @Test
+    fun GameTestState.`stunned, the player doesn't retaliate`() = throws(OPEN, retaliate = true) { player, from, to ->
+        assertEquals(3, from.chebyshevDistance(to), "from $from to $to")
+        stunned(player)
+    }
+
     /* The whole fight with each set of gear: real attacks, real food */
 
     @Test
@@ -260,6 +301,7 @@ class DadFightTest {
         moves: Boolean? = true,
         food: Boolean = false,
         prayer: Boolean = false,
+        retaliate: Boolean = false,
         check: (Player, CoordGrid, CoordGrid) -> Unit,
     ) = FinaleHits.recorded { hits ->
         BossSpecEngine.alwaysTrigger = true
@@ -267,15 +309,18 @@ class DadFightTest {
             arena {
                 if (food) give(FOOD, 2)
                 if (prayer) pray("protect_from_melee")
+                if (retaliate) setVarp("option_nodef", 0)
                 server("he comes and swings") { player ->
                     with(scope) { player.telejump(at) }
                     tick(player)
                     FinaleSight.strike(DAD, player, 0)
                     var thrown: Pair<CoordGrid, CoordGrid>? = null
+                    val heard = mutableListOf<String>()
                     for (t in 1..SWING_TICKS) {
                         val before = player.coords
                         val seen = hits.specials.count { it == SWING }
                         tick(player)
+                        heard += scope.client.filterIsInstance<MessageGame>().map { it.message }
                         if (hits.specials.count { it == SWING } > seen) {
                             thrown = before to player.coords
                             break
@@ -284,6 +329,15 @@ class DadFightTest {
                     val (from, to) = checkNotNull(thrown) { "no giant swing: ${FinaleSight.look(player, DAD)}" }
                     if (moves != null) assertEquals(moves, from != to, "moved from $from to $to")
                     check(player, from, to)
+                    if (retaliate) {
+                        // The rest of the stun: it ends with the player still where the swing threw him.
+                        repeat(STUN_TICKS) {
+                            tick(player)
+                            heard += scope.client.filterIsInstance<MessageGame>().map { it.message }
+                        }
+                        val refused = heard.filter { it == "I can't reach that!" || it == "A magical force stops you from moving." }
+                        assertTrue(refused.isEmpty(), "a stunned player tried to retaliate: $heard")
+                    }
                     if (prayer) assertTrue(hits.all.all { it.damage == 0 }, "hits through the prayer: ${hits.all.map { it.damage }}")
                 }
             }
@@ -294,6 +348,7 @@ class DadFightTest {
 
     private fun stunned(player: Player) {
         assertTrue(player.isFrozen(), "can walk")
+        assertTrue(player.isStunned(), "not stunned (only bound)")
         assertTrue(player.actionDelay > player.currentMapClock, "can attack (action delay ${player.actionDelay}, now ${player.currentMapClock})")
         assertNull(player.interaction, "still attacking")
     }
@@ -359,8 +414,12 @@ class DadFightTest {
         const val EXTRA_FOOD = 12
         const val ATTACKS_WITHIN = 20
         const val DIES_WITHIN = 40
+        /** A second player's account number; not the default, which is the first player's own. */
+        const val OTHER_UUID = 777L
         const val GATE_TICKS = 30
         const val SWING_TICKS = 60
+        /** dad.toml giant_swing stun_ticks. */
+        const val STUN_TICKS = 3
         const val GEAR_TICKS = 1500
 
         /** His world spawn (the quest's npcs.toml, 0_45_56_31_28). */

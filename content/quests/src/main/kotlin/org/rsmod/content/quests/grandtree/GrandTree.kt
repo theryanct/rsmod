@@ -550,10 +550,18 @@ constructor(
         runQuestSection(npc, dialogue, "Suspicions", speakers = speakers)
         // OSRS stays at 70 in the cell (QH: Charlie, then the King outside it) until he frees you.
         telejump(CELL)
-        runQuestSection(null, dialogue, "Imprisoned", speakers = speakers)
-        // The cell door has no ops in the cache: the King lets you out at the end of his apology.
-        telejump(CELL_EXIT)
-        setState(FREED)
+        // The cell door has no ops in the cache: the King lets you out at the end of his apology. A
+        // chat closed (or a logout) before then lets you out too, or the cell's blocked floor would
+        // hold you for good (rsmod-backlog#1287): only his lines are skipped, and Charlie repeats the
+        // password later ("When speaking to Charlie again"), the journal the glider.
+        commitOnClose({
+            if (state == JOURNAL) {
+                telejump(CELL_EXIT)
+                setState(FREED)
+            }
+        }) {
+            runQuestSection(null, dialogue, "Imprisoned", speakers = speakers)
+        }
     }
 
     /** ladder_broken is a generic loc: only the one under Glough's watchtower leads up. */

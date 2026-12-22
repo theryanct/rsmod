@@ -1,5 +1,7 @@
 package org.rsmod.content.quests.playthrough
 
+import java.io.File
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -12,6 +14,7 @@ import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.multicannon.CannonNoGoAreas
 import org.rsmod.content.other.multicannon.Multicannon
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
@@ -87,8 +90,95 @@ class MulticannonFiresTest {
             }
         }
 
-    /** The cannon set up at [SPOT] through the Set-up click, the player beside it, and the man. */
-    private fun GameTestScope.setUp(deps: PlaythroughDeps): Npc {
+    /**
+     * rsmod-backlog#1387. Wiki (Giant Roc): "The Giant Roc will destroy a dwarf multicannon if a player uses one." Ours:
+     * when the cannon would fire at it, the cannon is destroyed instead, with no hit, and lost (Nulodion replaces it).
+     */
+    @Test
+    fun GameTestState.`the giant roc destroys a cannon that fires at it`() = assertDestroys(ROC)
+
+    /**
+     * rsmod-backlog#1407. Wiki (Kalphite Lair): "The cannon will be destroyed by the queen if used in
+     * her vicinity". Both her forms (crawling, then airborne).
+     */
+    @Test
+    fun GameTestState.`the kalphite queen destroys a cannon that fires at her`() {
+        assertDestroys("kalphite_queen")
+        assertDestroys("kalphite_flyingqueen")
+    }
+
+    /**
+     * rsmod-backlog#1407. Wiki (Dwarf multicannon): "The Kalphite Queen, King Black Dragon, [...] may
+     * also destroy a cannon if a player attempts to use it".
+     */
+    @Test
+    fun GameTestState.`the king black dragon destroys a cannon that fires at it`() = assertDestroys("king_dragon")
+
+    /**
+     * rsmod-backlog#1407 part 2. Wiki (Dwarf multicannon, Prohibited areas), each boss arena that has
+     * its own message there: no cannon is set up at the boss's spawn, and the Wiki's message is sent.
+     */
+    @Test
+    fun GameTestState.`no cannon can be set up in the boss lairs the Wiki names`() {
+        for ((lair, tile, message) in NO_CANNON_LAIRS) {
+            runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+                val heard = trySetUp(deps, tile)
+                assertTrue(cannonOrNull(tile.translate(-1, -1)) == null) { "$lair: a cannon was set up at $tile; heard $heard" }
+                assertTrue(message in heard) { "$lair: no \"$message\"; heard $heard" }
+            }
+        }
+    }
+
+    /**
+     * The no-cannon table against the boss specs, read as files (multicannon and bosses don't depend
+     * on each other): each boss row is its spec's arena box, on a spec with `cannon = false`; and
+     * every `cannon = false` spec has a row or is in [NO_WIKI_MESSAGE], so a new one gets a decision.
+     */
+    @Test
+    fun `the no-cannon table matches the boss specs`() {
+        val specs = File(StandIns.repoRoot(), "content/bosses/specs")
+        val problems = ArrayList<String>()
+        val rows = CannonNoGoAreas.areas.filter { it.boss != null }.associateBy { it.boss!! }
+        for ((boss, area) in rows) {
+            val text = File(specs, "$boss.toml").takeIf { it.isFile }?.readText()
+            if (text == null) {
+                problems += "$boss: no spec file"
+                continue
+            }
+            if (!CANNON_FALSE.containsMatchIn(text)) problems += "$boss: the spec doesn't say cannon = false"
+            val m = AREA.find(text)
+            val box = m?.groupValues?.drop(1)?.map { it.toInt() }
+            val ours = listOf(area.southWest.x, area.southWest.z, area.northEast.x, area.northEast.z, area.southWest.level)
+            if (box != ours || area.northEast.level != area.southWest.level) {
+                problems += "$boss: table box $ours, spec arena $box"
+            }
+        }
+        val noCannon = specs.listFiles().orEmpty().filter { it.extension == "toml" && CANNON_FALSE.containsMatchIn(it.readText()) }
+        for (key in noCannon.map { it.nameWithoutExtension }.sorted()) {
+            if (key !in rows && key !in NO_WIKI_MESSAGE) problems += "$key: cannon = false, but no table row and not in NO_WIKI_MESSAGE"
+        }
+        for (key in NO_WIKI_MESSAGE) if (key in rows) problems += "$key: both a table row and in NO_WIKI_MESSAGE"
+        assertTrue(problems.isEmpty()) { problems.joinToString("\n") }
+    }
+
+    /** A cannon loaded next to [npc] is destroyed with no hit on it, and lost (Nulodion replaces it). */
+    private fun GameTestState.assertDestroys(npc: String) =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+            val target = setUp(deps, target = npc)
+            assertOpenGround(deps)
+            watching(target) { hits ->
+                load()
+                var ticks = 0
+                while (cannonOrNull() != null && ticks++ < MAX_TICKS) advance(ticks = 1)
+                assertTrue(cannonOrNull() == null) { "$npc: the cannon still stands after $MAX_TICKS ticks; hits $hits" }
+                assertTrue(hits.isEmpty()) { "$npc: the cannon hit it: $hits" }
+            }
+            val state = deps.varpTypes.values.first { it.internalName == "mcannon_state" }
+            assertEquals(LOST, player.vars[state], "$npc: the cannon's state (2: lost, for Nulodion)")
+        }
+
+    /** The cannon set up at [SPOT] through the Set-up click, the player beside it, and the man (or [target]). */
+    private fun GameTestScope.setUp(deps: PlaythroughDeps, target: String = "man"): Npc {
         for (dx in -8..8 step 8) for (dz in -8..8 step 8) allocZoneCollision(SPOT.translate(dx, dz))
         player.placeAt(SPOT)
         VarPlayerIntMapSetter.set(player, deps.varpTypes.values.first { it.internalName == "mcannon" }, DWARF_CANNON_DONE)
@@ -102,7 +192,7 @@ class MulticannonFiresTest {
         cannon()
         // Beside the cannon's west side, so Fire and Empty are plain adjacent ops.
         player.placeAt(SPOT.translate(-2, 0))
-        val man = spawnNpc(SPOT.translate(MAN, MAN), npcTypes.values.first { it.internalName == "man" })
+        val man = spawnNpc(SPOT.translate(MAN, MAN), npcTypes.values.first { it.internalName == target })
         man.baseHitpointsLvl = NPC_HP
         man.hitpoints = NPC_HP
         man.mode = NpcMode.None
@@ -110,11 +200,33 @@ class MulticannonFiresTest {
     }
 
     private fun GameTestScope.cannon(): BoundLocInfo {
+        val loc = cannonOrNull()
+        assertNotNull(loc, "no cannon set up at ${SPOT.translate(-1, -1)} (inv ${player.inv.indices.map { player.inv[it]?.id }})")
+        return loc!!
+    }
+
+    private fun GameTestScope.cannonOrNull(origin: CoordGrid = SPOT.translate(-1, -1)): BoundLocInfo? {
         val type = locTypes.values.first { it.internalName == "dwarf_multicannon1" }
-        val origin = SPOT.translate(-1, -1)
-        val loc = findLocs(origin).firstOrNull { it.coords == origin && it.id == type.id }
-        assertNotNull(loc, "no cannon set up at $origin (inv ${player.inv.indices.map { player.inv[it]?.id }})")
-        return BoundLocInfo(loc!!, type)
+        val loc = findLocs(origin).firstOrNull { it.coords == origin && it.id == type.id } ?: return null
+        return BoundLocInfo(loc, type)
+    }
+
+    /** The Set-up click on the carried base at [tile] (Dwarf Cannon done); the game messages sent meanwhile. */
+    private fun GameTestScope.trySetUp(deps: PlaythroughDeps, tile: CoordGrid): List<String> {
+        player.placeAt(tile)
+        VarPlayerIntMapSetter.set(player, deps.varpTypes.values.first { it.internalName == "mcannon" }, DWARF_CANNON_DONE)
+        for ((slot, part) in CANNON_PARTS.withIndex()) player.inv[slot] = InvObj(obj(part), 1)
+        val base = obj(CANNON_PARTS[0])
+        val click = IfOverlayButton(player, components.inv_items, 0, base, IfButtonOp.Op2)
+        assertTrue(eventBus.publish(click), "no inventory click handler (HeldOpScript)")
+        // The click runs at once (red run 50756477049 heard no "You add the base."), and advance()
+        // clears the client's messages: collect them before the first tick, then each tick.
+        val heard = ArrayList(client.filterIsInstance<MessageGame>().map { it.message })
+        repeat(SET_UP_TICKS) {
+            advance(ticks = 1)
+            heard += client.filterIsInstance<MessageGame>().map { it.message }
+        }
+        return heard
     }
 
     /** The Fire click with [BALLS] cannonballs carried; all of them are loaded. */
@@ -198,7 +310,34 @@ class MulticannonFiresTest {
         const val MAX_TICKS = 20
         const val TWO_TURNS = 16
         const val DWARF_CANNON_DONE = 11
+        const val ROC = "myarm_giant_roc"
+
+        /** mcannon_state bit 1: lost (Multicannon). */
+        const val LOST = 2
         val CANNON_PARTS = listOf("twpart1", "twpart2", "twpart3", "twpart4")
+
+        val CANNON_FALSE = Regex("""(?m)^cannon\s*=\s*false""")
+        val AREA = Regex("""(?m)^area\s*=\s*\[\[(\d+),\s*(\d+)],\s*\[(\d+),\s*(\d+)],\s*(\d+)]""")
+
+        /**
+         * `cannon = false` bosses left out of CannonNoGoAreas: the Wiki's Prohibited areas list gives
+         * no message for their lair (Calvar'ion's Skeletal Tomb, Spindel's Web Chasm, ...), two different
+         * ones (Skotizo: the Catacombs), or names an instance that is open map here (Brutus).
+         */
+        val NO_WIKI_MESSAGE =
+            setOf(
+                "artio", "brutus", "calvarion", "chaos_elemental", "chaos_fanatic", "crazy_archaeologist",
+                "obor", "sarachnis", "scorpia", "skotizo", "spindel",
+            )
+
+        /** Each lair's boss spawn (its boss spec) and the Wiki's message there (Dwarf multicannon). */
+        val NO_CANNON_LAIRS =
+            listOf(
+                Triple("Bryophyta's lair", CoordGrid(3219, 9932), "You can't set up a cannon here."),
+                Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
+                Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
+                Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+            )
 
         const val BLOCKS_SIGHT =
             CollisionFlag.LOC or

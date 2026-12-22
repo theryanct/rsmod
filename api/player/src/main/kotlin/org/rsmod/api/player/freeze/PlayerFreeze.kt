@@ -75,6 +75,26 @@ private fun Player.outOfRange(source: PathingEntity): Boolean {
     return max(dx, dz) > freezeRange
 }
 
+/**
+ * Stun (OSRS Wiki "Stun (status)": "Stuns disable a player's ability to perform several game actions such as attacking
+ * and moving"): marks the player stunned for [ticks], as [Npc] stuns are. The caller also stops the walk (a freeze) and
+ * the attacks (the action delay); this is what tells a stun from a bind, e.g. to Auto Retaliate. Stuns do not stack
+ * (Wiki, Shove): returns false when the player is already stunned.
+ */
+public fun Player.stun(ticks: Int): Boolean {
+    if (ticks <= 0 || isStunned()) return false
+    stunnedUntil = currentMapClock + ticks
+    return true
+}
+
+/** Whether the player is stunned right now. */
+public fun Player.isStunned(): Boolean = currentMapClock < stunnedUntil
+
+/** Ends a stun now (e.g. on death). */
+public fun Player.unstun() {
+    stunnedUntil = -1
+}
+
 public const val FREEZE_IMMUNITY_TICKS: Int = 5
 public const val PLAYER_SOURCE_RANGE: Int = 10
 public const val NPC_SOURCE_RANGE: Int = 12

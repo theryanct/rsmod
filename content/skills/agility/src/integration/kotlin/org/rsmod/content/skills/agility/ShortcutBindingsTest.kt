@@ -313,7 +313,6 @@ class ShortcutBindingsTest {
                 // can be crossed eastwards" (quest content; no item needed). Not built here.
                 "obstical_rockswing_withrope" to "Underground Pass rope swing (quest, not built)",
                 "obstical_" to "Wiki agility shortcut, not built yet",
-                "swamp_bridge1" to "Wiki agility shortcut, not built yet",
                 "balancing_ledge3" to "Wiki agility shortcut, not built yet",
                 "climbing_tree2" to "Wiki agility shortcut, not built yet",
                 "dorgesh_caves_ladder_down" to "Dorgesh-Kaan course fall return (falls not built yet)",
@@ -352,7 +351,6 @@ class ShortcutBindingsTest {
                 "brain_statue_" to "Boss / raid / dungeon entrance mechanic",
                 "enakh_secret_boulder" to "Boss / raid / dungeon entrance mechanic",
                 "luc2_raid_entry" to "Boss / raid / dungeon entrance mechanic",
-                "route_treebase_initial" to "Boss / raid / dungeon entrance mechanic",
                 "fossil_volcano_entrance" to "Boss / raid / dungeon entrance mechanic",
                 "fossil_mining_start_exit" to "Boss / raid / dungeon entrance mechanic",
                 "fossil_zipwire_start" to "Boss / raid / dungeon entrance mechanic",

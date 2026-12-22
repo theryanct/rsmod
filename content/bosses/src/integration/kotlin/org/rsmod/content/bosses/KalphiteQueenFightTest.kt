@@ -73,6 +73,24 @@ class KalphiteQueenFightTest {
             }
         }
 
+    /**
+     * rsmod-backlog#1249: her reset hook (the airborne form back to crawling) survives BossArenaScript
+     * starting after her script, as the scripts start here. Entering the empty lair resets her
+     * (`on_enter_if_empty`).
+     */
+    @Test
+    fun GameTestState.`an arena reset brings the airborne form back when her script starts first`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+            val queen = setUp()
+            queen.hitpoints = 1
+            player.opNpc2(queen)
+            holdUntil({ queen.transmog != null }, HOLD_TICKS) {
+                "the crawling form never became the airborne form; ${state(queen)}"
+            }
+            BossArenas.enter(player, KQ_KEY)
+            assertTrue(queen.transmog == null) { "the arena reset left her airborne (hook lost); ${state(queen)}" }
+        }
+
     @Test
     fun GameTestState.`a rope on the burrow entrance is tied once and stays`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -154,6 +172,7 @@ class KalphiteQueenFightTest {
         /** Unarmed hits on her (high defence) are rare: room for the first landed hit (run 47728520924). */
         const val HOLD_TICKS = 300
         const val TRANSFORM_TICKS = 20
+        const val KQ_KEY = "kalphite_queen"
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =

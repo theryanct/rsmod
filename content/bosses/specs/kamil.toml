@@ -8,6 +8,7 @@
 # seconds"); its two hits land after 2 ticks; from afar, without that prayer, every second spell brings him next to the
 # player. His reach is in npc_hybrid.tsv. The spell's look is Karamel's, who copies him. His melee is the bare-handed
 # punch. Recoil and poison hurt him (`typeless`); the Wiki only names melee, ranged and fire spells.
+# The freeze is a stun (Wiki "Stun (status)" lists Kamil): Auto Retaliate waits it out.
 # Left out: the freeze ends the player's attack once, but they can attack again while frozen (Wiki: "unable to move or
 # attack"); "You can feel an evil presence nearby..."; the cold that drains stats.
 key = "kamil"
@@ -96,7 +97,7 @@ params = { hits = [{ delay = 2, always_max = true, through_prayer = true }, { de
 
 [[specials.effects]]
 effect = "freeze"
-params = { ticks = 5, stop_player = true }
+params = { ticks = 5, stop_player = true, stun = true }
 
 [[specials]]
 name = "ice_from_afar"
@@ -110,7 +111,7 @@ params = { hits = [{ delay = 2, always_max = true, through_prayer = true }, { de
 
 [[specials.effects]]
 effect = "freeze"
-params = { ticks = 5, stop_player = true }
+params = { ticks = 5, stop_player = true, stun = true }
 
 [[specials.effects]]
 effect = "hook"
@@ -128,7 +129,7 @@ params = { hits = [{ delay = 2, always_max = true, through_prayer = true }, { de
 
 [[specials.effects]]
 effect = "freeze"
-params = { ticks = 5, stop_player = true }
+params = { ticks = 5, stop_player = true, stun = true }
 
 [[specials.effects]]
 effect = "hook"

@@ -7,6 +7,7 @@ import org.rsmod.api.config.refs.queues
 import org.rsmod.api.config.refs.seqs
 import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.player.freeze.isStunned
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -26,8 +27,13 @@ public fun Player.queueCombatRetaliate(source: Npc, delay: Int = 1) {
     strongQueue(queues.com_retaliate_npc, delay, source.uid)
 }
 
+/**
+ * Auto Retaliate's attack back. Not while stunned (Wiki "Stun (status)": stuns disable attacking and moving): a swing
+ * that throws the player and stuns him otherwise starts an attack he can't walk to ("A magical force stops you from
+ * moving.", "I can't reach that!", rsmod-backlog#1395). A bind (freeze only) still retaliates.
+ */
 public fun ProtectedAccess.combatRetaliate(uid: NpcUid, flinchDelay: Int) {
-    if (autoRetaliateDisabled || isBusy2) {
+    if (autoRetaliateDisabled || isBusy2 || player.isStunned()) {
         return
     }
     val source = findUid(uid) ?: return
@@ -45,7 +51,7 @@ public fun Player.queueCombatRetaliate(source: Player, delay: Int = 1) {
 
 public fun ProtectedAccess.combatRetaliate(uid: PlayerUid, flinchDelay: Int) {
     preventLogout("You can't log out until 10 seconds after the end of combat.", 16)
-    if (autoRetaliateDisabled || isBusy2) {
+    if (autoRetaliateDisabled || isBusy2 || player.isStunned()) {
         return
     }
     val source = findUid(uid) ?: return

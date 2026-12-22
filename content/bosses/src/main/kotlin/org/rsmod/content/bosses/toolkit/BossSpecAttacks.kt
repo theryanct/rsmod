@@ -14,6 +14,7 @@ import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
+import org.rsmod.api.player.freeze.stun
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.player.hit.queueHit
@@ -229,11 +230,13 @@ constructor(
                 if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
             }
             // Freeze/bind (api/player PlayerFreeze): params ticks, optional immunity_ticks,
-            // message (sent only when the freeze lands, not during immunity).
+            // message (sent only when the freeze lands, not during immunity), stun (a Wiki stun, not
+            // only a bind: also Player.stun for the same ticks, which Auto Retaliate reads; rsmod-backlog#1399).
             "freeze" -> {
                 val ticks = (p["ticks"] as? Number)?.toInt() ?: return
                 val immunity = (p["immunity_ticks"] as? Number)?.toInt() ?: FREEZE_IMMUNITY_TICKS
                 if (target.freeze(ticks, source = npc, immunityTicks = immunity)) {
+                    if (p["stun"] == true) target.stun(ticks)
                     if (p["stop_player"] == true) {
                         target.abortRoute()
                         target.clearInteraction()
@@ -364,6 +367,7 @@ constructor(
         target.abortRoute()
         target.clearInteraction()
         target.freeze(ticks, source = npc, immunityTicks = 0)
+        target.stun(ticks)
         target.actionDelay = maxOf(target.actionDelay, target.currentMapClock + ticks)
         target.spotanim(spotanims.stunned, height = STUN_HEIGHT)
     }

@@ -4,13 +4,8 @@
 abyssal_leech	melee	Abyssal leech
 abyssal_pyramid	melee	Abyssal guardian
 abyssal_walker	melee	Abyssal walker
-abyssalsire_pet	melee	River troll (random event)
 abyssalsire_scion	melee	Scion
 abyssalsire_scion_dying	melee	Scion
-abyssalsire_sire_puppet	melee	River troll (random event)
-abyssalsire_sire_stasis_awake	melee	River troll (random event)
-abyssalsire_sire_stasis_sleeping	melee	River troll (random event)
-abyssalsire_sire_stasis_stunned	melee	River troll (random event)
 abyssalsire_spawn	melee	Spawn
 abyssalsire_spawn_dying	melee	Spawn
 abyssalsire_tentacle_active	melee	Tentacle (Abyssal Sire)
@@ -184,7 +179,6 @@ blue_dragon_strongholdcave_4	melee	Blue dragon
 blue_dragon_strongholdcave_5	melee	Blue dragon
 blue_dragon_tapoyauik_1	melee	Blue dragon
 blue_dragon_tapoyauik_2	melee	Blue dragon
-bond_james_bond	melee	River troll (random event)
 brain_barrel_chest	melee	Barrelchest
 brain_zombie_pirate_1	melee	Zombie pirate (Harmony Island)
 brain_zombie_pirate_10	melee	Zombie pirate (Harmony Island)
@@ -332,7 +326,6 @@ contact_locust_bow_b	ranged	Locust rider
 contact_locust_lance	melee	Locust rider
 contact_locust_lance_b	melee	Locust rider
 contact_scarab_boss	melee	Giant Scarab
-core_pet	melee	Mr Hyde
 corp_beast	melee	Corporeal Beast
 corscurs_navigator_combat	ranged	Ithoi the Navigator
 count_draynor	melee	Count Draynor
@@ -623,7 +616,6 @@ elite_dark_warrior_1	melee	Elite Dark Warrior
 elite_dark_warrior_2	melee	Elite Dark Warrior
 elite_npc_1	ranged	Armadylean guard
 elite_npc_2	melee	Bandosian guard
-emblem_trader	melee	Mr Hyde
 fai_dark_wizard_old_1	ranged	Dark wizard
 fai_dark_wizard_old_2	ranged	Dark wizard
 fai_dark_wizard_young_1	ranged	Dark wizard
@@ -647,7 +639,6 @@ fairy2_rivertrollguardian_4	melee	River troll
 fairy2_rivertrollguardian_5	melee	River troll
 fairy2_rivertrollguardian_6	melee	River troll
 fairytale2_gorak	melee	Gorak
-farming_gardener_cactus	melee	Mr Hyde
 fd_damis_normal	melee	Damis
 fd_damis_tougher	melee	Damis
 feud_bandit_toughguy	melee	Bandit champion
@@ -708,9 +699,6 @@ galvek_fire	melee	Galvek
 galvek_water	melee	Galvek
 galvek_waves	melee	Galvek
 galvek_wind	melee	Galvek
-gargboss_dawn_phase1	melee	Dawn (Echo)
-gargboss_dusk_phase2_attacking	melee	Definitely Not Dusk
-gargboss_dusk_phase4	melee	Dusk (Echo)
 gb_growthling	melee	Growthling
 gb_mossgiant	melee	Bryophyta
 gemstone_crab	melee	Gemstone Crab
@@ -913,6 +901,7 @@ horror_rockcrab_small_inactive	melee	Rock Crab
 hosdun_druid	melee	Undead Druid
 hosdun_shaeded_beast	ranged	Shaeded Beast
 hosdun_spider	melee	Temple Spider
+hosidiusquest_snake	melee	Sand Snake
 house_ghost	melee	Ghost
 house_ghost2	melee	Ghost
 house_ghost3	melee	Ghost
@@ -946,7 +935,6 @@ hundred_minion5_fire	melee	Gelatinnoth Mother
 hundred_minion5_melee	melee	Gelatinnoth Mother
 hundred_minion5_ranged	melee	Gelatinnoth Mother
 hundred_minion5_water	melee	Gelatinnoth Mother
-hunting_ojibway_trap_npc_off	melee	Scavenger runt
 hydra	ranged	Hydra
 hydraboss	ranged	Alchemical Hydra
 hydraboss_2	ranged	Alchemical Hydra
@@ -1068,8 +1056,6 @@ kourend_lesser_demon2	melee	Lesser demon
 kourend_magicaxe	melee	Magic axe
 kourend_mossgiant	melee	Moss giant
 kourend_pickaxe	melee	Possessed pickaxe
-kourend_protester	melee	Colossal Chocco Chicken
-kourend_protester_2	melee	Colossal Chocco Chicken
 kourend_red_dragon	melee	Brutal red dragon
 kourend_rockcrab	melee	King Sand Crab
 kourend_rockcrab_inactive	melee	King Sand Crab
@@ -1163,7 +1149,6 @@ lunar_suqka6	melee	Suqah
 lunar_suqka7	melee	Suqah
 ma2_boss_guthix	melee	Derwen
 ma2_boss_guthix_spawning	melee	Derwen
-macro_frog_nohat	melee	Mr Hyde
 mag_direwolf	melee	Dire Wolf Alpha
 mag_direwolf_minion	ranged	Dire Wolf
 mag_minotaur	melee	Minotaur (Meat and Greet)
@@ -1457,7 +1442,7 @@ priestperilevilmonk3	melee	Monk of Zamorak (Paterdomus)
 priestperilevilmonk3_vis	melee	Monk of Zamorak (Paterdomus)
 prif_mossgiant	melee	Moss Giant (Iorwerth Dungeon)
 raeun	melee	Ræun
-rag3_banshee	ranged	Ancient Banshee
+rag3_banshee	melee	Ancient Banshee
 rag3_crawling_hand	melee	Skeletal Hand
 rag3_shade	melee	Shade
 rag3_skeletal_horror	melee	Skeletal Horror
@@ -1481,7 +1466,6 @@ raids_tekton_hammering	melee	Tekton
 raids_tekton_waiting	melee	Tekton
 raids_tekton_walking_enraged	melee	Tekton
 raids_tekton_walking_standard	melee	Tekton
-raids_temple_duffy_visible	melee	Colossal Chocco Chicken
 raids_vanguard_magic	ranged	Vanguard
 raids_vanguard_melee	melee	Vanguard
 raids_vanguard_ranged	ranged	Vanguard
@@ -1492,7 +1476,6 @@ raids_vasanistirio_walking	ranged	Vasa Nistirio
 raids_vespula_portal	melee	Abyssal portal
 raids_vespula_vespine_flying	melee	Vespine soldier
 raids_vespula_vespine_walking	melee	Vespine soldier
-ram_bartender	melee	Scavenger runt
 ranalph_devere	melee	Ranalph Devere
 rat_boss_giant_rat	melee	Giant rat (Scurrius)
 rat_boss_normal	melee	Scurrius
@@ -1525,7 +1508,6 @@ rt_ice_king	melee	Eldric the Ice King
 rt_summon_elemental_fire	melee	Fire elemental (Royal Titans)
 rt_summon_elemental_ice	melee	Ice elemental (Royal Titans)
 rune_dragon	melee	Rune dragon
-runefest_cow	melee	Strange plant (discontinued)
 safalaan_wyrd	melee	Wyrd
 sailing_armoured_kraken	ranged	Armoured kraken
 sailing_charting_drink_crate_blue_lagoon_effect	melee	Blue dagannoth
@@ -1543,9 +1525,9 @@ sailing_hammerhead_shark	melee	Hammerhead shark
 sailing_npc_boat_combat_crew_captain_1	ranged	Captain Ruban Acer
 sailing_npc_boat_combat_crew_captain_2	ranged	Captain Jack
 sailing_npc_boat_combat_crew_trr_1	melee	Oaky Doak
-sailing_npc_boat_combat_crew_trr_2	melee	Boatswain Bill Teak
-sailing_npc_boat_combat_crew_trr_4	melee	Old Jack
-sailing_npc_boat_combat_crew_trr_5	melee	Mute Jack
+sailing_npc_boat_combat_crew_trr_2	ranged	Boatswain Bill Teak
+sailing_npc_boat_combat_crew_trr_4	ranged	Old Jack
+sailing_npc_boat_combat_crew_trr_5	ranged	Mute Jack
 sailing_pygmy_kraken	ranged	Pygmy kraken
 sailing_spined_kraken	ranged	Spined kraken
 sailing_tiger_shark	melee	Tiger shark
@@ -1701,7 +1683,6 @@ slug2_giant_lobster_peaceful	melee	Giant lobster
 slug2_hobgoblin_armed_1	melee	Hobgoblin (The Slug Menace)
 slug2_the_slug_prince	melee	Slug Prince
 smallscorpion	melee	Pit Scorpion
-smoke_devil_boss	ranged	Thermonuclear smoke devil (Echo)
 snake	melee	Snake
 snakeboss_boss_magic	ranged	Zulrah
 snakeboss_boss_melee	melee	Zulrah
@@ -1854,8 +1835,6 @@ templetrek_tentacle_head_spawning	melee	Head (Temple Trekking)
 templetrek_vampire_1	melee	Vampyre Juvinate
 templetrek_vampire_2	melee	Vampyre Juvinate
 templetrek_vampire_3	melee	Vampyre Juvinate
-test_sillychicken	melee	Mr Hyde
-test_sillyrat	melee	Mr Hyde
 tfa_bork	melee	Bork
 tfa_dagonhai_demon	melee	Imp (The Dagon'hai)
 tfa_dagonhai_leader	ranged	Dagon'hai Elder
@@ -2222,6 +2201,9 @@ warguild_mithril_armour	melee	Animated Mithril Armour
 warguild_rune_armour	melee	Animated Rune Armour
 warguild_steel_armour	melee	Animated Steel Armour
 waterfiend_strongholdcave	ranged	Waterfiend
+wbr_bear	melee	Grizzly bear (Escape Caves)
+wbr_cave_poisonspider	ranged	Poison spider (Escape Caves)
+wbr_poisonspider	melee	Poison spider
 wcguild_ent	melee	Ent
 wgs_balance_elemental	ranged	Balance Elemental
 wgs_balance_elemental_dying	melee	Balance Elemental
@@ -2347,6 +2329,7 @@ zombie_armed	melee	Zombie
 zombie_armed2	melee	Zombie
 zombie_armed3	melee	Zombie
 zombie_armed_city1	melee	Zombie
+zombie_armed_city2	melee	Zombie
 zombie_armed_city3	melee	Zombie
 zombie_armed_rural1	melee	Zombie (Wilderness)
 zombie_armed_rural2	melee	Zombie (Wilderness)

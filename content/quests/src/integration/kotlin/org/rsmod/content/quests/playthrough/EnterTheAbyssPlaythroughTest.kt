@@ -7,7 +7,10 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss
 import org.rsmod.content.quests.entertheabyss.EnterTheAbyss.Companion.ENTER_THE_ABYSS
+import org.rsmod.content.quests.framework.QuestDef
 import org.rsmod.content.quests.framework.setQuestState
+import org.rsmod.content.quests.lostcity.LostCity.Companion.LOST_CITY
+import org.rsmod.content.quests.trollstronghold.TrollStronghold.Companion.TROLL_STRONGHOLD
 import org.rsmod.content.quests.runemysteries.RuneMysteries.Companion.RUNE_MYSTERIES
 import org.rsmod.content.skills.runecraft.Abyss
 import org.rsmod.content.skills.runecraft.EssenceMine
@@ -169,6 +172,40 @@ class EnterTheAbyssPlaythroughTest {
             },
         )
 
+    /**
+     * rsmod-backlog#1381: the cosmic and law rifts are Abyss.kt's (runecraft), which gates them itself, so the generic
+     * transport rows for them were never used (the fallback only takes unbound ops). Shortest Path: cosmic needs Lost
+     * City, law Troll Stronghold. Refused before, through to the altar after.
+     */
+    @Test
+    fun GameTestState.`the cosmic and law rifts need lost city and troll stronghold`() =
+        runWith(
+            playthrough(ENTER_THE_ABYSS, *SCRIPTS) {
+                strictTeleportArea(3008..3071, 4800..4863, "the Abyss: the Zamorak mage teleports you in and the rifts out")
+                strictTeleportArea(2880..2943, 4800..4863, "rune essence mine: npc teleport in (Aubury/Sedridor), portal out")
+                strictTeleportArea(2816..2879, 4800..4863, "air altar interior: entered through the ruins, left by the portal")
+                strictTeleportArea(2112..2175, 4800..4863, "cosmic altar interior: entered through a rift, left by the portal")
+                strictTeleportArea(2432..2495, 4800..4863, "law altar interior: entered through a rift, left by the portal")
+                for ((rift, at, quest, altar) in GATED_RIFTS) {
+                    npcOp("rcu_zammy_mage1", "Teleport", at = WILD_MAGE, expectDialogue = false)
+                    expectNear(ABYSS_CENTRE, 30)
+                    setVarbit("rcu_abyssal_generator", 0)
+                    locOp("rcu_blankmodel", "Go-through", near = SPOT_7, radius = 2)
+                    expectNear(SPOT_7_INNER_SIDE, 4)
+                    locOp(rift, "Exit-through", near = at, radius = 3)
+                    expectMessage("You need to complete ${quest.name} to use this rift.")
+                    expectNear(at, 4)
+                    completeOtherQuest(quest)
+                    locOp(rift, "Exit-through", near = at, radius = 3)
+                    expectNear(altar, 6)
+                }
+            },
+            { scope ->
+                runeMysteries(scope)
+                scope.player.setQuestState(ENTER_THE_ABYSS, EnterTheAbyss.COMPLETE)
+            },
+        )
+
     /** Quick guide 1-2: the Wilderness meeting, then the deal in Varrock's Chaos Temple. */
     private fun PlaythroughBuilder.meetAndGetOrb() {
         talk("rcu_zammy_mage1", at = WILD_MAGE, options = listOf("Alright, I'll go."))
@@ -234,5 +271,14 @@ class EnterTheAbyssPlaythroughTest {
         val SPOT_7_INNER_SIDE = CoordGrid(3039, 4847, 0)
         val AIR_RIFT = CoordGrid(3047, 4825, 0)
         val AIR_ALTAR = CoordGrid(2841, 4830, 0)
+
+        /** Rift, the tile Shortest Path uses it from, its quest, the altar's arrival tile (RunecraftData). */
+        val GATED_RIFTS =
+            listOf(
+                Rift("abyss_exit_to_cosmic", CoordGrid(3028, 4837, 0), LOST_CITY, CoordGrid(2141, 4832, 0)),
+                Rift("abyss_exit_to_law", CoordGrid(3049, 4839, 0), TROLL_STRONGHOLD, CoordGrid(2463, 4831, 0)),
+            )
     }
+
+    private data class Rift(val loc: String, val at: CoordGrid, val quest: QuestDef, val altar: CoordGrid)
 }

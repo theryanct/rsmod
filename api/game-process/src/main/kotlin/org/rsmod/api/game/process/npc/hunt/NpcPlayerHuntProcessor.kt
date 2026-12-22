@@ -51,16 +51,7 @@ constructor(
         // hunt with the base's own mode if it has one, else with an aggressive child's, and let
         // each player's resolved child decide whether that player is a target (huntPlayer).
         val multi = npc.visType.isMultiNpc
-        var huntMode = npc.huntMode
-        var huntRange = npc.huntRange
-        if (multi && (huntMode == null || huntRange == 0)) {
-            val child = aggressiveChild(npc.visType) ?: return
-            huntMode = NpcHuntRules.huntMode(child.id, child.huntMode)
-            huntRange = NpcHuntRules.huntRange(child.id, child.huntRange)
-        }
-        if (huntRange == 0 || huntMode == null) {
-            return
-        }
+        val (huntMode, huntRange) = effectiveHunt(npc) ?: return
 
         val huntType = huntModes.getValue(huntMode)
         val huntDelayed = npc.huntClock < huntType.rate - 1
@@ -71,6 +62,24 @@ constructor(
         if (huntType.type == HuntType.Player && !npc.hasInteraction()) {
             npc.huntPlayer(huntType, huntRange, multi)
         }
+    }
+
+    /**
+     * The hunt mode and range [npc] hunts with: its own, or for a multinpc base without one, an
+     * aggressive child's; `null` when it doesn't hunt. [NpcHuntProcessor] reads the same pair, so
+     * a target this processor picks for a multinpc base is also acted on (rsmod-backlog#1378:
+     * the base's own mode was null there, and the attack never started).
+     */
+    public fun effectiveHunt(npc: Npc): Pair<Int, Int>? {
+        var huntMode = npc.huntMode
+        var huntRange = npc.huntRange
+        if (npc.visType.isMultiNpc && (huntMode == null || huntRange == 0)) {
+            val child = aggressiveChild(npc.visType) ?: return null
+            huntMode = NpcHuntRules.huntMode(child.id, child.huntMode)
+            huntRange = NpcHuntRules.huntRange(child.id, child.huntRange)
+        }
+        if (huntRange == 0 || huntMode == null) return null
+        return huntMode to huntRange
     }
 
     /**
