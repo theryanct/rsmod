@@ -208,4 +208,4 @@ items = [{ obj = "hosdun_miniquest_reward", count = 1 }]
 
 [test]
 start = [1840, 9926, 0]
-npc_at = { hosdun_aimeri_healed = [1842, 9927, 0], arceuus_library_librarian = [1633, 3808, 0] }
+npc_at = { hosdun_aimeri = [1842, 9927, 0], arceuus_library_librarian = [1633, 3808, 0] }

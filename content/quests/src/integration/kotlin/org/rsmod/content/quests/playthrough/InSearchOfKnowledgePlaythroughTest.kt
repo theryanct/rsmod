@@ -26,7 +26,7 @@ class InSearchOfKnowledgePlaythroughTest {
     @Test
     fun GameTestState.`in search of knowledge playthrough`() =
         runSpecPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
-            healAndStart(spec.npcAt("hosdun_aimeri_healed"))
+            healAndStart(spec.npcAt("hosdun_aimeri"))
             expectState(1)
             searchBookshelves()
             expectCarrying("hosdun_sun_tome")
@@ -62,10 +62,10 @@ class InSearchOfKnowledgePlaythroughTest {
     fun GameTestState.`anything but food on aimeri feeds him nothing`() =
         runSpecPlaythrough(SPEC, IN_SEARCH_OF_KNOWLEDGE, InSearchOfKnowledge::class) { spec ->
             // The injured Aimeri's talk (Kotlin): he asks for food and nothing changes.
-            talk("hosdun_aimeri", at = spec.npcAt("hosdun_aimeri_healed"))
+            talk("hosdun_aimeri", at = spec.npcAt("hosdun_aimeri"))
             expectVarbit("hosdun_aimeri_status", 0)
             give("bones")
-            useOnNpc("bones", "hosdun_aimeri", at = spec.npcAt("hosdun_aimeri_healed"))
+            useOnNpc("bones", "hosdun_aimeri", at = spec.npcAt("hosdun_aimeri"))
             expectCarrying("bones")
             expectVarbit("hosdun_aimeri_status", 0)
             expectState(0)
