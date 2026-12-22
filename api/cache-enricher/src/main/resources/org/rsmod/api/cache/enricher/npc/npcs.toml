@@ -2539,6 +2539,9 @@ slayer_req = 93
 npc = 'smoke_devil_boss'
 examine = 'Woah.'
 slayer_req = 93
+# Wiki Thermonuclear smoke devil infobox: elemental weakness Air, 20%.
+elemental_weakness_type = 'Air'
+elemental_weakness_percent = 20
 
 [[config]]
 npc = 'seed_merchant'

@@ -3,14 +3,19 @@ package org.rsmod.content.bosses
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
+import java.util.EnumSet
 import kotlin.reflect.KClass
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.formulas.attributes.CombatSpellAttributes
+import org.rsmod.api.combat.formulas.attributes.collector.CombatNpcAttributeCollector
+import org.rsmod.api.combat.formulas.maxhit.magic.MagicMaxHitOperations
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.params
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
@@ -50,6 +55,7 @@ import org.rsmod.plugin.scripts.PluginScript
  * - His lair's smoke (Wiki, Smoke Dungeon numbers): without a mask 20 every 20 ticks, never below 1 Hitpoint; a facemask
  *   keeps it out.
  * - His attack goes through Protect from Missiles (Wiki: 100% prayer penetration).
+ * - Air spells hit him 20% harder (Wiki elemental weakness).
  * - A kill drops his Wiki table (ashes always) and counts the kill.
  */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -120,6 +126,29 @@ class ThermyFightTest {
             assertTrue(kc == 1) { "kill count not +1: ${player.collectionLog.kills}" }
         }
 
+    /** Wiki infobox: Air weakness 20%. An air spell's max hit gains 20% of its base; any other spell's doesn't. */
+    @Test
+    fun GameTestState.`an air spell hits him harder and a fire spell does not`() = runGameTest {
+        val type = npcTypes.values.first { it.internalName == "smoke_devil_boss" }
+        val attributes = CombatNpcAttributeCollector().collect(type, currHp = 240, maxHp = 240, slayerTask = false)
+        val percent = type.param(params.elemental_weakness_percent)
+        assertTrue(percent == 20) { "weakness percent $percent, not 20" }
+        fun max(spell: CombatSpellAttributes): Int =
+            MagicMaxHitOperations.modifySpellDamageRange(
+                    modifiedDamage = BASE_HIT,
+                    baseDamage = BASE_HIT,
+                    attackRate = 5,
+                    targetWeaknessPercent = percent,
+                    spellAttributes = EnumSet.of(spell),
+                    npcAttributes = attributes,
+                )
+                .last
+        assertTrue(max(CombatSpellAttributes.WindSpell) == BASE_HIT + BASE_HIT * 20 / 100) {
+            "air spell max ${max(CombatSpellAttributes.WindSpell)}; attributes $attributes"
+        }
+        assertTrue(max(CombatSpellAttributes.FireSpell) == BASE_HIT) { "fire spell max ${max(CombatSpellAttributes.FireSpell)}" }
+    }
+
     /** Through the crevice's entry: the arena spawns him (on_entry). */
     private fun GameTestScope.enterLair(deps: Deps): Npc {
         for (dx in -24..24 step 8) for (dz in -24..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
@@ -165,6 +194,8 @@ class ThermyFightTest {
         val SPAWN = CoordGrid(2360, 9452)
         val INSIDE = CoordGrid(2370, 9453)
         const val PLAYER_HP = 99
+        /** Wind Wave's base max hit. */
+        const val BASE_HIT = 20
         const val LOW_HP = 15
         const val FIGHT_TICKS = 40
         const val KILL_TICKS = 60
