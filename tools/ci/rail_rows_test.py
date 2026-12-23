@@ -341,7 +341,38 @@ def run_reused():
     return got
 
 
+def bundle_reused(red=None):
+    """verify's bundle row on a short release run that reused an early run (12-23 review H3): bundle_check's run rule must
+    read the release run's own mode=short, not the early boot's mode=early. red: an early-run job that failed."""
+    import types
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+    import bundle_check
+    real = verify.sh
+    try:
+        verify.sh = lambda *a, check=True: json.dumps(
+            {"databaseId": int(a[3]), "status": "completed", "conclusion": "success", "headBranch": "early/r" if a[3] == "9" else "integ/r",
+             "event": "push", "headSha": "a"})
+        run = verify.Run({"databaseId": 1, "status": "completed"})
+        run._log = [("scope", "x"), ("reused", "mode=short (decided in scope)"), ("reused", "REUSED-BOOT run=9")]
+        run._jobs = [("scope", "success"), ("boot", "skipped"), ("base", "skipped"), ("reused", "success"), ("rail-gate", "success")]
+        e = run.early()
+        e._log = [("boot", "mode=early (decided in scope)"), ("boot", "op_coverage: ok 3 quests")]
+        e._jobs = [("boot", "success")] + [(n, "failure" if n == red else "success")
+                                           for n in ("base / static", "base / unit", "base / verdict")] + [("base / ingame", "skipped")]
+        info = {"databaseId": 1, "status": "completed", "conclusion": "success", "event": "push", "headBranch": "integ/r"}
+        return verify.bundle_boot(run)[-1], bundle_check.run_problems(info, run.jobs(), verify.bundle_boot(run))
+    finally:
+        verify.sh = real
+
+
 CASES = [
+    ("verify bundle row (12-23 review H3): a reused early run is judged by the release run's own mode=short, base green from"
+     " the early run: no problem",
+     bundle_reused(), ("mode=short (decided in scope)", [])),
+    ("verify bundle row: the reused early run's base / unit red is a problem of the bundle run",
+     bundle_reused("base / unit"), ("mode=short (decided in scope)",
+                                    ["mode=short, but base (static checks and unit tests, no in-game tests) is not green"])),
     ("verify (12-23): a reused early run's boot and base stand in; the mode is the release run's own; only the same sha, pushed to early/**",
      run_reused(), [(9, "short", [("scope", "success"), ("reused", "success"), ("boot", "success"), ("base / unit", "success")],
                      ["mode=early (decided in scope)", "BOOT-OK"]), "raises", "raises", "raises"]),

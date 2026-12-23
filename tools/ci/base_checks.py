@@ -192,7 +192,8 @@ def split_parts(tasks_text, tests, times):
     """The --tests patterns of each machine: one part (all of them), or two of about equal time (the longest first, each
     to the part with less so far) when the run is in game, has two patterns or more and comes to over SPLIT_SECONDS.
     Every pattern is in exactly one part, in its given order."""
-    pats = [x.strip() for x in tests.split(",") if x.strip()]
+    # A pattern given twice counts once (12-23 review): else one part could get nothing and run its whole module.
+    pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
     ingame = any(x.endswith(":integration") for x in tasks_text.split())
     secs = {x: pattern_seconds(x, times) for x in pats}
     if not ingame or len(pats) < 2 or sum(secs.values()) <= SPLIT_SECONDS:

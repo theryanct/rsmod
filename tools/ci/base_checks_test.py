@@ -34,7 +34,7 @@ def condition(text, name):
     return m.group(1).strip('"') if m else ""
 
 
-def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="skipped", errors=False):
+def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="success", errors=False):
     """Run rail-gate's own script on these results: does it pass? errors: (passed?, its ::error:: lines)."""
     script = textwrap.dedent(job(bb, "rail-gate").split("      - name: Rail gate\n")[1].split("        run: |\n")[1])
     env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref,
@@ -437,13 +437,15 @@ CASES = [
         gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "success", "51", "success"),
         gate("integ/r", "true", "affected", "skipped", "skipped", "skipped", "skipped", "51", "success"),
         gate("item/x", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "success"),
-        gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "success"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "skipped"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "failure"),
         gate("integ/r", "true", "short", "success", "skipped", "skipped")]
-     == [True, False, True, False, False, False, False, False, False, True] and not gate("feat/x", "true", "early", "success", "skipped", "skipped")),
+     == [True, False, True, False, False, False, False, False, False, False, True] and not gate("feat/x", "true", "early", "success", "skipped", "skipped")),
     ("wiring: an early run boots and runs base without in-game tests; only a short release reuses one, checked again at the end",
      condition(bb, "boot") == "needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''"
      and "mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")
-     and condition(bb, "reused") == "needs.scope.outputs.reuse != ''" and needs(bb, "reused") == {"scope"}
+     and condition(bb, "reused") == "needs.scope.outputs.code == 'true'" and 'if [ -z "$REUSE" ]; then echo "REUSE none: this run boots itself"; exit 0; fi' in job(bb, "reused")
+     and job(bb, "reused").count("if: needs.scope.outputs.reuse != ''") == 2 and needs(bb, "reused") == {"scope"}
      and "reused" in needs(bb, "rail-gate")
      and "if: steps.plan.outputs.mode == 'short' && startsWith(github.ref, 'refs/heads/integ/')" in job(bb, "scope")
      and 'early_boot.py" find "$GITHUB_SHA"' in job(bb, "scope") and 'early_boot.py" check "$GITHUB_SHA"' in job(bb, "rail-gate")
@@ -460,6 +462,12 @@ CASES = [
      == [["*Short*,*Tiny*"], ["*Long*,*Mid*"], ["*Long*"], [""]]),
     ("split: over 5 minutes (x1.3 a slow runner): two parts of about equal time, every pattern in exactly one, in its order",
      b.split_parts(":a:integration :b:test", "*Tiny*,*Long*,*Mid*,*Short*", TIMES) == ["*Long*", "*Tiny*,*Mid*,*Short*"]),
+    ("split (12-23 review): a pattern given twice counts once, so no part is ever empty (an empty one runs its whole module)",
+     [b.split_parts(":a:integration", "*Big*,*Big*", {"Big": 300}), all(b.split_parts(":a:integration", "*Long*,*Mid*,*Long*", TIMES))]
+     == [["*Big*,*Big*"], True]),
+    ("wiring (12-23 review): the merge counts one result artifact per part, red when one is missing",
+     "path: part-dirs" in job(focused, "merge") and 'if [ "$n" != "$COUNT" ]; then' in job(focused, "merge")
+     and job(focused, "merge").index("One result per part") < job(focused, "merge").index("Tests actually ran (all parts together)")),
     ("split: a class with no time, or a pattern that isn't one class, counts 12 s", [b.pattern_seconds(x, TIMES) for x in
      ("*Nope*", "Long", "*Long*.one test", "*Long*")] == [12, 12, 12, 260.0]),
     ("split: test_times.tsv reads, the slowest of two same-named classes", (lambda d: (open(d + "/t.tsv", "w").write(
@@ -775,8 +783,9 @@ CASES = [
             (prepush_case({"content/Two.kt": GOOD_KT}, java=None), "KTFMT not run"),
             (prepush_case({"content/Two.kt": GOOD_KT}, java="fail"), "no file named")))),
     ("prepush: only the quick checks; it starts no boot static run (that is the focused run's boot-static job now)",
-     not any(x in PREPUSH for x in ("s1_runner", "check.sh --", "local_check.py", "heavy.py"))
-     and not os.path.exists(os.path.join(HERE, "..", "rail", "s1_runner.py"))),
+     not any(x in PREPUSH for x in ("check.sh --", "local_check.py", "heavy.py"))
+     # every script it starts from tools/rail ($RAIL/<name>) is one of the quick checks
+     and set(re.findall(r'\$RAIL/([\w.-]+)', PREPUSH)) == {"internal_api_scan.py"}),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 

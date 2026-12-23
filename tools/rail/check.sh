@@ -21,7 +21,7 @@ python3 -c "" >/dev/null 2>&1 || py=python
 # heavy.py sets HEAVY_HELD for what it starts. Exit 75 = not this check's turn within 15 minutes (a ticket alone takes 8), and
 # it says who has it; 3 = stopped for memory. Whoever starts this with a shorter limit of their own (a Claude session's
 # foreground command ends after 10 minutes) may be cut off while waiting; that is no result, just run it again.
-# prepush.sh no longer starts this (12-23): the focused run's boot-static job runs the same steps on GitHub.
+# s1_runner.py's lock must last longer than this wait (LOCK_STALE).
 heavy=../rsmod-build-scripts/heavy.py
 case " $* " in *" --list "*) heavy= ;; esac
 if [ -z "${HEAVY_HELD:-}" ] && [ -f "$heavy" ]; then exec "$py" "$heavy" --wait 900 bash tools/rail/check.sh "$@"; fi

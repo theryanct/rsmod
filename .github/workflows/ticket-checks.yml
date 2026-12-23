@@ -1,6 +1,6 @@
 name: Ticket checks
 
-# The laptop ticket's two long checks, as their own action (Ryan 12-23: "Can it be its own github action then so it runs
+# The laptop ticket's two long checks, as their own action (the owner, 12-23: "Can it be its own github action then so it runs
 # first then the regular action runs?"), dispatched on the release commit R as soon as R is pushed, so it runs while R
 # is reviewed:  gh workflow run ticket-checks.yml --ref <branch whose tip is R>
 # The ticket takes a result only for exactly R, only when tools/ and .github/ on R are main's (data lists aside), and
@@ -91,3 +91,4 @@ jobs:
           cd "$RUNNER_TEMP/main-checkout"
           python3 -I tools/ci/op_new_test.py
           python3 -I tools/ci/ticket_checks_test.py
+          python3 -I tools/ci/content_steps_test.py

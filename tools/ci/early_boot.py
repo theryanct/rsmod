@@ -12,8 +12,9 @@ artifact early-<R>-<origin/main> saying on which main it was judged. When R is t
                                  the push: without a reuse the release run boots for itself.
   check <sha> <main sha> <id>    rail-gate, at the end: the same answer again, now. Exit 1 when it is not <id>.
 
-Reused only when, among R's Batch boot push runs on early/** that carry an early artifact, the NEWEST is finished and green
-(a newer red or unfinished one wins over an older green one), was judged on the same origin/main as now, and its
+Reused only when, among R's Batch boot push runs on early/** (with an early artifact or not yet), the NEWEST is finished,
+green and carries the artifact (a newer red, unfinished or unmarked one wins over an older green one), was judged on the
+same origin/main as now, and its
 boot, base / static, base / unit, base / verdict and rail-gate jobs each succeeded. Any GitHub answer that can't be
 read: no reuse (find) or red (check).
 """
@@ -39,14 +40,17 @@ def early_main(names, sha):
 
 def decide(runs, main):
     """runs: [{id, status, conclusion, created_at, main (None: not early), jobs {name: conclusion}}] -> (id or None, why)."""
-    early = [r for r in runs if r.get("main") is not None]
-    if not early:
+    if not runs:
         return None, "no early run of this commit"
-    r = max(early, key=lambda r: (r["created_at"], r["id"]))
+    # Every push run on early/** counts, a mark or not: a newer one whose scope has not uploaded it yet (queued, or red
+    # before the upload) still wins over an older green one (12-23 review M4).
+    r = max(runs, key=lambda r: (r["created_at"], r["id"]))
     if r["status"] != "completed":
         return None, f"the newest early run {r['id']} is {r['status']}"
     if r["conclusion"] != "success":
         return None, f"the newest early run {r['id']} is {r['conclusion']}"
+    if r.get("main") is None:
+        return None, f"the newest early run {r['id']} has no early mark"
     if r["main"] != main:
         return None, f"the newest early run {r['id']} was judged on main {str(r['main'])[:9]}, main is {main[:9]} now"
     bad = [f"{j} {r['jobs'].get(j, 'missing')}" for j in NEEDED if r["jobs"].get(j) != "success"]

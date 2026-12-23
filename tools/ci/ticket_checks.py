@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The ticket's checks on GitHub (Ryan 12-23: "its own github action ... runs first, then the regular action runs").
+"""The ticket's checks on GitHub (the owner, 12-23: "its own github action ... runs first, then the regular action runs").
 
 Runs checks of the laptop ticket (full_run_gate.py v27) unchanged, in a checkout of the commit (cwd), and writes one
 result per check, with the commit sha, for the laptop to read:

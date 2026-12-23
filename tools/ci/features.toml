@@ -31,6 +31,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "LOCAL-CHECK-FIXTURES cases=", "BOOT-STATIC steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "TICKET-CHECKS-FIXTURES cases=", "OP-NEW-FIXTURES cases=", "CONTENT-STEPS-FIXTURES cases=",
+           "BRANCH-PRUNE-FIXTURES cases=",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
            "SPEC-TOOLS-FIXTURES cases=",
            "rules=quest-dupe,quest-item,loc-twin",
@@ -80,6 +81,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py"]
 "tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
+# Finished branches pruned on GitHub (branch-prune.yml, 12-23).
+"tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
@@ -141,8 +144,10 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
 "tools/rail/metrics_local.py" = ["tools/rail/metrics_local_test.py"]
-# prepush keeps only the quick checks; base_checks_test pins that it starts no boot static run (12-23).
-"tools/rail/prepush.sh" = ["tools/ci/base_checks_test.py"]
+# R3: the shared S1 runner, unchanged and unused since 12-23 (prepush no longer runs S1); deleted later (backlog).
+"tools/rail/s1_runner.py" = ["tools/rail/s1_runner_test.py"]
+# prepush keeps only the quick checks: base_checks_test runs it, s1_runner_test pins that it starts no runner (12-23).
+"tools/rail/prepush.sh" = ["tools/rail/s1_runner_test.py", "tools/ci/base_checks_test.py"]
 "tools/ci/special_coverage.py" = ["tools/ci/special_coverage_test.py"]
 "tools/ci/climb_pairs.py" = ["tools/ci/climb_pairs_test.py"]
 "tools/ci/arrival_floors.py" = ["tools/ci/arrival_floors_test.py"]
@@ -168,12 +173,14 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/ticket_checks_test.py" = "TICKET-CHECKS-FIXTURES cases="
 "tools/ci/op_new_test.py" = "OP-NEW-FIXTURES cases="
 "tools/ci/content_steps_test.py" = "CONTENT-STEPS-FIXTURES cases="
+"tools/ci/branch_prune_test.py" = "BRANCH-PRUNE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
 "tools/ci/cache_prune.py" = "CACHE-PRUNE-FIXTURES cases="
 "tools/ci/metrics_ci_test.py" = "METRICS-CI-FIXTURES cases="
 "tools/rail/metrics_local_test.py" = "METRICS-LOCAL-FIXTURES cases="
+"tools/rail/s1_runner_test.py" = "S1-RUNNER-FIXTURES cases="
 "tools/ci/special_coverage_test.py" = "SPECIAL-COVERAGE-FIXTURES cases="
 "tools/ci/climb_pairs_test.py" = "CLIMB-PAIRS-FIXTURES cases="
 "tools/ci/arrival_floors_test.py" = "ARRIVAL-FLOORS-FIXTURES cases="

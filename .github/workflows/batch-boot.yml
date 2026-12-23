@@ -587,12 +587,25 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/content_steps_test.py
 
+      # branch-prune.yml's rules (12-23), here too so a change to them is red before it is on main.
+      - name: Branch prune fixtures
+        id: check_branch_prune_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/branch_prune_test.py
+
       # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
       # including the anti-drift parse of this job's own steps.
       - name: Local check fixtures
         id: check_local_check_fixtures
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/local_check_test.py
+
+      # R3: the shared runner's fixtures. prepush no longer runs S1 (12-23); the runner stays unchanged and unused until its
+      # deletion (backlog), and its fixtures pin that prepush.sh does not start it again.
+      - name: S1 runner fixtures (R3)
+        id: check_s1_runner_fixtures_r3
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/rail/s1_runner_test.py
 
       # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
       - name: Metrics fixtures (M1)
@@ -705,24 +718,28 @@ jobs:
 
   # A short release whose early run booted this very commit on this main: that run's boot and base stand for this run's
   # (verify.py reads them from there). The server install comes over under its usual name, for the deploy.
+  # It runs in every code run (12-23 review): with nothing to reuse it only says so, so no run lists it as skipped (the
+  # laptop ticket hook takes a skipped job for tests that never ran).
   reused:
     needs: scope
-    if: needs.scope.outputs.reuse != ''
+    if: needs.scope.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read # the early run's artifact
     steps:
-      # verify.py reads both lines from this job's log.
+      # verify.py reads both lines from this job's log; with no reuse it prints neither.
       - name: Which run booted this commit
         env:
           MODE: ${{ needs.scope.outputs.mode }}
           REUSE: ${{ needs.scope.outputs.reuse }}
         run: |
+          if [ -z "$REUSE" ]; then echo "REUSE none: this run boots itself"; exit 0; fi
           echo "mode=$MODE (decided in scope)"
           echo "REUSED-BOOT run=$REUSE"
       - name: The early run's server install
+        if: needs.scope.outputs.reuse != ''
         uses: actions/download-artifact@v4
         with:
           name: server-install-${{ github.sha }}
@@ -730,6 +747,7 @@ jobs:
           github-token: ${{ github.token }}
           path: app
       - name: Upload server install
+        if: needs.scope.outputs.reuse != ''
         uses: actions/upload-artifact@v4
         with:
           name: server-install-${{ github.sha }}
@@ -790,13 +808,15 @@ jobs:
           git archive origin/main tools/ci | tar -x -C "$main_ci"
           python3 -I "$main_ci/tools/ci/short_release.py" HEAD origin/main
       # The reuse again, now: a newer early run that went red, or main that moved since scope, wins.
+      # The later steps run after a red one too (12-23 review): the job is red either way, and every row is still listed.
       - name: Early run, checked again
-        if: needs.scope.outputs.reuse != ''
+        if: ${{ !cancelled() && needs.scope.outputs.reuse != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REUSE: ${{ needs.scope.outputs.reuse }}
         run: python3 -I "$RUNNER_TEMP/main-ci/tools/ci/early_boot.py" check "$GITHUB_SHA" "$(git rev-parse origin/main)" "$REUSE"
       - name: Rail gate
+        if: ${{ !cancelled() }}
         env:
           SCOPE: ${{ needs.scope.result }}
           CODE: ${{ needs.scope.outputs.code }}
@@ -825,7 +845,7 @@ jobs:
             [ "$FULL" = skipped ] && [ "$INTEG" = skipped ] || fail "full $FULL, integ $INTEG"
             [ -z "$red" ] || exit 1; echo "RAIL-GATE pass (boot and base of run $REUSE)"; exit 0
           fi
-          [ "$REUSED" = skipped ] || fail "reused $REUSED without a reuse"
+          [ "$REUSED" = success ] || fail "reused $REUSED (with nothing to reuse it only says so)"
           [ "$BOOT" = success ] || fail "boot $BOOT"
           # What each plan must have run; any other plan, and an empty one, fails.
           base=success; full=skipped; integ=skipped
