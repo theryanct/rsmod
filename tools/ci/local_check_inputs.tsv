@@ -18,6 +18,7 @@ Stage visibility fixtures	tools/*
 Op coverage fixtures (C1)	tools/*
 Local check fixtures	tools/*
 Baseline ratchet fixtures	tools/*
+S1 runner fixtures (R3)	tools/*
 Climb pairs fixtures	tools/*
 Ticket checks fixtures	tools/*
 Op new fixtures	tools/*
