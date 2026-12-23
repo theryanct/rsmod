@@ -1,6 +1,7 @@
 package org.rsmod.api.death
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.random.FixedRandom
 import org.rsmod.api.testing.random.SequenceRandom
@@ -73,5 +74,53 @@ class NpcDropTablesRollsTest {
         val (drops, unread) = rollSeq(lines, 0, 600_000, 0)
         assertEquals(listOf(400, 400), drops)
         assertEquals(0, unread)
+    }
+
+    // alwaysref (Amoxliatl's frozen tears): a shared table rolled exactly once on every roll of the table.
+
+    private val tears = listOf("shared\ttears", "main\t900\t1\t1\t0\t1\t2", "main\t901\t1\t1\t0\t1\t2")
+
+    @Test
+    fun `an alwaysref table is rolled once even when the main table is rolled twice`() {
+        val lines = tears + listOf("table\t1", "alwaysref\ttears", "main\t200\t1\t1\t0\t1\t1\t2")
+        // The tears roll (onto 901), then the two main passes.
+        val (drops, unread) = rollSeq(lines, 600_000, 0, 0)
+        assertEquals(listOf(901, 200, 200), drops)
+        assertEquals(0, unread)
+    }
+
+    @Test
+    fun `an alwaysref table is rolled once under a table-level rolls 2 too`() {
+        val lines = tears + listOf("table\t1", "rolls\t2", "alwaysref\ttears", "main\t200\t1\t1\t0\t1\t1")
+        val (drops, unread) = rollSeq(lines, 0, 0, 0)
+        assertEquals(listOf(900, 200, 200), drops)
+        assertEquals(0, unread)
+    }
+
+    @Test
+    fun `a table without alwaysref draws the same random numbers as before`() {
+        // Strictly additive: the same lines with and without a shared block elsewhere draw alike.
+        val plain = listOf("table\t1", "always\t100\t1\t1\t0", "main\t200\t1\t1\t0\t1\t2\t2", "tertiary\t300\t1\t1\t0\t1\t2")
+        val withShared = tears + plain
+        for (lines in listOf(plain, withShared)) {
+            val (drops, unread) = rollSeq(lines, 0, 0, 0, 123)
+            assertEquals(listOf(100, 200, 200, 300), drops)
+            assertEquals(1, unread)
+        }
+    }
+
+    @Test
+    fun `an alwaysref to an unknown shared table is refused at load`() {
+        assertThrows<IllegalArgumentException> { roll("table\t1", "alwaysref\tnope", "main\t200\t1\t1\t0\t1\t2") }
+    }
+
+    @Test
+    fun `an alwaysref to an empty shared table is refused at load`() {
+        assertThrows<IllegalArgumentException> { roll("shared\tempty", "table\t1", "alwaysref\tempty") }
+    }
+
+    @Test
+    fun `an alwaysref outside a table is refused at load`() {
+        assertThrows<IllegalArgumentException> { roll("shared\ttears", "alwaysref\ttears", "main\t900\t1\t1\t0\t1\t2") }
     }
 }
