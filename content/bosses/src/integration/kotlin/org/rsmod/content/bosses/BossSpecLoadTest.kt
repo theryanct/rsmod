@@ -31,7 +31,7 @@ class BossSpecLoadTest {
         val objs = cacheTypes.objs.values.mapNotNull { it.internalName }.toSet()
         val missing = ArrayList<String>()
         for (spec in specs) {
-            for (n in listOf(spec.npc.main) + spec.npc.variants + spec.forms.map { it.npc }) {
+            for (n in spec.npc.names + spec.forms.map { it.npc }) {
                 if (n !in npcs) missing += "${spec.key}: npc $n"
             }
             val anims =

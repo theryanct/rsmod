@@ -57,6 +57,7 @@ aside after that is missed.
 |---|---|---|---|
 | `main` | string | cache | Internal name of the fighting form. |
 | `variants` | [string] | cache | Other forms: phases, transforms, or the quest version. |
+| `spawns_as` | [string] | cache | Other base npcs the world spawns as this boss (Tormented Demon: `tormented_demon_2` beside `tormented_demon_1`). Each gets all the engine keys by `main` (attack chooser, specials, hit hooks, limits), and his BossDef lists them. Not forms: `variants` are what one npc shows. |
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
@@ -116,20 +117,22 @@ stored, so Normal stays exact Wiki.
 | `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
 | `melee_reach` | int? | person | (spec_attacks) A melee attack that also hits from this many tiles away (2 or more), diagonals included, with nothing in between. Needs `from_afar = "every_attack"`; refused with `distance` and `special`. Not set: only next to the player, not diagonally, whatever `range` says. |
 
-## `[[phases]]` (optional, ordered by threshold)
+## `[[phases]]` (optional; a `spec_attacks` boss, not with `[[forms]]`; highest threshold first)
+He is in the last phase whose threshold his CURRENT hitpoints are below, read before each attack: healing takes him back
+to an earlier phase (Scurrius). Above every threshold he uses all his attacks, unless his first phase has no threshold.
 | key | type | meaning |
 |---|---|---|
-| `below_hp_percent` | int | The phase starts when HP drops below this. |
-| `transform` | string? | Variant npc to switch to. |
-| `attacks` | [string]? | Restricts the attack pool by name. |
-| `on_enter` | special? | A special that fires once when the phase starts. |
+| `below_hp_percent` | int? | From 1 to 99, going down from phase to phase: the phase holds while his hitpoints are below this share. Only the first phase may leave it out: then it is his first phase, above every threshold (Scurrius: tail and bricks until 80%). |
+| `attacks` | [string]? | Only these of his `[[attacks]]` in this phase. Left out: all of them. |
+| `on_enter` | string? | A hook run once each time he enters the phase, from either side: a quest's boss registers it (`QuestBossFight.start`); a listed boss names it in `hooks` and his own script answers its `BossHookEvent` (so does a `hook` effect of his). It may limit his attacks for a while (`BossAttackLimits.limit`; everything limited away: he waits); a reset or a respawn clears that. |
+| `transform` | string? | Not built yet (no boss needs it): a spec using it fails boot. |
 
 ## `[[specials]]` (person; small vocabulary)
 | key | type | meaning |
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `hit_from_afar = N` (a `quest_boss`, alone, as a player's hit lands: `appear_beside`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
+| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `hit_from_afar = N` (a `quest_boss`, alone, as a player's hit lands: `appear_beside`), `every_attacks = N` (a `spec_attacks` boss: the special is his attack on every attack whose number in the fight, counted from 1 over plain and special attacks and reset with the boss, has `n % N == at`; `at` from 0 to N-1, default 0; exactly one `[[attacks]]` entry names it and is never picked by weight; `hp_below = H`: only while his hitpoints are below H, not at H; `priority = P`: of several due on one attack the lowest P fires and the others are skipped, not queued, so P differs per special; `skip_percent = S`: S% of its due attacks are plain ones instead; not with `after_attacks` or `[[forms]]`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
@@ -152,7 +155,7 @@ stored, so Normal stays exact Wiki.
 | `energy_drain` | On the player hit: `percent` of the current run energy. |
 | `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
 | `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max, accuracy, through_prayer }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll; `accuracy = true`, for a ranged or magic hit: it can miss by itself, by the boss's accuracy against the player's defence; `through_prayer = true`: protection prayers don't weaken it), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land (but for `accuracy`). A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. `as_attack = true`: the player defends, and each hit counts as an attack of the boss for everyone who follows those (poison from a poisonous npc), with the damage prayer leaves of it; without it nobody is told. |
-| `hook` | `name`: code of the quest's own, given to `QuestBossFight.start`. An unknown name fails boot. |
+| `hook` | `name`: a quest's boss: code of the quest's own, given to `QuestBossFight.start`; a listed boss: a name in his `hooks`, answered by his own script's `BossHookEvent` (unanswered: an error logged, never silently nothing). An unknown name fails boot. Needs `immediate = true` (with `trigger = { passive = true }`, or `every_attacks`) or `on_attack_percent`. |
 | `dragonfire` | Of an `immediate` special, for an attack with `style = "dragonfire"` of an npc that is in dragonfire.tsv (api/combat): its family's fire, with that family's max hit for what the player wears, prays and drank; `max_hit` is the one without protection. Next to the player a breath, from afar a projectile. It drains nothing: that is a `stat_drain` after it. Not in a scene. |
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |

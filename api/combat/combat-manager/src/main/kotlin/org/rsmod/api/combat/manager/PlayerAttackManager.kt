@@ -523,7 +523,7 @@ constructor(
         blockType: MeleeAttackType?,
         multiplier: Double,
     ): Boolean {
-        val success = when (target) {
+        val success = PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
             is Npc -> {
                 rollMeleeAccuracy(source, target, attackType, attackStyle, blockType, multiplier)
             }
@@ -777,7 +777,7 @@ constructor(
         blockType: RangedAttackType?,
         multiplier: Double,
     ): Boolean {
-        val success = when (target) {
+        val success = PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
             is Npc -> {
                 rollRangedAccuracy(source, target, attackType, attackStyle, blockType, multiplier)
             }
@@ -1121,7 +1121,7 @@ constructor(
         spellbook: Spellbook?,
         sunfireRune: Boolean,
     ): Boolean {
-        val success =
+        val success = PlayerAccuracyOverrides.isSureHit(source, target) ||
             when (target) {
                 is Npc -> rollSpellAccuracy(source, target, spell, spellbook, sunfireRune)
                 is Player -> rollSpellAccuracy(source, target, spell, spellbook, sunfireRune)
@@ -1310,7 +1310,7 @@ constructor(
         attackStyle: MagicAttackStyle?,
         multiplier: Double,
     ): Boolean {
-        val success = when (target) {
+        val success = PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
             is Npc -> rollStaffAccuracy(source, target, attackStyle, multiplier)
             is Player -> rollStaffAccuracy(source, target, attackStyle, multiplier)
         }
@@ -1785,7 +1785,7 @@ constructor(
         attackStyle: MeleeAttackStyle?,
         multiplier: Double,
     ): Boolean {
-        return when (target) {
+        return PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
             is Npc -> {
                 rollMagicalMeleeAccuracy(source, target, attackType, attackStyle, multiplier)
             }
@@ -1848,7 +1848,7 @@ constructor(
         blockType: RangedAttackType?,
         multiplier: Double,
     ): Boolean {
-        return when (target) {
+        return PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
             is Npc -> {
                 rollRangedMeleeAccuracy(
                     source = source,
@@ -1924,7 +1924,7 @@ constructor(
         blockType: RangedAttackType?,
         multiplier: Double,
     ): Boolean {
-        return when (target) {
+        return PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
             is Npc -> rollRangedMagicAccuracy(source, target, attackStyle, blockType, multiplier)
             is Player -> rollRangedMagicAccuracy(source, target, attackStyle, multiplier)
         }
@@ -1979,7 +1979,7 @@ constructor(
         attackStyle: RangedAttackStyle?,
         multiplier: Double,
     ): Boolean {
-        return when (target) {
+        return PlayerAccuracyOverrides.isSureHit(source, target) || when (target) {
             is Npc -> {
                 rollMagicalRangedAccuracy(source, target, attackType, attackStyle, multiplier)
             }
