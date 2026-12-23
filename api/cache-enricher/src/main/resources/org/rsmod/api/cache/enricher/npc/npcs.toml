@@ -30523,6 +30523,7 @@ freeze_resistance = 50 # Wiki "Freeze" (Scurrius)
 attack_anim = 10692 # npc_rat_boss_attack_melee_01 (his own rig: npc_anim_skeletons)
 defend_anim = 10687 # npc_rat_boss_idle_01 (no block seq on his rig)
 death_anim = 10705 # npc_rat_boss_death_01: no frame data (0 ticks), so his spec's [npc] death_ticks (6, estimate) times it
+
 [[config]]
 npc = 'rat_boss_giant_rat'
 examine = 'Overgrown vermin.'
