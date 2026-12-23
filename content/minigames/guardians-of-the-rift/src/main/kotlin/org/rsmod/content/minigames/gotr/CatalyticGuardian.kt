@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.gotr
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.content.quests.framework.QuestTalk
 import org.rsmod.game.entity.Npc
@@ -16,7 +17,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * players to the Scar"). Talk-to is the Wiki's dialogue after Desert Treasure II (Transcript:Catalytic Guardian); Travel
  * goes straight there.
  *
- * Not built: the DT2 gate (rsmod-backlog: the DT2 gate). The cache shows him only as DT2 goes on (his base npc,
+ * Not built: the DT2 gate (rsmod-backlog#1466). The cache shows him only as DT2 goes on (his base npc,
  * `dt2_catalytic_guardian`, has no options), so the form with both options is spawned for everyone (npcs.toml, the
  * Wiki's map pin), as Vardorvis's rocks are placed in their option form.
  *
@@ -26,7 +27,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class CatalyticGuardian @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     override fun ScriptContext.startup() {
         with(QuestTalk) { default(npcTypes, CatalyticGuardianNpcs.guardian) { talk(it) } }
-        // RED: Travel not bound yet.
+        onOpNpc3(CatalyticGuardianNpcs.guardian) { travel() }
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc) {

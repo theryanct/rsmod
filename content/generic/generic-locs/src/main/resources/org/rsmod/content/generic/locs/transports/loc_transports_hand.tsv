@@ -237,3 +237,17 @@
 28656	Pass-through	1987	5569	0	2435	3519	0		1	mm2_stronghold_fence_broken
 28686	Enter	2026	5611	0	2129	5646	0		1	mm2_cavern_entrance
 28687	Climb-up	2129	5646	0	2026	5611	0		1	mm2_cave_boss_exit
+#
+# The Scar (Wiki "The Scar", "The Leviathan": "proceed east of the Abyssal Rift towards Wizard Persten's camp. A rowboat
+# there can then be used to reach the island where the Leviathan is located"). The stepping stones and both rowboats:
+# Shortest Path's rows (transports.tsv "Cross Stepping Stone 49209", boats.tsv "Travel Rowboat 49212/49213"), which
+# gate them on DT2 (dt2 varbit 15128 > 7 / > 37); DT2 is not built (rsmod-backlog#1466), so they are open here,
+# as the Stranglewood rowboat is. The rift's Enter (Shortest Path has no row): back to the Temple of the Eye, beside
+# the Catalytic Guardian who sends players here (authored tile: the open tile east of him on the cache map; the
+# Scar side lands where he lands, CatalyticGuardian.kt). The Leviathan's handholds on the island stay shut until
+# the boss is built (content/generic generic-locs scar/ScarHandholds.kt).
+49204	Enter	2012	6435	0	3613	9472	0		1	dt2_scar_rift
+49209	Cross	2029	6430	0	2035	6430	0		4	dt2_scar_entry_stepping_stone
+49209	Cross	2035	6430	0	2029	6430	0		4	dt2_scar_entry_stepping_stone
+49212	Travel	2064	6436	0	2066	6370	0		1	dt2_scar_boat_camp
+49213	Travel	2066	6370	0	2064	6436	0		1	dt2_scar_boat_island

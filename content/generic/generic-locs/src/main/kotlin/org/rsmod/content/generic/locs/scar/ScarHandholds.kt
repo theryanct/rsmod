@@ -1,5 +1,6 @@
 package org.rsmod.content.generic.locs.scar
 
+import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -13,8 +14,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class ScarHandholds : PluginScript() {
     override fun ScriptContext.startup() {
-        // RED: not bound yet.
-        check(ScarHandholdLocs.all.isNotEmpty())
+        for (handholds in ScarHandholdLocs.all) onOpLoc1(handholds) { mes(SHUT) }
     }
 
     companion object {
