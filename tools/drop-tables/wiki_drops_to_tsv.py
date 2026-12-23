@@ -103,7 +103,7 @@ DROP_TABLE_PAGE_SECTIONS = {
 EXTRA_ROLL_SECTIONS = {("Artio", "supplies"), ("Spindel", "supplies")}
 # Sections this format can't express, rolled by the boss's own hook instead: Skotizo's ancient
 # shards are their own guaranteed roll of 1-5 (content/bosses skotizo/Skotizo.kt).
-HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards"), ("Alchemical Hydra", "pre-roll")}  # Hydra: nested, at most one, ring pieces in order (bosses hydra/HydraDrops.kt)
+HOOK_ROLLED_SECTIONS = {("Skotizo", "ancient shards")}
 log, stats = [], Counter()
 
 
