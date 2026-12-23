@@ -75,10 +75,17 @@ class Bad(Exception):
     """The loader would not read this as the parser does: the caller falls back."""
 
 
-def ints(*cells):
+INT_MAX = 2**31 - 1
+
+
+def ints(*cells, least=None):
+    """Each cell a number as the loader's toInt() reads it (in the Int range), at least [least]; written plainly
+    (no leading zero or plus): `01` beside `1` would be one key to the loader and two here."""
     for c in cells:
-        if not INT_RX.fullmatch(c):
-            raise Bad(f"not a number: {c!r}")
+        if not INT_RX.fullmatch(c) or str(int(c)) != c or not -INT_MAX - 1 <= int(c) <= INT_MAX:
+            raise Bad(f"not a plain number: {c!r}")
+        if least is not None and int(c) < least:
+            raise Bad(f"{c} is below {least}: the loader refuses it")
 
 
 def ids_to_names(cells, npcs):
@@ -102,7 +109,7 @@ def names_in(text):
 def parse_drop(text, npcs):
     """[(key, text, key names)] of drop_tables.tsv (NpcDropTables.load), the head before the first table."""
     rows, head, cur = [], [], None
-    seen_ids = set()
+    seen_ids, refs, shared_lines = set(), [], {}
     for raw in text.splitlines():
         line = raw.split("#", 1)[0].strip()
         if not line:
@@ -121,10 +128,11 @@ def parse_drop(text, npcs):
                 cur = [f"table {parts[1]}", [line], names, [raw]]
             else:
                 cur = [f"shared {parts[1]}", [line], set(), [raw]]
+                shared_lines.setdefault(parts[1], 0)
             rows.append(cur)
             continue
         if kind == "rolls":
-            ints(parts[1])
+            ints(parts[1], least=1)  # 0: the main table never rolls
         elif kind == "always":
             if len(parts) < 5:
                 raise Bad(raw)
@@ -132,23 +140,33 @@ def parse_drop(text, npcs):
         elif kind in ("main", "tertiary"):
             if len(parts) < 7:
                 raise Bad(raw)
-            ints(*parts[1:4], parts[5], parts[6])
+            ints(*parts[1:4])
+            ints(parts[5], least=0)
+            ints(parts[6], least=1)  # the denominator: 0 throws at load
             if len(parts) > 7 and parts[7]:
-                ints(parts[7])
-        elif kind == "alwaysref":  # main from 36a0fab74 on: a shared table every kill drops whole
+                ints(parts[7], least=1)  # lineRolls: require(it >= 1)
+        elif kind == "alwaysref":  # require(npcs != null); after the file, a known non-empty shared table
             if len(parts) < 2 or not parts[1] or not cur or not cur[0].startswith("table "):
                 raise Bad(raw)
+            refs.append(parts[1])
         elif kind == "sharedref":
             if len(parts) < 4:
                 raise Bad(raw)
-            ints(parts[2], parts[3])
+            ints(parts[2], least=0)
+            ints(parts[3], least=1)
             if len(parts) > 4 and parts[4]:
-                ints(parts[4])
+                ints(parts[4], least=1)
+            refs.append(parts[1])  # an unknown one rolls nothing, silently: not harmless either
         else:
             raise Bad(f"unknown drop table line: {raw}")
         (cur[1] if cur else head).append(line)
         if cur:
             cur[3].append(raw)
+            if cur[0].startswith("shared ") and kind in ("main", "sharedref"):
+                shared_lines[cur[0][7:]] += 1
+    for ref in refs:
+        if not shared_lines.get(ref):
+            raise Bad(f"a reference to an unknown or empty shared table: {ref}")
     # A changed table's names: its comments' too (the "names" rule found the objs there).
     return [(k, "\n".join(t), n, n | names_in("\n".join(r))) for k, t, n, r in rows], "\n".join(head)
 
@@ -166,7 +184,8 @@ def parse_clue(text, npcs):
             continue
         if len(parts) < 5 or not parts[1]:
             raise Bad(raw)
-        ints(parts[3], parts[4])
+        ints(parts[3], least=0)
+        ints(parts[4], least=1)  # random.of(0) throws at the kill
         names = ids_to_names(parts[2], npcs)
         rows.append((f"clue {parts[1]} {parts[2]}", line, names, names | names_in(raw)))
     seen = set()
@@ -228,6 +247,11 @@ def parse_sym(text, _npcs):
         p = raw.split("\t")
         if len(p) != 2 or not p[0] or not p[1]:
             raise Bad(raw)
+        # An id is a plain number, or `<name>:<number>` (component.sym, dbcol.sym): `010` and `10` are one id.
+        num = p[0].rsplit(":", 1)[-1] if ":" in p[0] else p[0]
+        if ":" in p[0] and not p[0].split(":", 1)[0]:
+            raise Bad(raw)
+        ints(num)
         if p[0] in ids:
             raise Bad(f"id {p[0]} twice")
         ids.add(p[0])
