@@ -7,6 +7,12 @@ A release (integ/**) is `short` only when every one of these holds; otherwise it
   2. no changed file is the test harness or runner, CI, a gate, or core code (affected_tests' core list): see BLOCKED.
      An exception list (a name ending _allow, _baseline or allowlist, .tsv or .txt) under tools/quest-check/ or in
      the in-game tests' resources that only loses rows is allowed; a truth or reference list never is;
+  2b. (Ryan 2026-12-23) such a list under tools/quest-check/ that grew is allowed too when every row it gains (a changed
+     row counts as gained) is for this release's own boss or quest: the list is one tools/ci/list_keys.py knows, the row
+     names exactly one thing (no wildcard), its key is an npc of a boss spec this release changes or a quest (name or
+     package) whose files it changes, and a commit of the release that changes the list says
+     `Baseline-Grow: <list>: <key>: <why>`. The review names the same row in its SHIP (rail_rows' ratchet-guard).
+     Another boss or quest, an unknown list, a script or a missing trailer: the release run;
   3. every item (a merge parent that is not on origin/main, read from the commits, never from a list) and the release
      commit itself have a green focused run (focused-integ.yml) and a green strict run (strict-quests.yml) on their own
      sha or on a commit with the same tree. The newest finished run of each kind decides: a red one newer than the green
@@ -23,9 +29,12 @@ import re
 import os
 import subprocess
 import sys
+import tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import list_keys  # noqa: E402
+
 REPO = "theryanct/rsmod"
 WORKFLOWS = ("focused-integ.yml", "strict-quests.yml")
 RED = ("failure", "timed_out", "startup_failure", "action_required")
@@ -43,8 +52,9 @@ SHRINK_ONLY_OK = ("tools/quest-check/",)
 EXCEPTION_LIST = re.compile(r"[_-](allow|baseline|allowlist)\.(tsv|txt)$")
 
 
-def blocked(changes, core):
-    """changes: [(path, added lines, deleted lines)] (None for a binary file); core: [(prefix, why)].
+def blocked(changes, core, row_problems=None):
+    """changes: [(path, added lines, deleted lines)] (None for a binary file); core: [(prefix, why)];
+    row_problems(path) -> [why]: rule 2b for a quest gate's exception list that grew ([] = every new row is fine).
     -> [(path, why)] of the files that need the release run."""
     out = []
     for path, added, deleted in changes:
@@ -53,6 +63,9 @@ def blocked(changes, core):
             why = next((w for p, w in BLOCKED if path.startswith(p)), None)
             if why and path.startswith(SHRINK_ONLY_OK) and EXCEPTION_LIST.search(path) and added == 0 and deleted:
                 why = None  # a shrink-only list that only shrank: stricter, not looser
+            elif why and path.startswith(SHRINK_ONLY_OK) and EXCEPTION_LIST.search(path) and added and row_problems:
+                problems = row_problems(path)
+                why = "; ".join(problems) if problems else None  # rule 2b: rows for this release's own bosses and quests
         if why is None and "/src/integration/" in path and not path.endswith("Test.kt"):
             shrank = "/src/integration/resources/" in path and EXCEPTION_LIST.search(path) and added == 0 and deleted
             why = None if shrank else "the test harness (in-game test code or data that is not a test class)"
@@ -61,6 +74,97 @@ def blocked(changes, core):
     return out
 
 
+def rows_verdict(path, rows, subjects, messages):
+    """Rule 2b (Ryan 2026-12-23), with no git. rows: what the release adds to [path], a changed row too
+    (list_keys.added_rows); subjects: {"npc" | "quest" | "quest_dir": set} of what this release changes (subjects());
+    messages: the commit messages of the release's commits that change [path]. -> [why]; [] = these rows need no
+    release run. Each row must be a list_keys.KEYED one, name exactly one thing (no wildcard), be about an npc of a
+    boss spec or a quest this release changes, and be named by a trailer `Baseline-Grow: <path>: <key>: <why>`."""
+    if path not in list_keys.KEYED:
+        return [f"{path}: not a list whose rows name their boss or quest (tools/ci/list_keys.py)"]
+    if not rows:
+        return [f"{path}: grew, but the diff shows no row"]
+    kind = list_keys.KEYED[path][2]
+    lines = [x for m in messages for x in m.splitlines()]
+    out = []
+    for row in rows:
+        problem, key = list_keys.row_problem(path, row), list_keys.row_key(path, row)
+        if problem:
+            out.append(problem)
+        elif key not in subjects.get(kind, ()):
+            out.append(f"{path}: {key!r} is no {list_keys.KINDS[kind]} this release changes")
+        elif not list_keys.named(lines, "Baseline-Grow:", path, key):
+            out.append(f"{path}: {key!r}: no `Baseline-Grow: {path}: {key}: <why>` trailer in a commit that changes the list")
+    return out
+
+
+QUEST_PKG = re.compile(r"^content/quests/src/main/(?:kotlin|resources)/org/rsmod/content/quests/([^/]+)/")
+QUEST_KT = "content/quests/src/main/kotlin/org/rsmod/content/quests/"
+NOT_QUESTS = {"framework", "npcs"}  # shared code and townsfolk, no quest of their own
+BOSS_SPEC = re.compile(r"^content/bosses/specs/(?!schema\.toml$)[^/]+\.toml$")
+QUEST_SPEC = re.compile(r"^content/quests/specs/([^/]+)\.toml$")
+DECL = re.compile(r'^\s*name\s*=\s*"([^"]+)"\s*,?\s*$', re.M)  # stage_invisible.quest_files' declaration
+SPEC_REF = re.compile(r'\bSPEC\s*=\s*"([^"]+)"')
+
+
+def subjects(paths, show, files_under):
+    """What a release with these changed [paths] is about: {"npc": the npcs of the boss specs it changes (main, variants,
+    spawns_as), "quest": the names of the quests it changes, "quest_dir": their packages}. A quest changes when a file
+    of its package or its spec does. show(path) -> the text at the release, None if absent; files_under(dir) -> paths."""
+    npcs, names, dirs, specs = set(), set(), set(), set()
+    for p in paths:
+        if BOSS_SPEC.match(p) and show(p) is not None:
+            npc = tomllib.loads(show(p)).get("npc", {})
+            for k in ("main", "variants", "spawns_as"):
+                v = npc.get(k)
+                npcs.update(x for x in (v if isinstance(v, list) else [v]) if isinstance(x, str) and x)
+        m = QUEST_PKG.match(p)
+        if m and m.group(1) not in NOT_QUESTS:
+            dirs.add(m.group(1))
+        m = QUEST_SPEC.match(p)
+        if m:
+            specs.add(m.group(1))
+    kts = {d: [f for f in files_under(QUEST_KT + d + "/") if f.endswith(".kt")] for d in sorted(dirs)}
+    for d, files in kts.items():
+        for f in files:
+            text = show(f) or ""
+            names.update(DECL.findall(text))
+            specs.update(SPEC_REF.findall(text))
+    for s in sorted(specs):
+        names.update(DECL.findall(show(f"content/quests/specs/{s}.toml") or ""))
+        for f in files_under(QUEST_KT):  # the package that loads this spec counts as changed too
+            if f.endswith(".kt") and f'SPEC = "{s}"' in (show(f) or ""):
+                d = f[len(QUEST_KT):].split("/")[0]
+                if d not in NOT_QUESTS:
+                    dirs.add(d)
+    return {"npc": npcs, "quest": names, "quest_dir": dirs}
+
+
+def row_rules(base, head, paths):
+    """row_problems(path) for blocked(): rule 2b on the real diff and commits of base..head."""
+    blobs = {}
+
+    def show(p):
+        if p not in blobs:
+            r = subprocess.run(["git", "show", f"{head}:{p}"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            blobs[p] = r.stdout if r.returncode == 0 else None
+        return blobs[p]
+
+    listed = {}
+
+    def files_under(d):
+        if d not in listed:
+            listed[d] = git("ls-tree", "-r", "--name-only", head, "--", d).split()
+        return listed[d]
+
+    found = subjects(paths, show, files_under)
+
+    def problems(path):
+        rows = list_keys.added_rows(git("-c", "core.quotePath=false", "diff", "-U0", "--text", "--no-renames", "--no-color",
+                                        "--src-prefix=a/", "--dst-prefix=b/", base, head, "--", path)).get(path, [])
+        messages = git("log", "--full-history", "--format=%B%x00", f"{base}..{head}", "--", path).split("\0")
+        return rows_verdict(path, rows, found, messages)
+    return problems
 def run_verdict(runs, tree_of, tree):
     """runs: one workflow's runs, newest first, {databaseId, headSha, status, conclusion}; tree_of(sha) -> tree or None.
     -> (ok, text). The newest finished run on a commit with this tree decides."""
@@ -178,7 +282,9 @@ def check(rev, base="origin/main"):
                 ok, text = run_verdict(runs[wf], tree_of, tree_of(sha))
                 verdicts.append((what, wf, ok, text))
         ok, text = daily_green(daily_runs(), datetime.datetime.now(datetime.timezone.utc))
-        return decide(merge_issues, line_issues, blocked(changes(mb, head), at.core_paths()), verdicts,
+        changed = changes(mb, head)
+        rules = row_rules(mb, head, [p for p, _, _ in changed])
+        return decide(merge_issues, line_issues, blocked(changed, at.core_paths(), rules), verdicts,
                       ("ok" if ok else "red", text, []))
     except Exception as e:  # noqa: BLE001 - anything unknown: the release run
         return False, [f"could not be checked: {e}"]

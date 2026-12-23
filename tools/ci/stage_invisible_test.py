@@ -235,9 +235,12 @@ def case_note_stripped():
     out = subprocess.run(["git", "diff", "--no-index", "--numstat", a, b], capture_output=True, text=True).stdout
     added = int(out.split("\t")[0])
     path = "tools/quest-check/stage_invisible_baseline.tsv"
-    ok_without, _ = rail_rows.ratchet_guard({path: added}, {})
-    ok_with, _ = rail_rows.ratchet_guard({path: added}, {"ratchet-guard": "note removed after review"})
-    return added == 1 and not ok_without and ok_with
+    grew = rail_rows.AddedLines({path: added}, {path: ["Cold War\t10\t1,1,0\tnearest=x"]})
+    ok_without, _ = rail_rows.ratchet_guard(grew, {})
+    ok_unnamed, _ = rail_rows.ratchet_guard(grew, rail_rows.parse_ship("ratchet-guard: note removed after review"))
+    ok_with, _ = rail_rows.ratchet_guard(grew, rail_rows.parse_ship(
+        f"ratchet-guard: {path}: Cold War: note removed after review, the stray row is gone"))
+    return added == 1 and not ok_without and not ok_unnamed and ok_with
 
 
 CASES += [("fail: a note stripped from a kept row needs ratchet-guard (rail)", case_note_stripped)]

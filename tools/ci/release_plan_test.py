@@ -702,8 +702,117 @@ def short_cases(d):
     yield ("short: the items are the merge parents not on main; a clean line has no issue", r_good == ([], [], [clean]))
     yield ("short: a conflict resolved by hand is found", len(r_hand[1]) == 1 and hand[:9] in r_hand[1][0] and sorted(r_hand[2]) == sorted([clean, c1, c2]) and r_hand[0] == [])
     yield ("short: a commit of its own on the release line is found", len(r_own[0]) == 1 and own[:9] in r_own[0][0])
+    yield from short_rows_cases(d)
 
 
+def short_rows_cases(d):
+    """Rule 2b (Ryan 2026-12-23): an exception row for this release's own boss or quest, named by a trailer, needs no release run."""
+    import short_release as sr
+    anim, stage = "tools/quest-check/npc_anim_skeletons_allow.tsv", "tools/quest-check/stage_invisible_baseline.tsv"
+    qh = "tools/quest-check/qh_semantic_allow.tsv"
+    subj = {"npc": {"duke_sucellus_awake"}, "quest": {"Curse of the Empty Lord"}, "quest_dir": {"curseoftheemptylord"}}
+    duke = "duke_sucellus_awake\tdeath_anim\tno frame data on his rig"
+    cotel = "Curse of the Empty Lord\t0\t3036,3708,0\tnearest=x d=3\tQH-MISMATCH: QH files the later ghosts at Valdez's tile"
+    trailer = [f"Duke\n\nBaseline-Grow: {anim}: duke_sucellus_awake: no frame data on his rig, estimate 5"]
+    yield ("short 2b: a row for this release's boss, named by a trailer, needs no release run",
+           sr.rows_verdict(anim, [duke], subj, trailer) == [])
+    yield ("short 2b: a quest row by its name, and a quest-package row by its package",
+           [sr.rows_verdict(stage, [cotel], subj, [f"x\nBaseline-Grow: {stage}: Curse of the Empty Lord: QH files them at Valdez"]),
+            sr.rows_verdict(qh, ["curseoftheemptylord\tMEANING-MISMATCH\t1->2\twhy"], subj,
+                            [f"Baseline-Grow: {qh}: curseoftheemptylord: two npcs share a handler"])] == [[], []])
+    must_fail = {
+        "another boss": sr.rows_verdict(anim, ["vardorvis\tdeath_anim\tx"], subj, [f"Baseline-Grow: {anim}: vardorvis: a reason long enough"]),
+        "a quest not in the release": sr.rows_verdict(stage, ["Cold War\t10\t1,1,0\tx"], subj, [f"Baseline-Grow: {stage}: Cold War: a reason long enough"]),
+        "no trailer": sr.rows_verdict(anim, [duke], subj, ["Duke Sucellus on the template"]),
+        "a trailer naming the list only (the old form)": sr.rows_verdict(anim, [duke], subj, [f"Baseline-Grow: {anim}: duke's death anim, no frames"]),
+        "a trailer for another key": sr.rows_verdict(anim, [duke], subj, [f"Baseline-Grow: {anim}: duke_sucellus: no frame data on his rig"]),
+        "a trailer with no reason": sr.rows_verdict(anim, [duke], subj, [f"Baseline-Grow: {anim}: duke_sucellus_awake: ok"]),
+        "a wildcard npc": sr.rows_verdict(anim, ["duke_*\tdeath_anim\tx"], {"npc": {"duke_*"}}, [f"Baseline-Grow: {anim}: duke_*: a reason long enough"]),
+        "a wildcard in an exact column (any value of the quest)": sr.rows_verdict(stage, ["Curse of the Empty Lord\t*\t3036,3708,0\tx"], subj,
+                                                                                   [f"Baseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
+        "an empty exact column": sr.rows_verdict(stage, ["Curse of the Empty Lord\t0\t\tx"], subj,
+                                                 [f"Baseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
+        "an unknown list": sr.rows_verdict("tools/quest-check/oplabel_allow.tsv", ["duke_sucellus_awake\tx"], subj,
+                                           [f"Baseline-Grow: tools/quest-check/oplabel_allow.tsv: duke_sucellus_awake: a reason long enough"]),
+        "a list that grew with no row read": sr.rows_verdict(anim, [], subj, trailer),
+        "one good row and one for another boss": sr.rows_verdict(anim, [duke, "vardorvis\tdeath_anim\tx"], subj,
+                                                                 trailer + [f"Baseline-Grow: {anim}: vardorvis: a reason long enough"]),
+    }
+    yield ("short 2b must fail: " + ", ".join(k for k, v in must_fail.items() if not v) if any(not v for v in must_fail.values())
+           else "short 2b must fail: another boss, a quest not in the release, no trailer, the old trailer form, another key, no reason, "
+                "wildcards, an empty column, an unknown list, no row, one bad row of two", all(must_fail.values()))
+    core = [("engine/", "core")]
+    yield ("short 2b: blocked() asks the rule only for a grown quest-gate exception list; a script, a truth list or a list outside "
+           "tools/quest-check stays blocked", [p for p, _ in sr.blocked([
+               (anim, 1, 0), (stage, 2, 2), ("tools/quest-check/npc_anim_skeletons.py", 1, 0), ("tools/quest-check/qh_steps.tsv", 1, 0),
+               ("content/quests/src/integration/resources/npc-reach-allowlist.tsv", 1, 0), ("tools/ci/x_baseline.txt", 1, 0)],
+               core, lambda p: [] if p in (anim, stage) else ["asked"])] == [
+               "tools/quest-check/npc_anim_skeletons.py", "tools/quest-check/qh_steps.tsv",
+               "content/quests/src/integration/resources/npc-reach-allowlist.tsv", "tools/ci/x_baseline.txt"])
+    yield ("short 2b: the rule's reasons are blocked()'s", sr.blocked([(anim, 1, 0)], core, lambda p: ["another boss"]) == [(anim, "another boss")])
+    yield ("short 2b: without the rule a grown list stays blocked", [p for p, _ in sr.blocked([(anim, 1, 0)], core)] == [anim])
+
+    # subjects(): what the release changes, read at the release.
+    files = {
+        "content/bosses/specs/duke_sucellus.toml": '[npc]\nmain = "duke_sucellus_awake"\nvariants = ["duke_sucellus_asleep"]\n',
+        "content/bosses/specs/schema.toml": '[npc]\nmain = "schema_npc"\n',
+        "content/quests/specs/curse_of_the_empty_lord.toml": 'name = "Curse of the Empty Lord"\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/curseoftheemptylord/CotEL.kt": 'const val SPEC = "curse_of_the_empty_lord"\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/ruffsituation/Ruff.kt": '    QuestDef(\n        name = "A Ruff Situation",\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/ColdWar.kt": '        name = "Cold War",\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/Q.kt": '        name = "Framework",\n',
+    }
+
+    def under(prefix):
+        return sorted(p for p in files if p.startswith(prefix))
+    got = sr.subjects(["content/bosses/specs/duke_sucellus.toml", "content/bosses/specs/schema.toml",
+                       "content/quests/specs/curse_of_the_empty_lord.toml",
+                       "content/quests/src/main/resources/org/rsmod/content/quests/ruffsituation/a_ruff_situation.dialogue",
+                       "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/Q.kt"], files.get, under)
+    yield ("short 2b: subjects are the changed boss specs' npcs (not schema.toml), the changed quests' names and packages "
+           "(by a resource file too, and a spec's loader), never framework",
+           got == {"npc": {"duke_sucellus_awake", "duke_sucellus_asleep"}, "quest": {"Curse of the Empty Lord", "A Ruff Situation"},
+                   "quest_dir": {"curseoftheemptylord", "ruffsituation"}})
+
+    # On a real repo: the rows and the trailers come from the diff and the commits that change the list.
+    r = os.path.join(d, "rows")
+    os.makedirs(r)
+
+    def g(*a):
+        return subprocess.run(["git", *a], cwd=r, capture_output=True, text=True, check=True).stdout.strip()
+
+    def put(path, text):
+        os.makedirs(os.path.dirname(os.path.join(r, path)), exist_ok=True)
+        with open(os.path.join(r, path), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    g("init", "-q", "-b", "main")
+    g("config", "user.email", "t@t")
+    g("config", "user.name", "t")
+    put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n")
+    put("content/bosses/specs/duke_sucellus.toml", '[npc]\nmain = "duke_sucellus_awake"\n')
+    g("add", "-A")
+    g("commit", "-qm", "main")
+    base = g("rev-parse", "HEAD")
+    put("content/bosses/specs/duke_sucellus.toml", '[npc]\nmain = "duke_sucellus_awake"\nsize = 7\n')
+    g("commit", "-qam", "Duke: his spec")
+    put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n" + duke + "\n")
+    g("commit", "-qam", f"Duke: his row\n\nBaseline-Grow: {anim}: duke_sucellus_awake: no frame data on his rig, estimate 5")
+    named_head = g("rev-parse", "HEAD")
+    put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tchanged\n" + duke + "\n")
+    g("commit", "-qam", "touch the old row too")
+    changed_head = g("rev-parse", "HEAD")
+    cwd = os.getcwd()
+    os.chdir(r)
+    try:
+        paths = ["content/bosses/specs/duke_sucellus.toml", anim]
+        on_git = [sr.row_rules(base, named_head, paths)(anim), sr.row_rules(base, changed_head, paths)(anim),
+                  sr.row_rules(base, named_head, [anim])(anim)]
+    finally:
+        os.chdir(cwd)
+    yield ("short 2b on git: the Duke row with its trailer passes", on_git[0] == [])
+    yield ("short 2b on git: a changed old row counts as added, and another npc's row is long",
+           len(on_git[1]) == 1 and "old_npc" in on_git[1][0])
+    yield ("short 2b on git: when the release doesn't change the boss spec, its row is long", len(on_git[2]) == 1 and "duke_sucellus_awake" in on_git[2][0])
 def plan_short(ref, first, short, answer=("ok", "daily run 1, 5 h ago, was green", [])):
     asked = []
 
