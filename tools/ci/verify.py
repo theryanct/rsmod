@@ -26,6 +26,8 @@ Per mode (worker branches):
               and boot did not run: the only row is `docs-only` (scope said code=false, rail-gate
               success). Scope saying code=false while the diff has code fails that row.
 A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
+A short release run whose `reused` job names an early run (tools/ci/early_boot.py, 12-23) is read with that run's boot
+and base jobs and their logs in place of its own skipped ones; the early run must be a push run of the same sha on early/**.
 A bundle whose plan was `short` (no in-game tests, Ryan 2026-12-20) gets two rows CI can't decide: `short-release`
 (tools/ci/short_release.py again, now: a red run since CI decided wins) and `ticket` (the laptop's full_run_gate.py
 ticket passed for this very sha), with the bundle row; no integration row. Its run has no JUnit XML, so the bundle
@@ -101,23 +103,47 @@ def push_runs(sha, workflow=BB, limit=100):
 
 
 class Run:
-    """One workflow run: its jobs and its log, parsed as (job, text) with the timestamp cut."""
+    """One workflow run: its jobs and its log, parsed as (job, text) with the timestamp cut. A run that reused an early
+    run's boot and base (job `reused`) answers with those jobs and their log lines in place of its own skipped ones."""
 
     def __init__(self, info):
         self.info, self.id = info, info["databaseId"]
         self._jobs = self._log = None
+        self._early = False
+
+    def early(self):
+        """The early run this run's `reused` job names, a push run of the same commit on early/**; None when it reused none."""
+        if self._early is False:
+            self._early = None
+            rid = vl.reused_from(self.own_log())
+            if rid is not None:
+                mine = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "headSha"))["headSha"]
+                info = json.loads(sh("gh", "run", "view", str(rid), "-R", REPO, "--json",
+                                     "databaseId,conclusion,status,event,headBranch,headSha"))
+                if info.get("headSha") != mine or info.get("event") != "push" or not str(info.get("headBranch")).startswith("early/"):
+                    raise RuntimeError(f"run {self.id} reused run {rid}, which is not an early run of {mine[:9]}")
+                self._early = Run(info)
+        return self._early
+
+    def jobs(self):
+        e = self.early()
+        return vl.with_reused(self.own_jobs(), e.own_jobs() if e else None)
+
+    def log(self):
+        e = self.early()
+        return vl.with_reused_log(self.own_log(), e.own_log() if e else None)
 
     @property
     def done(self):
         return self.info["status"] == "completed"
 
-    def jobs(self):
+    def own_jobs(self):
         if self._jobs is None:
             out = sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "jobs")
             self._jobs = [(j["name"], j["conclusion"]) for j in json.loads(out)["jobs"]]
         return self._jobs
 
-    def log(self):
+    def own_log(self):
         # Per job (latest attempt's job list): `gh run view --log` fails outright on a rerun run
         # ("log not found" for a job carried over from attempt 1), and rerun is the remedy for a bump.
         if self._log is None:
@@ -133,7 +159,7 @@ class Run:
         return self._log
 
     def mode(self):
-        hits = [m.group(1) for j, t in self.log() if j == "boot" for m in [RUN_MODE_RX.match(t)] if m]
+        hits = [m.group(1) for j, t in self.own_log() if j in ("boot", "reused") for m in [RUN_MODE_RX.match(t)] if m]
         return hits[-1] if hits else None
 
     def signals(self, signals, job=None):
@@ -351,13 +377,22 @@ def short_scenario_counts(sha, tmp):
     return counts, lines + more
 
 
+def bundle_boot(run):
+    """The boot lines bundle_check reads. A run that reused an early run has that run's boot lines, whose `mode=early`
+    is not this run's plan: the release run's own `mode=` line (job `reused`) goes after them, and the last one counts."""
+    boot = [t for j, t in run.log() if j == "boot"]
+    if run.early():
+        boot += [t for j, t in run.own_log() if j == "reused" and t.startswith("mode=")]
+    return boot
+
+
 def bundle_row(root, sha, run, tmp):
     """The `bundle` row: bundle_check.check with this head's run, its JUnit XML (a short release: the ticket's
     focused runs' XML) and the rail."""
     if run is None:
         return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
                                   rail=None, counts=None)
-    boot = [t for j, t in run.log() if j == "boot"] if run.done else []
+    boot = bundle_boot(run) if run.done else []
     mode = run.mode() if run.done else None
     pre = []
     if run.done and vl.bundle_counts_source(mode) == "focused":
