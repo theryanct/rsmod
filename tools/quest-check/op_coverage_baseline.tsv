@@ -1173,7 +1173,6 @@ loc	33176	op1	Cure	11325	Diseased herbs
 loc	33195	op1	Search	11326	Wrecked boat
 loc	33196	op1	Search	11325	Skeleton
 loc	33214	op1	Pick-up	11581	Goat poo
-loc	33219	op1	Cross	11581	Fence
 loc	33329	op1	Enter	11325	Cave entrance
 loc	33329	op1	Mine	11325	Cave entrance
 loc	33332	op1	Take	12338	<col=ff9040>Old man's coffin</col>

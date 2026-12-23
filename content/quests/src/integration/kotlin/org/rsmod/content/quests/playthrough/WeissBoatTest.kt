@@ -123,17 +123,17 @@ class WeissBoatTest {
         }
 
     /**
-     * The way on from the boat at level 1 Agility and Mining (no obstacle on it asks for a level): the cliff path
-     * (rockslides, the rope, the ledge, a rockslide, the fallen tree), the town's broken fence and the throne room's
-     * stairs down to the Salt Mine. There it ends: the mine's cave to the Ghorrock Dungeon shows no Enter until
-     * Secrets of the North (DukeSucellusRouteTest), so nobody gets further.
+     * The way on from the boat at 68 Agility (the Wiki's object pages: each rockslide, the rope and the ledge need 68
+     * going up) and 1 Mining: the cliff path (rockslides, the rope, the ledge, a rockslide, the fallen tree), the town's
+     * broken fence and the throne room's stairs down to the Salt Mine. There it ends: the mine's cave to the Ghorrock
+     * Dungeon shows no Enter until Secrets of the North (DukeSucellusRouteTest), so nobody gets further.
      */
     @Test
-    fun GameTestState.`strict - from rellekka by larry's boat up the cliff into weiss's salt mine at level 1`() {
+    fun GameTestState.`strict - from rellekka by larry's boat up the cliff into weiss's salt mine at 68 agility`() {
         PlaythroughMode.strict = true
         runPlaythrough(
             playthrough(COLD_WAR, ColdWar::class) {
-                setLevel("agility", 1)
+                setLevel("agility", AGILITY_UP)
                 setLevel("mining", 1)
                 standAt(RELLEKKA_SIDE, teleport = true)
                 locOp(BOAT_WEISS, "Weiss", near = RELLEKKA_BOAT, radius = 0, from = RELLEKKA_SIDE)
@@ -152,7 +152,10 @@ class WeissBoatTest {
         assertAllScripts()
     }
 
-    /** The same way back from the Salt Mine to Rellekka, at level 1: nobody who came this way is stuck at Weiss. */
+    /**
+     * The same way back from the Salt Mine to Rellekka at level 1 Agility (downward no obstacle asks for a level):
+     * nobody who came this way is stuck at Weiss.
+     */
     @Test
     fun GameTestState.`strict - from weiss's salt mine down the cliff and by larry's boat to rellekka at level 1`() {
         PlaythroughMode.strict = true
@@ -172,6 +175,47 @@ class WeissBoatTest {
                 }
                 locOp(WEISS_BOAT, "Travel", near = WEISS_BOAT_AT, radius = 0)
                 expectNear(RELLEKKA_LAND, radius = 0, walkable = true)
+            }
+        )
+        assertAllScripts()
+    }
+
+    /** At 67 Agility the first rockslide up is refused with the level line, and the player stays. */
+    @Test
+    fun GameTestState.`strict - at 67 agility the first rockslide up is refused`() = refusedUp(0)
+
+    /** At 67 Agility the second rockslide up is refused. */
+    @Test
+    fun GameTestState.`strict - at 67 agility the second rockslide up is refused`() = refusedUp(1)
+
+    /** At 67 Agility the rope up is refused. */
+    @Test
+    fun GameTestState.`strict - at 67 agility the rope up is refused`() = refusedUp(2)
+
+    /** At 67 Agility the ledge is refused going up. */
+    @Test
+    fun GameTestState.`strict - at 67 agility the ledge up is refused`() = refusedUp(3)
+
+    /** At 67 Agility the last rockslide up is refused. */
+    @Test
+    fun GameTestState.`strict - at 67 agility the last rockslide up is refused`() = refusedUp(4)
+
+    /**
+     * One upward obstacle at one below its level, each in its own playthrough (messages aren't cleared between steps,
+     * so a second check would pass on the first's line): TransportFallback's level line, and the player doesn't move.
+     */
+    private fun GameTestState.refusedUp(index: Int) {
+        PlaythroughMode.strict = true
+        val (loc, op, at, _) = CLIFF_UP[index]
+        val from = UP_ORIGINS[index]
+        runPlaythrough(
+            playthrough(COLD_WAR, ColdWar::class) {
+                setLevel("agility", AGILITY_UP - 1)
+                standInsAt(ROPE_AT)
+                standAt(from, teleport = true)
+                locOp(loc, op, near = at, radius = 0, from = from)
+                expectMessage(TOO_LOW)
+                expectNear(from, radius = 0)
             }
         )
         assertAllScripts()
@@ -229,6 +273,13 @@ class WeissBoatTest {
         val COLD_WAR_RELLEKKA = CoordGrid(2706, 3734, 0)
 
         // Weiss's cliff path and town (loc_transports_hand.tsv, quest_stand_ins.tsv and the cache map).
+        /** The Wiki's level going up the rockslides, the rope and the ledge (none going down). */
+        const val AGILITY_UP = 68
+        /** TransportFallback's line for a row's level. */
+        const val TOO_LOW = "You need a Agility level of 68 to do that."
+        /** The upward rows' origins (loc_transports.tsv 33184, 33185, 33190, 33191; the hand file's 33188), CLIFF_UP's order. */
+        val UP_ORIGINS =
+            listOf(CoordGrid(2852, 3966, 0), CoordGrid(2852, 3964, 0), CoordGrid(2855, 3964, 0), CoordGrid(2853, 3961, 0), CoordGrid(2859, 3962, 0))
         /** The rope's two stand-ins (quest_stand_ins.tsv: 2853,3962 and 2854,3962). */
         val ROPE_AT = CoordGrid(2853, 3962, 0)
         val ROPE_FORMS =
