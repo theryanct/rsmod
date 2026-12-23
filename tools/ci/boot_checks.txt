@@ -50,5 +50,8 @@ Release plan fixtures
 Part tests of new quests and bosses
 Seeded random
 Op coverage fixtures (C1)
+Ticket checks fixtures
+Op new fixtures
+Content steps fixtures
 Local check fixtures
 Metrics fixtures (M1)
