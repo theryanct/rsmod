@@ -209,3 +209,31 @@
 # climbs both ways, with climbing boots worn and 15 Agility.
 3748	Climb	2856	3611	0	2856	3613	0		1	troll_climbingrocks
 3748	Climb	2857	3611	0	2857	3613	0		1	troll_climbingrocks
+# The Stranglewood rowboat (SP boats.tsv "Stranglewood, Mount Quidamortem"; Wiki Vardorvis: the rowboat that connects
+# the Kebos Lowlands to The Stranglewood). SP gates it on DT2 (dt2_stranglewood > 9); not built, so it's open here, and the
+# Kebos boat's option form is placed by specs/vardorvis.toml stand_ins (its multiloc shows it only as DT2 goes on).
+48721	Travel	1229	3470	0	1194	3452	0		7	dt2_stranglewood_boat_vis
+48721	Travel	1229	3469	0	1194	3452	0		7	dt2_stranglewood_boat_vis
+48720	Travel	1194	3452	0	1229	3469	0		7	dt2_stranglewood_boat_out
+48720	Travel	1195	3452	0	1229	3469	0		7	dt2_stranglewood_boat_out
+#
+# Ruins of Tapoyauik: the chain between the top and bottom floors (Wiki, Ruins of Tapoyauik: "Pulling the chain on
+# the bottom floor allows the player to freely climb up and down the chain, without having to navigate the agility
+# obstacles"), the way to Amoxliatl's door for repeat kills. Its pulled (clear) form is placed by
+# specs/amoxliatl.toml stand_ins: The Heart of Darkness isn't built (rsmod-backlog#1473: the ruins' traversal). Lands:
+# the chain's open sides (cache forceapproach), proved on the real map by AmoxliatlRouteTest.
+54527	Climb-down	1670	9631	2	1669	9631	0		2	tapoyauik_post_quest_shortcut_top
+54530	Climb-up	1670	9631	0	1672	9631	2		2	tapoyauik_post_quest_shortcut_bottom_clear
+#
+# Crash Site Cavern (the demonic gorillas; content/bosses demonicgorilla). Wiki "Demonic gorilla/Strategies": "The
+# entrance to the Crash Site Cavern may be found north-west of the Grand Tree through the opening in the fence. Once
+# through the fence run north-east to enter the cavern." The fence (mm2_stronghold_fence_broken, the Pass-through
+# form specs/demonic_gorilla.toml stand_ins place on both of its tiles as the Monkey Madness II stand-in) joins the Stronghold side
+# (2435,3520) and the crash site (1987,5568); the cavern entrance (2026,5612) leads in beside the rope
+# (mm2_cave_boss_exit 2129,5647), whose Climb-up leads back out before the entrance. Landings: the walkable tile
+# next to each loc, on the side the player arrives at (unsourced: no Wiki tile; CrashSiteCavernTest traces them on
+# the real map).
+28656	Pass-through	2435	3519	0	1987	5569	0		1	mm2_stronghold_fence_broken
+28656	Pass-through	1987	5569	0	2435	3519	0		1	mm2_stronghold_fence_broken
+28686	Enter	2026	5611	0	2129	5646	0		1	mm2_cavern_entrance
+28687	Climb-up	2129	5646	0	2026	5611	0		1	mm2_cave_boss_exit

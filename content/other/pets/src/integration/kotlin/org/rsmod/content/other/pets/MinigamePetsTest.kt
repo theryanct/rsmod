@@ -25,8 +25,9 @@ class MinigamePetsTest {
         val keys = rows.map { it[1] }
         for (key in REWARD_PETS) check(key in keys) { "$key missing from pets.tsv" }
         // A row is its saved index: rewards were appended after the bosses, and pets added since
-        // (tools/pets/pets.py LATE_BOSS_PETS: Skotos, then LATE_REWARD_PETS: Herbi) go after the
-        // rewards, in that order; nothing is inserted.
+        // (tools/pets/pets.py LATE_BOSS_PETS: Skotos, then LATE_REWARD_PETS: Herbi, then the boss
+        // pets of the bosses built since: Scurry, Butch, Moxi) go after the rewards, in that order;
+        // nothing is inserted.
         val firstReward = rows.indexOfFirst { it[0] == "reward" }
         val lateStart = rows.indexOfFirst { it[1] in LATE_PETS }
         check(rows.subList(firstReward, lateStart).all { it[0] == "reward" }) { "reward pets must stay one block" }
@@ -56,8 +57,8 @@ class MinigamePetsTest {
         PetsObtained.npcs(player).map { it.internalName }
 
     private companion object {
-        /** Appended after the reward block: LATE_BOSS_PETS, then LATE_REWARD_PETS (pets.py). */
-        val LATE_PETS = listOf("skotos", "herbi")
+        /** Appended after the reward block: LATE_BOSS_PETS, LATE_REWARD_PETS (pets.py), then the bosses built since. */
+        val LATE_PETS = listOf("skotos", "herbi", "scurry", "butch", "moxi")
         val REWARD_PETS =
             listOf(
                 "pet_penance_queen",
