@@ -160,9 +160,12 @@ class VardorvisFightTest {
             opLabel(rocks, type.op.toList(), "Climb-over")
             advanceUntil({ player.coords == ENTRY_LAND }, timeoutTicks = OP_TICKS) { "Climb-over didn't lead in: at ${player.coords}" }
             // He comes out on entry (on_entry); the test world doesn't run npc aggression (CI 51206824462: he stood on his
-            // spawn), so he is set on the player, as in the other fights here. Wait for his first hit.
+            // spawn), so he is set on the player, as in the other fights here, with the player beside him (from the
+            // entry land he kept his spawn, CI 51208225660). Wait for his first hit; then the player walks back to the
+            // inside rocks and climbs out while he fights.
             val boss = deps.npcs.firstOrNull { it.type.internalName == MAIN } ?: error("he didn't come out on entry")
             boss.infoProtocol = ObservedNpcInfo
+            player.placeAt(BESIDE)
             boss.opPlayer2(player, deps.ai)
             advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
                 "he never hit the player inside; npcs ${deps.npcs.filter { it.type.internalName == MAIN }.map { "${it.coords} ${it.interaction}" }}"
@@ -170,7 +173,7 @@ class VardorvisFightTest {
             check(deps.npcs.any { it.type.internalName == MAIN && it.hitpoints > 0 }) { "he isn't out mid-fight" }
             holdPlayer()
             opLabel(BoundLocInfo(inside, type), type.op.toList(), "Climb-over")
-            advanceUntil({ player.coords == EXIT_LAND }, timeoutTicks = OP_TICKS) {
+            advanceUntil({ player.coords == EXIT_LAND }, timeoutTicks = FIGHT_TICKS) {
                 holdPlayer()
                 "Climb-over on the inside rocks didn't lead out mid-fight: at ${player.coords} interaction=${player.interaction}"
             }
