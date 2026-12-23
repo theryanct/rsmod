@@ -57,3 +57,4 @@ Branch prune fixtures
 Local check fixtures
 S1 runner fixtures (R3)
 Metrics fixtures (M1)
+Release events fixtures

@@ -10,6 +10,7 @@ Strict gate fixtures	tools/*
 Bundle check fixtures	tools/*
 Verify mode fixtures	tools/*
 Gate eval fixtures	tools/*
+Release events fixtures	tools/*
 Verify logic fixtures	tools/*
 Rail rows fixtures	tools/*
 Special coverage fixtures	tools/*

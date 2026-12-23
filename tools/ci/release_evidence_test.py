@@ -190,5 +190,24 @@ want("selection from the focused run: its own filter, and it says so",
 sel, probs = e.selection_from_file(":m:integration\n:q:integration --tests *X --tests org.a.Y\n", lambda t: ["Z1Test", "Z2Test"])
 want("selection file: whole modules expanded, patterns read", sel == ["X", "Y", "Z1Test", "Z2Test"] and probs == [])
 
+# ---- short from the release run's own boot log (the release-count check) ----------------------------------
+def from_boot(fake):
+    with tempfile.TemporaryDirectory() as d:
+        return e.collect(fake, SHA, d, SEL, short="boot", limits={"min_units": 1805, "boot_max_s": 120})
+
+
+ev = from_boot(good())
+want("short from boot: SHORT-RELEASE yes in the release run's log makes it short", ev["short"] is True
+     and ev["collect_problems"] == [])
+ev = from_boot(good(logs={3: BOOT_LOG.replace("SHORT-RELEASE yes", "SHORT-RELEASE no"), 1: log("x")}))
+want("short from boot: SHORT-RELEASE no is not short", ev["short"] is False)
+ev = from_boot(good(logs={3: BOOT_LOG.replace("SHORT-RELEASE yes", "nothing"), 1: log("x")}))
+want("must fail: short from boot with no SHORT-RELEASE line is a problem, never short", ev["short"] is False
+     and any("no SHORT-RELEASE line" in p for p in ev["collect_problems"]))
+ev = from_boot(good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
+                          "batch-boot.yml": [run(3), run(5, at="2026-12-23T09:00:00Z")], "ticket-checks.yml": [run(4)]},
+                    logs={3: log("REUSED-BOOT run=5", "SHORT-RELEASE no"), 5: early_log + "\n" + log("SHORT-RELEASE yes")}))
+want("must fail: a reused early run's SHORT-RELEASE line never decides the release's plan", ev["short"] is False)
+
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)
