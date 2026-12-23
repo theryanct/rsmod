@@ -1,6 +1,6 @@
 name: Focused integration
 
-# ONE job (Ryan 2026-11-29, runner budget): WIP pushes run just their own test classes. Two machines (12-23, release-10min)
+# ONE job (the owner, 2026-11-29, runner budget): WIP pushes run just their own test classes. Two machines (12-23, release-10min)
 # when the in-game tests come to over 5 minutes by test_times.tsv (base_checks.py split): one run, its conclusion
 # covers both parts, and `merge` judges them together and uploads them as one run's results. The full
 # "Integration Tests" (6 shards) runs once, right before QUEUE. Not a gate: devops only queues tips
@@ -297,6 +297,20 @@ jobs:
           pattern: focused-part-xml-${{ github.sha }}-${{ github.run_attempt }}-*
           merge-multiple: true
           path: parts
+      # One artifact per part (12-23 review): a part whose results are missing is red here even when another part's
+      # classes match its patterns.
+      - name: Every part's results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: focused-part-xml-${{ github.sha }}-${{ github.run_attempt }}-*
+          path: part-dirs
+      - name: One result per part
+        env:
+          COUNT: ${{ needs.split.outputs.count }}
+        run: |
+          n=$(find part-dirs -mindepth 1 -maxdepth 1 -type d | wc -l)
+          echo "FOCUSED-PARTS results=$n of $COUNT"
+          if [ "$n" != "$COUNT" ]; then echo "::error::focused: results of $n part(s), not $COUNT"; exit 1; fi
       - name: Tests actually ran (all parts together)
         env:
           MODULES: ${{ inputs.module }}

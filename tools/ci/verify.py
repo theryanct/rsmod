@@ -377,13 +377,22 @@ def short_scenario_counts(sha, tmp):
     return counts, lines + more
 
 
+def bundle_boot(run):
+    """The boot lines bundle_check reads. A run that reused an early run has that run's boot lines, whose `mode=early`
+    is not this run's plan: the release run's own `mode=` line (job `reused`) goes after them, and the last one counts."""
+    boot = [t for j, t in run.log() if j == "boot"]
+    if run.early():
+        boot += [t for j, t in run.own_log() if j == "reused" and t.startswith("mode=")]
+    return boot
+
+
 def bundle_row(root, sha, run, tmp):
     """The `bundle` row: bundle_check.check with this head's run, its JUnit XML (a short release: the ticket's
     focused runs' XML) and the rail."""
     if run is None:
         return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
                                   rail=None, counts=None)
-    boot = [t for j, t in run.log() if j == "boot"] if run.done else []
+    boot = bundle_boot(run) if run.done else []
     mode = run.mode() if run.done else None
     pre = []
     if run.done and vl.bundle_counts_source(mode) == "focused":

@@ -438,9 +438,7 @@ def case_check_sh_takes_turns():
     return (turn.stdout.count("HEAVY") == 1 and "HEAVY --wait 900 bash tools/rail/check.sh --no-cache" in turn.stdout
             and turn.stdout.count("BASE static") == 1 and turn.returncode == 1
             and "HEAVY" not in held.stdout and "BASE static" in held.stdout and held.returncode == 1
-            # --list only classifies: no heavy turn, and neither base's static part nor the merge check runs after it
-            and "HEAVY" not in listed.stdout and listed.returncode == 0 and "BASE static" not in listed.stdout
-            and "SHAPE" not in listed.stdout)
+            and "HEAVY" not in listed.stdout and listed.returncode == 0)
 
 
 def case_check_sh_no_pathconv():

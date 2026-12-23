@@ -1168,9 +1168,13 @@ def early_cases():
     yield ("early: a newer red or unfinished early run wins over an older green one", [eb.decide(
         [r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z", **k)], M)[0] for k in (
         {"conclusion": "failure"}, {"conclusion": "cancelled"}, {"status": "in_progress", "conclusion": None})] == [None] * 3)
-    yield ("early: a dispatched run that wasn't early says nothing; none at all: no reuse", [eb.decide(x, M)[0] for x in (
-        [r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z", conclusion="failure", main=None)], [], [r(2, "x", main=None)])]
-        == [1, None, None])
+    yield ("early (12-23 review M4): a newer early run without its mark yet (queued, red before the upload, or green without"
+           " it) wins over an older green one; an older unmarked one doesn't; none at all: no reuse", [eb.decide(x, M)[0] for x in (
+        [r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z", conclusion="failure", main=None)],
+        [r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z", status="queued", conclusion=None, main=None)],
+        [r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z", main=None)],
+        [r(1, "2026-12-23T10:00:00Z", main=None), r(2, "2026-12-23T11:00:00Z")], [], [r(2, "x", main=None)])]
+        == [None, None, None, 2, None, None])
     yield ("early: judged on another main, or a needed job not green or missing: no reuse", [eb.decide([r(1, "t", **k)], M)[0] for k in (
         {"main": M2}, {"main": "two"}, {"jobs": dict(good, **{"base / unit": "skipped"})}, {"jobs": {j: "success" for j in eb.NEEDED[1:]}})]
         == [None] * 4)
@@ -1194,9 +1198,12 @@ def early_cases():
          {"id": 8, "head_sha": S, "head_branch": "feat/r", "status": "completed", "conclusion": "success", "created_at": "t4"}]
     a = api(w, {5: [eb.artifact_name(S, M)], 6: ["server-install-" + S], 8: [eb.artifact_name(S, M)]}, {5: good, 8: good})
     yield ("early: GitHub's answer read: the early runs found by their mark on early/**, another sha's or branch's left out",
-           [(x["id"], x["main"]) for x in eb.runs_of(S, a)] == [(5, M), (6, None)] and eb.decide(eb.runs_of(S, a), M)[0] == 5)
+           [(x["id"], x["main"]) for x in eb.runs_of(S, a)] == [(5, M), (6, None)] and eb.decide(eb.runs_of(S, a), M)[0] is None
+           and eb.decide(eb.runs_of(S, api(w[:1] + w[2:], {5: [eb.artifact_name(S, M)]}, {5: good})), M)[0] == 5)
 
-    def cli(*argv, api=a):
+    a5 = api(w[:1] + w[2:], {5: [eb.artifact_name(S, M)]}, {5: good})
+
+    def cli(*argv, api=a5):
         out, err = io.StringIO(), io.StringIO()
         return eb.main(list(argv), api, out, err), out.getvalue(), err.getvalue()
     yield ("early: find prints the reuse for the job's output and never fails; check is red unless it is the same run", [
