@@ -21,7 +21,10 @@ public object NpcDeathTicks {
         byName.clear()
     }
 
-    public fun of(npc: Npc): Int? = byName[npc.type.internalName ?: return null]
+    public fun of(npc: Npc): Int? {
+        val name = npc.type.internalName ?: return null
+        return byName[name]
+    }
 
     /** Every npc name with a row (tests: nothing leaks to npcs whose spec doesn't ask). */
     public fun names(): Set<String> = byName.keys.toSet()
