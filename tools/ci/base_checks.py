@@ -183,10 +183,17 @@ def test_times(path=None):
     return out
 
 
+CLASS_PATTERN = re.compile(r"\*([A-Za-z_$][\w$]*)\*?|(?:[a-z_][\w]*\.)+([A-Z_$][\w$]*)")
+
+
 def pattern_seconds(pattern, times):
-    """A `*Name*` pattern: that class's time x SLOW_RUNNER; anything else (or no time): UNKNOWN_SECONDS."""
-    name = pattern.strip("*")
-    return times[name] * SLOW_RUNNER if pattern == f"*{name}*" and name in times else UNKNOWN_SECONDS
+    """One class's pattern: `*Name` (what the selection writes), `*Name*` or `pkg.Name`: that class's time x SLOW_RUNNER.
+    Anything else (a method, a wildcard inside, a bare name), or a class without a time: UNKNOWN_SECONDS.
+    12-23: the selection's `*Name` used to count 12 s each, so a focused run was dealt by count (part 4/4 took 11.2 min
+    against 5.6-7.0: InterruptionTest and DialogueTreeWalkTest in one part)."""
+    m = CLASS_PATTERN.fullmatch(pattern.strip())
+    name = m and (m.group(1) or m.group(2))
+    return times[name] * SLOW_RUNNER if name and name in times else UNKNOWN_SECONDS
 
 
 MAX_PARTS = 4  # 12-23 (sub-10): each machine pays ~3-4 min fixed (setup, compile, configuration, install) before tests

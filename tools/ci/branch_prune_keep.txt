@@ -4,3 +4,26 @@ parked-laptop
 parked/*
 wip/*
 bundle/*
+# The owner's 22 protected branches (never deleted, 12-23):
+ci/deploy-check
+feat/dialogue-tree-walker
+feat/qh-sync-skilling
+feat/skilling-boss-callisto-artio
+feat/world-boss-obor
+feat/world-qh-multivar
+feat/world-qh-npcfamily
+fix/world-wander-no-walkanim
+integ/b9
+integ/batch207b
+probe-login-strict-local
+probe/churn-mustfail
+probe/churn-mustfail2
+probe/fast1-both
+probe/fast2-rules
+probe/med-no-prayer
+probe/mm-mustfail
+probe/p1-wlb
+probe/pick-five
+probe/pick-three
+probe/pt3b
+probe/vorkath-mustfail

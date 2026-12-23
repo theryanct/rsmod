@@ -3,8 +3,9 @@
 Run by .github/workflows/branch-prune.yml; tools/ci/branch_prune_test.py pins every rule.
 
   merged <head sha> <base sha> [--dry-run]
-                                  after a merged PR: every branch whose tip is an ancestor of the PR's head (contained,
-                                  no name guessing) and not of its base, with no push or run in the last 6 h.
+                                  after a merged PR: every branch whose tip is the PR's head or an ancestor of it
+                                  (contained, no name guessing) and not of its base, at once, whatever its age: its work
+                                  is in the merge (a release's own integ/ and item/ branches, 12-23).
   daily [--dry-run]               probe/*, early/*, integ/* and item/*-red<digits> branches whose newest workflow run finished
                                   (updated_at) over 24 h ago, or that have no run and a tip older than 2 days; never a
                                   tip pushed in the last 6 h. Any other
@@ -106,12 +107,11 @@ def plan(branches, ctx, rule, now, head=None, base=None):
             kept.append((name, why))
             continue
         if rule == "merged":
-            # Contained in the PR's head, but not already in its base (a branch made at main's tip before its first
-            # commit), and not pushed or run lately (a release branch waiting on its ticket inside another's head).
-            due = ctx["is_ancestor"](sha, head) and not ctx["is_ancestor"](sha, base)
-            if due and recent(ctx["newest_run"](name), ctx["tip_time"](sha), now):
-                kept.append((name, "pushed or run in the last 6 h"))
-                due = False
+            # The PR's head itself, or contained in it, but not already in its base (a branch made at main's tip before
+            # its first commit). No age rule here: a release's own integ/ and item/ branches were pushed and run minutes
+            # before the merge, and kept by one they turned the next ticket's tidy red (12-23). A branch with any commit
+            # beyond the head is not contained and stays; open PRs and running runs stay by the never list above.
+            due = (sha == head or ctx["is_ancestor"](sha, head)) and not ctx["is_ancestor"](sha, base)
         else:
             due = daily_due(name, ctx["newest_run"](name), ctx["tip_time"](sha), now)
         if due:
