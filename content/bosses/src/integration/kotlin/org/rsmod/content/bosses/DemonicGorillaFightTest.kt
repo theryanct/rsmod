@@ -94,7 +94,7 @@ class DemonicGorillaFightTest {
             check(hit(deps, g, HitType.Magic, 70) == 70)
             check(hit(deps, g, HitType.Magic, 1) == 1 && hit(deps, g, HitType.Magic, 1) == 1)
             check(prayer.protecting(g) == HitType.Melee && prayer.hits(g) == 3) { "switched before the 4th hit: ${state(g)}" }
-            player.opNpc2Interaction(g)
+            opNpc2Interaction(g)
             check(hit(deps, g, HitType.Ranged, 1) == 1)
             check(prayer.protecting(g) == HitType.Ranged) { "no switch at 4 hits and 73: ${state(g)}" }
             check(g.visType.internalName == "mm2_demon_gorilla_1_ranged") { "not his ranged id: ${state(g)}" }
