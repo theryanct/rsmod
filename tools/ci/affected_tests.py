@@ -8,9 +8,11 @@ A release runs only the tests it touches (Ryan 2026-12-19); the daily run on mai
             (content/quests: the changed quest's package).
   uses      any Kotlin file in api/, content/ or server/: the tests that use it, directly or through one other file (uses.py).
   names     data files (toml, tsv, json, .sym) and api/config lists: the tests that use a name in the changed rows.
-  rows      a table of table_rows.tsv (drop and clue tables, .data/symbols): read row by row (table_rows.py). A purely
-            new row picks the users of its key only, plus the table's whole-table tests; a changed or removed row
-            the names in its old and new text; anything else falls back to "names".
+  rows      a table of table_rows.tsv (drop and clue tables, npcs.toml, .data/symbols): read row by row (table_rows.py).
+            Only new rows are narrowed: a purely new row picks the users of its key only. A changed or removed row, or
+            anything the parser doesn't vouch for, falls back to "names", exactly as main does. Either way the table's
+            whole-table tests come on top, without counting as the file's tests. So this never picks less than
+            "names" except for new rows (table_rows_test.py holds that).
   bosslist  BossSpec.kt when it only appends keys to BossSpecFiles.all: as the "specs" rule for those keys.
   gradle    a module's build.gradle.kts that only adds integrationImplementation lines (test-only dependencies,
             never seen by another module): that module's own tests. Any other change: the module and its users.
@@ -55,6 +57,9 @@ PKG_RX = re.compile(r"^package\s+([\w.]+)", re.M)
 IMPORT_RX = re.compile(r"^import\s+([\w.]+)", re.M)
 CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+)", re.M)
 OUT = os.path.join(".data", "ci", "affected-tests.txt")
+# The fixtures' switch: AFFECTED_NO_ROWS=1 reads no table row by row ("names" for all of them, as main), so
+# table_rows_test.py can check that the rows rule never picks less than that except for new rows.
+NO_ROWS = os.environ.get("AFFECTED_NO_ROWS") == "1"
 
 
 def git(*args):
@@ -354,10 +359,11 @@ def select(base, changed, src):
     quest_pkgs = {}  # package -> the changed files that reach it
     now = [None]  # the changed file being looked at
 
-    def pick(path, why, causes=None):
+    def pick(path, why, causes=None, covers=True):
         for c in tests.get(path, ()):
             picks.setdefault(module_of(path), {}).setdefault(c, why)
-            found.update(causes or now)
+            if covers:
+                found.update(causes or now)
 
     def pick_module(m, why):
         for p in tests:
@@ -451,12 +457,20 @@ def select(base, changed, src):
                 pick_module(m, f"module: {c}")
             if not changed_lines(base, c):
                 found.add(c)  # only its file mode changed
-            table = table_change(base, c)
+            listed = table_rows.table_of(c) if not NO_ROWS else None
+            # The table's whole-table tests run on any change to it, also when it falls back below. They don't count
+            # as the file's tests: with nothing else picked the file still leads to no test (everything, as on main).
+            for p, cl in tests.items():
+                if listed and any(x.split(".")[-1] in listed[1] for x in cl):
+                    pick(p, f"rows: {name} whole table", covers=False)
+            table = table_change(base, c) if listed else None
+            if table is not None and (table[2].changed or table[2].removed):
+                table = None  # only new rows are read by row; a changed or removed row gets main's rule, unchanged
             if table is not None and table[0] == "sym":
-                # Every new, changed or removed name has to reach a test; else as before (main runs everything then).
+                # Every new name has to reach a test (two files away at most, as its pick below); else main's rule. Then
+                # main runs everything for it, unless another name in the file's changed lines leads to a test.
                 # A name no file spells out can still be built at run time (find("barrows_door_$it")).
-                r = table[2]
-                if any(not any(src.files[p].is_test for p in src.reach(sorted(src.naming({k})))) for k in [*r.added, *r.changed, *r.removed]):
+                if any(not any(src.files[p].is_test for p in src.reach(sorted(src.naming({k})))) for k in table[2].added):
                     table = None
             if table is None:
                 named(row_names(base, c), f"names in {name}")
@@ -469,10 +483,6 @@ def select(base, changed, src):
                     if kind == "sym":
                         spread(sorted(src.naming(names)), f"rows in {name}: new {key}")
                     named(names, f"rows in {name}: new {key}")  # also all tests of a quest whose own file uses it
-                for p, cl in tests.items():
-                    for x in cl:
-                        if x.split(".")[-1] in whole:
-                            pick(p, f"rows: {name} whole table")
                 for p in sorted(src.in_string.get(name, ())):  # a test that reads the file itself (not its loader's users)
                     if src.files[p].is_test:
                         pick(p, f"file: {name}")

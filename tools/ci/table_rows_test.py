@@ -113,6 +113,13 @@ CASES = [
     ("sym: SEEDED an id written 012, or no number, falls back", case_rows("sym", SYM, SYM + "012\tduke_varp\n") is None
      and case_rows("sym", SYM, SYM + "twelve\tduke_varp\n") is None),
     ("sym: a component id <interface>:<n> is read", added(case_rows("sym", "a:1\ta:one\n", "a:1\ta:one\na:2\ta:two\n")) == ["a:two"]),
+    # Two new rows under one new key: the duplicate-key guard is the only check that sees them.
+    ("npcs, sym, drop: SEEDED two new rows under one new key fall back",
+     case_rows("npcs", NPCS_TOML, NPCS_TOML + "\n[[config]]\nnpc = 'duke'\nattack_anim = 1\n\n[[config]]\nnpc = 'duke'\nattack_anim = 2\n") is None
+     and case_rows("sym", SYM, SYM + "12\tduke_varp\n13\tduke_varp\n") is None
+     and case_rows("drop", DROP, DROP + "\nshared\tnew\nmain\t1\t1\t1\t0\t1\t2\nshared\tnew\nmain\t1\t1\t1\t0\t1\t2\n") is None),
+    ("sym: SEEDED two new names on one new id fall back", case_rows("sym", SYM, SYM + "12\tduke_varp\n12\thydra_varp\n") is None),
+    ("npcs: SEEDED another table holding an npc falls back", case_rows("npcs", NPCS_TOML, NPCS_TOML + "\n[[other]]\nnpc = 'duke'\n") is None),
 ]
 
 
@@ -131,8 +138,9 @@ def class_names():
     return out
 
 
-def fake_repo(base_files, changes):
-    """affected_tests.py on a made-up repository: base_files committed, then changes -> (first line, notes, picked classes)."""
+def fake_repo(base_files, changes, no_rows=False):
+    """affected_tests.py on a made-up repository: base_files committed, then changes -> (first line, notes, picked classes).
+    A file given as bytes is written as is. no_rows: with AFFECTED_NO_ROWS=1 (no table read by row: main's rule)."""
     with tempfile.TemporaryDirectory() as d:
         def git(*a):
             subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *a],
@@ -141,6 +149,10 @@ def fake_repo(base_files, changes):
         def write(files):
             for path, text in files.items():
                 os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
+                if isinstance(text, bytes):
+                    with open(os.path.join(d, path), "wb") as f:
+                        f.write(text)
+                    continue
                 with open(os.path.join(d, path), "w", encoding="utf-8", newline="\n") as f:
                     f.write(text)
 
@@ -152,7 +164,10 @@ def fake_repo(base_files, changes):
         write(changes)
         git("add", "-A")
         git("commit", "-q", "-m", "change")
-        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), "base"], cwd=d, capture_output=True, text=True)
+        env = {k: v for k, v in os.environ.items() if k != "AFFECTED_NO_ROWS"}
+        if no_rows:
+            env["AFFECTED_NO_ROWS"] = "1"
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), "base"], cwd=d, capture_output=True, text=True, env=env)
         rows = []
         p = os.path.join(d, ".data/ci/selection.tsv")
         if os.path.exists(p):
@@ -204,6 +219,17 @@ DROP_REPO = {
 }
 
 
+CHAIN_REPO = {
+    **REPO,
+    ".data/symbols/varp.sym": "10\tgoblin_varp\n11\tchain_varp\n",
+    "content/other/chain/src/main/kotlin/Chain.kt": 'package org.rsmod.content.chain\nval cv = find("chain_varp")\n',
+    "content/other/chain/build.gradle.kts": "dependencies {\n}\n",
+    "content/other/top/src/main/kotlin/Top.kt": "package org.rsmod.content.top\nimport org.rsmod.content.chain.cv\nval tv = cv\n",
+    "content/other/top/src/integration/kotlin/ChainTest.kt": kt_test("org.rsmod.content.top", "ChainTest", "import org.rsmod.content.top.tv"),
+    "content/other/top/build.gradle.kts": "dependencies {\n    implementation(projects.content.other.chain)\n}\n",
+}
+
+
 def narrowed(r, path):
     return any(x.strip().startswith(f"narrowed rows {path}") for x in r[1])
 
@@ -243,11 +269,51 @@ REPO_CASES = [
     ("drop: a new table picks the tests of its npc's name, the whole-table test and the file's readers, nothing else", lambda: (
         lambda r: narrowed(r, DROP_PATH) and {"NpcsTest", "DropTablesLoadTest", "ReadsDropsTest"} <= r[2] and "CoinsTest" not in r[2])(
         fake_repo(DROP_REPO, {DROP_PATH: DROPS + f"\ntable\t{N3}\nmain\t2\t1\t1\t0\t1\t2\n"}))),
-    ("drop: SEEDED a changed row picks the tests of the names in it (an item in its comment)", lambda: (
-        lambda r: narrowed(r, DROP_PATH) and "CoinsTest" in r[2])(fake_repo(DROP_REPO, {DROP_PATH: DROPS.replace("\t1\t5\t0", "\t1\t6\t0")}))),
-    ("drop: SEEDED a removed table picks the tests of its names", lambda: (
-        lambda r: narrowed(r, DROP_PATH) and "CoinsTest" in r[2])(fake_repo(DROP_REPO, {DROP_PATH: DROPS.split("\n\n")[1]}))),
+    ("drop: SEEDED a changed row gets main's rule (the names in it), plus the whole-table test", lambda: (
+        lambda r: not narrowed(r, DROP_PATH) and {"CoinsTest", "DropTablesLoadTest"} <= r[2])(fake_repo(DROP_REPO, {DROP_PATH: DROPS.replace("\t1\t5\t0", "\t1\t6\t0")}))),
+    ("drop: SEEDED a removed table gets main's rule, plus the whole-table test", lambda: (
+        lambda r: not narrowed(r, DROP_PATH) and {"CoinsTest", "DropTablesLoadTest"} <= r[2])(fake_repo(DROP_REPO, {DROP_PATH: DROPS.split("\n\n")[1]}))),
+    ("drop: SEEDED bad UTF-8 in a new row is not read by row", lambda: not narrowed(fake_repo(
+        DROP_REPO, {DROP_PATH: DROPS.encode() + f"\ntable\t{N3}\nmain\t2\t1\t1\t0\t1\t2\t# \xff\n".encode("latin-1")}), DROP_PATH)),
+    # A name whose nearest test is two files away (Chain.kt <- Top.kt <- ChainTest).
+    ("sym: SEEDED a changed or removed name two files from its test gets main's rule (everything here)", lambda: fake_repo(
+        CHAIN_REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n12\tchain_varp\n"})[0].startswith("mode=full")
+        and fake_repo(CHAIN_REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n"})[0].startswith("mode=full")),
+    ("sym: a new name two files from its test is followed that far", lambda: (lambda r: "ChainTest" in r[2] and not r[0].startswith("mode=full"))(
+        fake_repo({**CHAIN_REPO, ".data/symbols/varp.sym": "10\tgoblin_varp\n"}, {".data/symbols/varp.sym": "10\tgoblin_varp\n11\tchain_varp\n"}))),
+    ("sym: SEEDED a second name on an old id falls back and still picks the collision test", lambda: (
+        lambda r: not narrowed(r, ".data/symbols/varp.sym") and {"VarpBitCollisionTest", "VarpTest"} <= r[2])(
+        fake_repo(REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n10\thydra_ring_pieces\n"}))),
 ]
+
+# The rule of this item: against main's rule (AFFECTED_NO_ROWS=1), the rows rule picks no fewer tests, except where every
+# changed row of a table is new. Every table change of the cases above, both ways.
+SUPERSET = [
+    (REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n11\thydra_ring_pieces\n"}, True),
+    (REPO, {".data/symbols/varp.sym": "12\tgoblin_varp\n"}, False),
+    (REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n10\thydra_ring_pieces\n"}, False),
+    (REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\r\n"}, False),
+    ({**REPO, ".data/symbols/varp.sym": "10\tgoblin_varp\n11\tbarrows_door_c\n"}, {".data/symbols/varp.sym": "10\tgoblin_varp\n"}, False),
+    (CHAIN_REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n12\tchain_varp\n"}, False),
+    (CHAIN_REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n"}, False),
+    (DROP_REPO, {DROP_PATH: DROPS + f"\ntable\t{N3}\nmain\t2\t1\t1\t0\t1\t2\n"}, True),
+    (DROP_REPO, {DROP_PATH: DROPS.replace("\t1\t5\t0", "\t1\t6\t0")}, False),
+    (DROP_REPO, {DROP_PATH: DROPS.split("\n\n")[1]}, False),
+    (DROP_REPO, {DROP_PATH: DROPS + f"\ntable\t{N1}\nmain\t2\t1\t1\t0\t1\t2\n"}, False),
+]
+
+
+def no_fewer_than_main():
+    for base, change, only_new in SUPERSET:
+        on, off = fake_repo(base, change), fake_repo(base, change, no_rows=True)
+        if on[0].startswith("mode=full") or (not off[0].startswith("mode=full") and off[2] <= on[2]):
+            continue
+        if not only_new:
+            return False
+    return True
+
+
+REPO_CASES.insert(0, ("rows: never fewer tests than main's rule except for new rows (every table change here, both ways)", no_fewer_than_main))
 
 
 def main():
