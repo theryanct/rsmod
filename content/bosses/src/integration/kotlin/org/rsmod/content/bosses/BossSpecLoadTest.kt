@@ -326,6 +326,24 @@ class BossSpecLoadTest {
     }
 
     @Test
+    fun `a heal that could never work is refused`() {
+        fun spec(heal: String) =
+            "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nheal = $heal\n[npc]\nmain = \"x\"\n"
+        val good = "{ target = \"a\", op = \"Eat\", cooldown_ticks = 1000, out_of_combat = true, message = \"m\", too_soon = \"s\", in_combat = \"c\" }"
+        BossSpecLoader.parseText("heal", spec(good))
+        val bad =
+            mapOf(
+                good.replace("cooldown_ticks = 1000", "cooldown_ticks = 0") to "cooldown_ticks above 0",
+                good.replace(", too_soon = \"s\"", "") to "arena.heal needs too_soon",
+                good.replace("op = \"Eat\", ", "") to "arena.heal needs op",
+            )
+        for ((heal, why) in bad) {
+            val error = runCatching { BossSpecLoader.parseText("heal", spec(heal)) }.exceptionOrNull()
+            check(error is BossSpecException && why in error.message!!) { "expected '$why': $error for $heal" }
+        }
+    }
+
+    @Test
     fun `a peek that could never work is refused`() {
         fun spec(entry: String) =
             "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nentry = $entry\n[npc]\nmain = \"x\"\n"
