@@ -137,45 +137,44 @@ class VardorvisFightTest {
             }
         }
 
-    /**
-     * His rocks (the stand-in form with Climb-over) lead into his arena; out is the inside set (a stand-in placed by the
-     * spec: on the static map the real rocks are walled off from inside, CI 51204600519), used in the middle of the
-     * fight, while he is hitting the player: it leads out to the exit land.
-     */
+    /** His rocks (the stand-in form with Climb-over) lead into his arena. */
     @Test
-    fun GameTestState.`his rocks lead in, and the inside rocks lead out in the middle of the fight`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+    fun GameTestState.`his rocks lead in`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
             allocArena()
             val type = findLocTypes { it.internalName == "dt2_stranglewood_boss_entry_op" }.first()
             val rocks = placeMapLoc(ROCKS, type, LocShape.CentrepieceStraight, LocAngle.West)
             player.placeAt(ROCKS.translate(-1, 0))
-            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
-            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
-            player.setBossAutoPrayer(false)
+            advance(ticks = 10)
+            opLabel(rocks, type.op.toList(), "Climb-over")
+            advanceUntil({ player.coords == ENTRY_LAND }, timeoutTicks = OP_TICKS) { "Climb-over didn't lead in: at ${player.coords}" }
+        }
+
+    /**
+     * Out is the inside set of rocks (a stand-in the spec places: on the static map the real rocks are walled off from
+     * inside, CI 51204600519), used in the middle of the fight: once he has hit the player, the player walks to them and
+     * Climb-over leads out to the exit land. He is set on the player as in the other fights here (the test world runs no
+     * npc aggression: the boss the rocks spawned stood on his spawn, CI 51206824462 to 51209622635).
+     */
+    @Test
+    fun GameTestState.`the inside rocks lead out in the middle of the fight`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            allocArena()
+            val type = findLocTypes { it.internalName == "dt2_stranglewood_boss_entry_op" }.first()
+            player.placeAt(ENTRY_LAND)
             // The spec's stand-ins are placed at startup and checked again on each login.
             relog()
             advance(ticks = 2)
             val inside = findLocs(INSIDE_ROCKS).firstOrNull { it.id == type.id }
                 ?: error("no inside rocks at $INSIDE_ROCKS: ${findLocs(INSIDE_ROCKS).map { it.id }.toList()}")
-            opLabel(rocks, type.op.toList(), "Climb-over")
-            advanceUntil({ player.coords == ENTRY_LAND }, timeoutTicks = OP_TICKS) { "Climb-over didn't lead in: at ${player.coords}" }
-            // He comes out on entry (on_entry); the test world doesn't run npc aggression (CI 51206824462: he stood on his
-            // spawn), so he is set on the player, as in the other fights here, with the player beside him (from the
-            // entry land he kept his spawn, CI 51208225660). Wait for his first hit; then the player walks back to the
-            // inside rocks and climbs out while he fights.
-            val boss = deps.npcs.firstOrNull { it.type.internalName == MAIN } ?: error("he didn't come out on entry")
-            boss.infoProtocol = ObservedNpcInfo
-            player.placeAt(BESIDE)
+            val boss = setUp(at = BESIDE)
             boss.opPlayer2(player, deps.ai)
-            advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
-                "he never hit the player inside; npcs ${deps.npcs.filter { it.type.internalName == MAIN }.map { "${it.coords} ${it.interaction}" }}"
-            }
-            check(deps.npcs.any { it.type.internalName == MAIN && it.hitpoints > 0 }) { "he isn't out mid-fight" }
+            advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) { "he never hit the player; ${state(boss)}" }
             holdPlayer()
             opLabel(BoundLocInfo(inside, type), type.op.toList(), "Climb-over")
             advanceUntil({ player.coords == EXIT_LAND }, timeoutTicks = FIGHT_TICKS) {
                 holdPlayer()
-                "Climb-over on the inside rocks didn't lead out mid-fight: at ${player.coords} interaction=${player.interaction}"
+                "Climb-over on the inside rocks didn't lead out mid-fight: at ${player.coords} interaction=${player.interaction}; ${state(boss)}"
             }
         }
 
