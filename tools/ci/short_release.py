@@ -10,9 +10,12 @@ A release (integ/**) is `short` only when every one of these holds; otherwise it
   2b. (Ryan 2026-12-23) such a list under tools/quest-check/ that grew is allowed too when every row it gains (a changed
      row counts as gained) is for this release's own boss or quest: the list is one tools/ci/list_keys.py knows, the row
      names exactly one thing (no wildcard), its key is an npc of a boss spec this release changes or a quest (name or
-     package) whose files it changes, and a commit of the release (an item's or a release merge's) says
-     `Baseline-Grow: <list>: <key>: <why>`. The review names the same row in its SHIP (rail_rows' ratchet-guard).
-     Another boss or quest, an unknown list, a script or a missing trailer: the release run;
+     package) whose files it changes (what a file says: a comment owns nothing; a package that declares two quests owns
+     neither), and the trailer block (last paragraph) of a commit of the release, an item's or a release merge's, has a
+     line for that row: `Baseline-Grow: <list>: <row id>: <why>`, the row id its exact columns joined by " | "
+     (list_keys.row_id), one line per row. The review names the same rows in its SHIP (rail_rows' ratchet-guard).
+     Another boss or quest, an unknown list, a script or a missing trailer line: the release run. CI judges this with
+     main's copy of tools/ci (batch-boot rail-gate), so a release cannot widen the rule for itself;
   3. every item (a merge parent that is not on origin/main, read from the commits, never from a list) and the release
      commit itself have a green focused run (focused-integ.yml) and a green strict run (strict-quests.yml) on their own
      sha or on a commit with the same tree. The newest finished run of each kind decides: a red one newer than the green
@@ -74,27 +77,36 @@ def blocked(changes, core, row_problems=None):
     return out
 
 
+def trailer_block(message):
+    """The lines of a commit message's trailer block: its last paragraph, never the subject's."""
+    parts = [x for x in re.split(r"\n[ \t]*\n", message.strip().replace("\r", "")) if x.strip()]
+    return parts[-1].splitlines() if len(parts) > 1 else []
+
+
 def rows_verdict(path, rows, subjects, messages):
     """Rule 2b (Ryan 2026-12-23), with no git. rows: what the release adds to [path], a changed row too
     (list_keys.added_rows); subjects: {"npc" | "quest" | "quest_dir": set} of what this release changes (subjects());
     messages: the commit messages of the release's commits, merges too. -> [why]; [] = these rows need no
     release run. Each row must be a list_keys.KEYED one, name exactly one thing (no wildcard), be about an npc of a
-    boss spec or a quest this release changes, and be named by a trailer `Baseline-Grow: <path>: <key>: <why>`."""
+    boss spec or a quest this release changes (its key, list_keys.row_key), and be named by its own trailer line
+    `Baseline-Grow: <path>: <row id>: <why>` (list_keys.row_id: the row's exact columns, one line per row)."""
     if path not in list_keys.KEYED:
         return [f"{path}: not a list whose rows name their boss or quest (tools/ci/list_keys.py)"]
     if not rows:
         return [f"{path}: grew, but the diff shows no row"]
     kind = list_keys.KEYED[path][2]
-    lines = [x for m in messages for x in m.splitlines()]
-    out = []
+    lines = [x for m in messages for x in trailer_block(m)]
+    out, ok = [], []
     for row in rows:
         problem, key = list_keys.row_problem(path, row), list_keys.row_key(path, row)
         if problem:
             out.append(problem)
         elif key not in subjects.get(kind, ()):
             out.append(f"{path}: {key!r} is no {list_keys.KINDS[kind]} this release changes")
-        elif not list_keys.named(lines, "Baseline-Grow:", path, key):
-            out.append(f"{path}: {key!r}: no `Baseline-Grow: {path}: {key}: <why>` trailer in a commit of the release")
+        else:
+            ok.append(row)
+    for rid in list_keys.unnamed(lines, "Baseline-Grow:", path, ok):
+        out.append(f"{path}: no `Baseline-Grow: {path}: {rid}: <why>` trailer line in a commit of the release")
     return out
 
 
@@ -107,14 +119,37 @@ DECL = re.compile(r'^\s*name\s*=\s*"([^"]+)"\s*,?\s*$', re.M)  # stage_invisible
 SPEC_REF = re.compile(r'\bSPEC\s*=\s*"([^"]+)"')
 
 
-def subjects(paths, show, files_under):
+def meaning(path, text):
+    """What a file says, for subjects(): parsed TOML, else its lines without blank ones and comments (Kotlin // and
+    KDoc/block lines, # in data files). A missing file says nothing (so a new comment-only file changes nothing);
+    TOML that does not parse is None, which differs from any parsed value."""
+    if text is None:
+        return {} if path.endswith(".toml") else []
+    if path.endswith(".toml"):
+        try:
+            return tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            return None
+    marks = ("//", "/*", "*") if path.endswith((".kt", ".kts", ".java")) else ("#",)
+    return [x.strip() for x in text.splitlines() if x.strip() and not x.strip().startswith(marks)]
+
+
+def subjects(paths, show, files_under, show_base):
     """What a release with these changed [paths] is about: {"npc": the npcs of the boss specs it changes (main, variants,
-    spawns_as), "quest": the names of the quests it changes, "quest_dir": their packages}. A quest changes when a file
-    of its package or its spec does. show(path) -> the text at the release, None if absent; files_under(dir) -> paths."""
-    npcs, names, dirs, specs = set(), set(), set(), set()
+    spawns_as), "quest": the names of the quests it changes, "quest_dir": their packages}. show(path) / show_base(path)
+    -> the text at the release / at its base, None if absent; files_under(dir) -> paths at the release.
+    A file counts only when what it says changes (meaning(): a comment or a blank line owns nothing). A quest changes
+    when a file of its package or its spec does; a package that declares more than one quest name (or an npc's
+    `name = "..."` that reads like one) owns none of them, so its rows need the release run."""
+    def changed(p):
+        return meaning(p, show(p)) != meaning(p, show_base(p))
+
+    npcs, dirs, specs = set(), set(), set()
     for p in paths:
-        if BOSS_SPEC.match(p) and show(p) is not None:
-            npc = tomllib.loads(show(p)).get("npc", {})
+        if not changed(p):
+            continue
+        if BOSS_SPEC.match(p):
+            npc = (meaning(p, show(p)) or {}).get("npc", {})
             for k in ("main", "variants", "spawns_as"):
                 v = npc.get(k)
                 npcs.update(x for x in (v if isinstance(v, list) else [v]) if isinstance(x, str) and x)
@@ -124,20 +159,32 @@ def subjects(paths, show, files_under):
         m = QUEST_SPEC.match(p)
         if m:
             specs.add(m.group(1))
-    kts = {d: [f for f in files_under(QUEST_KT + d + "/") if f.endswith(".kt")] for d in sorted(dirs)}
-    for d, files in kts.items():
-        for f in files:
-            text = show(f) or ""
-            names.update(DECL.findall(text))
-            specs.update(SPEC_REF.findall(text))
+    lone = set(specs)  # specs no package loads: a spec-only quest
     for s in sorted(specs):
-        names.update(DECL.findall(show(f"content/quests/specs/{s}.toml") or ""))
         for f in files_under(QUEST_KT):  # the package that loads this spec counts as changed too
             if f.endswith(".kt") and f'SPEC = "{s}"' in (show(f) or ""):
                 d = f[len(QUEST_KT):].split("/")[0]
+                lone.discard(s)
                 if d not in NOT_QUESTS:
                     dirs.add(d)
-    return {"npc": npcs, "quest": names, "quest_dir": dirs}
+    names, owned = set(), set()
+    for d in sorted(dirs):
+        declared, refs = set(), set()
+        for f in files_under(QUEST_KT + d + "/"):
+            if f.endswith(".kt"):
+                text = show(f) or ""
+                declared.update(DECL.findall(text))
+                refs.update(SPEC_REF.findall(text))
+        for s in sorted(refs):
+            declared.update(DECL.findall(show(f"content/quests/specs/{s}.toml") or ""))
+        if len(declared) == 1:
+            names |= declared
+            owned.add(d)
+    for s in sorted(lone):
+        declared = set(DECL.findall(show(f"content/quests/specs/{s}.toml") or ""))
+        if len(declared) == 1:
+            names |= declared
+    return {"npc": npcs, "quest": names, "quest_dir": owned}
 
 
 def row_rules(base, head, paths):
@@ -157,7 +204,11 @@ def row_rules(base, head, paths):
             listed[d] = git("-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", head, "--", d).splitlines()
         return listed[d]
 
-    found = subjects(paths, show, files_under)
+    def show_base(p):
+        r = subprocess.run(["git", "show", f"{base}:{p}"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        return r.stdout if r.returncode == 0 else None
+
+    found = subjects(paths, show, files_under, show_base)
     # Every commit of the release, merges too: a release merge may carry the trailer for an item that has none.
     messages = git("log", "--format=%B%x00", f"{base}..{head}").split("\0")
 

@@ -713,34 +713,49 @@ def short_rows_cases(d):
     subj = {"npc": {"duke_sucellus_awake"}, "quest": {"Curse of the Empty Lord"}, "quest_dir": {"curseoftheemptylord"}}
     duke = "duke_sucellus_awake\tdeath_anim\tno frame data on his rig"
     cotel = "Curse of the Empty Lord\t0\t3036,3708,0\tnearest=x d=3\tQH-MISMATCH: QH files the later ghosts at Valdez's tile"
-    trailer = [f"Duke\n\nBaseline-Grow: {anim}: duke_sucellus_awake: no frame data on his rig, estimate 5"]
+    trailer = [f"Duke\n\nBaseline-Grow: {anim}: duke_sucellus_awake | death_anim: no frame data on his rig, estimate 5"]
     yield ("short 2b: a row for this release's boss, named by a trailer, needs no release run",
            sr.rows_verdict(anim, [duke], subj, trailer) == [])
     yield ("short 2b: a quest row by its name, and a quest-package row by its package",
-           [sr.rows_verdict(stage, [cotel], subj, [f"x\nBaseline-Grow: {stage}: Curse of the Empty Lord: QH files them at Valdez"]),
+           [sr.rows_verdict(stage, [cotel], subj, [f"x\n\nBaseline-Grow: {stage}: Curse of the Empty Lord | 0 | 3036,3708,0: QH files them at Valdez"]),
             sr.rows_verdict(qh, ["curseoftheemptylord\tMEANING-MISMATCH\t1->2\twhy"], subj,
-                            [f"Baseline-Grow: {qh}: curseoftheemptylord: two npcs share a handler"])] == [[], []])
+                            [f"s\n\nBaseline-Grow: {qh}: curseoftheemptylord | MEANING-MISMATCH | 1->2: two npcs share a handler"])] == [[], []])
     must_fail = {
-        "another boss": sr.rows_verdict(anim, ["vardorvis\tdeath_anim\tx"], subj, [f"Baseline-Grow: {anim}: vardorvis: a reason long enough"]),
-        "a quest not in the release": sr.rows_verdict(stage, ["Cold War\t10\t1,1,0\tx"], subj, [f"Baseline-Grow: {stage}: Cold War: a reason long enough"]),
+        "another boss": sr.rows_verdict(anim, ["vardorvis\tdeath_anim\tx"], subj, [f"s\n\nBaseline-Grow: {anim}: vardorvis | death_anim: a reason long enough"]),
+        "a quest not in the release": sr.rows_verdict(stage, ["Cold War\t10\t1,1,0\tx"], subj, [f"s\n\nBaseline-Grow: {stage}: Cold War | 10 | 1,1,0: a reason long enough"]),
         "no trailer": sr.rows_verdict(anim, [duke], subj, ["Duke Sucellus on the template"]),
-        "a trailer naming the list only (the old form)": sr.rows_verdict(anim, [duke], subj, [f"Baseline-Grow: {anim}: duke's death anim, no frames"]),
-        "a trailer for another key": sr.rows_verdict(anim, [duke], subj, [f"Baseline-Grow: {anim}: duke_sucellus: no frame data on his rig"]),
-        "a trailer with no reason": sr.rows_verdict(anim, [duke], subj, [f"Baseline-Grow: {anim}: duke_sucellus_awake: ok"]),
-        "a wildcard npc": sr.rows_verdict(anim, ["duke_*\tdeath_anim\tx"], {"npc": {"duke_*"}}, [f"Baseline-Grow: {anim}: duke_*: a reason long enough"]),
+        "a trailer naming the list only (the old form)": sr.rows_verdict(anim, [duke], subj, [f"s\n\nBaseline-Grow: {anim}: duke's death anim, no frames"]),
+        "a trailer for another key": sr.rows_verdict(anim, [duke], subj, [f"s\n\nBaseline-Grow: {anim}: duke_sucellus: no frame data on his rig"]),
+        "a trailer with no reason": sr.rows_verdict(anim, [duke], subj, [f"s\n\nBaseline-Grow: {anim}: duke_sucellus_awake | death_anim: ok"]),
+        "a wildcard npc": sr.rows_verdict(anim, ["duke_*\tdeath_anim\tx"], {"npc": {"duke_*"}}, [f"s\n\nBaseline-Grow: {anim}: duke_* | death_anim: a reason long enough"]),
         "a wildcard in an exact column (any value of the quest)": sr.rows_verdict(stage, ["Curse of the Empty Lord\t*\t3036,3708,0\tx"], subj,
-                                                                                   [f"Baseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
+                                                                                   [f"s\n\nBaseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
         "an empty exact column": sr.rows_verdict(stage, ["Curse of the Empty Lord\t0\t\tx"], subj,
-                                                 [f"Baseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
+                                                 [f"s\n\nBaseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
         "an unknown list": sr.rows_verdict("tools/quest-check/oplabel_allow.tsv", ["duke_sucellus_awake\tx"], subj,
-                                           [f"Baseline-Grow: tools/quest-check/oplabel_allow.tsv: duke_sucellus_awake: a reason long enough"]),
+                                           [f"s\n\nBaseline-Grow: tools/quest-check/oplabel_allow.tsv: duke_sucellus_awake: a reason long enough"]),
         "a list that grew with no row read": sr.rows_verdict(anim, [], subj, trailer),
+        "a trailer naming the key alone (R1)": sr.rows_verdict(anim, [duke], subj,
+                                                         [f"s\n\nBaseline-Grow: {anim}: duke_sucellus_awake: no frame data on his rig"]),
+        "four rows of one quest, one trailer line (R1)": sr.rows_verdict(
+            stage, [f"Curse of the Empty Lord\t{v}\t3036,3708,0\tx" for v in (0, 10, 20, 30)], subj,
+            [f"s\n\nBaseline-Grow: {stage}: Curse of the Empty Lord | 0 | 3036,3708,0: a reason long enough"]),
+        "two rows with the same id, one trailer line (a line names one row)": sr.rows_verdict(anim, [duke, duke + " again"], subj, trailer),
+        "the trailer in the subject line (R6)": sr.rows_verdict(anim, [duke], subj,
+                                                          [f"Baseline-Grow: {anim}: duke_sucellus_awake | death_anim: no frame data on his rig"]),
+        "the trailer line in the body, not the last paragraph (R6)": sr.rows_verdict(
+            anim, [duke], subj, [f"s\n\nBaseline-Grow: {anim}: duke_sucellus_awake | death_anim: no frame data on his rig\n\nCo-Authored-By: x"]),
         "one good row and one for another boss": sr.rows_verdict(anim, [duke, "vardorvis\tdeath_anim\tx"], subj,
-                                                                 trailer + [f"Baseline-Grow: {anim}: vardorvis: a reason long enough"]),
+                                                                 trailer + [f"s\n\nBaseline-Grow: {anim}: vardorvis | death_anim: a reason long enough"]),
     }
     yield ("short 2b must fail: " + ", ".join(k for k, v in must_fail.items() if not v) if any(not v for v in must_fail.values())
            else "short 2b must fail: another boss, a quest not in the release, no trailer, the old trailer form, another key, no reason, "
-                "wildcards, an empty column, an unknown list, no row, one bad row of two", all(must_fail.values()))
+                "wildcards, an empty column, an unknown list, no row, one bad row of two, the key alone, one line for four rows, "
+                "the trailer outside the trailer block", all(must_fail.values()))
+    yield ("short 2b: four rows of one quest, a trailer line for each, pass",
+           sr.rows_verdict(stage, [f"Curse of the Empty Lord\t{v}\t3036,3708,0\tx" for v in (0, 10, 20, 30)], subj,
+                           ["s\n\n" + "\n".join(f"Baseline-Grow: {stage}: Curse of the Empty Lord | {v} | 3036,3708,0: a reason long enough"
+                                                  for v in (0, 10, 20, 30))]) == [])
     core = [("engine/", "core")]
     yield ("short 2b: blocked() asks the rule only for a grown quest-gate exception list; a script, a truth list or a list outside "
            "tools/quest-check stays blocked", [p for p, _ in sr.blocked([
@@ -761,6 +776,18 @@ def short_rows_cases(d):
         "content/quests/src/main/kotlin/org/rsmod/content/quests/ruffsituation/Ruff.kt": '    QuestDef(\n        name = "A Ruff Situation",\n',
         "content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/ColdWar.kt": '        name = "Cold War",\n',
         "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/Q.kt": '        name = "Framework",\n',
+        "content/quests/src/main/resources/org/rsmod/content/quests/ruffsituation/a_ruff_situation.dialogue": "dog: woof\n",
+        "content/bosses/specs/vardorvis.toml": '# tuned\n[npc]\nmain = "vardorvis"\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/Note.kt": "// a new comment\n",
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/ragandboneman/RagI.kt": 'name = "Rag and Bone Man I",\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/ragandboneman/RagII.kt": 'name = "Rag and Bone Man II",\n',
+    }
+    base_files = {
+        "content/bosses/specs/duke_sucellus.toml": '[npc]\nmain = "duke_sucellus_awake"\n',
+        "content/bosses/specs/schema.toml": '[npc]\nmain = "old"\n',
+        "content/quests/src/main/resources/org/rsmod/content/quests/ruffsituation/a_ruff_situation.dialogue": "dog: grr\n",
+        "content/bosses/specs/vardorvis.toml": '[npc]\nmain = "vardorvis"\n',
+        "content/quests/src/main/kotlin/org/rsmod/content/quests/ragandboneman/RagII.kt": 'name = "Rag and Bone Man II",\n// old\n',
     }
 
     def under(prefix):
@@ -768,11 +795,16 @@ def short_rows_cases(d):
     got = sr.subjects(["content/bosses/specs/duke_sucellus.toml", "content/bosses/specs/schema.toml",
                        "content/quests/specs/curse_of_the_empty_lord.toml",
                        "content/quests/src/main/resources/org/rsmod/content/quests/ruffsituation/a_ruff_situation.dialogue",
-                       "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/Q.kt"], files.get, under)
+                       "content/quests/src/main/kotlin/org/rsmod/content/quests/framework/Q.kt"], files.get, under, base_files.get)
     yield ("short 2b: subjects are the changed boss specs' npcs (not schema.toml), the changed quests' names and packages "
            "(by a resource file too, and a spec's loader), never framework",
            got == {"npc": {"duke_sucellus_awake", "duke_sucellus_asleep"}, "quest": {"Curse of the Empty Lord", "A Ruff Situation"},
                    "quest_dir": {"curseoftheemptylord", "ruffsituation"}})
+    r2 = sr.subjects(["content/bosses/specs/vardorvis.toml", "content/quests/src/main/kotlin/org/rsmod/content/quests/coldwar/Note.kt"],
+                     files.get, under, base_files.get)
+    yield ("short 2b (R2): a comment added to a boss spec or a quest package owns nothing", r2 == {"npc": set(), "quest": set(), "quest_dir": set()})
+    r3 = sr.subjects(["content/quests/src/main/kotlin/org/rsmod/content/quests/ragandboneman/RagI.kt"], files.get, under, base_files.get)
+    yield ("short 2b (R2): a package that declares two quests owns neither", r3 == {"npc": set(), "quest": set(), "quest_dir": set()})
 
     # On a real repo: the rows and the trailers come from the diff and the commits that change the list.
     r = os.path.join(d, "rows")
@@ -796,7 +828,7 @@ def short_rows_cases(d):
     put("content/bosses/specs/duke_sucellus.toml", '[npc]\nmain = "duke_sucellus_awake"\nsize = 7\n')
     g("commit", "-qam", "Duke: his spec")
     put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n" + duke + "\n")
-    g("commit", "-qam", f"Duke: his row\n\nBaseline-Grow: {anim}: duke_sucellus_awake: no frame data on his rig, estimate 5")
+    g("commit", "-qam", f"Duke: his row\n\nBaseline-Grow: {anim}: duke_sucellus_awake | death_anim: no frame data on his rig, estimate 5")
     named_head = g("rev-parse", "HEAD")
     put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tchanged\n" + duke + "\n")
     g("commit", "-qam", "touch the old row too")
@@ -807,7 +839,7 @@ def short_rows_cases(d):
     put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n" + duke + "\n")
     g("commit", "-qam", "Duke, no trailer")
     g("checkout", "-q", "-b", "rel", base)
-    g("merge", "-q", "--no-ff", "-m", f"Release: merge Duke\n\nBaseline-Grow: {anim}: duke_sucellus_awake: no frame data on his rig, estimate 5",
+    g("merge", "-q", "--no-ff", "-m", f"Release: merge Duke\n\nBaseline-Grow: {anim}: duke_sucellus_awake | death_anim: no frame data on his rig, estimate 5",
       "item")
     merge_named = g("rev-parse", "HEAD")
     g("checkout", "-q", "-b", "rel2", base)

@@ -239,7 +239,7 @@ def case_note_stripped():
     ok_without, _ = rail_rows.ratchet_guard(grew, {})
     ok_unnamed, _ = rail_rows.ratchet_guard(grew, rail_rows.parse_ship("ratchet-guard: note removed after review"))
     ok_with, _ = rail_rows.ratchet_guard(grew, rail_rows.parse_ship(
-        f"ratchet-guard: {path}: Cold War: note removed after review, the stray row is gone"))
+        f"ratchet-guard: {path}: Cold War | 10 | 1,1,0: note removed after review, the stray row is gone"))
     return added == 1 and not ok_without and not ok_unnamed and ok_with
 
 

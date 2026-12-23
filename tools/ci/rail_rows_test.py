@@ -339,7 +339,7 @@ CASES = [
      crow([FK, FT], added_paths=[FK], kept=[FK, FT]), ([], {FM: ["FishingScenarioTest"]})),
     ("constituent: rows read the item's own SHIP (ratchet-guard reason excuses the growth)",
      crow(added=rr.AddedLines({"tools/ci/full_runner_gaps_baseline.txt": 1}, {"tools/ci/full_runner_gaps_baseline.txt": ["q\tgap"]}),
-          ship=rr.parse_ship("ratchet-guard: tools/ci/full_runner_gaps_baseline.txt: q: a real gap, tracked in ESC-12"))[0], []),
+          ship=rr.parse_ship("ratchet-guard: tools/ci/full_runner_gaps_baseline.txt: q | gap: a real gap, tracked in ESC-12"))[0], []),
     ("constituent: ci-rail reads the item's SHIP (gate + fixture, ci-rail reason)",
      crow(["tools/ci/g.py", "tools/ci/g_test.py"], ship=SHIP_CI, kept=["tools/ci/g.py", "tools/ci/g_test.py"]),
      ([], {})),
@@ -584,6 +584,7 @@ CASES = [
 # ratchet-guard names rows (Ryan 2026-12-23, manager: a reviewer approves rows, not a count): `ratchet-guard: <list>: <key>: <why>`.
 GAPS = "tools/ci/full_runner_gaps_baseline.txt"
 ANIM = "tools/quest-check/npc_anim_skeletons_allow.tsv"
+STAGE = "tools/quest-check/stage_invisible_baseline.tsv"
 GAP_ROWS = ["questa\trow one", "questb\trow two"]
 WHY = "real gap, tracked in ESC-12 with its own test"
 
@@ -597,28 +598,42 @@ def rg(added_rows, ship_lines, counts=None):
 CASES += [
     ("verify on git: the SHIP that names the row d adds passes ratchet-guard", NAMED_D, []),
     ("verify on git: a reason that names no row fails ratchet-guard", [p.split(":")[0] for p in GENERAL_D], ["ratchet-guard"]),
-    ("ratchet-guard pass: each added row named by list and key",
-     rg({GAPS: GAP_ROWS}, [f"ratchet-guard: {GAPS}: questa: {WHY}", f"ratchet-guard: {GAPS}: questb: {WHY}"]), True),
+    ("ratchet-guard pass: each added row named by list and row id (an unknown list: all its columns)",
+     rg({GAPS: GAP_ROWS}, [f"ratchet-guard: {GAPS}: questa | row one: {WHY}", f"ratchet-guard: {GAPS}: questb | row two: {WHY}"]), True),
     ("ratchet-guard fail: one added row not named (a count of two, one name)",
-     rg({GAPS: GAP_ROWS}, [f"ratchet-guard: {GAPS}: questa: {WHY}"]), False),
+     rg({GAPS: GAP_ROWS}, [f"ratchet-guard: {GAPS}: questa | row one: {WHY}"]), False),
     ("ratchet-guard fail: only a general reason, no row named", rg({GAPS: GAP_ROWS}, [f"ratchet-guard: {WHY}"]), False),
-    ("ratchet-guard fail: the row named in another list", rg({GAPS: GAP_ROWS[:1]}, [f"ratchet-guard: {ANIM}: questa: {WHY}"]), False),
-    ("ratchet-guard fail: a key that only starts like the row's (quest for questa)",
-     rg({GAPS: GAP_ROWS[:1]}, [f"ratchet-guard: {GAPS}: quest: {WHY}"]), False),
-    ("ratchet-guard fail: a row named with a reason under 10 characters", rg({GAPS: GAP_ROWS[:1]}, [f"ratchet-guard: {GAPS}: questa: ok"]), False),
+    ("ratchet-guard fail: the row named in another list", rg({GAPS: GAP_ROWS[:1]}, [f"ratchet-guard: {ANIM}: questa | row one: {WHY}"]), False),
+    ("ratchet-guard fail: an unknown list's row named by its first column only (the key, not the row)",
+     rg({GAPS: GAP_ROWS[:1]}, [f"ratchet-guard: {GAPS}: questa: {WHY}"]), False),
+    ("ratchet-guard fail: a row named with a reason under 10 characters", rg({GAPS: GAP_ROWS[:1]}, [f"ratchet-guard: {GAPS}: questa | row one: ok"]), False),
     ("ratchet-guard fail: growth whose rows nobody read (a plain count)",
-     rr.ratchet_guard({GAPS: 2}, rr.parse_ship(f"ratchet-guard: {GAPS}: questa: {WHY}"))[0], False),
-    ("ratchet-guard pass: a known list names its row by its own key column (the npc)",
-     rg({ANIM: ["duke_sucellus_awake\tdeath_anim\tno frame data"]}, [f"ratchet-guard: {ANIM}: duke_sucellus_awake: {WHY}"]), True),
+     rr.ratchet_guard({GAPS: 2}, rr.parse_ship(f"ratchet-guard: {GAPS}: questa | row one: {WHY}"))[0], False),
+    ("ratchet-guard pass: a known list names its row by its exact columns (npc | field)",
+     rg({ANIM: ["duke_sucellus_awake\tdeath_anim\tno frame data"]}, [f"ratchet-guard: {ANIM}: duke_sucellus_awake | death_anim: {WHY}"]), True),
+    ("ratchet-guard fail (R1): a known list's row named by its key alone",
+     rg({ANIM: ["duke_sucellus_awake\tdeath_anim\tno frame data"]}, [f"ratchet-guard: {ANIM}: duke_sucellus_awake: {WHY}"]), False),
     ("ratchet-guard fail: the known list's row named by another column",
      rg({ANIM: ["duke_sucellus_awake\tdeath_anim\tno frame data"]}, [f"ratchet-guard: {ANIM}: death_anim: {WHY}"]), False),
+    ("ratchet-guard fail (R1): four rows of one quest, one naming line",
+     rg({STAGE: [f"Cold War\t{v}\t1,1,0\tx" for v in (10, 20, 30, 40)]}, [f"ratchet-guard: {STAGE}: Cold War | 10 | 1,1,0: {WHY}"]), False),
+    ("ratchet-guard pass: four rows of one quest, a line for each",
+     rg({STAGE: [f"Cold War\t{v}\t1,1,0\tx" for v in (10, 20, 30, 40)]},
+        [f"ratchet-guard: {STAGE}: Cold War | {v} | 1,1,0: {WHY}" for v in (10, 20, 30, 40)]), True),
+    ("ratchet-guard fail: two rows with the same id, one line (a line names one row)",
+     rg({STAGE: ["Cold War\t10\t1,1,0\tx", "Cold War\t10\t1,1,0\ty"]}, [f"ratchet-guard: {STAGE}: Cold War | 10 | 1,1,0: {WHY}"]), False),
     ("ratchet-guard pass: comments only added, a general reason", rg({GAPS: []}, [f"ratchet-guard: {WHY}"], {GAPS: 2}), True),
     ("ratchet-guard fail: comments only added, no reason", rg({GAPS: []}, [], {GAPS: 2}), False),
     ("added_rows: + lines per file, a changed row too; comments, blank lines and the header left out",
      rr.list_keys.added_rows("\n".join([
-         "diff --git a/x b/x", f"--- a/{GAPS}", f"+++ b/{GAPS}", "@@ -1 +1 @@", "-questa\told", "+questa\tnew", "+# a comment", "+",
-         f"--- /dev/null", f"+++ b/{ANIM}", "@@ -0,0 +1 @@", "+npc\tdeath_anim\twhy", "--- a/gone.tsv", "+++ /dev/null", "-x"])),
+         f"diff --git a/{GAPS} b/{GAPS}", f"--- a/{GAPS}", f"+++ b/{GAPS}", "@@ -1 +1 @@", "-questa\told", "+questa\tnew", "+# a comment", "+",
+         f"diff --git a/{ANIM} b/{ANIM}", "new file mode 100644", "--- /dev/null", f"+++ b/{ANIM}", "@@ -0,0 +1 @@", "+npc\tdeath_anim\twhy",
+         "diff --git a/gone.tsv b/gone.tsv", "--- a/gone.tsv", "+++ /dev/null", "@@ -1 +0,0 @@", "-x"])),
      {GAPS: ["questa\tnew"], ANIM: ["npc\tdeath_anim\twhy"]}),
+    ("added_rows (R5): an added row that starts with '++ ' stays a row, and the rows after it too",
+     rr.list_keys.added_rows("\n".join([
+         f"diff --git a/{GAPS} b/{GAPS}", f"--- a/{GAPS}", f"+++ b/{GAPS}", "@@ -1,0 +1,2 @@", "+++ b/odd\trow", "+questb\tafter"])),
+     {GAPS: ["++ b/odd\trow", "questb\tafter"]}),
 ]
 
 

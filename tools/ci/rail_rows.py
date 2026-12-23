@@ -6,7 +6,7 @@ pins every must-fail and must-pass case in Batch boot. All three rows are enforc
   ratchet-guard  a `*_baseline.*` / allow-list data file under tools/, or the [gates] / [fixtures]
                  tables of tools/ci/features.toml, may only lose lines; added lines fail unless the
                  SHIP file says `ratchet-guard: <reason>` and names each added row (a changed one too):
-                 `ratchet-guard: <list>: <key>: <why>` (tools/ci/list_keys.py reads the key).
+                 `ratchet-guard: <list>: <row id>: <why>`, one line per row (tools/ci/list_keys.row_id).
   ci-rail        a diff touching .github/**, a gate file or a fixture must be named in the SHIP file
                  (`ci-rail: <reason>`). A touched gate SCRIPT (.py/.sh, not a test) must be mapped in
                  features.toml [gates] to fixtures, one of them in the same diff, and every mapped
@@ -288,7 +288,8 @@ def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     """added: AddedLines (`git diff --numstat --text --no-renames` counts, with the rows; an unreadable count
     is passed as >= 1); features_added: table_growth() of features.toml; exempt_added:
     exemption_growth() of baseline_ratchet.py. The SHIP names each added row (Ryan 2026-12-23: a reviewer approves
-    rows, not a count): `ratchet-guard: <list>: <key>: <why>`, the key as list_keys.row_key reads it. A list that grew
+    rows, not a count): `ratchet-guard: <list>: <row id>: <why>`, one line per row, the id as list_keys.row_id reads
+    it (the row's exact columns joined by " | "). A list that grew
     by comments or blank lines only, and the gate tables, need the plain `ratchet-guard: <reason>`."""
     grew = {p: n for p, n in sorted(added.items()) if is_guarded(p) and n > 0}
     if features_added:
@@ -304,11 +305,10 @@ def ratchet_guard(added, ship, features_added=0, exempt_added=0):
     if lists and rows is None:
         return False, f"lines added ({what}), but not which rows: nobody can tell whether the SHIP names them"
     lines = ship.get(SHIP_ROWS, ())
-    unnamed = [f"{p}: {list_keys.row_key(p, r) or r[:40]}" for p in lists
-               for r in rows.get(p, []) if not list_keys.named(lines, "ratchet-guard:", p, list_keys.row_key(p, r))]
+    unnamed = [f"{p}: {rid}" for p in lists for rid in list_keys.unnamed(lines, "ratchet-guard:", p, rows.get(p, []))]
     if unnamed:
         return False, (f"rows added that the SHIP does not name ({'; '.join(unnamed[:8])}"
-                       f"{' ...' if len(unnamed) > 8 else ''}): give each `ratchet-guard: <list>: <key>: <why>`")
+                       f"{' ...' if len(unnamed) > 8 else ''}): give each `ratchet-guard: <list>: <row id>: <why>`")
     return True, f"lines added ({what}), each row named; SHIP: {ship['ratchet-guard']}"
 
 
