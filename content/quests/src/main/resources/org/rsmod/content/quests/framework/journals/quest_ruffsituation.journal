@@ -19,13 +19,13 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<col=000080>Interact with the stray dog just south of the western Varrock bank, barking at a <col=800000>guard</col>. (type=maplink|x=3180|y=3425|mtype=pin)</col>
+line	<col=000080>Interact with the stray dog just south of the western Varrock bank, barking at a <col=800000>guard</col>.</col>
 step	4	20	Quick guide step 4
 line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Monastery.</str>
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<col=000080>Follow the stray dog to the house just west of the <col=800000>clothes shop</col>.</col>
 step	5	25	Quick guide step 5
@@ -33,7 +33,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -43,7 +43,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -55,7 +55,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -69,7 +69,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -85,7 +85,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -103,7 +103,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -123,7 +123,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -145,7 +145,7 @@ line	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 line	
 line	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 line	
-line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+line	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 line	
 line	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 line	
@@ -168,7 +168,7 @@ done	<str>Talk to Talia, twice, in the camp just south-west of the Edgeville Mon
 done	
 done	<str>Talk to Gertrude in her house west of Varrock, just south of the Cooks' Guild.</str>
 done	
-done	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard. (type=maplink|x=3180|y=3425|mtype=pin)</str>
+done	<str>Interact with the stray dog just south of the western Varrock bank, barking at a guard.</str>
 done	
 done	<str>Follow the stray dog to the house just west of the clothes shop.</str>
 done	
