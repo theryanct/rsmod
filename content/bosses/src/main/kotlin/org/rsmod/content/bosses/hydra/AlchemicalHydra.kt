@@ -1,0 +1,403 @@
+package org.rsmod.content.bosses.hydra
+
+import jakarta.inject.Inject
+import java.util.IdentityHashMap
+import org.rsmod.api.config.refs.queues
+import org.rsmod.api.death.NpcDeath
+import org.rsmod.api.death.NpcKilledEvent
+import org.rsmod.api.death.NpcRespawnedEvent
+import org.rsmod.api.npc.access.StandardNpcAccess
+import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.output.spam
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onAiTimer
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.type.refs.loc.LocReferences
+import org.rsmod.api.type.refs.npc.NpcReferences
+import org.rsmod.api.type.refs.seq.SeqReferences
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
+import org.rsmod.content.bosses.toolkit.BossHookEvent
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcStateEvents
+import org.rsmod.game.hit.HitBuilder
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.game.type.loc.LocType
+import org.rsmod.game.type.npc.NpcTypeList
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+
+/**
+ * The Alchemical Hydra's own parts (specs/alchemical_hydra.toml runs his stats, phases, attacks, arena and drops).
+ * Wiki "Alchemical Hydra" and "Alchemical Hydra/Strategies":
+ * - `hydra_phase` (each [[phases]] start): a head falls off. He shows the transition npc, then the next form, and
+ *   doesn't attack meanwhile; his attack count starts again, he is shielded again (not enraged).
+ * - His attacks, by [BossAttackLimits] (one attack named at a time): three basic attacks of a style, then the other;
+ *   the phase's special on its 4th attack and after every nine more ("on the fourth attack and every ninth attack
+ *   afterwards", enraged; the Wiki gives no other count for phases 1-3, so the same). Enraged: the style every attack,
+ *   starting with the opposite of his last. "The Hydra will begin the fight with either combat style": a random one.
+ * - The vents (phases 1-3): until the vent of the colour that beats his sprays him, he takes [SHIELD_KEEPS] of
+ *   [SHIELD_OF] of the damage ("reduces incoming damage by 75%"); any other vent empowers him (the *_empowered attacks,
+ *   the infobox's empowered max hits) until the right one sprays him. The Wiki gives no vent timing: the fork's
+ *   (rsprox) every [VENT_EVERY] ticks of the map clock, judged [VENT_JUDGED] ticks into it, off at [VENT_OFF].
+ * - His death: only the enraged form dies; any other at 0 waits at 1 hitpoint for its change.
+ * The specials (`hydra_poison`, `hydra_lightning`, `hydra_fire`) are [HydraSpecials].
+ */
+public class AlchemicalHydraScript
+@Inject
+constructor(
+    private val random: GameRandom,
+    private val players: PlayerList,
+    private val npcTypes: NpcTypeList,
+    private val worldQueues: WorldQueueList,
+    private val world: WorldRepository,
+    private val locRepo: LocRepository,
+    private val npcDeath: NpcDeath,
+    private val specials: HydraSpecials,
+) : PluginScript() {
+
+    /** One fight: his phase, his style and counts, his shield. */
+    public class Fight {
+        public var phase: Int = 0
+        public var style: HitType = HitType.Ranged
+        /** Basic attacks of [style] since the last switch. */
+        public var inStyle: Int = 0
+        /** Attacks of this phase, the special included. */
+        public var attacks: Int = 0
+        public var shielded: Boolean = true
+        public var empowered: Boolean = false
+        public var changing: Boolean = false
+        /** The map clock of the last counted attack (two heads publish two hits of one attack). */
+        internal var countedAt: Int = -1
+    }
+
+    private val fights = IdentityHashMap<Npc, Fight>()
+
+    override fun ScriptContext.startup() {
+        onEvent<NpcStateEvents.Create> { if (isHydra(npc)) end(npc) }
+        onEvent<NpcRespawnedEvent> { if (isHydra(npc)) end(npc) }
+        BossArenas.onReset(KEY) { fights.keys.toList().forEach { reset(it) } }
+        for (type in HydraNpcs.all) onAiTimer(type) { tick(npc) }
+        for (type in HydraNpcs.shielded) onModifyNpcHit(type) { playerHit(npc, hit) }
+        onEvent<NpcAttackHitEvent> { if (isHydra(npc)) attacked(npc, type) }
+        onEvent<BossHookEvent> {
+            if (!isHydra(npc)) return@onEvent
+            when (name) {
+                PHASE_HOOK -> phase(npc)
+                in SPECIAL_HOOKS -> special(npc, target, name)
+                else -> return@onEvent
+            }
+            answer()
+        }
+        onNpcQueue(HydraNpcs.enraged, queues.death) { die() }
+        for (type in HydraNpcs.notDying) onNpcQueue(type, queues.death) { holdOn() }
+        onEvent<NpcKilledEvent> { if (isHydra(npc)) end(npc) }
+        live = this@AlchemicalHydraScript
+    }
+
+    private fun isHydra(npc: Npc): Boolean = npc.type.internalName == MAIN
+
+    private fun fight(npc: Npc): Fight =
+        fights.getOrPut(npc) {
+            npc.aiTimer(1)
+            Fight().also { it.style = if (random.of(2) == 0) HitType.Ranged else HitType.Magic }
+        }
+
+    /* Phases */
+
+    /** The phase his hitpoints put him in (as the engine's: the last threshold they are below). */
+    private fun phaseByHp(npc: Npc): Int {
+        val percent = npc.hitpoints * 100 / npc.baseHitpointsLvl.coerceAtLeast(1)
+        return THRESHOLDS.indexOfLast { it != null && percent < it }.coerceAtLeast(0)
+    }
+
+    private fun phase(npc: Npc) {
+        val known = fights[npc]
+        val fight = fight(npc)
+        val now = phaseByHp(npc)
+        if (known == null || now <= fight.phase) {
+            // His first phase (a fresh fight), or healed back: nothing falls off.
+            fight.phase = maxOf(fight.phase, now)
+            nameNext(npc, fight)
+            return
+        }
+        change(npc, fight, now)
+    }
+
+    /** A head falls off: the transition npc for [TRANSITION_TICKS], then the form of phase [to]. */
+    private fun change(npc: Npc, fight: Fight, to: Int) {
+        val from = fight.phase
+        fight.phase = to
+        fight.attacks = 0
+        fight.inStyle = 0
+        fight.shielded = to < ENRAGED
+        fight.empowered = false
+        fight.changing = true
+        if (to == ENRAGED) fight.style = other(fight.style)
+        specials.phaseChanged(npc)
+        val ticks = TRANSITION_TICKS[from]
+        npc.transmog(npcTypes[HydraNpcs.transitions[from]], Int.MAX_VALUE)
+        npc.anim(HydraSeqs.headFalls[from])
+        npc.abortRoute()
+        npc.actionDelay = npc.currentMapClock + ticks + if (to == ENRAGED) FIRST_ENRAGED_ATTACK else FIRST_ATTACK
+        nameNext(npc, fight)
+        worldQueues.add(ticks) {
+            if (fights[npc] !== fight || npc.hitpoints <= 0 || !npc.isSlotAssigned) return@add
+            npc.transmog(npcTypes[HydraNpcs.forms[to]], Int.MAX_VALUE)
+            npc.anim(HydraSeqs.rises[to - 1])
+            fight.changing = false
+            if (to == ENRAGED) inside().forEach { it.spam(ENRAGED_MESSAGE) }
+        }
+    }
+
+    /* His attacks */
+
+    /** A basic attack of his (each head's hit is one event: one attack a tick). */
+    private fun attacked(npc: Npc, type: HitType) {
+        if (type != HitType.Ranged && type != HitType.Magic) return
+        val fight = fights[npc] ?: return
+        if (fight.countedAt == npc.currentMapClock) return
+        fight.countedAt = npc.currentMapClock
+        fight.attacks++
+        fight.inStyle++
+        val switchAfter = if (fight.phase == ENRAGED) 1 else STYLE_ATTACKS
+        if (fight.inStyle >= switchAfter) {
+            fight.style = other(fight.style)
+            fight.inStyle = 0
+            if (fight.phase < ENRAGED) npc.anim(HydraSeqs.sway[fight.phase], delay = SWAY_DELAY)
+        }
+        nameNext(npc, fight)
+    }
+
+    private fun special(npc: Npc, target: Player, name: String) {
+        val fight = fights[npc] ?: return
+        fight.countedAt = npc.currentMapClock
+        fight.attacks++
+        nameNext(npc, fight)
+        specials.run(npc, target, name, fight.phase)
+    }
+
+    /** The attack he makes next: the phase's special when due, else his style's (empowered or not). */
+    private fun nameNext(npc: Npc, fight: Fight) {
+        BossAttackLimits.limit(npc, setOf(next(fight)))
+    }
+
+    private fun other(style: HitType): HitType = if (style == HitType.Ranged) HitType.Magic else HitType.Ranged
+
+    /* The vents and his shield */
+
+    private fun tick(npc: Npc) {
+        val fight = fights[npc] ?: return
+        if (npc.hitpoints <= 0 || !npc.isSlotAssigned) return
+        when (Math.floorMod(npc.currentMapClock, VENT_EVERY)) {
+            0 -> animateVents(HydraSeqs.geyser)
+            VENT_OFF -> animateVents(HydraSeqs.geyserOff)
+            VENT_JUDGED -> if (!fight.changing && fight.phase < ENRAGED) judgeVents(npc, fight)
+        }
+        specials.tick(npc)
+    }
+
+    private fun animateVents(seq: org.rsmod.game.type.seq.SeqType) {
+        for ((type, at) in VENTS) {
+            val loc = locRepo.findExact(at, type) ?: continue
+            world.locAnim(loc, seq)
+        }
+    }
+
+    /** A vent under his 6x6: the right one takes his shield (once a phase); any other empowers him. */
+    private fun judgeVents(npc: Npc, fight: Fight) {
+        for ((index, vent) in VENTS.withIndex()) {
+            if (!under(npc.coords, vent.second)) continue
+            if (index == fight.phase) {
+                if (!fight.shielded) continue
+                fight.shielded = false
+                fight.empowered = false
+                npc.say(ROAR)
+                inside().forEach { it.spam(WEAKENED) }
+            } else {
+                fight.empowered = true
+                inside().forEach { it.spam(EMPOWERED) }
+            }
+            nameNext(npc, fight)
+        }
+    }
+
+    private fun playerHit(npc: Npc, hit: HitBuilder) {
+        val fight = fights[npc] ?: return
+        if (!hit.isFromPlayer || !fight.shielded || fight.phase >= ENRAGED) return
+        hit.damage = shieldedDamage(hit.damage)
+    }
+
+    private fun inside(): List<Player> = players.filter { inChamber(it.coords) }
+
+    /* His death */
+
+    private suspend fun StandardNpcAccess.die() {
+        anim(HydraSeqs.lastHead)
+        delay(DEATH_START_TICKS)
+        npc.transmog(npcTypes[HydraNpcs.dead], Int.MAX_VALUE)
+        anim(HydraSeqs.death)
+        delay(DEATH_TICKS)
+        // NpcDeath plays his type's death_anim (hydraboss has none of his own rig): his own death has played.
+        animProtect(true)
+        npcDeath.deathWithDrops(this, HydraDropsScript.dropTile(npc.coords))
+        animProtect(false)
+        npc.resetTransmog()
+        fights.remove(npc)
+        specials.end(npc)
+    }
+
+    /** Forms 1-3 never die: at 0 he waits at 1 for his change (a hit that big skips the phases between). */
+    private fun StandardNpcAccess.holdOn() {
+        if (npc.hitpoints <= 0) npc.hitpoints = 1
+    }
+
+    private fun reset(npc: Npc) {
+        end(npc)
+        if (npc.transmog != null) npc.resetTransmog()
+    }
+
+    private fun end(npc: Npc) {
+        fights.remove(npc)
+        specials.end(npc)
+        BossAttackLimits.limit(npc, null)
+    }
+
+    /** Tests: his fight. */
+    public fun fightOf(npc: Npc): Fight? = fights[npc]
+
+    /** Tests: his fight begun (as his first phase's start does). */
+    public fun startFight(npc: Npc): Fight = fight(npc)
+
+    /** Tests: his specials. */
+    public fun specials(): HydraSpecials = specials
+
+    /** Tests: one vent judgement now (the map clock's [VENT_JUDGED] tick does it in a fight). */
+    public fun judgeVentsNow(npc: Npc) {
+        val fight = fights[npc] ?: return
+        judgeVents(npc, fight)
+    }
+
+    public companion object {
+        /** Tests: the script the game booted. */
+        @Volatile public var live: AlchemicalHydraScript? = null
+        public const val KEY: String = "alchemical_hydra"
+        public const val MAIN: String = "hydraboss"
+        public const val PHASE_HOOK: String = "hydra_phase"
+        public val SPECIAL_HOOKS: Set<String> = setOf("hydra_poison", "hydra_lightning", "hydra_fire")
+        public const val ENRAGED: Int = 3
+
+        /** The [[phases]] thresholds (his first phase has none). */
+        private val THRESHOLDS: List<Int?> by lazy {
+            BossSpecLoader.loadAll().first { it.key == KEY }.phases.map { (it["below_hp_percent"] as? Number)?.toInt() }
+        }
+
+        private val PREFIX = listOf("serpentine", "electric", "flame", "enraged")
+        private val SPECIAL = listOf("serpentine_poison", "electric_lightning", "flame_fire", "enraged_poison")
+
+        /** "three auto-attacks before performing a special attack" ... "every ninth attack afterwards". */
+        public const val SPECIAL_FIRST: Int = 3
+        public const val SPECIAL_EVERY: Int = 10
+        public const val STYLE_ATTACKS: Int = 3
+
+        /** The attack after [fight]'s count so far (pure: tests). */
+        public fun next(fight: Fight): String {
+            val n = fight.attacks
+            if (n == SPECIAL_FIRST || (n > SPECIAL_FIRST && (n - SPECIAL_FIRST) % SPECIAL_EVERY == 0)) return SPECIAL[fight.phase]
+            val style = if (fight.style == HitType.Ranged) "ranged" else "magic"
+            val empowered = if (fight.empowered && fight.phase < ENRAGED) "_empowered" else ""
+            return "${PREFIX[fight.phase]}_$style$empowered"
+        }
+
+        /** "reduces incoming damage by 75%". */
+        public const val SHIELD_KEEPS: Int = 1
+        public const val SHIELD_OF: Int = 4
+
+        public fun shieldedDamage(damage: Int): Int = damage * SHIELD_KEEPS / SHIELD_OF
+
+        /** The fork's (rsprox): a head falls off over 2, 1 and 2 ticks; his first attack 6 (enraged 4) ticks later. */
+        private val TRANSITION_TICKS = listOf(2, 1, 2)
+        private const val FIRST_ATTACK = 6
+        private const val FIRST_ENRAGED_ATTACK = 4
+        /** The fork's: the heads sway 3 ticks after the third attack of a style. */
+        private const val SWAY_DELAY = 3
+        /** The fork's: his last head falls (3 ticks), then the dead hydra's death (7). */
+        private const val DEATH_START_TICKS = 3
+        private const val DEATH_TICKS = 7
+
+        public const val VENT_EVERY: Int = 8
+        public const val VENT_JUDGED: Int = 2
+        public const val VENT_OFF: Int = 5
+
+        /** The chamber (the spec's arena). */
+        private const val MIN_X = 1356
+        private const val MAX_X = 1379
+        private const val MIN_Z = 10251
+        private const val MAX_Z = 10279
+
+        public fun inChamber(c: CoordGrid): Boolean = c.level == 0 && c.x in MIN_X..MAX_X && c.z in MIN_Z..MAX_Z
+
+        /** The vent that beats each phase's form, by phase (Strategies' table): red SE, green NE, blue NW. */
+        public val VENT_TILES: List<CoordGrid> =
+            listOf(CoordGrid(1371, 10263, 0), CoordGrid(1371, 10272, 0), CoordGrid(1362, 10272, 0))
+
+        private val VENTS: List<Pair<LocType, CoordGrid>> by lazy { HydraLocs.vents.zip(VENT_TILES) }
+
+        private const val SIZE = 6
+
+        /** Whether [tile] is under his 6x6 at [sw]. */
+        public fun under(sw: CoordGrid, tile: CoordGrid): Boolean =
+            tile.level == sw.level && tile.x in sw.x until sw.x + SIZE && tile.z in sw.z until sw.z + SIZE
+
+        public const val ROAR: String = "Roaaaaaaaaaaar!"
+        public const val WEAKENED: String = "The chemicals neutralise the Alchemical Hydra's defences!"
+        public const val EMPOWERED: String = "The chemicals are absorbed by the Alchemical Hydra, empowering it further!"
+        public const val ENRAGED_MESSAGE: String = "The Alchemical Hydra becomes enraged!"
+    }
+}
+
+internal object HydraNpcs : NpcReferences() {
+    val serpentine = find("hydraboss")
+    val electric = find("hydraboss_4")
+    val flame = find("hydraboss_3")
+    val enraged = find("hydraboss_2")
+    val p1 = find("hydraboss_p1_transition")
+    val p2 = find("hydraboss_p2_transition")
+    val p3 = find("hydraboss_p3_transition")
+    val dead = find("hydraboss_finaldeath")
+    val forms = listOf(serpentine, electric, flame, enraged)
+    val transitions = listOf(p1, p2, p3)
+    val shielded = listOf(serpentine, electric, flame)
+    val notDying = listOf(serpentine, electric, flame, p1, p2, p3)
+    val all = forms + transitions + dead
+}
+
+internal object HydraSeqs : SeqReferences() {
+    /** On the transition npc: the head falls (out of phases 1-3). */
+    val headFalls = listOf(find("hydra_stage_1_death"), find("hydra_stage_2_death"), find("hydra_stage_3_death"))
+    /** The next form rises (into phases 2-4). */
+    val rises = listOf(find("hydra_stage_2_spawn"), find("hydra_stage_3_spawn"), find("hydra_stage_4_spawn"))
+    val sway = listOf(find("hydra_stage_1_switch_attack"), find("hydra_stage_2_switch_attack"), find("hydra_stage_3_switch_attack"))
+    val lastHead = find("hydra_stage_4_death")
+    val death = find("hydra_death")
+    val geyser = find("hydra_geyser")
+    val geyserOff = find("hydra_geyser_off")
+}
+
+internal object HydraLocs : LocReferences() {
+    val vents =
+        listOf(
+            find("karuulm_hydra_room_floor_vent_geyser_red"),
+            find("karuulm_hydra_room_floor_vent_geyser_green"),
+            find("karuulm_hydra_room_floor_vent_geyser_blue"),
+        )
+}

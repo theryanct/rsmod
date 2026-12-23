@@ -66,3 +66,5 @@ hybrid	cerberus_attacking	10
 hybrid	vardorvis	12
 # Amoxliatl: magic from afar, and her specials (Wiki); 10 is ours (spec amoxliatl).
 hybrid	amoxliatl	10
+# Alchemical Hydra (specs/alchemical_hydra.toml): ranged and magic only, from his chamber's width; 10 is ours.
+hybrid	hydraboss	10
