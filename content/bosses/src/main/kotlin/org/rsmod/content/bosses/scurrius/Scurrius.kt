@@ -136,6 +136,8 @@ constructor(
                 return
             }
             trips.remove(npc)
+            // A Food Pile he can't walk to: he gives up that meal (else his meal sends him walking there again, for good).
+            if (trip.still >= STUCK_TICKS && eating[npc]?.pile == trip.to) stopEating(npc)
             if (trip.target.isSlotAssigned) npc.opPlayer2(trip.target, aiInteractions)
         }
         val meal = eating[npc] ?: return
