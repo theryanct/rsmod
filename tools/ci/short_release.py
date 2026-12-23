@@ -10,7 +10,7 @@ A release (integ/**) is `short` only when every one of these holds; otherwise it
   2b. (Ryan 2026-12-23) such a list under tools/quest-check/ that grew is allowed too when every row it gains (a changed
      row counts as gained) is for this release's own boss or quest: the list is one tools/ci/list_keys.py knows, the row
      names exactly one thing (no wildcard), its key is an npc of a boss spec this release changes or a quest (name or
-     package) whose files it changes, and a commit of the release that changes the list says
+     package) whose files it changes, and a commit of the release (an item's or a release merge's) says
      `Baseline-Grow: <list>: <key>: <why>`. The review names the same row in its SHIP (rail_rows' ratchet-guard).
      Another boss or quest, an unknown list, a script or a missing trailer: the release run;
   3. every item (a merge parent that is not on origin/main, read from the commits, never from a list) and the release
@@ -77,7 +77,7 @@ def blocked(changes, core, row_problems=None):
 def rows_verdict(path, rows, subjects, messages):
     """Rule 2b (Ryan 2026-12-23), with no git. rows: what the release adds to [path], a changed row too
     (list_keys.added_rows); subjects: {"npc" | "quest" | "quest_dir": set} of what this release changes (subjects());
-    messages: the commit messages of the release's commits that change [path]. -> [why]; [] = these rows need no
+    messages: the commit messages of the release's commits, merges too. -> [why]; [] = these rows need no
     release run. Each row must be a list_keys.KEYED one, name exactly one thing (no wildcard), be about an npc of a
     boss spec or a quest this release changes, and be named by a trailer `Baseline-Grow: <path>: <key>: <why>`."""
     if path not in list_keys.KEYED:
@@ -94,7 +94,7 @@ def rows_verdict(path, rows, subjects, messages):
         elif key not in subjects.get(kind, ()):
             out.append(f"{path}: {key!r} is no {list_keys.KINDS[kind]} this release changes")
         elif not list_keys.named(lines, "Baseline-Grow:", path, key):
-            out.append(f"{path}: {key!r}: no `Baseline-Grow: {path}: {key}: <why>` trailer in a commit that changes the list")
+            out.append(f"{path}: {key!r}: no `Baseline-Grow: {path}: {key}: <why>` trailer in a commit of the release")
     return out
 
 
@@ -154,17 +154,20 @@ def row_rules(base, head, paths):
 
     def files_under(d):
         if d not in listed:
-            listed[d] = git("ls-tree", "-r", "--name-only", head, "--", d).split()
+            listed[d] = git("-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", head, "--", d).splitlines()
         return listed[d]
 
     found = subjects(paths, show, files_under)
+    # Every commit of the release, merges too: a release merge may carry the trailer for an item that has none.
+    messages = git("log", "--format=%B%x00", f"{base}..{head}").split("\0")
 
     def problems(path):
         rows = list_keys.added_rows(git("-c", "core.quotePath=false", "diff", "-U0", "--text", "--no-renames", "--no-color",
                                         "--src-prefix=a/", "--dst-prefix=b/", base, head, "--", path)).get(path, [])
-        messages = git("log", "--full-history", "--format=%B%x00", f"{base}..{head}", "--", path).split("\0")
         return rows_verdict(path, rows, found, messages)
     return problems
+
+
 def run_verdict(runs, tree_of, tree):
     """runs: one workflow's runs, newest first, {databaseId, headSha, status, conclusion}; tree_of(sha) -> tree or None.
     -> (ok, text). The newest finished run on a commit with this tree decides."""

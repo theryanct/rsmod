@@ -801,18 +801,33 @@ def short_rows_cases(d):
     put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tchanged\n" + duke + "\n")
     g("commit", "-qam", "touch the old row too")
     changed_head = g("rev-parse", "HEAD")
+    # An item whose row commit has no trailer, merged into a release whose merge commit carries it; and one merged without.
+    g("checkout", "-q", "-b", "item", base)
+    put("content/bosses/specs/duke_sucellus.toml", '[npc]\nmain = "duke_sucellus_awake"\nsize = 7\n')
+    put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n" + duke + "\n")
+    g("commit", "-qam", "Duke, no trailer")
+    g("checkout", "-q", "-b", "rel", base)
+    g("merge", "-q", "--no-ff", "-m", f"Release: merge Duke\n\nBaseline-Grow: {anim}: duke_sucellus_awake: no frame data on his rig, estimate 5",
+      "item")
+    merge_named = g("rev-parse", "HEAD")
+    g("checkout", "-q", "-b", "rel2", base)
+    g("merge", "-q", "--no-ff", "-m", "Release: merge Duke", "item")
+    merge_bare = g("rev-parse", "HEAD")
     cwd = os.getcwd()
     os.chdir(r)
     try:
         paths = ["content/bosses/specs/duke_sucellus.toml", anim]
         on_git = [sr.row_rules(base, named_head, paths)(anim), sr.row_rules(base, changed_head, paths)(anim),
-                  sr.row_rules(base, named_head, [anim])(anim)]
+                  sr.row_rules(base, named_head, [anim])(anim), sr.row_rules(base, merge_named, paths)(anim),
+                  sr.row_rules(base, merge_bare, paths)(anim)]
     finally:
         os.chdir(cwd)
     yield ("short 2b on git: the Duke row with its trailer passes", on_git[0] == [])
     yield ("short 2b on git: a changed old row counts as added, and another npc's row is long",
            len(on_git[1]) == 1 and "old_npc" in on_git[1][0])
     yield ("short 2b on git: when the release doesn't change the boss spec, its row is long", len(on_git[2]) == 1 and "duke_sucellus_awake" in on_git[2][0])
+    yield ("short 2b on git: the trailer on the release's merge commit counts; with no trailer anywhere the row is long",
+           on_git[3] == [] and len(on_git[4]) == 1 and "trailer" in on_git[4][0])
 def plan_short(ref, first, short, answer=("ok", "daily run 1, 5 h ago, was green", [])):
     asked = []
 
