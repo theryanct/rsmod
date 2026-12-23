@@ -132,11 +132,13 @@ exit = { kind = "loc_op", target = "amoxliatl_exit", op = ["Exit", "Quick-exit"]
 safe_logout = [1602, 9630, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false
-# The Heart of Darkness stand-ins (rsmod-backlog: its gate): the door opens and her tablet reads only as the quest goes
+# The Heart of Darkness stand-ins (rsmod-backlog#1473: its gate and the ruins' traversal): the door opens and her tablet reads only as the quest goes
 # on (multilocs on varbit vmq3), so their option forms are placed. The barriers have no static form: placed.
 stand_ins = [
   { from = "vmq3_ruins_door_multi", into = "vmq3_ruins_door_unlocked", at = [1601, 9630, 0] },
   { from = "amoxliatl_scoreboard", into = "amoxliatl_scoreboard_op", at = [1616, 9635, 0] },
+  # The chain up from the bottom floor, as pulled (Climb-up; loc_transports_hand.tsv): the way back to the entrance.
+  { from = "tapoyauik_post_quest_shortcut_bottom", into = "tapoyauik_post_quest_shortcut_bottom_clear", at = [1670, 9631, 0] },
   { into = "amoxliatl_exit", at = [1377, 4510, 0], angle = 3 },
   { into = "amoxliatl_exit", at = [1377, 4511, 0], angle = 1 },
   { into = "amoxliatl_exit", at = [1377, 4512, 0], angle = 3 },
