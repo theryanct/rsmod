@@ -119,6 +119,41 @@ class AlchemicalHydraFightTest {
             check(fight.shielded) { "the electric form isn't shielded" }
         }
 
+    /**
+     * A player who fights from the chamber's north-east, 9 tiles from his spawn (the real-gear kill's spot, CI
+     * 51250724987): once the first head has fallen, the electric form still attacks them. Before, his forms had the
+     * default reach (7 + 1; only his first form has his attack range 10): a hit from there made him flee
+     * (playerEscape, as an npc whose attacker is out of its range does) instead of attack, and he never attacked again.
+     */
+    @Test
+    fun GameTestState.`the electric form keeps attacking a player 9 tiles from his spawn`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val hydra = setUp(SPAWN)
+            fightBack(deps, hydra)
+            advanceUntil({ script().fightOf(hydra) != null }, timeoutTicks = START_WAIT) { "no fight: ${state(hydra)}" }
+            val fight = checkNotNull(script().fightOf(hydra))
+            fight.shielded = false
+            hydra.hitpoints = hydra.baseHitpointsLvl * 70 / 100
+            advanceUntil({
+                holdPlayer()
+                fight.phase == 1 && !fight.changing
+            }, timeoutTicks = CHANGE_WAIT) { "no electric form: ${state(hydra)}" }
+            player.placeAt(FAR_TILE)
+            val before = fight.attacks
+            val seen = linkedSetOf<String>()
+            var ticks = 0
+            while (fight.attacks == before && ticks < FAR_WAIT) {
+                holdPlayer()
+                if (player.coords != FAR_TILE) player.placeAt(FAR_TILE)
+                // The player's shots: each one lands and queues his retaliation, as a crossbow's do.
+                if (ticks % ATTACK_SPEED == 0) hydra.queueHit(player, 1, HitType.Ranged, FAR_SHOT, deps.modifier)
+                seen += "${hydra.mode}/${hydra.interaction?.javaClass?.simpleName}"
+                advance(ticks = 1)
+                ticks++
+            }
+            check(fight.attacks > before) { "no attack in $FAR_WAIT ticks at $FAR_TILE; mode/interaction $seen; ${state(hydra)}" }
+        }
+
     @Test
     fun GameTestState.`a solo kill goes through all four forms`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class) { deps ->
@@ -426,6 +461,11 @@ class AlchemicalHydraFightTest {
         /** 1100 hitpoints at 100 a blow every 2 ticks, four changes and his death between. */
         const val BLOW = 100
         const val KILL_TICKS = 200
+
+        /** 9 tiles north-east of his spawn: inside the chamber, outside the default reach (7 + 1). */
+        val FAR_TILE = CoordGrid(1373, 10274, 0)
+        const val FAR_WAIT = 20
+        const val FAR_SHOT = 4
 
         const val LEVEL = 90
         const val PRAYER_LEVEL = 70
