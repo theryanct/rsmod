@@ -688,6 +688,14 @@ constructor(
         if (asAttack) target.combatPlayDefendAnim(types.objs)
     }
 
+    /**
+     * The `hits` effects of [special] at [target], as they run when [attack] (which names it) is [npc]'s attack. Tests
+     * only (a made-up spec, without a fight): boot never calls it.
+     */
+    public fun runHits(npc: Npc, target: Player, attack: SpecAttack, special: SpecSpecial) {
+        for (effect in special.effects) if (effect.effect == "hits") hits(npc, target, attack, effect.params)
+    }
+
     /** [npc] can't see [target]: no line of sight from the player's tile to his footprint (another level: hidden). */
     internal fun hidden(npc: Npc, target: Player): Boolean = bossHiddenFrom(lines, npc.coords, npc.visType.size, target.coords)
 

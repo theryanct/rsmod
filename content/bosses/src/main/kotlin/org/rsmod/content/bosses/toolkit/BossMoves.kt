@@ -215,6 +215,15 @@ constructor(
         return problems
     }
 
+    /**
+     * [effect] of [spec]'s (a made-up spec) at [target] now, as a [BossMoveEvent] runs it for a spec boot loaded. Tests
+     * only: boot never calls it.
+     */
+    public fun startMove(spec: BossSpec, npc: Npc, target: Player, effect: SpecEffect) {
+        specs[spec.npc.main] = spec
+        start(npc, target, effect)
+    }
+
     private fun start(npc: Npc, target: Player, effect: SpecEffect) {
         val spec = specs[npc.type.internalName ?: return] ?: return
         val fight = fights.getOrPut(npc) { Fight() }
