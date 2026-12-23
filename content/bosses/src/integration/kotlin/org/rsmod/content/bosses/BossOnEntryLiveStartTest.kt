@@ -115,6 +115,8 @@ class BossOnEntryLiveStartTest {
                 ?: error("entry ($how) spawned no ${spec.npc.main}; player at ${player.coords}; ${messages()}")
         check(BossArenas.isBoss(boss)) { "the spawned ${spec.npc.main} isn't the arena's boss" }
         boss.infoProtocol = ObservedNpcInfo
+        val walkIn = walkInLoc(spec)
+        if (walkIn != null) crossToHim(spec, walkIn)
 
         // One attack from the player; he must answer it.
         val hpBefore = player.hitpoints
@@ -192,6 +194,33 @@ class BossOnEntryLiveStartTest {
         }
         advance(ticks = 2)
         return "'$label' on $name"
+    }
+
+    /**
+     * A lair whose entry lands the player in a safe zone they must cross to fight (Wiki Obor: "When the player first
+     * enters Obor's lair, they will be in a safe zone, where they must climb down the rocks in order to fight him"):
+     * the loc's op, as a player would, before the attack. CI 51214785554: from the entry land Obor's attacker stops at
+     * the spiked fence (3091,9807; the rocks at 3091,9805-9806 on the map), as in the game.
+     */
+    private fun walkInLoc(spec: BossSpec): Triple<String, CoordGrid, String>? = WALK_IN[spec.key]
+
+    private fun GameTestScope.crossToHim(spec: BossSpec, walkIn: Triple<String, CoordGrid, String>) {
+        val (name, at, label) = walkIn
+        val loc = findLocs(at).firstOrNull { locTypes[it.id]?.internalName == name }
+            ?: error("${spec.key}: no $name at $at on the map: ${findLocs(at).map { it.id }.toList()}")
+        val type = locTypes[loc.id]!!
+        val op = type.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+        val bound = org.rsmod.game.loc.BoundLocInfo(loc, type)
+        when (op) {
+            1 -> player.opLoc1(bound)
+            2 -> player.opLoc2(bound)
+            3 -> player.opLoc3(bound)
+            else -> error("$name has no op '$label': ${type.op.toList()}")
+        }
+        val from = player.coords
+        advanceUntil({ player.coords != from && player.interaction == null }, timeoutTicks = ENTER_TICKS) {
+            "${spec.key}: '$label' on $name at $at didn't take the player across: at ${player.coords}; ${messages()}"
+        }
     }
 
     /** `requires`: a quest varbit at its value (a quest unlock stays; the test plays a player who has it). */
@@ -283,6 +312,9 @@ class BossOnEntryLiveStartTest {
         const val PEN_GAP = 4
         const val MESSAGE_CHARS = 400
         const val ROW_CHARS = 3000
+        /** Spec key -> the loc the player crosses after the entry, its tile and op (see [walkInLoc]). */
+        val WALK_IN: Map<String, Triple<String, CoordGrid, String>> =
+            mapOf("obor" to Triple("hillgiant_boss_climbingrocks", CoordGrid(3091, 9806, 0), "Climb"))
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
 
         @Suppress("UNCHECKED_CAST")
