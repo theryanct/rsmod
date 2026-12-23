@@ -27,7 +27,7 @@ skills = []
 [items]
 # Wiki Quest details items: worn to see (ring) and to understand (amulet, or Morytania legs 2+) the ghosts.
 ring_of_visibility = ["fd_ring_visibility"]
-ghostspeak = ["amulet_of_ghostspeak", "morytania_legs_medium", "morytania_legs_hard", "morytania_legs_elite"]
+ghostspeak = ["amulet_of_ghostspeak", "amulet_of_ghostspeak_enchanted", "morytania_legs_medium", "morytania_legs_hard", "morytania_legs_elite"]
 # "Some players may need a knife or slash weapon" (the Wilderness webs on the way to Kharrim and Rennard).
 slash_weapon = ["knife", "rune_scimitar"]
 robes = ["secret_ghost_hat", "secret_ghost_top", "secret_ghost_bottom", "secret_ghost_gloves", "secret_ghost_boots", "secret_ghost_cloak"]
@@ -54,12 +54,12 @@ section = "Talking to Valdez"
 when = ["state=0"]
 section = "Talking to any Mysterious ghost in the wrong location"
 
-# A save with progress but no sequence (never by play): the hint can't play, so roll it for the next talk.
 # After the miniquest he gives the robes again (Wiki: any ghost, in the same locations).
 [[talk.rules]]
 when = ["complete"]
 section = "Asking a ghost for more ghostly robes"
 
+# A save with progress but no sequence (never by play): the hint can't play, so roll it for the next talk.
 [[talk.rules]]
 when = ["started", "var:secret_ghost_randomiser=0"]
 section = "Talking to Valdez again"
@@ -281,7 +281,8 @@ section = "Talking to any Mysterious ghost in the wrong location"
 "Ghostly cloak." = ["give:secret_ghost_cloak"]
 
 [rewards]
-# Historian Minas' 10 kudos and lamp after the miniquest are his own talk (Varrock Museum), built separately.
+# Not built yet (backlog): Historian Minas' 10 kudos and 10,000 XP lamp after the miniquest (Wiki Rewards); his
+# talk is VarrockMuseumScript, which has no Curse of the Empty Lord entry.
 lines = ["Ghostly robes (hood, robe top and bottom, gloves, boots and cloak)"]
 items = []
 

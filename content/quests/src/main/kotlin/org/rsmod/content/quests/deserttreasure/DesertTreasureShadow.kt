@@ -119,8 +119,15 @@ constructor(
         VarPlayerIntMapSetter.set(player, DtShadowVarBits.shadow, value)
     }
 
+    /**
+     * Rasolo's quest talk: the shadow diamond's steps, or a ring of visibility earned and lost (in
+     * none of inventory, worn, bank) at any time, also after the quest ("If you ever lose it, you can
+     * obtain another one from Rasolo": Wiki, Desert Treasure I; Curse of the Empty Lord and the
+     * Kandarin hard diary need it after the quest). It goes by the items, not by how the ring went.
+     */
     private fun ProtectedAccess.wantsShadow(): Boolean =
-        state in FIND_DIAMONDS until COMPLETE && (shadow < KILLED || player.diamondLost() && ringLost())
+        state in FIND_DIAMONDS until COMPLETE && (shadow < KILLED || player.diamondLost() && ringLost()) ||
+            shadow >= RING && ringLost()
 
     /** Damis is dead, but his diamond is neither held, banked nor on its obelisk. */
     private fun Player.diamondLost(): Boolean =
@@ -157,15 +164,27 @@ constructor(
                 }
             }
             shadow == AGREED -> play(npc, "Talking to Rasolo after agreeing to help him")
+            state >= COMPLETE -> {
+                // After the quest only the lost-ring lines (his "So how goes your quest?" is over).
+                if (!ringLost()) return
+                play(npc, lostRingLines())
+                invAddOrDrop(objRepo, DtShadowObjs.ring)
+            }
             else -> {
                 val lost = ringLost()
                 val hooks =
-                    SimpleQuestHooks(conditions = mapOf("If the player lost the ring of visibility:" to { lost }))
+                    SimpleQuestHooks(conditions = mapOf(LOST_RING to { lost }))
                 play(npc, "Talking to Rasolo again", hooks)
                 if (lost) invAddOrDrop(objRepo, DtShadowObjs.ring)
             }
         }
     }
+
+    /** The "Talking to Rasolo again" lines for a lost ring (Transcript: Desert Treasure I). */
+    private fun lostRingLines(): List<QuestDialogue.Node> =
+        dialogue.section("Talking to Rasolo again").firstNotNullOf { node ->
+            (node as? QuestDialogue.Node.Cond)?.takeIf { it.text == LOST_RING }?.children
+        }
 
     private suspend fun ProtectedAccess.askRasolo(npc: Npc, section: String) {
         // The top menu's "Yes"/"No" are about his wares; the deal's come after the Diamonds
@@ -323,6 +342,7 @@ constructor(
         const val KILLED = 5
 
         private const val SNAP_CHANCE = 4
+        private const val LOST_RING = "If the player lost the ring of visibility:"
         private const val TOUGH_TICKS = 500
         private const val DIAMOND_TICKS = 300
         /** Authored: longer than after the fight, as his lair is a long walk from the ladder. */

@@ -44,9 +44,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   order: its lines, the flag, +5 kudos (Wiki Kudos "Quests that grant rewards") and, for Shield of
  *   Arrav, Merlin's Crystal and Making History, the Varrock Museum antique lamp (1,000 XP, skill 20+;
  *   XpLampScript). Nothing untold: the transcript's "no new quests" lines. No login retro-credit:
- *   players tell him, as in OSRS. Quests not built here (In Aid of
- *   the Myreque `vm_salveknights` bit 1, Curse of the Empty Lord `vm_staff_of_armadyl` bit 1,
- *   Defender of Varrock `vm_dov`) get their entries when the quests exist.
+ *   players tell him, as in OSRS. No entries yet for In Aid of the Myreque (`vm_salveknights`
+ *   bit 1), Curse of the Empty Lord (`vm_staff_of_armadyl` bit 1: 10 kudos and a 10,000 XP lamp;
+ *   the miniquest is built, its entry is on the backlog) and Defender of Varrock (`vm_dov`).
  * - Curator Haig Halen: his Talk-to (whichever conversation runs) at 50+ kudos completes the diary
  *   task (Wiki Curator Haig Halen: "You may speak to him after gaining 50 Kudos"). The transcript
  *   has no kudos line; his conversation stays Shield of Arrav's default / the quests' entries.

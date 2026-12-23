@@ -15,31 +15,13 @@ import org.rsmod.content.quests.scorpioncatcher.ScorpionCatcher
 import org.rsmod.map.CoordGrid
 
 /**
- * Curse of the Empty Lord (spec curse_of_the_empty_lord.toml) from start to end on the Wiki's sequence 1: Valdez at
- * Glarial's Tomb, Rennard at the shipwreck by the Pirates' Hideout, Kharrim at the Chaos Temple, Lennissa in the
- * Entrana church, Dhalak in the Wizards' Tower library and Viggora upstairs in the Rogues' Castle, each "Tell me
- * your story" giving a piece of the ghostly robes; Viggora's completes it. Sequence 1 needs neither Morytania
- * (Priest in Peril) nor the Monastery's Prayer 31.
- * Its parts: no ghostspeak (woo), a ghost at another sequence's place, the start requirements, Valdez's roll, a
- * story closed part-way, and the robes reclaimed from Viggora.
+ * Curse of the Empty Lord (spec curse_of_the_empty_lord.toml): sequence 2 from start to end (strict's walk), and its
+ * parts: no ghostspeak (woo), a ghost at another sequence's place, the start requirements (each one missing alone),
+ * Valdez's roll, a story closed part-way, and the robes reclaimed. Sequences 1 and 3 have their own classes
+ * ([CurseOfTheEmptyLordSequence1PlaythroughTest], [CurseOfTheEmptyLordSequence3PlaythroughTest]).
  */
 @Execution(ExecutionMode.SAME_THREAD)
-class CurseOfTheEmptyLordPlaythroughTest {
-    @Test
-    fun GameTestState.`curse of the empty lord playthrough`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
-            ready(sequence = 1)
-            story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
-            story("secret_ghost2", RENNARD_1, state = 2, piece = "secret_ghost_gloves", backstory = 2)
-            story("secret_ghost8", KHARRIM_1, state = 3, piece = "secret_ghost_boots", backstory = 3)
-            story("secret_ghost11", LENNISSA_1, state = 4, piece = "secret_ghost_bottom", backstory = 4)
-            story("secret_ghost5", DHALAK_1, state = 5, piece = "secret_ghost_hat", backstory = 5)
-            talk("secret_ghost14", options = listOf(STORY), at = VIGGORA_1)
-            expectComplete()
-            expectCarrying("secret_ghost_cloak")
-            expectVarbit("secret_ghost6_backstory", 1)
-        }
-
+class CurseOfTheEmptyLordPlaythroughTest : CotelRoute() {
     /**
      * Sequence 2: Rennard in the Wilderness Bandit Camp, Kharrim in the Graveyard of Shadows, Lennissa on the Port
      * Sarim docks, Dhalak upstairs in the Edgeville Monastery (Prayer 31 for its ladder), Viggora upstairs in the
@@ -64,24 +46,6 @@ class CurseOfTheEmptyLordPlaythroughTest {
             locOp("monasteryladder", "Climb-up", near = MONASTERY_LADDER, radius = 2, options = listOf("Well can I join your order?"), expectDialogue = true)
             story("secret_ghost6", DHALAK_2, state = 5, piece = "secret_ghost_hat", backstory = 5)
             talk("secret_ghost15", options = listOf(STORY), at = VIGGORA_2)
-            expectComplete()
-            expectCarrying("secret_ghost_cloak")
-        }
-
-    /**
-     * Sequence 3: Rennard in the Big Heist Lodge, Kharrim in the Lava Maze, Lennissa by the Gnome Stronghold ball
-     * field, Dhalak upstairs in the Falador Party Room, Viggora in the Edgeville Dungeon.
-     */
-    @Test
-    fun GameTestState.`sequence 3 playthrough`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
-            ready(sequence = 3)
-            story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
-            story("secret_ghost4", RENNARD_3, state = 2, piece = "secret_ghost_gloves", backstory = 2)
-            story("secret_ghost10", KHARRIM_3, state = 3, piece = "secret_ghost_boots", backstory = 3)
-            story("secret_ghost13", LENNISSA_3, state = 4, piece = "secret_ghost_bottom", backstory = 4)
-            story("secret_ghost7", DHALAK_3, state = 5, piece = "secret_ghost_hat", backstory = 5)
-            talk("secret_ghost16", options = listOf(STORY), at = VIGGORA_3)
             expectComplete()
             expectCarrying("secret_ghost_cloak")
         }
@@ -133,6 +97,30 @@ class CurseOfTheEmptyLordPlaythroughTest {
             expectNotHeard("H-hello!")
             expectState(0)
             expectNotCarrying("secret_ghost_top")
+        }
+
+    /** Each start requirement alone: Desert Treasure I started, The Restless Ghost not. */
+    @Test
+    fun GameTestState.`valdez needs the restless ghost started`() =
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
+            ready(sequence = 1, started = false)
+            setOtherQuestState(DESERT_TREASURE, 1)
+            talk("secret_ghost1", at = VALDEZ)
+            expectHeard("Hello there.")
+            expectNotHeard("H-hello!")
+            expectState(0)
+        }
+
+    /** The Restless Ghost started, Desert Treasure I not. */
+    @Test
+    fun GameTestState.`valdez needs desert treasure started`() =
+        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
+            ready(sequence = 1, started = false)
+            setOtherQuestState(RESTLESS_GHOST, 1)
+            talk("secret_ghost1", at = VALDEZ)
+            expectHeard("Hello there.")
+            expectNotHeard("H-hello!")
+            expectState(0)
         }
 
     /** Valdez's story rolls the sequence when there is none (1-3), before his hint about Rennard. */
@@ -188,62 +176,66 @@ class CurseOfTheEmptyLordPlaythroughTest {
             expectComplete()
             expectCarrying("secret_ghost_cloak")
         }
+}
 
-    private companion object {
-        const val SPEC = "curse_of_the_empty_lord"
-        const val STORY = "Tell me your story"
-        const val RECLAIM = "Ask for more ghostly robes."
-        /** Viggora's intro (16 lines), the menu and two lines of his story. */
-        const val VIGGORA_STORY_STARTED = 19
+/**
+ * The three CotEL playthrough classes' shared route: places, setup and the story step. One class per sequence, as
+ * strict plays one test per class (the one with the most steps): each sequence is walked for real.
+ */
+abstract class CotelRoute {
+    val SPEC = "curse_of_the_empty_lord"
+    val STORY = "Tell me your story"
+    val RECLAIM = "Ask for more ghostly robes."
+    /** Viggora's intro (16 lines), the menu and two lines of his story. */
+    val VIGGORA_STORY_STARTED = 19
 
-        // The ghosts' spawns (content/quests npcs.toml; sequence 1 unless named).
-        val VALDEZ = CoordGrid(2556, 3445, 0)
-        val RENNARD_1 = CoordGrid(3019, 3946, 0)
-        val RENNARD_2 = CoordGrid(3031, 3703, 0)
-        val RENNARD_3 = CoordGrid(3163, 2981, 0)
-        val KHARRIM_1 = CoordGrid(2954, 3821, 0)
-        val KHARRIM_2 = CoordGrid(3160, 3670, 0)
-        /**
-         * South of the Bandit Camp, Wilderness level 19 ((3671 - 3520) / 8 + 1): the tile strict's walker reached
-         * when sent to 3040,3672, which can't be stood on (strict 51153968528).
-         */
-        val WILDERNESS_19 = CoordGrid(3039, 3671, 0)
-        /** The Edgeville Monastery's south-east ladder (BrotherJeredCapeTest.EAST_LADDER). */
-        val MONASTERY_LADDER = CoordGrid(3057, 3483, 0)
-        val KHARRIM_3 = CoordGrid(3076, 3861, 0)
-        val LENNISSA_1 = CoordGrid(2846, 3349, 0)
-        val LENNISSA_2 = CoordGrid(3041, 3203, 0)
-        val LENNISSA_3 = CoordGrid(2396, 3476, 0)
-        val DHALAK_1 = CoordGrid(3109, 3163, 0)
-        val DHALAK_2 = CoordGrid(3052, 3497, 1)
-        val DHALAK_3 = CoordGrid(3052, 3378, 1)
-        val VIGGORA_1 = CoordGrid(3293, 3933, 1)
-        val VIGGORA_2 = CoordGrid(3447, 3547, 1)
-        val VIGGORA_3 = CoordGrid(3121, 9995, 0)
+    // The ghosts' spawns (content/quests npcs.toml; sequence 1 unless named).
+    val VALDEZ = CoordGrid(2556, 3445, 0)
+    val RENNARD_1 = CoordGrid(3019, 3946, 0)
+    val RENNARD_2 = CoordGrid(3031, 3703, 0)
+    val RENNARD_3 = CoordGrid(3163, 2981, 0)
+    val KHARRIM_1 = CoordGrid(2954, 3821, 0)
+    val KHARRIM_2 = CoordGrid(3160, 3670, 0)
+    /**
+     * South of the Bandit Camp, Wilderness level 19 ((3671 - 3520) / 8 + 1): the tile strict's walker reached
+     * when sent to 3040,3672, which can't be stood on (strict 51153968528).
+     */
+    val WILDERNESS_19 = CoordGrid(3039, 3671, 0)
+    /** The Edgeville Monastery's south-east ladder (BrotherJeredCapeTest.EAST_LADDER). */
+    val MONASTERY_LADDER = CoordGrid(3057, 3483, 0)
+    val KHARRIM_3 = CoordGrid(3076, 3861, 0)
+    val LENNISSA_1 = CoordGrid(2846, 3349, 0)
+    val LENNISSA_2 = CoordGrid(3041, 3203, 0)
+    val LENNISSA_3 = CoordGrid(2396, 3476, 0)
+    val DHALAK_1 = CoordGrid(3109, 3163, 0)
+    val DHALAK_2 = CoordGrid(3052, 3497, 1)
+    val DHALAK_3 = CoordGrid(3052, 3378, 1)
+    val VIGGORA_1 = CoordGrid(3293, 3933, 1)
+    val VIGGORA_2 = CoordGrid(3447, 3547, 1)
+    val VIGGORA_3 = CoordGrid(3121, 9995, 0)
 
-        /**
-         * Desert Treasure I and The Restless Ghost started (unless not [started]), the ring of visibility worn (the
-         * ghosts show) and the ghostspeak amulet (unless not [amulet]), and the sequence pinned ([sequence] 0: none).
-         */
-        fun PlaythroughBuilder.ready(sequence: Int, amulet: Boolean = true, started: Boolean = true) {
-            if (started) {
-                setOtherQuestState(DESERT_TREASURE, 1)
-                setOtherQuestState(RESTLESS_GHOST, 1)
-            }
-            setVarbit("secret_ghost_randomiser", sequence)
-            give("fd_ring_visibility")
-            wear("fd_ring_visibility")
-            if (amulet) {
-                give("amulet_of_ghostspeak")
-                wear("amulet_of_ghostspeak")
-            }
+    /**
+     * Desert Treasure I and The Restless Ghost started (unless not [started]), the ring of visibility worn (the
+     * ghosts show) and the ghostspeak amulet (unless not [amulet]), and the sequence pinned ([sequence] 0: none).
+     */
+    fun PlaythroughBuilder.ready(sequence: Int, amulet: Boolean = true, started: Boolean = true) {
+        if (started) {
+            setOtherQuestState(DESERT_TREASURE, 1)
+            setOtherQuestState(RESTLESS_GHOST, 1)
         }
-
-        fun PlaythroughBuilder.story(ghost: String, at: CoordGrid, state: Int, piece: String, backstory: Int) {
-            talk(ghost, options = listOf(STORY), at = at)
-            expectState(state)
-            expectCarrying(piece)
-            expectVarbit("secret_ghost${backstory}_backstory", 1)
+        setVarbit("secret_ghost_randomiser", sequence)
+        give("fd_ring_visibility")
+        wear("fd_ring_visibility")
+        if (amulet) {
+            give("amulet_of_ghostspeak")
+            wear("amulet_of_ghostspeak")
         }
+    }
+
+    fun PlaythroughBuilder.story(ghost: String, at: CoordGrid, state: Int, piece: String, backstory: Int) {
+        talk(ghost, options = listOf(STORY), at = at)
+        expectState(state)
+        expectCarrying(piece)
+        expectVarbit("secret_ghost${backstory}_backstory", 1)
     }
 }
