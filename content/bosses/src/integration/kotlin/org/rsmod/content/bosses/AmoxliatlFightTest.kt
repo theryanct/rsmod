@@ -121,6 +121,33 @@ class AmoxliatlFightTest {
             check(UNSTABLE !in BossSpecEngine.fired && blocks(deps).isEmpty()) { "Unstable Ice on the pathway: ${BossSpecEngine.fired}" }
         }
 
+    /**
+     * Her chamber's north row (z 4528, the spec's arena) is 18 tiles from her spawn: her leash (max range 7 + reach 10
+     * from her spawn, the cache's default 7) was 17, so there she dropped the player and never attacked. Every corner of
+     * her chamber is in her leash now.
+     */
+    @Test
+    fun GameTestState.`she attacks a player on her chamber's north row`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(NORTH_ROW)
+            boss.opPlayer2(player, deps.ai)
+            var hurt = false
+            var ticks = 0
+            while (!hurt && ticks < FAR_WAIT) {
+                advance(ticks = 1)
+                hurt = player.hitpoints < PLAYER_HP
+                holdPlayer()
+                if (player.coords != NORTH_ROW) player.placeAt(NORTH_ROW)
+                ticks++
+            }
+            check(hurt) { "no hit on the north row in $FAR_WAIT ticks; ${state(boss)}" }
+            val type = npcTypes.values.first { it.internalName == MAIN }
+            val leash = type.maxRange + type.attackRange
+            for (corner in ROOM_CORNERS) {
+                check(SPAWN.chebyshevDistance(corner) <= leash) { "$corner is ${SPAWN.chebyshevDistance(corner)} from her spawn, her leash $leash" }
+            }
+        }
+
     /** The Ruins' door (its Pass-through form) leads in; her ice barrier (placed on login) leads out. */
     @Test
     fun GameTestState.`the door leads in and her ice barrier out`() =
@@ -231,6 +258,12 @@ class AmoxliatlFightTest {
         /** Her spawn (spec arena.spawn) and a player tile four west of her (she is 3x3). */
         val SPAWN = CoordGrid(1362, 4510)
         val SPOT = CoordGrid(1358, 4510)
+        /** Her chamber's north row (spec arena area z 4528), straight north of her spawn. */
+        val NORTH_ROW = CoordGrid(1362, 4528)
+        /** Her chamber (spec arena area) corners. */
+        val ROOM_CORNERS = listOf(CoordGrid(1348, 4494), CoordGrid(1376, 4494), CoordGrid(1348, 4528), CoordGrid(1376, 4528))
+        /** Her walk in from her spawn and her first attack, with room. */
+        const val FAR_WAIT = 40
         /** On the pathway to her platform (spec not_in), and her middle ice barrier (spec stand_ins). */
         val PATHWAY = CoordGrid(1374, 4511)
         val BARRIER = CoordGrid(1377, 4511)
