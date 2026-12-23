@@ -36,7 +36,10 @@ GOOD = {
                 "jobs": [{"name": "strict (0)", "conclusion": "success"}, {"name": "strict (1)", "conclusion": "success"}]}],
     "boot": {"run": 3, "conclusion": "success", "tree": TREE,
              "lines": ["BOOT OK after 27s: Loaded 714 scripts", "BOOT-STATIC steps=53 ran=53 red=0",
-                       "BASE-EVIDENCE unit testcases=1805", "op_coverage: 0 gaps in area all", "SHORT-RELEASE yes"]},
+                       "BASE-EVIDENCE unit testcases=1805",
+                       "op_coverage: 5175 gaps in area A (types 3599, instances 28364); allow 53, baseline 5122, NEW 0; stale",
+                       "SHORT-RELEASE yes",
+                       "RAIL-GATE scope=success code=true boot=success mode=short base=success full=skipped ref=refs/heads/integ/x"]},
     "ticket": [{"check": "op_new", "ok": True, "sha": SHA, "line": "no new menu option"},
                {"check": "content_steps", "ok": True, "sha": SHA, "line": "fine"}],
     "short": True,
@@ -83,7 +86,12 @@ must_fail("a static step red", lambda e: e["boot"]["lines"].__setitem__(1, "BOOT
 must_fail("a static step not run", lambda e: e["boot"]["lines"].__setitem__(1, "BOOT-STATIC steps=53 ran=52 red=0"),
           "52 of 53 ran")
 must_fail("fewer unit testcases", lambda e: e["boot"]["lines"].__setitem__(2, "BASE-EVIDENCE unit testcases=12"), "fewer than 1805")
-must_fail("no op_coverage line", lambda e: e["boot"]["lines"].pop(3), "no 'op_coverage:' line")
+must_fail("no op_coverage line", lambda e: e["boot"]["lines"].pop(3), "no 'op_coverage: ... NEW n' line")
+must_fail("new op gaps", lambda e: e["boot"]["lines"].__setitem__(3, "op_coverage: 5177 gaps in area A; baseline 5122, NEW 2;"),
+          "NEW 2, not 0")
+must_fail("a release run without units", lambda e: e["boot"]["lines"].pop(2), "no 'BASE-EVIDENCE testcases=' line")
+must_fail("anything the collector could not find", lambda e: e.__setitem__("collect_problems", ["no strict run on the tree"]),
+          "collect: no strict run")
 must_fail("short release without SHORT-RELEASE yes", lambda e: e["boot"]["lines"].__setitem__(4, "SHORT-RELEASE no"),
           "SHORT-RELEASE no")
 must_fail("BUILD FAILED in the log", lambda e: e["boot"]["lines"].append("BUILD FAILED in 1m"), "BUILD FAILED")
@@ -97,6 +105,16 @@ want("all problems are listed, not only the first", not ok and len(probs) >= 2 a
 
 ok, _, _ = with_(lambda e: e.__setitem__("short", False) or e["boot"]["lines"].pop(4))
 want("pass: a release that is not short needs no SHORT-RELEASE line", ok)
+
+
+def main_run(e):
+    e["short"] = False
+    e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("BASE-EVIDENCE", "SHORT-RELEASE"))]
+    e["boot"]["lines"][-1] = "RAIL-GATE scope=success code=true boot=success mode=main base=skipped full=skipped ref=refs/heads/main"
+
+
+ok, line, _ = with_(main_run)
+want("pass: main's own Batch boot (mode main, no base job) needs no unit line", ok and "mode=main" in line)
 
 
 def split(e):
