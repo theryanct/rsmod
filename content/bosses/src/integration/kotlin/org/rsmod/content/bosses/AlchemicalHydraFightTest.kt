@@ -152,15 +152,22 @@ class AlchemicalHydraFightTest {
                 holdPlayer()
                 fight.phase == 1 && !fight.changing
             }, timeoutTicks = CHANGE_WAIT) { "no electric form: ${state(hydra)}" }
-            player.placeAt(FAR_TILE)
+            // The player shoots him from there with a rune crossbow (real attacks: each hit queues his retaliation).
+            player.setBaseLevel(stats.ranged, LEVEL)
+            player.setCurrentLevel(stats.ranged, LEVEL)
+            wear(Wearpos.RightHand, "xbows_crossbow_runite")
+            wear(Wearpos.Quiver, "xbows_crossbow_bolts_runite", BOLTS)
+            standAt(FAR_TILE)
+            player.opNpc2(hydra)
             val before = fight.attacks
             val seen = linkedSetOf<String>()
             var ticks = 0
             while (fight.attacks == before && ticks < FAR_WAIT) {
                 holdPlayer()
-                if (player.coords != FAR_TILE) player.placeAt(FAR_TILE)
-                // The player's shots: each one lands and queues his retaliation, as a crossbow's do.
-                if (ticks % ATTACK_SPEED == 0) hydra.queueHit(player, 1, HitType.Ranged, FAR_SHOT, deps.modifier)
+                if (player.coords != FAR_TILE) {
+                    standAt(FAR_TILE)
+                    player.opNpc2(hydra)
+                }
                 seen += "${hydra.mode}/${hydra.interaction?.javaClass?.simpleName}"
                 advance(ticks = 1)
                 ticks++
@@ -479,7 +486,6 @@ class AlchemicalHydraFightTest {
         /** 9 tiles north-east of his spawn: inside the chamber, outside the default reach (7 + 1). */
         val FAR_TILE = CoordGrid(1373, 10274, 0)
         const val FAR_WAIT = 20
-        const val FAR_SHOT = 4
         val FORMS_AND_TRANSITIONS =
             listOf(
                 "hydraboss_4", "hydraboss_3", "hydraboss_2",
