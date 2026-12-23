@@ -44,6 +44,8 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcStateEvents
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.type.comp.ComponentType
 import org.rsmod.game.type.interf.InterfaceTypeList
 import org.rsmod.game.type.interf.UnpackedInterfaceType
@@ -186,9 +188,12 @@ constructor(
      * rocks and the Stranglewood rowboat show once DT2 is far enough along): every player sees the option and no quest
      * varbit is written. Placed at startup and checked again on each login; nothing else changes the loc back. Each
      * comes out when its quest is built.
+     *
+     * Without `from` the loc `into` is placed where the static map has none (`angle` 0-3, a centrepiece): a loc the game
+     * only places in its instance (Amoxliatl's exit barriers).
      */
 
-    private data class StandIn(val key: String, val at: CoordGrid, val from: UnpackedLocType, val into: UnpackedLocType)
+    private data class StandIn(val key: String, val at: CoordGrid, val from: UnpackedLocType?, val into: UnpackedLocType, val angle: Int)
 
     private fun standIns(spec: BossSpec): List<StandIn> {
         if (spec.arena.standIns.isEmpty()) return emptyList()
@@ -199,12 +204,19 @@ constructor(
                 return byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
             }
             val at = (t["at"] as? List<*>)?.map { (it as Number).toInt() } ?: error("boss spec ${spec.key}: a stand_in needs at")
-            StandIn(spec.key, CoordGrid(at[0], at[1], at.getOrElse(2) { 0 }), loc("from"), loc("into"))
+            val angle = (t["angle"] as? Number)?.toInt() ?: 0
+            if (angle !in 0..3) error("boss spec ${spec.key}: a stand_in's angle is 0 to 3")
+            if ("angle" in t && "from" in t) error("boss spec ${spec.key}: a stand_in with from keeps its loc's angle")
+            StandIn(spec.key, CoordGrid(at[0], at[1], at.getOrElse(2) { 0 }), if ("from" in t) loc("from") else null, loc("into"), angle)
         }
     }
 
     private fun placeStandIn(s: StandIn) {
         if (locRepo.findExact(s.at, s.into) != null) return
+        if (s.from == null) {
+            locRepo.add(s.at, s.into, Int.MAX_VALUE, LocAngle[s.angle], LocShape.CentrepieceStraight)
+            return
+        }
         val placed = locRepo.findExact(s.at, s.from)
         if (placed == null) {
             logger.warn { "boss spec ${s.key}: stand_in: no ${s.from.internalName} at ${s.at}" }

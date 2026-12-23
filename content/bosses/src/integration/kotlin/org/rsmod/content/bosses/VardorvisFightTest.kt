@@ -137,19 +137,39 @@ class VardorvisFightTest {
             }
         }
 
-    /** His rocks (the stand-in form with Climb-over) lead into his arena and, used from inside, out to the exit land. */
+    /**
+     * His rocks (the stand-in form with Climb-over) lead into his arena; out is the inside set (a stand-in placed by the
+     * spec: on the static map the real rocks are walled off from inside, CI 51204600519), used in the middle of the
+     * fight, while he is hitting the player: it leads out to the exit land.
+     */
     @Test
-    fun GameTestState.`his rocks lead in and back out`() =
-        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { _ ->
+    fun GameTestState.`his rocks lead in, and the inside rocks lead out in the middle of the fight`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
             allocArena()
             val type = findLocTypes { it.internalName == "dt2_stranglewood_boss_entry_op" }.first()
             val rocks = placeMapLoc(ROCKS, type, LocShape.CentrepieceStraight, LocAngle.West)
             player.placeAt(ROCKS.translate(-1, 0))
-            advance(ticks = 10)
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            player.setBossAutoPrayer(false)
+            // The spec's stand-ins are placed at startup and checked again on each login.
+            relog()
+            advance(ticks = 2)
+            val inside = findLocs(INSIDE_ROCKS).firstOrNull { it.id == type.id }
+                ?: error("no inside rocks at $INSIDE_ROCKS: ${findLocs(INSIDE_ROCKS).map { it.id }.toList()}")
             opLabel(rocks, type.op.toList(), "Climb-over")
             advanceUntil({ player.coords == ENTRY_LAND }, timeoutTicks = OP_TICKS) { "Climb-over didn't lead in: at ${player.coords}" }
-            opLabel(rocks, type.op.toList(), "Climb-over")
-            advanceUntil({ player.coords == EXIT_LAND }, timeoutTicks = OP_TICKS) { "Climb-over from inside didn't lead out: at ${player.coords}" }
+            // He comes out on entry (on_entry) and goes for the player (aggressive): wait for his first hit.
+            advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
+                "he never hit the player inside; npcs ${deps.npcs.filter { it.type.internalName == MAIN }.map { "${it.coords} ${it.interaction}" }}"
+            }
+            check(deps.npcs.any { it.type.internalName == MAIN && it.hitpoints > 0 }) { "he isn't out mid-fight" }
+            holdPlayer()
+            opLabel(BoundLocInfo(inside, type), type.op.toList(), "Climb-over")
+            advanceUntil({ player.coords == EXIT_LAND }, timeoutTicks = OP_TICKS) {
+                holdPlayer()
+                "Climb-over on the inside rocks didn't lead out mid-fight: at ${player.coords} interaction=${player.interaction}"
+            }
         }
 
     /** A login swaps the placed rocks for their Climb-over form (as the game's startup does), and the swap stays. */
@@ -333,6 +353,9 @@ class VardorvisFightTest {
         val ROCKS = CoordGrid(1118, 3428)
         val ENTRY_LAND = CoordGrid(1120, 3427)
         val EXIT_LAND = CoordGrid(1117, 3428)
+        /** specs/vardorvis.toml stand_ins: the inside rocks, south of the entry land. */
+        val INSIDE_ROCKS = CoordGrid(1120, 3426)
+        const val FIGHT_TICKS = 40
         val TABLET = CoordGrid(1116, 3426)
         val CHEST = CoordGrid(1113, 3438)
         const val CHEST_LINE = "You search the chest but find nothing."

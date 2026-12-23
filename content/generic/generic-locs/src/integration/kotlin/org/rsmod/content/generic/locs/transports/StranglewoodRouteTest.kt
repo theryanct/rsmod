@@ -45,14 +45,13 @@ class StranglewoodRouteTest {
                 "landing $landing to the rocks' west side $ROCKS_WEST: stopped at ${there.end}; legs ${there.legs}; " +
                     reach(advanced.readOnly.collision, landing, ROCKS_WEST)
             }
-            val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
-            check(back.reached) { "exit land $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
+            direct(routes, EXIT_LAND, rows().first { it.loc == BOAT_OUT }.origin)?.let { error("exit land to the rowboat out: $it") }
         }
 
     /**
      * The whole visit on the real map, each leg a route or the game's reach check: the boat landing walks to the rocks'
      * west tile, which reaches the rocks (Climb-over in lands at the spec's entry land, walkable, inside the ring); the
-     * entry land reaches the rocks too (Climb-over out lands at the exit land); the exit land, also the safe_logout
+     * entry land reaches the inside rocks, the way out (a stand-in: the real ones are walled off from inside; Climb-over out lands at the exit land); the exit land, also the safe_logout
      * tile, reaches the rocks again and walks to his tablet at its real place (a route that ends at the tablet's reach,
      * no fallback), and walks to the rowboat out. The printed route is the landing's way to the rocks.
      */
@@ -75,7 +74,11 @@ class StranglewoodRouteTest {
             println("Stranglewood landing $landing to the rocks' west tile $ROCKS_WEST: ${there.legs}")
             check(reaches(real, ROCKS_WEST, rocks)) { "the rocks' west tile $ROCKS_WEST doesn't reach the rocks (${rocks.id} at $ROCKS)" }
             check(walkable(real, ENTRY_LAND)) { "Climb-over in lands on $ENTRY_LAND: blocked" }
-            check(reaches(real, ENTRY_LAND, rocks)) { "from inside ($ENTRY_LAND) the rocks are out of reach: no way out" }
+            // Out: the inside rocks (specs/vardorvis.toml stand_ins, placed by the boss arena, not on this map's registry):
+            // the real rocks are walled off from inside (walls 85 at 1119,3427-3428, CI 51204600519).
+            check(!reaches(real, ENTRY_LAND, rocks)) { "the real rocks reach from inside now: the inside stand-in can go" }
+            check(reachesTile(real, ENTRY_LAND, INSIDE_ROCKS)) { "from inside ($ENTRY_LAND) the inside rocks at $INSIDE_ROCKS are out of reach: no way out" }
+            check(walkable(real, INSIDE_ROCKS)) { "the inside rocks' tile $INSIDE_ROCKS is blocked on the map" }
             check(walkable(real, EXIT_LAND)) { "Climb-over out lands on $EXIT_LAND: blocked" }
             check(reaches(real, EXIT_LAND, rocks)) { "from the exit land $EXIT_LAND the rocks are out of reach: no way back in" }
             val toTablet =
@@ -90,8 +93,7 @@ class StranglewoodRouteTest {
             }
             val end = toTablet.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, EXIT_LAND.level) } ?: EXIT_LAND
             check(reaches(real, end, tablet)) { "the route to his tablet ends at $end, out of its reach" }
-            val back = walk(routes, EXIT_LAND, BOAT_OUT_AT)
-            check(back.reached) { "exit land and safe_logout $EXIT_LAND to the rowboat out $BOAT_OUT_AT: stopped at ${back.end}; legs ${back.legs}" }
+            direct(routes, EXIT_LAND, rows().first { it.loc == BOAT_OUT }.origin)?.let { error("exit land and safe_logout to the rowboat out: $it") }
         }
 
     private fun reaches(map: CollisionFlagMap, from: CoordGrid, loc: BoundLocInfo): Boolean =
@@ -109,6 +111,26 @@ class StranglewoodRouteTest {
             locShape = loc.shapeId,
             blockAccessFlags = loc.forceApproachFlags,
         )
+
+    /** A 1x1 centrepiece at [at] (the inside rocks), by the game's reach check. */
+    private fun reachesTile(map: CollisionFlagMap, from: CoordGrid, at: CoordGrid): Boolean =
+        ReachStrategy.reached(
+            flags = map, level = from.level, srcX = from.x, srcZ = from.z, destX = at.x, destZ = at.z,
+            destWidth = 1, destLength = 1, srcSize = 1, locAngle = 0, locShape = CENTREPIECE_SHAPE, blockAccessFlags = 0,
+        )
+
+    /**
+     * One route search from [from] to the walkable tile [to] (the search square, [WIDE], covers both), no fallback: null
+     * if it gets there, else what happened. The way back is the way in reversed, which the legs walk found (CI 51204600519:
+     * the legs, aimed straight at the boat, stopped in a dead end at 1136,3443).
+     */
+    private fun direct(routes: RouteFinding, from: CoordGrid, to: CoordGrid): String? {
+        val route = routes.findRoute(level = from.level, srcX = from.x, srcZ = from.z, destX = to.x, destZ = to.z, moveNear = false, maxWaypoints = 400)
+        val end = route.waypoints.lastOrNull()?.let { CoordGrid(it.x, it.z, from.level) } ?: from
+        println("Stranglewood route $from -> $to: success=${route.success} ${route.waypoints.map { "${it.x},${it.z}" }}")
+        return if (route.success && !route.alternative && end == to) null
+        else "$from -> $to: success=${route.success} alternative=${route.alternative} end $end"
+    }
 
     private data class Walk(val reached: Boolean, val end: CoordGrid, val legs: List<String>)
 
@@ -191,8 +213,6 @@ class StranglewoodRouteTest {
         /** loc.sym: dt2_stranglewood_boat_vis (Kebos side) and dt2_stranglewood_boat_out (Stranglewood side). */
         const val BOAT_IN = 48721
         const val BOAT_OUT = 48720
-        /** The rowboat out's placed tile (Stranglewood side). */
-        val BOAT_OUT_AT = CoordGrid(1193, 3453)
         /** West of Vardorvis's rocks (dt2_stranglewood_boss_entry at 1118,3428), where Climb-over starts (SP 1117,3428). */
         val ROCKS_WEST = CoordGrid(1117, 3428)
         /** specs/vardorvis.toml exit land (via the rocks). */
@@ -200,6 +220,10 @@ class StranglewoodRouteTest {
         /** specs/vardorvis.toml: his rocks (dt2_stranglewood_boss_entry), the entry land, his tablet (2x2). */
         val ROCKS = CoordGrid(1118, 3428)
         val ENTRY_LAND = CoordGrid(1120, 3427)
+        /** specs/vardorvis.toml stand_ins: the inside rocks (the way out), south of the entry land. */
+        val INSIDE_ROCKS = CoordGrid(1120, 3426)
+        /** LocShape.CentrepieceStraight's id. */
+        const val CENTREPIECE_SHAPE = 10
         val TABLET = CoordGrid(1116, 3426)
         /** The layer of centrepiece locs (the rocks and the tablet; a multiloc base, ops or not). */
         const val CENTREPIECE_LAYER = 2
