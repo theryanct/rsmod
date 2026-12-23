@@ -30,6 +30,8 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "STD-RANDOM-FIXTURES cases=", "STD-RANDOM files=", "BASE-CHECKS-FIXTURES cases=",
            "LOCAL-CHECK-FIXTURES cases=", "BOOT-STATIC steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
+           "TICKET-CHECKS-FIXTURES cases=", "OP-NEW-FIXTURES cases=", "CONTENT-STEPS-FIXTURES cases=",
+           "BRANCH-PRUNE-FIXTURES cases=",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
            "SPEC-TOOLS-FIXTURES cases=",
            "rules=quest-dupe,quest-item,loc-twin",
@@ -75,6 +77,12 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # baseline_ratchet imports STAMP from it: a changed stamp format changes what counts as a re-stamp.
 "tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py", "tools/ci/baseline_ratchet_test.py"]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
+# The ticket's checks on GitHub (ticket-checks.yml): the same files as the laptop ticket's copies.
+"tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py"]
+"tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
+"tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
+# Finished branches pruned on GitHub (branch-prune.yml, 12-23).
+"tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
@@ -87,6 +95,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/daily.py" = ["tools/ci/release_plan_test.py"]
 # Whether a release may skip its release run (Ryan 2026-12-20); its merges are tested on a real little repository.
 "tools/ci/short_release.py" = ["tools/ci/release_plan_test.py"]
+# An early run's boot and base, reused by the short release run of the same commit (12-23).
+"tools/ci/early_boot.py" = ["tools/ci/release_plan_test.py"]
 # The key a row is named by, for short_release's rule 2b and ratchet-guard's named rows.
 "tools/ci/list_keys.py" = ["tools/ci/rail_rows_test.py", "tools/ci/release_plan_test.py"]
 "tools/ci/short_pick.py" = ["tools/ci/release_plan_test.py"]
@@ -134,9 +144,10 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
 "tools/rail/metrics_local.py" = ["tools/rail/metrics_local_test.py"]
-# R3: prepush runs S1 in the shared runner.
+# R3: the shared S1 runner, unchanged and unused since 12-23 (prepush no longer runs S1); deleted later (backlog).
 "tools/rail/s1_runner.py" = ["tools/rail/s1_runner_test.py"]
-"tools/rail/prepush.sh" = ["tools/rail/s1_runner_test.py"]
+# prepush keeps only the quick checks: base_checks_test runs it, s1_runner_test pins that it starts no runner (12-23).
+"tools/rail/prepush.sh" = ["tools/rail/s1_runner_test.py", "tools/ci/base_checks_test.py"]
 "tools/ci/special_coverage.py" = ["tools/ci/special_coverage_test.py"]
 "tools/ci/climb_pairs.py" = ["tools/ci/climb_pairs_test.py"]
 "tools/ci/arrival_floors.py" = ["tools/ci/arrival_floors_test.py"]
@@ -159,6 +170,10 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/release_plan_test.py" = "RELEASE-PLAN-FIXTURES cases="
 "tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
+"tools/ci/ticket_checks_test.py" = "TICKET-CHECKS-FIXTURES cases="
+"tools/ci/op_new_test.py" = "OP-NEW-FIXTURES cases="
+"tools/ci/content_steps_test.py" = "CONTENT-STEPS-FIXTURES cases="
+"tools/ci/branch_prune_test.py" = "BRANCH-PRUNE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="

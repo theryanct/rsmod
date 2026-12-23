@@ -19,6 +19,14 @@ FMAP = {
 ROWS = dict(FMAP)
 
 
+def raises(f):
+    try:
+        f()
+    except RuntimeError:
+        return "raises"
+    return "no error"
+
+
 def plan(route="normal", branch="feat/x", ci="full", local="full", rows=ROWS):
     return vl.plan_rows(rows, FMAP, route, branch, ci, local, vm.row_signals)
 
@@ -162,9 +170,31 @@ CASES = [
     ("junit: a class whose every test is switched off did not run", vl.junit(["ATest", "BTest"], {"ATest": (3, 0), "BTest": (0, 0)}, "x")[0], False),
     ("junit: a listed one may be off when another ran, and is named", [(r[0], any("BotServerTest is switched off" in x for x in r[1]))
      for r in [vl.junit(["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 0)}, "x")]], [(True, True)]),
-    ("junit: a listed one alone, red, or without a result fails", [vl.junit(c, n, "x")[0] for c, n in (
-     (["BotServerTest"], {"BotServerTest": (0, 0)}), (["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 1)}),
-     (["ATest", "BotServerTest"], {"ATest": (3, 0)}))], [False] * 3),
+    ("junit: a listed one alone, or red, fails", [vl.junit(c, n, "x")[0] for c, n in (
+     (["BotServerTest"], {"BotServerTest": (0, 0)}), (["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 1)}))],
+     [False] * 2),
+    ("junit (12-23): a listed one may have no result at all when another picked class ran (StrictQuestReportTest is left "
+     "out of focused runs)", [vl.junit(["ATest", "BotServerTest"], {"ATest": (3, 0)}, "x")[0],
+                              vl.selection_problems(["ATest", "StrictQuestReportTest"], {"ATest": (1, 0)})], [True, []]),
+    ("junit (12-23): an unlisted class without a result is red; only switched-off classes, with or without a result, are red",
+     [vl.selection_problems(["ATest", "BTest"], {"ATest": (1, 0)}),
+      vl.selection_problems(["BotServerTest", "StrictQuestReportTest"], {}),
+      vl.selection_problems(["StrictQuestReportTest"], {"StrictQuestReportTest": (0, 0)}),
+      vl.selection_problems(["ATest", "StrictQuestReportTest"], {"ATest": (0, 0)})],
+     [["BTest"], ["BotServerTest", "StrictQuestReportTest"], ["StrictQuestReportTest"], ["ATest", "StrictQuestReportTest"]]),
+    ("reused (12-23): the early run a reused job names; none without one; a line elsewhere or a bad number names none",
+     [vl.reused_from(x) for x in ([("reused", "mode=short (decided in scope)"), ("reused", "REUSED-BOOT run=51")],
+                                  [("boot", "REUSED-BOOT run=51")], [("reused", "REUSED-BOOT run=5x")], [],
+                                  [("reused", "  REUSED-BOOT run=7 ")])], [51, None, None, None, 7]),
+    ("reused (12-23): two runs named is an error", raises(lambda: vl.reused_from([("reused", "REUSED-BOOT run=1"), ("reused", "REUSED-BOOT run=2")])),
+     "raises"),
+    ("reused (12-23): the early run's boot and base jobs and lines stand in for the skipped ones, the rest stays",
+     [vl.with_reused([("scope", "success"), ("boot", "skipped"), ("base", "skipped"), ("reused", "success"), ("rail-gate", "success")],
+                     [("scope", "success"), ("boot", "success"), ("base / static", "success"), ("base / unit", "failure"), ("rail-gate", "failure")]),
+      vl.with_reused([("boot", "success")], None),
+      vl.with_reused_log([("scope", "a"), ("reused", "b")], [("boot", "c"), ("base / unit", "d"), ("rail-gate", "e")])],
+     [[("scope", "success"), ("reused", "success"), ("rail-gate", "success"), ("boot", "success"), ("base / static", "success"),
+       ("base / unit", "failure")], [("boot", "success")], [("boot", "c"), ("base / unit", "d"), ("scope", "a"), ("reused", "b")]]),
     ("recomputed: a failed selector or a missing list gives no mode a run can have", [vl.recomputed(*a) for a in (
      (0, "affected", True), (0, "full", False), (1, "affected", True), (0, "affected", False), (0, None, True))],
      ["affected", "full", "unknown", "unknown", "unknown"]),
