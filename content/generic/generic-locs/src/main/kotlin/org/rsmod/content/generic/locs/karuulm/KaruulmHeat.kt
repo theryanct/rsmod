@@ -36,7 +36,7 @@ class KaruulmHeat @Inject constructor(private val diaries: AchievementDiaries) :
 
     private fun burn(player: Player) {
         if (player.hitpoints <= 0 || !inHeat(player.coords) || protected(player)) return
-        player.queueHit(delay = 1, type = HitType.Typeless, damage = 0) // RED: the heat does no harm yet
+        player.queueHit(delay = 1, type = HitType.Typeless, damage = DAMAGE)
     }
 
     private fun protected(player: Player): Boolean {
