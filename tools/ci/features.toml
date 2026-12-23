@@ -87,6 +87,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/daily.py" = ["tools/ci/release_plan_test.py"]
 # Whether a release may skip its release run (Ryan 2026-12-20); its merges are tested on a real little repository.
 "tools/ci/short_release.py" = ["tools/ci/release_plan_test.py"]
+# The key a row is named by, for short_release's rule 2b and ratchet-guard's named rows.
+"tools/ci/list_keys.py" = ["tools/ci/rail_rows_test.py", "tools/ci/release_plan_test.py"]
 "tools/ci/short_pick.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/failures.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/part_tests.py" = ["tools/ci/release_plan_test.py"]
