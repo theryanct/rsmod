@@ -321,8 +321,8 @@ def boss_list_appends(base):
     added = new_all[len(old_all):]
     if len(added) != len(lines) or len(set(new_all)) != len(new_all):
         return None
-    if any(not os.path.exists(f"content/bosses/specs/{k}.toml") for k in added):
-        return None
+    if any(show(mb, f"content/bosses/specs/{k}.toml") or not show("HEAD", f"content/bosses/specs/{k}.toml") for k in added):
+        return None  # only a spec file new in the same diff
     return added
 
 

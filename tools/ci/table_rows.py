@@ -175,6 +175,47 @@ def parse_clue(text, npcs):
     return rows, "\n".join(head)
 
 
+TOML_KV_RX = re.compile(r"""(\w+)\s*=\s*(.*)""")
+
+
+def parse_npcs(text, _npcs):
+    """[(key, text, key names)] of the cache enricher's npcs.toml: `[[config]]` blocks, one `npc = '<name>'` each.
+    A block's names are its npc and the names in its values (not its keys: `attack_anim` is a field, not a game name)."""
+    rows, head, cur = [], [], None
+    for raw in text.splitlines():
+        t = raw.strip()
+        if not t or t.startswith("#"):
+            continue
+        if "'''" in t or '"""' in t:
+            raise Bad("a multi-line string")
+        if t.startswith("["):
+            if t != "[[config]]":
+                raise Bad(f"another table: {t}")
+            cur = [None, [], set()]
+            rows.append(cur)
+            continue
+        m = TOML_KV_RX.fullmatch(t)
+        if cur is None or not m:
+            if cur is None:
+                head.append(t)
+                continue
+            raise Bad(raw)
+        key, value = m.groups()
+        if key == "npc":
+            v = re.fullmatch(r"""(['"])([^'"]+)\1\s*(#.*)?""", value)
+            if v is None or cur[0] is not None:
+                raise Bad(raw)
+            cur[0] = v.group(2)
+        cur[1].append(t)
+        cur[2] |= set(NAME_RX.findall(value.split("#", 1)[0] if value[:1] not in "'\"" else value))
+    out = []
+    for npc, lines, names in rows:
+        if npc is None:
+            raise Bad("a block without npc")
+        out.append((f"npc {npc}", "\n".join(lines), {npc}, names | {npc}))
+    return out, "\n".join(head)
+
+
 def parse_sym(text, _npcs):
     """[(key, text, key names)] of a .sym file: `<id>\\t<name>`."""
     rows, ids = [], set()
@@ -193,7 +234,7 @@ def parse_sym(text, _npcs):
 
 # The line kinds parse_drop knows (table_rows_test.py checks them against the loader's `when`).
 DROP_KINDS = ("table", "shared", "rolls", "always", "alwaysref", "main", "tertiary", "sharedref")
-PARSERS = {"drop": parse_drop, "clue": parse_clue, "sym": parse_sym}
+PARSERS = {"drop": parse_drop, "clue": parse_clue, "npcs": parse_npcs, "sym": parse_sym}
 
 
 def diff(kind, old_text, new_text, npcs=None):
@@ -208,17 +249,18 @@ def diff(kind, old_text, new_text, npcs=None):
         return None
     o, n = {}, {}
     for rows, into in ((old, o), (new, n)):
-        for key, text, names in rows:
+        for row in rows:
+            key, text, names = row[:3]
             if key in into:
                 return None  # a duplicate key: a new row under an old key
-            into[key] = (text, names)
-    common_old = [k for k, _t, _n in old if k in n]
-    common_new = [k for k, _t, _n in new if k in o]
+            into[key] = (text, names, row[3] if len(row) > 3 else names | names_in(text))
+    common_old = [r[0] for r in old if r[0] in n]
+    common_new = [r[0] for r in new if r[0] in o]
     if common_old != common_new:
         return None  # rows moved
     if kind == "sym":
-        old_ids = {t.split("\t")[0]: k for k, (t, _n) in o.items()}
-        for k, (t, _n) in n.items():
+        old_ids = {v[0].split("\t")[0]: k for k, v in o.items()}
+        for k, (t, _n, _a) in n.items():
             i = t.split("\t")[0]
             if i in old_ids and old_ids[i] != k:
                 return None  # an id used again under another name
@@ -229,7 +271,7 @@ def diff(kind, old_text, new_text, npcs=None):
         return None  # every table with its sharedref changes too
     names = set()
     for k in changed:
-        names |= o[k][1] | n[k][1] | names_in(o[k][0]) | names_in(n[k][0])
+        names |= o[k][2] | n[k][2]
     for k in removed:
-        names |= o[k][1] | names_in(o[k][0])
+        names |= o[k][2]
     return Rows(added, changed, removed, names)

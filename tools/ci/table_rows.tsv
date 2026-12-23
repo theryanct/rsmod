@@ -4,4 +4,5 @@
 # A table not listed here keeps the "names" rule: the names in its changed lines.
 api/death/src/main/resources/org/rsmod/api/death/drop_tables.tsv	drop	NpcDropTablesRollsTest,DropTableWeightsTest,BossUniqueDropsTest	NpcDropTablesRollsTest loads every table through NpcDropTables; the other two read the whole file (main weights at most 1, every boss's uniques)
 api/death/src/main/resources/org/rsmod/api/death/clue_drops.tsv	clue	BossClueDropsTest	reads the whole file (every boss has its rows); the loader's columns are checked by table_rows.parse_clue
+api/cache-enricher/src/main/resources/org/rsmod/api/cache/enricher/npc/npcs.toml	npcs	NpcAttributeTableTest	the enricher runs in the cache build every run starts with (a block it can't take fails them all); NpcAttributeTableTest reads the enriched npc types
 .data/symbols/	sym	TypeIdentityHashCollisionTest,VarpBitCollisionTest,VarnBitCollisionTest	the symbol and config load checks: every name and id of the cache types, varp and varn bits
