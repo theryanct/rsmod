@@ -275,6 +275,18 @@ constructor(
     /** Tests: his fight. */
     public fun fightOf(npc: Npc): Fight? = fights[npc]
 
+    /** Tests: his fight begun (as his first phase's start does). */
+    public fun startFight(npc: Npc): Fight = fight(npc)
+
+    /** Tests: his specials. */
+    public fun specials(): HydraSpecials = specials
+
+    /** Tests: one vent judgement now (the map clock's [VENT_JUDGED] tick does it in a fight). */
+    public fun judgeVentsNow(npc: Npc) {
+        val fight = fights[npc] ?: return
+        judgeVents(npc, fight)
+    }
+
     public companion object {
         /** Tests: the script the game booted. */
         @Volatile public var live: AlchemicalHydraScript? = null

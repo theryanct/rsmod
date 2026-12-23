@@ -8,6 +8,7 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.type.builders.varp.VarpBuilder
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.varp.VarpReferences
 import org.rsmod.game.entity.Player
@@ -57,15 +58,20 @@ public class HydraDropsScript @Inject constructor(private val random: GameRandom
     private fun preRoll(hero: Player): ObjType? {
         for ((name, denominator) in CHAIN) {
             if (random.of(denominator) != 0) continue
-            if (name != RING_PIECE) return HydraDropObjs.byName.getValue(name)
-            val piece = HydraDropObjs.ringPieces[hero.ringPieces % HydraDropObjs.ringPieces.size]
-            hero.ringPieces = (hero.ringPieces + 1) % HydraDropObjs.ringPieces.size
-            return piece
+            return if (name == RING_PIECE) nextPiece(hero) else HydraDropObjs.byName.getValue(name)
         }
         return null
     }
 
     public companion object {
+        /** The ring piece [hero] gets now (eye, fang, heart, then round again); their count moves on. */
+        public fun nextPiece(hero: Player): ObjType {
+            val pieces = HydraDropObjs.ringPieces
+            val piece = pieces[hero.ringPieces % pieces.size]
+            hero.ringPieces = (hero.ringPieces + 1) % pieces.size
+            return piece
+        }
+
         public const val RING_PIECE: String = "ring_piece"
         /** The dragon thrownaxe's and knife's "500-1000". */
         public const val STACK_MIN: Int = 500
@@ -89,6 +95,13 @@ public class HydraDropsScript @Inject constructor(private val random: GameRandom
 
 /** The ring piece a player gets next: 0 eye, 1 fang, 2 heart. */
 internal var Player.ringPieces: Int by intVarp(HydraDropVarps.ring_pieces)
+
+/** Custom varp 65845 (world range; saved: Perm by default). */
+internal object HydraDropVarpBuilds : VarpBuilder() {
+    init {
+        build("hydra_ring_pieces")
+    }
+}
 
 internal object HydraDropVarps : VarpReferences() {
     val ring_pieces = find("hydra_ring_pieces")
