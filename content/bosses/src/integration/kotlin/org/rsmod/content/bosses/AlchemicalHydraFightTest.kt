@@ -119,6 +119,20 @@ class AlchemicalHydraFightTest {
             check(fight.shielded) { "the electric form isn't shielded" }
         }
 
+    /** Every later form and transition has his first form's reach, range and wander (the electric form's had 1, CI 51250724987). */
+    @Test
+    fun GameTestState.`every form has his first form's reach`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val first = npcTypes.values.first { it.internalName == AlchemicalHydraScript.MAIN }
+            val firstReach = listOf(first.attackRange, first.maxRange, first.wanderRange)
+            check(first.attackRange > 1) { "his first form has no ranged reach: $firstReach" }
+            for (name in FORMS_AND_TRANSITIONS) {
+                val form = npcTypes.values.first { it.internalName == name }
+                val reach = listOf(form.attackRange, form.maxRange, form.wanderRange)
+                check(reach == firstReach) { "$name attack/max/wander range $reach, his first form's $firstReach" }
+            }
+        }
+
     /**
      * A player who fights from the chamber's north-east, 9 tiles from his spawn (the real-gear kill's spot, CI
      * 51250724987): once the first head has fallen, the electric form still attacks them. Before, his forms had the
@@ -466,6 +480,11 @@ class AlchemicalHydraFightTest {
         val FAR_TILE = CoordGrid(1373, 10274, 0)
         const val FAR_WAIT = 20
         const val FAR_SHOT = 4
+        val FORMS_AND_TRANSITIONS =
+            listOf(
+                "hydraboss_4", "hydraboss_3", "hydraboss_2",
+                "hydraboss_p1_transition", "hydraboss_p2_transition", "hydraboss_p3_transition",
+            )
 
         const val LEVEL = 90
         const val PRAYER_LEVEL = 70
