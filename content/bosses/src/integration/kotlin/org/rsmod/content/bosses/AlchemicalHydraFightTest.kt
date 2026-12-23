@@ -116,7 +116,7 @@ class AlchemicalHydraFightTest {
             val hydra = setUp(SPAWN)
             fightBack(deps, hydra)
             advanceUntil({ script().fightOf(hydra) != null }, timeoutTicks = START_WAIT) { "no fight: ${state(hydra)}" }
-            val forms = linkedSetOf<String>()
+            val forms = linkedSetOf<String?>()
             var ticks = 0
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < KILL_TICKS) {
                 script().fightOf(hydra)?.shielded = false
