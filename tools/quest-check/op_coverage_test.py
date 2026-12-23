@@ -71,6 +71,42 @@ def gated_cover(x, z, label="Board"):
         return icpt.covers(99002, t, label, x, z, 0, 10), ""
 
 
+def walk_order_free():
+    """The two content walks give the same result whatever order os.walk lists folders and files in (a runner's
+    file system lists them differently from the laptop's; a name found twice used to depend on that)."""
+    import random
+    with tempfile.TemporaryDirectory() as d:
+        for i, sub in enumerate(("content/a", "content/b/c", "content/z", "api/x")):
+            os.makedirs(os.path.join(d, sub))
+            for n in ("One.kt", "two.kt", f"F{i}.kt"):
+                with open(os.path.join(d, sub, n), "w", encoding="utf-8") as f:
+                    f.write(f"object Same : LocReferences() {{ val chest = find(\"{sub}/{n}\") }}\n")
+            # Spawns as load_spawns reads them (npc/obj keys), a different tile per file, so the list's order shows.
+            for j, n in enumerate(("a.toml", "B.toml", f"s{i}.toml")):
+                with open(os.path.join(d, sub, n), "w", encoding="utf-8") as f:
+                    f.write(f"[[spawn]]\nnpc = \"guard\"\ncoords = \"0_50_50_{i}_{j}\"\n")
+        root, real_walk, op_coverage.ROOT = op_coverage.ROOT, os.walk, d
+        syms = {"npc": {"guard": 7}, "obj": {}}
+        try:
+            want = (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns(syms))
+            if len(want[1][0]) != 9:  # 3 content folders x 3 files (api/ is not walked for spawns)
+                return False
+            for seed in range(8):
+                rnd = random.Random(seed)
+
+                def shuffled(top, **kw):
+                    for dp, dirs, fs in real_walk(top, **kw):
+                        rnd.shuffle(dirs)
+                        rnd.shuffle(fs)
+                        yield dp, dirs, fs
+                os.walk = shuffled
+                if (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns(syms)) != want:
+                    return False
+            return True
+        finally:
+            os.walk, op_coverage.ROOT = real_walk, root
+
+
 def check(name, got, want):
     ok = got[0] == want
     print(f"{'ok  ' if ok else 'FAIL'} {name}: exit {got[0]} (want {want})")
@@ -130,6 +166,7 @@ def main():
         check("must-pass: a loc_transports_gated.tsv row covers its op", gated_cover(2511, 3494), "transport"),
         check("uncovered: a gated row 7 tiles away claims nothing", gated_cover(2517, 3494), None),
         check("uncovered: a gated row claims only its own label", gated_cover(2511, 3494, "Inspect"), None),
+        check("must-pass: the scan does not depend on the file system's listing order", (walk_order_free(), ""), True),
     ]
     print(f"OP-COVERAGE-FIXTURES cases={len(results)} passed={sum(results)}")
     return 0 if all(results) else 1

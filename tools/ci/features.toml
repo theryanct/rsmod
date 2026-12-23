@@ -30,6 +30,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "STD-RANDOM-FIXTURES cases=", "STD-RANDOM files=", "BASE-CHECKS-FIXTURES cases=",
            "LOCAL-CHECK-FIXTURES cases=", "BOOT-STATIC steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
+           "TICKET-CHECKS-FIXTURES cases=", "OP-NEW-FIXTURES cases=", "CONTENT-STEPS-FIXTURES cases=",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
            "SPEC-TOOLS-FIXTURES cases=",
            "rules=quest-dupe,quest-item,loc-twin",
@@ -75,6 +76,10 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 # baseline_ratchet imports STAMP from it: a changed stamp format changes what counts as a re-stamp.
 "tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py", "tools/ci/baseline_ratchet_test.py"]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
+# The ticket's checks on GitHub (ticket-checks.yml): the same files as the laptop ticket's copies.
+"tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py"]
+"tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
+"tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
@@ -160,6 +165,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/release_plan_test.py" = "RELEASE-PLAN-FIXTURES cases="
 "tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
+"tools/ci/ticket_checks_test.py" = "TICKET-CHECKS-FIXTURES cases="
+"tools/ci/op_new_test.py" = "OP-NEW-FIXTURES cases="
+"tools/ci/content_steps_test.py" = "CONTENT-STEPS-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
