@@ -36,6 +36,7 @@ import org.rsmod.content.bosses.hydra.HydraDropsScript
 import org.rsmod.content.bosses.hydra.HydraSpecials
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossSpecEngine
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
@@ -129,7 +130,12 @@ class AlchemicalHydraFightTest {
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < KILL_TICKS) {
                 script().fightOf(hydra)?.shielded = false
                 forms += hydra.visType.internalName
-                if (ticks % 2 == 0 && hydra.hitpoints > 0) hydra.queueHit(player, 1, HitType.Melee, BLOW, deps.modifier)
+                if (ticks % 2 == 0 && hydra.hitpoints > 0) {
+                    // A queued hit gives no hero points (only the player's own attacks do): without them his death finds
+                    // no hero, so no kill is counted (51247677297).
+                    hydra.heroPoints(player, minOf(BLOW, hydra.hitpoints))
+                    hydra.queueHit(player, 1, HitType.Melee, BLOW, deps.modifier)
+                }
                 holdPlayer()
                 advance(ticks = 1)
                 ticks++
@@ -178,6 +184,7 @@ class AlchemicalHydraFightTest {
             var phase = -1
             var drained = 0
             var lastPrayer = player.prayerLvl
+            val trace = ArrayList<String>()
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
                 val fight = script().fightOf(hydra)
                 // Each phase: stand beyond its vent, so his walk into range takes him over it.
@@ -211,6 +218,12 @@ class AlchemicalHydraFightTest {
                     player.setCurrentLevel(stats.prayer, minOf(PRAYER_LEVEL, player.prayerLvl + 7 + PRAYER_LEVEL / 4))
                 }
                 lastPrayer = player.prayerLvl
+                // What he is doing, each time it changes (51247677297: he stopped attacking after his first change).
+                val doing =
+                    "phase=${fight?.phase} attacks=${fight?.attacks} next=${BossAttackLimits.of(hydra)} " +
+                        "target=${hydra.interaction?.javaClass?.simpleName} held=${hydra.actionDelay > hydra.currentMapClock} " +
+                        "form=${hydra.visType.internalName} hp=${hydra.hitpoints}"
+                if (doing.substringBefore(" hp=") != trace.lastOrNull()?.substringAfter(": ")?.substringBefore(" hp=")) trace += "t$ticks: $doing"
                 check(player.hitpoints > 0) { "the player died at tick $ticks ($sharks sharks); ${state(hydra)}" }
                 advance(ticks = 1)
                 ticks++
@@ -223,7 +236,8 @@ class AlchemicalHydraFightTest {
                     "levels $LEVEL, prayer $PRAYER_LEVEL"
             )
             check(player.collectionLog.kills["alchemical hydra"] == 1) {
-                "no kill in $REAL_KILL_TICKS ticks ($sharks sharks, $doses doses, vents $vents); ${state(hydra)}"
+                "no kill in $REAL_KILL_TICKS ticks ($sharks sharks, $doses doses, vents $vents); ${state(hydra)}\n" +
+                    trace.takeLast(TRACE_LINES).joinToString("\n")
             }
             check(drained > 0) { "the prayers never drained: not clicked on" }
         }
@@ -288,7 +302,8 @@ class AlchemicalHydraFightTest {
             }, timeoutTicks = FIRE_WAIT) { "the special never ended: ${state(hydra)}" }
             check(bound) { "the player was never bound" }
             check(lit) { "no fires" }
-            check(hydra.actionDelay <= hydra.currentMapClock + 1) { "his attacks still held: ${hydra.actionDelay} at ${hydra.currentMapClock}" }
+            // Released, he may attack at once (then his speed holds the next one); held, he'd wait out the special's long hold.
+            check(hydra.actionDelay <= hydra.currentMapClock + ATTACK_SPEED) { "his attacks still held: ${hydra.actionDelay} at ${hydra.currentMapClock}" }
             // His blockers stand while the side fires do, and go with his fight (W2: a respawn landed on them).
             check(blocked == 36) { "blockers over his 6x6: $blocked" }
             val under = hydra.coords.translate(2, 2)
@@ -406,6 +421,8 @@ class AlchemicalHydraFightTest {
         const val CHANGE_WAIT = 30
         /** The walk (up to 15), the bind and three breaths (9) and the 7 after. */
         const val FIRE_WAIT = 40
+        /** His attack speed in forms 1-3 (spec speed 6). */
+        const val ATTACK_SPEED = 6
         /** 1100 hitpoints at 100 a blow every 2 ticks, four changes and his death between. */
         const val BLOW = 100
         const val KILL_TICKS = 200
@@ -417,6 +434,7 @@ class AlchemicalHydraFightTest {
         const val SHARK_HEALS = 20
         /** 30 minutes. */
         const val REAL_KILL_TICKS = 3000
+        const val TRACE_LINES = 40
         val STEPS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
 
         @Suppress("UNCHECKED_CAST")

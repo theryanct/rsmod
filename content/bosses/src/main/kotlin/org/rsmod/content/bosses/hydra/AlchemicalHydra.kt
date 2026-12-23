@@ -29,6 +29,7 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.type.seq.SeqType
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.loc.LocType
 import org.rsmod.game.type.npc.NpcTypeList
@@ -167,6 +168,7 @@ constructor(
         val fight = fights[npc] ?: return
         if (fight.countedAt == npc.currentMapClock) return
         fight.countedAt = npc.currentMapClock
+        HydraAttackSeqs.of(npc)?.let { npc.anim(if (type == HitType.Magic) it.magic else it.ranged) }
         fight.attacks++
         fight.inStyle++
         val switchAfter = if (fight.phase == ENRAGED) 1 else STYLE_ATTACKS
@@ -181,6 +183,7 @@ constructor(
     private fun special(npc: Npc, target: Player, name: String) {
         val fight = fights[npc] ?: return
         fight.countedAt = npc.currentMapClock
+        HydraAttackSeqs.of(npc)?.let { npc.anim(it.special) }
         fight.attacks++
         nameNext(npc, fight)
         specials.run(npc, target, name, fight.phase)
@@ -391,6 +394,32 @@ internal object HydraSeqs : SeqReferences() {
     val death = find("hydra_death")
     val geyser = find("hydra_geyser")
     val geyserOff = find("hydra_geyser_off")
+}
+
+/**
+ * His attack anims, one row a form (his visible type), each on that form's own rig (AlchemicalHydraAnimRigsTest): every
+ * [[attacks]] entry of his spec runs a special (his heads' hits, or a hook), and a special plays no npc default, so this
+ * script plays them as each attack lands (ranged or magic) or each special starts. The enraged form has no special seq:
+ * his enraged poison is spat as his ranged (the spec's choice before this table).
+ */
+public object HydraAttackSeqs : SeqReferences() {
+    public class Form(public val ranged: SeqType, public val magic: SeqType, public val special: SeqType)
+
+    private val stage1 = Form(find("hydra_stage_1_attack_ranged"), find("hydra_stage_1_attack_magic"), find("hydra_stage_1_attack_special"))
+    private val stage2 = Form(find("hydra_stage_2_attack_ranged"), find("hydra_stage_2_attack_magic"), find("hydra_stage_2_attack_special"))
+    private val stage3 = Form(find("hydra_stage_3_attack_ranged"), find("hydra_stage_3_attack_magic"), find("hydra_stage_3_attack_special"))
+    private val stage4Ranged = find("hydra_stage_4_attack_ranged")
+    private val stage4 = Form(stage4Ranged, find("hydra_stage_4_attack_magic"), stage4Ranged)
+
+    /** By visible type: serpentine, electric, flame, enraged. */
+    public val byForm: Map<String, Form> =
+        mapOf("hydraboss" to stage1, "hydraboss_4" to stage2, "hydraboss_3" to stage3, "hydraboss_2" to stage4)
+
+    /** The head sways after a style's third attack (phases 1-3), by the form that plays it. */
+    public val swayByForm: Map<String, SeqType>
+        get() = mapOf("hydraboss" to HydraSeqs.sway[0], "hydraboss_4" to HydraSeqs.sway[1], "hydraboss_3" to HydraSeqs.sway[2])
+
+    public fun of(npc: Npc): Form? = byForm[npc.visType.internalName]
 }
 
 internal object HydraLocs : LocReferences() {
