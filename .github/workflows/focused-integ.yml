@@ -81,10 +81,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # The downloaded game cache only (no Java, no Gradle), under the rsmod-install action's own key.
+      # The downloaded game cache only (no Java, no Gradle), under the rsmod-install action's own key (one source, 12-23).
       - name: Game cache key
         id: keys
-        run: echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/game-cache-keys
       - name: Restore downloaded game cache
         id: vanilla
         uses: actions/cache/restore@v4

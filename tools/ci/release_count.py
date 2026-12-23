@@ -48,6 +48,20 @@ RAN_ONCE_RX = re.compile(r"RAN-ONCE parts=(\d+) classes=(\d+) in the source=(\d+
 TOOLING = ("tools/", ".github/")
 MODES = ("short", "affected", "full", "main")
 SHARDS = 6  # nightly-ci.yml's matrix: shard (1) .. (6)
+def ticket_run_problem(r, sha):
+    """Why a ticket-checks record's run can't stand for R (None = it can), as the ticket hook's from_ci reads it (12-23
+    review): a dispatched run, on exactly R, finished, and the record written by that very run and attempt."""
+    if r.get("run_event") != "workflow_dispatch":
+        return f"comes from a {r.get('run_event')} run {r.get('run')}, not a dispatched one"
+    if r.get("run_sha") != sha:
+        return f"comes from run {r.get('run')} on {str(r.get('run_sha'))[:9]}, not on R itself"
+    if r.get("run_status") != "completed":
+        return f"run {r.get('run')} has not finished"
+    if r.get("rec_run") != r.get("run") or r.get("rec_attempt") != r.get("attempt"):
+        return f"record names run {r.get('rec_run')} attempt {r.get('rec_attempt')}, not run {r.get('run')} attempt {r.get('attempt')}"
+    return None
+
+
 MANY_FILES = 300  # the ticket hook: 300 files or more need strict
 
 
@@ -306,8 +320,14 @@ def count_all(ev):
             p.append(f"ticket: no {c} record{where}")
         elif r.get("sha") != ev.get("sha"):
             p.append(f"ticket: {c} record is for {str(r.get('sha'))[:9]}, not {str(ev.get('sha'))[:9]}")
+        elif r.get("source", "ci") == "ci" and ticket_run_problem(r, ev.get("sha")):
+            p.append(f"ticket: {c} {ticket_run_problem(r, ev.get('sha'))}")
         elif r.get("ok") is not True:
             p.append(f"ticket: {c} red: {str(r.get('line'))[:200]}")
+    # The run's ending must agree with its records (the hook's from_ci): success = every record ok, failure = a red one.
+    ci = [recs[c] for c in TICKET_CHECKS if c in recs and recs[c].get("source", "ci") == "ci"]
+    if ci and (ci[0].get("run_conclusion") == "success") != all(r.get("ok") is True for r in ci):
+        p.append(f"ticket: run {ci[0].get('run')} ended {ci[0].get('run_conclusion')}, which does not match its records")
 
     tests = sum(t for t, _ in ran.values())
     counted = len(want & set(ran))

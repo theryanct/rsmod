@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: read
+      actions: read # only for "Why main's game cache is missing" (game-cache.yml's runs)
     steps:
       # All history: op_new compares with the merge base on origin/main.
       - name: Checkout the commit
@@ -40,17 +41,31 @@ jobs:
         run: |
           cp tools/ci/ticket_checks.py tools/ci/op_new.py tools/ci/content_steps.py .main-checkout/tools/ci/
 
+      # The one place the keys are computed (.github/actions/game-cache-keys), on main's checkout; main's own copy of the
+      # action, so the commit under test can't change how main's keys are made.
+      - name: Main's copy of the keys action
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys-action"
+          cp .main-checkout/.github/actions/game-cache-keys/action.yml "$RUNNER_TEMP/keys-action/action.yml"
+          mkdir -p .github/actions/main-game-cache-keys
+          cp "$RUNNER_TEMP/keys-action/action.yml" .github/actions/main-game-cache-keys/action.yml
       - name: Cache keys from main
         id: keys
+        uses: ./.github/actions/main-game-cache-keys
+        with:
+          root: .main-checkout/
+      - name: Main out of the tree under test
+        id: main
         run: |
-          echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('.main-checkout/api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
-          echo "packed=rsmod-packed-v1-$(cd .main-checkout && bash tools/ci/cache_inputs_hash.sh)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git -C .main-checkout rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          rm -rf .github/actions/main-game-cache-keys
           # Out of the tree under test, so no scan of it sees main's files.
           mv .main-checkout "$RUNNER_TEMP/main-checkout"
 
       # No Java, no Gradle, no build code of the commit in this job: only the caches main's runs saved (game cache in the
       # runner only, never in an artifact or a log). A miss is red, never a skip.
       - name: Restore downloaded game cache
+        id: vanilla
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -60,6 +75,7 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Restore packed game cache
+        id: packed
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -68,6 +84,17 @@ jobs:
             .data/cache/js5
           key: ${{ steps.keys.outputs.packed }}
           fail-on-cache-miss: true
+
+      # A miss stays red; this says why, so nobody re-dispatches blind or waits on a dead run (12-23): game-cache.yml on
+      # main's sha still packing (retry in N min), finished red, or never ran. Never waits itself.
+      - name: Why main's game cache is missing
+        if: failure() && (steps.vanilla.outcome == 'failure' || steps.packed.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN_SHA: ${{ steps.main.outputs.sha }}
+        run: |
+          script="$RUNNER_TEMP/main-checkout/tools/ci/game_cache.py"
+          if [ -f "$script" ]; then python3 -I "$script" status "$MAIN_SHA"; else echo "GAME-CACHE main has no game_cache.py yet"; fi
 
       - name: Ticket checks (op_new, content_steps, cache_lints)
         run: |

@@ -236,7 +236,7 @@ BOOT_STATIC_JOB = """  boot-static:
           fetch-depth: 0
       - name: Game cache key
         id: keys
-        run: echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/game-cache-keys
       - name: Restore downloaded game cache
         id: vanilla
         uses: actions/cache/restore@v4
@@ -828,9 +828,10 @@ CASES = [
      and "--changed" not in job(focused, "boot-static") and "fetch-depth: 0" in job(focused, "boot-static")),
     ("boot-static wiring: the game cache is restored under rsmod-install's own key; the full install only on a miss; nothing uploaded",
      "key: ${{ steps.keys.outputs.vanilla }}" in job(focused, "boot-static")
-     and re.search(r"rsmod-vanilla-v1-\$\{\{ hashFiles\('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt'\) \}\}",
-                   job(focused, "boot-static"))
-     and "rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}"
+     # One source for the key (12-23): the keys action rsmod-install uses too (game_cache_test pins that nothing else
+     # spells a key).
+     and "uses: ./.github/actions/game-cache-keys" in job(focused, "boot-static")
+     and "uses: ./.github/actions/game-cache-keys"
      in open(os.path.join(HERE, "..", "..", ".github", "actions", "rsmod-install", "action.yml"), encoding="utf-8").read()
      and job(focused, "boot-static").count("if: steps.vanilla.outputs.cache-hit != 'true'") == 3
      and "upload-artifact" not in job(focused, "boot-static") and "cache/save" not in job(focused, "boot-static")),

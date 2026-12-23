@@ -41,6 +41,11 @@ def run(i, tree=TREE, status="completed", conclusion="success", at="2026-12-23T1
     return {"id": i, "status": status, "conclusion": conclusion, "created_at": at, "head_sha": "x", "tree": tree, "attempt": 1}
 
 
+def trun():
+    """The ticket-checks run: dispatched on exactly R (12-23 review)."""
+    return dict(run(4), head_sha=SHA, event="workflow_dispatch")
+
+
 class Fake:
     def __init__(self, runs=None, artifacts=None, files=None, logs=None, jobs=None, fail=(), tree=TREE, changed=None):
         self.changed = ["content/quests/src/main/kotlin/A.kt"] if changed is None else changed
@@ -99,12 +104,12 @@ class Fake:
 def good(**over):
     kw = dict(
         runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)],
-              "ticket-checks.yml": [run(4)]},
+              "ticket-checks.yml": [trun()]},
         artifacts={1: [f"focused-xml-{SHA}-1"], 4: [f"ticket-checks-{SHA}-1"]},
         files={(1, f"focused-xml-{SHA}-1"): {"TEST-a.xml": xml("ATest"), "TEST-b.xml": xml("BTest")},
                (4, f"ticket-checks-{SHA}-1"): {
-                   "op_new.json": json.dumps({"check": "op_new", "ok": True, "sha": SHA, "line": "none"}),
-                   "content_steps.json": json.dumps({"check": "content_steps", "ok": True, "sha": SHA, "line": "ok"})}},
+                   "op_new.json": json.dumps({"check": "op_new", "ok": True, "sha": SHA, "line": "none", "run": 4, "attempt": 1}),
+                   "content_steps.json": json.dumps({"check": "content_steps", "ok": True, "sha": SHA, "line": "ok", "run": 4, "attempt": 1})}},
         logs={3: BOOT_LOG, 1: log("# Gradle gives --tests only to the task before it",
                                   "install :content:quests:integration --tests *ATest --tests *BTest")},
         jobs={2: [{"name": "strict (0)", "conclusion": "success"}, {"name": "strict (1)", "conclusion": "success"},
@@ -129,19 +134,19 @@ want("signals: a fixture line that mentions a signal is not one", not any(x.star
 
 # ---- matching by tree, never by branch name ---------------------------------------------------------
 f = good(runs={"focused-integ.yml": [run(1), run(9, tree=OTHER, at="2026-12-23T11:00:00Z")],
-               "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)], "ticket-checks.yml": [run(4)]})
+               "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)], "ticket-checks.yml": [trun()]})
 ev, (ok, _, _) = go(f)
 want("tree: a newer run on another tree is not counted", ok and ev["runs"]["focused"] == 1)
 
 # ---- the newest decides ------------------------------------------------------------------------------
 f = good(runs={"focused-integ.yml": [run(1), run(8, conclusion="failure", at="2026-12-23T11:00:00Z")],
-               "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)], "ticket-checks.yml": [run(4)]})
+               "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)], "ticket-checks.yml": [trun()]})
 ev, (ok, _, probs) = go(f)
 want("must fail: a newer red focused run is never passed over", not ok and ev["runs"]["focused"] == 8
      and any("conclusion failure" in p for p in probs))
 f = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
                "batch-boot.yml": [run(3), run(7, status="in_progress", conclusion=None, at="2026-12-23T12:00:00Z")],
-               "ticket-checks.yml": [run(4)]})
+               "ticket-checks.yml": [trun()]})
 ev, (ok, _, probs) = go(f)
 want("must fail: a newer unfinished Batch boot is the one counted", not ok and ev["runs"]["boot"] == 7
      and any("has not finished" in p for p in probs))
@@ -153,11 +158,11 @@ def must_fail(name, fake, needle, sel=SEL, **kw):
 
 
 must_fail("no focused run on the tree", good(runs={"focused-integ.yml": [], "strict-quests.yml": [run(2)],
-                                                   "batch-boot.yml": [run(3)], "ticket-checks.yml": [run(4)]}),
+                                                   "batch-boot.yml": [run(3)], "ticket-checks.yml": [trun()]}),
           "no focused run on the release's tree")
 # strict and ticket-checks: whether they are needed is the count's call (the form), so their absence is a count row there
 ev, (ok, _, probs) = go(good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [],
-                                   "batch-boot.yml": [run(3)], "ticket-checks.yml": [run(4)]}))
+                                   "batch-boot.yml": [run(3)], "ticket-checks.yml": [trun()]}))
 want("must fail: no strict run on the tree, for a release that changed quests (the count's row)",
      not ok and "strict: no run" in probs and ev["collect_problems"] == [])
 ev, (ok, _, probs) = go(good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
@@ -185,11 +190,11 @@ reuse_log = log("REUSED-BOOT run=5",
 early_log = log("BOOT OK after 20s: Loaded 714 scripts", "BOOT-STATIC steps=53 ran=53 red=0",
                 "BASE-EVIDENCE unit testcases=1805", "op_coverage: 1 gaps in area A; baseline 1, NEW 0; stale")
 f = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3), run(5, at="2026-12-23T09:00:00Z")],
-               "ticket-checks.yml": [run(4)]}, logs={3: reuse_log, 5: early_log})
+               "ticket-checks.yml": [trun()]}, logs={3: reuse_log, 5: early_log})
 ev, (ok, line, _) = go(f)
 want("reuse: the reused early run's boot lines count", ok and ev["boot"]["reused"] == 5 and "boot=20s" in line)
 f = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
-               "batch-boot.yml": [run(3), run(5, tree=OTHER, at="2026-12-23T09:00:00Z")], "ticket-checks.yml": [run(4)]},
+               "batch-boot.yml": [run(3), run(5, tree=OTHER, at="2026-12-23T09:00:00Z")], "ticket-checks.yml": [trun()]},
          logs={3: reuse_log, 5: early_log})
 must_fail("a reused early run on another tree", f, "is on tree")
 
@@ -215,7 +220,7 @@ ev = from_boot(good(logs={3: BOOT_LOG.replace("SHORT-RELEASE yes", "nothing"), 1
 want("must fail: short from boot with no SHORT-RELEASE line is a problem, never short", ev["short"] is False
      and any("no SHORT-RELEASE line" in p for p in ev["collect_problems"]))
 ev = from_boot(good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
-                          "batch-boot.yml": [run(3), run(5, at="2026-12-23T09:00:00Z")], "ticket-checks.yml": [run(4)]},
+                          "batch-boot.yml": [run(3), run(5, at="2026-12-23T09:00:00Z")], "ticket-checks.yml": [trun()]},
                     logs={3: log("REUSED-BOOT run=5", "SHORT-RELEASE no"), 5: early_log + "\n" + log("SHORT-RELEASE yes")}))
 want("must fail: a reused early run's SHORT-RELEASE line never decides the release's plan", ev["short"] is False)
 
@@ -285,6 +290,53 @@ ev, (ok, line, _, _) = go_full(tooling_fake(runs={"focused-integ.yml": [run(1)],
                                                   "batch-boot.yml": [run(3), main_run], "ticket-checks.yml": []}))
 want("main's own push run after the merge (same tree, newer) never stands in for the release run",
      ok and ev["runs"]["boot"] == 3 and "integ_tests=6" in line)
+
+# 12-23 review: the changed files from the release checkout (merge-base with main ... R), whatever R's shape; no cap.
+import subprocess  # noqa: E402
+
+with tempfile.TemporaryDirectory() as d:
+    def g(*a):
+        return subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, check=True).stdout.strip()
+    g("init", "-q", "-b", "main")
+    g("config", "user.email", "t@t")
+    g("config", "user.name", "t")
+    for name, body in (("base.txt", "b"),):
+        open(os.path.join(d, name), "w").write(body)
+    g("add", ".")
+    g("commit", "-q", "-m", "base")
+    g("switch", "-q", "-c", "side")
+    open(os.path.join(d, "side.txt"), "w").write("s")
+    g("add", ".")
+    g("commit", "-q", "-m", "side")
+    g("switch", "-q", "-c", "pr", "main")
+    open(os.path.join(d, "pr.txt"), "w").write("p")
+    g("add", ".")
+    g("commit", "-q", "-m", "pr")
+    g("merge", "-q", "--no-ff", "-m", "m", "side")  # a PR head that is not main + one merge: its first parent is pr's own
+    g("update-ref", "refs/remotes/origin/main", "main")
+    head = g("rev-parse", "HEAD")
+    got = sorted(e.Gh(root=d).files(head))
+want("files: from the checkout, merge-base(origin/main)..R, both sides of an inner merge (not first-parent...R)",
+     got == ["pr.txt", "side.txt"])
+
+
+class Cmp(e.Gh):
+    def __init__(self, n):
+        super().__init__()
+        self.n = n
+
+    def api(self, path):
+        assert path.endswith(f"compare/main...{SHA}"), path
+        return {"files": [{"filename": f"f{i}"} for i in range(self.n)]}
+
+
+want("files without a checkout: GitHub's compare of main...R", len(Cmp(299).files(SHA)) == 299)
+try:
+    Cmp(300).files(SHA)
+    cut = False
+except e.GhError:
+    cut = True
+want("files without a checkout (must-fail): 300 listed may be cut, so it is red, never a short list", cut)
 
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)
