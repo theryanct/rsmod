@@ -1,0 +1,443 @@
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.hit.modifier.NpcHitModifier
+import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.freeze.isFrozen
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.ui.IfOverlayButton
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.hydra.AlchemicalHydraScript
+import org.rsmod.content.bosses.hydra.HydraDropsScript
+import org.rsmod.content.bosses.hydra.HydraSpecials
+import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.collection.CollectionLogScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerDrainScript
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * The Alchemical Hydra (specs/alchemical_hydra.toml, hydra/) with the real combat scripts and the boss engine, on an
+ * empty test map at his chamber's coordinates (Wiki "Alchemical Hydra", "Alchemical Hydra/Strategies"):
+ * - shielded (75% less) until the vent that beats his form sprays him; another vent empowers him instead;
+ * - at 75% a head falls: the transition, then the electric form, shielded again;
+ * - a solo kill through all four forms (only the enraged one dies), counted in the collection log;
+ * - poison: pools on and around the player that hurt while stood on; lightning: currents that bind, gone on a phase
+ *   change; fire: the bind, the walls and the tracking fire, then his attacks again;
+ * - the ring pieces come eye, fang, heart, and the count is saved over a logout.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class AlchemicalHydraFightTest {
+    class Deps
+    @Inject
+    constructor(
+        val ai: AiPlayerInteractions,
+        val modifier: NpcHitModifier,
+        val prayers: PrayerRepository,
+        val locs: LocRepository,
+    )
+
+    @Test
+    fun GameTestState.`shielded until the right vent sprays him and a wrong vent empowers him`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            // His 6x6 over the red vent (1371,10263): the one that beats his serpentine form.
+            val hydra = setUp(CoordGrid(1369, 10261, 0))
+            val fight = script().startFight(hydra)
+            check(fight.shielded) { "not shielded at the start" }
+            check(hitFor(deps, hydra, 40) == AlchemicalHydraScript.shieldedDamage(40)) { "shielded hit wasn't cut" }
+            script().judgeVentsNow(hydra)
+            check(!fight.shielded && !fight.empowered) { "the red vent left him shielded=${fight.shielded} empowered=${fight.empowered}" }
+            check(hitFor(deps, hydra, 40) == 40) { "an unshielded hit was cut" }
+        }
+
+    @Test
+    fun GameTestState.`a wrong vent empowers him and leaves his shield`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            // Over the green vent (1371,10272), the electric form's.
+            val hydra = setUp(CoordGrid(1369, 10270, 0))
+            val fight = script().startFight(hydra)
+            script().judgeVentsNow(hydra)
+            check(fight.shielded && fight.empowered) { "green vent: shielded=${fight.shielded} empowered=${fight.empowered}" }
+            fight.attacks = 1
+            check(AlchemicalHydraScript.next(fight).endsWith("_empowered")) { "next attack ${AlchemicalHydraScript.next(fight)}" }
+        }
+
+    @Test
+    fun GameTestState.`at 75 percent a head falls and the electric form is shielded again`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val hydra = setUp(SPAWN)
+            fightBack(deps, hydra)
+            advanceUntil({ script().fightOf(hydra) != null }, timeoutTicks = START_WAIT) { "no fight: ${state(hydra)}" }
+            val fight = checkNotNull(script().fightOf(hydra))
+            fight.shielded = false
+            hydra.hitpoints = hydra.baseHitpointsLvl * 70 / 100
+            // advanceUntil's last block is only its timeout message: the per-tick work goes in the condition.
+            advanceUntil({
+                holdPlayer()
+                fight.phase == 1 && !fight.changing
+            }, timeoutTicks = CHANGE_WAIT) { "no electric form: ${state(hydra)}" }
+            check(hydra.visType.internalName == "hydraboss_4") { "form ${hydra.visType.internalName}" }
+            check(fight.shielded) { "the electric form isn't shielded" }
+        }
+
+    @Test
+    fun GameTestState.`a solo kill goes through all four forms`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class) { deps ->
+            val hydra = setUp(SPAWN)
+            fightBack(deps, hydra)
+            advanceUntil({ script().fightOf(hydra) != null }, timeoutTicks = START_WAIT) { "no fight: ${state(hydra)}" }
+            val forms = linkedSetOf<String?>()
+            var ticks = 0
+            while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < KILL_TICKS) {
+                script().fightOf(hydra)?.shielded = false
+                forms += hydra.visType.internalName
+                if (ticks % 2 == 0 && hydra.hitpoints > 0) hydra.queueHit(player, 1, HitType.Melee, BLOW, deps.modifier)
+                holdPlayer()
+                advance(ticks = 1)
+                ticks++
+            }
+            check(player.collectionLog.kills["alchemical hydra"] == 1) { "no kill in $KILL_TICKS ticks; forms $forms; ${state(hydra)}" }
+            for (form in listOf("hydraboss", "hydraboss_4", "hydraboss_3", "hydraboss_2")) {
+                check(form in forms) { "never saw $form: $forms" }
+            }
+        }
+
+    /**
+     * A solo kill as a player does it, with ordinary gear for a 95 Slayer task (90s, rune crossbow, black d'hide):
+     * the player stands beyond the vent that beats his form (Strategies: "stand right next to the red chemical vat"),
+     * prays against his next style with clicks on the prayer tab (it drains), steps off pools and fires, and eats at
+     * the Wiki's numbers (a shark heals 20; a prayer potion dose 7 + 25%: the test world has no food or potion
+     * scripts, rsmod-backlog#1469). His values are the Wiki's: the numbers are printed, not tuned to.
+     */
+    @Test
+    fun GameTestState.`a real-gear solo kill prints its ticks and supplies`() =
+        runInjectedGameTest(
+            Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class, PrayerDrainScript::class,
+        ) { deps ->
+            val hydra = setUp(SPAWN)
+            for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.hitpoints)) {
+                player.setBaseLevel(stat, LEVEL)
+                player.setCurrentLevel(stat, LEVEL)
+            }
+            player.setBaseLevel(stats.prayer, PRAYER_LEVEL)
+            player.setCurrentLevel(stats.prayer, PRAYER_LEVEL)
+            val gear =
+                listOf(
+                    Wearpos.Hat to "coif",
+                    Wearpos.Torso to "black_dragonhide_body",
+                    Wearpos.Legs to "black_dragonhide_chaps",
+                    Wearpos.Hands to "black_dragon_vambraces",
+                    Wearpos.Front to "amulet_of_glory",
+                    Wearpos.Feet to "boots_of_stone",
+                    Wearpos.RightHand to "xbows_crossbow_runite",
+                )
+            for ((pos, name) in gear) wear(pos, name)
+            wear(Wearpos.Quiver, "xbows_crossbow_bolts_runite", BOLTS)
+            var ticks = 0
+            var sharks = 0
+            var doses = 0
+            var sprayed = 0
+            var phase = -1
+            var drained = 0
+            var lastPrayer = player.prayerLvl
+            while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
+                val fight = script().fightOf(hydra)
+                // Each phase: stand beyond its vent, so his walk into range takes him over it.
+                if (fight != null && fight.phase != phase) {
+                    phase = fight.phase
+                    if (phase < AlchemicalHydraScript.ENRAGED) {
+                        standAt(lureTile(phase))
+                        player.opNpc2(hydra)
+                    }
+                }
+                if (fight != null && !fight.shielded && phase < AlchemicalHydraScript.ENRAGED) sprayed = sprayed or (1 shl phase)
+                if (ticks == 0) player.opNpc2(hydra)
+                clickProtect(deps, fight?.style ?: HitType.Ranged)
+                // Off a pool or a fire, one tile at a time.
+                val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
+                if (player.coords in hazards && !player.isFrozen()) {
+                    val safe = STEPS.map { (dx, dz) -> player.coords.translate(dx, dz) }
+                        .firstOrNull { it !in hazards && AlchemicalHydraScript.inChamber(it) && !AlchemicalHydraScript.under(hydra.coords, it) }
+                    if (safe != null) {
+                        standAt(safe)
+                        player.opNpc2(hydra)
+                    }
+                }
+                if (player.hitpoints < EAT_BELOW) {
+                    sharks++
+                    player.setCurrentLevel(stats.hitpoints, minOf(LEVEL, player.hitpoints + SHARK_HEALS))
+                }
+                drained += maxOf(0, lastPrayer - player.prayerLvl)
+                if (player.prayerLvl * 3 < PRAYER_LEVEL) {
+                    doses++
+                    player.setCurrentLevel(stats.prayer, minOf(PRAYER_LEVEL, player.prayerLvl + 7 + PRAYER_LEVEL / 4))
+                }
+                lastPrayer = player.prayerLvl
+                check(player.hitpoints > 0) { "the player died at tick $ticks ($sharks sharks); ${state(hydra)}" }
+                advance(ticks = 1)
+                ticks++
+            }
+            val potions = (doses + 3) / 4
+            val vents = (0 until AlchemicalHydraScript.ENRAGED).count { sprayed and (1 shl it) != 0 }
+            println(
+                "Hydra real-gear solo kill: $ticks ticks (${ticks * 3 / 5} s), $sharks sharks, $doses prayer doses " +
+                    "($potions potions, $drained prayer drained), right vent in $vents of 3 phases; gear ${gear.map { it.second }} + $BOLTS runite bolts, " +
+                    "levels $LEVEL, prayer $PRAYER_LEVEL"
+            )
+            check(player.collectionLog.kills["alchemical hydra"] == 1) {
+                "no kill in $REAL_KILL_TICKS ticks ($sharks sharks, $doses doses, vents $vents); ${state(hydra)}"
+            }
+            check(drained > 0) { "the prayers never drained: not clicked on" }
+        }
+
+    @Test
+    fun GameTestState.`poison lands on and around the player and its pool hurts`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val hydra = setUp(SPAWN)
+            script().startFight(hydra)
+            val spot = CoordGrid(1360, 10258, 0)
+            player.placeAt(spot)
+            script().specials().run(hydra, player, HydraSpecials.POISON, 0)
+            advanceUntil({ spot in script().specials().pools(hydra) }, timeoutTicks = HydraSpecials.POISON_LAND_DELAY + 2) {
+                "no pool on the player's tile: ${script().specials().pools(hydra)}"
+            }
+            check(script().specials().pools(hydra).size in 2..HydraSpecials.BLOBS) { "pools ${script().specials().pools(hydra)}" }
+            holdPlayer()
+            val before = player.hitpoints
+            advance(ticks = 3)
+            check(player.hitpoints < before) { "standing on a pool hurt nothing" }
+        }
+
+    @Test
+    fun GameTestState.`lightning currents bind the player and a phase change ends them`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val hydra = setUp(CoordGrid(1358, 10253, 0))
+            script().startFight(hydra)
+            player.placeAt(HydraSpecials.LIGHTNING_CENTRE)
+            script().specials().run(hydra, player, HydraSpecials.LIGHTNING, 1)
+            advanceUntil({ script().specials().currents(hydra) > 0 }, timeoutTicks = HydraSpecials.LIGHTNING_SPREAD_AFTER + 2) { "no currents" }
+            var bound = false
+            repeat(HydraSpecials.CURRENT_LIFETIME) {
+                holdPlayer()
+                player.placeAt(HydraSpecials.LIGHTNING_CENTRE)
+                advance(ticks = 1)
+                bound = bound || player.isFrozen()
+            }
+            check(bound) { "a current never bound the player" }
+            script().specials().run(hydra, player, HydraSpecials.LIGHTNING, 1)
+            advanceUntil({ script().specials().currents(hydra) > 0 }, timeoutTicks = HydraSpecials.LIGHTNING_SPREAD_AFTER + 2) { "no currents again" }
+            script().specials().phaseChanged(hydra)
+            check(script().specials().currents(hydra) == 0) { "currents outlived the phase change" }
+        }
+
+    @Test
+    fun GameTestState.`the fire special binds, lights its fires and gives his attacks back`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val hydra = setUp(HydraSpecials.CENTRE)
+            script().startFight(hydra)
+            player.placeAt(HydraSpecials.CENTRE.translate(-3, -3))
+            script().specials().run(hydra, player, HydraSpecials.FIRE, 2)
+            var bound = false
+            var lit = false
+            var blocked = 0
+            // advanceUntil's last block is only its timeout message: the per-tick checks go in the condition.
+            advanceUntil({
+                holdPlayer()
+                bound = bound || player.isFrozen()
+                lit = lit || script().specials().flames(hydra).isNotEmpty()
+                blocked = maxOf(blocked, script().specials().blockers(hydra))
+                !script().specials().firing(hydra)
+            }, timeoutTicks = FIRE_WAIT) { "the special never ended: ${state(hydra)}" }
+            check(bound) { "the player was never bound" }
+            check(lit) { "no fires" }
+            check(hydra.actionDelay <= hydra.currentMapClock + 1) { "his attacks still held: ${hydra.actionDelay} at ${hydra.currentMapClock}" }
+            // His blockers stand while the side fires do, and go with his fight (W2: a respawn landed on them).
+            check(blocked == 36) { "blockers over his 6x6: $blocked" }
+            val under = hydra.coords.translate(2, 2)
+            check(deps.locs.findAll(under).any()) { "no blocker under him at $under" }
+            script().specials().end(hydra)
+            check(!deps.locs.findAll(under).any()) { "a blocker outlived his fight at $under" }
+        }
+
+    @Test
+    fun GameTestState.`the ring pieces come eye fang heart and the count is saved over a logout`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val order = (1..4).map { HydraDropsScript.nextPiece(player).internalName }
+            check(order == listOf("hydra_eye", "hydra_fang", "hydra_heart", "hydra_eye")) { "pieces $order" }
+            val back = relog()
+            check(HydraDropsScript.nextPiece(back).internalName == "hydra_fang") { "the count didn't survive the logout" }
+        }
+
+    /* Helpers */
+
+    private fun GameTestScope.script(): AlchemicalHydraScript = checkNotNull(AlchemicalHydraScript.live) { "Hydra script not booted" }
+
+    /** A player hit of [damage] (melee), landed: what he took; his hitpoints put back. */
+    private fun GameTestScope.hitFor(deps: Deps, hydra: Npc, damage: Int): Int {
+        val before = hydra.hitpoints
+        hydra.queueHit(player, 1, HitType.Melee, damage, deps.modifier)
+        advance(ticks = HIT_TICKS)
+        val took = before - hydra.hitpoints
+        hydra.hitpoints = hydra.baseHitpointsLvl
+        return took
+    }
+
+    private fun GameTestScope.fightBack(deps: Deps, hydra: Npc) {
+        player.placeAt(hydra.coords.translate(-4, 2))
+        hydra.opPlayer2(player, deps.ai)
+        player.opNpc2(hydra)
+    }
+
+    private fun GameTestScope.wear(pos: Wearpos, name: String, count: Int = 1) {
+        player.worn[pos.slot] = InvObj(objTypes.values.first { it.internalName == name }, count)
+    }
+
+    private fun GameTestScope.standAt(tile: CoordGrid) {
+        player.placeAt(tile)
+    }
+
+    /** Two tiles beyond phase [phase]'s vent, away from the chamber's middle. */
+    private fun lureTile(phase: Int): CoordGrid {
+        val vent = AlchemicalHydraScript.VENT_TILES[phase]
+        val mid = HydraSpecials.LIGHTNING_CENTRE
+        return vent.translate(2 * Integer.signum(vent.x - mid.x), 2 * Integer.signum(vent.z - mid.z))
+    }
+
+    /** Turns on the protection prayer against [style] with a click on its prayer tab button, as a player does. */
+    private fun GameTestScope.clickProtect(deps: Deps, style: HitType) {
+        val varbit =
+            when (style) {
+                HitType.Magic -> varbits.protect_from_magic
+                else -> varbits.protect_from_missiles
+            }
+        if (player.vars[varbit] != 0 || player.prayerLvl == 0) return
+        val button = deps.prayers.prayerComponents.entries.first { it.value.enabled.internalName == varbit.internalName }.key
+        eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
+    }
+
+    private fun GameTestScope.holdPlayer() {
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+    }
+
+    private fun GameTestScope.setUp(at: CoordGrid): Npc {
+        for (dx in -16..24 step 8) for (dz in -16..24 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        player.placeAt(CoordGrid(1358, 10258, 0))
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        // His 95 Slayer (npcs.toml slayer_req): below it the player's attacks are refused.
+        player.setBaseLevel(stats.slayer, SLAYER_LEVEL)
+        player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
+        advance(ticks = 10)
+        val hydra = spawnNpc(at, npcTypes.values.first { it.internalName == AlchemicalHydraScript.MAIN })
+        hydra.infoProtocol = ObservedNpcInfo
+        // spawn_mode on_entry: a boss spawned here is the arena's own only once adopted (else the engine passes him by).
+        BossArenas.adopt(hydra)
+        advance(ticks = 1)
+        return hydra
+    }
+
+    private fun GameTestScope.state(hydra: Npc): String {
+        val fight = script().fightOf(hydra)
+        val him = "hydra ${hydra.visType.internalName} hp=${hydra.hitpoints} at ${hydra.coords}"
+        val it = "phase=${fight?.phase} shielded=${fight?.shielded} changing=${fight?.changing} attacks=${fight?.attacks}"
+        return "player hp=${player.hitpoints} at ${player.coords}; $him $it fired=${BossSpecEngine.fired.takeLast(5)}"
+    }
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        val SPAWN = CoordGrid(1364, 10265, 0)
+        const val PLAYER_HP = 99
+        const val SLAYER_LEVEL = 95
+        const val HIT_TICKS = 2
+        const val START_WAIT = 20
+        /** The longest transition (2) and his first attack after (6), with room. */
+        const val CHANGE_WAIT = 30
+        /** The walk (up to 15), the bind and three breaths (9) and the 7 after. */
+        const val FIRE_WAIT = 40
+        /** 1100 hitpoints at 100 a blow every 2 ticks, four changes and his death between. */
+        const val BLOW = 100
+        const val KILL_TICKS = 200
+
+        const val LEVEL = 90
+        const val PRAYER_LEVEL = 70
+        const val BOLTS = 2000
+        const val EAT_BELOW = 45
+        const val SHARK_HEALS = 20
+        /** 30 minutes. */
+        const val REAL_KILL_TICKS = 3000
+        val STEPS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> =
+            Class.forName("org.rsmod.api.combat.scripts.$name").kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("PvNCombatScript"),
+                script("NvPCombatScript"),
+                script("NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                PrayerTabScript::class,
+                BossToolkitScript::class,
+                BossSpecEngineScript::class,
+                AlchemicalHydraScript::class,
+                HydraDropsScript::class,
+            )
+    }
+}

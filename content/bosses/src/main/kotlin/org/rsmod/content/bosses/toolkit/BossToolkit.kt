@@ -490,6 +490,25 @@ public object Bosses {
                         "In ranged or magic he drops a boulder on your tile: step off it.",
                     ),
             ),
+            BossDef(
+                index = 46,
+                display = "Alchemical Hydra",
+                kcName = "alchemical hydra",
+                // His spec's main and variants: his four forms and the three he shows while a head falls off.
+                npcs =
+                    listOf(
+                        "hydraboss", "hydraboss_4", "hydraboss_3", "hydraboss_2",
+                        "hydraboss_p1_transition", "hydraboss_p2_transition", "hydraboss_p3_transition",
+                    ),
+                // Ranged and magic by turns: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Lure him onto the vent of the colour that beats his: until it sprays him he takes a quarter of your damage.",
+                        "He changes style after every three attacks; enraged, after every one.",
+                        "Wear boots of stone in the dungeon: its heat burns without them.",
+                    ),
+            ),
         )
 }
 

@@ -306,9 +306,13 @@ def main():
         who = [m.group(1)]
         v = re.search(r'^variants = \[([^\]]*)\]', text, re.M)
         if v: who += re.findall(r'"([^"]+)"', v.group(1))
-        for key, seq in re.findall(r'^(\w*anim\w*) = "([^"]+)"', text, re.M):
-            if "spotanim" in key: continue
-            extra += [(n, seq, "spec " + fn) for n in who]
+        # An [[attacks]] entry with `when = "<form>"` is used only while the boss shows that form (the Alchemical
+        # Hydra, Vet'ion): its anims are judged on that form's rig alone. Everything else, on every npc of the spec.
+        for block in re.split(r'(?m)^(?=\[)', text):
+            w = re.search(r'^when = "([^"]+)"', block, re.M) if block.startswith("[[attacks]]") else None
+            for key, seq in re.findall(r'^(\w*anim\w*) = "([^"]+)"', block, re.M):
+                if "spotanim" in key: continue
+                extra += [(n, seq, "spec " + fn) for n in ([w.group(1)] if w else who)]
     df_kt = os.path.join(ROOT, "api/combat/combat-scripts/src/main/kotlin/org/rsmod/api/combat/Dragonfire.kt")
     df_tsv = os.path.join(ROOT, "api/combat/combat-scripts/src/main/resources/org/rsmod/api/combat/scripts/dragonfire.tsv")
     if os.path.isfile(df_kt) and os.path.isfile(df_tsv):

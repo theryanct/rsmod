@@ -234,6 +234,13 @@ shortcut	hilltop_shortcut_bottom,hilltop_shortcut_top	68	0	human_reachforladder	
 shortcut	ice_mountain_shortcut_bottom,ice_mountain_shortcut_top	68	0	human_reachforladder	4	2997,3483,0	3002,3483,0
 shortcut	mount_karuulm_shortcut_rocks_low	29	0	human_reachforladder	5	1324,3777,0	1324,3785,0
 shortcut	mount_karuulm_shortcut_rocks	62	0	human_reachforladder	5	1324,3787,0	1324,3795,0
+# Karuulm Slayer Dungeon "Rocks" (Climb; no Agility level on the Wiki, which names no shortcut here): the three out of
+# the Tasakaal's chamber, and the one up to the Alchemical Hydra's door. Sides: the cache map's walkable tiles either
+# side of each 2x1 rock (Hydra route check, worker 1 12-23); the anim and ticks are ours (as the Mount Karuulm rocks).
+shortcut	karuulm_safe_stepover	1	0	human_reachforladder	3	1311,10214,0	1311,10216,0
+shortcut	karuulm_safe_stepover	1	0	human_reachforladder	3	1303,10205,0	1301,10205,0
+shortcut	karuulm_safe_stepover	1	0	human_reachforladder	3	1320,10205,0	1322,10205,0
+shortcut	karuulm_hydra_room_entrance_climb	1	0	human_reachforladder	3	1351,10250,0	1351,10252,0
 shortcut	proudspire_climbing_rocks_dark01_op	45	0	human_reachforladder	4	1586,3262,0	1591,3257,0
 shortcut	proudspire_climbing_rocks_grey01_op,proudspire_climbing_rocks_grey03_op	71	0	human_reachforladder	4	1581,3248,0	1575,3254,0
 shortcut	ralos_rise_sc	47	0	human_reachforladder	5	1455,3128,0	1465,3128,0
