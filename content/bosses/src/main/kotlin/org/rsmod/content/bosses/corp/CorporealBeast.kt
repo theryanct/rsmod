@@ -54,7 +54,8 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * - Protect from Magic takes a third off each of his spells (the plain one by the spec's prayer_blocks).
  * - Every [TIMER_TICKS] ticks one timer: he stomps everyone under him for [STOMP_MIN]-[STOMP_MAX] (no prayer stops it);
  *   with nobody in his room he heals [EMPTY_HEAL_FIRST], then [EMPTY_HEAL_STEP] more each time in a row.
- * - Drained stats come back a level every [RESTORE_TICKS] ticks.
+ * - Drained stats come back a level every [RESTORE_TICKS] ticks; [FULL_HEAL_TICKS] ticks after a player last hit him
+ *   he is back to full hitpoints.
  * - The dark energy core: 1 in [CORE_ODDS] on a player hit of [CORE_MIN_HIT] or more, or as he attacks below half his
  *   hitpoints ("below 1,000": half of his 2,000; scaled with [stats.solo] to half of his scaled hitpoints). It jumps
  *   to the player furthest north (east breaks a tie), and every [LEECH_TICKS] ticks steals [LEECH_MIN]-[LEECH_MAX] from
@@ -85,6 +86,8 @@ constructor(
         var core: Core? = null
         /** The core was killed during a jump: "it will not respawn for the remaining duration of the fight" (Wiki). */
         var coreGone = false
+        /** The fight tick of the last player hit on him (his full heal comes [FULL_HEAL_TICKS] after it). */
+        var lastAttackedAt = 0
     }
 
     private class Core(val npc: Npc) {
@@ -99,7 +102,11 @@ constructor(
     override fun ScriptContext.startup() {
         BossArenas.onSpawn(KEY) { npc -> spawned(npc) }
         onAiTimer(CorpNpcs.beast) { tick(npc) }
-        onModifyNpcHit(CorpNpcs.beast) { if (hit.isFromPlayer && hit.damage >= CORE_MIN_HIT) maybeCore(npc) }
+        onModifyNpcHit(CorpNpcs.beast) {
+            if (!hit.isFromPlayer) return@onModifyNpcHit
+            fights[npc]?.let { it.lastAttackedAt = it.ticks }
+            if (hit.damage >= CORE_MIN_HIT) maybeCore(npc)
+        }
         onEvent<NpcAttackHitEvent> { if (isCorp(npc)) attacked(npc) }
         onEvent<BossHookEvent> {
             if (!isCorp(npc)) return@onEvent
@@ -203,6 +210,11 @@ constructor(
         val fight = fights[npc] ?: return
         if (!alive(npc)) return
         fight.ticks++
+        // "It will fully heal after three minutes if no one has attacked it" (Strategies): to full, not a scaled heal.
+        if (fight.ticks - fight.lastAttackedAt >= FULL_HEAL_TICKS) {
+            npc.hitpoints = npc.baseHitpointsLvl
+            fight.lastAttackedAt = fight.ticks
+        }
         if (fight.ticks % RESTORE_TICKS == 0) restoreStats(npc)
         tendCore(npc, fight)
         if (fight.ticks % TIMER_TICKS != 0) return
@@ -364,6 +376,8 @@ constructor(
         public const val EMPTY_HEAL_FIRST: Int = 75
         public const val EMPTY_HEAL_STEP: Int = 10
         public const val RESTORE_TICKS: Int = 20
+        /** Three minutes. */
+        public const val FULL_HEAL_TICKS: Int = 300
 
         public const val CORE_ODDS: Int = 8
         public const val CORE_MIN_HIT: Int = 32
