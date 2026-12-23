@@ -22,6 +22,7 @@ main = { type = "npc", source = "cache" }
 variants = { type = "list", source = "cache" }
 size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
+death_ticks = { type = "int", source = "person" }
 aggressive = { type = "bool", source = "wiki" }
 from_afar = { type = "enum", source = "person", values = ["every_attack", "once"] }
 sight = { type = "int", source = "person" }

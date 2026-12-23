@@ -14,6 +14,7 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -24,6 +25,7 @@ import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -45,6 +47,7 @@ import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -125,6 +128,42 @@ class ScurriusFightTest {
                 BossSpecEngine.forceSpecial = null
             }
         }
+
+    /**
+     * His own death seq has no frame data (0 ticks), so NpcDeath used to refuse it and he never died: the spec's
+     * `[npc] death_ticks = 6` times it. He dies, his kill (and drops) come once, 6 ticks after his death begins.
+     */
+    @Test
+    fun GameTestState.`he dies on his own death seq, drops once, after six ticks`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, KillCounterScript::class) { _ ->
+            KillCounterScript.kills.clear()
+            val boss = setUp()
+            boss.hitpoints = 1
+            player.setBaseLevel(stats.attack, 99)
+            player.setCurrentLevel(stats.attack, 99)
+            player.opNpc2(boss)
+            advanceUntil({ boss.hitpoints <= 0 }, timeoutTicks = 60) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                "he never took the last hit; ${state(boss)}"
+            }
+            val diedAt = boss.currentMapClock
+            advanceUntil({ KillCounterScript.kills.isNotEmpty() }, timeoutTicks = 12) { "no kill within 12 ticks of his death; ${state(boss)}" }
+            val took = KillCounterScript.kills.first() - diedAt
+            check(took in DEATH_TICKS..DEATH_TICKS + 2) { "his death took $took ticks, the spec says $DEATH_TICKS" }
+            advance(ticks = 15)
+            check(KillCounterScript.kills.size == 1) { "${KillCounterScript.kills.size} kills: ${KillCounterScript.kills}" }
+        }
+
+    /** Counts Scurrius's kills by the map clock (NpcKilledEvent comes as his drops spawn). */
+    class KillCounterScript : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<NpcKilledEvent> { if (npc.type.internalName == ScurriusScript.MAIN) kills += npc.currentMapClock }
+        }
+
+        companion object {
+            val kills = ArrayList<Int>()
+        }
+    }
 
     @Test
     fun GameTestState.`a rat dies to any hit`() =
@@ -333,6 +372,8 @@ class ScurriusFightTest {
         val LAIR_NE = CoordGrid(3309, 9878)
         val SPOT = CoordGrid(3294, 9867)
         const val PLAYER_HP = 99
+        /** specs/scurrius.toml [npc] death_ticks (estimate). */
+        const val DEATH_TICKS = 6
         /** 78% of 500: phase two. */
         const val EATING_HP = 390
         /** 25% of 500: phase three. */

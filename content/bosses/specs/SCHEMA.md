@@ -59,6 +59,7 @@ aside after that is missed.
 | `variants` | [string] | cache | Other forms: phases, transforms, or the quest version. |
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
+| `death_ticks` | int? | person (an estimate: say so beside it) | How long his death takes (1-17), for a death seq the cache has no frames for: its length reads 0 and NpcDeath would refuse it, so he would never die (api/death `NpcDeathTicks`). His npcs.toml `death_anim` stays his own seq, with an npc_anim_skeletons_allow.tsv row naming this line. Not set: the seq's own length (Scurrius: 6, the fork's guess). |
 | `aggressive` | bool | wiki | |
 | `from_afar` | enum? | person | Only for a `quest_boss`: he stops to attack from where he stands, from as far as the `range` of those attacks (one range for all). `every_attack`: for each attack, and he walks up in between. `once`: as soon as the player isn't next to him, for one attack; then he comes after the player and does nothing until he has reached them (those attacks need an `immediate` special). Refused with attacks that aren't always possible (`cooldown_attacks`, `when`, `skip_if_inv_full`): he would stop and stay there. His npc needs `timer = 1`. Not set: `npc_hybrid.tsv` alone decides his reach. |
 | `sight` | int? | person | Only for a `quest_boss` with `aggressive = true`: he attacks on sight, from this many tiles. Goes for the `variants` when there are any, which is what a player sees of an npc that isn't there for everyone; else for `main`. Not set: the npc's own way. |

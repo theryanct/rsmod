@@ -176,7 +176,8 @@ public suspend fun StandardNpcAccess.death(
 
     val deathAnim = param(params.death_anim)
     anim(deathAnim)
-    delay(seqTypes[deathAnim])
+    val ticks = NpcDeathTicks.of(npc)
+    if (ticks != null) delay(ticks) else delay(seqTypes[deathAnim])
 
     if (npc.respawns) {
         npcRepo.despawn(npc, npc.type.respawnRate)

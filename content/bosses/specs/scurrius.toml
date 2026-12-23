@@ -20,6 +20,9 @@ main = "rat_boss_instance"
 variants = []
 size = 3
 respawn_ticks = 30
+# His own death (npc_rat_boss_death_01, npcs.toml) has no frame data in the cache: estimate, jmaow's DEATH_TICKS 6 ("a
+# guess"; the Wiki gives no length). npc_anim_skeletons_allow.tsv names this line.
+death_ticks = 6
 aggressive = true
 
 [stats.normal]
