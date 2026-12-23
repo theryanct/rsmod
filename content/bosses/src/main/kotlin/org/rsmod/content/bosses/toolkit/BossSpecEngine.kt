@@ -43,6 +43,7 @@ constructor(
     private val attacks: BossSpecAttacks,
     private val delayed: BossDelayedSpecials,
     private val npcTypes: NpcTypeList,
+    private val forms: BossForms,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         delayed.use(attacks)
@@ -60,6 +61,8 @@ constructor(
                 }
             }
             attacks.registerEffects(spec)
+            // A quest boss's hurt_by is QuestBossFight's, with the quest's own rule after it.
+            if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
             if (hitTime.isNotEmpty()) hitModifiers[spec.npc.main] = spec to hitTime
             delayed.register(spec)
