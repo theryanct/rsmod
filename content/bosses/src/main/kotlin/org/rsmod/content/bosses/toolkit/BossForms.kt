@@ -75,7 +75,7 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
      * engine's (BossSpecEngine). [onHit]: the quest's own rule for hits on him, after that one.
      */
     public fun startSingle(script: ScriptContext, spec: BossSpec, onHit: (Npc, HitBuilder) -> Unit) {
-        for (name in setOf(spec.npc.main) + spec.npc.variants) {
+        for (name in spec.npc.names) {
             script.onModifyNpcHit(npcType(spec, name)) {
                 hit.damage = BossAttackRules.damage(spec.npc, hit.type, element(hit), hit.damage)
                 onHit(npc, hit)

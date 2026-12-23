@@ -176,6 +176,13 @@ One block per npc group: `npcs = [...]` (cache; every multinpc child that carrie
 - `[talk.options]`: transcript option label → actions (e.g. `"Yes." = ["set_state:1"]`).
 - `[talk.visible]`: option label → predicate (hide an option until it applies).
 
+## `[speakers]` (v5 extension 6, 2026-12-22)
+
+`<transcript speaker> = "<npc>"`: the chathead for that speaker's lines when a section has
+several npcs talking (Roving Elves: Eluned's lines in "Talking to Islwyn or Eluned"). Without it,
+every npc line shows the talked npc's head. Each npc must exist (load fails, speclint `sym`) and
+each name must say a line in the spec's dialogue (load fails).
+
 ## `[[interact]]` (v2)
 
 A loc or npc op other than Talk-to, or an item used on one: `loc = "<loc>"` or `npc = "<npc>"`,
@@ -276,3 +283,5 @@ symbols are on different decks).
   `[[interact]]` loc/use rule giving the item (speclint `item_source`: the rule and a `[test].loc_at` tile;
   the grader counts it as a source like any make:). SpecPlayer uses the obj on the loc at its tile, and walks
   a talk's menus out (`action end`, else the first option that doesn't loop back) when the spec names no option.
+- 5 (2026-12-22, extension 6, worker 2): additive. `[speakers]` (speaker name → npc chathead for
+  multi-npc sections): loader + BUILT_TABLES + bind checks (npc exists, name speaks) + speclint `sym`.

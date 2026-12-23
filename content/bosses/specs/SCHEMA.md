@@ -57,6 +57,7 @@ aside after that is missed.
 |---|---|---|---|
 | `main` | string | cache | Internal name of the fighting form. |
 | `variants` | [string] | cache | Other forms: phases, transforms, or the quest version. |
+| `spawns_as` | [string] | cache | Other base npcs the world spawns as this boss (Tormented Demon: `tormented_demon_2` beside `tormented_demon_1`). Each gets all the engine keys by `main` (attack chooser, specials, hit hooks, limits), and his BossDef lists them. Not forms: `variants` are what one npc shows. |
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `death_ticks` | int? | person (an estimate: say so beside it) | How long his death takes (1-17), for a death seq the cache has no frames for: its length reads 0 and NpcDeath would refuse it, so he would never die (api/death `NpcDeathTicks`). His npcs.toml `death_anim` stays his own seq, with an npc_anim_skeletons_allow.tsv row naming this line. Not set: the seq's own length. Scurrius sets 6 (estimate, the fork's guess). |

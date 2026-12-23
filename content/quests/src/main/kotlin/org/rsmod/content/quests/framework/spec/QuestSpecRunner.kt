@@ -41,6 +41,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
+import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.ObjTypeList
@@ -103,6 +104,8 @@ constructor(
         val anchor: Class<*>,
         val sets: Map<String, List<UnpackedObjType>>,
         val hooks: QuestSpecHooks,
+        /** [QuestSpec.speakers] resolved: the other speakers' chatheads in this quest's sections. */
+        val speakers: Map<String, NpcType> = emptyMap(),
     ) {
         val dialogue: QuestDialogue by lazy { QuestDialogue.load(anchor, spec.dialogue) }
     }
@@ -127,7 +130,25 @@ constructor(
                 throw QuestSpecException("$key: hook '$name' is in [quest] hooks but the anchor registers none")
             }
         }
-        val bound = Bound(quest, spec, anchor, spec.items.mapValues { (_, names) -> names.map(::obj) }, hooks)
+        val speakers =
+            spec.speakers.mapValues { (name, npcName) ->
+                npcTypes.values.firstOrNull { it.internalName == npcName }
+                    ?: throw QuestSpecException("$key: [speakers] '$name': no npc '$npcName'")
+            }
+        val bound = Bound(quest, spec, anchor, spec.items.mapValues { (_, names) -> names.map(::obj) }, hooks, speakers)
+        if (speakers.isNotEmpty()) {
+            val said = HashSet<String>()
+            fun walk(nodes: List<QuestDialogue.Node>) {
+                for (n in nodes) {
+                    if (n is QuestDialogue.Node.Line) said += n.speaker
+                    walk(n.children)
+                }
+            }
+            for (title in bound.dialogue.titles()) walk(bound.dialogue.peek(title).orEmpty())
+            for (name in speakers.keys) {
+                if (name !in said) throw QuestSpecException("$key: [speakers] '$name' says no line in ${spec.dialogue}.dialogue")
+            }
+        }
         // Resolve every name now: a typo fails the boot, not the first player to reach it.
         spec.requirements.quests.forEach { questDef(it) }
         spec.requirements.skills.forEach { stat(it.stat) }
@@ -228,7 +249,7 @@ constructor(
         if (rule.start && !meetsRequirements(bound, player)) {
             val refuse = bound.spec.requirements.refuse
             if (refuse != null) {
-                runQuestSection(npc, bound.dialogue, refuse)
+                runQuestSection(npc, bound.dialogue, refuse, speakers = bound.speakers)
             } else {
                 // Authored (not Wiki): only when the transcript has no refusal section.
                 mes("You don't meet the requirements to start ${bound.spec.name}.")
@@ -273,7 +294,7 @@ constructor(
                     chatNpc(mood, authored.text)
                 }
             } else if (section != null) {
-                runQuestSection(npc, bound.dialogue, section, hooks)
+                runQuestSection(npc, bound.dialogue, section, hooks, bound.speakers)
             }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             if (consumed) {
@@ -438,7 +459,7 @@ constructor(
                 val parts = arg.split(':')
                 invAddOrDrop(objRepo, obj(parts[0]), parts.getOrNull(1)?.toInt() ?: 1)
             }
-            "section" -> runQuestSection(npc, bound.dialogue, arg, hooks)
+            "section" -> runQuestSection(npc, bound.dialogue, arg, hooks, bound.speakers)
             // Rewards come from the QuestRewards hook bound above.
             "complete" -> completeQuest(bound.quest)
             "mes" -> mes(arg)
@@ -459,16 +480,16 @@ constructor(
                     // transient: which item the section is about (handing:<obj>), cleared after it.
                     handing[player] = item.obj
                     try {
-                        item.section?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
+                        item.section?.let { runQuestSection(npc, bound.dialogue, it, hooks, bound.speakers) }
                     } finally {
                         handing.remove(player)
                     }
                 }
                 if (hand.items.all { marked(player, it) }) {
-                    hand.last?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
+                    hand.last?.let { runQuestSection(npc, bound.dialogue, it, hooks, bound.speakers) }
                     for (a in hand.then) if (!act(bound, npc, a, hooks)) break
                 } else {
-                    hand.another?.let { runQuestSection(npc, bound.dialogue, it, hooks) }
+                    hand.another?.let { runQuestSection(npc, bound.dialogue, it, hooks, bound.speakers) }
                 }
             }
             "spawn" -> {
