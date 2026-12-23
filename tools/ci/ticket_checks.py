@@ -5,9 +5,10 @@ Runs checks of the laptop ticket (full_run_gate.py v27) unchanged, in a checkout
 result per check, with the commit sha, for the laptop to read:
   ticket-checks/<check>.json  {"check", "sha", "ok", "line", "seconds"}
 The checkers are the same files as the ticket's (op_new.py, content_steps.py, copied unchanged); only the place they
-run moved. CI runs THIS file and the checkers from a separate checkout of origin/main, pointed at the commit's tree
-(cwd), so a branch can't change what judges it; each record carries the git blob of every checker that ran, the merge
-base op_new judged against and origin/main's sha, and the laptop takes a record only when those match its own.
+run moved. ticket-checks.yml runs THIS file and the checkers from a separate checkout of main, pointed at the commit's
+tree (cwd), with no build code of the commit before them. Each record carries the git blob of every checker that ran,
+the merge base op_new judged against, origin/main's sha, and the run id and attempt; the laptop takes a record only
+when all of them match its own, for exactly the release commit.
 What stays on the laptop is reading these results on exactly the release sha. Exit 1 if any check is red.
 
   python3 -I tools/ci/ticket_checks.py <check>... [--out DIR]     checks: op_new, content_steps (also writes cache_lints)
@@ -110,8 +111,11 @@ def provenance(root="."):
     for n in CHECKERS:
         r = _run(["git", "hash-object", os.path.join(HERE, n)], cwd=root)
         blobs["tools/ci/" + n] = r.stdout.strip() if r.returncode == 0 else ""
+    def num(k):
+        v = os.environ.get(k, "")
+        return int(v) if v.isdigit() else None
     return {"base": b.stdout.strip() if b.returncode == 0 else "", "main": m.stdout.strip() if m.returncode == 0 else "",
-            "checkers": blobs}
+            "checkers": blobs, "run": num("GITHUB_RUN_ID"), "attempt": num("GITHUB_RUN_ATTEMPT")}
 
 
 def write(out, sha, name, ok, line, secs, prov=None):

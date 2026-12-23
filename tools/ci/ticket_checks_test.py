@@ -45,7 +45,14 @@ with tempfile.TemporaryDirectory() as d:
          and "varbit_width" in cl["line"])
 
     git(repo, "update-ref", "refs/remotes/origin/main", sha)
+    os.environ.update(GITHUB_RUN_ID="7", GITHUB_RUN_ATTEMPT="2")
     t.main(["op_new", "--out", out], root=repo)
+    rec0 = json.load(open(os.path.join(out, "op_new.json"), encoding="utf-8"))
+    want("a record carries the run id and attempt", rec0["run"] == 7 and rec0["attempt"] == 2)
+    del os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"]
+    t.main(["op_new", "--out", out], root=repo)
+    want("outside a run, run and attempt are empty (the laptop then takes nothing)",
+         json.load(open(os.path.join(out, "op_new.json"), encoding="utf-8"))["run"] is None)
     rec = json.load(open(os.path.join(out, "op_new.json"), encoding="utf-8"))
     here = os.path.dirname(os.path.abspath(__file__))
     blob = git(repo, "hash-object", os.path.join(here, "op_new.py"))

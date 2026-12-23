@@ -62,69 +62,6 @@ jobs:
           command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
           python3 -I tools/ci/base_checks.py static
 
-  # The ticket's two long checks (Ryan 12-23: off the laptop), BESIDE the tests: nothing waits for them, a red one still
-  # blocks, because the laptop ticket reads this job's result for exactly this sha. Same checkers as the ticket
-  # (tools/ci/op_new.py, content_steps.py), run by tools/ci/ticket_checks.py. Results: artifact ticket-checks-<sha>.
-  ticket-beside:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    permissions:
-      contents: read
-    steps:
-      # All history: op_new compares with the merge base on origin/main, content_steps reads origin/main's inputs list.
-      - name: Checkout sources
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: 'temurin'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
-        env:
-          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
-          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
-        with:
-          validate-wrappers: true
-          cache-read-only: true
-
-      # The game cache stays in the runner (as in Batch boot): never in an artifact or a log.
-      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
-        uses: ./.github/actions/rsmod-install
-
-      # The checkers come from main, never from the branch under test: a branch can't change what judges it.
-      - name: Checkers from main
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: .ticket-checkers
-          sparse-checkout: |
-            tools/ci/ticket_checks.py
-            tools/ci/op_new.py
-            tools/ci/content_steps.py
-          sparse-checkout-cone-mode: false
-
-      - name: Ticket checks (op_new, content_steps, cache_lints)
-        run: |
-          command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
-          # Out of the tree under test, so no scan of it sees them.
-          mv .ticket-checkers "$RUNNER_TEMP/ticket-checkers"
-          python3 -I "$RUNNER_TEMP/ticket-checkers/tools/ci/ticket_checks.py" op_new content_steps --out ticket-checks
-
-      # Text only: check, sha, ok, line, seconds.
-      - name: Upload ticket check results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ticket-checks-beside-${{ github.sha }}-${{ github.run_attempt }}
-          path: ticket-checks/*.json
-          retention-days: 14
-          if-no-files-found: error
-
   focused:
     needs: [base, key]
     if: "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"
