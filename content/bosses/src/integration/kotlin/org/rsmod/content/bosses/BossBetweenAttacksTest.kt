@@ -72,6 +72,89 @@ class BossBetweenAttacksTest {
             assertTrue(deps.attacks.dueBetween(boss, player) == null && deps.attacks.plainSinceSpecial(boss) == 0) { "the count didn't start again" }
         }
 
+    /**
+     * `group`, `first_after`, `by_hp`, `not_after` (Duke Sucellus, Wiki "Duke Sucellus/Strategies": his gaze after every
+     * five standard attacks; his gas flare three after the first gaze, then every 5, 4 below 75%, 3 below 25%, never
+     * straight after a gaze). Without groups the two would share one count and alternate.
+     */
+    @Test
+    fun GameTestState.`two groups count on their own, from first_after, by hitpoints, never straight after not_after`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val boss = deps.boss(GROUPS)
+            stand(OPEN)
+            val fired = fight(deps.attacks, boss, attacks = 14).map { it.second }
+            // Plain 1-5, gaze; 6-8 plain (flare due at 8 plain from the start), flare; 9-10, gaze (5 after the last).
+            assertTrue(fired.take(3) == listOf("gaze", "flare", "gaze")) { "full hitpoints: $fired" }
+            // Its own count: 3 plain attacks since the flare, the gaze between not counted.
+            val sinceFlare = deps.attacks.plainSince(boss, "flare")
+            assertTrue(sinceFlare == 3) { "plain attacks since the flare: $sinceFlare" }
+            // Below 25%: the flare comes every 3 plain attacks, and never as the attack straight after a gaze.
+            assertTrue(boss.baseHitpointsLvl > 0) { "the test npc has no hitpoints level" }
+            boss.hitpoints = boss.baseHitpointsLvl / 5
+            val low = attacksAfter(deps.attacks, boss, attacks = 40)
+            val flares = low.withIndex().filter { it.value == "flare" }.map { it.index }
+            assertTrue(flares.size >= 6) { "too few flares below 25%: $low" }
+            for (i in flares) assertTrue(i == 0 || low[i - 1] != "gaze") { "a flare straight after a gaze at $i: $low" }
+            val gaps = flares.zipWithNext().map { (a, b) -> low.subList(a + 1, b).count { it == "plain" } }
+            assertTrue(gaps.all { it in 3..4 }) { "plain attacks between flares below 25% (3, or 4 when a gaze took the turn): $gaps / $low" }
+        }
+
+    /**
+     * The same two specials without the new keys: the old draw. They share one count, so one of them comes after every
+     * five plain attacks, and they take turns in file order from a first drawn at random.
+     */
+    @Test
+    fun GameTestState.`without groups two between_attacks specials share one count and take turns`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val plain =
+                GROUPS.replace(", group = \"gaze\"", "")
+                    .replace(", group = \"flare\", first_after = 8, by_hp = [[75, 4], [25, 3]], not_after = [\"gaze\"]", "")
+            // The keys as written ("key = \"groups\"" names the spec, not a key).
+            check(listOf("group =", "first_after =", "by_hp =", "not_after =").none { it in plain }) { "keys left: $plain" }
+            val boss = deps.boss(plain)
+            stand(OPEN)
+            val seen = attacksAfter(deps.attacks, boss, attacks = 36)
+            val specials = seen.withIndex().filter { it.value != "plain" }
+            assertTrue(specials.size == 6) { "one special after every five plain attacks: $seen" }
+            assertTrue(specials.map { it.index } == listOf(5, 11, 17, 23, 29, 35)) { "a shared count of five: $seen" }
+            val names = specials.map { it.value }
+            assertTrue(names.zipWithNext().all { (a, b) -> a != b } && names.toSet() == setOf("gaze", "flare")) { "they don't take turns: $names" }
+        }
+
+    /** Every attack of [boss]: "plain" or the special's name, the engine's way. */
+    private fun GameTestScope.attacksAfter(engine: BossSpecAttacks, boss: Npc, attacks: Int): List<String> {
+        BossSpecEngine.alwaysTrigger = false
+        return List(attacks) {
+            val due = engine.dueBetween(boss, player)
+            if (due != null) {
+                engine.usedBetween(boss, due)
+                due.name
+            } else {
+                engine.countBetween(boss)
+                "plain"
+            }
+        }
+    }
+
+    @Test
+    fun `groups, first_after, by_hp and not_after that could never work are refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("groups", text)).joinToString("; ")
+        check(problems(GROUPS).isEmpty()) { "the good spec: ${problems(GROUPS)}" }
+        val bad =
+            listOf(
+                "group is a name" to GROUPS.replace("group = \"gaze\"", "group = 3"),
+                "first_after is a number from 1" to GROUPS.replace("first_after = 8", "first_after = 0"),
+                "by_hp is [[percent, count]" to GROUPS.replace("by_hp = [[75, 4], [25, 3]]", "by_hp = [[25, 3], [75, 4]]"),
+                "by_hp is [[percent, count]" to GROUPS.replace("by_hp = [[75, 4], [25, 3]]", "by_hp = [[75, 0]]"),
+                "not_after names between_attacks specials" to GROUPS.replace("not_after = [\"gaze\"]", "not_after = [\"nothing\"]"),
+                "not_after can't name the special itself" to GROUPS.replace("not_after = [\"gaze\"]", "not_after = [\"flare\"]"),
+                "need the same count" to
+                    GROUPS + "[[attacks]]\nname = \"flare2_attack\"\nstyle = \"magic\"\nmax_hit = 0\nrange = 10\nspeed = 5\nspecial = \"flare2\"\n" +
+                        "[[specials]]\nname = \"flare2\"\ntrigger = { between_attacks = [5, 5], group = \"flare\" }\nimmediate = true\neffect = \"prayers_off\"\n",
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
     @Test
     fun `between_attacks that could never work is refused`() {
         fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("between", text)).joinToString("; ")
@@ -152,5 +235,17 @@ class BossBetweenAttacksTest {
                 "[[specials]]\nname = \"ice\"\ntrigger = { between_attacks = [2, 4], not_in = [[1372, 4510], [1376, 4512]] }\n" +
                 "immediate = true\neffect = \"breakable_blocks\"\n" +
                 "params = { npc = \"amoxliatl_ice_block\", count = [1, 4], ticks = 15, heal = [16, 25], pool = { loc = \"amoxliatl_ice\", ticks = 30, damage = [6, 10] } }\n"
+
+        /** Shaped like Duke Sucellus: a gaze every 5 plain attacks; a gas flare first after 8, then 5, 4 below 75%, 3 below 25%, never straight after a gaze. */
+        const val GROUPS =
+            "key = \"groups\"\nindex = 98\ndisplay = \"Groups\"\nkc_key = \"groups\"\nwiki_page = \"Groups\"\nhooks = [\"spec_attacks\"]\n" +
+                "[npc]\nmain = \"duke_sucellus_awake\"\n[stats.normal]\nhitpoints = 485\n" +
+                "[[attacks]]\nname = \"magic\"\nstyle = \"magic\"\nmax_hit = 48\nrange = 10\nspeed = 5\n" +
+                "[[attacks]]\nname = \"gaze_attack\"\nstyle = \"magic\"\nmax_hit = 0\nrange = 20\nspeed = 6\nspecial = \"gaze\"\n" +
+                "[[attacks]]\nname = \"flare_attack\"\nstyle = \"magic\"\nmax_hit = 0\nrange = 20\nspeed = 5\nspecial = \"flare\"\n" +
+                "[[specials]]\nname = \"gaze\"\ntrigger = { between_attacks = [5, 5], group = \"gaze\" }\nimmediate = true\neffect = \"prayers_off\"\n" +
+                "[[specials]]\nname = \"flare\"\n" +
+                "trigger = { between_attacks = [5, 5], group = \"flare\", first_after = 8, by_hp = [[75, 4], [25, 3]], not_after = [\"gaze\"] }\n" +
+                "immediate = true\neffect = \"prayers_off\"\n"
     }
 }
