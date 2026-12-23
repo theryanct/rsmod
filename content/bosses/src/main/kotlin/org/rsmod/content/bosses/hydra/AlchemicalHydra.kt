@@ -100,7 +100,7 @@ constructor(
         }
         onNpcQueue(HydraNpcs.enraged, queues.death) { die() }
         for (type in HydraNpcs.notDying) onNpcQueue(type, queues.death) { holdOn() }
-        onEvent<NpcKilledEvent> { if (isHydra(npc)) fights.remove(npc) }
+        onEvent<NpcKilledEvent> { if (isHydra(npc)) end(npc) }
         live = this@AlchemicalHydraScript
     }
 
@@ -183,7 +183,7 @@ constructor(
         fight.countedAt = npc.currentMapClock
         fight.attacks++
         nameNext(npc, fight)
-        specials.run(npc, target, name)
+        specials.run(npc, target, name, fight.phase)
     }
 
     /** The attack he makes next: the phase's special when due, else his style's (empowered or not). */
@@ -253,6 +253,7 @@ constructor(
         animProtect(false)
         npc.resetTransmog()
         fights.remove(npc)
+        specials.end(npc)
     }
 
     /** Forms 1-3 never die: at 0 he waits at 1 for his change (a hit that big skips the phases between). */
@@ -261,13 +262,13 @@ constructor(
     }
 
     private fun reset(npc: Npc) {
-        specials.phaseChanged(npc)
         end(npc)
         if (npc.transmog != null) npc.resetTransmog()
     }
 
     private fun end(npc: Npc) {
         fights.remove(npc)
+        specials.end(npc)
         BossAttackLimits.limit(npc, null)
     }
 
