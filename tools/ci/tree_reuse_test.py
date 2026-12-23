@@ -96,8 +96,87 @@ def cases():
     yield ("usage", tr.main([], hub([]), NOW, io.StringIO(), io.StringIO()) == 2)
 
 
+EARLY = "e" * 40
+UNIT_LOG = "2026-12-23T10:00:00Z ./gradlew test assemble --continue --console=plain\nBUILD SUCCESSFUL\n"
+CI_GOOD = {"base / unit": "success", "base / static": "success", "rail-gate": "success", "boot": "success", "reused": "success"}
+
+
+def ci_hub(runs, jobs=None, logs=None, trees=None, message="x", fail=(), details=None):
+    """A made-up GitHub for `ci`: job ids are run id * 10 + position; logs by job id; run details by id."""
+    trees = dict({MAIN: T, R: T, R2: T, OTHER: T2, EARLY: T}, **(trees or {}))
+    jobs = jobs or {}
+
+    def jl(rid):
+        return list((jobs.get(rid) or CI_GOOD).items())
+
+    def api(path, raw=False):
+        if any(f in path for f in fail):
+            raise RuntimeError("GitHub said: " + path)
+        if "/git/commits/" in path:
+            sha = path.rsplit("/", 1)[1]
+            return {"tree": {"sha": trees[sha]}, "message": message if sha == MAIN else "x"}
+        if "/workflows/" in path:
+            return {"total_count": len(runs), "workflow_runs": runs if path.endswith("page=1") else []}
+        if "/actions/jobs/" in path:
+            jid = int(path.split("/actions/jobs/")[1].split("/")[0])
+            return (logs or {}).get(jid, UNIT_LOG)
+        rid = int(path.split("/runs/")[1].split("/")[0].split("?")[0])
+        if path.endswith("/jobs?per_page=100"):
+            return {"jobs": [{"name": n, "conclusion": c, "id": rid * 10 + i} for i, (n, c) in enumerate(jl(rid))]}
+        return (details or {})[rid]
+    return api
+
+
+def ci(api, event=None):
+    out, err = io.StringIO(), io.StringIO()
+    rc = tr.main(["ci", MAIN] + ([event] if event else []), api, NOW, out, err)
+    return rc, out.getvalue(), err.getvalue()
+
+
+def ci_cases():
+    """W2's spec (release-events-design.md §9), its must-fail cases 1-10 and pass cases 11-12."""
+    short_jobs = {"base / unit": "skipped", "base / static": "skipped", "rail-gate": "success", "boot": "skipped", "reused": "success"}
+    early_detail = {9: {"id": 9, "head_sha": EARLY, "status": "completed", "conclusion": "success"}}
+    reused_log = {61: "x mode=short (decided in scope)\nx REUSED-BOOT run=9\n"}  # job `reused` of run 6 is position 1
+    short_order = {6: {"boot": "skipped", "reused": "success", "base / unit": "skipped", "base / static": "skipped",
+                       "rail-gate": "success"}}
+    yield ("ci 1: a newer red Batch boot on the same tree beside an older green one: no reuse",
+           ci(ci_hub([run(5), run(6, sha=R2, at="2026-12-23T11:00:00Z", conclusion="failure")]))[1].startswith("reuse=\n"))
+    yield ("ci 2: the newest is in progress: no reuse",
+           ci(ci_hub([run(5), run(6, sha=R2, at="2026-12-23T11:00:00Z", status="in_progress", conclusion=None)]))[1].startswith("reuse=\n"))
+    yield ("ci 3: green, but base / unit skipped (a main-mode run, nothing reused): no reuse",
+           ci(ci_hub([run(5)], jobs={5: dict(CI_GOOD, **{"base / unit": "skipped", "reused": "skipped"})}))[1].startswith("reuse=\n"))
+    yield ("ci 4: base / unit green without `assemble` in its gradle line: no reuse",
+           ci(ci_hub([run(5)], logs={50: "./gradlew test --continue\n"}))[1].startswith("reuse=\n"))
+    yield ("ci 5: a short run whose REUSED-BOOT early run has another tree: no reuse",
+           ci(ci_hub([run(6)], jobs=short_order, logs=reused_log, trees={EARLY: T2}, details=early_detail))[1].startswith("reuse=\n"))
+    yield ("ci 6: a short run whose early run's base / unit is red: no reuse",
+           ci(ci_hub([run(6)], jobs={**short_order, 9: dict(CI_GOOD, **{"base / unit": "failure"})}, logs=reused_log,
+                     details=early_detail))[1].startswith("reuse=\n"))
+    rc, out, err = ci(ci_hub([run(5, sha=OTHER)]))
+    yield ("ci 7: a tree one file off: no reuse, both trees printed", out.startswith("reuse=\n") and T[:12] in err and T2[:12] in err)
+    yield ("ci 8: Real-Run: in the head message: no reuse",
+           ci(ci_hub([run(5)], message="Release\n\nReal-Run: yes\n"))[1].startswith("reuse=\n"))
+    rc, out, err = ci(ci_hub([run(5)], fail=("/jobs?",)))
+    yield ("ci 9: gh fails on the jobs call: no reuse, and ci exits 0 (the PR builds)", rc == 0 and out.startswith("reuse=\n"))
+    yield ("ci 10: called on a push event: no reuse", ci(ci_hub([run(5)]), "push")[1].startswith("reuse=\n"))
+    rc, out, err = ci(ci_hub([run(5)]), "pull_request")
+    yield ("ci 11: the green integ run on the same tree, base / unit green with assemble: reuse, and a CI-REUSED line",
+           rc == 0 and out == "reuse=5\nreuse_job=50\n" and f"CI-REUSED run=5 job=50 tree={T} sha={R}" in err)
+    rc, out, err = ci(ci_hub([run(6)], jobs=short_order, logs=reused_log, details=early_detail))
+    yield ("ci 12: a short run reusing an early run on the same tree: reuse = the early run, its base / unit job",
+           out == "reuse=9\nreuse_job=90\n" and f"sha={EARLY}" in err)
+    yield ("ci: an early/** run of the tree counts, an item/** run doesn't", [
+        ci(ci_hub([run(5, branch="early/r")]))[1].split("\n")[0], ci(ci_hub([run(5, branch="item/r")]))[1].split("\n")[0]]
+        == ["reuse=5", "reuse="])
+    yield ("ci: the run's rail-gate red: no reuse", ci(ci_hub([run(5)], jobs={5: dict(CI_GOOD, **{"rail-gate": "failure"})}))[1]
+           .startswith("reuse=\n"))
+    yield ("ci: a reused job naming two early runs: no reuse", ci(ci_hub([run(6)], jobs=short_order,
+           logs={61: "REUSED-BOOT run=9\nREUSED-BOOT run=8\n"}, details=early_detail))[1].startswith("reuse=\n"))
+
+
 def main():
-    got = list(cases())
+    got = list(cases()) + list(ci_cases())
     bad = [n for n, ok in got if not ok]
     for n in bad:
         print("FAIL " + n)

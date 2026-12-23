@@ -482,6 +482,17 @@ CASES = [
              in WORKFLOWS["core-ci.yml"] for n, t in (("Konsist tests (report only)", ":api:meta:konsistTest --rerun --continue --console=plain"),
                                                       ("Doc tests (report only)", "docTest --continue --console=plain")))
      and "if: always()\n" not in WORKFLOWS["core-ci.yml"]),
+    ("CI wiring (release-reuse): a PR asks main's tree_reuse.py ci; a reuse skips every gradle step and summary; main's"
+     " push also compiles the in-game tests for the cache; base / unit runs the very command tree_reuse.py looks for",
+     "if: github.event_name == 'pull_request' && steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]
+     and 'python3 -I "$main_ci/tools/ci/tree_reuse.py" ci "$HEAD_SHA" "$EVENT" >> "$GITHUB_OUTPUT"' in WORKFLOWS["core-ci.yml"]
+     and "git archive origin/main tools/ci" in WORKFLOWS["core-ci.yml"]
+     and WORKFLOWS["core-ci.yml"].count("steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''") == 8
+     and all(f"      - name: {n}\n        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''\n"
+             in WORKFLOWS["core-ci.yml"] for n in ("Set up Java", "Set up Gradle", "Build with Gradle Wrapper", "Run Unit Tests"))
+     and "      - name: Compile the in-game tests (cache)\n        if: github.event_name == 'push'\n        continue-on-error: true\n"
+         "        run: ./gradlew integrationClasses --continue --console=plain" in WORKFLOWS["core-ci.yml"]
+     and __import__("tree_reuse").UNIT_CMD + " --console=plain 2>&1 | tee unit.log" in WORKFLOWS["base.yml"]),
     ("rail-gate (release-reuse): main may reuse the release run of its tree, boot and base skipped; not with another mode",
      [gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "success"),
       gate("main", "true", "main", "skipped", "skipped", "skipped", "success", "77", "success"),

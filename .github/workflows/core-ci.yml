@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read # tree_reuse.py reads Batch boot's runs and job logs
 
     steps:
       - name: Checkout sources
@@ -46,15 +47,35 @@ jobs:
           echo "CI-DOCS-ONLY $docs"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
 
+      # A PR whose head tree Batch boot already built and unit-tested (base / unit ran `./gradlew test assemble`, green,
+      # and its run green): this job reuses it and says CI-REUSED (tools/ci/tree_reuse.py ci, 12-23). Judged by main's
+      # copy of the script, never the PR's. Anything else, or a push: the real build.
+      - name: A tested tree
+        id: reuse
+        if: github.event_name == 'pull_request' && steps.changed.outputs.docs != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          main_ci="$RUNNER_TEMP/main-ci"
+          mkdir -p "$main_ci"
+          git archive origin/main tools/ci | tar -x -C "$main_ci"
+          if [ -f "$main_ci/tools/ci/tree_reuse.py" ]; then
+            python3 -I "$main_ci/tools/ci/tree_reuse.py" ci "$HEAD_SHA" "$EVENT" >> "$GITHUB_OUTPUT"
+          else
+            echo "CI-REUSED reuse=: main has no tree_reuse.py yet"
+          fi
+
       - name: Set up Java
-        if: steps.changed.outputs.docs != 'true'
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
       - name: Set up Gradle
-        if: steps.changed.outputs.docs != 'true'
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3 (v4.0.0 used the retired cache API: every save failed)
         env:
           # b208 build cache: every job shares core-ci "build"'s Gradle home (deps + build cache from
@@ -68,8 +89,15 @@ jobs:
       # repo-wide reformat would conflict with every open worker branch, and workers cannot run
       # spotlessApply on the laptop. Compile + unit tests + konsist below are the gate.
       - name: Build with Gradle Wrapper
-        if: steps.changed.outputs.docs != 'true'
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: ./gradlew build -x spotlessCheck --continue --console=plain
+
+      # main only (12-23, F1): the in-game test classes too, so the shared build cache holds every integration source set
+      # and a focused machine compiles only what its change touched. A help for the cache: it can't turn main red.
+      - name: Compile the in-game tests (cache)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: ./gradlew integrationClasses --continue --console=plain
 
       # Meta test suites, REPORT-ONLY (2026-11-29: 4 konsist style rules had drifted while this workflow was red on
       # spotless). Off the PR path since 12-23 (4.3-6.0 min of every PR build, red rules every run): main's push here and
@@ -85,7 +113,7 @@ jobs:
         run: ./gradlew docTest --continue --console=plain
 
       - name: Run Unit Tests
-        if: steps.changed.outputs.docs != 'true'
+        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: ./gradlew test
 
       - name: Create Meta Test Summary
@@ -102,7 +130,7 @@ jobs:
         with:
           paths: '**/test-results/test/TEST-*.xml'
           output: unit-test-summary.md
-        if: always() && steps.changed.outputs.docs != 'true'
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
 
       - name: Upload All Test Summaries
         uses: actions/upload-artifact@v4
@@ -112,7 +140,7 @@ jobs:
             meta-test-summary.md
             unit-test-summary.md
           if-no-files-found: ignore
-        if: always() && steps.changed.outputs.docs != 'true'
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
 
       - name: Upload Meta Test Summaries
         uses: actions/upload-artifact@v4
@@ -126,7 +154,7 @@ jobs:
         with:
           name: unit-test-summary
           path: 'unit-test-summary.md'
-        if: always() && steps.changed.outputs.docs != 'true'
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
 
       - name: Show Meta Test Summary
         if: always() && github.event_name != 'pull_request'
@@ -135,7 +163,7 @@ jobs:
           cat meta-test-summary.md >> $GITHUB_STEP_SUMMARY
 
       - name: Show Unit Test Summary
-        if: always() && steps.changed.outputs.docs != 'true'
+        if: always() && steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: |
           echo "### Unit Test Summary" >> $GITHUB_STEP_SUMMARY
           cat unit-test-summary.md >> $GITHUB_STEP_SUMMARY
