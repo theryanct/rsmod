@@ -9,6 +9,9 @@ import org.rsmod.content.bosses.spec.SpecForm
 import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
 import org.rsmod.content.bosses.toolkit.BossForms
+import org.rsmod.content.bosses.toolkit.PartialPrayerHitModifier
+import org.rsmod.content.bosses.toolkit.SpecialStandardHitModifier
+import org.rsmod.content.bosses.toolkit.SpecialThroughPrayerHitModifier
 import org.rsmod.content.bosses.toolkit.SpellElement
 import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.hit.HitType
@@ -101,6 +104,22 @@ class BossSpecLoadTest {
         check(wrong.isEmpty()) { "melee max_hit: $wrong" }
     }
 
+    /** `[arena] stand_ins` and `notices` (SCHEMA.md) load as tables; anything else in them fails the load. */
+    @Test
+    fun `arena stand-ins and notices load, and a non-table fails`() {
+        val spec = BossSpecLoader.load("vardorvis")
+        check(spec.arena.standIns.map { it["into"] } == listOf("dt2_stranglewood_boss_entry_op", "dt2_stranglewood_boat_vis", "vardorvis_scoreboard_vis", "dt2_stranglewood_boss_entry_op")) {
+            "${spec.arena.standIns}"
+        }
+        check(spec.arena.notices.count { it["scoreboard"] == "vardorvis_scoreboard" } == 3) { "${spec.arena.notices}" }
+        check(spec.arena.notices.single { it["awakened"] == true }["op"] == "Read (Awakened)") { "${spec.arena.notices}" }
+        val base = "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[npc]\nmain = \"x\"\n[arena]\n"
+        for (key in listOf("stand_ins", "notices")) {
+            val error = runCatching { BossSpecLoader.parseText("bad_$key", "$base$key = [\"rocks\"]\n") }.exceptionOrNull()
+            check(error is BossSpecException && key in error.message!!) { "$key of strings: $error" }
+        }
+    }
+
     @Test
     fun `a typo in a spec fails`() {
         val bad =
@@ -151,9 +170,16 @@ class BossSpecLoadTest {
                 now + "effect = \"energy_drain\"" to "energy_drain does nothing without percent",
                 now + "effect = \"special_energy_drain\"" to "special_energy_drain does nothing without percent",
                 now + "effect = \"freeze\"" to "freeze does nothing without ticks",
+                // The effects read numbers, and a name where one is needed (CI 51191323876: a name was taken as missing).
+                now + "effect = \"freeze\"\nparams = { ticks = \"3\" }" to "freeze does nothing without ticks",
+                now + "effect = \"sweeping_hazards\"\nparams = { npc = 5 }" to "sweeping_hazards does nothing without npc",
+                now + "effect = \"gaze\"\nparams = { npc = \" \" }" to "gaze does nothing without npc",
                 "trigger = { on_attack_percent = 100 }\neffect = \"unequip\"" to "special s isn't immediate",
             )
         for ((body, why) in bad) check(why in problems(body)) { "expected '$why': '${problems(body)}' for\n$body" }
+        for (body in listOf(now + "effect = \"sweeping_hazards\"\nparams = { npc = \"x\" }", now + "effect = \"gaze\"\nparams = { npc = \"x\" }")) {
+            check("does nothing" !in problems(body)) { "a named npc is given: '${problems(body)}' for\n$body" }
+        }
 
         // An attack for afar that can't reach: with a melee style, or with the range forgotten.
         val farSwing = QUEST_BOSS.replace("distance = \"near\"", "distance = \"far\"")
@@ -323,6 +349,74 @@ class BossSpecLoadTest {
                 good.replace("quest_boss = true", "index = 99\nkc_key = \"quest\"") to "gives_up_at needs a quest_boss",
             )
         for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+    }
+
+    @Test
+    fun `a prayer that only blocks part of a hit is checked`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("delay = 2, accuracy = true", "delay = 2, accuracy = true, prayer_blocks = 50")
+        check(problems(good) == "") { problems(good) }
+        val plain = VOLLEY_BOSS.replace("speed = 4\n", "speed = 4\nprayer_blocks = 75\n")
+        check(problems(plain) == "") { problems(plain) }
+        // An attack that runs a special may leave it out: its special hits by its own params (Vardorvis's axes).
+        val bolt = "[[attacks]]\nname = \"bolt\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\n"
+        val special = plain.replace("speed = 4\nprayer_blocks = 75\nspecial = \"s\"\n", "speed = 4\nprayer_blocks = 75\n") +
+            bolt + "special = \"s\"\n"
+        check(problems(special) == "") { problems(special) }
+        val bad =
+            mapOf(
+                good.replace("prayer_blocks = 50", "prayer_blocks = 100") to "a share from 0 to 99",
+                good.replace("prayer_blocks = 50", "prayer_blocks = 50, through_prayer = true") to "not both",
+                plain.replace("prayer_blocks = 75", "prayer_blocks = 120") to "prayer_blocks is a share from 0 to 99",
+                plain.replace("style = \"ranged\"", "style = \"typeless\"") to "a style a prayer protects from",
+                plain + "[[attacks]]\nname = \"bolt\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\nprayer_blocks = 25\n" to
+                    "different shares",
+                special + bolt.replace("\"bolt\"", "\"bolt2\"") to
+                    "every plain Ranged attack gives the same share (one has none)",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        // Each hit says how the prayer meets it.
+        val rules = BossAttackRules.hits(BossSpecLoader.parseText("quest", good).attacks.single(), mapOf("hits" to listOf(mapOf("prayer_blocks" to 50))))
+        check(rules.single().modifier is PartialPrayerHitModifier) { "a prayer_blocks hit isn't partial: ${rules.single()}" }
+        // Every special's hit is marked one, so a plain attack's give-back of the same style is never taken by it.
+        val attack = BossSpecLoader.parseText("quest", good).attacks.single()
+        val others = BossAttackRules.hits(attack, mapOf("hits" to listOf(emptyMap<String, Any>(), mapOf("through_prayer" to true)))).map { it.modifier }
+        check(others == listOf(SpecialStandardHitModifier, SpecialThroughPrayerHitModifier)) { "a special's hits aren't marked: $others" }
+    }
+
+    @Test
+    fun `a hit whose prayer counts as it lands needs a delay`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("delay = 2, accuracy = true", "delay = 2, accuracy = true, prayer_at_landing = true")
+        check(problems(good) == "") { problems(good) }
+        val bad =
+            listOf(
+                good.replace("delay = 2, accuracy = true", "delay = 1, accuracy = true") to "needs a delay from 2",
+                good.replace("delay = 2, accuracy = true", "accuracy = true") to "needs a delay from 2",
+                good.replace("prayer_at_landing = true", "prayer_at_landing = true, through_prayer = true") to "through_prayer or prayer_at_landing",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        val attack = BossSpecLoader.parseText("quest", good).attacks.single()
+        val hit = BossAttackRules.hits(attack, mapOf("hits" to listOf(mapOf("delay" to 5, "prayer_at_landing" to true)))).single()
+        check(hit.prayerAtLanding && hit.modifier == SpecialStandardHitModifier) { "$hit" }
+    }
+
+    @Test
+    fun `a heal that could never work is refused`() {
+        fun spec(heal: String) =
+            "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nheal = $heal\n[npc]\nmain = \"x\"\n"
+        val good = "{ target = \"a\", op = \"Eat\", cooldown_ticks = 1000, out_of_combat = true, message = \"m\", too_soon = \"s\", in_combat = \"c\" }"
+        BossSpecLoader.parseText("heal", spec(good))
+        val bad =
+            mapOf(
+                good.replace("cooldown_ticks = 1000", "cooldown_ticks = 0") to "cooldown_ticks above 0",
+                good.replace(", too_soon = \"s\"", "") to "arena.heal needs too_soon",
+                good.replace("op = \"Eat\", ", "") to "arena.heal needs op",
+            )
+        for ((heal, why) in bad) {
+            val error = runCatching { BossSpecLoader.parseText("heal", spec(heal)) }.exceptionOrNull()
+            check(error is BossSpecException && why in error.message!!) { "expected '$why': $error for $heal" }
+        }
     }
 
     @Test

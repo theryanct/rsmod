@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.NpcDeathTicks
 import org.rsmod.api.death.NpcDropReach
 import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.NpcDropsEvent
@@ -16,6 +17,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
 import org.rsmod.content.interfaces.prayer.tab.configs.PrayerTabQueues
 import org.rsmod.game.entity.Npc
@@ -405,6 +407,32 @@ public object Bosses {
                     ),
             ),
             BossDef(
+                index = 37,
+                display = "Scurrius",
+                kcName = "scurrius",
+                npcs = listOf("rat_boss_instance"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Protect from Melee until he is below 30%: his tail is his fastest, most accurate attack.",
+                        "Step off the shadows: falling bricks hit hard.",
+                        "Kill his giant rats with any hit; below 30% he uses only magic and ranged.",
+                    ),
+            ),
+            BossDef(
+                index = 38,
+                display = "Cerberus",
+                kcName = "cerberus",
+                npcs = listOf("cerberus_attacking"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Pray against each style: she opens with magic, ranged and a bite, and repeats it every 10th attack.",
+                        "Below 400 her souls attack west to east: pray against each in turn (a spectral spirit shield halves the drain).",
+                        "Below 200 she spits lava every 5th attack: step off the pools.",
+                    ),
+            ),
+            BossDef(
                 index = 43,
                 display = "Tormented Demon",
                 kcName = "tormented demon",
@@ -416,6 +444,50 @@ public object Bosses {
                         "He prays against one style and switches to the last one that hurt him every 150 damage: bring two styles.",
                         "Every 10th attack he binds you and drops two fire bombs: step off both tiles at once.",
                         "Demonbane and abyssal weapons get through his fire shield; anything else does 20% less while it is up.",
+                    ),
+            ),
+            BossDef(
+                index = 39,
+                display = "Vardorvis",
+                kcName = "vardorvis",
+                npcs = listOf("vardorvis"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Pray melee: he only melees you, and heals half of what he deals.",
+                        "Watch the axes come in from the edges and step out of their path; they bleed you, more while you run.",
+                        "Below 570 keep Protect from Missiles ready for his head's gaze, and click every spore when he strangles you.",
+                    ),
+            ),
+            BossDef(
+                index = 40,
+                display = "Amoxliatl",
+                kcName = "amoxliatl",
+                npcs = listOf("amoxliatl"),
+                protect = HitType.Magic,
+                tip =
+                    listOf(
+                        "Pray magic, and step off each icy pool: it hurts every tick you stand on it.",
+                        "When she turns your prayers off, put Protect from Magic back on before her icicle lands.",
+                        "Smash her ice blocks with melee before they shatter, or she heals and the floor freezes round them.",
+                    ),
+            ),
+            BossDef(
+                index = 44,
+                display = "Demonic gorilla",
+                kcName = "demonic gorilla",
+                npcs =
+                    listOf(
+                        "mm2_demon_gorilla_1_melee", "mm2_demon_gorilla_1_ranged", "mm2_demon_gorilla_1_magic",
+                        "mm2_demon_gorilla_2_melee", "mm2_demon_gorilla_2_ranged", "mm2_demon_gorilla_2_magic",
+                    ),
+                // He changes style after three misses: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "He prays against one style and switches to your last one after four hits and 70 damage: bring two styles.",
+                        "After three missed hits he screams and changes style: count them and switch your prayer.",
+                        "In ranged or magic he drops a boulder on your tile: step off it.",
                     ),
             ),
             BossDef(
@@ -457,6 +529,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         val types = npcTypes.values.associateBy { it.internalName }
+        // `[npc] death_ticks` (SCHEMA.md): a death seq with no frames gets the spec's length, opt-in.
+        NpcDeathTicks.clear()
+        for (spec in BossSpecLoader.loadAll()) {
+            val ticks = spec.npc.deathTicks ?: continue
+            for (name in listOf(spec.npc.main) + spec.npc.variants) NpcDeathTicks.register(name, ticks)
+        }
         for (boss in Bosses.all) {
             for (name in boss.npcs) {
                 val type = checkNotNull(types[name]) { "Boss ${boss.display}: no npc '$name'" }

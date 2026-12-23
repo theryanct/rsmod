@@ -39,9 +39,12 @@ public data class BossSpec(
     val byDistance: Boolean
         get() = attacks.any { it.distance != null }
 
-    /** An attack that is the only one possible is taken without a roll. The listed bosses without `distance` do roll. */
+    /**
+     * A quest boss's attack that is the only one possible is taken without a roll. A listed boss always rolls, with
+     * `distance` too (Vardorvis): its rolls stay as they were.
+     */
     val singleWithoutRoll: Boolean
-        get() = byDistance || (questBoss && attacks.size == 1)
+        get() = questBoss && (byDistance || attacks.size == 1)
 }
 
 /** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
@@ -53,6 +56,11 @@ public data class SpecNpc(
     val size: Int,
     val respawnTicks: Int,
     val aggressive: Boolean,
+    /**
+     * `death_ticks`: how long his death takes, for a death seq the cache has no frames for (0 ticks: NpcDeath would
+     * refuse it and he would never die); null = the seq's own length (api/death NpcDeathTicks).
+     */
+    val deathTicks: Int? = null,
     /** `every_attack` or `once`: he stops to attack from where he stands (BossAttackOrders); null = the npc's own way. */
     val fromAfar: String? = null,
     /** With `from_afar = every_attack`: he only walks once the player has left the tile he first saw them on. */
@@ -72,6 +80,10 @@ public data class SpecNpc(
     val hurtLessDivisor: Int? = null,
     /** He attacks on sight, from this many tiles; null = the npc's own way. */
     val sight: Int? = null,
+    /** `heal_percent`: he heals this share of the damage his hits deal ([org.rsmod.content.bosses.toolkit.BossHitRulesScript]). */
+    val healPercent: Int? = null,
+    /** `hp_scaled`: stat -> its level with no hitpoints left, in a straight line from his own. */
+    val hpScaled: Map<String, Int> = emptyMap(),
     /**
      * Other base npcs the world spawns as this boss (Tormented Demon: tormented_demon_1 and _2): each gets everything
      * the engine keys by [main] (attack chooser, specials, hit hooks). Unlike [variants], they are not forms of one npc.
@@ -114,6 +126,8 @@ public data class SpecAttack(
     val unlessPrayer: String? = null,
     /** A melee attack that also hits from this many tiles away, diagonals included; null = next to the player only. */
     val meleeReach: Int? = null,
+    /** `prayer_blocks` (see SCHEMA.md): the share the protection prayer takes away; null = all of it. */
+    val prayerBlocks: Int? = null,
 )
 
 public data class SpecSpecial(
@@ -157,7 +171,13 @@ public data class SpecArena(
     val safeLogout: SpecCoord?,
     val reset: List<String>,
     val requires: Map<String, Any?>,
+    /** `heal` (see SCHEMA.md): a loc that restores all Hitpoints, once per `cooldown_ticks`. */
+    val heal: Map<String, Any?>,
     val cannon: Boolean,
+    /** `stand_ins`: `{ from, into, at }` loc swaps placed at startup (see SCHEMA.md). */
+    val standIns: List<Map<String, Any?>> = emptyList(),
+    /** `notices`: `{ loc, op, say | scoreboard }` options of locs by the arena (see SCHEMA.md). */
+    val notices: List<Map<String, Any?>> = emptyList(),
     /** `world` or `on_entry` (see SCHEMA.md). */
     val spawnMode: String,
 )
@@ -193,7 +213,12 @@ public object BossSpecFiles {
             "calvarion",
             "skotizo",
             "thermonuclear_smoke_devil",
+            "scurrius",
+            "cerberus",
             "tormented_demon",
+            "vardorvis",
+            "amoxliatl",
+            "demonic_gorilla",
             "alchemical_hydra",
         )
 
@@ -317,6 +342,10 @@ public object BossSpecLoader {
                     size = npc.int("size", 1),
                     respawnTicks = npc.int("respawn_ticks", 0),
                     aggressive = npc["aggressive"] as? Boolean ?: false,
+                    deathTicks =
+                        (npc["death_ticks"] as? Number)?.toInt()?.also {
+                            if (it !in 1..MAX_DEATH_TICKS) throw BossSpecException("[npc] death_ticks is from 1 to $MAX_DEATH_TICKS: $it")
+                        },
                     fromAfar = npc["from_afar"] as? String,
                     standsUntilMoved = npc["stands_until_moved"] == true,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
@@ -327,6 +356,8 @@ public object BossSpecLoader {
                     hurtLessBy = npc.strList("hurt_less_by"),
                     hurtLessDivisor = (npc["hurt_less_divisor"] as? Number)?.toInt(),
                     sight = (npc["sight"] as? Number)?.toInt(),
+                    healPercent = (npc["heal_percent"] as? Number)?.toInt(),
+                    hpScaled = npc.table("hp_scaled").mapValues { (k, v) -> (v as? Number)?.toInt() ?: throw BossSpecException("[npc] hp_scaled.$k is a level") },
                     spawnsAs = npc.strList("spawns_as"),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
@@ -353,6 +384,7 @@ public object BossSpecLoader {
                         whenPrayer = it["when_prayer"] as? String,
                         unlessPrayer = it["unless_prayer"] as? String,
                         meleeReach = (it["melee_reach"] as? Number)?.toInt(),
+                        prayerBlocks = (it["prayer_blocks"] as? Number)?.toInt(),
                     )
                 },
             phases = data.tables("phases"),
@@ -382,8 +414,17 @@ public object BossSpecLoader {
                     safeLogout = arena["safe_logout"]?.let { coord(it) },
                     reset = arena.strList("reset"),
                     requires = arena.table("requires"),
+                    heal = arena.table("heal"),
                     cannon = arena["cannon"] as? Boolean ?: true,
                     spawnMode = arena["spawn_mode"] as? String ?: "world",
+                    standIns = (arena["stand_ins"] as? List<*>).orEmpty().map { t ->
+                        @Suppress("UNCHECKED_CAST")
+                        (t as? Map<String, Any?>) ?: throw BossSpecException("boss spec: arena.stand_ins holds tables")
+                    },
+                    notices = (arena["notices"] as? List<*>).orEmpty().map { t ->
+                        @Suppress("UNCHECKED_CAST")
+                        (t as? Map<String, Any?>) ?: throw BossSpecException("boss spec: arena.notices holds tables")
+                    },
                 ),
             dropTable = data.table("drops")["table"] as? String,
             tips = data.table("tips").strList("lines"),
@@ -447,10 +488,24 @@ public object BossSpecLoader {
                 }
             }
         }
+        // `heal` needs its loc, option, cooldown and all three lines.
+        // (Named apart from npc.heal_percent's `heal` below: the c7 merge brought both into this function.)
+        val arenaHeal = data.table("arena").table("heal")
+        if (arenaHeal.isNotEmpty()) {
+            for (k in listOf("target", "op", "message", "too_soon", "in_combat")) if (k !in arenaHeal) errors += "arena.heal needs $k"
+            if (((arenaHeal["cooldown_ticks"] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.heal needs cooldown_ticks above 0"
+        }
         // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
         val entry = data.table("arena").table("entry")
         if ("peek" in entry && entry["kind"] != "loc_op") errors += "arena.entry.peek needs kind = \"loc_op\""
         if (("peek_npc" in entry) != ("peek_npc_op" in entry)) errors += "arena.entry: peek_npc and peek_npc_op go together"
+        // heal_percent and hp_scaled (BossHitRulesScript): a share, and levels the npc can have.
+        val npcTable = data.table("npc")
+        val heal = npcTable["heal_percent"]
+        if (heal != null && (heal !is Number || heal.toInt() !in 1..100)) errors += "npc.heal_percent is a share from 1 to 100"
+        for ((stat, level) in npcTable.table("hp_scaled")) {
+            if (level !is Number || level.toInt() !in 1..5000) errors += "npc.hp_scaled.$stat is a level from 1"
+        }
         if (data["quest_boss"] == true) {
             val stats = data.table("stats").keys.map { "stats.$it" }
             for (k in LISTED_BOSS_ONLY) if (k in data || k in stats) errors += "$k does nothing for a quest_boss"
@@ -461,6 +516,9 @@ public object BossSpecLoader {
         }
         return errors
     }
+
+    /** `[npc] death_ticks` at most (npc_anim_skeletons' longest death, ~10 s). */
+    private const val MAX_DEATH_TICKS = 17
 
     /** Keys and sections the toolkit and the arenas read, which know only the bosses of [BossSpecFiles.all]. */
     private val LISTED_BOSS_ONLY =

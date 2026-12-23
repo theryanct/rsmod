@@ -384,6 +384,8 @@
 1	cond	Human not got thread or costume needle:
 2	line	Player	No.
 2	action	continue
+# Ends the thread pair's chain: Picklenose's closing line is its own pair (rsmod-backlog#1442).
+1	action	continue
 1	cond	If the player is missing one or more of the items:
 2	line	Picklenose	Human go finish shopping trip then.
 2	action	continue

@@ -356,6 +356,7 @@ constructor(
                     npc.coords.level == centre.level &&
                     sector(centre, npc.coords) == cannon.dir &&
                     npc.isValidTarget() &&
+                    !CannonImmuneNpcs.immune(npc) &&
                     npcInteractions.hasOp(npc, owner.vars, InteractionOp.Op2) &&
                     rayCast.hasLineOfSight(centre, npc.coords, extraFlag = BLOCK_PLAYERS)
             }
@@ -498,10 +499,36 @@ public object CannonNoGoAreas {
             Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
             Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
             Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
+            Area("Scurrius' Lair", "scurrius", CoordGrid(3288, 9857, 0), CoordGrid(3309, 9878, 0), "It's far too damp for you to set up a cannon in here."),
+            // The three rooms are alike, 64 tiles apart; only the west one is built (spec cerberus).
+            Area("Cerberus' Lair", "cerberus", CoordGrid(1226, 1225, 0), CoordGrid(1253, 1257, 0), "Your cannon would melt if you set it up here."),
+            // Wiki Dwarf multicannon, Prohibited areas: "Ruins of Tapoyauik ... An ancient magical force won't let you set up
+            // a cannon here." Only her room is boxed here (the spec's arena area); the rest of the ruins isn't built (#1473).
+            Area("Amoxliatl's room", "amoxliatl", CoordGrid(1348, 4494, 0), CoordGrid(1376, 4528, 0), "An ancient magical force won't let you set up a cannon here."),
             Area("the Alchemical Hydra's chamber", "alchemical_hydra", CoordGrid(1356, 10251, 0), CoordGrid(1379, 10279, 0), "The electricity bursting through this part of the cavern would render the cannon useless."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
+}
+
+/**
+ * Npcs a cannon never fires at, by internal name (the npc it spawned as and the one it shows): the Wiki infobox's
+ * `immunecannon = Yes`. The demonic gorillas (Wiki "Demonic gorilla": they "cannot be damaged with a Dwarf
+ * multicannon"), all six combat ids, as each is one of the prayers a gorilla changes between; the Tormented Demon (all
+ * four infobox ids), Vardorvis, Amoxliatl and Brutus (cowboss, its three infobox ids) (tools/bosses/wiki_snapshot
+ * infoboxes). A boss spec's `cannon = false` only
+ * keeps a cannon out of a lair with a Wiki message (CannonNoGoAreas); this keeps the cannon off the boss.
+ */
+public object CannonImmuneNpcs {
+    public val names: Set<String> =
+        setOf(
+            "mm2_demon_gorilla_1_melee", "mm2_demon_gorilla_1_ranged", "mm2_demon_gorilla_1_magic",
+            "mm2_demon_gorilla_2_melee", "mm2_demon_gorilla_2_ranged", "mm2_demon_gorilla_2_magic",
+            "tormented_demon_1", "tormented_demon_2", "tormented_demon_quest_1", "tormented_demon_quest_2",
+            "vardorvis", "amoxliatl", "cowboss", "cowboss_unnamed", "cowboss_routefind",
+        )
+
+    public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names
 }
 
 internal object CannonLocs : LocReferences() {
