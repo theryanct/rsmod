@@ -109,6 +109,74 @@ class ScurriusFightTest {
             advanceUntil({ boss.coords == ScurriusScript.CENTRE }, timeoutTicks = 20) { "never at the centre; ${state(boss)}" }
         }
 
+    /**
+     * Below 30% he walks to the centre without fighting. When something stands where his 3x3 would go (here a 2x2
+     * blocking loc), he can't get there: he used to stand where he stopped with no target and never attacked again. Now
+     * a walk that makes no progress ends where he is, and he fights the player again.
+     */
+    @Test
+    fun GameTestState.`below 30 percent with the centre blocked he stops where he is and fights again`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            val block = findLocTypes { it.internalName == BLOCKER }.first()
+            // On the centre's south-west tiles, clear of his spawn's 3x3, with the player north of him: the block stands
+            // in neither his tiles nor his line of sight (6ec588417's block under him cut both, so he never attacked).
+            // Taken away at the end: the test world is shared with the next test, which walks him to the centre.
+            player.placeAt(CENTRE_BLOCKED_SPOT)
+            val placed = placeMapLoc(ScurriusScript.CENTRE, block)
+            try {
+                stuckAtCentre(deps, boss)
+            } finally {
+                locDel(placed)
+            }
+        }
+
+    /**
+     * At 80% he walks to the nearest Food Pile (east of his spawn). With a wall across the lair between them he can't get
+     * there: his walk used to end where he stopped, then his meal sent him walking again, for good, so he never attacked
+     * (a player could hold him there). Now a meal he can't walk to is given up and he fights.
+     */
+    @Test
+    fun GameTestState.`at 80 percent with the food pile walled off he gives up the meal and fights`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            val block = findLocTypes { it.internalName == BLOCKER }.first()
+            // Taken away at the end: the test world is shared with the next test.
+            val wall = (9856..9878 step 2).map { z -> placeMapLoc(CoordGrid(WALL_X, z, 0), block) }
+            try {
+                boss.hitpoints = EATING_HP
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ BossAttackLimits.of(boss) == ScurriusScript.EATING }, timeoutTicks = 10) {
+                    "he never started eating; ${state(boss)}"
+                }
+                var fighting = 0
+                advanceUntil({
+                    holdPlayer()
+                    fighting = if (BossAttackLimits.of(boss) == null && boss.interaction != null) fighting + 1 else 0
+                    fighting >= STILL_FIGHTING
+                }, timeoutTicks = STUCK_WAIT) { "still on his way to the walled-off pile; ${state(boss)}" }
+                check(boss.coords.x < WALL_X) { "he got past the wall: ${state(boss)}" }
+            } finally {
+                wall.forEach { locDel(it) }
+            }
+        }
+
+    /** Eating, then below 30%: he leaves for the (blocked) centre and must fight again. */
+    private fun GameTestScope.stuckAtCentre(deps: Deps, boss: Npc) {
+        boss.hitpoints = EATING_HP
+        boss.opPlayer2(player, deps.ai)
+        advanceUntil({ BossAttackLimits.of(boss) != null }, timeoutTicks = 10) { "he never started eating; ${state(boss)}" }
+        boss.hitpoints = CENTRE_HP
+        advanceUntil({ BossAttackLimits.of(boss) == null && boss.interaction == null }, timeoutTicks = 10) {
+            "he never left for the centre; ${state(boss)}"
+        }
+        advanceUntil({
+            holdPlayer()
+            boss.interaction != null
+        }, timeoutTicks = STUCK_WAIT) { "still walking to the blocked centre; ${state(boss)}" }
+        check(boss.coords != ScurriusScript.CENTRE) { "he got to the blocked centre: ${state(boss)}" }
+    }
+
     @Test
     fun GameTestState.`his rats come six a wave, at most twelve waves`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
@@ -415,6 +483,16 @@ class ScurriusFightTest {
         const val EATING_HP = 390
         /** 25% of 500: phase three. */
         const val CENTRE_HP = 125
+        /** A 2x2 loc that blocks walking (the cache's Hydra vat; any solid loc would do). */
+        const val BLOCKER = "karuulm_hydra_room_floor_vial_large_red"
+        /** His walk from the pile to where the block stops him, and the ticks without progress after it. */
+        const val STUCK_WAIT = 30
+        /** A wall of 2x2 blockers across the whole lair (floor z 9858-9877), between his spawn and the east pile. */
+        const val WALL_X = 3303
+        /** North of his spawn, in his lair: the centre's block isn't between him and the player. */
+        val CENTRE_BLOCKED_SPOT = CoordGrid(3300, 9874)
+        /** Ticks in a row he must be fighting (no meal limit, a target) to count as having given up the meal. */
+        const val STILL_FIGHTING = 5
         /** To a pile and ten bites, 3 ticks apart, with room to walk. */
         const val EAT_TICKS = 60
         const val RAT_TICKS = 40

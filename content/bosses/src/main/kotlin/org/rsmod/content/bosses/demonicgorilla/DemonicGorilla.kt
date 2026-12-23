@@ -5,12 +5,14 @@ import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
 import org.rsmod.api.type.refs.spot.SpotanimReferences
@@ -101,6 +103,7 @@ constructor(
         MISSES.reset(npc)
         styles.remove(npc)
         BossAttackLimits.limit(npc, null)
+        NpcApRanges.clear(npc)
     }
 
     /* Player hits: his prayer */
@@ -146,6 +149,8 @@ constructor(
         styles[npc] = style
         MISSES.reset(npc)
         BossAttackLimits.limit(npc, ATTACKS_OF.getValue(style))
+        // His reach: melee walks him in, his rock and orb fly from where he stands (GorillaReachEditor's 10).
+        if (style == HitType.Melee) NpcApRanges[npc] = 1 else NpcApRanges.clear(npc)
     }
 
     /* The boulder */
@@ -213,6 +218,18 @@ constructor(
         private val ESTIMATES: Map<String, Any> by lazy { BossSpecLoader.loadAll().first { it.key == KEY }.estimates }
 
         private fun estimate(name: String): Int = (ESTIMATES.getValue(name) as Number).toInt()
+    }
+}
+
+/**
+ * His six ids get the spec's ranged and magic reach (rock and orb, range 10): the cache gives them 1, so every style
+ * walked him up to the player. His melee style walks him in by its own ap range (NpcApRanges 1, his script).
+ */
+internal object GorillaReachEditor : NpcEditor() {
+    private const val REACH = 10
+
+    init {
+        for (id in GorillaNpcs.all) edit(id) { attackRange = REACH }
     }
 }
 
