@@ -145,8 +145,22 @@ class RuffSituationPlaythroughTest {
                 // A puppy released at 115 (Release deletes it) waits at the den again, or Talia could never take all three.
                 heldOp("dogq_puppy_two_object", "Release", options = listOf("Yes"), expectDialogue = true)
                 expectNotCarrying("dogq_puppy_two_object")
+                expectVarbit("dogq_puppy_two_den", 1)
                 npcOp("dogq_puppy_two_multi_den", "Pick-up", at = PUPPY_TWO_DEN, expectDialogue = true)
                 expectCarrying("dogq_puppy_two_object")
+                expectState(RuffSituation.TO_TALIA)
+                relog()
+                // A player stuck before the fix: puppy three released at 115 with no den puppy (den varbit 0).
+                // Talia, short of puppies, puts it back at the den (login does too; the playthrough's relog
+                // counts a changed varp as lost, so the test goes through Talia).
+                heldOp("dogq_puppy_three_object", "Release", options = listOf("Yes"), expectDialogue = true)
+                setVarbit("dogq_puppy_three_den", 0)
+                expectNotCarrying("dogq_puppy_three_object")
+                talk("dogq_talia", at = TALIA)
+                expectState(RuffSituation.TO_TALIA)
+                expectVarbit("dogq_puppy_three_den", 1)
+                npcOp("dogq_puppy_three_multi_den", "Pick-up", at = PUPPY_THREE_DEN, expectDialogue = true)
+                expectCarrying("dogq_puppy_three_object")
                 expectState(RuffSituation.TO_TALIA)
                 relog()
                 // Talia takes the puppies.
@@ -193,6 +207,8 @@ class RuffSituationPlaythroughTest {
         val DOG_OUTLAW_POST = coords("0_49_54_0_21")
         /** dogq_puppy_two_multi_den's spawn (shown while dogq_puppy_two_den = 1). */
         val PUPPY_TWO_DEN = coords("0_49_53_60_24")
+        /** dogq_puppy_three_multi_den's spawn (shown while dogq_puppy_three_den = 1). */
+        val PUPPY_THREE_DEN = coords("0_49_53_60_21")
 
         /** RuffSituation's OUTLAW_SPOTS. */
         val OUTLAW_ONE = CoordGrid(3134, 3475, 0)

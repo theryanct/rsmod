@@ -1,6 +1,7 @@
 package org.rsmod.content.quests.ruffsituation
 
 import jakarta.inject.Inject
+import org.rsmod.api.config.refs.invs
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
@@ -12,6 +13,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
@@ -39,7 +41,6 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
-import org.rsmod.game.type.obj.isType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -114,7 +115,8 @@ constructor(
         for ((i, puppy) in RuffNpcs.puppies.withIndex()) {
             onNpcOpLabel(npcTypes, puppy, "Pick-up") { pickUpPuppy(it, i) }
         }
-        onEvent<HeldDropEvents.Release> { released(player, type) }
+        onEvent<HeldDropEvents.Release> { restoreLostPuppies(player) }
+        onPlayerLogin { restoreLostPuppies(player) }
         for ((loc, varbit) in RuffLocs.den_clues.zip(RuffVarBits.den_clues)) {
             onLocOpLabel(locTypes, loc.first, "Inspect") { inspectDen(loc.second, varbit) }
         }
@@ -185,7 +187,10 @@ constructor(
                 statAdvance(stats.crafting, REWARD_XP * xpMods.get(player, stats.crafting))
                 completeQuest(A_RUFF_SITUATION)
             }
-            stage >= PUPPY_TWO -> section(npc, "Talking to Talia again with two puppies")
+            stage >= PUPPY_TWO -> {
+                restoreLostPuppies(player)
+                section(npc, "Talking to Talia again with two puppies")
+            }
             else -> section(npc, "Talking to Talia after starting the quest")
         }
     }
@@ -315,15 +320,21 @@ constructor(
     }
 
     /**
-     * A puppy released (its Release op deletes it) after the dog's den, 110 -> 115, waits at the den again, as one
-     * left behind at 110 does: Talia wants all three, and no dog stands at the den at 115 to send it back
-     * (an independent review found the quest stuck at 115 without it). Before 115 the dog does it
-     * ([markDenPuppies] at 105 and 110).
+     * At 115 a puppy that is nowhere (not in the inventory, worn or the bank; Talia only takes them at
+     * 120) waits at the den again, as one left behind at 110 does: its Release op deletes it, Talia
+     * wants all three, and no dog stands at the den at 115 to send it back (an independent review found
+     * the quest stuck at 115 without this). It reads the player's items, not the release, so a player
+     * who released one before this existed gets it back at the next login. Run at login, after a
+     * release and when Talia is short of puppies. Before 115 the dog does it ([markDenPuppies] at 105
+     * and 110).
      */
-    private fun released(player: Player, type: ObjType) {
-        val index = RuffObjs.puppies.indexOfFirst { type.isType(it) }
-        if (index < 0 || player.questState(A_RUFF_SITUATION) != TO_TALIA) return
-        VarPlayerIntMapSetter.set(player, RuffVarBits.puppy_dens[index], 1)
+    private fun restoreLostPuppies(player: Player) {
+        if (player.questState(A_RUFF_SITUATION) != TO_TALIA) return
+        val bank = player.invMap[invs.bank]
+        for ((obj, den) in RuffObjs.puppies.zip(RuffVarBits.puppy_dens)) {
+            val owned = obj in player.inv || obj in player.worn || bank?.let { obj in it } == true
+            if (!owned && player.vars[den] == 0) VarPlayerIntMapSetter.set(player, den, 1)
+        }
     }
 
     /** Shows each puppy you aren't carrying at the den (dogq_puppy_*_den = 1, the den multinpcs). */
