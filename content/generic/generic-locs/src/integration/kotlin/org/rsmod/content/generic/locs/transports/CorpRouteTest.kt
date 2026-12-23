@@ -60,6 +60,10 @@ class CorpRouteTest {
             leg("out: the lobby landing to the cave exit", LOBBY_LAND, CAVE_EXIT, CAVE_EXIT_ID)
             leg("back: the surface landing to the cave entrance", SURFACE_LAND, CAVE, CAVE_ID)
             leg("in: the games necklace landing to the second passage", NECKLACE_LAND, PASSAGE_B, PASSAGE_ID)
+            // PROBE (one run, then removed): the passage's size and reach tiles for the spec's land tiles.
+            problems += "PROBE passage A ${passage.width}x${passage.length} angle ${passage.angleId} shape ${passage.shapeId}; ${near(real, passage)}"
+            val passageB = placed(PASSAGE_B, PASSAGE_ID)
+            problems += "PROBE passage B ${near(real, passageB)}; exit ${near(real, placed(CAVE_EXIT, CAVE_EXIT_ID))}"
             check(problems.isEmpty()) { problems.joinToString("\n") }
         }
 
@@ -96,8 +100,11 @@ class CorpRouteTest {
         const val CAVE_ID = 678
         const val CAVE_EXIT_ID = 679
         const val PASSAGE_ID = 677
-        /** Ferox Enclave's centre (outside its walls' barrier, the Wilderness side is north-east). */
-        val FEROX = CoordGrid(3150, 3635, 0)
+        /**
+         * Open Wilderness just east of Ferox Enclave (CI 51217385183: from 3150,3635, among its buildings, there was no
+         * route; the Enclave's own way out isn't this boss's route).
+         */
+        val FEROX = CoordGrid(3165, 3640, 0)
         val CAVE = CoordGrid(3201, 3679, 0)
         /** loc_transports.tsv: Enter lands here (copy A), Exit lands on [SURFACE_LAND]. */
         val LOBBY_LAND = CoordGrid(2964, 4382, 2)
