@@ -59,21 +59,15 @@ class AraxxorRouteTest {
             leg("in: the entry landing to the chamber's tunnel (the way out)", ENTRY_LAND, CHAMBER_TUNNEL)
             leg("out: the chamber tunnel's landing (and safe_logout) to the cave exit", EXIT_LAND, CAVE_EXIT)
             leg("out: the exit landing back to the boss tunnel", EXIT_LAND, BOSS_TUNNEL)
-            // The cave's web tunnels (loc_transports_hand.tsv): each row's origin reaches its end, and lands on a
-            // walkable tile from which the other end is reached (so it goes both ways).
-            val hand = rows(HAND)
-            for ((end, other) in WEB_TUNNELS) {
-                val shown = cacheTypes.locs[checkNotNull(cacheTypes.locs[placed(end).id]).multiLoc[0].toInt() and 0xFFFF]
-                val row = hand.filter { it[0] == shown?.id.toString() && it[1] == "Squeeze-through" }
-                    .firstOrNull { CoordGrid(it[2].toInt(), it[3].toInt(), it[4].toInt()).chebyshevDistance(end) <= 6 }
-                if (row == null) {
-                    problems += "web tunnel at $end (${shown?.internalName}): no Squeeze-through row in $HAND"
-                    continue
-                }
-                val origin = CoordGrid(row[2].toInt(), row[3].toInt(), row[4].toInt())
-                leg("web tunnel at $end, in", origin, end)
-                leg("web tunnel at $end, back from its landing", dest(row), other)
+            // The cave's web tunnels (SpiderCaveWebTunnels): each end is reached from the side it lands away from, and
+            // lands on a walkable tile from which the tunnel's other end is reached (so it goes both ways).
+            for ((end, land) in SpiderCaveWebTunnels.LANDINGS) {
+                val other = checkNotNull(SpiderCaveWebTunnels.OTHER_END[end]) { "no other end for $end" }
+                val from = checkNotNull(SpiderCaveWebTunnels.LANDINGS[other]) { "no landing for $other" }
+                leg("web tunnel at $end, in (from the other end's landing)", from, end)
+                leg("web tunnel at $end, back from its landing", land, other)
             }
+            if (placed(SpiderCaveWebTunnels.MAZE_TUNNEL).id != MAZE_MULTI) problems += "no web tunnel at ${SpiderCaveWebTunnels.MAZE_TUNNEL}"
             check(problems.isEmpty()) { problems.joinToString("\n") }
         }
 
@@ -116,17 +110,8 @@ class AraxxorRouteTest {
 
     private companion object {
         const val GENERATED = "org/rsmod/content/generic/locs/transports/loc_transports.tsv"
-        const val HAND = "org/rsmod/content/generic/locs/transports/loc_transports_hand.tsv"
-        /** The web tunnels' ends (the cache map), each with the other end of its tunnel. */
-        val WEB_TUNNELS =
-            listOf(
-                CoordGrid(3678, 9819, 0) to CoordGrid(3681, 9819, 0),
-                CoordGrid(3681, 9819, 0) to CoordGrid(3678, 9819, 0),
-                CoordGrid(3690, 9836, 0) to CoordGrid(3693, 9836, 0),
-                CoordGrid(3693, 9836, 0) to CoordGrid(3690, 9836, 0),
-                CoordGrid(3677, 9843, 0) to CoordGrid(3677, 9846, 0),
-                CoordGrid(3677, 9846, 0) to CoordGrid(3677, 9843, 0),
-            )
+        /** araxxor_cave_outer_tunnel_multi, the maze tunnel's placed loc (the cache map). */
+        const val MAZE_MULTI = 54271
         /** araxxor_cave_entry (Enter) and araxxor_cave_exit, the cache map. */
         const val CAVE_ENTRANCE = 42594
         val CAVE_EXIT = CoordGrid(3678, 9795, 0)

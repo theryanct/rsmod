@@ -18,7 +18,8 @@
 #   player's lower defence roll (here an even pick); aranea boots; the 45-level Defence drain cap; the corpse's
 #   Harvest / Destroy (Destroy: the pet at 1/1500, no loot but the elite clue, its "don't ask again" prompt, approved
 #   12-22 as a new saved field once built); the Coagulated venom (kill under 1:15); the halberd pieces' no-duplicate
-#   rule; the Konar brimstone key.
+#   rule; the Konar brimstone key. The tunnel's toggleable warning (Wiki, Web tunnel; no text or varbit for it:
+#   rsmod-backlog#1483).
 # Estimates are in the comments, each beside the Wiki's words.
 key = "araxxor"
 index = 45
