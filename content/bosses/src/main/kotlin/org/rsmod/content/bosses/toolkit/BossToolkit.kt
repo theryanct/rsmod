@@ -504,6 +504,19 @@ public object Bosses {
                         "Move away from the vent he spits gas at: it hurts and drains your prayer every tick you stand in it.",
                     ),
             ),
+            BossDef(
+                index = 45,
+                display = "Araxxor",
+                kcName = "araxxor",
+                npcs = listOf("araxxor"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Stay next to him and pray melee: out of reach he uses magic or ranged instead.",
+                        "Every sixth attack he covers you in venom: step off the acid pool it leaves.",
+                        "You need 92 Slayer to damage him.",
+                    ),
+            ),
         )
 }
 

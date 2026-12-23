@@ -1,0 +1,160 @@
+# Araxxor (the Morytania Spider Cave). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Facts: wiki-cache "Araxxor" + "Araxxor/Strategies"; the openrune fork's Araxxor (fork-reference, FINDINGS: MOSTLY).
+# - "He spawns in the centre of his chamber and primarily attacks with melee. If the player is outside melee range,
+#   Araxxor will close the distance and attack with either magic or ranged, selecting whichever targets the player's
+#   lower Defence roll." Melee up to 38 (Protect from Melee leaves at most 5), ranged up to 34 (Protect from Missiles
+#   ~45% less), magic up to 21 (Protect from Magic ~50% less), every 6 ticks; "calculated upon start".
+# - "Every six standard attacks, Araxxor will use the same one of three possible special attacks for the remainder of
+#   the fight"; all of them leave acid pools, which "inflict venom and deal increasingly larger damage (starting from
+#   4)". Built: the Acid Drip ("leaving them dripping in venom and leaving pools behind as they move for 6 ticks"), as a
+#   pool on the player's tile.
+# - Slayer 92 to damage him (his npc's slayer_req, as Thermy's and Cerberus's). Priest in Peril to reach Morytania
+#   (requires.quest). No Slayer task check (Ryan: the task gate is waived).
+# NOT BUILT (no template hook; rsmod-backlog#1481): the enrage below 255 hp (+35 Defence, +28 Magic, +31 Ranged,
+#   speed 4, the 1x3 cleave in place of melee with ~66% through Protect from Melee); the nine eggs and their three
+#   araxytes (hatching after 3 standard attacks, then every 6); the Acid Ball and Acid Splatter (the egg colour picks
+#   one special per fight: only the drip is here); pool damage that grows the longer one stands in it, and its venom;
+#   his venom on hit; the ranged hit's 9% Defence drain and the magic hit's 9% Prayer drain; magic or ranged by the
+#   player's lower defence roll (here an even pick); aranea boots; the 45-level Defence drain cap; the corpse's
+#   Harvest / Destroy (Destroy: the pet at 1/1500, no loot but the elite clue, its "don't ask again" prompt, approved
+#   12-22 as a new saved field once built); the Coagulated venom (kill under 1:15); the halberd pieces' no-duplicate
+#   rule; the Konar brimstone key.
+# Estimates are in the comments, each beside the Wiki's words.
+key = "araxxor"
+index = 45
+display = "Araxxor"
+kc_key = "araxxor"
+wiki_page = "Araxxor"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "araxxor"
+variants = []
+size = 7
+respawn_ticks = 15
+aggressive = true
+
+[stats.normal]
+hitpoints = 1020
+attack = 320
+strength = 320
+defence = 135
+magic = 190
+ranged = 210
+attack_bonus = 218
+strength_bonus = 10
+magic_bonus = 260
+ranged_bonus = 283
+def_stab = 160
+def_slash = 75
+def_crush = 15
+def_magic = 237
+def_light = 218
+def_standard = 218
+def_heavy = 218
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# "The melee attack can deal up to 38 damage, and using Protect from Melee will significantly reduce the damage up to a
+# max of 5": 87% blocked (38 -> 5).
+[[attacks]]
+name = "melee"
+style = "melee_crush"
+max_hit = 38
+range = 1
+speed = 6
+anim = "npc_araxxor_01_attack_melee_01"
+distance = "near"
+prayer_blocks = 87
+
+# Out of melee range, magic or ranged: "whichever of the player's defensive rolls is lower" (not built: an even pick).
+# "Protect from Magic reducing the damage by ~50%".
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 21
+range = 10
+speed = 6
+anim = "npc_araxxor_01_attack_magic_01"
+projectile = "araxxor_magic_projectile"
+impact_spotanim = "araxxor_magic_impact"
+distance = "far"
+prayer_blocks = 50
+
+# "Protect from Missiles reduces the damage by ~45%".
+[[attacks]]
+name = "ranged"
+style = "ranged"
+max_hit = 34
+range = 10
+speed = 6
+anim = "npc_araxxor_01_acid_cannon_01"
+projectile = "araxxor_ranged_projectile"
+distance = "far"
+prayer_blocks = 45
+
+# The special, every sixth attack: the Acid Drip.
+[[attacks]]
+name = "acid_drip"
+style = "typeless"
+max_hit = 0
+range = 10
+speed = 6
+anim = "npc_araxxor_01_attack_acid_leak_01"
+special = "acid_drip"
+
+# "Every six standard attacks": his 6th attack, his 12th... A pool on the player's tile: the drip's pools follow the
+# player for 6 ticks (estimate: one pool, where they stand as it lands). Its damage: from 4 (the Wiki: it grows; here
+# 4-6, estimate); it forms 1 tick later and lasts 100 ticks (estimates: the fork keeps them for the fight). Its message:
+# the fork's (the Wiki quotes none).
+[[specials]]
+name = "acid_drip"
+trigger = { every_attacks = 6, at = 0 }
+immediate = true
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "araxxor_acidpool", delay_ticks = 1, ticks = 100, damage = [4, 6] }
+
+[arena]
+# His chamber: the static map's copy of the OSRS instance's template (region 14489, walls round x 3619-3647, z 9797-9832).
+# His spawn: the Wiki's (LocLine x 3630, y 9813). In through the web tunnel north-west of the cave entrance (the boss
+# tunnel, 3655,9814), out through the tunnel on the chamber's side of it (3648,9814). Lands: the walkable tile past
+# each tunnel (unsourced, no Wiki tile; AraxxorRouteTest walks them on the real map).
+area = [[3615, 9795], [3647, 9832], 0]
+spawn = [3630, 9813, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "araxxor_boss_tunnel_op", op = "Squeeze-through", land = [3647, 9814, 0] }
+exit = { kind = "loc_op", target = "araxxor_cave_outer_tunnel_op_4", op = "Squeeze-through", land = [3658, 9814, 0] }
+safe_logout = [3658, 9814, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+requires = { quest = "priestperil >= 60" }
+# Stand-ins: the boss tunnel's form for the player (varbit 10996 = 0) is araxxor_cave_outer_tunnel_op, the same loc as
+# the cave's other web tunnels (shortcuts, not the boss), so its own op form is placed; the chamber's tunnel's form
+# (araxxor_cave_outer_tunnel_op_4) is placed too, so the way out never hangs on the varbit.
+# The cache stores both forms sign-extended (rsmod-backlog#1479): the server reads them right, this doesn't rely on it.
+stand_ins = [
+  { from = "araxxor_boss_tunnel_multi", into = "araxxor_boss_tunnel_op", at = [3655, 9814, 0] },
+  { from = "araxxor_cave_outer_tunnel_multi_4", into = "araxxor_cave_outer_tunnel_op_4", at = [3648, 9814, 0] },
+]
+# His scoreboard by the tunnel (a multiloc on his kill count, total_araxxor_kills: Read once he has been killed):
+# the kill count; deaths and best times aren't kept ("-"); the global column is the player's own.
+notices = [
+  { loc = "araxxor_scoreboard", op = "Read", scoreboard = "araxxor_scoreboard" },
+]
+
+[drops]
+table = "13668"
+
+[tips]
+lines = [
+  "Stay next to him and pray melee: out of reach he uses magic or ranged instead.",
+  "Every sixth attack he covers you in venom: step off the acid pool it leaves.",
+  "You need 92 Slayer to damage him.",
+]

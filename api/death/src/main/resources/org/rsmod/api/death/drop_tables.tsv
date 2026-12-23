@@ -10596,3 +10596,50 @@ main	556	200	200	0	12820	1000000	# airrune (Wiki 1/100, of 78)
 main	4695	100	100	0	102564	1000000	# mistrune (Wiki 8/100, of 78)
 main	562	100	100	0	115385	1000000	# chaosrune (Wiki 9/100, of 78)
 main	566	666	666	0	25641	1000000	# soulrune (Wiki 2/100, of 78)
+
+# Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Araxxor" (wiki-cache), only this table taken, then two hand changes: the Supplies section (venom sac, super combat(1), prayer(4), sharks, wild pies: "Araxxor can potentially drop up to six items at once") is its own rolls (tertiary), not part of the main table, and the main table keeps the Wiki rates unscaled (the tool had scaled all of it by 1/1.266). Not here: the noxious halberd pieces' no-duplicate rule and the Coagulated venom (kill under 1:15), the Konar-only brimstone key (rsmod-backlog).
+table	13668	# Araxxor
+main	29794	1	1	0	1	200	# noxious_halberd_part_3
+main	29790	1	1	0	1	200	# noxious_halberd_part_1
+main	29792	1	1	0	1	200	# noxious_halberd_part_2
+main	29799	1	1	0	1	600	# araxyte_fang
+main	1201	2	2	1	8	115	# rune_kiteshield
+main	1079	2	2	1	8	115	# rune_platelegs
+main	1434	2	2	0	6	115	# dragon_mace
+main	1319	5	5	1	1	115	# rune_2h_sword
+main	4087	2	2	0	1	115	# dragon_platelegs
+main	560	250	250	0	1	23	# deathrune
+main	561	80	80	0	2	115	# naturerune
+main	4698	100	100	0	1	115	# mudrune
+main	565	180	180	0	1	115	# bloodrune
+main	5315	1	1	0	4	115	# yew_seed
+main	5296	4	4	0	3	115	# toadflax_seed
+main	5295	3	3	0	1	115	# ranarr_seed
+main	5300	3	3	0	1	115	# snapdragon_seed
+main	5316	2	2	0	1	115	# magic_tree_seed
+sharedref	treeherbseed	1	115
+main	453	120	120	1	4	115	# coal
+main	449	85	85	1	4	115	# adamantite_ore
+main	383	21	21	1	4	115	# raw_shark
+main	1515	70	70	1	3	115	# yew_logs
+main	451	12	12	1	2	115	# runite_ore
+main	383	100	100	1	1	115	# raw_shark
+main	7944	120	120	1	1	115	# raw_monkfish
+main	7936	1200	1200	1	1	115	# blankrune_high
+main	29782	3	3	0	8	115	# teleportscroll_spidercave
+main	575	45	45	1	6	115	# earth_orb
+main	29784	6	6	0	1	23	# araxyte_venom_sack
+main	2970	24	24	1	4	115	# mortmyremushroom
+main	5954	6	6	1	4	115	# antidote++3
+main	245	8	8	1	3	115	# wine_of_zamorak
+main	223	40	40	1	2	115	# red_spiders_eggs
+main	29784	12	12	0	2	115	# araxyte_venom_sack
+main	3239	15	15	1	1	115	# hollow_bark
+main	29788	1	1	0	1	250	# poh_araxyte_head
+main	29786	1	1	0	1	1500	# jar_of_venom
+sharedref	rdt	1	115
+tertiary	29784	1	1	0	1	16	# araxyte_venom_sack
+tertiary	12701	1	1	0	1	16	# 1dose2combat
+tertiary	2434	1	1	0	1	8	# 4doseprayerrestore
+tertiary	385	2	3	0	1	16	# shark
+tertiary	7208	2	3	0	1	16	# wild_pie
