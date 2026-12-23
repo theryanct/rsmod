@@ -125,7 +125,8 @@ def ticket_records(jsons, problems):
         except ValueError:
             problems.append(f"ticket record {name} is not JSON")
             continue
-        out.append({"check": r.get("check"), "ok": r.get("ok"), "sha": r.get("sha"), "line": r.get("line"), "source": "ci"})
+        out.append({"check": r.get("check"), "ok": r.get("ok"), "sha": r.get("sha"), "line": r.get("line"), "source": "ci",
+                    "rec_run": r.get("run"), "rec_attempt": r.get("attempt")})
     return out
 
 
@@ -150,8 +151,8 @@ def laptop_ticket_rows(text, problems):
 # ---- GitHub -------------------------------------------------------------------------------------
 
 class Gh:
-    def __init__(self, repo=REPO):
-        self.repo = repo
+    def __init__(self, repo=REPO, root=None):
+        self.repo, self.root = repo, root
 
     def _run(self, *args, binary=False):
         p = subprocess.run(["gh", *args], capture_output=True, text=not binary)
@@ -167,22 +168,29 @@ class Gh:
         return self.api(f"repos/{self.repo}/commits/{sha}")["commit"]["tree"]["sha"]
 
     def files(self, sha):
-        """The release's changed files: its first parent (main when R was built) ... R."""
-        base = self.api(f"repos/{self.repo}/commits/{sha}")["parents"][0]["sha"]
-        out = []
-        for page in range(1, 31):
-            got = self.api(f"repos/{self.repo}/compare/{base}...{sha}?per_page=100&page={page}").get("files") or []
-            out += [f["filename"] for f in got]
-            if len(got) < 100:
-                break
-        return out
+        """The release's changed files: merge-base(origin/main, R)..R in the release checkout (12-23 review: any PR head,
+        not only main + one merge; no file cap). Without a checkout, GitHub's compare of main...R, red when it could
+        have been cut at its 300-file limit."""
+        if self.root:
+            def git(*a):
+                p = subprocess.run(["git", "-C", self.root, *a], capture_output=True, text=True)
+                if p.returncode:
+                    raise GhError(f"git {' '.join(a[:2])}: {p.stderr.strip()[:200]}")
+                return p.stdout
+            base = git("merge-base", "origin/main", sha).strip()
+            return [x for x in git("diff", "--name-only", "--no-renames", base, sha).splitlines() if x]
+        got = self.api(f"repos/{self.repo}/compare/main...{sha}")
+        names = [f["filename"] for f in got.get("files") or []]
+        if len(names) >= 300:
+            raise GhError(f"compare main...{sha[:9]} lists {len(names)} files: GitHub cuts it at 300, give --root")
+        return names
 
     def runs(self, workflow):
         out = []
         for page in range(1, PAGES + 1):
             got = self.api(f"repos/{self.repo}/actions/workflows/{workflow}/runs?per_page=100&page={page}")["workflow_runs"]
             out += [{"id": r["id"], "status": r["status"], "conclusion": r["conclusion"], "created_at": r["created_at"],
-                     "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"],
+                     "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"], "event": r.get("event"),
                      "branch": r.get("head_branch")}
                     for r in got]
             if len(got) < 100:
@@ -192,7 +200,7 @@ class Gh:
     def run(self, run_id):
         r = self.api(f"repos/{self.repo}/actions/runs/{run_id}")
         return {"id": r["id"], "status": r["status"], "conclusion": r["conclusion"], "created_at": r["created_at"],
-                "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"],
+                "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"], "event": r.get("event"),
                      "branch": r.get("head_branch")}
 
     def jobs(self, run_id):
@@ -345,6 +353,9 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
             recs = ticket_records(read_tree(dest, "*.json"), problems)
             if not recs:
                 problems.append(f"ticket {t['id']}: artifact {n} holds no record")
+            for r in recs:  # the run they came from, judged by release_count as the hook's from_ci does (12-23 review)
+                r.update(run=t["id"], attempt=t.get("attempt"), run_event=t.get("event"),
+                         run_conclusion=t.get("conclusion"), run_status=t.get("status"), run_sha=t.get("head_sha"))
             ev["ticket"] += recs
     if laptop_ticket is not None:
         ev["ticket"] += laptop_ticket_rows(laptop_ticket, problems)
@@ -392,7 +403,7 @@ def main(argv, gh=None):
         return 2
     exceptions = dict(x.split("=", 1) for x in a.exception if "=" in x)
     sel = open(a.selection, encoding="utf-8").read() if a.selection else None
-    ev = collect(gh or Gh(), a.sha, a.work, sel, module_classes_in(a.root) if a.root else None, a.selection_from_focused,
+    ev = collect(gh or Gh(root=a.root), a.sha, a.work, sel, module_classes_in(a.root) if a.root else None, a.selection_from_focused,
                  exceptions, "boot" if a.short_from_boot else a.short, {"min_units": a.min_units, "boot_max_s": a.boot_max_s},
                  open(a.laptop_ticket, encoding="utf-8").read() if a.laptop_ticket else None)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:

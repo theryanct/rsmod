@@ -13,6 +13,9 @@ import release_count as rc  # noqa: E402
 bad = []
 cases = []
 SHA, TREE = "a" * 40, "b" * 40
+# The ticket-checks run each CI record came from (release_evidence adds these): dispatched, on exactly R, finished.
+RUN4 = {"source": "ci", "run": 4, "attempt": 1, "rec_run": 4, "rec_attempt": 1, "run_event": "workflow_dispatch",
+        "run_conclusion": "success", "run_status": "completed", "run_sha": SHA}
 
 
 def want(name, cond):
@@ -40,8 +43,8 @@ GOOD = {
                        "op_coverage: 5175 gaps in area A (types 3599, instances 28364); allow 53, baseline 5122, NEW 0; stale",
                        "SHORT-RELEASE yes",
                        "RAIL-GATE scope=success code=true boot=success mode=short base=success full=skipped ref=refs/heads/integ/x"]},
-    "ticket": [{"check": "op_new", "ok": True, "sha": SHA, "line": "no new menu option"},
-               {"check": "content_steps", "ok": True, "sha": SHA, "line": "fine"}],
+    "ticket": [dict(RUN4, check="op_new", ok=True, sha=SHA, line="no new menu option"),
+               dict(RUN4, check="content_steps", ok=True, sha=SHA, line="fine")],
     "short": True,
     "limits": {"min_units": 1805, "boot_max_s": 120},
     "files": ["content/quests/src/main/kotlin/org/rsmod/content/quests/x/XQuest.kt"],  # form (a): content, short
@@ -67,6 +70,17 @@ def must_fail(name, change, needle):
 
 
 must_fail("a selected class never ran", lambda e: e["focused"][0]["suites"].pop(), "never ran: ['BTest']")
+# 12-23 review: the ticket-checks run is read as the ticket hook's from_ci reads it
+must_fail("ticket: records from a probe push run, not a dispatched one",
+          lambda e: [r.update(run_event="push") for r in e["ticket"]], "not a dispatched one")
+must_fail("ticket: records from a run on another commit of the same tree",
+          lambda e: [r.update(run_sha="c" * 40) for r in e["ticket"]], "not on R itself")
+must_fail("ticket: the run has not finished", lambda e: [r.update(run_status="in_progress") for r in e["ticket"]],
+          "has not finished")
+must_fail("ticket: a record written by an earlier attempt",
+          lambda e: e["ticket"][0].update(rec_attempt=0), "record names run 4 attempt 0, not run 4 attempt 1")
+must_fail("ticket: the run ended red while its records say ok",
+          lambda e: [r.update(run_conclusion="failure") for r in e["ticket"]], "which does not match its records")
 must_fail("a class ran no test", lambda e: e["focused"][0]["suites"].__setitem__(1, suite("BTest", tests=2, skipped=2)),
           "ran no test: ['BTest']")
 must_fail("a red class", lambda e: e["focused"][0]["suites"].__setitem__(0, suite("ATest", failures=1)), "red: ['ATest']")

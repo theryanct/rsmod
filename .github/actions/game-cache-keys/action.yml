@@ -1,0 +1,26 @@
+name: Game cache keys
+description: >
+  The two Actions cache keys of the game cache (downloaded vanilla + xteas, packed), the one place they are computed
+  (12-23): rsmod-install, game-cache.yml and ticket-checks.yml all use this. `root` is the checkout to key ('' = the
+  workspace itself, 'some-dir/' = another checkout in it).
+inputs:
+  root:
+    description: "'' or a workspace-relative directory ending in '/'"
+    required: false
+    default: ''
+outputs:
+  vanilla:
+    value: ${{ steps.keys.outputs.vanilla }}
+  packed:
+    value: ${{ steps.keys.outputs.packed }}
+runs:
+  using: composite
+  steps:
+    - name: Game cache keys
+      id: keys
+      shell: bash
+      env:
+        ROOT: ${{ inputs.root }}
+      run: |
+        echo "vanilla=rsmod-vanilla-v1-${{ hashFiles(format('{0}api/core/src/main/kotlin/org/rsmod/api/core/Build.kt', inputs.root)) }}" >> "$GITHUB_OUTPUT"
+        echo "packed=rsmod-packed-v1-$(cd "./$ROOT" && bash tools/ci/cache_inputs_hash.sh)" >> "$GITHUB_OUTPUT"

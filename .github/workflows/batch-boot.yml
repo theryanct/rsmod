@@ -610,6 +610,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/tree_reuse_test.py
 
+      # game-cache.yml: main's game cache saved off the release path, read back (game_cache.py, 12-23).
+      - name: Game cache fixtures
+        id: check_game_cache_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/game_cache_test.py
+
       # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
       # including the anti-drift parse of this job's own steps.
       - name: Local check fixtures
