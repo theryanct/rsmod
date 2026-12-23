@@ -275,8 +275,8 @@ class WeissBoatTest {
         // Weiss's cliff path and town (loc_transports_hand.tsv, quest_stand_ins.tsv and the cache map).
         /** The Wiki's level going up the rockslides, the rope and the ledge (none going down). */
         const val AGILITY_UP = 68
-        /** TransportFallback's line for a row's level. */
-        const val TOO_LOW = "You need a Agility level of 68 to do that."
+        /** The game's line for a row's level (TransportRules.skillRefusal). */
+        const val TOO_LOW = "You need an Agility level of 68 to do that."
         /** The upward rows' origins (loc_transports.tsv 33184, 33185, 33190, 33191; the hand file's 33188), CLIFF_UP's order. */
         val UP_ORIGINS =
             listOf(CoordGrid(2852, 3966, 0), CoordGrid(2852, 3964, 0), CoordGrid(2855, 3964, 0), CoordGrid(2853, 3961, 0), CoordGrid(2859, 3962, 0))
