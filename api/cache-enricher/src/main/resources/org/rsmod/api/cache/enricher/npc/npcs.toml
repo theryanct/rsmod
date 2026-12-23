@@ -52647,6 +52647,11 @@ defend_anim = 9137
 [[config]]
 npc = 'araxxor'
 examine = 'A seriously scary spider.'
+# His own rig (skeleton 2351; npc_anim_skeletons.py): his melee, his death (5 ticks); the rig has no block seq, so
+# defend is his idle (the lint's fallback). Without them the human punch, block and death played on a spider.
+attack_anim = 11480
+defend_anim = 11473
+death_anim = 11481
 slayer_req = 92
 # Wiki Araxxor infobox: elemental weakness Fire, 50% (rsmod-backlog#1477).
 elemental_weakness_type = 'Fire'

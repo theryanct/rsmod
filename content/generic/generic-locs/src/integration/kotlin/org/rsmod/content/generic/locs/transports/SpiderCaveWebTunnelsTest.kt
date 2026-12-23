@@ -1,44 +1,53 @@
 package org.rsmod.content.generic.locs.transports
 
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 /**
- * The Morytania Spider Cave's web tunnels (SpiderCaveWebTunnels), as placed by the cache map (the multiloc, its
- * Squeeze-through form shown outside A Night at the Theatre): each end of a tunnel lands past the other; the tunnel
- * nearest the entrance (the rancour (s) maze, not built) leaves the player where they are.
+ * The Morytania Spider Cave's web tunnels (SpiderCaveWebTunnels), each placed as the cache map places it (the
+ * multiloc, its angle and shape, read from the booted server's real map; its Squeeze-through form is shown outside A
+ * Night at the Theatre): each end of a tunnel lands past the other; the tunnel nearest the entrance (the rancour (s)
+ * maze, not built) leaves the player where they are.
  */
+@Execution(ExecutionMode.SAME_THREAD)
 class SpiderCaveWebTunnelsTest {
     @Test
-    fun GameTestState.`each web tunnel end squeezes through to its landing`() =
+    fun GameTestState.`each web tunnel end squeezes through to its landing`() {
+        val placed = realPlacements(SpiderCaveWebTunnels.LANDINGS.keys)
         runGameTest(SpiderCaveWebTunnels::class) {
-            // The two east-west tunnels (3 wide at angle 0, as placed); the north-south one's angle is the map's, so
-            // AraxxorRouteTest walks it on the real map.
-            for ((end, land) in SpiderCaveWebTunnels.LANDINGS.filterKeys { it.z == 9819 || it.z == 9836 }) {
+            for ((end, land) in SpiderCaveWebTunnels.LANDINGS) {
                 val other = checkNotNull(SpiderCaveWebTunnels.OTHER_END[end])
                 val from = checkNotNull(SpiderCaveWebTunnels.LANDINGS[other])
+                val real = placed.getValue(end)
                 allocZoneCollision(end)
                 allocZoneCollision(land)
-                val tunnel = placeMapLoc(end, multi(end), LocShape.CentrepieceStraight, LocAngle.West)
+                allocZoneCollision(from)
+                val type = checkNotNull(cacheTypes.locs[real.id]) { "no loc type ${real.id}" }
+                val tunnel = placeMapLoc(end, type, real.shape, real.angle)
                 player.placeAt(from)
                 advance(ticks = 1)
                 player.opLoc1(tunnel)
                 advanceUntil({ player.coords == land }, timeoutTicks = OP_TICKS) {
-                    "the web tunnel at $end (from $from) didn't land on $land: at ${player.coords}"
+                    "the web tunnel at $end (${real.id}, ${real.shape}, ${real.angle}, from $from) didn't land on $land: at ${player.coords}"
                 }
             }
         }
+    }
 
     @Test
-    fun GameTestState.`the tunnel nearest the entrance lets nobody through`() =
+    fun GameTestState.`the tunnel nearest the entrance lets nobody through`() {
+        val at = SpiderCaveWebTunnels.MAZE_TUNNEL
+        val real = realPlacements(setOf(at)).getValue(at)
         runGameTest(SpiderCaveWebTunnels::class) {
-            val at = SpiderCaveWebTunnels.MAZE_TUNNEL
             allocZoneCollision(at)
-            val tunnel = placeMapLoc(at, multi(at), LocShape.CentrepieceStraight, LocAngle.West)
+            val type = checkNotNull(cacheTypes.locs[real.id]) { "no loc type ${real.id}" }
+            val tunnel = placeMapLoc(at, type, real.shape, real.angle)
             val start = at.translate(-1, 1)
             player.placeAt(start)
             advance(ticks = 1)
@@ -46,17 +55,27 @@ class SpiderCaveWebTunnelsTest {
             advance(ticks = OP_TICKS)
             check(player.coords == start) { "squeezed through the maze tunnel: at ${player.coords}" }
         }
+    }
 
-    /** The multiloc the cache map places at [at]: _2 at the east ends, else the first. */
-    private fun GameTestScope.multi(at: CoordGrid) =
-        findLocTypes { it.internalName == MULTIS.getOrDefault(at, "araxxor_cave_outer_tunnel_multi") }.first()
+    private data class Placed(val id: Int, val shape: LocShape, val angle: LocAngle)
+
+    /** The loc the cache map places at each of [tiles]: a multiloc or a loc with an option, its shape and angle. */
+    private fun GameTestState.realPlacements(tiles: Set<CoordGrid>): Map<CoordGrid, Placed> {
+        val found = HashMap<CoordGrid, Placed>()
+        runAdvancedGameTest { advanced ->
+            val registry = advanced.readOnly.locRegistry
+            for (at in tiles) {
+                val here = registry.findAll(ZoneKey.from(at)).filter { it.coords == at }.toList()
+                val loc =
+                    here.firstOrNull { cacheTypes.locs[it.id]?.let { t -> t.multiLoc.isNotEmpty() || t.op.any { o -> o != null } } == true }
+                        ?: error("no loc at $at on the real map: ${here.map { it.id }}")
+                found[at] = Placed(loc.id, LocShape[loc.shapeId], LocAngle[loc.angleId])
+            }
+        }
+        return found
+    }
 
     private companion object {
         const val OP_TICKS = 8
-        val MULTIS =
-            mapOf(
-                CoordGrid(3681, 9819, 0) to "araxxor_cave_outer_tunnel_multi_2",
-                CoordGrid(3693, 9836, 0) to "araxxor_cave_outer_tunnel_multi_2",
-            )
     }
 }
