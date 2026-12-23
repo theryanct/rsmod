@@ -237,3 +237,13 @@
 28656	Pass-through	1987	5569	0	2435	3519	0		1	mm2_stronghold_fence_broken
 28686	Enter	2026	5611	0	2129	5646	0		1	mm2_cavern_entrance
 28687	Climb-up	2129	5646	0	2026	5611	0		1	mm2_cave_boss_exit
+#
+# Larry's boat, Rellekka <-> Weiss (Shortest Path boats.tsv "Rellekka, Weiss": the same tiles; its quest Making Friends
+# with My Arm isn't built, rsmod-backlog#213, so these rows carry no quest gate). At Rellekka the Weiss option shows on
+# peng_boat_3ops, which quest_stand_ins.tsv places for everyone; at Weiss the boat is peng_boat_ice, whose Travel ColdWar.kt
+# binds (the type is shared with Cold War's boat) and sends to these rows' landing. WeissBoatTest clicks both on the real map.
+33182	Weiss	2707	3735	0	2849	3967	0		12	Boat
+33182	Weiss	2707	3736	0	2849	3967	0		12	Boat
+33182	Weiss	2711	3732	0	2849	3967	0		12	Boat
+21177	Travel	2848	3966	0	2706	3735	0		12	Boat
+21177	Travel	2849	3967	0	2706	3735	0		12	Boat
