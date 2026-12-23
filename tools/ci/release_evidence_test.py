@@ -42,8 +42,9 @@ def run(i, tree=TREE, status="completed", conclusion="success", at="2026-12-23T1
 
 
 class Fake:
-    def __init__(self, runs=None, artifacts=None, files=None, logs=None, jobs=None, fail=(), tree=TREE):
-        self.runs_, self.arts, self.files = runs or {}, artifacts or {}, files or {}
+    def __init__(self, runs=None, artifacts=None, files=None, logs=None, jobs=None, fail=(), tree=TREE, changed=None):
+        self.changed = ["content/quests/src/main/kotlin/A.kt"] if changed is None else changed
+        self.runs_, self.arts, self.afiles = runs or {}, artifacts or {}, files or {}
         self.logs, self.jobs_, self.fail, self.tree_ = logs or {}, jobs or {}, set(fail), tree
         self.calls = []
 
@@ -55,6 +56,10 @@ class Fake:
     def tree(self, sha):
         self._f("tree")
         return self.tree_
+
+    def files(self, sha):
+        self._f("files")
+        return list(self.changed)
 
     def runs(self, wf):
         self._f("runs " + wf)
@@ -85,7 +90,7 @@ class Fake:
     def download(self, i, name, dest):
         self._f(f"download {i} {name}")
         os.makedirs(dest, exist_ok=True)
-        for fname, text in self.files.get((i, name), {}).items():
+        for fname, text in self.afiles.get((i, name), {}).items():
             with open(os.path.join(dest, fname), "w", encoding="utf-8") as f:
                 f.write(text)
         return True
@@ -150,11 +155,16 @@ def must_fail(name, fake, needle, sel=SEL, **kw):
 must_fail("no focused run on the tree", good(runs={"focused-integ.yml": [], "strict-quests.yml": [run(2)],
                                                    "batch-boot.yml": [run(3)], "ticket-checks.yml": [run(4)]}),
           "no focused run on the release's tree")
-must_fail("no strict run on the tree", good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [],
-                                                  "batch-boot.yml": [run(3)], "ticket-checks.yml": [run(4)]}),
-          "no strict run")
-must_fail("no ticket-checks run", good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
-                                             "batch-boot.yml": [run(3)], "ticket-checks.yml": []}), "no ticket-checks run")
+# strict and ticket-checks: whether they are needed is the count's call (the form), so their absence is a count row there
+ev, (ok, _, probs) = go(good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [],
+                                   "batch-boot.yml": [run(3)], "ticket-checks.yml": [run(4)]}))
+want("must fail: no strict run on the tree, for a release that changed quests (the count's row)",
+     not ok and "strict: no run" in probs and ev["collect_problems"] == [])
+ev, (ok, _, probs) = go(good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
+                                   "batch-boot.yml": [run(3)], "ticket-checks.yml": []}))
+want("must fail: no ticket-checks run, for a release whose tools are main's (the count's row)",
+     not ok and any("no op_new record from a ticket-checks run" in p for p in probs))
+must_fail("the changed files can't be read", good(fail={"files"}), "changed files can't be read")
 must_fail("no JUnit artifact (expired or never uploaded)", good(artifacts={1: [], 4: [f"ticket-checks-{SHA}-1"]}),
           "no JUnit artifact")
 must_fail("a failed download", good(fail={f"download 1 focused-xml-{SHA}-1"}), "download focused-xml-")
@@ -208,6 +218,73 @@ ev = from_boot(good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [r
                           "batch-boot.yml": [run(3), run(5, at="2026-12-23T09:00:00Z")], "ticket-checks.yml": [run(4)]},
                     logs={3: log("REUSED-BOOT run=5", "SHORT-RELEASE no"), 5: early_log + "\n" + log("SHORT-RELEASE yes")}))
 want("must fail: a reused early run's SHORT-RELEASE line never decides the release's plan", ev["short"] is False)
+
+# ---- a tooling release in full mode (12-23: the tooling-one dry run) ------------------------------------------
+FULL_LOG = log("BOOT OK after 27s: Loaded 714 scripts", "BOOT-STATIC steps=57 ran=57 red=0", "BASE-EVIDENCE unit testcases=1805",
+               "op_coverage: 5175 gaps in area A; allow 53, baseline 5122, NEW 0; stale",
+               "RAN-ONCE parts=6 classes=2 in the source=2 problems=0",
+               "RAIL-GATE scope=success code=true boot=success mode=full base=success full=skipped integ=success reuse= "
+               "reused=success ref=refs/heads/integ/x")
+INTEG_JOBS = ([{"name": f"integ / shard ({k})", "conclusion": "success"} for k in range(1, 7)]
+              + [{"name": "integ / report", "conclusion": "success"}, {"name": "integ / base", "conclusion": "skipped"},
+                 {"name": "boot", "conclusion": "success"}])
+LAPTOP = json.dumps({"sha": SHA, "ok": True, "checks": {"op_new": "ok no new menu option", "content_steps": "ok 44 steps green",
+                                                        "part_tests": "ok none"}})
+
+
+def tooling_fake(**over):
+    kw = dict(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [], "batch-boot.yml": [run(3)],
+                    "ticket-checks.yml": []},
+              artifacts={1: [f"focused-xml-{SHA}-1"], 3: [f"junit-xml-{SHA}-3"]},
+              files={(1, f"focused-xml-{SHA}-1"): {"TEST-a.xml": xml("ATest"), "TEST-b.xml": xml("BTest")},
+                     (3, f"junit-xml-{SHA}-3"): {"TEST-a.xml": xml("ATest"), "TEST-c.xml": xml("CTest")}},
+              logs={3: FULL_LOG, 1: log("x")}, jobs={3: INTEG_JOBS},
+              changed=["tools/ci/op_new.py", ".github/workflows/batch-boot.yml"])
+    kw.update(over)
+    return Fake(**kw)
+
+
+def go_full(fake, laptop=LAPTOP):
+    with tempfile.TemporaryDirectory() as d:
+        ev = e.collect(fake, SHA, d, SEL, short="boot", limits={"min_units": 1805, "boot_max_s": 120}, laptop_ticket=laptop)
+    return ev, rc.count_all(ev)
+
+
+ev, (ok, line, probs, said) = go_full(tooling_fake())
+want("tooling, full: green from the whole suite's jobs and JUnit and the laptop record; strict not needed",
+     ok and ev["collect_problems"] == [] and "integ_tests=6" in line and ev["integ"]["jobs"][0]["name"] == "integ / shard (1)"
+     and any(x.startswith("NOT NEEDED strict, because a tooling-only") for x in said))
+want("laptop record: only op_new and content_steps become ticket rows, marked laptop",
+     sorted((r["check"], r["source"], r["ok"]) for r in ev["ticket"]) == [("content_steps", "laptop", True),
+                                                                          ("op_new", "laptop", True)])
+ev, (ok, _, probs, _) = go_full(tooling_fake(), laptop=None)
+want("must fail: tooling with no laptop record", not ok and any("from the laptop ticket" in p for p in probs))
+ev, (ok, _, probs, _) = go_full(tooling_fake(), laptop=json.dumps({"sha": SHA, "ok": False, "checks": {
+    "op_new": "ok fine", "content_steps": "ok fine"}}))
+want("must fail: a BLOCKED laptop ticket never counts, even with its rows ok", not ok and any("BLOCKED" in p for p in probs))
+ev, (ok, _, probs, _) = go_full(tooling_fake(artifacts={1: [f"focused-xml-{SHA}-1"]}))
+want("must fail: the whole suite ran, but no junit-xml artifact",
+     not ok and any("no junit-xml-* artifact" in p for p in ev["collect_problems"]))
+ev, (ok, _, probs, _) = go_full(tooling_fake(jobs={3: [j for j in INTEG_JOBS if j["name"] != "integ / shard (4)"]}))
+want("must fail: one shard missing from the run's jobs", not ok and "integ: integ / shard (4) missing" in probs)
+ev, (ok, _, probs, _) = go_full(tooling_fake(files={
+    (1, f"focused-xml-{SHA}-1"): {"TEST-a.xml": xml("ATest"), "TEST-b.xml": xml("BTest")},
+    (3, f"junit-xml-{SHA}-3"): {"TEST-a.xml": xml("ATest"), "TEST-a2.xml": xml("ATest"), "TEST-c.xml": xml("CTest")}}))
+want("must fail: a class twice in the whole suite's JUnit", not ok and any("counted twice: ['ATest']" in p for p in probs))
+fk = good(jobs={3: [{"name": "integ / shard (1)", "conclusion": "skipped"}]})
+with tempfile.TemporaryDirectory() as d:
+    ev = e.collect(fk, SHA, d, SEL)
+want("a short run's skipped integ jobs download nothing", "artifacts 3" not in fk.calls and
+     ev["integ"]["suites"] == [] and not any("junit-xml" in p for p in ev["collect_problems"]))
+ev, _ = go_full(tooling_fake(logs={3: FULL_LOG + "\n" + log("SHORT-RELEASE yes"), 1: log("x")}))
+want("must fail: SHORT-RELEASE yes in a run whose rail-gate plan is mode=full",
+     any("but the rail-gate's plan is mode=full" in p for p in ev["collect_problems"]))
+
+main_run = dict(run(6, at="2026-12-23T15:00:00Z"), branch="main")
+ev, (ok, line, _, _) = go_full(tooling_fake(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [],
+                                                  "batch-boot.yml": [run(3), main_run], "ticket-checks.yml": []}))
+want("main's own push run after the merge (same tree, newer) never stands in for the release run",
+     ok and ev["runs"]["boot"] == 3 and "integ_tests=6" in line)
 
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

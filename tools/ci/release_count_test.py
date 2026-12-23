@@ -44,6 +44,7 @@ GOOD = {
                {"check": "content_steps", "ok": True, "sha": SHA, "line": "fine"}],
     "short": True,
     "limits": {"min_units": 1805, "boot_max_s": 120},
+    "files": ["content/quests/src/main/kotlin/org/rsmod/content/quests/x/XQuest.kt"],  # form (a): content, short
 }
 
 
@@ -128,12 +129,122 @@ want("pass: a focused run split on two machines counts as one selection", ok and
 ok, line, _ = with_(lambda e: e["focused"][0]["suites"].append(suite("ATest")))
 want("pass: the same suite in two artifacts of one run counts once", ok and "tests=6" in line)
 
+# ---- forms (12-23: every kind of release; NEED / NOT NEEDED printed with its reason; an unknown form is red) ----
+
+FULL_LINE = "RAIL-GATE scope=success code=true boot=success mode=full base=success full=skipped integ=success reuse= reused=success ref=refs/heads/integ/x"
+RAN_ONCE = "RAN-ONCE parts=6 classes=2 in the source=2 problems=0"
+
+
+def full_mode(e):
+    e["short"] = False
+    e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("SHORT-RELEASE", "RAIL-GATE"))]
+    e["boot"]["lines"] += [FULL_LINE, RAN_ONCE]
+    e["integ"] = {"jobs": [{"name": f"integ / shard ({k})", "conclusion": "success"} for k in range(1, 7)]
+                  + [{"name": "integ / report", "conclusion": "success"}, {"name": "integ / base", "conclusion": "skipped"}],
+                  "suites": [suite("ATest", ts="s1"), suite("CTest", tests=5, ts="s2")]}
+
+
+def tooling(e):
+    full_mode(e)
+    e["files"] = ["tools/ci/op_new.py", ".github/workflows/batch-boot.yml"]
+    e["strict"] = []
+    for r in e["ticket"]:
+        r["source"] = "laptop"
+
+
+def mixed(e):
+    e["files"] = ["tools/ci/op_new.py", "content/skills/src/main/kotlin/Fishing.kt"]
+    e["strict"] = []
+    for r in e["ticket"]:
+        r["source"] = "laptop"
+
+
+def run_all(*changes):
+    ev = copy.deepcopy(GOOD)
+    for c in changes:
+        c(ev)
+    return rc.count_all(ev)
+
+
+def has(said, *needles):
+    return all(any(n in x for x in said) for n in needles)
+
+
+ok, line, probs, said = run_all()
+want("form (a) content, short: green; strict needed (quests changed), the whole suite not, with reasons",
+     ok and "form=content" in line and has(said, "FORM kind=content mode=short", "NEED strict: 1 file(s) under content/quests/",
+                                           "NOT NEEDED integ, because mode=short", "NEED ticket from ci"))
+ok, line, probs, said = run_all(lambda e: e.update(files=["content/skills/src/main/kotlin/Fishing.kt"], strict=[]))
+want("form (a) content, short, no quest file: strict NOT NEEDED with its reason, green without a strict run",
+     ok and has(said, "NOT NEEDED strict, because no file under content/quests/ changed"))
+ok, _, _, said = run_all(lambda e: e.update(files=["content/x/F.kt"] * 300, strict=[]))
+want("must fail: 300 files or more need strict (the ticket hook's rule)",
+     not ok and has(said, "NEED strict: 300 files changed"))
+ok, line, probs, said = run_all(full_mode)
+want("form (b) content, full: green with every shard, the report, RAN-ONCE and the JUnit",
+     ok and "mode=full" in line and "integ_tests=8" in line and has(said, "NEED integ: mode=full"))
+ok, line, probs, said = run_all(tooling)
+want("form (c) tooling-only: green; strict NOT NEEDED (tooling), ticket from the laptop record",
+     ok and "form=tooling" in line and has(said, "NOT NEEDED strict, because a tooling-only release",
+                                           "NEED ticket from laptop", "NEED integ: mode=full"))
+ok, line, probs, said = run_all(mixed)
+want("form (d) mixed: green with a MIXED-BATCH line; ticket from the laptop record (tools changed)",
+     ok and "form=mixed" in line and has(said, "MIXED-BATCH tooling=1 content=1", "NEED ticket from laptop"))
+ok, _, _, said = run_all()
+want("every known form prints all five kinds, none left out silently",
+     sum(x.startswith(("NEED ", "NOT NEEDED ")) for x in said) == 5)
+
+
+def must_fail_all(name, changes, needle):
+    ok, line, probs, _ = run_all(*changes)
+    want(f"must fail: {name}", not ok and line.startswith("RELEASE-COUNT red ") and any(needle in x for x in probs))
+
+
+must_fail_all("full: one shard missing", (full_mode, lambda e: e["integ"]["jobs"].pop(2)), "integ / shard (3) missing")
+must_fail_all("full: a shard red", (full_mode, lambda e: e["integ"]["jobs"][0].update(conclusion="failure")),
+              "integ / shard (1) failure")
+must_fail_all("full: a seventh shard", (full_mode, lambda e: e["integ"]["jobs"].append(
+    {"name": "integ / shard (7)", "conclusion": "success"})), "shard jobs beyond 6")
+must_fail_all("full: the report red", (full_mode, lambda e: e["integ"]["jobs"][6].update(conclusion="failure")),
+              "integ / report failure")
+must_fail_all("full: a class counted twice in the JUnit", (full_mode, lambda e: e["integ"]["suites"].append(
+    suite("ATest", ts="s9"))), "counted twice: ['ATest']")
+must_fail_all("full: a red class in the JUnit", (full_mode, lambda e: e["integ"]["suites"].__setitem__(
+    1, suite("CTest", failures=1))), "red: ['CTest']")
+must_fail_all("full: no JUnit", (full_mode, lambda e: e["integ"].__setitem__("suites", [])), "holds no suite")
+must_fail_all("full: no RAN-ONCE line", (full_mode, lambda e: e["boot"]["lines"].remove(RAN_ONCE)), "no 'RAN-ONCE parts=' line")
+must_fail_all("full: RAN-ONCE over 5 parts", (full_mode, lambda e: e["boot"]["lines"].__setitem__(
+    -1, "RAN-ONCE parts=5 classes=2 in the source=2 problems=0")), "parts=5, not 6")
+must_fail_all("full: RAN-ONCE misses a class of the source", (full_mode, lambda e: e["boot"]["lines"].__setitem__(
+    -1, "RAN-ONCE parts=6 classes=1 in the source=2 problems=0")), "classes=1, the source has 2")
+must_fail_all("full: no integ evidence at all", (full_mode, lambda e: e.pop("integ")), "integ / shard (1) missing")
+must_fail_all("tooling: no laptop ticket record (only ticket-checks rows)",
+              (tooling, lambda e: [r.update(source="ci") for r in e["ticket"]]), "no op_new record from the laptop ticket")
+must_fail_all("tooling: the laptop ticket record missing", (tooling, lambda e: e.__setitem__("ticket", [])),
+              "no content_steps record from the laptop ticket")
+must_fail_all("content: a laptop record does not stand for ticket-checks",
+              (lambda e: [r.update(source="laptop") for r in e["ticket"]],), "no op_new record from a ticket-checks run")
+must_fail_all("mixed: ticket-checks rows are not trusted when tools changed",
+              (mixed, lambda e: [r.update(source="ci") for r in e["ticket"]]), "from the laptop ticket")
+must_fail_all("a strict run that is there and red counts, needed or not",
+              (tooling, lambda e: e.__setitem__("strict", copy.deepcopy(GOOD["strict"]))
+               or e["strict"][0].update(conclusion="failure")), "strict 2: conclusion failure")
+must_fail_all("a class twice in one focused run (two parts)", (lambda e: e["focused"][0]["suites"].append(
+    suite("ATest", ts="t2")),), "ran twice in one run: ['ATest']")
+must_fail_all("unknown form: the files can't be read", (lambda e: e.__setitem__("files", None),), "unknown form")
+must_fail_all("unknown form: no file changed", (lambda e: e.__setitem__("files", []),), "changes no file")
+must_fail_all("unknown form: a plan that isn't known", (lambda e: e["boot"]["lines"].__setitem__(
+    5, FULL_LINE.replace("mode=full", "mode=everything")),), "mode 'everything' is not a known plan")
+must_fail_all("unknown form: no RAIL-GATE line", (lambda e: e["boot"]["lines"].pop(5),), "mode None is not a known plan")
+
 with tempfile.TemporaryDirectory() as d:
     f = os.path.join(d, "ev.json")
     json.dump(GOOD, open(f, "w", encoding="utf-8"))
     r = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "release_count.py"), f],
                        capture_output=True, text=True)
     want("cli: exit 0 and one verdict line on a good release", r.returncode == 0 and r.stdout.startswith("RELEASE-COUNT ok "))
+    want("cli: the NEED / NOT NEEDED lines follow the verdict line",
+         "\n  NEED strict:" in r.stdout and "\n  NOT NEEDED integ, because" in r.stdout)
     ev = copy.deepcopy(GOOD)
     ev["focused"] = []
     json.dump(ev, open(f, "w", encoding="utf-8"))

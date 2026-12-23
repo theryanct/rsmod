@@ -5,12 +5,15 @@ artifact downloads into a work folder.
     python3 -I tools/ci/release_evidence.py <release sha> --out evidence.json --work <dir>
         [--selection affected-tests.txt [--root <checkout>]] [--selection-from-focused]
         [--exception Class=why ...] [--short | --short-from-boot] [--min-units 1805] [--boot-max-s 120]
-    --short-from-boot: short exactly when the release run's boot log says SHORT-RELEASE yes (its last such line); no
-    such line is a problem. The release-count check uses it, so the count follows the plan CI itself decided.
+        [--laptop-ticket ~/.claude/checks/full-run-gate/tickets/<sha>.json]
+    --short-from-boot: short exactly when the release run's boot log says SHORT-RELEASE yes (its last such line). A
+    run whose RAIL-GATE line says mode=short must have that line; a full or affected run has none and needs none.
+    The release-count check uses it, so the count follows the plan CI itself decided.
 
 Rules:
   - runs are matched by tree (the release sha's tree), never by branch name: a run on another commit with the same files
     counts, a run on the same branch with other files does not;
+  - main's own Batch boot (after the merge, same tree, mode=main) is not a release run and is never picked;
   - of each kind (focused, strict, Batch boot, ticket checks) the NEWEST run on the tree decides. A newer run that is red
     or not finished is never passed over: it is the one counted, so the count goes red;
   - a Batch boot that reused an early boot (REUSED-BOOT run=<id>) brings that run's boot lines, from its own log, and
@@ -33,7 +36,7 @@ WORKFLOWS = {"focused": "focused-integ.yml", "strict": "strict-quests.yml", "boo
              "ticket": "ticket-checks.yml"}
 PAGES = 5  # newest 500 runs per workflow: far more than a day's
 SIGNALS = ("BOOT OK after ", "BOOT-STATIC steps=", "BASE-EVIDENCE ", "op_coverage: ", "SHORT-RELEASE ", "RAIL-GATE scope=",
-           "REUSED-BOOT run=", "BUILD FAILED")
+           "REUSED-BOOT run=", "BUILD FAILED", "RAN-ONCE ")
 LOG_RX = re.compile(r"^[^\t]*\t[^\t]*\t\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z (.*)$")
 TESTS_RX = re.compile(r"--tests \*([A-Za-z0-9_]+)\b")  # the run's patterns are *Class; prose ("--tests only") is not
 SUITE_RX = re.compile(r"<testsuite\b[^>]*>")
@@ -45,10 +48,12 @@ class GhError(Exception):
 
 # ---- decisions (no network) ---------------------------------------------------------------------
 
-def newest(runs, kind, problems):
-    """The newest run of one kind on the tree; a problem row when there is none or it has not finished."""
+def newest(runs, kind, problems, required=True):
+    """The newest run of one kind on the tree; a problem row when there is none (if required) or it has not finished.
+    strict and ticket-checks are not required here: whether the release needs them is release_count's call (its form)."""
     if not runs:
-        problems.append(f"no {kind} run on the release's tree")
+        if required:
+            problems.append(f"no {kind} run on the release's tree")
         return None
     r = sorted(runs, key=lambda x: (x.get("created_at") or "", x.get("id") or 0), reverse=True)[0]
     if r.get("status") != "completed":
@@ -120,7 +125,25 @@ def ticket_records(jsons, problems):
         except ValueError:
             problems.append(f"ticket record {name} is not JSON")
             continue
-        out.append({"check": r.get("check"), "ok": r.get("ok"), "sha": r.get("sha"), "line": r.get("line")})
+        out.append({"check": r.get("check"), "ok": r.get("ok"), "sha": r.get("sha"), "line": r.get("line"), "source": "ci"})
+    return out
+
+
+def laptop_ticket_rows(text, problems):
+    """The ticket hook's record on R (~/.claude/checks/full-run-gate/tickets/<sha>.json) -> op_new and content_steps rows.
+    Its `checks` values read "ok <why>" or "RED <why>"."""
+    try:
+        t = json.loads(text)
+    except ValueError:
+        problems.append("the laptop ticket record is not JSON")
+        return []
+    out = []
+    for c in ("op_new", "content_steps"):
+        v = (t.get("checks") or {}).get(c)
+        if v is None:
+            continue  # release_count: "no <c> record from the laptop ticket"
+        out.append({"check": c, "ok": str(v).startswith("ok ") and t.get("ok") is True, "sha": t.get("sha"),
+                    "line": str(v) if t.get("ok") is True else f"the ticket itself is BLOCKED; {v}", "source": "laptop"})
     return out
 
 
@@ -143,12 +166,24 @@ class Gh:
     def tree(self, sha):
         return self.api(f"repos/{self.repo}/commits/{sha}")["commit"]["tree"]["sha"]
 
+    def files(self, sha):
+        """The release's changed files: its first parent (main when R was built) ... R."""
+        base = self.api(f"repos/{self.repo}/commits/{sha}")["parents"][0]["sha"]
+        out = []
+        for page in range(1, 31):
+            got = self.api(f"repos/{self.repo}/compare/{base}...{sha}?per_page=100&page={page}").get("files") or []
+            out += [f["filename"] for f in got]
+            if len(got) < 100:
+                break
+        return out
+
     def runs(self, workflow):
         out = []
         for page in range(1, PAGES + 1):
             got = self.api(f"repos/{self.repo}/actions/workflows/{workflow}/runs?per_page=100&page={page}")["workflow_runs"]
             out += [{"id": r["id"], "status": r["status"], "conclusion": r["conclusion"], "created_at": r["created_at"],
-                     "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"]}
+                     "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"],
+                     "branch": r.get("head_branch")}
                     for r in got]
             if len(got) < 100:
                 break
@@ -157,7 +192,8 @@ class Gh:
     def run(self, run_id):
         r = self.api(f"repos/{self.repo}/actions/runs/{run_id}")
         return {"id": r["id"], "status": r["status"], "conclusion": r["conclusion"], "created_at": r["created_at"],
-                "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"]}
+                "head_sha": r["head_sha"], "tree": (r.get("head_commit") or {}).get("tree_id"), "attempt": r["run_attempt"],
+                     "branch": r.get("head_branch")}
 
     def jobs(self, run_id):
         return [{"name": j["name"], "conclusion": j["conclusion"]}
@@ -189,10 +225,10 @@ def read_tree(folder, pattern):
 # ---- collect ------------------------------------------------------------------------------------
 
 def collect(gh, sha, work, selection_text=None, module_classes=None, from_focused=False, exceptions=None, short=False,
-            limits=None):
+            limits=None, laptop_ticket=None):
     problems = []
     ev = {"sha": sha, "tree": None, "selection": [], "selection_source": None, "exceptions": dict(exceptions or {}),
-          "focused": [], "strict": [], "boot": {}, "ticket": [], "short": short,
+          "focused": [], "strict": [], "boot": {}, "ticket": [], "short": short, "files": None, "integ": {},
           "limits": dict(limits or {}), "collect_problems": problems, "runs": {}}
     try:
         tree = gh.tree(sha)
@@ -200,6 +236,10 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
         problems.append(f"the tree of {sha[:9]} can't be read: {e}")
         return ev
     ev["tree"] = tree
+    try:
+        ev["files"] = gh.files(sha)  # None stays None when unreadable: release_count calls the form unknown (red)
+    except (GhError, KeyError, TypeError, ValueError, IndexError) as e:
+        problems.append(f"the release's changed files can't be read: {e}")
     picked = {}
     for kind, wf in WORKFLOWS.items():
         try:
@@ -207,10 +247,11 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
         except (GhError, KeyError, TypeError, ValueError) as e:
             problems.append(f"the {kind} runs can't be listed: {e}")
             continue
-        if kind == "ticket" and not on_tree:
-            problems.append("no ticket-checks run on the release's tree")
-            continue
-        picked[kind] = newest(on_tree, kind, problems)
+        if kind == "boot":
+            # main's own push run after the merge has the release's tree, but it is mode=main: no units, no whole suite.
+            # It never stands in for the release run (12-23: it came in 3 min after tooling-one's merge).
+            on_tree = [r for r in on_tree if r.get("branch") != "main"]
+        picked[kind] = newest(on_tree, kind, problems, required=kind in ("focused", "boot"))
         if picked[kind]:
             ev["runs"][kind] = picked[kind]["id"]
 
@@ -263,11 +304,34 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
             lines += signal_lines(etext)
         ev["boot"] = {"run": b["id"], "conclusion": b["conclusion"], "tree": b["tree"], "lines": lines, "reused": reused,
                       "own_lines": own_lines}
-    if short == "boot":  # the plan the release run's own rail-gate decided: its SHORT-RELEASE line, never a guess
-        said = [m.group(1) for m in (re.search(r"SHORT-RELEASE (yes|no)\b", x) for x in ev["boot"].get("own_lines", [])) if m]
+        # The whole suite, when the run had one (mode=full): its integ / * jobs and its merged JUnit.
+        jobs = safe(f"boot {b['id']}: jobs", gh.jobs, b["id"]) or []
+        integ_jobs = [j for j in jobs if j["name"].startswith("integ / ")]
+        ev["integ"] = {"jobs": integ_jobs, "suites": []}
+        if any(j["conclusion"] not in ("skipped", None) for j in integ_jobs):
+            names = [n for n in (safe(f"boot {b['id']}: artifacts", gh.artifacts, b["id"]) or [])
+                     if n.startswith("junit-xml-")]
+            if not names:
+                problems.append(f"boot {b['id']}: the whole suite ran, but there is no junit-xml-* artifact")
+            for n in names:
+                dest = os.path.join(work, f"integ-{b['id']}", n)
+                if safe(f"boot {b['id']}: download {n}", gh.download, b["id"], n, dest):
+                    ev["integ"]["suites"] += suites_from_xml(t for _, t in read_tree(dest, "TEST-*.xml"))
+    if short == "boot":  # the plan the release run's own rail-gate decided, never a guess
+        own = ev["boot"].get("own_lines", [])
+        modes = [m.group(1) for m in (re.search(r"RAIL-GATE scope=\S+ .*\bmode=(\S+)", x) for x in own) if m]
+        said = [m.group(1) for m in (re.search(r"SHORT-RELEASE (yes|no)\b", x) for x in own) if m]
         ev["short"] = said[-1:] == ["yes"]
-        if not said:
-            problems.append("short from boot: the release run's boot log has no SHORT-RELEASE line")
+        # Only a short plan prints SHORT-RELEASE (rail-gate's "Short release, checked again"); a full or affected run
+        # has none (12-23: the tooling-one full run), and its mode line says so. No RAIL-GATE line at all: release_count's
+        # form is unknown, red.
+        if modes[-1:] == ["short"] or (not modes and not said):
+            if not said:
+                problems.append("short from boot: the release run's boot log has no SHORT-RELEASE line")
+            elif said[-1] != "yes":
+                problems.append("short from boot: mode=short, but the release run's boot log says SHORT-RELEASE no")
+        elif said[-1:] == ["yes"]:
+            problems.append(f"short from boot: SHORT-RELEASE yes, but the rail-gate's plan is mode={modes[-1]}")
     t = picked.get("ticket")
     if t:
         names = [n for n in (safe(f"ticket {t['id']}: artifacts", gh.artifacts, t["id"]) or [])
@@ -282,6 +346,8 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
             if not recs:
                 problems.append(f"ticket {t['id']}: artifact {n} holds no record")
             ev["ticket"] += recs
+    if laptop_ticket is not None:
+        ev["ticket"] += laptop_ticket_rows(laptop_ticket, problems)
     if selection_text is not None:
         ev["selection"], more = selection_from_file(selection_text, module_classes or (lambda task: None))
         ev["selection_source"] = "affected-tests.txt"
@@ -319,6 +385,7 @@ def main(argv, gh=None):
     ap.add_argument("--short-from-boot", action="store_true")
     ap.add_argument("--min-units", type=int, default=1805)
     ap.add_argument("--boot-max-s", type=int, default=120)
+    ap.add_argument("--laptop-ticket", help="the ticket hook's record on R (a tooling release's op_new and content_steps)")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[0-9a-f]{40}", a.sha):
         print("release_evidence: give the full release sha")
@@ -326,7 +393,8 @@ def main(argv, gh=None):
     exceptions = dict(x.split("=", 1) for x in a.exception if "=" in x)
     sel = open(a.selection, encoding="utf-8").read() if a.selection else None
     ev = collect(gh or Gh(), a.sha, a.work, sel, module_classes_in(a.root) if a.root else None, a.selection_from_focused,
-                 exceptions, "boot" if a.short_from_boot else a.short, {"min_units": a.min_units, "boot_max_s": a.boot_max_s})
+                 exceptions, "boot" if a.short_from_boot else a.short, {"min_units": a.min_units, "boot_max_s": a.boot_max_s},
+                 open(a.laptop_ticket, encoding="utf-8").read() if a.laptop_ticket else None)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(ev, f, indent=1)
     print(f"RELEASE-EVIDENCE sha={a.sha[:9]} runs={ev['runs']} problems={len(ev['collect_problems'])}")
