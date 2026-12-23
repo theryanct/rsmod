@@ -29,11 +29,11 @@ REAL_RUN = "Real-Run:"
 LINE = "REUSED-TREE"
 
 
-def gh_json(path, run=subprocess.run):
+def gh_json(path, run=subprocess.run, raw=False):
     r = run(["gh", "api", path], capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(f"GitHub said: {path}: {r.stderr.strip()[:200]}")
-    return json.loads(r.stdout)
+    return r.stdout if raw else json.loads(r.stdout)
 
 
 def commit(sha, api):
@@ -46,16 +46,72 @@ def real_run_asked(message):
     return any(line.strip().startswith(REAL_RUN) for line in message.splitlines())
 
 
-def integ_runs(api, now):
+def integ_runs(api, now, prefixes=("integ/",)):
     since = (now - datetime.timedelta(days=ARTIFACT_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = []
     for page in range(1, PAGES + 1):
         got = api(f"repos/{REPO}/actions/workflows/{WORKFLOW}/runs?event=push&created=%3E%3D{since}&per_page=100&page={page}")
         ws = got.get("workflow_runs", [])
-        out += [w for w in ws if str(w.get("head_branch", "")).startswith("integ/")]
+        out += [w for w in ws if str(w.get("head_branch", "")).startswith(prefixes)]
         if page * 100 >= got.get("total_count", 0):
             return out
     raise RuntimeError(f"over {PAGES * 100} Batch boot push runs in {ARTIFACT_DAYS} days")
+
+
+# PR CI (core-ci.yml `build`, 12-23): the PR head's tree was built and unit-tested by base / unit of a Batch boot run.
+CI_LINE = "CI-REUSED"
+UNIT_CMD = "./gradlew test assemble --continue"  # base.yml's unit step: what CI's `build` would build and test
+CI_NEEDED = ("base / unit", "base / static", "rail-gate")
+
+
+def jobs_of(rid, api):
+    js = api(f"repos/{REPO}/actions/runs/{rid}/jobs?per_page=100")
+    return {j["name"]: (j["conclusion"], j["id"]) for j in js.get("jobs", [])}
+
+
+def ci_answer(sha, api, now):
+    """((run id, job id, run sha) or (None, None, None), tree, why) for a PR head."""
+    tree, message = commit(sha, api)
+    none = (None, None, None)
+    if real_run_asked(message):
+        return none, tree, f"{sha[:9]} asks for a real run ({REAL_RUN})"
+    runs = integ_runs(api, now, ("integ/", "early/"))
+    trees = {}
+    for w in runs:
+        if w["head_sha"] not in trees:
+            trees[w["head_sha"]] = commit(w["head_sha"], api)[0]
+    same = [w for w in runs if trees[w["head_sha"]] == tree]
+    if not same:
+        newest = max(runs, key=lambda w: (w["created_at"], w["id"]), default=None)
+        other = f"; the newest is {newest['head_sha'][:9]} with tree {trees[newest['head_sha']][:12]}" if newest else ""
+        return none, tree, f"no Batch boot run of the PR head's tree {tree[:12]}{other}"
+    r = max(same, key=lambda w: (w["created_at"], w["id"]))
+    who = f"the newest Batch boot of tree {tree[:12]}, {r['id']},"
+    if r["status"] != "completed" or r["conclusion"] != "success":
+        return none, tree, f"{who} is {r['conclusion'] or r['status']}"
+    jobs = jobs_of(r["id"], api)
+    if jobs.get("rail-gate", ("missing",))[0] != "success":
+        return none, tree, f"{who} rail-gate {jobs.get('rail-gate', ('missing',))[0]}"
+    held, holder = r, jobs
+    if jobs.get("base / unit", ("missing",))[0] != "success" and jobs.get("reused", ("missing",))[0] == "success":
+        # A short release run: its base is its early run's. Followed once; that run must have the same tree too.
+        log = api(f"repos/{REPO}/actions/jobs/{jobs['reused'][1]}/logs", raw=True)
+        ids = {x.split("REUSED-BOOT run=", 1)[1].split()[0] for x in log.splitlines() if "REUSED-BOOT run=" in x}
+        if len(ids) != 1:
+            return none, tree, f"{who} reused {len(ids)} early runs"
+        held = api(f"repos/{REPO}/actions/runs/{ids.pop()}")
+        if commit(held["head_sha"], api)[0] != tree:
+            return none, tree, f"{who} reused early run {held['id']}, whose tree is another"
+        if held["status"] != "completed" or held["conclusion"] != "success":
+            return none, tree, f"its early run {held['id']} is {held['conclusion'] or held['status']}"
+        holder = jobs_of(held["id"], api)
+    bad = [f"{j} {holder.get(j, ('missing',))[0]}" for j in CI_NEEDED if holder.get(j, ("missing",))[0] != "success"]
+    if bad:
+        return none, tree, f"run {held['id']}: " + ", ".join(bad)
+    unit = holder["base / unit"][1]
+    if UNIT_CMD not in api(f"repos/{REPO}/actions/jobs/{unit}/logs", raw=True):
+        return none, tree, f"run {held['id']}'s base / unit did not run `{UNIT_CMD}`"
+    return (held["id"], unit, held["head_sha"]), tree, f"run {held['id']} built and unit-tested tree {tree[:12]}"
 
 
 def decide(tree, runs, newest_any):
@@ -110,6 +166,22 @@ def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr):
         print(f"{LINE} reuse={rid or ''}: {why}", file=err)
         print(f"reuse={rid or ''}", file=out)
         print(f"reuse_sha={rsha or ''}", file=out)
+        return 0
+    if len(argv) in (2, 3) and argv[0] == "ci":
+        # ci <PR head sha> [event]: anything but a pull_request event is a real build. Never fails the PR.
+        tree = ""
+        try:
+            if len(argv) == 3 and argv[2] != "pull_request":
+                (rid, job, rsha), why = (None, None, None), f"a {argv[2]} event builds for real"
+            else:
+                (rid, job, rsha), tree, why = ci_answer(argv[1], api, now)
+        except (RuntimeError, ValueError, KeyError) as e:
+            (rid, job, rsha), why = (None, None, None), f"no reuse: {e}"
+        print(f"{CI_LINE} reuse={rid or ''}: {why}", file=err)
+        print(f"reuse={rid or ''}", file=out)
+        print(f"reuse_job={job or ''}", file=out)
+        if rid:
+            print(f"{CI_LINE} run={rid} job={job} tree={tree} sha={rsha}", file=err)
         return 0
     if len(argv) == 3 and argv[0] == "check":
         try:
