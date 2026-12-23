@@ -240,6 +240,52 @@ class DesertTreasureReturnTest {
         expectCarrying("fd_ring_visibility")
     }
 
+    /** The diamond fetched, the ring lost: the old talk gate (diamond safe) left no way back for it. */
+    @Test
+    fun GameTestState.`rasolo replaces a lost ring once the shadow diamond is safe`() = run {
+        setVarbit("fd_shadowwarrior_quest", DesertTreasureShadow.KILLED)
+        setVarbit("fd_column_shadow", 1)
+        talk("shadow_warrior_rasool", at = RASOLO)
+        expectCarrying("fd_ring_visibility")
+    }
+
+    /** After Desert Treasure I (Curse of the Empty Lord and the Kandarin hard diary still need it). */
+    @Test
+    fun GameTestState.`rasolo replaces a lost ring after the quest, only one`() = run {
+        setVarbit("fd_shadowwarrior_quest", DesertTreasureShadow.KILLED)
+        setVarbit("fd_column_shadow", 1)
+        forceState(DesertTreasure.COMPLETE)
+        talk("shadow_warrior_rasool", at = RASOLO)
+        expectCarrying("fd_ring_visibility")
+        // With the ring held he has no quest talk left: whatever he says, no second ring.
+        npcOp("shadow_warrior_rasool", "Talk-to", at = RASOLO, expectDialogue = false)
+        server("only one ring") { player ->
+            val ring = cacheTypes.objs.getValue(PlaythroughNames.obj("fd_ring_visibility"))
+            check(player.inv.count(ring) == 1) { "Rasolo gave a second ring: ${player.inv.count(ring)}" }
+        }
+    }
+
+    @Test
+    fun GameTestState.`no ring from rasolo while one is banked`() = run {
+        setVarbit("fd_shadowwarrior_quest", DesertTreasureShadow.KILLED)
+        setVarbit("fd_column_shadow", 1)
+        forceState(DesertTreasure.COMPLETE)
+        server("the ring in the bank") { player ->
+            val bank = player.invMap.getOrPut(cacheTypes.invs[invs.bank])
+            bank[0] = InvObj(cacheTypes.objs.getValue(PlaythroughNames.obj("fd_ring_visibility")), 1)
+        }
+        npcOp("shadow_warrior_rasool", "Talk-to", at = RASOLO, expectDialogue = false)
+        expectNotCarrying("fd_ring_visibility")
+    }
+
+    /** A ring never earned (shadow below RING) is not handed out after the quest. */
+    @Test
+    fun GameTestState.`no ring from rasolo without having earned one`() = run {
+        forceState(DesertTreasure.COMPLETE)
+        npcOp("shadow_warrior_rasool", "Talk-to", at = RASOLO, expectDialogue = false)
+        expectNotCarrying("fd_ring_visibility")
+    }
+
     /* The other three diamonds */
 
     /** "If lost, it will reappear in the chamber [...] when the player walks through the gate." */
