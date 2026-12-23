@@ -10,6 +10,8 @@ import org.rsmod.game.type.obj.UnpackedObjType
  * Npc drop tables generated from the OSRS Wiki (`tools/drop-tables/wiki_drops_to_tsv.py`) into the
  * `drop_tables.tsv` resource. Each table has:
  * - **always** drops, given on every kill (e.g. bones),
+ * - **alwaysref** lines: a shared table rolled exactly once on every roll of this table, whatever the main table's
+ *   rolls (e.g. Amoxliatl's frozen tears, "one roll for frozen tears" beside her two rolls),
  * - a **main** table rolled once per kill (or per the Wiki's `rolls=N`, see [rollEntries]), where
  *   each slot is an item or a shared table (gem table, rare drop table, mega-rare table) and the
  *   remaining chance is "nothing",
@@ -43,9 +45,21 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
      * Test seam: parses [tableLines] (drop_tables.tsv syntax) and rolls [npcType]'s table once,
      * returning the dropped obj ids in order (counts are not rolled).
      */
-    public fun rollObjIds(tableLines: List<String>, npcType: Int): List<Int>? {
-        val table = DropData.parse(tableLines).byNpc[npcType] ?: return null
-        return rollEntries(table).map { it.obj }
+    public fun rollObjIds(tableLines: List<String>, npcType: Int): List<Int>? =
+        rollParsed(tableLines, npcType)?.map { it.obj }
+
+    /**
+     * Test seam: as [rollObjIds], each drop as `obj:min-max` (its count range, not rolled), so lines of one obj at
+     * different quantities tell apart.
+     */
+    public fun rollObjRanges(tableLines: List<String>, npcType: Int): List<String>? =
+        rollParsed(tableLines, npcType)?.map { "${it.obj}:${it.min}-${it.max}" }
+
+    /** [tableLines]' own shared tables first, then the resource's. */
+    private fun rollParsed(tableLines: List<String>, npcType: Int): List<DropEntry>? {
+        val parsed = DropData.parse(tableLines)
+        val table = parsed.byNpc[npcType] ?: return null
+        return rollEntries(table) { key -> parsed.shared[key] ?: data.shared[key] }
     }
 
     /**
@@ -59,12 +73,19 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
      * does not say how lines with different rolls share a roll.) A table-level `rolls N` is the
      * default for lines without their own. Tertiary lines roll their own rolls independently.
      */
-    internal fun rollEntries(table: DropTable): List<DropEntry> {
+    internal fun rollEntries(
+        table: DropTable,
+        shared: (String) -> List<MainSlot>? = { data.shared[it] },
+    ): List<DropEntry> {
         val picked = ArrayList<DropEntry>()
         picked.addAll(table.always)
+        // Once per roll of this table: outside the main table's passes, so its rolls don't repeat these.
+        for (key in table.alwaysShared) {
+            rollMain(shared(key).orEmpty(), picked, depth = 1, shared = shared)
+        }
         val passes = table.main.maxOfOrNull { it.rolls ?: table.rolls } ?: table.rolls
         for (pass in 1..passes) {
-            rollMain(table.main, picked, depth = 0, pass = pass, tableRolls = table.rolls)
+            rollMain(table.main, picked, depth = 0, pass = pass, tableRolls = table.rolls, shared = shared)
         }
         for (slot in table.tertiary) {
             repeat(slot.rolls) {
@@ -82,6 +103,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
         depth: Int,
         pass: Int = 1,
         tableRolls: Int = 1,
+        shared: (String) -> List<MainSlot>? = { data.shared[it] },
     ) {
         if (slots.isEmpty() || depth > MAX_SHARED_DEPTH) {
             return
@@ -102,8 +124,8 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                 drops.add(entry)
             } else {
                 val key = slot.shared ?: return
-                val shared = data.shared[key] ?: return
-                rollMain(shared, drops, depth + 1)
+                val table = shared(key) ?: return
+                rollMain(table, drops, depth + 1, shared = shared)
             }
             return
         }
@@ -140,6 +162,8 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
         val tertiary: List<TertiarySlot>,
         /** The Wiki's `rolls=N`: the main table is rolled this many times per kill (always/tertiary once). */
         val rolls: Int = 1,
+        /** `alwaysref` lines: shared tables rolled once on every roll of this table. */
+        val alwaysShared: List<String> = emptyList(),
     )
 
     internal class DropData(val byNpc: Map<Int, DropTable>, val shared: Map<String, List<MainSlot>>) {
@@ -162,9 +186,10 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                 var main = ArrayList<MainSlot>()
                 var tertiary = ArrayList<TertiarySlot>()
                 var rolls = 1
+                var alwaysShared = ArrayList<String>()
 
                 fun flush() {
-                    val table = DropTable(always, main, tertiary, rolls)
+                    val table = DropTable(always, main, tertiary, rolls, alwaysShared)
                     npcs?.forEach { byNpc[it] = table }
                     sharedKey?.let { shared[it] = main }
                     npcs = null
@@ -173,6 +198,7 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                     main = ArrayList()
                     tertiary = ArrayList()
                     rolls = 1
+                    alwaysShared = ArrayList()
                 }
 
                 for (raw in lines) {
@@ -192,6 +218,10 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                         }
                         "rolls" -> rolls = parts[1].toInt()
                         "always" -> always.add(entry(parts))
+                        "alwaysref" -> {
+                            require(npcs != null) { "alwaysref outside a table: $raw" }
+                            alwaysShared.add(parts[1])
+                        }
                         "main" -> {
                             val chance = ppm(parts[5], parts[6])
                             main.add(MainSlot(chance, entry(parts), null, lineRolls(parts, 7)))
@@ -209,6 +239,11 @@ constructor(private val objTypes: ObjTypeList, private val random: GameRandom) {
                     }
                 }
                 flush()
+                for (table in byNpc.values) {
+                    for (key in table.alwaysShared) {
+                        require(!shared[key].isNullOrEmpty()) { "alwaysref to an unknown or empty shared table: $key" }
+                    }
+                }
                 return DropData(byNpc, shared)
             }
 
