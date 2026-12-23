@@ -337,10 +337,10 @@ constructor(
         }
     }
 
-    /** Shows each puppy you aren't carrying at the den (dogq_puppy_*_den = 1, the den multinpcs). */
+    /** Shows each puppy you neither carry nor bank at the den (dogq_puppy_*_den = 1, the den multinpcs). */
     private fun ProtectedAccess.markDenPuppies() {
         for ((obj, den) in RuffObjs.puppies.zip(RuffVarBits.puppy_dens)) {
-            if (!carries(obj) && flag(den) == 0) setFlag(den, 1)
+            if (!carries(obj) && player.invMap[invs.bank]?.let { obj in it } != true && flag(den) == 0) setFlag(den, 1)
         }
     }
 
