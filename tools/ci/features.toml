@@ -136,9 +136,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/cache_prune.py" = ["tools/ci/cache_prune.py"]
 "tools/ci/metrics_ci.py" = ["tools/ci/metrics_ci_test.py"]
 "tools/rail/metrics_local.py" = ["tools/rail/metrics_local_test.py"]
-# R3: prepush runs S1 in the shared runner.
-"tools/rail/s1_runner.py" = ["tools/rail/s1_runner_test.py"]
-"tools/rail/prepush.sh" = ["tools/rail/s1_runner_test.py"]
+# prepush keeps only the quick checks; base_checks_test pins that it starts no boot static run (12-23).
+"tools/rail/prepush.sh" = ["tools/ci/base_checks_test.py"]
 "tools/ci/special_coverage.py" = ["tools/ci/special_coverage_test.py"]
 "tools/ci/climb_pairs.py" = ["tools/ci/climb_pairs_test.py"]
 "tools/ci/arrival_floors.py" = ["tools/ci/arrival_floors_test.py"]
@@ -167,7 +166,6 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/cache_prune.py" = "CACHE-PRUNE-FIXTURES cases="
 "tools/ci/metrics_ci_test.py" = "METRICS-CI-FIXTURES cases="
 "tools/rail/metrics_local_test.py" = "METRICS-LOCAL-FIXTURES cases="
-"tools/rail/s1_runner_test.py" = "S1-RUNNER-FIXTURES cases="
 "tools/ci/special_coverage_test.py" = "SPECIAL-COVERAGE-FIXTURES cases="
 "tools/ci/climb_pairs_test.py" = "CLIMB-PAIRS-FIXTURES cases="
 "tools/ci/arrival_floors_test.py" = "ARRIVAL-FLOORS-FIXTURES cases="

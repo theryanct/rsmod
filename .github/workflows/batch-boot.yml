@@ -578,12 +578,6 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/local_check_test.py
 
-      # R3: prepush runs S1 through one shared runner checkout (temp repos and a fake cache only).
-      - name: S1 runner fixtures (R3)
-        id: check_s1_runner_fixtures_r3
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: python3 -I tools/rail/s1_runner_test.py
-
       # M1 metrics: fixtures for the 8 GB cache limit, the CI metrics and the laptop metrics (no network).
       - name: Metrics fixtures (M1)
         id: check_metrics_fixtures_m1
