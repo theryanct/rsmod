@@ -10372,3 +10372,39 @@ tertiary	12002	1	1	0	1	350	# occult_necklace
 tertiary	11998	1	1	0	1	512	# smoke_battlestaff
 tertiary	3140	1	1	0	1	2000	# dragon_chainbody
 tertiary	25524	1	1	0	1	2000	# jar_of_smoke
+
+table	8615	# Alchemical Hydra (Wiki drops; pre-roll and pair partners: content/bosses hydra/HydraDrops.kt)
+rolls	2
+always	22786	2	2	0	# hydra_bones
+main	1401	1	1	0	16	202	# mystic_fire_staff (with a mystic water staff)
+main	1391	8	12	1	10	202	# battlestaff
+main	2503	1	1	0	10	202	# black_dragonhide_body
+main	1305	1	1	0	6	202	# dragon_longsword
+main	1149	1	1	0	6	202	# dragon_med_helm
+main	1127	1	1	0	6	202	# rune_platebody (with rune platelegs or a rune plateskirt)
+main	1377	1	1	0	4	202	# dragon_battleaxe
+main	4111	1	1	0	2	202	# mystic_robe_top_light (with the bottom)
+main	562	150	300	0	12	202	# chaosrune
+main	560	150	300	0	12	202	# deathrune
+main	565	150	300	0	12	202	# bloodrune
+main	9075	150	300	0	12	202	# astralrune
+main	9244	100	120	0	4	202	# dragonstone bolts (e)
+main	9245	35	50	0	2	202	# onyx bolts (e)
+main	211	10	15	1	25	1616	# unidentified_avantoe
+main	213	25	30	1	25	1616	# unidentified_kwuarm
+main	207	10	15	1	5	404	# unidentified_ranarr
+main	3051	10	15	1	5	404	# unidentified_snapdragon
+main	215	25	30	1	5	404	# unidentified_cadantine
+main	217	25	30	1	5	404	# unidentified_dwarf_weed
+main	2485	25	30	1	15	1616	# unidentified_lantadyme
+main	219	10	15	1	15	1616	# unidentified_torstol
+sharedref	treeherbseed	4	202
+main	995	5550	25550	0	1	202	# coins
+main	995	40000	60000	0	19	202	# coins
+main	385	2	4	0	14	202	# shark
+main	169	1	1	0	14	202	# 3doserangerspotion (with two super restore(3))
+main	536	30	30	1	12	202	# dragon_bones
+main	989	1	1	0	2	202	# crystal_key
+sharedref	rdt	2	202
+tertiary	23077	1	1	0	1	256	# poh_alchemical_hydra_head
+tertiary	23064	1	1	0	1	2000	# jar_of_chemicals

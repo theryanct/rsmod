@@ -35906,6 +35906,9 @@ slayer_req = 95
 # and block played on him.
 attack_anim = 8235
 defend_anim = 8233
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_p1_transition'
@@ -35932,6 +35935,9 @@ slayer_req = 95
 # and block played on him.
 attack_anim = 8242
 defend_anim = 8240
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_3'
@@ -35943,6 +35949,9 @@ slayer_req = 95
 # and block played on him.
 attack_anim = 8249
 defend_anim = 8247
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_2'
@@ -35954,6 +35963,9 @@ slayer_req = 95
 attack_anim = 8256
 defend_anim = 8254
 death_anim = 8257
+# Wiki Alchemical Hydra infobox: elemental weakness Earth, 50% (every form).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'hydraboss_finaldeath'

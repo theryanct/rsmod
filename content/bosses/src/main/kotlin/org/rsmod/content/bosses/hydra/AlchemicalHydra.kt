@@ -249,7 +249,7 @@ constructor(
         delay(DEATH_TICKS)
         // NpcDeath plays his type's death_anim (hydraboss has none of his own rig): his own death has played.
         animProtect(true)
-        npcDeath.deathWithDrops(this)
+        npcDeath.deathWithDrops(this, HydraDropsScript.dropTile(npc.coords))
         animProtect(false)
         npc.resetTransmog()
         fights.remove(npc)

@@ -316,7 +316,7 @@ reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
 cannon = false
 
 [drops]
-table = "8621"
+table = "8615"
 
 [tips]
 lines = [

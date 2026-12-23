@@ -338,6 +338,7 @@ class MulticannonFiresTest {
                 Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
                 Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
                 Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+                Triple("the Alchemical Hydra's chamber", CoordGrid(1364, 10265), "The electricity bursting through this part of the cavern would render the cannon useless."),
             )
 
         const val BLOCKS_SIGHT =
