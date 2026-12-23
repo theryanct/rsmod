@@ -4,6 +4,7 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -49,6 +50,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.type.interf.InterfaceTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -63,7 +65,9 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DukeSucellusFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val moves: BossMovesScript, collision: CollisionFlagMap) {
+    class Deps
+    @Inject
+    constructor(val ai: AiPlayerInteractions, val moves: BossMovesScript, val interfaces: InterfaceTypeList, collision: CollisionFlagMap) {
         init {
             dukeCollision = collision
         }
@@ -305,6 +309,51 @@ class DukeSucellusFightTest {
             opLabel(gates, type.op.toList(), "Open")
             advanceUntil({ player.coords == EXIT_LAND }, timeoutTicks = OP_TICKS) { "Open from inside didn't lead out: at ${player.coords}" }
         }
+
+    /**
+     * His tablet's Awakened form: Read shows his kill count and Read (Awakened) shows 0 (Awakened is not built), each
+     * on his scoreboard (op_new: every option of a loc in his square has a handler).
+     */
+    @Test
+    fun GameTestState.`his awakened tablet's read awakened shows 0`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            val texts = readAwakened(deps, "Read (Awakened)")
+            check("0" in texts && "3" !in texts) { "Read (Awakened) didn't show 0: $texts" }
+        }
+
+    @Test
+    fun GameTestState.`his awakened tablet's read shows his kill count`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            val texts = readAwakened(deps, "Read")
+            check("3" in texts) { "Read didn't show his kill count 3: $texts" }
+        }
+
+    /**
+     * His awakened tablet placed at his tablet's tile, 3 kills kept: ops [label] on it; his scoreboard opens within
+     * [OP_TICKS]; the texts sent meanwhile.
+     */
+    private fun GameTestScope.readAwakened(deps: Deps, label: String): List<String> {
+        allocArena()
+        allocZoneCollision(TABLET)
+        val board = deps.interfaces.values.first { it.internalName == "duke_sucellus_scoreboard" }
+        val type = findLocTypes { it.internalName == "duke_sucellus_scoreboard_op_awakened" }.first()
+        player.collectionLog.kills[KC_KEY] = 3
+        player.placeAt(TABLET.translate(0, -1))
+        advance(ticks = 10)
+        val tablet = placeMapLoc(TABLET, type, LocShape.CentrepieceStraight, LocAngle.West)
+        advance(ticks = 1)
+        val ops = type.op.toList()
+        client.clearOutgoing()
+        opLabel(tablet, ops, label)
+        val texts = ArrayList<String>()
+        for (t in 0 until OP_TICKS) {
+            advance(ticks = 1)
+            texts += client.mapOf<IfSetText, String> { it.text }
+            if (player.ui.containsModal(board)) break
+        }
+        check(player.ui.containsModal(board)) { "$label opened no scoreboard: modals=${player.ui.modals.values.toList()} at ${player.coords}" }
+        return texts
+    }
 
     /** The ticks between his icicles over [ICICLE_WATCH] ticks at [hp] (held there), only between icicles in a row. */
     private fun GameTestScope.icicleGaps(boss: Npc, hp: Int): List<Int> {
@@ -561,6 +610,9 @@ class DukeSucellusFightTest {
         /** A flare's gas: it forms 2 ticks after and lasts 10 (spec), with room. */
         const val GAS_LASTS = 13
         const val OP_TICKS = 10
+        /** His tablet (spec stand_ins: duke_sucellus_scoreboard at 3041,6430) and his kill count's key (spec kc_key). */
+        val TABLET = CoordGrid(3041, 6430)
+        const val KC_KEY = "duke sucellus"
         /** A boss with only an icicles-like as_attack melee special and magic, and a slam after melee. */
         val AFTER_STYLE: String =
             listOf(

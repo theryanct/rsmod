@@ -202,9 +202,11 @@ stand_ins = [
   { from = "duke_sucellus_scoreboard", into = "duke_sucellus_scoreboard_op", at = [3041, 6430, 0] },
 ]
 # His tablet: his scoreboard with the kill count (deaths and best times aren't kept: "-"; the global column is the
-# player's own).
+# player's own); its Awakened form's Read (Awakened) shows 0 (Awakened is not built).
 notices = [
   { loc = "duke_sucellus_scoreboard_op", op = "Read", scoreboard = "duke_sucellus_scoreboard" },
+  { loc = "duke_sucellus_scoreboard_op_awakened", op = "Read", scoreboard = "duke_sucellus_scoreboard" },
+  { loc = "duke_sucellus_scoreboard_op_awakened", op = "Read (Awakened)", scoreboard = "duke_sucellus_scoreboard", awakened = true },
 ]
 
 [drops]

@@ -58,6 +58,12 @@ class DropTableWeightsTest {
             val shared = checkNotNull(blocks["shared $ref"]) { "no shared table $ref" }
             check(shared.all { it[0] == "main" } && isOne(shared)) { "shared $ref does not add up to one: $shared" }
         }
+        // Which drop sits in which slot (Wiki: unique, orb, tablet, quartz, supplies, then the standard table).
+        val slots = listOf("dukeunique", "28334", "28333", "28270", "dukesupply", "dukestandard")
+        check(duke.map { it[1].trim() } == slots) { "his slots hold ${duke.map { it[1] }}, the chain's $slots" }
+        // His unique table's drops, each with its 24ths (Wiki): obj, amount, ppm.
+        val uniques = blocks.getValue("shared dukeunique").map { Triple(it[1].trim(), it[2].trim(), it[5].trim()) }
+        check(uniques == UNIQUES) { "his unique table is $uniques, the Wiki's $UNIQUES" }
         var rest = 1.0
         val chain = listOf(1.0 / 90, 1.0 / 48, 1.0 / 25, 1.0 / 200, 1.0 / 5, 1.0)
         val want = chain.map { p -> (rest * p).also { rest *= 1 - p } }
@@ -83,5 +89,17 @@ class DropTableWeightsTest {
 
     private companion object {
         const val PPM = 1_000_000
+        /** Virtus mask, top, legs 1/24 each; gold ring x1, x2 and magus vestige 3/24 each; chromium ingot 9/24; eye 3/24. */
+        val UNIQUES =
+            listOf(
+                Triple("26241", "1", "41667"),
+                Triple("26243", "1", "41667"),
+                Triple("26245", "1", "41666"),
+                Triple("1635", "1", "125000"),
+                Triple("1635", "2", "125000"),
+                Triple("28281", "1", "125000"),
+                Triple("28276", "1", "375000"),
+                Triple("28321", "1", "125000"),
+            )
     }
 }
