@@ -51,7 +51,10 @@ class HydraRouteTest {
                 println("Hydra route, $what: $from -> ${loc.id} at $at: ${if (ok) "ok" else "FAILS"} ${route.waypoints.map { "${it.x},${it.z}" }}")
                 if (!ok) problems += "$what: $from -> ${loc.id} at $at (success=${route.success} alternative=${route.alternative}); ${near(real, loc)}"
             }
-            for (land in listOf(ROCKS_NORTH, CLIMB_TOP, CLIMB_BOTTOM, ROCKS_SOUTH, DOOR_OUTSIDE, DOOR_INSIDE)) {
+            val landings =
+                listOf(ROCKS_NORTH, CLIMB_TOP, CLIMB_BOTTOM, ROCKS_SOUTH, DOOR_OUTSIDE, DOOR_INSIDE) +
+                    listOf(WEST_IN, WEST_OUT, EAST_IN, EAST_OUT)
+            for (land in landings) {
                 if (!walkable(real, land)) problems += "landing $land: blocked"
             }
             leg("in: the elevator's landing to the Tasakaal chamber's north rocks", ELEVATOR_LAND, STEPOVER, STEPOVER_ID)
@@ -63,6 +66,12 @@ class HydraRouteTest {
             leg("out: the door's outside landing to the climb down", DOOR_OUTSIDE, CLIMB, CLIMB_ID)
             leg("out: the bottom of the climb to the rocks", CLIMB_BOTTOM, STEPOVER, STEPOVER_ID)
             leg("out: back in the Tasakaal chamber to the cave exit", ROCKS_SOUTH, CAVE_EXIT, CAVE_EXIT_ID)
+            leg("west: the elevator's landing to the chamber's west rocks", ELEVATOR_LAND, WEST_ROCKS, STEPOVER_ID)
+            leg("west: from their far side back to them", WEST_OUT, WEST_ROCKS, STEPOVER_ID)
+            leg("west: from their chamber side to the cave exit", WEST_IN, CAVE_EXIT, CAVE_EXIT_ID)
+            leg("east: the elevator's landing to the chamber's east rocks", ELEVATOR_LAND, EAST_ROCKS, STEPOVER_ID)
+            leg("east: from their far side back to them", EAST_OUT, EAST_ROCKS, STEPOVER_ID)
+            leg("east: from their chamber side to the cave exit", EAST_IN, CAVE_EXIT, CAVE_EXIT_ID)
             check(problems.isEmpty()) { problems.joinToString("\n") }
         }
 
@@ -105,6 +114,13 @@ class HydraRouteTest {
         val STEPOVER = CoordGrid(1311, 10215, 0)
         val ROCKS_SOUTH = CoordGrid(1311, 10214, 0)
         val ROCKS_NORTH = CoordGrid(1311, 10216, 0)
+        /** The chamber's west and east Rocks (the same loc, turned: 1x2 on the cache map); agility.tsv's sides. */
+        val WEST_ROCKS = CoordGrid(1302, 10205, 0)
+        val WEST_IN = CoordGrid(1303, 10205, 0)
+        val WEST_OUT = CoordGrid(1301, 10205, 0)
+        val EAST_ROCKS = CoordGrid(1321, 10205, 0)
+        val EAST_IN = CoordGrid(1320, 10205, 0)
+        val EAST_OUT = CoordGrid(1322, 10205, 0)
         /** The Rocks up to the room before his door, 2x1; agility.tsv's sides. */
         const val CLIMB_ID = 34548
         val CLIMB = CoordGrid(1351, 10251, 0)

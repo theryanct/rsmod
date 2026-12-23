@@ -22,11 +22,13 @@ import org.rsmod.plugin.scripts.ScriptContext
  * The Karuulm Slayer Dungeon's extreme heat (OSRS Wiki "Karuulm Slayer Dungeon"): beyond the entrance chamber
  * the elevator lands in, a player is "rapidly burnt, taking 4 damage every tick" unless they wear boots of stone,
  * boots of brimstone or granite boots, or have "obtained the rewards from the Elite Kourend & Kebos Diary" (the
- * reward claimed). The Alchemical Hydra's chamber is part of the dungeon here (not an instance), so it burns too.
+ * reward claimed). The Wiki fights the Alchemical Hydra in an instance, where the heat applies too ("Alchemical
+ * Hydra"); our build keeps his chamber on the static map, inside [DUNGEON], so it burns as it is.
  *
  * Every player's [HeatTimers.heat] ticks once a tick from login, so any way in (the elevator, a teleport, a death
- * respawn) is covered; outside the dungeon it does nothing. The warning the Wiki says comes on leaving the chamber
- * without boots is not written down anywhere, so none is sent.
+ * respawn) is covered; outside the dungeon it does nothing. Where and what they wear is read as the hit is queued,
+ * so a player who leaves takes at most the one hit already on its way. The warning the Wiki says comes on leaving
+ * the chamber without boots is not written down anywhere, so none is sent.
  */
 class KaruulmHeat @Inject constructor(private val diaries: AchievementDiaries) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -50,24 +52,32 @@ class KaruulmHeat @Inject constructor(private val diaries: AchievementDiaries) :
         const val DAMAGE: Int = 4
 
         /**
-         * The dungeon's three levels (boxes read off the collision map), level 0 widened east over the
-         * Hydra's chamber (x 1356-1379, z 10251-10279).
+         * The whole dungeon, on every level: its three floors lie side by side on the map (the Wiki's "levels"), the
+         * upper one with the fire giants and hellhounds (x 1125-1210, z 10253-10279), the middle one with the greater
+         * demons, sulphur lizards and drakes (x 1120-1204, z 10131-10213), and the lower one with the wyrms, the
+         * hydras and the Alchemical Hydra's chamber (x 1252-1379, z 10147-10279); their spawns bound the box. The
+         * map's open block south-east of the Hydra's chamber (x 1344-1390, z 10120-10175) holds no spawn and joins
+         * no floor, so it is left out.
          */
         private val DUNGEON =
             listOf(
-                Box(1230, 1380, 10130, 10290, 0),
-                Box(1230, 1361, 10130, 10290, 1),
-                Box(1230, 1356, 10130, 10290, 2),
+                Box(1088, 1343, 10120, 10290),
+                Box(1344, 1380, 10176, 10290),
             )
 
-        /** The Tasakaal's chamber the elevator lands in (1311,10188): the one cool room. */
-        private val ENTRANCE_CHAMBER = Box(1303, 1320, 10185, 10214, 0)
+        /**
+         * The Tasakaal's chamber the elevator lands in (1311,10188), the one cool room: exactly the tiles a player
+         * reaches from the landing without crossing its three Rocks (the cache map, KaruulmHeatTest checks it).
+         */
+        val ENTRANCE_CHAMBER: Box = Box(1303, 1320, 10188, 10214, level = 0)
 
         fun inHeat(coords: CoordGrid): Boolean = DUNGEON.any { it.contains(coords) } && !ENTRANCE_CHAMBER.contains(coords)
     }
 
-    private class Box(val minX: Int, val maxX: Int, val minZ: Int, val maxZ: Int, val level: Int) {
-        fun contains(c: CoordGrid): Boolean = c.level == level && c.x in minX..maxX && c.z in minZ..maxZ
+    /** A box of tiles on [level], or on every level when it is null. */
+    class Box(val minX: Int, val maxX: Int, val minZ: Int, val maxZ: Int, val level: Int? = null) {
+        fun contains(c: CoordGrid): Boolean =
+            (level == null || c.level == level) && c.x in minX..maxX && c.z in minZ..maxZ
     }
 }
 
