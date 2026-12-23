@@ -132,7 +132,9 @@ class MulticannonFiresTest {
     /**
      * The no-cannon table against the boss specs, read as files (multicannon and bosses don't depend
      * on each other): each boss row is its spec's arena box, on a spec with `cannon = false`; and
-     * every `cannon = false` spec has a row or is in [NO_WIKI_MESSAGE], so a new one gets a decision.
+     * every `cannon = false` spec has a row, or all its npcs ([specNpcs]) in CannonImmuneNpcs, or is in
+     * [NO_DECISION_BASELINE] (rsmod-backlog#1480): `cannon = false` alone does nothing in the game, so a new one gets a
+     * decision.
      */
     @Test
     fun `the no-cannon table matches the boss specs`() {
@@ -154,10 +156,18 @@ class MulticannonFiresTest {
             }
         }
         val noCannon = specs.listFiles().orEmpty().filter { it.extension == "toml" && CANNON_FALSE.containsMatchIn(it.readText()) }
-        for (key in noCannon.map { it.nameWithoutExtension }.sorted()) {
-            if (key !in rows && key !in NO_WIKI_MESSAGE) problems += "$key: cannon = false, but no table row and not in NO_WIKI_MESSAGE"
+        for (file in noCannon.sortedBy { it.name }) {
+            val key = file.nameWithoutExtension
+            val npcs = specNpcs(file.readText())
+            val immune = npcs.isNotEmpty() && npcs.all { it in CannonImmuneNpcs.names }
+            val decided = key in rows || immune
+            if (!decided && key !in NO_DECISION_BASELINE) {
+                problems += "$key: cannon = false, but no table row, its npcs $npcs not all in CannonImmuneNpcs, and not in NO_DECISION_BASELINE"
+            }
+            if (decided && key in NO_DECISION_BASELINE) problems += "$key: decided (a row or immune), so take it out of NO_DECISION_BASELINE"
         }
-        for (key in NO_WIKI_MESSAGE) if (key in rows) problems += "$key: both a table row and in NO_WIKI_MESSAGE"
+        val noCannonKeys = noCannon.map { it.nameWithoutExtension }.toSet()
+        for (key in NO_DECISION_BASELINE) if (key !in noCannonKeys) problems += "$key: in NO_DECISION_BASELINE without a cannon = false spec"
         assertTrue(problems.isEmpty()) { problems.joinToString("\n") }
     }
 
@@ -179,6 +189,37 @@ class MulticannonFiresTest {
             player.opLoc3(cannon())
             advance(ticks = 2)
             assertEquals(BALLS, ballsHeld(), "Empty didn't return every cannonball: one was fired at the gorilla")
+        }
+
+    /** Wiki infobox immunecannon = Yes (tools/bosses/wiki_snapshot/Tormented_Demon.infobox): never fired at, no ball used. */
+    @Test
+    fun GameTestState.`cannon never fires at the Tormented Demon`() = assertNeverFires("tormented_demon_1")
+
+    /** Wiki infobox immunecannon = Yes (Vardorvis.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Vardorvis`() = assertNeverFires("vardorvis")
+
+    /** Wiki infobox immunecannon = Yes (Amoxliatl.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Amoxliatl`() = assertNeverFires("amoxliatl")
+
+    /** Wiki infobox immunecannon = Yes (Brutus.infobox). */
+    @Test
+    fun GameTestState.`cannon never fires at Brutus`() = assertNeverFires("cowboss")
+
+    /** The cannon loaded next to [npc] never hits it, and Empty gives back every cannonball. */
+    private fun GameTestState.assertNeverFires(npc: String) =
+        runInjectedGameTest(PlaythroughDeps::class, StrictScripts.childModule(all = false, extra = CombatScripts.MODULES), *SCRIPTS) { deps ->
+            val target = setUp(deps, target = npc)
+            assertOpenGround(deps)
+            watching(target) { hits ->
+                load()
+                advance(ticks = MAX_TICKS)
+                assertTrue(hits.isEmpty()) { "the cannon hit $npc: $hits" }
+            }
+            player.opLoc3(cannon())
+            advance(ticks = 2)
+            assertEquals(BALLS, ballsHeld(), "Empty didn't return every cannonball: one was fired at $npc")
         }
 
     /** A cannon loaded next to [npc] is destroyed with no hit on it, and lost (Nulodion replaces it). */
@@ -339,17 +380,30 @@ class MulticannonFiresTest {
         val CANNON_FALSE = Regex("""(?m)^cannon\s*=\s*false""")
         val AREA = Regex("""(?m)^area\s*=\s*\[\[(\d+),\s*(\d+)],\s*\[(\d+),\s*(\d+)],\s*(\d+)]""")
 
+        val NPC_TABLE = Regex("""(?ms)^\[npc]\s*\n(.*?)(?=^\[|\z)""")
+        val NPC_MAIN = Regex("(?m)^main\\s*=\\s*\"([^\"]+)\"")
+        val NPC_LISTS = Regex("""(?m)^(?:variants|spawns_as)\s*=\s*\[([^\]]*)]""")
+        val QUOTED = Regex("\"([^\"]+)\"")
+
+        /** A spec's npcs: `main`, `variants` and `spawns_as` of its `[npc]` table. */
+        fun specNpcs(text: String): List<String> {
+            val table = NPC_TABLE.find(text)?.groupValues?.get(1) ?: return emptyList()
+            val main = NPC_MAIN.find(table)?.groupValues?.get(1)
+            val listed = NPC_LISTS.findAll(table).flatMap { QUOTED.findAll(it.groupValues[1]).map { q -> q.groupValues[1] } }
+            return listOfNotNull(main) + listed
+        }
+
         /**
-         * `cannon = false` bosses left out of CannonNoGoAreas: the Wiki's Prohibited areas list gives
-         * no message for their lair (Calvar'ion's Skeletal Tomb, Spindel's Web Chasm, ...), two different
-         * ones (Skotizo: the Catacombs), or names an instance that is open map here (Brutus). The
-         * Thermonuclear smoke devil's room has no message: the Wiki says he destroys a cannon instead.
-         * Vardorvis (cannon-immune, his infobox) has no Prohibited areas line either.
+         * `cannon = false` bosses with neither a CannonNoGoAreas row nor every npc in CannonImmuneNpcs: nothing in the
+         * game keeps a cannon off them yet (rsmod-backlog#1480, each needs its decision). Infobox immunecannon = No:
+         * artio, calvarion, chaos_elemental, chaos_fanatic, crazy_archaeologist, scorpia, spindel and
+         * thermonuclear_smoke_devil (the Wiki: he destroys a cannon instead). No immunecannon field in our snapshots:
+         * obor, sarachnis, skotizo. Only shrinks.
          */
-        val NO_WIKI_MESSAGE =
+        val NO_DECISION_BASELINE =
             setOf(
-                "artio", "brutus", "calvarion", "chaos_elemental", "chaos_fanatic", "crazy_archaeologist",
-                "obor", "sarachnis", "scorpia", "skotizo", "spindel", "thermonuclear_smoke_devil", "vardorvis",
+                "artio", "calvarion", "chaos_elemental", "chaos_fanatic", "crazy_archaeologist", "scorpia", "spindel",
+                "thermonuclear_smoke_devil", "obor", "sarachnis", "skotizo",
             )
 
         /** Each lair's boss spawn (its boss spec) and the Wiki's message there (Dwarf multicannon). */
@@ -363,6 +417,8 @@ class MulticannonFiresTest {
                 Triple("Scurrius' Lair", CoordGrid(3291, 9867), "It's far too damp for you to set up a cannon in here."),
                 // Inside, by the portcullis (her spawn is where she sits).
                 Triple("Cerberus' Lair", CoordGrid(1240, 1230), "Your cannon would melt if you set it up here."),
+                // Inside, on her chamber's landing (AmoxliatlRouteTest walks it).
+                Triple("Amoxliatl's room", CoordGrid(1376, 4511), "An ancient magical force won't let you set up a cannon here."),
             )
 
         const val BLOCKS_SIGHT =
