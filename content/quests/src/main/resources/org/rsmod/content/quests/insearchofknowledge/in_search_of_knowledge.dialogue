@@ -1,0 +1,156 @@
+# Generated from the OSRS Wiki page "Transcript:In Search of Knowledge" by tools/quests/transcript_to_dialogue.py
+0	section	Starting out
+1	line	Brother Aimeri	Nilsal, traveller. I was injured while exploring down here. Could you spare me some cooked fish, meat or vegetables?
+1	cond	If the player has food in inventory:
+2	line	Player	It just so happens that I have some with me!
+2	line	Brother Aimeri	Oh, please hand it over if you can spare it.
+2	action	end
+1	cond	If the player has no food in inventory:
+2	line	Player	I'm afraid that I don't have any of that type of food with me.
+2	line	Brother Aimeri	Oh, well if you return with any I would greatly appreciate it.
+2	action	end
+1	cond	If player uses anything other than food on him:
+2	line	Brother Aimeri	No thanks. I would rather eat fish, meat or vegetables.
+2	action	end
+0	section	After healing Brother Aimeri
+1	line	Brother Aimeri	Thanks for helping me. Is there anything you'd like to know about this temple? If you find anything in here, show it to me and I'll tell you what I know about it.
+1	option	What is this place?
+2	line	Player	What is this place?
+2	line	Brother Aimeri	This place probably had a name at some point but it has long since been forgotten. The Arceuus librarians refer to this place as the Forthos Dungeon.
+2	line	Brother Aimeri	It is rumoured that this place used to be of religious significance to druidic followers of both Ralos and Ranul.
+2	line	Player	Who are Ralos and Ranul?
+2	line	Brother Aimeri	According to religious texts, Ralos is the god of the sun and Ranul, his brother, is the god of the moon.
+2	line	Brother Aimeri	If you find any artifacts or relics from within this temple, I would be very interested in seeing them.
+2	line	Player	I'll see what I find. Although, I've never heard of Ralos and Ranul.
+2	line	Brother Aimeri	You need only to look up and see their greatness above you when you return to the surface.
+2	action	end
+1	option	Who are you?
+2	line	Player	Who are you?
+2	line	Brother Aimeri	My name is Brother Aimeri, I am a travelling monk from the distant land of Varlamore on a journey to uncover the secrets of this temple.
+2	line	Brother Aimeri	I worship Ralos, a common practice where I am from. However, I found out that our order may have originated from this temple. If you find anything of interest, please let me know.
+2	line	Player	I'll keep my eyes open.
+2	line	Brother Aimeri	You have my gratitude. Any information you do find would also be of interest to the Arceuus Library. I hope we can uncover the secrets of this place for the greater good.
+2	line	Player	The greater good.
+2	action	end
+1	option	How did you get injured?
+2	line	Player	How did you get injured?
+2	line	Brother Aimeri	I found out about this place from Logosia in the Arceuus Library. I came to investigate but was ambushed by the spiders in the room to the north.
+2	line	Brother Aimeri	I'm a scholar not a fighter. I didn't have time to think through my options so I did what came naturally and ran away.
+2	line	Player	Why didn't you decide to run back the way you came from instead of running further into the dungeon where there could be more dangerous creatures?
+2	line	Brother Aimeri	See, the problem with that... Is that it is an excellent idea I wish I had thought of at the time.
+2	line	Player	You've been trapped here for a while! No wonder you were hungry!
+2	action	end
+1	option	Ask about the cursed altar.
+1	option	Ask about the Temple Key
+1	option	I'm fine, thanks.
+2	line	Player	I'm fine, thanks.
+2	action	end
+0	section	Tracking down the tomes
+0	section	Searching the musty bookshelves
+0	section	South-eastern bookshelves
+1	box	You find a tome with a symbol of the sun.
+0	section	North-eastern bookshelves
+1	box	You find a tome with a symbol of the moon.
+0	section	South-western bookshelves
+1	box	You find a tome with a strange symbol on it.
+0	section	Adding pages to the Tome of the Sun
+1	cond	Adding one page to the Tome of the Sun:
+2	box	You add a missing sun page to the Tome of the Sun.
+1	cond	Adding the final page to the Tome of the Sun:
+2	box	You add the final sun page to the Tome of the Sun. Perhaps Logosia would be interested in this?
+1	cond	Adding all four pages to the Tome of the Sun at once:
+2	box	You add the final sun pages to the Tome of the Sun. Perhaps Logosia would be interested in this?
+0	section	Adding pages to the Tome of the Moon
+1	cond	Adding one page to the Tome of the Moon:
+2	box	You add a missing moon page to the Tome of the Moon.
+1	cond	Adding the final page to the Tome of the Moon:
+2	box	You add the final moon page to the Tome of the Moon. Perhaps Logosia would be interested in this?
+1	cond	Adding all four pages to the Tome of the Moon at once:
+2	box	You add the final moon pages to the Tome of the Moon. Perhaps Logosia would be interested in this?
+0	section	Adding pages to the Tome of the Temple
+1	cond	Adding one page to the Tome of the Temple:
+2	box	You add a missing temple page to the Tome of the Temple.
+1	cond	Adding the final page to the Tome of the Temple:
+2	box	You add the final temple page to the Tome of the Temple. Perhaps Logosia would be interested in this?
+1	cond	Adding all four pages to the Tome of the Temple at once:
+2	box	You add the final temple pages to the Tome of the Temple. Perhaps Logosia would be interested in this?
+0	section	Showing Aimeri items
+0	section	Tattered sun page
+1	line	Brother Aimeri	Oh, very interesting. This page appears to be taken from a religious script which speaks of Ralos.
+1	line	Brother Aimeri	This is very sad. To see such religious scripts desecrated, it's blasphemy!
+1	line	Player	Perhaps the script still exists?
+1	line	Brother Aimeri	Yes, yes! I hope so. I would expect a temple of this nature to have a library of sorts within it. Maybe the original is somewhere within it.
+1	line	Player	I'll have a look for it. Thanks for your help!
+1	action	end
+0	section	Tattered moon page
+1	line	Brother Aimeri	Oh, very interesting. This page appears to be taken from a religious script which speaks of Ranul.
+1	line	Brother Aimeri	This is very sad. To see such religious scripts desecrated, it's blasphemy!
+1	line	Player	Perhaps the script still exists?
+1	line	Brother Aimeri	Yes, yes! I hope so. I would expect a temple of this nature to have a library of sorts within it. Maybe the original is somewhere within it.
+1	line	Player	I'll have a look for it. Thanks for your help!
+1	action	end
+0	section	Tattered temple page
+1	line	Brother Aimeri	Oh, very interesting. This page appears to be taken from a historical script about the temple itself.
+1	line	Brother Aimeri	This is very sad. To see such information desecrated in this way.
+1	line	Player	Perhaps the script still exists?
+1	line	Brother Aimeri	Yes, yes! I hope so. I would expect a temple of this nature to have a library of sorts within it. Maybe the original is somewhere within it.
+1	line	Player	I'll have a look for it. Thanks for your help!
+1	action	end
+0	section	Tome of the Sun
+1	cond	If the tome is missing pages:
+2	line	Brother Aimeri	Amazing! This is exactly what I was looking for. This tome contains information about the religion of Ralos.
+2	line	Brother Aimeri	Oh, it appears that there are some pages missing from it. The missing information could prove valuable.
+2	line	Player	Where do you think the missing pages are?
+2	line	Brother Aimeri	This Temple has been abandoned for some time. Maybe the creatures within have destroyed the tome while looking for food. You may have to kill them to recover the pages.
+2	line	Player	Thanks for your help!
+2	action	end
+1	cond	If the final temple page has been added to the tome:
+2	line	Brother Aimeri	Amazing! This is exactly what I was looking for. This tome contains information about the religion of Ralos.
+2	line	Brother Aimeri	The book seems to be intact! I'm sure Logosia in the Arceuus Library to the north would find this information valuable.
+2	line	Player	Thanks for your help!
+2	action	end
+0	section	Tome of the Moon
+1	cond	If the tome is missing pages:
+2	line	Brother Aimeri	Amazing! This is exactly what I was looking for. This tome contains information about the religion of Ranul.
+2	line	Brother Aimeri	Oh, it appears that there are some pages missing from it. The missing information could prove valuable.
+2	line	Player	Where do you think the missing pages are?
+2	line	Brother Aimeri	This Temple has been abandoned for some time. Maybe the creatures within have destroyed the tome while looking for food. You may have to kill them to recover the pages.
+2	line	Player	Thanks for your help!
+2	action	end
+1	cond	If the final temple page has been added to the tome:
+2	line	Brother Aimeri	Amazing! This is exactly what I was looking for. This tome contains information about the religion of Ranul.
+2	line	Brother Aimeri	The book seems to be intact! I'm sure Logosia in the Arceuus Library to the north would find this information valuable.
+2	line	Player	Thanks for your help!
+2	action	end
+0	section	Tome of the Temple
+1	cond	If the tome is missing pages:
+2	line	Brother Aimeri	Amazing! This is exactly what I was looking for. This tome contains information about the temple itself.
+2	line	Brother Aimeri	Oh, it appears that there are some pages missing from it. The missing information could prove valuable.
+2	line	Player	Where do you think the missing pages are?
+2	line	Brother Aimeri	This Temple has been abandoned for some time. Maybe the creatures within have destroyed the tome while looking for food. You may have to kill them to recover the pages.
+2	line	Player	Thanks for your help!
+2	action	end
+1	cond	If the final temple page has been added to the tome:
+2	line	Brother Aimeri	Amazing! This is exactly what I was looking for. This tome contains information about the temple itself.
+2	line	Brother Aimeri	The book seems to be intact! I'm sure Logosia in the Arceuus Library to the north would find this information valuable.
+2	line	Player	Thanks for your help!
+2	action	end
+0	section	Giving Logosia the tomes
+1	box	You show Logosia the tome.
+1	cond	If the player has not handed in all three tomes:
+2	line	Logosia	I have not seen this before. Your donation to the library is appreciated.
+1	action	continue
+1	cond	If the player has one other tome in their inventory:
+2	line	Player	You can have this tome which I discovered aswell.
+2	box	You hand Logosia the tome.
+1	cond	If the player has the two other tomes in their inventory:
+2	line	Player	You can have these tomes which I discovered aswell.
+2	box	You hand Logosia the tomes.
+1	action	continue
+1	cond	If the player has handed in all three tomes:
+2	line	Logosia	Your contributions to the library have been noticed. We would like to reward you for your assistance.
+2	box	You receive an experience lamp as a reward.
+2	line	Logosia	If you find any spare pages for these books I would be willing to give you 1,000 gold for each one. Duplicate sources of information are always useful.
+2	line	Player	I'll keep an eye out.
+2	line	Logosia	Enough talk now, Shhhh!
+2	action	end
