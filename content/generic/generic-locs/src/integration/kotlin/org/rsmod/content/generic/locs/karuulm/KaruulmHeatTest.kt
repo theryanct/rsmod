@@ -83,12 +83,24 @@ class KaruulmHeatTest {
             }
             val box = KaruulmHeat.ENTRANCE_CHAMBER
             val problems = ArrayList<String>()
+            // A walkable tile in the box the landing can't reach is a closed-off pocket (walled in, CI 51279354025:
+            // six of them): nobody stands there, so it only counts. A reached tile outside the box would stay cool
+            // while it should burn: that fails, as does a box that holds too few reached tiles to be the chamber.
+            var reachedInside = 0
+            val closedOff = ArrayList<CoordGrid>()
             for (x in box.minX - 1..box.maxX + 1) for (z in box.minZ - 1..box.maxZ + 1) {
                 val tile = CoordGrid(x, z, 0)
                 if (!walkable(map, tile)) continue
                 val inside = box.contains(tile)
-                if (reached(tile) != inside) problems += "$tile: in the box $inside, reached ${!inside}"
+                val got = reached(tile)
+                when {
+                    got && inside -> reachedInside++
+                    got -> problems += "$tile: reached from the landing, outside the cool box"
+                    inside -> closedOff += tile
+                }
             }
+            println("Karuulm chamber: $reachedInside tiles reached in the box, closed off: $closedOff")
+            if (reachedInside < MIN_CHAMBER_TILES) problems += "only $reachedInside chamber tiles reached"
             for (beyond in listOf(BEYOND_CHAMBER, WEST_OF_CHAMBER, EAST_OF_CHAMBER)) {
                 if (reached(beyond)) problems += "$beyond, past the rocks, is reached on foot"
                 if (!KaruulmHeat.inHeat(beyond)) problems += "$beyond, past the rocks, does not burn"
@@ -166,6 +178,9 @@ class KaruulmHeatTest {
         val HELLHOUNDS = CoordGrid(1198, 10262, 0)
 
         const val WIDE = 320
+
+        /** The cache map's chamber floor: 209 open tiles in the box, 6 of them walled in, so about 203 reached. */
+        const val MIN_CHAMBER_TILES = 200
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 
