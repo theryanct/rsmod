@@ -128,6 +128,36 @@ class ScurriusFightTest {
             }
         }
 
+    /**
+     * At 80% he walks to the nearest Food Pile (east of his spawn). With a wall across the lair between them he can't get
+     * there: his walk used to end where he stopped, then his meal sent him walking again, for good, so he never attacked
+     * (a player could hold him there). Now a meal he can't walk to is given up and he fights.
+     */
+    @Test
+    fun GameTestState.`at 80 percent with the food pile walled off he gives up the meal and fights`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            val block = findLocTypes { it.internalName == BLOCKER }.first()
+            // Taken away at the end: the test world is shared with the next test.
+            val wall = (9856..9878 step 2).map { z -> placeMapLoc(CoordGrid(WALL_X, z, 0), block) }
+            try {
+                boss.hitpoints = EATING_HP
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ BossAttackLimits.of(boss) == ScurriusScript.EATING }, timeoutTicks = 10) {
+                    "he never started eating; ${state(boss)}"
+                }
+                var fighting = 0
+                advanceUntil({
+                    holdPlayer()
+                    fighting = if (BossAttackLimits.of(boss) == null && boss.interaction != null) fighting + 1 else 0
+                    fighting >= STILL_FIGHTING
+                }, timeoutTicks = STUCK_WAIT) { "still on his way to the walled-off pile; ${state(boss)}" }
+                check(boss.coords.x < WALL_X) { "he got past the wall: ${state(boss)}" }
+            } finally {
+                wall.forEach { locDel(it) }
+            }
+        }
+
     /** Eating, then below 30%: he leaves for the (blocked) centre and must fight again. */
     private fun GameTestScope.stuckAtCentre(deps: Deps, boss: Npc) {
         boss.hitpoints = EATING_HP
@@ -454,6 +484,10 @@ class ScurriusFightTest {
         const val BLOCKER = "karuulm_hydra_room_floor_vial_large_red"
         /** His walk from the pile to where the block stops him, and the ticks without progress after it. */
         const val STUCK_WAIT = 30
+        /** A wall of 2x2 blockers across the whole lair (floor z 9858-9877), between his spawn and the east pile. */
+        const val WALL_X = 3303
+        /** Ticks in a row he must be fighting (no meal limit, a target) to count as having given up the meal. */
+        const val STILL_FIGHTING = 5
         /** To a pile and ten bites, 3 ticks apart, with room to walk. */
         const val EAT_TICKS = 60
         const val RAT_TICKS = 40
