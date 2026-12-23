@@ -48,9 +48,9 @@ import org.rsmod.plugin.scripts.PluginScript
 /**
  * The Corporeal Beast (specs/corporeal_beast.toml, corp/CorporealBeast.kt) with the real combat scripts and the boss
  * engine, in his room's coordinates on an empty test map:
- * - [stats.solo]: he spawns with 1,000 of the Wiki's 2,000 hitpoints, and his empty-room heals are halved.
+ * - [stats.solo]: he spawns with 600 of the Wiki's 2,000 hitpoints, and his empty-room heals are halved.
  * - His draining spell lowers Magic or Prayer and heals him; his splitting spell hits the player standing on its tile.
- * - One player kills him: ordinary good gear (rune armour, a dragon spear on stab, the corpbane rule's weapon, not
+ * - One player kills him: the Strategies' budget melee kit (a Zamorakian spear on stab, the corpbane rule's weapon, not
  *   best in slot), sharks and prayer potions, Protect from Magic on, no god mode. The kill's ticks and the food it took
  *   are in the failure message.
  */
@@ -59,11 +59,11 @@ class CorporealBeastFightTest {
     class Deps @Inject constructor(val ai: AiPlayerInteractions)
 
     @Test
-    fun GameTestState.`he spawns with half the wiki's hitpoints, scaled for one player`() =
+    fun GameTestState.`he spawns with 30 percent of the wiki's hitpoints, scaled for one player`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val boss = setUp(LOBBY)
             check(boss.baseHitpointsLvl == SOLO_HP && boss.hitpoints == SOLO_HP) {
-                "hitpoints ${boss.hitpoints}/${boss.baseHitpointsLvl}, expected $SOLO_HP (half of ${boss.type.hitpoints})"
+                "hitpoints ${boss.hitpoints}/${boss.baseHitpointsLvl}, expected $SOLO_HP (30% of ${boss.type.hitpoints})"
             }
         }
 
@@ -189,23 +189,24 @@ class CorporealBeastFightTest {
     fun GameTestState.`one player in ordinary good gear kills him with food and prayer`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val boss = setUp(BESIDE)
+            val corp = checkNotNull(CorporealBeastScript.live)
+            // 99s, a super combat potion's boost (5 + 15%: Wiki "Super combat potion").
             for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
                 player.setBaseLevel(stat, 99)
-                player.setCurrentLevel(stat, 99)
+                player.setCurrentLevel(stat, BOOSTED)
             }
-            player.setBaseLevel(stats.magic, 75)
-            player.setCurrentLevel(stats.magic, 75)
             player.setBaseLevel(stats.prayer, PRAYER)
             player.setCurrentLevel(stats.prayer, PRAYER)
-            player.worn[Wearpos.Hat.slot] = InvObj(obj("rune_full_helm"))
-            player.worn[Wearpos.Front.slot] = InvObj(obj("amulet_of_glory"))
-            player.worn[Wearpos.Back.slot] = InvObj(obj("black_cape"))
-            player.worn[Wearpos.Torso.slot] = InvObj(obj("rune_platebody"))
-            player.worn[Wearpos.Legs.slot] = InvObj(obj("rune_platelegs"))
-            player.worn[Wearpos.LeftHand.slot] = InvObj(obj("rune_kiteshield"))
-            player.worn[Wearpos.RightHand.slot] = InvObj(obj("dragon_spear"))
-            player.worn[Wearpos.Hands.slot] = InvObj(obj("leather_gloves"))
-            player.worn[Wearpos.Feet.slot] = InvObj(obj("leather_boots"))
+            // The Strategies' budget melee kit: Zamorakian spear (two-handed: no shield), Bandos chestplate and tassets,
+            // Neitiznot helm, fury, fire cape, Barrows gloves, dragon boots.
+            player.worn[Wearpos.Hat.slot] = InvObj(obj("fris_kingly_helm"))
+            player.worn[Wearpos.Front.slot] = InvObj(obj("enchanted_onyx_amulet"))
+            player.worn[Wearpos.Back.slot] = InvObj(obj("tzhaar_cape_fire"))
+            player.worn[Wearpos.Torso.slot] = InvObj(obj("bandos_chestplate"))
+            player.worn[Wearpos.Legs.slot] = InvObj(obj("bandos_skirt"))
+            player.worn[Wearpos.RightHand.slot] = InvObj(obj("zamorak_spear"))
+            player.worn[Wearpos.Hands.slot] = InvObj(obj("hundred_gauntlets_level_10"))
+            player.worn[Wearpos.Feet.slot] = InvObj(obj("dragon_boots"))
             var sharks = SHARKS
             var doses = DOSES
             var drainCounter = 0
@@ -216,7 +217,8 @@ class CorporealBeastFightTest {
                     "no solo kill: ${if (player.hitpoints <= 0) "the player died" else "timed out"} after $ticks ticks, " +
                         "sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES; ${state(boss)}"
                 }
-                // Protect from Magic: drain 12 against resistance 60 + 2 x prayer bonus (the glory's 3): Wiki "Prayer".
+                // Protect from Magic (the Strategies: "always"): drain 12 against resistance 60 + 2 x prayer bonus (11:
+                // helm 3, fury 5, cape 2, chestplate 1): Wiki "Prayer".
                 if (player.prayerLvl > 0) {
                     VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
                     drainCounter += PROTECT_DRAIN
@@ -239,14 +241,20 @@ class CorporealBeastFightTest {
                     player.setCurrentLevel(stats.prayer, minOf(PRAYER, player.prayerLvl + 7 + PRAYER / 4))
                     player.actionDelay = maxOf(player.actionDelay, now + EAT_DELAY)
                 }
-                if (ticks % REENGAGE == 0) player.opNpc2(boss)
+                // The Strategies: kill the core first (it leeches for him); then back to him.
+                val core = corp.coreOf(boss)
+                if (core != null && !corp.coreJumping(boss)) {
+                    if (ticks % REENGAGE == 0) player.opNpc2(core)
+                } else if (ticks % REENGAGE == 0) {
+                    player.opNpc2(boss)
+                }
                 advance(ticks = 1)
                 ticks++
                 lowest = minOf(lowest, player.hitpoints)
             }
             check(!PROBE) {
                 "PROBE solo kill: $ticks ticks, sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES, " +
-                    "lowest hp $lowest, magic ${player.magicLvl}/75"
+                    "lowest hp $lowest, magic ${player.magicLvl}/99"
             }
         }
 
@@ -296,10 +304,10 @@ class CorporealBeastFightTest {
         val LOBBY = CoordGrid(2966, 4254, 2)
         val AWAY = CoordGrid(2984, 4256, 2)
         val BESIDE = CoordGrid(2992, 4256, 2)
-        const val SOLO_HP = 1000
+        const val SOLO_HP = 600
         const val HURT_HP = 500
         /** Below half of [SOLO_HP]: his attacks can bring the core. */
-        const val CORE_HP = 400
+        const val CORE_HP = 250
         /** CorporealBeastScript.FULL_HEAL_TICKS: three minutes. */
         const val FULL_HEAL_TICKS = 300
         const val LEECH_MESSAGE = "The dark core creature steals some life from you for its master."
@@ -315,7 +323,9 @@ class CorporealBeastFightTest {
         const val DRINK_AT = 20
         const val EAT_DELAY = 3
         const val PROTECT_DRAIN = 12
-        const val RESISTANCE = 66
+        const val RESISTANCE = 82
+        /** 99 + 5 + 15% of 99 (Wiki "Super combat potion"). */
+        const val BOOSTED = 118
         const val REENGAGE = 4
         const val KILL_TIMEOUT = 6000
 

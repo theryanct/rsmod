@@ -42,13 +42,14 @@ def_heavy = 100
 immune_poison = true
 immune_venom = true
 
-# One player (each beside the Wiki's): hitpoints 1000 of the Wiki's 2000; every heal half (his draining spell's half of
-# its damage, the empty-room regen's 75 + 10 a time, the dark core's 5-13 a leech); his hits as the Wiki has them
-# (melee 33, magic 65, draining 55, splitting 40/30 and 30/20, stomp 30-51). The solo-kill test records a kill.
+# One player (each beside the Wiki's), in Ryan's order (hitpoints, then heals, then hits), PROPOSED pending the probe
+# kill and the manager's call: hitpoints 600 of the Wiki's 2000; every heal half (his draining spell's half of its
+# damage, the empty-room regen's 75 + 10 a time, the dark core's 5-13 a leech); every hit of his a quarter (melee 33,
+# magic 65, draining 55, splitting 40/30 and 30/20, stomp 30-51 on the Wiki). The solo-kill test records a kill.
 [stats.solo]
-hp_percent = 50
+hp_percent = 30
 heal_percent = 50
-damage_percent = 100
+damage_percent = 25
 
 [stats.story]
 damage_percent = 50
