@@ -12,6 +12,7 @@ import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
