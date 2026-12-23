@@ -19,6 +19,8 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.events.NpcAttackHitEvent
 import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.features.BossDifficulty
 import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
@@ -57,7 +59,7 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class DemonicGorillaFightTest {
-    class Deps @Inject constructor(val modifier: NpcHitModifier, val objRepo: ObjRepository)
+    class Deps @Inject constructor(val modifier: NpcHitModifier, val objRepo: ObjRepository, val ai: AiPlayerInteractions)
 
     @Test
     fun GameTestState.`each of his colour's ids draws its own protection overhead`() =
@@ -124,6 +126,47 @@ class DemonicGorillaFightTest {
             check(s.style(g) != HitType.Ranged && s.style(g) != null) { "no change after three misses: ${state(g)}" }
             check(s.misses(g) == 0) { "the count didn't start again after the change" }
         }
+
+    /**
+     * Strategies: he "uses all three combat styles"; his rock and orb (spec range 10) fly from afar. His ids had the
+     * cache's reach 1, so every style walked him up to the player first. Now in ranged or magic he attacks a player 6
+     * tiles away from where he stands, and in melee he still walks in.
+     */
+    @Test
+    fun GameTestState.`in ranged or magic he attacks from afar and in melee he walks in`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val g = setUp("mm2_demon_gorilla_1_melee")
+            val s = script()
+            // Melee last: it moves him.
+            for (style in listOf(HitType.Ranged, HitType.Magic, HitType.Melee)) {
+                s.startStyle(g, style)
+                val spot = g.coords.translate(-AFAR, 0)
+                player.placeAt(spot)
+                g.opPlayer2(player, deps.ai)
+                var hurtFrom = -1
+                var ticks = 0
+                while (hurtFrom < 0 && ticks < AFAR_WAIT) {
+                    advance(ticks = 1)
+                    if (player.hitpoints < PLAYER_HP) hurtFrom = footprintDistance(g)
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    if (player.coords != spot) player.placeAt(spot)
+                    ticks++
+                }
+                check(hurtFrom >= 0) { "$style: no hit in $AFAR_WAIT ticks; ${state(g)}" }
+                if (style == HitType.Melee) {
+                    check(hurtFrom == 1) { "melee from $hurtFrom tiles; ${state(g)}" }
+                } else {
+                    check(hurtFrom == AFAR) { "$style: he walked in to $hurtFrom tiles first; ${state(g)}" }
+                }
+            }
+        }
+
+    /** Tiles from his 2x2 to the player (1 = beside him). */
+    private fun GameTestScope.footprintDistance(g: Npc): Int {
+        val dx = maxOf(g.coords.x - player.coords.x, 0, player.coords.x - (g.coords.x + 1))
+        val dz = maxOf(g.coords.z - player.coords.z, 0, player.coords.z - (g.coords.z + 1))
+        return maxOf(dx, dz)
+    }
 
     @Test
     fun GameTestState.`the boulder isn't one of his misses and comes only in ranged or magic`() =
@@ -281,6 +324,10 @@ class DemonicGorillaFightTest {
         const val KILL_TICKS = 100
         /** His death animation and the drop. */
         const val DROP_TICKS = 15
+        /** The player's distance from his 2x2, west. */
+        const val AFAR = 6
+        /** Up to three of his attacks (every 5 ticks), with room for misses. */
+        const val AFAR_WAIT = 40
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
