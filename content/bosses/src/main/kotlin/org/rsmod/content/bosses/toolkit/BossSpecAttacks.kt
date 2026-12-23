@@ -729,7 +729,8 @@ constructor(
      * `unless_prayer` to what the player prays;
      * `special` runs that `[[specials]]` entry as the attack (Vet'ion's lightning): [start] does, or
      * this class itself if it is `immediate`. The npc also needs its ranged reach in api/combat
-     * npc_hybrid.tsv. A boss whose attacks name a `distance` and has none for where he is walks up.
+     * npc_hybrid.tsv, and so does every npc he changes into (Hydra's forms: HydraFormsEditor). A boss
+     * whose attacks name a `distance` and has none for where he is walks up.
      * [after] is called when an `immediate` special is done.
      */
     public fun registerAttacks(
