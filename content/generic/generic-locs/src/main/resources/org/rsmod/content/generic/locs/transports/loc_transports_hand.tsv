@@ -220,7 +220,7 @@
 # Crash Site Cavern (the demonic gorillas; content/bosses demonicgorilla). Wiki "Demonic gorilla/Strategies": "The
 # entrance to the Crash Site Cavern may be found north-west of the Grand Tree through the opening in the fence. Once
 # through the fence run north-east to enter the cavern." The fence (mm2_stronghold_fence_broken, the Pass-through
-# form CrashSiteFenceScript places on both of its tiles as the Monkey Madness II stand-in) joins the Stronghold side
+# form specs/demonic_gorilla.toml stand_ins place on both of its tiles as the Monkey Madness II stand-in) joins the Stronghold side
 # (2435,3520) and the crash site (1987,5568); the cavern entrance (2026,5612) leads in beside the rope
 # (mm2_cave_boss_exit 2129,5647), whose Climb-up leads back out before the entrance. Landings: the walkable tile
 # next to each loc, on the side the player arrives at (unsourced: no Wiki tile; CrashSiteCavernTest traces them on

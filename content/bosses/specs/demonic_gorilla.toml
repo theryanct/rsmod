@@ -15,7 +15,7 @@
 #   when he can't reach in melee; the doubled tree-herb seed quantity (no quantity multiplier in drop_tables.tsv).
 #   All in rsmod-backlog#1472.
 # WAY IN (rsmod-backlog#1475): the Stronghold fence's Pass-through form is a Monkey Madness II stand-in
-#   (CrashSiteFenceScript); the fence, cavern entrance and rope are loc_transports_hand.tsv rows.
+#   ([arena] stand_ins); the fence, cavern entrance and rope are loc_transports_hand.tsv rows.
 # ESTIMATES (rsmod-backlog#1472): the boulder's rate (weight 1 to 4, one attack in five) and its land ticks (5); its
 #   graphics: no shadow or boulder spotanim of the gorillas' own in the cache, so the forks' choice
 #   (myarm_rock_roc_travel for the shadow, castlewars_catapult_splash for the landing; GorillaSpots).
@@ -113,6 +113,17 @@ params = { name = "gorilla_boulder" }
 [estimates]
 # The boulder lands this many ticks after the toss (no figure on the Wiki; both forks use 5).
 boulder_land_ticks = 5
+
+[arena]
+# No arena: the gorillas are world spawns in the Crash Site Cavern. Only the way in's stand-in (MM2, rsmod-backlog#1475).
+# Wiki Demonic gorilla/Strategies: "The entrance to the Crash Site Cavern may be found north-west of the Grand Tree
+# through the opening in the fence." The cache's fence (mm2_stronghold_fence_multi, varbit 5027) shows its
+# Pass-through form only from 145, as MM2 goes on: that form is placed on both of its tiles, the Stronghold's and
+# the crash site's (generic-locs CrashSiteCavernTest: the trips on the real map).
+stand_ins = [
+  { from = "mm2_stronghold_fence_multi", into = "mm2_stronghold_fence_broken", at = [2435, 3520, 0] },
+  { from = "mm2_stronghold_fence_multi", into = "mm2_stronghold_fence_broken", at = [1987, 5568, 0] },
+]
 
 [drops]
 table = "7144"

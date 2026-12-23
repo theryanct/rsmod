@@ -18,7 +18,7 @@ import org.rsmod.routefinder.flag.CollisionFlag
  * The way to the demonic gorillas (Wiki "Demonic gorilla/Strategies": "north-west of the Grand Tree through the opening
  * in the fence. Once through the fence run north-east to enter the cavern"): the Crash Site Cavern rows of
  * `loc_transports_hand.tsv`. The fence's Pass-through form is the Monkey Madness II stand-in content/bosses places
- * (CrashSiteFenceScript); here it is placed as the map has the fence. The rows take a player through, and on the
+ * (specs/demonic_gorilla.toml [arena] stand_ins); here it is placed as the map has the fence. The rows take a player through, and on the
  * booted server's real map the whole trip walks: the Stronghold to the fence, the crash site to the cavern entrance,
  * the cavern landing to every demonic gorilla's spawn and to the rope, and the rope's landing back to the fence.
  */

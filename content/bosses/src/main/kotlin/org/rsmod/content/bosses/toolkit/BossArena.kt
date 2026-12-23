@@ -115,7 +115,9 @@ constructor(
             bindHeal(spec)
             bindExit(spec)
         }
-        val standIns = arenas.flatMap { standIns(it) }
+        // Stand-ins from every spec, with an arena or not (the demonic gorillas' way in: world spawns, no arena): a spec
+        // without an arena area places only its stand-ins. One swap per tile and loc, whichever specs list it.
+        val standIns = BossArenas.standInsOf(loaded).map { standIn(it) }
         if (standIns.isNotEmpty()) {
             onGameStartup { for (s in standIns) placeStandIn(s) }
         }
@@ -197,20 +199,11 @@ constructor(
 
     private data class StandIn(val key: String, val at: CoordGrid, val from: UnpackedLocType?, val into: UnpackedLocType, val angle: Int)
 
-    private fun standIns(spec: BossSpec): List<StandIn> {
-        if (spec.arena.standIns.isEmpty()) return emptyList()
-        val byName = locTypes.values.associateBy { it.internalName }
-        return spec.arena.standIns.map { t ->
-            fun loc(key: String): UnpackedLocType {
-                val name = t[key] as? String ?: error("boss spec ${spec.key}: a stand_in needs $key")
-                return byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
-            }
-            val at = (t["at"] as? List<*>)?.map { (it as Number).toInt() } ?: error("boss spec ${spec.key}: a stand_in needs at")
-            val angle = (t["angle"] as? Number)?.toInt() ?: 0
-            if (angle !in 0..3) error("boss spec ${spec.key}: a stand_in's angle is 0 to 3")
-            if ("angle" in t && "from" in t) error("boss spec ${spec.key}: a stand_in with from keeps its loc's angle")
-            StandIn(spec.key, CoordGrid(at[0], at[1], at.getOrElse(2) { 0 }), if ("from" in t) loc("from") else null, loc("into"), angle)
-        }
+    private val locsByName: Map<String?, UnpackedLocType> by lazy { locTypes.values.associateBy { it.internalName } }
+
+    private fun standIn(row: BossArenas.StandInRow): StandIn {
+        fun loc(name: String): UnpackedLocType = locsByName[name] ?: error("boss spec ${row.key}: no loc '$name'")
+        return StandIn(row.key, row.at, row.from?.let(::loc), loc(row.into), row.angle)
     }
 
     private fun placeStandIn(s: StandIn) {
@@ -610,6 +603,27 @@ public object BossArenas {
             "gd_content" to NOT_KEPT,
             "gbt_content" to NOT_KEPT,
         )
+
+    /** One `[arena] stand_ins` row of a spec (SCHEMA.md): loc names, checked against the cache at boot. */
+    public data class StandInRow(val key: String, val at: CoordGrid, val from: String?, val into: String, val angle: Int)
+
+    /**
+     * Every spec's stand-ins, with an arena or not (a spec without one places only these), once per tile and loc:
+     * a swap two specs list is placed once, by the first.
+     */
+    public fun standInsOf(specs: List<BossSpec>): List<StandInRow> =
+        specs
+            .flatMap { spec ->
+                spec.arena.standIns.map { t ->
+                    fun name(key: String): String = t[key] as? String ?: error("boss spec ${spec.key}: a stand_in needs $key")
+                    val at = (t["at"] as? List<*>)?.map { (it as Number).toInt() } ?: error("boss spec ${spec.key}: a stand_in needs at")
+                    val angle = (t["angle"] as? Number)?.toInt() ?: 0
+                    if (angle !in 0..3) error("boss spec ${spec.key}: a stand_in's angle is 0 to 3")
+                    if ("angle" in t && "from" in t) error("boss spec ${spec.key}: a stand_in with from keeps its loc's angle")
+                    StandInRow(spec.key, CoordGrid(at[0], at[1], at.getOrElse(2) { 0 }), if ("from" in t) name("from") else null, name("into"), angle)
+                }
+            }
+            .distinctBy { Triple(it.at, it.from, it.into) }
 
     /** What a scoreboard shows for what isn't kept (deaths, best times: rsmod-backlog "boss records"). */
     public const val NOT_KEPT: String = "-"
