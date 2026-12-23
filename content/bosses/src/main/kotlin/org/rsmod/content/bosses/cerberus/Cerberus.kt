@@ -12,6 +12,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.obj.ObjReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -233,6 +234,20 @@ constructor(
         private val FLOOR_X = 1231..1249
         private val FLOOR_Z = 1227..1250
         private val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
+    }
+}
+
+/**
+ * Her leash (max range + reach from her spawn, npc_hybrid.tsv's reach 10) covers her whole room: the cache's default max
+ * range 7 gave 17, and her room's south end (the winch's landing at 1240,1227) is 23 from her spawn, its far corners 25.
+ * Ours: the Wiki gives no range.
+ */
+internal object CerberusReachEditor : NpcEditor() {
+    /** 15 + her reach 10 = 25, her room's farthest tile from her spawn (CerberusFightTest checks its corners). */
+    private const val MAX_RANGE = 15
+
+    init {
+        edit(CerberusNpcs.boss) { maxRange = MAX_RANGE }
     }
 }
 
