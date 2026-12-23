@@ -247,6 +247,19 @@ def sweeps_verdict(diff, new_tests, ran):
     """Rule 2c, with no git or gh. diff: `git diff -U0` of tools/ci/sweeps.tsv; new_tests: the class names of the
     *Test.kt files the release adds; ran: {class: (tests that ran, failures+errors)} of the release's focused run, or
     None when it could not be read. -> [why]; [] = the new rows need no release run."""
+    tests, out = sweeps_form(diff, new_tests)
+    for x in tests:
+        if ran is None:
+            out.append(f"{SWEEPS}: {x}: the release's focused run could not be read")
+        elif ran.get(x, (0, 0))[0] < 1 or ran.get(x, (0, 0))[1]:
+            out.append(f"{SWEEPS}: {x} did not run green in the release's focused run")
+    return out
+
+
+def sweeps_form(diff, new_tests):
+    """Rule 2c's form, the one condition affected_tests.py also reads (#1530 item 9): every line of the diff is an added,
+    well-formed row, and every test it names is a class this change adds. -> ([those test classes], [why]); [] = only
+    such rows. A deleted, changed or commented line, or a row for a test that exists already, is a why."""
     out, rows, header = [], [], True
     lines = diff.split("\n")
     for i, line in enumerate(lines):
@@ -271,20 +284,27 @@ def sweeps_verdict(diff, new_tests, ran):
         out.append(f"{SWEEPS}: changed, but its diff could not be read")
     if not rows and not out:
         out.append(f"{SWEEPS}: changed, but no row was added")
+    named = []
     for row in rows:
         problem = sweeps_row_problem(row)
         if problem:
             out.append(f"{SWEEPS}: row {row[:60]!r}: {problem}")
             continue
-        tests = row.split("\t")[2].split(",")
-        for x in tests:
+        for x in row.split("\t")[2].split(","):
             if x not in new_tests:
                 out.append(f"{SWEEPS}: {x} is no test class this release adds")
-            elif ran is None:
-                out.append(f"{SWEEPS}: {x}: the release's focused run could not be read")
-            elif ran.get(x, (0, 0))[0] < 1 or ran.get(x, (0, 0))[1]:
-                out.append(f"{SWEEPS}: {x} did not run green in the release's focused run")
-    return out
+            else:
+                named.append(x)
+    return named, out
+
+
+def sweeps_form_at(base, head):
+    """sweeps_form on the real diff base..head and the test classes it adds (git in the current directory)."""
+    diff = git_raw("diff", "-U0", "--no-renames", "--no-color", base, head, "--", SWEEPS)
+    added = git("-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", "--diff-filter=A", base, head).splitlines()
+    new_tests = new_test_classes(added, git("-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", base).splitlines(),
+                                 lambda n: subprocess.run(["git", "grep", "-q", "-E", rf"class[[:space:]]+{n}([^[:alnum:]_]|$)", base, "--", "*.kt"]).returncode != 1)
+    return diff, new_tests, sweeps_form(diff, new_tests)
 
 
 def sweeps_row_problem(row):
@@ -377,10 +397,7 @@ def new_test_classes(added, base_files, declared_at_base):
 def sweeps_rule(base, head, focused_runs):
     """sweeps_problems() for blocked(): rule 2c on the real diff, the added test files and the focused run."""
     def problems():
-        diff = git_raw("diff", "-U0", "--no-renames", "--no-color", base, head, "--", SWEEPS)
-        added = git("-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", "--diff-filter=A", base, head).splitlines()
-        new_tests = new_test_classes(added, git("-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", base).splitlines(),
-                                     lambda n: subprocess.run(["git", "grep", "-q", "-E", rf"class[[:space:]]+{n}([^[:alnum:]_]|$)", base, "--", "*.kt"]).returncode != 1)
+        diff, new_tests, _ = sweeps_form_at(base, head)
         return sweeps_verdict(diff, new_tests, focused_ran(focused_runs, tree_of(head)))
     return problems
 
