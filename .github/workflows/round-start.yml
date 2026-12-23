@@ -44,6 +44,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.sha }}
           ROUND_CHECKOUT: ${{ github.workspace }}/reviewed
+          # Off unless the repo variable ROUND_START is exactly "on": off, the job only prints what it would dispatch.
+          ROUND_START_SWITCH: ${{ vars.ROUND_START }}
         run: |
           git -C reviewed fetch -q origin main:refs/remotes/origin/main
           python3 -I main-ci/tools/ci/round_start.py "$SHA"
