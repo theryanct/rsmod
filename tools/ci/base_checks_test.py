@@ -441,6 +441,22 @@ CASES = [
         gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "failure"),
         gate("integ/r", "true", "short", "success", "skipped", "skipped")]
      == [True, False, True, False, False, False, False, False, False, False, True] and not gate("feat/x", "true", "early", "success", "skipped", "skipped")),
+    ("rail-gate (release-reuse): main may reuse the release run of its tree, boot and base skipped; not with another mode",
+     [gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "success", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "failure"),
+      gate("main", "true", "full", "skipped", "skipped", "skipped", "skipped", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "success")] == [True, False, False, False, True]),
+    ("wiring (release-reuse): main asks tree_reuse.py only on a push of mode main, copies R's install under its own name,"
+     " says REUSED-TREE, and rail-gate asks again",
+     "if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.plan.outputs.mode == 'main'" in job(bb, "scope")
+     and 'tools/ci/tree_reuse.py find "$GITHUB_SHA" >> "$GITHUB_OUTPUT"' in job(bb, "scope")
+     and "reuse: ${{ steps.reuse.outputs.reuse || steps.tree.outputs.reuse }}" in job(bb, "scope")
+     and "reuse_sha: ${{ steps.tree.outputs.reuse_sha || github.sha }}" in job(bb, "scope")
+     and "name: server-install-${{ needs.scope.outputs.reuse_sha }}" in job(bb, "reused")
+     and 'echo "REUSED-TREE run=$REUSE sha=$REUSE_SHA"' in job(bb, "reused")
+     and 'tools/ci/tree_reuse.py check "$GITHUB_SHA" "$REUSE"' in job(bb, "rail-gate")
+     and "needs.scope.outputs.reuse != '' && github.ref == 'refs/heads/main'" in job(bb, "rail-gate")),
     ("wiring: an early run boots and runs base without in-game tests; only a short release reuses one, checked again at the end",
      condition(bb, "boot") == "needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''"
      and "mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")

@@ -31,7 +31,7 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "LOCAL-CHECK-FIXTURES cases=", "BOOT-STATIC steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "TICKET-CHECKS-FIXTURES cases=", "OP-NEW-FIXTURES cases=", "CONTENT-STEPS-FIXTURES cases=",
-           "BRANCH-PRUNE-FIXTURES cases=",
+           "BRANCH-PRUNE-FIXTURES cases=", "TREE-REUSE-FIXTURES cases=",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
            "SPEC-TOOLS-FIXTURES cases=",
            "RELEASE-COUNT-FIXTURES cases=", "RELEASE-EVIDENCE-FIXTURES cases=", "SHIP-STATUS-FIXTURES cases=",
@@ -85,6 +85,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
 # Finished branches pruned on GitHub (branch-prune.yml, 12-23).
 "tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
+# Main's Batch boot reuses the release run of its tree (12-23).
+"tools/ci/tree_reuse.py" = ["tools/ci/tree_reuse_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
@@ -185,6 +187,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/op_new_test.py" = "OP-NEW-FIXTURES cases="
 "tools/ci/content_steps_test.py" = "CONTENT-STEPS-FIXTURES cases="
 "tools/ci/branch_prune_test.py" = "BRANCH-PRUNE-FIXTURES cases="
+"tools/ci/tree_reuse_test.py" = "TREE-REUSE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="
