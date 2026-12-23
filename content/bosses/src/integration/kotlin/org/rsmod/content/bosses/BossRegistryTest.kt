@@ -23,17 +23,17 @@ class BossRegistryTest {
                 problems += "${spec.key} (index ${spec.index}): no Bosses.all entry"
                 continue
             }
-            val missing = (listOf(spec.npc.main) + spec.npc.variants).filter { it !in def.npcs }
+            val missing = spec.npc.names.filter { it !in def.npcs }
             if (missing.isNotEmpty()) problems += "${spec.key}: Bosses.all[${spec.index}] (${def.display}) lacks npcs $missing"
         }
         // A quest's own boss must not be there: the toolkit would give it tips, auto-prayer and a kill count.
         // Nor may the engine know its npcs: their effects would come twice.
-        val engines = BossSpecLoader.loadAll().flatMap { listOf(it.npc.main) + it.npc.variants }
-        val quests = BossSpecLoader.loadQuestBosses().flatMap { listOf(it.npc.main) + it.npc.variants }
+        val engines = BossSpecLoader.loadAll().flatMap { it.npc.names }
+        val quests = BossSpecLoader.loadQuestBosses().flatMap { it.npc.names }
         val twice = (engines.distinct() + quests).groupBy { it }.filterValues { it.size > 1 }.keys
         if (twice.isNotEmpty()) problems += "npcs of a quest_boss and of another spec: $twice"
         for (spec in BossSpecLoader.loadQuestBosses()) {
-            for (npc in listOf(spec.npc.main) + spec.npc.variants) {
+            for (npc in spec.npc.names) {
                 if (Bosses.all.any { npc in it.npcs }) problems += "${spec.key}: a quest_boss in Bosses.all ($npc)"
             }
         }

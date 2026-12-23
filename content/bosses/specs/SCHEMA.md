@@ -57,6 +57,7 @@ aside after that is missed.
 |---|---|---|---|
 | `main` | string | cache | Internal name of the fighting form. |
 | `variants` | [string] | cache | Other forms: phases, transforms, or the quest version. |
+| `spawns_as` | [string] | cache | Other base npcs the world spawns as this boss (Tormented Demon: `tormented_demon_2` beside `tormented_demon_1`). Each gets all the engine keys by `main` (attack chooser, specials, hit hooks, limits), and his BossDef lists them. Not forms: `variants` are what one npc shows. |
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
