@@ -19,7 +19,8 @@ class Hub:
     and what git knows: ancestors {sha: set of shas it is an ancestor of}, tip times."""
 
     def __init__(self, branches, runs=None, open_heads=(), protected=(), running=(), contained=(), on_main=(), times=None,
-                 moved=None, fail=None):
+                 moved=None, fail=None, open_bases=(), queued=()):
+        self.open_bases, self.queued = sorted(open_bases), list(queued)
         self.branches, self.runs = dict(branches), runs or {}
         self.open_heads, self.protected, self.running = set(open_heads), set(protected), list(running)
         self.contained, self.on_main, self.times = set(contained), set(on_main), times or {}
@@ -44,10 +45,13 @@ class Hub:
             page = int(path.rsplit("page=", 1)[1])
             return items[(page - 1) * 100:page * 100]
         if "/pulls" in path:
-            return [{"head": {"ref": n, "repo": {"full_name": bp.REPO}}} for n in sorted(self.open_heads)] if path.endswith("page=1") else []
+            if not path.endswith("page=1"):
+                return []
+            return ([{"head": {"ref": n, "repo": {"full_name": bp.REPO}}, "base": {"ref": "main"}} for n in sorted(self.open_heads)]
+                    + [{"head": {"ref": "x", "repo": {"full_name": "someone/fork"}}, "base": {"ref": n}} for n in self.open_bases])
         if "/actions/runs?status=" in path:
             st = path.split("status=")[1].split("&")[0]
-            ws = [{"head_branch": b} for b in self.running] if st == "in_progress" else []
+            ws = [{"head_branch": b} for b in (self.running if st == "in_progress" else self.queued if st == "queued" else [])]
             return {"total_count": len(ws), "workflow_runs": ws}
         if "/actions/runs?branch=" in path:
             name = path.split("branch=")[1].split("&")[0].replace("%2F", "/")
@@ -93,6 +97,8 @@ def cases():
     for name, kw, why in (("main", {}, None), ("bundle/x", {}, None), ("parked/x", {}, None), ("wip/x", {}, None),
                           ("item/open", {"open_heads": ["item/open"]}, "open PR"),
                           ("item/run", {"running": ["item/run"]}, "a run is using it"),
+                          ("item/queued", {"queued": ["item/queued"]}, "a run is using it"),
+                          ("item/base", {"open_bases": ["item/base"]}, "open PR"),
                           ("item/prot", {"protected": ["item/prot"]}, "protected")):
         h = Hub({name: sha("d")}, contained={sha("d")}, **kw)
         rc, out = run(h, "merged", HEAD)
@@ -139,6 +145,13 @@ def cases():
     h = Hub({"item/a": sha("a")}, contained={sha("a")}, fail="/git/refs")
     rc, out = run(h, "merged", HEAD)
     yield ("a failed tag stops red before the deletion", rc == 1 and "item/a" in h.branches)
+    wf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "branch-prune.yml"),
+              encoding="utf-8").read()
+    yield ("wiring: main's copy is checked out, a fork PR or an unmerged one does nothing, a dispatch lists only by"
+           " default, contents: write and no secrets",
+           "ref: main\n" in wf and "pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository" in wf
+           and "default: true" in wf and "inputs.dry_run && '--dry-run'" in wf and "contents: write" in wf
+           and "secrets." not in wf and "pull_request_target" not in wf)
     yield ("usage: anything else is no run", run(Hub({}), "merged")[0] == 2 and run(Hub({}), "weekly")[0] == 2)
 
 

@@ -24,7 +24,10 @@ concurrency:
 
 jobs:
   prune:
-    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
+    # A PR: only a merged one from this repository (a fork PR does nothing).
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # This workflow alone deletes branch names and writes archive tags; no other workflow's permissions change.
@@ -33,10 +36,12 @@ jobs:
       actions: read
       pull-requests: read
     steps:
-      # Every branch as origin/*, for the ancestor questions; the script never pushes from here.
-      - name: Checkout sources
+      # Main's copy of the script and its fixtures, never the PR's or a dispatched branch's. Every branch as origin/*, for
+      # the ancestor questions; the script never pushes from here.
+      - name: Checkout main
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - name: Every branch

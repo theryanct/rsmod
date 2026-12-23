@@ -8,7 +8,7 @@ Run by .github/workflows/branch-prune.yml; tools/ci/branch_prune_test.py pins ev
                                   over 24 h ago, or that have no run and a tip older than 2 days.
 
 Never, checked first and in this order: a hard-coded deny list (main, bundle/*, parked/*, wip/*), the default branch,
-protected branches, the head of any open PR, a branch a workflow run is still using (queued or running).
+protected branches, the head or base of any open PR, a branch a workflow run is still using (queued or running).
 Nothing is lost: a branch whose tip is not an ancestor of origin/main gets a tag archive/<branch>-<short sha> on that
 tip before its name is deleted; one main contains needs none. Each action is one line: PRUNE <branch> <sha> <rule>
 archived|contained. At most MAX_DELETIONS per run: more stops red and lists them all. A failed GitHub call stops red.
@@ -109,8 +109,12 @@ def context(api=gh, g=git):
     info = api([f"repos/{REPO}"])
     branches = {b["name"]: b["commit"]["sha"] for b in pages(api, f"repos/{REPO}/branches")}
     protected = {b["name"] for b in pages(api, f"repos/{REPO}/branches?protected=true")}
-    open_heads = {p["head"]["ref"] for p in pages(api, f"repos/{REPO}/pulls?state=open") if p["head"]["repo"]
-                  and p["head"]["repo"]["full_name"] == REPO}
+    # Both ends of every open PR: its head (from this repo) and the branch it would merge into.
+    open_heads = set()
+    for p in pages(api, f"repos/{REPO}/pulls?state=open"):
+        open_heads.add(p["base"]["ref"])
+        if p["head"]["repo"] and p["head"]["repo"]["full_name"] == REPO:
+            open_heads.add(p["head"]["ref"])
     running = set()
     for status in ("queued", "in_progress", "waiting", "requested", "pending"):
         got = api([f"repos/{REPO}/actions/runs?status={status}&per_page=100"])
