@@ -16,6 +16,7 @@ import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onNpcQueue
+import org.rsmod.api.type.editors.npc.NpcEditor
 import org.rsmod.api.type.refs.loc.LocReferences
 import org.rsmod.api.type.refs.npc.NpcReferences
 import org.rsmod.api.type.refs.seq.SeqReferences
@@ -382,6 +383,24 @@ internal object HydraNpcs : NpcReferences() {
     val shielded = listOf(serpentine, electric, flame)
     val notDying = listOf(serpentine, electric, flame, p1, p2, p3)
     val all = forms + transitions + dead
+}
+
+/**
+ * His later forms and the transitions between them get his first form's reach (npc_hybrid.tsv: hydraboss 10). The
+ * cache gives them none, so the default 1 made each a melee npc with a reach of 7 + 1 from his spawn: a player 9
+ * tiles off (inside his chamber) made him flee when hit, not attack, and he never attacked again (CI 51250724987).
+ * Here, not in npc_hybrid.tsv: that file is read by api combat-scripts, so a row there picks 51 test classes; this
+ * one picks the bosses' own.
+ */
+internal object HydraFormsEditor : NpcEditor() {
+    /** npc_hybrid.tsv's hydraboss row; AlchemicalHydraFightTest checks that every form has the same. */
+    private const val REACH = 10
+
+    init {
+        for (form in HydraNpcs.forms.drop(1) + HydraNpcs.transitions) {
+            edit(form) { attackRange = REACH }
+        }
+    }
 }
 
 internal object HydraSeqs : SeqReferences() {
