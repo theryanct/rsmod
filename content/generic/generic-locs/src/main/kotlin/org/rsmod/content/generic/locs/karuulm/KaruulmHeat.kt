@@ -1,4 +1,4 @@
-package org.rsmod.content.bosses.hydra
+package org.rsmod.content.generic.locs.karuulm
 
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries

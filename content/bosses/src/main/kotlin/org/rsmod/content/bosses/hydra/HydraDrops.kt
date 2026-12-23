@@ -28,14 +28,14 @@ public class HydraDropsScript @Inject constructor(private val random: GameRandom
     PluginScript() {
     override fun ScriptContext.startup() {
         onEvent<NpcKilledEvent> {
-            if (npc.type.internalName != AlchemicalHydraScript.MAIN) return@onEvent
+            if (npc.type.internalName != BOSS) return@onEvent
             val item = preRoll(hero) ?: return@onEvent
             val duration = hero.lootDropDuration ?: constants.lootdrop_duration
             val count = if (item in HydraDropObjs.stacks) random.of(STACK_MIN, STACK_MAX) else 1
             objRepo.add(item, dropTile(npc.coords), duration, hero, count)
         }
         onEvent<NpcDropsEvent> {
-            if (npc.type.internalName != AlchemicalHydraScript.MAIN) return@onEvent
+            if (npc.type.internalName != BOSS) return@onEvent
             val duration = hero.lootDropDuration ?: constants.lootdrop_duration
             for ((type, _) in drops) {
                 val (partner, count) = partner(type.internalName) ?: continue
@@ -72,6 +72,8 @@ public class HydraDropsScript @Inject constructor(private val random: GameRandom
             return piece
         }
 
+        /** His spec's main npc (specs/alchemical_hydra.toml: these are his drops). */
+        public const val BOSS: String = "hydraboss"
         public const val RING_PIECE: String = "ring_piece"
         /** The dragon thrownaxe's and knife's "500-1000". */
         public const val STACK_MIN: Int = 500

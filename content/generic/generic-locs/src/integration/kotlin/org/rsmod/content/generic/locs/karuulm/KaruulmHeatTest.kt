@@ -1,4 +1,4 @@
-package org.rsmod.content.bosses
+package org.rsmod.content.generic.locs.karuulm
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -11,7 +11,6 @@ import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.bosses.hydra.KaruulmHeat
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.obj.Wearpos

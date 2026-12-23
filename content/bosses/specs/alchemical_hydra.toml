@@ -8,7 +8,7 @@
 # - Phases 1-3: 75% less damage until the vent of the right colour sprays him; any other vent empowers him (the
 #   *_empowered attacks: the infobox's empowered max hits) until the right one does.
 # - The specials: poison (serpentine, enraged), lightning (electric), fire (flame).
-# The dungeon's heat is hydra/KaruulmHeat.kt. Not instanced: his chamber in the dungeon is the arena. "Only on a hydra
+# The dungeon's heat is generic-locs karuulm/KaruulmHeat.kt. Not instanced: his chamber in the dungeon is the arena. "Only on a hydra
 # Slayer task" (Wiki) is a per-visit rule, which Ryan rules out; his 95 Slayer stays (npcs.toml slayer_req).
 key = "alchemical_hydra"
 index = 46
