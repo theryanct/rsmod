@@ -19,9 +19,36 @@ class BossPetRatesTest {
         assertEquals(mapOf("chaos_fanatic" to 1000), pet.bossRates)
     }
 
+    /**
+     * A boss pet drops only through pets.tsv (rolled with dupe protection, SCHEMA.md [drops]); a drop_tables.tsv row
+     * for it would roll it a second time, without the protection (Scurrius's Scurry did, W2 review 12-22).
+     */
+    @Test
+    fun `no pet is also a drop table row`() {
+        val rows =
+            checkNotNull(javaClass.classLoader.getResourceAsStream(DROP_TABLES)) { "$DROP_TABLES not found" }
+                .bufferedReader()
+                .use { it.readLines() }
+        val items = PetData.pets.map { it.item }.toSet()
+        val bad = rows.filter { line -> line.substringAfter("# ", "").trim().substringBefore(' ') in items }
+        assertEquals(emptyList<String>(), bad)
+    }
+
+    @Test
+    fun `scurry drops from scurrius at the wiki's 1 in 3000`() {
+        val pet = PetData.pets.single { it.key == "scurry" }
+        assertEquals("scurriuspet", pet.item)
+        assertEquals(3000, pet.rate)
+        assertEquals(listOf("rat_boss_instance", "rat_boss_normal"), pet.bosses)
+    }
+
     @Test
     fun `every boss name parses without a rate suffix`() {
         val bad = PetData.pets.flatMap { it.bosses }.filter { ':' in it }
         assertEquals(emptyList<String>(), bad)
+    }
+
+    private companion object {
+        const val DROP_TABLES = "org/rsmod/api/death/drop_tables.tsv"
     }
 }
