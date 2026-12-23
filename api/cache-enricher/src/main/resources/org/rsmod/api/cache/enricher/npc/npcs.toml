@@ -47022,6 +47022,11 @@ examine = 'Is that really it?'
 [[config]]
 npc = 'vardorvis'
 examine = 'How does he suck blood now?'
+# His own rig (skeleton 2151; npc_anim_skeletons.py): his melee, his death (no frame data: his spec's death_ticks
+# times it); the rig has no block seq, so defend is his idle (the lint's fallback).
+attack_anim = 10340
+defend_anim = 10337
+death_anim = 10346
 # Wiki Vardorvis infobox: elemental weakness Fire, 35% (rsmod-backlog#1477).
 elemental_weakness_type = 'Fire'
 elemental_weakness_percent = 35
@@ -52714,6 +52719,11 @@ examine = "Really hope she doesn't crawl into my mouth while I sleep."
 [[config]]
 npc = 'amoxliatl'
 examine = 'A powerful frost nagua.'
+# Her own rig (skeleton 2244; npc_anim_skeletons.py): her attack, her death (no frame data: her spec's death_ticks
+# times it); the rig has no block seq, so defend is her idle (the lint's fallback).
+attack_anim = 11530
+defend_anim = 11528
+death_anim = 11532
 slayer_req = 48
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Amoxliatl; Amoxliatl (Echo))
 # Wiki Amoxliatl infobox: elemental weakness Fire, 30% (rsmod-backlog#1477).

@@ -27,6 +27,10 @@ main = "vardorvis"
 variants = []
 size = 2
 respawn_ticks = 17
+# His own death (npc_vardorvis_01_death_01, npcs.toml) has no frame data in the cache: estimate 5, the openrune fork's
+# BARRIER_DEATH_DELAY (his barrier drops 5 ticks after the killing hit; the Wiki gives no length).
+# npc_anim_skeletons_allow.tsv names this line.
+death_ticks = 5
 aggressive = false
 heal_percent = 50
 hp_scaled = { strength = 360, defence = 145 }
