@@ -191,8 +191,8 @@ XML = {  # what a focused run over these two modules leaves behind
 BOTH = ":content:bosses:integration :content:quests:test"
 
 
-def ran(modules, tests, xml=None):
-    """focused-integ.yml's "Tests actually ran" step on made-up results -> (passed?, output)."""
+def ran(modules, tests, xml=None, count="1"):
+    """focused-integ.yml's "Tests actually ran" step on made-up results -> (passed?, output). count: the run's parts."""
     step = job(focused, "focused").split("- name: Tests actually ran\n")[1].split("\n      - name:")[0]
     script = textwrap.dedent(step.split("        run: |\n")[1].split("\n\n")[0])
     with tempfile.TemporaryDirectory() as d:
@@ -203,9 +203,24 @@ def ran(modules, tests, xml=None):
         with open(os.path.join(d, "python3"), "w", encoding="utf-8", newline="\n") as f:  # this Python, this checkout's tools
             f.write(f"""#!/bin/bash\nexec "{sys.executable.replace(os.sep, "/")}" -I "{HERE.replace(os.sep, "/")}/base_checks.py" "${{@:3}}"\n""")
         os.chmod(os.path.join(d, "python3"), 0o755)
-        env = dict(os.environ, MODULES=modules, TESTS=tests)
+        env = dict(os.environ, MODULES=modules, TESTS=tests, COUNT=count)
         r = subprocess.run([b.local_check.find_bash(), "-e", "-c", 'PATH="$PWD:$PATH"\n' + script], cwd=d, env=env, capture_output=True, text=True)
     return r.returncode == 0, r.stdout + r.stderr
+
+
+def merged_ran(modules, tests, xml):
+    """`merge`'s check on the parts' results under one folder (as download-artifact merges them) -> passed?"""
+    with tempfile.TemporaryDirectory() as d:
+        for path, cases in xml.items():
+            os.makedirs(os.path.dirname(os.path.join(d, "parts", path)), exist_ok=True)
+            with open(os.path.join(d, "parts", path), "w", encoding="utf-8") as f:
+                f.write(f"<testsuite>{cases}</testsuite>")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "ran", modules, tests, os.path.join(d, "parts")],
+                           capture_output=True, text=True)
+    return r.returncode == 0
+
+
+TIMES = {"Long": 200.0, "Mid": 120.0, "Short": 30.0, "Tiny": 5.0}
 
 
 def refused(name, modules, tests, xml=None):
@@ -261,6 +276,40 @@ far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSI
 bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
 WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
+    # release-10min part 2 (12-23): one focused run, two machines when its in-game tests come to over 5 minutes
+    ("split: under 5 minutes, unit tests, one pattern or the whole module: one machine, the patterns as given", [
+        b.split_parts(":a:integration", "*Short*,*Tiny*", TIMES), b.split_parts(":a:test", "*Long*,*Mid*", TIMES),
+        b.split_parts(":a:integration", "*Long*", TIMES), b.split_parts(":a:integration", "", TIMES)]
+     == [["*Short*,*Tiny*"], ["*Long*,*Mid*"], ["*Long*"], [""]]),
+    ("split: over 5 minutes (x1.3 a slow runner): two parts of about equal time, every pattern in exactly one, in its order",
+     b.split_parts(":a:integration :b:test", "*Tiny*,*Long*,*Mid*,*Short*", TIMES) == ["*Long*", "*Tiny*,*Mid*,*Short*"]),
+    ("split: a class with no time, or a pattern that isn't one class, counts 12 s", [b.pattern_seconds(x, TIMES) for x in
+     ("*Nope*", "Long", "*Long*.one test", "*Long*")] == [12, 12, 12, 260.0]),
+    ("split: test_times.tsv reads, the slowest of two same-named classes", (lambda d: (open(d + "/t.tsv", "w").write(
+        "# h\nc/a\tx.ATest\t10.5\nc/b\ty.ATest\t20\nbad\nc/c\tz.BTest\tn/a\n"), b.test_times(d + "/t.tsv"))[1])(tempfile.mkdtemp())
+     == {"ATest": 20.0}),
+    ("split: the job prints both parts' patterns and their count",
+     (lambda r: r.returncode == 0 and r.stdout.splitlines()[-1] == "count=1" and r.stdout.startswith('parts=[{"n": 1, "tests": "*Foo*"}]'))(
+        subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", ":a:integration", "*Foo*"], capture_output=True, text=True))),
+    ("split: a part checks its own patterns only; every module, and every pattern, are judged on all parts together", [
+        ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k}, "2")[0],
+        ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k})[0],
+        ran(BOTH, "*GolemRulesTest*", {k: v for k, v in XML.items() if "bosses" in k}, "2")[0],
+        merged_ran(BOTH, "*OborFightTest*,*GolemRulesTest*", XML),
+        merged_ran(BOTH, "*OborFightTest*,*GolemRulesTest*", {k: v for k, v in XML.items() if "bosses" in k}),
+        merged_ran(BOTH + " :content:skills:test", "*OborFightTest*,*GolemRulesTest*", XML)] == [True, False, False, True, False, False]),
+    ("wiring: the parts run the part's patterns; merge judges all and uploads under the run's usual names, a part under its own",
+     "matrix:\n        part: ${{ fromJSON(needs.split.outputs.parts) }}" in job(focused, "focused")
+     and job(focused, "focused").count("TESTS: ${{ matrix.part.tests }}") == 3 and "inputs.tests" not in job(focused, "focused").split("steps:")[1]
+     and "fail-fast: false" in job(focused, "focused")
+     and "format('focused-part-xml-{0}-{1}-{2}', github.sha, github.run_attempt, matrix.part.n)" in job(focused, "focused")
+     and needs(focused, "merge") == {"split", "focused"}
+     and condition(focused, "merge") == "always() && needs.split.result == 'success' && needs.split.outputs.count != '1'"
+     and 'base_checks.py ran "$MODULES" "$TESTS" parts' in job(focused, "merge") and "TESTS: ${{ inputs.tests }}" in job(focused, "merge")
+     and "name: focused-xml-${{ github.sha }}-${{ github.run_attempt }}" in job(focused, "merge")
+     and "name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}" in job(focused, "merge")
+     and "if-no-files-found: error" in job(focused, "merge")
+     and job(focused, "focused").count("needs.split.outputs.count == '1'") == 3),
     ("pass: clean Quest Helper result", b.qh_problems(GOOD) == []),
     ("fail: Skrach's step numbers", len(b.qh_problems(SKRACH)) == 3),
     ("fail: no result line", b.qh_problems("boom") != []),
@@ -336,14 +385,14 @@ CASES = [
      all("base" in needs(t, j) for t, j in ((full, "shard"), (strict, "strict"), (focused, "focused")))),
     ("wiring: only the same run again replaces a focused or strict run, each strict part by itself",
      not any(re.search(r"^concurrency:", t, re.M) for t in (focused, strict)) and all("key" in needs(t, j) for t, j in ((focused, "focused"), (strict, "strict")))
-     and "group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}\n" in job(focused, "focused")
+     and "group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}-${{ matrix.part.n }}\n" in job(focused, "focused")
      and "group: strict-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}-${{ matrix.shard }}\n" in job(strict, "strict")
      and 'WHAT: "${{ inputs.module }}|${{ inputs.tests }}"' in job(focused, "key")
      and 'WHAT: "' + "|".join("${{ inputs.%s }}" % x for x in ("filter", "warm_up", "order_seed", "ambient_seed")) + '"' in job(strict, "key")),
     ("wiring: who may start without base", [condition(full, "shard"), condition(strict, "strict"), condition(focused, "focused")] == [
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)",
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.filter != '')",
-        "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"]),
+        "!cancelled() && needs.split.result == 'success' && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"]),
     ("wiring: when base runs", [condition(t, "base") for t in (bb, full, strict, focused)] == [
         "needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main'",
         "github.event_name != 'schedule' && !inputs.base_done", "github.event_name != 'schedule' && inputs.filter == ''",
@@ -382,7 +431,7 @@ CASES = [
     ("wiring: a focused run that has no base runs the same static checks next to its tests",
      condition(focused, "static") == "inputs.tests != '' || !contains(inputs.module, ':content:quests:integration')"
      and "base_checks.py static\n" in job(focused, "static") and "fetch-depth: 0" in job(focused, "static")
-     and needs(focused, "focused") == {"base", "key"}),
+     and needs(focused, "focused") == {"base", "key", "split"}),
     ("questlints: takes its turn through heavy.py beside the checkout, once, and passes the exit on", [
         (rc, out.count("HEAVY --wait 900 bash"), out.count("[1] progress_tests.py: ")) for rc, out in (
             questlints(1, heavy=True), questlints(1, heavy=True, HEAVY_HELD="1"), questlints(1))] == [(1, 1, 1), (1, 0, 1), (1, 0, 1)]),
