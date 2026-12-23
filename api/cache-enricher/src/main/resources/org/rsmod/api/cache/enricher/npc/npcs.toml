@@ -1607,6 +1607,9 @@ examine = 'A vision of supernatural horror.'
 attack_anim = 1683
 defend_anim = 1677
 death_anim = 1676
+# Wiki Corporeal Beast infobox: elemental weakness Earth, 10% (rsmod-backlog#1477).
+elemental_weakness_type = 'Earth'
+elemental_weakness_percent = 10
 
 [[config]]
 npc = 'dark_core'

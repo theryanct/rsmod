@@ -118,6 +118,29 @@ class CorporealBeastFightTest {
         }
 
     /**
+     * "It will fully heal after three minutes if no one has attacked it" (Strategies): with the player in his room (so no
+     * empty-room heal), not hitting him, he is still hurt at 290 ticks and full by 300 and a few.
+     */
+    @Test
+    fun GameTestState.`three minutes after his last hit he heals to full`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val boss = setUp(AWAY)
+            boss.hitpoints = HURT_HP
+            repeat(FULL_HEAL_TICKS - 10) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+            }
+            check(boss.hitpoints < boss.baseHitpointsLvl) { "full before three minutes; ${state(boss)}" }
+            var ticks = 0
+            while (boss.hitpoints < boss.baseHitpointsLvl && ticks < 20) {
+                player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                advance(ticks = 1)
+                ticks++
+            }
+            check(boss.hitpoints == boss.baseHitpointsLvl) { "not full 3 minutes after his last hit; ${state(boss)}" }
+        }
+
+    /**
      * The dark energy core (Wiki "Dark energy core"): below half his hitpoints his attack brings it; it lands on the
      * player and steals life for him. Killed during a jump it "will not respawn for the remaining duration of the fight".
      */
@@ -227,6 +250,8 @@ class CorporealBeastFightTest {
             }
         }
 
+    private fun GameTestScope.obj(name: String) = objTypes.values.first { it.internalName == name }
+
     private fun GameTestScope.setUp(at: CoordGrid): Npc {
         for (dx in -40..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
         player.placeAt(at)
@@ -275,6 +300,8 @@ class CorporealBeastFightTest {
         const val HURT_HP = 500
         /** Below half of [SOLO_HP]: his attacks can bring the core. */
         const val CORE_HP = 400
+        /** CorporealBeastScript.FULL_HEAL_TICKS: three minutes. */
+        const val FULL_HEAL_TICKS = 300
         const val LEECH_MESSAGE = "The dark core creature steals some life from you for its master."
         /** In his room, far from him and the player's spot (the core jumps when nobody is beside it). */
         val LOBBY_SIDE = CoordGrid(2976, 4246, 2)
