@@ -44,6 +44,10 @@ class RovingElvesSpecPlaythroughTest {
 
     private fun PlaythroughBuilder.start() {
         talk("roving_islwyn_1op", at = ISLWYN, options = listOf("Yes."))
+        // Islwyn's section has Eluned's line too: the spec's [speakers] gives each elf their own head.
+        expectHeard("Maybe this human isn't as bad as you think Islwyn.")
+        expectChathead("roving_female_woodelf_1op")
+        expectChathead("roving_islwyn_1op")
         expectState(2)
         talk("roving_female_woodelf_1op", at = ELUNED)
         expectState(3)
