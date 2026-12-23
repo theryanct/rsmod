@@ -28,6 +28,8 @@ public data class BossSpec(
     val tips: List<String>,
     /** `[estimates]`: numbers the Wiki does not give (source = estimate), by key. */
     val estimates: Map<String, Any> = emptyMap(),
+    /** `[stats.solo]`: a group boss scaled for one player; [SoloScale.NONE] (all 100) when the spec has none. */
+    val solo: SoloScale = SoloScale.NONE,
     /** `quest_boss`: a quest runs it ([BossSpecFiles.quest]); it has no [index] (-1) and no [kcKey] (""). */
     val questBoss: Boolean = false,
     /** `[[forms]]`: he goes round them in this order; each is hurt by its own attacks only. Empty: one form. */
@@ -45,6 +47,24 @@ public data class BossSpec(
      */
     val singleWithoutRoll: Boolean
         get() = questBoss && (byDistance || attacks.size == 1)
+}
+
+/**
+ * `[stats.solo]` (Ryan 12-22: group bosses scaled so one player can fight them): shares, in percent, of his
+ * [stats.normal] hitpoints ([hpPercent]), of everything that heals him ([healPercent]: his own heals and his
+ * minions' for him), and of the damage he deals ([damagePercent]). Applied on top of [stats.normal], which stays the
+ * Wiki's (the importer's drift check reads it).
+ */
+public data class SoloScale(val hpPercent: Int, val healPercent: Int, val damagePercent: Int) {
+    val scales: Boolean
+        get() = this != NONE
+
+    /** [amount] of healing, scaled; never below 1 for a heal above 0. */
+    public fun heal(amount: Int): Int = if (amount <= 0 || healPercent == 100) amount else maxOf(1, amount * healPercent / 100)
+
+    public companion object {
+        public val NONE: SoloScale = SoloScale(100, 100, 100)
+    }
 }
 
 /** [hurtBy]: the kinds of attack that hurt the boss while he shows [npc] (schema.toml has the names). */
@@ -353,6 +373,14 @@ public object BossSpecLoader {
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
             hardDamagePercent = stats.table("hard").int("damage_percent", 125),
+            solo =
+                stats.table("solo").let { s ->
+                    SoloScale(s.int("hp_percent", 100), s.int("heal_percent", 100), s.int("damage_percent", 100)).also {
+                        for ((k, v) in listOf("hp_percent" to it.hpPercent, "heal_percent" to it.healPercent, "damage_percent" to it.damagePercent)) {
+                            if (v !in 1..100) throw BossSpecException("[stats.solo] $k is from 1 to 100 (a share of the Wiki's)")
+                        }
+                    }
+                },
             attacks =
                 data.tables("attacks").map {
                     SpecAttack(
@@ -509,7 +537,7 @@ public object BossSpecLoader {
 
     /** Keys and sections the toolkit and the arenas read, which know only the bosses of [BossSpecFiles.all]. */
     private val LISTED_BOSS_ONLY =
-        listOf("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard")
+        listOf("index", "kc_key", "hooks", "phases", "arena", "drops", "tips", "stats.story", "stats.hard", "stats.solo")
 
     private fun coord(xz: Any?, level: Any? = null): SpecCoord {
         val l = xz as List<*>

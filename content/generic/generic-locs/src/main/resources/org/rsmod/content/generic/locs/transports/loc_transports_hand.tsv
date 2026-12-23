@@ -237,3 +237,7 @@
 28656	Pass-through	1987	5569	0	2435	3519	0		1	mm2_stronghold_fence_broken
 28686	Enter	2026	5611	0	2129	5646	0		1	mm2_cavern_entrance
 28687	Climb-up	2129	5646	0	2026	5611	0		1	mm2_cave_boss_exit
+# Corporeal Beast's Lair, the public copy (Wiki LocLine 2993,4254; z 4382 is the ironman room, not built): the
+# passage (677, x 2971-2973, z 4254-4258) from the lobby side's middle tile to the room side's and back (CorpRouteTest).
+677	Go-through	2970	4256	2	2974	4256	2		1	corp_beast_entrance
+677	Go-through	2974	4256	2	2970	4256	2		1	corp_beast_entrance
