@@ -8,6 +8,7 @@ import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
@@ -51,6 +52,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *   [SHIELD_OF] of the damage ("reduces incoming damage by 75%"); any other vent empowers him (the *_empowered attacks,
  *   the infobox's empowered max hits) until the right one sprays him. The Wiki gives no vent timing: the fork's
  *   (rsprox) every [VENT_EVERY] ticks of the map clock, judged [VENT_JUDGED] ticks into it, off at [VENT_OFF].
+ * - His walk: "lured over" the vents (Strategies: stand beside the vat behind the vent and he comes onto it). He
+ *   walks toward his target until within [APPROACH] tiles of his 6x6, and attacks from there (NpcApRanges; his type's
+ *   reach 10 stays, for his leash). The Wiki gives no number: the fork's (rsprox) CLOSE_IN.
  * - His death: only the enraged form dies; any other at 0 waits at 1 hitpoint for its change.
  * The specials (`hydra_poison`, `hydra_lightning`, `hydra_fire`) are [HydraSpecials].
  */
@@ -111,6 +115,7 @@ constructor(
     private fun fight(npc: Npc): Fight =
         fights.getOrPut(npc) {
             npc.aiTimer(1)
+            NpcApRanges[npc] = APPROACH
             Fight().also { it.style = if (random.of(2) == 0) HitType.Ranged else HitType.Magic }
         }
 
@@ -272,6 +277,7 @@ constructor(
 
     private fun end(npc: Npc) {
         fights.remove(npc)
+        NpcApRanges.clear(npc)
         specials.end(npc)
         BossAttackLimits.limit(npc, null)
     }
@@ -337,6 +343,9 @@ constructor(
         /** The fork's: his last head falls (3 ticks), then the dead hydra's death (7). */
         private const val DEATH_START_TICKS = 3
         private const val DEATH_TICKS = 7
+
+        /** The fork's (rsprox) CLOSE_IN: he walks until his 6x6 is this close to his target. */
+        public const val APPROACH: Int = 4
 
         public const val VENT_EVERY: Int = 8
         public const val VENT_JUDGED: Int = 2
