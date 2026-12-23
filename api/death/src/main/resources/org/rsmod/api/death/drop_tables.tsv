@@ -10543,40 +10543,56 @@ main	1601	4	6	1	17	500	# diamond
 main	2363	3	3	1	3	100	# runite_bar
 sharedref	rdt	1	100
 
+# Duke Sucellus: the Wiki page's one chain (Drops): 1/90 uniques, else 1/48 awakener's orb, else 1/25 frozen tablet,
+# else 1/200 ice quartz, else 1/5 supplies, else the standard table; exactly one per kill. Numerators are parts per
+# million, adding up to exactly one. Standard amounts are the Wiki's normal-kill values (its "a,b": b is a perfect
+# kill, +50%, not built). Known differences: the supplies are one of the three, not all three together; the vestige
+# roll's hidden count; the tablet's and ice quartz's first-drop rules.
 table	12191	# Duke Sucellus
-main	1103	11	17	1	1	100	# bronze_chainbody
-main	1109	5	7	1	1	100	# mithril_chainbody
-main	1111	6	10	1	1	100	# adamant_chainbody
-main	4087	5	7	0	1	100	# dragon_platelegs
-main	7936	200	300	1	1	100	# blankrune_high
-main	440	63	95	1	1	100	# iron_ore
-main	453	216	325	1	2	25	# coal
-main	447	33	50	1	1	100	# mithril_ore
-main	449	75	112	1	2	25	# adamantite_ore
-main	451	30	45	1	1	50	# runite_ore
-main	1607	28	42	1	1	100	# sapphire
-main	1605	28	42	1	1	100	# emerald
-main	1603	28	42	1	1	100	# ruby
-main	1619	41	62	1	1	20	# uncut_ruby
-main	1617	41	62	1	1	20	# uncut_diamond
-main	2349	63	95	1	1	100	# bronze_bar
-main	11237	166	250	0	1	50	# dragon_arrowheads
-main	19580	60	90	0	2	25	# rune_javelin_head
-main	19582	60	90	0	2	25	# dragon_javelin_head
-main	395	200	300	1	1	100	# raw_seaturtle
-main	556	200	300	0	1	100	# airrune
-main	4695	100	150	0	2	25	# mistrune
-main	562	100	150	0	9	100	# chaosrune
-main	566	666	1000	0	1	50	# soulrune
-tertiary	28281	1	1	0	1	720	# magus_vestige
-tertiary	28276	1	1	0	1	240	# chromium_ingot
-tertiary	28321	1	1	0	1	720	# soulreaper_axe_eye
-tertiary	26241	1	1	0	1	2160	# virtus_mask
-tertiary	26243	1	1	0	1	2160	# virtus_top
-tertiary	26245	1	1	0	1	2160	# virtus_legs
-tertiary	28333	1	1	0	5	129	# duke_sucellus_tablet
-tertiary	28334	1	1	0	2	97	# dt2_awakeners_orb
-tertiary	28270	1	1	0	5	1033	# ice_quartz
-tertiary	2301	3	4	0	5	27	# pineapple_pizza
-tertiary	139	1	1	0	5	27	# 3doseprayerrestore
-tertiary	12699	1	1	0	5	27	# 2dose2combat
+sharedref	dukeunique	11111	1000000	# 1/90 unique table
+main	28334	1	1	0	20602	1000000	# dt2_awakeners_orb (1/48 of the rest, 1/48.5)
+main	28333	1	1	0	38731	1000000	# duke_sucellus_tablet (1/25 of the rest, 1/25.8)
+main	28270	1	1	0	4648	1000000	# ice_quartz (1/200 of the rest, 1/215.2 in this order)
+sharedref	dukesupply	184982	1000000	# 1/5 of the rest, 1/5.4: supplies
+sharedref	dukestandard	739926	1000000	# the rest: the standard table
+
+shared	dukeunique
+main	26241	1	1	0	41667	1000000	# virtus_mask (1/24)
+main	26243	1	1	0	41667	1000000	# virtus_top (1/24)
+main	26245	1	1	0	41666	1000000	# virtus_legs (1/24)
+main	1635	1	1	0	125000	1000000	# gold_ring (vestige roll 1 of 3) (3/24)
+main	1635	2	2	0	125000	1000000	# gold_ring (vestige roll 2 of 3) (3/24)
+main	28281	1	1	0	125000	1000000	# magus_vestige (vestige roll 3 of 3) (3/24)
+main	28276	1	1	0	375000	1000000	# chromium_ingot (9/24)
+main	28321	1	1	0	125000	1000000	# soulreaper_axe_eye (3/24)
+
+shared	dukesupply
+main	2301	3	4	0	333334	1000000	# pineapple_pizza (1/3; the Wiki drops all three together)
+main	139	1	1	0	333333	1000000	# 3doseprayerrestore (1/3; the Wiki drops all three together)
+main	12699	1	1	0	333333	1000000	# 2dose2combat (1/3; the Wiki drops all three together)
+
+shared	dukestandard
+main	1103	11	11	1	12821	1000000	# bronze_chainbody (Wiki 1/100, of 78)
+main	1109	5	5	1	12821	1000000	# mithril_chainbody (Wiki 1/100, of 78)
+main	1111	6	6	1	12821	1000000	# adamant_chainbody (Wiki 1/100, of 78)
+main	4087	5	5	0	12821	1000000	# dragon_platelegs (Wiki 1/100, of 78)
+main	7936	200	200	1	12821	1000000	# blankrune_high (Wiki 1/100, of 78)
+main	440	63	63	1	12821	1000000	# iron_ore (Wiki 1/100, of 78)
+main	453	216	216	1	102564	1000000	# coal (Wiki 8/100, of 78)
+main	447	33	33	1	12820	1000000	# mithril_ore (Wiki 1/100, of 78)
+main	449	75	75	1	102564	1000000	# adamantite_ore (Wiki 8/100, of 78)
+main	451	30	30	1	25641	1000000	# runite_ore (Wiki 2/100, of 78)
+main	1607	28	28	1	12820	1000000	# sapphire (Wiki 1/100, of 78)
+main	1605	28	28	1	12820	1000000	# emerald (Wiki 1/100, of 78)
+main	1603	28	28	1	12820	1000000	# ruby (Wiki 1/100, of 78)
+main	1619	41	41	1	64103	1000000	# uncut_ruby (Wiki 5/100, of 78)
+main	1617	41	41	1	64103	1000000	# uncut_diamond (Wiki 5/100, of 78)
+main	2349	63	63	1	12820	1000000	# bronze_bar (Wiki 1/100, of 78)
+main	11237	166	166	0	25641	1000000	# dragon_arrowheads (Wiki 2/100, of 78)
+main	19580	60	60	0	102564	1000000	# rune_javelin_head (Wiki 8/100, of 78)
+main	19582	60	60	0	102564	1000000	# dragon_javelin_head (Wiki 8/100, of 78)
+main	395	200	200	1	12820	1000000	# raw_seaturtle (Wiki 1/100, of 78)
+main	556	200	200	0	12820	1000000	# airrune (Wiki 1/100, of 78)
+main	4695	100	100	0	102564	1000000	# mistrune (Wiki 8/100, of 78)
+main	562	100	100	0	115385	1000000	# chaosrune (Wiki 9/100, of 78)
+main	566	666	666	0	25641	1000000	# soulrune (Wiki 2/100, of 78)
