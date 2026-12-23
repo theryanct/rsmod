@@ -13,12 +13,13 @@ import org.rsmod.routefinder.flag.CollisionFlag
 import org.rsmod.routefinder.reach.ReachStrategy
 
 /**
- * The way to the Corporeal Beast and back, on the booted server's real map (wiki-cache Shortest Path
- * transports.tsv:6777-6778, in loc_transports.tsv): from Ferox Enclave to the cave entrance (678) north-east of it;
- * Enter lands in the lobby (copy A, level 2), which walks to the passage (677) into his room and to the cave exit (679);
- * from inside his room the passage is reached again (the way out); Exit lands beside the entrance. The games necklace
- * lands in the second copy (B, the Wiki's 2967,4254), which walks to its own passage. Each walk is a route that ends in
- * the loc's reach, no fallback (printed, with the passage's reach tiles on both sides for the spec's land tiles).
+ * The way to the Corporeal Beast and back, on the booted server's real map. The cache has two copies of his lair (level
+ * 2): the Wiki's public one at z 4254 (his LocLine 2993,4254; the games necklace's 2967,4254; the ironman brazier in its
+ * lobby) and the ironman-only one at z 4382 (Shortest Path's cave rows land there, CorpCave sends the cave to the
+ * public copy instead). From the Wilderness east of Ferox Enclave to the cave entrance (678); its landing in the lobby
+ * walks to the passage (677, 3 wide by 5 long, x 2971-2973) and to the cave exit (679); the passage's Go-through lands
+ * on its other side's middle tile; from inside his room the passage is reached again; the exit lands beside the
+ * entrance, which is reached again. Each walk is a route that ends in the loc's reach, no fallback (printed).
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class CorpRouteTest {
@@ -52,18 +53,14 @@ class CorpRouteTest {
                 println("Corp route, $what: $from -> ${loc.id} at $at: ${if (ok) "ok" else "FAILS"} ${route.waypoints.map { "${it.x},${it.z}" }}")
                 if (!ok) problems += "$what: $from -> ${loc.id} at $at (success=${route.success} alternative=${route.alternative}); ${near(real, loc)}"
             }
-            val passage = placed(PASSAGE, PASSAGE_ID)
-            println("Corp passage: ${passage.width}x${passage.length} angle ${passage.angleId} shape ${passage.shapeId}; ${near(real, passage)}")
-            leg("in: Ferox Enclave to the cave entrance", FEROX, CAVE, CAVE_ID)
-            leg("in: the cave's lobby landing to the passage", LOBBY_LAND, PASSAGE, PASSAGE_ID)
-            leg("out: inside his room to the passage", ROOM, PASSAGE, PASSAGE_ID)
-            leg("out: the lobby landing to the cave exit", LOBBY_LAND, CAVE_EXIT, CAVE_EXIT_ID)
+            leg("in: east of Ferox Enclave to the cave entrance", FEROX, CAVE, CAVE_ID)
+            leg("in: the cave's lobby landing (and the games necklace's) to the passage", LOBBY_LAND, PASSAGE, PASSAGE_ID)
+            leg("in: the games necklace's landing to the passage", NECKLACE_LAND, PASSAGE, PASSAGE_ID)
+            for (land in listOf(ROOM_LAND, OUT_LAND)) if (!walkable(real, land)) problems += "the passage lands on $land: blocked"
+            leg("out: the passage's room-side landing back to the passage", ROOM_LAND, PASSAGE, PASSAGE_ID)
+            leg("out: deep in his room to the passage", ROOM, PASSAGE, PASSAGE_ID)
+            leg("out: the passage's lobby-side landing to the cave exit", OUT_LAND, CAVE_EXIT, CAVE_EXIT_ID)
             leg("back: the surface landing to the cave entrance", SURFACE_LAND, CAVE, CAVE_ID)
-            leg("in: the games necklace landing to the second passage", NECKLACE_LAND, PASSAGE_B, PASSAGE_ID)
-            // PROBE (one run, then removed): the passage's size and reach tiles for the spec's land tiles.
-            problems += "PROBE passage A ${passage.width}x${passage.length} angle ${passage.angleId} shape ${passage.shapeId}; ${near(real, passage)}"
-            val passageB = placed(PASSAGE_B, PASSAGE_ID)
-            problems += "PROBE passage B ${near(real, passageB)}; exit ${near(real, placed(CAVE_EXIT, CAVE_EXIT_ID))}"
             check(problems.isEmpty()) { problems.joinToString("\n") }
         }
 
@@ -106,16 +103,18 @@ class CorpRouteTest {
          */
         val FEROX = CoordGrid(3165, 3640, 0)
         val CAVE = CoordGrid(3201, 3679, 0)
-        /** loc_transports.tsv: Enter lands here (copy A), Exit lands on [SURFACE_LAND]. */
-        val LOBBY_LAND = CoordGrid(2964, 4382, 2)
+        /** CorpCave: Enter lands here (the public copy, where Shortest Path's ironman row lands in its copy), Exit on [SURFACE_LAND]. */
+        val LOBBY_LAND = CoordGrid(2964, 4254, 2)
         val SURFACE_LAND = CoordGrid(3206, 3681, 0)
-        val CAVE_EXIT = CoordGrid(2963, 4382, 2)
-        val PASSAGE = CoordGrid(2971, 4382, 2)
-        /** A tile in the middle of his room (the cache map: the room is x 2972-2998, z 4371-4396). */
-        val ROOM = CoordGrid(2985, 4383, 2)
-        /** jewellery.tsv / the Wiki: the games necklace's Corporeal Beast landing, in copy B. */
+        val CAVE_EXIT = CoordGrid(2963, 4254, 2)
+        val PASSAGE = CoordGrid(2971, 4254, 2)
+        /** specs/corporeal_beast.toml: the passage's landings, the middle tile of each side (CI 51218345563: its reach tiles are x 2970 and 2974, z 4254-4258). */
+        val ROOM_LAND = CoordGrid(2974, 4256, 2)
+        val OUT_LAND = CoordGrid(2970, 4256, 2)
+        /** A tile deep in his room (the cache map: the room is x 2972-2998, z 4243-4268). */
+        val ROOM = CoordGrid(2990, 4256, 2)
+        /** jewellery.tsv / the Wiki: the games necklace's Corporeal Beast landing. */
         val NECKLACE_LAND = CoordGrid(2967, 4254, 2)
-        val PASSAGE_B = CoordGrid(2971, 4254, 2)
         const val WIDE = 320
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
