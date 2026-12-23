@@ -170,6 +170,139 @@ def focused_command(modules, tests, game="false"):
     return [x[4:] for x in r.stdout.splitlines() if x.startswith("ARG ")]
 
 
+PLAN3 = "LOCAL-CHECK-PLAN run A\nLOCAL-CHECK-PLAN run B\nLOCAL-CHECK-PLAN run C\nLOCAL-CHECK-PLAN skip D   [CI action]\n"
+SUMMARY = "LOCAL-CHECK steps=4 ran={ran} red={red} skipped=1 scoped={scoped} unclassified={uncl} secs=1 wall=1 budget=60\n"
+PREPUSH = open(os.path.join(HERE, "..", "rail", "prepush.sh"), encoding="utf-8").read()
+
+
+def boot_static_run(verdict):
+    """`base_checks.py boot-static` in a made-up checkout whose tools/ci/local_check.py plans 3 steps and runs them,
+    one of them RED when verdict == "RED" -> (exit code, printed BOOT-STATIC RED?)."""
+    red = 1 if verdict == "RED" else 0
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "tools", "ci"))
+        with open(os.path.join(d, "tools", "ci", "local_check.py"), "w", encoding="utf-8") as f:
+            f.write("import sys\n"
+                    f"if '--list' in sys.argv:\n    print({PLAN3!r}, end='')\n    sys.exit(0)\n"
+                    + ("print('LOCAL-CHECK RED rc=1 0.1s Quest check (static)')\n" if red else "")
+                    + f"print({SUMMARY.format(ran=3, red=red, scoped=0, uncl=0)!r}, end='')\nsys.exit({red})\n")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "boot-static"], cwd=d,
+                           capture_output=True, text=True)
+    return r.returncode, "FOCUSED-BOOT-STATIC 3/3 RED" in r.stdout
+
+
+BOOT_STATIC_JOB = """  boot-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Game cache key
+        id: keys
+        run: echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+      - name: Restore downloaded game cache
+        id: vanilla
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/vanilla
+            .data/cache/xteas.json
+          key: ${{ steps.keys.outputs.vanilla }}
+      - name: Set up Java (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Set up RS Mod (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: ./.github/actions/rsmod-install
+      - name: Boot static steps
+        run: python3 -I tools/ci/base_checks.py boot-static
+"""
+
+
+def bare_job(text, name):
+    """A job's lines without comment lines or blank lines, as one text: any key, condition, permission or command added,
+    taken away or changed shows as a difference (needs, if, || true, concurrency, contents: write, actions/cache, ...)."""
+    m = re.search(rf"^  {re.escape(name)}:\n(?:(?:    .*|\s*)\n)*", text, re.M)
+    return "" if not m else "".join(x + "\n" for x in m.group(0).splitlines() if x.strip() and not x.lstrip().startswith("#"))
+
+
+FAKE_JAVA = """#!/bin/bash
+# ktfmt stand-in: a copy holding "broken(" is a parse error; FAKE_JAVA=fail: java refuses its options, names no file.
+[ "$FAKE_JAVA" = fail ] && { echo "Unrecognized option: --kotlinlang-style"; exit 1; }
+rc=0
+for a in "$@"; do case "$a" in *.kt) if grep -q 'broken(' "$a"; then echo "$a:3:12: error: Expecting ')'"; rc=1; fi ;; esac; done
+exit $rc
+"""
+
+
+def prepush_case(files, base="base", dirty=False, job=True, java="ok"):
+    """tools/rail/prepush.sh in a made-up repo: branch `base`, then one commit with `files`. dirty: an uncommitted change
+    to a tracked file; job: HEAD's focused-integ.yml has a boot-static job; java: ok | fail | None (no ktfmt jar).
+    -> (exit code, output)."""
+    bash = b.local_check.find_bash()
+    with tempfile.TemporaryDirectory() as d:
+        repo, binp, gh = (os.path.join(d, x) for x in ("repo", "bin", "gh"))
+        for p in (os.path.join(repo, ".github", "workflows"), os.path.join(repo, "tools", "lint"), binp):
+            os.makedirs(p)
+        with open(os.path.join(repo, ".github", "workflows", "focused-integ.yml"), "w", encoding="utf-8") as f:
+            f.write("jobs:\n" + ("  boot-static:\n    runs-on: x\n" if job else "  static:\n    runs-on: x\n"))
+        with open(os.path.join(HERE, "..", "lint", "import_scan.py"), encoding="utf-8") as s, \
+                open(os.path.join(repo, "tools", "lint", "import_scan.py"), "w", encoding="utf-8") as t:
+            t.write(s.read())
+        with open(os.path.join(repo, "README"), "w", encoding="utf-8") as f:
+            f.write("x\n")
+        with open(os.path.join(binp, "java"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(FAKE_JAVA)
+        with open(os.path.join(binp, "python"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(f'#!/bin/bash\nexec "{sys.executable.replace(os.sep, "/")}" "$@"\n')
+        for x in ("java", "python"):  # Linux runs a stand-in on PATH only when it is executable (Windows does not ask)
+            os.chmod(os.path.join(binp, x), 0o755)
+        if java:
+            os.makedirs(os.path.join(gh, "caches", "modules-2", "files-2.1", "com.facebook", "ktfmt", "0.53", "h"))
+            open(os.path.join(gh, "caches", "modules-2", "files-2.1", "com.facebook", "ktfmt", "0.53", "h", "ktfmt-0.53.jar"), "w").close()
+        git = ["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", "-b", "base", repo], check=True)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], check=True)
+        subprocess.run(git + ["switch", "-qc", "work"], check=True)
+        for path, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(repo, path)), exist_ok=True)
+            with open(os.path.join(repo, path), "w", encoding="utf-8") as f:
+                f.write(text)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "work"], check=True)
+        if dirty:
+            with open(os.path.join(repo, "README"), "a", encoding="utf-8") as f:
+                f.write("y\n")
+        env = {**os.environ, "GRADLE_USER_HOME": gh.replace(os.sep, "/"), "FAKE_JAVA": java or "ok", "PATH": binp + os.pathsep + os.environ["PATH"]}
+        script = f'PATH="{binp.replace(os.sep, "/")}:$PATH" exec bash "{os.path.join(HERE, "..", "rail", "prepush.sh").replace(os.sep, "/")}" {base}'
+        r = subprocess.run([bash, "-c", script], cwd=repo, env=env, capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+GOOD_KT = "package x\n\nfun good(): Int = 1\n"
+BROKEN_KT = "package x\n\nfun broken( {\n"
+
+
 def filters(args):
     """Gradle's reading of that command: a --tests belongs to the task before it -> {task: [patterns]}."""
     out, task = {}, None
@@ -465,6 +598,65 @@ CASES = [
      and "actions: read" in job(bb, "rail-gate") and "fetch-depth: 0" in job(bb, "rail-gate")),
     ("base verdict, short release: static and unit tests green, the in-game part skipped",
      verdict("short", S, S, K) and not any((verdict("short", S, S, S), verdict("short", F, S, K), verdict("short", S, F, K)))),
+    ("boot-static: all planned steps ran green -> green", b.boot_static_problems(PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 0)
+     == (3, 3, [])),
+    ("boot-static: a seeded static mistake (one RED step) is red", b.boot_static_problems(
+        PLAN3, "LOCAL-CHECK RED rc=1 0.4s Quest check (static)\n" + SUMMARY.format(ran=3, red=1, scoped=0, uncl=0), 1)[2]
+     == ["boot static steps: red=1 scoped=0 unclassified=0"]),
+    ("boot-static: a step that did not run, a scoped one, an unclassified one, no summary, no plan: each red", all(
+        b.boot_static_problems(p, r, rc)[2] for p, r, rc in (
+            (PLAN3, SUMMARY.format(ran=2, red=0, scoped=0, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=1, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=1), 1),
+            (PLAN3, "Traceback (most recent call last):\n", 1),
+            ("", SUMMARY.format(ran=0, red=0, scoped=0, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 2)))),
+    ("boot-static: the mode itself, on a checkout whose local_check.py reports a red step, exits 1 with FOCUSED-BOOT-STATIC RED",
+     boot_static_run("RED") == (1, True) and boot_static_run("ok") == (0, False)),
+    ("boot-static wiring: its own job in the focused run, every time, never allowed to fail, whole (no --changed)",
+     job(focused, "boot-static") != "" and condition(focused, "boot-static") == ""
+     and "continue-on-error" not in job(focused, "boot-static")
+     and "run: python3 -I tools/ci/base_checks.py boot-static" in job(focused, "boot-static")
+     and "--changed" not in job(focused, "boot-static") and "fetch-depth: 0" in job(focused, "boot-static")),
+    ("boot-static wiring: the game cache is restored under rsmod-install's own key; the full install only on a miss; nothing uploaded",
+     "key: ${{ steps.keys.outputs.vanilla }}" in job(focused, "boot-static")
+     and re.search(r"rsmod-vanilla-v1-\$\{\{ hashFiles\('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt'\) \}\}",
+                   job(focused, "boot-static"))
+     and "rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}"
+     in open(os.path.join(HERE, "..", "..", ".github", "actions", "rsmod-install", "action.yml"), encoding="utf-8").read()
+     and job(focused, "boot-static").count("if: steps.vanilla.outputs.cache-hit != 'true'") == 3
+     and "upload-artifact" not in job(focused, "boot-static") and "cache/save" not in job(focused, "boot-static")),
+    ("boot-static wiring: the job is exactly the pinned one (no needs, no if, no || true, no concurrency, read-only, restore only)",
+     bare_job(focused, "boot-static") == BOOT_STATIC_JOB),
+    ("boot-static wiring: each seeded change to the job is caught", all(
+        bare_job(focused.replace(old, new, 1), "boot-static") != BOOT_STATIC_JOB for old, new in (
+            ("  boot-static:\n    runs-on", "  boot-static:\n    needs: [base]\n    runs-on"),
+            ("        run: python3 -I tools/ci/base_checks.py boot-static",
+             "        if: steps.vanilla.outputs.cache-hit == 'true'\n        run: python3 -I tools/ci/base_checks.py boot-static"),
+            ("base_checks.py boot-static\n", "base_checks.py boot-static || true\n"),
+            ("base_checks.py boot-static\n", "base_checks.py boot-static --changed\n"),
+            ("    timeout-minutes: 20\n", "    timeout-minutes: 20\n    concurrency:\n      group: x\n      cancel-in-progress: true\n"),
+            ("      contents: read\n    defaults", "      contents: write\n    defaults"),
+            ("uses: actions/cache/restore@v4", "uses: actions/cache@v4")))),
+    ("prepush: a good change -> clean; a broken file among good ones -> that file alone named, ISSUES", (lambda g, k: (
+        g[0] == 0 and "prepush: clean" in g[1]
+        and k[0] == 1 and "KTFMT content/Mid.kt:" in k[1] and "KTFMT content/Good" not in k[1] and "prepush: ISSUES" in k[1]))(
+        prepush_case({"content/Good.kt": GOOD_KT}),
+        prepush_case({**{f"content/Good{i}.kt": GOOD_KT for i in range(5)}, "content/Mid.kt": BROKEN_KT}))),
+    ("prepush: a broken file whose path has a space is named", (lambda r: r[0] == 1 and "KTFMT content/Two words.kt:" in r[1])(
+        prepush_case({"content/Two words.kt": BROKEN_KT}))),
+    ("prepush refuses: a base that does not resolve, uncommitted changes, a branch without the boot-static job", all(
+        r[0] == 1 and want in r[1] and "prepush: clean" not in r[1] for r, want in (
+            (prepush_case({"content/Two.kt": BROKEN_KT}, base="no-such-branch"), "does not resolve"),
+            (prepush_case({"content/Two.kt": GOOD_KT}, dirty=True), "not committed"),
+            (prepush_case({"content/Two.kt": GOOD_KT}, job=False), "merge origin/main first")))),
+    ("prepush: ktfmt that did not run is no 'clean' (no java/jar, or java refused to start, naming no file)", all(
+        r[0] == 1 and want in r[1] and "prepush: clean" not in r[1] for r, want in (
+            (prepush_case({"content/Two.kt": GOOD_KT}, java=None), "KTFMT not run"),
+            (prepush_case({"content/Two.kt": GOOD_KT}, java="fail"), "no file named")))),
+    ("prepush: only the quick checks; it starts no boot static run (that is the focused run's boot-static job now)",
+     not any(x in PREPUSH for x in ("s1_runner", "check.sh --", "local_check.py", "heavy.py"))
+     and not os.path.exists(os.path.join(HERE, "..", "rail", "s1_runner.py"))),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 

@@ -11,6 +11,8 @@ its own. Written after a full suite went red on something a six-second static ch
   picked <dir>    after a run of the tests affected_tests.py picked: did exactly those run, and the same report checks.
   focused <tasks> <tests>   may this focused run go without base? Prints game=true|false (false = unit tests only).
   ran <tasks> <tests>       after a focused run: did every pattern find a test that ran, and every module run one?
+  boot-static               focused-integ.yml's boot-static job: every build-free step of Batch boot's boot job (local_check.py,
+                            whole), then FOCUSED-BOOT-STATIC ran/planned; red if any step is red or did not run.
   strict <filter>           the same as focused for a filtered strict run. Names that reach over a third of the quest classes
                             would be a full run without base: refused.
 Exit 1 on any red check, on no tests, and on no quests compared.
@@ -131,6 +133,43 @@ def ran_problems(tasks_text, tests, root="."):
     bad = [f"{p!r} matched no test that ran: is it spelled right?" for p in (x.strip() for x in tests.split(","))
            if p and not any(found(p, *x) for x in every)]
     return bad + [f"no test ran in {t}: leave it out if nothing in it was meant" for t, r in by_task.items() if not r]
+
+
+def boot_static_problems(plan_text, run_text, rc):
+    """focused-integ.yml's boot-static job: local_check.py --list planned N run steps; the real run must have run all N,
+    none red, none scoped away, nothing unclassified, and exited 0. A step skipped without a word is red."""
+    planned = len(re.findall(r"^LOCAL-CHECK-PLAN run ", plan_text, re.M))
+    last = re.findall(r"^LOCAL-CHECK steps=(\d+) ran=(\d+) red=(\d+) skipped=(\d+) scoped=(\d+) unclassified=(\d+)", run_text, re.M)
+    if not last:
+        return planned, 0, ["boot static steps: local_check.py printed no summary line"]
+    _, ran, red, _, scoped, uncl = map(int, last[-1])
+    bad = []
+    if planned < 1:
+        bad.append("boot static steps: local_check.py --list planned no step")
+    if ran != planned:
+        bad.append(f"boot static steps: {ran} ran, {planned} planned")
+    if red or scoped or uncl:
+        bad.append(f"boot static steps: red={red} scoped={scoped} unclassified={uncl}")
+    if rc and not bad:
+        bad.append(f"boot static steps: local_check.py exit {rc}")
+    return planned, ran, bad
+
+
+def boot_static():
+    """-> exit code. Runs the boot job's static steps whole (never --changed) and checks the count."""
+    plan = subprocess.run([sys.executable, "-I", "tools/ci/local_check.py", "--list"], capture_output=True, text=True)
+    # Streamed line by line, so a job stopped at its timeout still shows the step that hung.
+    lines = []
+    with subprocess.Popen([sys.executable, "-I", "-u", "tools/ci/local_check.py"], stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True) as p:
+        for line in p.stdout:
+            print(line, end="", flush=True)
+            lines.append(line)
+    planned, ran, bad = boot_static_problems(plan.stdout, "".join(lines), p.returncode)
+    for x in bad:
+        print("::error::" + x)
+    print(f"FOCUSED-BOOT-STATIC {ran}/{planned} {'RED' if bad else 'green'}")
+    return 1 if bad else 0
 
 
 def quest_classes():
@@ -438,6 +477,8 @@ def main(argv):
             print("COMPILE-TESTS a build file names an unknown module: every test set", file=sys.stderr)
         print(" ".join(compile_tasks(changed_files(*argv[1:2]), graph=graph)))
         return 0
+    if cmd == "boot-static":
+        return boot_static()
     if cmd == "tasks":
         changed = changed_files(*argv[1:2])
         print(" ".join(tasks(changed, has_tests)))
