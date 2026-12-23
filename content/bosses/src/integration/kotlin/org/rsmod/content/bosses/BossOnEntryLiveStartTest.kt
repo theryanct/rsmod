@@ -206,11 +206,11 @@ class BossOnEntryLiveStartTest {
 
     private fun GameTestScope.crossToHim(spec: BossSpec, walkIn: Triple<String, CoordGrid, String>) {
         val (name, at, label) = walkIn
-        val loc = findLocs(at).firstOrNull { locTypes[it.id]?.internalName == name }
-            ?: error("${spec.key}: no $name at $at on the map: ${findLocs(at).map { it.id }.toList()}")
-        val type = locTypes[loc.id]!!
+        // The injected test world has no map locs (CI 51216094667: none at $at), so the rocks are placed on their
+        // cache tile (one of the four 1x1 placements of hillgiant_boss_climbingrocks, 3091-3092,9805-9806).
+        val type = findLocTypes { it.internalName == name }.firstOrNull() ?: error("no loc '$name'")
+        val bound = placeMapLoc(at, type)
         val op = type.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
-        val bound = org.rsmod.game.loc.BoundLocInfo(loc, type)
         when (op) {
             1 -> player.opLoc1(bound)
             2 -> player.opLoc2(bound)
