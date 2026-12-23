@@ -183,6 +183,7 @@ constructor(
     }
 
     private fun start(npc: Npc, target: Player, effect: SpecEffect) {
+        BossSpecEngine.moveLog += "${clock.cycle} start ${effect.effect} at ${target.coords}"
         val spec = specs[npc.type.internalName ?: return] ?: return
         val fight = fights.getOrPut(npc) { Fight() }
         when (effect.effect) {
@@ -201,7 +202,10 @@ constructor(
 
     /** Runs [action] [ticks] from now, unless [npc]'s fight has ended or he is dead. */
     private fun later(fight: Fight, npc: Npc, ticks: Int, action: () -> Unit) {
-        queues.add(ticks) { if (fights[npc] === fight && npc.isSlotAssigned && npc.hitpoints > 0) action() }
+        queues.add(ticks) {
+            if (fights[npc] === fight && npc.isSlotAssigned && npc.hitpoints > 0) action()
+            else BossSpecEngine.moveLog += "${clock.cycle} later dropped: fight ${fights[npc] === fight} slot ${npc.isSlotAssigned} hp ${npc.hitpoints}"
+        }
     }
 
     private fun endFight(npc: Npc) {
@@ -307,7 +311,11 @@ constructor(
         val ticks = (p["ticks"] as Number).toInt()
         val (min, max) = range(p["damage"])
         for (t in tiles) {
-            if (!walkable(t) || t in fight.pools) continue
+            if (!walkable(t) || t in fight.pools) {
+                BossSpecEngine.moveLog += "${clock.cycle} pool skipped at $t: walkable=${walkable(t)} flags=${collision[t.x, t.z, t.level]}"
+                continue
+            }
+            BossSpecEngine.moveLog += "${clock.cycle} pool at $t"
             fight.pools[t] = Pool(loc, clock.cycle + ticks, min, max)
             locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
         }
