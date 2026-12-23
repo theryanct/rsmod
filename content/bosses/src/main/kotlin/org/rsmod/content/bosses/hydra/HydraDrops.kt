@@ -45,7 +45,7 @@ public class HydraDropsScript @Inject constructor(private val random: GameRandom
     }
 
     /** "Players will receive X together with Y": the table rolls X, this gives Y. */
-    private fun partner(name: String): Pair<ObjType, Int>? =
+    private fun partner(name: String?): Pair<ObjType, Int>? =
         when (name) {
             "mystic_fire_staff" -> HydraDropObjs.mystic_water_staff to 1
             "rune_platebody" -> (if (random.of(2) == 0) HydraDropObjs.rune_platelegs else HydraDropObjs.rune_plateskirt) to 1

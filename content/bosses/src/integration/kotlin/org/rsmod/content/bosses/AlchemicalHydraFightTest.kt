@@ -12,6 +12,7 @@ import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -24,6 +25,8 @@ import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.freeze.isFrozen
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -36,11 +39,16 @@ import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
 import org.rsmod.content.interfaces.collection.CollectionLogScript
 import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerDrainScript
 import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.interf.IfButtonOp
+import org.rsmod.game.type.obj.Wearpos
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 
@@ -56,7 +64,9 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class AlchemicalHydraFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val modifier: NpcHitModifier)
+    class Deps
+    @Inject
+    constructor(val ai: AiPlayerInteractions, val modifier: NpcHitModifier, val prayers: PrayerRepository)
 
     @Test
     fun GameTestState.`shielded until the right vent sprays him and a wrong vent empowers him`() =
@@ -120,6 +130,94 @@ class AlchemicalHydraFightTest {
             for (form in listOf("hydraboss", "hydraboss_4", "hydraboss_3", "hydraboss_2")) {
                 check(form in forms) { "never saw $form: $forms" }
             }
+        }
+
+    /**
+     * A solo kill as a player does it, with ordinary gear for a 95 Slayer task (90s, rune crossbow, black d'hide):
+     * the player stands beyond the vent that beats his form (Strategies: "stand right next to the red chemical vat"),
+     * prays against his next style with clicks on the prayer tab (it drains), steps off pools and fires, and eats at
+     * the Wiki's numbers (a shark heals 20; a prayer potion dose 7 + 25%: the test world has no food or potion
+     * scripts, rsmod-backlog#1469). His values are the Wiki's: the numbers are printed, not tuned to.
+     */
+    @Test
+    fun GameTestState.`a real-gear solo kill prints its ticks and supplies`() =
+        runInjectedGameTest(
+            Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class, PrayerDrainScript::class,
+        ) { deps ->
+            val hydra = setUp(SPAWN)
+            for (stat in listOf(stats.attack, stats.strength, stats.defence, stats.ranged, stats.hitpoints)) {
+                player.setBaseLevel(stat, LEVEL)
+                player.setCurrentLevel(stat, LEVEL)
+            }
+            player.setBaseLevel(stats.prayer, PRAYER_LEVEL)
+            player.setCurrentLevel(stats.prayer, PRAYER_LEVEL)
+            val gear =
+                listOf(
+                    Wearpos.Hat to "coif",
+                    Wearpos.Torso to "black_dragonhide_body",
+                    Wearpos.Legs to "black_dragonhide_chaps",
+                    Wearpos.Hands to "black_dragon_vambraces",
+                    Wearpos.Front to "amulet_of_glory",
+                    Wearpos.Feet to "boots_of_stone",
+                    Wearpos.RightHand to "xbows_crossbow_runite",
+                )
+            for ((pos, name) in gear) wear(pos, name)
+            wear(Wearpos.Quiver, "xbows_crossbow_bolts_runite", BOLTS)
+            var ticks = 0
+            var sharks = 0
+            var doses = 0
+            var sprayed = 0
+            var phase = -1
+            var drained = 0
+            var lastPrayer = player.prayerLvl
+            while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
+                val fight = script().fightOf(hydra)
+                // Each phase: stand beyond its vent, so his walk into range takes him over it.
+                if (fight != null && fight.phase != phase) {
+                    phase = fight.phase
+                    if (phase < AlchemicalHydraScript.ENRAGED) {
+                        standAt(lureTile(phase))
+                        player.opNpc2(hydra)
+                    }
+                }
+                if (fight != null && !fight.shielded && phase < AlchemicalHydraScript.ENRAGED) sprayed = sprayed or (1 shl phase)
+                if (ticks == 0) player.opNpc2(hydra)
+                clickProtect(deps, fight?.style ?: HitType.Ranged)
+                // Off a pool or a fire, one tile at a time.
+                val hazards = script().specials().pools(hydra) + script().specials().flames(hydra)
+                if (player.coords in hazards && !player.isFrozen()) {
+                    val safe = STEPS.map { (dx, dz) -> player.coords.translate(dx, dz) }
+                        .firstOrNull { it !in hazards && AlchemicalHydraScript.inChamber(it) && !AlchemicalHydraScript.under(hydra.coords, it) }
+                    if (safe != null) {
+                        standAt(safe)
+                        player.opNpc2(hydra)
+                    }
+                }
+                if (player.hitpoints < EAT_BELOW) {
+                    sharks++
+                    player.setCurrentLevel(stats.hitpoints, minOf(LEVEL, player.hitpoints + SHARK_HEALS))
+                }
+                drained += maxOf(0, lastPrayer - player.prayerLvl)
+                if (player.prayerLvl * 3 < PRAYER_LEVEL) {
+                    doses++
+                    player.setCurrentLevel(stats.prayer, minOf(PRAYER_LEVEL, player.prayerLvl + 7 + PRAYER_LEVEL / 4))
+                }
+                lastPrayer = player.prayerLvl
+                check(player.hitpoints > 0) { "the player died at tick $ticks ($sharks sharks); ${state(hydra)}" }
+                advance(ticks = 1)
+                ticks++
+            }
+            val potions = (doses + 3) / 4
+            val vents = (0 until AlchemicalHydraScript.ENRAGED).count { sprayed and (1 shl it) != 0 }
+            println(
+                "Hydra real-gear solo kill: $ticks ticks (${ticks * 3 / 5} s), $sharks sharks, $doses prayer doses " +
+                    "($potions potions, $drained prayer drained), right vent in $vents of 3 phases; gear ${gear.map { it.second }} + $BOLTS runite bolts, " +
+                    "levels $LEVEL, prayer $PRAYER_LEVEL"
+            )
+            check(player.collectionLog.kills["alchemical hydra"] == 1) {
+                "no kill in $REAL_KILL_TICKS ticks ($sharks sharks, $doses doses, vents $vents); ${state(hydra)}"
+            }
+            check(drained > 0) { "the prayers never drained: not clicked on" }
         }
 
     @Test
@@ -211,6 +309,33 @@ class AlchemicalHydraFightTest {
         player.opNpc2(hydra)
     }
 
+    private fun GameTestScope.wear(pos: Wearpos, name: String, count: Int = 1) {
+        player.worn[pos.slot] = InvObj(objTypes.values.first { it.internalName == name }, count)
+    }
+
+    private fun GameTestScope.standAt(tile: CoordGrid) {
+        player.placeAt(tile)
+    }
+
+    /** Two tiles beyond phase [phase]'s vent, away from the chamber's middle. */
+    private fun lureTile(phase: Int): CoordGrid {
+        val vent = AlchemicalHydraScript.VENT_TILES[phase]
+        val mid = HydraSpecials.LIGHTNING_CENTRE
+        return vent.translate(2 * Integer.signum(vent.x - mid.x), 2 * Integer.signum(vent.z - mid.z))
+    }
+
+    /** Turns on the protection prayer against [style] with a click on its prayer tab button, as a player does. */
+    private fun GameTestScope.clickProtect(deps: Deps, style: HitType) {
+        val varbit =
+            when (style) {
+                HitType.Magic -> varbits.protect_from_magic
+                else -> varbits.protect_from_missiles
+            }
+        if (player.vars[varbit] != 0 || player.prayerLvl == 0) return
+        val button = deps.prayers.prayerComponents.entries.first { it.value.enabled.internalName == varbit.internalName }.key
+        eventBus.publish(IfOverlayButton(player, button, -1, null, IfButtonOp.Op1))
+    }
+
     private fun GameTestScope.holdPlayer() {
         player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
     }
@@ -261,6 +386,15 @@ class AlchemicalHydraFightTest {
         /** 1100 hitpoints at 100 a blow every 2 ticks, four changes and his death between. */
         const val BLOW = 100
         const val KILL_TICKS = 200
+
+        const val LEVEL = 90
+        const val PRAYER_LEVEL = 70
+        const val BOLTS = 2000
+        const val EAT_BELOW = 45
+        const val SHARK_HEALS = 20
+        /** 30 minutes. */
+        const val REAL_KILL_TICKS = 3000
+        val STEPS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, -1 to -1, 1 to -1, -1 to 1)
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
