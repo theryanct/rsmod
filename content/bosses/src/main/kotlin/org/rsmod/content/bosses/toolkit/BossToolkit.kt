@@ -418,6 +418,20 @@ public object Bosses {
                         "Demonbane and abyssal weapons get through his fire shield; anything else does 20% less while it is up.",
                     ),
             ),
+            BossDef(
+                index = 46,
+                display = "Alchemical Hydra",
+                kcName = "alchemical hydra",
+                npcs = listOf("hydraboss"),
+                // Ranged and magic by turns: no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Lure him onto the vent of the colour that beats his: until it sprays him he takes a quarter of your damage.",
+                        "He changes style after every three attacks; enraged, after every one.",
+                        "Wear boots of stone in the dungeon: its heat burns without them.",
+                    ),
+            ),
         )
 }
 

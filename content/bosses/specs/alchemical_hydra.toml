@@ -34,8 +34,8 @@ magic = 260
 ranged = 260
 attack_bonus = 0
 strength_bonus = 0
-magic_bonus = 20
-ranged_bonus = 20
+magic_bonus = 45
+ranged_bonus = 45
 def_stab = 75
 def_slash = 150
 def_crush = 150
@@ -309,7 +309,7 @@ params = { name = "hydra_fire" }
 area = [[1356, 10251], [1379, 10279], 0]
 spawn = [1364, 10265, 0]
 spawn_mode = "on_entry"
-entry = { kind = "loc_op", target = ["karuulm_hydra_room_door", "karuulm_hydra_room_door_m"], op = "Open", land = [1356, 10259, 0] }
+entry = { kind = "loc_op", target = ["karuulm_hydra_room_door", "karuulm_hydra_room_door_m"], op = ["Open", "Quick-open"], land = [1356, 10259, 0] }
 exit = { kind = "via_entry", land = [1354, 10259, 0] }
 safe_logout = [1354, 10259, 0]
 reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]

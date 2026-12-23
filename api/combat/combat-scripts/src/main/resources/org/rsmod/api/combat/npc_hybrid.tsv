@@ -58,3 +58,5 @@ hybrid	dream_inadequacy	10
 hybrid	elvarg	10
 # Thermonuclear smoke devil: his typeless "magical ranged" attack reaches 8 tiles (Wiki attack range, specs/thermonuclear_smoke_devil.toml).
 hybrid	smoke_devil_boss	8
+# Alchemical Hydra (specs/alchemical_hydra.toml): ranged and magic only, from his chamber's width; 10 is ours.
+hybrid	hydraboss	10
