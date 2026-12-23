@@ -30260,6 +30260,9 @@ examine = "One of Glough's demonic creations."
 attack_anim = 7226
 defend_anim = 7224
 death_anim = 7229
+# Wiki Demonic gorilla infobox: elemental weakness Water, 35% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'mm2_demon_gorilla_1_ranged'
@@ -30267,6 +30270,9 @@ examine = "One of Glough's demonic creations."
 attack_anim = 7226
 defend_anim = 7224
 death_anim = 7229
+# Wiki Demonic gorilla infobox: elemental weakness Water, 35% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'mm2_demon_gorilla_1_magic'
@@ -30274,6 +30280,9 @@ examine = "One of Glough's demonic creations."
 attack_anim = 7226
 defend_anim = 7224
 death_anim = 7229
+# Wiki Demonic gorilla infobox: elemental weakness Water, 35% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_melee'
@@ -30281,6 +30290,9 @@ examine = "One of Glough's demonic creations."
 attack_anim = 7226
 defend_anim = 7224
 death_anim = 7229
+# Wiki Demonic gorilla infobox: elemental weakness Water, 35% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_ranged'
@@ -30288,6 +30300,9 @@ examine = "One of Glough's demonic creations."
 attack_anim = 7226
 defend_anim = 7224
 death_anim = 7229
+# Wiki Demonic gorilla infobox: elemental weakness Water, 35% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'mm2_demon_gorilla_2_magic'
@@ -30295,6 +30310,9 @@ examine = "One of Glough's demonic creations."
 attack_anim = 7226
 defend_anim = 7224
 death_anim = 7229
+# Wiki Demonic gorilla infobox: elemental weakness Water, 35% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'mm2_tortured_gorilla_1'
@@ -30520,10 +30538,16 @@ freeze_resistance = 50 # Wiki "Freeze" (Scurrius)
 npc = 'rat_boss_instance'
 examine = "You're never more than six feet away from one."
 freeze_resistance = 50 # Wiki "Freeze" (Scurrius)
+attack_anim = 10692 # npc_rat_boss_attack_melee_01 (his own rig: npc_anim_skeletons)
+defend_anim = 10687 # npc_rat_boss_idle_01 (no block seq on his rig)
+death_anim = 10705 # npc_rat_boss_death_01: no frame data (0 ticks), so his spec's [npc] death_ticks (6, estimate) times it
 
 [[config]]
 npc = 'rat_boss_giant_rat'
 examine = 'Overgrown vermin.'
+attack_anim = 4933 # giant_rat_update_attack (its own rig: npc_anim_skeletons)
+defend_anim = 4934 # giant_rat_update_defend
+death_anim = 4935 # giant_rat_update_death
 
 [[config]]
 npc = 'rat_boss_giant_rat_patrol'
@@ -46999,6 +47023,14 @@ examine = 'Is that really it?'
 [[config]]
 npc = 'vardorvis'
 examine = 'How does he suck blood now?'
+# His own rig (skeleton 2151; npc_anim_skeletons.py): his melee, his death (no frame data: his spec's death_ticks
+# times it); the rig has no block seq, so defend is his idle (the lint's fallback).
+attack_anim = 10340
+defend_anim = 10337
+death_anim = 10346
+# Wiki Vardorvis infobox: elemental weakness Fire, 35% (rsmod-backlog#1477).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 35
 
 [[config]]
 npc = 'vardorvis_quest'
@@ -52439,6 +52471,9 @@ examine = 'Lucien must be incredibly powerful if he can bind such demons to his 
 death_anim = 11394
 defend_anim = 11393
 attack_anim = 11392
+# Wiki Tormented demon infobox: elemental weakness Water, 30% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 30
 
 [[config]]
 npc = 'tormented_demon_2'
@@ -52446,6 +52481,9 @@ examine = 'Lucien must be incredibly powerful if he can bind such demons to his 
 death_anim = 11394
 defend_anim = 11393
 attack_anim = 11392
+# Wiki Tormented demon infobox: elemental weakness Water, 30% (rsmod-backlog#1477).
+elemental_weakness_type = 'Water'
+elemental_weakness_percent = 30
 
 [[config]]
 npc = 'tormented_demon_quest_1'
@@ -52682,8 +52720,16 @@ examine = "Really hope she doesn't crawl into my mouth while I sleep."
 [[config]]
 npc = 'amoxliatl'
 examine = 'A powerful frost nagua.'
+# Her own rig (skeleton 2244; npc_anim_skeletons.py): her attack, her death (no frame data: her spec's death_ticks
+# times it); the rig has no block seq, so defend is her idle (the lint's fallback).
+attack_anim = 11530
+defend_anim = 11528
+death_anim = 11532
 slayer_req = 48
 freeze_resistance = 100 # Wiki Category:Monsters immune to freeze (Amoxliatl; Amoxliatl (Echo))
+# Wiki Amoxliatl infobox: elemental weakness Fire, 30% (rsmod-backlog#1477).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 30
 
 [[config]]
 npc = 'amoxliatl_quest'
