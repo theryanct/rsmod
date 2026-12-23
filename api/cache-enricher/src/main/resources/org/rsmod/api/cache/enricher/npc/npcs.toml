@@ -25802,6 +25802,9 @@ examine = 'This ghost looks quite rebellious.'
 npc = 'cerberus_attacking'
 examine = 'A three-headed gigantic hound. Guardian of the River of Souls.'
 slayer_req = 91
+attack_anim = 4490 # cerberus_attack_range (her own rig; the cache has none: npc_anim_skeletons)
+defend_anim = 4489 # cerberus_defend
+death_anim = 4495 # cerberus_death
 
 [[config]]
 npc = 'cerberus_sitting'
