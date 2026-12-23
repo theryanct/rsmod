@@ -195,6 +195,11 @@ stand_ins = [
   { from = "dt2_stranglewood_boss_entry", into = "dt2_stranglewood_boss_entry_op", at = [1118, 3428, 0] },
   { from = "dt2_stranglewood_boat_in", into = "dt2_stranglewood_boat_vis", at = [1227, 3469, 0] },
   { from = "vardorvis_scoreboard", into = "vardorvis_scoreboard_vis", at = [1116, 3426, 0] },
+  # The way out (rsmod-backlog#1474): on the static map the rocks are walled off from inside the ring (walls 85 on
+  # 1119,3427 and 1119,3428's west side: CI 51204600519, no inside tile reaches them; the game's instance lets a
+  # player climb them from inside). A second set of the rocks inside the corner, south of the entry land, clear of
+  # his axes' paths (they sweep x 1124-1136, z 3410-3424 round his spawn): Climb-over from inside leaves (via_entry).
+  { into = "dt2_stranglewood_boss_entry_op", at = [1120, 3426, 0] },
 ]
 # His tablet: his scoreboard with the kill count (deaths and best times aren't kept: "-"; the global column is the
 # player's own); its Awakened form's Read (Awakened) shows 0 (Awakened is not built). Authored, as is the chest's line:
