@@ -86,7 +86,7 @@ constructor(
 
     /** The boss's main npc and what players may see in its place. */
     internal fun allTypes(spec: BossSpec): List<UnpackedNpcType> =
-        (listOf(spec.npc.main) + spec.npc.variants).map { npcType(spec, it) }
+        spec.npc.names.map { npcType(spec, it) }
 
     private fun npcType(spec: BossSpec, name: String): UnpackedNpcType =
         types.npcs.types.values.firstOrNull { it.internalName == name }
@@ -154,7 +154,7 @@ constructor(
 
     public fun registerEffects(spec: BossSpec) {
         val onAttack = spec.specials.filter(BossAttackRules::followsAttack)
-        if (onAttack.isNotEmpty()) attackEffects[spec.npc.main] = spec to onAttack
+        if (onAttack.isNotEmpty()) for (n in spec.npc.fought) attackEffects[n] = spec to onAttack
     }
 
     /* every_attacks: specials on fixed attacks of the fight (Cerberus's triple, souls and lava). */
@@ -224,7 +224,7 @@ constructor(
             spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }
                 .sortedBy { (it.trigger[BossAttackRules.PRIORITY] as? Number)?.toInt() ?: 0 }
         if (counted.isEmpty()) return
-        countedSpecials[spec.npc.main] = counted
+        for (n in spec.npc.fought) countedSpecials[n] = counted
         BossArenas.onReset(spec.key) { resetFight(spec) }
         BossArenas.onSpawn(spec.key) { npc ->
             fightAttacks.remove(npc)
@@ -235,7 +235,7 @@ constructor(
 
     /** [spec]'s boss is reset ([BossArenas.onReset]): his next fight counts from its first attack again. */
     public fun resetFight(spec: BossSpec) {
-        val names = setOf(spec.npc.main) + spec.npc.variants
+        val names = spec.npc.names
         fightAttacks.keys.removeIf { it.type.internalName in names }
         skipRolls.keys.removeIf { it.type.internalName in names }
         ownHitsLeft.keys.removeIf { it.type.internalName in names }
@@ -258,7 +258,8 @@ constructor(
     /** [spec]'s `[[phases]]`, read once ([registerAttacks] does it; tests may alone). */
     public fun registerPhases(spec: BossSpec) {
         if (spec.phases.isEmpty()) return
-        phases[spec.npc.main] = phasesOf(spec)
+        val read = phasesOf(spec)
+        for (n in spec.npc.fought) phases[n] = read
         BossArenas.onReset(spec.key) { resetPhases(spec) }
         BossArenas.onSpawn(spec.key) { npc -> phaseIn.remove(npc) }
     }
@@ -268,7 +269,7 @@ constructor(
      * engine runs, with `[[phases]]` or not (a hook may limit him without phases).
      */
     public fun registerLimitClear(spec: BossSpec) {
-        val names = setOf(spec.npc.main) + spec.npc.variants
+        val names = spec.npc.names
         BossArenas.onReset(spec.key) { BossAttackLimits.clear(names) }
         BossArenas.onSpawn(spec.key) { npc -> BossAttackLimits.limit(npc, null) }
     }
@@ -284,7 +285,7 @@ constructor(
 
     /** [spec]'s boss is reset (and the player who fought him gone): no phase, no limit. */
     public fun resetPhases(spec: BossSpec) {
-        val names = setOf(spec.npc.main) + spec.npc.variants
+        val names = spec.npc.names
         phaseIn.keys.removeIf { it.type.internalName in names }
         BossAttackLimits.clear(names)
     }
@@ -692,7 +693,7 @@ constructor(
         registerCounted(spec)
         registerLimitClear(spec)
         registerPhases(spec)
-        NpcAttackChoosers.register(spec.npc.main) { npc, target ->
+        for (n in spec.npc.fought) NpcAttackChoosers.register(n) { npc, target ->
             if (!BossArenas.isBoss(npc)) return@register null
             val reach = NpcAttackChoosers.meleeReach(npc, target)
             val tiles = if (measures) clearTiles(npc, target) else BossAttackRules.tilesWhen(reach)

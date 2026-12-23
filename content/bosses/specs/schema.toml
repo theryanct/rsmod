@@ -20,6 +20,7 @@ starts_itself = { type = "bool", source = "person" }
 [npc]
 main = { type = "npc", source = "cache" }
 variants = { type = "list", source = "cache" }
+spawns_as = { type = "list", source = "cache" }
 size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
@@ -150,6 +151,9 @@ spiderling_prayer_pierce_percent = { type = "int", source = "estimate", probe = 
 spiderling_max_hit_bonus = { type = "int", source = "estimate", probe = '(?is)spiderlings?.{0,120}?max(?:imum)? hit (?:by|of) (\d+)' }
 web_ticks = { type = "int", source = "estimate", probe = '(?is)web.{0,120}?(?:lasts?|disappears?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?every (\d+) ticks' }
+bomb_bind_ticks = { type = "int", source = "estimate", probe = '(?is)bomb.{0,300}?(?:bind|bound|stun)(?:s|ed|ing)? (?:the player |them |players )?for (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+bomb_damage_min = { type = "int", source = "estimate", probe = '(?is)bomb.{0,200}?(\d+) ?(?:-|to) ?\d+ damage' }
+bomb_damage_max = { type = "int", source = "estimate", probe = '(?is)bomb.{0,200}?(\d+) ?(?:-|to) ?\d+ damage' }
 smoke_damage = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?(?:take|receive|deal)s? (\d+) damage' }
 smoke_ticks = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 ankou_one_in = { type = "int", source = "estimate", probe = '(?is)dark ankou.{0,200}?(1/\d+|\d+ ticks|every \d+)' }

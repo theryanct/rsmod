@@ -79,7 +79,20 @@ public data class SpecNpc(
     val healPercent: Int? = null,
     /** `hp_scaled`: stat -> its level with no hitpoints left, in a straight line from his own. */
     val hpScaled: Map<String, Int> = emptyMap(),
-)
+    /**
+     * Other base npcs the world spawns as this boss (Tormented Demon: tormented_demon_1 and _2): each gets everything
+     * the engine keys by [main] (attack chooser, specials, hit hooks). Unlike [variants], they are not forms of one npc.
+     */
+    val spawnsAs: List<String> = emptyList(),
+) {
+    /** [main] and [spawnsAs]: the base npcs fought as this boss. */
+    val fought: List<String>
+        get() = listOf(main) + spawnsAs
+
+    /** Every npc name of this boss: [main], [variants] and [spawnsAs]. */
+    val names: Set<String>
+        get() = setOf(main) + variants + spawnsAs
+}
 
 public data class SpecAttack(
     val name: String,
@@ -197,6 +210,7 @@ public object BossSpecFiles {
             "thermonuclear_smoke_devil",
             "scurrius",
             "cerberus",
+            "tormented_demon",
             "vardorvis",
         )
 
@@ -332,6 +346,7 @@ public object BossSpecLoader {
                     sight = (npc["sight"] as? Number)?.toInt(),
                     healPercent = (npc["heal_percent"] as? Number)?.toInt(),
                     hpScaled = npc.table("hp_scaled").mapValues { (k, v) -> (v as? Number)?.toInt() ?: throw BossSpecException("[npc] hp_scaled.$k is a level") },
+                    spawnsAs = npc.strList("spawns_as"),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
             storyDamagePercent = stats.table("story").int("damage_percent", 50),
