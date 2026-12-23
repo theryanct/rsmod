@@ -177,15 +177,17 @@ PREPUSH = open(os.path.join(HERE, "..", "rail", "prepush.sh"), encoding="utf-8")
 
 def boot_static_run(verdict):
     """`base_checks.py boot-static` in a made-up checkout whose tools/ci/local_check.py plans 3 steps and runs them,
-    one of them RED when verdict == "RED" -> (exit code, printed BOOT-STATIC RED?)."""
+    one of them RED when verdict == "RED"; verdict == "rc": the counts all green but local_check exits 3
+    -> (exit code, printed BOOT-STATIC RED?)."""
     red = 1 if verdict == "RED" else 0
+    code = 3 if verdict == "rc" else red
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "tools", "ci"))
         with open(os.path.join(d, "tools", "ci", "local_check.py"), "w", encoding="utf-8") as f:
             f.write("import sys\n"
                     f"if '--list' in sys.argv:\n    print({PLAN3!r}, end='')\n    sys.exit(0)\n"
                     + ("print('LOCAL-CHECK RED rc=1 0.1s Quest check (static)')\n" if red else "")
-                    + f"print({SUMMARY.format(ran=3, red=red, scoped=0, uncl=0)!r}, end='')\nsys.exit({red})\n")
+                    + f"print({SUMMARY.format(ran=3, red=red, scoped=0, uncl=0)!r}, end='')\nsys.exit({code})\n")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "boot-static"], cwd=d,
                            capture_output=True, text=True)
     return r.returncode, "FOCUSED-BOOT-STATIC 3/3 RED" in r.stdout
@@ -635,6 +637,8 @@ CASES = [
             (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 2)))),
     ("boot-static: the mode itself, on a checkout whose local_check.py reports a red step, exits 1 with FOCUSED-BOOT-STATIC RED",
      boot_static_run("RED") == (1, True) and boot_static_run("ok") == (0, False)),
+    ("boot-static: the mode passes local_check's exit code on: green counts with exit 3 are red",
+     boot_static_run("rc") == (1, True)),
     ("boot-static wiring: its own job in the focused run, every time, never allowed to fail, whole (no --changed)",
      job(focused, "boot-static") != "" and condition(focused, "boot-static") == ""
      and "continue-on-error" not in job(focused, "boot-static")
@@ -665,6 +669,16 @@ CASES = [
         and k[0] == 1 and "KTFMT content/Mid.kt:" in k[1] and "KTFMT content/Good" not in k[1] and "prepush: ISSUES" in k[1]))(
         prepush_case({"content/Good.kt": GOOD_KT}),
         prepush_case({**{f"content/Good{i}.kt": GOOD_KT for i in range(5)}, "content/Mid.kt": BROKEN_KT}))),
+    ("prepush: ktfmt groups of 100 check every file: a broken 100th and 101st file are both named", (lambda r: (
+        r[0] == 1 and "KTFMT content/G099.kt:" in r[1] and "KTFMT content/G100.kt:" in r[1]
+        and "KTFMT content/G098.kt:" not in r[1]))(
+        prepush_case({f"content/G{i:03}.kt": BROKEN_KT if i in (99, 100) else GOOD_KT for i in range(101)}))),
+    ("prepush: import_scan's red is an issue (an unresolved name in an otherwise good file)", (lambda r: (
+        r[0] == 1 and "prepush: ISSUES" in r[1] and "Nowhere" in r[1]))(
+        prepush_case({"content/Uses.kt": "package x\n\nfun uses(): Int = Nowhere.value\n"}))),
+    ("prepush: a committed conflict marker is an issue, in any changed file", (lambda r: (
+        r[0] == 1 and "CONFLICT-MARKERS content/notes.txt:" in r[1] and "prepush: ISSUES" in r[1]))(
+        prepush_case({"content/notes.txt": "a\n<<<<<<< HEAD\nb\n=======\nc\n>>>>>>> other\n"}))),
     ("prepush: a broken file whose path has a space is named", (lambda r: r[0] == 1 and "KTFMT content/Two words.kt:" in r[1])(
         prepush_case({"content/Two words.kt": BROKEN_KT}))),
     ("prepush refuses: a base that does not resolve, uncommitted changes, a branch without the boot-static job", all(
