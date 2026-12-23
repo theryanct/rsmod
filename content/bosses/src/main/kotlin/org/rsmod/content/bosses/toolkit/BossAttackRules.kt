@@ -188,6 +188,7 @@ public object BossAttackRules {
     /** What [spec] asks for that would silently do nothing. */
     public fun problems(spec: BossSpec): List<String> {
         val problems = ArrayList<String>()
+        problems += phaseProblems(spec)
         for (special in spec.specials) {
             for (problem in problems(spec, special)) problems += "special ${special.name}: $problem"
         }
@@ -344,7 +345,10 @@ public object BossAttackRules {
                 problems += "effect ${effect.effect} does nothing without ${needed.joinToString(" or ")}"
             }
         }
+        val countOnly = special.trigger.keys.filter { it in EVERY_ATTACKS_ONLY }
+        if (countOnly.isNotEmpty() && EVERY_ATTACKS !in special.trigger) problems += "trigger $countOnly needs every_attacks"
         when {
+            EVERY_ATTACKS in special.trigger -> problems += everyAttacksProblems(spec, special)
             special.immediate -> {
                 problems += names.filter { it !in IMMEDIATE_EFFECTS }.map { "effect $it can't be immediate" }
                 if (special.trigger.keys != setOf("passive")) problems += "immediate needs trigger = { passive = true }"
@@ -381,6 +385,87 @@ public object BossAttackRules {
                 problems += names.filter { it in NEW_WITH_ATTACKS }.map { "effect $it needs immediate or on_attack_percent" }
                 if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
             }
+        }
+        return problems
+    }
+
+    /**
+     * A special on fixed attacks of the fight ([BossSpecAttacks]: `every_attacks = N`, due on the attack whose number
+     * counted from 1 has `n % N == at`), gated by `hp_below`, one per attack by `priority`, `skip_percent` a normal
+     * attack instead. It is the attack its one `[[attacks]]` entry names.
+     */
+    private fun everyAttacksProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val trigger = special.trigger
+        val every = number(trigger, EVERY_ATTACKS)
+        if (every == null || every < 1) problems += "every_attacks is a number from 1"
+        val at = number(trigger, AT) ?: 0
+        if (at < 0 || (every != null && at >= every)) problems += "at is from 0 to every_attacks - 1"
+        val other = trigger.keys - EVERY_ATTACKS_ONLY - EVERY_ATTACKS
+        if (other.isNotEmpty()) problems += "trigger $other can't go with every_attacks"
+        if (HP_BELOW in trigger) {
+            val below = number(trigger, HP_BELOW) ?: 0
+            val hp = (spec.normal["hitpoints"] as? Number)?.toInt() ?: 0
+            if (below < 1 || below > hp) problems += "hp_below is from 1 to his hitpoints ($hp)"
+        }
+        if (SKIP_PERCENT in trigger && (number(trigger, SKIP_PERCENT) ?: -1) !in 0..100) problems += "skip_percent is from 0 to 100"
+        if (PRIORITY in trigger && trigger[PRIORITY] !is Number) problems += "priority is a number"
+        val counted = spec.specials.filter { EVERY_ATTACKS in it.trigger }
+        if (counted.map { number(it.trigger, PRIORITY) ?: 0 }.toSet().size < counted.size) {
+            problems += "every_attacks specials need different priorities: one fires when several are due"
+        }
+        if (spec.questBoss) problems += "every_attacks needs the boss engine, which doesn't run a quest_boss"
+        if (SPEC_ATTACKS !in spec.hooks) problems += "every_attacks needs the spec_attacks hook: it is one of his attacks"
+        if (spec.forms.isNotEmpty()) problems += "every_attacks can't go with [[forms]]"
+        if (spec.specials.any { "after_attacks" in it.trigger }) problems += "every_attacks can't go with after_attacks: one count each"
+        if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+        val attacks = spec.attacks.filter { it.special == special.name }
+        if (attacks.size != 1) problems += "every_attacks needs exactly one attack that names it (${attacks.size})"
+        val names = special.effects.map { it.effect }
+        if (special.immediate) {
+            problems += names.filter { it !in IMMEDIATE_EFFECTS }.map { "effect $it can't be immediate" }
+            if (special.telegraphTicks > 0 || special.telegraphAnim != null) problems += "immediate can't be announced (use the attack's anim)"
+            for (effect in special.effects.filter { it.effect == "hits" }) {
+                for (attack in attacks) problems += hitProblems(attack, effect.params)
+            }
+        } else {
+            if (names.size != 1) problems += "several effects need immediate"
+            problems += names.filter { it in NEW_WITH_ATTACKS }.map { "effect $it needs immediate" }
+        }
+        return problems
+    }
+
+    /**
+     * `[[phases]]` ([BossSpecAttacks.allowedAttacks]): each below a share of his hitpoints, from 1 to 99, highest first,
+     * none twice; `attacks` names his own attacks; `on_enter` a hook (its owner registers it, [BossSpecAttacks.check]).
+     * `transform` isn't built: no boss needs it yet.
+     */
+    internal fun phaseProblems(spec: BossSpec): List<String> {
+        if (spec.phases.isEmpty()) return emptyList()
+        val problems = ArrayList<String>()
+        if (SPEC_ATTACKS !in spec.hooks) problems += "[[phases]] need the spec_attacks hook: they choose his attacks"
+        if (spec.forms.isNotEmpty()) problems += "[[phases]] can't go with [[forms]]"
+        val names = spec.attacks.map { it.name }.toSet()
+        var last = 100
+        for ((i, phase) in spec.phases.withIndex()) {
+            val below = (phase["below_hp_percent"] as? Number)?.toInt()
+            // Only the first may leave it out: his first phase, above every threshold.
+            if (below == null && i == 0 && "below_hp_percent" !in phase) {
+                if (spec.phases.size == 1) problems += "phase 1: a first phase without below_hp_percent needs a phase after it"
+            } else if (below == null || below !in 1..99) problems += "phase ${i + 1}: below_hp_percent is from 1 to 99"
+            else if (below >= last) problems += "phase ${i + 1}: below_hp_percent goes down from phase to phase"
+            if (below != null) last = below
+            if ("transform" in phase) problems += "phase ${i + 1}: transform is not built yet"
+            val attacks = phase["attacks"]
+            if (attacks != null) {
+                val list = (attacks as? List<*>)?.map { it as? String }
+                if (list == null || list.any { it == null }) problems += "phase ${i + 1}: attacks is a list of attack names"
+                else {
+                    list.filter { it !in names }.mapTo(problems) { "phase ${i + 1}: no attack '$it'" }
+                    if (list.isEmpty()) problems += "phase ${i + 1}: attacks is empty (leave it out for all of them)"
+                }
+            }
+            if ("on_enter" in phase && phase["on_enter"] !is String) problems += "phase ${i + 1}: on_enter is a hook's name"
         }
         return problems
     }
@@ -507,6 +592,14 @@ public object BossAttackRules {
 
     internal const val SCENE_TICKS: String = "scene_ticks"
     internal const val EVERY_TICKS: String = "every_ticks"
+    internal const val EVERY_ATTACKS: String = "every_attacks"
+    internal const val AT: String = "at"
+    internal const val HP_BELOW: String = "hp_below"
+    internal const val PRIORITY: String = "priority"
+    internal const val SKIP_PERCENT: String = "skip_percent"
+    private const val SPEC_ATTACKS: String = "spec_attacks"
+    /** Keys that only go with [EVERY_ATTACKS]. */
+    internal val EVERY_ATTACKS_ONLY: Set<String> = setOf(AT, HP_BELOW, PRIORITY, SKIP_PERCENT)
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
