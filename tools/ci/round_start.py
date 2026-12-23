@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""One test round starts by itself when the independent SHIP lands (release-events design, item 3).
+
+Called by .github/workflows/round-start.yml (on: status) from MAIN's copy, in a checkout of the reviewed sha:
+
+    python3 -I <main>/tools/ci/round_start.py <sha> [--dry-run]
+
+It decides, then dispatches at most ONE focused run and ONE strict run on that sha's item branch:
+  - the SHIP status must read back trusted (ship_status.judge: the newest ship/independent status, the repo owner, a User);
+    the status event's own payload is never trusted;
+  - exactly one item/* branch must have the sha as its tip (the dispatch ref);
+  - a tooling-only diff (tools/, .github/, docs, *.md) takes the long path: nothing is started;
+  - affected_tests mode full: refused, never a full run; mode none: nothing to run;
+  - the selection is affected-tests.txt: no whole-module line (that would run everything there), StrictQuestReportTest
+    never in a focused list, and base_checks' limit: a filter that reaches over a third of the quest classes is refused;
+  - strict only when quest files changed: the changed quests' package names as STRICT_FILTER pieces, under the same limit;
+  - never twice: a focused or strict run on the same tree with the same inputs (the key job's WHAT), running or finished,
+    means that one is not dispatched again.
+Nothing is dispatched unless the repo variable ROUND_START is exactly "on" (env ROUND_START_SWITCH); otherwise it is a
+dry run that prints what it would dispatch.
+Exit 0 when it dispatched or there was nothing to do; 1 when it refused (the job goes red and says why).
+Its cases: python3 -I tools/ci/round_start_test.py (a fake gh).
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import base_checks  # noqa: E402  (scope_problems, reach: the one 1/3 limit)
+import ship_status  # noqa: E402
+
+REPO = "theryanct/rsmod"
+FOCUSED, STRICT = "focused-integ.yml", "strict-quests.yml"
+NEVER_FOCUSED = ("StrictQuestReportTest",)
+TOOLING_RX = re.compile(r"(tools/|\.github/|docs/|\.claude/)|.*\.md$")
+QUEST_SRC_RX = re.compile(r"content/quests/src/main/(?:kotlin|resources)/org/rsmod/content/quests/(\w+)/")
+QUEST_SPEC_RX = re.compile(r"content/quests/specs/(\w+)\.toml$")
+STRICT_DEFAULTS = "|1||"  # warm_up=1, order_seed='', ambient_seed='' as strict-quests.yml's key job joins them
+
+
+class GhError(Exception):
+    pass
+
+
+def selection(lines):
+    """affected-tests.txt -> (tasks, classes, problems)."""
+    tasks, classes, problems = [], set(), []
+    for line in lines:
+        p = line.split()
+        if not p:
+            continue
+        cl = [c.split(".")[-1].lstrip("*") for i, c in enumerate(p) if i and p[i - 1] == "--tests"]
+        if not cl:
+            problems.append(f"{p[0]} runs whole: that is not a focused round (start it by hand with its long-run yes)")
+            continue
+        if p[0] not in tasks:
+            tasks.append(p[0])
+        classes.update(cl)
+    return tasks, sorted(classes), problems
+
+
+def strict_filter(changed):
+    pieces = set()
+    for c in changed:
+        m = QUEST_SRC_RX.match(c) or QUEST_SPEC_RX.match(c)
+        if m:
+            pieces.add(m.group(1))
+    return ",".join(sorted(pieces))
+
+
+def decide(ctx):
+    """ctx: trusted (ok, why), branches [names whose tip is the sha], changed [paths vs main], mode, lines, quest_classes
+    [qualified], playthroughs [qualified *PlaythroughTest], existing [{workflow, status, conclusion, what}].
+    -> {"action": dispatch|nothing|refuse, "why": [...], "ref", "focused": {module, tests}|None, "strict": filter|None}"""
+    out = {"action": "refuse", "why": [], "ref": None, "focused": None, "strict": None}
+    ok, why = ctx.get("trusted") or (False, "no read back")
+    if not ok:
+        out["why"].append(f"the SHIP status is not trusted: {why}")
+        return out
+    items = [b for b in ctx.get("branches") or [] if b.startswith("item/")]
+    if len(items) != 1:
+        out["why"].append(f"the sha must be the tip of exactly one item/ branch, it is of {items or 'none'}")
+        return out
+    out["ref"] = items[0]
+    changed = ctx.get("changed") or []
+    if not changed:
+        out["why"].append("no change against main: nothing to test")
+        return out
+    if all(TOOLING_RX.match(c) for c in changed):
+        out["action"] = "nothing"
+        out["why"].append("a tooling-only change: it takes the long path, which starts only with the owner's yes")
+        return out
+    mode = ctx.get("mode")
+    if mode == "full":
+        out["why"].append("affected_tests says mode=full: never a full run from here")
+        return out
+    if mode == "none":
+        out["action"] = "nothing"
+        out["why"].append("affected_tests says mode=none: no in-game test to run")
+        return out
+    if mode != "affected":
+        out["why"].append(f"affected_tests gave no mode ({mode!r})")
+        return out
+    tasks, classes, problems = selection(ctx.get("lines") or [])
+    dropped = [c for c in classes if c in NEVER_FOCUSED]
+    classes = [c for c in classes if c not in NEVER_FOCUSED]
+    if dropped:
+        out["why"].append(f"left out of the focused list (never in a focused run): {dropped}")
+    if problems:
+        out["why"] += problems
+        return out
+    if not classes or not tasks:
+        out["why"].append("the selection is empty: nothing would be counted")
+        return out
+    tests = ",".join("*" + c for c in classes)
+    module = " ".join(tasks)
+    bad = base_checks.scope_problems(module, tests, ctx.get("quest_classes") or [])
+    flt = strict_filter(changed)
+    if flt:
+        bad += [f"strict: {x}" for x in base_checks.scope_problems("", flt, ctx.get("playthroughs") or [], strict=True)]
+    if bad:
+        out["why"] += bad
+        return out
+    existing = ctx.get("existing") or []
+
+    def done(wf, what):
+        return [r for r in existing if r["workflow"] == wf and r.get("what") == what and r.get("conclusion") != "cancelled"]
+
+    if done(FOCUSED, f"{module}|{tests}"):
+        out["why"].append(f"focused already ran or runs with this selection on this tree: {[r.get('id') for r in done(FOCUSED, f'{module}|{tests}')]}")
+    else:
+        out["focused"] = {"module": module, "tests": tests}
+    if flt:
+        if done(STRICT, flt + STRICT_DEFAULTS):
+            out["why"].append("strict already ran or runs with this filter on this tree")
+        else:
+            out["strict"] = flt
+    else:
+        out["why"].append("no quest file changed: no strict run")
+    out["action"] = "dispatch" if out["focused"] or out["strict"] else "nothing"
+    return out
+
+
+# ---- GitHub and the checkout ----------------------------------------------------------------------
+
+class Gh:
+    def __init__(self, repo=REPO):
+        self.repo = repo
+
+    def _run(self, *args):
+        p = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if p.returncode:
+            raise GhError(f"gh {' '.join(args[:3])}: {(p.stderr or p.stdout).strip()[:300]}")
+        return p.stdout
+
+    def api(self, path):
+        return json.loads(self._run("api", path) or "null")
+
+    def branches(self, sha):
+        return [b["name"] for b in self.api(f"repos/{self.repo}/commits/{sha}/branches-where-head")]
+
+    def tree(self, sha):
+        return self.api(f"repos/{self.repo}/commits/{sha}")["commit"]["tree"]["sha"]
+
+    def runs_on_tree(self, workflow, tree, sha=None, pages=5):
+        """Runs whose commit has this tree: the sha's own (however old), then the newest pages*100 of the workflow."""
+        base = f"repos/{self.repo}/actions/workflows/{workflow}/runs?per_page=100"
+        got = self.api(f"{base}&head_sha={sha}")["workflow_runs"] if sha else []
+        for n in range(1, pages + 1):
+            page = self.api(f"{base}&page={n}")["workflow_runs"]
+            got += page
+            if len(page) < 100:
+                break
+        seen, out = set(), []
+        for r in got:
+            if r["id"] not in seen and (r.get("head_commit") or {}).get("tree_id") == tree:
+                seen.add(r["id"])
+                out.append({"id": r["id"], "workflow": workflow, "status": r["status"], "conclusion": r["conclusion"]})
+        return out
+
+    def what(self, run_id):
+        """The key job's WHAT (its inputs joined), from the step's env in the job log, read as the laptop hook's run_units
+        reads it; None when it can't be read (no key job, no line, or two different lines)."""
+        jobs = self.api(f"repos/{self.repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+        keys = [j["id"] for j in jobs if j["name"] == "key"]
+        if len(keys) != 1:
+            return None
+        lines = set(re.findall(r"^\S+ +WHAT: (.*?)\r?$", self._run("api", f"repos/{self.repo}/actions/jobs/{keys[0]}/logs"), re.M))
+        return lines.pop().strip() if len(lines) == 1 else None
+
+    def dispatch(self, workflow, ref, fields):
+        args = ["workflow", "run", workflow, "-R", self.repo, "--ref", ref]
+        for k, v in fields.items():
+            args += ["-f", f"{k}={v}"]
+        self._run(*args)
+
+
+def checkout_facts(root, run=subprocess.run):
+    """In the checkout of the sha: (changed paths vs origin/main, mode, affected-tests lines, quest classes, playthroughs).
+    affected_tests is main's copy (this file's folder), run with the checkout as its working tree."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    changed = run(["git", "-C", root, "diff", "--name-only", "origin/main...HEAD"], capture_output=True, text=True,
+                  check=True).stdout.split()
+    r = run([sys.executable, "-I", os.path.join(here, "affected_tests.py"), "origin/main"], cwd=root, capture_output=True,
+            text=True)
+    m = re.search(r"\bmode=(full|affected|none)\b", r.stdout)
+    mode = m.group(1) if m and r.returncode == 0 else None
+    lines = []
+    path = os.path.join(root, ".data", "ci", "affected-tests.txt")
+    if mode == "affected" and os.path.isfile(path):
+        lines = open(path, encoding="utf-8").read().splitlines()
+    cwd = os.getcwd()
+    try:
+        os.chdir(root)
+        quest = base_checks.quest_classes()
+    finally:
+        os.chdir(cwd)
+    return changed, mode, lines, quest, [c for c in quest if c.endswith("PlaythroughTest")]
+
+
+def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print):
+    try:
+        trusted = ship_status.judge(gh.statuses(sha), gh.owner())
+        branches = gh.branches(sha)
+        tree = gh.tree(sha)
+        existing = []
+        for wf in (FOCUSED, STRICT):
+            for r in gh.runs_on_tree(wf, tree, sha):
+                r["what"] = gh.what(r["id"])
+                existing.append(r)
+    except (GhError, ship_status.GhError, KeyError, TypeError, ValueError) as e:
+        out(f"ROUND-START refuse {sha[:9]}: GitHub could not be read: {e}")
+        return 1
+    unread = [r["id"] for r in existing if r["what"] is None]
+    if unread:
+        out(f"ROUND-START refuse {sha[:9]}: runs on this tree whose inputs can't be read {unread}: can't rule out a repeat")
+        return 1
+    changed, mode, lines, quest, plays = facts
+    d = decide({"trusted": trusted, "branches": branches, "changed": changed, "mode": mode, "lines": lines,
+                "quest_classes": quest, "playthroughs": plays, "existing": existing})
+    for w in d["why"]:
+        out(f"ROUND-START note: {w}")
+    if d["action"] != "dispatch":
+        out(f"ROUND-START {d['action']} {sha[:9]}")
+        return 1 if d["action"] == "refuse" else 0
+    plan = []
+    if d["focused"]:
+        plan.append((FOCUSED, d["focused"]))
+    if d["strict"]:
+        plan.append((STRICT, {"filter": d["strict"]}))
+    for wf, fields in plan:
+        out(f"ROUND-START {'would dispatch' if dry_run else 'dispatch'} {wf} on {d['ref']} {sha[:9]}: {fields}")
+        if not dry_run:
+            try:
+                gh.dispatch(wf, d["ref"], fields)
+            except GhError as e:
+                out(f"ROUND-START red: the dispatch of {wf} failed: {e}")
+                return 1
+    if dry_run:
+        return 0
+    # Wait until GitHub lists them, so a second trigger (queued behind this one) sees them and starts nothing.
+    before = {r["id"] for r in existing}
+    for _ in range(max(1, wait // 5)):
+        try:
+            seen = {wf for wf, _ in plan if {x["id"] for x in gh.runs_on_tree(wf, tree, sha)} - before}
+        except GhError:
+            seen = set()
+        if seen == {wf for wf, _ in plan}:
+            out(f"ROUND-START listed {sorted(seen)}")
+            return 0
+        sleep(5)
+    out("ROUND-START red: the dispatched runs are not listed yet; a second trigger could repeat them")
+    return 1
+
+
+class FullGh(Gh, ship_status.Gh):
+    def __init__(self, repo=REPO):
+        Gh.__init__(self, repo)
+
+
+def main(argv):
+    if not argv or not re.fullmatch(r"[0-9a-f]{40}", argv[0]):
+        print(__doc__)
+        return 2
+    root = os.environ.get("ROUND_CHECKOUT", ".")
+    try:
+        facts = checkout_facts(root)
+    except (subprocess.CalledProcessError, OSError) as e:
+        print(f"ROUND-START refuse: the checkout can't be read: {e}")
+        return 1
+    live = switch_on(os.environ.get(SWITCH_ENV))
+    if not live:
+        print(f"ROUND-START switch off: repo variable ROUND_START is {os.environ.get(SWITCH_ENV)!r}, not 'on': "
+              "a dry run, it only prints what it would dispatch")
+    return start(argv[0], FullGh(), facts, dry_run="--dry-run" in argv or not live)
+
+
+# The off switch (12-23 release 2 review): nothing is dispatched unless the repo variable ROUND_START is exactly "on"
+# (round-start.yml passes it as ROUND_START_SWITCH). Unset, empty, "ON", "On", " on", "yes", "true": all off. One exact
+# spelling, so a typo can only ever leave it off.
+SWITCH_ENV = "ROUND_START_SWITCH"
+
+
+def switch_on(value):
+    return value == "on"
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

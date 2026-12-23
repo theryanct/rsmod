@@ -188,6 +188,15 @@ CASES = [
                                   [("reused", "  REUSED-BOOT run=7 ")])], [51, None, None, None, 7]),
     ("reused (12-23): two runs named is an error", raises(lambda: vl.reused_from([("reused", "REUSED-BOOT run=1"), ("reused", "REUSED-BOOT run=2")])),
      "raises"),
+    ("reused tree (12-23 review): main's REUSED-TREE line names the release run and its sha; the script's echo line, a"
+     " short sha, another job or no line name none",
+     [vl.reused_tree_from(x) for x in (
+         [("reused", "REUSED-TREE run=$REUSE sha=$REUSE_SHA"), ("reused", "REUSED-TREE run=51 sha=" + "a" * 40)],
+         [("reused", "REUSED-TREE run=51 sha=abc")], [("boot", "REUSED-TREE run=51 sha=" + "a" * 40)], [],
+         [("reused", "REUSED-BOOT run=51")])], [(51, "a" * 40), None, None, None, None]),
+    ("reused tree (12-23 review): two release runs named is an error",
+     raises(lambda: vl.reused_tree_from([("reused", "REUSED-TREE run=1 sha=" + "a" * 40), ("reused", "REUSED-TREE run=2 sha=" + "b" * 40)])),
+     "raises"),
     ("reused (12-23): the early run's boot and base jobs and lines stand in for the skipped ones, the rest stays",
      [vl.with_reused([("scope", "success"), ("boot", "skipped"), ("base", "skipped"), ("reused", "success"), ("rail-gate", "success")],
                      [("scope", "success"), ("boot", "success"), ("base / static", "success"), ("base / unit", "failure"), ("rail-gate", "failure")]),

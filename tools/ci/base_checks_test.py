@@ -43,6 +43,32 @@ def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="s
     return (r.returncode == 0, [x for x in r.stdout.splitlines() if x.startswith("::error::")]) if errors else r.returncode == 0
 
 
+def ci_docs_only(event, files, base="good"):
+    """core-ci.yml's own changed-files step on a made-up repo: does it call the PR docs-only (no build)?
+    files: the paths the PR's commit adds; base: 'good', or 'bad' for a base sha git can't read."""
+    script = textwrap.dedent(wf("core-ci.yml").split("      - name: Changed files\n")[1].split("        run: |\n", 1)[1]
+                             .split("\n      - name:")[0])
+    with tempfile.TemporaryDirectory() as d:
+        def git(*a):
+            return subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        git("init", "-q")
+        open(os.path.join(d, "README.md"), "w").write("x\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        sha = git("rev-parse", "HEAD")
+        for f in files:
+            os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
+            open(os.path.join(d, f), "w").write("y\n")
+        if files:
+            git("add", "-A")
+            git("commit", "-q", "-m", "change")
+        out = os.path.join(d, "out.txt")
+        env = dict(os.environ, EVENT=event, BASE_SHA=sha if base == "good" else "f" * 40, GITHUB_OUTPUT=out)
+        r = subprocess.run([b.local_check.find_bash(), "-e", "-c", script], cwd=d, env=env, capture_output=True, text=True)
+        return r.returncode == 0 and open(out).read().strip() == "docs=true"
+
+
 GRAPH_BUILDS = {  # a made-up build: who compiles against api/combat?
     "api/combat": "",
     "api/testing": "api(projects.api.combat)",           # passes it on to every in-game test (the convention)
@@ -210,7 +236,7 @@ BOOT_STATIC_JOB = """  boot-static:
           fetch-depth: 0
       - name: Game cache key
         id: keys
-        run: echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/game-cache-keys
       - name: Restore downloaded game cache
         id: vanilla
         uses: actions/cache/restore@v4
@@ -441,6 +467,48 @@ CASES = [
         gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "failure"),
         gate("integ/r", "true", "short", "success", "skipped", "skipped")]
      == [True, False, True, False, False, False, False, False, False, False, True] and not gate("feat/x", "true", "early", "success", "skipped", "skipped")),
+    ("CI (12-23, build is required): a docs-only PR skips the build; code, a push, an empty diff or an unreadable base: real build",
+     [ci_docs_only("pull_request", ["docs/a.txt", "x/notes.md"]), ci_docs_only("pull_request", ["docs/a.txt", "src/A.kt"]),
+      ci_docs_only("push", ["docs/a.txt"]), ci_docs_only("pull_request", []), ci_docs_only("pull_request", ["a.md"], base="bad")]
+     == [True, False, False, False, False]),
+    ("CI wiring: no paths-ignore; every build step waits on the changed-files answer; konsist and doc tests off the PR path,"
+     " each its own step, on main's push and the daily run",
+     "paths-ignore:" not in WORKFLOWS["core-ci.yml"] and "schedule:" not in WORKFLOWS["core-ci.yml"] and "schedule:" in WORKFLOWS["meta-daily.yml"]
+     and "konsistTest --rerun --continue" in WORKFLOWS["meta-daily.yml"] and "workflow_call" not in WORKFLOWS["meta-daily.yml"]
+     and "meta:" not in WORKFLOWS["nightly-ci.yml"]
+     and all(f"      - name: {n}\n        if: steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]
+             for n in ("Set up Java", "Set up Gradle", "Build with Gradle Wrapper", "Run Unit Tests"))
+     and all(f"      - name: {n}\n        if: github.event_name != 'pull_request'\n        continue-on-error: true\n        run: ./gradlew {t}"
+             in WORKFLOWS["core-ci.yml"] for n, t in (("Konsist tests (report only)", ":api:meta:konsistTest --rerun --continue --console=plain"),
+                                                      ("Doc tests (report only)", "docTest --continue --console=plain")))
+     and "if: always()\n" not in WORKFLOWS["core-ci.yml"]),
+    ("CI wiring (release-reuse): a PR asks main's tree_reuse.py ci; a reuse skips every gradle step and summary; main's"
+     " push also compiles the in-game tests for the cache; base / unit runs the very command tree_reuse.py looks for",
+     "if: github.event_name == 'pull_request' && steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]
+     and 'python3 -I "$main_ci/tools/ci/tree_reuse.py" ci "$HEAD_SHA" "$EVENT" >> "$GITHUB_OUTPUT"' in WORKFLOWS["core-ci.yml"]
+     and "git archive origin/main tools/ci" in WORKFLOWS["core-ci.yml"]
+     and WORKFLOWS["core-ci.yml"].count("steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''") == 8
+     and all(f"      - name: {n}\n        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''\n"
+             in WORKFLOWS["core-ci.yml"] for n in ("Set up Java", "Set up Gradle", "Build with Gradle Wrapper", "Run Unit Tests"))
+     and "      - name: Compile the in-game tests (cache)\n        if: github.event_name == 'push'\n        continue-on-error: true\n"
+         "        run: ./gradlew integrationClasses --continue --console=plain" in WORKFLOWS["core-ci.yml"]
+     and __import__("tree_reuse").UNIT_CMD + " --console=plain 2>&1 | tee unit.log" in WORKFLOWS["base.yml"]),
+    ("rail-gate (release-reuse): main may reuse the release run of its tree, boot and base skipped; not with another mode",
+     [gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "success", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "failure"),
+      gate("main", "true", "full", "skipped", "skipped", "skipped", "skipped", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "success")] == [True, False, False, False, True]),
+    ("wiring (release-reuse): main asks tree_reuse.py only on a push of mode main, copies R's install under its own name,"
+     " says REUSED-TREE, and rail-gate asks again",
+     "if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.plan.outputs.mode == 'main'" in job(bb, "scope")
+     and 'tools/ci/tree_reuse.py find "$GITHUB_SHA" >> "$GITHUB_OUTPUT"' in job(bb, "scope")
+     and "reuse: ${{ steps.reuse.outputs.reuse || steps.tree.outputs.reuse }}" in job(bb, "scope")
+     and "reuse_sha: ${{ steps.tree.outputs.reuse_sha || github.sha }}" in job(bb, "scope")
+     and "name: server-install-${{ needs.scope.outputs.reuse_sha }}" in job(bb, "reused")
+     and 'echo "REUSED-TREE run=$REUSE sha=$REUSE_SHA"' in job(bb, "reused")
+     and 'tools/ci/tree_reuse.py check "$GITHUB_SHA" "$REUSE"' in job(bb, "rail-gate")
+     and "needs.scope.outputs.reuse != '' && github.ref == 'refs/heads/main'" in job(bb, "rail-gate")),
     ("wiring: an early run boots and runs base without in-game tests; only a short release reuses one, checked again at the end",
      condition(bb, "boot") == "needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''"
      and "mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")
@@ -465,6 +533,43 @@ CASES = [
     ("split (12-23 review): a pattern given twice counts once, so no part is ever empty (an empty one runs its whole module)",
      [b.split_parts(":a:integration", "*Big*,*Big*", {"Big": 300}), all(b.split_parts(":a:integration", "*Long*,*Mid*,*Long*", TIMES))]
      == [["*Big*,*Big*"], True]),
+    # sub-10 (12-23): one machine per 5 minutes of in-game tests started, at most 4, never more than patterns
+    ("split: the part count follows the selection's size (2 up to 10 min, 3 up to 15, 4 above; never above the patterns)",
+     [b.part_count(s, p) for s, p in ((301, 9), (600, 9), (601, 9), (900, 9), (901, 9), (5000, 9), (5000, 3), (5000, 1))]
+     == [2, 2, 3, 3, 4, 4, 3, 1]),
+    # rsmod-backlog#1529: one per 5 minutes STARTED, so a fraction over a step is the next machine (int() made it 2)
+    ("split: 600.4 s and 600.6 s are three machines, 600.0 two; 900.01 four",
+     [b.part_count(s, 9) for s in (600.0, 600.4, 600.6, 900.0, 900.01)] == [2, 3, 3, 3, 4]),
+    ("split: the 600.6 s selection of release 2's entry check (16 classes) splits in three, none empty",
+     (lambda p: len(p) == 3 and all(p) and not b.parts_problems(",".join(f"*C{i}*" for i in range(16)), p))(
+         b.split_parts(":a:integration", ",".join(f"*C{i}*" for i in range(16)),
+                       {f"C{i}": 600.6 / 16 / b.SLOW_RUNNER for i in range(16)}))),
+    # 12-23 review (latent): zero-time classes all went to the lowest-index part with load 0, leaving the others empty
+    ("split: one giant known class and three zero-time ones in 4 parts: every part gets one, none empty",
+     (lambda p: p == ["*Big*", "*Z1*", "*Z2*", "*Z3*"] and not b.parts_problems("*Big*,*Z1*,*Z2*,*Z3*", p))(
+         b.split_parts(":a:integration", "*Big*,*Z1*,*Z2*,*Z3*", {"Big": 1000, "Z1": 0.0, "Z2": 0.0, "Z3": 0.0}))),
+    ("split: two big known classes and many zero-time ones in 3 parts: the zeros spread, none empty",
+     (lambda t: (lambda p: len(p) == 3 and all(p) and not b.parts_problems(t, p))(
+         b.split_parts(":a:integration", t, dict({"A": 300, "B": 250}, **{f"Z{i}": 0.0 for i in range(6)}))))(
+         "*A*,*B*," + ",".join(f"*Z{i}*" for i in range(6)))),
+    ("split: 3 and 4 parts of about equal time, the longest first, every pattern once, none empty, in the given order",
+     (lambda big: [b.split_parts(":a:integration", "*A*,*B*,*C*,*D*", dict(big, A=250, B=150, C=120, D=100)),
+                   b.split_parts(":a:integration", "*A*,*B*,*C*,*D*,*E*", dict(big, A=400, B=300, C=250, D=200, E=150))])({})
+     == [["*A*", "*B*", "*C*,*D*"], ["*A*", "*B*", "*C*", "*D*,*E*"]]),
+    ("split (must-fail): an empty part, a pattern in two parts, one in none, one never asked for, 5 parts, a one-part run"
+     " that isn't the input: each refused, the right splits pass", [
+        bool(b.parts_problems("*A*,*B*", ["*A*,*B*", ""])), bool(b.parts_problems("*A*,*B*", ["*A*,*B*", "*B*"])),
+        bool(b.parts_problems("*A*,*B*,*C*", ["*A*", "*B*"])), bool(b.parts_problems("*A*,*B*", ["*A*", "*B*,*Z*"])),
+        bool(b.parts_problems("*A*,*B*,*C*,*D*,*E*", ["*A*", "*B*", "*C*", "*D*", "*E*"])),
+        bool(b.parts_problems("*A*,*B*", ["*A*"])),
+        b.parts_problems("*A*,*B*,*C*", ["*A*", "*B*,*C*"]), b.parts_problems("*A*,*A*", ["*A*,*A*"])]
+     == [True, True, True, True, True, True, [], []]),
+    ("split (must-fail): the job refuses a wrong split before any machine starts (exit 1, no parts= line)",
+     (lambda bc: (lambda r: r.returncode == 1 and "parts=" not in r.stdout and "::error::split: part 2 is empty" in r.stdout)(
+         subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import base_checks as b;"
+                         " b.split_parts = lambda *a: ['*A*,*B*', '']; b.test_times = lambda: {};"
+                         " sys.exit(b.main(['split', ':a:integration', '*A*,*B*']))", HERE],
+                        capture_output=True, text=True)))(None)),
     ("wiring (12-23 review): the merge counts one result artifact per part, red when one is missing",
      "path: part-dirs" in job(focused, "merge") and 'if [ "$n" != "$COUNT" ]; then' in job(focused, "merge")
      and job(focused, "merge").index("One result per part") < job(focused, "merge").index("Tests actually ran (all parts together)")),
@@ -738,9 +843,10 @@ CASES = [
      and "--changed" not in job(focused, "boot-static") and "fetch-depth: 0" in job(focused, "boot-static")),
     ("boot-static wiring: the game cache is restored under rsmod-install's own key; the full install only on a miss; nothing uploaded",
      "key: ${{ steps.keys.outputs.vanilla }}" in job(focused, "boot-static")
-     and re.search(r"rsmod-vanilla-v1-\$\{\{ hashFiles\('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt'\) \}\}",
-                   job(focused, "boot-static"))
-     and "rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}"
+     # One source for the key (12-23): the keys action rsmod-install uses too (game_cache_test pins that nothing else
+     # spells a key).
+     and "uses: ./.github/actions/game-cache-keys" in job(focused, "boot-static")
+     and "uses: ./.github/actions/game-cache-keys"
      in open(os.path.join(HERE, "..", "..", ".github", "actions", "rsmod-install", "action.yml"), encoding="utf-8").read()
      and job(focused, "boot-static").count("if: steps.vanilla.outputs.cache-hit != 'true'") == 3
      and "upload-artifact" not in job(focused, "boot-static") and "cache/save" not in job(focused, "boot-static")),

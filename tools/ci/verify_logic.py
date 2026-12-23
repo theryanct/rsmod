@@ -198,6 +198,25 @@ def reused_from(log):
     return ids.pop() if ids else None
 
 
+REUSED_TREE = "REUSED-TREE run="
+
+
+def reused_tree_from(log):
+    """The release run main's `reused` job names (`REUSED-TREE run=<id> sha=<sha>`, tree_reuse.py), or None. Two
+    different ones: an error. -> (id, sha)."""
+    got = set()
+    for j, t in log:
+        t = t.strip()
+        if j != "reused" or not t.startswith(REUSED_TREE):
+            continue
+        parts = t[len(REUSED_TREE):].split()
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].startswith("sha=") and len(parts[1]) == 44:
+            got.add((int(parts[0]), parts[1][4:]))
+    if len(got) > 1:
+        raise RuntimeError(f"a reused job names {len(got)} release runs")
+    return got.pop() if got else None
+
+
 def _stands(name):
     return name in ("boot", "base") or name.startswith("base / ")  # "base": the whole called workflow, skipped
 
