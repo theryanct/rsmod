@@ -53,6 +53,7 @@ Op coverage fixtures (C1)
 Ticket checks fixtures
 Op new fixtures
 Content steps fixtures
+Branch prune fixtures
 Local check fixtures
 S1 runner fixtures (R3)
 Metrics fixtures (M1)

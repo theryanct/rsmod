@@ -587,6 +587,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/content_steps_test.py
 
+      # branch-prune.yml's rules (12-23), here too so a change to them is red before it is on main.
+      - name: Branch prune fixtures
+        id: check_branch_prune_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/branch_prune_test.py
+
       # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
       # including the anti-drift parse of this job's own steps.
       - name: Local check fixtures
