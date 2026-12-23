@@ -10542,7 +10542,7 @@ main	19582	27	33	0	1	20	# dragon_javelin_head
 main	1601	4	6	1	17	500	# diamond
 main	2363	3	3	1	3	100	# runite_bar
 sharedref	rdt	1	100
-# Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Araxxor" (wiki-cache), only this table taken, then two hand changes: the Supplies section (venom sac, super combat(1), prayer(4), sharks, wild pies: "Araxxor can potentially drop up to six items at once") is its own rolls (tertiary), not part of the main table, and the main table keeps the Wiki rates unscaled (the tool had scaled all of it by 1/1.266). Not here: the noxious halberd pieces' no-duplicate rule and the Coagulated venom (kill under 1:15), the Konar-only brimstone key (rsmod-backlog).
+# Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Araxxor" (wiki-cache), only this table taken, then two hand changes: the Supplies section (venom sac, super combat(1), prayer(4), sharks, wild pies: "Araxxor can potentially drop up to six items at once") is its own rolls (tertiary), not part of the main table, and the main table keeps the Wiki rates unscaled (the tool had scaled all of it by 1/1.266). Not here: the noxious halberd pieces' no-duplicate rule and the Coagulated venom (kill under 1:15), the Konar-only brimstone key (rsmod-backlog#1482).
 table	13668	# Araxxor
 main	29794	1	1	0	1	200	# noxious_halberd_part_3
 main	29790	1	1	0	1	200	# noxious_halberd_part_1
