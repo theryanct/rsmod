@@ -10,9 +10,6 @@ on:
   pull_request:
     branches:
       - main
-  # The daily run: main's meta tests (konsist, doc) and a full build, whatever merged.
-  schedule:
-    - cron: '41 6 * * *'
 
 concurrency:
   group: core-ci-${{ github.ref }}
@@ -75,16 +72,17 @@ jobs:
         run: ./gradlew build -x spotlessCheck --continue --console=plain
 
       # Meta test suites, REPORT-ONLY (2026-11-29: 4 konsist style rules had drifted while this workflow was red on
-      # spotless). Off the PR path since 12-23 (4.3-6.0 min of every PR build, red rules every run): main's push and the
-      # daily run only, each its own step.
+      # spotless). Off the PR path since 12-23 (4.3-6.0 min of every PR build, red rules every run): main's push here and
+      # the daily run (meta-daily.yml), each its own step. `--rerun` reruns konsist alone (it reads sources that
+      # are not task inputs), not the whole graph; docTest has declared inputs and may come from the cache.
       - name: Konsist tests (report only)
         if: github.event_name != 'pull_request'
         continue-on-error: true
-        run: ./gradlew konsistTest --rerun-tasks
+        run: ./gradlew :api:meta:konsistTest --rerun --continue --console=plain
       - name: Doc tests (report only)
         if: github.event_name != 'pull_request'
         continue-on-error: true
-        run: ./gradlew docTest
+        run: ./gradlew docTest --continue --console=plain
 
       - name: Run Unit Tests
         if: steps.changed.outputs.docs != 'true'

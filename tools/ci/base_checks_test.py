@@ -473,12 +473,14 @@ CASES = [
      == [True, False, False, False, False]),
     ("CI wiring: no paths-ignore; every build step waits on the changed-files answer; konsist and doc tests off the PR path,"
      " each its own step, on main's push and the daily run",
-     "paths-ignore:" not in WORKFLOWS["core-ci.yml"] and "schedule:" in WORKFLOWS["core-ci.yml"]
+     "paths-ignore:" not in WORKFLOWS["core-ci.yml"] and "schedule:" not in WORKFLOWS["core-ci.yml"] and "schedule:" in WORKFLOWS["meta-daily.yml"]
+     and "konsistTest --rerun --continue" in WORKFLOWS["meta-daily.yml"] and "workflow_call" not in WORKFLOWS["meta-daily.yml"]
+     and "meta:" not in WORKFLOWS["nightly-ci.yml"]
      and all(f"      - name: {n}\n        if: steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]
              for n in ("Set up Java", "Set up Gradle", "Build with Gradle Wrapper", "Run Unit Tests"))
      and all(f"      - name: {n}\n        if: github.event_name != 'pull_request'\n        continue-on-error: true\n        run: ./gradlew {t}"
-             in WORKFLOWS["core-ci.yml"] for n, t in (("Konsist tests (report only)", "konsistTest --rerun-tasks"),
-                                                      ("Doc tests (report only)", "docTest")))
+             in WORKFLOWS["core-ci.yml"] for n, t in (("Konsist tests (report only)", ":api:meta:konsistTest --rerun --continue --console=plain"),
+                                                      ("Doc tests (report only)", "docTest --continue --console=plain")))
      and "if: always()\n" not in WORKFLOWS["core-ci.yml"]),
     ("rail-gate (release-reuse): main may reuse the release run of its tree, boot and base skipped; not with another mode",
      [gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "success"),
