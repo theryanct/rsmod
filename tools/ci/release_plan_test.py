@@ -1155,6 +1155,21 @@ def plan_short(ref, first, short, answer=("ok", "daily run 1, 5 h ago, was green
     return out
 
 
+def estimate_cases():
+    """affected_tests' estimate (12-23, release-10min part 4): the numbers measured runs gave, one source with split."""
+    times = {("m", "A"): 200.0, ("m", "B"): 120.0, ("m", "C"): 30.0}
+    small = at.estimate([("m", "C"), ("m", "X")], times)
+    big = at.estimate([("m", "A"), ("m", "B"), ("m", "C")], times)
+    yield ("estimate: a small pick on one machine, a class without a time at 12 s, setup counted",
+           "a focused run about 3.6 min on 1 machine(s)" in small and "1 class(es) without a time at 12 s" in small)
+    yield ("estimate: over 5 minutes, two machines, the longer one counts; a release's own base runs them on one",
+           "about 7.1 min on 2 machine(s)" in big and "in its own base about 9.7 min (one machine)" in big
+           and "+1 min with its early boot reused, +5 min without" in big and "strict run goes beside" in big)
+    yield ("estimate: split takes its numbers from affected_tests, and splits where the estimate says two machines",
+           (bc.SPLIT_SECONDS, bc.SLOW_RUNNER, bc.UNKNOWN_SECONDS) == (at.SPLIT_SECONDS, at.SLOW_RUNNER, at.UNKNOWN_SECONDS)
+           and [len(at.parts_of(s)) for s in ([100.0, 100.0, 100.0], [100.0, 100.0, 101.0], [400.0])] == [1, 2, 1])
+
+
 def early_cases():
     """tools/ci/early_boot.py (12-23, release-10min part 3): when a release run may take an early run's boot and base."""
     import early_boot as eb
@@ -1227,7 +1242,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(estimate_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)

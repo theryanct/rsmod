@@ -141,9 +141,8 @@ def ran_problems(tasks_text, tests, root=".", modules=True):
     return bad + [f"no test ran in {t}: leave it out if nothing in it was meant" for t, r in by_task.items() if not r]
 
 
-SPLIT_SECONDS = 300  # 12-23 (release-10min): over 5 minutes of in-game tests, two machines
-SLOW_RUNNER = 1.3  # a slow runner took x1.7-1.9 of a fast one on the same classes (Weiss 51320747694 vs 51321374123)
-UNKNOWN_SECONDS = 12  # a class test_times.tsv has no time for yet
+# One source with affected_tests' estimate (12-23, release-10min): over 5 minutes of in-game tests, two machines.
+SPLIT_SECONDS, SLOW_RUNNER, UNKNOWN_SECONDS = affected_tests.SPLIT_SECONDS, affected_tests.SLOW_RUNNER, affected_tests.UNKNOWN_SECONDS
 
 
 def test_times(path=None):
@@ -175,10 +174,10 @@ def split_parts(tasks_text, tests, times):
     pats = [x.strip() for x in tests.split(",") if x.strip()]
     ingame = any(x.endswith(":integration") for x in tasks_text.split())
     secs = {x: pattern_seconds(x, times) for x in pats}
-    if not ingame or len(pats) < 2 or sum(secs.values()) <= SPLIT_SECONDS:
+    if not ingame or len(affected_tests.parts_of(list(secs.values()))) < 2:
         return [tests]
     load, part = [0.0, 0.0], {}
-    for x in sorted(pats, key=lambda x: (-secs[x], pats.index(x))):
+    for x in sorted(pats, key=lambda x: (-secs[x], pats.index(x))):  # the same order as affected_tests.parts_of
         k = 0 if load[0] <= load[1] else 1
         part[x], load[k] = k, load[k] + secs[x]
     return [",".join(x for x in pats if part[x] == k) for k in (0, 1)]

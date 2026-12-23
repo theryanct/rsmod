@@ -240,6 +240,40 @@ def swept(base, changed):
     return out
 
 
+# The estimate (12-23, release-10min part 4), from measured runs: test_times.tsv's seconds are a fast runner's; a slow one
+# took x1.7-1.9 on the same classes (Weiss 51320747694 vs 51321374123), so x1.3 on the whole. A class with no time yet
+# counts 12 s (Weiss had 12 such classes). Before the first test a focused machine spends about 2.8 min (checkout, Java,
+# Gradle, game cache, compile). Over 5 minutes of tests, a focused run takes two machines (base_checks.py split).
+SLOW_RUNNER, UNKNOWN_SECONDS, SPLIT_SECONDS, SETUP_MINUTES = 1.3, 12, 300, 2.8
+# After the focused and strict runs: the release run with a reused early boot (scope, reused, rail-gate), or with its
+# own boot and base (Duke's release run: 5.0 min).
+RELEASE_REUSED_MINUTES, RELEASE_OWN_MINUTES = 1.0, 5.0
+
+
+def parts_of(seconds):
+    """[seconds of each machine]: one, or two of about equal time (the longest first, each to the one with less)."""
+    if len(seconds) < 2 or sum(seconds) <= SPLIT_SECONDS:
+        return [sum(seconds)]
+    load = [0.0, 0.0]
+    for s in sorted(seconds, reverse=True):
+        load[0 if load[0] <= load[1] else 1] += s
+    return load
+
+
+def estimate(picked, times):
+    """picked: [(module, class)] -> the honest minutes, as one line: the focused run, then each kind of release after it."""
+    secs = [times[x] * SLOW_RUNNER if x in times else UNKNOWN_SECONDS for x in picked]
+    unknown = sum(x not in times for x in picked)
+    parts = parts_of(secs)
+    focused = SETUP_MINUTES + max(parts) / 60
+    one = SETUP_MINUTES + sum(secs) / 60
+    return (f"estimate: a focused run about {focused:.1f} min on {len(parts)} machine(s) ({SETUP_MINUTES} min setup, "
+            f"test_times x{SLOW_RUNNER}, {unknown} class(es) without a time at {UNKNOWN_SECONDS} s); then a short release "
+            f"+{RELEASE_REUSED_MINUTES:.0f} min with its early boot reused, +{RELEASE_OWN_MINUTES:.0f} min without; a release "
+            f"that runs these in its own base about {max(RELEASE_OWN_MINUTES, one):.1f} min (one machine); the strict run "
+            f"goes beside the focused one and is not in these numbers")
+
+
 def test_times():
     """{(module, class): seconds} of the last measured full run."""
     out = {}
@@ -444,7 +478,8 @@ def main(argv):
     if need > limit["large"] * total:
         return done(f"mode=full (large: the picks are {size})", notes, rows=table_rows)
     runs = [":" + m.replace("/", ":") + ":integration" + "".join(f" --tests {c}" for c in sorted(cs)) for m, cs in sorted(picks.items())]
-    lines = [f"narrowed {x}" for x in notes] + [f"{m}: {c.split('.')[-1]} ({w})" for m, c, w in table_rows]
+    lines = [estimate([(m, c) for m, c, _ in table_rows], times)]
+    lines += [f"narrowed {x}" for x in notes] + [f"{m}: {c.split('.')[-1]} ({w})" for m, c, w in table_rows]
     lines += [f"not followed: {os.path.basename(p)}, shared by {k} test files (it didn't change itself)" for p, k in sorted(src.stopped.items())]
     picked = {c for cs in picks.values() for c in cs}
     booted = [p for p in src.booted_tests() if not picked & set(src.test_classes(p))]
