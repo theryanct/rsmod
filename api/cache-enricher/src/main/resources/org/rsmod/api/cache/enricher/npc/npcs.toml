@@ -35901,11 +35901,11 @@ npc = 'hydraboss'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
 # His stage 1 (serpentine) rig: hydra_stage_*_attack_ranged (his opening style; the spec's attacks name their own), its ready
-# as defend (the rig has no block seq; the lint's fallback) and hydra_stage_*_death. Without them the human punch,
-# block and death played on him.
+# as defend (the rig has no block seq; the lint's fallback). No death_anim: this form never dies, the phase change
+# turns him into the next (his hydra_stage_N_death is on a shed-head rig, not his). Without them the human punch
+# and block played on him.
 attack_anim = 8235
 defend_anim = 8233
-death_anim = 8237
 
 [[config]]
 npc = 'hydraboss_p1_transition'
@@ -35927,22 +35927,22 @@ npc = 'hydraboss_4'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
 # His stage 2 (electric) rig: hydra_stage_*_attack_ranged (his opening style; the spec's attacks name their own), its ready
-# as defend (the rig has no block seq; the lint's fallback) and hydra_stage_*_death. Without them the human punch,
-# block and death played on him.
+# as defend (the rig has no block seq; the lint's fallback). No death_anim: this form never dies, the phase change
+# turns him into the next (his hydra_stage_N_death is on a shed-head rig, not his). Without them the human punch
+# and block played on him.
 attack_anim = 8242
 defend_anim = 8240
-death_anim = 8244
 
 [[config]]
 npc = 'hydraboss_3'
 examine = 'A ferocious Alchemical Hydra!'
 slayer_req = 95
 # His stage 3 (flame) rig: hydra_stage_*_attack_ranged (his opening style; the spec's attacks name their own), its ready
-# as defend (the rig has no block seq; the lint's fallback) and hydra_stage_*_death. Without them the human punch,
-# block and death played on him.
+# as defend (the rig has no block seq; the lint's fallback). No death_anim: this form never dies, the phase change
+# turns him into the next (his hydra_stage_N_death is on a shed-head rig, not his). Without them the human punch
+# and block played on him.
 attack_anim = 8249
 defend_anim = 8247
-death_anim = 8251
 
 [[config]]
 npc = 'hydraboss_2'
