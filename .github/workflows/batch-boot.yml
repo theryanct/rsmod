@@ -681,11 +681,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Judged by main's copy of tools/ci (W1 review R3, 2026-12-23): a release that changes short_release.py, list_keys.py
+      # or their tables must not decide its own mode. The first release with a new rule is judged by the old one.
       - name: Short release, checked again
         if: needs.scope.outputs.mode == 'short'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -I tools/ci/short_release.py HEAD origin/main
+        run: |
+          main_ci="$RUNNER_TEMP/main-ci"
+          mkdir -p "$main_ci"
+          git archive origin/main tools/ci | tar -x -C "$main_ci"
+          python3 -I "$main_ci/tools/ci/short_release.py" HEAD origin/main
       - name: Rail gate
         env:
           SCOPE: ${{ needs.scope.result }}

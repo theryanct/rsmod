@@ -66,6 +66,7 @@ import bundle_check  # noqa: E402
 import verify_modes as vm  # noqa: E402
 import verify_logic as vl  # noqa: E402
 import rail_rows as rr  # noqa: E402
+import list_keys  # noqa: E402
 import short_release  # noqa: E402
 import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
@@ -178,9 +179,12 @@ class Blobs:
 def rail_inputs(base, sha, run, ship_text):
     """Everything the three rail rows decide on, plus evidence lines."""
     ship = rr.parse_ship(ship_text)
-    added = {}
     # --text: a .gitattributes `binary` / `-diff` line must not turn list growth into "-" (+0).
-    added.update(rr.numstat_z(git_diff("--numstat", "-z", "--text", "--no-renames", base, sha)))
+    counts = rr.numstat_z(git_diff("--numstat", "-z", "--text", "--no-renames", base, sha))
+    guarded = sorted(p for p, n in counts.items() if rr.is_guarded(p) and n > 0)
+    # The rows themselves, so ratchet-guard can ask that the SHIP names each one (a changed row is a new one).
+    rows = list_keys.added_rows(git_diff_raw("-U0", "--text", "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, sha, "--", *guarded)) if guarded else {}
+    added = rr.AddedLines(counts, rows)
     head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
     base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
     features_added = rr.table_growth(base_features, head_features)
@@ -225,6 +229,14 @@ def git_diff(*args):
     which fails every startswith("tools/") / (".github/") test (review #293 r2 item 12). Listing callers
     also pass -z, which drops quoting for `"`, `\\`, tab and newline too (review #295 item 6)."""
     return sh("git", "-c", "core.quotePath=false", "diff", *args)
+
+
+def git_diff_raw(*args):
+    """git_diff as git wrote it: bytes decoded, no newline translation (a lone carriage return stays one: list_keys)."""
+    r = subprocess.run(["git", "-c", "core.quotePath=false", "diff", *args], capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"git diff: {r.stderr.decode('utf-8', 'replace').strip()[:300]}")
+    return r.stdout.decode("utf-8", "replace")
 
 
 def names(*args):
