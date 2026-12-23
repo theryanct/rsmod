@@ -64,14 +64,14 @@ constructor(
             // A quest boss's hurt_by is QuestBossFight's, with the quest's own rule after it.
             if (!spec.questBoss && spec.npc.hurtBy.isNotEmpty()) forms.startSingle(this, spec) { _, _ -> }
             val hitTime = spec.specials.filter { it.effect == "pierce" || it.effect == "damage_per_missing_hp" }
-            if (hitTime.isNotEmpty()) hitModifiers[spec.npc.main] = spec to hitTime
+            if (hitTime.isNotEmpty()) for (n in spec.npc.fought) hitModifiers[n] = spec to hitTime
             delayed.register(spec)
             if (SPEC_ATTACKS_HOOK in spec.hooks) {
                 attacks.registerAttacks(spec) { npc, target, special -> delayed.start(npc, spec, special, target) }
             }
             val onHit = spec.specials.filter { "on_hit_chance" in it.trigger }
             if (onHit.isEmpty()) continue
-            BossHitHooks.register(spec.npc.main, "spec:${spec.key}") {
+            for (n in spec.npc.fought) BossHitHooks.register(n, "spec:${spec.key}") {
                 if (!hit.isFromPlayer || hit.type == HitType.Typeless || npc.hitpoints <= 0 || !BossArenas.isBoss(npc)) {
                     return@register
                 }
@@ -94,8 +94,7 @@ constructor(
         val held = HashSet<String>()
         for (spec in BossSpecLoader.loadAll()) {
             if (spec.specials.none { it.telegraphTicks > 0 || it.effect in WAITING_EFFECTS }) continue
-            held += spec.npc.main
-            held += spec.npc.variants
+            held += spec.npc.names
             spec.attacks.mapNotNullTo(held) { it.whenForm }
         }
         for (type in npcTypes.values) {
