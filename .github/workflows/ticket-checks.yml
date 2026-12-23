@@ -7,6 +7,10 @@ name: Ticket checks
 # only from main's checkers. Anything else: the laptop runs the check itself, as before.
 on:
   workflow_dispatch:
+  # GitHub dispatches only workflows already on main; a probe branch can run a changed copy before that.
+  # The ticket reads only this file as main has it (tools/ and .github/ must equal main's), so a probe can't feed it.
+  push:
+    branches: ["probe/ticket-checks-*"]
 
 jobs:
   ticket-beside:
