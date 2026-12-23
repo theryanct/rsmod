@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Pre-push heuristics: import scan, ktfmt parse check, mapClock.cycle grep, conflict markers, then S1
-# (tools/rail/s1_runner.py: the local static check of the committed HEAD).
+# Pre-push heuristics (seconds): import scan, hashed keys, internal API scan, ktfmt parse check, mapClock.cycle grep,
+# conflict markers. The boot static steps run in the focused run's boot-static job.
 # Usage: prepush.sh [base]   (run inside the worktree; default base origin/main)
 export MSYS_NO_PATHCONV=1
 base=${1:-origin/main}
@@ -33,17 +33,30 @@ case "$cp" in *ktfmt-0.53.jar*) ;; *) ktfmt=0 ;; esac
 command -v java >/dev/null 2>&1 || ktfmt=0
 [ $ktfmt = 1 ] || echo "prepush: ktfmt check skipped (no java, or ktfmt 0.53 not in the gradle cache)"
 tmp=$(mktemp -d)
+# ktfmt on copies (it rewrites what it formats), all in ONE java start (one per file took ~3 s each): copy i is file i.
+n=0
+kfiles=()
 for f in $(git diff --name-only "$(git merge-base "$base" HEAD)" HEAD -- '*.kt'); do
   [ -f "$f" ] || continue
-  cp "$f" "$tmp/check.kt"
-  if [ $ktfmt = 1 ]; then
-    out=$(java -cp "${cp:1}" com.facebook.ktfmt.cli.Main --kotlinlang-style "$(topath "$tmp/check.kt")" 2>&1 | grep -i "error" | grep -v "generated + instead")
-    if [ -n "$out" ]; then echo "KTFMT $f:"; echo "$out" | head -5; rc=1; fi
-  fi
+  n=$((n+1))
+  cp "$f" "$tmp/k$n.kt"
+  kfiles+=("$f")
   # mapClock.cycle in a ProtectedAccess extension (qualified this@X.mapClock is fine)
   hits=$(awk '/fun ProtectedAccess\./{pa=1} /^    (private |internal )?fun [A-Z]?[a-z]/{if ($0 !~ /ProtectedAccess\./) pa=0} pa && /[^.@a-zA-Z]mapClock\.cycle/{print FILENAME":"NR": "$0}' "$f")
   if [ -n "$hits" ]; then echo "MAPCLOCK $hits"; rc=1; fi
 done
+if [ $ktfmt = 1 ] && [ $n -gt 0 ]; then
+  args=()
+  for i in $(seq 1 $n); do args+=("$(topath "$tmp/k$i.kt")"); done
+  out=$(java -cp "${cp:1}" com.facebook.ktfmt.cli.Main --kotlinlang-style "${args[@]}" 2>&1 | grep -i "error" | grep -v "generated + instead")
+  for i in $(seq 1 $n); do
+    mine=$(echo "$out" | grep -E "k$i\.kt([^0-9]|$)")
+    if [ -n "$mine" ]; then echo "KTFMT ${kfiles[$((i-1))]}:"; echo "$mine" | head -5; rc=1; fi
+  done
+  # An error line that names no copy (ktfmt itself failed) is an issue too.
+  rest=$(echo "$out" | grep -vE "k[0-9]+\.kt")
+  if [ -n "$rest" ]; then echo "KTFMT:"; echo "$rest" | head -5; rc=1; fi
+fi
 rm -rf "$tmp"
 # Conflict markers (catches a merge pushed with markers left in): unmerged index entries, or ^<<<<<<< /
 # ^>>>>>>> lines in any file changed vs base, staged, or modified in the work tree.
@@ -53,9 +66,7 @@ for f in $( { git diff --name-only "$(git merge-base "$base" HEAD)" HEAD; git di
   m=$(grep -nE '^(<<<<<<< |>>>>>>> )' "$f" | head -3)
   if [ -n "$m" ]; then echo "CONFLICT-MARKERS $f:"; echo "$m"; rc=1; fi
 done
-# R3: the local static check (S1) for the committed HEAD, in the one shared runner checkout (one cache
-# copy, one run at a time across workers). Fails closed: an unresolvable base, uncommitted tracked
-# changes, a branch without S1 ("merge origin/main first"), a lock timeout or a red step are ISSUES.
-S1_BASH="$(topath "$BASH")" python -I "$(topath "$RAIL/s1_runner.py")" --base "$base" || rc=1
+# Batch boot's build-free boot steps (S1) no longer run here (12-23: ~9 min holding the laptop's one heavy slot): the
+# focused run's boot-static job runs every one of them, and a red one makes that run red. By hand: bash tools/rail/check.sh.
 [ $rc -eq 0 ] && echo "prepush: clean" || echo "prepush: ISSUES"
 exit $rc

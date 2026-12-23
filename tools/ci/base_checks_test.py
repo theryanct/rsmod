@@ -170,6 +170,27 @@ def focused_command(modules, tests, game="false"):
     return [x[4:] for x in r.stdout.splitlines() if x.startswith("ARG ")]
 
 
+PLAN3 = "LOCAL-CHECK-PLAN run A\nLOCAL-CHECK-PLAN run B\nLOCAL-CHECK-PLAN run C\nLOCAL-CHECK-PLAN skip D   [CI action]\n"
+SUMMARY = "LOCAL-CHECK steps=4 ran={ran} red={red} skipped=1 scoped={scoped} unclassified={uncl} secs=1 wall=1 budget=60\n"
+PREPUSH = open(os.path.join(HERE, "..", "rail", "prepush.sh"), encoding="utf-8").read()
+
+
+def boot_static_run(verdict):
+    """`base_checks.py boot-static` in a made-up checkout whose tools/ci/local_check.py plans 3 steps and runs them,
+    one of them RED when verdict == "RED" -> (exit code, printed BOOT-STATIC RED?)."""
+    red = 1 if verdict == "RED" else 0
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "tools", "ci"))
+        with open(os.path.join(d, "tools", "ci", "local_check.py"), "w", encoding="utf-8") as f:
+            f.write("import sys\n"
+                    f"if '--list' in sys.argv:\n    print({PLAN3!r}, end='')\n    sys.exit(0)\n"
+                    + ("print('LOCAL-CHECK RED rc=1 0.1s Quest check (static)')\n" if red else "")
+                    + f"print({SUMMARY.format(ran=3, red=red, scoped=0, uncl=0)!r}, end='')\nsys.exit({red})\n")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "boot-static"], cwd=d,
+                           capture_output=True, text=True)
+    return r.returncode, "BOOT-STATIC 3/3 RED" in r.stdout
+
+
 def filters(args):
     """Gradle's reading of that command: a --tests belongs to the task before it -> {task: [patterns]}."""
     out, task = {}, None
@@ -463,6 +484,37 @@ CASES = [
      and "actions: read" in job(bb, "rail-gate") and "fetch-depth: 0" in job(bb, "rail-gate")),
     ("base verdict, short release: static and unit tests green, the in-game part skipped",
      verdict("short", S, S, K) and not any((verdict("short", S, S, S), verdict("short", F, S, K), verdict("short", S, F, K)))),
+    ("boot-static: all planned steps ran green -> green", b.boot_static_problems(PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 0)
+     == (3, 3, [])),
+    ("boot-static: a seeded static mistake (one RED step) is red", b.boot_static_problems(
+        PLAN3, "LOCAL-CHECK RED rc=1 0.4s Quest check (static)\n" + SUMMARY.format(ran=3, red=1, scoped=0, uncl=0), 1)[2]
+     == ["boot static steps: red=1 scoped=0 unclassified=0"]),
+    ("boot-static: a step that did not run, a scoped one, an unclassified one, no summary, no plan: each red", all(
+        b.boot_static_problems(p, r, rc)[2] for p, r, rc in (
+            (PLAN3, SUMMARY.format(ran=2, red=0, scoped=0, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=1, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=1), 1),
+            (PLAN3, "Traceback (most recent call last):\n", 1),
+            ("", SUMMARY.format(ran=0, red=0, scoped=0, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 2)))),
+    ("boot-static: the mode itself, on a checkout whose local_check.py reports a red step, exits 1 with BOOT-STATIC RED",
+     boot_static_run("RED") == (1, True) and boot_static_run("ok") == (0, False)),
+    ("boot-static wiring: its own job in the focused run, every time, never allowed to fail, whole (no --changed)",
+     job(focused, "boot-static") != "" and condition(focused, "boot-static") == ""
+     and "continue-on-error" not in job(focused, "boot-static")
+     and "run: python3 -I tools/ci/base_checks.py boot-static" in job(focused, "boot-static")
+     and "--changed" not in job(focused, "boot-static") and "fetch-depth: 0" in job(focused, "boot-static")),
+    ("boot-static wiring: the game cache is restored under rsmod-install's own key; the full install only on a miss; nothing uploaded",
+     "key: ${{ steps.keys.outputs.vanilla }}" in job(focused, "boot-static")
+     and re.search(r"rsmod-vanilla-v1-\$\{\{ hashFiles\('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt'\) \}\}",
+                   job(focused, "boot-static"))
+     and "rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}"
+     in open(os.path.join(HERE, "..", "..", ".github", "actions", "rsmod-install", "action.yml"), encoding="utf-8").read()
+     and job(focused, "boot-static").count("if: steps.vanilla.outputs.cache-hit != 'true'") == 3
+     and "upload-artifact" not in job(focused, "boot-static") and "cache/save" not in job(focused, "boot-static")),
+    ("prepush: only the quick checks; it starts no boot static run (that is the focused run's boot-static job now)",
+     not any(x in PREPUSH for x in ("s1_runner", "check.sh --", "local_check.py", "heavy.py"))
+     and not os.path.exists(os.path.join(HERE, "..", "rail", "s1_runner.py"))),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 

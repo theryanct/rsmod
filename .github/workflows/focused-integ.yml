@@ -42,6 +42,60 @@ jobs:
       contents: read
     uses: ./.github/workflows/base.yml
 
+  # Batch boot's build-free boot steps (tools/ci/local_check.py reads them from batch-boot.yml), next to the tests and not waited
+  # for. Until 12-23 the laptop ran them before every push (prepush.sh -> s1_runner.py -> check.sh, ~9 min holding the laptop's
+  # one heavy slot); here a red one makes the run red, and the ticket only counts a green run. Every step, unscoped.
+  boot-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # All history: the baseline ratchet and the progress tests compare with origin/main.
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # The downloaded game cache only (no Java, no Gradle), under the rsmod-install action's own key.
+      - name: Game cache key
+        id: keys
+        run: echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+      - name: Restore downloaded game cache
+        id: vanilla
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/vanilla
+            .data/cache/xteas.json
+          key: ${{ steps.keys.outputs.vanilla }}
+      # A branch that changes the cache's inputs has no entry yet: download it the way every other job does.
+      - name: Set up Java (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          # The shared Gradle home, as every job that sets up RS Mod (else Maven Central refuses some downloads).
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Set up RS Mod (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: ./.github/actions/rsmod-install
+      # Every planned step must have run (BOOT-STATIC ran/planned), none red: a step skipped without a word is red too.
+      # Only check results go to the log; the cache is read, never printed or uploaded.
+      - name: Boot static steps
+        run: python3 -I tools/ci/base_checks.py boot-static
+
   # The checks that need no test results, next to the tests and not waited for: what a ticket for a full run would refuse shows
   # in a branch's first run (2026-12-20: a missing progress test came up after nine runs and a review). base has them too.
   static:
