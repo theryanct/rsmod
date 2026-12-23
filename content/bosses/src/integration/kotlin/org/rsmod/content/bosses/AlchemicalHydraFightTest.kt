@@ -4,6 +4,7 @@ import com.google.inject.AbstractModule
 import com.google.inject.Scopes
 import jakarta.inject.Inject
 import kotlin.reflect.KClass
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -28,6 +29,7 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -67,6 +69,20 @@ import org.rsmod.plugin.scripts.PluginScript
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class AlchemicalHydraFightTest {
+    /**
+     * Each test's hydra, with the repository that added him. The test worlds share one collision map, but each test has
+     * its own npc list: a hydra left there kept his 6x6 npc block, and the next test's hydra (spawned beside it) could
+     * never step (CI 51270513458: 0x80000 on his tiles before he spawned; his real-gear kill never moved). He leaves the
+     * way the game's npcs do, through the repository's del, which takes his block with him.
+     */
+    private val spawned = ArrayList<Pair<NpcRepository, Npc>>()
+
+    @AfterEach
+    fun removeHydras() {
+        for ((repo, npc) in spawned) if (npc.isSlotAssigned) repo.del(npc, Int.MAX_VALUE)
+        spawned.clear()
+    }
+
     class Deps
     @Inject
     constructor(
@@ -474,6 +490,7 @@ class AlchemicalHydraFightTest {
         player.setCurrentLevel(stats.slayer, SLAYER_LEVEL)
         advance(ticks = 10)
         val hydra = spawnNpc(at, npcTypes.values.first { it.internalName == AlchemicalHydraScript.MAIN })
+        spawned += npcRepo to hydra
         hydra.infoProtocol = ObservedNpcInfo
         // spawn_mode on_entry: a boss spawned here is the arena's own only once adopted (else the engine passes him by).
         BossArenas.adopt(hydra)
