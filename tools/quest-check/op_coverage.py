@@ -312,8 +312,8 @@ COORD_RE = re.compile(r"^\s*coords\s*=\s*['\"](\d+)_(\d+)_(\d+)_(\d+)_(\d+)['\"]
 def load_spawns(syms):
     placed, unknown = [], collections.Counter()
     for base, dirs, files in os.walk(os.path.join(ROOT, "content")):
-        dirs[:] = [d for d in dirs if d not in ("build", "test", "integration")]
-        for f in files:
+        dirs[:] = sorted(d for d in dirs if d not in ("build", "test", "integration"))
+        for f in sorted(files):
             if not f.endswith(".toml"):
                 continue
             text = open(os.path.join(base, f), encoding="utf-8", errors="replace").read()
@@ -350,8 +350,8 @@ def kotlin_sources():
     out = {}
     for top in ("api", "content"):
         for dp, dirs, fs in os.walk(os.path.join(ROOT, top)):
-            dirs[:] = [d for d in dirs if d not in ("build", ".gradle", "test", "integration", "testFixtures")]
-            for f in fs:
+            dirs[:] = sorted(d for d in dirs if d not in ("build", ".gradle", "test", "integration", "testFixtures"))
+            for f in sorted(fs):
                 if f.endswith(".kt"):
                     path = os.path.join(dp, f)
                     out[os.path.relpath(path, ROOT).replace("\\", "/")] = open(

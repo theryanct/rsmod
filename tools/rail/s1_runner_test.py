@@ -318,12 +318,18 @@ def case_unresolvable_clean_path_refused():
     return rc0 == 0 and rc == 1 and "refusing to clean" in out and still and tree_hash(target) == before, out
 
 
-def case_prepush_calls_runner():
-    """prepush.sh runs s1_runner.py with the base and Git Bash's bash, and a red runner is ISSUES."""
+def prepush_starts_runner(text):
+    """The lines of prepush.sh's text that start this runner (a comment aside), by any spelling of its path."""
+    return [l for l in text.splitlines() if "s1_runner" in l and not l.lstrip().startswith("#")]
+
+
+def case_prepush_starts_no_runner():
+    """12-23: prepush.sh no longer runs S1 (the focused run's boot-static job runs those steps on GitHub). This runner is
+    kept unchanged and unused until its deletion (backlog); it must not come back into prepush by accident. The check
+    itself goes red on the old call."""
     text = open(os.path.join(HERE, "prepush.sh"), encoding="utf-8").read()
-    line = next((l for l in text.splitlines() if "s1_runner.py" in l and not l.lstrip().startswith("#")), "")
-    return ('--base "$base"' in line and line.rstrip().endswith("|| rc=1") and "S1_BASH=" in line
-            and text.index("s1_runner.py") < text.index('echo "prepush: clean"')), line
+    old = 'S1_BASH="$(topath "$BASH")" python -I "$(topath "$RAIL/s1_runner.py")" --base "$base" || rc=1\n'
+    return prepush_starts_runner(text) == [] and prepush_starts_runner(text + old) != [], prepush_starts_runner(text)
 
 
 def case_lock_outlasts_the_wait():
@@ -356,7 +362,7 @@ CASES = [
     ("fail: a runner inside another checkout is refused", case_runner_inside_another_checkout_refused),
     ("fail: a link under a non-ASCII-named untracked dir is still found before clean",
      case_unresolvable_clean_path_refused),
-    ("wiring: prepush.sh runs the runner, red -> ISSUES", case_prepush_calls_runner),
+    ("wiring (12-23): prepush.sh starts no runner, and a call coming back is caught", case_prepush_starts_no_runner),
 ]
 
 

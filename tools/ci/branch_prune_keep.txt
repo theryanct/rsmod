@@ -1,0 +1,6 @@
+# Branches tools/ci/branch_prune.py never deletes, one glob per line (fnmatch; # starts a comment). Read from main.
+# Checked before anything else, beside the script's own deny list. An unreadable or empty file stops the run red.
+parked-laptop
+parked/*
+wip/*
+bundle/*

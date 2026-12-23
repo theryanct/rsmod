@@ -34,11 +34,13 @@ def condition(text, name):
     return m.group(1).strip('"') if m else ""
 
 
-def gate(ref, code, mode, base, full, integ, boot="success"):
-    """Run rail-gate's own script on these results: does it pass?"""
+def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="success", errors=False):
+    """Run rail-gate's own script on these results: does it pass? errors: (passed?, its ::error:: lines)."""
     script = textwrap.dedent(job(bb, "rail-gate").split("      - name: Rail gate\n")[1].split("        run: |\n")[1])
-    env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref)
-    return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
+    env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref,
+               REUSE=reuse, REUSED=reused)
+    r = subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True, text=True)
+    return (r.returncode == 0, [x for x in r.stdout.splitlines() if x.startswith("::error::")]) if errors else r.returncode == 0
 
 
 GRAPH_BUILDS = {  # a made-up build: who compiles against api/combat?
@@ -170,6 +172,141 @@ def focused_command(modules, tests, game="false"):
     return [x[4:] for x in r.stdout.splitlines() if x.startswith("ARG ")]
 
 
+PLAN3 = "LOCAL-CHECK-PLAN run A\nLOCAL-CHECK-PLAN run B\nLOCAL-CHECK-PLAN run C\nLOCAL-CHECK-PLAN skip D   [CI action]\n"
+SUMMARY = "LOCAL-CHECK steps=4 ran={ran} red={red} skipped=1 scoped={scoped} unclassified={uncl} secs=1 wall=1 budget=60\n"
+PREPUSH = open(os.path.join(HERE, "..", "rail", "prepush.sh"), encoding="utf-8").read()
+
+
+def boot_static_run(verdict):
+    """`base_checks.py boot-static` in a made-up checkout whose tools/ci/local_check.py plans 3 steps and runs them,
+    one of them RED when verdict == "RED"; verdict == "rc": the counts all green but local_check exits 3
+    -> (exit code, printed BOOT-STATIC RED?)."""
+    red = 1 if verdict == "RED" else 0
+    code = 3 if verdict == "rc" else red
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "tools", "ci"))
+        with open(os.path.join(d, "tools", "ci", "local_check.py"), "w", encoding="utf-8") as f:
+            f.write("import sys\n"
+                    f"if '--list' in sys.argv:\n    print({PLAN3!r}, end='')\n    sys.exit(0)\n"
+                    + ("print('LOCAL-CHECK RED rc=1 0.1s Quest check (static)')\n" if red else "")
+                    + f"print({SUMMARY.format(ran=3, red=red, scoped=0, uncl=0)!r}, end='')\nsys.exit({code})\n")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "boot-static"], cwd=d,
+                           capture_output=True, text=True)
+    return r.returncode, "FOCUSED-BOOT-STATIC 3/3 RED" in r.stdout
+
+
+BOOT_STATIC_JOB = """  boot-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Game cache key
+        id: keys
+        run: echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+      - name: Restore downloaded game cache
+        id: vanilla
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/vanilla
+            .data/cache/xteas.json
+          key: ${{ steps.keys.outputs.vanilla }}
+      - name: Set up Java (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Set up Gradle (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Set up RS Mod (no cached game cache)
+        if: steps.vanilla.outputs.cache-hit != 'true'
+        uses: ./.github/actions/rsmod-install
+      - name: Boot static steps
+        run: python3 -I tools/ci/base_checks.py boot-static
+"""
+
+
+def bare_job(text, name):
+    """A job's lines without comment lines or blank lines, as one text: any key, condition, permission or command added,
+    taken away or changed shows as a difference (needs, if, || true, concurrency, contents: write, actions/cache, ...)."""
+    m = re.search(rf"^  {re.escape(name)}:\n(?:(?:    .*|\s*)\n)*", text, re.M)
+    return "" if not m else "".join(x + "\n" for x in m.group(0).splitlines() if x.strip() and not x.lstrip().startswith("#"))
+
+
+FAKE_JAVA = """#!/bin/bash
+# ktfmt stand-in: a copy holding "broken(" is a parse error; FAKE_JAVA=fail: java refuses its options, names no file.
+[ "$FAKE_JAVA" = fail ] && { echo "Unrecognized option: --kotlinlang-style"; exit 1; }
+rc=0
+for a in "$@"; do case "$a" in *.kt) if grep -q 'broken(' "$a"; then echo "$a:3:12: error: Expecting ')'"; rc=1; fi ;; esac; done
+exit $rc
+"""
+
+
+def prepush_case(files, base="base", dirty=False, job=True, java="ok"):
+    """tools/rail/prepush.sh in a made-up repo: branch `base`, then one commit with `files`. dirty: an uncommitted change
+    to a tracked file; job: HEAD's focused-integ.yml has a boot-static job; java: ok | fail | None (no ktfmt jar).
+    -> (exit code, output)."""
+    bash = b.local_check.find_bash()
+    with tempfile.TemporaryDirectory() as d:
+        repo, binp, gh = (os.path.join(d, x) for x in ("repo", "bin", "gh"))
+        for p in (os.path.join(repo, ".github", "workflows"), os.path.join(repo, "tools", "lint"), binp):
+            os.makedirs(p)
+        with open(os.path.join(repo, ".github", "workflows", "focused-integ.yml"), "w", encoding="utf-8") as f:
+            f.write("jobs:\n" + ("  boot-static:\n    runs-on: x\n" if job else "  static:\n    runs-on: x\n"))
+        with open(os.path.join(HERE, "..", "lint", "import_scan.py"), encoding="utf-8") as s, \
+                open(os.path.join(repo, "tools", "lint", "import_scan.py"), "w", encoding="utf-8") as t:
+            t.write(s.read())
+        with open(os.path.join(repo, "README"), "w", encoding="utf-8") as f:
+            f.write("x\n")
+        with open(os.path.join(binp, "java"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(FAKE_JAVA)
+        with open(os.path.join(binp, "python"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(f'#!/bin/bash\nexec "{sys.executable.replace(os.sep, "/")}" "$@"\n')
+        for x in ("java", "python"):  # Linux runs a stand-in on PATH only when it is executable (Windows does not ask)
+            os.chmod(os.path.join(binp, x), 0o755)
+        if java:
+            os.makedirs(os.path.join(gh, "caches", "modules-2", "files-2.1", "com.facebook", "ktfmt", "0.53", "h"))
+            open(os.path.join(gh, "caches", "modules-2", "files-2.1", "com.facebook", "ktfmt", "0.53", "h", "ktfmt-0.53.jar"), "w").close()
+        git = ["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", "-b", "base", repo], check=True)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "base"], check=True)
+        subprocess.run(git + ["switch", "-qc", "work"], check=True)
+        for path, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(repo, path)), exist_ok=True)
+            with open(os.path.join(repo, path), "w", encoding="utf-8") as f:
+                f.write(text)
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "work"], check=True)
+        if dirty:
+            with open(os.path.join(repo, "README"), "a", encoding="utf-8") as f:
+                f.write("y\n")
+        env = {**os.environ, "GRADLE_USER_HOME": gh.replace(os.sep, "/"), "FAKE_JAVA": java or "ok", "PATH": binp + os.pathsep + os.environ["PATH"]}
+        script = f'PATH="{binp.replace(os.sep, "/")}:$PATH" exec bash "{os.path.join(HERE, "..", "rail", "prepush.sh").replace(os.sep, "/")}" {base}'
+        r = subprocess.run([bash, "-c", script], cwd=repo, env=env, capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+GOOD_KT = "package x\n\nfun good(): Int = 1\n"
+BROKEN_KT = "package x\n\nfun broken( {\n"
+
+
 def filters(args):
     """Gradle's reading of that command: a --tests belongs to the task before it -> {task: [patterns]}."""
     out, task = {}, None
@@ -189,23 +326,45 @@ XML = {  # what a focused run over these two modules leaves behind
         '<testcase name="off()" classname="org.rsmod.content.quests.OffTest"><skipped/></testcase>',
 }
 BOTH = ":content:bosses:integration :content:quests:test"
+SWITCHED_XML = {  # a quest run where StrictQuestReportTest is switched off, as in CI (STRICT_QUESTS unset)
+    "content/quests/build/test-results/integration/TEST-g.xml":
+        '<testcase name="golem()" classname="org.rsmod.content.quests.playthrough.GolemFightTest" time="1"/>',
+    "content/quests/build/test-results/integration/TEST-org.rsmod.content.quests.playthrough.StrictQuestReportTest.xml":
+        '<testcase name="strict quest report(GameTestState)" classname="org.rsmod.content.quests.playthrough.StrictQuestReportTest"'
+        ' time="0.007"><skipped/></testcase>',
+}
 
 
-def ran(modules, tests, xml=None):
-    """focused-integ.yml's "Tests actually ran" step on made-up results -> (passed?, output)."""
+def ran(modules, tests, xml=None, count="1"):
+    """focused-integ.yml's "Tests actually ran" step on made-up results -> (passed?, output). count: the run's parts."""
     step = job(focused, "focused").split("- name: Tests actually ran\n")[1].split("\n      - name:")[0]
     script = textwrap.dedent(step.split("        run: |\n")[1].split("\n\n")[0])
     with tempfile.TemporaryDirectory() as d:
         for path, cases in (XML if xml is None else xml).items():
-            os.makedirs(os.path.dirname(os.path.join(d, path)))
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
             with open(os.path.join(d, path), "w", encoding="utf-8") as f:
                 f.write(f"<testsuite>{cases}</testsuite>")
         with open(os.path.join(d, "python3"), "w", encoding="utf-8", newline="\n") as f:  # this Python, this checkout's tools
             f.write(f"""#!/bin/bash\nexec "{sys.executable.replace(os.sep, "/")}" -I "{HERE.replace(os.sep, "/")}/base_checks.py" "${{@:3}}"\n""")
         os.chmod(os.path.join(d, "python3"), 0o755)
-        env = dict(os.environ, MODULES=modules, TESTS=tests)
+        env = dict(os.environ, MODULES=modules, TESTS=tests, COUNT=count)
         r = subprocess.run([b.local_check.find_bash(), "-e", "-c", 'PATH="$PWD:$PATH"\n' + script], cwd=d, env=env, capture_output=True, text=True)
     return r.returncode == 0, r.stdout + r.stderr
+
+
+def merged_ran(modules, tests, xml):
+    """`merge`'s check on the parts' results under one folder (as download-artifact merges them) -> passed?"""
+    with tempfile.TemporaryDirectory() as d:
+        for path, cases in xml.items():
+            os.makedirs(os.path.dirname(os.path.join(d, "parts", path)), exist_ok=True)
+            with open(os.path.join(d, "parts", path), "w", encoding="utf-8") as f:
+                f.write(f"<testsuite>{cases}</testsuite>")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "ran", modules, tests, os.path.join(d, "parts")],
+                           capture_output=True, text=True)
+    return r.returncode == 0
+
+
+TIMES = {"Long": 200.0, "Mid": 120.0, "Short": 30.0, "Tiny": 5.0}
 
 
 def refused(name, modules, tests, xml=None):
@@ -261,6 +420,81 @@ far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSI
 bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
 WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
+    ("rail-gate (12-23): every failed row in one list before it is red; a pass prints none",
+     [gate("feat/x", "true", "full", "failure", "skipped", "skipped", "failure", errors=True),
+      gate("integ/r", "true", "short", "success", "failure", "skipped", "skipped", "51", "failure", errors=True),
+      gate("feat/x", "true", "full", "success", "success", "skipped", errors=True)] == [
+         (False, ["::error::rail-gate: boot failure", "::error::rail-gate: mode=full: base failure, not success",
+                  "::error::rail-gate: mode=full: full skipped, not success"]),
+         (False, ["::error::rail-gate: reused failure, boot skipped, base success", "::error::rail-gate: full failure, integ skipped"]),
+         (True, [])]),
+    # release-10min part 3 (12-23): a release commit boots early; its short release run may reuse that
+    ("rail-gate: an early run (early/**) passes with boot and base; a reuse only on a short release, boot and base skipped", [
+        gate("early/x", "true", "early", "success", "skipped", "skipped"), gate("early/x", "true", "early", "skipped", "skipped", "skipped"),
+        gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "success"),
+        gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "failure"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped", "skipped", "51", "success"),
+        gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "success", "51", "success"),
+        gate("integ/r", "true", "affected", "skipped", "skipped", "skipped", "skipped", "51", "success"),
+        gate("item/x", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "success"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "skipped"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "failure"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped")]
+     == [True, False, True, False, False, False, False, False, False, False, True] and not gate("feat/x", "true", "early", "success", "skipped", "skipped")),
+    ("wiring: an early run boots and runs base without in-game tests; only a short release reuses one, checked again at the end",
+     condition(bb, "boot") == "needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''"
+     and "mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")
+     and condition(bb, "reused") == "needs.scope.outputs.code == 'true'" and 'if [ -z "$REUSE" ]; then echo "REUSE none: this run boots itself"; exit 0; fi' in job(bb, "reused")
+     and job(bb, "reused").count("if: needs.scope.outputs.reuse != ''") == 2 and needs(bb, "reused") == {"scope"}
+     and "reused" in needs(bb, "rail-gate")
+     and "if: steps.plan.outputs.mode == 'short' && startsWith(github.ref, 'refs/heads/integ/')" in job(bb, "scope")
+     and 'early_boot.py" find "$GITHUB_SHA"' in job(bb, "scope") and 'early_boot.py" check "$GITHUB_SHA"' in job(bb, "rail-gate")
+     and "name: early-${{ github.sha }}-${{ steps.early.outputs.main }}" in job(bb, "scope")
+     and "if: steps.scope.outputs.code == 'true' && startsWith(github.ref, 'refs/heads/early/')" in job(bb, "scope")
+     and "      - 'early/**'\n" in bb and "inputs.early" not in bb
+     and "run-id: ${{ needs.scope.outputs.reuse }}" in job(bb, "reused") and "name: server-install-${{ github.sha }}" in job(bb, "reused")
+     and 'echo "REUSED-BOOT run=$REUSE"' in job(bb, "reused") and 'echo "mode=$MODE (decided in scope)"' in job(bb, "reused")
+     and "needs.scope.outputs.reuse == ''" in condition(bb, "failures")),
+    # release-10min part 2 (12-23): one focused run, two machines when its in-game tests come to over 5 minutes
+    ("split: under 5 minutes, unit tests, one pattern or the whole module: one machine, the patterns as given", [
+        b.split_parts(":a:integration", "*Short*,*Tiny*", TIMES), b.split_parts(":a:test", "*Long*,*Mid*", TIMES),
+        b.split_parts(":a:integration", "*Long*", TIMES), b.split_parts(":a:integration", "", TIMES)]
+     == [["*Short*,*Tiny*"], ["*Long*,*Mid*"], ["*Long*"], [""]]),
+    ("split: over 5 minutes (x1.3 a slow runner): two parts of about equal time, every pattern in exactly one, in its order",
+     b.split_parts(":a:integration :b:test", "*Tiny*,*Long*,*Mid*,*Short*", TIMES) == ["*Long*", "*Tiny*,*Mid*,*Short*"]),
+    ("split (12-23 review): a pattern given twice counts once, so no part is ever empty (an empty one runs its whole module)",
+     [b.split_parts(":a:integration", "*Big*,*Big*", {"Big": 300}), all(b.split_parts(":a:integration", "*Long*,*Mid*,*Long*", TIMES))]
+     == [["*Big*,*Big*"], True]),
+    ("wiring (12-23 review): the merge counts one result artifact per part, red when one is missing",
+     "path: part-dirs" in job(focused, "merge") and 'if [ "$n" != "$COUNT" ]; then' in job(focused, "merge")
+     and job(focused, "merge").index("One result per part") < job(focused, "merge").index("Tests actually ran (all parts together)")),
+    ("split: a class with no time, or a pattern that isn't one class, counts 12 s", [b.pattern_seconds(x, TIMES) for x in
+     ("*Nope*", "Long", "*Long*.one test", "*Long*")] == [12, 12, 12, 260.0]),
+    ("split: test_times.tsv reads, the slowest of two same-named classes", (lambda d: (open(d + "/t.tsv", "w").write(
+        "# h\nc/a\tx.ATest\t10.5\nc/b\ty.ATest\t20\nbad\nc/c\tz.BTest\tn/a\n"), b.test_times(d + "/t.tsv"))[1])(tempfile.mkdtemp())
+     == {"ATest": 20.0}),
+    ("split: the job prints both parts' patterns and their count",
+     (lambda r: r.returncode == 0 and r.stdout.splitlines()[-1] == "count=1" and r.stdout.startswith('parts=[{"n": 1, "tests": "*Foo*"}]'))(
+        subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "split", ":a:integration", "*Foo*"], capture_output=True, text=True))),
+    ("split: a part checks its own patterns only; every module, and every pattern, are judged on all parts together", [
+        ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k}, "2")[0],
+        ran(BOTH, "*OborFightTest*", {k: v for k, v in XML.items() if "bosses" in k})[0],
+        ran(BOTH, "*GolemRulesTest*", {k: v for k, v in XML.items() if "bosses" in k}, "2")[0],
+        merged_ran(BOTH, "*OborFightTest*,*GolemRulesTest*", XML),
+        merged_ran(BOTH, "*OborFightTest*,*GolemRulesTest*", {k: v for k, v in XML.items() if "bosses" in k}),
+        merged_ran(BOTH + " :content:skills:test", "*OborFightTest*,*GolemRulesTest*", XML)] == [True, False, False, True, False, False]),
+    ("wiring: the parts run the part's patterns; merge judges all and uploads under the run's usual names, a part under its own",
+     "matrix:\n        part: ${{ fromJSON(needs.split.outputs.parts) }}" in job(focused, "focused")
+     and job(focused, "focused").count("TESTS: ${{ matrix.part.tests }}") == 3 and "inputs.tests" not in job(focused, "focused").split("steps:")[1]
+     and "fail-fast: false" in job(focused, "focused")
+     and "format('focused-part-xml-{0}-{1}-{2}', github.sha, github.run_attempt, matrix.part.n)" in job(focused, "focused")
+     and needs(focused, "merge") == {"split", "focused"}
+     and condition(focused, "merge") == "always() && needs.split.result == 'success' && needs.split.outputs.count != '1'"
+     and 'base_checks.py ran "$MODULES" "$TESTS" parts' in job(focused, "merge") and "TESTS: ${{ inputs.tests }}" in job(focused, "merge")
+     and "name: focused-xml-${{ github.sha }}-${{ github.run_attempt }}" in job(focused, "merge")
+     and "name: focused-textshots-${{ github.sha }}-${{ github.run_attempt }}" in job(focused, "merge")
+     and "if-no-files-found: error" in job(focused, "merge")
+     and job(focused, "focused").count("needs.split.outputs.count == '1'") == 3),
     ("pass: clean Quest Helper result", b.qh_problems(GOOD) == []),
     ("fail: Skrach's step numbers", len(b.qh_problems(SKRACH)) == 3),
     ("fail: no result line", b.qh_problems("boom") != []),
@@ -298,6 +532,21 @@ CASES = [
     ("the failure report is a display: it can't turn a focused run red, and a red test or a missing report still does", "uses: test-summary" not in focused + full
      and "- name: Failure report\n        if: always()\n        continue-on-error: true\n" in focused
      and focused.count("continue-on-error") == 1 and focused.index("- name: Tests actually ran") < focused.index("- name: Failure report") < focused.index("cp {} focused-xml/")),
+    ("switched off: a class of verify_logic.SWITCHED_OFF in the results with nothing run is no 'matched no test'",
+     ran(":content:quests:integration", "*GolemFightTest,*StrictQuestReportTest", SWITCHED_XML)[0]),
+    ("switched off: a misspelled name is still red", refused("StrictQuestRepotTest", ":content:quests:integration",
+                                                            "*GolemFightTest,*StrictQuestRepotTest", SWITCHED_XML)),
+    ("switched off: a listed class absent from the results is still red", refused(
+        "StrictQuestReportTest", ":content:quests:integration", "*GolemFightTest,*StrictQuestReportTest",
+        {k: v for k, v in SWITCHED_XML.items() if "Strict" not in k})),
+    ("switched off: a class off the list with nothing run is still red", refused(
+        "OffQuestTest", ":content:quests:integration", "*GolemFightTest,*OffQuestTest", {**SWITCHED_XML,
+        "content/quests/build/test-results/integration/TEST-o.xml":
+            '<testcase name="off()" classname="org.rsmod.content.quests.OffQuestTest"><skipped/></testcase>'})),
+    ("switched off: the exemption reads verify_logic's one list, not a copy",
+     "verify_logic.SWITCHED_OFF" in open(os.path.join(HERE, "base_checks.py"), encoding="utf-8").read()
+     and "StrictQuestReportTest" not in open(os.path.join(HERE, "base_checks.py"), encoding="utf-8").read().split(
+         "def switched_off_idle")[1].split("def ran_problems")[0]),
     ("focused result: a cut-off report is red", not ran(":a:test", "", {"a/build/test-results/test/TEST-x.xml": "<testcase classname='x' name='y'/><system-out>cut"})[0]),
     ("one call: without the action's preparation it refuses", one_call("exit 0\n", "")[:2] == (2, 0)),
     ("wiring: where the setup is left to the tests' call, that call does it", all(
@@ -336,24 +585,24 @@ CASES = [
      all("base" in needs(t, j) for t, j in ((full, "shard"), (strict, "strict"), (focused, "focused")))),
     ("wiring: only the same run again replaces a focused or strict run, each strict part by itself",
      not any(re.search(r"^concurrency:", t, re.M) for t in (focused, strict)) and all("key" in needs(t, j) for t, j in ((focused, "focused"), (strict, "strict")))
-     and "group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}\n" in job(focused, "focused")
+     and "group: focused-integ-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}-${{ matrix.part.n }}\n" in job(focused, "focused")
      and "group: strict-${{ github.ref }}-${{ needs.key.outputs.id || github.run_id }}-${{ matrix.shard }}\n" in job(strict, "strict")
      and 'WHAT: "${{ inputs.module }}|${{ inputs.tests }}"' in job(focused, "key")
      and 'WHAT: "' + "|".join("${{ inputs.%s }}" % x for x in ("filter", "warm_up", "order_seed", "ambient_seed")) + '"' in job(strict, "key")),
     ("wiring: who may start without base", [condition(full, "shard"), condition(strict, "strict"), condition(focused, "focused")] == [
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)",
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.filter != '')",
-        "!cancelled() && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"]),
+        "!cancelled() && needs.split.result == 'success' && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"]),
     ("wiring: when base runs", [condition(t, "base") for t in (bb, full, strict, focused)] == [
-        "needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main'",
+        "needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main' && needs.scope.outputs.reuse == ''",
         "github.event_name != 'schedule' && !inputs.base_done", "github.event_name != 'schedule' && inputs.filter == ''",
         "inputs.tests == '' && contains(inputs.module, ':content:quests:integration')"]
      and all(BASE_USES in job(t, "base") for t in (bb, full, strict, focused))),
     ("wiring: base_done is off unless the caller says so", "default: false" in full.split("base_done:")[1].split("concurrency:")[0]
      and all("      base_done: true" in job(bb, j) for j in ("full", "integ"))),
     ("wiring: scope asks release_plan.py once, and base, the parts and rail-gate all follow that answer",
-     bb.count("release_plan.py \"$GITHUB_REF\" origin/main") == 1 and "mode: ${{ steps.plan.outputs.mode }}" in job(bb, "scope")
-     and "actions: read" in job(bb, "scope") and "      mode: ${{ needs.scope.outputs.mode }}" in job(bb, "base")
+     bb.count("release_plan.py \"$GITHUB_REF\" origin/main") == 1 and "mode: ${{ steps.plan.outputs.mode || steps.early.outputs.mode }}" in job(bb, "scope")
+     and "actions: read" in job(bb, "scope") and "      mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")
      and "MODE: ${{ needs.scope.outputs.mode }}" in job(bb, "rail-gate") and "affected_tests.py" not in bb),
     ("wiring: a run of the whole suite started by hand leaves the in-game tests to its parts", "      mode: full\n" in job(full, "base")),
     ("wiring: the picked tests are the ones scope chose, all in one call that goes on after a failure",
@@ -382,7 +631,7 @@ CASES = [
     ("wiring: a focused run that has no base runs the same static checks next to its tests",
      condition(focused, "static") == "inputs.tests != '' || !contains(inputs.module, ':content:quests:integration')"
      and "base_checks.py static\n" in job(focused, "static") and "fetch-depth: 0" in job(focused, "static")
-     and needs(focused, "focused") == {"base", "key"}),
+     and needs(focused, "focused") == {"base", "key", "split"}),
     ("questlints: takes its turn through heavy.py beside the checkout, once, and passes the exit on", [
         (rc, out.count("HEAVY --wait 900 bash"), out.count("[1] progress_tests.py: ")) for rc, out in (
             questlints(1, heavy=True), questlints(1, heavy=True, HEAVY_HELD="1"), questlints(1))] == [(1, 1, 1), (1, 0, 1), (1, 0, 1)]),
@@ -408,7 +657,7 @@ CASES = [
      [condition(bb, j) for j in ("rail-gate", "full", "integ")] == ["always()",
         "needs.scope.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')",
         "needs.scope.outputs.mode == 'full' && startsWith(github.ref, 'refs/heads/integ/')"]
-     and needs(bb, "rail-gate") == {"scope", "boot", "base", "full", "integ"}),
+     and needs(bb, "rail-gate") == {"scope", "boot", "base", "full", "integ", "reused"}),
     ("wiring: focused and strict refuse a disguised full run", 'base_checks.py focused "$MODULES" "$TESTS"' in job(focused, "focused")
      and 'base_checks.py strict "$FILTER"' in job(strict, "strict")),
     ("wiring: every job that sets up RS Mod uses the shared Gradle cache", sum(SETUP in t for t in WORKFLOWS.values()) >= 5
@@ -465,6 +714,78 @@ CASES = [
      and "actions: read" in job(bb, "rail-gate") and "fetch-depth: 0" in job(bb, "rail-gate")),
     ("base verdict, short release: static and unit tests green, the in-game part skipped",
      verdict("short", S, S, K) and not any((verdict("short", S, S, S), verdict("short", F, S, K), verdict("short", S, F, K)))),
+    ("boot-static: all planned steps ran green -> green", b.boot_static_problems(PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 0)
+     == (3, 3, [])),
+    ("boot-static: a seeded static mistake (one RED step) is red", b.boot_static_problems(
+        PLAN3, "LOCAL-CHECK RED rc=1 0.4s Quest check (static)\n" + SUMMARY.format(ran=3, red=1, scoped=0, uncl=0), 1)[2]
+     == ["boot static steps: red=1 scoped=0 unclassified=0"]),
+    ("boot-static: a step that did not run, a scoped one, an unclassified one, no summary, no plan: each red", all(
+        b.boot_static_problems(p, r, rc)[2] for p, r, rc in (
+            (PLAN3, SUMMARY.format(ran=2, red=0, scoped=0, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=1, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=1), 1),
+            (PLAN3, "Traceback (most recent call last):\n", 1),
+            ("", SUMMARY.format(ran=0, red=0, scoped=0, uncl=0), 0),
+            (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 2)))),
+    ("boot-static: the mode itself, on a checkout whose local_check.py reports a red step, exits 1 with FOCUSED-BOOT-STATIC RED",
+     boot_static_run("RED") == (1, True) and boot_static_run("ok") == (0, False)),
+    ("boot-static: the mode passes local_check's exit code on: green counts with exit 3 are red",
+     boot_static_run("rc") == (1, True)),
+    ("boot-static wiring: its own job in the focused run, every time, never allowed to fail, whole (no --changed)",
+     job(focused, "boot-static") != "" and condition(focused, "boot-static") == ""
+     and "continue-on-error" not in job(focused, "boot-static")
+     and "run: python3 -I tools/ci/base_checks.py boot-static" in job(focused, "boot-static")
+     and "--changed" not in job(focused, "boot-static") and "fetch-depth: 0" in job(focused, "boot-static")),
+    ("boot-static wiring: the game cache is restored under rsmod-install's own key; the full install only on a miss; nothing uploaded",
+     "key: ${{ steps.keys.outputs.vanilla }}" in job(focused, "boot-static")
+     and re.search(r"rsmod-vanilla-v1-\$\{\{ hashFiles\('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt'\) \}\}",
+                   job(focused, "boot-static"))
+     and "rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}"
+     in open(os.path.join(HERE, "..", "..", ".github", "actions", "rsmod-install", "action.yml"), encoding="utf-8").read()
+     and job(focused, "boot-static").count("if: steps.vanilla.outputs.cache-hit != 'true'") == 3
+     and "upload-artifact" not in job(focused, "boot-static") and "cache/save" not in job(focused, "boot-static")),
+    ("boot-static wiring: the job is exactly the pinned one (no needs, no if, no || true, no concurrency, read-only, restore only)",
+     bare_job(focused, "boot-static") == BOOT_STATIC_JOB),
+    ("boot-static wiring: each seeded change to the job is caught", all(
+        bare_job(focused.replace(old, new, 1), "boot-static") != BOOT_STATIC_JOB for old, new in (
+            ("  boot-static:\n    runs-on", "  boot-static:\n    needs: [base]\n    runs-on"),
+            ("        run: python3 -I tools/ci/base_checks.py boot-static",
+             "        if: steps.vanilla.outputs.cache-hit == 'true'\n        run: python3 -I tools/ci/base_checks.py boot-static"),
+            ("base_checks.py boot-static\n", "base_checks.py boot-static || true\n"),
+            ("base_checks.py boot-static\n", "base_checks.py boot-static --changed\n"),
+            ("    timeout-minutes: 20\n", "    timeout-minutes: 20\n    concurrency:\n      group: x\n      cancel-in-progress: true\n"),
+            ("      contents: read\n    defaults", "      contents: write\n    defaults"),
+            ("uses: actions/cache/restore@v4", "uses: actions/cache@v4")))),
+    ("prepush: a good change -> clean; a broken file among good ones -> that file alone named, ISSUES", (lambda g, k: (
+        g[0] == 0 and "prepush: clean" in g[1]
+        and k[0] == 1 and "KTFMT content/Mid.kt:" in k[1] and "KTFMT content/Good" not in k[1] and "prepush: ISSUES" in k[1]))(
+        prepush_case({"content/Good.kt": GOOD_KT}),
+        prepush_case({**{f"content/Good{i}.kt": GOOD_KT for i in range(5)}, "content/Mid.kt": BROKEN_KT}))),
+    ("prepush: ktfmt groups of 100 check every file: a broken 100th and 101st file are both named", (lambda r: (
+        r[0] == 1 and "KTFMT content/G099.kt:" in r[1] and "KTFMT content/G100.kt:" in r[1]
+        and "KTFMT content/G098.kt:" not in r[1]))(
+        prepush_case({f"content/G{i:03}.kt": BROKEN_KT if i in (99, 100) else GOOD_KT for i in range(101)}))),
+    ("prepush: import_scan's red is an issue (an unresolved name in an otherwise good file)", (lambda r: (
+        r[0] == 1 and "prepush: ISSUES" in r[1] and "Nowhere" in r[1]))(
+        prepush_case({"content/Uses.kt": "package x\n\nfun uses(): Int = Nowhere.value\n"}))),
+    ("prepush: a committed conflict marker is an issue, in any changed file", (lambda r: (
+        r[0] == 1 and "CONFLICT-MARKERS content/notes.txt:" in r[1] and "prepush: ISSUES" in r[1]))(
+        prepush_case({"content/notes.txt": "a\n<<<<<<< HEAD\nb\n=======\nc\n>>>>>>> other\n"}))),
+    ("prepush: a broken file whose path has a space is named", (lambda r: r[0] == 1 and "KTFMT content/Two words.kt:" in r[1])(
+        prepush_case({"content/Two words.kt": BROKEN_KT}))),
+    ("prepush refuses: a base that does not resolve, uncommitted changes, a branch without the boot-static job", all(
+        r[0] == 1 and want in r[1] and "prepush: clean" not in r[1] for r, want in (
+            (prepush_case({"content/Two.kt": BROKEN_KT}, base="no-such-branch"), "does not resolve"),
+            (prepush_case({"content/Two.kt": GOOD_KT}, dirty=True), "not committed"),
+            (prepush_case({"content/Two.kt": GOOD_KT}, job=False), "merge origin/main first")))),
+    ("prepush: ktfmt that did not run is no 'clean' (no java/jar, or java refused to start, naming no file)", all(
+        r[0] == 1 and want in r[1] and "prepush: clean" not in r[1] for r, want in (
+            (prepush_case({"content/Two.kt": GOOD_KT}, java=None), "KTFMT not run"),
+            (prepush_case({"content/Two.kt": GOOD_KT}, java="fail"), "no file named")))),
+    ("prepush: only the quick checks; it starts no boot static run (that is the focused run's boot-static job now)",
+     not any(x in PREPUSH for x in ("check.sh --", "local_check.py", "heavy.py"))
+     # every script it starts from tools/rail ($RAIL/<name>) is one of the quick checks
+     and set(re.findall(r'\$RAIL/([\w.-]+)', PREPUSH)) == {"internal_api_scan.py"}),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 

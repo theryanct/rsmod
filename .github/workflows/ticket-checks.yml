@@ -1,0 +1,94 @@
+name: Ticket checks
+
+# The laptop ticket's two long checks, as their own action (the owner, 12-23: "Can it be its own github action then so it runs
+# first then the regular action runs?"), dispatched on the release commit R as soon as R is pushed, so it runs while R
+# is reviewed:  gh workflow run ticket-checks.yml --ref <branch whose tip is R>
+# The ticket takes a result only for exactly R, only when tools/ and .github/ on R are main's (data lists aside), and
+# only from main's checkers. Anything else: the laptop runs the check itself, as before.
+on:
+  workflow_dispatch:
+  # GitHub dispatches only workflows already on main; a probe branch can run a changed copy before that.
+  # The ticket reads only this file as main has it (tools/ and .github/ must equal main's), so a probe can't feed it.
+  push:
+    branches: ["probe/ticket-checks-*"]
+
+jobs:
+  ticket-beside:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      # All history: op_new compares with the merge base on origin/main.
+      - name: Checkout the commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Main's tree: the cache keys and the checkers come from it, never from the commit under test. Only a probe push
+      # (before this file is on main) uses the commit's own checkers; the ticket reads dispatched runs only.
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .main-checkout
+          persist-credentials: false
+
+      - name: Probe only, the commit's own checkers
+        if: github.event_name == 'push'
+        run: |
+          cp tools/ci/ticket_checks.py tools/ci/op_new.py tools/ci/content_steps.py .main-checkout/tools/ci/
+
+      - name: Cache keys from main
+        id: keys
+        run: |
+          echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('.main-checkout/api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+          echo "packed=rsmod-packed-v1-$(cd .main-checkout && bash tools/ci/cache_inputs_hash.sh)" >> "$GITHUB_OUTPUT"
+          # Out of the tree under test, so no scan of it sees main's files.
+          mv .main-checkout "$RUNNER_TEMP/main-checkout"
+
+      # No Java, no Gradle, no build code of the commit in this job: only the caches main's runs saved (game cache in the
+      # runner only, never in an artifact or a log). A miss is red, never a skip.
+      - name: Restore downloaded game cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/vanilla
+            .data/cache/xteas.json
+          key: ${{ steps.keys.outputs.vanilla }}
+          fail-on-cache-miss: true
+
+      - name: Restore packed game cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/cache/game
+            .data/cache/enriched
+            .data/cache/js5
+          key: ${{ steps.keys.outputs.packed }}
+          fail-on-cache-miss: true
+
+      - name: Ticket checks (op_new, content_steps, cache_lints)
+        run: |
+          command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
+          python3 -I "$RUNNER_TEMP/main-checkout/tools/ci/ticket_checks.py" op_new content_steps --out "$RUNNER_TEMP/ticket-checks"
+
+      # Text only: check, sha, ok, line, seconds, run, attempt, main, base, checker blobs. The job's own attempt is in the name.
+      - name: Upload ticket check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-checks-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ticket-checks/*.json
+          retention-days: 14
+          if-no-files-found: error
+
+      # The checkers' own tests, from main's copy, only AFTER the results are uploaded (nothing of the commit runs before
+      # the checks). A red one fails the job, and a failed job with ok records is not taken by the ticket.
+      - name: Checker self-tests
+        run: |
+          cd "$RUNNER_TEMP/main-checkout"
+          python3 -I tools/ci/op_new_test.py
+          python3 -I tools/ci/ticket_checks_test.py
+          python3 -I tools/ci/content_steps_test.py

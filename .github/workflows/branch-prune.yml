@@ -1,0 +1,64 @@
+name: Branch prune
+
+# Finished branches go by themselves (owner 12-23: "add a github action step that prunes ... so you arent remembering"):
+# after a merged PR every branch its head contains, and daily the probe/, early/, integ/ and item/*-red* branches whose
+# runs are over. Rules, the never list and the limits: tools/ci/branch_prune.py. A branch main lacks is tagged
+# archive/<branch>-<sha> before its name goes. Started by hand it only lists (dry_run, the default) unless told otherwise.
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List only, change nothing"
+        type: boolean
+        required: false
+        default: true
+
+# One at a time: two runs must not work on one list.
+concurrency:
+  group: branch-prune
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    # A PR: only a merged one from this repository (a fork PR does nothing).
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # This workflow alone deletes branch names and writes archive tags; no other workflow's permissions change.
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    steps:
+      # Main's copy of the script and its fixtures, never the PR's or a dispatched branch's. Every branch as origin/*, for
+      # the ancestor questions; the script never pushes from here.
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Every branch
+        run: git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Branch prune fixtures
+        run: python3 -I tools/ci/branch_prune_test.py
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git fetch -q origin "$HEAD_SHA" "$BASE_SHA" || true
+            python3 -I tools/ci/branch_prune.py merged "$HEAD_SHA" "$BASE_SHA" $DRY
+          else
+            python3 -I tools/ci/branch_prune.py daily $DRY
+          fi
