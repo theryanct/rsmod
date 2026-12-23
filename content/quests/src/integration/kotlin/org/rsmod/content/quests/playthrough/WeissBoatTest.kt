@@ -122,6 +122,87 @@ class WeissBoatTest {
             assertEquals(3, shownEdgeSlot(locTypes, deps.locInteractions, player, loc, row) { it == "Weiss" }, "Weiss at $STATUS $STATUS_WEISS")
         }
 
+    /**
+     * The way on from the boat at level 1 Agility and Mining (no obstacle on it asks for a level): the cliff path
+     * (rockslides, the rope, the ledge, a rockslide, the fallen tree), the town's broken fence and the throne room's
+     * stairs down to the Salt Mine. There it ends: the mine's cave to the Ghorrock Dungeon shows no Enter until
+     * Secrets of the North (DukeSucellusRouteTest), so nobody gets further.
+     */
+    @Test
+    fun GameTestState.`strict - from rellekka by larry's boat up the cliff into weiss's salt mine at level 1`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COLD_WAR, ColdWar::class) {
+                setLevel("agility", 1)
+                setLevel("mining", 1)
+                standAt(RELLEKKA_SIDE, teleport = true)
+                locOp(BOAT_WEISS, "Weiss", near = RELLEKKA_BOAT, radius = 0, from = RELLEKKA_SIDE)
+                expectNear(WEISS_LAND, radius = 0, walkable = true)
+                standInsAt(ROPE_AT)
+                for ((loc, op, at, land) in CLIFF_UP) {
+                    locOp(loc, op, near = at, radius = 0)
+                    expectNear(land, radius = 0, walkable = true)
+                }
+                locOp(FENCE, "Cross", near = FENCE_AT, radius = 0, from = FENCE_OUT)
+                expectNear(FENCE_IN, radius = 0, walkable = true)
+                locOp(THRONE_STAIRS, "Descend", near = THRONE_STAIRS_AT, radius = 2)
+                expectNear(MINE_STEPS_LAND, radius = 0, walkable = true)
+            }
+        )
+        assertAllScripts()
+    }
+
+    /** The same way back from the Salt Mine to Rellekka, at level 1: nobody who came this way is stuck at Weiss. */
+    @Test
+    fun GameTestState.`strict - from weiss's salt mine down the cliff and by larry's boat to rellekka at level 1`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(
+            playthrough(COLD_WAR, ColdWar::class) {
+                setLevel("agility", 1)
+                setLevel("mining", 1)
+                standAt(MINE_STEPS_LAND, teleport = true)
+                locOp(MINE_STEPS, "Climb", near = MINE_STEPS_LAND, radius = 2)
+                expectNear(THRONE_LAND, radius = 0, walkable = true)
+                locOp(FENCE, "Cross", near = FENCE_AT, radius = 0, from = FENCE_IN)
+                expectNear(FENCE_OUT, radius = 0, walkable = true)
+                standInsAt(ROPE_AT)
+                for ((loc, op, at, land) in CLIFF_DOWN) {
+                    locOp(loc, op, near = at, radius = 0)
+                    expectNear(land, radius = 0, walkable = true)
+                }
+                locOp(WEISS_BOAT, "Travel", near = WEISS_BOAT_AT, radius = 0)
+                expectNear(RELLEKKA_LAND, radius = 0, walkable = true)
+            }
+        )
+        assertAllScripts()
+    }
+
+    /**
+     * Must-fail for the rope's stand-ins: on the multilocs themselves the rope shows no Climb at my2arm_status 0, so
+     * without quest_stand_ins.tsv the cliff path stops at the top of the first rockslides.
+     */
+    @Test
+    fun GameTestState.`without the stand-ins the cliff's rope shows no climb at my arm 0`() =
+        runInjectedGameTest(PlaythroughDeps::class) { deps ->
+            for ((multi, form) in ROPE_FORMS) {
+                val tile = CoordGrid(0, 50, 50, 10, 10)
+                allocZoneCollision(tile)
+                val loc = placeMapLoc(tile, findLocTypes { it.internalName == multi }.first())
+                val row = findLocTypes { it.internalName == form }.first().id
+                assertNull(shownEdgeSlot(locTypes, deps.locInteractions, player, loc, row) { it == "Climb" }, "$multi shows Climb at $STATUS 0")
+            }
+        }
+
+    /**
+     * The test world copies the real map zone by zone as the player comes near, and quest_stand_ins.tsv is placed at
+     * startup and on each login, where its loc is (live: the whole map at startup). So the zones around [at] are copied
+     * and the player logs in again, as the live server has them from the start.
+     */
+    private fun PlaythroughBuilder.standInsAt(at: CoordGrid) {
+        preloadZone(at, radius = 2)
+        relog()
+    }
+
     private fun assertAllScripts() {
         assertTrue(PlaythroughMode.strictScope.startsWith("all "), "strict scope: ${PlaythroughMode.strictScope}")
     }
@@ -146,5 +227,46 @@ class WeissBoatTest {
         /** ColdWar.kt's ICE_ARRIVAL and RELLEKKA_ARRIVAL. */
         val ICE_ARRIVAL = CoordGrid(2661, 3989, 1)
         val COLD_WAR_RELLEKKA = CoordGrid(2706, 3734, 0)
+
+        // Weiss's cliff path and town (loc_transports_hand.tsv, quest_stand_ins.tsv and the cache map).
+        /** The rope's two stand-ins (quest_stand_ins.tsv: 2853,3962 and 2854,3962). */
+        val ROPE_AT = CoordGrid(2853, 3962, 0)
+        val ROPE_FORMS =
+            listOf(
+                "my2arm_cliff_shortcut_3" to "my2arm_cliff_shortcut_3_rope",
+                "my2arm_cliff_shortcut_3_ropetrail_multi" to "my2arm_cliff_shortcut_3_ropetrail",
+            )
+        const val FENCE = "my2arm_town_fence_broken"
+        val FENCE_AT = CoordGrid(2890, 3948, 0)
+        val FENCE_OUT = CoordGrid(2890, 3949, 0)
+        val FENCE_IN = CoordGrid(2890, 3948, 0)
+        const val THRONE_STAIRS = "my2arm_throneroom_stairsdown"
+        val THRONE_STAIRS_AT = CoordGrid(2867, 3939, 0)
+        val THRONE_LAND = CoordGrid(2869, 3941, 0)
+        const val MINE_STEPS = "my2arm_mine_steps"
+        val MINE_STEPS_LAND = CoordGrid(2845, 10351, 0)
+
+        /** One obstacle of the cliff path: the loc, its option, where it stands, where its row lands. */
+        data class Hop(val loc: String, val op: String, val at: CoordGrid, val land: CoordGrid)
+
+        val CLIFF_UP =
+            listOf(
+                Hop("my2arm_cliff_shortcut_1", "Climb", CoordGrid(2852, 3965, 0), CoordGrid(2852, 3964, 0)),
+                Hop("my2arm_cliff_shortcut_2", "Climb", CoordGrid(2853, 3964, 0), CoordGrid(2855, 3964, 0)),
+                Hop("my2arm_cliff_shortcut_3_ropetrail", "Climb", CoordGrid(2854, 3962, 0), CoordGrid(2853, 3961, 0)),
+                Hop("my2arm_cliff_shortcut_4", "Cross", CoordGrid(2854, 3961, 0), CoordGrid(2857, 3961, 0)),
+                Hop("my2arm_cliff_shortcut_5", "Climb", CoordGrid(2859, 3961, 0), CoordGrid(2859, 3960, 0)),
+                Hop("my2arm_cliff_shortcut_6", "Pass", CoordGrid(2857, 3955, 0), CoordGrid(2857, 3954, 0)),
+            )
+        val CLIFF_DOWN =
+            listOf(
+                Hop("my2arm_cliff_shortcut_6", "Pass", CoordGrid(2857, 3955, 0), CoordGrid(2857, 3957, 0)),
+                Hop("my2arm_cliff_shortcut_5", "Climb", CoordGrid(2859, 3961, 0), CoordGrid(2859, 3962, 0)),
+                Hop("my2arm_cliff_shortcut_4", "Cross", CoordGrid(2854, 3961, 0), CoordGrid(2853, 3961, 0)),
+                Hop("my2arm_cliff_shortcut_3_rope", "Climb", CoordGrid(2853, 3962, 0), CoordGrid(2855, 3964, 0)),
+                // The rockslide is two locs (2853 and 2854): from the east the player climbs the one beside him.
+                Hop("my2arm_cliff_shortcut_2", "Climb", CoordGrid(2854, 3964, 0), CoordGrid(2852, 3964, 0)),
+                Hop("my2arm_cliff_shortcut_1", "Climb", CoordGrid(2852, 3965, 0), CoordGrid(2852, 3966, 0)),
+            )
     }
 }

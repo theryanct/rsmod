@@ -44,14 +44,14 @@ constructor(
         locRepo.change(placed, row.into, Int.MAX_VALUE)
     }
 
-    /** One row: the placed multiloc [from] at [at] becomes its child [into]. */
-    internal data class Row(val from: UnpackedLocType, val into: UnpackedLocType, val at: CoordGrid, val backlog: String)
+    /** One row: the placed multiloc [from] at [at] becomes its child [into] (public for the map test). */
+    public data class Row(val from: UnpackedLocType, val into: UnpackedLocType, val at: CoordGrid, val backlog: String)
 
-    internal companion object {
-        const val FILE = "quest_stand_ins.tsv"
+    public companion object {
+        public const val FILE = "quest_stand_ins.tsv"
 
         /** The rows, checked against the cache: [Row.into] must be one of [Row.from]'s own forms. */
-        fun rows(locTypes: LocTypeList): List<Row> {
+        public fun rows(locTypes: LocTypeList): List<Row> {
             val byName = locTypes.values.associateBy { it.internalName }
             val stream = QuestStandIns::class.java.getResourceAsStream(FILE) ?: error("$FILE missing from resources")
             return stream.bufferedReader().useLines { lines ->
