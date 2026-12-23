@@ -375,7 +375,7 @@ constructor(
             for (block in placed) {
                 blockOwners.remove(block)
                 if (!block.isSlotAssigned || block.hitpoints <= 0) continue
-                npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + random.of(healMin, healMax))
+                npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + BossSolo.heal(npc, random.of(healMin, healMax)))
                 val tiles = (-spread..spread).flatMap { dx -> (-spread..spread).map { dz -> block.coords.translate(dx, dz) } }
                 npcRepo.del(block, Int.MAX_VALUE)
                 pool(fight, npc, tiles, pool)

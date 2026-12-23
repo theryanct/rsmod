@@ -46,3 +46,4 @@ reward	herbi	herbiboarpet	herbiboar_pet
 boss	scurry	scurriuspet	scurrius_pet	3000	rat_boss_instance,rat_boss_normal
 boss	butch	vardorvispet	vardorvis_pet	3000	vardorvis
 boss	moxi	amoxliatlpet	amoxliatl_pet	3000	amoxliatl
+boss	pet_dark_core	corepet	core_pet	5000	corp_beast

@@ -1,0 +1,317 @@
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import kotlin.reflect.KClass
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackTypesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.plugin.NpcDeathScript
+import org.rsmod.api.hit.plugin.NpcHitScript
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.npc.queueDeath
+import org.rsmod.api.player.features.BossDifficulty
+import org.rsmod.api.player.features.setBossAutoPrayer
+import org.rsmod.api.player.features.setBossDifficulty
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.magicLvl
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.corp.CorporealBeastScript
+import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossSoloScaleScript
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
+import org.rsmod.content.bosses.toolkit.BossToolkitScript
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.npc.NoopNpcInfo
+import org.rsmod.game.entity.npc.NpcInfoProtocol
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.type.obj.Wearpos
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+
+/**
+ * The Corporeal Beast (specs/corporeal_beast.toml, corp/CorporealBeast.kt) with the real combat scripts and the boss
+ * engine, in his room's coordinates on an empty test map:
+ * - [stats.solo]: he spawns with 1,000 of the Wiki's 2,000 hitpoints, and his empty-room heals are halved.
+ * - His draining spell lowers Magic or Prayer and heals him; his splitting spell hits the player standing on its tile.
+ * - One player kills him: ordinary good gear (rune armour, a dragon spear on stab, the corpbane rule's weapon, not
+ *   best in slot), sharks and prayer potions, Protect from Magic on, no god mode. The kill's ticks and the food it took
+ *   are in the failure message.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class CorporealBeastFightTest {
+    class Deps @Inject constructor(val ai: AiPlayerInteractions)
+
+    @Test
+    fun GameTestState.`he spawns with half the wiki's hitpoints, scaled for one player`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val boss = setUp(LOBBY)
+            check(boss.baseHitpointsLvl == SOLO_HP && boss.hitpoints == SOLO_HP) {
+                "hitpoints ${boss.hitpoints}/${boss.baseHitpointsLvl}, expected $SOLO_HP (half of ${boss.type.hitpoints})"
+            }
+        }
+
+    @Test
+    fun GameTestState.`with nobody in his room he heals half of 75, then half of 85`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val boss = setUp(LOBBY)
+            boss.hitpoints = HURT_HP
+            // His timer started at spawn: wait for the next 7th tick, then measure two in a row.
+            advanceUntil({ boss.hitpoints >= HURT_HP + 37 }, timeoutTicks = TIMER + 1) { "no empty-room heal: ${state(boss)}" }
+            val first = boss.hitpoints - HURT_HP
+            advance(ticks = TIMER)
+            val second = boss.hitpoints - HURT_HP - first
+            // The engine's own regeneration may add a hitpoint in a window.
+            check(first in 37..38 && second in 42..43) { "heals $first then $second, expected 37 (75 / 2) then 42 (85 / 2)" }
+        }
+
+    @Test
+    fun GameTestState.`his draining spell lowers magic or prayer and heals him`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(AWAY)
+            boss.hitpoints = HURT_HP
+            BossSpecEngine.forceSpecial = "drain"
+            BossSpecEngine.fired.clear()
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ (player.magicLvl < 99 || player.prayerLvl < 99) && boss.hitpoints >= HURT_HP + 3 }, timeoutTicks = 80) {
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    "no drain and heal; fired=${BossSpecEngine.fired}; ${state(boss)}"
+                }
+            } finally {
+                BossSpecEngine.forceSpecial = null
+            }
+        }
+
+    @Test
+    fun GameTestState.`his splitting spell hits the player standing on its tile`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(AWAY)
+            BossSpecEngine.forceSpecial = "split"
+            BossSpecEngine.fired.clear()
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ "corporeal_beast:split" in BossSpecEngine.fired }, timeoutTicks = 20) { "no split; ${state(boss)}" }
+                advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = 60) {
+                    player.placeAt(AWAY)
+                    "the split never hit; fired=${BossSpecEngine.fired}; ${state(boss)}"
+                }
+            } finally {
+                BossSpecEngine.forceSpecial = null
+            }
+        }
+
+    /**
+     * The dark energy core (Wiki "Dark energy core"): below half his hitpoints his attack brings it; it lands on the
+     * player and steals life for him. Killed during a jump it "will not respawn for the remaining duration of the fight".
+     */
+    @Test
+    fun GameTestState.`the core steals life beside the player, and killed mid-jump it never comes back`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(AWAY)
+            boss.hitpoints = CORE_HP
+            val corp = checkNotNull(CorporealBeastScript.live)
+            CorporealBeastScript.alwaysCore = true
+            try {
+                boss.opPlayer2(player, deps.ai)
+                advanceUntil({ corp.coreOf(boss) != null }, timeoutTicks = 40) {
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    "no core below half; ${state(boss)}"
+                }
+                val core = checkNotNull(corp.coreOf(boss))
+                var stole = false
+                repeat(40) {
+                    if (stole) return@repeat
+                    val before = boss.hitpoints
+                    // Keep the player in place and alive: the core lands on their tile and leeches.
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    advance(ticks = 1)
+                    stole = runCatching { assertMessageSent(LEECH_MESSAGE) }.isSuccess && boss.hitpoints > before
+                }
+                check(stole) { "the core never stole life for him; core at ${core.coords}; ${state(boss)}" }
+                // Step away: with nobody beside it, it jumps; kill it in the air.
+                player.placeAt(LOBBY_SIDE)
+                advanceUntil({ corp.coreJumping(boss) }, timeoutTicks = 10) { "the core never jumped; core at ${core.coords}" }
+                core.hitpoints = 0
+                core.queueDeath()
+                advanceUntil({ corp.coreOf(boss) == null }, timeoutTicks = 5) { "the core lived on mid-jump" }
+                player.placeAt(AWAY)
+                repeat(60) {
+                    player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+                    advance(ticks = 1)
+                    check(corp.coreOf(boss) == null) { "a core came back after one died mid-jump; ${state(boss)}" }
+                }
+            } finally {
+                CorporealBeastScript.alwaysCore = false
+            }
+        }
+
+    @Test
+    fun GameTestState.`one player in ordinary good gear kills him with food and prayer`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val boss = setUp(BESIDE)
+            for (stat in listOf(stats.attack, stats.strength, stats.defence)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            player.setBaseLevel(stats.magic, 75)
+            player.setCurrentLevel(stats.magic, 75)
+            player.setBaseLevel(stats.prayer, PRAYER)
+            player.setCurrentLevel(stats.prayer, PRAYER)
+            player.worn[Wearpos.Hat.slot] = InvObj(obj("rune_full_helm"))
+            player.worn[Wearpos.Front.slot] = InvObj(obj("amulet_of_glory"))
+            player.worn[Wearpos.Back.slot] = InvObj(obj("black_cape"))
+            player.worn[Wearpos.Torso.slot] = InvObj(obj("rune_platebody"))
+            player.worn[Wearpos.Legs.slot] = InvObj(obj("rune_platelegs"))
+            player.worn[Wearpos.LeftHand.slot] = InvObj(obj("rune_kiteshield"))
+            player.worn[Wearpos.RightHand.slot] = InvObj(obj("dragon_spear"))
+            player.worn[Wearpos.Hands.slot] = InvObj(obj("leather_gloves"))
+            player.worn[Wearpos.Feet.slot] = InvObj(obj("leather_boots"))
+            var sharks = SHARKS
+            var doses = DOSES
+            var drainCounter = 0
+            var ticks = 0
+            var lowest = PLAYER_HP
+            while (boss.isSlotAssigned && boss.hitpoints > 0) {
+                check(ticks < KILL_TIMEOUT && player.hitpoints > 0) {
+                    "no solo kill: ${if (player.hitpoints <= 0) "the player died" else "timed out"} after $ticks ticks, " +
+                        "sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES; ${state(boss)}"
+                }
+                // Protect from Magic: drain 12 against resistance 60 + 2 x prayer bonus (the glory's 3): Wiki "Prayer".
+                if (player.prayerLvl > 0) {
+                    VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 1)
+                    drainCounter += PROTECT_DRAIN
+                    if (drainCounter >= RESISTANCE) {
+                        drainCounter -= RESISTANCE
+                        player.setCurrentLevel(stats.prayer, player.prayerLvl - 1)
+                    }
+                } else {
+                    VarPlayerIntMapSetter.set(player, varbits.protect_from_magic, 0)
+                }
+                val now = boss.currentMapClock
+                // A shark heals 20 and holds the next attack 3 ticks (Wiki "Shark", "Food"); a prayer potion dose
+                // restores 7 + a quarter of the Prayer level (Wiki "Prayer potion").
+                if (player.hitpoints <= EAT_AT && sharks > 0) {
+                    sharks--
+                    player.setCurrentLevel(stats.hitpoints, minOf(PLAYER_HP, player.hitpoints + SHARK_HEALS))
+                    player.actionDelay = maxOf(player.actionDelay, now + EAT_DELAY)
+                } else if (player.prayerLvl <= DRINK_AT && doses > 0) {
+                    doses--
+                    player.setCurrentLevel(stats.prayer, minOf(PRAYER, player.prayerLvl + 7 + PRAYER / 4))
+                    player.actionDelay = maxOf(player.actionDelay, now + EAT_DELAY)
+                }
+                if (ticks % REENGAGE == 0) player.opNpc2(boss)
+                advance(ticks = 1)
+                ticks++
+                lowest = minOf(lowest, player.hitpoints)
+            }
+            check(!PROBE) {
+                "PROBE solo kill: $ticks ticks, sharks ${SHARKS - sharks}/$SHARKS, prayer doses ${DOSES - doses}/$DOSES, " +
+                    "lowest hp $lowest, magic ${player.magicLvl}/75"
+            }
+        }
+
+    private fun GameTestScope.setUp(at: CoordGrid): Npc {
+        for (dx in -40..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(SPAWN.translate(dx, dz))
+        player.placeAt(at)
+        player.setBossDifficulty(BossDifficulty.Normal)
+        player.setBossAutoPrayer(false)
+        player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+        player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+        player.setBaseLevel(stats.prayer, 99)
+        player.setCurrentLevel(stats.prayer, 99)
+        player.setBaseLevel(stats.magic, 99)
+        player.setCurrentLevel(stats.magic, 99)
+        advance(ticks = 2)
+        val boss = spawnNpc(SPAWN, npcTypes.values.first { it.internalName == CorporealBeastScript.BEAST })
+        boss.infoProtocol = ObservedNpcInfo
+        advance(ticks = 1)
+        return boss
+    }
+
+    private fun GameTestScope.state(boss: Npc): String =
+        "player hp=${player.hitpoints} prayer=${player.prayerLvl} magic=${player.magicLvl} at ${player.coords}; " +
+            "corp hp=${boss.hitpoints}/${boss.baseHitpointsLvl} at ${boss.coords} interaction=${boss.interaction}"
+
+    private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
+        override fun isActive(): Boolean = true
+    }
+
+    private object FightModule : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        /** One run to read the kill's numbers; then false. */
+        const val PROBE = true
+
+        /** His spawn (Wiki LocLine, the public copy), level 2; the lobby west of the passage; tiles in his room. */
+        val SPAWN = CoordGrid(2993, 4254, 2)
+        val LOBBY = CoordGrid(2966, 4254, 2)
+        val AWAY = CoordGrid(2984, 4256, 2)
+        val BESIDE = CoordGrid(2992, 4256, 2)
+        const val SOLO_HP = 1000
+        const val HURT_HP = 500
+        /** Below half of [SOLO_HP]: his attacks can bring the core. */
+        const val CORE_HP = 400
+        const val LEECH_MESSAGE = "The dark core creature steals some life from you for its master."
+        /** In his room, far from him and the player's spot (the core jumps when nobody is beside it). */
+        val LOBBY_SIDE = CoordGrid(2976, 4246, 2)
+        const val TIMER = 7
+        const val PLAYER_HP = 99
+        const val PRAYER = 70
+        const val SHARKS = 20
+        const val DOSES = 16
+        const val SHARK_HEALS = 20
+        const val EAT_AT = 50
+        const val DRINK_AT = 20
+        const val EAT_DELAY = 3
+        const val PROTECT_DRAIN = 12
+        const val RESISTANCE = 66
+        const val REENGAGE = 4
+        const val KILL_TIMEOUT = 6000
+
+        @Suppress("UNCHECKED_CAST")
+        fun script(name: String): KClass<out PluginScript> =
+            Class.forName("org.rsmod.api.combat.scripts.$name").kotlin as KClass<out PluginScript>
+
+        val SCRIPTS: Array<KClass<out PluginScript>> =
+            arrayOf(
+                script("PvNCombatScript"),
+                script("NvPCombatScript"),
+                script("NpcRetaliateScript"),
+                WeaponAttackStylesScript::class,
+                WeaponAttackTypesScript::class,
+                NpcHitScript::class,
+                PlayerHitScript::class,
+                NpcDeathScript::class,
+                PrayerTabScript::class,
+                BossToolkitScript::class,
+                BossSpecEngineScript::class,
+                BossArenaScript::class,
+                BossSoloScaleScript::class,
+                CorporealBeastScript::class,
+            )
+    }
+}
