@@ -463,10 +463,11 @@ public object BossSpecLoader {
             }
         }
         // `heal` needs its loc, option, cooldown and all three lines.
-        val heal = data.table("arena").table("heal")
-        if (heal.isNotEmpty()) {
-            for (k in listOf("target", "op", "message", "too_soon", "in_combat")) if (k !in heal) errors += "arena.heal needs $k"
-            if (((heal["cooldown_ticks"] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.heal needs cooldown_ticks above 0"
+        // (Named apart from npc.heal_percent's `heal` below: the c7 merge brought both into this function.)
+        val arenaHeal = data.table("arena").table("heal")
+        if (arenaHeal.isNotEmpty()) {
+            for (k in listOf("target", "op", "message", "too_soon", "in_combat")) if (k !in arenaHeal) errors += "arena.heal needs $k"
+            if (((arenaHeal["cooldown_ticks"] as? Number)?.toInt() ?: 0) <= 0) errors += "arena.heal needs cooldown_ticks above 0"
         }
         // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
         val entry = data.table("arena").table("entry")
