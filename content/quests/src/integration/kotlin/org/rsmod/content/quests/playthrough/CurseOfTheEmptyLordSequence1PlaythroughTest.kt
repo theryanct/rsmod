@@ -4,6 +4,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.content.generic.locs.banks.BankBooth
+import org.rsmod.content.interfaces.bank.scripts.BankInvScript
+import org.rsmod.content.interfaces.bank.scripts.BankOpenScript
 import org.rsmod.content.other.diaries.KandarinHardScript
 import org.rsmod.content.quests.curseoftheemptylord.CurseOfTheEmptyLord
 import org.rsmod.content.quests.curseoftheemptylord.CurseOfTheEmptyLord.Companion.CURSE_OF_THE_EMPTY_LORD
@@ -21,7 +24,11 @@ import org.rsmod.map.CoordGrid
 class CurseOfTheEmptyLordSequence1PlaythroughTest : CotelRoute() {
     @Test
     fun GameTestState.`curse of the empty lord sequence 1 playthrough`() =
-        runSpecPlaythrough(SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class) {
+        // The bank booth's Bank op and the bank window's deposit button (the runner loads no bank scripts by itself).
+        runSpecPlaythrough(
+            SPEC, CURSE_OF_THE_EMPTY_LORD, CurseOfTheEmptyLord::class, KandarinHardScript::class,
+            BankBooth::class, BankOpenScript::class, BankInvScript::class,
+        ) {
             ready(sequence = 1)
             story("secret_ghost1", VALDEZ, state = 1, piece = "secret_ghost_top", backstory = 1)
             story("secret_ghost2", RENNARD_1, state = 2, piece = "secret_ghost_gloves", backstory = 2)
