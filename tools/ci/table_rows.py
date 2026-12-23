@@ -135,6 +135,9 @@ def parse_drop(text, npcs):
             ints(*parts[1:4], parts[5], parts[6])
             if len(parts) > 7 and parts[7]:
                 ints(parts[7])
+        elif kind == "alwaysref":  # main from 36a0fab74 on: a shared table every kill drops whole
+            if len(parts) < 2 or not parts[1] or not cur or not cur[0].startswith("table "):
+                raise Bad(raw)
         elif kind == "sharedref":
             if len(parts) < 4:
                 raise Bad(raw)
@@ -188,6 +191,8 @@ def parse_sym(text, _npcs):
     return rows, ""
 
 
+# The line kinds parse_drop knows (table_rows_test.py checks them against the loader's `when`).
+DROP_KINDS = ("table", "shared", "rolls", "always", "alwaysref", "main", "tertiary", "sharedref")
 PARSERS = {"drop": parse_drop, "clue": parse_clue, "sym": parse_sym}
 
 
