@@ -28,6 +28,8 @@ tools/ci/release_plan.py	decides which tests run
 tools/ci/daily.py	decides which tests run
 tools/ci/must_pick.tsv	decides which tests run
 tools/ci/sweeps.tsv	decides which tests run
+tools/ci/short_release.py	decides which tests run (sweeps_form: whether a sweeps.tsv change runs everything)
+tools/ci/list_keys.py	decides which tests run (sweeps_form's row and new-test checks)
 tools/ci/base_checks.py	decides which tests run and judges them
 tools/ci/integ_shard.sh	runs a part of the tests
 tools/ci/parts.py	divides the tests over the parts
