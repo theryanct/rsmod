@@ -142,6 +142,13 @@ class RuffSituationPlaythroughTest {
                 npcOp("dogq_varrock_stray_dog_multi_quest_den", "Interact", at = DEN)
                 expectState(RuffSituation.TO_TALIA)
                 relog()
+                // A puppy released at 115 (Release deletes it) waits at the den again, or Talia could never take all three.
+                heldOp("dogq_puppy_two_object", "Release", options = listOf("Yes"), expectDialogue = true)
+                expectNotCarrying("dogq_puppy_two_object")
+                npcOp("dogq_puppy_two_multi_den", "Pick-up", at = PUPPY_TWO_DEN, expectDialogue = true)
+                expectCarrying("dogq_puppy_two_object")
+                expectState(RuffSituation.TO_TALIA)
+                relog()
                 // Talia takes the puppies.
                 talk("dogq_talia", at = TALIA)
                 expectComplete()
@@ -184,6 +191,8 @@ class RuffSituationPlaythroughTest {
         val DOG_OUTLAW = coords("0_49_54_0_11")
         val PUPPY_THREE = coords("0_48_54_63_20")
         val DOG_OUTLAW_POST = coords("0_49_54_0_21")
+        /** dogq_puppy_two_multi_den's spawn (shown while dogq_puppy_two_den = 1). */
+        val PUPPY_TWO_DEN = coords("0_49_53_60_24")
 
         /** RuffSituation's OUTLAW_SPOTS. */
         val OUTLAW_ONE = CoordGrid(3134, 3475, 0)

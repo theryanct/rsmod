@@ -4,11 +4,13 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.events.interact.HeldDropEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.type.refs.loc.LocReferences
@@ -37,6 +39,7 @@ import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.obj.ObjType
+import org.rsmod.game.type.obj.isType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
@@ -111,6 +114,7 @@ constructor(
         for ((i, puppy) in RuffNpcs.puppies.withIndex()) {
             onNpcOpLabel(npcTypes, puppy, "Pick-up") { pickUpPuppy(it, i) }
         }
+        onEvent<HeldDropEvents.Release> { released(player, type) }
         for ((loc, varbit) in RuffLocs.den_clues.zip(RuffVarBits.den_clues)) {
             onLocOpLabel(locTypes, loc.first, "Inspect") { inspectDen(loc.second, varbit) }
         }
@@ -308,6 +312,18 @@ constructor(
             }
             else -> section(npc, "Interacting with the stray dog")
         }
+    }
+
+    /**
+     * A puppy released (its Release op deletes it) after the dog's den, 110 -> 115, waits at the den again, as one
+     * left behind at 110 does: Talia wants all three, and no dog stands at the den at 115 to send it back
+     * (an independent review found the quest stuck at 115 without it). Before 115 the dog does it
+     * ([markDenPuppies] at 105 and 110).
+     */
+    private fun released(player: Player, type: ObjType) {
+        val index = RuffObjs.puppies.indexOfFirst { type.isType(it) }
+        if (index < 0 || player.questState(A_RUFF_SITUATION) != TO_TALIA) return
+        VarPlayerIntMapSetter.set(player, RuffVarBits.puppy_dens[index], 1)
     }
 
     /** Shows each puppy you aren't carrying at the den (dogq_puppy_*_den = 1, the den multinpcs). */
