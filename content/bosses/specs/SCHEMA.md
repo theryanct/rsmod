@@ -67,7 +67,9 @@ aside after that is missed.
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |
 | `gives_up_at` | int? | person | Only for a `quest_boss`: a blow that leaves him with this many hitpoints or fewer ends the fight. He gets all his hitpoints back and stops attacking, and the quest is told who struck it: `givesUp` of `QuestBossFight.start`, which may also answer that this blow is an ordinary one (a player the quest lets finish him). From 1 to below his hitpoints; refused with `[[forms]]` and `last_blow_back_to`. |
-| `hurt_by` | [enum]? | person | Only for a `quest_boss` with one form: the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. The quest's own rule for hits on him goes to `QuestBossFight.start` (`onHit`). |
+| `hurt_by` | [enum]? | person | For a boss with one form (a `quest_boss`'s or the boss engine's): the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. A quest boss's own rule for hits on him goes to `QuestBossFight.start` (`onHit`); an engine boss with `hurt_by` has no other rule for hits on him (one per npc). |
+| `hurt_less_by` | [enum]? | person | With `hurt_by`: kinds that hurt him less, not in `hurt_by`. A hit of one of them above 0 does max(1, damage / `hurt_less_divisor`) (Wiki, Kraken: ranged does 1/7). |
+| `hurt_less_divisor` | int? | person | With `hurt_less_by`, from 2. |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
 A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mother's colours. The first is `main`, and
@@ -168,6 +170,7 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 | `area` | `[[x1,z1],[x2,z2], level]` | The static arena box. Instanced-in-OSRS bosses use the cache template region's normal map squares. |
 | `spawn` | `[x,z,l]` | Where the boss spawns. |
 | `entry` | table | `kind` is one of `loc_op`, `dig`, `teleport`, `npc_op`. Also `target` (loc, npc, or coords), `op` label, `land = [x,z,l]`, `confirm` (text for the "don't ask again" prompt). |
+| `entry.peek` | string or [string] | A `loc_op` entry's own look-in option(s) on its `target` locs (Thermy's crevice "Peek", Cerberus's winches): says how many players are in the arena, as the Wiki's update notes describe; the line itself is Authored (not Wiki). The label must be one of the loc's options (boot fails otherwise). `peek_npc` + `peek_npc_op` add an npc's option that tells the same (Cerberus's Key Master "Listen"). |
 | `exit` | table | Same as `entry`; it leads out to the given landing point. One exit loc may serve several arenas (Callisto's and Artio's caves): it leaves by the arena the player stands in. `op` may list several labels (Obor's gate: `["Open", "Quick-exit"]`). |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
 | `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
@@ -180,6 +183,13 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 never written by hand: the drop tool generates it from the Wiki, and the bosses' TOML is passed
 to it so that boss npcs that are never world-spawned still get their table. Pets are not listed
 here; `content/other/pets` rolls them at Wiki rates with dupe protection.
+
+## A new boss also needs (checked by "every boss" tests a focused run doesn't name)
+- Clue rows in `api/death/.../clue_drops.tsv` for its main npc id, from the Wiki's DropsLineClue lines
+  (`BossClueDropsTest`), or its name in that test's NO_WIKI_CLUE with the reason.
+- `cannon = false`: a row in `CannonNoGoAreas` (content/other/multicannon) with the Wiki's message and the arena box,
+  or its key in MulticannonFiresTest's NO_WIKI_MESSAGE with the reason (`MulticannonFiresTest`).
+- Name `*BossClueDropsTest*,*MulticannonFiresTest*` (`:content:quests:integration`) in the item's focused run.
 
 ## `[tips]`
 `lines = [...]`: shown once (the first time the player fights the boss), the first line also on

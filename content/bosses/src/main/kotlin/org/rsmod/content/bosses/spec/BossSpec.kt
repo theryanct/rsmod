@@ -67,6 +67,9 @@ public data class SpecNpc(
     val givesUpAt: Int? = null,
     /** The only kinds of attack that hurt him, for a boss without [BossSpec.forms] (schema.toml has the names); empty = all. */
     val hurtBy: List<String> = emptyList(),
+    /** Kinds of attack that hurt him less: a hit above 0 does max(1, damage / [hurtLessDivisor]) (the Kraken: ranged). */
+    val hurtLessBy: List<String> = emptyList(),
+    val hurtLessDivisor: Int? = null,
     /** He attacks on sight, from this many tiles; null = the npc's own way. */
     val sight: Int? = null,
 )
@@ -176,6 +179,7 @@ public object BossSpecFiles {
             "vetion",
             "calvarion",
             "skotizo",
+            "thermonuclear_smoke_devil",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
@@ -305,6 +309,8 @@ public object BossSpecLoader {
                     lastBlowBackTo = (npc["last_blow_back_to"] as? Number)?.toInt(),
                     givesUpAt = (npc["gives_up_at"] as? Number)?.toInt(),
                     hurtBy = npc.strList("hurt_by"),
+                    hurtLessBy = npc.strList("hurt_less_by"),
+                    hurtLessDivisor = (npc["hurt_less_divisor"] as? Number)?.toInt(),
                     sight = (npc["sight"] as? Number)?.toInt(),
                 ),
             normal = stats.table("normal").filterValues { it != null }.mapValues { it.value!! },
@@ -425,6 +431,10 @@ public object BossSpecLoader {
                 }
             }
         }
+        // `entry.peek` looks in through the entry's own locs; its npc form needs both keys.
+        val entry = data.table("arena").table("entry")
+        if ("peek" in entry && entry["kind"] != "loc_op") errors += "arena.entry.peek needs kind = \"loc_op\""
+        if (("peek_npc" in entry) != ("peek_npc_op" in entry)) errors += "arena.entry: peek_npc and peek_npc_op go together"
         if (data["quest_boss"] == true) {
             val stats = data.table("stats").keys.map { "stats.$it" }
             for (k in LISTED_BOSS_ONLY) if (k in data || k in stats) errors += "$k does nothing for a quest_boss"

@@ -70,11 +70,14 @@ public class BossForms @Inject constructor(private val types: TypeListMap) {
         }
     }
 
-    /** A boss with one form and a `hurt_by`, under all his names. [onHit]: the quest's own rule for hits on him, after that one. */
+    /**
+     * A boss with one form and a `hurt_by` (and `hurt_less_by`), under all his names: a quest's, or one of the boss
+     * engine's (BossSpecEngine). [onHit]: the quest's own rule for hits on him, after that one.
+     */
     public fun startSingle(script: ScriptContext, spec: BossSpec, onHit: (Npc, HitBuilder) -> Unit) {
         for (name in setOf(spec.npc.main) + spec.npc.variants) {
             script.onModifyNpcHit(npcType(spec, name)) {
-                if (!BossAttackRules.hurts(spec.npc.hurtBy, hit.type, element(hit))) hit.damage = 0
+                hit.damage = BossAttackRules.damage(spec.npc, hit.type, element(hit), hit.damage)
                 onHit(npc, hit)
             }
         }

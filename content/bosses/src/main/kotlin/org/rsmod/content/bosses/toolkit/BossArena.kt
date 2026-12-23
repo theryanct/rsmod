@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.toolkit
 import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.death.BossRewards
+import org.rsmod.api.death.NpcRespawnedEvent
 import org.rsmod.api.player.events.BossEntryOverrides
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryRegion
@@ -18,6 +19,12 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpc2
+import org.rsmod.api.script.onOpNpc3
+import org.rsmod.api.script.onOpNpc4
+import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -29,6 +36,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatTypeList
@@ -51,6 +59,10 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  *
  * A reset heals the boss to full, clears its target, puts it back on its spawn and runs the boss's
  * [BossArenas.onReset] hooks (special/phase state).
+ *
+ * [BossArenas.onSpawn] hooks run each time a boss npc appears: spawned (an on-entry arena's own, a world
+ * spawn) and after every respawn, once the respawn has reset it (a boss that starts as something else,
+ * like the Kraken's whirlpool).
  */
 public class BossArenaScript
 @Inject
@@ -81,11 +93,13 @@ constructor(
         BossArenas.install(arenas, ::enter)
         for (spec in arenas) {
             bindEntry(spec)
+            bindPeek(spec)
             bindExit(spec)
         }
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
         BossRewards.register { npc -> BossArenas.isBoss(npc) }
         onPlayerSoftTimer(ArenaTimers.inside) { tick(player) }
+        bindSpawnHooks()
         // The safe-logout move is for a fight in progress: an on-entry arena with no boss out is just
         // the area (Brutus's covers the whole cow field, Gillie included; a relog there moved the
         // player out, IdesOfMilkPlaythroughTest run 47731081437).
@@ -101,6 +115,16 @@ constructor(
             if ("on_logout" in spec.arena.reset && movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
             for (s in empty) reset(s)
         }
+    }
+
+    /**
+     * Spawned: Create, published for every npc added (Spawn is keyed by npc type). Respawned: NpcRespawnedEvent, which
+     * NpcDeathScript publishes after its respawn reset (transmog, queues, vars), so the hook's change stays whatever
+     * order the scripts started in. Not NpcStateEvents.Respawn: its listeners run in the order scripts started.
+     */
+    private fun ScriptContext.bindSpawnHooks() {
+        onEvent<NpcStateEvents.Create> { BossArenas.spawned(npc) }
+        onEvent<NpcRespawnedEvent> { BossArenas.spawned(npc) }
     }
 
     /*
@@ -131,6 +155,49 @@ constructor(
                 5 -> onOpLoc5(loc) { use() }
             }
         }
+    }
+
+    /*
+     * Peek: `entry.peek` labels on the entry's locs, and `peek_npc` + `peek_npc_op`, say how many players are in
+     * the arena (Wiki update notes: a peek "allowing players to see the number of other players currently in the
+     * boss room"). Every label must be one of the loc's (npc's) options: boot fails otherwise.
+     */
+
+    private fun ScriptContext.bindPeek(spec: BossSpec) {
+        val entry = spec.arena.entry
+        val labels = targets(entry["peek"])
+        if (labels.isNotEmpty()) {
+            val byName = locTypes.values.associateBy { it.internalName }
+            for (name in targets(entry["target"])) for (label in labels) {
+                val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+                val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+                if (op == 0) error("boss spec ${spec.key}: loc '$name' has no peek op '$label' (${loc.op.toList()})")
+                if (isLocOpBound(loc, op)) continue
+                when (op) {
+                    1 -> onOpLoc1(loc) { peek(spec) }
+                    2 -> onOpLoc2(loc) { peek(spec) }
+                    3 -> onOpLoc3(loc) { peek(spec) }
+                    4 -> onOpLoc4(loc) { peek(spec) }
+                    5 -> onOpLoc5(loc) { peek(spec) }
+                }
+            }
+        }
+        val npcName = entry["peek_npc"] as? String ?: return
+        val label = entry["peek_npc_op"] as? String ?: error("boss spec ${spec.key}: peek_npc needs peek_npc_op")
+        val type = npcTypes.values.firstOrNull { it.internalName == npcName } ?: error("boss spec ${spec.key}: no npc '$npcName'")
+        val op = type.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+        if (op == 0) error("boss spec ${spec.key}: npc '$npcName' has no op '$label' (${type.op.toList()})")
+        when (op) {
+            1 -> onOpNpc1(type) { peek(spec) }
+            2 -> onOpNpc2(type) { peek(spec) }
+            3 -> onOpNpc3(type) { peek(spec) }
+            4 -> onOpNpc4(type) { peek(spec) }
+            5 -> onOpNpc5(type) { peek(spec) }
+        }
+    }
+
+    private fun ProtectedAccess.peek(spec: BossSpec) {
+        mes(BossArenas.peekMessage(players.count { spec.contains(it.coords) }))
     }
 
     /** Leave through the exit: optional message, land outside, then the boss's exit hooks. */
@@ -301,10 +368,11 @@ constructor(
         val spawn = checkNotNull(spec.arena.spawn) { "boss spec ${spec.key}: on_entry needs arena.spawn" }
         val type = npcTypes.values.first { it.internalName == spec.npc.main }
         val npc = Npc(type, spawn.grid())
+        // Owned before it is added: the spawn hooks ask isBoss.
+        BossArenas.owned += npc
         // Respawns while someone is inside; reset (arena empty) deletes it for good.
         npcRepo.add(npc, Int.MAX_VALUE)
         spawned[spec.key] = npc
-        BossArenas.owned += npc
     }
 
     /**
@@ -346,9 +414,23 @@ constructor(
 
 /** The arenas of every loaded boss spec, and the hooks boss scripts use. */
 public object BossArenas {
+    /**
+     * What a peek (`entry.peek`) says. Authored (not Wiki): the Wiki's update notes say only that the peek shows
+     * "the number of other players currently in the boss room", not the line. Worded for a loc's peek and an npc's answer alike (Cerberus's Key Master "Listen").
+     */
+    public fun peekMessage(inside: Int): String =
+        when (inside) {
+            0 -> "There are no adventurers in the boss room."
+            1 -> "There is 1 adventurer in the boss room."
+            else -> "There are $inside adventurers in the boss room."
+        }
+
     internal var specs: List<BossSpec> = emptyList()
     private var enterAction: ((Player, BossSpec) -> Unit)? = null
     internal val resetHooks = HashMap<String, MutableList<() -> Unit>>()
+    private val spawnHooks = HashMap<String, MutableList<(Npc) -> Unit>>()
+    /** Npc name (`main` and variants) -> spec key, only for specs with a spawn hook: every other npc is one lookup. */
+    private var hooked: Map<String, String> = emptyMap()
 
     /** `spawn_mode = on_entry` npcs the arena spawned (identity). */
     internal val owned: MutableSet<Npc> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
@@ -356,6 +438,7 @@ public object BossArenas {
     internal fun install(specs: List<BossSpec>, enter: (Player, BossSpec) -> Unit) {
         this.specs = specs
         this.enterAction = enter
+        indexSpawnHooks()
         // Not resetHooks: boss scripts may start before this one (ClassGraph order, rsmod-backlog#1249);
         // onReset replaces a hook from the same place instead.
         owned.clear()
@@ -399,6 +482,32 @@ public object BossArenas {
         val hooks = resetHooks.getOrPut(key) { ArrayList() }
         hooks.removeAll { it.javaClass == hook.javaClass }
         hooks += hook
+    }
+
+    /**
+     * Runs [hook] on boss [key]'s npc (`main` or a variant, the arena's own for an on-entry boss) each time it
+     * appears: spawned, and after every respawn, once the respawn has reset it. Like [onReset], a hook from the
+     * same place replaces the earlier one, and it works whichever script starts first.
+     */
+    public fun onSpawn(key: String, hook: (Npc) -> Unit) {
+        val hooks = spawnHooks.getOrPut(key) { ArrayList() }
+        hooks.removeAll { it.javaClass == hook.javaClass }
+        hooks += hook
+        indexSpawnHooks()
+    }
+
+    private fun indexSpawnHooks() {
+        hooked =
+            specs
+                .filter { it.key in spawnHooks }
+                .flatMap { spec -> (listOf(spec.npc.main) + spec.npc.variants).map { it to spec.key } }
+                .toMap()
+    }
+
+    internal fun spawned(npc: Npc) {
+        val key = hooked[npc.type.internalName ?: return] ?: return
+        if (!isBoss(npc)) return
+        spawnHooks[key]?.forEach { it(npc) }
     }
 }
 

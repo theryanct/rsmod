@@ -5,6 +5,7 @@ import org.rsmod.api.combat.DragonfireAttack
 import org.rsmod.api.combat.DragonfireRules
 import org.rsmod.api.combat.NpcAttackChoice
 import org.rsmod.api.combat.NpcAttackChoosers
+import org.rsmod.api.combat.TrollRocks
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.config.refs.projanims
@@ -279,7 +280,10 @@ constructor(
                     when {
                         !landed -> 0
                         hit.alwaysMax -> hit.maxHit
-                        else -> random.of(0..hit.maxHit)
+                        else -> {
+                            val max = if (hit.type == HitType.Ranged) TrollRocks.maxHit(npc.type.internalName.orEmpty(), target, hit.maxHit) else hit.maxHit
+                            random.of(0..max)
+                        }
                     }
                 Triple(hit, landed, damage)
             }
