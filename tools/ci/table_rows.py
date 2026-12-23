@@ -118,9 +118,9 @@ def parse_drop(text, npcs):
                     if i in seen_ids:
                         raise Bad(f"npc {i} in two tables")
                     seen_ids.add(i)
-                cur = [f"table {parts[1]}", [line], names]
+                cur = [f"table {parts[1]}", [line], names, [raw]]
             else:
-                cur = [f"shared {parts[1]}", [line], set()]
+                cur = [f"shared {parts[1]}", [line], set(), [raw]]
             rows.append(cur)
             continue
         if kind == "rolls":
@@ -147,7 +147,10 @@ def parse_drop(text, npcs):
         else:
             raise Bad(f"unknown drop table line: {raw}")
         (cur[1] if cur else head).append(line)
-    return [(k, "\n".join(t), n) for k, t, n in rows], "\n".join(head)
+        if cur:
+            cur[3].append(raw)
+    # A changed table's names: its comments' too (the "names" rule found the objs there).
+    return [(k, "\n".join(t), n, n | names_in("\n".join(r))) for k, t, n, r in rows], "\n".join(head)
 
 
 def parse_clue(text, npcs):
@@ -165,9 +168,9 @@ def parse_clue(text, npcs):
             raise Bad(raw)
         ints(parts[3], parts[4])
         names = ids_to_names(parts[2], npcs)
-        rows.append((f"clue {parts[1]} {parts[2]}", line, names))
+        rows.append((f"clue {parts[1]} {parts[2]}", line, names, names | names_in(raw)))
     seen = set()
-    for key, _t, _n in rows:  # one tier and npc in two rows: the loader adds both, so one row's key isn't its own
+    for key, *_rest in rows:  # one tier and npc in two rows: the loader adds both, so one row's key isn't its own
         for i in key.split(" ", 2)[2].split(","):
             if (key.split(" ")[1], i) in seen:
                 raise Bad(f"npc {i} twice in tier {key.split(' ')[1]}")
