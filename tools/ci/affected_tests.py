@@ -48,6 +48,7 @@ PKG_RX = re.compile(r"^package\s+([\w.]+)", re.M)
 IMPORT_RX = re.compile(r"^import\s+([\w.]+)", re.M)
 CLASS_RX = re.compile(r"^(?:internal\s+|private\s+)?class\s+(\w+)", re.M)
 OUT = os.path.join(".data", "ci", "affected-tests.txt")
+SWEEPS = "tools/ci/sweeps.tsv"
 
 
 def git(*args):
@@ -180,6 +181,65 @@ def name_hits(names):
         if any(x.search(text) for x in pats):
             tests.update(f"{pkg}.{c}" for c in cls)
     return pkgs, tests
+
+
+DEATH_RES = "api/death/src/main/resources/org/rsmod/api/death/"
+DROP_TABLES, CLUE_DROPS = DEATH_RES + "drop_tables.tsv", DEATH_RES + "clue_drops.tsv"
+HEADS = ("table", "shared")  # drop_tables.tsv: a block starts at `table <npc id>` or `shared <name>`
+
+
+def added_drop_keys(base, path, sources_text):
+    """#1530 item 10. A diff of drop_tables.tsv or clue_drops.tsv that only ADDS rows for keys nothing else reads -> those
+    keys (drop_tables: the new blocks' npc ids and shared names; clue_drops: the new rows' npc ids). None when the change
+    is anything else (a deleted or edited line, a row added to a block that was there, a key the file or a main script
+    already names): then the file is judged as before, by every name in its changed rows.
+    sources_text: [(path, text)] of the main (non-test) sources, where a script could read such a key."""
+    diff = git("diff", "-U0", "--no-renames", f"{base}...HEAD", "--", path)
+    hunks, cur = [], None
+    for l in diff.splitlines():
+        if l.startswith("@@"):
+            cur = []
+            hunks.append(cur)
+        elif cur is None or l.startswith(("+++", "---")):
+            continue
+        elif l.startswith("-"):
+            return None  # an edit or a removal: the wide pick
+        elif l.startswith("+"):
+            cur.append(l[1:].rstrip("\r"))
+        elif not l.startswith("\\"):
+            return None
+    old = show(git("merge-base", base, "HEAD").strip(), path)
+    old_cells = [r.split("#", 1)[0].rstrip().split("\t") for r in old.splitlines() if r.split("#", 1)[0].strip()]
+    keys = set()
+    for h in hunks:
+        rows = [r.split("#", 1)[0].rstrip().split("\t") for r in h if r.split("#", 1)[0].strip()]
+        if not rows:
+            continue  # comments and blank lines only
+        if path == DROP_TABLES:
+            if rows[0][0] not in HEADS:
+                return None  # rows added inside a block that was there
+            for r in rows:
+                if r[0] in HEADS:
+                    if len(r) < 2 or any(o[:2] == r[:2] for o in old_cells):
+                        return None
+                    keys.add(r[1])
+        elif path == CLUE_DROPS:
+            had = {i for o in old_cells if len(o) > 2 for i in o[2].split(",")}
+            for r in rows:
+                if r[0] != "clue" or len(r) < 5:
+                    return None
+                ids = set(r[2].split(","))
+                if ids & had:
+                    return None  # a row for an npc that has clue rows already
+                keys |= ids
+        else:
+            return None
+    if not keys:
+        return None
+    rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, keys))) + r")(?![\w])")
+    if any(rx.search(t) for _p, t in sources_text):
+        return None  # a script reads one of them
+    return keys
 
 
 def core_paths():
@@ -373,7 +433,16 @@ def select(base, changed, src):
                 pick_module(m, f"module: {c}")
             if not changed_lines(base, c):
                 found.add(c)  # only its file mode changed
-            named(row_names(base, c), f"names in {name}")
+            keys = added_drop_keys(base, c, [(p, k.text) for p, k in src.files.items()
+                                             if "/src/main/" in p]) if c in (DROP_TABLES, CLUE_DROPS) else None
+            if keys is not None:  # #1530 item 10: new rows for new keys; the tests that name a key, not every row name
+                rx = re.compile(r"(?<![\w])(" + "|".join(sorted(map(re.escape, keys))) + r")(?![\w])")
+                for p, k in src.files.items():
+                    if k.is_test and rx.search(k.text):
+                        pick(p, f"keys in {name}: {', '.join(sorted(keys))[:60]}")
+                notes.append(f"{name}: rows only added, for {len(keys)} new key(s) nothing else reads")
+            else:
+                named(row_names(base, c), f"names in {name}")
         if not c.endswith((".kt", ".java")):
             readers = src.in_string.get(name, set())
             folder = os.path.basename(os.path.dirname(c))
@@ -416,9 +485,19 @@ def main(argv):
         return 0
 
     rows = core_paths()
-    core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows)]
+    # #1530 item 9: sweeps.tsv changed only by added rows for test classes this change adds (short_release rule 2c's
+    # form, one function) is no core change: those tests are picked. Anything else in that file stays core.
+    sweep_rows, sweep_notes = [], []
+    if SWEEPS in changed:
+        import short_release  # noqa: PLC0415 (its rule 2c, never a copy)
+        _d, _n, (sweep_rows, why) = short_release.sweeps_form_at(git("merge-base", base, "HEAD").strip(), "HEAD")
+        if why:
+            sweep_rows = []
+            sweep_notes = [f"core {SWEEPS}: {w}" for w in why]
+    core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows) and not (c == SWEEPS and sweep_rows)]
     if core:
-        return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})", [f"core {c}: {r}" for c, r in core])
+        return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})",
+                    sweep_notes + [f"core {c}: {r}" for c, r in core])
     limit = limits()
     src = uses.Sources(steps=int(limit["steps"]), hub=int(limit["hub"]))
     picks, unknown, notes = select(base, changed, src)
@@ -429,6 +508,8 @@ def main(argv):
         return done(f"mode=none ({len(changed)} changed file(s), documents only)", notes)
     real = {c: module_of(p) for p, k in src.files.items() if k.is_test for c in src.test_classes(p)}
     by_name = swept(base, changed)
+    for t in sweep_rows:  # a row this change adds: its own test, which the `tests` rule has picked already
+        by_name.setdefault(t, f"sweeps: {SWEEPS}: its added row")
     for c, m in real.items():
         if c.split(".")[-1] in by_name:
             picks.setdefault(m, {}).setdefault(c, by_name[c.split(".")[-1]])
