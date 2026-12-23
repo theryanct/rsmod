@@ -162,9 +162,18 @@ CASES = [
     ("junit: a class whose every test is switched off did not run", vl.junit(["ATest", "BTest"], {"ATest": (3, 0), "BTest": (0, 0)}, "x")[0], False),
     ("junit: a listed one may be off when another ran, and is named", [(r[0], any("BotServerTest is switched off" in x for x in r[1]))
      for r in [vl.junit(["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 0)}, "x")]], [(True, True)]),
-    ("junit: a listed one alone, red, or without a result fails", [vl.junit(c, n, "x")[0] for c, n in (
-     (["BotServerTest"], {"BotServerTest": (0, 0)}), (["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 1)}),
-     (["ATest", "BotServerTest"], {"ATest": (3, 0)}))], [False] * 3),
+    ("junit: a listed one alone, or red, fails", [vl.junit(c, n, "x")[0] for c, n in (
+     (["BotServerTest"], {"BotServerTest": (0, 0)}), (["ATest", "BotServerTest"], {"ATest": (3, 0), "BotServerTest": (0, 1)}))],
+     [False] * 2),
+    ("junit (12-23): a listed one may have no result at all when another picked class ran (StrictQuestReportTest is left "
+     "out of focused runs)", [vl.junit(["ATest", "BotServerTest"], {"ATest": (3, 0)}, "x")[0],
+                              vl.selection_problems(["ATest", "StrictQuestReportTest"], {"ATest": (1, 0)})], [True, []]),
+    ("junit (12-23): an unlisted class without a result is red; only switched-off classes, with or without a result, are red",
+     [vl.selection_problems(["ATest", "BTest"], {"ATest": (1, 0)}),
+      vl.selection_problems(["BotServerTest", "StrictQuestReportTest"], {}),
+      vl.selection_problems(["StrictQuestReportTest"], {"StrictQuestReportTest": (0, 0)}),
+      vl.selection_problems(["ATest", "StrictQuestReportTest"], {"ATest": (0, 0)})],
+     [["BTest"], ["BotServerTest", "StrictQuestReportTest"], ["StrictQuestReportTest"], ["ATest", "StrictQuestReportTest"]]),
     ("recomputed: a failed selector or a missing list gives no mode a run can have", [vl.recomputed(*a) for a in (
      (0, "affected", True), (0, "full", False), (1, "affected", True), (0, "affected", False), (0, None, True))],
      ["affected", "full", "unknown", "unknown", "unknown"]),

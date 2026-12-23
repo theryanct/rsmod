@@ -23,10 +23,18 @@ A release (integ/**) is `short` only when every one of these holds; otherwise it
      Anything else, or anything that cannot be read: the release run;
   3. every item (a merge parent that is not on origin/main, read from the commits, never from a list) and the release
      commit itself have a green focused run (focused-integ.yml) and a green strict run (strict-quests.yml) on their own
-     sha or on a commit with the same tree. The newest finished run of each kind decides: a red one newer than the green
-     one wins. Cancelled runs say nothing;
+     sha or on a commit with the same tree (12-23, release-10min): every run on those files counts, from any branch, of
+     the last RUN_DAYS days (GitHub's REST list, one search per day, each read in full or "not short"). A red one stands
+     until green runs that STARTED after it finished cover what it ran (its key job's WHAT line: the same modules and
+     patterns, or the whole module; for strict the same quests, warm-up and seeds, or all quests); a red whose WHAT line
+     can't be read stands. A run on those files still queued or running: not short yet. Cancelled runs say nothing; a
+     rerun counts as red when an earlier attempt was red and the latest isn't green;
   4. the newest finished daily full run on main is green, and less than 48 hours old. Stricter than daily.py, which
      passes over a daily run that broke without test results: here that one is not green, so the release run runs.
+  5. (12-23) the release commit's focused results, all its counting green focused runs together, hold every class
+     affected_tests.py picks for base..release with at least one test run and none red (verify_logic.selection_problems,
+     the same judgment verify.py makes at the merge); a class switched off in CI (verify_logic.SWITCHED_OFF:
+     StrictQuestReportTest, the strict run's own report) may be missing. affected_tests saying mode=full: not short.
 The ticket and the reviews (SHIPs) live on the laptop, where CI can't see them: verify.py checks those before a merge.
 Anything that can't be checked means "not short", never the smaller plan.
 
@@ -323,21 +331,30 @@ def gh_download(run_id, name, d):
     subprocess.run(["gh", "run", "download", str(run_id), "-R", REPO, "-n", name, "-D", d], capture_output=True, text=True)
 
 
-def focused_ran(runs, tree, trees=None, download=gh_download):
-    """The JUnit counts of the newest finished focused run on a commit with this tree, if it is green; else None.
-    trees(sha) -> tree (tree_of); download(run id, artifact name, dir) puts the run's XML there."""
+def focused_ran(runs, tree, trees=None, download=gh_download, units=None, attempt_of=None):
+    """The JUnit counts of every counting green focused run on commits with this tree together (run_verdict's rule),
+    or None when run_verdict says no, or a green run's own XML can't be read (fail closed).
+    trees(sha) -> tree (tree_of); download(run id, artifact name, dir) puts the run's XML there; units(run) -> what it ran
+    (default: its key job's WHAT line from GitHub)."""
     import tempfile
-    trees = trees or tree_of
-    for r in runs:
-        if r["status"] != "completed" or r["conclusion"] not in ("success",) + RED or trees(r["headSha"]) != tree:
-            continue
+    units = units or (lambda r: run_units("focused-integ.yml", what_of(r["databaseId"])))
+    ok, _, greens = run_verdict(runs, trees or tree_of, tree, units, attempt_of)
+    if not ok:
+        return None
+    counts = {}
+    for r in greens:
         name = verify_logic.focused_artifact(r["headSha"], r.get("attempt"))
-        if r["conclusion"] != "success" or not name:
+        if not name:
             return None
         d = tempfile.mkdtemp(prefix="short-focused-")
         download(r["databaseId"], name, d)
-        return junit_ran(d) or None
-    return None
+        c = junit_ran(d)
+        if not c:
+            return None
+        for k, (n, bad) in c.items():
+            n0, b0 = counts.get(k, (0, 0))
+            counts[k] = (n0 + n, b0 + bad)
+    return counts or None
 
 
 def new_test_classes(added, base_files, declared_at_base):
@@ -368,18 +385,118 @@ def sweeps_rule(base, head, focused_runs):
     return problems
 
 
-def run_verdict(runs, tree_of, tree):
-    """runs: one workflow's runs, newest first, {databaseId, headSha, status, conclusion}; tree_of(sha) -> tree or None.
-    -> (ok, text). The newest finished run on a commit with this tree decides."""
-    for r in runs:
-        if r["status"] != "completed" or r["conclusion"] not in ("success",) + RED:
-            continue
-        if tree_of(r["headSha"]) != tree:
-            continue
-        if r["conclusion"] == "success":
-            return True, f"run {r['databaseId']} green on {r['headSha'][:9]}"
-        return False, f"run {r['databaseId']} on {r['headSha'][:9]} is {r['conclusion']}, newer than any green one"
-    return False, "no finished run on this commit or one with the same files"
+def run_units(workflow, what):
+    """What a run covered, from its WHAT line, as (scope, pattern) pairs; pattern "" = all of that scope. None: unknown.
+    focused-integ.yml "modules|tests": (module, --tests pattern); strict-quests.yml "filter|warm_up|order_seed|ambient_seed":
+    (warm_up|order_seed|ambient_seed, quest filter part)."""
+    if what is None or "|" not in what:
+        return None
+    head, rest = what.split("|", 1)
+    if workflow == "focused-integ.yml":
+        pats = [p.strip() for p in rest.split(",") if p.strip()] or [""]
+        return {(m, p) for m in head.split() for p in pats} or None
+    if workflow == "strict-quests.yml":
+        return {(rest, n.strip()) for n in head.split(",") if n.strip()} or {(rest, "")}
+    return None
+
+
+def covers(need, got):
+    """Every (scope, pattern) of [need] is in [got], exactly or as all of its scope. Never by a guess at what a pattern matches."""
+    return all((s, p) in got or (s, "") in got for s, p in need)
+
+
+def run_verdict(runs, tree_of, tree, units=None, attempt_of=None):
+    """runs: one workflow's runs {databaseId, headSha, status, conclusion, createdAt, updatedAt, attempt, tree (may be
+    missing)}; tree_of(sha) -> tree or None; units(run) -> what it covered (run_units) or None; attempt_of(run id, n) ->
+    that attempt's conclusion. -> (ok, text, the green runs that count, newest first).
+    On commits with this tree: anything unfinished waits (not ok); a red run stands until green runs that started after
+    it finished cover what it ran (units); a red whose units can't be read stands; cancelled runs say nothing. Without
+    units every red stands."""
+    on = [earlier_red(r, attempt_of) for r in runs if (r.get("tree") or tree_of(r["headSha"])) == tree]
+    for r in on:
+        if r["status"] != "completed":
+            return False, f"run {r['databaseId']} on {r['headSha'][:9]} is {r['status']}: not finished", []
+    greens = sorted((r for r in on if r["conclusion"] == "success"),
+                    key=lambda r: (r.get("updatedAt") or "", r["databaseId"]), reverse=True)
+    for red in (r for r in on if r["conclusion"] in RED):
+        need, ended = (units(red) if units else None), red.get("updatedAt") or ""
+        if need is None or not ended:
+            return False, f"run {red['databaseId']} on {red['headSha'][:9]} is {red['conclusion']}, and what it ran can't be read", []
+        got = set()
+        for g in greens:
+            if (g.get("createdAt") or "") >= ended:
+                got |= (units(g) or set())
+        if not covers(need, got):
+            return False, (f"run {red['databaseId']} on {red['headSha'][:9]} is {red['conclusion']}, and no green run that "
+                           f"started after it covers what it ran"), []
+    if not greens:
+        return False, "no finished run on this commit or one with the same files", []
+    return True, "run(s) " + ", ".join(str(g["databaseId"]) for g in greens) + f" green on {greens[0]['headSha'][:9]}", greens
+
+
+def earlier_red(r, attempt_of=None):
+    """A rerun shows only its latest attempt: a red attempt under a later one that isn't green still stands (v28 review B4)."""
+    if (r.get("attempt") or 1) <= 1 or r["conclusion"] == "success" or r["conclusion"] in RED or r["status"] != "completed":
+        return r
+    attempt_of = attempt_of or gh_attempt
+    for n in range(1, int(r["attempt"])):
+        c = attempt_of(r["databaseId"], n)
+        if c in RED:
+            return dict(r, conclusion=c)
+    return r
+
+
+def gh_attempt(run_id, n):
+    return json.loads(gh_api(f"repos/{REPO}/actions/runs/{run_id}/attempts/{n}")).get("conclusion")
+
+
+def gh_api(path):
+    r = subprocess.run(["gh", "api", path], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+    if r.returncode:
+        raise RuntimeError(f"gh api {path.split('?')[0]}: {r.stderr.strip()[:150]}")
+    return r.stdout
+
+
+def what_of(run_id):
+    """A run's WHAT line (its key job's log, both workflows write it), or None when it can't be read."""
+    try:
+        jobs = json.loads(gh_api(f"repos/{REPO}/actions/runs/{run_id}/jobs?per_page=100")).get("jobs") or []
+        keys = [j["id"] for j in jobs if j.get("name") == "key"]
+        if len(keys) != 1:
+            return None
+        lines = re.findall(r"^\S+ +WHAT: (.*?)\r?$", gh_api(f"repos/{REPO}/actions/jobs/{keys[0]}/logs"), re.M)
+        return lines[0] if len(lines) == 1 else None
+    except Exception:  # noqa: BLE001 - unreadable: the red stands
+        return None
+
+
+def picked(base):
+    """affected_tests.py's choice for base..HEAD, here: (mode, {class}). The same list verify.py reads."""
+    import affected_tests as at
+    if os.path.exists(at.OUT):
+        os.remove(at.OUT)
+    r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "affected_tests.py"), base], capture_output=True, text=True)
+    m = re.match(r"^mode=(full|affected|none)\b", (r.stdout.splitlines() or [""])[0])
+    mode = verify_logic.recomputed(r.returncode, m and m.group(1), os.path.exists(at.OUT))
+    classes = set()
+    if mode == "affected":
+        for line in open(at.OUT, encoding="utf-8"):
+            parts = line.split()
+            classes.update(parts[k + 1].strip("*").split(".")[-1] for k, w in enumerate(parts[:-1]) if w == "--tests")
+    return mode, classes
+
+
+def coverage_problems(mode, classes, counts):
+    """Rule 5. mode, classes: picked(); counts: focused_ran() of the release commit. -> [why]; [] = covered."""
+    if mode == "none":
+        return []
+    if mode != "affected":
+        return [f"affected_tests.py says mode={mode}: the focused runs can't stand in for the release run"]
+    if counts is None:
+        return ["the release commit's focused results could not be read, or its focused runs aren't all green"]
+    bad = verify_logic.selection_problems(sorted(classes), counts)
+    return [f"the release commit's focused runs lack or failed {len(bad)} class(es) affected_tests picks: "
+            + ", ".join(bad[:12]) + (" .." if len(bad) > 12 else "")] if bad else []
 
 
 def daily_green(runs, now, max_age_h=48):
@@ -398,10 +515,10 @@ def daily_green(runs, now, max_age_h=48):
     return False, "no finished daily run on main"
 
 
-def decide(merge_issues, line_issues, blocked_files, verdicts, daily_rule):
+def decide(merge_issues, line_issues, blocked_files, verdicts, daily_rule, coverage=()):
     """-> (short, [reasons]). verdicts: [(what, workflow, ok, text)]; daily_rule: (kind, text, _), kind "ok" when
-    daily_green() says the newest daily run is green."""
-    why = list(line_issues) + list(merge_issues)
+    daily_green() says the newest daily run is green; coverage: rule 5's [why]."""
+    why = list(line_issues) + list(merge_issues) + list(coverage)
     why += [f"{p}: {w}" for p, w in blocked_files]
     why += [f"{what}: {wf}: {text}" for what, wf, ok, text in verdicts if not ok]
     if not verdicts:
@@ -467,13 +584,59 @@ def daily_runs():
     return sorted(json.loads(r.stdout), key=lambda x: x["createdAt"], reverse=True)
 
 
-def runs_of(workflow):
-    r = subprocess.run(["gh", "run", "list", "-R", REPO, "--workflow", workflow, "-L", "400",
-                        "--json", "databaseId,headSha,status,conclusion,createdAt,attempt"], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
-    if r.returncode:
-        raise RuntimeError(f"the {workflow} runs could not be read from GitHub: {r.stderr.strip()[:150]}")
-    return sorted(json.loads(r.stdout), key=lambda x: x["createdAt"], reverse=True)
+RUN_DAYS = 21  # runs on the same files are looked for this far back (the ticket's green_runs, v29)
+DAY_THREADS = 8
+SEARCH_CAP = 1000  # GitHub gives at most 1000 runs of one search, without a word: a search that reaches it raises
+
+
+def rest_runs(workflow, query, api=None):
+    """Every run of one search of the workflow's REST run list (page 1, then the rest at once). Raises when what came
+    back is not GitHub's total_count, a page tells another total_count, a run shows twice, or it reaches the cap."""
+    from concurrent.futures import ThreadPoolExecutor
+    api = api or gh_api
+
+    def page(n):
+        return json.loads(api(f"repos/{REPO}/actions/workflows/{workflow}/runs?{query}&per_page=100&page={n}"))
+    first = page(1)
+    total = first["total_count"]
+    if total >= SEARCH_CAP:
+        raise RuntimeError(f"{workflow} runs ({query}): {total}, GitHub shows at most {SEARCH_CAP} of one search")
+    pages, more = [first], range(2, (total + 99) // 100 + 1)
+    if more:
+        with ThreadPoolExecutor(len(more)) as ex:
+            pages += list(ex.map(page, more))
+    out = []
+    for d in pages:
+        if d["total_count"] != total:
+            raise RuntimeError(f"{workflow} runs ({query}): GitHub said {total}, then {d['total_count']}")
+        out += d.get("workflow_runs") or []
+    if len(out) != total or len({r["id"] for r in out}) != total:
+        raise RuntimeError(f"{workflow} runs ({query}): GitHub said {total}, gave {len(out)}")
+    return [{"databaseId": r["id"], "headSha": r["head_sha"], "status": r.get("status"), "conclusion": r.get("conclusion"),
+             "createdAt": r.get("created_at") or "", "updatedAt": r.get("updated_at") or "", "attempt": r.get("run_attempt") or 1,
+             "tree": (r.get("head_commit") or {}).get("tree_id") or ""} for r in out]
+
+
+def runs_of(workflow, now=None, api=None):
+    """Every run of the workflow created in the last RUN_DAYS days, any branch, newest first: one search per day,
+    DAY_THREADS at a time, each read in full or the whole call raises (a day whose count moves is read once more)."""
+    import datetime
+    from concurrent.futures import ThreadPoolExecutor
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    first = (now - datetime.timedelta(days=RUN_DAYS)).date()
+    days = [first + datetime.timedelta(days=i) for i in range((now.date() - first).days + 1)]
+
+    def day(d):
+        q = "created=" + d.isoformat()
+        try:
+            return rest_runs(workflow, q, api)
+        except RuntimeError as e:
+            if "GitHub said" not in str(e):
+                raise
+            return rest_runs(workflow, q, api)
+    with ThreadPoolExecutor(DAY_THREADS) as ex:
+        out = [r for rows in ex.map(day, days) for r in rows]
+    return sorted(out, key=lambda x: (x["createdAt"], x["databaseId"]), reverse=True)
 
 
 def check(rev, base="origin/main"):
@@ -488,16 +651,19 @@ def check(rev, base="origin/main"):
         line_issues, merge_issues, items = line_of(mb, head)
         runs = {wf: runs_of(wf) for wf in WORKFLOWS}
         verdicts = []
+        units = {wf: (lambda r, wf=wf: run_units(wf, what_of(r["databaseId"]))) for wf in WORKFLOWS}
         for what, sha in [("release commit " + head[:9], head)] + [("item " + i[:9], i) for i in items]:
             for wf in WORKFLOWS:
-                ok, text = run_verdict(runs[wf], tree_of, tree_of(sha))
+                ok, text, _ = run_verdict(runs[wf], tree_of, tree_of(sha), units[wf])
                 verdicts.append((what, wf, ok, text))
         ok, text = daily_green(daily_runs(), datetime.datetime.now(datetime.timezone.utc))
         changed = changes(mb, head)
         rules = row_rules(mb, head, [p for p, _, _ in changed])
         sweeps = sweeps_rule(mb, head, runs["focused-integ.yml"])
+        mode, classes = picked(mb)
+        cover = coverage_problems(mode, classes, focused_ran(runs["focused-integ.yml"], tree_of(head)) if mode == "affected" else None)
         return decide(merge_issues, line_issues, blocked(changed, at.core_paths(), rules, sweeps), verdicts,
-                      ("ok" if ok else "red", text, []))
+                      ("ok" if ok else "red", text, []), cover)
     except Exception as e:  # noqa: BLE001 - anything unknown: the release run
         return False, [f"could not be checked: {e}"]
 

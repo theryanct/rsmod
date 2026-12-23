@@ -628,16 +628,95 @@ def short_cases(d):
         "tools/quest-check/qh_allow_grandfathered.tsv", "content/quests/src/integration/resources/quest-data.tsv"])
     trees = {"a1": "T", "a2": "T", "b": "U"}
 
-    def verdict(*runs):
-        return sr.run_verdict([{"databaseId": i, "headSha": s, "status": st, "conclusion": c} for i, (s, st, c) in enumerate(runs)],
-                              trees.get, "T")[0]
-    yield ("short runs: the newest finished run on the same files decides, also on a twin commit", [
-        verdict(("a1", "completed", "success")), verdict(("a2", "completed", "success"), ("a1", "completed", "failure")),
-        verdict(("a1", "completed", "cancelled"), ("a1", "completed", "success")), verdict(("b", "completed", "failure"), ("a1", "completed", "success")),
-        verdict(("a1", "in_progress", ""), ("a2", "completed", "success"))] == [True] * 5)
-    yield ("short runs: a red one newer than the green one wins; none, only cancelled or other files is not green", [
-        verdict(("a1", "completed", "failure"), ("a1", "completed", "success")), verdict(("a2", "completed", "timed_out"), ("a1", "completed", "success")),
-        verdict(), verdict(("a1", "completed", "cancelled")), verdict(("b", "completed", "success")), verdict(("x", "completed", "success"))] == [False] * 6)
+    WHAT = {}  # run id -> what it ran (its WHAT line); runs are (sha, status, conclusion, start minute, end minute, what)
+    FULL, SMALL, MOD = ":q:integration|*ATest*,*BTest*", ":q:integration|*ATest*", ":q:integration|"
+
+    def runs_of(*runs):
+        out = []
+        for i, (s, st, c, a, b, *w) in enumerate(runs):
+            WHAT[i] = w[0] if w else FULL
+            out.append({"databaseId": i, "headSha": s, "status": st, "conclusion": c, "attempt": 1,
+                        "createdAt": f"2026-12-23T10:{a:02d}:00Z", "updatedAt": f"2026-12-23T10:{b:02d}:00Z"})
+        return out
+
+    def verdict(*runs, units=True):
+        u = (lambda r: sr.run_units("focused-integ.yml", WHAT.get(r["databaseId"]))) if units else None
+        return sr.run_verdict(runs_of(*runs), trees.get, "T", u)[0]
+    yield ("short runs: green on the same files, also on a twin commit; a red cleared by a later covering green", [
+        verdict(("a1", "completed", "success", 0, 5)),
+        verdict(("a1", "completed", "failure", 0, 5), ("a2", "completed", "success", 6, 9)),
+        verdict(("a1", "completed", "cancelled", 0, 5), ("a1", "completed", "success", 6, 9)),
+        verdict(("b", "completed", "failure", 0, 5), ("a1", "completed", "success", 6, 9)),
+        verdict(("a1", "completed", "failure", 0, 5, SMALL), ("a2", "completed", "success", 6, 9, MOD))] == [True] * 5)
+    yield ("short runs: a red stands: newer than the green, an older red with another filter, a green that started "
+           "before the red ended, an unreadable red; none, only cancelled or other files is not green", [
+        verdict(("a1", "completed", "success", 0, 5), ("a1", "completed", "failure", 6, 9)),
+        verdict(("a2", "completed", "failure", 0, 5, FULL), ("a1", "completed", "success", 6, 9, SMALL)),
+        verdict(("a2", "completed", "timed_out", 0, 8), ("a1", "completed", "success", 6, 9)),
+        verdict(("a2", "completed", "failure", 0, 5, "junk"), ("a1", "completed", "success", 6, 9)),
+        verdict(("a1", "completed", "failure", 0, 5), ("a2", "completed", "success", 6, 9), units=False),
+        verdict(), verdict(("a1", "completed", "cancelled", 0, 5)), verdict(("b", "completed", "success", 0, 5)),
+        verdict(("x", "completed", "success", 0, 5))] == [False] * 9)
+    yield ("short runs: a run on the same files still queued or running waits, also beside a green one (half still running)", [
+        verdict(("a1", "in_progress", None, 6, 9), ("a2", "completed", "success", 0, 5)),
+        verdict(("a1", "queued", None, 6, 9), ("a2", "completed", "success", 0, 5)),
+        verdict(("b", "in_progress", None, 6, 9), ("a2", "completed", "success", 0, 5))] == [False, False, True])
+    rerun = runs_of(("a1", "completed", "cancelled", 0, 9), ("a2", "completed", "success", 1, 5))
+    rerun[0]["attempt"] = 2
+    yield ("short runs: a red attempt under a cancelled rerun stands; a cancelled one under it says nothing", [
+        sr.run_verdict(rerun, trees.get, "T", lambda r: sr.run_units("focused-integ.yml", WHAT.get(r["databaseId"])),
+                       lambda rid, n: "failure")[0],
+        sr.run_verdict(rerun, trees.get, "T", lambda r: sr.run_units("focused-integ.yml", WHAT.get(r["databaseId"])),
+                       lambda rid, n: "cancelled")[0]] == [False, True])
+    yield ("short runs: strict units: the same quests, warm-up and seeds, or all quests", [
+        sr.covers(sr.run_units("strict-quests.yml", "A,B|1|2|3"), sr.run_units("strict-quests.yml", "A|1|2|3")),
+        sr.covers(sr.run_units("strict-quests.yml", "A|1|2|3"), sr.run_units("strict-quests.yml", "A,B|1|2|3")),
+        sr.covers(sr.run_units("strict-quests.yml", "A|1|2|3"), sr.run_units("strict-quests.yml", "A|1|9|3")),
+        sr.covers(sr.run_units("strict-quests.yml", "A|1|2|3"), sr.run_units("strict-quests.yml", "|1|2|3"))]
+        == [False, True, False, True])
+
+    def page_api(days):
+        """A fake REST list: {day: [run, ..]}; a day may be "fail" or a number of extra runs GitHub claims."""
+        import json as _json
+
+        def api(path):
+            q = dict(x.split("=", 1) for x in path.split("?", 1)[1].split("&"))
+            rows = days.get(q["created"], [])
+            if rows == "fail":
+                raise RuntimeError("gh api: HTTP 502")
+            extra = 0
+            if isinstance(rows, int):
+                rows, extra = [], rows
+            n, per = int(q["page"]), int(q["per_page"])
+            return _json.dumps({"total_count": len(rows) + extra, "workflow_runs": rows[(n - 1) * per:n * per]})
+        return api
+    import datetime as _dt
+    now = _dt.datetime(2026, 12, 23, 12, tzinfo=_dt.timezone.utc)
+    row = lambda i: {"id": i, "head_sha": "a1", "status": "completed", "conclusion": "success",  # noqa: E731
+                     "created_at": "2026-12-20T10:00:00Z", "updated_at": "2026-12-20T10:05:00Z", "head_commit": {"tree_id": "T"}}
+
+    def raised(fn):
+        try:
+            fn()
+        except RuntimeError as e:
+            return str(e)
+        return ""
+    yield ("short runs: the list reads every day of 21, all pages, and raises for a failing day, a short one or the cap", [
+        len(sr.runs_of("focused-integ.yml", now, page_api({"2026-12-20": [row(i) for i in range(250)]}))),
+        "502" in raised(lambda: sr.runs_of("focused-integ.yml", now, page_api({"2026-12-10": "fail"}))),
+        "gave" in raised(lambda: sr.runs_of("focused-integ.yml", now, page_api({"2026-12-11": 3}))),
+        "at most" in raised(lambda: sr.runs_of("focused-integ.yml", now, page_api({"2026-12-12": [row(i) for i in range(1000)]})))]
+        == [250, True, True, True])
+    sel = ["ATest", "BTest", "StrictQuestReportTest", "Helper"]
+    yield ("short 5: every picked class in the focused results, run and green; a switched-off one may be missing", [
+        sr.coverage_problems("affected", sel, {"ATest": (2, 0), "BTest": (1, 0)}),
+        sr.coverage_problems("none", sel, None)] == [[], []])
+    yield ("short 5: a narrow green run, a red class, mode=full or unreadable results: not short", all([
+        sr.coverage_problems("affected", sel, {"ATest": (2, 0)}), sr.coverage_problems("affected", sel, {"ATest": (2, 0), "BTest": (1, 1)}),
+        sr.coverage_problems("full", sel, {"ATest": (2, 0), "BTest": (1, 0)}), sr.coverage_problems("affected", sel, None)]))
+    yield ("short 5: the reason names the missing class", "BTest" in sr.coverage_problems("affected", sel, {"ATest": (2, 0)})[0])
+    yield ("short: decide adds rule 5's reasons", sr.decide([], [], [], [("release", "focused-integ.yml", True, "")],
+                                                           ("ok", "", []), ["narrow"]) == (False, ["narrow"]))
     good = [("release", "focused-integ.yml", True, ""), ("item", "strict-quests.yml", True, "")]
     daily_ok = ("ok", "daily run 1, 5 h ago, was green", [])
     yield ("short: everything green", sr.decide([], [], [], good, daily_ok) == (True, []))
@@ -938,13 +1017,17 @@ def short_sweeps_cases(d):
         with open(os.path.join(dest, "TEST-x.xml"), "w", encoding="utf-8") as f:
             f.write(f'<testsuite name="org.Run{rid}Test" tests="1" skipped="0" failures="0" errors="0"/>')
 
-    def run(rid, sha, concl="success"):
-        return {"databaseId": rid, "headSha": sha, "status": "completed", "conclusion": concl, "attempt": 1}
-    yield ("short 2c: focused_ran reads the newest finished run on the same files: another tree's newer run is passed over, "
-           "a red newest one gives None, never an older green one",
-           sr.focused_ran([run(3, "c"), run(2, "a")], "T", trees, fake_dl) == {"Run2Test": (1, 0)}
-           and sr.focused_ran([run(3, "b", "failure"), run(2, "a")], "T", trees, fake_dl) is None
-           and sr.focused_ran([run(3, "c")], "T", trees, fake_dl) is None)
+    def run(rid, sha, concl="success", start=0):
+        return {"databaseId": rid, "headSha": sha, "status": "completed", "conclusion": concl, "attempt": 1,
+                "createdAt": f"2026-12-23T10:{start:02d}:00Z", "updatedAt": f"2026-12-23T10:{start + 5:02d}:00Z"}
+    one = lambda r: {("m", "")}  # noqa: E731  (every run: the whole module)
+    yield ("short 2c: focused_ran reads every counting green on the same files together: another tree's run is passed "
+           "over, a red not cleared later gives None, never an older green one",
+           sr.focused_ran([run(3, "c"), run(2, "a")], "T", trees, fake_dl, one) == {"Run2Test": (1, 0)}
+           and sr.focused_ran([run(3, "b", "failure", 10), run(2, "a")], "T", trees, fake_dl, one) is None
+           and sr.focused_ran([run(3, "c")], "T", trees, fake_dl, one) is None)
+    yield ("short 2c: two green runs on the same files count together (a split selection)",
+           sr.focused_ran([run(3, "b", start=1), run(2, "a")], "T", trees, fake_dl, one) == {"Run2Test": (1, 0), "Run3Test": (1, 0)})
     rp = {
         "spaces in the tests cell": "-\t-\t StrictWalkNewTest\twhy",
         "a name twice": "x\t-\tNewSweepTest,NewSweepTest\twhy",
@@ -962,8 +1045,9 @@ def short_sweeps_cases(d):
     yield ("short 2c: a hunk line that is neither added nor removed (text after a lone CR) is long",
            any("neither" in x for x in sr.sweeps_verdict(diff(new_row, "content/.*\t-\tOldTest\tx"), new_tests, ran)))
     yield ("short 2c: focused_ran: no finished run on these files, or a red newest one, gives None",
-           sr.focused_ran([], "t") is None and sr.focused_ran([{"status": "completed", "conclusion": "failure", "headSha": "HEAD",
-                                                                 "databaseId": 1, "attempt": 1}], sr.tree_of("HEAD")) is None)
+           sr.focused_ran([], "t", units=lambda r: None) is None and sr.focused_ran(
+               [{"status": "completed", "conclusion": "failure", "headSha": "HEAD", "databaseId": 1, "attempt": 1,
+                 "createdAt": "", "updatedAt": ""}], sr.tree_of("HEAD"), units=lambda r: None) is None)
 
     # On a real repo: the added test files come from the diff; with no focused run nothing is short.
     r = os.path.join(d, "sweeps")
