@@ -252,7 +252,8 @@ def judge(base, head, known_base, known_head, allow):
            if (r["kind"], r["id"], r["op"].rstrip("?"), r["label"]) not in allow]
     unread = sorted(set(head["unread"]) - set(base["unread"]))
     if not bad and not unread:
-        return True, f"no new menu option without a handler ({len(head['rows'])} old ones)"
+        return True, (f"no new menu option without a handler ({len(head['rows'])} old ones; "
+                      f"base scan {len(base['rows'])})")
     text = unread + [f"{r['kind']} {r['name']} ({r['id']}) {r['op']} '{r['label']}' at {r['at']}"
             + (f", in {r['more']} more places" if "more" in r else "") for r in bad]
     return False, f"{len(text)} new menu option(s) without a handler: " + "; ".join(text[:12]) + \

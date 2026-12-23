@@ -71,6 +71,37 @@ def gated_cover(x, z, label="Board"):
         return icpt.covers(99002, t, label, x, z, 0, 10), ""
 
 
+def walk_order_free():
+    """The two content walks give the same result whatever order os.walk lists folders and files in (a runner's
+    file system lists them differently from the laptop's; a name found twice used to depend on that)."""
+    import random
+    with tempfile.TemporaryDirectory() as d:
+        for i, sub in enumerate(("content/a", "content/b/c", "content/z", "api/x")):
+            os.makedirs(os.path.join(d, sub))
+            for n in ("One.kt", "two.kt", f"F{i}.kt"):
+                with open(os.path.join(d, sub, n), "w", encoding="utf-8") as f:
+                    f.write(f"object Same : LocReferences() {{ val chest = find(\"{sub}/{n}\") }}\n")
+            with open(os.path.join(d, sub, "s.toml"), "w", encoding="utf-8") as f:
+                f.write("[[spawn]]\nloc = \"chest\"\ncoords = \"0_50_50_1_1\"\n")
+        root, real_walk, op_coverage.ROOT = op_coverage.ROOT, os.walk, d
+        try:
+            want = (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns({"loc": {"chest": 1}}))
+            for seed in range(8):
+                rnd = random.Random(seed)
+
+                def shuffled(top, **kw):
+                    for dp, dirs, fs in real_walk(top, **kw):
+                        rnd.shuffle(dirs)
+                        rnd.shuffle(fs)
+                        yield dp, dirs, fs
+                os.walk = shuffled
+                if (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns({"loc": {"chest": 1}})) != want:
+                    return False
+            return True
+        finally:
+            os.walk, op_coverage.ROOT = real_walk, root
+
+
 def check(name, got, want):
     ok = got[0] == want
     print(f"{'ok  ' if ok else 'FAIL'} {name}: exit {got[0]} (want {want})")
@@ -130,6 +161,7 @@ def main():
         check("must-pass: a loc_transports_gated.tsv row covers its op", gated_cover(2511, 3494), "transport"),
         check("uncovered: a gated row 7 tiles away claims nothing", gated_cover(2517, 3494), None),
         check("uncovered: a gated row claims only its own label", gated_cover(2511, 3494, "Inspect"), None),
+        check("must-pass: the scan does not depend on the file system's listing order", (walk_order_free(), ""), True),
     ]
     print(f"OP-COVERAGE-FIXTURES cases={len(results)} passed={sum(results)}")
     return 0 if all(results) else 1
