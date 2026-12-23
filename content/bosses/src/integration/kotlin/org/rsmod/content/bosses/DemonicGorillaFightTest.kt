@@ -151,13 +151,21 @@ class DemonicGorillaFightTest {
             repeat(4) { hit(deps, g, HitType.Magic, 20) }
             check(g.visType.internalName == "mm2_demon_gorilla_2_magic") { "not in his magic id: ${state(g)}" }
             val spot = g.coords
-            g.queueHit(player, 1, HitType.Ranged, g.hitpoints, deps.modifier)
-            advanceUntil({ g.hitpoints <= 0 || !g.isSlotAssigned }, timeoutTicks = 10) { "he didn't die: ${state(g)}" }
-            advance(ticks = 6)
-            check(player.collectionLog.kills["demonic gorilla"] == 1) { "no kill counted: ${player.collectionLog.kills}" }
-            val dropped = (-1..3).flatMap { dx -> (-1..3).flatMap { dz -> deps.objRepo.findAll(spot.translate(dx, dz)).toList() } }
-                .mapNotNull { objTypes[it].internalName }
-            check("malicious_ashes" in dropped) { "his table didn't drop: $dropped" }
+            // The last blow from the player's own attack (as BryophytaFightTest: the kill is the hero's): melee, which his
+            // magic prayer lets through.
+            for (stat in listOf(stats.attack, stats.strength)) {
+                player.setBaseLevel(stat, 99)
+                player.setCurrentLevel(stat, 99)
+            }
+            g.hitpoints = 1
+            player.placeAt(spot.translate(-1, 0))
+            player.opNpc2(g)
+            advanceUntil({ player.collectionLog.kills["demonic gorilla"] == 1 }, timeoutTicks = KILL_TICKS) { "no kill counted: ${player.collectionLog.kills}; ${state(g)}" }
+            val dropped = {
+                (-1..3).flatMap { dx -> (-1..3).flatMap { dz -> deps.objRepo.findAll(spot.translate(dx, dz)).toList() } }
+                    .mapNotNull { objTypes[it].internalName }
+            }
+            advanceUntil({ "malicious_ashes" in dropped() }, timeoutTicks = DROP_TICKS) { "his table didn't drop: ${dropped()}" }
             advanceUntil({ g.isSlotAssigned && g.hitpoints == g.baseHitpointsLvl }, timeoutTicks = RESPAWN_WAIT) { "no respawn in $RESPAWN_WAIT ticks" }
             check(g.visType.internalName == "mm2_demon_gorilla_2_melee") { "respawned in another id: ${state(g)}" }
             check(prayer.protecting(g) == HitType.Melee && prayer.hits(g) == 0) { "his prayer didn't start again: ${state(g)}" }
@@ -243,6 +251,10 @@ class DemonicGorillaFightTest {
         const val HIT_TICKS = 2
         /** His cache respawn (100) and room to spare. */
         const val RESPAWN_WAIT = 150
+        /** One hp, a 99 player's punches: room for misses. */
+        const val KILL_TICKS = 100
+        /** His death animation and the drop. */
+        const val DROP_TICKS = 15
 
         @Suppress("UNCHECKED_CAST")
         fun script(name: String): KClass<out PluginScript> =
