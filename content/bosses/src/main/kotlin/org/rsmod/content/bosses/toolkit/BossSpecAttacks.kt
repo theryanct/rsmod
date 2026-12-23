@@ -14,11 +14,11 @@ import org.rsmod.api.config.refs.spotanims
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
 import org.rsmod.api.npc.events.NpcAttackHitEvent
+import org.rsmod.api.player.disablePrayers
+import org.rsmod.api.npc.interact.NpcApRanges
 import org.rsmod.api.player.freeze.FREEZE_IMMUNITY_TICKS
 import org.rsmod.api.player.freeze.freeze
 import org.rsmod.api.player.freeze.stun
-import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
-import org.rsmod.api.player.hit.modifier.ThroughPrayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
@@ -44,6 +44,7 @@ import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.map.collision.isZoneValid
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.Wearpos
@@ -79,6 +80,7 @@ constructor(
     private val eventBus: EventBus,
     private val dragonfire: DragonfireAttack,
     private val lines: RayCastValidator,
+    private val queues: WorldQueueList,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -217,6 +219,76 @@ constructor(
             skipRolls[npc]?.takeIf { it.first == n && it.second == due.name }
                 ?: Triple(n, due.name, !BossSpecEngine.alwaysTrigger && random.of(1, 100) <= skip).also { skipRolls[npc] = it }
         return if (roll.third) null else due
+    }
+
+    /*
+     * between_attacks: after lo..hi plain attacks (rolled again each time) his next attack is one of these specials,
+     * the first at random, then each in turn; one whose `not_in` box holds the target is passed over (Amoxliatl: Unstable
+     * Ice has no room on the pathway to her platform, so there she only uses Icicle Crash).
+     */
+
+    /** Bosses with `between_attacks` specials (by main npc), in the spec's order. */
+    private val betweenSpecials = HashMap<String, List<SpecSpecial>>()
+
+    /** Plain attacks since the last such special, how many are due, the last one used and the one picked for now. */
+    private class Between(var plain: Int, var due: Int, var last: String?, var pick: String?)
+
+    private val between = java.util.IdentityHashMap<Npc, Between>()
+
+    /** [spec]'s `between_attacks` specials ([registerAttacks] does it; tests may alone). */
+    public fun registerBetween(spec: BossSpec) {
+        val list = spec.specials.filter { BossAttackRules.BETWEEN_ATTACKS in it.trigger }
+        if (list.isEmpty()) return
+        betweenSpecials[spec.npc.main] = list
+        BossArenas.onReset(spec.key) { between.keys.removeIf { it.type.internalName == spec.npc.main } }
+        BossArenas.onSpawn(spec.key) { npc -> between.remove(npc) }
+    }
+
+    private fun betweenOf(npc: Npc, list: List<SpecSpecial>): Between =
+        between.getOrPut(npc) { Between(0, rollBetween(list[0]), null, null) }
+
+    private fun rollBetween(special: SpecSpecial): Int {
+        val (lo, hi) = (special.trigger.getValue(BossAttackRules.BETWEEN_ATTACKS) as List<*>).map { (it as Number).toInt() }
+        return random.of(lo, hi)
+    }
+
+    /** One plain attack of [npc]'s (NpcAttackHitEvent). */
+    public fun countBetween(npc: Npc) {
+        val list = betweenSpecials[npc.type.internalName ?: return] ?: return
+        betweenOf(npc, list).plain++
+    }
+
+    /** Plain attacks [npc] has made since his last `between_attacks` special (tests). */
+    public fun plainSinceSpecial(npc: Npc): Int = between[npc]?.plain ?: 0
+
+    /**
+     * The `between_attacks` special due as [npc]'s next attack at [target], or null: a plain one. The chooser asks every
+     * tick, so the pick stays until it is used or the target steps into its `not_in` box.
+     */
+    public fun dueBetween(npc: Npc, target: Player): SpecSpecial? {
+        val list = betweenSpecials[npc.type.internalName ?: return null] ?: return null
+        val state = betweenOf(npc, list)
+        if (state.plain < state.due && !BossSpecEngine.alwaysTrigger) return null
+        val open = list.filter { !BossAttackRules.inBox(it.trigger[BossAttackRules.NOT_IN], target.coords) }
+        if (open.isEmpty()) return null
+        open.firstOrNull { it.name == state.pick }?.let { return it }
+        val forced = BossSpecEngine.forceSpecial?.let { name -> open.firstOrNull { it.name == name } }
+        val last = list.indexOfFirst { it.name == state.last }
+        val next =
+            forced
+                ?: if (last < 0) open[random.of(open.size)]
+                else (1..list.size).map { list[(last + it) % list.size] }.first { it in open }
+        state.pick = next.name
+        return next
+    }
+
+    /** [special] (`between_attacks`) is [npc]'s attack: the count starts again (the chooser's attack does it; tests may). */
+    public fun usedBetween(npc: Npc, special: SpecSpecial) {
+        val state = betweenOf(npc, betweenSpecials[npc.type.internalName ?: return] ?: return)
+        state.plain = 0
+        state.due = rollBetween(special)
+        state.last = special.name
+        state.pick = null
     }
 
     /** [spec]'s `every_attacks` specials ([registerAttacks] does it; tests may alone). */
@@ -414,8 +486,7 @@ constructor(
 
     /** It always lands, a tick after he swings. */
     internal fun sceneHit(npc: Npc, target: Player, hit: BossAttackRules.Hit) {
-        val modifier = if (hit.throughPrayer) ThroughPrayerHitModifier else StandardPlayerHitModifier
-        target.queueHit(npc, 1, hit.type, if (hit.alwaysMax) hit.maxHit else random.of(0..hit.maxHit), modifier = modifier)
+        target.queueHit(npc, 1, hit.type, if (hit.alwaysMax) hit.maxHit else random.of(0..hit.maxHit), modifier = hit.modifier)
     }
 
     /** One effect on the player. [damage]: of the attack it follows; [attack]: the one that runs it as a special. */
@@ -444,6 +515,11 @@ constructor(
             "heal_by_damage" -> {
                 if (damage > 0) npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + damage)
             }
+            // Every prayer off at once (Amoxliatl's Icicle Crash): the player may pray again straight away.
+            "prayers_off" -> {
+                target.disablePrayers()
+                (p["message"] as? String)?.let { target.mes(it) }
+            }
             // Freeze/bind (api/player PlayerFreeze): params ticks, optional immunity_ticks,
             // message (sent only when the freeze lands, not during immunity), stun (a Wiki stun, not
             // only a bind: also Player.stun for the same ticks, which Auto Retaliate reads; rsmod-backlog#1399).
@@ -465,6 +541,8 @@ constructor(
             "hits" -> hits(npc, target, checkNotNull(attack), p)
             "dragonfire" -> dragonfire.breathe(npc, target)
             "hook" -> runHook(p["name"] as String, npc, target)
+            // Multi-tick specials (BossMovesScript).
+            in BossMovesScript.EFFECTS -> eventBus.publish(BossMoveEvent(npc, target, effect))
         }
     }
 
@@ -504,8 +582,15 @@ constructor(
         val asAttack = p["as_attack"] == true
         for ((hit, landed, damage) in rolled) {
             val delay = hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay)
-            val modifier = if (hit.throughPrayer) ThroughPrayerHitModifier else StandardPlayerHitModifier
-            val sent = target.queueHit(npc, delay, hit.type, damage, modifier = modifier)
+            // `prayer_at_landing`: the player's prayer is judged as it lands, not as it is thrown (a hit is judged as it
+            // is queued): Amoxliatl's icicle, thrown as her prayers go off ("Protect from Magic, put back on, negates it").
+            if (hit.prayerAtLanding && delay > 1) {
+                queues.add(delay - 1) {
+                    if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isSlotAssigned) target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                }
+                continue
+            }
+            val sent = target.queueHit(npc, delay, hit.type, damage, modifier = hit.modifier)
             if (asAttack) eventBus.publish(NpcAttackHitEvent(npc, target, hit.type, sent.damage, landed))
         }
         if (asAttack) target.combatPlayDefendAnim(types.objs)
@@ -669,6 +754,7 @@ constructor(
                             NpcAttackChoice.Special(a.speed) { npc, target ->
                                 if (a.cooldownAttacks > 0) specialCooldown[npc] = a.cooldownAttacks
                                 if (BossAttackRules.EVERY_ATTACKS in special.trigger) countSpecialAttack(npc, special)
+                                if (BossAttackRules.BETWEEN_ATTACKS in special.trigger) usedBetween(npc, special)
                                 if (special.immediate) {
                                     runNow(spec, a, special, npc, target)
                                     after(npc, target)
@@ -691,7 +777,9 @@ constructor(
                 .map { it.name }.toSet()
         val measures = spec.attacks.any { it.meleeReach != null }
         val counted = spec.specials.filter { BossAttackRules.EVERY_ATTACKS in it.trigger }.map { it.name }.toSet()
+        val betweens = spec.specials.filter { BossAttackRules.BETWEEN_ATTACKS in it.trigger }.map { it.name }.toSet()
         registerCounted(spec)
+        registerBetween(spec)
         registerLimitClear(spec)
         registerPhases(spec)
         for (n in spec.npc.fought) NpcAttackChoosers.register(n) { npc, target ->
@@ -717,11 +805,30 @@ constructor(
             val forced = BossSpecEngine.forceSpecial?.let { name -> usable.firstOrNull { it.special == name } }
             // every_attacks: on its attack the due special is the attack (out of its reach, a plain one); its
             // attack is never picked by weight.
-            val due = if (forced == null && counted.isNotEmpty()) dueSpecial(npc)?.let { s -> usable.firstOrNull { it.special == s.name } } else null
-            val plain = if (counted.isEmpty()) usable else usable.filter { it.special !in counted }
+            val due =
+                when {
+                    forced != null -> null
+                    counted.isNotEmpty() -> dueSpecial(npc)?.let { s -> usable.firstOrNull { it.special == s.name } }
+                    // between_attacks: after its count the due special is the attack (out of its reach, a plain one).
+                    betweens.isNotEmpty() -> dueBetween(npc, target)?.let { s -> usable.firstOrNull { it.special == s.name } }
+                    else -> null
+                }
+            val plain = usable.filter { it.special !in counted && it.special !in betweens }
             val attack = forced ?: due ?: BossAttackRules.choose(plain, spec.singleWithoutRoll, reach, tiles) { random.of(it) }
             // Melee out of reach isn't swung: he waits there, walking up.
-            if (attack == null) return@register if (spec.byDistance) NpcAttackChoice.Melee else null
+            if (attack == null) {
+                if (!spec.byDistance) return@register null
+                // A listed boss (npc_hybrid reach, asked from afar) walks up: nothing he has reaches from here
+                // (Vardorvis, CI 51195808248: he stood at his reach and never came in). His mode rebuilds the
+                // interaction each tick, so NpcApRanges holds it (as Obor's).
+                if (!spec.questBoss) {
+                    NpcApRanges[npc] = 1
+                    npc.interaction?.apRange = 1
+                }
+                return@register NpcAttackChoice.Melee
+            }
+            // Something reaches: his own reach again.
+            if (spec.byDistance && !spec.questBoss) NpcApRanges.clear(npc)
             choices.first { it.first === attack }.second
         }
     }

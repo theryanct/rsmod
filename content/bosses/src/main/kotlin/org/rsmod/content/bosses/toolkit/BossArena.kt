@@ -16,6 +16,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.isLocOpBound
@@ -25,6 +26,7 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
 import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.script.onOpLoc5
+import org.rsmod.api.script.onGameStartup
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpc3
@@ -42,7 +44,13 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcStateEvents
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
+import org.rsmod.game.type.comp.ComponentType
+import org.rsmod.game.type.interf.InterfaceTypeList
+import org.rsmod.game.type.interf.UnpackedInterfaceType
 import org.rsmod.game.type.loc.LocTypeList
+import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.npc.NpcTypeList
 import org.rsmod.game.type.stat.StatTypeList
 import org.rsmod.game.type.varbit.VarBitTypeList
@@ -76,10 +84,12 @@ constructor(
     private val players: PlayerList,
     private val collision: CollisionFlagMap,
     private val locTypes: LocTypeList,
+    private val interfaceTypes: InterfaceTypeList,
     private val npcTypes: NpcTypeList,
     private val varBitTypes: VarBitTypeList,
     private val statTypes: StatTypeList,
     private val npcRepo: NpcRepository,
+    private val locRepo: LocRepository,
     private val diaries: AchievementDiaries,
 ) : PluginScript() {
     private val logger = InlineLogger()
@@ -101,8 +111,15 @@ constructor(
         for (spec in arenas) {
             bindEntry(spec)
             bindPeek(spec)
+            bindNotices(spec)
             bindHeal(spec)
             bindExit(spec)
+        }
+        // Stand-ins from every spec, with an arena or not (the demonic gorillas' way in: world spawns, no arena): a spec
+        // without an arena area places only its stand-ins. One swap per tile and loc, whichever specs list it.
+        val standIns = BossArenas.standInsOf(loaded).map { standIn(it) }
+        if (standIns.isNotEmpty()) {
+            onGameStartup { for (s in standIns) placeStandIn(s) }
         }
         // Boss rewards (drops, KC, pet) only for the npc the arena spawned (the quest bull is not).
         BossRewards.register { npc -> BossArenas.isBoss(npc) }
@@ -112,6 +129,7 @@ constructor(
         // the area (Brutus's covers the whole cow field, Gillie included; a relog there moved the
         // player out, IdesOfMilkPlaythroughTest run 47731081437).
         onPlayerLogin {
+            for (s in standIns) placeStandIn(s)
             arenaAt(player.coords)?.let { spec ->
                 if (movesOnLogout(spec)) spec.arena.safeLogout?.let { player.coords = it.grid() }
                 player.softTimer(ArenaTimers.inside, CHECK_TICKS)
@@ -140,7 +158,8 @@ constructor(
     /*
      * Entry: `kind = "loc_op"` binds the op(s) labelled `op` (one label or several) on each `target`
      * loc. With `exit.kind = "via_entry"` the same loc works both ways (Sarachnis's thick web): used
-     * from inside the arena, it leaves to `exit.land`.
+     * from inside the arena, it leaves to `exit.land`. A player who stepped off the area to reach the loc (Vardorvis's
+     * rocks sit outside his ring's corner) is inside if they stand nearer the entry's land than the exit's.
      */
 
     private fun ScriptContext.bindEntry(spec: BossSpec) {
@@ -155,7 +174,7 @@ constructor(
             if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
             if (isLocOpBound(loc, op)) continue
             val use: suspend ProtectedAccess.() -> Unit = {
-                if (twoWay && spec.contains(player.coords)) leaveVia(spec) else enterVia(spec)
+                if (twoWay && insideSide(spec, player.coords)) leaveVia(spec) else enterVia(spec)
             }
             when (op) {
                 1 -> onOpLoc1(loc) { use() }
@@ -165,6 +184,40 @@ constructor(
                 5 -> onOpLoc5(loc) { use() }
             }
         }
+    }
+
+    /*
+     * Stand-ins: `stand_ins = [{ from, into, at }, ..]` swap the placed multiloc `from` at `at` for its own child `into`,
+     * same angle and shape, for good. For a multiloc whose option only shows past a quest that isn't built (Vardorvis's
+     * rocks and the Stranglewood rowboat show once DT2 is far enough along): every player sees the option and no quest
+     * varbit is written. Placed at startup and checked again on each login; nothing else changes the loc back. Each
+     * comes out when its quest is built.
+     *
+     * Without `from` the loc `into` is placed where the static map has none (`angle` 0-3, a centrepiece): a loc the game
+     * only places in its instance (Amoxliatl's exit barriers).
+     */
+
+    private data class StandIn(val key: String, val at: CoordGrid, val from: UnpackedLocType?, val into: UnpackedLocType, val angle: Int)
+
+    private val locsByName: Map<String?, UnpackedLocType> by lazy { locTypes.values.associateBy { it.internalName } }
+
+    private fun standIn(row: BossArenas.StandInRow): StandIn {
+        fun loc(name: String): UnpackedLocType = locsByName[name] ?: error("boss spec ${row.key}: no loc '$name'")
+        return StandIn(row.key, row.at, row.from?.let(::loc), loc(row.into), row.angle)
+    }
+
+    private fun placeStandIn(s: StandIn) {
+        if (locRepo.findExact(s.at, s.into) != null) return
+        if (s.from == null) {
+            locRepo.add(s.at, s.into, Int.MAX_VALUE, LocAngle[s.angle], LocShape.CentrepieceStraight)
+            return
+        }
+        val placed = locRepo.findExact(s.at, s.from)
+        if (placed == null) {
+            logger.warn { "boss spec ${s.key}: stand_in: no ${s.from.internalName} at ${s.at}" }
+            return
+        }
+        locRepo.change(placed, s.into, Int.MAX_VALUE)
     }
 
     /*
@@ -210,6 +263,39 @@ constructor(
     }
 
     /*
+     * Notices: `notices = [{ loc, op, say } | { loc, op, scoreboard, awakened }, ..]` answer an option of a loc by the
+     * arena that isn't the way in or out. `say`: one line (an Authored stand-in for a quest's lore). `scoreboard`: opens
+     * that boss scoreboard interface (the `<boss>_scoreboard` layout: personal and global kill count, deaths, best
+     * time) with the player's kill count; deaths and best times aren't kept (shown "-"), and the global column is the
+     * player's own (one player). `awakened = true`: the Awakened column, 0 (Awakened is not built).
+     */
+
+    private fun ScriptContext.bindNotices(spec: BossSpec) {
+        if (spec.arena.notices.isEmpty()) return
+        val byName = locTypes.values.associateBy { it.internalName }
+        for (t in spec.arena.notices) {
+            val name = t["loc"] as? String ?: error("boss spec ${spec.key}: a notice needs loc")
+            val label = t["op"] as? String ?: error("boss spec ${spec.key}: a notice needs op")
+            val loc = byName[name] ?: error("boss spec ${spec.key}: no loc '$name'")
+            val op = loc.op.indexOfFirst { it?.trim().equals(label, ignoreCase = true) } + 1
+            if (op == 0) error("boss spec ${spec.key}: loc '$name' has no op '$label' (${loc.op.toList()})")
+            val say = t["say"] as? String
+            val board = (t["scoreboard"] as? String)?.let { scoreboard(spec, it) }
+            if ((say == null) == (board == null)) error("boss spec ${spec.key}: notice $name '$label' needs one of say, scoreboard")
+            val awakened = t["awakened"] as? Boolean ?: false
+            if (isLocOpBound(loc, op)) continue
+            val use: ProtectedAccess.() -> Unit = { if (say != null) mes(say) else showScoreboard(spec, board!!, awakened) }
+            when (op) {
+                1 -> onOpLoc1(loc) { use() }
+                2 -> onOpLoc2(loc) { use() }
+                3 -> onOpLoc3(loc) { use() }
+                4 -> onOpLoc4(loc) { use() }
+                5 -> onOpLoc5(loc) { use() }
+            }
+        }
+    }
+
+    /*
      * Heal: `arena.heal` binds its `op` on each `target` loc: all Hitpoints back, once per `cooldown_ticks` per player
      * (in memory: across leaving and coming back; a logout clears it), refused in combat with `out_of_combat`.
      */
@@ -237,6 +323,22 @@ constructor(
         }
     }
 
+    private class Scoreboard(val iface: UnpackedInterfaceType, val texts: Map<String, ComponentType>)
+
+    private fun scoreboard(spec: BossSpec, name: String): Scoreboard {
+        val iface = interfaceTypes.values.firstOrNull { it.internalName == name } ?: error("boss spec ${spec.key}: no interface '$name'")
+        val texts = iface.components.associateBy { it.internalName.orEmpty().substringAfter(':') }
+        val missing = BossArenas.scoreboardTexts(0).keys.filter { it !in texts }
+        if (missing.isNotEmpty()) error("boss spec ${spec.key}: interface '$name' has no $missing")
+        return Scoreboard(iface, texts)
+    }
+
+    private fun ProtectedAccess.showScoreboard(spec: BossSpec, board: Scoreboard, awakened: Boolean) {
+        val kc = if (awakened) 0 else player.collectionLog.kills[spec.kcKey] ?: 0
+        for ((key, text) in BossArenas.scoreboardTexts(kc)) ifSetText(board.texts.getValue(key), text)
+        ifOpenMainModal(board.iface)
+    }
+
     private fun ProtectedAccess.heal(spec: BossSpec) {
         val heal = spec.arena.heal
         val key = player.uuid ?: return
@@ -261,6 +363,17 @@ constructor(
 
     private fun ProtectedAccess.peek(spec: BossSpec) {
         mes(BossArenas.peekMessage(players.count { spec.contains(it.coords) }))
+    }
+
+    /** For a `via_entry` loc: in the area, or nearer the entry's land than the exit's. */
+    private fun insideSide(spec: BossSpec, at: CoordGrid): Boolean {
+        if (spec.contains(at)) return true
+        fun land(t: Map<String, Any?>): CoordGrid? =
+            (t["land"] as? List<*>)?.map { (it as Number).toInt() }?.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
+        val inLand = land(spec.arena.entry) ?: return false
+        val outLand = land(spec.arena.exit) ?: return false
+        fun dist(c: CoordGrid) = maxOf(kotlin.math.abs(c.x - at.x), kotlin.math.abs(c.z - at.z))
+        return dist(inLand) < dist(outLand)
     }
 
     /** Leave through the exit: optional message, land outside, then the boss's exit hooks. */
@@ -477,6 +590,44 @@ constructor(
 
 /** The arenas of every loaded boss spec, and the hooks boss scripts use. */
 public object BossArenas {
+    /**
+     * A boss scoreboard's texts (`notices` with `scoreboard`), by component: personal and global kill count, deaths
+     * and best time. Only the kill count is kept; the global column is the player's own (one player).
+     */
+    public fun scoreboardTexts(kc: Int): Map<String, String> =
+        linkedMapOf(
+            "pkc_content" to "$kc",
+            "pd_content" to NOT_KEPT,
+            "pbt_content" to NOT_KEPT,
+            "gkc_content" to "$kc",
+            "gd_content" to NOT_KEPT,
+            "gbt_content" to NOT_KEPT,
+        )
+
+    /** One `[arena] stand_ins` row of a spec (SCHEMA.md): loc names, checked against the cache at boot. */
+    public data class StandInRow(val key: String, val at: CoordGrid, val from: String?, val into: String, val angle: Int)
+
+    /**
+     * Every spec's stand-ins, with an arena or not (a spec without one places only these), once per tile and loc:
+     * a swap two specs list is placed once, by the first.
+     */
+    public fun standInsOf(specs: List<BossSpec>): List<StandInRow> =
+        specs
+            .flatMap { spec ->
+                spec.arena.standIns.map { t ->
+                    fun name(key: String): String = t[key] as? String ?: error("boss spec ${spec.key}: a stand_in needs $key")
+                    val at = (t["at"] as? List<*>)?.map { (it as Number).toInt() } ?: error("boss spec ${spec.key}: a stand_in needs at")
+                    val angle = (t["angle"] as? Number)?.toInt() ?: 0
+                    if (angle !in 0..3) error("boss spec ${spec.key}: a stand_in's angle is 0 to 3")
+                    if ("angle" in t && "from" in t) error("boss spec ${spec.key}: a stand_in with from keeps its loc's angle")
+                    StandInRow(spec.key, CoordGrid(at[0], at[1], at.getOrElse(2) { 0 }), if ("from" in t) name("from") else null, name("into"), angle)
+                }
+            }
+            .distinctBy { Triple(it.at, it.from, it.into) }
+
+    /** What a scoreboard shows for what isn't kept (deaths, best times: rsmod-backlog "boss records"). */
+    public const val NOT_KEPT: String = "-"
+
     /**
      * What a peek (`entry.peek`) says. Authored (not Wiki): the Wiki's update notes say only that the peek shows
      * "the number of other players currently in the boss room", not the line. Worded for a loc's peek and an npc's answer alike (Cerberus's Key Master "Listen").

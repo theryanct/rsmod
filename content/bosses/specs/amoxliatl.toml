@@ -1,0 +1,161 @@
+# Amoxliatl (the Ruins of Tapoyauik), post-quest. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Facts: ~/code/rsmod-amoxliatl-facts.md. Wiki "Amoxliatl" + "Amoxliatl/Strategies" + "Unstable ice":
+# - Standard attack (magic, Protect from Magic stops it): ice spikes on the player's tile and around the arena, which
+#   deal typeless damage; an icy pool forms on the tile the player stood on, 6-10 each tick on it.
+# - After every 2-4 standard attacks a special: the first at random, then alternating. On the 3-tile pathway to her
+#   platform only Icicle Crash ("she will not have space to use Unstable Ice").
+# - Icicle Crash: "disables your prayers and launches an icicle", up to 34; Protect from Magic, put back on, negates it.
+# - Unstable Ice: 1-4 blocks near the player; left 15 ticks they shatter: icy pools 3x3 around each, and she heals
+#   16-25 per block. Only melee hurts them: a max hit, at attack speed 1.
+# Moves: the toolkit's BossMovesScript (scatter_strikes, lasting_pool, breakable_blocks); between_attacks and
+# prayers_off in BossSpecAttacks. Estimates are in the comments, each beside the Wiki's words.
+# Not built (rsmod-backlog): the quest form and The Heart of Darkness's gate (the quest isn't built; Ryan: unlocks
+# stay); eating without a delay after breaking a block; the Tooth half of key (no obj in this cache); the Konar
+# brimstone key; her spawn line and the instance (the static map's template is the arena).
+key = "amoxliatl"
+index = 40
+display = "Amoxliatl"
+kc_key = "amoxliatl"
+wiki_page = "Amoxliatl"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "amoxliatl"
+variants = []
+size = 3
+respawn_ticks = 29
+aggressive = true
+
+[stats.normal]
+hitpoints = 520
+attack = 0
+strength = 0
+defence = 80
+magic = 170
+ranged = 0
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 160
+ranged_bonus = 0
+def_stab = 100
+def_slash = 100
+def_crush = 40
+def_magic = 100
+def_light = 200
+def_standard = 200
+def_heavy = 200
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Standard attack: "Protect from Magic will protect against the initial attack". Range: estimate (the Wiki gives none).
+[[attacks]]
+name = "magic"
+style = "magic"
+max_hit = 22
+range = 10
+speed = 8
+anim = "amoxliatl_attack"
+projectile = "amoxliatl_attack_proj"
+
+# Icicle Crash: the icicle (projectile vfx_amoxliatl_ice_block_projectile_01) lands 5 ticks after the prayers go off:
+# estimate, the fork's 50 + 100 client cycles (the Wiki gives no timing). Its prayer counts as it lands (Wiki: Protect
+# from Magic, put back on, negates it).
+[[attacks]]
+name = "icicle_crash"
+style = "magic"
+max_hit = 34
+range = 10
+speed = 8
+anim = "amoxliatl_point"
+special = "icicle_crash"
+
+[[attacks]]
+name = "unstable_ice"
+style = "magic"
+max_hit = 0
+range = 10
+speed = 8
+anim = "amoxliatl_summon"
+special = "unstable_ice"
+
+# After each standard attack. Spikes: 30-60 tiles within 6 of the player, 6-10 each, 3 ticks later (all three
+# estimates, the fork's; the Wiki gives none). Pool: Wiki 6-10 each tick; it forms 3 ticks later and lasts 30 (fork).
+[[specials]]
+name = "ice_field"
+trigger = { on_attack_percent = 100 }
+
+[[specials.effects]]
+effect = "scatter_strikes"
+params = { count = [30, 60], radius = 6, land_ticks = 3, damage = [6, 10], spotanim = "vfx_amoxliatl_ice_floor_combined_01" }
+
+[[specials.effects]]
+effect = "lasting_pool"
+params = { loc = "amoxliatl_ice", delay_ticks = 3, ticks = 30, damage = [6, 10] }
+
+# Its message: the fork's (the Wiki quotes none).
+[[specials]]
+name = "icicle_crash"
+trigger = { between_attacks = [2, 4] }
+immediate = true
+
+[[specials.effects]]
+effect = "prayers_off"
+params = { message = "<col=ff3045>Amoxliatl disables your prayers and launches an icicle attack!</col>" }
+
+[[specials.effects]]
+effect = "hits"
+params = { hits = [{ style = "magic", max_hit = 34, delay = 5, prayer_at_landing = true }] }
+
+# Blocks within 2 of the player (fork estimate; the Wiki: "near the player"). Its message: the Wiki's {{mes}}. not_in: the
+# pathway to her platform, 3 tiles wide in front of her exit barriers (estimate from the map; the Wiki names no tiles). A shattered block's pools: Wiki 3x3; their
+# damage and time as the standard attack's pool.
+[[specials]]
+name = "unstable_ice"
+trigger = { between_attacks = [2, 4], not_in = [[1372, 4510], [1376, 4512]] }
+immediate = true
+effect = "breakable_blocks"
+params = { npc = "amoxliatl_ice_block", count = [1, 4], radius = 2, ticks = 15, heal = [16, 25], message = "Amoxliatl forms some unstable ice blocks around you.", pool = { loc = "amoxliatl_ice", ticks = 30, damage = [6, 10], spread = 1 } }
+
+[arena]
+# Her chamber: the static map's copy of the OSRS instance's template (walls round x 1347-1389, z 4493-4529). Her spawn
+# is the template's (fork: 1362,4510). In through the large door west in the Ruins of Tapoyauik; out by her ice
+# barriers, which the game places only in the instance (fork: 1377,4510-4512).
+area = [[1348, 4494], [1376, 4528], 0]
+spawn = [1362, 4510, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "vmq3_ruins_door_unlocked", op = "Pass-through", land = [1376, 4511, 0] }
+exit = { kind = "loc_op", target = "amoxliatl_exit", op = ["Exit", "Quick-exit"], land = [1602, 9630, 0] }
+safe_logout = [1602, 9630, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+# The Heart of Darkness stand-ins (rsmod-backlog#1473: its gate and the ruins' traversal): the door opens and her tablet reads only as the quest goes
+# on (multilocs on varbit vmq3), so their option forms are placed. The barriers have no static form: placed.
+stand_ins = [
+  { from = "vmq3_ruins_door_multi", into = "vmq3_ruins_door_unlocked", at = [1601, 9630, 0] },
+  { from = "amoxliatl_scoreboard", into = "amoxliatl_scoreboard_op", at = [1616, 9635, 0] },
+  # The chain up from the bottom floor, as pulled (Climb-up; loc_transports_hand.tsv): the way back to the entrance.
+  { from = "tapoyauik_post_quest_shortcut_bottom", into = "tapoyauik_post_quest_shortcut_bottom_clear", at = [1670, 9631, 0] },
+  { into = "amoxliatl_exit", at = [1377, 4510, 0], angle = 3 },
+  { into = "amoxliatl_exit", at = [1377, 4511, 0], angle = 1 },
+  { into = "amoxliatl_exit", at = [1377, 4512, 0], angle = 3 },
+]
+# Her tablet: her scoreboard with the kill count (deaths and best times aren't kept: "-"; the global column is the
+# player's own).
+notices = [
+  { loc = "amoxliatl_scoreboard_op", op = "Read", scoreboard = "amoxliatl_scoreboard" },
+]
+
+[drops]
+table = "13685"
+
+[tips]
+lines = [
+  "Pray magic, and step off each icy pool: it hurts every tick you stand on it.",
+  "When she turns your prayers off, put Protect from Magic back on before her icicle lands.",
+  "Smash her ice blocks with melee before they shatter, or she heals and the floor freezes round them.",
+]
