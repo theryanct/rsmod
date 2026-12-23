@@ -197,5 +197,41 @@ g = Fake()
 rc, _ = go(g, facts=(BASE["changed"], "full", [], QUESTS, PLAYS))
 want("must fail: start on mode=full dispatches nothing and is red", rc == 1 and g.sent == [])
 
+
+# The off switch (12-23 review): main() dispatches only when ROUND_START_SWITCH (the repo variable ROUND_START) is "on".
+def by_switch(value):
+    """main() on a valid sha with a trusted SHIP status, the switch set to value (None = unset): (rc, sent, printed)."""
+    import contextlib
+    import io
+    g = Fake()
+    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV))
+    r.FullGh, r.checkout_facts = (lambda: g), (lambda root: FACTS)
+    if value is None:
+        os.environ.pop(r.SWITCH_ENV, None)
+    else:
+        os.environ[r.SWITCH_ENV] = value
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = r.main([SHA])
+    finally:
+        r.FullGh, r.checkout_facts = real[0], real[1]
+        if real[2] is None:
+            os.environ.pop(r.SWITCH_ENV, None)
+        else:
+            os.environ[r.SWITCH_ENV] = real[2]
+    return rc, g.sent, buf.getvalue()
+
+
+off = {v: by_switch(v) for v in (None, "", "ON", "On", " on", "true", "off")}
+want("must fail: switch off (unset, empty, ON, On, ' on', true, off) + a valid SHIP status: zero dispatches, says so",
+     all(rc == 0 and sent == [] and "switch off" in txt and "would dispatch" in txt for rc, sent, txt in off.values()))
+rc, sent, txt = by_switch("on")
+want("switch on (exactly 'on'): the round is dispatched", rc == 0 and len(sent) == 2 and "switch off" not in txt)
+want("wiring: round-start.yml passes the repo variable ROUND_START as ROUND_START_SWITCH",
+     "ROUND_START_SWITCH: ${{ vars.ROUND_START }}" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                                                                        "..", ".github", "workflows", "round-start.yml"),
+                                                           encoding="utf-8").read())
+
 print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

@@ -16,6 +16,8 @@ It decides, then dispatches at most ONE focused run and ONE strict run on that s
   - strict only when quest files changed: the changed quests' package names as STRICT_FILTER pieces, under the same limit;
   - never twice: a focused or strict run on the same tree with the same inputs (the key job's WHAT), running or finished,
     means that one is not dispatched again.
+Nothing is dispatched unless the repo variable ROUND_START is exactly "on" (env ROUND_START_SWITCH); otherwise it is a
+dry run that prints what it would dispatch.
 Exit 0 when it dispatched or there was nothing to do; 1 when it refused (the job goes red and says why).
 Its cases: python3 -I tools/ci/round_start_test.py (a fake gh).
 """
@@ -289,7 +291,21 @@ def main(argv):
     except (subprocess.CalledProcessError, OSError) as e:
         print(f"ROUND-START refuse: the checkout can't be read: {e}")
         return 1
-    return start(argv[0], FullGh(), facts, dry_run="--dry-run" in argv)
+    live = switch_on(os.environ.get(SWITCH_ENV))
+    if not live:
+        print(f"ROUND-START switch off: repo variable ROUND_START is {os.environ.get(SWITCH_ENV)!r}, not 'on': "
+              "a dry run, it only prints what it would dispatch")
+    return start(argv[0], FullGh(), facts, dry_run="--dry-run" in argv or not live)
+
+
+# The off switch (12-23 release 2 review): nothing is dispatched unless the repo variable ROUND_START is exactly "on"
+# (round-start.yml passes it as ROUND_START_SWITCH). Unset, empty, "ON", "On", " on", "yes", "true": all off. One exact
+# spelling, so a typo can only ever leave it off.
+SWITCH_ENV = "ROUND_START_SWITCH"
+
+
+def switch_on(value):
+    return value == "on"
 
 
 if __name__ == "__main__":

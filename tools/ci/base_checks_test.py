@@ -537,6 +537,21 @@ CASES = [
     ("split: the part count follows the selection's size (2 up to 10 min, 3 up to 15, 4 above; never above the patterns)",
      [b.part_count(s, p) for s, p in ((301, 9), (600, 9), (601, 9), (900, 9), (901, 9), (5000, 9), (5000, 3), (5000, 1))]
      == [2, 2, 3, 3, 4, 4, 3, 1]),
+    # rsmod-backlog#1529: one per 5 minutes STARTED, so a fraction over a step is the next machine (int() made it 2)
+    ("split: 600.4 s and 600.6 s are three machines, 600.0 two; 900.01 four",
+     [b.part_count(s, 9) for s in (600.0, 600.4, 600.6, 900.0, 900.01)] == [2, 3, 3, 3, 4]),
+    ("split: the 600.6 s selection of release 2's entry check (16 classes) splits in three, none empty",
+     (lambda p: len(p) == 3 and all(p) and not b.parts_problems(",".join(f"*C{i}*" for i in range(16)), p))(
+         b.split_parts(":a:integration", ",".join(f"*C{i}*" for i in range(16)),
+                       {f"C{i}": 600.6 / 16 / b.SLOW_RUNNER for i in range(16)}))),
+    # 12-23 review (latent): zero-time classes all went to the lowest-index part with load 0, leaving the others empty
+    ("split: one giant known class and three zero-time ones in 4 parts: every part gets one, none empty",
+     (lambda p: p == ["*Big*", "*Z1*", "*Z2*", "*Z3*"] and not b.parts_problems("*Big*,*Z1*,*Z2*,*Z3*", p))(
+         b.split_parts(":a:integration", "*Big*,*Z1*,*Z2*,*Z3*", {"Big": 1000, "Z1": 0.0, "Z2": 0.0, "Z3": 0.0}))),
+    ("split: two big known classes and many zero-time ones in 3 parts: the zeros spread, none empty",
+     (lambda t: (lambda p: len(p) == 3 and all(p) and not b.parts_problems(t, p))(
+         b.split_parts(":a:integration", t, dict({"A": 300, "B": 250}, **{f"Z{i}": 0.0 for i in range(6)}))))(
+         "*A*,*B*," + ",".join(f"*Z{i}*" for i in range(6)))),
     ("split: 3 and 4 parts of about equal time, the longest first, every pattern once, none empty, in the given order",
      (lambda big: [b.split_parts(":a:integration", "*A*,*B*,*C*,*D*", dict(big, A=250, B=150, C=120, D=100)),
                    b.split_parts(":a:integration", "*A*,*B*,*C*,*D*,*E*", dict(big, A=400, B=300, C=250, D=200, E=150))])({})

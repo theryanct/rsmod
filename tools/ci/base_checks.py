@@ -24,6 +24,7 @@ its own. Written after a full suite went red on something a six-second static ch
 Exit 1 on any red check, on no tests, and on no quests compared.
 """
 import fnmatch
+import math
 import os
 import re
 import subprocess
@@ -192,15 +193,15 @@ MAX_PARTS = 4  # 12-23 (sub-10): each machine pays ~3-4 min fixed (setup, compil
 
 
 def part_count(seconds, patterns):
-    """Machines for a run of `seconds` of in-game tests: one per SPLIT_SECONDS started, at most MAX_PARTS, never more than
-    patterns (a part with no pattern would run its whole module)."""
-    return max(1, min(MAX_PARTS, patterns, -(-int(seconds) // SPLIT_SECONDS)))
+    """Machines for a run of `seconds` of in-game tests: one per SPLIT_SECONDS started (600.4 s is three), at most
+    MAX_PARTS, never more than patterns (a part with no pattern would run its whole module)."""
+    return max(1, min(MAX_PARTS, patterns, math.ceil(seconds / SPLIT_SECONDS)))
 
 
 def split_parts(tasks_text, tests, times):
     """The --tests patterns of each machine: one part (all of them), or part_count parts of about equal time (the longest
-    first, each to the part with least so far) when the run is in game, has two patterns or more and comes to over
-    SPLIT_SECONDS. Every pattern is in exactly one part, in its given order."""
+    first, each to the part with least so far, then the one with fewest patterns) when the run is in game, has two
+    patterns or more and comes to over SPLIT_SECONDS. Every pattern is in exactly one part, in its given order."""
     # A pattern given twice counts once (12-23 review): else one part could get nothing and run its whole module.
     pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
     ingame = any(x.endswith(":integration") for x in tasks_text.split())
@@ -208,10 +209,11 @@ def split_parts(tasks_text, tests, times):
     if not ingame or len(pats) < 2 or sum(secs.values()) <= SPLIT_SECONDS:
         return [tests]
     n = part_count(sum(secs.values()), len(pats))
-    load, part = [0.0] * n, {}
+    load, count, part = [0.0] * n, [0] * n, {}
     for x in sorted(pats, key=lambda x: (-secs[x], pats.index(x))):
-        k = min(range(n), key=lambda i: (load[i], i))
-        part[x], load[k] = k, load[k] + secs[x]
+        # fewest patterns breaks a tie: zero-time classes would otherwise all land on one part and leave another empty
+        k = min(range(n), key=lambda i: (load[i], count[i], i))
+        part[x], load[k], count[k] = k, load[k] + secs[x], count[k] + 1
     return [",".join(x for x in pats if part[x] == k) for k in range(n)]
 
 
