@@ -14,6 +14,7 @@ import org.rsmod.api.player.ui.IfOverlayButton
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.other.multicannon.CannonImmuneNpcs
 import org.rsmod.content.other.multicannon.CannonNoGoAreas
 import org.rsmod.content.other.multicannon.Multicannon
 import org.rsmod.game.entity.Npc
