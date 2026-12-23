@@ -198,6 +198,7 @@ public object BossSpecFiles {
             "scurrius",
             "cerberus",
             "tormented_demon",
+            "demonic_gorilla",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */

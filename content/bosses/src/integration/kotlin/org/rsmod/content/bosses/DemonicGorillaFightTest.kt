@@ -196,6 +196,7 @@ class DemonicGorillaFightTest {
     /** The player clicks him (an interaction with him), as a player attacking him has. */
     private fun GameTestScope.opNpc2Interaction(g: Npc) {
         player.opNpc2(g)
+        advance(ticks = 1)
         check(player.interaction != null) { "the click didn't start an interaction" }
     }
 
