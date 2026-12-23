@@ -10327,6 +10327,7 @@ table	3600	# Frogeel
 always	526	1	1	0	# bones
 main	10859	1	1	0	1	10	# tol_tea (tea flask)
 main	10877	1	1	0	3	20	# tol_plain_sack
+
 table	499	# Thermonuclear smoke devil
 always	592	1	1	0	# ashes
 main	1213	1	1	0	5	107	# rune_dagger
@@ -10373,6 +10374,33 @@ tertiary	11998	1	1	0	1	512	# smoke_battlestaff
 tertiary	3140	1	1	0	1	2000	# dragon_chainbody
 tertiary	25524	1	1	0	1	2000	# jar_of_smoke
 
+table	7222	# Scurrius / MVP
+always	532	1	1	0	# big_bones
+always	2134	1	1	0	# raw_rat_meat
+main	1123	1	1	0	3	50	# adamant_platebody
+main	1147	1	1	0	3	50	# rune_med_helm
+main	1163	1	1	0	3	50	# rune_full_helm
+main	1185	1	1	0	3	50	# rune_sq_shield
+main	1113	1	1	0	3	50	# rune_chainbody
+main	1373	1	1	0	3	50	# rune_battleaxe
+main	890	20	50	0	3	50	# adamant_arrow
+main	892	20	50	0	3	50	# rune_arrow
+main	562	70	125	0	3	50	# chaosrune
+main	560	40	90	0	3	100	# deathrune
+main	563	10	30	0	3	100	# lawrune
+main	333	1	3	0	3	50	# trout
+main	361	1	3	0	3	50	# tuna
+main	385	1	1	0	3	100	# shark
+main	379	1	3	0	3	50	# lobster
+main	173	1	1	0	3	100	# 1doserangerspotion
+main	161	1	1	0	3	100	# 1dose2strength
+main	1985	1	1	0	1	100	# cheese
+main	2434	1	1	0	3	50	# 4doseprayerrestore
+main	995	1000	9000	0	3	50	# coins
+tertiary	28798	1	1	0	1	33	# rat_boss_spine
+tertiary	10976	1	1	0	1	400	# dorgesh_construction_bone
+tertiary	10977	1	1	0	2	10025	# dorgesh_construction_bone_curved
+
 table	5862	# Cerberus
 always	25778	1	1	0	# infernal_ashes
 main	13231	1	1	0	1	520	# primordial_crystal
@@ -10414,3 +10442,99 @@ main	13249	7	7	0	1	65	# teleportscroll_cerberus
 sharedref	rdt	3	130
 tertiary	26996	1	1	0	1	15	# arceuus_corpse_hellhound_initial
 tertiary	13245	1	1	0	1	2000	# jar_of_souls
+table	12223	# Vardorvis
+main	7936	120	180	1	1	100	# blankrune_high
+main	440	38	57	1	1	100	# iron_ore
+main	442	38	57	1	1	100	# silver_ore
+main	453	130	195	1	2	25	# coal
+main	447	38	57	1	1	100	# mithril_ore
+main	449	45	67	1	2	25	# adamantite_ore
+main	451	18	27	1	1	50	# runite_ore
+main	1607	17	25	1	1	100	# sapphire
+main	1605	17	25	1	1	100	# emerald
+main	1603	17	25	1	1	100	# ruby
+main	1619	25	37	1	1	20	# uncut_ruby
+main	1617	25	37	1	1	20	# uncut_diamond
+main	19580	36	54	0	2	25	# rune_javelin_head
+main	19582	36	54	0	2	25	# dragon_javelin_head
+main	11232	100	150	0	1	50	# dragon_dart_tip
+main	383	200	300	1	1	100	# raw_shark
+main	825	42	63	0	1	100	# bronze_javelin
+main	828	42	63	0	1	100	# mithril_javelin
+main	829	42	63	0	1	100	# adamant_javelin
+main	9245	60	90	0	1	100	# xbows_crossbow_bolts_runite_tipped_onyx_enchanted
+main	558	120	180	0	1	100	# mindrune
+main	554	120	180	0	1	100	# firerune
+main	4699	200	300	0	2	25	# lavarune
+main	565	200	300	0	2	25	# bloodrune
+main	566	400	600	0	1	50	# soulrune
+tertiary	28285	1	1	0	1	1088	# ultor_vestige
+tertiary	28276	1	1	0	3	1088	# chromium_ingot
+tertiary	28319	1	1	0	1	1088	# soulreaper_axe_head
+tertiary	26241	1	1	0	1	3264	# virtus_mask
+tertiary	26243	1	1	0	1	3264	# virtus_top
+tertiary	26245	1	1	0	1	3264	# virtus_legs
+tertiary	28330	1	1	0	2	51	# vardorvis_tablet
+tertiary	28334	1	1	0	5	403	# dt2_awakeners_orb
+tertiary	28268	1	1	0	1	204	# blood_quartz
+tertiary	7060	3	4	0	10	53	# potato_tuna+sweetcorn
+tertiary	139	1	1	0	10	53	# 3doseprayerrestore
+tertiary	12699	1	1	0	10	53	# 2dose2combat
+table	13685	# Amoxliatl / Post-quest
+main	29895	2	4	0	3	10	# frozen_tear
+main	29895	5	10	0	3	20	# frozen_tear
+main	29895	10	20	0	1	20	# frozen_tear
+main	1432	1	1	0	1	58	2	# rune_mace
+main	1275	1	1	0	1	58	2	# rune_pickaxe
+main	1127	1	1	0	1	116	2	# rune_platebody
+main	1079	1	1	0	1	116	2	# rune_platelegs
+main	555	200	400	0	5	116	2	# waterrune
+main	562	30	60	0	1	29	2	# chaosrune
+main	560	20	40	0	1	29	2	# deathrune
+main	565	15	30	0	1	29	2	# bloodrune
+main	566	30	45	0	1	29	2	# soulrune
+main	561	30	60	0	1	29	2	# naturerune
+main	453	20	30	1	5	116	2	# coal
+main	444	20	30	1	5	116	2	# gold_ore
+main	449	5	10	1	1	29	2	# adamantite_ore
+main	139	1	1	0	1	58	2	# 3doseprayerrestore
+main	451	1	1	1	1	58	2	# runite_ore
+main	29381	60	100	0	1	58	2	# blessed_bone_shard
+main	571	10	20	1	1	58	2	# water_orb
+main	1444	1	1	0	1	58	2	# water_talisman
+main	30088	1	1	0	1	116	2	# huasca_seed
+sharedref	gem	1	58	2
+tertiary	29892	1	1	0	1	25	# pendant_of_ates_empty
+tertiary	29889	1	1	0	1	100	# glacial_temotli
+# Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Demonic gorilla" (wiki-cache), only this table taken. The four noted herbs are hand-added: the tool logs their {{#expr}} rarities as unparsed (as for Drake); herbbase = 18/500/128, so kwuarm 40x = 9/800, cadantine and dwarf weed 32x = 9/1000, lantadyme 24x = 27/4000, 7-13 noted. Not here: the tree-herb seed table's doubled quantity (multiplier=2), which the format cannot say (rsmod-backlog#1472).
+table	7144,7145,7146,7147,7148,7149	# Demonic gorilla
+always	25772	1	1	0	# malicious_ashes
+main	19529	1	1	0	1	300	# zenyte_shard
+main	19592	1	1	0	1	500	# ballista_limbs
+main	19601	1	1	0	1	500	# ballista_spring
+main	19586	1	1	0	1	750	# ballista_frame_light
+main	19589	1	1	0	1	1500	# ballista_frame_heavy
+main	19610	1	1	0	1	1500	# ballista_rope
+main	1079	1	1	0	7	100	# rune_platelegs
+main	1093	1	1	0	7	100	# rune_plateskirt
+main	1113	1	1	0	1	25	# rune_chainbody
+main	4587	1	1	0	1	50	# dragon_scimitar
+main	563	50	75	0	7	100	# lawrune
+main	560	50	75	0	7	100	# deathrune
+main	9144	100	150	0	1	20	# xbows_crossbow_bolts_runite
+main	213	7	13	1	9	800	# unidentified_kwuarm
+main	215	7	13	1	9	1000	# unidentified_cadantine
+main	2485	7	13	1	27	4000	# unidentified_lantadyme
+main	217	7	13	1	9	1000	# unidentified_dwarf_weed
+sharedref	treeherbseed	1	20
+main	139	2	2	0	2	25	# 3doseprayerrestore
+main	385	2	3	0	7	100	# shark
+main	995	5000	10000	0	1	20	# coins
+main	6689	1	1	0	1	20	# 2dosepotionofsaradomin
+main	2361	6	6	1	1	25	# adamantite_bar
+main	19584	750	1250	0	1	20	# javelin_shaft
+main	19580	45	55	0	1	20	# rune_javelin_head
+main	19582	27	33	0	1	20	# dragon_javelin_head
+main	1601	4	6	1	17	500	# diamond
+main	2363	3	3	1	3	100	# runite_bar
+sharedref	rdt	1	100

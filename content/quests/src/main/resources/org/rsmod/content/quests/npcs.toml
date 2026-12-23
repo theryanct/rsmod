@@ -3657,6 +3657,88 @@ coords = '3_23_155_54_36'
 npc = 'barrows_oldman'
 coords = '0_55_51_44_30'
 
+# Curse of the Empty Lord: the ghosts (cache multinpcs secret_ghost1..16 on shadow_realm_visibility: seen only
+# with a ring of visibility). Quest Helper's tiles; the parent order per ghost is the Wiki sequence 1/2/3.
+# Valdez, Glarial's Tomb.
+[[spawn]]
+npc = 'secret_ghost1'
+coords = '0_39_53_60_53'
+
+# Rennard 1, the shipwreck by the Pirates' Hideout.
+[[spawn]]
+npc = 'secret_ghost2'
+coords = '0_47_61_11_42'
+
+# Rennard 2, the Wilderness Bandit Camp.
+[[spawn]]
+npc = 'secret_ghost3'
+coords = '0_47_57_23_55'
+
+# Rennard 3, the Big Heist Lodge (Desert Bandit Camp).
+[[spawn]]
+npc = 'secret_ghost4'
+coords = '0_49_46_27_37'
+
+# Dhalak 1, the Wizards' Tower library.
+[[spawn]]
+npc = 'secret_ghost5'
+coords = '0_48_49_37_27'
+
+# Dhalak 2, the Edgeville Monastery upstairs.
+[[spawn]]
+npc = 'secret_ghost6'
+coords = '1_47_54_44_41'
+
+# Dhalak 3, the Falador Party Room upstairs.
+[[spawn]]
+npc = 'secret_ghost7'
+coords = '1_47_52_44_50'
+
+# Kharrim 1, the Chaos Temple.
+[[spawn]]
+npc = 'secret_ghost8'
+coords = '0_46_59_10_45'
+
+# Kharrim 2, the Graveyard of Shadows.
+[[spawn]]
+npc = 'secret_ghost9'
+coords = '0_49_57_24_22'
+
+# Kharrim 3, the Lava Maze.
+[[spawn]]
+npc = 'secret_ghost10'
+coords = '0_48_60_4_21'
+
+# Lennissa 1, the Entrana church.
+[[spawn]]
+npc = 'secret_ghost11'
+coords = '0_44_52_30_21'
+
+# Lennissa 2, the Port Sarim docks.
+[[spawn]]
+npc = 'secret_ghost12'
+coords = '0_47_50_33_3'
+
+# Lennissa 3, the Gnome Stronghold ball field.
+[[spawn]]
+npc = 'secret_ghost13'
+coords = '0_37_54_28_20'
+
+# Viggora 1, the Rogues' Castle upstairs (cache dbrow tile).
+[[spawn]]
+npc = 'secret_ghost14'
+coords = '1_51_61_29_29'
+
+# Viggora 2, the Slayer Tower upstairs.
+[[spawn]]
+npc = 'secret_ghost15'
+coords = '1_53_55_55_27'
+
+# Viggora 3, the Edgeville Dungeon.
+[[spawn]]
+npc = 'secret_ghost16'
+coords = '0_48_156_49_11'
+
 # Vale Totems (miniquest): Isadora beside Ranulph, north-western Auburnvale (Quest Helper-less; Wiki map 1366,3369).
 # The base multinpc: she shows (ent_totems_intro_child_vis) from 30 to 100, cache multinpc.
 [[spawn]]
