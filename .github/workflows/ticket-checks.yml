@@ -25,11 +25,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Main's tree: the cache keys and the checkers come from it, never from the commit under test.
+      # Main's tree: the cache keys and the checkers come from it, never from the commit under test. A probe push
+      # (before this file is on main) uses its own; the ticket reads dispatched runs only.
       - name: Checkout main
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.sha }}
           path: .main-checkout
 
       - name: Cache keys from main
