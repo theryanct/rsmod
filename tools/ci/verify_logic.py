@@ -186,6 +186,36 @@ def recomputed(rc, mode, listed):
     return mode if rc == 0 and mode and (mode != "affected" or listed) else "unknown"
 
 
+REUSED = "REUSED-BOOT run="
+
+
+def reused_from(log):
+    """The early run a run's `reused` job names (its log as (job, text)), or None. Two different ones: an error."""
+    ids = {int(t.strip()[len(REUSED):]) for j, t in log
+           if j == "reused" and t.strip().startswith(REUSED) and t.strip()[len(REUSED):].isdigit()}
+    if len(ids) > 1:
+        raise RuntimeError(f"a reused job names {len(ids)} runs")
+    return ids.pop() if ids else None
+
+
+def _stands(name):
+    return name in ("boot", "base") or name.startswith("base / ")  # "base": the whole called workflow, skipped
+
+
+def with_reused(own, early):
+    """A run's jobs [(name, conclusion)] with the early run's boot and base jobs in place of its own (skipped) ones."""
+    if early is None:
+        return own
+    return [x for x in own if not _stands(x[0])] + [x for x in early if _stands(x[0])]
+
+
+def with_reused_log(own, early):
+    """The same for the log [(job, text)]: the early run's boot and base lines first, then this run's other lines."""
+    if early is None:
+        return own
+    return [x for x in early if _stands(x[0])] + [x for x in own if not _stands(x[0])]
+
+
 def selection_problems(classes, counts):
     """The picked classes that didn't pass in these results (verify.py's selected-tests row and short_release rule 5
     judge alike). counts: {class: (tests that ran, failures+errors)}. A selected helper class (a test file's non-test

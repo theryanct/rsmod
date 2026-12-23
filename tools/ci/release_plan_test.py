@@ -1155,6 +1155,65 @@ def plan_short(ref, first, short, answer=("ok", "daily run 1, 5 h ago, was green
     return out
 
 
+def early_cases():
+    """tools/ci/early_boot.py (12-23, release-10min part 3): when a release run may take an early run's boot and base."""
+    import early_boot as eb
+    S, M, M2 = "a" * 40, "b" * 40, "c" * 40
+    good = {j: "success" for j in eb.NEEDED}
+
+    def r(i, at, status="completed", conclusion="success", main=M, jobs=None):
+        return {"id": i, "status": status, "conclusion": conclusion, "created_at": at, "main": main, "jobs": good if jobs is None else jobs}
+    yield ("early: the newest early run, green, on this main, every job green: reused",
+           eb.decide([r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z")], M)[0] == 2)
+    yield ("early: a newer red or unfinished early run wins over an older green one", [eb.decide(
+        [r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z", **k)], M)[0] for k in (
+        {"conclusion": "failure"}, {"conclusion": "cancelled"}, {"status": "in_progress", "conclusion": None})] == [None] * 3)
+    yield ("early: a dispatched run that wasn't early says nothing; none at all: no reuse", [eb.decide(x, M)[0] for x in (
+        [r(1, "2026-12-23T10:00:00Z"), r(2, "2026-12-23T11:00:00Z", conclusion="failure", main=None)], [], [r(2, "x", main=None)])]
+        == [1, None, None])
+    yield ("early: judged on another main, or a needed job not green or missing: no reuse", [eb.decide([r(1, "t", **k)], M)[0] for k in (
+        {"main": M2}, {"main": "two"}, {"jobs": dict(good, **{"base / unit": "skipped"})}, {"jobs": {j: "success" for j in eb.NEEDED[1:]}})]
+        == [None] * 4)
+    yield ("early: the main from the artifact's name; two marks or a bad length are no answer", [eb.early_main(n, S) for n in (
+        [eb.artifact_name(S, M), "server-install-" + S], ["server-install-" + S], [eb.artifact_name(S, M), eb.artifact_name(S, M2)],
+        ["early-" + S + "-abc"], [eb.artifact_name("d" * 40, M)])] == [M, None, "two", None, None])
+
+    def api(runs, arts, jobs, fail=()):
+        def call(path):
+            if any(f in path for f in fail):
+                raise RuntimeError("GitHub said: " + path)
+            if "/workflows/" in path:
+                return {"total_count": len(runs), "workflow_runs": runs}
+            rid = int(path.split("/runs/")[1].split("/")[0])
+            return {"artifacts": [{"name": n} for n in arts.get(rid, [])]} if "/artifacts" in path else {"jobs": [
+                {"name": n, "conclusion": c} for n, c in jobs.get(rid, {}).items()]}
+        return call
+    w = [{"id": 5, "head_sha": S, "status": "completed", "conclusion": "success", "created_at": "t1"},
+         {"id": 6, "head_sha": S, "status": "completed", "conclusion": "success", "created_at": "t2"},
+         {"id": 7, "head_sha": "e" * 40, "status": "completed", "conclusion": "failure", "created_at": "t3"}]
+    a = api(w, {5: [eb.artifact_name(S, M)], 6: ["server-install-" + S]}, {5: good})
+    yield ("early: GitHub's answer read: the early runs found by their mark, another sha's left out",
+           [(x["id"], x["main"]) for x in eb.runs_of(S, a)] == [(5, M), (6, None)] and eb.decide(eb.runs_of(S, a), M)[0] == 5)
+
+    def cli(*argv, api=a):
+        out, err = io.StringIO(), io.StringIO()
+        return eb.main(list(argv), api, out, err), out.getvalue(), err.getvalue()
+    yield ("early: find prints the reuse for the job's output and never fails; check is red unless it is the same run", [
+        cli("find", S, M)[:2], cli("find", S, M2)[:2], cli("find", S, M, api=api(w, {}, {}, fail=("/artifacts",)))[:2],
+        cli("check", S, M, "5")[0], cli("check", S, M2, "5")[0], cli("check", S, M, "5", api=api(w, {}, {}, fail=("/workflows/",)))[0]]
+        == [(0, "reuse=5\n"), (0, "reuse=\n"), (0, "reuse=\n"), 0, 1, 1])
+    yield ("early: more dispatched runs than one page: no answer", eb.decide.__name__ and raises_rt(lambda: eb.runs_of(S, lambda p: {
+        "total_count": 101, "workflow_runs": []})))
+
+
+def raises_rt(f):
+    try:
+        f()
+    except RuntimeError:
+        return True
+    return False
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -1167,7 +1226,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)

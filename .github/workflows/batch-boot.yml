@@ -9,6 +9,10 @@ name: Batch boot
 # choice can't judge runs the whole suite in six parts instead (job `integ` or `full`). The daily run does it all on main.
 # A release whose short runs passed (tools/ci/short_release.py, Ryan 2026-12-20) is `short`: base without its in-game
 # part, and boot; rail-gate checks the short runs again.
+# A release commit can boot early (12-23, release-10min): dispatched with early=true on its item branch, beside its
+# focused and strict runs, it builds, boots and runs base without in-game tests (mode `early`). A short release run of
+# that very commit, on the same origin/main, then takes that run's boot and base (job `reused`, tools/ci/early_boot.py)
+# instead of doing them again; anything else boots for itself.
 # R0b (2026-12-12, v8 §4): ONE required check, `rail-gate`, on this push run. `scope` decides whether
 # the push is code at all (docs-only pushes skip boot and still get a green gate).
 on:
@@ -25,6 +29,12 @@ on:
       - 'diag/**'
   # No paths-ignore (R0b): a docs-only push must still produce `rail-gate`; `scope` skips the work.
   workflow_dispatch:
+    inputs:
+      early:
+        description: "A release commit's boot and base, early (on its item branch; its release run may reuse them)"
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: batch-boot-${{ github.ref }}
@@ -43,7 +53,8 @@ jobs:
       actions: read # the daily run's result
     outputs:
       code: ${{ steps.scope.outputs.code }}
-      mode: ${{ steps.plan.outputs.mode }}
+      mode: ${{ steps.plan.outputs.mode || steps.early.outputs.mode }}
+      reuse: ${{ steps.reuse.outputs.reuse }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -68,10 +79,49 @@ jobs:
       # Which tests, and why. An error here fails `scope`, and with it the push.
       - name: Which tests this push runs
         id: plan
-        if: steps.scope.outputs.code == 'true'
+        if: steps.scope.outputs.code == 'true' && !inputs.early
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -I tools/ci/release_plan.py "$GITHUB_REF" origin/main
+
+      # An early run: boot and base without in-game tests (its focused and strict runs have them), never on main or a
+      # release branch. The artifact's name says on which main it was judged; early_boot.py reads it.
+      - name: Early run
+        id: early
+        if: steps.scope.outputs.code == 'true' && inputs.early
+        run: |
+          case "$GITHUB_REF" in refs/heads/main|refs/heads/integ/*) echo "::error::an early run is for an item branch"; exit 1;; esac
+          main=$(git rev-parse origin/main)
+          echo "EARLY sha=$GITHUB_SHA main=$main"
+          mkdir -p .data/early && echo "$main" > .data/early/main.txt
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+          echo "mode=early" >> "$GITHUB_OUTPUT"
+      - name: Upload the early mark
+        if: steps.early.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: early-${{ github.sha }}-${{ steps.early.outputs.main }}
+          path: .data/early
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: error
+
+      # A short release takes the early run's boot and base when early_boot.py finds one. Judged by main's copy of
+      # tools/ci, like the short-release check: a release can't bring its own rule for this.
+      - name: An early run to reuse
+        id: reuse
+        if: steps.plan.outputs.mode == 'short' && startsWith(github.ref, 'refs/heads/integ/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_ci="$RUNNER_TEMP/main-ci"
+          mkdir -p "$main_ci"
+          git archive origin/main tools/ci | tar -x -C "$main_ci"
+          if [ -f "$main_ci/tools/ci/early_boot.py" ]; then
+            python3 -I "$main_ci/tools/ci/early_boot.py" find "$GITHUB_SHA" "$(git rev-parse origin/main)" >> "$GITHUB_OUTPUT"
+          else
+            echo "EARLY-BOOT reuse=: main has no early_boot.py yet"
+          fi
 
       - name: Upload the picked tests
         if: steps.plan.outputs.mode == 'affected'
@@ -90,7 +140,7 @@ jobs:
   # integ/* and main get a group of their own per run, so they are never capped or cancelled.
   boot:
     needs: scope
-    if: needs.scope.outputs.code == 'true'
+    if: needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''
     concurrency:
       group: >-
         boot-lane-${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/integ/')) && github.run_id
@@ -639,12 +689,47 @@ jobs:
   # every static gate). Both must be green before a part of the whole suite starts.
   base:
     needs: scope
-    if: needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main'
+    if: needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main' && needs.scope.outputs.reuse == ''
     permissions:
       contents: read
     uses: ./.github/workflows/base.yml
     with:
-      mode: ${{ needs.scope.outputs.mode }}
+      # early: like short, no in-game tests in base (the release commit's focused and strict runs have them).
+      mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}
+
+  # A short release whose early run booted this very commit on this main: that run's boot and base stand for this run's
+  # (verify.py reads them from there). The server install comes over under its usual name, for the deploy.
+  reused:
+    needs: scope
+    if: needs.scope.outputs.reuse != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # the early run's artifact
+    steps:
+      # verify.py reads both lines from this job's log.
+      - name: Which run booted this commit
+        env:
+          MODE: ${{ needs.scope.outputs.mode }}
+          REUSE: ${{ needs.scope.outputs.reuse }}
+        run: |
+          echo "mode=$MODE (decided in scope)"
+          echo "REUSED-BOOT run=$REUSE"
+      - name: The early run's server install
+        uses: actions/download-artifact@v4
+        with:
+          name: server-install-${{ github.sha }}
+          run-id: ${{ needs.scope.outputs.reuse }}
+          github-token: ${{ github.token }}
+          path: app
+      - name: Upload server install
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-install-${{ github.sha }}
+          path: app
+          retention-days: 3
+          if-no-files-found: error
 
   full:
     needs: [scope, boot, base]
@@ -673,7 +758,7 @@ jobs:
   # scope's result is checked before its output (a failed scope leaves `code` empty).
   rail-gate:
     if: always()
-    needs: [scope, boot, base, full, integ]
+    needs: [scope, boot, base, full, integ, reused]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -698,6 +783,13 @@ jobs:
           mkdir -p "$main_ci"
           git archive origin/main tools/ci | tar -x -C "$main_ci"
           python3 -I "$main_ci/tools/ci/short_release.py" HEAD origin/main
+      # The reuse again, now: a newer early run that went red, or main that moved since scope, wins.
+      - name: Early run, checked again
+        if: needs.scope.outputs.reuse != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE: ${{ needs.scope.outputs.reuse }}
+        run: python3 -I "$RUNNER_TEMP/main-ci/tools/ci/early_boot.py" check "$GITHUB_SHA" "$(git rev-parse origin/main)" "$REUSE"
       - name: Rail gate
         env:
           SCOPE: ${{ needs.scope.result }}
@@ -707,9 +799,11 @@ jobs:
           BASE: ${{ needs.base.result }}
           FULL: ${{ needs.full.result }}
           INTEG: ${{ needs.integ.result }}
+          REUSE: ${{ needs.scope.outputs.reuse }}
+          REUSED: ${{ needs.reused.result }}
           REF: ${{ github.ref }}
         run: |
-          echo "RAIL-GATE scope=$SCOPE code=$CODE boot=$BOOT mode=$MODE base=$BASE full=$FULL integ=$INTEG ref=$REF"
+          echo "RAIL-GATE scope=$SCOPE code=$CODE boot=$BOOT mode=$MODE base=$BASE full=$FULL integ=$INTEG reuse=$REUSE reused=$REUSED ref=$REF"
           fail() { echo "::error::rail-gate: $1"; exit 1; }
           [ "$SCOPE" = success ] || fail "scope $SCOPE"
           case "$CODE" in
@@ -717,6 +811,14 @@ jobs:
             true) ;;
             *) fail "scope gave no code output ('$CODE')";;
           esac
+          # A reused early run stands for boot and base: only a short release, which checked the reuse again above.
+          if [ -n "$REUSE" ]; then
+            case "$REF:$MODE" in refs/heads/integ/*:short) ;; *) fail "a reused early run on $REF with mode '$MODE'";; esac
+            [ "$REUSED" = success ] && [ "$BOOT" = skipped ] && [ "$BASE" = skipped ] || fail "reused $REUSED, boot $BOOT, base $BASE"
+            [ "$FULL" = skipped ] && [ "$INTEG" = skipped ] || fail "full $FULL, integ $INTEG"
+            echo "RAIL-GATE pass (boot and base of run $REUSE)"; exit 0
+          fi
+          [ "$REUSED" = skipped ] || fail "reused $REUSED without a reuse"
           [ "$BOOT" = success ] || fail "boot $BOOT"
           # What each plan must have run; any other plan, and an empty one, fails.
           base=success; full=skipped; integ=skipped
@@ -727,6 +829,7 @@ jobs:
             refs/heads/integ/*:affected) ;;
             refs/heads/integ/*:short) ;;  # no in-game tests; checked again below
             refs/heads/integ/*) fail "a release needs mode full or affected, not '$MODE'";;
+            *:early) ;;  # an item branch's early run: boot, and base without in-game tests
             *:full) full=success;;
             *:affected|*:none) ;;
             *) fail "scope gave no mode ('$MODE')";;
@@ -738,7 +841,8 @@ jobs:
 
   # Every job's failures in one list (Ryan 2026-12-19): test, expected, got; grouped by item, the parts first. It decides nothing.
   failures:
-    if: always() && needs.scope.outputs.code == 'true'
+    # A reused early run has its own failure list; this run has none.
+    if: always() && needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''
     needs: [scope, boot, base, full, integ]
     runs-on: ubuntu-latest
     timeout-minutes: 5

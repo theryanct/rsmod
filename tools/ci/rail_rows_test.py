@@ -267,8 +267,8 @@ v.push_runs = lambda sha: [{"databaseId": RUN, "status": "completed", "conclusio
 BOOT = ["mode=short (decided in scope)", "BOOT-OK"]
 SCOPE = ["SCOPE code=true (main/integ)", "mode=short (every merge clean, no harness, CI or gate file, every item and"
          " the release commit green in focused and strict runs, the daily run green)"]
-v.Run.log = lambda self: [("scope", t) for t in SCOPE] + [("boot", t) for t in BOOT]
-v.Run.jobs = lambda self: [(j, "success") for j in ("scope", "base / static", "base / unit", "boot", "rail-gate")] + [
+v.Run.own_log = lambda self: [("scope", t) for t in SCOPE] + [("boot", t) for t in BOOT]
+v.Run.own_jobs = lambda self: [(j, "success") for j in ("scope", "base / static", "base / unit", "boot", "rail-gate")] + [
     ("base / ingame", "skipped")]
 def run(cmd, **k):
     os.makedirs(os.path.dirname(v.at.OUT), exist_ok=True)
@@ -313,7 +313,37 @@ def run_modes():
     return got
 
 
+def run_reused():
+    """A short release run that reused an early run (12-23): verify.py reads that run's boot and base, its own mode, and
+    only from a dispatched run of the same sha."""
+    import types
+    sys.modules.setdefault("check_record", types.ModuleType("check_record"))
+    import verify
+    real, got = verify.sh, []
+    try:
+        for early_sha, event in (("a", "workflow_dispatch"), ("b", "workflow_dispatch"), ("a", "push")):
+            verify.sh = lambda *a, check=True, s=early_sha, e=event: json.dumps(
+                {"databaseId": int(a[3]), "status": "completed", "conclusion": "success", "headBranch": "x",
+                 "event": e if a[3] == "9" else "push", "headSha": s if a[3] == "9" else "a"})
+            run = verify.Run({"databaseId": 1, "status": "completed"})
+            run._log = [("scope", "x"), ("reused", "mode=short (decided in scope)"), ("reused", "REUSED-BOOT run=9")]
+            run._jobs = [("scope", "success"), ("boot", "skipped"), ("base", "skipped"), ("reused", "success")]
+            try:
+                e = run.early()
+            except RuntimeError:
+                got.append("raises")
+                continue
+            e._log, e._jobs = [("boot", "mode=early (decided in scope)"), ("boot", "BOOT-OK")], [("boot", "success"), ("base / unit", "success")]
+            got.append((e.id, run.mode(), run.jobs(), [t for j, t in run.log() if j == "boot"]))
+    finally:
+        verify.sh = real
+    return got
+
+
 CASES = [
+    ("verify (12-23): a reused early run's boot and base stand in; the mode is the release run's own; only the same sha, dispatched",
+     run_reused(), [(9, "short", [("scope", "success"), ("reused", "success"), ("boot", "success"), ("base / unit", "success")],
+                     ["mode=early (decided in scope)", "BOOT-OK"]), "raises", "raises"]),
     ("short e2e (content-a3): the short plan, and selected-tests read from the ticket's focused run, all 61 picked classes there",
      (lambda r: r and (r[0], "61 class(es)" in r[1]))(short_ok("all")), ("pass", True)),
     ("short e2e: a3 as it really was, its focused run held 8 chosen classes of the 61 picked: selected-tests fails",

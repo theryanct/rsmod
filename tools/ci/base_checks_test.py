@@ -34,10 +34,11 @@ def condition(text, name):
     return m.group(1).strip('"') if m else ""
 
 
-def gate(ref, code, mode, base, full, integ, boot="success"):
+def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="skipped"):
     """Run rail-gate's own script on these results: does it pass?"""
     script = textwrap.dedent(job(bb, "rail-gate").split("      - name: Rail gate\n")[1].split("        run: |\n")[1])
-    env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref)
+    env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref,
+               REUSE=reuse, REUSED=reused)
     return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
 
 
@@ -276,6 +277,30 @@ far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSI
 bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
 WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
+    # release-10min part 3 (12-23): a release commit boots early; its short release run may reuse that
+    ("rail-gate: an item branch's early run passes with boot and base; a reuse only on a short release, boot and base skipped", [
+        gate("item/x", "true", "early", "success", "skipped", "skipped"), gate("item/x", "true", "early", "skipped", "skipped", "skipped"),
+        gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "success"),
+        gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "failure"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped", "skipped", "51", "success"),
+        gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "success", "51", "success"),
+        gate("integ/r", "true", "affected", "skipped", "skipped", "skipped", "skipped", "51", "success"),
+        gate("item/x", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "success"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "success"),
+        gate("integ/r", "true", "short", "success", "skipped", "skipped")]
+     == [True, False, True, False, False, False, False, False, False, True]),
+    ("wiring: an early run boots and runs base without in-game tests; only a short release reuses one, checked again at the end",
+     condition(bb, "boot") == "needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''"
+     and "mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")
+     and condition(bb, "reused") == "needs.scope.outputs.reuse != ''" and needs(bb, "reused") == {"scope"}
+     and "reused" in needs(bb, "rail-gate")
+     and "if: steps.plan.outputs.mode == 'short' && startsWith(github.ref, 'refs/heads/integ/')" in job(bb, "scope")
+     and 'early_boot.py" find "$GITHUB_SHA"' in job(bb, "scope") and 'early_boot.py" check "$GITHUB_SHA"' in job(bb, "rail-gate")
+     and "name: early-${{ github.sha }}-${{ steps.early.outputs.main }}" in job(bb, "scope")
+     and "refs/heads/main|refs/heads/integ/*) echo \"::error::an early run is for an item branch\"; exit 1;;" in job(bb, "scope")
+     and "run-id: ${{ needs.scope.outputs.reuse }}" in job(bb, "reused") and "name: server-install-${{ github.sha }}" in job(bb, "reused")
+     and 'echo "REUSED-BOOT run=$REUSE"' in job(bb, "reused") and 'echo "mode=$MODE (decided in scope)"' in job(bb, "reused")
+     and "needs.scope.outputs.reuse == ''" in condition(bb, "failures")),
     # release-10min part 2 (12-23): one focused run, two machines when its in-game tests come to over 5 minutes
     ("split: under 5 minutes, unit tests, one pattern or the whole module: one machine, the patterns as given", [
         b.split_parts(":a:integration", "*Short*,*Tiny*", TIMES), b.split_parts(":a:test", "*Long*,*Mid*", TIMES),
@@ -394,15 +419,15 @@ CASES = [
         "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.filter != '')",
         "!cancelled() && needs.split.result == 'success' && (needs.base.result == 'success' || inputs.tests != '' || !contains(inputs.module, ':content:quests:integration'))"]),
     ("wiring: when base runs", [condition(t, "base") for t in (bb, full, strict, focused)] == [
-        "needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main'",
+        "needs.scope.outputs.code == 'true' && needs.scope.outputs.mode != 'main' && needs.scope.outputs.reuse == ''",
         "github.event_name != 'schedule' && !inputs.base_done", "github.event_name != 'schedule' && inputs.filter == ''",
         "inputs.tests == '' && contains(inputs.module, ':content:quests:integration')"]
      and all(BASE_USES in job(t, "base") for t in (bb, full, strict, focused))),
     ("wiring: base_done is off unless the caller says so", "default: false" in full.split("base_done:")[1].split("concurrency:")[0]
      and all("      base_done: true" in job(bb, j) for j in ("full", "integ"))),
     ("wiring: scope asks release_plan.py once, and base, the parts and rail-gate all follow that answer",
-     bb.count("release_plan.py \"$GITHUB_REF\" origin/main") == 1 and "mode: ${{ steps.plan.outputs.mode }}" in job(bb, "scope")
-     and "actions: read" in job(bb, "scope") and "      mode: ${{ needs.scope.outputs.mode }}" in job(bb, "base")
+     bb.count("release_plan.py \"$GITHUB_REF\" origin/main") == 1 and "mode: ${{ steps.plan.outputs.mode || steps.early.outputs.mode }}" in job(bb, "scope")
+     and "actions: read" in job(bb, "scope") and "      mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")
      and "MODE: ${{ needs.scope.outputs.mode }}" in job(bb, "rail-gate") and "affected_tests.py" not in bb),
     ("wiring: a run of the whole suite started by hand leaves the in-game tests to its parts", "      mode: full\n" in job(full, "base")),
     ("wiring: the picked tests are the ones scope chose, all in one call that goes on after a failure",
@@ -457,7 +482,7 @@ CASES = [
      [condition(bb, j) for j in ("rail-gate", "full", "integ")] == ["always()",
         "needs.scope.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')",
         "needs.scope.outputs.mode == 'full' && startsWith(github.ref, 'refs/heads/integ/')"]
-     and needs(bb, "rail-gate") == {"scope", "boot", "base", "full", "integ"}),
+     and needs(bb, "rail-gate") == {"scope", "boot", "base", "full", "integ", "reused"}),
     ("wiring: focused and strict refuse a disguised full run", 'base_checks.py focused "$MODULES" "$TESTS"' in job(focused, "focused")
      and 'base_checks.py strict "$FILTER"' in job(strict, "strict")),
     ("wiring: every job that sets up RS Mod uses the shared Gradle cache", sum(SETUP in t for t in WORKFLOWS.values()) >= 5
