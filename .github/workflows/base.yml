@@ -79,7 +79,8 @@ jobs:
       - name: Unit tests
         run: |
           set -o pipefail
-          ./gradlew test --continue --console=plain 2>&1 | tee unit.log
+          # assemble too (12-23): what CI's build compiles, so a PR of this tree can reuse this job (tree_reuse.py ci).
+          ./gradlew test assemble --continue --console=plain 2>&1 | tee unit.log
       # Nothing else in base compiles the in-game tests when the six parts run them: one that doesn't compile is red here,
       # before a part starts. Also after a red unit test, so that one round shows both.
       - name: Compile the in-game tests

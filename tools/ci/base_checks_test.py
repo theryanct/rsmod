@@ -43,6 +43,32 @@ def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="s
     return (r.returncode == 0, [x for x in r.stdout.splitlines() if x.startswith("::error::")]) if errors else r.returncode == 0
 
 
+def ci_docs_only(event, files, base="good"):
+    """core-ci.yml's own changed-files step on a made-up repo: does it call the PR docs-only (no build)?
+    files: the paths the PR's commit adds; base: 'good', or 'bad' for a base sha git can't read."""
+    script = textwrap.dedent(wf("core-ci.yml").split("      - name: Changed files\n")[1].split("        run: |\n", 1)[1]
+                             .split("\n      - name:")[0])
+    with tempfile.TemporaryDirectory() as d:
+        def git(*a):
+            return subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        git("init", "-q")
+        open(os.path.join(d, "README.md"), "w").write("x\n")
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        sha = git("rev-parse", "HEAD")
+        for f in files:
+            os.makedirs(os.path.dirname(os.path.join(d, f)) or d, exist_ok=True)
+            open(os.path.join(d, f), "w").write("y\n")
+        if files:
+            git("add", "-A")
+            git("commit", "-q", "-m", "change")
+        out = os.path.join(d, "out.txt")
+        env = dict(os.environ, EVENT=event, BASE_SHA=sha if base == "good" else "f" * 40, GITHUB_OUTPUT=out)
+        r = subprocess.run([b.local_check.find_bash(), "-e", "-c", script], cwd=d, env=env, capture_output=True, text=True)
+        return r.returncode == 0 and open(out).read().strip() == "docs=true"
+
+
 GRAPH_BUILDS = {  # a made-up build: who compiles against api/combat?
     "api/combat": "",
     "api/testing": "api(projects.api.combat)",           # passes it on to every in-game test (the convention)
@@ -441,6 +467,48 @@ CASES = [
         gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "failure"),
         gate("integ/r", "true", "short", "success", "skipped", "skipped")]
      == [True, False, True, False, False, False, False, False, False, False, True] and not gate("feat/x", "true", "early", "success", "skipped", "skipped")),
+    ("CI (12-23, build is required): a docs-only PR skips the build; code, a push, an empty diff or an unreadable base: real build",
+     [ci_docs_only("pull_request", ["docs/a.txt", "x/notes.md"]), ci_docs_only("pull_request", ["docs/a.txt", "src/A.kt"]),
+      ci_docs_only("push", ["docs/a.txt"]), ci_docs_only("pull_request", []), ci_docs_only("pull_request", ["a.md"], base="bad")]
+     == [True, False, False, False, False]),
+    ("CI wiring: no paths-ignore; every build step waits on the changed-files answer; konsist and doc tests off the PR path,"
+     " each its own step, on main's push and the daily run",
+     "paths-ignore:" not in WORKFLOWS["core-ci.yml"] and "schedule:" not in WORKFLOWS["core-ci.yml"] and "schedule:" in WORKFLOWS["meta-daily.yml"]
+     and "konsistTest --rerun --continue" in WORKFLOWS["meta-daily.yml"] and "workflow_call" not in WORKFLOWS["meta-daily.yml"]
+     and "meta:" not in WORKFLOWS["nightly-ci.yml"]
+     and all(f"      - name: {n}\n        if: steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]
+             for n in ("Set up Java", "Set up Gradle", "Build with Gradle Wrapper", "Run Unit Tests"))
+     and all(f"      - name: {n}\n        if: github.event_name != 'pull_request'\n        continue-on-error: true\n        run: ./gradlew {t}"
+             in WORKFLOWS["core-ci.yml"] for n, t in (("Konsist tests (report only)", ":api:meta:konsistTest --rerun --continue --console=plain"),
+                                                      ("Doc tests (report only)", "docTest --continue --console=plain")))
+     and "if: always()\n" not in WORKFLOWS["core-ci.yml"]),
+    ("CI wiring (release-reuse): a PR asks main's tree_reuse.py ci; a reuse skips every gradle step and summary; main's"
+     " push also compiles the in-game tests for the cache; base / unit runs the very command tree_reuse.py looks for",
+     "if: github.event_name == 'pull_request' && steps.changed.outputs.docs != 'true'" in WORKFLOWS["core-ci.yml"]
+     and 'python3 -I "$main_ci/tools/ci/tree_reuse.py" ci "$HEAD_SHA" "$EVENT" >> "$GITHUB_OUTPUT"' in WORKFLOWS["core-ci.yml"]
+     and "git archive origin/main tools/ci" in WORKFLOWS["core-ci.yml"]
+     and WORKFLOWS["core-ci.yml"].count("steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''") == 8
+     and all(f"      - name: {n}\n        if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''\n"
+             in WORKFLOWS["core-ci.yml"] for n in ("Set up Java", "Set up Gradle", "Build with Gradle Wrapper", "Run Unit Tests"))
+     and "      - name: Compile the in-game tests (cache)\n        if: github.event_name == 'push'\n        continue-on-error: true\n"
+         "        run: ./gradlew integrationClasses --continue --console=plain" in WORKFLOWS["core-ci.yml"]
+     and __import__("tree_reuse").UNIT_CMD + " --console=plain 2>&1 | tee unit.log" in WORKFLOWS["base.yml"]),
+    ("rail-gate (release-reuse): main may reuse the release run of its tree, boot and base skipped; not with another mode",
+     [gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "success", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "skipped", "77", "failure"),
+      gate("main", "true", "full", "skipped", "skipped", "skipped", "skipped", "77", "success"),
+      gate("main", "true", "main", "skipped", "skipped", "skipped", "success")] == [True, False, False, False, True]),
+    ("wiring (release-reuse): main asks tree_reuse.py only on a push of mode main, copies R's install under its own name,"
+     " says REUSED-TREE, and rail-gate asks again",
+     "if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.plan.outputs.mode == 'main'" in job(bb, "scope")
+     and 'tools/ci/tree_reuse.py find "$GITHUB_SHA" >> "$GITHUB_OUTPUT"' in job(bb, "scope")
+     and "reuse: ${{ steps.reuse.outputs.reuse || steps.tree.outputs.reuse }}" in job(bb, "scope")
+     and "reuse_sha: ${{ steps.tree.outputs.reuse_sha || github.sha }}" in job(bb, "scope")
+     and "name: server-install-${{ needs.scope.outputs.reuse_sha }}" in job(bb, "reused")
+     and 'echo "REUSED-TREE run=$REUSE sha=$REUSE_SHA"' in job(bb, "reused")
+     and 'tools/ci/tree_reuse.py check "$GITHUB_SHA" "$REUSE"' in job(bb, "rail-gate")
+     and "needs.scope.outputs.reuse != '' && github.ref == 'refs/heads/main'" in job(bb, "rail-gate")),
     ("wiring: an early run boots and runs base without in-game tests; only a short release reuses one, checked again at the end",
      condition(bb, "boot") == "needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''"
      and "mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")

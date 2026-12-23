@@ -48,7 +48,9 @@ jobs:
     outputs:
       code: ${{ steps.scope.outputs.code }}
       mode: ${{ steps.plan.outputs.mode || steps.early.outputs.mode }}
-      reuse: ${{ steps.reuse.outputs.reuse }}
+      reuse: ${{ steps.reuse.outputs.reuse || steps.tree.outputs.reuse }}
+      # Whose install the reuse copies: the same commit for an early run, the release commit R for main.
+      reuse_sha: ${{ steps.tree.outputs.reuse_sha || github.sha }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -118,6 +120,15 @@ jobs:
           else
             echo "EARLY-BOOT reuse=: main has no early_boot.py yet"
           fi
+
+      # Main after a squash: the release run of the very same tree on integ/** stands for main's boot (tools/ci/tree_reuse.py,
+      # 12-23). Only a push (a dispatch boots for real), never with a `Real-Run:` line in the commit message.
+      - name: A tested tree to reuse
+        id: tree
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.plan.outputs.mode == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/ci/tree_reuse.py find "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Upload the picked tests
         if: steps.plan.outputs.mode == 'affected'
@@ -593,6 +604,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/branch_prune_test.py
 
+      # Main's reuse of the release run of its tree (tree_reuse.py, 12-23).
+      - name: Tree reuse fixtures
+        id: check_tree_reuse_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/tree_reuse_test.py
+
       # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
       # including the anti-drift parse of this job's own steps.
       - name: Local check fixtures
@@ -615,6 +632,16 @@ jobs:
           python3 -I tools/ci/cache_prune.py --self-test
           python3 -I tools/ci/metrics_ci_test.py
           python3 -I tools/rail/metrics_local_test.py
+
+      # Release events (12-23): the release count, its evidence, the SHIP status and the round start, each with a fake gh.
+      - name: Release events fixtures
+        id: check_release_events_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          python3 -I tools/ci/release_count_test.py
+          python3 -I tools/ci/release_evidence_test.py
+          python3 -I tools/ci/ship_status_test.py
+          python3 -I tools/ci/round_start_test.py
 
       - name: Headless boot test
         id: server
@@ -734,15 +761,18 @@ jobs:
         env:
           MODE: ${{ needs.scope.outputs.mode }}
           REUSE: ${{ needs.scope.outputs.reuse }}
+          REUSE_SHA: ${{ needs.scope.outputs.reuse_sha }}
         run: |
           if [ -z "$REUSE" ]; then echo "REUSE none: this run boots itself"; exit 0; fi
           echo "mode=$MODE (decided in scope)"
-          echo "REUSED-BOOT run=$REUSE"
-      - name: The early run's server install
+          # Main (12-23, tree_reuse.py): the release run of the same tree, on its own commit. A release run: its early run.
+          if [ "$GITHUB_REF" = refs/heads/main ]; then echo "REUSED-TREE run=$REUSE sha=$REUSE_SHA"; else echo "REUSED-BOOT run=$REUSE"; fi
+      # Main copies R's install under its own sha's name: the deploy (homeserver ops.py) downloads server-install-<main sha>.
+      - name: The reused run's server install
         if: needs.scope.outputs.reuse != ''
         uses: actions/download-artifact@v4
         with:
-          name: server-install-${{ github.sha }}
+          name: server-install-${{ needs.scope.outputs.reuse_sha }}
           run-id: ${{ needs.scope.outputs.reuse }}
           github-token: ${{ github.token }}
           path: app
@@ -791,8 +821,8 @@ jobs:
     steps:
       # A short release (no in-game tests, Ryan 2026-12-20) is checked again here, at the end: a red focused or strict run
       # that came in since `scope` decided wins.
-      - name: Checkout sources (short release)
-        if: needs.scope.outputs.mode == 'short'
+      - name: Checkout sources (short release, or main reusing a tree)
+        if: needs.scope.outputs.mode == 'short' || (github.ref == 'refs/heads/main' && needs.scope.outputs.reuse != '')
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -810,11 +840,18 @@ jobs:
       # The reuse again, now: a newer early run that went red, or main that moved since scope, wins.
       # The later steps run after a red one too (12-23 review): the job is red either way, and every row is still listed.
       - name: Early run, checked again
-        if: ${{ !cancelled() && needs.scope.outputs.reuse != '' }}
+        if: ${{ !cancelled() && needs.scope.outputs.reuse != '' && github.ref != 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
           REUSE: ${{ needs.scope.outputs.reuse }}
         run: python3 -I "$RUNNER_TEMP/main-ci/tools/ci/early_boot.py" check "$GITHUB_SHA" "$(git rev-parse origin/main)" "$REUSE"
+      # Main: the tested tree again, now: a newer red or unfinished release run of that tree wins.
+      - name: Tested tree, checked again
+        if: ${{ !cancelled() && needs.scope.outputs.reuse != '' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE: ${{ needs.scope.outputs.reuse }}
+        run: python3 -I tools/ci/tree_reuse.py check "$GITHUB_SHA" "$REUSE"
       - name: Rail gate
         if: ${{ !cancelled() }}
         env:
@@ -838,9 +875,10 @@ jobs:
             true) ;;
             *) fail "scope gave no code output ('$CODE')";;
           esac
-          # A reused early run stands for boot and base: only a short release, which checked the reuse again above.
+          # A reused run stands for boot and base: a short release (its early run) or main (the release run of its tree),
+          # each checked again above.
           if [ -n "$REUSE" ]; then
-            case "$REF:$MODE" in refs/heads/integ/*:short) ;; *) fail "a reused early run on $REF with mode '$MODE'";; esac
+            case "$REF:$MODE" in refs/heads/integ/*:short|refs/heads/main:main) ;; *) fail "a reused run on $REF with mode '$MODE'";; esac
             [ "$REUSED" = success ] && [ "$BOOT" = skipped ] && [ "$BASE" = skipped ] || fail "reused $REUSED, boot $BOOT, base $BASE"
             [ "$FULL" = skipped ] && [ "$INTEG" = skipped ] || fail "full $FULL, integ $INTEG"
             [ -z "$red" ] || exit 1; echo "RAIL-GATE pass (boot and base of run $REUSE)"; exit 0

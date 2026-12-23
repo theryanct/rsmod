@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""The release count as a check (release-events design, item 4): the count the manager does by hand after a release's
+runs (bootcount.sh, short_count.sh, count_no_sweeps.sh + classlist.py), as one pure function over the runs' data.
+
+    python3 -I tools/ci/release_count.py <evidence.json>      prints one verdict line, then every problem; exit 1 if any
+
+Evidence (collected from the API and the runs' artifacts by the caller; this file reads nothing else):
+  sha, tree            the release commit R and its tree
+  selection            [classes] the release's own test selection (affected-tests.txt, whole modules expanded)
+  exceptions           {class: why} classes the focused run may leave out (e.g. StrictQuestReportTest, switched off)
+  focused              [{run, conclusion, tree, suites: [{name, tests, skipped, failures, errors, timestamp}]}]
+                       one entry per run (a split focused run is several); suites from the JUnit XML
+  strict               [{run, conclusion, tree, jobs: [{name, conclusion}]}]
+  boot                 {run, conclusion, tree, lines: [log lines]} the integ Batch boot, or the reused early run
+  ticket               [{check, ok, sha, line}] ticket-checks records (op_new, content_steps)
+  short                true: the release goes short, so "SHORT-RELEASE yes" must be in the boot log
+  limits               {min_units, boot_max_s}
+  files                [paths] the release's changed files (main...R); None = can't be read (red)
+  integ                {jobs: [{name, conclusion}], suites: [...]} the Batch boot's `integ / *` jobs and its junit-xml
+                       (a full run); its RAN-ONCE line is in boot.lines
+  ticket rows also carry `source`: "ci" (a ticket-checks run) or "laptop" (the ticket hook's record on R)
+Every problem is listed (never only the first). Anything missing or unreadable is a problem: the count fails closed.
+
+The form (12-23, after the tooling-one dry run went red on evidence that release did not need): what the release changed
+(files) and the plan its rail-gate printed (mode) decide which evidence is needed. Every kind is printed as NEED or
+NOT NEEDED with its reason; nothing is left out without a line. An unknown form is red.
+  kind   content: no file under tools/ or .github/ | tooling: only tools/ and .github/ | mixed: both (MIXED-BATCH line)
+  mode   short, affected, full (integ/**) or main; anything else is red
+  focused, boot          always
+  strict                 when a file under content/quests/ changed, or 300 files or more (the ticket hook's rule)
+  integ (whole suite)    when mode=full: shards 1-6 and report green, RAN-ONCE parts=6 classes=n in the source=n
+                         problems=0, a junit-xml with every class once and nothing red
+  ticket (op_new, content_steps)  from the laptop ticket's record when tools/ or .github/ changed (ticket-checks runs
+                         main's checkers and is not trusted then); from the ticket-checks run otherwise
+"""
+import json
+import re
+import sys
+
+TICKET_CHECKS = ("op_new", "content_steps")
+BOOT_RX = re.compile(r"BOOT OK after (\d+)s")
+STATIC_RX = re.compile(r"BOOT-STATIC steps=(\d+) ran=(\d+) red=(\d+)")
+UNITS_RX = re.compile(r"BASE-EVIDENCE (?:unit )?testcases=(\d+)")
+OPCOV_RX = re.compile(r"op_coverage: \d+ gaps.*\bNEW (\d+)")
+SHORT_RX = re.compile(r"SHORT-RELEASE (yes|no)")
+MODE_RX = re.compile(r"RAIL-GATE scope=\S+ .*\bmode=(\S+)")
+RAN_ONCE_RX = re.compile(r"RAN-ONCE parts=(\d+) classes=(\d+) in the source=(\d+) problems=(\d+)")
+TOOLING = ("tools/", ".github/")
+MODES = ("short", "affected", "full", "main")
+SHARDS = 6  # nightly-ci.yml's matrix: shard (1) .. (6)
+MANY_FILES = 300  # the ticket hook: 300 files or more need strict
+
+
+def form(ev, mode):
+    """-> (form dict or None, [problems]). What the release is, from its files and its plan."""
+    files = ev.get("files")
+    if files is None:
+        return None, ["form: the release's changed files can't be read (unknown form)"]
+    if not files:
+        return None, ["form: the release changes no file (unknown form)"]
+    tool = [f for f in files if f.startswith(TOOLING)]
+    content = [f for f in files if not f.startswith(TOOLING)]
+    kind = "mixed" if tool and content else "tooling" if tool else "content"
+    if mode not in MODES:
+        return None, [f"form: mode {mode!r} is not a known plan ({', '.join(MODES)}): unknown form"]
+    quests = [f for f in files if f.startswith("content/quests/")]
+    return {"kind": kind, "mode": mode, "tool": len(tool), "content": len(content), "files": len(files),
+            "quests": len(quests), "many": len(files) >= MANY_FILES}, []
+
+
+def needs(f):
+    """-> {evidence: (needed, reason)} for a known form."""
+    if f["quests"] or f["many"]:
+        strict = (True, f"{f['quests']} file(s) under content/quests/ changed" if f["quests"]
+                  else f"{f['files']} files changed ({MANY_FILES} or more)")
+    elif f["kind"] == "tooling":
+        strict = (False, f"a tooling-only release ({f['tool']} file(s) under tools/ and .github/, no content)")
+    else:
+        strict = (False, f"no file under content/quests/ changed and {f['files']} < {MANY_FILES} files")
+    integ = ((True, "mode=full: the whole suite is the plan") if f["mode"] == "full"
+             else (False, f"mode={f['mode']}: the whole suite is not part of this plan"))
+    ticket = ((True, "laptop", f"{f['tool']} file(s) under tools/ or .github/ changed, so ticket-checks (main's checkers) "
+                               "is not trusted: the laptop ticket's record on R") if f["tool"]
+              else (True, "ci", "tools/ and .github/ are main's: the ticket-checks run on R's tree"))
+    return {"focused": (True, "always"), "boot": (True, "always"), "strict": strict, "integ": integ, "ticket": ticket}
+
+
+def integ_problems(integ, lines):
+    """-> ([problems], tests). The whole suite of a full run: every shard, the report, RAN-ONCE, the JUnit."""
+    p = []
+    jobs = {j.get("name"): j.get("conclusion") for j in (integ or {}).get("jobs") or []}
+    for k in range(1, SHARDS + 1):
+        name = f"integ / shard ({k})"
+        if name not in jobs:
+            p.append(f"integ: {name} missing")
+        elif jobs[name] != "success":
+            p.append(f"integ: {name} {jobs[name]}")
+    extra = sorted(n for n in jobs if n.startswith("integ / shard (") and n not in
+                   {f"integ / shard ({k})" for k in range(1, SHARDS + 1)})
+    if extra:
+        p.append(f"integ: shard jobs beyond {SHARDS}: {extra}")
+    if jobs.get("integ / report") != "success":
+        p.append(f"integ: integ / report {jobs.get('integ / report', 'missing')}")
+    m = None
+    for x in lines:
+        m = RAN_ONCE_RX.search(x) or m
+    if not m:
+        p.append("integ: no 'RAN-ONCE parts=' line in the report")
+    else:
+        parts, classes, source, probs = map(int, m.groups())
+        if parts != SHARDS:
+            p.append(f"integ: RAN-ONCE parts={parts}, not {SHARDS}")
+        if classes != source:
+            p.append(f"integ: RAN-ONCE classes={classes}, the source has {source}")
+        if probs:
+            p.append(f"integ: RAN-ONCE problems={probs}")
+    suites = (integ or {}).get("suites") or []
+    if not suites:
+        p.append("integ: the junit-xml holds no suite")
+    seen, twice, red, tests = {}, set(), [], 0
+    for s in suites:
+        n = s.get("name")
+        if n in seen:
+            twice.add(suite_class(n))
+        seen[n] = 1
+        tests += int(s.get("tests", 0)) - int(s.get("skipped", 0))
+        if int(s.get("failures", 0)) + int(s.get("errors", 0)):
+            red.append(suite_class(n))
+    if twice:
+        p.append(f"integ: {len(twice)} class(es) counted twice: {sorted(twice)}")
+    if red:
+        p.append(f"integ: {len(red)} class(es) red: {sorted(red)}")
+    return p, tests
+
+
+def suite_class(name):
+    return (name or "").split(".")[-1]
+
+
+def ran_classes(focused):
+    """{class: (tests run, failures+errors)} over every focused run; a suite seen twice (same name and timestamp, e.g.
+    in two artifacts of one run) counts once."""
+    seen, ran = set(), {}
+    for run in focused:
+        for s in run.get("suites") or []:
+            key = (s.get("name"), s.get("timestamp"), run.get("run"))
+            if key in seen:
+                continue
+            seen.add(key)
+            c = suite_class(s.get("name"))
+            t = int(s.get("tests", 0)) - int(s.get("skipped", 0))
+            bad = int(s.get("failures", 0)) + int(s.get("errors", 0))
+            o = ran.get(c, (0, 0))
+            ran[c] = (o[0] + t, o[1] + bad)
+    return ran
+
+
+def run_problems(kind, run, tree):
+    out = []
+    if not run:
+        return [f"{kind}: no run"]
+    rid = run.get("run", "?")
+    if run.get("conclusion") != "success":
+        out.append(f"{kind} {rid}: conclusion {run.get('conclusion')}")
+    if not run.get("tree"):
+        out.append(f"{kind} {rid}: its tree can't be read")
+    elif run["tree"] != tree:
+        out.append(f"{kind} {rid}: tree {run['tree'][:9]} is not the release's {tree[:9]}")
+    return out
+
+
+def twice_in_run(focused):
+    """Classes that ran twice in ONE focused run: the same suite name with another timestamp (a split that gave one class
+    to two parts). The same name and timestamp is one suite in two artifacts, and counts once."""
+    out = set()
+    for run in focused:
+        stamps = {}
+        for s in run.get("suites") or []:
+            stamps.setdefault(s.get("name"), set()).add(s.get("timestamp"))
+        out |= {suite_class(n) for n, ts in stamps.items() if len(ts) > 1}
+    return sorted(out)
+
+
+def count(ev):
+    """-> (ok, verdict line, [problems]). Use count_all for the NEED / NOT NEEDED lines too."""
+    ok, line, p, _ = count_all(ev)
+    return ok, line, p
+
+
+def count_all(ev):
+    """-> (ok, verdict line, [problems], [NEED / NOT NEEDED lines])."""
+    p = [f"collect: {x}" for x in ev.get("collect_problems") or []]  # what the collector could not find
+    tree = ev.get("tree") or ""
+    if not re.fullmatch(r"[0-9a-f]{40}", tree):
+        p.append("the release's tree is not given")
+    want = set(ev.get("selection") or [])
+    if not want:
+        p.append("the selection is empty: nothing would be counted")
+    exceptions = ev.get("exceptions") or {}
+    unexplained = [c for c, why in exceptions.items() if not str(why).strip()]
+    if unexplained:
+        p.append(f"exceptions without a reason: {sorted(unexplained)}")
+
+    boot = ev.get("boot") or {}
+    m = MODE_RX.search("\n".join(boot.get("own_lines") or boot.get("lines") or []))  # the release run's own plan
+    mode = m.group(1) if m else None
+    f, fp = form(ev, mode)
+    p += fp
+    need = needs(f) if f else {}
+    said = []
+    if f:
+        said.append(f"FORM kind={f['kind']} mode={f['mode']} files={f['files']} (tools/.github {f['tool']}, "
+                    f"other {f['content']}, quests {f['quests']})")
+        if f["kind"] == "mixed":
+            said.append(f"MIXED-BATCH tooling={f['tool']} content={f['content']}")
+        for k in ("focused", "boot", "strict", "integ", "ticket"):
+            n = need[k]
+            said.append(f"{'NEED' if n[0] else 'NOT NEEDED'} {k}" + (f" from {n[1]}" if k == "ticket" else "")
+                        + (f": {n[-1]}" if n[0] else f", because {n[-1]}"))
+
+    focused = ev.get("focused") or []
+    if not focused:
+        p.append("focused: no run")
+    for run in focused:
+        p += run_problems("focused", run, tree)
+    ran = ran_classes(focused)
+    missing = sorted(want - set(ran) - set(exceptions))
+    empty = sorted(c for c in want if c in ran and ran[c][0] == 0 and c not in exceptions)
+    red = sorted(c for c in ran if ran[c][1])
+    if missing:
+        p.append(f"focused: {len(missing)} selected class(es) never ran: {missing}")
+    if empty:
+        p.append(f"focused: {len(empty)} class(es) ran no test: {empty}")
+    if red:
+        p.append(f"focused: {len(red)} class(es) red: {red}")  # an exception never covers red
+    twice = twice_in_run(focused)
+    if twice:
+        p.append(f"focused: {len(twice)} class(es) ran twice in one run: {twice}")
+
+    strict = ev.get("strict") or []
+    if not strict and need.get("strict", (True,))[0]:
+        p.append("strict: no run")  # a strict run that is there is read even when not needed: a red one still counts
+    jobs_ok = jobs_all = 0
+    for run in strict:
+        p += run_problems("strict", run, tree)
+        jobs = run.get("jobs") or []
+        if not jobs:
+            p.append(f"strict {run.get('run', '?')}: no jobs")
+        jobs_all += len(jobs)
+        jobs_ok += sum(j.get("conclusion") == "success" for j in jobs)
+        bad = [j.get("name") for j in jobs if j.get("conclusion") != "success"]
+        if bad:
+            p.append(f"strict {run.get('run', '?')}: jobs not green: {bad}")
+
+    p += run_problems("boot", boot, tree)
+    text = "\n".join(boot.get("lines") or [])
+    limits = ev.get("limits") or {}
+    if "BUILD FAILED" in text:
+        p.append("boot: BUILD FAILED in the log")
+    m = BOOT_RX.search(text)
+    boot_s = int(m.group(1)) if m else None
+    if boot_s is None:
+        p.append("boot: no 'BOOT OK after' line")
+    elif limits.get("boot_max_s") is not None and boot_s > limits["boot_max_s"]:
+        p.append(f"boot: {boot_s}s, more than {limits['boot_max_s']}s")
+    m = STATIC_RX.search(text)
+    static = None
+    if not m:
+        p.append("boot: no 'BOOT-STATIC steps=' line")
+    else:
+        steps, done, sred = map(int, m.groups())
+        static = f"{done}/{steps}"
+        if done != steps or sred:
+            p.append(f"boot: static steps {done} of {steps} ran, {sred} red")
+    units = [int(x) for x in UNITS_RX.findall(text)]
+    if mode == "main":
+        pass  # main's own run has no base job: its units were counted on the release run of the same tree
+    elif not units:
+        p.append("boot: no 'BASE-EVIDENCE testcases=' line")
+    elif limits.get("min_units") is not None and max(units) < limits["min_units"]:
+        p.append(f"boot: {max(units)} unit testcases, fewer than {limits['min_units']}")
+    m = OPCOV_RX.search(text)
+    op_new = int(m.group(1)) if m else None
+    if op_new is None:
+        p.append("boot: no 'op_coverage: ... NEW n' line")
+    elif op_new:
+        p.append(f"boot: op_coverage NEW {op_new}, not 0")
+    m = SHORT_RX.search(text)
+    if ev.get("short"):
+        if not m:
+            p.append("boot: no 'SHORT-RELEASE' line for a short release")
+        elif m.group(1) != "yes":
+            p.append("boot: SHORT-RELEASE no, but the release goes short")
+
+    integ_tests = None
+    if need.get("integ", (False,))[0]:
+        ip, integ_tests = integ_problems(ev.get("integ"), boot.get("own_lines") or boot.get("lines") or [])
+        p += ip
+
+    source = need.get("ticket", (True, None))[1]  # None: unknown form, any record is read (and the form is red anyway)
+    recs = {r.get("check"): r for r in ev.get("ticket") or [] if source is None or r.get("source", "ci") == source}
+    where = {"laptop": " from the laptop ticket", "ci": " from a ticket-checks run"}.get(source, "")
+    for c in TICKET_CHECKS:
+        r = recs.get(c)
+        if not r:
+            p.append(f"ticket: no {c} record{where}")
+        elif r.get("sha") != ev.get("sha"):
+            p.append(f"ticket: {c} record is for {str(r.get('sha'))[:9]}, not {str(ev.get('sha'))[:9]}")
+        elif r.get("ok") is not True:
+            p.append(f"ticket: {c} red: {str(r.get('line'))[:200]}")
+
+    tests = sum(t for t, _ in ran.values())
+    counted = len(want & set(ran))
+    stats = (f"sha={str(ev.get('sha'))[:9]} classes={counted}/{len(want)} exceptions={len(exceptions)} tests={tests} "
+             f"strict={jobs_ok}/{jobs_all} boot={boot_s}s static={static} units={max(units) if units else None} "
+             f"op_new={op_new} mode={mode} form={f['kind'] if f else None} integ_tests={integ_tests}")
+    line = f"RELEASE-COUNT {'ok' if not p else 'red'} {stats}" + (f" problems={len(p)}" if p else "")
+    return not p, line, p, said
+
+
+def main(argv):
+    if len(argv) != 1:
+        print(__doc__)
+        return 2
+    with open(argv[0], encoding="utf-8") as f:
+        ev = json.load(f)
+    ok, line, problems, said = count_all(ev)
+    print(line)  # first: the release-count status takes its description from it
+    for x in said:
+        print("  " + x)
+    for x in problems:
+        print("  - " + x)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
