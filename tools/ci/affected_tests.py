@@ -8,6 +8,11 @@ A release runs only the tests it touches (Ryan 2026-12-19); the daily run on mai
             (content/quests: the changed quest's package).
   uses      any Kotlin file in api/, content/ or server/: the tests that use it, directly or through one other file (uses.py).
   names     data files (toml, tsv, json, .sym) and api/config lists: the tests that use a name in the changed rows.
+  rows      a table of table_rows.tsv (drop and clue tables, .data/symbols): read row by row (table_rows.py). A purely
+            new row picks the users of its key only, plus the table's whole-table tests; a changed or removed row
+            the names in its old and new text; anything else falls back to "names".
+  gradle    a module's build.gradle.kts that only adds integrationImplementation lines (test-only dependencies,
+            never seen by another module): that module's own tests. Any other change: the module and its users.
   specs     content/bosses/specs/<key>.toml: the boss tests and the tests of every quest that names "<key>".
   tests     a changed test file runs itself; a changed helper runs the tests that use it.
   file      a file a test names, such as a baseline it reads: that test.
@@ -30,6 +35,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import table_rows  # noqa: E402
 import uses  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -278,6 +284,28 @@ def row_names(base, path):
     return names
 
 
+INTEG_DEP_RX = re.compile(r"\s*integrationImplementation\((?:projects|libs)(?:\.[A-Za-z0-9]+)+\)\s*(//.*)?")
+
+
+def only_adds_integ_deps(base, path):
+    """A build file change that only adds test-only dependencies (and comments or blank lines)."""
+    out = git("diff", "-U0", f"{base}...HEAD", "--", path)
+    lines = [l for l in out.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+    added = [l[1:] for l in lines if l.startswith("+")]
+    return bool(added) and len(added) == len(lines) and any(INTEG_DEP_RX.fullmatch(l) for l in added) and all(
+        not l.strip() or l.strip().startswith("//") or INTEG_DEP_RX.fullmatch(l) for l in added)
+
+
+def table_change(base, path):
+    """(kind, whole-table tests, table_rows.Rows) for a table_rows.tsv table read row by row, else None."""
+    t = table_rows.table_of(path)
+    if t is None:
+        return None
+    mb = git("merge-base", base, "HEAD").strip()
+    rows = table_rows.diff(t[0], show(mb, path), show("HEAD", path))
+    return None if rows is None else (t[0], t[1], rows)
+
+
 def select(base, changed, src):
     """-> (picks {module: {class: why}}, files that lead to no test, notes)."""
     picks, found, unknown, notes = {}, set(), [], []
@@ -365,6 +393,10 @@ def select(base, changed, src):
         elif c.startswith(("api/", "content/", "server/")) and name == "build.gradle.kts":
             m = os.path.dirname(c)
             pick_module(m, f"module: {c}")
+            if only_adds_integ_deps(base, c):
+                notes.append(f"gradle {c}: only test-only dependencies added: its own tests")
+                found.add(c)
+                continue
             spread(sorted(p for p in src.files if p.startswith(m + "/src/main/")), "uses")
         elif data and "/src/integration/" not in c:
             if m == "content/quests" and c.startswith(QUESTS_RES) and "/" in c[len(QUESTS_RES):]:
@@ -373,7 +405,29 @@ def select(base, changed, src):
                 pick_module(m, f"module: {c}")
             if not changed_lines(base, c):
                 found.add(c)  # only its file mode changed
-            named(row_names(base, c), f"names in {name}")
+            table = table_change(base, c)
+            if table is not None and table[0] == "sym" and any(not src.naming(n) for n in table[2].added.values()):
+                table = None  # a new name no file uses: as before
+            if table is None:
+                named(row_names(base, c), f"names in {name}")
+            else:
+                kind, whole, rows = table
+                notes.append(f"rows {c}: {len(rows.added)} new, {len(rows.changed)} changed, {len(rows.removed)} removed")
+                found.add(c)
+                named(rows.names, f"names in {name}")
+                for key, names in sorted(rows.added.items()):
+                    if kind == "sym":
+                        spread(sorted(src.naming(names)), f"rows in {name}: new {key}")
+                    else:
+                        named(names, f"rows in {name}: new {key}")
+                for p, cl in tests.items():
+                    for x in cl:
+                        if x.split(".")[-1] in whole:
+                            pick(p, f"rows: {name} whole table")
+                for p in sorted(src.in_string.get(name, ())):  # a test that reads the file itself (not its loader's users)
+                    if src.files[p].is_test:
+                        pick(p, f"file: {name}")
+                continue
         if not c.endswith((".kt", ".java")):
             readers = src.in_string.get(name, set())
             folder = os.path.basename(os.path.dirname(c))

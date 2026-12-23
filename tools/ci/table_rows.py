@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Row by row: which keys of a data table a change adds, changes or removes (affected_tests.py, "rows").
+
+A table with one key per row (table_rows.tsv names each one, with the tests that load and check all of it) is read
+the way its loader reads it. Then:
+  - a purely new row, under a key the table did not have: only the names of that key (the npc a drop table is for,
+    the varp a .sym row declares) lead to tests, plus the table's own whole-table tests;
+  - a changed or removed row: every name in its old and its new text, as the "names" rule has always done;
+  - anything this can't vouch for gives None, and the caller falls back to the "names" rule for the whole diff:
+    a line the loader would not take, a duplicate key (a new row that overwrites an old one), rows whose order
+    changed, a change before the first row (a header, a default), a numeric id with no name in .data/symbols,
+    a shared drop table that changed (every table referring to it would change), a .sym id or name used again.
+Comments and blank lines count only where the loader reads them (drop and clue tables drop `#...`; a .sym file has none).
+
+Usage (fixtures): python3 -I tools/ci/table_rows_test.py
+"""
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+NAME_RX = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+|(?<=[\"'])[a-z][a-z0-9_]{2,}(?=[\"'])")
+CELL_RX = re.compile(r"[a-z][a-z0-9_]{2,}")
+INT_RX = re.compile(r"-?\d+")
+SYM_DIR = ".data/symbols/"
+
+
+class Rows:
+    """The result for one file: {key: names} of the new keys, and the names of the changed and removed rows."""
+
+    def __init__(self, added, changed, removed, names):
+        self.added, self.changed, self.removed, self.names = added, changed, removed, names
+
+    def __repr__(self):
+        return f"Rows(added={sorted(self.added)}, changed={sorted(self.changed)}, removed={sorted(self.removed)})"
+
+
+def tables(path=None):
+    """[(path or folder/, kind, whole-table test classes, why)] of table_rows.tsv."""
+    out = []
+    for line in open(path or os.path.join(HERE, "table_rows.tsv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            where, kind, tests, why = line.rstrip("\n").split("\t")
+            assert kind in PARSERS and why.strip() and tests.strip(), line
+            out.append((where, kind, [t for t in tests.split(",") if t], why))
+    return out
+
+
+def table_of(path, rows=None):
+    """(kind, whole-table tests) of the table_rows.tsv row for this file, or None: only listed tables are read by row."""
+    for where, kind, tests, _why in rows if rows is not None else tables():
+        if path == where or where.endswith("/") and path.startswith(where) and path.endswith("." + kind):
+            return kind, tests
+    return None
+
+
+_NPC_NAMES = {}
+
+
+def npc_names(root=ROOT):
+    """{id: name} of .data/symbols/npc.sym."""
+    if root not in _NPC_NAMES:
+        p = os.path.join(root, SYM_DIR, "npc.sym")
+        rows = {}
+        if os.path.exists(p):
+            for line in open(p, encoding="utf-8"):
+                parts = line.rstrip("\n").split("\t")
+                if len(parts) == 2 and INT_RX.fullmatch(parts[0]):
+                    rows[int(parts[0])] = parts[1]
+        _NPC_NAMES[root] = rows
+    return _NPC_NAMES[root]
+
+
+class Bad(Exception):
+    """The loader would not read this as the parser does: the caller falls back."""
+
+
+def ints(*cells):
+    for c in cells:
+        if not INT_RX.fullmatch(c):
+            raise Bad(f"not a number: {c!r}")
+
+
+def ids_to_names(cells, npcs):
+    out = set()
+    for c in cells.split(","):
+        ints(c)
+        if int(c) not in npcs:
+            raise Bad(f"npc id {c} has no name in npc.sym")
+        out.add(npcs[int(c)])
+    return out
+
+
+def names_in(text):
+    """The game names in a row, as affected_tests.row_names finds them (words with an underscore, quoted names, tsv cells)."""
+    out = set(NAME_RX.findall(text))
+    for line in text.splitlines():
+        out |= {c for c in line.split("\t") if CELL_RX.fullmatch(c)}
+    return out
+
+
+def parse_drop(text, npcs):
+    """[(key, text, key names)] of drop_tables.tsv (NpcDropTables.load), the head before the first table."""
+    rows, head, cur = [], [], None
+    seen_ids = set()
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = [p.strip() for p in line.split("\t")]
+        kind = parts[0]
+        if kind in ("table", "shared"):
+            if len(parts) < 2 or not parts[1]:
+                raise Bad(raw)
+            if kind == "table":
+                names = ids_to_names(parts[1], npcs)
+                for i in parts[1].split(","):
+                    if i in seen_ids:
+                        raise Bad(f"npc {i} in two tables")
+                    seen_ids.add(i)
+                cur = [f"table {parts[1]}", [line], names]
+            else:
+                cur = [f"shared {parts[1]}", [line], set()]
+            rows.append(cur)
+            continue
+        if kind == "rolls":
+            ints(parts[1])
+        elif kind == "always":
+            if len(parts) < 5:
+                raise Bad(raw)
+            ints(*parts[1:4])
+        elif kind in ("main", "tertiary"):
+            if len(parts) < 7:
+                raise Bad(raw)
+            ints(*parts[1:4], parts[5], parts[6])
+            if len(parts) > 7 and parts[7]:
+                ints(parts[7])
+        elif kind == "sharedref":
+            if len(parts) < 4:
+                raise Bad(raw)
+            ints(parts[2], parts[3])
+            if len(parts) > 4 and parts[4]:
+                ints(parts[4])
+        else:
+            raise Bad(f"unknown drop table line: {raw}")
+        (cur[1] if cur else head).append(line)
+    return [(k, "\n".join(t), n) for k, t, n in rows], "\n".join(head)
+
+
+def parse_clue(text, npcs):
+    """[(key, text, key names)] of clue_drops.tsv (ClueDrops.load): one per tier and npc."""
+    rows, head = [], []
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = [p.strip() for p in line.split("\t")]
+        if parts[0] != "clue":
+            head.append(line)  # the loader skips it; a change to it falls back
+            continue
+        if len(parts) < 5 or not parts[1]:
+            raise Bad(raw)
+        ints(parts[3], parts[4])
+        names = ids_to_names(parts[2], npcs)
+        rows.append((f"clue {parts[1]} {parts[2]}", line, names))
+    seen = set()
+    for key, _t, _n in rows:  # one tier and npc in two rows: the loader adds both, so one row's key isn't its own
+        for i in key.split(" ", 2)[2].split(","):
+            if (key.split(" ")[1], i) in seen:
+                raise Bad(f"npc {i} twice in tier {key.split(' ')[1]}")
+            seen.add((key.split(" ")[1], i))
+    return rows, "\n".join(head)
+
+
+def parse_sym(text, _npcs):
+    """[(key, text, key names)] of a .sym file: `<id>\\t<name>`."""
+    rows, ids = [], set()
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        p = raw.split("\t")
+        if len(p) != 2 or not p[0] or not p[1]:
+            raise Bad(raw)
+        if p[0] in ids:
+            raise Bad(f"id {p[0]} twice")
+        ids.add(p[0])
+        rows.append((p[1], raw, {p[1]}))
+    return rows, ""
+
+
+PARSERS = {"drop": parse_drop, "clue": parse_clue, "sym": parse_sym}
+
+
+def diff(kind, old_text, new_text, npcs=None):
+    """Rows for the change, or None (fall back: see the module doc)."""
+    npcs = npc_names() if npcs is None else npcs
+    try:
+        old, old_head = PARSERS[kind](old_text, npcs)
+        new, new_head = PARSERS[kind](new_text, npcs)
+    except (Bad, IndexError, ValueError):
+        return None
+    if old_head != new_head:
+        return None
+    o, n = {}, {}
+    for rows, into in ((old, o), (new, n)):
+        for key, text, names in rows:
+            if key in into:
+                return None  # a duplicate key: a new row under an old key
+            into[key] = (text, names)
+    common_old = [k for k, _t, _n in old if k in n]
+    common_new = [k for k, _t, _n in new if k in o]
+    if common_old != common_new:
+        return None  # rows moved
+    if kind == "sym":
+        old_ids = {t.split("\t")[0]: k for k, (t, _n) in o.items()}
+        for k, (t, _n) in n.items():
+            i = t.split("\t")[0]
+            if i in old_ids and old_ids[i] != k:
+                return None  # an id used again under another name
+    added = {k: n[k][1] for k in n if k not in o}
+    changed = [k for k in n if k in o and n[k][0] != o[k][0]]
+    removed = [k for k in o if k not in n]
+    if any(k.startswith("shared ") for k in changed + removed):
+        return None  # every table with its sharedref changes too
+    names = set()
+    for k in changed:
+        names |= o[k][1] | n[k][1] | names_in(o[k][0]) | names_in(n[k][0])
+    for k in removed:
+        names |= o[k][1] | names_in(o[k][0])
+    return Rows(added, changed, removed, names)
