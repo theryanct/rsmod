@@ -46,22 +46,32 @@ class WeissBoatTest {
         assertAllScripts()
     }
 
-    /** Before the bird hide's materials Travel and Iceberg are Larry's line and no trip, as Travel was. */
+    /**
+     * Before the bird hide's materials Iceberg is Larry's line and no trip, as Travel was. Its own playthrough: messages
+     * aren't cleared between steps, so after Travel's line the check would pass on that one.
+     */
     @Test
-    fun GameTestState.`strict - before cold war's iceberg stage travel and iceberg give larry's line`() {
+    fun GameTestState.`strict - before cold war's iceberg stage iceberg gives larry's line`() {
         PlaythroughMode.strict = true
-        runPlaythrough(
-            playthrough(COLD_WAR, ColdWar::class) {
-                for (op in listOf("Travel", "Iceberg")) {
-                    standAt(RELLEKKA_SIDE, teleport = true)
-                    locOp(BOAT_WEISS, op, near = RELLEKKA_BOAT, radius = 0, from = RELLEKKA_SIDE)
-                    expectMessage(NOT_YET)
-                    expectNear(RELLEKKA_SIDE, radius = 0)
-                }
-            }
-        )
+        runPlaythrough(beforeIceberg("Iceberg"))
         assertAllScripts()
     }
+
+    /** Before the bird hide's materials Travel is Larry's line and no trip (its own playthrough, as Iceberg's). */
+    @Test
+    fun GameTestState.`strict - before cold war's iceberg stage travel gives larry's line`() {
+        PlaythroughMode.strict = true
+        runPlaythrough(beforeIceberg("Travel"))
+        assertAllScripts()
+    }
+
+    private fun beforeIceberg(op: String) =
+        playthrough(COLD_WAR, ColdWar::class) {
+            standAt(RELLEKKA_SIDE, teleport = true)
+            locOp(BOAT_WEISS, op, near = RELLEKKA_BOAT, radius = 0, from = RELLEKKA_SIDE)
+            expectMessage(NOT_YET)
+            expectNear(RELLEKKA_SIDE, radius = 0)
+        }
 
     /**
      * From Cold War's iceberg stage, and with it finished, Travel and Iceberg are Larry's trip to the iceberg and its
