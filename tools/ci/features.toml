@@ -31,9 +31,11 @@ signals = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-F
            "LOCAL-CHECK-FIXTURES cases=", "BOOT-STATIC steps=",
            "OP-COVERAGE-FIXTURES cases=", "C1 FIXTURE OK: ", "op_coverage: ",
            "TICKET-CHECKS-FIXTURES cases=", "OP-NEW-FIXTURES cases=", "CONTENT-STEPS-FIXTURES cases=",
-           "BRANCH-PRUNE-FIXTURES cases=",
+           "BRANCH-PRUNE-FIXTURES cases=", "TREE-REUSE-FIXTURES cases=", "GAME-CACHE-FIXTURES cases=",
            "QUEST-CHECK-FIXTURES cases=", "QUEST-CHECK quests=", "SIC-RESIDUE reasons=",
            "SPEC-TOOLS-FIXTURES cases=",
+           "RELEASE-COUNT-FIXTURES cases=", "RELEASE-EVIDENCE-FIXTURES cases=", "SHIP-STATUS-FIXTURES cases=",
+           "ROUND-START-FIXTURES cases=",
            "rules=quest-dupe,quest-item,loc-twin",
            "CACHE-PRUNE-FIXTURES cases=", "METRICS-CI-FIXTURES cases=", "METRICS-LOCAL-FIXTURES cases=",
            "SPECIAL-COVERAGE-FIXTURES cases=", "SPECIAL-COVERAGE weapons="]
@@ -83,6 +85,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
 # Finished branches pruned on GitHub (branch-prune.yml, 12-23).
 "tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
+# Main's Batch boot reuses the release run of its tree (12-23).
+"tools/ci/tree_reuse.py" = ["tools/ci/tree_reuse_test.py"]
+"tools/ci/game_cache.py" = ["tools/ci/game_cache_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
@@ -97,6 +102,11 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/short_release.py" = ["tools/ci/release_plan_test.py"]
 # An early run's boot and base, reused by the short release run of the same commit (12-23).
 "tools/ci/early_boot.py" = ["tools/ci/release_plan_test.py"]
+# Release events (12-23): the count as the release-count check, the SHIP as a status, rounds started by that status.
+"tools/ci/release_count.py" = ["tools/ci/release_count_test.py"]
+"tools/ci/release_evidence.py" = ["tools/ci/release_evidence_test.py"]
+"tools/ci/ship_status.py" = ["tools/ci/ship_status_test.py", "tools/ci/round_start_test.py"]
+"tools/ci/round_start.py" = ["tools/ci/round_start_test.py"]
 # The key a row is named by, for short_release's rule 2b and ratchet-guard's named rows.
 "tools/ci/list_keys.py" = ["tools/ci/rail_rows_test.py", "tools/ci/release_plan_test.py"]
 "tools/ci/short_pick.py" = ["tools/ci/release_plan_test.py"]
@@ -168,12 +178,18 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/base_checks_test.py" = "BASE-CHECKS-FIXTURES cases="
 "tools/ci/internal_api_scan_test.py" = "INTERNAL-API-FIXTURES cases="
 "tools/ci/release_plan_test.py" = "RELEASE-PLAN-FIXTURES cases="
+"tools/ci/release_count_test.py" = "RELEASE-COUNT-FIXTURES cases="
+"tools/ci/release_evidence_test.py" = "RELEASE-EVIDENCE-FIXTURES cases="
+"tools/ci/ship_status_test.py" = "SHIP-STATUS-FIXTURES cases="
+"tools/ci/round_start_test.py" = "ROUND-START-FIXTURES cases="
 "tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/ticket_checks_test.py" = "TICKET-CHECKS-FIXTURES cases="
 "tools/ci/op_new_test.py" = "OP-NEW-FIXTURES cases="
 "tools/ci/content_steps_test.py" = "CONTENT-STEPS-FIXTURES cases="
 "tools/ci/branch_prune_test.py" = "BRANCH-PRUNE-FIXTURES cases="
+"tools/ci/tree_reuse_test.py" = "TREE-REUSE-FIXTURES cases="
+"tools/ci/game_cache_test.py" = "GAME-CACHE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="
 "tools/quest-check/quest_check_test.py" = "QUEST-CHECK-FIXTURES cases="

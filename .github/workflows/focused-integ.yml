@@ -1,8 +1,8 @@
 name: Focused integration
 
-# ONE job (the owner, 2026-11-29, runner budget): WIP pushes run just their own test classes. Two machines (12-23, release-10min)
-# when the in-game tests come to over 5 minutes by test_times.tsv (base_checks.py split): one run, its conclusion
-# covers both parts, and `merge` judges them together and uploads them as one run's results. The full
+# ONE job (the owner, 2026-11-29, runner budget): WIP pushes run just their own test classes. 2-4 machines (12-23, release-10min)
+# when the in-game tests come to over 5 minutes by test_times.tsv, one per 5 minutes (base_checks.py split): one run, its conclusion
+# covers every part, and `merge` judges them together and uploads them as one run's results. The full
 # "Integration Tests" (6 shards) runs once, right before QUEUE. Not a gate: devops only queues tips
 # with a green full run.
 #   gh workflow run focused-integ.yml --ref <branch> -f module=:content:quests:integration -f tests='*BiohazardPlaythroughTest*'
@@ -37,7 +37,7 @@ jobs:
           WHAT: "${{ inputs.module }}|${{ inputs.tests }}"
         run: echo "id=$(printf %s "$WHAT" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
-  # One part, or two of about equal time (base_checks.py split): every pattern in exactly one part.
+  # One part, or 2-4 of about equal time (base_checks.py split): every pattern in exactly one part, none empty.
   split:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -81,10 +81,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # The downloaded game cache only (no Java, no Gradle), under the rsmod-install action's own key.
+      # The downloaded game cache only (no Java, no Gradle), under the rsmod-install action's own key (one source, 12-23).
       - name: Game cache key
         id: keys
-        run: echo "vanilla=rsmod-vanilla-v1-${{ hashFiles('api/core/src/main/kotlin/org/rsmod/api/core/Build.kt') }}" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/game-cache-keys
       - name: Restore downloaded game cache
         id: vanilla
         uses: actions/cache/restore@v4

@@ -102,6 +102,11 @@ def push_runs(sha, workflow=BB, limit=100):
     return json.loads(out or "[]")
 
 
+def tree_of(sha):
+    """A commit's tree, from GitHub."""
+    return json.loads(sh("gh", "api", f"repos/{REPO}/git/commits/{sha}"))["tree"]["sha"]
+
+
 class Run:
     """One workflow run: its jobs and its log, parsed as (job, text) with the timestamp cut. A run that reused an early
     run's boot and base (job `reused`) answers with those jobs and their log lines in place of its own skipped ones."""
@@ -123,15 +128,27 @@ class Run:
                 if info.get("headSha") != mine or info.get("event") != "push" or not str(info.get("headBranch")).startswith("early/"):
                     raise RuntimeError(f"run {self.id} reused run {rid}, which is not an early run of {mine[:9]}")
                 self._early = Run(info)
+            tree = vl.reused_tree_from(self.own_log()) if rid is None else None
+            if tree is not None:
+                # Main reused the release run of its very tree (tree_reuse.py, 12-23): a push run on integ/** whose
+                # commit has this commit's tree, and the sha it printed is that run's. Anything else is red, never a pass.
+                tid, tsha = tree
+                mine = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "headSha"))["headSha"]
+                info = json.loads(sh("gh", "run", "view", str(tid), "-R", REPO, "--json",
+                                     "databaseId,conclusion,status,event,headBranch,headSha"))
+                if (info.get("headSha") != tsha or info.get("event") != "push"
+                        or not str(info.get("headBranch")).startswith("integ/") or tree_of(tsha) != tree_of(mine)):
+                    raise RuntimeError(f"run {self.id} reused run {tid}, which is not a release run of {mine[:9]}'s tree")
+                self._early = Run(info)
         return self._early
 
     def jobs(self):
         e = self.early()
-        return vl.with_reused(self.own_jobs(), e.own_jobs() if e else None)
+        return vl.with_reused(self.own_jobs(), e.jobs() if e else None)
 
     def log(self):
         e = self.early()
-        return vl.with_reused_log(self.own_log(), e.own_log() if e else None)
+        return vl.with_reused_log(self.own_log(), e.log() if e else None)
 
     @property
     def done(self):

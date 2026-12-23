@@ -24,6 +24,7 @@ its own. Written after a full suite went red on something a six-second static ch
 Exit 1 on any red check, on no tests, and on no quests compared.
 """
 import fnmatch
+import math
 import os
 import re
 import subprocess
@@ -188,21 +189,52 @@ def pattern_seconds(pattern, times):
     return times[name] * SLOW_RUNNER if pattern == f"*{name}*" and name in times else UNKNOWN_SECONDS
 
 
+MAX_PARTS = 4  # 12-23 (sub-10): each machine pays ~3-4 min fixed (setup, compile, configuration, install) before tests
+
+
+def part_count(seconds, patterns):
+    """Machines for a run of `seconds` of in-game tests: one per SPLIT_SECONDS started (600.4 s is three), at most
+    MAX_PARTS, never more than patterns (a part with no pattern would run its whole module)."""
+    return max(1, min(MAX_PARTS, patterns, math.ceil(seconds / SPLIT_SECONDS)))
+
+
 def split_parts(tasks_text, tests, times):
-    """The --tests patterns of each machine: one part (all of them), or two of about equal time (the longest first, each
-    to the part with less so far) when the run is in game, has two patterns or more and comes to over SPLIT_SECONDS.
-    Every pattern is in exactly one part, in its given order."""
+    """The --tests patterns of each machine: one part (all of them), or part_count parts of about equal time (the longest
+    first, each to the part with least so far, then the one with fewest patterns) when the run is in game, has two
+    patterns or more and comes to over SPLIT_SECONDS. Every pattern is in exactly one part, in its given order."""
     # A pattern given twice counts once (12-23 review): else one part could get nothing and run its whole module.
     pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
     ingame = any(x.endswith(":integration") for x in tasks_text.split())
     secs = {x: pattern_seconds(x, times) for x in pats}
     if not ingame or len(pats) < 2 or sum(secs.values()) <= SPLIT_SECONDS:
         return [tests]
-    load, part = [0.0, 0.0], {}
+    n = part_count(sum(secs.values()), len(pats))
+    load, count, part = [0.0] * n, [0] * n, {}
     for x in sorted(pats, key=lambda x: (-secs[x], pats.index(x))):
-        k = 0 if load[0] <= load[1] else 1
-        part[x], load[k] = k, load[k] + secs[x]
-    return [",".join(x for x in pats if part[x] == k) for k in (0, 1)]
+        # fewest patterns breaks a tie: zero-time classes would otherwise all land on one part and leave another empty
+        k = min(range(n), key=lambda i: (load[i], count[i], i))
+        part[x], load[k], count[k] = k, load[k] + secs[x], count[k] + 1
+    return [",".join(x for x in pats if part[x] == k) for k in range(n)]
+
+
+def parts_problems(tests, parts):
+    """Why a split is wrong (empty = right): more than MAX_PARTS, an empty part, a pattern in two parts or in none, or one
+    that no input named. A one-part run must be the patterns exactly as given."""
+    pats = list(dict.fromkeys(x.strip() for x in tests.split(",") if x.strip()))
+    if len(parts) == 1:
+        return [] if parts[0] == tests else [f"one part, but not the patterns as given: {parts[0]!r}"]
+    bad = [f"{len(parts)} parts, more than {MAX_PARTS}"] if len(parts) > MAX_PARTS else []
+    seen = {}
+    for i, p in enumerate(parts, 1):
+        got = [x for x in p.split(",") if x.strip()]
+        if not got:
+            bad.append(f"part {i} is empty (it would run its whole module)")
+        for x in got:
+            seen.setdefault(x, []).append(i)
+    bad += [f"{x} in parts {v}" for x, v in seen.items() if len(v) > 1]
+    bad += [f"{x} in no part" for x in pats if x not in seen]
+    bad += [f"{x} in part {seen[x]} but not asked for" for x in seen if x not in pats]
+    return bad
 
 
 def boot_static_problems(plan_text, run_text, rc):
@@ -538,6 +570,11 @@ def main(argv):
     if cmd == "split" and len(argv) == 3:
         import json
         parts = split_parts(argv[1], argv[2], test_times())
+        bad = parts_problems(argv[2], parts)
+        for x in bad:  # fail closed: a wrong split never reaches the machines
+            print("::error::split: " + x)
+        if bad:
+            return 1
         print("parts=" + json.dumps([{"n": i + 1, "tests": x} for i, x in enumerate(parts)]))
         print(f"count={len(parts)}")
         return 0

@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Cases for round_start.py, no network (a fake gh): python3 -I tools/ci/round_start_test.py"""
+import contextlib
+import copy
+import io
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import round_start as r  # noqa: E402
+
+bad = []
+cases = []
+SHA, TREE = "a" * 40, "b" * 40
+QUESTS = [f"org.rsmod.content.quests.q{i}.Q{i}PlaythroughTest" for i in range(30)] + \
+         [f"org.rsmod.content.quests.x.X{i}Test" for i in range(30)]
+PLAYS = [c for c in QUESTS if c.endswith("PlaythroughTest")]
+TRUSTED = (True, "trusted: SHIP full sha256 0123456789ab by owner")
+
+
+def want(name, cond):
+    print(("ok   " if cond else "FAIL ") + name)
+    cases.append(name)
+    if not cond:
+        bad.append(name)
+
+
+BASE = {
+    "trusted": TRUSTED,
+    "branches": ["item/boss-x"],
+    "changed": ["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt",
+                "content/quests/src/main/kotlin/org/rsmod/content/quests/q3/Q3.kt"],
+    "mode": "affected",
+    "lines": [":content:bosses:integration --tests XFightTest --tests StrictQuestReportTest",
+              ":content:quests:integration --tests XFightTest --tests StrictQuestReportTest"],
+    "quest_classes": QUESTS,
+    "playthroughs": PLAYS,
+    "existing": [],
+}
+
+
+def d(**over):
+    ctx = copy.deepcopy(BASE)
+    ctx.update(over)
+    return r.decide(ctx)
+
+
+x = d()
+want("pass: a trusted SHIP on one item branch dispatches one focused and one strict run",
+     x["action"] == "dispatch" and x["ref"] == "item/boss-x"
+     and x["focused"] == {"module": ":content:bosses:integration :content:quests:integration", "tests": "*XFightTest"}
+     and x["strict"] == "q3")
+want("StrictQuestReportTest is never in the focused list, and that is said",
+     "StrictQuestReportTest" not in x["focused"]["tests"] and any("never in a focused run" in w for w in x["why"]))
+x = d(changed=["content/bosses/src/main/kotlin/org/rsmod/content/bosses/x/X.kt"])
+want("pass: no quest file changed: focused only, no strict", x["action"] == "dispatch" and x["strict"] is None)
+x = d(changed=["content/quests/specs/q4.toml"])
+want("strict: a changed quest spec names its quest", x["strict"] == "q4")
+
+
+def refused(name, needle, **over):
+    x = d(**over)
+    want(f"must fail: {name}", x["action"] == "refuse" and x["focused"] is None and x["strict"] is None
+         and any(needle in w for w in x["why"]))
+
+
+refused("an untrusted status", "not trusted", trusted=(False, "the newest ship/independent status is from 'someone'"))
+refused("no read back", "not trusted", trusted=None)
+refused("mode=full", "never a full run", mode="full")
+refused("no mode (affected_tests failed)", "gave no mode", mode=None)
+refused("an empty selection", "selection is empty", lines=[":content:quests:integration --tests StrictQuestReportTest"])
+refused("no affected-tests lines", "selection is empty", lines=[])
+refused("a whole module in the selection", "runs whole", lines=[":content:bosses:integration"])
+many = " ".join(f"--tests Q{i}PlaythroughTest" for i in range(25))
+refused("a focused selection over the 1/3 limit", "reaches", lines=[":content:quests:integration " + many])
+refused("a strict filter over the 1/3 limit", "strict: the filter reaches",
+        changed=[f"content/quests/src/main/kotlin/org/rsmod/content/quests/q{i}/A.kt" for i in range(15)])
+refused("the sha the tip of no item branch", "exactly one item/ branch", branches=["main"])
+refused("the sha the tip of two item branches", "exactly one item/ branch", branches=["item/a", "item/b"])
+refused("no change against main", "no change", changed=[])
+
+x = d(changed=["tools/ci/verify.py", ".github/workflows/batch-boot.yml", "docs/x.md"])
+want("tooling-only: nothing at all (the long path)", x["action"] == "nothing" and x["focused"] is None and x["strict"] is None)
+x = d(mode="none")
+want("mode=none: nothing to run", x["action"] == "nothing")
+
+# ---- never twice -------------------------------------------------------------------------------------
+F_WHAT = ":content:bosses:integration :content:quests:integration|*XFightTest"
+S_WHAT = "q3|1||"
+both = [{"id": 1, "workflow": r.FOCUSED, "status": "completed", "conclusion": "success", "what": F_WHAT},
+        {"id": 2, "workflow": r.STRICT, "status": "in_progress", "conclusion": None, "what": S_WHAT}]
+x = d(existing=both)
+want("must fail: a second trigger starts nothing (same tree, same inputs, finished or running)",
+     x["action"] == "nothing" and x["focused"] is None and x["strict"] is None)
+x = d(existing=[dict(both[0], conclusion="failure")])
+want("must fail: a red run with the same inputs is not repeated either", x["focused"] is None and x["strict"] == "q3")
+x = d(existing=[dict(both[0], conclusion="cancelled")])
+want("a cancelled run with the same inputs does not count", x["focused"] is not None)
+x = d(existing=[dict(both[0], what=":content:quests:integration|*OtherTest")])
+want("a run with other inputs on the tree does not count", x["focused"] is not None)
+
+# ---- start(): read back, idempotence through GitHub, dispatch ------------------------------------------
+
+
+class Fake:
+    def __init__(self, statuses=None, owner="owner", branches=("item/boss-x",), runs=None, whats=None, fail=(),
+                 appear=True):
+        self.st = statuses if statuses is not None else [
+            {"context": "ship/independent", "state": "success", "description": "SHIP full sha256 0123456789ab",
+             "creator": {"login": "owner", "type": "User"}, "created_at": "2026-12-23T10:00:00Z", "id": 1}]
+        self.own, self.br, self.runs = owner, list(branches), runs or {}
+        self.whats, self.fail, self.appear, self.sent = whats or {}, set(fail), appear, []
+
+    def _f(self, what):
+        if what in self.fail:
+            raise r.GhError(what)
+
+    def statuses(self, sha):
+        self._f("statuses")
+        return self.st
+
+    def owner(self):
+        return self.own
+
+    def branches(self, sha):
+        self._f("branches")
+        return self.br
+
+    def tree(self, sha):
+        return TREE
+
+    def runs_on_tree(self, wf, tree, sha=None):
+        self._f("runs")
+        return list(self.runs.get(wf, []))
+
+    def what(self, run_id):
+        return self.whats.get(run_id)
+
+    def dispatch(self, wf, ref, fields):
+        self._f("dispatch " + wf)
+        self.sent.append((wf, ref, dict(fields)))
+        if self.appear:
+            self.runs.setdefault(wf, []).append({"id": 90 + len(self.sent), "workflow": wf, "status": "queued",
+                                                 "conclusion": None})
+            self.whats[90 + len(self.sent)] = "x"
+
+
+FACTS = (BASE["changed"], "affected", BASE["lines"], QUESTS, PLAYS)
+
+
+def go(g, facts=FACTS, dry=False):
+    with contextlib.redirect_stdout(io.StringIO()):
+        out = []
+        rc = r.start(SHA, g, facts, dry_run=dry, wait=10, sleep=lambda s: None, out=out.append)
+    return rc, out
+
+
+g = Fake()
+rc, out = go(g)
+want("start: dispatches focused then strict on the item branch, waits until both are listed",
+     rc == 0 and [s[0] for s in g.sent] == [r.FOCUSED, r.STRICT] and all(s[1] == "item/boss-x" for s in g.sent)
+     and any("listed" in x for x in out))
+want("start: the strict dispatch carries the filter", g.sent[1][2] == {"filter": "q3"})
+g = Fake(statuses=[{"context": "ship/independent", "state": "success", "description": "SHIP full sha256 0123456789ab",
+                    "creator": {"login": "someone", "type": "User"}, "created_at": "2026-12-23T10:00:00Z", "id": 1}])
+rc, _ = go(g)
+want("must fail: start with a status from someone else dispatches nothing", rc == 1 and g.sent == [])
+g = Fake(runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status": "completed", "conclusion": "success"}]},
+         whats={5: None})
+rc, out = go(g)
+want("must fail: a run on the tree whose inputs can't be read: nothing, red", rc == 1 and g.sent == []
+     and any("can't rule out a repeat" in x for x in out))
+g = Fake(runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status": "completed", "conclusion": "success"}],
+               r.STRICT: [{"id": 6, "workflow": r.STRICT, "status": "completed", "conclusion": "success"}]},
+         whats={5: F_WHAT, 6: S_WHAT})
+rc, _ = go(g)
+want("must fail: the second trigger through GitHub starts nothing", rc == 0 and g.sent == [])
+g = Fake(fail={"dispatch " + r.STRICT})
+rc, out = go(g)
+want("a failed dispatch is red", rc == 1 and any("dispatch of strict" in x for x in out))
+g = Fake(appear=False)
+rc, out = go(g)
+want("dispatched runs that never get listed: red (a second trigger could repeat them)", rc == 1)
+g = Fake(appear=False, runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "status": "completed", "conclusion": "failure"}],
+                             r.STRICT: [{"id": 6, "workflow": r.STRICT, "status": "completed", "conclusion": "success"}]},
+         whats={5: "older|small", 6: "other|1||"})
+rc, out = go(g)
+want("an older run on the tree is not taken for the new one being listed", rc == 1 and len(g.sent) == 2)
+g = Fake(fail={"branches"})
+rc, out = go(g)
+want("must fail: GitHub unreadable: refuse, nothing dispatched", rc == 1 and g.sent == [])
+g = Fake()
+rc, out = go(g, dry=True)
+want("dry run: says what it would dispatch, dispatches nothing", rc == 0 and g.sent == []
+     and any("would dispatch" in x for x in out))
+g = Fake()
+rc, _ = go(g, facts=(BASE["changed"], "full", [], QUESTS, PLAYS))
+want("must fail: start on mode=full dispatches nothing and is red", rc == 1 and g.sent == [])
+
+
+# The off switch (12-23 review): main() dispatches only when ROUND_START_SWITCH (the repo variable ROUND_START) is "on".
+def by_switch(value):
+    """main() on a valid sha with a trusted SHIP status, the switch set to value (None = unset): (rc, sent, printed)."""
+    import contextlib
+    import io
+    g = Fake()
+    real = (r.FullGh, r.checkout_facts, os.environ.get(r.SWITCH_ENV))
+    r.FullGh, r.checkout_facts = (lambda: g), (lambda root: FACTS)
+    if value is None:
+        os.environ.pop(r.SWITCH_ENV, None)
+    else:
+        os.environ[r.SWITCH_ENV] = value
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = r.main([SHA])
+    finally:
+        r.FullGh, r.checkout_facts = real[0], real[1]
+        if real[2] is None:
+            os.environ.pop(r.SWITCH_ENV, None)
+        else:
+            os.environ[r.SWITCH_ENV] = real[2]
+    return rc, g.sent, buf.getvalue()
+
+
+off = {v: by_switch(v) for v in (None, "", "ON", "On", " on", "true", "off")}
+want("must fail: switch off (unset, empty, ON, On, ' on', true, off) + a valid SHIP status: zero dispatches, says so",
+     all(rc == 0 and sent == [] and "switch off" in txt and "would dispatch" in txt for rc, sent, txt in off.values()))
+rc, sent, txt = by_switch("on")
+want("switch on (exactly 'on'): the round is dispatched", rc == 0 and len(sent) == 2 and "switch off" not in txt)
+want("wiring: round-start.yml passes the repo variable ROUND_START as ROUND_START_SWITCH",
+     "ROUND_START_SWITCH: ${{ vars.ROUND_START }}" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                                                                        "..", ".github", "workflows", "round-start.yml"),
+                                                           encoding="utf-8").read())
+
+print(f"ROUND-START-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
+sys.exit(1 if bad else 0)

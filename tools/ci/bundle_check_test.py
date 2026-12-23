@@ -665,6 +665,14 @@ def main():
         good = got == want
         ok += good
         print(f"{'ok  ' if good else 'BAD '} {name}: {'records' if got else 'refuses'}")
+    # Release events (12-23): a recorded SHIP is then posted as the commit status, and its result is the exit code; a
+    # refused text returns before the post. Read from the source: main() writes the real record store.
+    import inspect  # noqa: PLC0415
+    body = inspect.getsource(record_ship.main)
+    post = "return ship_status.write(sha, ship_status.Gh(), ship_status.load_record(sha))"
+    good = post in body and body.index("if why:") < body.index("check_record.write_section") < body.index(post)
+    ok += good
+    print(f"{'ok  ' if good else 'BAD '} record_ship posts the SHIP status after the record, never after a refusal")
     for name, build, want in CASES:
         repo = scratch()
         try:
@@ -689,7 +697,7 @@ def main():
     for name, good in shapes:
         ok += bool(good)
         print(f"{'ok  ' if good else 'BAD '} {name}")
-    total = len(CASES) + len(RECORD_CASES) + len(shapes)
+    total = len(CASES) + len(RECORD_CASES) + 1 + len(shapes)  # + 1: record_ship's status post
     print(f"BUNDLE-CHECK-FIXTURES cases={total} ok={ok}")
     return 0 if ok == total else 1
 

@@ -1,0 +1,43 @@
+name: Meta tests daily
+
+# konsist and doc tests, report only, once a day on main (12-23: off the PR path; main's CI push runs them too). Its own
+# workflow, not a job of nightly-ci.yml: that file is also called by Batch boot's `integ`, where a skipped job would be
+# listed as a part that never ran (verify's bundle row and the laptop hook read every `integ / *` job).
+on:
+  schedule:
+    - cron: '20 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+      - name: Konsist tests (report only)
+        continue-on-error: true
+        run: ./gradlew :api:meta:konsistTest --rerun --continue --console=plain
+      - name: Doc tests (report only)
+        continue-on-error: true
+        run: ./gradlew docTest --continue --console=plain
+      - name: Upload meta results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meta-xml-${{ github.sha }}
+          path: '**/build/test-results/*/TEST-*.xml'
+          retention-days: 14
+          if-no-files-found: warn
