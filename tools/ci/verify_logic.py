@@ -114,6 +114,68 @@ def junit_source(mode, sha, run_id, conclusion, ticket_record=None):
     return "fail", f"mode={mode}: no integration tests ran for this row"
 
 
+def bundle_counts_source(mode):
+    """Where the bundle row's scenario-class counts come from: "focused" (the ticket's focused runs) only for a short
+    release, which ran no in-game tests and so has no JUnit XML of its own (#371); "run" (the release run's XML) else."""
+    return "focused" if mode == "short" else "run"
+
+
+def short_focused(record, sha, sha_tree, runs):
+    """A short release's focused runs for its bundle row -> (run ids, lines) or (None, lines). The ticket must have
+    passed for exactly this sha, and every focused run it names must be finished, green, and on this sha or on a
+    commit with the same tree. runs: {run id: {"status", "conclusion", "headSha", "tree"}} ("tree" is the run
+    commit's tree, "" when that commit isn't here). Any gap gives None: the row then fails as before."""
+    ok, detail = ticket(record, sha)
+    if not ok:
+        return None, [detail]
+    try:
+        ids = [int(i) for i in record.get("focused") or []]
+    except (TypeError, ValueError):
+        return None, [f"the ticket for {sha[:9]} names a focused run that is not a run id: {record.get('focused')}"]
+    if not ids:
+        return None, [f"the ticket for {sha[:9]} names no focused run"]
+    if not sha_tree:
+        return None, [f"no tree for {sha[:9]}"]
+    lines = [detail]
+    for i in ids:
+        r = runs.get(i)
+        if r is None:
+            return None, lines + [f"focused run {i}: not found"]
+        if r.get("status") != "completed" or r.get("conclusion") != "success":
+            return None, lines + [f"focused run {i}: {r.get('status')}/{r.get('conclusion')}, not green"]
+        head, tree = r.get("headSha") or "", r.get("tree") or ""
+        if tree != sha_tree:
+            return None, lines + [f"focused run {i} on {head[:9]}: its tree {tree[:9] or '(commit not here)'} "
+                                  f"is not {sha[:9]}'s tree {sha_tree[:9]}"]
+        lines.append(f"focused run {i} on {head[:9]}: green, tree {tree[:9]} = {sha[:9]}'s")
+    return ids, lines
+
+
+def focused_artifact(head_sha, attempt):
+    """The focused-xml artifact of a run's own attempt (focused-integ.yml uploads it with `if: always()` and the
+    suffix run_attempt): a run red on attempt 1 and green on a rerun is judged by its green attempt, never attempt 1's
+    red XML, and an attempt past 3 is read too (W3's review of 40d749477). None when the attempt is unknown."""
+    try:
+        a = int(attempt)
+    except (TypeError, ValueError):
+        return None
+    return f"focused-xml-{head_sha}-{a}" if a >= 1 else None
+
+
+def merge_focused(results):
+    """results: [(run id, artifact name or None, {qualified class: (tests that ran, failures+errors)})] -> (counts or
+    None, lines). Every run must give its focused-xml artifact with at least one class; the counts add up."""
+    counts, lines = {}, []
+    for rid, name, c in results:
+        if not name or not c:
+            return None, lines + [f"focused run {rid}: no focused-xml artifact with a test class"]
+        lines.append(f"focused run {rid}: artifact {name}, {len(c)} classes")
+        for k, (t, r) in c.items():
+            t0, r0 = counts.get(k, (0, 0))
+            counts[k] = (t0 + t, r0 + r)
+    return (counts or None), lines
+
+
 # Switched off unless asked for, so in CI they have a result but no test that ran. Any other such class is red.
 SWITCHED_OFF = {"BotServerTest": "plays for a person at the keyboard, only with RSMOD_BOT=1",
                 "StrictQuestReportTest": "the strict run's own report, only with STRICT_QUESTS=1"}

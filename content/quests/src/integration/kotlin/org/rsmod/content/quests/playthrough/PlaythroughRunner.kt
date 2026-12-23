@@ -9,6 +9,7 @@ import net.rsprot.protocol.game.incoming.buttons.IfSubOp
 import net.rsprot.protocol.game.incoming.objs.OpObjT
 import net.rsprot.protocol.game.incoming.resumed.ResumePCountDialog
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetNpcHead
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetText
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
@@ -1848,6 +1849,7 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectNotOnFloor,
             is PlaythroughStep.ExpectVarbit,
             is PlaythroughStep.ExpectHeard,
+            is PlaythroughStep.ExpectChathead,
             is PlaythroughStep.ExpectMessage,
             is PlaythroughStep.ExpectNpc,
             is PlaythroughStep.ExpectNear,
@@ -1996,12 +1998,24 @@ class PlaythroughRunner(
             is PlaythroughStep.ExpectVarbit -> expectVarbit(step)
             is PlaythroughStep.ExpectLevel -> expectLevel(step.level)
             is PlaythroughStep.ExpectHeard -> expectHeard(step)
+            is PlaythroughStep.ExpectChathead -> expectChathead(step)
             is PlaythroughStep.ExpectMessage -> expectMessage(step)
         }
     }
 
     /** Text the last [drive] put on interface components (chat names, lines, boxes), in order. */
     private val heard = ArrayList<String>()
+
+    /** Npc ids the last [drive] put in a chat page's head (IfSetNpcHead), in order. */
+    private val heads = ArrayList<Int>()
+
+    private fun expectChathead(step: PlaythroughStep.ExpectChathead) {
+        val id = PlaythroughNames.npc(step.npc)
+        if ((id in heads) != step.shown) {
+            val what = if (step.shown) "never showed" else "showed"
+            fail("the last dialogue $what ${step.npc}'s chathead (id $id); heads: $heads")
+        }
+    }
 
     /**
      * Interrupt mode: the last interruptible step had its dialogue closed. The lines after a
@@ -3303,6 +3317,7 @@ class PlaythroughRunner(
         val lenient = PlaythroughMode.lenientOptions || lenientRedo
         var firstPicks = 0
         heard.clear()
+        heads.clear()
         // Tick 0 reads what a synchronously launched action (held ops) already wrote.
         for (tick in 0..MAX_TICKS) {
             if (tick > 0) tick()
@@ -3316,6 +3331,7 @@ class PlaythroughRunner(
             val texts = scope.client.filterIsInstance<MessageGame>().map { it.message }
             seen += texts
             heard += scope.client.filterIsInstance<IfSetText>().map { it.text }
+            heads += scope.client.filterIsInstance<IfSetNpcHead>().map { it.npc }
             val menu =
                 scope.client.filterIsInstance<RunClientScript>().lastOrNull {
                     it.id == CHATBOX_MULTI_SCRIPT || it.id == MENU_SCRIPT

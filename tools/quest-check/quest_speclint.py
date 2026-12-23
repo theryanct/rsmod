@@ -1054,6 +1054,11 @@ def lint_spec(path, repo, wiki, ctx):
         else:
             sym(("varbit", "varp"), var, w)
 
+    # [speakers] (v5 extension 12-22): dialogue speaker name -> npc sym (QuestSpecRunner.bind also refuses a name
+    # that says no line in the quest's .dialogue).
+    for name, npc in (data.get("speakers") or {}).items():
+        sym("npc", str(npc), f"[speakers].{name}")
+
     # v5 (extension 12-09) [item_sources]: obj -> "shop:<npc>" | "drop:<npc>@x,z,l" | "spawn:x,z,l" | "locker:<loc>[/<op>]@x,z,l"
     # (SpecPlayer walks it; same grammar as QuestSpec.ItemSource.parse).
     for obj, src in (data.get("item_sources", {}) or {}).items():
