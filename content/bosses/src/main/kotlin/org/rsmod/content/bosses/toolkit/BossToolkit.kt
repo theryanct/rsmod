@@ -391,6 +391,33 @@ public object Bosses {
                         "Below a third of his health he raises three demon spawns.",
                     ),
             ),
+            BossDef(
+                index = 35,
+                display = "Thermonuclear smoke devil",
+                kcName = "thermonuclear smoke devil",
+                npcs = listOf("smoke_devil_boss"),
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "Wear a facemask, gas mask or Slayer helmet: the smoke in his lair hurts you without one.",
+                        "Protection prayers don't block his attack.",
+                        "He is weak to air spells.",
+                    ),
+            ),
+            BossDef(
+                index = 43,
+                display = "Tormented Demon",
+                kcName = "tormented demon",
+                npcs = listOf("tormented_demon_1", "tormented_demon_2"),
+                // He changes style (melee, magic, ranged): no one prayer covers him.
+                protect = HitType.Typeless,
+                tip =
+                    listOf(
+                        "He prays against one style and switches to the last one that hurt him every 150 damage: bring two styles.",
+                        "Every 10th attack he binds you and drops two fire bombs: step off both tiles at once.",
+                        "Demonbane and abyssal weapons get through his fire shield; anything else does 20% less while it is up.",
+                    ),
+            ),
         )
 }
 
