@@ -88,6 +88,9 @@ jobs:
       # Formatting (spotless) is not checked (2026-11-29): ~60 modules had drifted while it was red, a
       # repo-wide reformat would conflict with every open worker branch, and workers cannot run
       # spotlessApply on the laptop. Compile + unit tests + konsist below are the gate.
+      # Main's push builds for real even on a tree the PR already proved (12-23, release 3): this is the one job that WRITES
+      # the shared Gradle cache every other job reads, and it runs after the merge, off the release path. A release run's
+      # base / unit reuses a PR's green build here instead (tools/ci/tree_reuse.py twins, REUSED-UNIT).
       - name: Build with Gradle Wrapper
         if: steps.changed.outputs.docs != 'true' && steps.reuse.outputs.reuse == ''
         run: ./gradlew build -x spotlessCheck --continue --console=plain
