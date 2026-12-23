@@ -56,7 +56,11 @@ constructor(
     private class Eating(val pile: CoordGrid, val target: Player, var bites: Int = 0, var nextBite: Int = 0, var tick: Int = 0)
 
     /** Where he is going, out of his fight (a Food Pile, the centre), and whom he fights again there. */
-    private class Trip(val to: CoordGrid, val target: Player, val reach: Int)
+    private class Trip(val to: CoordGrid, val target: Player, val reach: Int) {
+        var last: CoordGrid? = null
+        /** Ticks in a row he hasn't moved. */
+        var still: Int = 0
+    }
 
     private val eating = IdentityHashMap<Npc, Eating>()
     private val trips = IdentityHashMap<Npc, Trip>()
@@ -123,7 +127,10 @@ constructor(
         if (npc.hitpoints <= 0) return
         val trip = trips[npc]
         if (trip != null) {
-            if (trip.to.chebyshev(npc.coords) > trip.reach) {
+            if (npc.coords == trip.last) trip.still++ else trip.still = 0
+            trip.last = npc.coords
+            // Something stands where he'd go (his rats, a player in the way): he stops where he is and fights again.
+            if (trip.to.chebyshev(npc.coords) > trip.reach && trip.still < STUCK_TICKS) {
                 npc.noneMode()
                 npc.walk(trip.to)
                 return
@@ -237,6 +244,9 @@ constructor(
         private const val REACH = 3
         /** The centre of the lair (floor x 3289-3308, z 9858-9877) for his 3x3 south-west tile. */
         public val CENTRE: CoordGrid = CoordGrid(3297, 9866, 0)
+
+        /** Ours (the Wiki doesn't say): a walk that hasn't moved him for this many ticks in a row ends where he is. */
+        private const val STUCK_TICKS = 3
         private val FLOOR_X = 3290..3307
         private val FLOOR_Z = 9859..9876
         private val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
