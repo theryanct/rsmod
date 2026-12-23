@@ -15,10 +15,12 @@
 # His melee rolled from his stats is 56 ((345 + 9) * (38 + 64) / 640), the infobox's melee: the slam's. The icicles'
 # own 11 is a special's as_attack hits, so they are his attack (the gaze and flare count them; the slam follows them).
 # Not built (rsmod-backlog#1485): the preparation phase (he sleeps until fed two arder-musca poisons; here he is awake
-# as the player enters); Awakened; the DT2 gate (DT2 isn't built; Ryan: unlocks stay; as Vardorvis); the perfect-kill
-# loot; the gaze's freeze; the slayer helmet and gas mask on the gas; the Ward of Arceuus; his icicles at a diagonal
-# (the template's reach is beside him only: there he casts magic); the gaze's warning as a game message (it is said
-# overhead, as every telegraph_text).
+# as the player enters), with its extremities' and falling ice's freeze; Awakened; the DT2 gate (DT2 isn't built; the
+# owner's call: unlocks stay; as Vardorvis); the perfect-kill loot; the slayer helmet and gas mask on the gas; the Ward
+# of Arceuus; his icicles at a diagonal (the template's reach is beside him only: there he casts magic) and over 3x3
+# (here the target only); the flares' quicker cycle from the next flare on at 75% and 25% (here at once); demonbane
+# weapons at 70% (Arclight +49%; here the full bonus: the npc config has no key for the demonbane_resistant param
+# yet, rsmod-backlog#1513); the gaze's warning as a game message (it is said overhead, as every telegraph_text).
 key = "duke_sucellus"
 index = 47
 display = "Duke Sucellus"
@@ -210,7 +212,7 @@ table = "12191"
 
 [tips]
 lines = [
-  "In his reach he raises icicles, then slams the tile you stood on: step off it, or stand diagonal to him.",
+  "In his reach he raises icicles, then slams the tile you stood on: step off it.",
   "When he turns his gaze on you, get behind a pillar before it lands.",
   "Move away from the vent he spits gas at: it hurts and drains your prayer every tick you stand in it.",
 ]

@@ -61,7 +61,7 @@ import org.rsmod.routefinder.collision.CollisionFlagMap
  * Hitpoints, 70 Prayer; an abyssal whip (the page's lowest melee weapon), rune armour, an amulet of glory and dragon
  * boots. Moving between tiles costs the ticks a running player needs (two tiles a tick) before they are placed there.
  * Sharks and prayer potions at the Wiki's numbers (this test world has no food or potion scripts: rsmod-backlog#1469).
- * Kill time, food, prayer and gear are printed for the manager (Ryan gets the numbers); the kill must come within 15
+ * Kill time, food, prayer and gear are printed for the manager (the owner's call on the numbers); the kill must come within 15
  * minutes and on one inventory.
  */
 @Execution(ExecutionMode.SAME_THREAD)

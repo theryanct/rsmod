@@ -499,7 +499,7 @@ public object Bosses {
                 protect = HitType.Melee,
                 tip =
                     listOf(
-                        "In his reach he raises icicles, then slams the tile you stood on: step off it, or stand diagonal to him.",
+                        "In his reach he raises icicles, then slams the tile you stood on: step off it.",
                         "When he turns his gaze on you, get behind a pillar before it lands.",
                         "Move away from the vent he spits gas at: it hurts and drains your prayer every tick you stand in it.",
                     ),

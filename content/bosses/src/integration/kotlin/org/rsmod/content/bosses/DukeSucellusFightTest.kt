@@ -103,12 +103,15 @@ class DukeSucellusFightTest {
             BossSpecEngine.fired.clear()
             boss.opPlayer2(player, deps.ai)
             var hurt = 0
+            var most = 0
             repeat(FOUR_ATTACKS) {
                 holdPlayer(FAR)
                 advance(ticks = 1)
                 if (player.hitpoints < HELD_HP) hurt++
+                most = maxOf(most, HELD_HP - player.hitpoints)
             }
             check(hurt > 0) { "his magic never hit from $FAR; ${state(boss)}" }
+            check(most <= MAGIC_MAX) { "his magic took $most in a tick from $FAR, over its $MAGIC_MAX; ${state(boss)}" }
             check(SLAM !in BossSpecEngine.fired && ICICLES !in BossSpecEngine.fired) { "icicles or a slam out of his reach: ${BossSpecEngine.fired}" }
         }
 
@@ -130,30 +133,28 @@ class DukeSucellusFightTest {
         }
 
     /**
-     * Protect from Melee: the slam leaves 42 at most (Wiki: 56, or 42 with it), the icicles 5 (11, or 5), on ticks of
-     * their own (the slam lands 2 after the icicles). The ticks a gaze lands (typeless 101) and the gas's ticks (his
-     * flare's gas forms on the vent under this tile) are left out.
+     * Protect from Melee: the icicles leave 5 at most (Wiki: 11, or 5 with it), the slam 42 (56, or 42), each told
+     * apart by its own tick after the icicles' attack (the icicles land first, the slam 2 later). The ticks a gaze
+     * lands (typeless 101) and the gas's ticks (his flare's gas forms on the vent under this tile) are left out.
      */
     @Test
     fun GameTestState.`protect from melee leaves at most 5 of his icicles and 42 of his slam`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp(BESIDE)
             VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
-            BossSpecEngine.fired.clear()
-            boss.opPlayer2(player, deps.ai)
-            var most = 0
-            var gazeAt = -GAZE_TICKS
-            var flareAt = -GAS_LASTS
-            for (t in 0 until PRAYED_TICKS) {
-                holdPlayer(BESIDE)
-                player.setCurrentLevel(stats.prayer, 99)
-                val before = BossSpecEngine.fired.size
-                advance(ticks = 1)
-                if (GAZE in BossSpecEngine.fired.drop(before)) gazeAt = t
-                if (FLARE in BossSpecEngine.fired.drop(before)) flareAt = t
-                if (t - gazeAt > GAZE_TICKS && t - flareAt > GAS_LASTS) most = maxOf(most, HELD_HP - player.hitpoints)
-            }
-            check(most in 1..SLAM_PRAYED) { "most lost in a tick beside him with Protect from Melee: $most; ${state(boss)}" }
+            val (icicles, slam) = meleeMaxima(deps, boss)
+            check(icicles in 1..ICICLES_PRAYED) { "most his icicles took through Protect from Melee: $icicles; ${state(boss)}" }
+            check(slam in 1..SLAM_PRAYED) { "most his slam took through Protect from Melee: $slam; ${state(boss)}" }
+        }
+
+    /** Without the prayer the same count sees icicles above 5 (up to 11): the check above can fail. */
+    @Test
+    fun GameTestState.`without protect from melee his icicles go above 5`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp(BESIDE)
+            val (icicles, slam) = meleeMaxima(deps, boss)
+            check(icicles in ICICLES_PRAYED + 1..ICICLES_MAX) { "most his icicles took without the prayer: $icicles; ${state(boss)}" }
+            check(slam in 1..SLAM_MAX) { "most his slam took without the prayer: $slam; ${state(boss)}" }
         }
 
     /** The gas on the vent nearest the player, draining prayer each tick on it (the vents' middles, spec). */
@@ -413,6 +414,40 @@ class DukeSucellusFightTest {
         return avoided to landed
     }
 
+    /**
+     * Beside him for [MELEE_TICKS]: the most lost on each tick after an icicles attack (0 = its own tick), with the gaze's
+     * and gas's ticks left out. The first tick that ever loses is the icicles', the next the slam's -> (icicles, slam).
+     */
+    private fun GameTestScope.meleeMaxima(deps: Deps, boss: Npc): Pair<Int, Int> {
+        BossSpecEngine.fired.clear()
+        boss.opPlayer2(player, deps.ai)
+        val lost = IntArray(MELEE_TICKS)
+        val icicleTicks = ArrayList<Int>()
+        var gazeAt = -GAZE_TICKS
+        var flareAt = -GAS_LASTS
+        for (t in 0 until MELEE_TICKS) {
+            holdPlayer(BESIDE)
+            player.setCurrentLevel(stats.prayer, 99)
+            val before = BossSpecEngine.fired.size
+            advance(ticks = 1)
+            val now = BossSpecEngine.fired.drop(before)
+            if (GAZE in now) gazeAt = t
+            if (FLARE in now) flareAt = t
+            if (ICICLES in now) icicleTicks += t
+            lost[t] = if (t - gazeAt > GAZE_TICKS && t - flareAt > GAS_LASTS) HELD_HP - player.hitpoints else -1
+        }
+        val byOffset = IntArray(ICICLE_GAP_MIN)
+        for (at in icicleTicks) {
+            for (d in byOffset.indices) {
+                val l = lost.getOrNull(at + d) ?: continue
+                if (l > byOffset[d]) byOffset[d] = l
+            }
+        }
+        val hit = byOffset.indices.filter { byOffset[it] > 0 }
+        check(hit.size == 2) { "ticks after his icicles that lost hitpoints: ${byOffset.toList()} (want the icicles' and the slam's); ${state(boss)}" }
+        return byOffset[hit[0]] to byOffset[hit[1]]
+    }
+
     /** On [at] with [HELD_HP] (above any one tick of his: 101 + 12 + 56). */
     private fun GameTestScope.holdPlayer(at: CoordGrid) {
         if (player.coords != at) player.placeAt(at)
@@ -506,11 +541,17 @@ class DukeSucellusFightTest {
         const val HELD_HP = 250
         const val MAGIC_MAX = 48
         const val SLAM_PRAYED = 42
+        const val SLAM_MAX = 56
+        const val ICICLES_PRAYED = 5
+        const val ICICLES_MAX = 11
+        /** His icicles come every 5 ticks above 25% (the ticks after one counted up to the next). */
+        const val ICICLE_GAP_MIN = 5
+        /** Beside him long enough for over a dozen icicles outside the gaze's and gas's ticks. */
+        const val MELEE_TICKS = 120
         /** Five icicles, the gaze (6), three icicles and the flare at 5 ticks each, with room. */
         const val FIRST_FLARE_TICKS = 70
         const val FOUR_ATTACKS = 22
         const val ICICLE_WATCH = 40
-        const val PRAYED_TICKS = 40
         /** The gas forms 2 ticks after the flare (spec), with room; it lasts 10. */
         const val GAS_TICKS = 6
         /** The gaze lands 5 ticks after (spec), with room. */
