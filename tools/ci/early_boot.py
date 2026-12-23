@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """A release commit's boot and base, started early and reused by its release run (12-23, release-10min part 3).
 
-The release commit R is dispatched on its item branch beside its focused and strict runs:
-    gh workflow run batch-boot.yml --ref item/<name> -f early=true
-That run (mode `early`) builds and boot-tests R and runs base's static checks and unit tests; its scope uploads an
+The release commit R is pushed to early/<name> beside its focused and strict runs (a push: the laptop refuses a
+Batch boot started by hand, which would never count for a merge):
+    git push origin <R>:refs/heads/early/<name>
+That push's Batch boot run (mode `early`) builds and boot-tests R and runs base's static checks and unit tests; its scope uploads an
 artifact early-<R>-<origin/main> saying on which main it was judged. When R is then pushed to integ/** and its plan is
 `short`, Batch boot's scope asks this script whether that run can stand for the release run's own boot and base:
 
@@ -11,7 +12,7 @@ artifact early-<R>-<origin/main> saying on which main it was judged. When R is t
                                  the push: without a reuse the release run boots for itself.
   check <sha> <main sha> <id>    rail-gate, at the end: the same answer again, now. Exit 1 when it is not <id>.
 
-Reused only when, among R's dispatched Batch boot runs that carry an early artifact, the NEWEST is finished and green
+Reused only when, among R's Batch boot push runs on early/** that carry an early artifact, the NEWEST is finished and green
 (a newer red or unfinished one wins over an older green one), was judged on the same origin/main as now, and its
 boot, base / static, base / unit, base / verdict and rail-gate jobs each succeeded. Any GitHub answer that can't be
 read: no reuse (find) or red (check).
@@ -62,12 +63,12 @@ def gh_json(path, run=subprocess.run):
 
 
 def runs_of(sha, api=gh_json):
-    got = api(f"repos/{REPO}/actions/workflows/{WORKFLOW}/runs?head_sha={sha}&event=workflow_dispatch&per_page=100")
+    got = api(f"repos/{REPO}/actions/workflows/{WORKFLOW}/runs?head_sha={sha}&event=push&per_page=100")
     if got.get("total_count", 0) > len(got.get("workflow_runs", [])):
-        raise RuntimeError(f"over {len(got['workflow_runs'])} dispatched runs of {sha[:9]}")
+        raise RuntimeError(f"over {len(got['workflow_runs'])} push runs of {sha[:9]}")
     out = []
     for w in got.get("workflow_runs", []):
-        if w.get("head_sha") != sha:
+        if w.get("head_sha") != sha or not str(w.get("head_branch", "")).startswith("early/"):
             continue
         arts = api(f"repos/{REPO}/actions/runs/{w['id']}/artifacts?per_page=100")
         m = early_main([a["name"] for a in arts.get("artifacts", [])], sha)

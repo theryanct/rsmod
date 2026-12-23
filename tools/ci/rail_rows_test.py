@@ -315,15 +315,16 @@ def run_modes():
 
 def run_reused():
     """A short release run that reused an early run (12-23): verify.py reads that run's boot and base, its own mode, and
-    only from a dispatched run of the same sha."""
+    only from a push run of the same sha on early/**."""
     import types
     sys.modules.setdefault("check_record", types.ModuleType("check_record"))
     import verify
     real, got = verify.sh, []
     try:
-        for early_sha, event in (("a", "workflow_dispatch"), ("b", "workflow_dispatch"), ("a", "push")):
-            verify.sh = lambda *a, check=True, s=early_sha, e=event: json.dumps(
-                {"databaseId": int(a[3]), "status": "completed", "conclusion": "success", "headBranch": "x",
+        for early_sha, event, branch in (("a", "push", "early/r"), ("b", "push", "early/r"), ("a", "workflow_dispatch", "early/r"),
+                                         ("a", "push", "item/r")):
+            verify.sh = lambda *a, check=True, s=early_sha, e=event, b=branch: json.dumps(
+                {"databaseId": int(a[3]), "status": "completed", "conclusion": "success", "headBranch": b if a[3] == "9" else "integ/r",
                  "event": e if a[3] == "9" else "push", "headSha": s if a[3] == "9" else "a"})
             run = verify.Run({"databaseId": 1, "status": "completed"})
             run._log = [("scope", "x"), ("reused", "mode=short (decided in scope)"), ("reused", "REUSED-BOOT run=9")]
@@ -341,9 +342,9 @@ def run_reused():
 
 
 CASES = [
-    ("verify (12-23): a reused early run's boot and base stand in; the mode is the release run's own; only the same sha, dispatched",
+    ("verify (12-23): a reused early run's boot and base stand in; the mode is the release run's own; only the same sha, pushed to early/**",
      run_reused(), [(9, "short", [("scope", "success"), ("reused", "success"), ("boot", "success"), ("base / unit", "success")],
-                     ["mode=early (decided in scope)", "BOOT-OK"]), "raises", "raises"]),
+                     ["mode=early (decided in scope)", "BOOT-OK"]), "raises", "raises", "raises"]),
     ("short e2e (content-a3): the short plan, and selected-tests read from the ticket's focused run, all 61 picked classes there",
      (lambda r: r and (r[0], "61 class(es)" in r[1]))(short_ok("all")), ("pass", True)),
     ("short e2e: a3 as it really was, its focused run held 8 chosen classes of the 61 picked: selected-tests fails",

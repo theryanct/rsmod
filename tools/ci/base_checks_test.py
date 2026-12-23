@@ -278,8 +278,8 @@ bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci
 WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
     # release-10min part 3 (12-23): a release commit boots early; its short release run may reuse that
-    ("rail-gate: an item branch's early run passes with boot and base; a reuse only on a short release, boot and base skipped", [
-        gate("item/x", "true", "early", "success", "skipped", "skipped"), gate("item/x", "true", "early", "skipped", "skipped", "skipped"),
+    ("rail-gate: an early run (early/**) passes with boot and base; a reuse only on a short release, boot and base skipped", [
+        gate("early/x", "true", "early", "success", "skipped", "skipped"), gate("early/x", "true", "early", "skipped", "skipped", "skipped"),
         gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "success"),
         gate("integ/r", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "failure"),
         gate("integ/r", "true", "short", "success", "skipped", "skipped", "skipped", "51", "success"),
@@ -288,7 +288,7 @@ CASES = [
         gate("item/x", "true", "short", "skipped", "skipped", "skipped", "skipped", "51", "success"),
         gate("integ/r", "true", "short", "success", "skipped", "skipped", "success", "", "success"),
         gate("integ/r", "true", "short", "success", "skipped", "skipped")]
-     == [True, False, True, False, False, False, False, False, False, True]),
+     == [True, False, True, False, False, False, False, False, False, True] and not gate("feat/x", "true", "early", "success", "skipped", "skipped")),
     ("wiring: an early run boots and runs base without in-game tests; only a short release reuses one, checked again at the end",
      condition(bb, "boot") == "needs.scope.outputs.code == 'true' && needs.scope.outputs.reuse == ''"
      and "mode: ${{ needs.scope.outputs.mode == 'early' && 'short' || needs.scope.outputs.mode }}" in job(bb, "base")
@@ -297,7 +297,8 @@ CASES = [
      and "if: steps.plan.outputs.mode == 'short' && startsWith(github.ref, 'refs/heads/integ/')" in job(bb, "scope")
      and 'early_boot.py" find "$GITHUB_SHA"' in job(bb, "scope") and 'early_boot.py" check "$GITHUB_SHA"' in job(bb, "rail-gate")
      and "name: early-${{ github.sha }}-${{ steps.early.outputs.main }}" in job(bb, "scope")
-     and "refs/heads/main|refs/heads/integ/*) echo \"::error::an early run is for an item branch\"; exit 1;;" in job(bb, "scope")
+     and "if: steps.scope.outputs.code == 'true' && startsWith(github.ref, 'refs/heads/early/')" in job(bb, "scope")
+     and "      - 'early/**'\n" in bb and "inputs.early" not in bb
      and "run-id: ${{ needs.scope.outputs.reuse }}" in job(bb, "reused") and "name: server-install-${{ github.sha }}" in job(bb, "reused")
      and 'echo "REUSED-BOOT run=$REUSE"' in job(bb, "reused") and 'echo "mode=$MODE (decided in scope)"' in job(bb, "reused")
      and "needs.scope.outputs.reuse == ''" in condition(bb, "failures")),

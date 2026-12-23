@@ -27,7 +27,7 @@ Per mode (worker branches):
               success). Scope saying code=false while the diff has code fails that row.
 A sha with any integ/** push run is verified as that bundle, whatever branch was pushed last.
 A short release run whose `reused` job names an early run (tools/ci/early_boot.py, 12-23) is read with that run's boot
-and base jobs and their logs in place of its own skipped ones; the early run must be a dispatched run of the same sha.
+and base jobs and their logs in place of its own skipped ones; the early run must be a push run of the same sha on early/**.
 A bundle whose plan was `short` (no in-game tests, Ryan 2026-12-20) gets two rows CI can't decide: `short-release`
 (tools/ci/short_release.py again, now: a red run since CI decided wins) and `ticket` (the laptop's full_run_gate.py
 ticket passed for this very sha), with the bundle row; no integration row. Its run has no JUnit XML, so the bundle
@@ -112,7 +112,7 @@ class Run:
         self._early = False
 
     def early(self):
-        """The early run this run's `reused` job names, a dispatched run of the same commit; None when it reused none."""
+        """The early run this run's `reused` job names, a push run of the same commit on early/**; None when it reused none."""
         if self._early is False:
             self._early = None
             rid = vl.reused_from(self.own_log())
@@ -120,8 +120,8 @@ class Run:
                 mine = json.loads(sh("gh", "run", "view", str(self.id), "-R", REPO, "--json", "headSha"))["headSha"]
                 info = json.loads(sh("gh", "run", "view", str(rid), "-R", REPO, "--json",
                                      "databaseId,conclusion,status,event,headBranch,headSha"))
-                if info.get("headSha") != mine or info.get("event") != "workflow_dispatch":
-                    raise RuntimeError(f"run {self.id} reused run {rid}, which is not a dispatched run of {mine[:9]}")
+                if info.get("headSha") != mine or info.get("event") != "push" or not str(info.get("headBranch")).startswith("early/"):
+                    raise RuntimeError(f"run {self.id} reused run {rid}, which is not an early run of {mine[:9]}")
                 self._early = Run(info)
         return self._early
 

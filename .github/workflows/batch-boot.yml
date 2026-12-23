@@ -9,8 +9,7 @@ name: Batch boot
 # choice can't judge runs the whole suite in six parts instead (job `integ` or `full`). The daily run does it all on main.
 # A release whose short runs passed (tools/ci/short_release.py, Ryan 2026-12-20) is `short`: base without its in-game
 # part, and boot; rail-gate checks the short runs again.
-# A release commit can boot early (12-23, release-10min): dispatched with early=true on its item branch, beside its
-# focused and strict runs, it builds, boots and runs base without in-game tests (mode `early`). A short release run of
+# A release commit can boot early (12-23, release-10min): pushed to early/<name>, beside its focused and strict runs, it builds, boots and runs base without in-game tests (mode `early`). A short release run of
 # that very commit, on the same origin/main, then takes that run's boot and base (job `reused`, tools/ci/early_boot.py)
 # instead of doing them again; anything else boots for itself.
 # R0b (2026-12-12, v8 §4): ONE required check, `rail-gate`, on this push run. `scope` decides whether
@@ -27,14 +26,9 @@ on:
       - 'ci/**'
       - 'seed/**'
       - 'diag/**'
+      - 'early/**'
   # No paths-ignore (R0b): a docs-only push must still produce `rail-gate`; `scope` skips the work.
   workflow_dispatch:
-    inputs:
-      early:
-        description: "A release commit's boot and base, early (on its item branch; its release run may reuse them)"
-        type: boolean
-        required: false
-        default: false
 
 concurrency:
   group: batch-boot-${{ github.ref }}
@@ -67,6 +61,9 @@ jobs:
           if [ "$GITHUB_REF" = refs/heads/main ] || [ "${GITHUB_REF#refs/heads/integ/}" != "$GITHUB_REF" ]; then
             echo "SCOPE code=true (main/integ)"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          if [ "${GITHUB_REF#refs/heads/early/}" != "$GITHUB_REF" ]; then
+            echo "SCOPE code=true (an early run)"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           base=$(git merge-base origin/main HEAD)
           # --no-renames: a code file moved to docs/ must count as a code change (deleted path).
           files=$(git diff --name-only --no-renames "$base" HEAD)
@@ -79,18 +76,17 @@ jobs:
       # Which tests, and why. An error here fails `scope`, and with it the push.
       - name: Which tests this push runs
         id: plan
-        if: steps.scope.outputs.code == 'true' && !inputs.early
+        if: steps.scope.outputs.code == 'true' && !startsWith(github.ref, 'refs/heads/early/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -I tools/ci/release_plan.py "$GITHUB_REF" origin/main
 
-      # An early run: boot and base without in-game tests (its focused and strict runs have them), never on main or a
-      # release branch. The artifact's name says on which main it was judged; early_boot.py reads it.
+      # An early run (a push to early/**): boot and base without in-game tests (its focused and strict runs have them).
+      # The artifact's name says on which main it was judged; early_boot.py reads it.
       - name: Early run
         id: early
-        if: steps.scope.outputs.code == 'true' && inputs.early
+        if: steps.scope.outputs.code == 'true' && startsWith(github.ref, 'refs/heads/early/')
         run: |
-          case "$GITHUB_REF" in refs/heads/main|refs/heads/integ/*) echo "::error::an early run is for an item branch"; exit 1;; esac
           main=$(git rev-parse origin/main)
           echo "EARLY sha=$GITHUB_SHA main=$main"
           mkdir -p .data/early && echo "$main" > .data/early/main.txt
@@ -829,7 +825,7 @@ jobs:
             refs/heads/integ/*:affected) ;;
             refs/heads/integ/*:short) ;;  # no in-game tests; checked again below
             refs/heads/integ/*) fail "a release needs mode full or affected, not '$MODE'";;
-            *:early) ;;  # an item branch's early run: boot, and base without in-game tests
+            refs/heads/early/*:early) ;;  # an early run: boot, and base without in-game tests
             *:full) full=success;;
             *:affected|*:none) ;;
             *) fail "scope gave no mode ('$MODE')";;

@@ -1188,11 +1188,12 @@ def early_cases():
             return {"artifacts": [{"name": n} for n in arts.get(rid, [])]} if "/artifacts" in path else {"jobs": [
                 {"name": n, "conclusion": c} for n, c in jobs.get(rid, {}).items()]}
         return call
-    w = [{"id": 5, "head_sha": S, "status": "completed", "conclusion": "success", "created_at": "t1"},
-         {"id": 6, "head_sha": S, "status": "completed", "conclusion": "success", "created_at": "t2"},
-         {"id": 7, "head_sha": "e" * 40, "status": "completed", "conclusion": "failure", "created_at": "t3"}]
-    a = api(w, {5: [eb.artifact_name(S, M)], 6: ["server-install-" + S]}, {5: good})
-    yield ("early: GitHub's answer read: the early runs found by their mark, another sha's left out",
+    w = [{"id": 5, "head_sha": S, "head_branch": "early/r", "status": "completed", "conclusion": "success", "created_at": "t1"},
+         {"id": 6, "head_sha": S, "head_branch": "early/r", "status": "completed", "conclusion": "success", "created_at": "t2"},
+         {"id": 7, "head_sha": "e" * 40, "head_branch": "early/r", "status": "completed", "conclusion": "failure", "created_at": "t3"},
+         {"id": 8, "head_sha": S, "head_branch": "feat/r", "status": "completed", "conclusion": "success", "created_at": "t4"}]
+    a = api(w, {5: [eb.artifact_name(S, M)], 6: ["server-install-" + S], 8: [eb.artifact_name(S, M)]}, {5: good, 8: good})
+    yield ("early: GitHub's answer read: the early runs found by their mark on early/**, another sha's or branch's left out",
            [(x["id"], x["main"]) for x in eb.runs_of(S, a)] == [(5, M), (6, None)] and eb.decide(eb.runs_of(S, a), M)[0] == 5)
 
     def cli(*argv, api=a):
