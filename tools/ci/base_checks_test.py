@@ -574,7 +574,19 @@ CASES = [
      "path: part-dirs" in job(focused, "merge") and 'if [ "$n" != "$COUNT" ]; then' in job(focused, "merge")
      and job(focused, "merge").index("One result per part") < job(focused, "merge").index("Tests actually ran (all parts together)")),
     ("split: a class with no time, or a pattern that isn't one class, counts 12 s", [b.pattern_seconds(x, TIMES) for x in
-     ("*Nope*", "Long", "*Long*.one test", "*Long*")] == [12, 12, 12, 260.0]),
+     ("*Nope*", "Long", "*Long*.one test", "*Long*", "*Nope", "*Lo*ng", "*Long.one", "org.x.Nope")] == [12, 12, 12, 260.0, 12, 12, 12, 12]),
+    # 12-23: the selection writes `*Name`; those counted 12 s each, so the 4 parts were dealt by count
+    ("split: `*Name` (what the selection writes) and `pkg.Name` weigh by their measured time, like `*Name*`",
+     [b.pattern_seconds(x, TIMES) for x in ("*Long", "org.rsmod.x.Long", "*Long*")] == [260.0, 260.0, 260.0]),
+    ("split: tonight's 122 classes (focused run 51457339408) by test_times.tsv (609 s: 3 machines, not 4): the longest part at most 1.3 x the mean,"
+     " InterruptionTest and DialogueTreeWalkTest in different parts",
+     (lambda pats, times: (lambda parts: (lambda cost: len(parts) == 3 and not b.parts_problems(",".join(pats), parts)
+                                          and max(cost) <= 1.3 * sum(cost) / len(cost)
+                                          and [i for i, q in enumerate(parts) if "*InterruptionTest" in q.split(",")]
+                                          != [i for i, q in enumerate(parts) if "*DialogueTreeWalkTest" in q.split(",")])(
+         [sum(b.pattern_seconds(x, times) for x in q.split(",")) for q in parts]))(
+         b.split_parts(":content:quests:integration", ",".join(pats), times)))(
+         open(os.path.join(HERE, "fixtures", "focused_51457339408_tests.txt"), encoding="utf-8").read().split(), b.test_times())),
     ("split: test_times.tsv reads, the slowest of two same-named classes", (lambda d: (open(d + "/t.tsv", "w").write(
         "# h\nc/a\tx.ATest\t10.5\nc/b\ty.ATest\t20\nbad\nc/c\tz.BTest\tn/a\n"), b.test_times(d + "/t.tsv"))[1])(tempfile.mkdtemp())
      == {"ATest": 20.0}),
