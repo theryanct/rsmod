@@ -6,3 +6,8 @@
 # 35). Wiki "Weiss": "All methods of accessing Weiss require at least partial completion of the quest Making Friends with
 # My Arm", which isn't built. Its Travel stays Cold War's (ColdWar.kt); its Iceberg rows stay gated on Cold War.
 peng_boat_rell	peng_boat_3ops	2708	3732	0	rsmod-backlog#213	Making Friends with My Arm
+#
+# The cliff path from Larry's boat up to Weiss (Wiki, Making Friends with My Arm: "climb up the rockslides, and use a rope on
+# the tree. Next, climb the rope and cross the ledge"): the rope is the quest's, shown from my2arm_status 45.
+my2arm_cliff_shortcut_3	my2arm_cliff_shortcut_3_rope	2853	3962	0	rsmod-backlog#213	Making Friends with My Arm
+my2arm_cliff_shortcut_3_ropetrail_multi	my2arm_cliff_shortcut_3_ropetrail	2854	3962	0	rsmod-backlog#213	Making Friends with My Arm
