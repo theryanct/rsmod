@@ -92,6 +92,7 @@ CASES = [
     ("sym: inserted in the middle, the old rows keep their order", added(case_rows("sym", SYM, "10\tgoblin_varp\n12\tduke_varp\n11\timp_varp\n")) == ["duke_varp"]),
     ("sym: SEEDED an old id under a new name falls back", case_rows("sym", SYM, SYM.replace("11\timp_varp", "11\tduke_varp")) is None
      and case_rows("sym", SYM, SYM + "11\tduke_varp\n") is None),
+    ("drop, sym: a key twice falls back (the order check sees it too)", case_rows("sym", SYM, SYM + "10\tgoblin_varp\n") is None),
     ("sym: SEEDED an old name under a new id falls back", case_rows("sym", SYM, SYM + "12\timp_varp\n") is None),
     ("sym: SEEDED a line without a tab falls back", case_rows("sym", SYM, SYM + "12 duke_varp\n") is None),
 ]
@@ -162,6 +163,8 @@ REPO = {
     ".data/symbols/varp.sym": "10\tgoblin_varp\n",
     "content/other/far/src/main/kotlin/Varps.kt": 'package org.rsmod.content.far\nval v = find("hydra_ring_pieces")\n',
     "content/other/far/src/integration/kotlin/VarpTest.kt": kt_test("org.rsmod.content.far", "VarpTest", "import org.rsmod.content.far.v"),
+    # A whole-table test of .data/symbols/ (table_rows.tsv), named by nothing here.
+    "api/cache/src/integration/kotlin/VarpBitCollisionTest.kt": kt_test("org.rsmod.api.cache", "VarpBitCollisionTest"),
 }
 GRADLE = REPO["content/bosses/build.gradle.kts"]
 
@@ -183,7 +186,7 @@ REPO_CASES = [
     ("bosslist: SEEDED a key put in the middle, or into the quest list, still reaches the list's users", lambda: "FarTest" in fake_repo(
         REPO, {SPEC_KT: SPEC_LIST.replace("{extra}", "").replace('            "obor",\n', '            "duke",\n            "obor",\n'), "content/bosses/specs/duke.toml": "x\n"})[2]
         and "FarTest" in fake_repo(REPO, {SPEC_KT: SPEC_LIST.replace("{extra}", "").replace('"flambeed",\n', '"flambeed",\n            "duke",\n'), "content/bosses/specs/duke.toml": "x\n"})[2]),
-    ("sym: a new name a changed file uses picks that file's tests", lambda: (lambda r: "VarpTest" in r[2] and not r[0].startswith("mode=full"))(
+    ("sym: a new name a changed file uses picks that file's tests, and the whole-table tests", lambda: (lambda r: {"VarpTest", "VarpBitCollisionTest"} <= r[2] and not r[0].startswith("mode=full"))(
         fake_repo(REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n11\thydra_ring_pieces\n"}))),
     ("sym: SEEDED a new name nobody uses falls back to the names rule (no test: everything)", lambda: fake_repo(
         REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n11\tnobody_uses_this\n"})[0].startswith("mode=full")),
