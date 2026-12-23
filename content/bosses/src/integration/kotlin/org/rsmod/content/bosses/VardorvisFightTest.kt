@@ -151,6 +151,34 @@ class VardorvisFightTest {
         }
 
     /**
+     * A live start, with nothing set by the test: the player climbs in by his rocks, the arena spawns him (on_entry), the
+     * player attacks him once and he fights back. Wiki infobox: aggressive = No, so walking in alone starts nothing. CI
+     * 51209622635: the arena's own spawn, set on the player by the test, stood still; this shows whether a player's
+     * attack starts the fight as it would live.
+     */
+    @Test
+    fun GameTestState.`climbing in and attacking him once, the arena's own spawn fights back`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class) { deps ->
+            allocArena()
+            val type = findLocTypes { it.internalName == "dt2_stranglewood_boss_entry_op" }.first()
+            val rocks = placeMapLoc(ROCKS, type, LocShape.CentrepieceStraight, LocAngle.West)
+            player.placeAt(ROCKS.translate(-1, 0))
+            player.setBaseLevel(stats.hitpoints, PLAYER_HP)
+            player.setCurrentLevel(stats.hitpoints, PLAYER_HP)
+            player.setBossAutoPrayer(false)
+            advance(ticks = 10)
+            opLabel(rocks, type.op.toList(), "Climb-over")
+            advanceUntil({ player.coords == ENTRY_LAND }, timeoutTicks = OP_TICKS) { "Climb-over didn't lead in: at ${player.coords}" }
+            val boss = deps.npcs.firstOrNull { it.type.internalName == MAIN } ?: error("he didn't come out on entry")
+            // The test world's npc info (not a game setting): without it the test client never sees him.
+            boss.infoProtocol = ObservedNpcInfo
+            player.opNpc2(boss)
+            advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
+                "he never fought back; ${state(boss)} player at ${player.coords} interaction=${player.interaction}"
+            }
+        }
+
+    /**
      * Out is the inside set of rocks (a stand-in the spec places: on the static map the real rocks are walled off from
      * inside, CI 51204600519), used in the middle of the fight: once he has hit the player, the player walks to them and
      * Climb-over leads out to the exit land. He is set on the player as in the other fights here (the test world runs no
