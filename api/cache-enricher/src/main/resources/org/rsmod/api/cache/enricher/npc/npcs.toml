@@ -25802,6 +25802,9 @@ examine = 'This ghost looks quite rebellious.'
 npc = 'cerberus_attacking'
 examine = 'A three-headed gigantic hound. Guardian of the River of Souls.'
 slayer_req = 91
+attack_anim = 4490 # cerberus_attack_range (her own rig; the cache has none: npc_anim_skeletons)
+defend_anim = 4489 # cerberus_defend
+death_anim = 4495 # cerberus_death
 
 [[config]]
 npc = 'cerberus_sitting'
@@ -30535,10 +30538,15 @@ freeze_resistance = 50 # Wiki "Freeze" (Scurrius)
 npc = 'rat_boss_instance'
 examine = "You're never more than six feet away from one."
 freeze_resistance = 50 # Wiki "Freeze" (Scurrius)
-
+attack_anim = 10692 # npc_rat_boss_attack_melee_01 (his own rig: npc_anim_skeletons)
+defend_anim = 10687 # npc_rat_boss_idle_01 (no block seq on his rig)
+death_anim = 10705 # npc_rat_boss_death_01: no frame data (0 ticks), so his spec's [npc] death_ticks (6, estimate) times it
 [[config]]
 npc = 'rat_boss_giant_rat'
 examine = 'Overgrown vermin.'
+attack_anim = 4933 # giant_rat_update_attack (its own rig: npc_anim_skeletons)
+defend_anim = 4934 # giant_rat_update_defend
+death_anim = 4935 # giant_rat_update_death
 
 [[config]]
 npc = 'rat_boss_giant_rat_patrol'

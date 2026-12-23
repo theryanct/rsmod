@@ -56,6 +56,11 @@ public data class SpecNpc(
     val size: Int,
     val respawnTicks: Int,
     val aggressive: Boolean,
+    /**
+     * `death_ticks`: how long his death takes, for a death seq the cache has no frames for (0 ticks: NpcDeath would
+     * refuse it and he would never die); null = the seq's own length (api/death NpcDeathTicks).
+     */
+    val deathTicks: Int? = null,
     /** `every_attack` or `once`: he stops to attack from where he stands (BossAttackOrders); null = the npc's own way. */
     val fromAfar: String? = null,
     /** With `from_afar = every_attack`: he only walks once the player has left the tile he first saw them on. */
@@ -336,6 +341,10 @@ public object BossSpecLoader {
                     size = npc.int("size", 1),
                     respawnTicks = npc.int("respawn_ticks", 0),
                     aggressive = npc["aggressive"] as? Boolean ?: false,
+                    deathTicks =
+                        (npc["death_ticks"] as? Number)?.toInt()?.also {
+                            if (it !in 1..MAX_DEATH_TICKS) throw BossSpecException("[npc] death_ticks is from 1 to $MAX_DEATH_TICKS: $it")
+                        },
                     fromAfar = npc["from_afar"] as? String,
                     standsUntilMoved = npc["stands_until_moved"] == true,
                     formTicks = (npc["form_ticks"] as? Number)?.toInt(),
@@ -506,6 +515,9 @@ public object BossSpecLoader {
         }
         return errors
     }
+
+    /** `[npc] death_ticks` at most (npc_anim_skeletons' longest death, ~10 s). */
+    private const val MAX_DEATH_TICKS = 17
 
     /** Keys and sections the toolkit and the arenas read, which know only the bosses of [BossSpecFiles.all]. */
     private val LISTED_BOSS_ONLY =

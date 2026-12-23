@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.toolkit
 
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.death.NpcDeathTicks
 import org.rsmod.api.death.NpcDropReach
 import org.rsmod.api.death.NpcDropRolls
 import org.rsmod.api.death.NpcDropsEvent
@@ -16,6 +17,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.type.refs.varp.VarpReferences
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.interfaces.prayer.tab.PrayerRepository
 import org.rsmod.content.interfaces.prayer.tab.configs.PrayerTabQueues
 import org.rsmod.game.entity.Npc
@@ -513,6 +515,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         val types = npcTypes.values.associateBy { it.internalName }
+        // `[npc] death_ticks` (SCHEMA.md): a death seq with no frames gets the spec's length, opt-in.
+        NpcDeathTicks.clear()
+        for (spec in BossSpecLoader.loadAll()) {
+            val ticks = spec.npc.deathTicks ?: continue
+            for (name in listOf(spec.npc.main) + spec.npc.variants) NpcDeathTicks.register(name, ticks)
+        }
         for (boss in Bosses.all) {
             for (name in boss.npcs) {
                 val type = checkNotNull(types[name]) { "Boss ${boss.display}: no npc '$name'" }

@@ -14,6 +14,8 @@ import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.config.refs.varps
+import org.rsmod.api.death.NpcDeathTicks
+import org.rsmod.api.death.NpcKilledEvent
 import org.rsmod.api.death.plugin.NpcDeathScript
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
@@ -24,10 +26,12 @@ import org.rsmod.api.player.features.setBossAutoPrayer
 import org.rsmod.api.player.features.setBossDifficulty
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.spells.MagicSpellModule
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.scurrius.ScurriusScript
+import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
 import org.rsmod.content.bosses.toolkit.BossArenas
 import org.rsmod.content.bosses.toolkit.BossAttackLimits
@@ -43,8 +47,10 @@ import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.type.seq.SeqTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
@@ -56,7 +62,9 @@ import org.rsmod.routefinder.flag.CollisionFlag
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class ScurriusFightTest {
-    class Deps @Inject constructor(val ai: AiPlayerInteractions, val npcs: NpcList, collision: CollisionFlagMap) {
+    class Deps
+    @Inject
+    constructor(val ai: AiPlayerInteractions, val npcs: NpcList, collision: CollisionFlagMap, val seqs: SeqTypeList) {
         // The failure messages read the test world's collision (GameTestScope keeps its own private).
         init {
             probeCollision = collision
@@ -125,6 +133,72 @@ class ScurriusFightTest {
                 BossSpecEngine.forceSpecial = null
             }
         }
+
+    /**
+     * His own death seq has no frame data (0 ticks), so NpcDeath used to refuse it and he never died: the spec's
+     * `[npc] death_ticks = 6` times it. He dies, his kill (and drops) come once, 6 ticks after his death begins.
+     */
+    @Test
+    fun GameTestState.`he dies on his own death seq, drops once, after six ticks`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, KillCounterScript::class) { _ ->
+            KillCounterScript.kills.clear()
+            val boss = setUp()
+            check(NpcDeathTicks.of(boss) == DEATH_TICKS) { "his death_ticks: ${NpcDeathTicks.of(boss)}" }
+            val took = killTicks(boss)
+            check(took in DEATH_TICKS..DEATH_TICKS + 2) { "his death took $took ticks, the spec says $DEATH_TICKS" }
+            advance(ticks = 15)
+            val his = KillCounterScript.kills.filter { it.first == ScurriusScript.MAIN }
+            check(his.size == 1) { "${his.size} kills: ${KillCounterScript.kills}" }
+        }
+
+    /**
+     * Absent = unchanged: only the npcs of the specs that set `[npc] death_ticks` have a row, and npcs without one die
+     * on their seq's own length: a giant rat (its own death 4935) and a man (the default death anim).
+     */
+    @Test
+    fun GameTestState.`npcs whose spec has no death_ticks die on their own seq length`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, KillCounterScript::class) { deps ->
+            KillCounterScript.kills.clear()
+            setUp()
+            val asked =
+                BossSpecLoader.loadAll().filter { it.npc.deathTicks != null }.flatMap { listOf(it.npc.main) + it.npc.variants }.toSet()
+            check(NpcDeathTicks.names() == asked) { "death_ticks rows ${NpcDeathTicks.names()}, specs ask for $asked" }
+            for (name in listOf(ScurriusScript.RAT, "man")) {
+                val npc = spawnNpc(player.coords.translate(-1, 0), npcTypes.values.first { it.internalName == name })
+                npc.infoProtocol = ObservedNpcInfo
+                check(NpcDeathTicks.of(npc) == null) { "$name has death_ticks ${NpcDeathTicks.of(npc)}, its spec asks none" }
+                val took = killTicks(npc)
+                if (name == ScurriusScript.RAT) {
+                    val own = deps.seqs.types.getValue(GIANT_RAT_DEATH).tickDuration
+                    check(took in own..own + 2) { "$name's death took $took ticks, its seq $own" }
+                }
+                check(KillCounterScript.kills.count { it.first == name } == 1) { "$name kills: ${KillCounterScript.kills}" }
+            }
+        }
+
+    /** Ticks from his last hit to his kill (NpcKilledEvent comes as the drops spawn, after the death seq). */
+    private fun GameTestScope.killTicks(npc: Npc): Int {
+        npc.hitpoints = 1
+        player.setBaseLevel(stats.attack, 99)
+        player.setCurrentLevel(stats.attack, 99)
+        player.opNpc2(npc)
+        advanceUntil({ npc.hitpoints <= 0 }, timeoutTicks = 60) { "${npc.type.internalName} never took the last hit; hp ${npc.hitpoints}" }
+        val diedAt = player.currentMapClock
+        val name = npc.type.internalName
+        advanceUntil({ KillCounterScript.kills.any { it.first == name } }, timeoutTicks = 20) { "no kill of $name within 20 ticks" }
+        return KillCounterScript.kills.first { it.first == name }.second - diedAt
+    }
+
+    /** Records kills (npc name, map clock): NpcKilledEvent comes as the drops spawn. */
+    class KillCounterScript : PluginScript() {
+        override fun ScriptContext.startup() {
+            onEvent<NpcKilledEvent> { kills += (npc.type.internalName ?: "?") to npc.currentMapClock }
+        }
+
+        companion object {
+            val kills = ArrayList<Pair<String, Int>>()
+        }
+    }
 
     @Test
     fun GameTestState.`a rat dies to any hit`() =
@@ -333,6 +407,10 @@ class ScurriusFightTest {
         val LAIR_NE = CoordGrid(3309, 9878)
         val SPOT = CoordGrid(3294, 9867)
         const val PLAYER_HP = 99
+        /** specs/scurrius.toml [npc] death_ticks (estimate). */
+        const val DEATH_TICKS = 6
+        /** giant_rat_update_death, the rat's npcs.toml death_anim. */
+        const val GIANT_RAT_DEATH = 4935
         /** 78% of 500: phase two. */
         const val EATING_HP = 390
         /** 25% of 500: phase three. */

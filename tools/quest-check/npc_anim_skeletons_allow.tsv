@@ -137,3 +137,4 @@ cata_boss_altar_open_w	attack_anim	Skotizo's awakened altar never attacks (Wiki:
 ds2_dragon_head_lit	attack_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
 ds2_dragon_head_lit	defend_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
 ds2_dragon_head_lit	death_anim	DS2 forge's dragon head: a spell target only (no Attack op, never fights or dies); human default kept
+rat_boss_instance	death_anim	His own death npc_rat_boss_death_01 (skeleton 2191, his idle rig) has no frame data, so 0 ticks: the boss spec [npc] death_ticks = 6 (estimate, jmaow) times it in NpcDeath
