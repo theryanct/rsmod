@@ -2,12 +2,15 @@
 """Prune finished branches on GitHub (owner 12-23: "add a github action step that prunes ... so you arent remembering").
 Run by .github/workflows/branch-prune.yml; tools/ci/branch_prune_test.py pins every rule.
 
-  merged <head sha> [--dry-run]   after a merged PR: every branch whose tip is an ancestor of the PR's head (contained,
-                                  no name guessing).
+  merged <head sha> <base sha> [--dry-run]
+                                  after a merged PR: every branch whose tip is an ancestor of the PR's head (contained,
+                                  no name guessing) and not of its base, with no push or run in the last 6 h.
   daily [--dry-run]               probe/*, early/*, integ/* and item/*-red* branches whose newest workflow run finished
-                                  over 24 h ago, or that have no run and a tip older than 2 days.
+                                  (updated_at) over 24 h ago, or that have no run and a tip older than 2 days. Any other
+                                  item/* goes only after a merge.
 
-Never, checked first and in this order: a hard-coded deny list (main, bundle/*, parked/*, wip/*), the default branch,
+Never, checked first and in this order: the keep file (branch_prune_keep.txt, main's copy; unreadable = red, nothing
+deleted), a hard-coded deny list (main, bundle/*, parked/*, wip/*), the default branch,
 protected branches, the head or base of any open PR, a branch a workflow run is still using (queued or running).
 Nothing is lost: a branch whose tip is not an ancestor of origin/main gets a tag archive/<branch>-<short sha> on that
 tip before its name is deleted; one main contains needs none. Each action is one line: PRUNE <branch> <sha> <rule>
@@ -18,6 +21,7 @@ Right before each deletion the branch's sha is read again: a branch that moved s
 import datetime
 import fnmatch
 import json
+import os
 import subprocess
 import sys
 import urllib.parse
@@ -28,6 +32,21 @@ DAILY = ("probe/*", "early/*", "integ/*", "item/*-red*")
 MAX_DELETIONS = 30
 RUN_AGE = datetime.timedelta(hours=24)
 NO_RUN_AGE = datetime.timedelta(days=2)
+RECENT = datetime.timedelta(hours=6)
+# More never-globs, read from main's checkout beside this script: one glob per line, # comments.
+KEEP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "branch_prune_keep.txt")
+
+
+def read_keep(path=KEEP_FILE):
+    try:
+        with open(path, encoding="utf-8") as f:
+            globs = [l.split("#", 1)[0].strip() for l in f]
+    except OSError as e:
+        raise Stop(f"keep file {path} unreadable: {e}")
+    globs = [g for g in globs if g]
+    if not globs:
+        raise Stop(f"keep file {path} names nothing")
+    return globs
 
 
 class Stop(Exception):
@@ -62,18 +81,31 @@ def daily_due(name, newest_run, tip_time, now):
     return newest_run["status"] == "completed" and now - iso(newest_run["updated_at"]) > RUN_AGE
 
 
-def plan(branches, ctx, rule, now, head=None):
-    """branches: {name: sha}. ctx: default, protected, open_heads, running (sets), is_ancestor(a, b), on_main(sha),
-    newest_run(name), tip_time(sha). -> ([(name, sha, rule, archived)], [(name, why kept)])."""
+def recent(newest_run, tip_time, now):
+    """Pushed, or run, in the last RECENT: a branch maybe still waiting on its ticket."""
+    return now - tip_time < RECENT or (newest_run is not None and now - iso(newest_run["updated_at"]) < RECENT)
+
+
+def plan(branches, ctx, rule, now, head=None, base=None):
+    """branches: {name: sha}. ctx: keep (globs), default, protected, open_heads, running (sets), is_ancestor(a, b),
+    on_main(sha), newest_run(name), tip_time(sha). -> ([(name, sha, rule, archived)], [(name, why kept)])."""
     out, kept = [], []
     for name in sorted(branches):
         sha = branches[name]
+        if any(fnmatch.fnmatchcase(name, p) for p in ctx["keep"]):
+            kept.append((name, "keep file"))
+            continue
         why = denied(name, ctx["default"], ctx["protected"], ctx["open_heads"], ctx["running"])
         if why:
             kept.append((name, why))
             continue
         if rule == "merged":
-            due = ctx["is_ancestor"](sha, head)
+            # Contained in the PR's head, but not already in its base (a branch made at main's tip before its first
+            # commit), and not pushed or run lately (a release branch waiting on its ticket inside another's head).
+            due = ctx["is_ancestor"](sha, head) and not ctx["is_ancestor"](sha, base)
+            if due and recent(ctx["newest_run"](name), ctx["tip_time"](sha), now):
+                kept.append((name, "pushed or run in the last 6 h"))
+                due = False
         else:
             due = daily_due(name, ctx["newest_run"](name), ctx["tip_time"](sha), now)
         if due:
@@ -164,18 +196,20 @@ def apply(actions, api=gh, dry_run=True, out=sys.stdout):
     return done
 
 
-def main(argv, api=gh, g=git, now=None, out=sys.stdout):
+def main(argv, api=gh, g=git, now=None, out=sys.stdout, keep_file=KEEP_FILE):
     dry = "--dry-run" in argv
     args = [a for a in argv if a != "--dry-run"]
-    if not ((len(args) == 2 and args[0] == "merged") or args == ["daily"]):
+    if not ((len(args) == 3 and args[0] == "merged") or args == ["daily"]):
         print(__doc__, file=out)
         return 2
     try:
+        keep = read_keep(keep_file)
         branches, ctx = context(api, g)
+        ctx["keep"] = keep
         actions, kept = plan(branches, ctx, args[0], now or datetime.datetime.now(datetime.timezone.utc),
-                             args[1] if args[0] == "merged" else None)
+                             *(args[1:3] if args[0] == "merged" else ()))
         for name, why in kept:
-            if why != "deny list":
+            if why not in ("deny list", "keep file"):
                 print(f"KEEP {name}: {why}", file=out)
         n = apply(actions, api, dry, out)
     except Stop as e:

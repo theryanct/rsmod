@@ -53,11 +53,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
         run: |
           if [ "$EVENT" = pull_request ]; then
-            git fetch -q origin "$HEAD_SHA" || true
-            python3 -I tools/ci/branch_prune.py merged "$HEAD_SHA" $DRY
+            git fetch -q origin "$HEAD_SHA" "$BASE_SHA" || true
+            python3 -I tools/ci/branch_prune.py merged "$HEAD_SHA" "$BASE_SHA" $DRY
           else
             python3 -I tools/ci/branch_prune.py daily $DRY
           fi
