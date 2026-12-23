@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Cases for ticket_checks.py, no game cache or network: python3 -I tools/ci/ticket_checks_test.py"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ticket_checks as t  # noqa: E402
+
+bad = []
+
+
+def want(name, cond):
+    print(("ok   " if cond else "FAIL ") + name)
+    if not cond:
+        bad.append(name)
+
+
+def git(cwd, *a):
+    return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+with tempfile.TemporaryDirectory() as d:
+    repo = os.path.join(d, "r")
+    os.makedirs(repo)
+    git(repo, "init", "-q")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x")
+    sha = git(repo, "rev-parse", "HEAD")
+    out = os.path.join(d, "out")
+    real = dict(t.CHECKS)
+
+    t.CHECKS["op_new"] = lambda root: {"op_new": (True, "fine")}
+    rc = t.main(["op_new", "--out", out], root=repo)
+    rec = json.load(open(os.path.join(out, "op_new.json"), encoding="utf-8"))
+    want("green check: exit 0, one record with this sha", rc == 0 and rec["sha"] == sha and rec["ok"] is True
+         and rec["check"] == "op_new" and rec["line"] == "fine" and isinstance(rec["seconds"], float))
+
+    t.CHECKS["content_steps"] = lambda root: {"content_steps": (True, "40 steps"), "cache_lints": (False, "RED varbit_width")}
+    rc = t.main(["content_steps", "--out", out], root=repo)
+    cl = json.load(open(os.path.join(out, "cache_lints.json"), encoding="utf-8"))
+    cs = json.load(open(os.path.join(out, "content_steps.json"), encoding="utf-8"))
+    want("content_steps writes both rows; a red one gives exit 1", rc == 1 and cs["ok"] is True and cl["ok"] is False
+         and "varbit_width" in cl["line"])
+
+    want("an unknown check is refused (exit 2), nothing run", t.main(["nonsense", "--out", out], root=repo) == 2)
+    want("no check named is refused", t.main(["--out", out], root=repo) == 2)
+    want("outside a git checkout is refused", t.main(["op_new", "--out", out], root=d) == 2)
+
+    t.CHECKS.clear()
+    t.CHECKS.update(real)
+    res = t.check_op_new(repo)
+    want("op_new without origin/main is RED, not skipped", res["op_new"][0] is False and "did not run" in res["op_new"][1])
+    git(repo, "update-ref", "refs/remotes/origin/main", sha)
+    res = t.check_op_new(repo)
+    want("op_new without the enriched cache is RED, not skipped",
+         res["op_new"][0] is False and "no enriched game cache" in res["op_new"][1])
+
+    calls = []
+    t._run, orig = (lambda *a, **k: (calls.append(a), (_ for _ in ()).throw(subprocess.TimeoutExpired("x", 1800)))[1]), t._run
+    res = t.check_content_steps(repo)
+    t._run = orig
+    want("content_steps timing out is RED in both rows",
+         all(res[n][0] is False and "timed out after 1800" in res[n][1] for n in ("content_steps", "cache_lints")))
+
+    t._run = lambda *a, **k: subprocess.CompletedProcess(a, 1, "no json here\n", "boom")
+    res = t.check_content_steps(repo)
+    t._run = orig
+    want("content_steps printing no verdict is RED in both rows",
+         all(res[n][0] is False and "did not run" in res[n][1] for n in ("content_steps", "cache_lints")))
+
+    long = "x" * 5000
+    rec = t.write(out, sha, "op_new", False, long, 1.23)
+    want("a long line is cut to 1500 characters", len(rec["line"]) == 1500 and rec["seconds"] == 1.2)
+
+    ex = os.path.join(d, "ex")
+    os.makedirs(ex)
+    with open(os.path.join(repo, "f.txt"), "w") as f:
+        f.write("one\n")
+    git(repo, "add", "f.txt")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "y")
+    src = t.export(git(repo, "rev-parse", "HEAD"), ex, repo)
+    want("export gives exactly the sha's files", open(os.path.join(src, "f.txt")).read() == "one\n")
+
+here = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ticket_checks.py"), encoding="utf-8").read()
+want("no laptop paths in ticket_checks.py", "C:/" not in here and "Users" not in here and ".claude" not in here)
+
+print(f"{len(bad)} failed")
+sys.exit(1 if bad else 0)
