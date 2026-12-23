@@ -4,7 +4,7 @@
 #
 # Larry's boat at Rellekka (peng_boat_rell, a multiloc on my2arm_status: its Weiss option, peng_boat_3ops, shows from
 # 35). Wiki "Weiss": "All methods of accessing Weiss require at least partial completion of the quest Making Friends with
-# My Arm", which isn't built. Its Travel stays Cold War's (ColdWar.kt); its Iceberg rows stay gated on Cold War.
+# My Arm", which isn't built. Its Travel and Iceberg stay Cold War's (ColdWar.kt).
 peng_boat_rell	peng_boat_3ops	2708	3732	0	rsmod-backlog#213	Making Friends with My Arm
 #
 # The cliff path from Larry's boat up to Weiss (Wiki, Making Friends with My Arm: "climb up the rockslides, and use a rope on

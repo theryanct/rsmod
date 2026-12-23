@@ -224,8 +224,11 @@
 # 33327/33328, whose shown form has no option before my2arm_status 45); the tiles are Shortest Path's. The broken fence
 # east of the town (33219, Cross) is the quest's own way in (Wiki: "sneak in through the gap in the fence"); the Wiki
 # gives it no level and Shortest Path no row: the tiles are the map's, either side of its wall (north edge of 2890,3948).
-# The Wiki's 68 Agility is the quest's requirement, not one of these obstacles'. WeissBoatTest walks it both ways.
-33188	Climb	2855	3964	0	2853	3961	0		2	Rope
+# Upward the cliff path needs 68 Agility, down nothing (the Wiki's object pages: Rockslide (Weiss), Tree (Weiss): "Attempting
+# to climb the rope upwards requires an Agility level of at least 68", "no level requirement is set to climb down the roped
+# tree", Ledge (Weiss)); the rope here, the rockslides and the ledge in the generated rows (tools/travel/transports_to_tsv.py
+# WIKI_SKILLS). Not built: failing an obstacle and its Agility experience. WeissBoatTest walks it both ways.
+33188	Climb	2855	3964	0	2853	3961	0	68 Agility	2	Rope
 33187	Climb	2853	3961	0	2855	3964	0		2	Roped tree
 33219	Cross	2890	3949	0	2890	3948	0		1	Broken fence
 33219	Cross	2890	3948	0	2890	3949	0		1	Broken fence
