@@ -51,6 +51,7 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.npc.NoopNpcInfo
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.type.varbit.VarBitTypeList
+import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -70,7 +71,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 @Execution(ExecutionMode.SAME_THREAD)
 class BossOnEntryLiveStartTest {
-    class Deps @Inject constructor(val npcs: NpcList, val objRepo: ObjRepository, val varBitTypes: VarBitTypeList)
+    class Deps @Inject constructor(val npcs: NpcList, val objRepo: ObjRepository, val varBitTypes: VarBitTypeList, val collision: CollisionFlagMap)
 
     @Test
     fun GameTestState.`every on-entry boss started by its own entry fights back, and his kill counts and drops`() {
@@ -79,7 +80,7 @@ class BossOnEntryLiveStartTest {
         val rows = ArrayList<String>()
         for (spec in specs) {
             val result = runCatching { runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps -> liveStart(spec, deps) } }
-            rows += "${spec.key}: " + (result.exceptionOrNull()?.let { "RED ${it.message?.take(MESSAGE_CHARS)}" } ?: "green")
+            rows += "${spec.key}: " + (result.exceptionOrNull()?.let { "RED ${it.message?.take(ROW_CHARS)}" } ?: "green")
         }
         println("BossOnEntryLiveStartTest\n" + rows.joinToString("\n"))
         val red = rows.filter { "RED" in it }
@@ -120,10 +121,11 @@ class BossOnEntryLiveStartTest {
         player.opNpc2(boss)
         val trace = ArrayList<String>()
         advanceUntil({
-            if (trace.size < TRACE_TICKS) trace += "${player.coords.x},${player.coords.z} ${player.interaction?.javaClass?.simpleName} route=${player.routeDestination.toList().take(2)}"
+            if (trace.size < TRACE_TICKS) trace += "${player.coords.x},${player.coords.z} ${player.interaction?.javaClass?.simpleName} route=${player.routeDestination.toList().take(2).joinToString { "${it.x},${it.z}" }}"
             boss in AttackRecorder.seen || BossSpecEngine.fired.isNotEmpty() || player.hitpoints < hpBefore
         }, timeoutTicks = FIGHT_TICKS) {
-            "he never fought back after one attack ($how); ${state(boss)}; player by tick: ${trace.joinToString(" | ")}"
+            "he never fought back after one attack ($how); player by tick: ${trace.joinToString(" | ")}; " +
+                "flags between: ${flagsBetween(deps, player.coords, boss.coords)}; ${state(boss)}"
         }
 
         // The kill: him at 1 Hitpoint, the player kept alive; it counts and drops.
@@ -200,6 +202,16 @@ class BossOnEntryLiveStartTest {
         VarPlayerIntMapSetter.set(player, varbit, m.groupValues[2].toInt())
     }
 
+    /** Collision flags (hex) of each tile on the straight line from [from] to [to] (where a test-map block would show). */
+    private fun flagsBetween(deps: Deps, from: CoordGrid, to: CoordGrid): String {
+        val steps = maxOf(kotlin.math.abs(to.x - from.x), kotlin.math.abs(to.z - from.z)).coerceAtLeast(1)
+        return (0..steps).joinToString(" ") { i ->
+            val x = from.x + (to.x - from.x) * i / steps
+            val z = from.z + (to.z - from.z) * i / steps
+            "$x,$z=${Integer.toHexString(deps.collision[x, z, from.level])}"
+        }
+    }
+
     private fun land(t: Map<String, Any?>): CoordGrid? =
         (t["land"] as? List<*>)?.map { (it as Number).toInt() }?.let { CoordGrid(it[0], it[1], it.getOrElse(2) { 0 }) }
 
@@ -270,6 +282,7 @@ class BossOnEntryLiveStartTest {
         const val OUTSIDE_OFFSET = 40
         const val PEN_GAP = 4
         const val MESSAGE_CHARS = 400
+        const val ROW_CHARS = 3000
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
 
         @Suppress("UNCHECKED_CAST")
