@@ -76,12 +76,21 @@ class RuffSituationPlaythroughTest {
                 talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
                 expectState(RuffSituation.GOBLINS_MET)
                 relog()
+                // Picklenose's closing line after the four questions (rsmod-backlog#1442): missing items, then all.
+                talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
+                expectHeard("Human go finish shopping trip then.")
+                expectNotHeard("Human got everything human need then.")
+                expectState(RuffSituation.GOBLINS_MET)
 
                 // The stuffed dog: grain on fur, a needle and thread held.
                 give("grain")
                 give("fur")
                 give("needle")
                 give("thread")
+                talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
+                expectHeard("Human got everything human need then.")
+                expectNotHeard("Human go finish shopping trip then.")
+                expectState(RuffSituation.GOBLINS_MET)
                 useOnHeld("grain", "fur", options = listOf("Yes."), expectDialogue = true)
                 expectState(RuffSituation.STUFFED)
                 expectCarrying("dogq_stuffed_dog")
