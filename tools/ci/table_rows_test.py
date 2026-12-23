@@ -65,6 +65,19 @@ CASES = [
     ("drop: a row shifted into the next table changes both", (lambda r: r is not None and sorted(r.changed) == ["table 1", "table 2"])(
         case_rows("drop", DROP, DROP.replace("sharedref\tgem\t1\t100\n\ntable\t2\t# Imp\n", "\ntable\t2\t# Imp\nsharedref\tgem\t1\t100\n")))),
     ("drop: alwaysref outside a table falls back", case_rows("drop", DROP, "alwaysref\tgem\n" + DROP) is None),
+    ("drop: alwaysref in a new table to a known shared table is a new key", added(case_rows("drop", DROP, DROP + DUKE + "alwaysref\tgem\n")) == ["table 3"]),
+    ("drop: SEEDED alwaysref or sharedref to an unknown shared table falls back", case_rows("drop", DROP, DROP + DUKE + "alwaysref\tnone\n") is None
+     and case_rows("drop", DROP, DROP + DUKE + "sharedref\tnone\t1\t10\n") is None),
+    ("drop: SEEDED alwaysref to an empty shared table falls back", case_rows("drop", "shared\tempty\n" + DROP, "shared\tempty\n" + DROP + DUKE + "alwaysref\tempty\n") is None),
+    ("drop: SEEDED a denominator 0 falls back (main, tertiary, sharedref)", case_rows("drop", DROP, DROP + DUKE.replace("\t1\t100\t", "\t1\t0\t")) is None
+     and case_rows("drop", DROP, DROP + DUKE.replace("\t5\t129", "\t5\t0")) is None and case_rows("drop", DROP, DROP + DUKE + "sharedref\tgem\t1\t0\n") is None),
+    ("drop: SEEDED rolls 0 (the table's or a line's) falls back", case_rows("drop", DROP, DROP + DUKE + "rolls\t0\n") is None
+     and case_rows("drop", DROP, DROP + DUKE.replace("\t5\t129", "\t5\t129\t0")) is None),
+    ("drop: SEEDED a number above the Int range falls back", case_rows("drop", DROP, DROP + DUKE.replace("4087", "4294967296")) is None),
+    ("drop: SEEDED an npc id written 03 (the loader's 3) falls back", case_rows("drop", DROP, DROP + DUKE.replace("table\t3", "table\t03")) is None),
+    ("drop: SEEDED a removed shared table falls back", case_rows("drop", DROP, DROP.replace("shared\tgem\nmain\t1623\t1\t1\t0\t1\t4\t# uncut_sapphire\n", "")) is None),
+    ("drop: a changed row's old text names count (a removed item's name)", (lambda r: r is not None and "gold_coins" in r.names)(
+        case_rows("drop", DROP, DROP.replace("main\t995\t1\t5\t0\t1\t10\t# gold_coins\n", "")))),
     # clue drops
     ("clue: a new row for a new npc is one new key", (lambda r: r is not None and sorted(r.added) == ["clue elite 3"] and r.added["clue elite 3"] == {"duke"})(
         case_rows("clue", CLUE, CLUE + "clue\telite\t3\t1\t160\t# Duke\n"))),
@@ -75,6 +88,8 @@ CASES = [
         case_rows("clue", CLUE, CLUE.replace("1\t64", "1\t65")))),
     ("clue: SEEDED a bad number or a stray line falls back", case_rows("clue", CLUE, CLUE + "clue\televen\t3\t1\tx\n") is None
      and case_rows("clue", CLUE, CLUE + "clues\televen\t3\t1\t9\n") is None),
+    ("clue: SEEDED a denominator 0 or an npc written 01 falls back", case_rows("clue", CLUE, CLUE + "clue\telite\t3\t1\t0\n") is None
+     and case_rows("clue", CLUE, CLUE + "clue\telite\t01\t1\t64\n") is None),
     ("clue: SEEDED rows moved falls back", case_rows("clue", CLUE, "# clue rows\n" + "\n".join(reversed(CLUE.strip().splitlines()[1:])) + "\n") is None),
     # npcs.toml
     ("npcs: a new block is its npc only", (lambda r: r is not None and r.added == {"npc duke": {"duke"}} and r.names == set())(
@@ -95,6 +110,9 @@ CASES = [
     ("drop, sym: a key twice falls back (the order check sees it too)", case_rows("sym", SYM, SYM + "10\tgoblin_varp\n") is None),
     ("sym: SEEDED an old name under a new id falls back", case_rows("sym", SYM, SYM + "12\timp_varp\n") is None),
     ("sym: SEEDED a line without a tab falls back", case_rows("sym", SYM, SYM + "12 duke_varp\n") is None),
+    ("sym: SEEDED an id written 012, or no number, falls back", case_rows("sym", SYM, SYM + "012\tduke_varp\n") is None
+     and case_rows("sym", SYM, SYM + "twelve\tduke_varp\n") is None),
+    ("sym: a component id <interface>:<n> is read", added(case_rows("sym", "a:1\ta:one\n", "a:1\ta:one\na:2\ta:two\n")) == ["a:two"]),
 ]
 
 
@@ -168,6 +186,27 @@ REPO = {
 }
 GRADLE = REPO["content/bosses/build.gradle.kts"]
 
+# Drop tables on a made-up repository: two real npc ids (the parser reads this tree's npc.sym), a file naming each npc
+# and one naming an item, each with its test; a test that reads the file by its name; the whole-table test.
+_REAL = sorted((i, n) for i, n in t.npc_names().items() if re.fullmatch(r"[a-z]+_[a-z_]+", n))[:3]
+(N1, NAME1), (N2, NAME2), (N3, NAME3) = _REAL
+DROP_PATH = "api/death/src/main/resources/org/rsmod/api/death/drop_tables.tsv"
+DROPS = f"table\t{N1}\nmain\t995\t1\t5\t0\t1\t10\t# shiny_coins\n\ntable\t{N2}\nmain\t1\t1\t1\t0\t1\t2\n"
+DROP_REPO = {
+    **REPO,
+    DROP_PATH: DROPS,
+    "content/other/far/src/main/kotlin/Npcs.kt": f'package org.rsmod.content.far\nval a = find("{NAME1}")\nval b = find("{NAME2}")\nval c = find("{NAME3}")\n',
+    "content/other/far/src/integration/kotlin/NpcsTest.kt": kt_test("org.rsmod.content.far", "NpcsTest", "import org.rsmod.content.far.a"),
+    "content/other/far/src/main/kotlin/Coins.kt": 'package org.rsmod.content.far\nval coins = find("shiny_coins")\n',
+    "content/other/far/src/integration/kotlin/CoinsTest.kt": kt_test("org.rsmod.content.far", "CoinsTest", "import org.rsmod.content.far.coins"),
+    "content/other/far/src/integration/kotlin/ReadsDropsTest.kt": kt_test("org.rsmod.content.far", "ReadsDropsTest", 'val f = "drop_tables.tsv"'),
+    "api/death/src/integration/kotlin/DropTablesLoadTest.kt": kt_test("org.rsmod.api.death", "DropTablesLoadTest"),
+}
+
+
+def narrowed(r, path):
+    return any(x.strip().startswith(f"narrowed rows {path}") for x in r[1])
+
 REPO_CASES = [
     ("gradle: an added test-only dependency picks its own module only", lambda: (lambda r: "OborFightTest" in r[2] and "FarTest" not in r[2])(
         fake_repo(REPO, {"content/bosses/build.gradle.kts": GRADLE.replace("}\n", "    // why\n    integrationImplementation(projects.content.other.animLog)\n    integrationImplementation(libs.openrs2.cache)\n}\n")}))),
@@ -190,14 +229,32 @@ REPO_CASES = [
         fake_repo(REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n11\thydra_ring_pieces\n"}))),
     ("sym: SEEDED a new name nobody uses falls back to the names rule (no test: everything)", lambda: fake_repo(
         REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\n11\tnobody_uses_this\n"})[0].startswith("mode=full")),
+    ("sym: SEEDED an old name nobody uses under a new id falls back (everything)", lambda: fake_repo(
+        REPO, {".data/symbols/varp.sym": "12\tgoblin_varp\n"})[0].startswith("mode=full")),
+    ("sym: SEEDED a removed name nobody uses falls back (everything)", lambda: fake_repo(
+        {**REPO, ".data/symbols/varp.sym": "10\tgoblin_varp\n11\tbarrows_door_c\n"}, {".data/symbols/varp.sym": "10\tgoblin_varp\n"})[0].startswith("mode=full")),
+    ("sym: SEEDED a new name only a file no test reaches uses falls back (everything)", lambda: fake_repo(
+        {**REPO, "content/other/far/src/main/kotlin/Lonely.kt": 'package org.rsmod.content.lonely\nval v = find("lonely_varp")\n'},
+        {".data/symbols/varp.sym": "10\tgoblin_varp\n11\tlonely_varp\n"})[0].startswith("mode=full")),
+    ("sym: SEEDED a line-ending change (CRLF) is not read as no change", lambda: not narrowed(fake_repo(
+        REPO, {".data/symbols/varp.sym": "10\tgoblin_varp\r\n"}), ".data/symbols/varp.sym")),
+    ("gradle: SEEDED a test-only dependency beside a runtimeOnly line still reaches its users", lambda: "FarTest" in fake_repo(
+        REPO, {"content/bosses/build.gradle.kts": GRADLE.replace("}\n", "    integrationImplementation(projects.api.npc)\n    runtimeOnly(projects.api.npc)\n}\n")})[2]),
+    ("drop: a new table picks the tests of its npc's name, the whole-table test and the file's readers, nothing else", lambda: (
+        lambda r: narrowed(r, DROP_PATH) and {"NpcsTest", "DropTablesLoadTest", "ReadsDropsTest"} <= r[2] and "CoinsTest" not in r[2])(
+        fake_repo(DROP_REPO, {DROP_PATH: DROPS + f"\ntable\t{N3}\nmain\t2\t1\t1\t0\t1\t2\n"}))),
+    ("drop: SEEDED a changed row picks the tests of the names in it (an item in its comment)", lambda: (
+        lambda r: narrowed(r, DROP_PATH) and "CoinsTest" in r[2])(fake_repo(DROP_REPO, {DROP_PATH: DROPS.replace("\t1\t5\t0", "\t1\t6\t0")}))),
+    ("drop: SEEDED a removed table picks the tests of its names", lambda: (
+        lambda r: narrowed(r, DROP_PATH) and "CoinsTest" in r[2])(fake_repo(DROP_REPO, {DROP_PATH: DROPS.split("\n\n")[1]}))),
 ]
 
 
 def main():
     bad = [name for name, ok in CASES if not ok]
     kinds = loader_kinds()
-    if not kinds <= set(t.DROP_KINDS):
-        bad.append(f"drop: the loader takes kinds parse_drop doesn't know: {sorted(kinds - set(t.DROP_KINDS))}")
+    if kinds != set(t.DROP_KINDS):
+        bad.append(f"drop: the loader's kinds {sorted(kinds)} are not parse_drop's {sorted(t.DROP_KINDS)}")
     names = class_names()
     for where, kind, tests, _why in t.tables():
         if not where.endswith("/") and not os.path.exists(os.path.join(ROOT, where)):
@@ -219,7 +276,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             bad.append(f"{name}: {e}")
     total = len(CASES) + len(REPO_CASES) + 2
-    print(f"TABLE-ROWS cases={total} bad={len(bad)}")
+    print(f"TABLE-ROWS-FIXTURES cases={total} bad={len(bad)}")
     for b in bad:
         print("  BAD " + b)
     return 1 if bad else 0

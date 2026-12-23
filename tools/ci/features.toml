@@ -80,7 +80,9 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/std_random.py" = ["tools/ci/std_random_test.py"]
 "tools/ci/base_checks.py" = ["tools/ci/base_checks_test.py"]
 # Which tests a change starts; its cases for the boss specs run it on a made-up repository.
-"tools/ci/affected_tests.py" = ["tools/ci/base_checks_test.py", "tools/ci/release_plan_test.py"]
+"tools/ci/affected_tests.py" = ["tools/ci/base_checks_test.py", "tools/ci/release_plan_test.py", "tools/ci/table_rows_test.py"]
+"tools/ci/table_rows.py" = ["tools/ci/table_rows_test.py"]
+"tools/ci/table_rows.tsv" = ["tools/ci/table_rows_test.py"]
 # The tools of a release that runs only the tests it touches share one fixture file.
 "tools/ci/uses.py" = ["tools/ci/release_plan_test.py"]
 "tools/ci/release_plan.py" = ["tools/ci/release_plan_test.py"]
@@ -156,6 +158,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/base_checks_test.py" = "BASE-CHECKS-FIXTURES cases="
 "tools/ci/internal_api_scan_test.py" = "INTERNAL-API-FIXTURES cases="
 "tools/ci/release_plan_test.py" = "RELEASE-PLAN-FIXTURES cases="
+"tools/ci/table_rows_test.py" = "TABLE-ROWS-FIXTURES cases="
 "tools/quest-check/progress_tests_test.py" = "PROGRESS-TESTS-FIXTURES cases="
 "tools/quest-check/op_coverage_test.py" = "OP-COVERAGE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="

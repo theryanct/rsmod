@@ -509,6 +509,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/release_plan_test.py
 
+      # The test pick's rows, gradle and bosslist rules (table_rows.py): must-pass and seeded must-fail cases.
+      - name: Table rows fixtures
+        id: check_table_rows_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/table_rows_test.py
+
       # A new quest or boss comes with tests of its parts, not only with a playthrough (Ryan 2026-12-19).
       - name: Part tests of new quests and bosses
         id: check_part_tests_of_new_quests_and_bosses

@@ -42,7 +42,7 @@ def tables(path=None):
         if line.strip() and not line.startswith("#"):
             where, kind, tests, why = line.rstrip("\n").split("\t")
             assert kind in PARSERS and why.strip() and tests.strip(), line
-            out.append((where, kind, [t for t in tests.split(",") if t], why))
+            out.append((where, kind, [t for t in tests.split(",") if t and t != "-"], why))
     return out
 
 

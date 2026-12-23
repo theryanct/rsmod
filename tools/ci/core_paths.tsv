@@ -22,6 +22,8 @@ gradlew	Gradle build file
 .github/workflows/nightly-ci.yml	runs every test and judges the results
 tools/ci/affected_tests.py	decides which tests run
 tools/ci/uses.py	decides which tests run
+tools/ci/table_rows.py	decides which tests run (the rows rule)
+tools/ci/table_rows.tsv	decides which tests run (the rows rule)
 tools/ci/test_times.tsv	decides what counts as a large bundle, and which quests a picked test plays in full
 tools/ci/core_paths.tsv	decides which tests run
 tools/ci/release_plan.py	decides which tests run

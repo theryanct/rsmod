@@ -332,7 +332,18 @@ def table_change(base, path):
     if t is None:
         return None
     mb = git("merge-base", base, "HEAD").strip()
-    rows = table_rows.diff(t[0], show(mb, path), show("HEAD", path))
+    texts = []
+    for ref in (mb, "HEAD"):
+        r = subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True)
+        raw = r.stdout if r.returncode == 0 else b""
+        # Read as bytes: a line-ending change (CRLF) or bad UTF-8 would look like no change in text: fall back.
+        if b"\r" in raw:
+            return None
+        try:
+            texts.append(raw.decode("utf-8"))
+        except UnicodeDecodeError:
+            return None
+    rows = table_rows.diff(t[0], *texts)
     return None if rows is None else (t[0], t[1], rows)
 
 
@@ -441,8 +452,12 @@ def select(base, changed, src):
             if not changed_lines(base, c):
                 found.add(c)  # only its file mode changed
             table = table_change(base, c)
-            if table is not None and table[0] == "sym" and any(not src.naming(n) for n in table[2].added.values()):
-                table = None  # a new name no file uses: as before
+            if table is not None and table[0] == "sym":
+                # Every new, changed or removed name has to reach a test; else as before (main runs everything then).
+                # A name no file spells out can still be built at run time (find("barrows_door_$it")).
+                r = table[2]
+                if any(not any(src.files[p].is_test for p in src.reach(sorted(src.naming({k})))) for k in [*r.added, *r.changed, *r.removed]):
+                    table = None
             if table is None:
                 named(row_names(base, c), f"names in {name}")
             else:
@@ -453,8 +468,7 @@ def select(base, changed, src):
                 for key, names in sorted(rows.added.items()):
                     if kind == "sym":
                         spread(sorted(src.naming(names)), f"rows in {name}: new {key}")
-                    else:
-                        named(names, f"rows in {name}: new {key}")
+                    named(names, f"rows in {name}: new {key}")  # also all tests of a quest whose own file uses it
                 for p, cl in tests.items():
                     for x in cl:
                         if x.split(".")[-1] in whole:
