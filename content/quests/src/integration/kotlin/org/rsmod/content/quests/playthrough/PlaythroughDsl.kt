@@ -869,6 +869,12 @@ sealed class PlaythroughStep {
             get() = if (heard) "expect heard \"$text\"" else "expect not heard \"$text\""
     }
 
+    /** Asserts the last dialogue step's chat pages did ([shown]) or did not show [npc]'s chathead. */
+    class ExpectChathead(val npc: String, val shown: Boolean) : PlaythroughStep() {
+        override val desc: String
+            get() = if (shown) "expect chathead $npc" else "expect no chathead $npc"
+    }
+
     /** Asserts a game message (chatbox, not a dialogue page) of the last few steps contained [text]. */
     class ExpectMessage(val text: String) : PlaythroughStep() {
         override val desc: String
@@ -1544,6 +1550,14 @@ class PlaythroughBuilder {
      */
     fun expectHeard(text: String) {
         steps += PlaythroughStep.ExpectHeard(text, heard = true)
+    }
+
+    /**
+     * Asserts the previous dialogue step showed [npc]'s chathead on a chat page ([shown]), or never
+     * did: whose face a line of a several-npc section shows (a spec's `[speakers]`).
+     */
+    fun expectChathead(npc: String, shown: Boolean = true) {
+        steps += PlaythroughStep.ExpectChathead(npc, shown)
     }
 
     /** Asserts a recent game message (a `mes`, not a dialogue page) contained [text]. */

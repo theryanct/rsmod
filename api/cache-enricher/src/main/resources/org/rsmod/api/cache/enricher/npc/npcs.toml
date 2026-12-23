@@ -2538,7 +2538,14 @@ slayer_req = 93
 [[config]]
 npc = 'smoke_devil_boss'
 examine = 'Woah.'
+# Same rig as the plain smoke devil: lore_dust_devil_death/attack/defend.
+death_anim = 3849
+attack_anim = 3847
+defend_anim = 3848
 slayer_req = 93
+# Wiki Thermonuclear smoke devil infobox: elemental weakness Air, 20%.
+elemental_weakness_type = 'Air'
+elemental_weakness_percent = 20
 
 [[config]]
 npc = 'seed_merchant'
@@ -25795,6 +25802,9 @@ examine = 'This ghost looks quite rebellious.'
 npc = 'cerberus_attacking'
 examine = 'A three-headed gigantic hound. Guardian of the River of Souls.'
 slayer_req = 91
+attack_anim = 4490 # cerberus_attack_range (her own rig; the cache has none: npc_anim_skeletons)
+defend_anim = 4489 # cerberus_defend
+death_anim = 4495 # cerberus_death
 
 [[config]]
 npc = 'cerberus_sitting'

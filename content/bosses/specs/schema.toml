@@ -20,6 +20,7 @@ starts_itself = { type = "bool", source = "person" }
 [npc]
 main = { type = "npc", source = "cache" }
 variants = { type = "list", source = "cache" }
+spawns_as = { type = "list", source = "cache" }
 size = { type = "int", source = "wiki" }
 respawn_ticks = { type = "int", source = "wiki" }
 aggressive = { type = "bool", source = "wiki" }
@@ -31,6 +32,8 @@ form_damage = { type = "int", source = "person" }
 last_blow_back_to = { type = "int", source = "person" }
 gives_up_at = { type = "int", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
+hurt_less_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
+hurt_less_divisor = { type = "int", source = "person" }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -95,7 +98,7 @@ on_enter = { type = "string", source = "person" }
 ["specials[]"]
 name = { type = "string", source = "person" }
 effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "appear_beside", "dragonfire", "knockback"] }
-trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive", "scene_ticks", "hit_from_afar"] }
+trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive", "scene_ticks", "hit_from_afar", "every_attacks", "at", "hp_below", "priority", "skip_percent"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
 telegraph_text = { type = "string", source = "person" }
@@ -112,7 +115,7 @@ params = { type = "table", source = "person" }
 [arena]
 area = { type = "area", source = "person" }
 spawn = { type = "coord", source = "person" }
-entry = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message"] }
+entry = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message", "peek", "peek_npc", "peek_npc_op"] }
 exit = { type = "table", source = "person", keys = ["kind", "target", "op", "land", "confirm", "message"] }
 safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }
@@ -142,4 +145,14 @@ spiderling_prayer_pierce_percent = { type = "int", source = "estimate", probe = 
 spiderling_max_hit_bonus = { type = "int", source = "estimate", probe = '(?is)spiderlings?.{0,120}?max(?:imum)? hit (?:by|of) (\d+)' }
 web_ticks = { type = "int", source = "estimate", probe = '(?is)web.{0,120}?(?:lasts?|disappears?|for) (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 web_hit_every = { type = "int", source = "estimate", probe = '(?is)web.{0,200}?every (\d+) ticks' }
+bomb_bind_ticks = { type = "int", source = "estimate", probe = '(?is)bomb.{0,300}?(?:bind|bound|stun)(?:s|ed|ing)? (?:the player |them |players )?for (\d+ ticks|\d+(?:\.\d+)? seconds)' }
+bomb_damage_min = { type = "int", source = "estimate", probe = '(?is)bomb.{0,200}?(\d+) ?(?:-|to) ?\d+ damage' }
+bomb_damage_max = { type = "int", source = "estimate", probe = '(?is)bomb.{0,200}?(\d+) ?(?:-|to) ?\d+ damage' }
+smoke_damage = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?(?:take|receive|deal)s? (\d+) damage' }
+smoke_ticks = { type = "int", source = "estimate", probe = '(?is)smoke.{0,200}?every (\d+ ticks|\d+(?:\.\d+)? seconds)' }
 ankou_one_in = { type = "int", source = "estimate", probe = '(?is)dark ankou.{0,200}?(1/\d+|\d+ ticks|every \d+)' }
+lava_ticks = { type = "int", source = "estimate", probe = '(?is)lava pools? will dissipate.{0,80}?(\d+ ticks|\d+(?:\.\d+)? seconds)' }
+lava_land_ticks = { type = "int", source = "estimate", probe = '(?is)pools? form.{0,120}?(\d+ ticks)' }
+lava_antifire_percent = { type = "int", source = "estimate", probe = '(?is)antifire.{0,120}?(\d+%)' }
+soul_first_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?first.{0,60}?(\d+ ticks)' }
+soul_gap_ticks = { type = "int", source = "estimate", probe = '(?is)souls?.{0,160}?(\d+ ticks) apart' }

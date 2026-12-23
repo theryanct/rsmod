@@ -1,0 +1,38 @@
+# Written by hand from the OSRS Wiki page "Vale Totems (miniquest)" walkthrough (it has no quick guide); stages are
+# Quest Helper valetotems' (30 broken, 40 decorated, 50 offerings, 60 claimed).
+before	<col=000080>Speak to <col=800000>Ranulph</col> in north-western Auburnvale.</col>
+before
+before	<col=000080>Requirements:</col>
+req	Children of the Sun
+req	Fletching 20
+step	1	30	Walkthrough: build, carve and decorate
+line	<str>Speak to Ranulph in north-western Auburnvale.</str>
+line
+line	<col=000080>Build a new totem at the <col=800000>totem site</col> to the north with oak logs or better, then carve and decorate it as <col=800000>Ranulph</col> and <col=800000>Isadora</col> explain.</col>
+step	2	40	Walkthrough: back to Ranulph and Isadora
+line	<str>Speak to Ranulph in north-western Auburnvale.</str>
+line
+line	<str>Build, carve and decorate a new totem.</str>
+line
+line	<col=000080>Tell <col=800000>Ranulph</col> or <col=800000>Isadora</col> that the totem is finished.</col>
+step	3	50	Walkthrough: claim the offerings
+line	<str>Speak to Ranulph in north-western Auburnvale.</str>
+line
+line	<str>Build, carve and decorate a new totem.</str>
+line
+line	<col=000080>Claim the <col=800000>offerings</col> the ents left at the totem.</col>
+step	4	60	Walkthrough: finish
+line	<str>Speak to Ranulph in north-western Auburnvale.</str>
+line
+line	<str>Build, carve and decorate a new totem.</str>
+line
+line	<str>Claim the offerings the ents left at the totem.</str>
+line
+line	<col=000080>Speak to <col=800000>Ranulph</col> or <col=800000>Isadora</col> to finish.</col>
+done	<str>Speak to Ranulph in north-western Auburnvale.</str>
+done
+done	<str>Build, carve and decorate a new totem.</str>
+done
+done	<str>Claim the offerings the ents left at the totem.</str>
+done
+done	<col=ff0000>QUEST COMPLETE!</col>
