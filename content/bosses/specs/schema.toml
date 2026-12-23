@@ -63,6 +63,11 @@ immune_venom = { type = "bool", source = "wiki" }
 damage_percent = { type = "int", source = "person" }
 hp_percent = { type = "int", source = "person" }
 
+["stats.solo"]
+hp_percent = { type = "int", source = "person" }
+heal_percent = { type = "int", source = "person" }
+damage_percent = { type = "int", source = "person" }
+
 ["stats.hard"]
 damage_percent = { type = "int", source = "person" }
 hp_percent = { type = "int", source = "person" }
