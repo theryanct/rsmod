@@ -126,12 +126,30 @@ def found(pattern, cls, test):
     return test.startswith("[") and any(rx[1].fullmatch(n) for n in names)  # `[1] ...`: the report lost the test's own name
 
 
+def switched_off_idle(task, root="."):
+    """Classes of verify_logic.SWITCHED_OFF (the one list verify judges by) that this task's results hold with nothing
+    run: each testcase skipped, as such a class is in CI. -> qualified class names."""
+    module, _, kind = task.rpartition(":")
+    folder = os.path.join(root, *module.strip(":").split(":"), "build", "test-results", kind)
+    out = set()
+    for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if fn.startswith("TEST-") and fn.endswith(".xml"):
+            cases = list(ET.parse(os.path.join(folder, fn)).getroot().iter("testcase"))
+            for c in {t.get("classname") or "" for t in cases}:
+                mine = [t for t in cases if (t.get("classname") or "") == c]
+                if c.split(".")[-1] in verify_logic.SWITCHED_OFF and all(t.find("skipped") is not None for t in mine):
+                    out.add(c)
+    return out
+
+
 def ran_problems(tasks_text, tests, root="."):
     by_task = {t: results(t, root) for t in tasks_text.split()}
     every = [x for r in by_task.values() for x in r]
+    idle = {c for t in tasks_text.split() for c in switched_off_idle(t, root)}
     print(f"FOCUSED-EVIDENCE testcases={len(every)} " + " ".join(f"{t}={len(r)}" for t, r in by_task.items()) + f" filter={tests!r}")
+    # A pattern for a switched-off class (verify excuses it when it is in the XML with nothing run) is not "no test ran".
     bad = [f"{p!r} matched no test that ran: is it spelled right?" for p in (x.strip() for x in tests.split(","))
-           if p and not any(found(p, *x) for x in every)]
+           if p and not any(found(p, *x) for x in every) and not any(found(p, c, "-") for c in idle)]
     return bad + [f"no test ran in {t}: leave it out if nothing in it was meant" for t, r in by_task.items() if not r]
 
 

@@ -322,6 +322,13 @@ XML = {  # what a focused run over these two modules leaves behind
         '<testcase name="off()" classname="org.rsmod.content.quests.OffTest"><skipped/></testcase>',
 }
 BOTH = ":content:bosses:integration :content:quests:test"
+SWITCHED_XML = {  # a quest run where StrictQuestReportTest is switched off, as in CI (STRICT_QUESTS unset)
+    "content/quests/build/test-results/integration/TEST-g.xml":
+        '<testcase name="golem()" classname="org.rsmod.content.quests.playthrough.GolemFightTest" time="1"/>',
+    "content/quests/build/test-results/integration/TEST-org.rsmod.content.quests.playthrough.StrictQuestReportTest.xml":
+        '<testcase name="strict quest report(GameTestState)" classname="org.rsmod.content.quests.playthrough.StrictQuestReportTest"'
+        ' time="0.007"><skipped/></testcase>',
+}
 
 
 def ran(modules, tests, xml=None):
@@ -330,7 +337,7 @@ def ran(modules, tests, xml=None):
     script = textwrap.dedent(step.split("        run: |\n")[1].split("\n\n")[0])
     with tempfile.TemporaryDirectory() as d:
         for path, cases in (XML if xml is None else xml).items():
-            os.makedirs(os.path.dirname(os.path.join(d, path)))
+            os.makedirs(os.path.dirname(os.path.join(d, path)), exist_ok=True)
             with open(os.path.join(d, path), "w", encoding="utf-8") as f:
                 f.write(f"<testsuite>{cases}</testsuite>")
         with open(os.path.join(d, "python3"), "w", encoding="utf-8", newline="\n") as f:  # this Python, this checkout's tools
@@ -431,6 +438,21 @@ CASES = [
     ("the failure report is a display: it can't turn a focused run red, and a red test or a missing report still does", "uses: test-summary" not in focused + full
      and "- name: Failure report\n        if: always()\n        continue-on-error: true\n" in focused
      and focused.count("continue-on-error") == 1 and focused.index("- name: Tests actually ran") < focused.index("- name: Failure report") < focused.index("cp {} focused-xml/")),
+    ("switched off: a class of verify_logic.SWITCHED_OFF in the results with nothing run is no 'matched no test'",
+     ran(":content:quests:integration", "*GolemFightTest,*StrictQuestReportTest", SWITCHED_XML)[0]),
+    ("switched off: a misspelled name is still red", refused("StrictQuestRepotTest", ":content:quests:integration",
+                                                            "*GolemFightTest,*StrictQuestRepotTest", SWITCHED_XML)),
+    ("switched off: a listed class absent from the results is still red", refused(
+        "StrictQuestReportTest", ":content:quests:integration", "*GolemFightTest,*StrictQuestReportTest",
+        {k: v for k, v in SWITCHED_XML.items() if "Strict" not in k})),
+    ("switched off: a class off the list with nothing run is still red", refused(
+        "OffQuestTest", ":content:quests:integration", "*GolemFightTest,*OffQuestTest", {**SWITCHED_XML,
+        "content/quests/build/test-results/integration/TEST-o.xml":
+            '<testcase name="off()" classname="org.rsmod.content.quests.OffQuestTest"><skipped/></testcase>'})),
+    ("switched off: the exemption reads verify_logic's one list, not a copy",
+     "verify_logic.SWITCHED_OFF" in open(os.path.join(HERE, "base_checks.py"), encoding="utf-8").read()
+     and "StrictQuestReportTest" not in open(os.path.join(HERE, "base_checks.py"), encoding="utf-8").read().split(
+         "def switched_off_idle")[1].split("def ran_problems")[0]),
     ("focused result: a cut-off report is red", not ran(":a:test", "", {"a/build/test-results/test/TEST-x.xml": "<testcase classname='x' name='y'/><system-out>cut"})[0]),
     ("one call: without the action's preparation it refuses", one_call("exit 0\n", "")[:2] == (2, 0)),
     ("wiring: where the setup is left to the tests' call, that call does it", all(
