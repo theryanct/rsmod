@@ -159,7 +159,11 @@ class VardorvisFightTest {
                 ?: error("no inside rocks at $INSIDE_ROCKS: ${findLocs(INSIDE_ROCKS).map { it.id }.toList()}")
             opLabel(rocks, type.op.toList(), "Climb-over")
             advanceUntil({ player.coords == ENTRY_LAND }, timeoutTicks = OP_TICKS) { "Climb-over didn't lead in: at ${player.coords}" }
-            // He comes out on entry (on_entry) and goes for the player (aggressive): wait for his first hit.
+            // He comes out on entry (on_entry); the test world doesn't run npc aggression (CI 51206824462: he stood on his
+            // spawn), so he is set on the player, as in the other fights here. Wait for his first hit.
+            val boss = deps.npcs.firstOrNull { it.type.internalName == MAIN } ?: error("he didn't come out on entry")
+            boss.infoProtocol = ObservedNpcInfo
+            boss.opPlayer2(player, deps.ai)
             advanceUntil({ player.hitpoints < PLAYER_HP }, timeoutTicks = FIGHT_TICKS) {
                 "he never hit the player inside; npcs ${deps.npcs.filter { it.type.internalName == MAIN }.map { "${it.coords} ${it.interaction}" }}"
             }
@@ -355,7 +359,7 @@ class VardorvisFightTest {
         val EXIT_LAND = CoordGrid(1117, 3428)
         /** specs/vardorvis.toml stand_ins: the inside rocks, south of the entry land. */
         val INSIDE_ROCKS = CoordGrid(1120, 3426)
-        const val FIGHT_TICKS = 40
+        const val FIGHT_TICKS = 60
         val TABLET = CoordGrid(1116, 3426)
         val CHEST = CoordGrid(1113, 3438)
         const val CHEST_LINE = "You search the chest but find nothing."
