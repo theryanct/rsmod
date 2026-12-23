@@ -159,6 +159,34 @@ class CerberusFightTest {
             check(boss.hitpoints < full) { "Slayer 91 never wounded her in $KILL_TICKS ticks; ${state(boss)}" }
         }
 
+    /**
+     * The winch lands a player at her room's south end (1240,1227: the spec's entry land), 23 tiles from her spawn. Her
+     * leash (max range 7 + reach 10 from her spawn, the cache's default 7) was 17: there she dropped the player and never
+     * attacked. Every tile of her room (x 1226-1253, z 1225-1257) is in her leash now.
+     */
+    @Test
+    fun GameTestState.`she attacks a player on her room's entry tile`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val boss = setUp()
+            player.placeAt(ENTRY)
+            boss.opPlayer2(player, deps.ai)
+            var hurt = false
+            var ticks = 0
+            while (!hurt && ticks < FAR_WAIT) {
+                advance(ticks = 1)
+                hurt = player.hitpoints < PLAYER_HP
+                holdPlayer()
+                if (player.coords != ENTRY) player.placeAt(ENTRY)
+                ticks++
+            }
+            check(hurt) { "no hit on the entry tile in $FAR_WAIT ticks; ${state(boss)}" }
+            val type = npcTypes.values.first { it.internalName == CerberusScript.MAIN }
+            val leash = type.maxRange + type.attackRange
+            for (corner in ROOM_CORNERS) {
+                check(SPAWN.chebyshevDistance(corner) <= leash) { "$corner is ${SPAWN.chebyshevDistance(corner)} from her spawn, her leash $leash" }
+            }
+        }
+
     @Test
     fun GameTestState.`killing her counts the kill`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class) { _ ->
@@ -294,6 +322,12 @@ class CerberusFightTest {
         /** Her spawn (Wiki pin) and a player tile in her room, in her reach for magic and ranged. */
         val SPAWN = CoordGrid(1238, 1250)
         val SPOT = CoordGrid(1240, 1242)
+        /** The winch's landing in her room (spec entry land). */
+        val ENTRY = CoordGrid(1240, 1227)
+        /** Her room (spec arena area) corners. */
+        val ROOM_CORNERS = listOf(CoordGrid(1226, 1225), CoordGrid(1253, 1225), CoordGrid(1226, 1257), CoordGrid(1253, 1257))
+        /** Her walk in from her spawn and her first attack, with room. */
+        const val FAR_WAIT = 40
         const val PLAYER_HP = 99
         const val SLAYER_LEVEL = 91
         const val SLAYER_TICKS = 20
