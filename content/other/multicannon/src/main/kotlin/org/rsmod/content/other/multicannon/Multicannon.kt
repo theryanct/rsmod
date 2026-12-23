@@ -514,7 +514,7 @@ public object CannonNoGoAreas {
  * Npcs a cannon never fires at, by internal name (the npc it spawned as and the one it shows): the Wiki infobox's
  * `immunecannon = Yes`. The demonic gorillas (Wiki "Demonic gorilla": they "cannot be damaged with a Dwarf
  * multicannon"), all six combat ids, as each is one of the prayers a gorilla changes between; the Tormented Demon (all
- * four infobox ids), Vardorvis, Amoxliatl and Brutus (cowboss, its three infobox ids) (tools/bosses/wiki_snapshot
+ * four infobox ids), Vardorvis, Amoxliatl, Brutus (cowboss, its three infobox ids) and Araxxor (tools/bosses/wiki_snapshot
  * infoboxes). A boss spec's `cannon = false` only
  * keeps a cannon out of a lair with a Wiki message (CannonNoGoAreas); this keeps the cannon off the boss.
  */
@@ -524,7 +524,7 @@ public object CannonImmuneNpcs {
             "mm2_demon_gorilla_1_melee", "mm2_demon_gorilla_1_ranged", "mm2_demon_gorilla_1_magic",
             "mm2_demon_gorilla_2_melee", "mm2_demon_gorilla_2_ranged", "mm2_demon_gorilla_2_magic",
             "tormented_demon_1", "tormented_demon_2", "tormented_demon_quest_1", "tormented_demon_quest_2",
-            "vardorvis", "amoxliatl", "cowboss", "cowboss_unnamed", "cowboss_routefind",
+            "vardorvis", "amoxliatl", "cowboss", "cowboss_unnamed", "cowboss_routefind", "araxxor",
         )
 
     public fun immune(npc: Npc): Boolean = npc.type.internalName in names || npc.visType.internalName in names

@@ -52648,6 +52648,9 @@ defend_anim = 9137
 npc = 'araxxor'
 examine = 'A seriously scary spider.'
 slayer_req = 92
+# Wiki Araxxor infobox: elemental weakness Fire, 50% (rsmod-backlog#1477).
+elemental_weakness_type = 'Fire'
+elemental_weakness_percent = 50
 
 [[config]]
 npc = 'araxxor_dead'

@@ -490,6 +490,19 @@ public object Bosses {
                         "In ranged or magic he drops a boulder on your tile: step off it.",
                     ),
             ),
+            BossDef(
+                index = 45,
+                display = "Araxxor",
+                kcName = "araxxor",
+                npcs = listOf("araxxor"),
+                protect = HitType.Melee,
+                tip =
+                    listOf(
+                        "Stay next to him and pray melee: out of reach he uses magic or ranged instead.",
+                        "Every sixth attack he covers you in venom: step off the acid pool it leaves.",
+                        "You need 92 Slayer to damage him.",
+                    ),
+            ),
         )
 }
 
