@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.config.refs.stats
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.transports.TransportFallback
@@ -83,6 +84,40 @@ class GatedTransportsTest {
             assertEquals(5, player.inv.count(coins), "the fare is taken")
         }
 
+    /** TransportRules (moved out of TransportFallback): a gate refuses with nothing said, as before the move. */
+    @Test
+    fun GameTestState.`a gate refusal says nothing`() =
+        runGameTest(TransportFallback::class) {
+            setUp(TUNNEL_FROM, TUNNEL_TO)
+            use("trollromance_piste_top", "Enter", TUNNEL_FROM)
+            repeat(6) {
+                advance()
+                assertNoMessageSent()
+            }
+            assertEquals(TUNNEL_FROM, player.coords, "the tunnel moved the player without a rope")
+        }
+
+    /**
+     * TransportRules: a skill row (loc_transports.tsv 712: the Yanille agility dungeon's Picklock gate, 50 Thieving)
+     * refuses below its level with the skill line and stays put, then crosses at the level.
+     */
+    @Test
+    fun GameTestState.`a skill row refuses below its level with the skill line`() =
+        runGameTest(TransportFallback::class) {
+            setUp(PICKLOCK_FROM, PICKLOCK_TO)
+            player.setBaseLevel(stats.thieving, 49)
+            player.setCurrentLevel(stats.thieving, 49)
+            use("cave_railings5", "Picklock", PICKLOCK_FROM)
+            advanceUntil({ runCatching { assertMessageSent(PICKLOCK_LINE) }.isSuccess }, timeoutTicks = 6) {
+                "no \"$PICKLOCK_LINE\" at Thieving 49"
+            }
+            advance(ticks = 4)
+            assertEquals(PICKLOCK_FROM, player.coords, "the gate let a Thieving 49 player through")
+            player.setBaseLevel(stats.thieving, 50)
+            player.setCurrentLevel(stats.thieving, 50)
+            assertMoves("cave_railings5", "Picklock", PICKLOCK_FROM, PICKLOCK_TO)
+        }
+
     private fun GameTestScope.setUp(from: CoordGrid, to: CoordGrid) {
         allocZoneCollision(from)
         allocZoneCollision(from.translateX(1))
@@ -127,5 +162,9 @@ class GatedTransportsTest {
         val SLEPE_FROM = CoordGrid(3671, 3544, 0)
         val SLEPE_TO = CoordGrid(3661, 3277, 0)
         const val FARE = 10000
+        val PICKLOCK_FROM = CoordGrid(2379, 9619, 0)
+        val PICKLOCK_TO = CoordGrid(2381, 9619, 0)
+        /** The skill line as TransportFallback gave it before TransportRules (StrictWalkTwinsTest quotes it too). */
+        const val PICKLOCK_LINE = "You need a Thieving level of 50 to do that."
     }
 }
