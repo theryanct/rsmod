@@ -65,7 +65,7 @@ jobs:
     uses: ./.github/workflows/base.yml
 
   # Batch boot's build-free boot steps (tools/ci/local_check.py reads them from batch-boot.yml), next to the tests and not waited
-  # for. Until 12-23 the laptop ran them before every push (prepush.sh -> s1_runner.py -> check.sh, ~9 min holding the laptop's
+  # for. Until 12-23 the laptop ran them before every push (prepush.sh -> the S1 runner -> check.sh, ~9 min holding the laptop's
   # one heavy slot); here a red one makes the run red, and the ticket only counts a green run. Every step, unscoped.
   boot-static:
     runs-on: ubuntu-latest

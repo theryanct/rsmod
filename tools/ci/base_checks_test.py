@@ -775,8 +775,9 @@ CASES = [
             (prepush_case({"content/Two.kt": GOOD_KT}, java=None), "KTFMT not run"),
             (prepush_case({"content/Two.kt": GOOD_KT}, java="fail"), "no file named")))),
     ("prepush: only the quick checks; it starts no boot static run (that is the focused run's boot-static job now)",
-     not any(x in PREPUSH for x in ("s1_runner", "check.sh --", "local_check.py", "heavy.py"))
-     and not os.path.exists(os.path.join(HERE, "..", "rail", "s1_runner.py"))),
+     not any(x in PREPUSH for x in ("check.sh --", "local_check.py", "heavy.py"))
+     # every script it starts from tools/rail ($RAIL/<name>) is one of the quick checks
+     and set(re.findall(r'\$RAIL/([\w.-]+)', PREPUSH)) == {"internal_api_scan.py"}),
     ("wiring: the same Quest Helper categories as the full run", re.search(r"QH_FAIL_ON: (.*)", full).group(1).split() == list(b.QH_ZERO)),
 ]
 
