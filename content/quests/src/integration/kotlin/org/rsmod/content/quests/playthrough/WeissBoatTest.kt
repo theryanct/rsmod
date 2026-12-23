@@ -125,8 +125,8 @@ class WeissBoatTest {
     /**
      * The way on from the boat at 68 Agility (the Wiki's object pages: each rockslide, the rope and the ledge need 68
      * going up) and 1 Mining: the cliff path (rockslides, the rope, the ledge, a rockslide, the fallen tree), the town's
-     * broken fence and the throne room's stairs down to the Salt Mine. There it ends: the mine's cave to the Ghorrock
-     * Dungeon shows no Enter until Secrets of the North (DukeSucellusRouteTest), so nobody gets further.
+     * broken fence and the throne room's stairs down to the Salt Mine. From there the mine's cave (its Enter form placed by
+     * bosses specs/duke_sucellus.toml stand_ins) leads on to Duke Sucellus: DukeSucellusRouteTest walks that part.
      */
     @Test
     fun GameTestState.`strict - from rellekka by larry's boat up the cliff into weiss's salt mine at 68 agility`() {

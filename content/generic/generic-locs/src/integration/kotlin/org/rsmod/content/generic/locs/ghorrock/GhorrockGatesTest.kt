@@ -47,8 +47,8 @@ class GhorrockGatesTest {
     private companion object {
         /**
          * The padlocked gates (cache: ghorrock_metal_gate_padlock_closed, shape 0): the tile, its angle and the step
-         * across its wall. Angle 3 is a wall on the south edge, angle 2 on the east edge. (Duke Sucellus's own gates, 49138,
-         * are out of reach until his fight ships: the Salt Mine's cave shows no Enter.)
+         * across its wall. Angle 3 is a wall on the south edge (as his gates 49138, DukeSucellusFightTest), angle 2 on
+         * the east edge.
          */
         val PADLOCKS =
             listOf(
