@@ -98,11 +98,12 @@ below_hp_percent = { type = "int", source = "person" }
 transform = { type = "npc", source = "person" }
 attacks = { type = "list", source = "person" }
 on_enter = { type = "string", source = "person" }
+speed = { type = "int", source = "wiki" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
 effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "appear_beside", "dragonfire", "knockback", "dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks", "prayers_off"] }
-trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive", "scene_ticks", "hit_from_afar", "every_attacks", "at", "hp_below", "priority", "skip_percent", "between_attacks", "not_in"] }
+trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive", "scene_ticks", "hit_from_afar", "every_attacks", "at", "hp_below", "priority", "skip_percent", "between_attacks", "not_in", "group", "by_hp", "not_after", "after_style"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
 telegraph_text = { type = "string", source = "person" }

@@ -107,6 +107,60 @@ class BossPhasesTest {
             check(deps.attacks.allowedAttacks(boss, player) == null) { "a boss without phases was limited" }
         }
 
+    /**
+     * `speed` (Duke Sucellus, Wiki: below 25% "his attack speed increases", every 4 ticks instead of 5): read before each
+     * attack, so healed back above the line it is his own again. A boss without the key is unchanged. His fight's
+     * test, in his item, times it in a fight.
+     */
+    @Test
+    fun GameTestState.`a phase speed holds below its line, and healed back above it his own again`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val spec = BossSpecLoader.parseText("phased", PHASED.replace("on_enter = \"centre\"\n", "on_enter = \"centre\"\nspeed = 3\n"))
+            deps.attacks.hook("eat") { _, _ -> }
+            deps.attacks.hook("centre") { _, _ -> }
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            deps.attacks.registerPhases(spec)
+            deps.attacks.resetPhases(spec)
+            val boss = Npc(deps.npcTypes.values.first { it.internalName == spec.npc.main }, CoordGrid(3200, 3200))
+            fun speedAt(hp: Int): Int? {
+                boss.hitpoints = hp
+                return deps.attacks.phaseSpeed(boss)
+            }
+            check(speedAt(HP) == null) { "full hitpoints: ${speedAt(HP)}" }
+            check(speedAt(EATING_HP) == null) { "the phase without speed: ${speedAt(EATING_HP)}" }
+            check(speedAt(CENTRE_HP) == 3) { "below 30%: ${speedAt(CENTRE_HP)}" }
+            check(speedAt(EATING_HP) == null) { "healed back above 30%: ${speedAt(EATING_HP)}" }
+            check(speedAt(CENTRE_HP) == 3) { "below 30% again: ${speedAt(CENTRE_HP)}" }
+            deps.attacks.resetPhases(spec)
+            // Without the key: the same phases, never a speed.
+            val plain = BossSpecLoader.parseText("phased", PHASED)
+            deps.attacks.registerPhases(plain)
+            boss.hitpoints = CENTRE_HP
+            check(deps.attacks.phaseSpeed(boss) == null) { "a phase without speed changed it" }
+            deps.attacks.resetPhases(plain)
+        }
+
+    @Test
+    fun `a phase speed that could never work is refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("phased", text)).joinToString("; ")
+        val good = PHASED.replace("on_enter = \"centre\"\n", "on_enter = \"centre\"\nspeed = 3\n")
+        check(problems(good).isEmpty()) { "the good spec: ${problems(good)}" }
+        // Slower is fine too.
+        val slower = good.replace("speed = 3\n", "speed = 6\n")
+        check(problems(slower).isEmpty()) { "a slower phase: ${problems(slower)}" }
+        val bad =
+            listOf(
+                "speed is a number of ticks from 1" to good.replace("speed = 3\n", "speed = 0\n"),
+                "speed is a number of ticks from 1" to good.replace("speed = 3\n", "speed = \"fast\"\n"),
+                "it changes nothing" to good.replace("speed = 3\n", "speed = 4\n"),
+                "no plain attack in the phase" to
+                    good.replace("[[attacks]]\nname = \"fur\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\n", "[[attacks]]\nname = \"fur\"\nstyle = \"ranged\"\nmax_hit = 7\nrange = 10\nspeed = 4\nspecial = \"furry\"\n")
+                        .replace("[[attacks]]\nname = \"bolts\"\nstyle = \"magic\"\nmax_hit = 8\nrange = 10\nspeed = 4\n", "[[attacks]]\nname = \"bolts\"\nstyle = \"magic\"\nmax_hit = 8\nrange = 10\nspeed = 4\nspecial = \"furry\"\n") +
+                        "[[specials]]\nname = \"furry\"\ntrigger = { passive = true }\nimmediate = true\neffect = \"prayers_off\"\n",
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
     @Test
     fun GameTestState.`phases that could never work are refused`() =
         runInjectedGameTest(Deps::class, Module) { deps ->
