@@ -119,8 +119,11 @@ class ScurriusFightTest {
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
             val boss = setUp()
             val block = findLocTypes { it.internalName == BLOCKER }.first()
+            // On the centre's south-west tiles, clear of his spawn's 3x3, with the player north of him: the block stands
+            // in neither his tiles nor his line of sight (6ec588417's block under him cut both, so he never attacked).
             // Taken away at the end: the test world is shared with the next test, which walks him to the centre.
-            val placed = placeMapLoc(ScurriusScript.CENTRE.translate(1, 1), block)
+            player.placeAt(CENTRE_BLOCKED_SPOT)
+            val placed = placeMapLoc(ScurriusScript.CENTRE, block)
             try {
                 stuckAtCentre(deps, boss)
             } finally {
@@ -486,6 +489,8 @@ class ScurriusFightTest {
         const val STUCK_WAIT = 30
         /** A wall of 2x2 blockers across the whole lair (floor z 9858-9877), between his spawn and the east pile. */
         const val WALL_X = 3303
+        /** North of his spawn, in his lair: the centre's block isn't between him and the player. */
+        val CENTRE_BLOCKED_SPOT = CoordGrid(3300, 9874)
         /** Ticks in a row he must be fighting (no meal limit, a target) to count as having given up the meal. */
         const val STILL_FIGHTING = 5
         /** To a pile and ten bites, 3 ticks apart, with room to walk. */
