@@ -24,6 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # Main's tree: the cache keys and the checkers come from it, never from the commit under test. Only a probe push
       # (before this file is on main) uses the commit's own checkers; the ticket reads dispatched runs only.
@@ -32,6 +33,7 @@ jobs:
         with:
           ref: main
           path: .main-checkout
+          persist-credentials: false
 
       - name: Probe only, the commit's own checkers
         if: github.event_name == 'push'
@@ -81,3 +83,11 @@ jobs:
           path: ${{ runner.temp }}/ticket-checks/*.json
           retention-days: 14
           if-no-files-found: error
+
+      # The checkers' own tests, from main's copy, only AFTER the results are uploaded (nothing of the commit runs before
+      # the checks). A red one fails the job, and a failed job with ok records is not taken by the ticket.
+      - name: Checker self-tests
+        run: |
+          cd "$RUNNER_TEMP/main-checkout"
+          python3 -I tools/ci/op_new_test.py
+          python3 -I tools/ci/ticket_checks_test.py
