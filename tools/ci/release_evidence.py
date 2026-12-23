@@ -4,7 +4,9 @@ artifact downloads into a work folder.
 
     python3 -I tools/ci/release_evidence.py <release sha> --out evidence.json --work <dir>
         [--selection affected-tests.txt [--root <checkout>]] [--selection-from-focused]
-        [--exception Class=why ...] [--short] [--min-units 1805] [--boot-max-s 120]
+        [--exception Class=why ...] [--short | --short-from-boot] [--min-units 1805] [--boot-max-s 120]
+    --short-from-boot: short exactly when the release run's boot log says SHORT-RELEASE yes (its last such line); no
+    such line is a problem. The release-count check uses it, so the count follows the plan CI itself decided.
 
 Rules:
   - runs are matched by tree (the release sha's tree), never by branch name: a run on another commit with the same files
@@ -251,6 +253,7 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
         if text is None:
             problems.append(f"boot {b['id']}: no log")
         lines = signal_lines(text)
+        own_lines = list(lines)  # the release run's own: a reused early run's lines never decide its plan
         reused = reused_run(lines)
         if reused:
             early = safe(f"reused early run {reused}", gh.run, reused)
@@ -258,7 +261,13 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
                 problems.append(f"the reused early run {reused} is on tree {str(early.get('tree'))[:9]}, not the release's")
             etext = safe(f"reused early run {reused}: log", gh.log, reused)
             lines += signal_lines(etext)
-        ev["boot"] = {"run": b["id"], "conclusion": b["conclusion"], "tree": b["tree"], "lines": lines, "reused": reused}
+        ev["boot"] = {"run": b["id"], "conclusion": b["conclusion"], "tree": b["tree"], "lines": lines, "reused": reused,
+                      "own_lines": own_lines}
+    if short == "boot":  # the plan the release run's own rail-gate decided: its SHORT-RELEASE line, never a guess
+        said = [m.group(1) for m in (re.search(r"SHORT-RELEASE (yes|no)\b", x) for x in ev["boot"].get("own_lines", [])) if m]
+        ev["short"] = said[-1:] == ["yes"]
+        if not said:
+            problems.append("short from boot: the release run's boot log has no SHORT-RELEASE line")
     t = picked.get("ticket")
     if t:
         names = [n for n in (safe(f"ticket {t['id']}: artifacts", gh.artifacts, t["id"]) or [])
@@ -307,6 +316,7 @@ def main(argv, gh=None):
     ap.add_argument("--selection-from-focused", action="store_true")
     ap.add_argument("--exception", action="append", default=[])
     ap.add_argument("--short", action="store_true")
+    ap.add_argument("--short-from-boot", action="store_true")
     ap.add_argument("--min-units", type=int, default=1805)
     ap.add_argument("--boot-max-s", type=int, default=120)
     a = ap.parse_args(argv)
@@ -316,7 +326,7 @@ def main(argv, gh=None):
     exceptions = dict(x.split("=", 1) for x in a.exception if "=" in x)
     sel = open(a.selection, encoding="utf-8").read() if a.selection else None
     ev = collect(gh or Gh(), a.sha, a.work, sel, module_classes_in(a.root) if a.root else None, a.selection_from_focused,
-                 exceptions, a.short, {"min_units": a.min_units, "boot_max_s": a.boot_max_s})
+                 exceptions, "boot" if a.short_from_boot else a.short, {"min_units": a.min_units, "boot_max_s": a.boot_max_s})
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(ev, f, indent=1)
     print(f"RELEASE-EVIDENCE sha={a.sha[:9]} runs={ev['runs']} problems={len(ev['collect_problems'])}")

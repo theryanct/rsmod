@@ -24,6 +24,9 @@ merge gate reads: verdict + summary) plus the file's full text, its sha256 and i
 bundle counts a constituent only through this record: bundle_check re-hashes ship_text and re-checks
 the header.
 
+Then posts the record as the commit status ship/independent (tools/ci/ship_status.py write, read back): exit 1 when
+that fails, with the record kept.
+
 Refuses a missing or malformed header, a header sha that is not the given commit, and a delta base
 that is not a reviewed ancestor (the same review_problems bundle_check runs).
 """
@@ -76,7 +79,10 @@ def main(argv):
         "verdict": "SHIP", "summary": text.strip()[:4000], "ship_text": text,
         "ship_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(), "ship_file": os.path.abspath(path)})
     print(out)
-    return 0
+    # The SHIP as the commit status ship/independent (release-events item 2), read back before it counts. The record
+    # above stays even when the post fails: run `ship_status.py write <sha>` again then.
+    import ship_status  # noqa: PLC0415
+    return ship_status.write(sha, ship_status.Gh(), ship_status.load_record(sha))
 
 
 if __name__ == "__main__":

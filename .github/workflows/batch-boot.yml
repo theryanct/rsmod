@@ -616,6 +616,16 @@ jobs:
           python3 -I tools/ci/metrics_ci_test.py
           python3 -I tools/rail/metrics_local_test.py
 
+      # Release events (12-23): the release count, its evidence, the SHIP status and the round start, each with a fake gh.
+      - name: Release events fixtures
+        id: check_release_events_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          python3 -I tools/ci/release_count_test.py
+          python3 -I tools/ci/release_evidence_test.py
+          python3 -I tools/ci/ship_status_test.py
+          python3 -I tools/ci/round_start_test.py
+
       - name: Headless boot test
         id: server
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
