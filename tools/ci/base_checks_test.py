@@ -274,6 +274,8 @@ def prepush_case(files, base="base", dirty=False, job=True, java="ok"):
             f.write(FAKE_JAVA)
         with open(os.path.join(binp, "python"), "w", encoding="utf-8", newline="\n") as f:
             f.write(f'#!/bin/bash\nexec "{sys.executable.replace(os.sep, "/")}" "$@"\n')
+        for x in ("java", "python"):  # Linux runs a stand-in on PATH only when it is executable (Windows does not ask)
+            os.chmod(os.path.join(binp, x), 0o755)
         if java:
             os.makedirs(os.path.join(gh, "caches", "modules-2", "files-2.1", "com.facebook", "ktfmt", "0.53", "h"))
             open(os.path.join(gh, "caches", "modules-2", "files-2.1", "com.facebook", "ktfmt", "0.53", "h", "ktfmt-0.53.jar"), "w").close()
