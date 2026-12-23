@@ -322,12 +322,13 @@ class MulticannonFiresTest {
         /**
          * `cannon = false` bosses left out of CannonNoGoAreas: the Wiki's Prohibited areas list gives
          * no message for their lair (Calvar'ion's Skeletal Tomb, Spindel's Web Chasm, ...), two different
-         * ones (Skotizo: the Catacombs), or names an instance that is open map here (Brutus).
+         * ones (Skotizo: the Catacombs), or names an instance that is open map here (Brutus). The
+         * Thermonuclear smoke devil's room has no message: the Wiki says he destroys a cannon instead.
          */
         val NO_WIKI_MESSAGE =
             setOf(
                 "artio", "brutus", "calvarion", "chaos_elemental", "chaos_fanatic", "crazy_archaeologist",
-                "obor", "sarachnis", "scorpia", "skotizo", "spindel",
+                "obor", "sarachnis", "scorpia", "skotizo", "spindel", "thermonuclear_smoke_devil",
             )
 
         /** Each lair's boss spawn (its boss spec) and the Wiki's message there (Dwarf multicannon). */
@@ -337,6 +338,8 @@ class MulticannonFiresTest {
                 Triple("Callisto's Den", CoordGrid(3356, 10318), "It doesn't seem safe to set up a cannon here."),
                 Triple("Vet'ion's Rest", CoordGrid(3295, 10203, 1), "It doesn't seem safe to set up a cannon here."),
                 Triple("the Silk Chasm", CoordGrid(3421, 10201, 2), "It doesn't seem safe to set up a cannon here."),
+                // Inside, by the portcullis (her spawn is where she sits).
+                Triple("Cerberus' Lair", CoordGrid(1240, 1230), "Your cannon would melt if you set it up here."),
             )
 
         const val BLOCKS_SIGHT =

@@ -475,7 +475,8 @@ internal object CannonNpcs : NpcReferences() {
  * Left out, no Wiki message for the lair: Artio, the Chaos Elemental, the Chaos Fanatic, the Crazy
  * Archaeologist, Obor, Sarachnis, Scorpia, Calvar'ion (Skeletal Tomb), Spindel (Web Chasm);
  * Skotizo (the Wiki gives two different Catacombs messages); Brutus (the Wiki's arena is his
- * instance; ours is the open Lumbridge cow field).
+ * instance; ours is the open Lumbridge cow field); the Thermonuclear smoke devil (the Wiki: he destroys
+ * a cannon set up in his room, no message).
  */
 public object CannonNoGoAreas {
     public class Area(
@@ -497,6 +498,8 @@ public object CannonNoGoAreas {
             Area("Callisto's Den", "callisto", CoordGrid(3348, 10312, 0), CoordGrid(3370, 10339, 0), "It doesn't seem safe to set up a cannon here."),
             Area("Vet'ion's Rest", "vetion", CoordGrid(3284, 10186, 1), CoordGrid(3306, 10216, 1), "It doesn't seem safe to set up a cannon here."),
             Area("the Silk Chasm", "venenatis", CoordGrid(3415, 10184, 2), CoordGrid(3431, 10213, 2), "It doesn't seem safe to set up a cannon here."),
+            // The three rooms are alike, 64 tiles apart; only the west one is built (spec cerberus).
+            Area("Cerberus' Lair", "cerberus", CoordGrid(1226, 1225, 0), CoordGrid(1253, 1257, 0), "Your cannon would melt if you set it up here."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }

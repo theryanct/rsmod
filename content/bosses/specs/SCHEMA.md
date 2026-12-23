@@ -57,6 +57,7 @@ aside after that is missed.
 |---|---|---|---|
 | `main` | string | cache | Internal name of the fighting form. |
 | `variants` | [string] | cache | Other forms: phases, transforms, or the quest version. |
+| `spawns_as` | [string] | cache | Other base npcs the world spawns as this boss (Tormented Demon: `tormented_demon_2` beside `tormented_demon_1`). Each gets all the engine keys by `main` (attack chooser, specials, hit hooks, limits), and his BossDef lists them. Not forms: `variants` are what one npc shows. |
 | `size` | int | wiki | |
 | `respawn_ticks` | int | wiki | Respawn delay inside the arena after a kill. |
 | `aggressive` | bool | wiki | |
@@ -67,7 +68,9 @@ aside after that is missed.
 | `form_damage` | int? | person | With `[[forms]]`: the next form comes once this much damage has been dealt in the one he has, and gets its full `form_ticks`. The count starts again with every form. |
 | `last_blow_back_to` | int? | person | Only for a `quest_boss`: a blow that would kill him only does if it is of the right kind (Excalibur for the Black Knight Titan); any other leaves him with this many hitpoints. Which kind is right, the quest says: `lastBlow` of `QuestBossFight.start`. It is asked when the blow lands, so a hit that was already on its way counts too. Refused with `[[forms]]`. |
 | `gives_up_at` | int? | person | Only for a `quest_boss`: a blow that leaves him with this many hitpoints or fewer ends the fight. He gets all his hitpoints back and stops attacking, and the quest is told who struck it: `givesUp` of `QuestBossFight.start`, which may also answer that this blow is an ordinary one (a player the quest lets finish him). From 1 to below his hitpoints; refused with `[[forms]]` and `last_blow_back_to`. |
-| `hurt_by` | [enum]? | person | Only for a `quest_boss` with one form: the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. The quest's own rule for hits on him goes to `QuestBossFight.start` (`onHit`). |
+| `hurt_by` | [enum]? | person | For a boss with one form (a `quest_boss`'s or the boss engine's): the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. A quest boss's own rule for hits on him goes to `QuestBossFight.start` (`onHit`); an engine boss with `hurt_by` has no other rule for hits on him (one per npc). |
+| `hurt_less_by` | [enum]? | person | With `hurt_by`: kinds that hurt him less, not in `hurt_by`. A hit of one of them above 0 does max(1, damage / `hurt_less_divisor`) (Wiki, Kraken: ranged does 1/7). |
+| `hurt_less_divisor` | int? | person | With `hurt_less_by`, from 2. |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
 A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mother's colours. The first is `main`, and
@@ -114,20 +117,22 @@ stored, so Normal stays exact Wiki.
 | `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
 | `melee_reach` | int? | person | (spec_attacks) A melee attack that also hits from this many tiles away (2 or more), diagonals included, with nothing in between. Needs `from_afar = "every_attack"`; refused with `distance` and `special`. Not set: only next to the player, not diagonally, whatever `range` says. |
 
-## `[[phases]]` (optional, ordered by threshold)
+## `[[phases]]` (optional; a `spec_attacks` boss, not with `[[forms]]`; highest threshold first)
+He is in the last phase whose threshold his CURRENT hitpoints are below, read before each attack: healing takes him back
+to an earlier phase (Scurrius). Above every threshold he uses all his attacks, unless his first phase has no threshold.
 | key | type | meaning |
 |---|---|---|
-| `below_hp_percent` | int | The phase starts when HP drops below this. |
-| `transform` | string? | Variant npc to switch to. |
-| `attacks` | [string]? | Restricts the attack pool by name. |
-| `on_enter` | special? | A special that fires once when the phase starts. |
+| `below_hp_percent` | int? | From 1 to 99, going down from phase to phase: the phase holds while his hitpoints are below this share. Only the first phase may leave it out: then it is his first phase, above every threshold (Scurrius: tail and bricks until 80%). |
+| `attacks` | [string]? | Only these of his `[[attacks]]` in this phase. Left out: all of them. |
+| `on_enter` | string? | A hook run once each time he enters the phase, from either side: a quest's boss registers it (`QuestBossFight.start`); a listed boss names it in `hooks` and his own script answers its `BossHookEvent` (so does a `hook` effect of his). It may limit his attacks for a while (`BossAttackLimits.limit`; everything limited away: he waits); a reset or a respawn clears that. |
+| `transform` | string? | Not built yet (no boss needs it): a spec using it fails boot. |
 
 ## `[[specials]]` (person; small vocabulary)
 | key | type | meaning |
 |---|---|---|
 | `name` | string | |
 | `effect` | enum | One of the effects in the table below. |
-| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `hit_from_afar = N` (a `quest_boss`, alone, as a player's hit lands: `appear_beside`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
+| `trigger` | table | For a `quest_boss` also `every_ticks = N` and `scene_ticks = N` (see there). Any of: `on_hit_chance` (1/N per landed player hit), `hp_between = [lo, hi]` (percent), `after_attacks = [lo, hi]` (after N basic attacks, N rolled each time), `first_after = N` (with `after_attacks`: the first special comes after exactly N attacks), `cycle = "alternate"` (after_attacks specials: first random, then alternate), `on_attack_percent = P` (P% per boss attack on a player, 100 without a roll; `needs_hit = true`: only when the accuracy roll passed, the Wiki's "successful hit" (prayer-blocked and 0-roll hits count); `needs_damage = true`: only when it dealt damage), `passive = true` (always on: `damage_per_missing_hp`), `hit_from_afar = N` (a `quest_boss`, alone, as a player's hit lands: `appear_beside`), `every_attacks = N` (a `spec_attacks` boss: the special is his attack on every attack whose number in the fight, counted from 1 over plain and special attacks and reset with the boss, has `n % N == at`; `at` from 0 to N-1, default 0; exactly one `[[attacks]]` entry names it and is never picked by weight; `hp_below = H`: only while his hitpoints are below H, not at H; `priority = P`: of several due on one attack the lowest P fires and the others are skipped, not queued, so P differs per special; `skip_percent = S`: S% of its due attacks are plain ones instead; not with `after_attacks` or `[[forms]]`), `out_of_reach_ticks`, and `every_ticks` for any other boss (not built yet: a spec using them fails boot). |
 | `weight` | int | When several specials can fire. |
 | `telegraph_anim` / `telegraph_text` / `telegraph_ticks` | | The warning shown before it resolves. |
 | `params` | table | Effect-specific settings. |
@@ -150,7 +155,7 @@ stored, so Normal stays exact Wiki.
 | `energy_drain` | On the player hit: `percent` of the current run energy. |
 | `special_energy_drain` | On the player hit: `percent` of the current special attack energy. |
 | `hits` | Of an `immediate` special: `hits = [{ style, max_hit, delay, always_max, accuracy, through_prayer }, ..]`, each with the attack's `style` and `max_hit` unless it has its own (`always_max = true`: always that much, without a roll; `accuracy = true`, for a ranged or magic hit: it can miss by itself, by the boss's accuracy against the player's defence; `through_prayer = true`: protection prayers don't weaken it), landing after `delay` ticks or, without one, with the attack's `projectile`. `lands_one_in = N`: one roll for all of them, whatever the player wears; without it they always land (but for `accuracy`). A miss hits 0. Shows the attack's `impact_spotanim` or `miss_spotanim`: when the projectile arrives, or at once without one. `as_attack = true`: the player defends, and each hit counts as an attack of the boss for everyone who follows those (poison from a poisonous npc), with the damage prayer leaves of it; without it nobody is told. |
-| `hook` | `name`: code of the quest's own, given to `QuestBossFight.start`. An unknown name fails boot. |
+| `hook` | `name`: a quest's boss: code of the quest's own, given to `QuestBossFight.start`; a listed boss: a name in his `hooks`, answered by his own script's `BossHookEvent` (unanswered: an error logged, never silently nothing). An unknown name fails boot. Needs `immediate = true` (with `trigger = { passive = true }`, or `every_attacks`) or `on_attack_percent`. |
 | `dragonfire` | Of an `immediate` special, for an attack with `style = "dragonfire"` of an npc that is in dragonfire.tsv (api/combat): its family's fire, with that family's max hit for what the player wears, prays and drank; `max_hit` is the one without protection. Next to the player a breath, from afar a projectile. It drains nothing: that is a `stat_drain` after it. Not in a scene. |
 | `heal_by_damage` | The boss heals by the damage that attack dealt. |
 | `damage_per_missing_hp` | `passive`: the boss's damage rises by `percent_per_hp`% for each hitpoint he is missing (Dharok). |
@@ -168,6 +173,7 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 | `area` | `[[x1,z1],[x2,z2], level]` | The static arena box. Instanced-in-OSRS bosses use the cache template region's normal map squares. |
 | `spawn` | `[x,z,l]` | Where the boss spawns. |
 | `entry` | table | `kind` is one of `loc_op`, `dig`, `teleport`, `npc_op`. Also `target` (loc, npc, or coords), `op` label, `land = [x,z,l]`, `confirm` (text for the "don't ask again" prompt). |
+| `entry.peek` | string or [string] | A `loc_op` entry's own look-in option(s) on its `target` locs (Thermy's crevice "Peek", Cerberus's winches): says how many players are in the arena, as the Wiki's update notes describe; the line itself is Authored (not Wiki). The label must be one of the loc's options (boot fails otherwise). `peek_npc` + `peek_npc_op` add an npc's option that tells the same (Cerberus's Key Master "Listen"). |
 | `exit` | table | Same as `entry`; it leads out to the given landing point. One exit loc may serve several arenas (Callisto's and Artio's caves): it leaves by the arena the player stands in. `op` may list several labels (Obor's gate: `["Open", "Quick-exit"]`). |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
 | `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
@@ -180,6 +186,13 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 never written by hand: the drop tool generates it from the Wiki, and the bosses' TOML is passed
 to it so that boss npcs that are never world-spawned still get their table. Pets are not listed
 here; `content/other/pets` rolls them at Wiki rates with dupe protection.
+
+## A new boss also needs (checked by "every boss" tests a focused run doesn't name)
+- Clue rows in `api/death/.../clue_drops.tsv` for its main npc id, from the Wiki's DropsLineClue lines
+  (`BossClueDropsTest`), or its name in that test's NO_WIKI_CLUE with the reason.
+- `cannon = false`: a row in `CannonNoGoAreas` (content/other/multicannon) with the Wiki's message and the arena box,
+  or its key in MulticannonFiresTest's NO_WIKI_MESSAGE with the reason (`MulticannonFiresTest`).
+- Name `*BossClueDropsTest*,*MulticannonFiresTest*` (`:content:quests:integration`) in the item's focused run.
 
 ## `[tips]`
 `lines = [...]`: shown once (the first time the player fights the boss), the first line also on

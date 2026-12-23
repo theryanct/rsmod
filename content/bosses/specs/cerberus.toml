@@ -1,0 +1,172 @@
+# Cerberus (Cerberus' Lair, under Taverley Dungeon): the west room. Format: SCHEMA.md. [wiki]/[cache] keys are
+# importer-owned. Facts: ~/code/rsmod-FACTS-cerberus.md. Wiki "Cerberus" + "Cerberus/Strategies":
+# - Bite (melee, in reach), spiky ball (ranged) and black ball (magic), max 23 each, every 6 ticks; protection prayers
+#   block all of it.
+# - Counted from her first attack: the triple attack (magic, ranged, then melee at any range, 2 ticks apart) on the 1st
+#   and every 10th after; summoned souls every 7th below 400 hitpoints; lava pools every 5th below 200. Of several due
+#   on one attack, triple > souls > lava; a due souls or lava attack is a plain one 10% of the time (Mod Ash).
+# - Souls and lava are cerberus/Cerberus.kt (its hooks, as BossHookEvents).
+# - Slayer 91 to wound her (her cache param, PvNCombat); the task gate is waived (Ryan).
+# Not built: the other two rooms (every winch leads to the west room); her sitting form and the fight-reset flames;
+#   Ward of Arceuus (the spectral spirit shield does halve the souls' drain); the Key Master's "Listen".
+key = "cerberus"
+index = 38
+display = "Cerberus"
+kc_key = "cerberus"
+wiki_page = "Cerberus"
+hooks = ["spec_attacks", "cerberus_souls", "cerberus_lava"]
+
+[npc]
+main = "cerberus_attacking"
+variants = []
+size = 5
+respawn_ticks = 15
+aggressive = true
+
+[stats.normal]
+hitpoints = 600
+attack = 220
+strength = 220
+defence = 100
+magic = 220
+ranged = 220
+attack_bonus = 50
+strength_bonus = 0
+magic_bonus = 50
+ranged_bonus = 50
+def_stab = 50
+def_slash = 100
+def_crush = 25
+def_magic = 65
+def_light = 100
+def_standard = 100
+def_heavy = 100
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Bite: melee, only in reach (Strategies).
+[[attacks]]
+name = "bite"
+style = "melee_stab"   # Wiki infobox attack style (importer).
+max_hit = 23
+range = 1
+speed = 6
+anim = "cerberus_bite"
+weight = 2   # Estimate: in reach she bites about as often as she uses each ball (the Wiki gives no split).
+
+# Ranged: she stands on her hind legs and kicks out a translucent spiky ball. The projectile names are the cache's
+# hellhound ones (hh_bone_ball_*). Estimate: not checked against the live game.
+[[attacks]]
+name = "spikes"
+style = "ranged"
+max_hit = 23
+range = 10
+speed = 6
+anim = "cerberus_attack_range"
+projectile = "hh_bone_ball_spin"
+impact_spotanim = "hh_bone_ball_burst"
+weight = 1   # Estimate (the Wiki gives no split).
+
+# Magic: she lowers her head and fires a smooth black ball (hh_hellfire_*; estimate, as above).
+[[attacks]]
+name = "black_ball"
+style = "magic"
+max_hit = 23
+range = 10
+speed = 6
+anim = "cerberus_fire_breath"
+projectile = "hh_hellfire_burst"
+impact_spotanim = "hh_hellfire_hit"
+weight = 1   # Estimate (the Wiki gives no split).
+
+# The triple attack: magic, ranged, then melee at any range, 2 ticks apart; up to 23 each, prayer blocks each.
+[[attacks]]
+name = "triple"
+style = "magic"
+max_hit = 23
+range = 10
+speed = 6
+anim = "cerberus_fire_breath"
+special = "triple"
+
+# Summoned souls: she howls; three souls attack once each, west to east (the cerberus_souls hook).
+[[attacks]]
+name = "souls"
+style = "magic"
+max_hit = 23   # Wiki infobox max (importer); the souls deal their own (30 or a drain).
+range = 10
+speed = 6
+anim = "cerberus_howl"
+special = "souls"
+
+# Lava pools: three, one under the player (cerberus_lava).
+[[attacks]]
+name = "lava"
+style = "magic"
+max_hit = 23   # Wiki infobox max (importer); a pool deals its own 15.
+range = 10
+speed = 6
+anim = "cerberus_special_attack_spray"
+special = "lava"
+
+[[specials]]
+name = "triple"
+trigger = { every_attacks = 10, at = 1, priority = 1 }   # Her 1st attack, then the 11th, 21st...
+immediate = true
+effect = "hits"
+# Each 2 ticks after the last (launch). Estimate: the balls fly 2 ticks, the bite lands at once.
+params = { hits = [{ style = "magic", delay = 2, accuracy = true }, { style = "ranged", delay = 4, accuracy = true }, { style = "melee_stab", delay = 4 }] }
+
+[[specials]]
+name = "souls"
+trigger = { every_attacks = 7, hp_below = 400, priority = 2, skip_percent = 10 }
+immediate = true
+effect = "hook"
+params = { name = "cerberus_souls" }
+
+[[specials]]
+name = "lava"
+trigger = { every_attacks = 5, hp_below = 200, priority = 3, skip_percent = 10 }
+immediate = true
+effect = "hook"
+params = { name = "cerberus_lava" }
+
+[estimates]
+# "After a few seconds, the lava pools will dissipate": 10 ticks (6 seconds).
+lava_ticks = 10
+# Ranged users have time to react to "the pools forming": they burn from 2 ticks after she spits.
+lava_land_ticks = 2
+# "can be reduced with appropriate dragonfire protection" (Mod Arcane): with an antifire potion a pool does half.
+lava_antifire_percent = 50
+# The souls come out as she howls and the first attacks 4 ticks later; then one every 2 ticks.
+soul_first_ticks = 4
+soul_gap_ticks = 2
+
+[arena]
+# Backlog rsmod-backlog#1450: the other two rooms, her sitting form, the reset flames, Ward of Arceuus.
+# The west room (real map: bone walls x 1226-1253, z 1225-1251; the soul river behind her to z 1257). Her spawn is
+# the Wiki's map pin. In by any Iron Winch's Turn (the hub, 1291,1254 west), out by the portcullis (1239,1225).
+area = [[1226, 1225], [1253, 1257], 0]
+spawn = [1238, 1250, 0]
+spawn_mode = "on_entry"
+# Peek (each winch) and the Key Master's Listen tell who is in (Wiki: Listen "conveys the same information").
+entry = { kind = "loc_op", target = "hellhound_winch", op = "Turn", peek = "Peek", peek_npc = "keeper_of_keys", peek_npc_op = "Listen", land = [1240, 1227, 0] }
+exit = { kind = "loc_op", target = "hellhound_iron_gate_active", op = "Exit", land = [1291, 1251, 0] }
+safe_logout = [1291, 1251, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "5862"
+
+[tips]
+lines = [
+  "Pray against each style: she opens with magic, ranged and a bite, and repeats it every 10th attack.",
+  "Below 400 her souls attack west to east: pray against each in turn (a spectral spirit shield halves the drain).",
+  "Below 200 she spits lava every 5th attack: step off the pools.",
+]

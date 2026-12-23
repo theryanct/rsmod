@@ -3738,3 +3738,9 @@ coords = '1_53_55_55_27'
 [[spawn]]
 npc = 'secret_ghost16'
 coords = '0_48_156_49_11'
+
+# Vale Totems (miniquest): Isadora beside Ranulph, north-western Auburnvale (Quest Helper-less; Wiki map 1366,3369).
+# The base multinpc: she shows (ent_totems_intro_child_vis) from 30 to 100, cache multinpc.
+[[spawn]]
+npc = 'ent_totems_intro_child'
+coords = '0_21_52_22_41'

@@ -35,6 +35,22 @@ FOUND = {"TEXTSHOT-EVIDENCE ": "TEXTSHOT-EVIDENCE ok", "evidence: quests=": "evi
 COUNTS = {"ATest": (3, 0), "BTest": (1, 0)}
 
 
+# A short release's bundle row (scenario classes from the ticket's focused runs, 2026-12-22, #371).
+TREE, OTHER = "e" * 40, "d" * 40
+TICKET = {"sha": SHA, "ok": True, "focused": [5], "strict": [6]}
+GREEN = {"databaseId": 5, "status": "completed", "conclusion": "success", "headSha": SHA, "tree": TREE}
+TWIN = dict(GREEN, headSha="a" * 40)  # a twin commit with the same files (an item whose merge has its tree)
+QC = "org.rsmod.content.bosses.ThermyFightTest"
+
+
+def short(record=TICKET, runs=None, sha_tree=TREE):
+    return vl.short_focused(record, SHA, sha_tree, {5: GREEN} if runs is None else runs)[0]
+
+
+def bundle_counts_source(*a):
+    return vl.bundle_counts_source(*a)
+
+
 def suite(**over):
     kw = dict(run_id=1, event="push", conclusion="success", prefix="full / ", jobs=SUITE_JOBS, found=FOUND,
               artifact=f"junit-xml-{SHA}-1", counts=COUNTS, ev_rc=0, ev_summary=["integ-evidence: ok"])
@@ -168,6 +184,38 @@ CASES = [
     ("suite: its base cancelled", suite(jobs=SUITE_JOBS + CALLER + [("full / base", "cancelled")]), False),
     ("suite: a shard skipped", suite(jobs=SUITE_JOBS + OWN + CALLER + [("full / shard (9)", "skipped")]), False),
     ("suite: bundle prefix green", suite(prefix="integ / ", jobs=[(n.replace("full", "integ"), c) for n, c in SUITE_JOBS]), True),
+    # bundle row, short release: its scenario classes come from the ticket's focused runs (the run itself has no XML)
+    ("bundle counts: only a short run takes the ticket's focused runs; full, affected, bundle and unknown keep the run's XML",
+     [bundle_counts_source(m) for m in ("short", "full", "affected", "bundle", "none", None)],
+     ["focused", "run", "run", "run", "run", "run"]),
+    ("short focused: a passed ticket and its green focused run on this sha", short(), [5]),
+    ("short focused: a green focused run on a commit with the same tree", short(runs={5: TWIN}), [5]),
+    ("short focused: two runs, both green", short(dict(TICKET, focused=[5, "7"]), {5: GREEN, 7: TWIN}), [5, 7]),
+    ("short focused: no ticket", short(None), None),
+    ("short focused: a ticket for another sha", short(dict(TICKET, sha="b" * 40)), None),
+    ("short focused: a ticket that did not pass", short(dict(TICKET, ok=False, missing=["x"])), None),
+    ("short focused: a ticket naming no focused run", short(dict(TICKET, focused=[])), None),
+    ("short focused: the focused run is red", short(runs={5: dict(GREEN, conclusion="failure")}), None),
+    ("short focused: the focused run is still running", short(runs={5: dict(GREEN, status="in_progress", conclusion=None)}), None),
+    ("short focused: the focused run is on another tree", short(runs={5: dict(TWIN, tree=OTHER)}), None),
+    ("short focused: the focused run's commit is not here (no tree)", short(runs={5: dict(TWIN, tree="")}), None),
+    ("short focused: the focused run is not found", short(runs={}), None),
+    ("short focused: one of two runs is on another tree", short(dict(TICKET, focused=[5, 7]), {5: GREEN, 7: dict(TWIN, tree=OTHER)}), None),
+    ("short focused: no tree for the release commit", short(sha_tree=""), None),
+    ("short focused: says why it refused", vl.short_focused(TICKET, SHA, TREE, {5: dict(TWIN, tree=OTHER)})[1][-1],
+     f"focused run 5 on aaaaaaaaa: its tree ddddddddd is not {SHA[:9]}'s tree eeeeeeeee"),
+    ("focused counts: one run's qualified classes", vl.merge_focused([(5, "focused-xml-x-1", {QC: (3, 0)})])[0], {QC: (3, 0)}),
+    ("focused counts: two runs add up", vl.merge_focused([(5, "a", {QC: (3, 0)}), (7, "b", {QC: (2, 1)})])[0], {QC: (5, 1)}),
+    ("focused counts: a run without its artifact gives none", vl.merge_focused([(5, "a", {QC: (3, 0)}), (7, None, {})])[0], None),
+    ("focused counts: an artifact with no class gives none", vl.merge_focused([(5, "a", {})])[0], None),
+    ("focused counts: no run gives none", vl.merge_focused([])[0], None),
+    # W3 review of 40d749477: the artifact of the run's own (last) attempt, never attempt 1's of a rerun
+    ("focused artifact: the run's own attempt", [vl.focused_artifact(SHA, a) for a in (1, 2, 4, "3")],
+     [f"focused-xml-{SHA}-{a}" for a in (1, 2, 4, 3)]),
+    ("focused artifact: no attempt, or not a number, gives none",
+     [vl.focused_artifact(SHA, a) for a in (None, 0, "", "x", -1)], [None] * 5),
+    ("short focused: a bad focused entry in the ticket is a gap, not a crash",
+     short(dict(TICKET, focused=[5, "x"])), None),
 ]
 
 

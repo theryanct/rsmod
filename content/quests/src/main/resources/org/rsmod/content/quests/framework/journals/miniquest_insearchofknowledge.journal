@@ -8,19 +8,19 @@ before	<col=800000>Medium</col>
 before	
 before	<col=000080>Requirements:</col>
 before	<col=800000>None</col>
-step	1	-	Quick guide step 1
+step	1	1	Quick guide step 1
 line	<col=000080>Talk to <col=800000>Brother Aimeri</col> in the southern part of the <col=800000>Forthos Dungeon</col> (by the entrance to <col=800000>Sarachnis</col>).</col>
-step	2	-	Quick guide step 2
+step	2	1	Quick guide step 2
 line	<str>Talk to Brother Aimeri in the southern part of the Forthos Dungeon (by the entrance to Sarachnis).</str>
 line	
 line	<col=000080>Use all 5 pieces of your food on him.</col>
-step	3	-	Quick guide step 3
+step	3	1	Quick guide step 3
 line	<str>Talk to Brother Aimeri in the southern part of the Forthos Dungeon (by the entrance to Sarachnis).</str>
 line	
 line	<str>Use all 5 pieces of your food on him.</str>
 line	
 line	<col=000080>Talk to <col=800000>Brother Aimeri</col> again, and ask who are you to start the miniquest.</col>
-step	4	-	Quick guide step 4
+step	4	1	Quick guide step 4
 line	<str>Talk to Brother Aimeri in the southern part of the Forthos Dungeon (by the entrance to Sarachnis).</str>
 line	
 line	<str>Use all 5 pieces of your food on him.</str>
@@ -28,7 +28,7 @@ line
 line	<str>Talk to Brother Aimeri again, and ask who are you to start the miniquest.</str>
 line	
 line	<col=000080>Protect from Magic and then run west through the long hallway to the room with <col=800000>Undead Druid</col>s.</col>
-step	5	-	Quick guide step 5
+step	5	1	Quick guide step 5
 line	<str>Talk to Brother Aimeri in the southern part of the Forthos Dungeon (by the entrance to Sarachnis).</str>
 line	
 line	<str>Use all 5 pieces of your food on him.</str>
@@ -38,7 +38,7 @@ line
 line	<str>Protect from Magic and then run west through the long hallway to the room with Undead Druids.</str>
 line	
 line	<col=000080>Search the <col=800000>bookshelves</col> until you have all three tomes:</col>
-step	6	-	Quick guide step 6
+step	6	1	Quick guide step 6
 line	<str>Talk to Brother Aimeri in the southern part of the Forthos Dungeon (by the entrance to Sarachnis).</str>
 line	
 line	<str>Use all 5 pieces of your food on him.</str>
@@ -50,7 +50,7 @@ line
 line	<str>Search the bookshelves until you have all three tomes:</str>
 line	
 line	<col=000080>Collect 4 of each <col=800000>tattered sun</col>, <col=800000>moon</col> and <col=800000>temple page</col> by killing any monsters in the <col=800000>Forthos Dungeon</col>. Put them in the corresponding tomes.</col>
-step	7	-	Quick guide step 7
+step	7	1	Quick guide step 7
 line	<str>Talk to Brother Aimeri in the southern part of the Forthos Dungeon (by the entrance to Sarachnis).</str>
 line	
 line	<str>Use all 5 pieces of your food on him.</str>
@@ -64,7 +64,7 @@ line
 line	<str>Collect 4 of each tattered sun, moon and temple page by killing any monsters in the Forthos Dungeon. Put them in the corresponding tomes.</str>
 line	
 line	<col=000080>Go to the <col=800000>Arceuus Library</col></col>
-step	8	-	Quick guide step 8
+step	8	2	Quick guide step 8
 line	<str>Talk to Brother Aimeri in the southern part of the Forthos Dungeon (by the entrance to Sarachnis).</str>
 line	
 line	<str>Use all 5 pieces of your food on him.</str>
