@@ -16,6 +16,11 @@ A release (integ/**) is `short` only when every one of these holds; otherwise it
      (list_keys.row_id), one line per row. The review names the same rows in its SHIP (rail_rows' ratchet-guard).
      Another boss or quest, an unknown list, a script or a missing trailer line: the release run. CI judges this with
      main's copy of tools/ci (batch-boot rail-gate), so a release cannot widen the rule for itself;
+  2c. (Ryan 2026-12-23) tools/ci/sweeps.tsv, though on the core list, is allowed when the release only adds rows to it
+     (no row deleted or changed, no comment or header line) and every test class an added row names (a trigger row's
+     tests column, or a `- - <Test> <reason>` row) has its *Test.kt added by this release (absent at the base) and ran
+     green in the release's own focused run (the newest finished one on its files decides; its JUnit XML is read).
+     Anything else, or anything that cannot be read: the release run;
   3. every item (a merge parent that is not on origin/main, read from the commits, never from a list) and the release
      commit itself have a green focused run (focused-integ.yml) and a green strict run (strict-quests.yml) on their own
      sha or on a commit with the same tree. The newest finished run of each kind decides: a red one newer than the green
@@ -37,6 +42,7 @@ import tomllib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import list_keys  # noqa: E402
+import verify_logic  # noqa: E402  (pure: the focused run's artifact name)
 
 REPO = "theryanct/rsmod"
 WORKFLOWS = ("focused-integ.yml", "strict-quests.yml")
@@ -55,13 +61,23 @@ SHRINK_ONLY_OK = ("tools/quest-check/",)
 EXCEPTION_LIST = re.compile(r"[_-](allow|baseline|allowlist)\.(tsv|txt)$")
 
 
-def blocked(changes, core, row_problems=None):
+SWEEPS = "tools/ci/sweeps.tsv"
+TEST_CLASS = re.compile(r"^[A-Z]\w*Test$")
+
+
+def blocked(changes, core, row_problems=None, sweeps_problems=None):
     """changes: [(path, added lines, deleted lines)] (None for a binary file); core: [(prefix, why)];
-    row_problems(path) -> [why]: rule 2b for a quest gate's exception list that grew ([] = every new row is fine).
+    row_problems(path) -> [why]: rule 2b for a quest gate's exception list that grew ([] = every new row is fine);
+    sweeps_problems() -> [why]: rule 2c for tools/ci/sweeps.tsv ([] = its new rows are fine).
     -> [(path, why)] of the files that need the release run."""
     out = []
     for path, added, deleted in changes:
         why = next((w for p, w in core if path == p or (p.endswith("/") and path.startswith(p))), None)
+        if path == SWEEPS and sweeps_problems is not None:
+            problems = sweeps_problems()
+            if problems:
+                out.append((path, "; ".join(problems)))
+            continue  # rule 2c decides this file alone (core list and BLOCKED both)
         if why is None:
             why = next((w for p, w in BLOCKED if path.startswith(p)), None)
             if why and path.startswith(SHRINK_ONLY_OK) and EXCEPTION_LIST.search(path) and added == 0 and deleted:
@@ -219,6 +235,85 @@ def row_rules(base, head, paths):
     return problems
 
 
+def sweeps_verdict(diff, new_tests, ran):
+    """Rule 2c, with no git or gh. diff: `git diff -U0` of tools/ci/sweeps.tsv; new_tests: the class names of the
+    *Test.kt files the release adds; ran: {class: (tests that ran, failures+errors)} of the release's focused run, or
+    None when it could not be read. -> [why]; [] = the new rows need no release run."""
+    out, rows, header = [], [], True
+    for line in diff.split("\n"):
+        if line.startswith("@@"):
+            header = False
+        elif header or not line or line.startswith("\\"):
+            continue
+        elif line.startswith("-"):
+            out.append(f"{SWEEPS}: a row deleted or changed ({line[1:][:60]!r})")
+        elif line.startswith("+"):
+            row = line[1:].rstrip("\r")
+            if not list_keys.is_row(row):
+                out.append(f"{SWEEPS}: a comment or blank line changed ({row[:60]!r})")
+            else:
+                rows.append(row)
+    if header:
+        out.append(f"{SWEEPS}: changed, but its diff could not be read")
+    if not rows and not out:
+        out.append(f"{SWEEPS}: changed, but no row was added")
+    for row in rows:
+        cells = row.split("\t")
+        tests = [x.strip() for x in cells[2].split(",")] if len(cells) == 4 else []
+        if not tests or not all(TEST_CLASS.match(x) for x in tests):
+            out.append(f"{SWEEPS}: row {row[:60]!r} is not `pattern<TAB>only if<TAB>Test,...<TAB>reason`")
+            continue
+        for x in tests:
+            if x not in new_tests:
+                out.append(f"{SWEEPS}: {x} is no test class this release adds")
+            elif ran is None:
+                out.append(f"{SWEEPS}: {x}: the release's focused run could not be read")
+            elif ran.get(x, (0, 0))[0] < 1 or ran.get(x, (0, 0))[1]:
+                out.append(f"{SWEEPS}: {x} did not run green in the release's focused run")
+    return out
+
+
+def junit_ran(d):
+    """{class (last name part): (tests that ran, failures+errors)} of the TEST-*.xml files under [d]."""
+    import glob
+    import xml.etree.ElementTree as ET
+    counts = {}
+    for f in glob.glob(os.path.join(d, "**", "TEST-*.xml"), recursive=True):
+        root = ET.parse(f).getroot()
+        for s in [root] if root.tag == "testsuite" else root.iter("testsuite"):
+            c = s.get("name", "").split(".")[-1]
+            t0, r0 = counts.get(c, (0, 0))
+            counts[c] = (t0 + int(s.get("tests", 0)) - int(s.get("skipped", 0)),
+                         r0 + int(s.get("failures", 0)) + int(s.get("errors", 0)))
+    return counts
+
+
+def focused_ran(runs, tree):
+    """The JUnit counts of the newest finished focused run on a commit with this tree, if it is green; else None."""
+    import tempfile
+    for r in runs:
+        if r["status"] != "completed" or r["conclusion"] not in ("success",) + RED or tree_of(r["headSha"]) != tree:
+            continue
+        name = verify_logic.focused_artifact(r["headSha"], r.get("attempt"))
+        if r["conclusion"] != "success" or not name:
+            return None
+        d = tempfile.mkdtemp(prefix="short-focused-")
+        subprocess.run(["gh", "run", "download", str(r["databaseId"]), "-R", REPO, "-n", name, "-D", d],
+                       capture_output=True, text=True)
+        return junit_ran(d) or None
+    return None
+
+
+def sweeps_rule(base, head, focused_runs):
+    """sweeps_problems() for blocked(): rule 2c on the real diff, the added test files and the focused run."""
+    def problems():
+        diff = git("diff", "-U0", "--no-renames", "--no-color", base, head, "--", SWEEPS)
+        added = git("diff", "--name-only", "--no-renames", "--diff-filter=A", base, head).splitlines()
+        new_tests = {os.path.basename(f)[:-3] for f in added if f.endswith("Test.kt")}
+        return sweeps_verdict(diff, new_tests, focused_ran(focused_runs, tree_of(head)))
+    return problems
+
+
 def run_verdict(runs, tree_of, tree):
     """runs: one workflow's runs, newest first, {databaseId, headSha, status, conclusion}; tree_of(sha) -> tree or None.
     -> (ok, text). The newest finished run on a commit with this tree decides."""
@@ -312,7 +407,7 @@ def daily_runs():
 
 def runs_of(workflow):
     r = subprocess.run(["gh", "run", "list", "-R", REPO, "--workflow", workflow, "-L", "400",
-                        "--json", "databaseId,headSha,status,conclusion,createdAt"], capture_output=True, text=True,
+                        "--json", "databaseId,headSha,status,conclusion,createdAt,attempt"], capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode:
         raise RuntimeError(f"the {workflow} runs could not be read from GitHub: {r.stderr.strip()[:150]}")
@@ -338,7 +433,8 @@ def check(rev, base="origin/main"):
         ok, text = daily_green(daily_runs(), datetime.datetime.now(datetime.timezone.utc))
         changed = changes(mb, head)
         rules = row_rules(mb, head, [p for p, _, _ in changed])
-        return decide(merge_issues, line_issues, blocked(changed, at.core_paths(), rules), verdicts,
+        sweeps = sweeps_rule(mb, head, runs["focused-integ.yml"])
+        return decide(merge_issues, line_issues, blocked(changed, at.core_paths(), rules, sweeps), verdicts,
                       ("ok" if ok else "red", text, []))
     except Exception as e:  # noqa: BLE001 - anything unknown: the release run
         return False, [f"could not be checked: {e}"]

@@ -860,6 +860,103 @@ def short_rows_cases(d):
     yield ("short 2b on git: when the release doesn't change the boss spec, its row is long", len(on_git[2]) == 1 and "duke_sucellus_awake" in on_git[2][0])
     yield ("short 2b on git: the trailer on the release's merge commit counts; with no trailer anywhere the row is long",
            on_git[3] == [] and len(on_git[4]) == 1 and "trailer" in on_git[4][0])
+    yield from short_sweeps_cases(d)
+
+
+def short_sweeps_cases(d):
+    """Rule 2c (Ryan 2026-12-23): sweeps.tsv rows for test classes the release adds, that ran green in its focused run."""
+    import short_release as sr
+
+    def diff(*lines):
+        return "\n".join(["diff --git a/tools/ci/sweeps.tsv b/tools/ci/sweeps.tsv", "--- a/tools/ci/sweeps.tsv",
+                          "+++ b/tools/ci/sweeps.tsv", "@@ -26,0 +27,2 @@ x", *lines])
+    new_row = "+-\t-\tStrictWalkNewTest\tone walk in the world with every script; what it names leads to it"
+    trigger = "+content/bosses/specs/\\w+\\.toml\tfile ^cannon\tNewSweepTest,StrictWalkNewTest\treads every boss spec"
+    new_tests = {"StrictWalkNewTest", "NewSweepTest"}
+    ran = {"StrictWalkNewTest": (3, 0), "NewSweepTest": (1, 0), "OldTest": (2, 0)}
+    yield ("short 2c: a new test's `- - Test` row and a trigger row naming new tests, both ran green: short",
+           sr.sweeps_verdict(diff(new_row, trigger), new_tests, ran) == [])
+    must_fail = {
+        "a row for a test that exists already": sr.sweeps_verdict(diff("+-\t-\tOldTest\twhy it is here, long enough"), new_tests, ran),
+        "a trigger row naming one new and one old test": sr.sweeps_verdict(diff("+x\t-\tNewSweepTest,OldTest\twhy"), new_tests, ran),
+        "a deleted row": sr.sweeps_verdict(diff(new_row, "--\t-\tGoneTest\twhy"), new_tests, ran),
+        "a changed row (deleted + added)": sr.sweeps_verdict(diff("--\t-\tStrictWalkNewTest\told", new_row), new_tests, ran),
+        "a row for a test not in the release": sr.sweeps_verdict(diff("+-\t-\tElsewhereTest\twhy"), new_tests, ran),
+        "a new test that did not run in focused": sr.sweeps_verdict(diff(new_row), new_tests, {"NewSweepTest": (1, 0)}),
+        "a new test red in focused": sr.sweeps_verdict(diff(new_row), new_tests, {"StrictWalkNewTest": (3, 1)}),
+        "a new test with 0 tests that ran": sr.sweeps_verdict(diff(new_row), new_tests, {"StrictWalkNewTest": (0, 0)}),
+        "no focused run read": sr.sweeps_verdict(diff(new_row), new_tests, None),
+        "a comment line added": sr.sweeps_verdict(diff(new_row, "+# a new note"), new_tests, ran),
+        "a row with 3 columns": sr.sweeps_verdict(diff("+-\tStrictWalkNewTest\twhy"), new_tests, ran),
+        "a tests cell that is no class": sr.sweeps_verdict(diff("+-\t-\t*Test\twhy"), new_tests, ran),
+        "a diff with no hunk": sr.sweeps_verdict("diff --git a/x b/x", new_tests, ran),
+        "an empty change": sr.sweeps_verdict(diff(), new_tests, ran),
+    }
+    bad = [k for k, v in must_fail.items() if not v]
+    yield ("short 2c must fail: " + (", ".join(bad) if bad else ", ".join(must_fail)), not bad)
+    core = [("tools/ci/sweeps.tsv", "decides which tests run")]
+    yield ("short 2c: blocked() lets sweeps.tsv through only on the rule's word; without the rule it stays core",
+           sr.blocked([("tools/ci/sweeps.tsv", 2, 0)], core, None, lambda: []) == []
+           and sr.blocked([("tools/ci/sweeps.tsv", 2, 0)], core, None, lambda: ["no"]) == [("tools/ci/sweeps.tsv", "no")]
+           and sr.blocked([("tools/ci/sweeps.tsv", 2, 0)], core) == [("tools/ci/sweeps.tsv", "decides which tests run")]
+           and [p for p, _ in sr.blocked([("tools/ci/must_pick.tsv", 1, 0)], [("tools/ci/must_pick.tsv", "x")], None, lambda: [])]
+           == ["tools/ci/must_pick.tsv"])
+    x = os.path.join(d, "junit", "a", "b")
+    os.makedirs(x)
+    with open(os.path.join(x, "TEST-org.rsmod.StrictWalkNewTest.xml"), "w", encoding="utf-8") as f:
+        f.write('<testsuite name="org.rsmod.StrictWalkNewTest" tests="3" skipped="1" failures="0" errors="0"/>')
+    with open(os.path.join(x, "TEST-org.rsmod.RedTest.xml"), "w", encoding="utf-8") as f:
+        f.write('<testsuite name="org.rsmod.RedTest" tests="2" skipped="0" failures="1" errors="0"/>')
+    yield ("short 2c: junit_ran reads ran (tests - skipped) and red per class",
+           sr.junit_ran(os.path.join(d, "junit")) == {"StrictWalkNewTest": (2, 0), "RedTest": (2, 1)})
+    yield ("short 2c: focused_ran: no finished run on these files, or a red newest one, gives None",
+           sr.focused_ran([], "t") is None and sr.focused_ran([{"status": "completed", "conclusion": "failure", "headSha": "HEAD",
+                                                                 "databaseId": 1, "attempt": 1}], sr.tree_of("HEAD")) is None)
+
+    # On a real repo: the added test files come from the diff; with no focused run nothing is short.
+    r = os.path.join(d, "sweeps")
+    os.makedirs(r)
+
+    def g(*a):
+        return subprocess.run(["git", *a], cwd=r, capture_output=True, text=True, check=True).stdout.strip()
+
+    def put(path, text):
+        os.makedirs(os.path.dirname(os.path.join(r, path)), exist_ok=True)
+        with open(os.path.join(r, path), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    g("init", "-q", "-b", "main")
+    g("config", "user.email", "t@t")
+    g("config", "user.name", "t")
+    put("tools/ci/sweeps.tsv", "# header\n-\t-\tOldTest\tkept\n")
+    put("content/x/src/integration/kotlin/OldTest.kt", "class OldTest\n")
+    g("add", "-A")
+    g("commit", "-qm", "main")
+    base = g("rev-parse", "HEAD")
+    put("content/x/src/integration/kotlin/StrictWalkNewTest.kt", "class StrictWalkNewTest\n")
+    put("tools/ci/sweeps.tsv", "# header\n-\t-\tOldTest\tkept\n-\t-\tStrictWalkNewTest\tone walk, its names lead to it\n")
+    g("add", "-A")
+    g("commit", "-qm", "new test")
+    new_head = g("rev-parse", "HEAD")
+    put("tools/ci/sweeps.tsv", "# header\n-\t-\tOldTest\tkept\n-\t-\tStrictWalkNewTest\tone walk, its names lead to it\n"
+        "-\t-\tOldTest\ttwice now, a reason\n")
+    g("commit", "-qam", "old test row")
+    old_head = g("rev-parse", "HEAD")
+    cwd = os.getcwd()
+    os.chdir(r)
+    try:
+        sr.focused_ran, real = (lambda runs, tree: {"StrictWalkNewTest": (1, 0), "OldTest": (1, 0)}), sr.focused_ran
+        try:
+            on_git = [sr.sweeps_rule(base, new_head, [])(), sr.sweeps_rule(base, old_head, [])()]
+        finally:
+            sr.focused_ran = real
+        no_run = sr.sweeps_rule(base, new_head, [])()
+    finally:
+        os.chdir(cwd)
+    yield ("short 2c on git: a new test file and its row pass; a row for the old test is long",
+           on_git[0] == [] and len(on_git[1]) == 1 and "OldTest" in on_git[1][0])
+    yield ("short 2c on git: with no focused run on the release's files, its new row is long", len(no_run) == 1 and "focused" in no_run[0])
+
+
 def plan_short(ref, first, short, answer=("ok", "daily run 1, 5 h ago, was green", [])):
     asked = []
 
