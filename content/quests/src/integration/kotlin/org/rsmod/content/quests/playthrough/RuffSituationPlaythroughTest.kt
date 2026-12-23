@@ -76,12 +76,21 @@ class RuffSituationPlaythroughTest {
                 talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
                 expectState(RuffSituation.GOBLINS_MET)
                 relog()
+                // Picklenose's closing line after the four questions (rsmod-backlog#1442): missing items, then all.
+                talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
+                expectHeard("Human go finish shopping trip then.")
+                expectNotHeard("Human got everything human need then.")
+                expectState(RuffSituation.GOBLINS_MET)
 
                 // The stuffed dog: grain on fur, a needle and thread held.
                 give("grain")
                 give("fur")
                 give("needle")
                 give("thread")
+                talk("dogq_goblin_picklenose_multi", at = PICKLENOSE)
+                expectHeard("Human got everything human need then.")
+                expectNotHeard("Human go finish shopping trip then.")
+                expectState(RuffSituation.GOBLINS_MET)
                 useOnHeld("grain", "fur", options = listOf("Yes."), expectDialogue = true)
                 expectState(RuffSituation.STUFFED)
                 expectCarrying("dogq_stuffed_dog")
@@ -133,6 +142,37 @@ class RuffSituationPlaythroughTest {
                 npcOp("dogq_varrock_stray_dog_multi_quest_den", "Interact", at = DEN)
                 expectState(RuffSituation.TO_TALIA)
                 relog()
+                // A puppy released at 115 (one puppy: HeldInteractions.attemptRelease deletes it at once) waits at the den again, or Talia could never take all three.
+                heldOp("dogq_puppy_two_object", "Release")
+                expectNotCarrying("dogq_puppy_two_object")
+                expectVarbit("dogq_puppy_two_den", 1)
+                npcOp("dogq_puppy_two_multi_den", "Pick-up", at = PUPPY_TWO_DEN, expectDialogue = true)
+                expectCarrying("dogq_puppy_two_object")
+                expectState(RuffSituation.TO_TALIA)
+                relog()
+                // A player stuck before the fix: puppy three released at 115 with no den puppy (den varbit 0).
+                // Talia, short of puppies, puts it back at the den (login does too; the playthrough's relog
+                // counts a changed varp as lost, so the test goes through Talia).
+                heldOp("dogq_puppy_three_object", "Release")
+                setVarbit("dogq_puppy_three_den", 0)
+                expectNotCarrying("dogq_puppy_three_object")
+                talk("dogq_talia", at = TALIA)
+                expectState(RuffSituation.TO_TALIA)
+                expectVarbit("dogq_puppy_three_den", 1)
+                npcOp("dogq_puppy_three_multi_den", "Pick-up", at = PUPPY_THREE_DEN, expectDialogue = true)
+                expectCarrying("dogq_puppy_three_object")
+                expectState(RuffSituation.TO_TALIA)
+                relog()
+                // The same stuck save rescued by a login: puppy one released, den varbit forced to 0, logged in again.
+                heldOp("dogq_puppy_one_object", "Release")
+                setVarbit("dogq_puppy_one_den", 0)
+                expectNotCarrying("dogq_puppy_one_object")
+                relogHere()
+                expectVarbit("dogq_puppy_one_den", 1)
+                npcOp("dogq_puppy_one_multi_den", "Pick-up", at = PUPPY_ONE_DEN, expectDialogue = true)
+                expectCarrying("dogq_puppy_one_object")
+                expectState(RuffSituation.TO_TALIA)
+                relog()
                 // Talia takes the puppies.
                 talk("dogq_talia", at = TALIA)
                 expectComplete()
@@ -175,6 +215,12 @@ class RuffSituationPlaythroughTest {
         val DOG_OUTLAW = coords("0_49_54_0_11")
         val PUPPY_THREE = coords("0_48_54_63_20")
         val DOG_OUTLAW_POST = coords("0_49_54_0_21")
+        /** dogq_puppy_one_multi_den's spawn (shown while dogq_puppy_one_den = 1). */
+        val PUPPY_ONE_DEN = coords("0_49_53_59_23")
+        /** dogq_puppy_two_multi_den's spawn (shown while dogq_puppy_two_den = 1). */
+        val PUPPY_TWO_DEN = coords("0_49_53_60_24")
+        /** dogq_puppy_three_multi_den's spawn (shown while dogq_puppy_three_den = 1). */
+        val PUPPY_THREE_DEN = coords("0_49_53_60_21")
 
         /** RuffSituation's OUTLAW_SPOTS. */
         val OUTLAW_ONE = CoordGrid(3134, 3475, 0)
