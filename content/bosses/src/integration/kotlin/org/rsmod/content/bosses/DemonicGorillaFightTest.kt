@@ -163,7 +163,7 @@ class DemonicGorillaFightTest {
             advanceUntil({ player.collectionLog.kills["demonic gorilla"] == 1 }, timeoutTicks = KILL_TICKS) { "no kill counted: ${player.collectionLog.kills}; ${state(g)}" }
             val dropped = {
                 (-1..3).flatMap { dx -> (-1..3).flatMap { dz -> deps.objRepo.findAll(spot.translate(dx, dz)).toList() } }
-                    .mapNotNull { objTypes[it].internalName }
+                    .mapNotNull { objTypes[it].internalName?.removePrefix("cert_") }
             }
             advanceUntil({ "malicious_ashes" in dropped() }, timeoutTicks = DROP_TICKS) { "his table didn't drop: ${dropped()}" }
             advanceUntil({ g.isSlotAssigned && g.hitpoints == g.baseHitpointsLvl }, timeoutTicks = RESPAWN_WAIT) { "no respawn in $RESPAWN_WAIT ticks" }
