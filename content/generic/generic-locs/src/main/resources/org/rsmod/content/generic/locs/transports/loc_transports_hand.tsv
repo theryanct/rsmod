@@ -251,9 +251,22 @@
 49209	Cross	2035	6430	0	2029	6430	0		4	dt2_scar_entry_stepping_stone
 49212	Travel	2064	6436	0	2066	6370	0		1	dt2_scar_boat_camp
 49213	Travel	2066	6370	0	2064	6436	0		1	dt2_scar_boat_island
+# Stepping stones crossed bank to bank by generic-locs transports/BankStones.kt (rsmod-backlog#1504).
+# Eastern Brimhaven Dungeon (Wiki "Stepping stones (Eastern Brimhaven Dungeon)": 56 Agility toward the island
+# from either side, none away from it; Shortest Path agility_shortcuts.tsv rows 2682,9548 -> 2690,9547 and
+# 2697,9525 -> 2695,9533). The generated file has only the free ways off the island.
+19040	Cross	2682	9548	0	2690	9547	0	56 Agility	4	Stepping stone
+19040	Cross	2697	9525	0	2695	9533	0	56 Agility	4	Stepping stone
+# The hespori island's stepping stone in Mort Myre Swamp, west of Castle Drakan (tobquest_stepping_stone 42588 at
+# 3499,3355): east onto the island is A Night at the Theatre's (varbit 12276 tobquest is its progress; Shortest Path
+# tobquest > 39, quest_multivars tobquest_hespori ready from 40; Wiki "Stepping stone (A Night at the Theatre)").
+# The quest isn't built and registers no state, so this row is shut (open only with quest gates turned off, as
+# every quest gate is); the generated way back west is free.
+42588	Cross	3497	3355	0	3501	3355	0		4	Stepping stone	stage:A Night at the Theatre>39	
 # The Scar's second stepping stone (dt2_scar_stepping_stone 49529 at 2096,6382; the rows are keyed on the child 49210 it shows Cross as):
 # Shortest Path transports.tsv "Cross Stepping Stone 49529", 2094,6382 <-> 2098,6382, gated on DT2 (varbit 15128 > 41).
-# Kept gated: it lies past the Leviathan, off today's route (no walk from the rift or either boat reaches either bank),
+# Crossed by generic-locs transports/BankStones.kt, which says BankStones.SHUT below that. Kept gated: it lies past
+# the Leviathan, off today's route (no walk from the rift or either boat reaches either bank),
 # and DT2 isn't built (rsmod-backlog#1466), so nothing sets the varbit.
 49210	Cross	2094	6382	0	2098	6382	0		4	dt2_scar_stepping_stone	varbit:15128>41	
 49210	Cross	2098	6382	0	2094	6382	0		4	dt2_scar_stepping_stone	varbit:15128>41	
