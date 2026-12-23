@@ -11,6 +11,7 @@ A release runs only the tests it touches (Ryan 2026-12-19); the daily run on mai
   rows      a table of table_rows.tsv (drop and clue tables, .data/symbols): read row by row (table_rows.py). A purely
             new row picks the users of its key only, plus the table's whole-table tests; a changed or removed row
             the names in its old and new text; anything else falls back to "names".
+  bosslist  BossSpec.kt when it only appends keys to BossSpecFiles.all: as the "specs" rule for those keys.
   gradle    a module's build.gradle.kts that only adds integrationImplementation lines (test-only dependencies,
             never seen by another module): that module's own tests. Any other change: the module and its users.
   specs     content/bosses/specs/<key>.toml: the boss tests and the tests of every quest that names "<key>".
@@ -296,6 +297,35 @@ def only_adds_integ_deps(base, path):
         not l.strip() or l.strip().startswith("//") or INTEG_DEP_RX.fullmatch(l) for l in added)
 
 
+BOSS_SPEC_KT = "content/bosses/src/main/kotlin/org/rsmod/content/bosses/spec/BossSpec.kt"
+LIST_ENTRY_RX = re.compile(r'\s*"([a-z0-9_]+)",\s*')
+
+
+def boss_list(text, name):
+    """The keys of `public val <name>: List<String> = listOf(...)` in BossSpec.kt, or None."""
+    m = re.search(r"public val " + name + r": List<String> =\s*listOf\(([^)]*)\)", text)
+    return None if m is None else re.findall(r'"([a-z0-9_]+)"', m.group(1))
+
+
+def boss_list_appends(base):
+    """The keys a BossSpec.kt change appends to BossSpecFiles.all, when that is all it does (else None)."""
+    out = git("diff", "-U0", f"{base}...HEAD", "--", BOSS_SPEC_KT)
+    lines = [l for l in out.splitlines() if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+    if not lines or any(not l.startswith("+") or not LIST_ENTRY_RX.fullmatch(l[1:]) for l in lines):
+        return None
+    mb = git("merge-base", base, "HEAD").strip()
+    old, new = show(mb, BOSS_SPEC_KT), show("HEAD", BOSS_SPEC_KT)
+    old_all, new_all = boss_list(old, "all"), boss_list(new, "all")
+    if old_all is None or new_all is None or new_all[: len(old_all)] != old_all or boss_list(old, "quest") != boss_list(new, "quest"):
+        return None
+    added = new_all[len(old_all):]
+    if len(added) != len(lines) or len(set(new_all)) != len(new_all):
+        return None
+    if any(not os.path.exists(f"content/bosses/specs/{k}.toml") for k in added):
+        return None
+    return added
+
+
 def table_change(base, path):
     """(kind, whole-table tests, table_rows.Rows) for a table_rows.tsv table read row by row, else None."""
     t = table_rows.table_of(path)
@@ -368,6 +398,11 @@ def select(base, changed, src):
             found.add(c)  # QuestJournalCoverageTest, always run, reads every journal
             key = re.sub(r"^(mini)?quest_|\.journal$", "", name)
             quest(*(f"org.rsmod.content.quests.{x}" for x in os.listdir(QUESTS_MAIN) if x.replace("_", "") == key))
+        elif c == BOSS_SPEC_KT and boss_list_appends(base) is not None:
+            keys = boss_list_appends(base)
+            notes.append(f"bosslist {c}: appends {keys}")
+            pick_module("content/bosses", f"bosslist: {c}")
+            quest(*name_hits(set(keys))[0])
         elif c.endswith((".kt", ".java")) and m:
             if "/src/integration/" in c:
                 if c not in src.files:
