@@ -1,0 +1,94 @@
+# Thermonuclear smoke devil (Smoke Devil Dungeon). Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Wiki "Thermonuclear smoke devil" + "/Strategies": one typeless "magical ranged" attack (max 8, every 2 ticks,
+# 100% prayer penetration). The lair is smoky: a player without a facemask, gas mask or Slayer helmet is hurt by the
+# smoke (the thermy_smoke hook, thermy/Thermy.kt).
+# Not built (issues): without a mask he "deals even more damage and drains stats" (Strategies; the Wiki gives no
+# numbers); he walks through npcs and players (an engine route flag).
+key = "thermonuclear_smoke_devil"
+index = 35
+display = "Thermonuclear smoke devil"
+kc_key = "thermonuclear smoke devil"
+wiki_page = "Thermonuclear_smoke_devil"
+hooks = ["spec_attacks", "thermy_smoke"]
+
+[npc]
+main = "smoke_devil_boss"
+variants = []
+size = 4
+respawn_ticks = 15
+aggressive = false
+
+[stats.normal]
+hitpoints = 240
+attack = 230
+strength = 220
+defence = 360
+magic = 1
+ranged = 310
+attack_bonus = 0
+strength_bonus = 0
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 11
+def_slash = 4
+def_crush = 9
+def_magic = 800
+def_light = 900
+def_standard = 900
+def_heavy = 900
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Wiki: "magical ranged" with 100% prayer penetration: a ranged attack whose hit protection prayers don't weaken
+# (through_prayer). Its accuracy (his ranged against the player's magic defence) isn't modelled: each hit rolls 0-8.
+[[attacks]]
+name = "smoke"
+style = "ranged"
+max_hit = 8
+range = 8
+speed = 2
+anim = "lore_dust_devil_attack"
+projectile = "smoke_devil_smoke_proj"
+impact_delay = 1
+special = "smoke_hit"
+
+# The hit as an immediate special (through_prayer), landing with the attack's projectile.
+[[specials]]
+name = "smoke_hit"
+immediate = true
+trigger = { passive = true }
+effect = "hits"
+params = { hits = [{ through_prayer = true }] }
+
+[estimates]
+# The Smoke Devil Dungeon's smoke: the Wiki gives "periodic damage (every 20 ticks?)" and no number; the Smoke Dungeon's
+# is 20 every 20 ticks, never below 1 Hitpoint. Both are used here.
+smoke_damage = 20
+smoke_ticks = 20
+
+[arena]
+# The boss room west of the crevice (real map: boss entrance 2378,9452 on its tile's east edge, exit 2377,9452 on its
+# west edge; the room's floor decor and walls span x 2346-2376, z 9420-9469). Thermy at the Wiki's 2360,9452.
+area = [[2346, 9420], [2376, 9469], 0]
+spawn = [2360, 9452, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "slayer_cave_smokedevil_boss_entrance", op = "Use", peek = "Peek", land = [2376, 9452, 0] }
+exit = { kind = "loc_op", target = "slayer_cave_smokedevil_boss_exit", op = "Use", land = [2379, 9452, 0] }
+safe_logout = [2379, 9452, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+
+[drops]
+table = "499"
+
+[tips]
+lines = [
+  "Wear a facemask, gas mask or Slayer helmet: the smoke in his lair hurts you without one.",
+  "Protection prayers don't block his attack.",
+  "He is weak to air spells.",
+]
