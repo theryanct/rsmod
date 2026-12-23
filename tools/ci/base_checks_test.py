@@ -533,6 +533,28 @@ CASES = [
     ("split (12-23 review): a pattern given twice counts once, so no part is ever empty (an empty one runs its whole module)",
      [b.split_parts(":a:integration", "*Big*,*Big*", {"Big": 300}), all(b.split_parts(":a:integration", "*Long*,*Mid*,*Long*", TIMES))]
      == [["*Big*,*Big*"], True]),
+    # sub-10 (12-23): one machine per 5 minutes of in-game tests started, at most 4, never more than patterns
+    ("split: the part count follows the selection's size (2 up to 10 min, 3 up to 15, 4 above; never above the patterns)",
+     [b.part_count(s, p) for s, p in ((301, 9), (600, 9), (601, 9), (900, 9), (901, 9), (5000, 9), (5000, 3), (5000, 1))]
+     == [2, 2, 3, 3, 4, 4, 3, 1]),
+    ("split: 3 and 4 parts of about equal time, the longest first, every pattern once, none empty, in the given order",
+     (lambda big: [b.split_parts(":a:integration", "*A*,*B*,*C*,*D*", dict(big, A=250, B=150, C=120, D=100)),
+                   b.split_parts(":a:integration", "*A*,*B*,*C*,*D*,*E*", dict(big, A=400, B=300, C=250, D=200, E=150))])({})
+     == [["*A*", "*B*", "*C*,*D*"], ["*A*", "*B*", "*C*", "*D*,*E*"]]),
+    ("split (must-fail): an empty part, a pattern in two parts, one in none, one never asked for, 5 parts, a one-part run"
+     " that isn't the input: each refused, the right splits pass", [
+        bool(b.parts_problems("*A*,*B*", ["*A*,*B*", ""])), bool(b.parts_problems("*A*,*B*", ["*A*,*B*", "*B*"])),
+        bool(b.parts_problems("*A*,*B*,*C*", ["*A*", "*B*"])), bool(b.parts_problems("*A*,*B*", ["*A*", "*B*,*Z*"])),
+        bool(b.parts_problems("*A*,*B*,*C*,*D*,*E*", ["*A*", "*B*", "*C*", "*D*", "*E*"])),
+        bool(b.parts_problems("*A*,*B*", ["*A*"])),
+        b.parts_problems("*A*,*B*,*C*", ["*A*", "*B*,*C*"]), b.parts_problems("*A*,*A*", ["*A*,*A*"])]
+     == [True, True, True, True, True, True, [], []]),
+    ("split (must-fail): the job refuses a wrong split before any machine starts (exit 1, no parts= line)",
+     (lambda bc: (lambda r: r.returncode == 1 and "parts=" not in r.stdout and "::error::split: part 2 is empty" in r.stdout)(
+         subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, sys.argv[1]); import base_checks as b;"
+                         " b.split_parts = lambda *a: ['*A*,*B*', '']; b.test_times = lambda: {};"
+                         " sys.exit(b.main(['split', ':a:integration', '*A*,*B*']))", HERE],
+                        capture_output=True, text=True)))(None)),
     ("wiring (12-23 review): the merge counts one result artifact per part, red when one is missing",
      "path: part-dirs" in job(focused, "merge") and 'if [ "$n" != "$COUNT" ]; then' in job(focused, "merge")
      and job(focused, "merge").index("One result per part") < job(focused, "merge").index("Tests actually ran (all parts together)")),
