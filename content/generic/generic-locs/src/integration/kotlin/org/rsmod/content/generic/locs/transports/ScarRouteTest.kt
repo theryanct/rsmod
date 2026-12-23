@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.scar.ScarHandholds
+import org.rsmod.content.generic.locs.scar.ScarSteppingStones
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
@@ -26,14 +27,37 @@ import org.rsmod.routefinder.flag.CollisionFlag
 @Execution(ExecutionMode.SAME_THREAD)
 class ScarRouteTest {
     @Test
-    fun GameTestState.`the rift, the stepping stones and both rowboats lead where the rows say`() =
+    fun GameTestState.`the rift and both rowboats lead where the rows say`() =
         runGameTest(TransportFallback::class) {
             use("dt2_scar_rift", "Enter", RIFT, RIFT_SHAPE, SCAR_LANDING, TEMPLE)
-            use("dt2_scar_entry_stepping_stone", "Cross", STONE_WEST, STONE_SHAPE, STONES_WEST_SIDE, STONES_EAST_SIDE)
-            use("dt2_scar_entry_stepping_stone", "Cross", STONE_EAST, STONE_SHAPE, STONES_EAST_SIDE, STONES_WEST_SIDE)
             use("dt2_scar_boat_camp", "Travel", CAMP_BOAT, CAMP_BOAT_SHAPE, CAMP_SIDE, ISLAND_SIDE)
             use("dt2_scar_boat_island", "Travel", ISLAND_BOAT, ISLAND_BOAT_SHAPE, ISLAND_SIDE, CAMP_SIDE)
         }
+
+    /**
+     * Each bank is 2 tiles from its stone, with the edge between them blocked (cache map: dt2_scar_falloff1 at
+     * 2030 and 2034), so the click must work from the bank: one click crosses both stones to the far bank.
+     */
+    @Test
+    fun GameTestState.`a stepping stone clicked from either bank crosses to the other bank`() {
+        val map = collision
+        runGameTest(TransportFallback::class, ScarSteppingStones::class) {
+            val type = findLocTypes { it.internalName == "dt2_scar_entry_stepping_stone" }.first()
+            for (tile in listOf(STONES_WEST_SIDE, STONE_WEST, STONE_EAST, STONES_EAST_SIDE)) allocZoneCollision(tile)
+            val west = placeMapLoc(STONE_WEST, type, STONE_SHAPE.first, STONE_SHAPE.second)
+            val east = placeMapLoc(STONE_EAST, type, STONE_SHAPE.first, STONE_SHAPE.second)
+            for (x in listOf(2030, 2032, 2034)) map.add(x, 6430, 0, CollisionFlag.BLOCK_WALK)
+            player.teleport(STONES_WEST_SIDE)
+            player.opLoc1(west)
+            advanceUntil({ player.coords == STONES_EAST_SIDE }, timeoutTicks = 8) {
+                "the west bank's stone: at ${player.coords}, not on the east bank"
+            }
+            player.opLoc1(east)
+            advanceUntil({ player.coords == STONES_WEST_SIDE }, timeoutTicks = 8) {
+                "the east bank's stone: at ${player.coords}, not on the west bank"
+            }
+        }
+    }
 
     @Test
     fun GameTestState.`the handholds stay shut while the Leviathan isn't built`() =
@@ -46,9 +70,11 @@ class ScarRouteTest {
                 allocZoneCollision(stand)
                 player.teleport(stand)
                 player.opLoc1(loc)
-                advance(ticks = 4)
+                // advance() clears the captured messages every tick: look on each one.
+                advanceUntil({ runCatching { assertMessageSent(ScarHandholds.SHUT) }.isSuccess }, timeoutTicks = 4) {
+                    "$name: no '${ScarHandholds.SHUT}'"
+                }
                 assertEquals(stand, player.coords, "$name: the player was moved")
-                assertMessageSent(ScarHandholds.SHUT)
             }
         }
 
@@ -111,6 +137,7 @@ class ScarRouteTest {
         allocZoneCollision(at)
         val loc = placeMapLoc(at, type, shape.first, shape.second)
         allocZoneCollision(stand)
+        allocZoneCollision(expected)
         player.teleport(stand)
         player.opLoc1(loc)
         var ticks = 0
