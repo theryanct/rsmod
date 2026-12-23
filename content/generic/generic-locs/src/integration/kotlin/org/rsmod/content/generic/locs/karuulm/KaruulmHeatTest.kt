@@ -66,13 +66,13 @@ class KaruulmHeatTest {
         runAdvancedGameTest { advanced ->
             val map = advanced.readOnly.collision
             val routes = RouteFinding(map, searchMapSize = WIDE, ringBufferSize = WIDE * WIDE)
-            fun reached(to: CoordGrid): Boolean {
-                if (to == ELEVATOR_LANDING) return true
+            fun reachedFrom(from: CoordGrid, to: CoordGrid): Boolean {
+                if (to == from) return true
                 val route =
                     routes.findRoute(
                         level = 0,
-                        srcX = ELEVATOR_LANDING.x,
-                        srcZ = ELEVATOR_LANDING.z,
+                        srcX = from.x,
+                        srcZ = from.z,
                         destX = to.x,
                         destZ = to.z,
                         moveNear = false,
@@ -81,26 +81,26 @@ class KaruulmHeatTest {
                 val end = route.waypoints.lastOrNull()
                 return route.success && !route.alternative && end != null && end.x == to.x && end.z == to.z
             }
+            fun reached(to: CoordGrid): Boolean = reachedFrom(ELEVATOR_LANDING, to)
             val box = KaruulmHeat.ENTRANCE_CHAMBER
             val problems = ArrayList<String>()
-            // A walkable tile in the box the landing can't reach is a closed-off pocket (walled in, CI 51279354025:
-            // six of them): nobody stands there, so it only counts. A reached tile outside the box would stay cool
-            // while it should burn: that fails, as does a box that holds too few reached tiles to be the chamber.
-            var reachedInside = 0
-            val closedOff = ArrayList<CoordGrid>()
+            // Six open tiles in the box are walled in (CI 51279354025): the landing never reaches them. They are named
+            // here, so any other unreached tile fails, and none of them may be reached from the rocks' far sides
+            // either: a tile reached that way would stay cool where it should burn. A reached tile outside the box
+            // fails too (it would burn inside the cool room).
+            val closedOff = HashSet<CoordGrid>()
             for (x in box.minX - 1..box.maxX + 1) for (z in box.minZ - 1..box.maxZ + 1) {
                 val tile = CoordGrid(x, z, 0)
                 if (!walkable(map, tile)) continue
                 val inside = box.contains(tile)
                 val got = reached(tile)
-                when {
-                    got && inside -> reachedInside++
-                    got -> problems += "$tile: reached from the landing, outside the cool box"
-                    inside -> closedOff += tile
-                }
+                if (got && !inside) problems += "$tile: reached from the landing, outside the cool box"
+                if (!got && inside) closedOff += tile
             }
-            println("Karuulm chamber: $reachedInside tiles reached in the box, closed off: $closedOff")
-            if (reachedInside < MIN_CHAMBER_TILES) problems += "only $reachedInside chamber tiles reached"
+            if (closedOff != WALLED_IN) problems += "walled-in tiles in the box: $closedOff, expected $WALLED_IN"
+            for (pocket in WALLED_IN) for (from in listOf(BEYOND_CHAMBER, WEST_OF_CHAMBER, EAST_OF_CHAMBER)) {
+                if (reachedFrom(from, pocket)) problems += "$pocket (cool) is reached from $from, past the rocks"
+            }
             for (beyond in listOf(BEYOND_CHAMBER, WEST_OF_CHAMBER, EAST_OF_CHAMBER)) {
                 if (reached(beyond)) problems += "$beyond, past the rocks, is reached on foot"
                 if (!KaruulmHeat.inHeat(beyond)) problems += "$beyond, past the rocks, does not burn"
@@ -179,8 +179,16 @@ class KaruulmHeatTest {
 
         const val WIDE = 320
 
-        /** The cache map's chamber floor: 209 open tiles in the box, 6 of them walled in, so about 203 reached. */
-        const val MIN_CHAMBER_TILES = 200
+        /** The open tiles in the cool chamber's box that walls close off from the landing (the cache map). */
+        val WALLED_IN =
+            setOf(
+                CoordGrid(1303, 10213, 0),
+                CoordGrid(1305, 10194, 0),
+                CoordGrid(1306, 10194, 0),
+                CoordGrid(1308, 10189, 0),
+                CoordGrid(1308, 10192, 0),
+                CoordGrid(1315, 10190, 0),
+            )
         val BLOCKING = CollisionFlag.LOC or CollisionFlag.BLOCK_WALK
     }
 
