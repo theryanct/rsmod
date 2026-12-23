@@ -158,10 +158,14 @@ def boot_static_problems(plan_text, run_text, rc):
 def boot_static():
     """-> exit code. Runs the boot job's static steps whole (never --changed) and checks the count."""
     plan = subprocess.run([sys.executable, "-I", "tools/ci/local_check.py", "--list"], capture_output=True, text=True)
-    run = subprocess.run([sys.executable, "-I", "tools/ci/local_check.py"], capture_output=True, text=True)
-    print(run.stdout, end="")
-    print(run.stderr, end="", file=sys.stderr)
-    planned, ran, bad = boot_static_problems(plan.stdout, run.stdout, run.returncode)
+    # Streamed line by line, so a job stopped at its timeout still shows the step that hung.
+    lines = []
+    with subprocess.Popen([sys.executable, "-I", "-u", "tools/ci/local_check.py"], stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True) as p:
+        for line in p.stdout:
+            print(line, end="", flush=True)
+            lines.append(line)
+    planned, ran, bad = boot_static_problems(plan.stdout, "".join(lines), p.returncode)
     for x in bad:
         print("::error::" + x)
     print(f"FOCUSED-BOOT-STATIC {ran}/{planned} {'RED' if bad else 'green'}")
