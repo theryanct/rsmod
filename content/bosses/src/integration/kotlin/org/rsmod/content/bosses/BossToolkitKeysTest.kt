@@ -1,0 +1,389 @@
+package org.rsmod.content.bosses
+
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
+import jakarta.inject.Inject
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.combat.weapon.styles.AttackStyles
+import org.rsmod.api.combat.weapon.types.AttackTypes
+import org.rsmod.api.config.refs.stats
+import org.rsmod.api.config.refs.varbits
+import org.rsmod.api.hit.plugin.PlayerHitScript
+import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.stat.prayerLvl
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.testing.GameTestState
+import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.bosses.spec.BossSpec
+import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.spec.SpecEffect
+import org.rsmod.content.bosses.toolkit.BossArenas
+import org.rsmod.content.bosses.toolkit.BossAttackRules
+import org.rsmod.content.bosses.toolkit.BossMovesScript
+import org.rsmod.content.bosses.toolkit.BossSpecAttacks
+import org.rsmod.content.bosses.toolkit.BossSpecEngine
+import org.rsmod.content.interfaces.prayer.tab.PrayerModule
+import org.rsmod.content.interfaces.prayer.tab.scripts.PrayerTabScript
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.hit.HitType
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
+import org.rsmod.map.CoordGrid
+
+/**
+ * The spec keys added for Duke Sucellus, on made-up specs (no boss of [org.rsmod.content.bosses.spec.BossSpecFiles]
+ * uses them yet): `after_style`, a hit's `unless_hidden` and `hidden_message`, scatter_strikes' `style` and
+ * `prayer_blocks`, lasting_pool's `at_nearest` / `nearest` / `spread` / `spotanim` / `end_spotanim` / `prayer_drain` /
+ * `below_hp_percent`. Each: what it does, what happens without it (the old way), and what is refused. The rest
+ * (between_attacks' `group` .. `not_after`, a phase's `speed`) are in BossBetweenAttacksTest and BossPhasesTest.
+ */
+@Execution(ExecutionMode.SAME_THREAD)
+class BossToolkitKeysTest {
+    class Deps @Inject constructor(val attacks: BossSpecAttacks, val moves: BossMovesScript)
+
+    /** No boss spec uses a new key: every boss there is takes the old way (the tests below show the old way is kept). */
+    @Test
+    fun `no boss spec uses the new keys yet`() {
+        val users = (BossSpecLoader.loadAll() + BossSpecLoader.loadQuestBosses()).filter { usesNewKeys(it) }.map { it.key }.toSet()
+        check(users == KEY_USERS) { "bosses using the new keys: $users, listed: $KEY_USERS" }
+        // The check itself sees each key.
+        for ((key, text) in listOf("after_style" to AFTER_STYLE, "unless_hidden" to HIDDEN, "scatter style" to SCATTER, "lasting_pool" to POOL)) {
+            check(usesNewKeys(BossSpecLoader.parseText("keys", text))) { "the usage check misses $key" }
+        }
+    }
+
+    /** after_style melee: only after a melee attack (here his as_attack icicles); without the key after any attack. */
+    @Test
+    fun GameTestState.`after_style follows only his attacks of that style, and without it every attack`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            val spec = BossSpecLoader.parseText("after", AFTER_STYLE)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            deps.attacks.registerEffects(spec)
+            fun slamAfter(type: HitType?): Boolean {
+                BossSpecEngine.fired.clear()
+                deps.attacks.attackEffect(boss, player, damage = 5, accurate = true, type = type)
+                return "after:slam" in BossSpecEngine.fired
+            }
+            check(slamAfter(HitType.Melee)) { "no slam after a melee attack" }
+            check(!slamAfter(HitType.Magic)) { "a slam after a magic attack" }
+            check(!slamAfter(HitType.Ranged)) { "a slam after a ranged attack" }
+            check(!slamAfter(null)) { "a slam after an attack of no known style" }
+            // Without the key: the old way, after every attack.
+            deps.attacks.registerEffects(BossSpecLoader.parseText("after", AFTER_STYLE.replace(", after_style = \"melee\"", "")))
+            check(slamAfter(HitType.Magic) && slamAfter(HitType.Melee) && slamAfter(null)) { "without after_style a slam didn't follow every attack" }
+        }
+
+    /**
+     * after_style that could never work is refused: without on_attack_percent, a style that isn't one, a style he has
+     * no attack of. A special's as_attack hits count as his attack of their style (the icicles).
+     */
+    @Test
+    fun `after_style that could never work is refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("after", text)).joinToString("; ")
+        check(problems(AFTER_STYLE).isEmpty()) { "the good spec: ${problems(AFTER_STYLE)}" }
+        val bad =
+            listOf(
+                "trigger after_style needs on_attack_percent" to AFTER_STYLE.replace("on_attack_percent = 100, ", ""),
+                "after_style is melee, ranged or magic" to AFTER_STYLE.replace("after_style = \"melee\"", "after_style = \"crush\""),
+                "after_style ranged, but he has no ranged attack" to AFTER_STYLE.replace("after_style = \"melee\"", "after_style = \"ranged\""),
+                "after_style melee, but he has no melee attack" to AFTER_STYLE.replace("as_attack = true", "as_attack = false"),
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
+    /**
+     * unless_hidden: thrown with the player in his sight, it lands as nothing behind a pillar (a 3x1 pillar loc between
+     * them on the test map), with hidden_message; in the open it hits. Without the key it hits behind the pillar too.
+     */
+    @Test
+    fun GameTestState.`an unless_hidden hit misses behind a pillar, hits in the open, and without the key always hits`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(SPAWN)
+            val pillar = findLocTypes { it.internalName == PILLAR_LOC }.first()
+            placeMapLoc(PILLAR, pillar, LocShape.CentrepieceStraight, LocAngle.West)
+            val spec = BossSpecLoader.parseText("hidden", HIDDEN)
+            check(BossAttackRules.problems(spec).isEmpty()) { "the good spec: ${BossAttackRules.problems(spec)}" }
+            check(BossAttackRules.hits(spec.attacks.single { it.special == "gaze" }, spec.specials.single().effects.single().params).single().unlessHidden) {
+                "unless_hidden not read"
+            }
+            val behind = gaze(deps, boss, spec, at = BEHIND)
+            check(behind == 0) { "lost $behind behind the pillar at $BEHIND" }
+            assertMessageSent(HIDDEN_MESSAGE)
+            val open = gaze(deps, boss, spec, at = VISIBLE)
+            check(open == GAZE_HIT) { "lost $open in the open at $VISIBLE, not $GAZE_HIT" }
+            // Without the key: the old way, it lands behind the pillar too.
+            val plain = BossSpecLoader.parseText("hidden", HIDDEN.replace(", unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\"", ""))
+            val always = gaze(deps, boss, plain, at = BEHIND)
+            check(always == GAZE_HIT) { "without unless_hidden lost $always behind the pillar, not $GAZE_HIT" }
+        }
+
+    @Test
+    fun `unless_hidden and hidden_message that could never work are refused`() {
+        fun problems(text: String): String = BossAttackRules.problems(BossSpecLoader.parseText("hidden", text)).joinToString("; ")
+        check(problems(HIDDEN).isEmpty()) { "the good spec: ${problems(HIDDEN)}" }
+        val bad =
+            listOf(
+                "needs a delay from 2" to HIDDEN.replace("delay = 4", "delay = 1"),
+                "unless_hidden is true or false" to HIDDEN.replace("unless_hidden = true", "unless_hidden = \"yes\""),
+                "one landing rule" to HIDDEN.replace("unless_hidden = true", "unless_hidden = true, prayer_at_landing = true"),
+                "hidden_message needs unless_hidden" to HIDDEN.replace("unless_hidden = true, ", ""),
+                "hidden_message is a line" to HIDDEN.replace("hidden_message = \"$HIDDEN_MESSAGE\"", "hidden_message = 3"),
+            )
+        for ((expected, text) in bad) check(expected in problems(text)) { "$expected: ${problems(text)}" }
+    }
+
+    /**
+     * scatter_strikes style melee with prayer_blocks 25: Protect from Melee takes a quarter off (40 -> 30); without the
+     * keys the strike is typeless and the prayer takes nothing off (the old way).
+     */
+    @Test
+    fun GameTestState.`a melee scatter strike meets protect from melee, without style it is typeless`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class, PrayerTabScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            VarPlayerIntMapSetter.set(player, varbits.protect_from_melee, 1)
+            val spec = BossSpecLoader.parseText("scatter", SCATTER)
+            fun lost(params: Map<String, Any?>): Int {
+                player.setCurrentLevel(stats.hitpoints, HELD_HP)
+                player.setCurrentLevel(stats.prayer, 99)
+                deps.moves.startMove(spec, boss, player, SpecEffect("scatter_strikes", params))
+                advance(ticks = STRIKE_TICKS)
+                return HELD_HP - player.hitpoints
+            }
+            val effect = spec.specials.single().effects.single()
+            check(deps.moves.moveProblems(effect).isEmpty()) { "the good strike: ${deps.moves.moveProblems(effect)}" }
+            val prayed = lost(effect.params)
+            check(prayed in 1 until STRIKE_HIT) { "a melee strike, a quarter blocked, through Protect from Melee: lost $prayed of $STRIKE_HIT" }
+            val typeless = lost(effect.params - "style" - "prayer_blocks")
+            check(typeless == STRIKE_HIT) { "without style: lost $typeless through Protect from Melee, not $STRIKE_HIT" }
+        }
+
+    @Test
+    fun GameTestState.`scatter_strikes style and prayer_blocks that could never work are refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good = BossSpecLoader.parseText("scatter", SCATTER).specials.single().effects.single().params
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("scatter_strikes", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good strike: ${problems(good)}" }
+            val bad =
+                listOf(
+                    "style is melee, ranged or magic" to good + ("style" to "crush"),
+                    "prayer_blocks needs a style" to good - "style",
+                    "prayer_blocks is a share from 0 to 99" to good + ("prayer_blocks" to 100),
+                    "prayer_blocks is a share from 0 to 99" to good + ("prayer_blocks" to "half"),
+                )
+            for ((expected, params) in bad) check(expected in problems(params)) { "$expected: ${problems(params)}" }
+        }
+
+    /**
+     * lasting_pool at_nearest with nearest 2 and spread 1: the 3x3 round the listed tile second nearest the player,
+     * draining prayer_drain each tick on it; below_hp_percent 50: nothing above half. Without the keys the old way: one
+     * tile, the player's, no drain.
+     */
+    @Test
+    fun GameTestState.`a lasting_pool forms on the nth nearest listed tile, drains prayer, only below its line`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("pool", POOL)
+            val effect = spec.specials.single().effects.single()
+            check(deps.moves.moveProblems(effect).isEmpty()) { "the good pool: ${deps.moves.moveProblems(effect)}" }
+            fun pool(params: Map<String, Any?>): Set<CoordGrid> {
+                deps.moves.startMove(spec, boss, player, SpecEffect("lasting_pool", params))
+                advance(ticks = POOL_FORMS)
+                return deps.moves.poolTiles(boss)
+            }
+            // Above half: nothing.
+            check(pool(effect.params).isEmpty()) { "a pool above half his hitpoints" }
+            boss.hitpoints = boss.baseHitpointsLvl * 2 / 5
+            val tiles = pool(effect.params)
+            val square = buildSet { for (dx in -1..1) for (dz in -1..1) add(SECOND_NEAREST.translate(dx, dz)) }
+            check(tiles == square) { "below half: pool on $tiles, not the 3x3 round $SECOND_NEAREST" }
+            player.placeAt(SECOND_NEAREST)
+            player.setCurrentLevel(stats.prayer, 99)
+            advance(ticks = 2)
+            check(player.prayerLvl < 99) { "no prayer drained on the pool" }
+            check(player.hitpoints == HELD_HP) { "damage [0, 0] hurt: ${player.hitpoints}" }
+        }
+
+    /** Without the new keys a lasting_pool is the old one: on the player's tile, with a loc, no prayer drain. */
+    @Test
+    fun GameTestState.`a lasting_pool without the new keys forms on the player's tile and drains nothing`() =
+        runInjectedGameTest(Deps::class, Module, PlayerHitScript::class) { deps ->
+            val boss = spawnBoss(OPEN_BOSS)
+            player.placeAt(OPEN)
+            setUpPlayer()
+            val spec = BossSpecLoader.parseText("pool", POOL)
+            val old = mapOf<String, Any?>("loc" to OLD_POOL_LOC, "delay_ticks" to 1, "ticks" to 10, "damage" to listOf(0, 0))
+            check(deps.moves.moveProblems(SpecEffect("lasting_pool", old)).isEmpty()) { "the old pool: ${deps.moves.moveProblems(SpecEffect("lasting_pool", old))}" }
+            deps.moves.startMove(spec, boss, player, SpecEffect("lasting_pool", old))
+            advance(ticks = POOL_FORMS)
+            check(deps.moves.poolTiles(boss) == setOf(OPEN)) { "the old pool on ${deps.moves.poolTiles(boss)}, not the player's $OPEN" }
+            player.setCurrentLevel(stats.prayer, 99)
+            advance(ticks = 2)
+            check(player.prayerLvl == 99) { "the old pool drained prayer" }
+        }
+
+    /** lasting_pool's keys that could never work are refused. */
+    @Test
+    fun GameTestState.`lasting_pool keys that could never work are refused`() =
+        runInjectedGameTest(Deps::class, Module) { deps ->
+            val good = BossSpecLoader.parseText("pool", POOL).specials.single().effects.single().params
+            fun problems(params: Map<String, Any?>): String = deps.moves.moveProblems(SpecEffect("lasting_pool", params)).joinToString("; ")
+            check(problems(good).isEmpty()) { "the good pool: ${problems(good)}" }
+            val bad =
+                listOf(
+                    "a loc or a spotanim, not both" to good + ("loc" to OLD_POOL_LOC),
+                    "end_spotanim needs its spotanim" to good - "spotanim",
+                    "nearest is from 1 to the tiles" to good + ("nearest" to 3),
+                    "nearest needs at_nearest" to good - "at_nearest" - "spread",
+                    "spread needs at_nearest" to good - "at_nearest" - "nearest",
+                    "prayer_drain is a number from 1" to good + ("prayer_drain" to 0),
+                    "below_hp_percent is from 1 to 99" to good + ("below_hp_percent" to 100),
+                    "at_nearest is [[x, z], ..]" to good + ("at_nearest" to listOf(OPEN.x, OPEN.z)),
+                    "unknown spotanim" to good + ("end_spotanim" to "no_such_spotanim"),
+                )
+            for ((expected, params) in bad) check(expected in problems(params)) { "$expected: ${problems(params)}" }
+        }
+
+    /**
+     * [spec]'s gaze thrown with the player at [VISIBLE] (in his sight), who then stands on [at] until it lands: what
+     * they lost.
+     */
+    private fun GameTestScope.gaze(deps: Deps, boss: Npc, spec: BossSpec, at: CoordGrid): Int {
+        player.placeAt(VISIBLE)
+        setUpPlayer()
+        val attack = spec.attacks.single { it.special == "gaze" }
+        deps.attacks.runHits(boss, player, attack, spec.specials.single { it.name == "gaze" })
+        player.placeAt(at)
+        repeat(GAZE_LANDS) {
+            player.setCurrentLevel(stats.prayer, 99)
+            advance(ticks = 1)
+        }
+        return HELD_HP - player.hitpoints
+    }
+
+    private fun GameTestScope.setUpPlayer() {
+        player.setBaseLevel(stats.hitpoints, 99)
+        player.setCurrentLevel(stats.hitpoints, HELD_HP)
+        player.setBaseLevel(stats.prayer, 99)
+        player.setCurrentLevel(stats.prayer, 99)
+    }
+
+    /** The made-up specs' npc at [at] on an empty test map, as if his arena spawned him. */
+    private fun GameTestScope.spawnBoss(at: CoordGrid): Npc {
+        for (dx in -16..16 step 8) for (dz in -16..16 step 8) allocZoneCollision(at.translate(dx, dz))
+        advance(ticks = 2)
+        val boss = spawnNpc(at, npcTypes.values.first { it.internalName == MAIN })
+        BossArenas.adopt(boss)
+        return boss
+    }
+
+    private object Module : AbstractModule() {
+        override fun configure() {
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+            bind(AttackTypes::class.java).`in`(Scopes.SINGLETON)
+            install(MagicSpellModule())
+            install(PrayerModule())
+        }
+    }
+
+    private companion object {
+        /** The made-up specs' npc (7x7). */
+        const val MAIN = "duke_sucellus_awake"
+
+        /** Boss specs that use a new key (none yet: the boss they were made for adds itself). */
+        val KEY_USERS: Set<String> = emptySet()
+
+        val NEW_TRIGGER_KEYS = setOf("after_style")
+        val NEW_HIT_KEYS = setOf("unless_hidden", "hidden_message")
+        val NEW_SCATTER_KEYS = setOf("style", "prayer_blocks")
+        val NEW_POOL_KEYS = setOf("at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent")
+
+        fun usesNewKeys(spec: BossSpec): Boolean =
+            spec.specials.any { s ->
+                s.trigger.keys.any { it in NEW_TRIGGER_KEYS } ||
+                    s.effects.any { e ->
+                        when (e.effect) {
+                            "hits" -> (e.params["hits"] as? List<*>).orEmpty().any { h -> (h as? Map<*, *>)?.keys?.any { it in NEW_HIT_KEYS } == true }
+                            "scatter_strikes" -> e.params.keys.any { it in NEW_SCATTER_KEYS }
+                            "lasting_pool" -> e.params.keys.any { it in NEW_POOL_KEYS }
+                            else -> false
+                        }
+                    }
+            }
+
+        /**
+         * The geometry DukeSucellusFightTest reads on the real map, here on the empty test map: his 7x7 at [SPAWN], a
+         * 3x1 pillar at [PILLAR], [BEHIND] south of it, [VISIBLE] in the open.
+         */
+        val SPAWN = CoordGrid(3036, 6452)
+        val PILLAR = CoordGrid(3033, 6444)
+        val BEHIND = CoordGrid(3034, 6443)
+        val VISIBLE = CoordGrid(3039, 6443)
+        const val PILLAR_LOC = "ghorrock_stone01_pillar06"
+
+        /** Away from the pillar: the boss, and the player in the open south of him. */
+        val OPEN_BOSS = CoordGrid(3100, 6452)
+        val OPEN = CoordGrid(3103, 6448)
+
+        /** at_nearest's tiles: 1 and 3 west of [OPEN] (nearest, then 3 east); nearest = 2 picks the east one. */
+        val NEAREST = OPEN.translate(-1, 0)
+        val SECOND_NEAREST = OPEN.translate(3, 0)
+
+        const val HELD_HP = 250
+        const val GAZE_HIT = 20
+        const val GAZE_LANDS = 6
+        const val STRIKE_HIT = 40
+        const val STRIKE_TICKS = 4
+        const val POOL_FORMS = 3
+        const val HIDDEN_MESSAGE = "You hide from its gaze."
+        const val OLD_POOL_LOC = "ghorrock_stone01_pillar06"
+
+        val HEAD: String =
+            "index = 97\nkc_key = \"keys\"\nwiki_page = \"Keys\"\nhooks = [\"spec_attacks\"]\n" +
+                "[npc]\nmain = \"$MAIN\"\n[stats.normal]\nhitpoints = 485\n" +
+                "[[attacks]]\nname = \"magic\"\nstyle = \"magic\"\nmax_hit = 48\nrange = 10\nspeed = 5\n"
+
+        /** A boss with an icicles-like as_attack melee special and magic, and a slam after melee. */
+        val AFTER_STYLE: String =
+            "key = \"after\"\ndisplay = \"After\"\n" + HEAD +
+                "[[attacks]]\nname = \"icicles\"\nstyle = \"magic\"\nmax_hit = 0\nrange = 1\nspeed = 5\nspecial = \"icicles\"\n" +
+                "[[specials]]\nname = \"icicles\"\ntrigger = { passive = true }\nimmediate = true\n" +
+                "[[specials.effects]]\neffect = \"hits\"\n" +
+                "params = { as_attack = true, hits = [{ style = \"melee_crush\", max_hit = 11, delay = 1 }] }\n" +
+                "[[specials]]\nname = \"slam\"\ntrigger = { on_attack_percent = 100, after_style = \"melee\" }\n" +
+                "[[specials.effects]]\neffect = \"prayers_off\"\n"
+
+        /** A gaze every 5 plain attacks: one magic hit of 20 landing 4 ticks after, unless hidden. */
+        val HIDDEN: String =
+            "key = \"hidden\"\ndisplay = \"Hidden\"\n" + HEAD +
+                "[[attacks]]\nname = \"gaze_attack\"\nstyle = \"magic\"\nmax_hit = 0\nrange = 20\nspeed = 6\nspecial = \"gaze\"\n" +
+                "[[specials]]\nname = \"gaze\"\ntrigger = { between_attacks = [5, 5] }\nimmediate = true\n" +
+                "[[specials.effects]]\neffect = \"hits\"\n" +
+                "params = { hits = [{ style = \"magic\", max_hit = $GAZE_HIT, always_max = true, delay = 4, through_prayer = true, " +
+                "unless_hidden = true, hidden_message = \"$HIDDEN_MESSAGE\" }] }\n"
+
+        /** A strike after his magic on the player's own tile: 40, melee, a quarter blocked by the prayer. */
+        val SCATTER: String =
+            "key = \"scatter\"\ndisplay = \"Scatter\"\n" + HEAD +
+                "[[specials]]\nname = \"strike\"\ntrigger = { on_attack_percent = 100 }\n" +
+                "[[specials.effects]]\neffect = \"scatter_strikes\"\n" +
+                "params = { count = [1, 1], radius = 0, land_ticks = 2, damage = [$STRIKE_HIT, $STRIKE_HIT], style = \"melee\", prayer_blocks = 25 }\n"
+
+        /** A gas after his magic: the 3x3 round the second nearest of two tiles, draining 4 prayer, only below half. */
+        val POOL: String =
+            "key = \"pool\"\ndisplay = \"Pool\"\n" + HEAD +
+                "[[specials]]\nname = \"gas\"\ntrigger = { on_attack_percent = 100 }\n" +
+                "[[specials.effects]]\neffect = \"lasting_pool\"\n" +
+                "params = { at_nearest = [[${NEAREST.x}, ${NEAREST.z}], [${SECOND_NEAREST.x}, ${SECOND_NEAREST.z}]], nearest = 2, spread = 1, " +
+                "delay_ticks = 1, ticks = 10, damage = [0, 0], prayer_drain = 4, spotanim = \"spotanim_duke_vent_01_spawn_01\", " +
+                "end_spotanim = \"spotanim_duke_vent_01_despawn_01\", below_hp_percent = 50 }\n"
+    }
+}

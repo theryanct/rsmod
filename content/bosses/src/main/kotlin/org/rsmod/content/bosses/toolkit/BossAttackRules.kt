@@ -117,6 +117,10 @@ public object BossAttackRules {
         val prayerBlocks: Int? = null,
         /** `prayer_at_landing`: the protection prayer counts as the hit lands (its `delay`), not as it is thrown. */
         val prayerAtLanding: Boolean = false,
+        /** `unless_hidden`: as it lands (its `delay`), nothing if the boss can't see the player (a pillar between). */
+        val unlessHidden: Boolean = false,
+        /** `hidden_message`: told to a player it missed that way. */
+        val hiddenMessage: String? = null,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -193,11 +197,26 @@ public object BossAttackRules {
                 throughPrayer = hit["through_prayer"] == true,
                 prayerBlocks = (hit["prayer_blocks"] as? Number)?.toInt(),
                 prayerAtLanding = hit["prayer_at_landing"] == true,
+                unlessHidden = hit["unless_hidden"] == true,
+                hiddenMessage = hit["hidden_message"] as? String,
             )
         }
 
     /** The hit type of an attack `style` (null for dragonfire). */
     public fun styleType(style: String): HitType? = hitType(style)
+
+    /**
+     * A plain attack of [type], or an attack whose special's `hits` count as his attack (`as_attack`) with a hit of it
+     * (Duke Sucellus's icicles: their own 11, not his strength's 56): what `after_style` follows.
+     */
+    private fun hasAttackOfStyle(spec: BossSpec, type: HitType?): Boolean =
+        spec.attacks.any { attack ->
+            if (attack.special == null) return@any hitType(attack.style) == type
+            val special = spec.specials.firstOrNull { it.name == attack.special } ?: return@any false
+            special.effects.any { e ->
+                e.effect == "hits" && e.params["as_attack"] == true && hits(attack, e.params).any { it.type == type }
+            }
+        }
 
     private fun hitType(style: String): HitType? =
         when {
@@ -393,6 +412,15 @@ public object BossAttackRules {
         val countOnly = special.trigger.keys.filter { it in EVERY_ATTACKS_ONLY }
         if (countOnly.isNotEmpty() && EVERY_ATTACKS !in special.trigger) problems += "trigger $countOnly needs every_attacks"
         if (NOT_IN in special.trigger && BETWEEN_ATTACKS !in special.trigger) problems += "trigger not_in needs between_attacks"
+        if (AFTER_STYLE in special.trigger) {
+            val style = special.trigger[AFTER_STYLE] as? String
+            if ("on_attack_percent" !in special.trigger) problems += "trigger after_style needs on_attack_percent"
+            if (style !in STYLE_HITS) {
+                problems += "after_style is melee, ranged or magic"
+            } else if (!hasAttackOfStyle(spec, STYLE_HITS[style])) {
+                problems += "after_style $style, but he has no $style attack (plain, or a special's as_attack hits)"
+            }
+        }
         when {
             EVERY_ATTACKS in special.trigger -> problems += everyAttacksProblems(spec, special)
             BETWEEN_ATTACKS in special.trigger -> problems += betweenProblems(spec, special)
@@ -494,12 +522,29 @@ public object BossAttackRules {
         if (range == null || range.size != 2 || range.any { it == null } || range[0]!! < 1 || range[1]!! < range[0]!!) {
             problems += "between_attacks is [lo, hi], from 1"
         }
-        val other = trigger.keys - BETWEEN_ATTACKS - NOT_IN
+        val other = trigger.keys - BETWEEN_ATTACKS - NOT_IN - BETWEEN_ONLY
         if (other.isNotEmpty()) problems += "trigger $other can't go with between_attacks"
         if (NOT_IN in trigger && box(trigger[NOT_IN]) == null) problems += "not_in is [[x1, z1], [x2, z2]], south-west first"
-        val shared = spec.specials.filter { BETWEEN_ATTACKS in it.trigger }
-        if (shared.distinctBy { it.trigger[BETWEEN_ATTACKS] }.size > 1) problems += "all between_attacks specials need the same count: they share one"
-        if (shared.all { NOT_IN in it.trigger }) problems += "every between_attacks special has a not_in: one has to be always open"
+        // `group`: specials of one group share a count; each group counts the plain attacks on its own (Duke Sucellus:
+        // his gaze and his gas flare). No group: the one shared count, as before.
+        if (GROUP in trigger && (trigger[GROUP] as? String).isNullOrBlank()) problems += "group is a name"
+        val shared = spec.specials.filter { BETWEEN_ATTACKS in it.trigger && it.trigger[GROUP] == trigger[GROUP] }
+        val sameCount = listOf(BETWEEN_ATTACKS, FIRST_AFTER, BY_HP)
+        if (shared.distinctBy { s -> sameCount.map { s.trigger[it] } }.size > 1) {
+            problems += "all between_attacks specials of a group need the same count, first_after and by_hp: they share one"
+        }
+        if (shared.all { NOT_IN in it.trigger }) problems += "every between_attacks special of a group has a not_in: one has to be always open"
+        if (FIRST_AFTER in trigger && (number(trigger, FIRST_AFTER) ?: 0) < 1) problems += "first_after is a number from 1"
+        if (BY_HP in trigger && betweenByHp(trigger[BY_HP]) == null) {
+            problems += "by_hp is [[percent, count], ..]: percents from 99 down to 1, each lower than the last, counts from 1"
+        }
+        if (NOT_AFTER in trigger) {
+            val after = (trigger[NOT_AFTER] as? List<*>)?.map { it as? String }
+            val known = spec.specials.filter { BETWEEN_ATTACKS in it.trigger }.map { it.name }
+            if (after.isNullOrEmpty() || after.any { it == null || it !in known }) problems += "not_after names between_attacks specials of this boss"
+            if (after != null && special.name in after) problems += "not_after can't name the special itself"
+            if (after != null && shared.any { it.name in after }) problems += "not_after names a special of its own group, which never comes straight after anyway"
+        }
         if (spec.questBoss) problems += "between_attacks needs the boss engine, which doesn't run a quest_boss"
         if (SPEC_ATTACKS !in spec.hooks) problems += "between_attacks needs the spec_attacks hook: it is one of his attacks"
         if (spec.forms.isNotEmpty()) problems += "between_attacks can't go with [[forms]]"
@@ -516,6 +561,17 @@ public object BossAttackRules {
             for (attack in attacks) problems += hitProblems(attack, effect.params)
         }
         return problems
+    }
+
+    /**
+     * between_attacks' `by_hp`: [[percent, count], ..], highest percent first: below that share of his hitpoints the
+     * count is that many plain attacks. Null if it isn't one.
+     */
+    internal fun betweenByHp(value: Any?): List<Pair<Int, Int>>? {
+        val rows = (value as? List<*>)?.map { r -> (r as? List<*>)?.map { (it as? Number)?.toInt() ?: return null } ?: return null } ?: return null
+        if (rows.isEmpty() || rows.any { it.size != 2 || it[0] !in 1..99 || it[1] < 1 }) return null
+        if (rows.zipWithNext().any { (a, b) -> b[0] >= a[0] }) return null
+        return rows.map { it[0] to it[1] }
     }
 
     /** `not_in`'s box: [[x1, z1], [x2, z2]], south-west corner first; null if it isn't one. */
@@ -564,6 +620,17 @@ public object BossAttackRules {
                 }
             }
             if ("on_enter" in phase && phase["on_enter"] !is String) problems += "phase ${i + 1}: on_enter is a hook's name"
+            // `speed`: his plain attacks in the phase take it instead of their own (faster or slower); specials keep theirs.
+            if ("speed" in phase) {
+                val speed = (phase["speed"] as? Number)?.toInt()
+                val inPhase = (attacks as? List<*>)?.toSet()
+                val plain = spec.attacks.filter { it.special == null && (inPhase == null || it.name in inPhase) }
+                when {
+                    speed == null || speed < 1 -> problems += "phase ${i + 1}: speed is a number of ticks from 1"
+                    plain.isEmpty() -> problems += "phase ${i + 1}: speed, but no plain attack in the phase (a special keeps its own)"
+                    plain.all { it.speed == speed } -> problems += "phase ${i + 1}: speed $speed is his attacks' own: it changes nothing"
+                }
+            }
         }
         return problems
     }
@@ -683,6 +750,13 @@ public object BossAttackRules {
             if (blocks != null && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_blocks, not both"
             if (hit["prayer_at_landing"] == true && ((hit["delay"] as? Number)?.toInt() ?: 0) < 2) problems += "a prayer_at_landing hit needs a delay from 2"
             if (hit["prayer_at_landing"] == true && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_at_landing, not both"
+            if ("unless_hidden" in hit && hit["unless_hidden"] !is Boolean) problems += "a hit's unless_hidden is true or false"
+            if (hit["unless_hidden"] == true && ((hit["delay"] as? Number)?.toInt() ?: 0) < 2) {
+                problems += "an unless_hidden hit needs a delay from 2: time to get behind something"
+            }
+            if (hit["unless_hidden"] == true && hit["prayer_at_landing"] == true) problems += "a hit is unless_hidden or prayer_at_landing, not both: one landing rule"
+            if ("hidden_message" in hit && hit["unless_hidden"] != true) problems += "hidden_message needs unless_hidden"
+            if ("hidden_message" in hit && hit["hidden_message"] !is String) problems += "a hit's hidden_message is a line"
             if (hit["accuracy"] == true) {
                 if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
@@ -698,6 +772,15 @@ public object BossAttackRules {
     internal const val EVERY_ATTACKS: String = "every_attacks"
     internal const val BETWEEN_ATTACKS: String = "between_attacks"
     internal const val NOT_IN: String = "not_in"
+    internal const val AFTER_STYLE: String = "after_style"
+    /** `after_style`'s names: the hit type of his attacks of that style. */
+    internal val STYLE_HITS: Map<String, HitType> = mapOf("melee" to HitType.Melee, "ranged" to HitType.Ranged, "magic" to HitType.Magic)
+    internal const val GROUP: String = "group"
+    internal const val FIRST_AFTER: String = "first_after"
+    internal const val BY_HP: String = "by_hp"
+    internal const val NOT_AFTER: String = "not_after"
+    /** Keys that, beside [NOT_IN], only go with [BETWEEN_ATTACKS]. */
+    internal val BETWEEN_ONLY: Set<String> = setOf(GROUP, FIRST_AFTER, BY_HP, NOT_AFTER)
     internal const val AT: String = "at"
     internal const val HP_BELOW: String = "hp_below"
     internal const val PRIORITY: String = "priority"
@@ -708,7 +791,7 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks", "prayer_at_landing")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks", "prayer_at_landing", "unless_hidden", "hidden_message")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
@@ -733,8 +816,8 @@ public object BossAttackRules {
             "qte" to
                 setOf("interface", "model", "varbit", "fewest", "most", "window_ticks", "damage", "setup_script", "fade_script", "message", "escape_message", "fail_message"),
             "prayers_off" to setOf("message"),
-            "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim"),
-            "lasting_pool" to setOf("loc", "delay_ticks", "ticks", "damage"),
+            "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim", "style", "prayer_blocks"),
+            "lasting_pool" to setOf("loc", "delay_ticks", "ticks", "damage", "at_nearest", "nearest", "spread", "spotanim", "end_spotanim", "prayer_drain", "below_hp_percent"),
             "breakable_blocks" to setOf("npc", "count", "radius", "ticks", "heal", "message", "pool"),
         )
 
@@ -758,7 +841,7 @@ public object BossAttackRules {
     private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
     private val DELAYED_EFFECTS = setOf("charge", "aoe_tiles", "aoe_target")
     private val DELAYED_TRIGGERS = setOf("after_attacks", "first_after", "cycle")
-    private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
+    private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit", AFTER_STYLE)
     private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook", "dragonfire", "knockback")
     private val FOLLOWING_EFFECTS =
         setOf(
