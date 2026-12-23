@@ -62,7 +62,7 @@ damage_percent = 50
 damage_percent = 125
 
 # "The melee attack can deal up to 38 damage, and using Protect from Melee will significantly reduce the damage up to a
-# max of 5": 87% blocked (38 -> 5).
+# max of 5": 86% blocked (38 * 14 / 100 = 5: PartialPrayerHitModifier rounds down; 87% would give 4).
 [[attacks]]
 name = "melee"
 style = "melee_crush"
@@ -71,7 +71,7 @@ range = 1
 speed = 6
 anim = "npc_araxxor_01_attack_melee_01"
 distance = "near"
-prayer_blocks = 87
+prayer_blocks = 86
 
 # Out of melee range, magic or ranged: "whichever of the player's defensive rolls is lower" (not built: an even pick).
 # "Protect from Magic reducing the damage by ~50%".
@@ -99,7 +99,7 @@ projectile = "araxxor_ranged_projectile"
 distance = "far"
 prayer_blocks = 45
 
-# The special, every sixth attack: the Acid Drip.
+# The special, after every six standard attacks: the Acid Drip.
 [[attacks]]
 name = "acid_drip"
 style = "melee_crush"
@@ -109,13 +109,14 @@ speed = 6
 anim = "npc_araxxor_01_attack_acid_leak_01"
 special = "acid_drip"
 
-# "Every six standard attacks": his 6th attack, his 12th... A pool on the player's tile: the drip's pools follow the
+# "Every six standard attacks": six plain attacks, then the drip (every_attacks counts plain and special attacks
+# alike, so 7: his 7th attack, his 14th...; the eggs count the same way). A pool on the player's tile: the drip's pools follow the
 # player for 6 ticks (estimate: one pool, where they stand as it lands). Its damage: from 4 (the Wiki: it grows; here
 # 4-6, estimate); it forms 1 tick later and lasts 100 ticks (estimates: the fork keeps them for the fight). Its message:
 # the fork's (the Wiki quotes none).
 [[specials]]
 name = "acid_drip"
-trigger = { every_attacks = 6, at = 0 }
+trigger = { every_attacks = 7, at = 0 }
 immediate = true
 
 [[specials.effects]]
@@ -159,6 +160,6 @@ table = "13668"
 [tips]
 lines = [
   "Stay next to him and pray melee: out of reach he uses magic or ranged instead.",
-  "Every sixth attack he covers you in venom: step off the acid pool it leaves.",
+  "After every six standard attacks he covers you in venom: step off the acid pool it leaves.",
   "You need 92 Slayer to damage him.",
 ]

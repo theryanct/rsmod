@@ -499,7 +499,7 @@ public object Bosses {
                 tip =
                     listOf(
                         "Stay next to him and pray melee: out of reach he uses magic or ranged instead.",
-                        "Every sixth attack he covers you in venom: step off the acid pool it leaves.",
+                        "After every six standard attacks he covers you in venom: step off the acid pool it leaves.",
                         "You need 92 Slayer to damage him.",
                     ),
             ),
