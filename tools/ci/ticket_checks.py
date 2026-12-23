@@ -5,7 +5,10 @@ Runs checks of the laptop ticket (full_run_gate.py v27) unchanged, in a checkout
 result per check, with the commit sha, for the laptop to read:
   ticket-checks/<check>.json  {"check", "sha", "ok", "line", "seconds"}
 The checkers are the same files as the ticket's (op_new.py, content_steps.py, copied unchanged); only the place they
-run moved. What stays on the laptop is reading these results on exactly the release sha. Exit 1 if any check is red.
+run moved. CI runs THIS file and the checkers from a separate checkout of origin/main, pointed at the commit's tree
+(cwd), so a branch can't change what judges it; each record carries the git blob of every checker that ran, the merge
+base op_new judged against and origin/main's sha, and the laptop takes a record only when those match its own.
+What stays on the laptop is reading these results on exactly the release sha. Exit 1 if any check is red.
 
   python3 -I tools/ci/ticket_checks.py <check>... [--out DIR]     checks: op_new, content_steps (also writes cache_lints)
 """
@@ -95,9 +98,26 @@ def check_content_steps(root="."):
 CHECKS = {"op_new": check_op_new, "content_steps": check_content_steps}
 
 
-def write(out, sha, name, ok, line, secs):
+CHECKERS = ("ticket_checks.py", "op_new.py", "content_steps.py")  # the files that judge, run from HERE
+
+
+def provenance(root="."):
+    """What the laptop compares before it takes a result: the merge base op_new judged against, origin/main's sha
+    (content_steps reads its local_check_inputs.tsv), and the git blob of each checker file that actually ran."""
+    b = _run(["git", "merge-base", "origin/main", "HEAD"], cwd=root)
+    m = _run(["git", "rev-parse", "origin/main"], cwd=root)
+    blobs = {}
+    for n in CHECKERS:
+        r = _run(["git", "hash-object", os.path.join(HERE, n)], cwd=root)
+        blobs["tools/ci/" + n] = r.stdout.strip() if r.returncode == 0 else ""
+    return {"base": b.stdout.strip() if b.returncode == 0 else "", "main": m.stdout.strip() if m.returncode == 0 else "",
+            "checkers": blobs}
+
+
+def write(out, sha, name, ok, line, secs, prov=None):
     os.makedirs(out, exist_ok=True)
-    rec = {"check": name, "sha": sha, "ok": bool(ok), "line": str(line)[:1500], "seconds": round(secs, 1)}
+    rec = {"check": name, "sha": sha, "ok": bool(ok), "line": str(line)[:1500], "seconds": round(secs, 1),
+           **(prov or {})}
     with open(os.path.join(out, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(rec, f)
     return rec
@@ -115,13 +135,13 @@ def main(argv, root="."):
     if len(sha) != 40:
         print("TICKET-CHECKS: not in a git checkout")
         return 2
-    red = 0
+    red, prov = 0, provenance(root)
     for name in argv:
         t0 = time.time()
         res = CHECKS[name](root)
         secs = time.time() - t0
         for n, (ok, line) in res.items():
-            rec = write(out, sha, n, ok, line, secs)
+            rec = write(out, sha, n, ok, line, secs, prov)
             print(f"TICKET-CHECK {n} {'ok' if ok else 'RED'} {rec['seconds']} s {sha[:9]}: {line}")
             red += not ok
     return 1 if red else 0

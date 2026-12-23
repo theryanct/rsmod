@@ -44,6 +44,16 @@ with tempfile.TemporaryDirectory() as d:
     want("content_steps writes both rows; a red one gives exit 1", rc == 1 and cs["ok"] is True and cl["ok"] is False
          and "varbit_width" in cl["line"])
 
+    git(repo, "update-ref", "refs/remotes/origin/main", sha)
+    t.main(["op_new", "--out", out], root=repo)
+    rec = json.load(open(os.path.join(out, "op_new.json"), encoding="utf-8"))
+    here = os.path.dirname(os.path.abspath(__file__))
+    blob = git(repo, "hash-object", os.path.join(here, "op_new.py"))
+    want("a record carries the base, main and each checker's blob", rec["base"] == sha and rec["main"] == sha
+         and rec["checkers"]["tools/ci/op_new.py"] == blob and set(rec["checkers"]) ==
+         {"tools/ci/ticket_checks.py", "tools/ci/op_new.py", "tools/ci/content_steps.py"})
+    git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+
     want("an unknown check is refused (exit 2), nothing run", t.main(["nonsense", "--out", out], root=repo) == 2)
     want("no check named is refused", t.main(["--out", out], root=repo) == 2)
     want("outside a git checkout is refused", t.main(["op_new", "--out", out], root=d) == 2)

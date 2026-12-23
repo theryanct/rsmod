@@ -96,10 +96,24 @@ jobs:
       - name: Set up RS Mod (game cache from the Actions cache when unchanged)
         uses: ./.github/actions/rsmod-install
 
+      # The checkers come from main, never from the branch under test: a branch can't change what judges it.
+      - name: Checkers from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: .ticket-checkers
+          sparse-checkout: |
+            tools/ci/ticket_checks.py
+            tools/ci/op_new.py
+            tools/ci/content_steps.py
+          sparse-checkout-cone-mode: false
+
       - name: Ticket checks (op_new, content_steps, cache_lints)
         run: |
           command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
-          python3 -I tools/ci/ticket_checks.py op_new content_steps --out ticket-checks
+          # Out of the tree under test, so no scan of it sees them.
+          mv .ticket-checkers "$RUNNER_TEMP/ticket-checkers"
+          python3 -I "$RUNNER_TEMP/ticket-checkers/tools/ci/ticket_checks.py" op_new content_steps --out ticket-checks
 
       # Text only: check, sha, ok, line, seconds.
       - name: Upload ticket check results
