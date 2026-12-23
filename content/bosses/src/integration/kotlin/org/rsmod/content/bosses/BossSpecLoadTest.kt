@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
+import org.rsmod.content.bosses.spec.SoloScale
 import org.rsmod.content.bosses.spec.SpecForm
 import org.rsmod.content.bosses.toolkit.BossAttackOrders
 import org.rsmod.content.bosses.toolkit.BossAttackRules
@@ -399,6 +400,25 @@ class BossSpecLoadTest {
         val attack = BossSpecLoader.parseText("quest", good).attacks.single()
         val hit = BossAttackRules.hits(attack, mapOf("hits" to listOf(mapOf("delay" to 5, "prayer_at_landing" to true)))).single()
         check(hit.prayerAtLanding && hit.modifier == SpecialStandardHitModifier) { "$hit" }
+    }
+
+    /** `[stats.solo]` (SCHEMA.md): read where a spec has it; every spec without it is unchanged (all 100). */
+    @Test
+    fun `stats solo scales only the specs that have it, by shares from 1 to 100`() {
+        val corp = BossSpecLoader.load("corporeal_beast")
+        check(corp.solo == SoloScale(50, 50, 100)) { "corporeal_beast solo ${corp.solo}" }
+        val scaled = BossSpecLoader.loadAll().filter { it.solo != SoloScale.NONE }.map { it.key }
+        check(scaled == listOf("corporeal_beast")) { "specs scaled for one player: $scaled" }
+        check(!SoloScale.NONE.scales && SoloScale.NONE.heal(17) == 17) { "NONE changes something" }
+        check(corp.solo.heal(75) == 37 && corp.solo.heal(1) == 1) { "heal 75 -> ${corp.solo.heal(75)}, 1 -> ${corp.solo.heal(1)}" }
+        val base = "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[npc]\nmain = \"x\"\n[stats.solo]\n"
+        check(BossSpecLoader.parseText("solo", base + "hp_percent = 40\n").solo == SoloScale(40, 100, 100)) { "a missing share isn't 100" }
+        for (bad in listOf("hp_percent = 0", "heal_percent = 101", "damage_percent = -5")) {
+            val error = runCatching { BossSpecLoader.parseText("solo", "$base$bad\n") }.exceptionOrNull()
+            check(error is BossSpecException && "[stats.solo]" in error.message!!) { "$bad: $error" }
+        }
+        val quest = runCatching { BossSpecLoader.parseText("quest", QUEST_BOSS + "\n[stats.solo]\nhp_percent = 50\n") }.exceptionOrNull()
+        check(quest is BossSpecException && "stats.solo does nothing" in quest.message!!) { "a quest boss with [stats.solo]: $quest" }
     }
 
     @Test

@@ -240,6 +240,7 @@ public object BossSpecFiles {
             "amoxliatl",
             "demonic_gorilla",
             "duke_sucellus",
+            "corporeal_beast",
         )
 
     /** The bosses a quest runs itself (`quest_boss = true`): never in the boss list. */
