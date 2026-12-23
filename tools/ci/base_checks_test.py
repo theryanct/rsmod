@@ -34,12 +34,13 @@ def condition(text, name):
     return m.group(1).strip('"') if m else ""
 
 
-def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="skipped"):
-    """Run rail-gate's own script on these results: does it pass?"""
+def gate(ref, code, mode, base, full, integ, boot="success", reuse="", reused="skipped", errors=False):
+    """Run rail-gate's own script on these results: does it pass? errors: (passed?, its ::error:: lines)."""
     script = textwrap.dedent(job(bb, "rail-gate").split("      - name: Rail gate\n")[1].split("        run: |\n")[1])
     env = dict(os.environ, SCOPE="success", CODE=code, BOOT=boot, MODE=mode, BASE=base, FULL=full, INTEG=integ, REF="refs/heads/" + ref,
                REUSE=reuse, REUSED=reused)
-    return subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True).returncode == 0
+    r = subprocess.run([b.local_check.find_bash(), "-e", "-c", script], env=env, capture_output=True, text=True)
+    return (r.returncode == 0, [x for x in r.stdout.splitlines() if x.startswith("::error::")]) if errors else r.returncode == 0
 
 
 GRAPH_BUILDS = {  # a made-up build: who compiles against api/combat?
@@ -419,6 +420,14 @@ far = ["content/bosses/src/integration/kotlin/x/BarTest.kt", "x.BarTest", "MISSI
 bb, full, strict, focused, base = (wf(x) for x in ("batch-boot.yml", "nightly-ci.yml", "strict-quests.yml", "focused-integ.yml", "base.yml"))
 WORKFLOWS = {n: wf(n) for n in sorted(os.listdir(os.path.join(HERE, "..", "..", ".github", "workflows"))) if n.endswith((".yml", ".yaml"))}
 CASES = [
+    ("rail-gate (12-23): every failed row in one list before it is red; a pass prints none",
+     [gate("feat/x", "true", "full", "failure", "skipped", "skipped", "failure", errors=True),
+      gate("integ/r", "true", "short", "success", "failure", "skipped", "skipped", "51", "failure", errors=True),
+      gate("feat/x", "true", "full", "success", "success", "skipped", errors=True)] == [
+         (False, ["::error::rail-gate: boot failure", "::error::rail-gate: mode=full: base failure, not success",
+                  "::error::rail-gate: mode=full: full skipped, not success"]),
+         (False, ["::error::rail-gate: reused failure, boot skipped, base success", "::error::rail-gate: full failure, integ skipped"]),
+         (True, [])]),
     # release-10min part 3 (12-23): a release commit boots early; its short release run may reuse that
     ("rail-gate: an early run (early/**) passes with boot and base; a reuse only on a short release, boot and base skipped", [
         gate("early/x", "true", "early", "success", "skipped", "skipped"), gate("early/x", "true", "early", "skipped", "skipped", "skipped"),

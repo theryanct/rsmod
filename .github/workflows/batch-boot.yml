@@ -810,10 +810,11 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           echo "RAIL-GATE scope=$SCOPE code=$CODE boot=$BOOT mode=$MODE base=$BASE full=$FULL integ=$INTEG reuse=$REUSE reused=$REUSED ref=$REF"
-          fail() { echo "::error::rail-gate: $1"; exit 1; }
+          # Every failed row is listed (12-23): fail() notes it and goes on; the gate is red at the end.
+          red=; fail() { echo "::error::rail-gate: $1"; red=1; }
           [ "$SCOPE" = success ] || fail "scope $SCOPE"
           case "$CODE" in
-            false) echo "RAIL-GATE pass (docs only)"; exit 0;;
+            false) [ -z "$red" ] || exit 1; echo "RAIL-GATE pass (docs only)"; exit 0;;
             true) ;;
             *) fail "scope gave no code output ('$CODE')";;
           esac
@@ -822,7 +823,7 @@ jobs:
             case "$REF:$MODE" in refs/heads/integ/*:short) ;; *) fail "a reused early run on $REF with mode '$MODE'";; esac
             [ "$REUSED" = success ] && [ "$BOOT" = skipped ] && [ "$BASE" = skipped ] || fail "reused $REUSED, boot $BOOT, base $BASE"
             [ "$FULL" = skipped ] && [ "$INTEG" = skipped ] || fail "full $FULL, integ $INTEG"
-            echo "RAIL-GATE pass (boot and base of run $REUSE)"; exit 0
+            [ -z "$red" ] || exit 1; echo "RAIL-GATE pass (boot and base of run $REUSE)"; exit 0
           fi
           [ "$REUSED" = skipped ] || fail "reused $REUSED without a reuse"
           [ "$BOOT" = success ] || fail "boot $BOOT"
@@ -843,6 +844,7 @@ jobs:
           [ "$BASE" = "$base" ] || fail "mode=$MODE: base $BASE, not $base"
           [ "$FULL" = "$full" ] || fail "mode=$MODE: full $FULL, not $full"
           [ "$INTEG" = "$integ" ] || fail "mode=$MODE: integ $INTEG, not $integ"
+          [ -z "$red" ] || exit 1
           echo "RAIL-GATE pass"
 
   # Every job's failures in one list (Ryan 2026-12-19): test, expected, got; grouped by item, the parts first. It decides nothing.
