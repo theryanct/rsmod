@@ -229,7 +229,7 @@ def row_rules(base, head, paths):
     messages = git("log", "--format=%B%x00", f"{base}..{head}").split("\0")
 
     def problems(path):
-        rows = list_keys.added_rows(git("-c", "core.quotePath=false", "diff", "-U0", "--text", "--no-renames", "--no-color",
+        rows = list_keys.added_rows(git_raw("-c", "core.quotePath=false", "diff", "-U0", "--text", "--no-renames", "--no-color",
                                         "--src-prefix=a/", "--dst-prefix=b/", base, head, "--", path)).get(path, [])
         return rows_verdict(path, rows, found, messages)
     return problems
@@ -240,29 +240,35 @@ def sweeps_verdict(diff, new_tests, ran):
     *Test.kt files the release adds; ran: {class: (tests that ran, failures+errors)} of the release's focused run, or
     None when it could not be read. -> [why]; [] = the new rows need no release run."""
     out, rows, header = [], [], True
-    for line in diff.split("\n"):
+    lines = diff.split("\n")
+    for i, line in enumerate(lines):
         if line.startswith("@@"):
             header = False
-        elif header or not line or line.startswith("\\"):
+        elif header or line.startswith("\\") or (not line and i == len(lines) - 1):
             continue
         elif line.startswith("-"):
             out.append(f"{SWEEPS}: a row deleted or changed ({line[1:][:60]!r})")
         elif line.startswith("+"):
-            row = line[1:].rstrip("\r")
-            if not list_keys.is_row(row):
+            row = line[1:]
+            row = row[:-1] if row.endswith("\r") else row
+            if "\r" in row:
+                out.append(f"{SWEEPS}: a carriage return inside an added line ({row[:60]!r})")
+            elif not list_keys.is_row(row):
                 out.append(f"{SWEEPS}: a comment or blank line changed ({row[:60]!r})")
             else:
                 rows.append(row)
+        else:
+            out.append(f"{SWEEPS}: a line in the diff that is neither added nor removed ({line[:60]!r})")
     if header:
         out.append(f"{SWEEPS}: changed, but its diff could not be read")
     if not rows and not out:
         out.append(f"{SWEEPS}: changed, but no row was added")
     for row in rows:
-        cells = row.split("\t")
-        tests = [x.strip() for x in cells[2].split(",")] if len(cells) == 4 else []
-        if not tests or not all(TEST_CLASS.match(x) for x in tests):
-            out.append(f"{SWEEPS}: row {row[:60]!r} is not `pattern<TAB>only if<TAB>Test,...<TAB>reason`")
+        problem = sweeps_row_problem(row)
+        if problem:
+            out.append(f"{SWEEPS}: row {row[:60]!r}: {problem}")
             continue
+        tests = row.split("\t")[2].split(",")
         for x in tests:
             if x not in new_tests:
                 out.append(f"{SWEEPS}: {x} is no test class this release adds")
@@ -271,6 +277,31 @@ def sweeps_verdict(diff, new_tests, ran):
             elif ran.get(x, (0, 0))[0] < 1 or ran.get(x, (0, 0))[1]:
                 out.append(f"{SWEEPS}: {x} did not run green in the release's focused run")
     return out
+
+
+def sweeps_row_problem(row):
+    """None when affected_tests.sweeps() reads this row as it is meant, else why not: four cells, a reason, a pattern
+    and an `only if` that compile; a `- -` row names one class, a trigger row its classes once each, no spaces."""
+    cells = row.split("\t")
+    if len(cells) != 4:
+        return "not `pattern<TAB>only if<TAB>Test,...<TAB>reason`"
+    path, only, tests, why = cells
+    if not why.strip():
+        return "no reason"
+    names = [tests] if path == "-" else tests.split(",")
+    if not all(TEST_CLASS.match(x) for x in names) or len(set(names)) != len(names):
+        return "the tests cell is not one class, or classes once each with no spaces"
+    if path == "-":
+        return None if only == "-" else "a `- -` row has `-` as its only-if"
+    where, _, rx = only.partition(" ")
+    if where not in ("file", "line", "-") or bool(rx) != (where != "-"):
+        return "the only-if is not `-`, `file <pattern>` or `line <pattern>`"
+    try:
+        re.compile(path)
+        re.compile(rx)
+    except re.error as e:
+        return f"a pattern that does not compile ({e})"
+    return None
 
 
 def junit_ran(d):
@@ -288,28 +319,51 @@ def junit_ran(d):
     return counts
 
 
-def focused_ran(runs, tree):
-    """The JUnit counts of the newest finished focused run on a commit with this tree, if it is green; else None."""
+def gh_download(run_id, name, d):
+    subprocess.run(["gh", "run", "download", str(run_id), "-R", REPO, "-n", name, "-D", d], capture_output=True, text=True)
+
+
+def focused_ran(runs, tree, trees=None, download=gh_download):
+    """The JUnit counts of the newest finished focused run on a commit with this tree, if it is green; else None.
+    trees(sha) -> tree (tree_of); download(run id, artifact name, dir) puts the run's XML there."""
     import tempfile
+    trees = trees or tree_of
     for r in runs:
-        if r["status"] != "completed" or r["conclusion"] not in ("success",) + RED or tree_of(r["headSha"]) != tree:
+        if r["status"] != "completed" or r["conclusion"] not in ("success",) + RED or trees(r["headSha"]) != tree:
             continue
         name = verify_logic.focused_artifact(r["headSha"], r.get("attempt"))
         if r["conclusion"] != "success" or not name:
             return None
         d = tempfile.mkdtemp(prefix="short-focused-")
-        subprocess.run(["gh", "run", "download", str(r["databaseId"]), "-R", REPO, "-n", name, "-D", d],
-                       capture_output=True, text=True)
+        download(r["databaseId"], name, d)
         return junit_ran(d) or None
     return None
+
+
+def new_test_classes(added, base_files, declared_at_base):
+    """The test classes a release really adds: an added in-game *Test.kt (under /src/integration/) whose name no .kt
+    at the base has as its file name, and no .kt at the base declares as a class. A moved test, or a same-named file
+    elsewhere, is no new one. declared_at_base(name) -> True when some .kt at the base declares `class <name>`
+    (or that could not be read)."""
+    out = set()
+    base_names = {os.path.basename(f) for f in base_files if f.endswith(".kt")}
+    for f in added:
+        name = os.path.basename(f)[:-3]
+        if "/src/integration/" not in f or not f.endswith("Test.kt") or not TEST_CLASS.match(name):
+            continue
+        if f"{name}.kt" in base_names or declared_at_base(name):
+            continue
+        out.add(name)
+    return out
 
 
 def sweeps_rule(base, head, focused_runs):
     """sweeps_problems() for blocked(): rule 2c on the real diff, the added test files and the focused run."""
     def problems():
-        diff = git("diff", "-U0", "--no-renames", "--no-color", base, head, "--", SWEEPS)
-        added = git("diff", "--name-only", "--no-renames", "--diff-filter=A", base, head).splitlines()
-        new_tests = {os.path.basename(f)[:-3] for f in added if f.endswith("Test.kt")}
+        diff = git_raw("diff", "-U0", "--no-renames", "--no-color", base, head, "--", SWEEPS)
+        added = git("-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", "--diff-filter=A", base, head).splitlines()
+        new_tests = new_test_classes(added, git("-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", base).splitlines(),
+                                     lambda n: subprocess.run(["git", "grep", "-q", "-E", rf"class[[:space:]]+{n}([^[:alnum:]_]|$)", base, "--", "*.kt"]).returncode != 1)
         return sweeps_verdict(diff, new_tests, focused_ran(focused_runs, tree_of(head)))
     return problems
 
@@ -356,6 +410,14 @@ def decide(merge_issues, line_issues, blocked_files, verdicts, daily_rule):
     if kind != "ok":
         why.append(f"the daily run on main: {text}")
     return not why, why
+
+
+def git_raw(*args):
+    """git's output as it wrote it: bytes decoded, no newline translation, so a lone carriage return stays one."""
+    r = subprocess.run(["git", *args], capture_output=True)
+    if r.returncode:
+        raise RuntimeError(f"git {' '.join(args[:3])}: {r.stderr.decode('utf-8', 'replace').strip()[:200]}")
+    return r.stdout.decode("utf-8", "replace")
 
 
 def git(*args):

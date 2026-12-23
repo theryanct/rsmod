@@ -183,7 +183,7 @@ def rail_inputs(base, sha, run, ship_text):
     counts = rr.numstat_z(git_diff("--numstat", "-z", "--text", "--no-renames", base, sha))
     guarded = sorted(p for p, n in counts.items() if rr.is_guarded(p) and n > 0)
     # The rows themselves, so ratchet-guard can ask that the SHIP names each one (a changed row is a new one).
-    rows = list_keys.added_rows(git_diff("-U0", "--text", "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, sha, "--", *guarded)) if guarded else {}
+    rows = list_keys.added_rows(git_diff_raw("-U0", "--text", "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", base, sha, "--", *guarded)) if guarded else {}
     added = rr.AddedLines(counts, rows)
     head_features = sh("git", "show", f"{sha}:{rr.FEATURES}", check=False)
     base_features = sh("git", "show", f"{base}:{rr.FEATURES}", check=False)
@@ -229,6 +229,14 @@ def git_diff(*args):
     which fails every startswith("tools/") / (".github/") test (review #293 r2 item 12). Listing callers
     also pass -z, which drops quoting for `"`, `\\`, tab and newline too (review #295 item 6)."""
     return sh("git", "-c", "core.quotePath=false", "diff", *args)
+
+
+def git_diff_raw(*args):
+    """git_diff as git wrote it: bytes decoded, no newline translation (a lone carriage return stays one: list_keys)."""
+    r = subprocess.run(["git", "-c", "core.quotePath=false", "diff", *args], capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"git diff: {r.stderr.decode('utf-8', 'replace').strip()[:300]}")
+    return r.stdout.decode("utf-8", "replace")
 
 
 def names(*args):

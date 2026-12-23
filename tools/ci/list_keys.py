@@ -39,14 +39,17 @@ def row_key(path, row):
 
 
 def row_id(path, row):
-    """How a reviewer names this one row: its exact columns (KEYED), else all its columns, joined by " | "."""
-    cells = [c.strip() for c in row.split("\t")]
+    """How a reviewer names this one row: its exact columns (KEYED), else all its columns, joined by " | ". A ": "
+    inside a cell is written ":" here, so the first ": " of a naming line always ends the id (one line, one row)."""
+    cells = [c.strip().replace(": ", ":") for c in row.split("\t")]
     cols = KEYED[path][1] if path in KEYED else range(len(cells))
     return " | ".join(cells[c] if c < len(cells) else "" for c in cols)
 
 
 def row_problem(path, row):
     """None when the row names exactly one thing in its exact columns, else why not (a KEYED list only)."""
+    if "\r" in row:
+        return f"{path}: a carriage return inside an added line: the gate would read a second row there"
     if path not in KEYED:
         return f"{path}: not a list whose rows name their boss or quest"
     _, exact, _ = KEYED[path]
@@ -63,7 +66,9 @@ def row_problem(path, row):
 def added_rows(diff):
     """{path: [rows]} that `git diff -U0 --no-renames` adds: each + line, a changed row too (it is a new row).
     Comments and blank lines are left out; they change no gate. The file header (`diff --git` up to the first @@) is
-    read apart from the hunks, so an added row that itself starts with "++ " stays a row."""
+    read apart from the hunks, so an added row that itself starts with "++ " stays a row. Pass the diff as git wrote
+    it (bytes decoded, no newline translation): an added line with a carriage return before its end is kept whole, a
+    comment too, so row_problem refuses it and no SHIP line can name it (a gate reading the file sees two rows)."""
     out, path, header = {}, None, False
     for line in diff.split("\n"):
         if line.startswith("diff --git "):
@@ -73,8 +78,11 @@ def added_rows(diff):
                 path = line[6:].rstrip("\r") if line.startswith("+++ b/") else None
             elif line.startswith("@@"):
                 header = False
-        elif line.startswith("+") and path and is_row(line[1:]):
-            out.setdefault(path, []).append(line[1:].rstrip("\r"))
+        elif line.startswith("+") and path:
+            row = line[1:]
+            row = row[:-1] if row.endswith("\r") else row
+            if "\r" in row or is_row(row):
+                out.setdefault(path, []).append(row)
     return out
 
 
@@ -86,15 +94,15 @@ def unnamed(lines, prefix, path, rows, least=10):
         x = x.strip()
         if not x.startswith(f"{prefix} {path}: "):
             continue
-        rest = x[len(f"{prefix} {path}: "):]
-        for rid in sorted({row_id(path, r) for r in rows}, key=len, reverse=True):  # a line names one row: the longest
-            if rest.startswith(rid + ": ") and len(rest[len(rid) + 2:].strip()) >= least:
-                left[rid] = left.get(rid, 0) + 1
-                break
+        rid, sep, why = x[len(f"{prefix} {path}: "):].partition(": ")  # an id holds no ": " (row_id)
+        if sep and len(why.strip()) >= least:
+            left[rid] = left.get(rid, 0) + 1
     out = []
     for r in rows:
         rid = row_id(path, r)
-        if left.get(rid, 0) > 0:
+        if "\r" in r:  # a gate reading the file sees two rows here: no line can name both (added_rows)
+            out.append(rid.replace("\r", "<CR>") + " (a carriage return inside the line)")
+        elif left.get(rid, 0) > 0:
             left[rid] -= 1
         else:
             out.append(rid)

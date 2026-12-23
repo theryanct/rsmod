@@ -727,11 +727,15 @@ def short_rows_cases(d):
         "a trailer naming the list only (the old form)": sr.rows_verdict(anim, [duke], subj, [f"s\n\nBaseline-Grow: {anim}: duke's death anim, no frames"]),
         "a trailer for another key": sr.rows_verdict(anim, [duke], subj, [f"s\n\nBaseline-Grow: {anim}: duke_sucellus: no frame data on his rig"]),
         "a trailer with no reason": sr.rows_verdict(anim, [duke], subj, [f"s\n\nBaseline-Grow: {anim}: duke_sucellus_awake | death_anim: ok"]),
-        "a wildcard npc": sr.rows_verdict(anim, ["duke_*\tdeath_anim\tx"], {"npc": {"duke_*"}}, [f"s\n\nBaseline-Grow: {anim}: duke_* | death_anim: a reason long enough"]),
-        "a wildcard in an exact column (any value of the quest)": sr.rows_verdict(stage, ["Curse of the Empty Lord\t*\t3036,3708,0\tx"], subj,
-                                                                                   [f"s\n\nBaseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
-        "an empty exact column": sr.rows_verdict(stage, ["Curse of the Empty Lord\t0\t\tx"], subj,
-                                                 [f"s\n\nBaseline-Grow: {stage}: Curse of the Empty Lord: a reason long enough"]),
+        # These three name the row exactly, so only the wildcard or empty-column check can refuse them.
+        "a wildcard npc": [x for x in sr.rows_verdict(anim, ["duke_*\tdeath_anim\tx"], {"npc": {"duke_*"}},
+                                                      [f"s\n\nBaseline-Grow: {anim}: duke_* | death_anim: a reason long enough"]) if "wildcard" in x],
+        "a wildcard in an exact column (any value of the quest)": [x for x in sr.rows_verdict(
+            stage, ["Curse of the Empty Lord\t*\t3036,3708,0\tx"], subj,
+            [f"s\n\nBaseline-Grow: {stage}: Curse of the Empty Lord | * | 3036,3708,0: a reason long enough"]) if "wildcard" in x],
+        "an empty exact column": [x for x in sr.rows_verdict(stage, ["Curse of the Empty Lord\t0\t\tx"], subj,
+                                                             [f"s\n\nBaseline-Grow: {stage}: Curse of the Empty Lord | 0 | : a reason long enough"])
+                                  if "has no column" in x],
         "an unknown list": sr.rows_verdict("tools/quest-check/oplabel_allow.tsv", ["duke_sucellus_awake\tx"], subj,
                                            [f"s\n\nBaseline-Grow: tools/quest-check/oplabel_allow.tsv: duke_sucellus_awake: a reason long enough"]),
         "a list that grew with no row read": sr.rows_verdict(anim, [], subj, trailer),
@@ -761,7 +765,7 @@ def short_rows_cases(d):
            "tools/quest-check stays blocked", [p for p, _ in sr.blocked([
                (anim, 1, 0), (stage, 2, 2), ("tools/quest-check/npc_anim_skeletons.py", 1, 0), ("tools/quest-check/qh_steps.tsv", 1, 0),
                ("content/quests/src/integration/resources/npc-reach-allowlist.tsv", 1, 0), ("tools/ci/x_baseline.txt", 1, 0)],
-               core, lambda p: [] if p in (anim, stage) else ["asked"])] == [
+               core, lambda p: [])] == [
                "tools/quest-check/npc_anim_skeletons.py", "tools/quest-check/qh_steps.tsv",
                "content/quests/src/integration/resources/npc-reach-allowlist.tsv", "tools/ci/x_baseline.txt"])
     yield ("short 2b: the rule's reasons are blocked()'s", sr.blocked([(anim, 1, 0)], core, lambda p: ["another boss"]) == [(anim, "another boss")])
@@ -845,9 +849,24 @@ def short_rows_cases(d):
     g("checkout", "-q", "-b", "rel2", base)
     g("merge", "-q", "--no-ff", "-m", "Release: merge Duke", "item")
     merge_bare = g("rev-parse", "HEAD")
+    g("checkout", "-q", "-b", "cr", named_head)
+    put(anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n" + duke + "\nduke_sucellus_awake\tzz_anim\tnote\rvardorvis\t*\tsneaked\n")
+    g("commit", "-qam", f"one more\n\nBaseline-Grow: {anim}: duke_sucellus_awake | zz_anim: a reason long enough")
+    cr_head = g("rev-parse", "HEAD")
+    g("checkout", "-q", "-b", "mv", base)
+    put("tools/ci/gate.py", "x = 1\n")
+    g("add", "-A")
+    g("commit", "-qm", "gate")
+    mv_base = g("rev-parse", "HEAD")
+    os.makedirs(os.path.join(r, "docs"), exist_ok=True)
+    g("mv", "tools/ci/gate.py", "docs/gate.py")
+    g("commit", "-qm", "moved out")
+    mv_head = g("rev-parse", "HEAD")
     cwd = os.getcwd()
     os.chdir(r)
     try:
+        cr_rule = sr.row_rules(base, cr_head, ["content/bosses/specs/duke_sucellus.toml", anim])(anim)
+        moved = [p for p, _, _ in sr.changes(mv_base, mv_head)]
         paths = ["content/bosses/specs/duke_sucellus.toml", anim]
         on_git = [sr.row_rules(base, named_head, paths)(anim), sr.row_rules(base, changed_head, paths)(anim),
                   sr.row_rules(base, named_head, [anim])(anim), sr.row_rules(base, merge_named, paths)(anim),
@@ -855,6 +874,9 @@ def short_rows_cases(d):
     finally:
         os.chdir(cwd)
     yield ("short 2b on git: the Duke row with its trailer passes", on_git[0] == [])
+    yield ("short 2b on git: a lone carriage return hiding a second row (another boss, a wildcard) is long",
+           any("carriage return" in x for x in cr_rule))
+    yield ("short: changes() lists a moved gate under its old path too (--no-renames)", sorted(moved) == ["docs/gate.py", "tools/ci/gate.py"])
     yield ("short 2b on git: a changed old row counts as added, and another npc's row is long",
            len(on_git[1]) == 1 and "old_npc" in on_git[1][0])
     yield ("short 2b on git: when the release doesn't change the boss spec, its row is long", len(on_git[2]) == 1 and "duke_sucellus_awake" in on_git[2][0])
@@ -909,6 +931,36 @@ def short_sweeps_cases(d):
         f.write('<testsuite name="org.rsmod.RedTest" tests="2" skipped="0" failures="1" errors="0"/>')
     yield ("short 2c: junit_ran reads ran (tests - skipped) and red per class",
            sr.junit_ran(os.path.join(d, "junit")) == {"StrictWalkNewTest": (2, 0), "RedTest": (2, 1)})
+    trees = {"a": "T", "b": "T", "c": "OTHER"}.get
+
+    def fake_dl(rid, name, dest):
+        os.makedirs(dest, exist_ok=True)
+        with open(os.path.join(dest, "TEST-x.xml"), "w", encoding="utf-8") as f:
+            f.write(f'<testsuite name="org.Run{rid}Test" tests="1" skipped="0" failures="0" errors="0"/>')
+
+    def run(rid, sha, concl="success"):
+        return {"databaseId": rid, "headSha": sha, "status": "completed", "conclusion": concl, "attempt": 1}
+    yield ("short 2c: focused_ran reads the newest finished run on the same files: another tree's newer run is passed over, "
+           "a red newest one gives None, never an older green one",
+           sr.focused_ran([run(3, "c"), run(2, "a")], "T", trees, fake_dl) == {"Run2Test": (1, 0)}
+           and sr.focused_ran([run(3, "b", "failure"), run(2, "a")], "T", trees, fake_dl) is None
+           and sr.focused_ran([run(3, "c")], "T", trees, fake_dl) is None)
+    rp = {
+        "spaces in the tests cell": "-\t-\t StrictWalkNewTest\twhy",
+        "a name twice": "x\t-\tNewSweepTest,NewSweepTest\twhy",
+        "two names on a `- -` row": "-\t-\tNewSweepTest,StrictWalkNewTest\twhy",
+        "an empty reason": "-\t-\tNewSweepTest\t ",
+        "a broken pattern": "content/(x\t-\tNewSweepTest\twhy",
+        "a broken only-if": "x\tfile\tNewSweepTest\twhy",
+        "a broken only-if pattern": "x\tline (a\tNewSweepTest\twhy",
+    }
+    bad = [k for k, row in rp.items() if not sr.sweeps_row_problem(row)]
+    yield ("short 2c: rows affected_tests would read otherwise, or crash on, are long: " + (", ".join(bad) if bad else ", ".join(rp)),
+           not bad and sr.sweeps_row_problem("x\tline \\bfoo\tNewSweepTest,StrictWalkNewTest\twhy") is None)
+    yield ("short 2c: sweeps_verdict refuses a row that names one new test twice", any(
+        "once each" in x for x in sr.sweeps_verdict(diff("+x\t-\tNewSweepTest,NewSweepTest\twhy"), new_tests, ran)))
+    yield ("short 2c: a hunk line that is neither added nor removed (text after a lone CR) is long",
+           any("neither" in x for x in sr.sweeps_verdict(diff(new_row, "content/.*\t-\tOldTest\tx"), new_tests, ran)))
     yield ("short 2c: focused_ran: no finished run on these files, or a red newest one, gives None",
            sr.focused_ran([], "t") is None and sr.focused_ran([{"status": "completed", "conclusion": "failure", "headSha": "HEAD",
                                                                  "databaseId": 1, "attempt": 1}], sr.tree_of("HEAD")) is None)
@@ -929,6 +981,8 @@ def short_sweeps_cases(d):
     g("config", "user.name", "t")
     put("tools/ci/sweeps.tsv", "# header\n-\t-\tOldTest\tkept\n")
     put("content/x/src/integration/kotlin/OldTest.kt", "class OldTest\n")
+    put("content/y/src/integration/kotlin/Other.kt", "class Helper\nclass HiddenTest {\n}\n")
+    put("content/w/src/integration/kotlin/LonelyTest.kt", "fun lonely() = 1\n")  # the name, but no class of it
     g("add", "-A")
     g("commit", "-qm", "main")
     base = g("rev-parse", "HEAD")
@@ -950,11 +1004,55 @@ def short_sweeps_cases(d):
         finally:
             sr.focused_ran = real
         no_run = sr.sweeps_rule(base, new_head, [])()
+        put("tools/ci/sweeps.tsv", "# header\n-\t-\tOldTest\tkept\n-\t-\tStrictWalkNewTest\tone walk\r-\t-\tOldTest\thidden row\n")
+        g("commit", "-qam", "a lone CR")
+        sr.focused_ran = lambda runs, tree: {"StrictWalkNewTest": (1, 0), "OldTest": (1, 0)}
+        try:
+            cr = sr.sweeps_rule(base, g("rev-parse", "HEAD"), [])()
+        finally:
+            sr.focused_ran = real
+
+        def variant(branch, row, files=(), moves=()):
+            """A release from base that adds this sweeps row, these files and moves; rule 2c with every class green."""
+            g("checkout", "-q", "-b", branch, base)
+            for f, text in files:
+                put(f, text)
+            for a, b in moves:
+                os.makedirs(os.path.dirname(os.path.join(r, b)), exist_ok=True)
+                g("mv", a, b)
+            put("tools/ci/sweeps.tsv", "# header\n-\t-\tOldTest\tkept\n" + row + "\n")
+            g("add", "-A")
+            g("commit", "-qm", branch)
+            sr.focused_ran = lambda runs, tree: {"OldTest": (1, 0), "HiddenTest": (1, 0), "BrandNewTest": (1, 0), "LonelyTest": (1, 0)}
+            try:
+                return sr.sweeps_rule(base, g("rev-parse", "HEAD"), [])()
+            finally:
+                sr.focused_ran = real
+        added = {
+            "edited": variant("v-edit", "-\t-\tOldTest\tagain, with a reason",
+                              [("content/x/src/integration/kotlin/OldTest.kt", "class OldTest {\n}\n")]),
+            "moved": variant("v-move", "-\t-\tOldTest\tagain, with a reason",
+                             moves=[("content/x/src/integration/kotlin/OldTest.kt", "content/x/src/integration/kotlin/sub/OldTest.kt")]),
+            "docs copy": variant("v-docs", "-\t-\tBrandNewTest\ta reason", [("docs/BrandNewTest.kt", "class BrandNewTest\n")]),
+            "same name elsewhere": variant("v-twin", "-\t-\tOldTest\ta reason",
+                                           [("content/z/src/integration/kotlin/OldTest.kt", "class OldTest\n")]),
+            "declared in another file": variant("v-hidden", "-\t-\tHiddenTest\ta reason",
+                                                [("content/z/src/integration/kotlin/HiddenTest.kt", "class HiddenTest\n")]),
+            "a file name the base has": variant("v-name", "-\t-\tLonelyTest\ta reason",
+                                                [("content/z/src/integration/kotlin/LonelyTest.kt", "class LonelyTest\n")]),
+            "really new": variant("v-new", "-\t-\tBrandNewTest\ta reason",
+                                  [("content/z/src/integration/kotlin/BrandNewTest.kt", "class BrandNewTest\n")]),
+        }
     finally:
         os.chdir(cwd)
+    yield ("short 2c on git: an edited, moved, docs-copied, twin or otherwise-declared test is no new test: long",
+           all(any("adds" in x for x in added[k]) for k in ("edited", "moved", "docs copy", "same name elsewhere", "declared in another file", "a file name the base has")))
+    yield ("short 2c on git: a really new in-game test and its row: short", added["really new"] == [])
     yield ("short 2c on git: a new test file and its row pass; a row for the old test is long",
            on_git[0] == [] and len(on_git[1]) == 1 and "OldTest" in on_git[1][0])
     yield ("short 2c on git: with no focused run on the release's files, its new row is long", len(no_run) == 1 and "focused" in no_run[0])
+    yield ("short 2c on git: a lone carriage return inside an added row (a second row for the gate) is long",
+           any("carriage return" in x for x in cr))
 
 
 def plan_short(ref, first, short, answer=("ok", "daily run 1, 5 h ago, was green", [])):
