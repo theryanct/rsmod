@@ -7,6 +7,7 @@ import org.rsmod.content.bosses.spec.SpecForm
 import org.rsmod.content.bosses.spec.SpecNpc
 import org.rsmod.content.bosses.spec.SpecSpecial
 import org.rsmod.game.hit.HitType
+import org.rsmod.map.CoordGrid
 
 /** The elements of the standard spellbook's combat spells; [kind]: what `hurt_by` calls their spells. */
 public enum class SpellElement(internal val kind: String) {
@@ -99,7 +100,7 @@ public object BossAttackRules {
         if (key in NAME_KEYS) value is String && value.isNotBlank() else value is Number && value.toInt() > 0
 
     /** [NEEDS_ONE_OF] keys that hold a name. */
-    private val NAME_KEYS = setOf("npc", "interface")
+    private val NAME_KEYS = setOf("npc", "interface", "loc")
 
     /**
      * One hit of a `hits` effect; [delay] null = it lands with the projectile; [alwaysMax] = no roll, always [maxHit];
@@ -114,6 +115,8 @@ public object BossAttackRules {
         val throughPrayer: Boolean = false,
         /** `prayer_blocks`: the share the protection prayer takes away; null = all of it. */
         val prayerBlocks: Int? = null,
+        /** `prayer_at_landing`: the protection prayer counts as the hit lands (its `delay`), not as it is thrown. */
+        val prayerAtLanding: Boolean = false,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -189,6 +192,7 @@ public object BossAttackRules {
                 accuracy = hit["accuracy"] == true,
                 throughPrayer = hit["through_prayer"] == true,
                 prayerBlocks = (hit["prayer_blocks"] as? Number)?.toInt(),
+                prayerAtLanding = hit["prayer_at_landing"] == true,
             )
         }
 
@@ -388,8 +392,10 @@ public object BossAttackRules {
         }
         val countOnly = special.trigger.keys.filter { it in EVERY_ATTACKS_ONLY }
         if (countOnly.isNotEmpty() && EVERY_ATTACKS !in special.trigger) problems += "trigger $countOnly needs every_attacks"
+        if (NOT_IN in special.trigger && BETWEEN_ATTACKS !in special.trigger) problems += "trigger not_in needs between_attacks"
         when {
             EVERY_ATTACKS in special.trigger -> problems += everyAttacksProblems(spec, special)
+            BETWEEN_ATTACKS in special.trigger -> problems += betweenProblems(spec, special)
             special.immediate -> {
                 problems += names.filter { it !in IMMEDIATE_EFFECTS }.map { "effect $it can't be immediate" }
                 if (special.trigger.keys != setOf("passive")) problems += "immediate needs trigger = { passive = true }"
@@ -474,6 +480,57 @@ public object BossAttackRules {
             problems += names.filter { it in NEW_WITH_ATTACKS }.map { "effect $it needs immediate" }
         }
         return problems
+    }
+
+    /**
+     * A special after a count of plain attacks ([BossSpecAttacks.dueBetween]: `between_attacks = [lo, hi]`, rolled again
+     * after each, the first at random, then each in turn), passed over while the target stands in its `not_in` box. It is
+     * the attack its one `[[attacks]]` entry names, and all of them share one count.
+     */
+    private fun betweenProblems(spec: BossSpec, special: SpecSpecial): List<String> {
+        val problems = ArrayList<String>()
+        val trigger = special.trigger
+        val range = (trigger[BETWEEN_ATTACKS] as? List<*>)?.map { (it as? Number)?.toInt() }
+        if (range == null || range.size != 2 || range.any { it == null } || range[0]!! < 1 || range[1]!! < range[0]!!) {
+            problems += "between_attacks is [lo, hi], from 1"
+        }
+        val other = trigger.keys - BETWEEN_ATTACKS - NOT_IN
+        if (other.isNotEmpty()) problems += "trigger $other can't go with between_attacks"
+        if (NOT_IN in trigger && box(trigger[NOT_IN]) == null) problems += "not_in is [[x1, z1], [x2, z2]], south-west first"
+        val shared = spec.specials.filter { BETWEEN_ATTACKS in it.trigger }
+        if (shared.distinctBy { it.trigger[BETWEEN_ATTACKS] }.size > 1) problems += "all between_attacks specials need the same count: they share one"
+        if (shared.all { NOT_IN in it.trigger }) problems += "every between_attacks special has a not_in: one has to be always open"
+        if (spec.questBoss) problems += "between_attacks needs the boss engine, which doesn't run a quest_boss"
+        if (SPEC_ATTACKS !in spec.hooks) problems += "between_attacks needs the spec_attacks hook: it is one of his attacks"
+        if (spec.forms.isNotEmpty()) problems += "between_attacks can't go with [[forms]]"
+        if (spec.specials.any { EVERY_ATTACKS in it.trigger || "after_attacks" in it.trigger }) {
+            problems += "between_attacks can't go with every_attacks or after_attacks: one count each"
+        }
+        if (!special.immediate) problems += "between_attacks needs immediate: the special is his attack"
+        if (special.unlessWorn.isNotEmpty()) problems += "unless_worn needs on_attack_percent"
+        val attacks = spec.attacks.filter { it.special == special.name }
+        if (attacks.size != 1) problems += "between_attacks needs exactly one attack that names it (${attacks.size})"
+        problems += special.effects.map { it.effect }.filter { it !in IMMEDIATE_EFFECTS }.map { "effect $it can't be immediate" }
+        if (special.telegraphTicks > 0 || special.telegraphAnim != null) problems += "immediate can't be announced (use the attack's anim)"
+        for (effect in special.effects.filter { it.effect == "hits" }) {
+            for (attack in attacks) problems += hitProblems(attack, effect.params)
+        }
+        return problems
+    }
+
+    /** `not_in`'s box: [[x1, z1], [x2, z2]], south-west corner first; null if it isn't one. */
+    private fun box(value: Any?): Pair<Pair<Int, Int>, Pair<Int, Int>>? {
+        val corners = (value as? List<*>)?.map { c -> (c as? List<*>)?.map { (it as? Number)?.toInt() ?: return null } ?: return null } ?: return null
+        if (corners.size != 2 || corners.any { it.size != 2 }) return null
+        val (sw, ne) = corners
+        if (sw[0] > ne[0] || sw[1] > ne[1]) return null
+        return (sw[0] to sw[1]) to (ne[0] to ne[1])
+    }
+
+    /** Whether [coords] is in `not_in`'s box ([value]; null: no box, never). Any level. */
+    public fun inBox(value: Any?, coords: CoordGrid): Boolean {
+        val (sw, ne) = box(value) ?: return false
+        return coords.x in sw.first..ne.first && coords.z in sw.second..ne.second
     }
 
     /**
@@ -624,6 +681,8 @@ public object BossAttackRules {
             val blocks = hit["prayer_blocks"]
             if (blocks != null && (blocks !is Number || blocks.toInt() !in 0..99)) problems += "a hit's prayer_blocks is a share from 0 to 99"
             if (blocks != null && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_blocks, not both"
+            if (hit["prayer_at_landing"] == true && ((hit["delay"] as? Number)?.toInt() ?: 0) < 2) problems += "a prayer_at_landing hit needs a delay from 2"
+            if (hit["prayer_at_landing"] == true && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_at_landing, not both"
             if (hit["accuracy"] == true) {
                 if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
@@ -637,6 +696,8 @@ public object BossAttackRules {
     internal const val SCENE_TICKS: String = "scene_ticks"
     internal const val EVERY_TICKS: String = "every_ticks"
     internal const val EVERY_ATTACKS: String = "every_attacks"
+    internal const val BETWEEN_ATTACKS: String = "between_attacks"
+    internal const val NOT_IN: String = "not_in"
     internal const val AT: String = "at"
     internal const val HP_BELOW: String = "hp_below"
     internal const val PRIORITY: String = "priority"
@@ -647,7 +708,7 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks", "prayer_at_landing")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =
@@ -671,6 +732,10 @@ public object BossAttackRules {
             "gaze" to setOf("npc", "spread", "flight_ticks", "projectile", "style", "prayer_drain", "lock_ticks", "message", "locked_message"),
             "qte" to
                 setOf("interface", "model", "varbit", "fewest", "most", "window_ticks", "damage", "setup_script", "fade_script", "message", "escape_message", "fail_message"),
+            "prayers_off" to setOf("message"),
+            "scatter_strikes" to setOf("count", "radius", "land_ticks", "damage", "spotanim"),
+            "lasting_pool" to setOf("loc", "delay_ticks", "ticks", "damage"),
+            "breakable_blocks" to setOf("npc", "count", "radius", "ticks", "heal", "message", "pool"),
         )
 
     /** Without one of these the effect would do nothing, and nobody would see why. */
@@ -685,6 +750,9 @@ public object BossAttackRules {
             "sweeping_hazards" to listOf("npc"),
             "gaze" to listOf("npc"),
             "qte" to listOf("interface"),
+            "scatter_strikes" to listOf("land_ticks"),
+            "lasting_pool" to listOf("ticks"),
+            "breakable_blocks" to listOf("npc"),
         )
 
     private val PROTECTION_STYLES = setOf("melee", "ranged", "magic")
@@ -693,6 +761,9 @@ public object BossAttackRules {
     private val FOLLOWING_TRIGGERS = setOf("on_attack_percent", "needs_damage", "needs_hit")
     private val NEW_WITH_ATTACKS = setOf("hits", "special_energy_drain", "hook", "dragonfire", "knockback")
     private val FOLLOWING_EFFECTS =
-        setOf("stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook", "knockback")
+        setOf(
+            "stat_drain", "energy_drain", "special_energy_drain", "heal_by_damage", "freeze", "player_teleport", "unequip", "hook", "knockback",
+            "prayers_off", "scatter_strikes", "lasting_pool",
+        )
     private val IMMEDIATE_EFFECTS = FOLLOWING_EFFECTS - "heal_by_damage" + "hits" + "dragonfire" + BossMovesScript.EFFECTS
 }

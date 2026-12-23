@@ -64,3 +64,5 @@ hybrid	rat_boss_instance	10
 hybrid	cerberus_attacking	10
 # Vardorvis: melee and darts beside the player, a spike when he can't reach them (Wiki); 12 covers his ring (spec vardorvis).
 hybrid	vardorvis	12
+# Amoxliatl: magic from afar, and her specials (Wiki); 10 is ours (spec amoxliatl).
+hybrid	amoxliatl	10

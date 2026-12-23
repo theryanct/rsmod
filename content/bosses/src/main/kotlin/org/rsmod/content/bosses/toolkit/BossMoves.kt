@@ -4,6 +4,8 @@ import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.config.refs.hitmark_groups
 import org.rsmod.api.config.refs.projanims
+import org.rsmod.api.config.refs.queues as queueTypes
+import org.rsmod.api.config.refs.varps
 import org.rsmod.api.config.refs.stats
 import org.rsmod.api.config.refs.varbits
 import org.rsmod.api.player.area.AreaBlocks
@@ -20,10 +22,13 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfOverlayButton
+import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcQueue
 import org.rsmod.content.bosses.spec.BossSpec
 import org.rsmod.content.bosses.spec.BossSpecException
 import org.rsmod.content.bosses.spec.BossSpecLoader
@@ -34,13 +39,17 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.npc.NpcMode
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.comp.UnpackedComponentType
 import org.rsmod.game.type.interf.IfEvent
 import org.rsmod.game.type.interf.UnpackedInterfaceType
+import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.spot.SpotanimType
 import org.rsmod.game.type.varbit.VarBitType
 import org.rsmod.map.CoordGrid
@@ -63,6 +72,12 @@ public data class BossMoveEvent(val npc: Npc, val target: Player, val effect: Sp
  * - `gaze`: an npc (his head) rises near the arena's middle and fires a projectile; unless the player prays against
  *   its style it drains prayer and turns protection prayers off for a while.
  * - `qte`: the player is held and must click every model of an overlay within `window_ticks`, or is hurt.
+ * Built for Amoxliatl (Wiki "Amoxliatl", "Amoxliatl/Strategies", "Unstable ice"):
+ * - `scatter_strikes`: tiles around the player, the player's own among them, strike whoever is on one `land_ticks` later.
+ * - `lasting_pool`: a loc forms on the player's tile `delay_ticks` later and hurts whoever stands on it each tick, for
+ *   `ticks`.
+ * - `breakable_blocks`: npcs (ice blocks) land near the player; only melee hurts them, and a melee hit is the player's
+ *   max hit at attack speed 1. Those left after `ticks` shatter: each heals the boss and leaves `pool`s around it.
  */
 public class BossMovesScript
 @Inject
@@ -75,6 +90,7 @@ constructor(
     private val queues: WorldQueueList,
     private val clock: MapClock,
     private val types: TypeListMap,
+    private val locRepo: LocRepository,
     private val aiInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private lateinit var events: EventBus
@@ -88,7 +104,12 @@ constructor(
     private class Fight {
         val spawned = ArrayList<Npc>()
         var qtes = 0
+        /** Lasting pools: tile -> its loc, until (clock) and damage. */
+        val pools = HashMap<CoordGrid, Pool>()
+        var poolsTicking = false
     }
+
+    private class Pool(val loc: UnpackedLocType, val until: Int, val min: Int, val max: Int)
 
     /** Bleeds on players: until (clock), the last tick it hit, where the player stood. */
     private class Bleed(val damage: Int, val every: Int, val until: Int, var lastHit: Int, var at: CoordGrid)
@@ -113,6 +134,7 @@ constructor(
             BossArenas.onReset(spec.key) { endFights(spec) }
             BossArenas.onSpawn(spec.key) { npc -> endFight(npc) }
             for (move in moves.filter { it.effect == "qte" }) registerQte(this, move.params)
+            for (move in moves.filter { it.effect == "breakable_blocks" }) registerBlocks(this, move.params)
         }
         if (specs.isEmpty()) return
         onEvent<BossMoveEvent> { start(npc, target, effect) }
@@ -129,8 +151,24 @@ constructor(
         val problems = ArrayList<String>()
         for (k in listOf("npc")) (p[k] as? String)?.let { if (types.npcs.types.values.none { t -> t.internalName == it }) problems += "unknown npc '$it'" }
         for (k in listOf("anim", "windup_anim")) (p[k] as? String)?.let { if (types.seqs.types.values.none { t -> t.internalName == it }) problems += "unknown seq '$it'" }
-        for (k in listOf("warn_spotanim", "strike_spotanim", "projectile", "rise_spotanim")) {
+        for (k in listOf("loc")) (p[k] as? String)?.let { if (types.locs.types.values.none { t -> t.internalName == it }) problems += "unknown loc '$it'" }
+        ((p["pool"] as? Map<*, *>)?.get("loc") as? String)?.let { if (types.locs.types.values.none { t -> t.internalName == it }) problems += "unknown loc '$it'" }
+        for (k in listOf("warn_spotanim", "strike_spotanim", "projectile", "rise_spotanim", "spotanim")) {
             (p[k] as? String)?.let { if (spot(it) == null) problems += "unknown spotanim '$it'" }
+        }
+        // Amoxliatl's: every range a [lo, hi] (lo <= hi), and every pool a loc, its ticks and its damage.
+        // Only for these effects: qte's damage is one number (Vardorvis, CI 51199511438 failed boot on it).
+        if (move.effect in RANGED_EFFECTS) for (k in listOf("count", "damage", "heal")) if (k in p && !isRange(p[k])) problems += "$k is [lo, hi]"
+        val pools = listOfNotNull(p.takeIf { move.effect == "lasting_pool" }, (p["pool"] as? Map<*, *>)?.takeIf { move.effect == "breakable_blocks" })
+        if (move.effect == "breakable_blocks" && p["pool"] !is Map<*, *>) problems += "breakable_blocks needs pool = { loc, ticks, damage }"
+        if (move.effect == "breakable_blocks" && !isRange(p["count"])) problems += "breakable_blocks needs count = [lo, hi]"
+        if (move.effect == "breakable_blocks" && !isRange(p["heal"])) problems += "breakable_blocks needs heal = [lo, hi]"
+        if (move.effect == "scatter_strikes" && (!isRange(p["count"]) || !isRange(p["damage"]))) problems += "scatter_strikes needs count and damage"
+        for (pool in pools) {
+            if (pool["loc"] !is String) problems += "a pool needs a loc"
+            if (((pool["ticks"] as? Number)?.toInt() ?: 0) < 1) problems += "a pool needs ticks from 1"
+            if (!isRange(pool["damage"])) problems += "a pool needs damage = [lo, hi]"
+            (pool["spread"] as? Number)?.let { if (it.toInt() !in 0..2) problems += "a pool's spread is 0 to 2" }
         }
         if (move.effect == "qte") {
             if (iface(p["interface"] as? String) == null) problems += "unknown interface '${p["interface"]}'"
@@ -152,17 +190,29 @@ constructor(
             "sweeping_hazards" -> sweep(spec, fight, npc, effect.params)
             "gaze" -> gaze(spec, fight, npc, target, effect.params)
             "qte" -> qte(fight, npc, target, effect.params)
+            "scatter_strikes" -> scatter(spec, fight, npc, target, effect.params)
+            "lasting_pool" -> {
+                // The tile the player stood on: a floor, whatever the map's flags say (the test map's tile under the
+                // player read BLOCK_WALK, CI 51209336427, and the pool never formed).
+                val at = target.coords
+                later(fight, npc, ticks(effect.params, "delay_ticks", 0)) { pool(fight, npc, listOf(at), effect.params, onFloor = true) }
+            }
+            "breakable_blocks" -> blocks(spec, fight, npc, target, effect.params)
         }
     }
 
     /** Runs [action] [ticks] from now, unless [npc]'s fight has ended or he is dead. */
     private fun later(fight: Fight, npc: Npc, ticks: Int, action: () -> Unit) {
-        queues.add(ticks) { if (fights[npc] === fight && npc.isSlotAssigned && npc.hitpoints > 0) action() }
+        queues.add(ticks) {
+            if (fights[npc] === fight && npc.isSlotAssigned && npc.hitpoints > 0) action()
+        }
     }
 
     private fun endFight(npc: Npc) {
         val fight = fights.remove(npc) ?: return
         for (spawned in fight.spawned) if (spawned.isSlotAssigned) npcRepo.del(spawned, Int.MAX_VALUE)
+        for ((tile, pool) in fight.pools) locRepo.findExact(tile, pool.loc)?.let { locRepo.del(it, Int.MAX_VALUE) }
+        fight.pools.clear()
         for ((player, qte) in qtes.entries.toList()) if (qte.fight === fight) finishQte(player, qte, hurt = false)
     }
 
@@ -229,6 +279,147 @@ constructor(
             player.queueHit(npc, 1, HitType.Typeless, random.of(0..max))
         }
     }
+
+    /* scatter_strikes */
+
+    private fun scatter(spec: BossSpec, fight: Fight, npc: Npc, target: Player, p: Map<String, Any?>) {
+        val (fewest, most) = range(p["count"])
+        val radius = ticks(p, "radius", 6)
+        val centre = target.coords
+        val open = ArrayList<CoordGrid>()
+        for (dx in -radius..radius) {
+            for (dz in -radius..radius) {
+                val t = centre.translate(dx, dz)
+                if (t != centre && spec.contains(t) && walkable(t)) open += t
+            }
+        }
+        val tiles = (listOf(centre) + some(open, random.of(fewest, most) - 1)).toSet()
+        val spot = spot(p["spotanim"] as? String)
+        if (spot != null) for (t in tiles) world.spotanimMap(spot, t)
+        val (min, max) = range(p["damage"])
+        later(fight, npc, ticks(p, "land_ticks", 3)) {
+            for (player in players) if (player.coords in tiles) player.queueHit(npc, 1, HitType.Typeless, random.of(min, max))
+        }
+    }
+
+    private fun walkable(t: CoordGrid): Boolean = (collision[t.x, t.z, t.level] and (CollisionFlag.LOC or CollisionFlag.BLOCK_WALK)) == 0
+
+    /* lasting_pool, and the pools breakable_blocks leave */
+
+    /** [onFloor]: the tiles are known floor (where the player stood), so the map isn't asked. */
+    private fun pool(fight: Fight, npc: Npc, tiles: Collection<CoordGrid>, p: Map<*, *>, onFloor: Boolean = false) {
+        val loc = types.locs.types.values.first { it.internalName == p["loc"] }
+        val ticks = (p["ticks"] as Number).toInt()
+        val (min, max) = range(p["damage"])
+        for (t in tiles) {
+            if ((!onFloor && !walkable(t)) || t in fight.pools) continue
+            fight.pools[t] = Pool(loc, clock.cycle + ticks, min, max)
+            locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
+        }
+        if (!fight.poolsTicking && fight.pools.isNotEmpty()) {
+            fight.poolsTicking = true
+            later(fight, npc, 1) { poolTick(fight, npc) }
+        }
+    }
+
+    /** Each tick: whoever stands on a pool is hurt; a pool whose time is up is gone (its loc went by its duration). */
+    private fun poolTick(fight: Fight, npc: Npc) {
+        val now = clock.cycle
+        fight.pools.values.removeIf { it.until <= now }
+        for (player in players) {
+            val pool = fight.pools[player.coords] ?: continue
+            player.queueHit(npc, 1, HitType.Typeless, random.of(pool.min, pool.max))
+        }
+        if (fight.pools.isEmpty()) {
+            fight.poolsTicking = false
+            return
+        }
+        later(fight, npc, 1) { poolTick(fight, npc) }
+    }
+
+    /** Pool tiles (tests). */
+    public fun poolTiles(npc: Npc): Set<CoordGrid> = fights[npc]?.pools?.keys?.toSet().orEmpty()
+
+    /* breakable_blocks */
+
+    /** The blocks of each boss's fight: block -> its fight and boss. */
+    private val blockOwners = IdentityHashMap<Npc, Pair<Fight, Npc>>()
+
+    private fun blocks(spec: BossSpec, fight: Fight, npc: Npc, target: Player, p: Map<String, Any?>) {
+        val type = types.npcs.types.values.first { it.internalName == p["npc"] }
+        val (fewest, most) = range(p["count"])
+        val radius = ticks(p, "radius", 2)
+        val centre = target.coords
+        val open = ArrayList<CoordGrid>()
+        for (dx in -radius..radius) {
+            for (dz in -radius..radius) {
+                val t = centre.translate(dx, dz)
+                if (t != centre && spec.contains(t) && walkable(t) && (collision[t.x, t.z, t.level] and CollisionFlag.BLOCK_NPCS) == 0) open += t
+            }
+        }
+        val ticks = ticks(p, "ticks", 15)
+        (p["message"] as? String)?.let { target.mes(it) }
+        val placed = some(open, random.of(fewest, most)).map { at ->
+            val block = Npc(type, at)
+            npcRepo.add(block, ticks + 2)
+            // It stands where it lands.
+            block.mode = NpcMode.None
+            fight.spawned += block
+            blockOwners[block] = fight to npc
+            block
+        }
+        later(fight, npc, ticks) {
+            val (healMin, healMax) = range(p["heal"])
+            val pool = p["pool"] as Map<*, *>
+            val spread = ticks(pool, "spread", 1)
+            for (block in placed) {
+                blockOwners.remove(block)
+                if (!block.isSlotAssigned || block.hitpoints <= 0) continue
+                npc.hitpoints = minOf(npc.baseHitpointsLvl, npc.hitpoints + random.of(healMin, healMax))
+                val tiles = (-spread..spread).flatMap { dx -> (-spread..spread).map { dz -> block.coords.translate(dx, dz) } }
+                npcRepo.del(block, Int.MAX_VALUE)
+                pool(fight, npc, tiles, pool)
+            }
+        }
+    }
+
+    /** Only melee hurts a block, and a melee hit is the attacker's max hit, at attack speed 1 (Wiki "Unstable ice"). */
+    private fun registerBlocks(script: ScriptContext, p: Map<String, Any?>) {
+        val type = types.npcs.types.values.first { it.internalName == p["npc"] }
+        script.onModifyNpcHit(type) {
+            val attacker = if (hit.isFromPlayer) hit.sourceSlot?.let { players[it] } else null
+            if (attacker == null || hit.type != HitType.Melee) {
+                hit.damage = 0
+                return@onModifyNpcHit
+            }
+            hit.damage = maxOf(attacker.vars[varps.com_maxhit], npc.hitpoints)
+            attacker.actionDelay = clock.cycle + 1
+        }
+        // Destroyed: gone at once (no drops, no death anim of its own). It never hits back.
+        script.onNpcQueue(type, queueTypes.death) {
+            blockOwners.remove(npc)
+            npcRepo.del(npc, Int.MAX_VALUE)
+        }
+        script.onNpcQueue(type, queueTypes.com_retaliate_player) {}
+    }
+
+    /** [n] of [tiles] at random (all of them if there are fewer). */
+    private fun some(tiles: List<CoordGrid>, n: Int): List<CoordGrid> {
+        val left = tiles.toMutableList()
+        return List(n.coerceIn(0, left.size)) { left.removeAt(random.of(left.size)) }
+    }
+
+    private fun isRange(value: Any?): Boolean {
+        val list = (value as? List<*>)?.map { (it as? Number)?.toInt() ?: return false } ?: return false
+        return list.size == 2 && list[0] in 0..list[1]
+    }
+
+    private fun range(value: Any?): Pair<Int, Int> {
+        val list = (value as List<*>).map { (it as Number).toInt() }
+        return list[0] to list[1]
+    }
+
+    private fun ticks(p: Map<*, *>, key: String, default: Int): Int = (p[key] as? Number)?.toInt() ?: default
 
     /* sweeping_hazards */
 
@@ -430,7 +621,9 @@ constructor(
 
     public companion object {
         /** The effects this script runs (BossSpecAttacks passes them on as [BossMoveEvent]s). */
-        public val EFFECTS: Set<String> = setOf("dash_strikes", "sweeping_hazards", "gaze", "qte")
+        public val EFFECTS: Set<String> = setOf("dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks")
+        /** The effects whose count, damage and heal are [lo, hi] ranges (Amoxliatl's). */
+        private val RANGED_EFFECTS: Set<String> = setOf("scatter_strikes", "lasting_pool", "breakable_blocks")
 
         /** Tiles a dart can't land on (the fork's mask: scenery, walls, npcs and players). */
         private const val BLOCKED: Int =

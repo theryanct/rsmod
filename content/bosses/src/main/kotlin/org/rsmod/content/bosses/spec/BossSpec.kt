@@ -212,6 +212,7 @@ public object BossSpecFiles {
             "cerberus",
             "tormented_demon",
             "vardorvis",
+            "amoxliatl",
             "demonic_gorilla",
         )
 
