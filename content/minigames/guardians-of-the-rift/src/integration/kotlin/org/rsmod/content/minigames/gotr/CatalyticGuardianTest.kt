@@ -14,7 +14,7 @@ class CatalyticGuardianTest {
     @Test
     fun GameTestState.`travel takes the player to the Scar`() =
         runGameTest(CatalyticGuardian::class) {
-            val type = deps.npcTypes.values.first { it.internalName == "dt2_catalytic_guardian_2ops" }
+            val type = cacheTypes.npcs.values.first { it.internalName == "dt2_catalytic_guardian_2ops" }
             allocZoneCollision(PIN)
             val guardian = spawnNpc(PIN, type)
             player.teleport(BESIDE)
