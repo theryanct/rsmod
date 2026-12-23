@@ -91,6 +91,9 @@ constructor(
         val base = checkNotNull(FORMS.styleOf(npc.type.internalName ?: return))
         prayer.start(npc, base)
         setStyle(npc, STYLES[random.of(STYLES.size)])
+        // The spec engine clears every boss's attack limit on the same spawn (BossSpecAttacks.registerLimitClear), in
+        // whichever order the scripts started: his style's limit goes back on the next tick, before his first attack.
+        worldQueues.add(1) { styles[npc]?.let { BossAttackLimits.limit(npc, ATTACKS_OF.getValue(it)) } }
     }
 
     private fun end(npc: Npc) {

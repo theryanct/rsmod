@@ -31,6 +31,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.bosses.demonicgorilla.DemonicGorillaScript
 import org.rsmod.content.bosses.spec.BossSpecLoader
 import org.rsmod.content.bosses.toolkit.BossArenaScript
+import org.rsmod.content.bosses.toolkit.BossAttackLimits
 import org.rsmod.content.bosses.toolkit.BossHookEvent
 import org.rsmod.content.bosses.toolkit.BossSpecEngineScript
 import org.rsmod.content.bosses.toolkit.BossToolkitScript
@@ -125,6 +126,26 @@ class DemonicGorillaFightTest {
         }
 
     @Test
+    fun GameTestState.`the boulder isn't one of his misses and comes only in ranged or magic`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
+            val g = setUp("mm2_demon_gorilla_1_magic")
+            val s = script()
+            for (style in listOf(HitType.Melee, HitType.Ranged, HitType.Magic)) {
+                s.startStyle(g, style)
+                val allowed = checkNotNull(BossAttackLimits.of(g)) { "no attack limit in $style" }
+                check(("boulder" in allowed) == (style != HitType.Melee)) { "$style allows $allowed" }
+            }
+            // Strategies: "The boulder toss does not count towards these missed hits".
+            s.startStyle(g, HitType.Ranged)
+            attack(g, HitType.Ranged, 0)
+            attack(g, HitType.Ranged, 0)
+            boulder(g)
+            check(s.misses(g) == 2 && s.style(g) == HitType.Ranged) { "the boulder counted: ${state(g)}" }
+            attack(g, HitType.Ranged, 0)
+            check(s.style(g) != HitType.Ranged) { "no change at the third miss after a boulder: ${state(g)}" }
+        }
+
+    @Test
     fun GameTestState.`the boulder takes a third of current hitpoints on its tile and nothing off it`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { _ ->
             val g = setUp("mm2_demon_gorilla_1_ranged")
@@ -170,6 +191,11 @@ class DemonicGorillaFightTest {
             check(g.visType.internalName == "mm2_demon_gorilla_2_melee") { "respawned in another id: ${state(g)}" }
             check(prayer.protecting(g) == HitType.Melee && prayer.hits(g) == 0) { "his prayer didn't start again: ${state(g)}" }
             check(script().style(g) != null && script().misses(g) == 0) { "no style after the respawn: ${state(g)}" }
+            // The engine clears attack limits on a spawn: his style's is back before his first attack.
+            advance(ticks = 2)
+            val style = checkNotNull(script().style(g))
+            val allowed = checkNotNull(BossAttackLimits.of(g)) { "no attack limit after the respawn: ${state(g)}" }
+            check(("boulder" in allowed) == (style != HitType.Melee)) { "after the respawn $style allows $allowed" }
         }
 
     /* Helpers */
