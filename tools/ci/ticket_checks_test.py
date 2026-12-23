@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Cases for ticket_checks.py, no game cache or network: python3 -I tools/ci/ticket_checks_test.py"""
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -10,10 +12,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ticket_checks as t  # noqa: E402
 
 bad = []
+cases = []
 
 
 def want(name, cond):
     print(("ok   " if cond else "FAIL ") + name)
+    cases.append(name)
     if not cond:
         bad.append(name)
 
@@ -43,6 +47,23 @@ with tempfile.TemporaryDirectory() as d:
     cs = json.load(open(os.path.join(out, "content_steps.json"), encoding="utf-8"))
     want("content_steps writes both rows; a red one gives exit 1", rc == 1 and cs["ok"] is True and cl["ok"] is False
          and "varbit_width" in cl["line"])
+
+    # Two failures (one red row, one crash) in one call: both are recorded and both are in the closing list.
+    def crash(root):
+        raise RuntimeError("git archive: no such commit")
+    t.CHECKS["op_new"] = crash
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = t.main(["op_new", "content_steps", "--out", out], root=repo)
+    text = buf.getvalue()
+    tail = text[text.find("TICKET-CHECKS RED"):]
+    on = json.load(open(os.path.join(out, "op_new.json"), encoding="utf-8"))
+    want("two failures: exit 1, the crash is a red record, and the closing list names both",
+         rc == 1 and on["ok"] is False and "crashed: RuntimeError" in on["line"]
+         and "TICKET-CHECKS RED 2 of the rows:" in tail and "RED op_new: crashed" in tail
+         and "RED cache_lints: RED varbit_width" in tail
+         and json.load(open(os.path.join(out, "content_steps.json"), encoding="utf-8"))["ok"] is True)
+    t.CHECKS["op_new"] = lambda root: {"op_new": (True, "fine")}
 
     git(repo, "update-ref", "refs/remotes/origin/main", sha)
     os.environ.update(GITHUB_RUN_ID="7", GITHUB_RUN_ATTEMPT="2")
@@ -104,4 +125,5 @@ here = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ticket_che
 want("no laptop paths in ticket_checks.py", "C:/" not in here and "Users" not in here and ".claude" not in here)
 
 print(f"{len(bad)} failed")
+print(f"TICKET-CHECKS-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

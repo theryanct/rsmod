@@ -525,6 +525,22 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/quest-check/op_coverage_test.py
 
+      # The ticket's checks on GitHub (ticket-checks.yml): their own fixtures, here on Linux too.
+      - name: Ticket checks fixtures
+        id: check_ticket_checks_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/ticket_checks_test.py
+
+      - name: Op new fixtures
+        id: check_op_new_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/op_new_test.py
+
+      - name: Content steps fixtures
+        id: check_content_steps_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/content_steps_test.py
+
       # S1 local check (tools/rail/check.sh -> tools/ci/local_check.py): must-fail + must-pass fixtures,
       # including the anti-drift parse of this job's own steps.
       - name: Local check fixtures

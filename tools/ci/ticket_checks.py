@@ -139,15 +139,24 @@ def main(argv, root="."):
     if len(sha) != 40:
         print("TICKET-CHECKS: not in a git checkout")
         return 2
-    red, prov = 0, provenance(root)
+    # Every check runs, also after a red one or one that crashed; all red rows are listed together at the end.
+    red, prov = [], provenance(root)
     for name in argv:
         t0 = time.time()
-        res = CHECKS[name](root)
+        try:
+            res = CHECKS[name](root)
+        except Exception as e:  # a crash is a red row of its own, never the end of the list
+            res = {name: (False, f"crashed: {type(e).__name__}: {str(e)[:300]}")}
         secs = time.time() - t0
         for n, (ok, line) in res.items():
             rec = write(out, sha, n, ok, line, secs, prov)
             print(f"TICKET-CHECK {n} {'ok' if ok else 'RED'} {rec['seconds']} s {sha[:9]}: {line}")
-            red += not ok
+            if not ok:
+                red.append(f"{n}: {str(line)[:300]}")
+    if red:
+        print(f"TICKET-CHECKS RED {len(red)} of the rows:")
+        for r in red:
+            print("  RED " + r)
     return 1 if red else 0
 
 

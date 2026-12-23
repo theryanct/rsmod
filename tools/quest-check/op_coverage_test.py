@@ -81,11 +81,16 @@ def walk_order_free():
             for n in ("One.kt", "two.kt", f"F{i}.kt"):
                 with open(os.path.join(d, sub, n), "w", encoding="utf-8") as f:
                     f.write(f"object Same : LocReferences() {{ val chest = find(\"{sub}/{n}\") }}\n")
-            with open(os.path.join(d, sub, "s.toml"), "w", encoding="utf-8") as f:
-                f.write("[[spawn]]\nloc = \"chest\"\ncoords = \"0_50_50_1_1\"\n")
+            # Spawns as load_spawns reads them (npc/obj keys), a different tile per file, so the list's order shows.
+            for j, n in enumerate(("a.toml", "B.toml", f"s{i}.toml")):
+                with open(os.path.join(d, sub, n), "w", encoding="utf-8") as f:
+                    f.write(f"[[spawn]]\nnpc = \"guard\"\ncoords = \"0_50_50_{i}_{j}\"\n")
         root, real_walk, op_coverage.ROOT = op_coverage.ROOT, os.walk, d
+        syms = {"npc": {"guard": 7}, "obj": {}}
         try:
-            want = (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns({"loc": {"chest": 1}}))
+            want = (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns(syms))
+            if len(want[1][0]) != 9:  # 3 content folders x 3 files (api/ is not walked for spawns)
+                return False
             for seed in range(8):
                 rnd = random.Random(seed)
 
@@ -95,7 +100,7 @@ def walk_order_free():
                         rnd.shuffle(fs)
                         yield dp, dirs, fs
                 os.walk = shuffled
-                if (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns({"loc": {"chest": 1}})) != want:
+                if (list(op_coverage.kotlin_sources().items()), op_coverage.load_spawns(syms)) != want:
                     return False
             return True
         finally:

@@ -9,10 +9,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import op_new as o  # noqa: E402
 
 bad = []
+cases = []
 
 
 def want(name, cond):
     print(("ok   " if cond else "FAIL ") + name)
+    cases.append(name)
     if not cond:
         bad.append(name)
 
@@ -226,4 +228,5 @@ with tempfile.TemporaryDirectory() as d:
         return subprocess.CompletedProcess(args, 1, "", "boom")
     want("a scan that fails is RED", (lambda r: r[0] is False and "boom" in r[1])(o.run(d, d, d, d, call)))
 print(f"{len(bad)} failed")
+print(f"OP-NEW-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)
