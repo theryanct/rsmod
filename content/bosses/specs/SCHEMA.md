@@ -170,6 +170,7 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 | `area` | `[[x1,z1],[x2,z2], level]` | The static arena box. Instanced-in-OSRS bosses use the cache template region's normal map squares. |
 | `spawn` | `[x,z,l]` | Where the boss spawns. |
 | `entry` | table | `kind` is one of `loc_op`, `dig`, `teleport`, `npc_op`. Also `target` (loc, npc, or coords), `op` label, `land = [x,z,l]`, `confirm` (text for the "don't ask again" prompt). |
+| `entry.peek` | string or [string] | A `loc_op` entry's own look-in option(s) on its `target` locs (Thermy's crevice "Peek", Cerberus's winches): says how many players are in the arena, as the Wiki's update notes describe; the line itself is Authored (not Wiki). The label must be one of the loc's options (boot fails otherwise). `peek_npc` + `peek_npc_op` add an npc's option that tells the same (Cerberus's Key Master "Listen"). |
 | `exit` | table | Same as `entry`; it leads out to the given landing point. One exit loc may serve several arenas (Callisto's and Artio's caves): it leaves by the arena the player stands in. `op` may list several labels (Obor's gate: `["Open", "Quick-exit"]`). |
 | `safe_logout` | `[x,z,l]` | Where a player logged out inside the arena logs back in. |
 | `reset` | [enum] | Any of `on_enter` (always), `on_enter_if_empty` (only when nobody else is in the arena), `on_leave`, `on_death`, `on_logout`. The boss despawns or fully heals, and specials, phases and timers are cleared, so a relog never finds a half-dead boss. |
@@ -182,6 +183,13 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 never written by hand: the drop tool generates it from the Wiki, and the bosses' TOML is passed
 to it so that boss npcs that are never world-spawned still get their table. Pets are not listed
 here; `content/other/pets` rolls them at Wiki rates with dupe protection.
+
+## A new boss also needs (checked by "every boss" tests a focused run doesn't name)
+- Clue rows in `api/death/.../clue_drops.tsv` for its main npc id, from the Wiki's DropsLineClue lines
+  (`BossClueDropsTest`), or its name in that test's NO_WIKI_CLUE with the reason.
+- `cannon = false`: a row in `CannonNoGoAreas` (content/other/multicannon) with the Wiki's message and the arena box,
+  or its key in MulticannonFiresTest's NO_WIKI_MESSAGE with the reason (`MulticannonFiresTest`).
+- Name `*BossClueDropsTest*,*MulticannonFiresTest*` (`:content:quests:integration`) in the item's focused run.
 
 ## `[tips]`
 `lines = [...]`: shown once (the first time the player fights the boss), the first line also on
