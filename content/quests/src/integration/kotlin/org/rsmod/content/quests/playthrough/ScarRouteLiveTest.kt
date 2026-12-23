@@ -35,6 +35,37 @@ class ScarRouteLiveTest {
             bot.click("dt2_scar_rift", "Enter", RIFT, TEMPLE)
         }
 
+    /** Talk-to (Transcript:Catalytic Guardian, after Desert Treasure II): "Yes." sends the player to the Scar. */
+    @Test
+    fun GameTestState.`talking to the catalytic guardian sends the player to the scar`() =
+        world { bot ->
+            for (landing in listOf(SCAR_LANDING, TEMPLE)) bot.run("tele ${landing.x} ${landing.z} 0")
+            val said = bot.run("talk dt2_catalytic_guardian_2ops Yes.")
+            var ticks = 0
+            while (player.coords != SCAR_LANDING && ticks < 12) {
+                advance()
+                ticks++
+            }
+            check(player.coords == SCAR_LANDING) { "Talk-to 'Yes.' left the player at ${player.coords} ($said)" }
+        }
+
+    /**
+     * The second stepping stone (dt2_scar_stepping_stone at 2096,6382, past the Leviathan): Shortest Path's rows,
+     * gated on DT2 (varbit 15128 > 41). Below that it leaves the player where they are; above it, it crosses both ways.
+     */
+    @Test
+    fun GameTestState.`the scar's second stepping stone stays shut before desert treasure ii and crosses after`() =
+        world { bot ->
+            for (landing in listOf(STONE2_EAST_SIDE, STONE2_WEST_SIDE)) bot.run("tele ${landing.x} ${landing.z} 0")
+            val said = bot.run("locat dt2_scar_stepping_stone Cross ${STONE2.x} ${STONE2.z} 0")
+            repeat(6) { advance() }
+            check(player.coords == STONE2_WEST_SIDE) { "the shut stone moved the player to ${player.coords} ($said)" }
+            val dt2 = checkNotNull(cacheTypes.varbits.types[DT2_VARBIT]) { "no varbit $DT2_VARBIT" }
+            player.setVarBit(dt2, DT2_STONE_OPEN)
+            bot.click("dt2_scar_stepping_stone", "Cross", STONE2, STONE2_EAST_SIDE)
+            bot.click("dt2_scar_stepping_stone", "Cross", STONE2, STONE2_WEST_SIDE)
+        }
+
     private class Bot(val scope: GameTestScope, val session: BotSession) {
         fun run(line: String): String = session.handle(line).also { scope.advance() }
 
@@ -85,5 +116,12 @@ class ScarRouteLiveTest {
         val STONES_EAST_SIDE = CoordGrid(2035, 6430, 0)
         val CAMP_SIDE = CoordGrid(2064, 6436, 0)
         val ISLAND_SIDE = CoordGrid(2066, 6370, 0)
+        /** The second stone (cache map) and its banks (Shortest Path "Cross Stepping Stone 49529"). */
+        val STONE2 = CoordGrid(2096, 6382, 0)
+        val STONE2_WEST_SIDE = CoordGrid(2094, 6382, 0)
+        val STONE2_EAST_SIDE = CoordGrid(2098, 6382, 0)
+        /** Desert Treasure II's progress varbit; Shortest Path opens the stone above 41. */
+        const val DT2_VARBIT = 15128
+        const val DT2_STONE_OPEN = 42
     }
 }

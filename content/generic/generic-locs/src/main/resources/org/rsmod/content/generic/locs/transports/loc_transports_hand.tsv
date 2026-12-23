@@ -251,3 +251,9 @@
 49209	Cross	2035	6430	0	2029	6430	0		4	dt2_scar_entry_stepping_stone
 49212	Travel	2064	6436	0	2066	6370	0		1	dt2_scar_boat_camp
 49213	Travel	2066	6370	0	2064	6436	0		1	dt2_scar_boat_island
+# The Scar's second stepping stone (dt2_scar_stepping_stone 49529 at 2096,6382; the rows are keyed on the child 49210 it shows Cross as):
+# Shortest Path transports.tsv "Cross Stepping Stone 49529", 2094,6382 <-> 2098,6382, gated on DT2 (varbit 15128 > 41).
+# Kept gated: it lies past the Leviathan, off today's route (no walk from the rift or either boat reaches either bank),
+# and DT2 isn't built (rsmod-backlog#1466), so nothing sets the varbit.
+49210	Cross	2094	6382	0	2098	6382	0		4	dt2_scar_stepping_stone	varbit:15128>41	
+49210	Cross	2098	6382	0	2094	6382	0		4	dt2_scar_stepping_stone	varbit:15128>41	

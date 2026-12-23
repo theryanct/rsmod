@@ -26,7 +26,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class CatalyticGuardian @Inject constructor(private val npcTypes: NpcTypeList) : PluginScript() {
     override fun ScriptContext.startup() {
-        with(QuestTalk) { default(npcTypes, CatalyticGuardianNpcs.guardian) { talk(it) } }
+        // Talk-to: the Wiki's dialogue after Desert Treasure II (Transcript:Catalytic Guardian). The talk is a named
+        // argument so the op coverage scan (tools/quest-check/op_coverage.py TALK_RE) reads this as the npc's Talk-to.
+        with(QuestTalk) { default(npcTypes, CatalyticGuardianNpcs.guardian, talk = { talk(it) }) }
         onOpNpc3(CatalyticGuardianNpcs.guardian) { travel() }
     }
 

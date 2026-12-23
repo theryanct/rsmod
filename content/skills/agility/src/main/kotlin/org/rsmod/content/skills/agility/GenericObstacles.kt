@@ -73,6 +73,7 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
             // The Scar's stepping stones cross bank to bank in one click (generic-locs scar/ScarSteppingStones.kt):
             // every tile round each stone is blocked, so a hop onto one stranded the player.
             "dt2_scar_entry_stepping_stone",
+            "dt2_scar_stepping_stone_op",
         )
 
     private enum class Kind(val labels: Set<String>) {
