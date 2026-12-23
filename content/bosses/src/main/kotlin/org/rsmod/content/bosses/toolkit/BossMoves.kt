@@ -183,7 +183,6 @@ constructor(
     }
 
     private fun start(npc: Npc, target: Player, effect: SpecEffect) {
-        BossSpecEngine.moveLog += "${clock.cycle} start ${effect.effect} at ${target.coords}"
         val spec = specs[npc.type.internalName ?: return] ?: return
         val fight = fights.getOrPut(npc) { Fight() }
         when (effect.effect) {
@@ -193,8 +192,10 @@ constructor(
             "qte" -> qte(fight, npc, target, effect.params)
             "scatter_strikes" -> scatter(spec, fight, npc, target, effect.params)
             "lasting_pool" -> {
+                // The tile the player stood on: a floor, whatever the map's flags say (the test map's tile under the
+                // player read BLOCK_WALK, CI 51209336427, and the pool never formed).
                 val at = target.coords
-                later(fight, npc, ticks(effect.params, "delay_ticks", 0)) { pool(fight, npc, listOf(at), effect.params) }
+                later(fight, npc, ticks(effect.params, "delay_ticks", 0)) { pool(fight, npc, listOf(at), effect.params, onFloor = true) }
             }
             "breakable_blocks" -> blocks(spec, fight, npc, target, effect.params)
         }
@@ -204,7 +205,6 @@ constructor(
     private fun later(fight: Fight, npc: Npc, ticks: Int, action: () -> Unit) {
         queues.add(ticks) {
             if (fights[npc] === fight && npc.isSlotAssigned && npc.hitpoints > 0) action()
-            else BossSpecEngine.moveLog += "${clock.cycle} later dropped: fight ${fights[npc] === fight} slot ${npc.isSlotAssigned} hp ${npc.hitpoints}"
         }
     }
 
@@ -306,16 +306,13 @@ constructor(
 
     /* lasting_pool, and the pools breakable_blocks leave */
 
-    private fun pool(fight: Fight, npc: Npc, tiles: Collection<CoordGrid>, p: Map<*, *>) {
+    /** [onFloor]: the tiles are known floor (where the player stood), so the map isn't asked. */
+    private fun pool(fight: Fight, npc: Npc, tiles: Collection<CoordGrid>, p: Map<*, *>, onFloor: Boolean = false) {
         val loc = types.locs.types.values.first { it.internalName == p["loc"] }
         val ticks = (p["ticks"] as Number).toInt()
         val (min, max) = range(p["damage"])
         for (t in tiles) {
-            if (!walkable(t) || t in fight.pools) {
-                BossSpecEngine.moveLog += "${clock.cycle} pool skipped at $t: walkable=${walkable(t)} flags=${collision[t.x, t.z, t.level]}"
-                continue
-            }
-            BossSpecEngine.moveLog += "${clock.cycle} pool at $t"
+            if ((!onFloor && !walkable(t)) || t in fight.pools) continue
             fight.pools[t] = Pool(loc, clock.cycle + ticks, min, max)
             locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
         }

@@ -209,7 +209,7 @@ class AmoxliatlFightTest {
     private fun GameTestScope.state(boss: Npc): String =
         "player hp=${player.hitpoints} at ${player.coords}; amoxliatl hp=${boss.hitpoints} at ${boss.coords} " +
             "interaction=${boss.interaction} fired=${BossSpecEngine.fired} " +
-            "moves ${BossSpecEngine.moveLog.takeLast(12)} icy pools within 8: ${(-8..8).flatMap { dx -> (-8..8).map { dz -> player.coords.translate(dx, dz) } }.filter { t -> findLocs(t).any { it.id == ice().id } }}"
+            "icy pools within 8: ${(-8..8).flatMap { dx -> (-8..8).map { dz -> player.coords.translate(dx, dz) } }.filter { t -> findLocs(t).any { it.id == ice().id } }}"
 
     private object ObservedNpcInfo : NpcInfoProtocol by NoopNpcInfo {
         override fun isActive(): Boolean = true

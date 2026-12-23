@@ -194,9 +194,6 @@ public object BossSpecEngine {
      */
     public val relocationAnims: MutableList<RelocationAnim> = ArrayList()
 
-    /** BossMovesScript's steps (tests' failure messages: a move started, a pool placed or skipped and why). */
-    public val moveLog: MutableList<String> = ArrayList()
-
     /** Every `aoe_target` landing so far (tests: a special cut short must not land). */
     public var aoeLandings: Int = 0
 
