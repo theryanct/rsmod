@@ -187,6 +187,111 @@ def sweep_cases(d):
     yield "sweeps: they don't excuse a file that leads to no test of its own", game.choose({lonely: mine[SPAWNS].replace("lobster_spot", "nobody")})[0].startswith("mode=full (1 changed file(s) lead to no test")
 
 
+def sweep_rows_cases(d):
+    """#1530 item 9: sweeps.tsv changed only by added rows for test classes the change adds is no core change (short_release
+    rule 2c's form, the same function); any other change to it still runs everything."""
+    game = Game(d)
+    sw, old = "tools/ci/sweeps.tsv", "-\t-\tOldWalkTest\tone old walk, kept\n"
+    base = {sw: "# header\n" + old, PT + "OldWalkTest.kt": "package org.rsmod.content.quests.playthrough\nclass OldWalkTest" + T}
+    for p, t in base.items():
+        put(d, p, t)
+    git(d, "add", "-A", "--", *base)
+    git(d, "commit", "-q", "-m", "a sweeps list")
+    new = {PT + "NewWalkTest.kt": "package org.rsmod.content.quests.playthrough\nclass NewWalkTest" + T}
+    row = "-\t-\tNewWalkTest\tone new walk with every script\n"
+
+    def got(changes):
+        first, picked, text = game.choose(changes)
+        return first, set(picked), text
+    first, picked, _ = got({**new, sw: base[sw] + row})
+    yield "sweeps rows: a row added for a test the change adds is no core change, and that test runs", (
+        first.startswith("mode=affected") and "NewWalkTest" in picked)
+    full = "mode=full (1 core file(s), e.g. tools/ci/sweeps.tsv"
+    yield "sweeps rows: a changed row stays core", got({**new, sw: "# header\n-\t-\tOldWalkTest\tone old walk, changed\n" + row})[0].startswith(full)
+    yield "sweeps rows: a removed row stays core", got({sw: "# header\n"})[0].startswith(full)
+    yield "sweeps rows: a row for a test that exists already stays core", got({sw: base[sw] + "-\t-\tOldWalkTest\tagain\n"})[0].startswith(full)
+    yield "sweeps rows: a row for a test the change does not add stays core", got({sw: base[sw] + row})[0].startswith(full)
+    yield "sweeps rows: an added comment stays core", got({**new, sw: base[sw] + row + "# a note\n"})[0].startswith(full)
+    yield "sweeps rows: a malformed added row stays core", got({**new, sw: base[sw] + "-\tNewWalkTest\twhy\n"})[0].startswith(full)
+    first, _, text = got({sw: "# header\n"})
+    yield "sweeps rows: the report says why the file stays core", "core tools/ci/sweeps.tsv: tools/ci/sweeps.tsv: a row deleted" in text
+
+
+def drop_rows_cases(d):
+    """#1530 item 10: drop_tables.tsv / clue_drops.tsv read as their loaders read them; a change that only adds whole new
+    entries for new npcs picks the file's readers, the loader's own test, the tests naming a new key and the tests of
+    the new npcs by their symbols, not every row name. Anything else keeps the wide pick by name: an edit or removal
+    (also beside a valid new block), a block put inside another, an id or shared name the file has (lists and trimmed
+    cells read as the loader reads them), a clue row the loader can't read, an npc id with no symbol."""
+    game = Game(d)
+    dt, cd = at.DROP_TABLES, at.CLUE_DROPS
+    dk = "api/death/src/integration/kotlin/org/rsmod/api/death/"
+    files = {
+        dt: "# drops\ntable\t100,101\t# goblins\nmain\t995\t1\t5\t0\t1\t2\t# gold_ring\n\nshared\trdt\nmain\t995\t1\t1\t0\t1\t1\t# gold_ring\n",
+        cd: "clue\teasy\t100\t1\t128\t# goblin\n",
+        at.NPC_SYMS: "# id\tsymbol\tname\n100\tgoblin\tGoblin\n101\tgoblin_two\tGoblin\n900\tboss_nine\tBoss nine\n",
+        "api/death/src/main/kotlin/org/rsmod/api/death/Drops.kt": "package org.rsmod.api.death\nclass Drops { val f = \"drop_tables.tsv\" }\n",
+        dk + "DropTablesLoadTest.kt": "package org.rsmod.api.death\nclass DropTablesLoadTest { val f = \"drop_tables.tsv\"; val g = \"clue_drops.tsv\"" + T[1:],
+        dk + at.DROP_LOAD_TEST + ".kt": "package org.rsmod.api.death\nclass " + at.DROP_LOAD_TEST + " { val f = 1" + T[1:],
+        # A script that names a common row name, and a test that uses it: what the wide pick by name reaches.
+        "content/skills/pick/src/main/kotlin/Coins.kt": "package org.rsmod.content.skills.pick\nclass CoinPouch { val c = \"gold_ring\"; val e = \"easy\" }\n",
+        PT + "CoinsTest.kt": "package org.rsmod.content.quests.playthrough\nimport org.rsmod.content.skills.pick.CoinPouch\nclass CoinsTest { val p = CoinPouch()" + T[1:],
+        # A test that fights the new npc: it names it by its symbol only, never by its id.
+        PT + "BossNineTest.kt": "package org.rsmod.content.quests.playthrough\nclass BossNineTest { val n = \"boss_nine\"" + T[1:],
+    }
+    for p, t in files.items():
+        put(d, p, t)
+    git(d, "add", "-A", "--", *files)
+    git(d, "commit", "-q", "-m", "drop tables")
+    block = "\n# boss nine\ntable\t900\t# boss nine\nsharedref\tninestd\t1\t1\n\nshared\tninestd\nmain\t995\t9\t9\t0\t1\t1\t# gold_ring\n"
+    narrow = {"DropTablesLoadTest", at.DROP_LOAD_TEST, "BossNineTest"}
+
+    def picked(changes):
+        first, rows, _ = game.choose(changes)
+        return first.startswith("mode=affected"), set(rows)
+
+    def wide(changes, named=True):
+        """The file judged by every name in its changed rows again: no narrowing note, and CoinsTest when a changed row
+        names gold_ring ([named])."""
+        _first, rows, out = game.choose(changes)
+        return "narrowed drop_tables" not in out and "narrowed clue_drops" not in out and ("CoinsTest" in rows or not named)
+    ok, rows = picked({dt: files[dt] + block})
+    yield "drop rows: a new block for a new npc picks the readers, the loader's test and the npc's tests by symbol, not every row name", (
+        ok and narrow <= rows and "CoinsTest" not in rows)
+    ok, rows = picked({dt: files[dt].replace("\nshared\trdt", block + "\nshared\trdt")})
+    yield "drop rows: a new block between two whole blocks too", ok and narrow <= rows and "CoinsTest" not in rows
+    ok, rows = picked({cd: files[cd] + "clue\teasy\t900\t1\t160\t# boss nine\n"})
+    yield "drop rows: a clue row for a new npc too", ok and narrow <= rows and "CoinsTest" not in rows
+    ok, rows = picked({dt: files[dt] + block, cd: files[cd] + "clue\thard\t900\t1\t160\n"})
+    yield "drop rows: both files in one change too", ok and narrow <= rows and "CoinsTest" not in rows
+    ok, rows = picked({dt: files[dt] + block, "content/skills/pick/src/main/kotlin/Coins.kt": files["content/skills/pick/src/main/kotlin/Coins.kt"] + "// x\n"})
+    yield "drop rows: another file's picks still join the narrow pick", ok and narrow <= rows and "CoinsTest" in rows
+    yield "drop rows: an edited row keeps the wide pick", wide({dt: files[dt].replace("1\t5\t0", "1\t6\t0")})
+    yield "drop rows: a removed row keeps the wide pick", wide({dt: files[dt].replace("main\t995\t1\t1\t0\t1\t1\t# gold_ring\n", "")})
+    yield "drop rows: a removed row beside a valid new block keeps the wide pick", wide(
+        {dt: files[dt].replace("main\t995\t1\t1\t0\t1\t1\t# gold_ring\n", "") + block})
+    yield "drop rows: a removed clue row beside a valid new one keeps the wide pick", wide({cd: "clue\teasy\t900\t1\t160\n"})
+    yield "drop rows: a row added to a block that was there keeps the wide pick", wide(
+        {dt: files[dt].replace("# goblins\n", "# goblins\nmain\t995\t2\t2\t0\t1\t2\t# gold_ring\n")})
+    yield "drop rows: a new block put inside an old one keeps the wide pick", wide(
+        {dt: files[dt].replace("# goblins\n", "# goblins\ntable\t900\t# boss nine\n")}, named=False)
+    yield "drop rows: a new block for an id in an old head's list keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t101")})
+    yield "drop rows: a new list head with an id the file has keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t900,100")})
+    yield "drop rows: an id the loader reads as an old one (0100) keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t0100")})
+    yield "drop rows: a head id the loader can't read keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t900, 902")})
+    yield "drop rows: a shared name the file has (cells trimmed as the loader trims) keeps the wide pick", wide(
+        {dt: files[dt] + block.replace("shared\tninestd", "shared\t rdt")})
+    yield "drop rows: a row kind the loader doesn't read keeps the wide pick", wide({dt: files[dt] + block.replace("sharedref\tninestd", "sharedrefs\tninestd")})
+    yield "drop rows: an npc with no symbol keeps the wide pick", wide({dt: files[dt] + block.replace("table\t900", "table\t902")})
+    yield "drop rows: a clue row for an npc that has clue rows keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t100\t1\t160\n"})
+    yield "drop rows: a clue id list with a blank (the loader's toInt throws) keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900, 901\t1\t160\n"})
+    yield "drop rows: a clue chance that is no number keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\t16O\n"})
+    yield "drop rows: a clue denominator of 0 keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\t0\n"})
+    yield "drop rows: a clue row with four cells keeps the wide pick", wide({cd: files[cd] + "clue\teasy\t900\t1\n"})
+    script = {"api/death/src/main/kotlin/org/rsmod/api/death/Nine.kt": "package org.rsmod.api.death\nval nine = \"ninestd\"\n"}
+    yield "drop rows: a new shared table a main script names keeps the wide pick", wide({dt: files[dt] + block, **script})
+
+
 # A test that takes in more than it names: every file of a folder, every spawn, every script, or every binding.
 TAKES_ALL = re.compile(r"\b(?:walkTopDown|walkBottomUp|walkFileTree|listFiles|listDirectoryEntries|newDirectoryStream|getResources|ClassGraph)\b"
                        r"|\bFiles\s*\.\s*(?:walk|list|find)\b|\bWorldNpcSpawns\s*\.\s*(?:all|byNpc)\b|\bStrictScripts\s*\.\s*(?:all|modules|probe)\b"
@@ -1333,6 +1438,10 @@ def main():
         cases += list(choices(Game(d)))
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(sweep_rows_cases(d))
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(drop_rows_cases(d))
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
