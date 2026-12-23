@@ -44,6 +44,7 @@ import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.map.collision.isZoneValid
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.TypeListMap
 import org.rsmod.game.type.npc.UnpackedNpcType
 import org.rsmod.game.type.obj.Wearpos
@@ -79,6 +80,7 @@ constructor(
     private val eventBus: EventBus,
     private val dragonfire: DragonfireAttack,
     private val lines: RayCastValidator,
+    private val queues: WorldQueueList,
 ) {
     private var Player.specialEnergy by intVarp(varps.sa_energy)
 
@@ -579,6 +581,14 @@ constructor(
         val asAttack = p["as_attack"] == true
         for ((hit, landed, damage) in rolled) {
             val delay = hit.delay ?: maxOf(1, checkNotNull(flight).serverDelay)
+            // `prayer_at_landing`: the player's prayer is judged as it lands, not as it is thrown (a hit is judged as it
+            // is queued): Amoxliatl's icicle, thrown as her prayers go off ("Protect from Magic, put back on, negates it").
+            if (hit.prayerAtLanding && delay > 1) {
+                queues.add(delay - 1) {
+                    if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isSlotAssigned) target.queueHit(npc, 1, hit.type, damage, modifier = hit.modifier)
+                }
+                continue
+            }
             val sent = target.queueHit(npc, delay, hit.type, damage, modifier = hit.modifier)
             if (asAttack) eventBus.publish(NpcAttackHitEvent(npc, target, hit.type, sent.damage, landed))
         }

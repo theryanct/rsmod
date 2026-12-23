@@ -115,6 +115,8 @@ public object BossAttackRules {
         val throughPrayer: Boolean = false,
         /** `prayer_blocks`: the share the protection prayer takes away; null = all of it. */
         val prayerBlocks: Int? = null,
+        /** `prayer_at_landing`: the protection prayer counts as the hit lands (its `delay`), not as it is thrown. */
+        val prayerAtLanding: Boolean = false,
     ) {
         /** How the hit meets the player's protection prayer. */
         public val modifier: PlayerHitModifier
@@ -190,6 +192,7 @@ public object BossAttackRules {
                 accuracy = hit["accuracy"] == true,
                 throughPrayer = hit["through_prayer"] == true,
                 prayerBlocks = (hit["prayer_blocks"] as? Number)?.toInt(),
+                prayerAtLanding = hit["prayer_at_landing"] == true,
             )
         }
 
@@ -678,6 +681,8 @@ public object BossAttackRules {
             val blocks = hit["prayer_blocks"]
             if (blocks != null && (blocks !is Number || blocks.toInt() !in 0..99)) problems += "a hit's prayer_blocks is a share from 0 to 99"
             if (blocks != null && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_blocks, not both"
+            if (hit["prayer_at_landing"] == true && ((hit["delay"] as? Number)?.toInt() ?: 0) < 2) problems += "a prayer_at_landing hit needs a delay from 2"
+            if (hit["prayer_at_landing"] == true && hit["through_prayer"] == true) problems += "a hit is through_prayer or prayer_at_landing, not both"
             if (hit["accuracy"] == true) {
                 if (hitType(style) != HitType.Ranged && hitType(style) != HitType.Magic) problems += "accuracy is for a ranged or a magic hit"
                 if (hit["always_max"] == true) problems += "accuracy can't go with always_max"
@@ -703,7 +708,7 @@ public object BossAttackRules {
     private val BESIDE_EFFECTS = setOf("stat_drain", "energy_drain", "special_energy_drain")
 
     private val PRAYERS = listOf("melee", "ranged", "magic")
-    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks")
+    private val HIT_KEYS = setOf("style", "max_hit", "delay", "always_max", "accuracy", "through_prayer", "prayer_blocks", "prayer_at_landing")
 
     /** A typo in one of these would silently do something else. */
     private val PARAMS =

@@ -63,7 +63,8 @@ anim = "amoxliatl_attack"
 projectile = "amoxliatl_attack_proj"
 
 # Icicle Crash: the icicle (projectile vfx_amoxliatl_ice_block_projectile_01) lands 5 ticks after the prayers go off:
-# estimate, the fork's 50 + 100 client cycles (the Wiki gives no timing).
+# estimate, the fork's 50 + 100 client cycles (the Wiki gives no timing). Its prayer counts as it lands (Wiki: Protect
+# from Magic, put back on, negates it).
 [[attacks]]
 name = "icicle_crash"
 style = "magic"
@@ -108,7 +109,7 @@ params = { message = "<col=ff3045>Amoxliatl disables your prayers and launches a
 
 [[specials.effects]]
 effect = "hits"
-params = { hits = [{ style = "magic", max_hit = 34, delay = 5 }] }
+params = { hits = [{ style = "magic", max_hit = 34, delay = 5, prayer_at_landing = true }] }
 
 # Blocks within 2 of the player (fork estimate; the Wiki: "near the player"). Its message: the Wiki's {{mes}}. not_in: the
 # pathway to her platform, 3 tiles wide in front of her exit barriers (estimate from the map; the Wiki names no tiles). A shattered block's pools: Wiki 3x3; their

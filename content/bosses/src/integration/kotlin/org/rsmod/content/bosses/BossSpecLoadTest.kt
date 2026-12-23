@@ -385,6 +385,23 @@ class BossSpecLoadTest {
     }
 
     @Test
+    fun `a hit whose prayer counts as it lands needs a delay`() {
+        fun problems(boss: String): String = BossAttackRules.problems(BossSpecLoader.parseText("quest", boss)).joinToString("; ")
+        val good = VOLLEY_BOSS.replace("delay = 2, accuracy = true", "delay = 2, accuracy = true, prayer_at_landing = true")
+        check(problems(good) == "") { problems(good) }
+        val bad =
+            listOf(
+                good.replace("delay = 2, accuracy = true", "delay = 1, accuracy = true") to "needs a delay from 2",
+                good.replace("delay = 2, accuracy = true", "accuracy = true") to "needs a delay from 2",
+                good.replace("prayer_at_landing = true", "prayer_at_landing = true, through_prayer = true") to "through_prayer or prayer_at_landing",
+            )
+        for ((boss, why) in bad) check(why in problems(boss)) { "expected '$why': '${problems(boss)}' for\n$boss" }
+        val attack = BossSpecLoader.parseText("quest", good).attacks.single()
+        val hit = BossAttackRules.hits(attack, mapOf("hits" to listOf(mapOf("delay" to 5, "prayer_at_landing" to true)))).single()
+        check(hit.prayerAtLanding && hit.modifier == SpecialStandardHitModifier) { "$hit" }
+    }
+
+    @Test
     fun `a heal that could never work is refused`() {
         fun spec(heal: String) =
             "key = \"x\"\nindex = 99\ndisplay = \"X\"\nkc_key = \"x\"\nwiki_page = \"X\"\n[arena]\nheal = $heal\n[npc]\nmain = \"x\"\n"
