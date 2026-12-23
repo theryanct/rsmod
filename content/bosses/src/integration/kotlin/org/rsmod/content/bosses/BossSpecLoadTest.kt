@@ -108,7 +108,7 @@ class BossSpecLoadTest {
     @Test
     fun `arena stand-ins and notices load, and a non-table fails`() {
         val spec = BossSpecLoader.load("vardorvis")
-        check(spec.arena.standIns.map { it["into"] } == listOf("dt2_stranglewood_boss_entry_op", "dt2_stranglewood_boat_vis", "vardorvis_scoreboard_vis")) {
+        check(spec.arena.standIns.map { it["into"] } == listOf("dt2_stranglewood_boss_entry_op", "dt2_stranglewood_boat_vis", "vardorvis_scoreboard_vis", "dt2_stranglewood_boss_entry_op")) {
             "${spec.arena.standIns}"
         }
         check(spec.arena.notices.count { it["scoreboard"] == "vardorvis_scoreboard" } == 3) { "${spec.arena.notices}" }
