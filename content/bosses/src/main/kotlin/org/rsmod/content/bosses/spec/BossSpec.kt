@@ -193,6 +193,7 @@ public object BossSpecFiles {
             "calvarion",
             "skotizo",
             "thermonuclear_smoke_devil",
+            "cerberus",
             "tormented_demon",
         )
 
