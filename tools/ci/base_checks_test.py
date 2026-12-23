@@ -188,7 +188,7 @@ def boot_static_run(verdict):
                     + f"print({SUMMARY.format(ran=3, red=red, scoped=0, uncl=0)!r}, end='')\nsys.exit({red})\n")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "base_checks.py"), "boot-static"], cwd=d,
                            capture_output=True, text=True)
-    return r.returncode, "BOOT-STATIC 3/3 RED" in r.stdout
+    return r.returncode, "FOCUSED-BOOT-STATIC 3/3 RED" in r.stdout
 
 
 def filters(args):
@@ -497,7 +497,7 @@ CASES = [
             (PLAN3, "Traceback (most recent call last):\n", 1),
             ("", SUMMARY.format(ran=0, red=0, scoped=0, uncl=0), 0),
             (PLAN3, SUMMARY.format(ran=3, red=0, scoped=0, uncl=0), 2)))),
-    ("boot-static: the mode itself, on a checkout whose local_check.py reports a red step, exits 1 with BOOT-STATIC RED",
+    ("boot-static: the mode itself, on a checkout whose local_check.py reports a red step, exits 1 with FOCUSED-BOOT-STATIC RED",
      boot_static_run("RED") == (1, True) and boot_static_run("ok") == (0, False)),
     ("boot-static wiring: its own job in the focused run, every time, never allowed to fail, whole (no --changed)",
      job(focused, "boot-static") != "" and condition(focused, "boot-static") == ""

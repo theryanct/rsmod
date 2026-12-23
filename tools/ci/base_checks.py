@@ -12,7 +12,7 @@ its own. Written after a full suite went red on something a six-second static ch
   focused <tasks> <tests>   may this focused run go without base? Prints game=true|false (false = unit tests only).
   ran <tasks> <tests>       after a focused run: did every pattern find a test that ran, and every module run one?
   boot-static               focused-integ.yml's boot-static job: every build-free step of Batch boot's boot job (local_check.py,
-                            whole), then BOOT-STATIC ran/planned; red if any step is red or did not run.
+                            whole), then FOCUSED-BOOT-STATIC ran/planned; red if any step is red or did not run.
   strict <filter>           the same as focused for a filtered strict run. Names that reach over a third of the quest classes
                             would be a full run without base: refused.
 Exit 1 on any red check, on no tests, and on no quests compared.
@@ -164,7 +164,7 @@ def boot_static():
     planned, ran, bad = boot_static_problems(plan.stdout, run.stdout, run.returncode)
     for x in bad:
         print("::error::" + x)
-    print(f"BOOT-STATIC {ran}/{planned} {'RED' if bad else 'green'}")
+    print(f"FOCUSED-BOOT-STATIC {ran}/{planned} {'RED' if bad else 'green'}")
     return 1 if bad else 0
 
 

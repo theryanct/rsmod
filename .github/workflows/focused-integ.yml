@@ -91,7 +91,7 @@ jobs:
       - name: Set up RS Mod (no cached game cache)
         if: steps.vanilla.outputs.cache-hit != 'true'
         uses: ./.github/actions/rsmod-install
-      # Every planned step must have run (BOOT-STATIC ran/planned), none red: a step skipped without a word is red too.
+      # Every planned step must have run (FOCUSED-BOOT-STATIC ran/planned), none red: a step skipped without a word is red too.
       # Only check results go to the log; the cache is read, never printed or uploaded.
       - name: Boot static steps
         run: python3 -I tools/ci/base_checks.py boot-static
