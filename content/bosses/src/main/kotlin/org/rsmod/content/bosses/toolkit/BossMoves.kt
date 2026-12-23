@@ -109,7 +109,7 @@ constructor(
         var poolsTicking = false
     }
 
-    private class Pool(val loc: UnpackedLocType, val until: Int, val min: Int, val max: Int)
+    private class Pool(val loc: UnpackedLocType?, val until: Int, val min: Int, val max: Int, val drain: Int = 0)
 
     /** Bleeds on players: until (clock), the last tick it hit, where the player stood. */
     private class Bleed(val damage: Int, val every: Int, val until: Int, var lastHit: Int, var at: CoordGrid)
@@ -147,6 +147,12 @@ constructor(
 
     /** Names in the params that the cache must have; boot fails on a typo. */
     private fun check(spec: BossSpec, move: SpecEffect) {
+        val problems = moveProblems(move)
+        if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: ${move.effect}: " + problems.joinToString("; "))
+    }
+
+    /** What is wrong with [move]'s params (tests read it; [check] fails boot on it). */
+    public fun moveProblems(move: SpecEffect): List<String> {
         val p = move.params
         val problems = ArrayList<String>()
         for (k in listOf("npc")) (p[k] as? String)?.let { if (types.npcs.types.values.none { t -> t.internalName == it }) problems += "unknown npc '$it'" }
@@ -164,11 +170,38 @@ constructor(
         if (move.effect == "breakable_blocks" && !isRange(p["count"])) problems += "breakable_blocks needs count = [lo, hi]"
         if (move.effect == "breakable_blocks" && !isRange(p["heal"])) problems += "breakable_blocks needs heal = [lo, hi]"
         if (move.effect == "scatter_strikes" && (!isRange(p["count"]) || !isRange(p["damage"]))) problems += "scatter_strikes needs count and damage"
+        if (move.effect == "scatter_strikes") {
+            if ("style" in p && p["style"] !in STRIKE_STYLES) problems += "scatter_strikes' style is melee, ranged or magic"
+            if ("prayer_blocks" in p) {
+                if ("style" !in p) problems += "scatter_strikes' prayer_blocks needs a style a prayer protects from"
+                val share = p["prayer_blocks"]
+                if (share !is Number || share.toInt() !in 0..99) problems += "scatter_strikes' prayer_blocks is a share from 0 to 99"
+            }
+        }
         for (pool in pools) {
-            if (pool["loc"] !is String) problems += "a pool needs a loc"
+            // A loc, or for a lasting_pool a spotanim instead (no loc in the cache: Duke Sucellus's gas), not both.
+            val shown = pool["spotanim"] is String && move.effect == "lasting_pool"
+            if (pool["loc"] !is String && !shown) problems += "a pool needs a loc (a lasting_pool: or a spotanim)"
+            if (pool["loc"] is String && pool["spotanim"] != null) problems += "a pool is a loc or a spotanim, not both"
+            if (pool["end_spotanim"] != null && !shown) problems += "a pool's end_spotanim needs its spotanim"
+            (pool["end_spotanim"] as? String)?.let { if (spot(it) == null) problems += "unknown spotanim '$it'" }
             if (((pool["ticks"] as? Number)?.toInt() ?: 0) < 1) problems += "a pool needs ticks from 1"
             if (!isRange(pool["damage"])) problems += "a pool needs damage = [lo, hi]"
             (pool["spread"] as? Number)?.let { if (it.toInt() !in 0..2) problems += "a pool's spread is 0 to 2" }
+        }
+        if (move.effect == "lasting_pool") {
+            if ("at_nearest" in p && atTiles(p["at_nearest"]) == null) problems += "lasting_pool's at_nearest is [[x, z], ..]"
+            val listed = atTiles(p["at_nearest"])?.size
+            if ("nearest" in p) {
+                val nth = (p["nearest"] as? Number)?.toInt()
+                if (listed == null) problems += "lasting_pool's nearest needs at_nearest"
+                else if (nth == null || nth !in 1..listed) problems += "lasting_pool's nearest is from 1 to the tiles in at_nearest ($listed)"
+            }
+            if ("spread" in p && "at_nearest" !in p) problems += "lasting_pool's spread needs at_nearest (on the player's tile it is one tile)"
+            if ("prayer_drain" in p && ((p["prayer_drain"] as? Number)?.toInt() ?: 0) < 1) problems += "lasting_pool's prayer_drain is a number from 1"
+            if ("below_hp_percent" in p && ((p["below_hp_percent"] as? Number)?.toInt() ?: 0) !in 1..99) {
+                problems += "lasting_pool's below_hp_percent is from 1 to 99"
+            }
         }
         if (move.effect == "qte") {
             if (iface(p["interface"] as? String) == null) problems += "unknown interface '${p["interface"]}'"
@@ -179,7 +212,7 @@ constructor(
             }
             for (k in listOf("setup_script", "fade_script")) (p[k] as? String)?.let { if (script(it) == null) problems += "unknown clientscript '$it'" }
         }
-        if (problems.isNotEmpty()) throw BossSpecException("boss spec ${spec.key}: ${move.effect}: " + problems.joinToString("; "))
+        return problems
     }
 
     private fun start(npc: Npc, target: Player, effect: SpecEffect) {
@@ -192,10 +225,21 @@ constructor(
             "qte" -> qte(fight, npc, target, effect.params)
             "scatter_strikes" -> scatter(spec, fight, npc, target, effect.params)
             "lasting_pool" -> {
+                val p = effect.params
+                // `below_hp_percent`: only while his hitpoints are below that share (Duke Sucellus's second flare).
+                val below = (p["below_hp_percent"] as? Number)?.toInt()
+                if (below != null && npc.hitpoints * 100 >= below * npc.baseHitpointsLvl.coerceAtLeast(1)) return
+                val near = nearestOf(p["at_nearest"], target.coords, (p["nearest"] as? Number)?.toInt() ?: 1)
+                if (near != null) {
+                    // `at_nearest`: on the listed tile nearest the player (the `nearest`-th), `spread` round it.
+                    val tiles = around(near, (p["spread"] as? Number)?.toInt() ?: 0)
+                    later(fight, npc, ticks(p, "delay_ticks", 0)) { pool(fight, npc, tiles, p, onFloor = true) }
+                    return
+                }
                 // The tile the player stood on: a floor, whatever the map's flags say (the test map's tile under the
                 // player read BLOCK_WALK, CI 51209336427, and the pool never formed).
                 val at = target.coords
-                later(fight, npc, ticks(effect.params, "delay_ticks", 0)) { pool(fight, npc, listOf(at), effect.params, onFloor = true) }
+                later(fight, npc, ticks(p, "delay_ticks", 0)) { pool(fight, npc, listOf(at), p, onFloor = true) }
             }
             "breakable_blocks" -> blocks(spec, fight, npc, target, effect.params)
         }
@@ -211,7 +255,7 @@ constructor(
     private fun endFight(npc: Npc) {
         val fight = fights.remove(npc) ?: return
         for (spawned in fight.spawned) if (spawned.isSlotAssigned) npcRepo.del(spawned, Int.MAX_VALUE)
-        for ((tile, pool) in fight.pools) locRepo.findExact(tile, pool.loc)?.let { locRepo.del(it, Int.MAX_VALUE) }
+        for ((tile, pool) in fight.pools) pool.loc?.let { loc -> locRepo.findExact(tile, loc)?.let { locRepo.del(it, Int.MAX_VALUE) } }
         fight.pools.clear()
         for ((player, qte) in qtes.entries.toList()) if (qte.fight === fight) finishQte(player, qte, hurt = false)
     }
@@ -297,8 +341,20 @@ constructor(
         val spot = spot(p["spotanim"] as? String)
         if (spot != null) for (t in tiles) world.spotanimMap(spot, t)
         val (min, max) = range(p["damage"])
+        // `style` + `prayer_blocks` (Duke Sucellus's slam): the strike is that style and its protection prayer takes
+        // that share off; without them, typeless as before.
+        val type = STRIKE_STYLES[p["style"] as? String]
+        val share = (p["prayer_blocks"] as? Number)?.toInt()
         later(fight, npc, ticks(p, "land_ticks", 3)) {
-            for (player in players) if (player.coords in tiles) player.queueHit(npc, 1, HitType.Typeless, random.of(min, max))
+            for (player in players) {
+                if (player.coords !in tiles) continue
+                if (type == null) {
+                    player.queueHit(npc, 1, HitType.Typeless, random.of(min, max))
+                } else {
+                    val modifier = share?.let { PartialPrayerHitModifier(it) } ?: SpecialStandardHitModifier
+                    player.queueHit(npc, 1, type, random.of(min, max), modifier = modifier)
+                }
+            }
         }
     }
 
@@ -306,15 +362,43 @@ constructor(
 
     /* lasting_pool, and the pools breakable_blocks leave */
 
+    /** `at_nearest`'s tile that is the [nth] nearest [to] (1: the nearest; ties in the list's order), or null: no list. */
+    internal fun nearestOf(value: Any?, to: CoordGrid, nth: Int): CoordGrid? {
+        val tiles = atTiles(value)?.map { (x, z) -> CoordGrid(x, z, to.level) } ?: return null
+        val sorted = tiles.withIndex().sortedWith(compareBy({ it.value.chebyshevDistance(to) }, { it.index })).map { it.value }
+        return sorted.getOrNull(nth - 1)
+    }
+
+    /** `at_nearest`: [[x, z], ..] (any level: the player's), or null if it isn't one. */
+    internal fun atTiles(value: Any?): List<Pair<Int, Int>>? {
+        val rows = (value as? List<*>)?.map { r -> (r as? List<*>)?.map { (it as? Number)?.toInt() ?: return null } ?: return null } ?: return null
+        if (rows.isEmpty() || rows.any { it.size != 2 }) return null
+        return rows.map { it[0] to it[1] }
+    }
+
+    /** The square of [spread] round [centre]. */
+    private fun around(centre: CoordGrid, spread: Int): List<CoordGrid> =
+        buildList { for (dx in -spread..spread) for (dz in -spread..spread) add(centre.translate(dx, dz)) }
+
     /** [onFloor]: the tiles are known floor (where the player stood), so the map isn't asked. */
     private fun pool(fight: Fight, npc: Npc, tiles: Collection<CoordGrid>, p: Map<*, *>, onFloor: Boolean = false) {
-        val loc = types.locs.types.values.first { it.internalName == p["loc"] }
+        // A loc, or (`spotanim`, Duke Sucellus's gas: no loc in the cache) a spotanim as it forms and `end_spotanim`.
+        val loc = (p["loc"] as? String)?.let { name -> types.locs.types.values.first { it.internalName == name } }
         val ticks = (p["ticks"] as Number).toInt()
         val (min, max) = range(p["damage"])
+        val drain = (p["prayer_drain"] as? Number)?.toInt() ?: 0
+        val formed = ArrayList<CoordGrid>()
         for (t in tiles) {
             if ((!onFloor && !walkable(t)) || t in fight.pools) continue
-            fight.pools[t] = Pool(loc, clock.cycle + ticks, min, max)
-            locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
+            fight.pools[t] = Pool(loc, clock.cycle + ticks, min, max, drain)
+            formed += t
+            if (loc != null) locRepo.add(t, loc, ticks, LocAngle.West, LocShape.CentrepieceStraight)
+        }
+        if (loc == null && formed.isNotEmpty()) {
+            // On the middle tile: the cloud covers the square.
+            val middle = formed[formed.size / 2]
+            spot(p["spotanim"] as? String)?.let { world.spotanimMap(it, middle) }
+            spot(p["end_spotanim"] as? String)?.let { end -> later(fight, npc, ticks) { world.spotanimMap(end, middle) } }
         }
         if (!fight.poolsTicking && fight.pools.isNotEmpty()) {
             fight.poolsTicking = true
@@ -329,6 +413,8 @@ constructor(
         for (player in players) {
             val pool = fight.pools[player.coords] ?: continue
             player.queueHit(npc, 1, HitType.Typeless, random.of(pool.min, pool.max))
+            // `prayer_drain`: that many prayer points each tick on it (Duke Sucellus's gas).
+            if (pool.drain > 0) player.statSub(stats.prayer, pool.drain, 0)
         }
         if (fight.pools.isEmpty()) {
             fight.poolsTicking = false
@@ -624,6 +710,8 @@ constructor(
         public val EFFECTS: Set<String> = setOf("dash_strikes", "sweeping_hazards", "gaze", "qte", "scatter_strikes", "lasting_pool", "breakable_blocks")
         /** The effects whose count, damage and heal are [lo, hi] ranges (Amoxliatl's). */
         private val RANGED_EFFECTS: Set<String> = setOf("scatter_strikes", "lasting_pool", "breakable_blocks")
+        /** scatter_strikes' `style`: the protection prayer it meets. */
+        internal val STRIKE_STYLES: Map<String, HitType> = mapOf("melee" to HitType.Melee, "ranged" to HitType.Ranged, "magic" to HitType.Magic)
 
         /** Tiles a dart can't land on (the fork's mask: scenery, walls, npcs and players). */
         private const val BLOCKED: Int =
