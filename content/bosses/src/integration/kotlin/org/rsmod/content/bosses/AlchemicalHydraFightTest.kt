@@ -175,6 +175,42 @@ class AlchemicalHydraFightTest {
             check(fight.attacks > before) { "no attack in $FAR_WAIT ticks at $FAR_TILE; mode/interaction $seen; ${state(hydra)}" }
         }
 
+    /**
+     * Strategies: "the player should stand right next to the red chemical vat ... so that the Hydra is automatically
+     * lured to the red chemical pool as soon as it spawns". From beside the vat (the cache map's, south-east corner),
+     * shooting him, he walks onto the red vent and its spray takes his shield. Before, he stood at his spawn (his reach
+     * 10 covers the whole chamber) and was never sprayed (51261515041: right vent in 0 of 3 phases).
+     */
+    @Test
+    fun GameTestState.`lured from beside the red vat he walks onto the red vent and loses his shield`() =
+        runInjectedGameTest(Deps::class, FightModule, *SCRIPTS) { deps ->
+            val hydra = setUp(SPAWN)
+            player.setBaseLevel(stats.ranged, LEVEL)
+            player.setCurrentLevel(stats.ranged, LEVEL)
+            wear(Wearpos.RightHand, "xbows_crossbow_runite")
+            wear(Wearpos.Quiver, "xbows_crossbow_bolts_runite", BOLTS)
+            val tile = VAT_TILES[0]
+            standAt(tile)
+            hydra.opPlayer2(player, deps.ai)
+            player.opNpc2(hydra)
+            val path = linkedSetOf<CoordGrid>()
+            var ticks = 0
+            while ((script().fightOf(hydra)?.shielded != false) && ticks < LURE_WAIT) {
+                holdPlayer()
+                if (player.coords != tile) {
+                    standAt(tile)
+                    player.opNpc2(hydra)
+                }
+                path += hydra.coords
+                advance(ticks = 1)
+                ticks++
+            }
+            check(script().fightOf(hydra)?.shielded == false) {
+                "still shielded after $LURE_WAIT ticks with the player at $tile; his south-west tiles $path; ${state(hydra)}"
+            }
+            check(AlchemicalHydraScript.under(hydra.coords, AlchemicalHydraScript.VENT_TILES[0])) { "not over the red vent: ${state(hydra)}" }
+        }
+
     @Test
     fun GameTestState.`a solo kill goes through all four forms`() =
         runInjectedGameTest(Deps::class, FightModule, *SCRIPTS, BossArenaScript::class, CollectionLogScript::class) { deps ->
@@ -204,7 +240,8 @@ class AlchemicalHydraFightTest {
 
     /**
      * A solo kill as a player does it, with ordinary gear for a 95 Slayer task (90s, rune crossbow, black d'hide):
-     * the player stands beyond the vent that beats his form (Strategies: "stand right next to the red chemical vat"),
+     * the player stands beside the chemical vat behind the vent that beats his form (Strategies: "stand right next to
+     * the red chemical vat"), so he walks over it; every phase's right vent must spray him,
      * prays against his next style with clicks on the prayer tab (it drains), steps off pools and fires, and eats at
      * the Wiki's numbers (a shark heals 20; a prayer potion dose 7 + 25%: the test world has no food or potion
      * scripts, rsmod-backlog#1469). His values are the Wiki's: the numbers are printed, not tuned to.
@@ -243,7 +280,7 @@ class AlchemicalHydraFightTest {
             val trace = ArrayList<String>()
             while (player.collectionLog.kills["alchemical hydra"] != 1 && ticks < REAL_KILL_TICKS) {
                 val fight = script().fightOf(hydra)
-                // Each phase: stand beyond its vent, so his walk into range takes him over it.
+                // Each phase: stand beside its vat, so his walk to the player takes him over its vent.
                 if (fight != null && fight.phase != phase) {
                     phase = fight.phase
                     if (phase < AlchemicalHydraScript.ENRAGED) {
@@ -296,6 +333,7 @@ class AlchemicalHydraFightTest {
                     trace.takeLast(TRACE_LINES).joinToString("\n")
             }
             check(drained > 0) { "the prayers never drained: not clicked on" }
+            check(vents == AlchemicalHydraScript.ENRAGED) { "the right vent sprayed him in $vents of 3 phases" }
         }
 
     @Test
@@ -405,12 +443,8 @@ class AlchemicalHydraFightTest {
         player.placeAt(tile)
     }
 
-    /** Two tiles beyond phase [phase]'s vent, away from the chamber's middle. */
-    private fun lureTile(phase: Int): CoordGrid {
-        val vent = AlchemicalHydraScript.VENT_TILES[phase]
-        val mid = HydraSpecials.LIGHTNING_CENTRE
-        return vent.translate(2 * Integer.signum(vent.x - mid.x), 2 * Integer.signum(vent.z - mid.z))
-    }
+    /** Beside phase [phase]'s chemical vat, behind its vent. */
+    private fun lureTile(phase: Int): CoordGrid = VAT_TILES[phase]
 
     /** Turns on the protection prayer against [style] with a click on its prayer tab button, as a player does. */
     private fun GameTestScope.clickProtect(deps: Deps, style: HitType) {
@@ -486,6 +520,14 @@ class AlchemicalHydraFightTest {
         /** 9 tiles north-east of his spawn: inside the chamber, outside the default reach (7 + 1). */
         val FAR_TILE = CoordGrid(1373, 10274, 0)
         const val FAR_WAIT = 20
+
+        /**
+         * Beside each phase's chemical vat (the cache map's karuulm_hydra_room_floor_vial_large_*, 2x2): west of the red
+         * (1376,10257) and the green (1376,10277), east of the blue (1356,10277); each vat is behind its vent.
+         */
+        val VAT_TILES = listOf(CoordGrid(1375, 10258, 0), CoordGrid(1375, 10277, 0), CoordGrid(1358, 10277, 0))
+        /** His walk there (a few tiles) and a vent's turn (every 8 ticks), with room. */
+        const val LURE_WAIT = 40
         val FORMS_AND_TRANSITIONS =
             listOf(
                 "hydraboss_4", "hydraboss_3", "hydraboss_2",
