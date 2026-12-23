@@ -70,11 +70,7 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
             "ogre_barricade_collapsedr",
             // The Underground Pass's long pipe into the unicorn room (undergroundpass/).
             "upass_pipe6",
-            // The Scar's stepping stones cross bank to bank in one click (generic-locs scar/ScarSteppingStones.kt):
-            // every tile round each stone is blocked, so a hop onto one stranded the player.
-            "dt2_scar_entry_stepping_stone",
-            "dt2_scar_stepping_stone_op",
-        )
+        ) + BANK_STONES
 
     private enum class Kind(val labels: Set<String>) {
         ClimbOver(setOf("climb-over")),
@@ -272,11 +268,23 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
         }
     }
 
-    private companion object {
-        const val MOVE_TICKS = 2
+    public companion object {
+        /**
+         * Stepping stones crossed bank to bank in one click by generic-locs transports/BankStones.kt: every tile round
+         * each stone is blocked or water, so a hop onto one stranded the player. Part of QUEST_OWNED; BankStonesLiveTest
+         * keeps it the same set as BankStones.NAMES, both ways.
+         */
+        public val BANK_STONES: Set<String> =
+            setOf(
+                "dt2_scar_entry_stepping_stone",
+                "dt2_scar_stepping_stone_op",
+                "karamja_dungeon_stepping_stone_end",
+                "tobquest_stepping_stone",
+            )
+        private const val MOVE_TICKS = 2
         /** Tiles from which a stepping stone can be jumped onto (the bank or the previous stone). */
-        const val STONE_REACH = 2
-        const val CLIENT_CYCLES_PER_TICK = 30
+        private const val STONE_REACH = 2
+        private const val CLIENT_CYCLES_PER_TICK = 30
     }
 }
 

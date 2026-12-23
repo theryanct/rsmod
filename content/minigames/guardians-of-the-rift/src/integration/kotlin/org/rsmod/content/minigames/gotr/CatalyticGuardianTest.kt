@@ -25,6 +25,14 @@ class CatalyticGuardianTest {
             assertEquals(CatalyticGuardian.SCAR_LANDING, player.coords)
         }
 
+    /** The Wiki's map is a single pin: he stands on it (world-spawns StationaryNpcs). */
+    @Test
+    fun GameTestState.`the guardian stays on his spot`() =
+        runBasicGameTest {
+            val type = cacheTypes.npcs.values.first { it.internalName == "dt2_catalytic_guardian_2ops" }
+            assertEquals(0, type.wanderRange) { "the guardian wanders ${type.wanderRange} tiles" }
+        }
+
     private companion object {
         /** Wiki map pin. */
         val PIN = CoordGrid(3611, 9472, 0)
