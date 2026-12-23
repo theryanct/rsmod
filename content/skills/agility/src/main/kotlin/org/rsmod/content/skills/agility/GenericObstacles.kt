@@ -42,7 +42,7 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
     private val logger = InlineLogger()
 
     /**
-     * Locs whose "Climb-over" a quest owns (the eventBus.contains guard below depends on load
+     * Locs whose op a quest or another script owns (the eventBus.contains guard below depends on load
      * order): the Goblin Cave mud pile is Dwarf Cannon's cave exit; the Hallowed Sepulchre's
      * floor-4 end gate is the sepulchre's (it pauses the floor timer).
      */
@@ -70,6 +70,9 @@ constructor(private val locTypes: LocTypeList, private val locRepo: LocRepositor
             "ogre_barricade_collapsedr",
             // The Underground Pass's long pipe into the unicorn room (undergroundpass/).
             "upass_pipe6",
+            // The Scar's stepping stones cross bank to bank in one click (generic-locs scar/ScarSteppingStones.kt):
+            // every tile round each stone is blocked, so a hop onto one stranded the player.
+            "dt2_scar_entry_stepping_stone",
         )
 
     private enum class Kind(val labels: Set<String>) {
