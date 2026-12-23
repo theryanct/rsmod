@@ -137,7 +137,9 @@ def ci_cases():
     """W2's spec (release-events-design.md §9), its must-fail cases 1-10 and pass cases 11-12."""
     short_jobs = {"base / unit": "skipped", "base / static": "skipped", "rail-gate": "success", "boot": "skipped", "reused": "success"}
     early_detail = {9: {"id": 9, "head_sha": EARLY, "status": "completed", "conclusion": "success"}}
-    reused_log = {61: "x mode=short (decided in scope)\nx REUSED-BOOT run=9\n"}  # job `reused` of run 6 is position 1
+    # job `reused` of run 6 is position 1; the log shows the script line too, as GitHub prints it
+    reused_log = {61: 'x [36;1mif [ "$GITHUB_REF" = refs/heads/main ]; then echo "REUSED-TREE run=$REUSE sha=$REUSE_SHA"; '
+                      'else echo "REUSED-BOOT run=$REUSE"; fi\nx mode=short (decided in scope)\nx REUSED-BOOT run=9\n'}
     short_order = {6: {"boot": "skipped", "reused": "success", "base / unit": "skipped", "base / static": "skipped",
                        "rail-gate": "success"}}
     yield ("ci 1: a newer red Batch boot on the same tree beside an older green one: no reuse",

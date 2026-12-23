@@ -18,6 +18,7 @@ red (check).
 """
 import datetime
 import json
+import re
 import subprocess
 import sys
 
@@ -96,7 +97,8 @@ def ci_answer(sha, api, now):
     if jobs.get("base / unit", ("missing",))[0] != "success" and jobs.get("reused", ("missing",))[0] == "success":
         # A short release run: its base is its early run's. Followed once; that run must have the same tree too.
         log = api(f"repos/{REPO}/actions/jobs/{jobs['reused'][1]}/logs", raw=True)
-        ids = {x.split("REUSED-BOOT run=", 1)[1].split()[0] for x in log.splitlines() if "REUSED-BOOT run=" in x}
+        # Digits only: the log also shows the script's own line, `echo "REUSED-BOOT run=$REUSE"`.
+        ids = set(re.findall(r"REUSED-BOOT run=(\d+)", log))
         if len(ids) != 1:
             return none, tree, f"{who} reused {len(ids)} early runs"
         held = api(f"repos/{REPO}/actions/runs/{ids.pop()}")
