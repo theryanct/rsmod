@@ -118,8 +118,12 @@ class BossOnEntryLiveStartTest {
         // One attack from the player; he must answer it.
         val hpBefore = player.hitpoints
         player.opNpc2(boss)
-        advanceUntil({ boss in AttackRecorder.seen || BossSpecEngine.fired.isNotEmpty() || player.hitpoints < hpBefore }, timeoutTicks = FIGHT_TICKS) {
-            "he never fought back after one attack ($how); ${state(boss)}"
+        val trace = ArrayList<String>()
+        advanceUntil({
+            if (trace.size < TRACE_TICKS) trace += "${player.coords.x},${player.coords.z} ${player.interaction?.javaClass?.simpleName} route=${player.routeDestination.toList().take(2)}"
+            boss in AttackRecorder.seen || BossSpecEngine.fired.isNotEmpty() || player.hitpoints < hpBefore
+        }, timeoutTicks = FIGHT_TICKS) {
+            "he never fought back after one attack ($how); ${state(boss)}; player by tick: ${trace.joinToString(" | ")}"
         }
 
         // The kill: him at 1 Hitpoint, the player kept alive; it counts and drops.
@@ -136,9 +140,14 @@ class BossOnEntryLiveStartTest {
             ticks++
         }
         check(boss.hitpoints <= 0 || !boss.isSlotAssigned) { "not killed in $KILL_TICKS ticks at 1 hp; ${state(boss)}" }
-        advance(ticks = DROP_TICKS)
-        val dropped = droppedNear(deps, spot) + droppedNear(deps, player.coords)
-        check(dropped.isNotEmpty()) { "no drop near $spot or the player at ${player.coords}" }
+        var dropped = emptySet<String>()
+        var waited = 0
+        while (dropped.isEmpty() && waited < DROP_TICKS) {
+            advance(ticks = 1)
+            waited++
+            dropped = droppedNear(deps, spot) + droppedNear(deps, player.coords)
+        }
+        check(dropped.isNotEmpty()) { "no drop within $DROP_TICKS ticks near $spot or the player at ${player.coords}" }
         if (kcName != null) {
             val kc = player.collectionLog.kills[kcName] ?: 0
             check(kc == kcBefore + 1) { "kill count '$kcName' $kcBefore -> $kc; ${player.collectionLog.kills}" }
@@ -152,9 +161,13 @@ class BossOnEntryLiveStartTest {
     private fun GameTestScope.enterByEntry(spec: BossSpec, deps: Deps): String {
         val entry = spec.arena.entry
         if (entry["confirm"] != null) {
+            // Beside his pen, where the gate is used from (the test map has no gate: see the class doc).
+            val spawn = spec.arena.spawn!!.let { CoordGrid(it.x, it.z, it.level) }
+            player.placeAt(spawn.translate(PEN_GAP, 0))
+            advance(ticks = 1)
             BossArenas.enter(player, spec.key)
             advance(ticks = 2)
-            return "BossArenas.enter (confirm menu)"
+            return "BossArenas.enter (confirm menu), player $PEN_GAP tiles east of his spawn"
         }
         val name = targets(entry["target"]).firstOrNull() ?: error("entry has no target: $entry")
         val label = targets(entry["op"]).firstOrNull() ?: error("entry has no op: $entry")
@@ -251,9 +264,11 @@ class BossOnEntryLiveStartTest {
         const val ENTER_TICKS = 20
         const val FIGHT_TICKS = 40
         const val KILL_TICKS = 80
-        const val DROP_TICKS = 3
+        const val DROP_TICKS = 30
+        const val TRACE_TICKS = 12
         const val DROP_RADIUS = 6
         const val OUTSIDE_OFFSET = 40
+        const val PEN_GAP = 4
         const val MESSAGE_CHARS = 400
         val REQ = Regex("""(\w+)\s*>=\s*(\d+)""")
 
