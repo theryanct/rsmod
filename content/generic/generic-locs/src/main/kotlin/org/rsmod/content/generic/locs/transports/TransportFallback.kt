@@ -4,8 +4,6 @@ import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.diaries.AchievementDiaries
 import org.rsmod.api.diaries.DiaryTask
-import org.rsmod.api.player.features.Feature
-import org.rsmod.api.player.features.isFeatureOn
 import org.rsmod.api.player.interact.LocInteractions
 import org.rsmod.api.player.interact.OpInterceptors
 import org.rsmod.api.player.output.GameplayLog
@@ -13,15 +11,11 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
-import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.type.loc.LocTypeList
 import org.rsmod.game.type.loc.UnpackedLocType
 import org.rsmod.game.type.obj.ObjTypeList
 import org.rsmod.game.type.obj.Wearpos
-import org.rsmod.game.type.stat.StatTypeList
-import org.rsmod.game.type.varbit.VarBitTypeList
-import org.rsmod.game.type.varp.VarpTypeList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -54,14 +48,12 @@ import org.rsmod.plugin.scripts.ScriptContext
  */
 class TransportFallback
 @Inject
-constructor(
+internal constructor(
     private val locTypes: LocTypeList,
-    private val statTypes: StatTypeList,
     private val locInteractions: LocInteractions,
     private val diaries: AchievementDiaries,
     private val objTypes: ObjTypeList,
-    private val varBitTypes: VarBitTypeList,
-    private val varpTypes: VarpTypeList,
+    private val rules: TransportRules,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
@@ -122,23 +114,19 @@ constructor(
         override suspend fun ProtectedAccess.run(loc: BoundLocInfo, op: InteractionOp) {
             val type = locTypes[loc]
             val (label, rows) = rowsFor(player, loc, op) ?: return
-            val row = rows.sortedBy { it.fare != null }.firstOrNull { passes(player, it) }
+            val row = rows.sortedBy { it.fare != null }.firstOrNull { rules.passes(player, it) }
             if (row == null) {
                 // Refused (see the class doc: no sourced refusal line, so nothing is shown).
                 logger.info { "TRANSPORT refused ${type.internalName ?: type.id} '$label' ${loc.coords}: gates unmet" }
                 return
             }
-            for ((level, skill) in row.skills) {
-                val stat = statTypes.types.values.firstOrNull { it.displayName.equals(skill, ignoreCase = true) }
-                if (stat != null && stat(stat) < level) {
-                    mes("You need a ${stat.displayName} level of $level to do that.")
+            with(rules) {
+                val short = skillRefusal(row)
+                if (short != null) {
+                    mes(short)
                     return
                 }
-            }
-            val fare = row.fare
-            if (fare != null) {
-                val coins = objTypes[fare.obj] ?: return
-                if (invDel(player.inv, coins, fare.count).failure) return
+                if (!takeFare(row)) return
             }
             logger.info { "TRANSPORT ${type.internalName ?: type.id} '$label' ${loc.coords}: ${player.coords} -> ${row.dest}" }
             GameplayLog.transport(player) { "data loc=${type.id} '$label' at=${loc.coords} ${player.coords} -> ${row.dest}" }
@@ -189,32 +177,6 @@ constructor(
         }
         return null
     }
-
-    /** Whether every gate of [row] holds for [player] and its fare is in the inventory. */
-    private fun passes(player: Player, row: LocTransport): Boolean {
-        val questGates = player.isFeatureOn(Feature.QuestGates)
-        for (gate in row.gates) {
-            if (gate.questDerived && !questGates) continue
-            val ok =
-                when (gate) {
-                    is TransportGate.QuestDone ->
-                        TransportQuests[gate.name]?.let { it.state(player) >= it.complete } == true
-                    is TransportGate.QuestStage ->
-                        TransportQuests[gate.name]?.let { gate.cmp.test(it.state(player), gate.value) } == true
-                    is TransportGate.VarBit ->
-                        varBitTypes[gate.id]?.let { gate.cmp.test(player.vars[it], gate.value) } == true
-                    is TransportGate.Varp ->
-                        varpTypes[gate.id]?.let { gate.cmp.test(player.vars[it], gate.value) } == true
-                    is TransportGate.Held -> held(player.inv, gate.ids) + held(player.worn, gate.ids) >= gate.count
-                    TransportGate.Never -> false
-                }
-            if (!ok) return false
-        }
-        val fare = row.fare ?: return true
-        return held(player.inv, setOf(fare.obj)) >= fare.count
-    }
-
-    private fun held(inv: Inventory, ids: Set<Int>): Int = inv.objs.sumOf { if (it != null && it.id in ids) it.count else 0 }
 }
 
 /**
@@ -268,6 +230,10 @@ internal object LocTransports {
         val list = rows[key(id, label)] ?: return null
         return list.firstOrNull { it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS }
     }
+
+    /** Every row for this loc op whose origin is near the loc at [at], in file order. */
+    fun around(id: Int, label: String, at: CoordGrid): List<LocTransport> =
+        rows[key(id, label)]?.filter { it.origin.level == at.level && it.origin.chebyshevDistance(at) <= ORIGIN_RADIUS }.orEmpty()
 
     /** The row near the loc at [at] whose origin is closest to the player. */
     fun best(id: Int, label: String?, at: CoordGrid, player: CoordGrid): LocTransport? =

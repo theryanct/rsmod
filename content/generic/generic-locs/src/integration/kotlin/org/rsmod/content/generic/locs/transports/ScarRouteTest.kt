@@ -7,7 +7,6 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.generic.locs.scar.ScarHandholds
-import org.rsmod.content.generic.locs.scar.ScarSteppingStones
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
@@ -41,7 +40,7 @@ class ScarRouteTest {
     @Test
     fun GameTestState.`a stepping stone clicked from either bank crosses to the other bank`() {
         val map = collision
-        runGameTest(TransportFallback::class, ScarSteppingStones::class) {
+        runGameTest(TransportFallback::class, BankStones::class) {
             val type = findLocTypes { it.internalName == "dt2_scar_entry_stepping_stone" }.first()
             for (tile in listOf(STONES_WEST_SIDE, STONE_WEST, STONE_EAST, STONES_EAST_SIDE)) allocZoneCollision(tile)
             val west = placeMapLoc(STONE_WEST, type, STONE_SHAPE.first, STONE_SHAPE.second)
