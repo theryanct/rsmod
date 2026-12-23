@@ -279,6 +279,18 @@ def case_scenario_no_xml(repo):
     return dict(one(repo), rail=scenario_rail, counts=None)
 
 
+# A short release: its run has no in-game XML, so verify.py's bundle row takes the counts from the
+# ticket's focused runs (verify_logic.short_focused + merge_focused, #371). The rules stay bundle_check's.
+def short_case(*per_run, ticket=None, trees=None):
+    import verify_logic as vl  # noqa: PLC0415
+    tk = ticket or {"sha": "f" * 40, "ok": True, "focused": [i for i, _, _ in per_run]}
+    runs = {i: {"databaseId": i, "status": "completed", "conclusion": "success", "headSha": "a" * 40,
+                "tree": (trees or {}).get(i, "e" * 40)} for i, _, _ in per_run}
+    ids, _ = vl.short_focused(tk, "f" * 40, "e" * 40, runs)
+    counts = vl.merge_focused([r for r in per_run if r[0] in ids])[0] if ids else None
+    return lambda repo: dict(one(repo), rail=scenario_rail, counts=counts)
+
+
 # --- (iv) the bundle run -----------------------------------------------------------------------
 def run_case(info=None, jobs=None, boot=None, drop=False):
     def build(repo):
@@ -489,7 +501,20 @@ CASES = [  # (name, builder, expected ok)
     ("pass (ii): rail gets the second parent and its SHIP text", strict_rail_case, True),
     ("pass (iii): scenario class ran in the bundle XML", case_scenario_ran, True),
     ("fail (iii): scenario class absent from the bundle XML", case_scenario_missing, False),
-    ("fail (iii): no bundle XML for scenario classes", case_scenario_no_xml, False),
+    ("fail (iii): no bundle XML for scenario classes (full mode without XML still fails)", case_scenario_no_xml, False),
+    ("pass (iii) short: the scenario class ran green in the ticket's focused run",
+     short_case((5, "focused-xml-a-1", {SCENARIO: (3, 0)})), True),
+    ("pass (iii) short: two focused runs, the class in the second",
+     short_case((5, "focused-xml-a-1", {"org.rsmod.other.YTest": (2, 0)}), (7, "focused-xml-a-2", {SCENARIO: (1, 0)})), True),
+    ("fail (iii) short: the class is not in the focused run",
+     short_case((5, "focused-xml-a-1", {"org.rsmod.other.YTest": (3, 0)})), False),
+    ("fail (iii) short: the class is red in the focused run", short_case((5, "focused-xml-a-1", {SCENARIO: (3, 1)})), False),
+    ("fail (iii) short: the class has only skipped tests", short_case((5, "focused-xml-a-1", {SCENARIO: (0, 0)})), False),
+    ("fail (iii) short: a focused run has no artifact", short_case((5, None, {})), False),
+    ("fail (iii) short: no ticket for this sha",
+     short_case((5, "focused-xml-a-1", {SCENARIO: (3, 0)}), ticket={"sha": "b" * 40, "ok": True, "focused": [5]}), False),
+    ("fail (iii) short: the focused run is on another tree",
+     short_case((5, "focused-xml-a-1", {SCENARIO: (3, 0)}), trees={5: "d" * 40}), False),
     ("fail (iv): no bundle run", run_case(drop=True), False),
     ("fail (iv): bundle run red", run_case(info={"conclusion": "failure"}), False),
     ("fail (iv): bundle run cancelled", run_case(info={"conclusion": "cancelled"}), False),
