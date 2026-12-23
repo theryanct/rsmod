@@ -71,6 +71,8 @@ aside after that is missed.
 | `hurt_by` | [enum]? | person | For a boss with one form (a `quest_boss`'s or the boss engine's): the only kinds of attack that hurt him, with the names under `[[forms]]`; any other does 0. A boss whom every kind hurts leaves it out. A quest boss's own rule for hits on him goes to `QuestBossFight.start` (`onHit`); an engine boss with `hurt_by` has no other rule for hits on him (one per npc). |
 | `hurt_less_by` | [enum]? | person | With `hurt_by`: kinds that hurt him less, not in `hurt_by`. A hit of one of them above 0 does max(1, damage / `hurt_less_divisor`) (Wiki, Kraken: ranged does 1/7). |
 | `hurt_less_divisor` | int? | person | With `hurt_less_by`, from 2. |
+| `heal_percent` | int? | wiki | He heals this share (1-100) of the damage each of his hits deals the player, rounded down, as it lands (Vardorvis: 50). |
+| `hp_scaled` | table? | wiki | `{ stat = level }` for `attack`, `strength`, `defence`, `magic`, `ranged`: that level goes in a straight line from his own at full hitpoints to this one at none, set as each hit lands on him, as he heals, spawns and resets (Vardorvis: `{ strength = 360, defence = 145 }`). |
 
 ## `[[forms]]` (only for a `quest_boss`; in the order he goes round them)
 A boss whose forms are each hurt by certain attacks only, like the Dagannoth Mother's colours. The first is `main`, and
@@ -115,6 +117,7 @@ stored, so Normal stays exact Wiki.
 | `miss_spotanim` | spotanim? | person | With a special's `hits`: shown on the player instead of `impact_spotanim` when they miss. |
 | `when_prayer` | enum? | person | (spec_attacks) `melee`, `ranged` or `magic`: only against a player with that protection prayer on. |
 | `unless_prayer` | enum? | person | (spec_attacks) The same names: never against a player with that protection prayer on. From wherever the boss has an attack he needs one for every prayer, and for none. |
+| `prayer_blocks` | int? | wiki | The share (0-99) of this attack that the matching protection prayer takes away, instead of all of it (Vardorvis's melee: 75). Attacks of one style give the same share. A special's `hits` take it too (`hits = [{ .., prayer_blocks = 50 }]`, Vardorvis's axes), not with `through_prayer`. |
 | `melee_reach` | int? | person | (spec_attacks) A melee attack that also hits from this many tiles away (2 or more), diagonals included, with nothing in between. Needs `from_afar = "every_attack"`; refused with `distance` and `special`. Not set: only next to the player, not diagonally, whatever `range` says. |
 
 ## `[[phases]]` (optional; a `spec_attacks` boss, not with `[[forms]]`; highest threshold first)
@@ -180,6 +183,8 @@ player's Hitpoints level (not of what is left), where that is lower; each end by
 | `heal` | table | A loc in the arena that restores all Hitpoints (Scurrius's Food Piles): `target` (loc or list), `op` label, `cooldown_ticks` per player (kept in memory: it holds across leaving and coming back, a logout resets it), `out_of_combat = true` refuses it in combat, and the lines `message`, `too_soon`, `in_combat` (all required). Every label must be one of the loc's options (boot fails otherwise). |
 | `requires` | table | One-time unlocks only (Ryan): `quest = "<varbit> >= <value>"` (e.g. `"cowquest >= 22"`) and `skill = "<stat> >= <level>"`, checked by the entry. `light_source = true` is informational (the lair's dark timer). `diary = "<region>_<tier>"` (e.g. `"wilderness_medium"`) needs that diary tier complete, enforced only with `diary_live = true` (set once that tier is built, so an unbuilt diary never locks a boss away). **No per-entry costs** (keys, KC doors, anything consumed or re-earned each visit): `per_entry_cost` must stay empty; if set, it is ignored and the arena script warns at boot. |
 | `spawn_mode` | enum | `world` (default: a permanent spawn, healed and moved back on reset) or `on_entry` (spawned by the entry when none is alive, respawning while someone is inside, despawned on reset; one at a time). |
+| `stand_ins` | [table] | `[{ from = "<multiloc>", into = "<its child>", at = [x,z,l] }, ..]`: at startup (and on each login) the placed multiloc `from` at `at` becomes its child `into`, same angle and shape, for good. For a loc on the way in whose option the cache only shows past a quest that isn't built (Vardorvis's rocks and the Stranglewood rowboat, DT2): every player sees it and no quest varbit is written. Each comes out when its quest is built. |
+| `notices` | [table] | `[{ loc, op, say } or { loc, op, scoreboard, awakened }, ..]`: an option of a loc by the arena that is neither way in nor out. `say`: one line (Authored). `scoreboard`: opens that `<boss>_scoreboard` interface with the player's kill count; deaths and best times aren't kept ("-") and the global column is the player's own. `awakened = true`: the Awakened column, 0. The label must be one of the loc's options (boot fails otherwise). |
 | `cannon` | bool | Whether a cannon can be set up; the message comes from the Wiki. |
 
 ## `[drops]`

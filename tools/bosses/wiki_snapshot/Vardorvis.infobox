@@ -1,0 +1,90 @@
+{{Infobox Monster
+|version1 = Post-quest
+|version2 = Awakened
+|version3 = Quest
+|name = Vardorvis
+|image = [[File:Vardorvis.png|200px]]
+|release = [[26 July]] [[2023]]
+|update = Desert Treasure II - The Fallen Empire
+|members = Yes
+|combat1 = 784
+|combat2 = 1136
+|combat3 = 572
+|size = 2
+|examine = How does he suck blood now?
+|xpbonus1 = 55
+|xpbonus2 = 95
+|xpbonus3 = 35
+|max hit1 = 32-43 ([[Melee]]){{efn|name=def|Scales linearly with Vardorvis' remaining HP.}}, 35 (axes)
+|max hit2 = 46-61 ([[Melee]]){{efn|name=def}}, 96 (axes)
+|max hit3 = 30-37 ([[Melee]]){{efn|name=def}}, ?? (axes)
+|aggressive = No
+|poisonous = No
+|attack style = [[Slash]]
+|attack speed = 5
+|respawn = 17
+|slayxp1 = 1085
+|slayxp2 = 1400
+|slayxp3 = 500
+|cat = Bosses
+|assignedby = konar,nieve,duradel
+|hitpoints1 = 700
+|hitpoints2 = 1400
+|hitpoints3 = 500
+|att1 = 280
+|att2 = 420
+|att3 = 260
+|str1 = 270-<br />360{{efn|name=def}}
+|str2 = 391-<br />522{{efn|name=def}}
+|str3 = 210-<br />280{{efn|name=def}}
+|def1 = 215-<br />145{{efn|name=def}}
+|def2 = 268-<br />181{{efn|name=def}}
+|def3 = 180-<br />130{{efn|name=def}}
+|mage1 = 215
+|mage2 = 215
+|mage3 = 180
+|range = 0
+|attbns1 = 190
+|attbns2 = 190
+|attbns3 = 185
+|strbns1 = 10
+|strbns2 = 10
+|strbns3 = 0
+|amagic = 0
+|mbns = 0
+|arange = 0
+|rngbns = 0
+|dstab1 = 215
+|dstab2 = 215
+|dstab3 = 150
+|dslash1 = 65
+|dslash2 = 65
+|dslash3 = 25
+|dcrush1 = 85
+|dcrush2 = 85
+|dcrush3 = 50
+|dmagic1 = 580
+|dmagic2 = 580
+|dmagic3 = 560
+|dlight1 = 580
+|dlight2 = 580
+|dlight3 = 560
+|dstandard1 = 580
+|dstandard2 = 580
+|dstandard3 = 560
+|dheavy1 = 580
+|dheavy2 = 580
+|dheavy3 = 560
+|elementalweaknesstype = Fire
+|elementalweaknesspercent = 35
+|poisonresistance = 100
+|venomresistance = 100
+|immunecannon = Yes
+|immunethrall = No
+|id1 = 12223,12426
+|id2 = 12223,12426
+|id3 = 12224,12228,12425
+|leagueRegion = Varlamore
+|dropversion1 = Normal
+|dropversion2 = Awakened
+}}

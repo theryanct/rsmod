@@ -1,0 +1,222 @@
+# Vardorvis (the Stranglewood's Ritual Site), post-quest. Format: SCHEMA.md. [wiki]/[cache] keys are importer-owned.
+# Facts: ~/code/rsmod-vardorvis-facts.md. Wiki "Vardorvis" + "Vardorvis/Strategies":
+# - Melee (slash, every 5 ticks): Protect from Melee takes ~75% of it; he heals 50% of all he deals, rounded down.
+#   Strength 270 -> 360 and Defence 215 -> 145 in a straight line with his hitpoints.
+# - Swinging Axes (35, Protect from Melee halves it; then a bleed of 3 every 3 ticks, every tick while moving, for 14):
+#   one above 690 hitpoints, two from 231 to 690 (a chance of a third), three below 231; first after three autos.
+# - Darting Spikes (25 each, he heals half): one dart above ~500, two to ~130, three below; a crack under the player.
+#   Out of his reach: one spike under the player.
+# - Below 570: Head Gaze (unblocked by Protect from Missiles: -10 prayer, protection prayers off for 3 ticks) and
+#   Strangle (4 spores, one more each time up to 6, within 5 ticks, else ~25).
+# - Below 33% he enrages: axes and head gazes come more often.
+# Moves: the toolkit's BossMovesScript (dash_strikes, sweeping_hazards, gaze, qte). Estimates are in [estimates] and
+# the comments, each beside the Wiki's words.
+# Not built (rsmod-backlog): Awakened; the quest form and the DT2 gate (DT2 isn't built; Ryan: unlocks stay); the
+# immunity to magic and ranged until the tendrils rise (they rise as he is first attacked); the perfect-kill loot; his
+# single spike "if he is somehow unable to attack them" (rsmod-backlog#1470, needs an unreachable condition: as `distance = "far"` he spiked
+# from his reach and never walked in, CI 51195808248).
+key = "vardorvis"
+index = 39
+display = "Vardorvis"
+kc_key = "vardorvis"
+wiki_page = "Vardorvis"
+hooks = ["spec_attacks"]
+
+[npc]
+main = "vardorvis"
+variants = []
+size = 2
+respawn_ticks = 17
+aggressive = false
+heal_percent = 50
+hp_scaled = { strength = 360, defence = 145 }
+
+[stats.normal]
+hitpoints = 700
+attack = 280
+strength = 270
+defence = 215
+magic = 215
+ranged = 0
+attack_bonus = 190
+strength_bonus = 10
+magic_bonus = 0
+ranged_bonus = 0
+def_stab = 215
+def_slash = 65
+def_crush = 85
+def_magic = 580
+def_light = 580
+def_standard = 580
+def_heavy = 580
+immune_poison = true
+immune_venom = true
+
+[stats.story]
+damage_percent = 50
+[stats.hard]
+damage_percent = 125
+
+# Melee: next to the player. Protect from Melee "reduces it by roughly ~75%".
+[[attacks]]
+name = "melee"
+style = "melee_slash"
+max_hit = 43   # Wiki infobox 32-43 (importer): the melee is rolled from his strength, 270 -> 32, 360 -> 43.
+range = 1
+speed = 5
+anim = "npc_vardorvis_01_melee_01"
+distance = "near"
+prayer_blocks = 75
+weight = 6   # Estimate: the fork's 6 to 1 against the darts (the Wiki says only "at random").
+
+# Darting Spikes: he darts beside the player, a crack under them each time.
+[[attacks]]
+name = "darts"
+style = "melee_slash"
+max_hit = 43   # Wiki infobox max (importer); each dart's vines deal their own 25.
+range = 1
+speed = 5
+anim = "npc_vardorvis_01_dash_01"
+distance = "near"
+special = "darts"
+weight = 1
+
+# Swinging Axes: the first after three autos (Strategies), then every third attack (estimate: the Wiki gives no rate).
+[[attacks]]
+name = "axes"
+style = "melee_slash"
+max_hit = 43   # Wiki infobox max (importer); the axes deal their own 35.
+range = 12
+speed = 5
+special = "axes"
+
+# Enraged (below 33% = 231): more often (estimate: every second attack).
+[[attacks]]
+name = "axes_enraged"
+style = "melee_slash"
+max_hit = 43   # Wiki infobox max (importer); the axes deal their own 35.
+range = 12
+speed = 5
+special = "axes_enraged"
+
+# Head Gaze (below 570): "Vardorvis will not melee while the projectile is in the air, and will take exactly two ticks
+# to melee the player once the projectile has hit": 3 ticks of flight and 2 after it fill his 5.
+[[attacks]]
+name = "gaze"
+style = "ranged"
+max_hit = 0
+range = 12
+speed = 5
+special = "gaze"
+
+[[attacks]]
+name = "gaze_enraged"
+style = "ranged"
+max_hit = 0
+range = 12
+speed = 5
+special = "gaze_enraged"
+
+# Strangle (below 570): "Vardorvis will strike his arm into the ground and entangle the player in tendrils."
+[[attacks]]
+name = "strangle"
+style = "typeless"
+max_hit = 25
+range = 12
+speed = 5
+anim = "npc_vardorvis_01_entangle_start"
+special = "strangle"
+
+[[specials]]
+name = "darts"
+trigger = { passive = true }
+immediate = true
+effect = "dash_strikes"
+# Wiki: "a crack ... under the player on the first dart"; cracks erupt "dealing up to 25 damage". Counts: Strategies.
+# Estimates: the darts a tick apart from the next tick, the vines 3 ticks after the crack (the fork's timings).
+params = { count_by_hp = [[500, 1], [130, 2], [0, 3]], first_ticks = 1, land_ticks = 3, max_hit = 25, anim = "npc_vardorvis_01_dash_01", warn_spotanim = "vfx_vardorvis_spike_warning_01", strike_spotanim = "vfx_vardorvis_spike_combined" }
+
+# Paths: the fork's eight (the arena's edges and corners, 5 tiles out, a 2-tile inset), each [dx, dz, step x, step z]
+# from his spawn; they sweep 2, 2, 2 and 1 tiles a tick after a 4-tick windup (fork). 1/4 for the third axe: estimate.
+[[specials]]
+name = "axes"
+trigger = { every_attacks = 3, priority = 2 }
+immediate = true
+effect = "sweeping_hazards"
+params = { npc = "vardorvis_axe", size = 3, paths = [[-3, -3, 1, 1], [-3, 0, 1, 0], [-3, 3, 1, -1], [0, -3, 0, 1], [0, 3, 0, -1], [3, -3, -1, 1], [3, 0, -1, 0], [3, 3, -1, -1]], steps = [2, 2, 2, 1], windup_ticks = 4, windup_anim = "npc_vardorvis_axe_01_attack_start", anim = "proj_vardorvis_axe_01", count_by_hp = [[690, 1], [230, 2], [0, 3]], extra_percent = 25, extra_above = 231, extra_below = 691, max_hit = 35, prayer_blocks = 50, bleed = { damage = 3, every = 3, ticks = 14 } }
+
+[[specials]]
+name = "axes_enraged"
+trigger = { every_attacks = 2, hp_below = 231, priority = 1 }
+immediate = true
+effect = "sweeping_hazards"
+params = { npc = "vardorvis_axe", size = 3, paths = [[-3, -3, 1, 1], [-3, 0, 1, 0], [-3, 3, 1, -1], [0, -3, 0, 1], [0, 3, 0, -1], [3, -3, -1, 1], [3, 0, -1, 0], [3, 3, -1, -1]], steps = [2, 2, 2, 1], windup_ticks = 4, windup_anim = "npc_vardorvis_axe_01_attack_start", anim = "proj_vardorvis_axe_01", count_by_hp = [[0, 3]], max_hit = 35, prayer_blocks = 50, bleed = { damage = 3, every = 3, ticks = 14 } }
+
+# The head rises within 3 tiles of the arena's middle (fork) and fires once (no damage: the Wiki gives none).
+[[specials]]
+name = "gaze"
+trigger = { every_attacks = 5, at = 2, hp_below = 570, priority = 4 }
+immediate = true
+effect = "gaze"
+params = { npc = "vardorvis_head_tentacle", spread = 3, flight_ticks = 3, projectile = "vfx_vardorvis_head_projectile_ranged_01", style = "ranged", prayer_drain = 10, lock_ticks = 3, message = "<col=ff289d>Vardorvis' head gazes upon you...</col>", locked_message = "You've been injured and can't use protection prayers!" }
+
+[[specials]]
+name = "gaze_enraged"
+trigger = { every_attacks = 3, at = 1, hp_below = 231, priority = 3 }
+immediate = true
+effect = "gaze"
+params = { npc = "vardorvis_head_tentacle", spread = 3, flight_ticks = 3, projectile = "vfx_vardorvis_head_projectile_ranged_01", style = "ranged", prayer_drain = 10, lock_ticks = 3, message = "<col=ff289d>Vardorvis' head gazes upon you...</col>", locked_message = "You've been injured and can't use protection prayers!" }
+
+# The spores overlay (cache interface vardorvis_qte); "~25" if any is left after 5 ticks (Strategies).
+[[specials]]
+name = "strangle"
+trigger = { every_attacks = 7, at = 4, hp_below = 570, priority = 5 }
+immediate = true
+effect = "qte"
+params = { interface = "vardorvis_qte", model = "qte_model_", varbit = "vardorvis_qte_", fewest = 4, most = 6, window_ticks = 5, damage = 25, setup_script = "vardorvis_qte_setup", fade_script = "script1823", message = "<col=ff3045>Vardorvis entangles you in some tendrils!</col>", escape_message = "<col=229628>You manage to escape from the tendrils.</col>", fail_message = "<col=ff3045>The tendrils tighten around you, damaging you in the process!</col>" }
+
+[arena]
+# The walled ring (map: walls x 1119 and 1139, z 3408 and 3428); his spawn is the Wiki's map pin. In and out over the
+# rocks in its north-west corner (1118,3428), the arena's static map (the OSRS instance's template).
+area = [[1120, 3409], [1138, 3427], 0]
+spawn = [1128, 3417, 0]
+spawn_mode = "on_entry"
+entry = { kind = "loc_op", target = "dt2_stranglewood_boss_entry_op", op = "Climb-over", land = [1120, 3427, 0] }
+# Out to the rocks' west tile, where Climb-over starts: 1117,3429 (one north) is a pocket cut off from the rowboat on
+# the real map (CI 51201219055: from it a player got no further than 1136,3443).
+exit = { kind = "via_entry", land = [1117, 3428, 0] }
+safe_logout = [1117, 3428, 0]
+reset = ["on_enter_if_empty", "on_leave", "on_death", "on_logout"]
+cannon = false
+# DT2 stand-ins (rsmod-backlog: the DT2 gate): the cache shows the rocks' Climb-over, and the Kebos rowboat at all,
+# only as DT2 goes on (multilocs on varbit dt2_stranglewood, past 36 and past 5), so their option forms are placed.
+# His tablet by the rocks shows only once DT2 sets dt2_scoreboards (1: Read; 2: also Read (Awakened)): Read is placed.
+stand_ins = [
+  { from = "dt2_stranglewood_boss_entry", into = "dt2_stranglewood_boss_entry_op", at = [1118, 3428, 0] },
+  { from = "dt2_stranglewood_boat_in", into = "dt2_stranglewood_boat_vis", at = [1227, 3469, 0] },
+  { from = "vardorvis_scoreboard", into = "vardorvis_scoreboard_vis", at = [1116, 3426, 0] },
+  # The way out (rsmod-backlog#1474): on the static map the rocks are walled off from inside the ring (walls 85 on
+  # 1119,3427 and 1119,3428's west side: CI 51204600519, no inside tile reaches them; the game's instance lets a
+  # player climb them from inside). A second set of the rocks inside the corner, south of the entry land, clear of
+  # his axes' paths (they sweep x 1124-1136, z 3410-3424 round his spawn): Climb-over from inside leaves (via_entry).
+  { into = "dt2_stranglewood_boss_entry_op", at = [1120, 3426, 0] },
+]
+# His tablet: his scoreboard with the kill count (deaths and best times aren't kept: "-"; the global column is the
+# player's own); its Awakened form's Read (Awakened) shows 0 (Awakened is not built). Authored, as is the chest's line:
+# DT2's lore chest 6 by his arena holds a quest page (DT2 is not built).
+notices = [
+  { loc = "vardorvis_scoreboard_vis", op = "Read", scoreboard = "vardorvis_scoreboard" },
+  { loc = "vardorvis_scoreboard_vis_awakened", op = "Read", scoreboard = "vardorvis_scoreboard" },
+  { loc = "vardorvis_scoreboard_vis_awakened", op = "Read (Awakened)", scoreboard = "vardorvis_scoreboard", awakened = true },
+  { loc = "dt2_stranglewood_lore_chest_6", op = "Search", say = "You search the chest but find nothing." },
+]
+
+[drops]
+table = "12223"
+
+[tips]
+lines = [
+  "Pray melee: he only melees you, and heals half of what he deals.",
+  "Watch the axes come in from the edges and step out of their path; they bleed you, more while you run.",
+  "Below 570 keep Protect from Missiles ready for his head's gaze, and click every spore when he strangles you.",
+]

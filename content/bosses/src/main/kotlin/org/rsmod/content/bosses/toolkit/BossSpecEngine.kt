@@ -174,7 +174,7 @@ constructor(
                 "burrow", "teleport", "heal", "charge", "aoe_tiles",
                 "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze",
                 "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "dragonfire",
-            )
+            ) + BossMovesScript.EFFECTS
         val BUILT_TRIGGERS =
             setOf("on_hit_chance", "hp_between", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive") +
                 BossAttackRules.EVERY_ATTACKS_ONLY + BossAttackRules.EVERY_ATTACKS

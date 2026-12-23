@@ -34,6 +34,8 @@ gives_up_at = { type = "int", source = "person" }
 hurt_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 hurt_less_by = { type = "enum_list", source = "person", values = ["melee", "ranged", "magic", "air_spell", "water_spell", "earth_spell", "fire_spell", "typeless"] }
 hurt_less_divisor = { type = "int", source = "person" }
+heal_percent = { type = "int", source = "wiki" }
+hp_scaled = { type = "table", source = "wiki", keys = ["attack", "strength", "defence", "magic", "ranged"] }
 
 ["stats.normal"]
 hitpoints = { type = "int", source = "wiki" }
@@ -84,6 +86,7 @@ miss_spotanim = { type = "spotanim", source = "person" }
 when_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 unless_prayer = { type = "enum", source = "person", values = ["melee", "ranged", "magic"] }
 melee_reach = { type = "int", source = "person" }
+prayer_blocks = { type = "int", source = "wiki" }
 
 ["forms[]"]
 npc = { type = "npc", source = "person" }
@@ -97,7 +100,7 @@ on_enter = { type = "string", source = "person" }
 
 ["specials[]"]
 name = { type = "string", source = "person" }
-effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "appear_beside", "dragonfire", "knockback"] }
+effect = { type = "enum", source = "person", values = ["burrow", "teleport", "charge", "aoe_tiles", "heal", "summon", "stat_drain", "energy_drain", "heal_by_damage", "damage_per_missing_hp", "pierce", "freeze", "player_teleport", "unequip", "aoe_target", "hits", "special_energy_drain", "hook", "appear_beside", "dragonfire", "knockback", "dash_strikes", "sweeping_hazards", "gaze", "qte"] }
 trigger = { type = "table", source = "person", keys = ["on_hit_chance", "every_ticks", "hp_between", "out_of_reach_ticks", "after_attacks", "first_after", "cycle", "on_attack_percent", "needs_damage", "needs_hit", "passive", "scene_ticks", "hit_from_afar", "every_attacks", "at", "hp_below", "priority", "skip_percent"] }
 weight = { type = "int", source = "person" }
 telegraph_anim = { type = "seq", source = "person" }
@@ -121,6 +124,8 @@ safe_logout = { type = "coord", source = "person" }
 reset = { type = "enum_list", source = "person", values = ["on_enter", "on_enter_if_empty", "on_leave", "on_death", "on_logout"] }
 requires = { type = "table", source = "person", keys = ["light_source", "quest", "skill", "per_entry_cost", "diary", "diary_live"] }
 cannon = { type = "bool", source = "person" }
+stand_ins = { type = "list", source = "person" }
+notices = { type = "list", source = "person" }
 heal = { type = "table", source = "person", keys = ["target", "op", "cooldown_ticks", "out_of_combat", "message", "too_soon", "in_combat"] }
 spawn_mode = { type = "enum", source = "person", values = ["world", "on_entry"] }
 

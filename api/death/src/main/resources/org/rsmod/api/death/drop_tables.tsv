@@ -10442,6 +10442,44 @@ main	13249	7	7	0	1	65	# teleportscroll_cerberus
 sharedref	rdt	3	130
 tertiary	26996	1	1	0	1	15	# arceuus_corpse_hellhound_initial
 tertiary	13245	1	1	0	1	2000	# jar_of_souls
+table	12223	# Vardorvis
+main	7936	120	180	1	1	100	# blankrune_high
+main	440	38	57	1	1	100	# iron_ore
+main	442	38	57	1	1	100	# silver_ore
+main	453	130	195	1	2	25	# coal
+main	447	38	57	1	1	100	# mithril_ore
+main	449	45	67	1	2	25	# adamantite_ore
+main	451	18	27	1	1	50	# runite_ore
+main	1607	17	25	1	1	100	# sapphire
+main	1605	17	25	1	1	100	# emerald
+main	1603	17	25	1	1	100	# ruby
+main	1619	25	37	1	1	20	# uncut_ruby
+main	1617	25	37	1	1	20	# uncut_diamond
+main	19580	36	54	0	2	25	# rune_javelin_head
+main	19582	36	54	0	2	25	# dragon_javelin_head
+main	11232	100	150	0	1	50	# dragon_dart_tip
+main	383	200	300	1	1	100	# raw_shark
+main	825	42	63	0	1	100	# bronze_javelin
+main	828	42	63	0	1	100	# mithril_javelin
+main	829	42	63	0	1	100	# adamant_javelin
+main	9245	60	90	0	1	100	# xbows_crossbow_bolts_runite_tipped_onyx_enchanted
+main	558	120	180	0	1	100	# mindrune
+main	554	120	180	0	1	100	# firerune
+main	4699	200	300	0	2	25	# lavarune
+main	565	200	300	0	2	25	# bloodrune
+main	566	400	600	0	1	50	# soulrune
+tertiary	28285	1	1	0	1	1088	# ultor_vestige
+tertiary	28276	1	1	0	3	1088	# chromium_ingot
+tertiary	28319	1	1	0	1	1088	# soulreaper_axe_head
+tertiary	26241	1	1	0	1	3264	# virtus_mask
+tertiary	26243	1	1	0	1	3264	# virtus_top
+tertiary	26245	1	1	0	1	3264	# virtus_legs
+tertiary	28330	1	1	0	2	51	# vardorvis_tablet
+tertiary	28334	1	1	0	5	403	# dt2_awakeners_orb
+tertiary	28268	1	1	0	1	204	# blood_quartz
+tertiary	7060	3	4	0	10	53	# potato_tuna+sweetcorn
+tertiary	139	1	1	0	10	53	# 3doseprayerrestore
+tertiary	12699	1	1	0	10	53	# 2dose2combat
 # Generated 2026-12-22 (W2) by tools/drop-tables/wiki_drops_to_tsv.py from the Wiki page "Demonic gorilla" (wiki-cache), only this table taken. The four noted herbs are hand-added: the tool logs their {{#expr}} rarities as unparsed (as for Drake); herbbase = 18/500/128, so kwuarm 40x = 9/800, cadantine and dwarf weed 32x = 9/1000, lantadyme 24x = 27/4000, 7-13 noted. Not here: the tree-herb seed table's doubled quantity (multiplier=2), which the format cannot say (rsmod-backlog#1472).
 table	7144,7145,7146,7147,7148,7149	# Demonic gorilla
 always	25772	1	1	0	# malicious_ashes
