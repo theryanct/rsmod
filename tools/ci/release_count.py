@@ -25,8 +25,9 @@ TICKET_CHECKS = ("op_new", "content_steps")
 BOOT_RX = re.compile(r"BOOT OK after (\d+)s")
 STATIC_RX = re.compile(r"BOOT-STATIC steps=(\d+) ran=(\d+) red=(\d+)")
 UNITS_RX = re.compile(r"BASE-EVIDENCE (?:unit )?testcases=(\d+)")
-OPCOV_RX = re.compile(r"op_coverage: (\d+) gaps")
+OPCOV_RX = re.compile(r"op_coverage: \d+ gaps.*\bNEW (\d+)")
 SHORT_RX = re.compile(r"SHORT-RELEASE (yes|no)")
+MODE_RX = re.compile(r"RAIL-GATE scope=\S+ .*\bmode=(\S+)")
 
 
 def suite_class(name):
@@ -67,7 +68,7 @@ def run_problems(kind, run, tree):
 
 def count(ev):
     """-> (ok, verdict line, [problems])."""
-    p = []
+    p = [f"collect: {x}" for x in ev.get("collect_problems") or []]  # what the collector could not find
     tree = ev.get("tree") or ""
     if not re.fullmatch(r"[0-9a-f]{40}", tree):
         p.append("the release's tree is not given")
@@ -131,13 +132,21 @@ def count(ev):
         static = f"{done}/{steps}"
         if done != steps or sred:
             p.append(f"boot: static steps {done} of {steps} ran, {sred} red")
+    m = MODE_RX.search(text)
+    mode = m.group(1) if m else None
     units = [int(x) for x in UNITS_RX.findall(text)]
-    if not units:
+    if mode == "main":
+        pass  # main's own run has no base job: its units were counted on the release run of the same tree
+    elif not units:
         p.append("boot: no 'BASE-EVIDENCE testcases=' line")
     elif limits.get("min_units") is not None and max(units) < limits["min_units"]:
         p.append(f"boot: {max(units)} unit testcases, fewer than {limits['min_units']}")
-    if not OPCOV_RX.search(text):
-        p.append("boot: no 'op_coverage:' line")
+    m = OPCOV_RX.search(text)
+    op_new = int(m.group(1)) if m else None
+    if op_new is None:
+        p.append("boot: no 'op_coverage: ... NEW n' line")
+    elif op_new:
+        p.append(f"boot: op_coverage NEW {op_new}, not 0")
     m = SHORT_RX.search(text)
     if ev.get("short"):
         if not m:
@@ -158,7 +167,8 @@ def count(ev):
     tests = sum(t for t, _ in ran.values())
     counted = len(want & set(ran))
     stats = (f"sha={str(ev.get('sha'))[:9]} classes={counted}/{len(want)} exceptions={len(exceptions)} tests={tests} "
-             f"strict={jobs_ok}/{jobs_all} boot={boot_s}s static={static} units={max(units) if units else None}")
+             f"strict={jobs_ok}/{jobs_all} boot={boot_s}s static={static} units={max(units) if units else None} "
+             f"op_new={op_new} mode={mode}")
     line = f"RELEASE-COUNT {'ok' if not p else 'red'} {stats}" + (f" problems={len(p)}" if p else "")
     return not p, line, p
 
