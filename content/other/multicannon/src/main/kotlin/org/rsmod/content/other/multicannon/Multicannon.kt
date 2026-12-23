@@ -502,6 +502,9 @@ public object CannonNoGoAreas {
             Area("Scurrius' Lair", "scurrius", CoordGrid(3288, 9857, 0), CoordGrid(3309, 9878, 0), "It's far too damp for you to set up a cannon in here."),
             // The three rooms are alike, 64 tiles apart; only the west one is built (spec cerberus).
             Area("Cerberus' Lair", "cerberus", CoordGrid(1226, 1225, 0), CoordGrid(1253, 1257, 0), "Your cannon would melt if you set it up here."),
+            // Wiki Dwarf multicannon, Prohibited areas: "Ruins of Tapoyauik ... An ancient magical force won't let you set up
+            // a cannon here." Only her room is boxed here (the spec's arena area); the rest of the ruins isn't built (#1473).
+            Area("Amoxliatl's room", "amoxliatl", CoordGrid(1348, 4494, 0), CoordGrid(1376, 4528, 0), "An ancient magical force won't let you set up a cannon here."),
         )
 
     public fun at(coords: CoordGrid): Area? = areas.firstOrNull { it.contains(coords) }
