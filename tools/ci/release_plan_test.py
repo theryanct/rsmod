@@ -174,9 +174,9 @@ def tools_only_cases(g):
         first == "mode=affected (tools-only: standard set, 1 path(s), list b10b)" and rows == dict.fromkeys(("WalkTest", "Diary2Test", "PickTest"), at.STANDARD)
         and "tools-only: tools/x.py" in text)
     picks = open(os.path.join(g.d, at.OUT), encoding="utf-8").read().splitlines()
-    yield "tools-only: ... one Gradle line per module, real class names", picks == [
-        f"{PICK_TASK} --tests org.rsmod.content.skills.pick.PickTest",
-        f"{QUESTS_TASK} --tests {QT}Diary2Test --tests {QT}WalkTest"]
+    yield f"tools-only: ... one Gradle line per module, real class names {picks}", picks == [
+        f"{QUESTS_TASK} --tests {QT}Diary2Test --tests {QT}WalkTest",
+        f"{PICK_TASK} --tests org.rsmod.content.skills.pick.PickTest"]
     yield "tools-only: ... a second class of one file is found by its declaration, not the file name", "Diary2Test" in rows and "DiaryTest" not in rows
     new = {"tools/ci/new_tool.py": "pass\n", ".github/workflows/x.yml": "on: push\n"}
     yield "tools-only: new files and a deleted one under tools/ and .github/ too (the list said tools)", (
