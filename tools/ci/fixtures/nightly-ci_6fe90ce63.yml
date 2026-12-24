@@ -1,0 +1,361 @@
+name: Integration Tests
+
+on:
+  schedule:
+    # Schedule the workflow to run every day at 2:00 AM UTC
+    - cron: '0 2 * * *'
+  # No push trigger (R0b, 2026-12-12): integ/** runs this as Batch boot's `integ` job, so its result
+  # feeds `rail-gate` on the same push run. No main-push run (2026-12-06, CI speed).
+  workflow_dispatch:
+  # batch-boot's `full` job (worker branch changing core code) and `integ` job (integ/** bundles).
+  workflow_call:
+    inputs:
+      base_done:
+        description: 'The caller already needs a green base (base.yml), so it is not run twice'
+        type: boolean
+        required: false
+        default: false
+      compiled:
+        description: >-
+          How many compile results the caller's base handed on (base.yml's output). Exactly 0 = nothing was uploaded, so
+          the parts skip the download; anything else, also empty (unknown), and they download, so a package that was
+          handed on and then is missing stays an error marker.
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: integration-${{ github.ref }}
+  # Cancel a superseded run on worker branches only; main and integ batches always finish.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
+
+# Sharded (Ryan 2026-11-29, batch cycle time): 6 parallel shards (tools/ci/integ_shard.sh) (the
+# report-only strict runner is its own workflow, strict-quests.yml), then one report job that merges every shard's JUnit XML and applies the
+# gate. Each job downloads + packs the game cache itself (never cached or uploaded: public repo).
+jobs:
+  # The cheap checks first: the shards never start on a red base. Only the scheduled run on main goes
+  # ahead without it, as the safety net.
+  base:
+    if: github.event_name != 'schedule' && !inputs.base_done
+    permissions:
+      contents: read
+    uses: ./.github/workflows/base.yml
+    with:
+      mode: full
+
+  shard:
+    needs: base
+    if: "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3 (v4.0.0 used the retired cache API: every save failed)
+        env:
+          # b208 build cache: every job shares core-ci "build"'s Gradle home (deps + build cache from
+          # main's full build), so a branch recompiles only changed modules. Only core-ci on main writes.
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: build
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB_INSTANCE: b8a35c2f917259958c9abe8f2ff1b5ff
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+
+      # What base already compiled on this commit. The scheduled run has no base; it and a failed download just take longer.
+      # Base handed on 0 results (Gradle's cache had them all): nothing was uploaded, so no download and no error
+      # marker (long run 51482906489: 6 markers, one per part).
+      - name: Classes compiled in base
+        if: github.event_name != 'schedule' && !(inputs.base_done && inputs.compiled == '0') && !(!inputs.base_done && needs.base.outputs.compiled == '0')
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-${{ github.sha }}-${{ github.run_id }}
+          path: ~/.gradle/caches/build-cache-1
+
+      # 43594 lies in Linux's ephemeral port range; an outbound socket could own it and a test
+      # server's bind then failed ("Address already in use").
+      - name: Keep ephemeral ports clear of the game port
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="50000 65000"
+
+      - name: Set up RS Mod (game cache from the Actions cache when unchanged)
+        uses: ./.github/actions/rsmod-install
+
+      - name: Run integration shard ${{ matrix.shard }}
+        # A hang fails the step (log + watchdog thread dumps kept) instead of the 60-min job cancel.
+        timeout-minutes: 25
+        env:
+          # Scheduled runs rerun every test (no build-cache replay); see integration-test-suite.gradle.kts.
+          INTEG_FRESH: ${{ github.event_name == 'schedule' && '1' || '' }}
+        run: |
+          set -o pipefail
+          bash tools/ci/integ_shard.sh ${{ matrix.shard }} 2>&1 | tee part.log
+
+      # Text only (test results), never .data/cache. Copied under ci-xml/<module path>/... so the
+      # report job can restore them at their module paths.
+      - name: Collect JUnit XML
+        if: always()
+        run: |
+          mkdir -p ci-xml
+          find . -path ./ci-xml -prune -o -path '*/build/test-results/integration/TEST-*.xml' -print \
+            | while read -r f; do mkdir -p "ci-xml/$(dirname "$f")"; cp "$f" "ci-xml/$f"; done
+          echo "$(find ci-xml -name 'TEST-*.xml' | wc -l) result files"
+          # Report files a test writes itself (QuestJournalCoverageTest -> journal-coverage.tsv,
+          # SharedNpcTalkTest -> shared-npc-menu.tsv). Since sharding (b110) they never reached the
+          # report job, so the DoD journal column read not-run and its ratchet was inert.
+          if ls .data/integ/*.tsv >/dev/null 2>&1; then
+            mkdir -p ci-xml/.data/integ && cp .data/integ/*.tsv ci-xml/.data/integ/
+            echo "test report files: $(ls ci-xml/.data/integ | tr '\n' ' ')"
+          fi
+          python3 -I tools/ci/ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv
+
+      - name: Failures
+        if: always()
+        run: python3 -I tools/ci/failures.py tests ci-xml .data/failures/part-${{ matrix.shard }}.tsv part.log
+
+      - name: Upload failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-part-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload shard JUnit XML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-shard-${{ matrix.shard }}-${{ github.sha }}-${{ github.run_id }}
+          path: ci-xml
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: warn
+
+  report:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Download shard JUnit XML
+        uses: actions/download-artifact@v4
+        with:
+          pattern: junit-shard-*-${{ github.sha }}-${{ github.run_id }}
+          path: ci-xml
+          merge-multiple: true
+
+      - name: Restore results at their module paths
+        run: |
+          if [ -d ci-xml ]; then cp -r ci-xml/. .; fi
+          echo "$(find . -path '*/build/test-results/integration/TEST-*.xml' | wc -l) result files"
+
+      # False-green guard: every file a test writes for this job (tools/ci/report_inputs.tsv) must have
+      # arrived from the shards (the journal ratchet was inert b110-b127 because one never did).
+      - name: Report inputs present
+        id: inputs
+        continue-on-error: true
+        run: |
+          miss=0
+          while IFS= read -r line; do
+            case "$line" in ''|'#'*) continue;; esac
+            f=$(printf '%s' "$line" | cut -f1)
+            if [ -s "$f" ]; then echo "ok   $f"; else echo "::error::missing report input $f ($(printf '%s' "$line" | cut -f2))"; miss=1; fi
+          done < tools/ci/report_inputs.tsv
+          exit $miss
+
+      # REPORT-ONLY: swallowed SCRIPT_ERRORs and unhandled queue entries per test class (a test can
+      # pass while a script throws). Fail mode comes once the count is 0 or baselined.
+      - name: Swallowed script errors (report)
+        continue-on-error: true
+        run: python3 -I tools/ci/script_errors.py ci-xml
+
+      # SpecPlayer play-all (REPORT-ONLY, manager 12-09): per spec'd quest edges walked / gaps and the
+      # walked-floor check (FLOOR lines from SpecPlayAllTest). Not part of FINAL until Ryan decides.
+      - name: SpecPlayer play-all (report)
+        continue-on-error: true
+        run: python3 -I tools/ci/specplayer_report.py ci-xml
+
+      # Quest unlock-gate coverage (REPORT-ONLY, M5 item 2): every gate site in src/main and whether a
+      # test hears it refuse (locked) and passes it with the quest done (open). Static, no XML needed.
+      - name: Unlock-gate probes (report)
+        continue-on-error: true
+        run: python3 -I tools/quest-check/unlock_probes.py --repo .
+
+      # Gate (2026-12-06): a step that clicks an npc a player cannot see (placeholder model or a
+      # hidden multinpc) fails unless baselined in tools/quest-check/step_invisible_baseline.tsv.
+      - name: Stage visibility (gate, new only)
+        id: stagevis
+        continue-on-error: true
+        run: python3 -I tools/ci/stage_invisible.py ci-xml
+
+      - name: Step visibility (gate, new only)
+        id: visibility
+        continue-on-error: true
+        run: python3 -I tools/ci/step_invisible.py ci-xml
+
+      # N/M pass + per-test TSV + quest coverage (QuestList.kt vs integration sources). Text only.
+      - name: Integration report
+        run: python3 tools/ci/integ_summary.py
+
+      # False-green guard: every integration test file must have a JUnit result with >= 1 case
+      # (a class that never compiled, or was filtered out of every shard, fails the gate).
+      # Event evidence (trust pyramid): one textshot file per playthrough class; a class that traced
+      # state changes without textshots fails (nothing proves what the player saw).
+      - name: Textshot evidence
+        id: textshots
+        continue-on-error: true
+        run: python3 -I tools/ci/textshots.py ci-xml --out .data/integ/textshots
+
+      - name: Test evidence
+        id: evidence
+        continue-on-error: true
+        run: python3 -I tools/ci/integ_evidence.py . --out .data/integ/evidence.tsv
+
+      # No test class in two parts (or in none: the step above).
+      - name: Every class in one part only
+        id: once
+        continue-on-error: true
+        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ 6
+
+      # Quest Helper semantic sync (world). Findings are report-only except the QH_FAIL_ON categories. The EVIDENCE is
+      # gated: >= 125 quests checked and > 2000 QH-TRACE lines in the shards' JUnit XML (printed by the
+      # playthrough runner), or it did not really run.
+      - name: QH semantic sync (report) + evidence (gate)
+        id: qh
+        continue-on-error: true
+        run: |
+          if [ ! -f tools/quest-check/qh_semantic.py ]; then echo "::error::qh_semantic: tool missing"; exit 1; fi
+          python3 -I tools/quest-check/qh_semantic.py --trace ci-xml --out .data/integ/qh-semantic.tsv | tee .data/integ/qh-semantic.txt || true
+          line=$(grep -E '^QH-SEMANTIC ' .data/integ/qh-semantic.txt | tail -1)
+          quests=$(echo "$line" | grep -oE 'quests=[0-9]+' | cut -d= -f2)
+          traces=$(grep -rhoE 'QH-TRACE' ci-xml 2>/dev/null | wc -l)
+          echo "evidence: quests=${quests:-0} (need >= 125), QH-TRACE lines=$traces (need > 2000)"
+          [ "${quests:-0}" -ge 125 ] && [ "$traces" -gt 2000 ] || { echo "::error::QH semantic check did not really run"; exit 1; }
+          # Per-category fail mode (manager 2026-11-30): these QH-SEMANTIC counts must be 0. A category
+          # moves here once its backlog is drained (next: meaning); the others stay report-only.
+          fail=0
+          for cat in $QH_FAIL_ON; do
+            n=$(echo "$line" | grep -oE "(^| )$cat=[0-9]+" | cut -d= -f2)
+            [ -n "$n" ] || { echo "::error::QH-SEMANTIC line has no $cat= count"; fail=1; continue; }
+            [ "$n" -eq 0 ] || { echo "::error::QH $cat=$n (must be 0; see qh-semantic.tsv)"; fail=1; }
+          done
+          exit $fail
+        env:
+          QH_FAIL_ON: coord endstate meaning
+
+      # Quest Definition of Done table (report-only) + DoD ratchet (fails on a regressed done quest).
+      - name: Quest DoD report
+        id: dod
+        continue-on-error: true
+        run: |
+          python3 -I tools/quest-check/quest_check.py > /dev/null || true
+          python3 -I tools/quest-check/transcript_diff.py --out .data/integ/transcript.tsv > /dev/null || true
+          python3 -I tools/quest-check/inline_rewards.py > .data/integ/inline-rewards.txt || true
+          cp .data/quest-check/inline_rewards.tsv .data/integ/ 2>/dev/null || true
+          python3 -I tools/quest-check/completion_vars.py > .data/integ/completion-vars.txt || true
+          python3 -I tools/quest-check/silent_progress_npcs.py > .data/integ/silent-npcs.txt || true
+          cp .data/quest-check/silent_progress_npcs.tsv .data/integ/ 2>/dev/null || true
+          python3 -I tools/quest-check/real_state_values.py > .data/integ/real-state-values.txt || true
+          # Report-only (skilling, 2026-11-30): hand-ins that remove an item, then run a closable chat,
+          # then commit progress (closing the chat loses the item). Heuristic; owners triage rows.
+          if [ -f tools/quest-check/itemloss_scan.py ]; then
+            python3 -I tools/quest-check/itemloss_scan.py . tools/quest-check/quest_owners.tsv | tee .data/integ/itemloss.txt || true
+          fi
+          # DoD #1 full runner (from0 -> complete in one class's QH-TRACE). Its own shrink-only gap
+          # ratchet fails this step on a NEW gap; quest_dod.py then requires it for `done`.
+          rc=0
+          if [ -f tools/ci/full_runner.py ]; then
+            python3 -I tools/ci/full_runner.py --trace ci-xml --out .data/integ/full-runner.tsv || rc=1
+          else echo "::error::full_runner: tool missing"; rc=1; fi
+          python3 -I tools/ci/quest_dod.py || rc=1
+          exit $rc
+
+      - name: Upload integration report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integ-report-${{ github.sha }}-${{ github.run_id }}
+          path: .data/integ/*
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: warn
+
+      # Raw JUnit XML for EVERY module (full stack traces + stdout), merged from the shards. Names carry
+      # the run id (R1): under workflow_call that is the calling Batch boot run, which verify.py reads.
+      - name: Upload JUnit XML (all modules)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-xml-${{ github.sha }}-${{ github.run_id }}
+          path: ci-xml
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: warn
+
+      # Checks that went red here, for the one failure report.
+      - name: Failures
+        if: always()
+        run: |
+          printf '%s\n' "RED quest definition of done ${{ steps.dod.outcome }}" "RED test evidence ${{ steps.evidence.outcome }}" \
+            "RED every class once ${{ steps.once.outcome }}" "RED Quest Helper ${{ steps.qh.outcome }}" "RED report inputs ${{ steps.inputs.outcome }}" \
+            "RED step visibility ${{ steps.visibility.outcome }}" "RED textshots ${{ steps.textshots.outcome }}" \
+            "RED stage visibility ${{ steps.stagevis.outcome }}" | sed -n 's/ failure$/: see this step in the report job/p' > checks.log
+          python3 -I tools/ci/failures.py lines 'report checks' .data/failures/report.tsv checks.log
+
+      - name: Upload failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failures-report-${{ github.sha }}-${{ github.run_id }}
+          path: .data/failures
+          overwrite: true
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Every failure, parts first
+        if: always() && !inputs.base_done
+        uses: actions/download-artifact@v4
+        with:
+          pattern: failures-*-${{ github.sha }}-${{ github.run_id }}
+          path: .data/all-failures
+      - name: Failure report
+        if: always() && !inputs.base_done
+        run: python3 -I tools/ci/failures.py show .data/all-failures
+
+      # A red daily run: which of the last merges had not picked the failed test? (checks those merges out, so after the uploads)
+      - name: Tests the choice had missed
+        if: always() && github.ref == 'refs/heads/main' && needs.shard.result != 'success'
+        continue-on-error: true
+        run: |
+          git fetch -q --deepen=40 origin main
+          python3 -I tools/ci/daily.py missed ci-xml
+
+      # The gate: any shard failed (a red test or a build error), or the DoD ratchet failed.
+      - name: Fail if any integration test failed
+        if: needs.shard.result != 'success' || steps.dod.outcome == 'failure' || steps.evidence.outcome == 'failure' || steps.once.outcome == 'failure' || steps.qh.outcome == 'failure' || steps.inputs.outcome == 'failure' || steps.visibility.outcome == 'failure' || steps.textshots.outcome == 'failure' || steps.stagevis.outcome == 'failure'
+        run: |
+          echo "shards: ${{ needs.shard.result }}, DoD: ${{ steps.dod.outcome }}, evidence: ${{ steps.evidence.outcome }}, once: ${{ steps.once.outcome }}, qh: ${{ steps.qh.outcome }}, inputs: ${{ steps.inputs.outcome }}, textshots: ${{ steps.textshots.outcome }}, stagevis: ${{ steps.stagevis.outcome }}"
+          exit 1
