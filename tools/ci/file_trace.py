@@ -21,6 +21,7 @@ PROC_OTHER = {"fd", "fdinfo", "mem", "environ", "root", "cwd", "map_files"}
 GIT_CONFIG = (".gitconfig", ".config/git/config", ".config/git/attributes", ".config/git/ignore")
 LINE = re.compile(r'^(\d+)\s+(?:<\.\.\. )?(\w+)(?: resumed>|\()')
 EXIT = re.compile(r'^(\d+)\s+\+\+\+ exited with (\d+) \+\+\+$')
+ENOENT = re.compile(r"\) = -1 ENOENT \(No such file or directory\)$")
 FIRST_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 STAT_LIKE = {"stat", "lstat", "newfstatat", "statx", "readlink", "readlinkat", "access", "faccessat", "faccessat2",
              "getcwd", "statfs"}
@@ -61,11 +62,28 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
     if not any((m := EXIT.match(x)) and m.group(1) == first and int(m.group(2)) == rc for x in lines):
         return False, ["(no exit line of the check's own process with its exit code: the trace is cut)"]
     outside, whole = set(), True  # not whole: still read to the end, so the record lists everything it saw
+    # A call is judged with its answer: an `<unfinished ...>` half waits for its pid's `<... call resumed>` half.
+    calls, pending = [], {}
     for line in lines:
         m = LINE.match(line)
-        if not m or " resumed>" in line[:60]:
-            continue  # a resumed line repeats no path: its unfinished half held it
+        if not m:
+            continue
+        pid, call = m.group(1), m.group(2)
+        if " resumed>" in line[:60]:
+            head = pending.pop((pid, call), None)
+            if head is not None:
+                calls.append((head, line))
+            continue
+        if line.rstrip().endswith("<unfinished ...>"):
+            pending[(pid, call)] = line
+        else:
+            calls.append((line, line))
+    calls += [(x, x) for x in pending.values()]  # never resumed (the process ended): judged without an answer
+    for line, answer in calls:
+        m = LINE.match(line)
         call = m.group(2)
+        if call != "fchdir" and ENOENT.search(answer.rstrip()):
+            continue  # nothing at that path: nothing was read or run from it (a PATH walk, git's search for .git)
         if call == "fchdir":
             whole = False
             outside.add("(fchdir: relative paths can't be placed)")
@@ -74,9 +92,8 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
         if not s or not s.group(1):
             continue
         p = s.group(1)
-        if call in ("execve", "execveat") and (line.rstrip().endswith("= -1 ENOENT (No such file or directory)")
-                                               or (posixpath.dirname(p) in path_dirs and not exists(p))):
-            continue  # a program looked for (along a PATH) and not there: nothing was read or run
+        if call in ("execve", "execveat") and posixpath.dirname(p) in path_dirs and not exists(p):
+            continue  # a program looked for along PATH and not there: nothing was read or run
         if not p.startswith("/"):
             if ".." in p.split("/"):
                 whole = False

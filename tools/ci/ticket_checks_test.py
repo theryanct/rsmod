@@ -162,6 +162,26 @@ want("trace: a PATH probe of a missing program is nothing read",
      read(tr('100 execve("/usr/bin/nope", [...]) = -1 ENOENT'))[1] == [])
 want("trace: an execve outside the release that failed ENOENT (a shell's own PATH walk) ran nothing",
      read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = -1 ENOENT (No such file or directory)'))[1] == [])
+E = " = -1 ENOENT (No such file or directory)"
+want("trace: a stat of a missing file outside (a shell's PATH walk) read nothing",
+     read(tr('100 newfstatat(AT_FDCWD, "/home/runner/.cargo/bin/awk", 0x7f, 0)' + E))[1] == [])
+want("trace: git's search for /.git, split into unfinished and resumed halves, answered ENOENT, read nothing",
+     read(tr('101 newfstatat(AT_FDCWD, "/.git" <unfinished ...>', "100 getpid() = 100",
+             '101 <... newfstatat resumed>, 0x7f, 0)' + E)) == (True, []))
+want("trace must-fail: the same split call answered 0 (it was there) is outside",
+     read(tr('101 newfstatat(AT_FDCWD, "/.git" <unfinished ...>', '101 <... newfstatat resumed>, 0x7f, 0) = 0'))[1]
+     == ["/.git"])
+want("trace must-fail: an unfinished call never resumed is judged without an answer (outside)",
+     read(tr('101 openat(AT_FDCWD, "/home/runner/x-secret", O_RDONLY <unfinished ...>'))[1] == ["/home/runner/x-secret"])
+want("trace: a '..' path that is not there (heavy.py's probe on a runner) read nothing and leaves the trace whole",
+     read(tr('100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0)' + E)) == (True, []))
+want("trace must-fail: a '..' path that is there is not whole",
+     read(tr('100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", {st_mode=S_IFREG}, 0) = 0'))[0] is False)
+want("trace must-fail: an openat outside that worked is outside, ENOENT on another line aside",
+     read(tr('100 openat(AT_FDCWD, "/home/runner/notes", O_RDONLY) = 3',
+             '100 openat(AT_FDCWD, "/home/runner/gone", O_RDONLY)' + E))[1] == ["/home/runner/notes"])
+want("trace must-fail: fchdir that failed ENOENT still can't be placed",
+     read(tr("100 fchdir(3)" + E))[0] is False)
 want("trace must-fail: an execve outside the release that ran is outside",
      read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = 0'))[1] == ["/home/runner/.cargo/bin/git"])
 cf = t.closure_files("op_new", here="/t/main-checkout/tools/ci")
