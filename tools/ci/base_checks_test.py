@@ -574,9 +574,10 @@ def split_merge_cases():
         ("merge: copies that agree but differ in output (the run's real two, 2270 and 10103 bytes) are one class counted once:"
          " the DUP line gives each copy's count, 4 and 4",
          any(f"tests=4,4 red=none" in x for x in dup_lines)),
-        ("merge must-fail: an <error> test case is red like a <failure> (one copy, and in a duplicate)",
-         bool(merge_case({part(1, 1): {"r/TEST-org.x.A.xml": ERR}}, 1, 1)[0])
-         and bool(merge_case({part(1, 1): {"r/TEST-org.x.A.xml": GREEN}, part(1, 2): {"r/TEST-org.x.A.xml": ERR}}, 2, 1)[0])),
+        ("merge must-fail: an <error> copy of a duplicate is red like a <failure> one, and is the copy kept (a single red"
+         " copy is judged by `ran`, as before)",
+         (lambda r: any("red in" in x for x in r[0]) and r[2]["r/TEST-org.x.A.xml"] == ERR)(
+             merge_case({part(1, 1): {"r/TEST-org.x.A.xml": GREEN}, part(1, 2): {"r/TEST-org.x.A.xml": ERR}}, 2, 1))),
         ("merge (CRLF checkout): copies with CRLF line ends parse and agree with the LF ones: green, counted once",
          (lambda r: not r[0] and any("tests=4,4" in x for x in r[1]))(
              merge_case({part(1, 1): {QGT: real_copy(2).replace(b"\n", b"\r\n")}, part(1, 2): {QGT: real_copy(3)}}, 2, 1))),
@@ -788,7 +789,7 @@ CASES = [
       and m.index("merge-parts") < m.index("Tests actually ran (all parts together)")
       # S4: a part whose newest attempt failed is never read from an older copy: the part jobs' result first
       and "PARTS: ${{ needs.focused.result }}" in m and 'if [ "$PARTS" != "success" ]; then' in m
-      and m.index("needs.focused.result") < m.index("merge-parts"))(job(focused, "merge"))),
+      and m.index("needs.focused.result") < m.index("base_checks.py merge-parts"))(job(focused, "merge"))),
     *SPLIT_MERGE_CASES,
     ("split: a class with no time, or a pattern that isn't one class, counts 12 s", [b.pattern_seconds(x, TIMES) for x in
      ("*Nope*", "Long", "*Long*.one test", "*Long*", "*Nope", "*Lo*ng", "*Long.one", "org.x.Nope")] == [12, 12, 12, 260.0, 12, 12, 12, 12]),
