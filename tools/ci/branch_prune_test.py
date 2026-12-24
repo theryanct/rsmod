@@ -90,6 +90,12 @@ def keep_cases():
     real = bp.read_keep()
     yield ("keep file: main's copy names parked-laptop, parked/*, wip/*, bundle/*",
            {"parked-laptop", "parked/*", "wip/*", "bundle/*"} <= set(real))
+    yield ("keep file: main's copy names the owner's 22 protected branches", len(set(real) & {
+        "ci/deploy-check", "feat/dialogue-tree-walker", "feat/qh-sync-skilling", "feat/skilling-boss-callisto-artio", "feat/world-boss-obor",
+        "feat/world-qh-multivar", "feat/world-qh-npcfamily", "fix/world-wander-no-walkanim", "integ/b9", "integ/batch207b",
+        "probe-login-strict-local", "probe/churn-mustfail", "probe/churn-mustfail2", "probe/fast1-both", "probe/fast2-rules",
+        "probe/med-no-prayer", "probe/mm-mustfail", "probe/p1-wlb", "probe/pick-five", "probe/pick-three", "probe/pt3b",
+        "probe/vorkath-mustfail"}) == 22)
     p = os.path.join(d, "keep.txt")
     with open(p, "w", encoding="utf-8") as f:
         f.write("# comment\nitem/keepme  # why\n\n")
@@ -133,14 +139,25 @@ def merge_guard_cases():
     h = Hub({"item/new": sha("n")}, contained={sha("n")}, in_base={sha("n")}, on_main={sha("n")})
     rc, out = run(h, "merged", HEAD, BASE)
     yield ("merged: a branch whose tip the PR's base already has (made at main's tip) stays", rc == 0 and "item/new" in h.branches)
-    # b) pushed or run in the last 6 h: stays
-    h = Hub({"item/fresh": sha("f")}, contained={sha("f")}, times={sha("f"): "2026-12-23T08:00:00+00:00"})
+    # b) 12-23: the release's own branches go at once, however fresh (kept, they turned the next ticket's tidy red)
+    h = Hub({"integ/r": HEAD, "item/r": HEAD, "item/fresh": sha("f")}, contained={sha("f")},
+            times={HEAD: "2026-12-23T11:50:00+00:00", sha("f"): "2026-12-23T11:40:00+00:00"},
+            runs={"integ/r": [done("2026-12-23T11:55:00Z")], "item/r": [done("2026-12-23T11:55:00Z")]})
     rc, out = run(h, "merged", HEAD, BASE)
-    yield ("merged: a tip pushed in the last 6 h stays", rc == 0 and "item/fresh" in h.branches and "last 6 h" in out)
-    h = Hub({"integ/r": sha("r")}, contained={sha("r")}, runs={"integ/r": [done("2026-12-23T07:00:00Z")]})
+    yield ("merged: branches whose tip IS the merged head go at once, pushed and run minutes ago (archived: squash)",
+           rc == 0 and "integ/r" not in h.branches and "item/r" not in h.branches and f"PRUNE integ/r {HEAD[:12]} merged archived" in out)
+    yield ("merged: a fresh branch the head contains goes at once", "item/fresh" not in h.branches and "last 6 h" not in out)
+    # must-keep beside it, each with a fresh tip and a fresh run, the merged head all around
+    fresh = {"times": {sha("x"): "2026-12-23T11:50:00+00:00"}}
+    h = Hub({"item/next": sha("x")}, runs={"item/next": [done("2026-12-23T11:55:00Z")]}, **fresh)
     rc, out = run(h, "merged", HEAD, BASE)
-    yield ("merged: a branch with a run updated in the last 6 h stays (a release waiting on its ticket)",
-           rc == 0 and "integ/r" in h.branches)
+    yield ("merged: a branch with one commit beyond the head (not contained) stays", rc == 0 and "item/next" in h.branches)
+    for name, kw in (("bundle/content-c9", {}), ("wip/dialogue", {}), ("item/unmerged", {"open_heads": ["item/unmerged"]}),
+                     ("integ/b9", {}), ("probe/vorkath-mustfail", {}), ("feat/world-boss-obor", {}), ("parked-laptop", {})):
+        h = Hub({name: HEAD}, contained={HEAD}, **kw)
+        rc, out = run(h, "merged", HEAD, BASE)
+        yield (f"merged: {name} stays though its tip is the merged head", rc == 0 and name in h.branches
+               and not any(c[0] == "-X" for c in h.calls))
     h = Hub({"integ/r": sha("r")}, contained={sha("r")}, runs={"integ/r": [{"status": "completed", "created_at": OLD,
                                                                            "updated_at": "2026-12-23T07:00:00Z"}]})
     rc, out = run(h, "daily")
