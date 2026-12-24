@@ -76,7 +76,7 @@ MAIN, NOW = "m" * 40, 1_800_000_000.0
 EPATHS = ["content/quests/src/main/kotlin/X.kt"]
 BLOBS = {p: f"{i:040x}" for i, p in enumerate(ge.JUDGE_FILES, 1)}
 EARLY = {"sha": SHA, "main": MAIN, "early_run": 7, "early_main": MAIN, "ticket": {"sha": SHA, "age_h": 1.5, "integ_shape": "ok"},
-         "short": "SHORT-RELEASE yes: 2 parts, no tools", "judge_blobs": dict(BLOBS), "version": 1}
+         "short": "SHORT-RELEASE yes", "judge_blobs": dict(BLOBS), "version": 1}
 GOOD_JOBS = dict.fromkeys(ge.EARLY_JOBS, "success")
 
 
@@ -122,7 +122,7 @@ def early_cases():
     # D6: each value against the gate's own reading.
     for v in (2, 1.0, True, "1", None):
         out.append((f"D6 must-fail: record version {v!r}", has(early(version=v), "record version"), True))
-    for s in ("SHORT-RELEASE no: tools changed", "SHORT-RELEASE yesno", "", None, 1, "short yes"):
+    for s in ("SHORT-RELEASE no", "SHORT-RELEASE yesno", "SHORT-RELEASE yes ", "SHORT-RELEASE yes: x", "", None, 1):
         out.append((f"D6 must-fail: short {s!r}", has(early(short=s), "did not say yes"), True))
     out += [("D6 must-fail: record for another commit", has(early(sha="b" * 40), "another commit"), True),
             ("D6 must-fail: the record's main is not main as the gate read it (main moved)",
