@@ -39,7 +39,7 @@ jobs:
       - name: Probe only, the commit's own checkers
         if: github.event_name == 'push'
         run: |
-          cp tools/ci/ticket_checks.py tools/ci/op_new.py tools/ci/content_steps.py tools/ci/file_trace.py .main-checkout/tools/ci/
+          cp -r tools/ci tools/quest-check .main-checkout/tools/ && cp .github/workflows/ticket-checks.yml .main-checkout/.github/workflows/
 
       # The one place the keys are computed (.github/actions/game-cache-keys), on main's checkout; main's own copy of the
       # action, so the commit under test can't change how main's keys are made.
@@ -137,6 +137,15 @@ jobs:
           path: ${{ runner.temp }}/ticket-checks/*.json
           retention-days: 14
           if-no-files-found: error
+
+      - name: Probe only, the traces
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-traces-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ticket-checks/.trace
+          include-hidden-files: true
+          retention-days: 3
 
       # The checkers' own tests, from main's copy, only AFTER the results are uploaded (nothing of the commit runs before
       # the checks). A red one fails the job, and a failed job with ok records is not taken by the ticket.
