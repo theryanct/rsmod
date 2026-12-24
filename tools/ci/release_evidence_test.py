@@ -409,7 +409,7 @@ want("A1: a record carries its trace, closure, checkers, workflow ref, event, tr
      and t[0]["workflow_ref"] == "w" and t[0]["event"] == "workflow_dispatch" and t[0]["tree"] == TREE
      and t[0]["run_branch"] == "item/x" and t[0]["run_tree"] == TREE and t[0]["attempt"] == 2 and t[0]["rec_attempt"] == 2)
 want("A1: the trusted files' blobs and the release's pull request heads are collected",
-     set(ev["ticket_blobs"]) == set(e.TICKET_TRUSTED) and ev["pr_heads"] == ["item/x"])
+     isinstance(ev["ticket_blobs"], dict) and set(ev["ticket_blobs"]) == set(e.TICKET_TRUSTED) and ev["pr_heads"] == ["item/x"])
 old_only = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)],
                       "ticket-checks.yml": [dict(trun(), attempt=2)]})
 ev, _ = go(old_only)

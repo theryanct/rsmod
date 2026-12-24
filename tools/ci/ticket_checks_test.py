@@ -193,6 +193,11 @@ want("trace must-fail: a missing path elsewhere outside is outside",
 want("trace must-fail: a PATH folder lookup through a laptop-only name is outside",
      ft.read_trace(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/.claude/bin/git", 0x7f, 0)' + E), R, [R], HOME,
                    {f"{HOME}/.claude/bin"}, 0, FILES)[1] == [f"{HOME}/.claude/bin/git"])
+want("trace must-fail: a name in a PATH folder that is no bare command (.profile), found nothing, is outside",
+     read(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/.cargo/bin/.profile", 0x7f, 0)' + E))[1] == [f"{HOME}/.cargo/bin/.profile"])
+want("trace must-fail: a lookup answered EACCES (it is there) is outside, though its name holds ENOENT",
+     read(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/.cargo/bin/ENOENT", 0x7f, 0) = -1 EACCES (Permission denied)'))[1]
+     == [f"{HOME}/.cargo/bin/ENOENT"])
 want("trace must-fail: a .git lookup in a folder that is no ancestor of a root is outside",
      read(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/elsewhere/.git", 0x7f, 0)' + E))[1] == [f"{HOME}/elsewhere/.git"])
 want("trace: git's walk up from the release, found nothing, at each ancestor (.git and HEAD) is nothing read",
@@ -219,7 +224,7 @@ with tempfile.TemporaryDirectory() as d:
     git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x")
     fake_strace = os.path.join(d, "strace")
     open(fake_strace, "w").write("x")
-    want("refusal: no strace", t.trace_refusal(repo, os.path.join(d, "out"), strace=os.path.join(d, "none")) is not None)
+    want("refusal: no strace", "no strace" in str(t.trace_refusal(repo, os.path.join(d, "out"), strace=os.path.join(d, "none"))))
     if os.name != "nt":
         want("refusal: an out folder under /tmp (a check may write there)",
              "out folder" in str(t.trace_refusal(repo, "/tmp/x-out", strace=fake_strace)))
