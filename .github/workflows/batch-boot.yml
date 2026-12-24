@@ -929,6 +929,9 @@ jobs:
             echo "EARLY-SHORT no: $GITHUB_SHA is not built on main $main"
             exit 0
           fi
+          # Waits only while a run is queued or running ("not finished"). A red run ends it at once (no). No run at all
+          # ("no finished run", nothing queued) is waited for 5 minutes only (a push just made), then it is a no.
+          none=0
           for i in $(seq 1 45); do
             out=$(python3 -I "$main_ci/tools/ci/short_release.py" HEAD origin/main) && rc=0 || rc=$?
             printf '%s\n' "$out"
@@ -939,7 +942,11 @@ jobs:
               exit 0
             fi
             case "$out" in
-              *"not finished"*|*"no finished run"*) sleep 60 ;;
+              *"not finished"*) none=0; sleep 60 ;;
+              *"no finished run"*)
+                none=$((none + 1))
+                if [ "$none" -ge 5 ]; then echo "EARLY-SHORT no: no focused or strict run of this commit in 5 min"; exit 0; fi
+                sleep 60 ;;
               *) echo "EARLY-SHORT no"; exit 0 ;;
             esac
           done
