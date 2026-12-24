@@ -345,13 +345,13 @@ jobs:
           if [ "$PARTS" != "success" ]; then echo "::error::merge: the part jobs are $PARTS, not success"; exit 1; fi
           echo "FOCUSED-PART-JOBS success"
 
-  # Route A (12-24): the laptop ticket's reading rows (qh, stage/step visibility, textshots, part tests, the batch mode),
-  # run here on the green run's own XML, the way the laptop runs them: the release's own tools in the release's own
-  # checkout, exported as the laptop exports it (CRLF, core.autocrlf=false). Main's driver (tools/ci/ticket_rows.py) makes
-  # the records; the laptop hook takes one only when this file and the driver are main's, the job is of the run's newest
-  # attempt, and the row's trace touched nothing outside the release (else it runs that row itself). What a hostile tool
-  # of the release could still do in this job is written in ticket_rows.py. Read-only token, no secret, no status written.
   ticket-rows:
+    # Route A (12-24): the laptop ticket's reading rows (qh, stage/step visibility, textshots, part tests, the batch mode),
+    # run here on the green run's own XML, the way the laptop runs them: the release's own tools in the release's own
+    # checkout, exported as the laptop exports it (CRLF, core.autocrlf=false). Main's driver (tools/ci/ticket_rows.py)
+    # makes the records; the laptop hook takes one only when this file and the driver are main's, the job is of the run's
+    # newest attempt, and the row's trace touched nothing outside the release (else it runs that row itself). What a
+    # hostile tool of the release could still do here is written in ticket_rows.py. Read-only token, no secret, no status.
     needs: [split, focused, merge]
     if: always() && needs.split.result == 'success' && needs.focused.result == 'success' && (needs.merge.result == 'success' || needs.split.outputs.count == '1')
     runs-on: ubuntu-latest

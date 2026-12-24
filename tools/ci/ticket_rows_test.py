@@ -106,7 +106,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WF = open(os.path.join(HERE, "..", "..", ".github", "workflows", "focused-integ.yml"), encoding="utf-8").read().replace("\r\n", "\n")
 JOB = WF.split("\n  ticket-rows:\n", 1)[1] if "\n  ticket-rows:\n" in WF else ""
 want("workflow: a ticket-rows job after the parts and the merge, only on a green run",
-     JOB.startswith("    needs: [split, focused, merge]\n    if: always() && needs.split.result == 'success' && "
+     JOB.split("    needs:", 1)[-1].startswith(" [split, focused, merge]\n    if: always() && needs.split.result == 'success' && "
                     "needs.focused.result == 'success' && (needs.merge.result == 'success' || needs.split.outputs.count == '1')\n"))
 want("workflow: its token reads contents only (no statuses, no actions, nothing written)",
      JOB.split("    permissions:\n", 1)[1].split("    steps:", 1)[0] == "      contents: read\n")
@@ -120,7 +120,7 @@ want("workflow: the driver is main's copy, moved out of the workspace before any
 want("workflow: the release is checked out without credentials and exported as the laptop does (CRLF, autocrlf off)",
      "          path: release\n          fetch-depth: 0\n          persist-credentials: false\n" in JOB
      and JOB.index("config core.autocrlf true") < JOB.index("rm -q --cached -r .") < JOB.index("reset -q --hard")
-     < JOB.index("config core.autocrlf false") < JOB.index("ticket_rows.py"))
+     < JOB.index("config core.autocrlf false") < JOB.index("ticket_rows.py\" run"))
 want("workflow: the XML of every attempt of this run, each in its own folder (the laptop's download)",
      "          pattern: focused-xml-${{ github.sha }}-*\n          path: ${{ runner.temp }}/xml\n" in JOB and "merge-multiple" not in JOB)
 want("workflow: the records are uploaded under the job's own attempt, an empty upload is red",
