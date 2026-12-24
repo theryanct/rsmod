@@ -77,11 +77,16 @@ def gate_files(base, changed, sr=None):
             import short_release as sr  # noqa: PLC0415 (its BLOCKED rule and rule 2b, never a copy)
         mb = git("merge-base", base, "HEAD").strip()
         mine = set(tooling)
-        rows = [x for x in sr.changes(mb, "HEAD") if x[0] in mine]
+        every = sr.changes(mb, "HEAD")
+        rows = [x for x in every if x[0] in mine]
         missing = mine - {p for p, _, _ in rows}
         if missing:
             return [(sorted(missing)[0], "not in the diff's numstat (can't be judged)")]
-        return sr.blocked(rows, [], sr.row_rules(mb, "HEAD", sorted(mine)))
+        # rule 2b reads the release's own bosses and quests from EVERY changed path, as short_release.check() gives it
+        out = sr.blocked(rows, [], sr.row_rules(mb, "HEAD", [p for p, _, _ in every]))
+        if not isinstance(out, list):
+            return [(tooling[0], f"the gate rule gave no list ({type(out).__name__})")]
+        return out
     except Exception as e:  # noqa: BLE001 - fail closed
         return [(tooling[0], f"the gate rule could not be read ({type(e).__name__}: {str(e)[:80]})")]
 
