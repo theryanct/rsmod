@@ -225,6 +225,35 @@ finally:
     t._run = _old_run
 want("traced: the tracer is started with exactly file_trace.STRACE_ARGS (-y is what places dirfd names)",
      bool(_seen) and _seen[0][:1 + len(ft.STRACE_ARGS)] == ["/usr/bin/strace", *ft.STRACE_ARGS], str(_seen[:1]))
+_miss = f'100 newfstatat(AT_FDCWD, "{HOME}/.cargo/bin/git", 0x7f, 0) = -1 ENOENT (No such file or directory)'
+want("trace must-fail (should-fix 4): (a) a find BEFORE the miss does not forgive it",
+     read(tr('100 newfstatat(AT_FDCWD, "/usr/bin/git", {st_mode=S_IFREG|0755, ...}, 0) = 0', _miss))[1]
+     == [f"{HOME}/.cargo/bin/git"])
+want("trace must-fail (should-fix 4): (a) a later find outside every PATH folder does not forgive it",
+     read(tr(_miss, '100 newfstatat(AT_FDCWD, "/usr/lib/git-core/git", {st_mode=S_IFREG|0755, ...}, 0) = 0'))[1]
+     == [f"{HOME}/.cargo/bin/git"])
+want("trace: (a) a later find in another PATH folder by the same process forgives the miss",
+     read(tr(_miss, '100 execve("/usr/bin/git", ["git"], 0x7fff /* 1 vars */) = 0')) == (True, []))
+for bad_answer in ('3<', '3<unterminated', '3<a\\'):
+    want(f"trace must-fail (should-fix 2): an open's -y answer that can't be read ({bad_answer}) is not whole",
+         read(tr(f'100 openat(AT_FDCWD, "{R}/x", O_RDONLY) = {bad_answer}'))[0] is False)
+for line in (f'100 openat(AT_FDCWD</w/release>, "{R}/a", O_RDONLY|O_CLOEXEC) = 3</w/release/a>',
+             '3846  newfstatat(AT_FDCWD</w/release>, "x\\"y", {st_mode=S_IFREG|0644, ...}, 0) = 0',
+             '100 openat(3</>, "home/runner/x", O_RDONLY) = -1 ENOENT (No such file or directory)',
+             '100 statx(AT_FDCWD</a\\>b>, "c", AT_STATX_SYNC_AS_STAT, STATX_ALL, 0x7f) = 0',
+             '100 access("/usr/bin/git", X_OK) = 0', '100 execve("/usr/bin/git", ["git", "a,b"], 0x7f /* 3 vars */) = 0',
+             '100 chdir("/tmp/t") = 0', '100 stat("/usr/lib/x", {st_mode=S_IFREG|0644, st_size=1, ...}) = 0'):
+    call = ft.LINE.match(line).group(2)
+    fa_ = ft.fast_args(line, call)
+    want(f"trace: the fast path reads exactly args_of's first arguments ({call})",
+         fa_ is not None and fa_ == ft.args_of(line)[:len(fa_)], f"{fa_} vs {ft.args_of(line)[:3]}")
+for line, why in (('100 openat(AT_FDCWD</w/release>, "aaaa"..., O_RDONLY) = 3</w/release/aaaa>', "a string strace cut short"),
+                  ('100 rename("/w/release/a", "/home/runner/b") = 0', "a call with a second path"),
+                  ('100 symlink("/", "/w/release/l") = 0', "a call with a link text")):
+    want(f"trace: the fast path leaves {why} to args_of", ft.fast_args(line, ft.LINE.match(line).group(2)) is None)
+want("trace must-fail: a path strace cut short (\"...\"...) is not whole (where it leads can't be told)",
+     read(tr(f'100 openat(AT_FDCWD</w/release>, "{HOME}/secret"..., O_RDONLY) = -1 ENOENT (No such file or directory)'))[0]
+     is False)
 _cl = f"{HOME}/.claude/bin"
 want("trace must-fail: (a) is never a laptop-only folder (a PATH folder under .claude), though the name is found later",
      ft.read_trace(tr(f'100 newfstatat(AT_FDCWD, "{_cl}/git", 0x7f, 0) = -1 ENOENT (No such file or directory)',
@@ -238,7 +267,9 @@ want("trace must-fail: (a) is a command name only: '.hidden' missing from a PATH
      read(tr(f'100 newfstatat(AT_FDCWD, "{HOME}/.cargo/bin/.hidden", 0x7f, 0) = -1 ENOENT (No such file or directory)',
              '100 newfstatat(AT_FDCWD, "/usr/bin/.hidden", {st_mode=S_IFREG|0644, ...}, 0) = 0'))[1] == [f"{HOME}/.cargo/bin/.hidden"])
 want("trace must-fail: 'missing' is the ANSWER's ENOENT, never a name holding it: a found exec of .cargo/bin/ENOENT is outside",
-     read(tr(f'100 execve("{HOME}/.cargo/bin/ENOENT", ["ENOENT"], 0x7fff /* 1 vars */) = 0'))[1] == [f"{HOME}/.cargo/bin/ENOENT"])
+     read(tr(f'100 execve("{HOME}/.cargo/bin/ENOENT", ["ENOENT"], 0x7fff /* 1 vars */) = 0',
+             '100 newfstatat(AT_FDCWD, "/usr/bin/ENOENT", {st_mode=S_IFREG|0755, ...}, 0) = 0'))[1]
+     == [f"{HOME}/.cargo/bin/ENOENT"])
 for line, path, why in (('3846  newfstatat(AT_FDCWD, "/srv/cygpath", 0x7f, 0) = -1 ENOENT (No such file or directory)', "/srv/cygpath",
                          "missing outside a PATH folder"),
                         ('3846  newfstatat(AT_FDCWD, "/home/runner/.cargo/bin/cygpath", {st_mode=S_IFREG|0755, ...}, 0) = 0',
@@ -380,7 +411,7 @@ want("trace must-fail: an execve outside the release that ran is outside",
 # ---- A1 review B1 (12-24): what an honest step could do by accident, each fail closed (strace -y lines) ----
 F = '{st_mode=S_IFREG|0644, st_size=10, ...}, 0) = 0'
 want("trace: the tracer runs strace -f -y over %file,%process (the -y folders are what place dirfd names)",
-     ft.STRACE_ARGS == ("-f", "-y", "-e", "trace=%file,%process") and "file_trace.STRACE_ARGS" in open(
+     ft.STRACE_ARGS == ("-f", "-y", "--seccomp-bpf", "-e", "trace=%file,%process,fchdir") and "file_trace.STRACE_ARGS" in open(
          os.path.join(HERE, "ticket_checks.py"), encoding="utf-8").read())
 want("trace must-fail (b): a name relative to an fd strace names (open('/') then home/...) is placed on that folder: outside",
      read(tr('100 openat(AT_FDCWD</w/release>, "/", O_RDONLY|O_CLOEXEC) = 3</>',
@@ -418,6 +449,8 @@ want("trace must-fail: an open judged by its answer too: a /tmp name that strace
      == ["/home/runner/secret"])
 want("trace: an open whose answer is a system file (/etc/localtime -> /usr/share/zoneinfo) is not outside",
      read(tr('100 openat(AT_FDCWD</w/release>, "/etc/localtime", O_RDONLY|O_CLOEXEC) = 3</usr/share/zoneinfo/Etc/UTC>')) == (True, []))
+want("trace must-fail: a call whose path holds '+++' is still judged (the one pass takes only whole end lines as ends)",
+     read(tr(f'100 openat(AT_FDCWD, "{HOME}/a +++", O_RDONLY) = 3'))[1] == [f"{HOME}/a +++"])
 want("trace: bash's <(...) opens /dev/fd/63, a pipe (no file on a disk): not outside (live run 51570175549, 24 of them)",
      read(tr('5680  openat(AT_FDCWD</w/release>, "/dev/fd/63", O_RDONLY) = 3<pipe:[39110]>',
              '5528  openat(AT_FDCWD</w/release>, "/dev/fd/63", O_RDONLY <unfinished ...>',
@@ -513,6 +546,32 @@ with tempfile.TemporaryDirectory() as d:
                  rec["trace"] == "none" and any("tools/ci/op_new.py" in x and "changed" in x for x in rec["outside"]))
         else:
             want("checkers unchanged after the checks: the record keeps its whole trace", rec["trace"] == "whole" and rec["outside"] == [])
+    # side by side (12-24, speed): both checks run at once; one that timed out = every record of the run trace none
+    import threading
+    import time
+    live, peak, lock = [0], [0], threading.Lock()
+
+    def fake(n, root, trace_dir, **k):
+        with lock:
+            live[0] += 1
+            peak[0] = max(peak[0], live[0])
+        time.sleep(0.3)
+        with lock:
+            live[0] -= 1
+        if n == "op_new":
+            return {"op_new": (False, "timed out after 1 s")}, {"trace": "none", "outside": ["(timed out)"], "stop": True}
+        return ({"content_steps": (True, "ok"), "cache_lints": (True, "ok")}, {"trace": "whole", "outside": []})
+    t.provenance, t.trace_refusal, t.traced = (lambda root=".": {"checkers": {"tools/ci/op_new.py": "a"}}), \
+        (lambda root, out, strace=None: None), fake
+    try:
+        o4 = os.path.join(d, "out-side")
+        t.main(["op_new", "content_steps", "--out", o4], root=repo)
+        rc4 = json.load(open(os.path.join(o4, "content_steps.json"), encoding="utf-8"))
+    finally:
+        t.provenance, t.trace_refusal, t.traced = p0, r0, tr0
+    want("checks side by side: both ran at once", peak[0] == 2)
+    want("must-fail: a check that timed out beside another = the other's record trace none, the reason named",
+         rc4["trace"] == "none" and any("op_new" in x and "timed out" in x for x in rc4["outside"]), str(rc4.get("outside")))
     if os.path.isfile(t.STRACE) and os.name != "nt":
         # the real thing on a runner: a check that reads only the release is whole; one that reads the home is outside
         with open(os.path.join(repo, "f.txt"), "w") as f:
@@ -538,14 +597,32 @@ with tempfile.TemporaryDirectory() as d:
         # A1 review B1: real strace, a planted shape each; the VERDICT must be "laptop" (not whole, or outside named).
         dirs = {os.path.normpath(x) for x in os.environ.get("PATH", "").split(os.pathsep) if x}
 
-        def real(code, name):
+        def real(code, name, files=()):
             script, trace = os.path.join(d, name + ".py"), os.path.join(d, name + ".trace")
             with open(script, "w", encoding="utf-8") as f:
                 f.write(code)
             p = subprocess.run([t.STRACE, *ft.STRACE_ARGS, "-o", trace, sys.executable, "-I", "-B", script], cwd=repo,
                                capture_output=True, text=True, timeout=120)
             text = open(trace, encoding="utf-8", errors="replace").read()
-            return text, ft.read_trace(text, repo, [repo, d], os.path.expanduser("~"), dirs, p.returncode)
+            return text, ft.read_trace(text, repo, [repo, d], os.path.expanduser("~"), dirs, p.returncode, files)
+
+        # should-fix 1: the shapes the typed cases pin, each also from strace's own text
+        home_x = os.path.join(os.path.expanduser("~"), ".a1f-probe-moved")
+        _, got = real(f"import os\nsrc = os.path.join({d!r}, 'mv')\nopen(src, 'w').close()\nos.rename(src, {home_x!r})\n"
+                      f"os.rename({home_x!r}, src)\n", "rename")
+        want("real strace must-fail: rename's SECOND path (a file moved into the home) is outside", home_x in got[1], str(got[1][:4]))
+        _, got = real(f"import os\nsrc = os.path.join({d!r}, 'ln')\nopen(src, 'w').close()\na = os.open({d!r}, os.O_RDONLY)\n"
+                      f"b = os.open(os.path.expanduser('~'), os.O_RDONLY)\nos.link('ln', '.a1f-probe-link', src_dir_fd=a, dst_dir_fd=b)\n"
+                      f"os.unlink('.a1f-probe-link', dir_fd=b)\n", "linkat")
+        want("real strace must-fail: linkat's second path, on its own dirfd (the home), is outside",
+             os.path.join(os.path.expanduser("~"), ".a1f-probe-link") in got[1], str(got[1][:4]))
+        closure = os.path.join(tempfile.mkdtemp(), "op_new.py")
+        open(closure, "w").close()
+        _, got = real(f"open({closure!r}, 'a').write('# x')\n", "closure_write", files=(closure,))
+        want("real strace must-fail: a write onto a closure file (main's checker) is outside, by name",
+             f"(a write to main's checker files: {closure})" in got[1], str(got[1][:4]))
+        _, got = real("import os\nos.fchdir(os.open('/etc', os.O_RDONLY))\n", "fchdir")
+        want("real strace must-fail: fchdir(3</etc>), the folder strace -y names, is outside", "/etc" in got[1], str(got[1][:4]))
 
         text, clean = real("open('f.txt').read()\n", "clean")
         want("real strace: a script that reads only the release is whole with nothing outside", clean == (True, []), str(clean[1][:4]))
@@ -573,8 +650,8 @@ with tempfile.TemporaryDirectory() as d:
                                 "--integ"], cwd=top, capture_output=True, text=True, timeout=600)
             w, o = ft.read_trace(open(ishape, encoding="utf-8", errors="replace").read(), top, [top],
                                  os.path.expanduser("~"), dirs, p.returncode)
-            want("real strace: integ_shape (bundle_shape.py --integ) can't be a CI row: its run is not the laptop's",
-                 w is False or bool(o), str(o[:4]))
+            want("real strace: integ_shape (bundle_shape.py --integ) can't be a CI row: it looks in the laptop's ~/.claude",
+                 any("/.claude/" in x or x.endswith("/.claude") for x in o), str(o[:6]))
 
 here = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ticket_checks.py"), encoding="utf-8").read()
 want("no laptop paths in ticket_checks.py", "C:/" not in here and "Users" not in here and ".claude" not in here)

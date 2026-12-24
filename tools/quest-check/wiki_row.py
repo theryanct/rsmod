@@ -14,8 +14,11 @@ run here WITH the Wiki:
     python3 -I tools/quest-check/wiki_row.py --wiki DIR [--repo .] [--with-grade]
 
 One line per part, then `WIKI-ROW speclint=.. tests=..` (and `grade=..` with the flag). Exit 0 only when every part run
-is green. Fails closed: no Wiki folder, no spec (with the grade), a part that gives no answer = red. The laptop ticket
-hook runs this as its Wiki row whenever content_steps is one of the ticket's rows (wherever content_steps came from)."""
+is green. Fails closed: no Wiki folder, no spec (with the grade), a part that gives no answer = red.
+
+WHEN THE ROW IS REQUIRED: stated once, in main's tools/ci/speclint_wiki_paths.txt (one prefix a line), and read only
+by needed() below; the laptop ticket hook asks it (`needed --list MAIN_LIST PATH...`, exit 0 = required) and nothing
+else holds the rule. Fails closed: an unreadable or empty list, or a change to the list itself = required."""
 import argparse
 import glob
 import os
@@ -63,7 +66,37 @@ def grade(repo, wiki):
     return not red, (f"{len(specs)} specs graded" if not red else f"{len(red)} of {len(specs)} red: " + "; ".join(red[:5]))
 
 
+LIST = "tools/ci/speclint_wiki_paths.txt"
+
+
+def prefixes(text):
+    """The list's prefixes (comments and blank lines dropped), or None when there is none."""
+    out = [x.strip() for x in (text or "").splitlines() if x.strip() and not x.strip().startswith("#")]
+    return out or None
+
+
+def needed(changed, text):
+    """Whether a release that changes [changed] (repo paths) needs the Wiki row, by the list [text] (main's copy)."""
+    pre = prefixes(text)
+    if pre is None:
+        return True  # unreadable or empty: every release
+    return any(p == LIST or any(p.startswith(x) for x in pre) for p in changed)
+
+
 def main(argv):
+    if argv[:1] == ["needed"]:
+        ap = argparse.ArgumentParser(prog="wiki_row.py needed")
+        ap.add_argument("--list", required=True)
+        ap.add_argument("paths", nargs="*")
+        a = ap.parse_args(argv[1:])
+        try:
+            with open(a.list, encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            text = None
+        yes = needed(a.paths, text)
+        print(f"WIKI-ROW-NEEDED {'yes' if yes else 'no'}")
+        return 0 if yes else 1
     ap = argparse.ArgumentParser()
     ap.add_argument("--wiki", required=True)
     ap.add_argument("--repo", default=".")
