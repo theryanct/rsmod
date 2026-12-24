@@ -12,11 +12,11 @@ The newest Batch boot run (by created_at, then id) of all those GitHub lists for
             - workflow file .github/workflows/batch-boot.yml, head_sha == sha, tree == the sha's tree (read by the
               caller from the release checkout), event push, branch integ/*;
             - completed/success, started (run_started_at), and updated_at no later than now + COUNT_SLACK_S;
-            - jobs scope, boot, rail-gate, integ / report and integ / shard (1)..(6): each exactly once, each success;
+            - jobs scope, boot, rail-gate, integ / report and integ / shard (1)..(10): each exactly once, each success;
             - scope's log has exactly one `mode=` line, and it is mode=full (a short or affected run posing as full
               is refused);
             - rail-gate's log has exactly one `RAIL-GATE scope=...` line with mode=full, and a `RAIL-GATE pass` line;
-            - integ / report's log has one `RAN-ONCE parts=6 classes=N in the source=N problems=0` line, N > 0;
+            - integ / report's log has one `RAN-ONCE parts=10 classes=N in the source=N problems=0` line, N > 0;
             - no failure-level check-run annotation in any job (the release count's own rule, 3.2 (a)).
   failure   anything else, including no run, a run on another sha or tree, or anything unreadable (fails closed).
 """
@@ -33,7 +33,7 @@ import gh_logs  # noqa: E402
 REPO = "theryanct/rsmod"
 WORKFLOW = ".github/workflows/batch-boot.yml"
 COUNT_SLACK_S = 5
-SHARDS = 6
+SHARDS = 10  # nightly-ci.yml's matrix and integ_shard.sh's SHARDS (release_plan_test checks they agree)
 NEED_JOBS = ("scope", "boot", "rail-gate", "integ / report") + tuple(f"integ / shard ({i})" for i in range(1, SHARDS + 1))
 STAMP_RX = re.compile(r"^\ufeff?(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z )?")
 MODE_LINE = re.compile(r"mode=(\S+)(?: .*)?")

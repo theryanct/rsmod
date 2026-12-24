@@ -849,8 +849,10 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+  # The whole suite waits for base, not boot (12-24, long-run legs): the parts take nothing from boot (rsmod-install saves
+  # the game cache on main pushes only; each part builds its own install), and rail-gate still needs boot green.
   full:
-    needs: [scope, boot, base]
+    needs: [scope, base]
     if: needs.scope.outputs.mode == 'full' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/')
     concurrency:
       group: branch-full-lane
@@ -862,10 +864,10 @@ jobs:
       base_done: true
       compiled: ${{ needs.base.outputs.compiled }}
 
-  # integ/** bundles whose plan is the whole suite: six parts, started once boot and base are green, in the
-  # callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
+  # integ/** bundles whose plan is the whole suite: ten parts, started once base is green (boot runs beside them; rail-gate
+  # needs both), in the callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
   integ:
-    needs: [scope, boot, base]
+    needs: [scope, base]
     if: needs.scope.outputs.mode == 'full' && startsWith(github.ref, 'refs/heads/integ/')
     permissions:
       contents: read

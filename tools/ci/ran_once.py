@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every test class runs in exactly one of the full run's six parts (2026-12-19), compared by name with the test classes in
+"""Every test class runs in exactly one of the full run's parts (2026-12-19; ten since 12-24), compared by name with the test classes in
 the source (one file can hold several). A class no part took would look green; one that two parts took lets one part's result hide the other's.
 
   ran_once.py list <results root> <out.tsv>      in a part: the classes it ran (module<TAB>class<TAB>tests that ran)

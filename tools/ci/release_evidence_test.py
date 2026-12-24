@@ -280,10 +280,10 @@ want("must fail: a reused early run's SHORT-RELEASE line never decides the relea
 # ---- a tooling release in full mode (12-23: the tooling-one dry run) ------------------------------------------
 FULL_LOG = log("BOOT OK after 27s: Loaded 714 scripts", "BOOT-STATIC steps=57 ran=57 red=0", "BASE-EVIDENCE unit testcases=1805",
                "op_coverage: 5175 gaps in area A; allow 53, baseline 5122, NEW 0; stale",
-               "RAN-ONCE parts=6 classes=2 in the source=2 problems=0",
+               "RAN-ONCE parts=10 classes=2 in the source=2 problems=0",
                "RAIL-GATE scope=success code=true boot=success mode=full base=success full=skipped integ=success reuse= "
                "reused=success ref=refs/heads/integ/x")
-INTEG_JOBS = ([{"name": f"integ / shard ({k})", "conclusion": "success"} for k in range(1, 7)]
+INTEG_JOBS = ([{"name": f"integ / shard ({k})", "conclusion": "success"} for k in range(1, 11)]
               + [{"name": "integ / report", "conclusion": "success"}, {"name": "integ / base", "conclusion": "skipped"},
                  {"name": "boot", "conclusion": "success"}])
 LAPTOP = json.dumps({"sha": SHA, "ok": True, "checks": {"op_new": "ok no new menu option", "content_steps": "ok 44 steps green",

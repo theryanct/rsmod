@@ -28,7 +28,7 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
   mode   short, affected, full (integ/**) or main; anything else is red
   focused, boot          always
   strict                 when a file under content/quests/ changed, or 300 files or more (the ticket hook's rule)
-  integ (whole suite)    when mode=full: shards 1-6 and report green, RAN-ONCE parts=6 classes=n in the source=n
+  integ (whole suite)    when mode=full: shards 1-10 and report green, RAN-ONCE parts=10 classes=n in the source=n
                          problems=0, a junit-xml with every class once and nothing red
   ticket (op_new, content_steps)  from the laptop ticket's record when tools/ or .github/ changed (ticket-checks runs
                          main's checkers and is not trusted then); from the ticket-checks run otherwise
@@ -51,7 +51,7 @@ MODE_RX = re.compile(r"RAIL-GATE scope=\S+ .*\bmode=(\S+)")
 RAN_ONCE_RX = re.compile(r"RAN-ONCE parts=(\d+) classes=(\d+) in the source=(\d+) problems=(\d+)")
 TOOLING = ("tools/", ".github/")
 MODES = ("short", "affected", "full", "main")
-SHARDS = 6  # nightly-ci.yml's matrix: shard (1) .. (6)
+SHARDS = 10  # nightly-ci.yml's matrix: shard (1) .. (10) (release_plan_test checks they agree)
 def annotation_problems(kind, run):
     """3.2 (a) 12-24: a failure-level check-run annotation on a counted run is red, even in a green job (the hand
     count read them). Warnings and notices (the Node / setup-java deprecations) don't count. None or no key: the

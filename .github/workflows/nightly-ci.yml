@@ -29,7 +29,7 @@ concurrency:
   # Cancel a superseded run on worker branches only; main and integ batches always finish.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/integ/') }}
 
-# Sharded (Ryan 2026-11-29, batch cycle time): 6 parallel shards (tools/ci/integ_shard.sh) (the
+# Sharded (Ryan 2026-11-29, batch cycle time): 10 parallel shards since 12-24 (6 before; tools/ci/integ_shard.sh) (the
 # report-only strict runner is its own workflow, strict-quests.yml), then one report job that merges every shard's JUnit XML and applies the
 # gate. Each job downloads + packs the game cache itself (never cached or uploaded: public repo).
 jobs:
@@ -53,7 +53,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        # Ten (12-24, long-run legs): each part pays its fixed starts once, so ten end ~2.5 min sooner than six.
+        # integ_shard.sh's SHARDS, full_count.py's and release_count.py's SHARDS and ran_once's count below are the same
+        # number: release_plan_test checks they agree.
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
@@ -148,8 +151,36 @@ jobs:
           retention-days: 3
           if-no-files-found: warn
 
+  # Quest unlock-gate coverage (REPORT-ONLY, M5 item 2): every gate site in src/main and whether a test hears it refuse
+  # (locked) and passes it with the quest done (open). Static, no XML needed: so it runs beside the shards, not after
+  # them (12-24, long-run legs), and the report job only takes its table. Never red: the step goes on on error.
+  unlock-probes:
+    needs: base
+    if: "!cancelled() && (needs.base.result == 'success' || github.event_name == 'schedule' || inputs.base_done)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Unlock-gate probes (report)
+        continue-on-error: true
+        run: python3 -I tools/quest-check/unlock_probes.py --repo .
+
+      - name: Upload unlock-gate probes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unlock-probes-${{ github.sha }}-${{ github.run_id }}
+          path: .data/integ/unlock-probes.tsv
+          overwrite: true
+          retention-days: 3
+          if-no-files-found: warn
+
   report:
-    needs: shard
+    needs: [shard, unlock-probes]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -197,11 +228,15 @@ jobs:
         continue-on-error: true
         run: python3 -I tools/ci/specplayer_report.py ci-xml
 
-      # Quest unlock-gate coverage (REPORT-ONLY, M5 item 2): every gate site in src/main and whether a
-      # test hears it refuse (locked) and passes it with the quest done (open). Static, no XML needed.
-      - name: Unlock-gate probes (report)
+      # Quest unlock-gate coverage (REPORT-ONLY): run by its own job beside the shards (12-24, long-run legs: 69-105 s
+      # here were on the run's path). Its table lands where it always did: .data/integ/unlock-probes.tsv in this job's
+      # integ-report-* artifact; its UNLOCK-PROBES lines are in the unlock-probes job's log.
+      - name: Unlock-gate probes (from their own job)
         continue-on-error: true
-        run: python3 -I tools/quest-check/unlock_probes.py --repo .
+        uses: actions/download-artifact@v4
+        with:
+          name: unlock-probes-${{ github.sha }}-${{ github.run_id }}
+          path: .data/integ
 
       # Gate (2026-12-06): a step that clicks an npc a player cannot see (placeholder model or a
       # hidden multinpc) fails unless baselined in tools/quest-check/step_invisible_baseline.tsv.
@@ -237,7 +272,7 @@ jobs:
       - name: Every class in one part only
         id: once
         continue-on-error: true
-        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ 6
+        run: python3 -I tools/ci/ran_once.py check ci-xml/.data/integ 10
 
       # Quest Helper semantic sync (world). Findings are report-only except the QH_FAIL_ON categories. The EVIDENCE is
       # gated: >= 125 quests checked and > 2000 QH-TRACE lines in the shards' JUnit XML (printed by the

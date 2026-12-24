@@ -698,7 +698,8 @@ CASES = [
     ("evidence: a sweep that had to run but did not fails", len(b.evidence_problems([slow], {"content/quests"}, [])) == 1),
     ("the sweeps exist (a renamed one would run in base unnoticed)",
      all(os.path.exists(os.path.join(HERE, "../../content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough", c + ".kt")) for c in b.SLOW)),
-    ("wiring: batch boot's full and integ wait for base and boot", all({"base", "boot"} <= needs(bb, j) for j in ("full", "integ"))),
+    ("wiring: batch boot's full and integ wait for base, not boot (12-24: the parts take nothing from it), rail-gate needs boot",
+     all("base" in needs(bb, j) and "boot" not in needs(bb, j) for j in ("full", "integ")) and "boot" in needs(bb, "rail-gate")),
     ("wiring: rail-gate reads base", "base" in needs(bb, "rail-gate") and "needs.base.result" in job(bb, "rail-gate")),
     ("wiring: shards, strict and whole-module runs wait for base",
      all("base" in needs(t, j) for t, j in ((full, "shard"), (strict, "strict"), (focused, "focused")))),
@@ -728,8 +729,8 @@ CASES = [
      "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(bb, "scope") and "name: selection-${{ github.sha }}-${{ github.run_id }}" in job(base, "ingame")
      and "bash tools/ci/gradle_tests.sh --continue --console=plain $(cat .data/ci/affected-tests.txt) " in job(base, "ingame")),
     ("wiring: a red step piped into tee stays red", all("set -o pipefail" in s for t in WORKFLOWS.values() for s in re.split(r"\n      - ", t) if "| tee " in s and "2>&1 | tee" in s)),
-    ("wiring: the six parts are compared for classes that ran twice", "ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv" in job(full, "shard")
-     and "ran_once.py check ci-xml/.data/integ 6" in job(full, "report") and "steps.once.outcome == 'failure'" in job(full, "report")),
+    ("wiring: the ten parts are compared for classes that ran twice", "ran_once.py list ci-xml ci-xml/.data/integ/ran-part-${{ matrix.shard }}.tsv" in job(full, "shard")
+     and "ran_once.py check ci-xml/.data/integ 10" in job(full, "report") and "steps.once.outcome == 'failure'" in job(full, "report")),
     ("base verdict: green only with the in-game tests where they belong", [verdict(*x) for x in (("", S, S, S), ("affected", S, S, S), ("full", S, S, K), ("none", S, S, K))] == [True] * 4
      and not any(verdict(*x) for x in (("affected", S, S, K), ("", S, S, K), ("affected", S, S, F), ("full", S, S, S), ("full", F, S, K), ("affected", S, F, S), ("affected", K, S, S), ("odd", S, S, S)))),
     ("wiring: base really runs its checks", "base_checks.py static 2>&1" in job(base, "static") and "./gradlew test " in job(base, "unit")

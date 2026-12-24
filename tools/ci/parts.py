@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""How the whole suite is dealt over its six parts (tools/ci/integ_shard.sh), by the times measured in the last full run
-that test_times.tsv was written from, so that all six end at about the same time (2026-12-20; before, one part took 20 min
+"""How the whole suite is dealt over its ten parts (tools/ci/integ_shard.sh), by the times measured in the last full run
+that test_times.tsv was written from, so that all of them end at about the same time (2026-12-20, six parts; ten since 12-24, long-run legs; before, one part took 20 min
 and others 9). Every part works the split out from the same files, so all get the same one.
 
   parts.py <part> <parts>          that part's work, three lines: quest classes to run (`-` = none, `*` = all but the third
