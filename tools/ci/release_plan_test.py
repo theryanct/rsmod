@@ -985,6 +985,9 @@ def own_upload_cases(wf):
     yield ("artifacts (must fail): ... but drops base.yml's failures-static/-unit/-ingame from the daily's report",
            {u.split("-$")[0] for w, _, u in report_misses({**texts, "nightly-ci.yml": part_only}) if w == "nightly-ci.yml"} >= {
                "failures-static", "failures-unit", "failures-ingame"})
+    rail = {**texts, "base.yml": texts["base.yml"].replace("name: failures-static-", "name: failures-rail-")}
+    yield "artifacts (must fail): a failures artifact whose name starts with r (failures-rail-*) misses the daily's report", [
+        u.split("-$")[0] for w, _, u in report_misses(rail) if w == "nightly-ci.yml"] == ["failures-rail"]
     yield "artifacts: a daily run's jobs are nightly-ci's and base.yml's; Batch boot's take in both", (
         run_members(texts, "nightly-ci.yml") == ["base.yml", "nightly-ci.yml"]
         and {"base.yml", "nightly-ci.yml", "batch-boot.yml"} <= set(run_members(texts, "batch-boot.yml")))
