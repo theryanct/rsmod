@@ -369,11 +369,11 @@ def drop_rows_cases(d):
             {clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: load_text.replace(mark, other)}, named=False)
     # The load test somewhere that is not a reader by name (it names the file outside any string): picked by its own rule.
     far = "content/other/clues/src/integration/kotlin/org/rsmod/content/other/clues/" + at.CLUE_LOAD_TEST + ".kt"
-    ok, rows = picked({clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: None,
-                       far: "package org.rsmod.content.other.clues\nclass " + at.CLUE_LOAD_TEST
-                            + " { val c = ClueDrops.load(paths.clue_drops.tsv)" + T[1:]})
-    yield "drop rows (SHIP 3.3 #2): the clue load test is picked by its own rule, also where it is no reader by name", (
-        ok and at.CLUE_LOAD_TEST in rows)
+    first, why, _ = game.choose({clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: None,
+                                 far: "package org.rsmod.content.other.clues\nclass " + at.CLUE_LOAD_TEST
+                                      + " { val c = ClueDrops.load(paths.clue_drops.tsv)" + T[1:]})
+    yield f"drop rows (SHIP 3.3 #2): the clue load test is picked by its own rule, also where it is no reader by name {why.get(at.CLUE_LOAD_TEST)}", (
+        first.startswith("mode=affected") and "loads it through ClueDrops" in why.get(at.CLUE_LOAD_TEST, ""))
     # SHIP 3.3 #1: a character outside tab / LF / CR / printable ASCII anywhere in either version: the wide pick.
     yield "drop rows (SHIP 3.3 #1): U+0085 after an old shared name, with a new block, keeps the wide pick", wide(
         {dt: old_dangling.replace("shared\trdt", "shared\trdt\x85") + block}, named=False)
