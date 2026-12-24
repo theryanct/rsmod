@@ -514,6 +514,52 @@ with tempfile.TemporaryDirectory() as d:
     real_kt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", o.SPEC_KT), encoding="utf-8", newline="").read()
     want("spec_keys: the real BossSpec.kt's region reads on the raw text (34 names, its KDoc line allowed exactly)",
          o.raw_list(real_kt)[1] is None and len(o.raw_list(real_kt)[0]) == 34)
+    # 12-24 review 5: a decoy copy of the object the reader could take for the real one (the game loads [b])
+    decoy_obj = "public object BossSpecFiles {\n    public val all: List<String> = listOf(\n            \"a\",\n            \"b\",\n        )\n}\n"
+    real_b = spec_kt(["b"])
+    spellings = (("public object `BossSpecFiles` {", "backticks"), ("public object BossSpecFiles  {", "two blanks"),
+                 ("public object\nBossSpecFiles {", "object, then a newline"))
+    for spelled, how in spellings:
+        for wrap, kind in (('val d = """\n' + decoy_obj + '"""\n', "a raw string"), ("/*\n" + decoy_obj + "*/\n", "a block comment"),
+                           ("/**\n" + "".join(" * " + x + "\n" for x in decoy_obj.splitlines()) + " */\n", "a KDoc")):
+            text = real_b.replace("/** Every boss spec file. */\n", wrap).replace("public object BossSpecFiles {", spelled, 1)
+            text = text.replace(wrap.replace("public object BossSpecFiles {", spelled, 1), wrap) if spelled in wrap else text
+            for eol in ("\n", "\r\n"):
+                write(d, o.SPEC_KT, text.replace("\n", eol))
+                got = o.spec_keys(d)
+                want(f"spec_keys must-fail: a decoy object in {kind}, the real one spelled with {how}{' (CRLF)' if eol != chr(10) else ''}",
+                     got[0] is None and "BossSpecFiles" in got[1])
+    write(d, o.SPEC_KT, "    public object BossSpecFiles {" + spec_kt(["a"]).split("public object BossSpecFiles {", 1)[1])
+    want("spec_keys must-fail: the object line not at a line's start (indented)", o.spec_keys(d)[0] is None)
+    write(d, o.SPEC_KT, spec_kt(["a"]) + "\nobject `BossSpecFiles` {\n}\n")
+    want("spec_keys must-fail: a second object, spelled with backticks after the real one", o.spec_keys(d)[0] is None)
+    # comment_tricks, and the other readers it guards (sweeps, arena_parts, the agility fingerprints)
+    for text, needle, why in (('x = """a"""\n', "raw string", "a raw string"), ("a\rb\n", "lone CR", "a lone CR"),
+                              ("// see /*\nx\n", "not whole lines", "`/*` in a line comment"),
+                              ("x /* y */\n", "not whole lines", "a trailing block comment"),
+                              ("/*\n nope\n*/\n", "inside a block comment", "a block comment line without its `*`"),
+                              ("/**\n * a /* b\n */\n", "inside a block comment", "a nested `/*`"),
+                              ("/**\n * a", "never closes", "a block comment that never closes")):
+        want(f"comment_tricks must-fail: {why}", needle in str(o.comment_tricks(text)))
+    want("comment_tricks: whole-line KDocs (one line and several) and line comments pass",
+         o.comment_tricks("/** a / b */\n/**\n * x\n *\n */\n// c\nval x = 1 // d\n") is None)
+    want("comment_tricks: a pinned raw-string line passes, the same text elsewhere does not",
+         o.comment_tricks('a\n' + o.PINNED_RAW[o.ARENA][0] + '\n', o.PINNED_RAW[o.ARENA]) is None
+         and o.comment_tricks('a\n' + o.PINNED_RAW[o.ARENA][0] + ' \n', o.PINNED_RAW[o.ARENA]) is not None)
+    write(d, o.ARENA, 'fun x() {\n    val s = """\n    bindEntry(spec)\n"""\n}\n')
+    want("read_code must-fail: a raw string in BossArena.kt: the arena code is unread, no part counts", o.read_code(d, o.ARENA) is None
+         and o.arena_parts(d) == set())
+    write(d, o.ARENA, "fun x() { // a /*\n}\n")
+    want("read_code must-fail: `/*` in a line comment in BossArena.kt: unread", o.read_code(d, o.ARENA) is None)
+    sweep_path = o.SWEEPS[0][0]
+    write(d, sweep_path, "a\rb\n")
+    want("read_code must-fail: a lone CR in a sweep's file: unread, the sweep counts for nothing", o.read_code(d, sweep_path) is None)
+    write(d, sweep_path, "a\r\nb\r\n")
+    want("read_code: CRLF reads as LF", o.read_code(d, sweep_path) == "a\nb\n")
+    root_real = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+    real_paths = [o.SPEC_KT, o.ARENA] + [s[0] for s in o.SWEEPS] + [o.AGILITY + a[0] for a in o.AGILITY_CODE]
+    want("read_code: every real source op_new reads passes the comment-trick guard (BossArena.kt's one raw string pinned)",
+         all(o.read_code(root_real, p) is not None for p in real_paths))
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).split("\n\n    public val quest")[0] + "\n}\n")
     want("spec_keys: the object's end right after the list reads the list", o.spec_keys(d) == (["a", "b"], None))
 

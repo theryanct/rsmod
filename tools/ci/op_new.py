@@ -52,15 +52,26 @@ def code_only(text):
     return re.sub(r"(?m)(?:^|(?<=\s))//.*$", "", re.sub(r"/\*.*?\*/", "", text, flags=re.S))
 
 
+def read_code(root, path):
+    """A source without its comments, or None: missing, or holding what comment stripping can't be trusted with
+    (comment_tricks, 12-24 review 5: what these readers decide must not be hidden by a comment trick)."""
+    try:
+        with open(os.path.join(root, path), encoding="utf-8", newline="") as f:
+            raw = f.read()
+    except FileNotFoundError:
+        return None
+    if comment_tricks(raw, PINNED_RAW.get(path, ())):
+        return None
+    return code_only(raw.replace("\r\n", "\n"))  # no lone CR is left: the text as a reader in text mode sees it
+
+
 def sweeps(root):
     """[(kind, labels, names or None)] of the sweeps whose code is in these sources."""
     out = []
     for path, marks, kind, labels, names in SWEEPS:
-        try:
-            with open(os.path.join(root, path), encoding="utf-8") as f:
-                code = code_only(f.read())
-        except FileNotFoundError:
-            continue
+        code = read_code(root, path)
+        if code is None:
+            continue  # missing, or comments that can't be stripped safely: no sweep counts (fails closed)
         if all(m in code for m in marks):
             out.append((kind, labels, None if names is None else set(re.findall(names, code))))
     return out
@@ -72,10 +83,8 @@ def as_list(v):
 
 def arena_parts(root):
     """Which parts of an [arena] these sources attach: BossArena.kt must have the function AND call it for each spec."""
-    try:
-        with open(os.path.join(root, ARENA), encoding="utf-8") as f:
-            code = code_only(f.read())
-    except FileNotFoundError:
+    code = read_code(root, ARENA)
+    if code is None:
         return set()
     return {p for p in ("Entry", "Peek", "Exit", "Heal", "Notices")
             if re.search(rf"(?m)^\s*bind{p}\(spec\)\s*$", code) and f"fun ScriptContext.bind{p}(spec: BossSpec)" in code}
@@ -295,24 +304,64 @@ def spec_keys(root):
 # The region from `val all` to the next declaration, on the RAW text (12-24 review 4: comment stripping is a parser too:
 # `/*` inside a `//` comment, or a lone CR that ends a Kotlin line comment but not this reader's, hid real code). Each
 # line is one of these whole shapes; nothing is parsed.
-# the object's first line and the declaration's, nothing between them (no annotation, no comment)
-RAW_ALL = re.compile(r"object BossSpecFiles \{\r?\n[ \t]*(?:(?:public|internal|private) )?val all: List<String> = listOf\(")
+# The object's own line, at a line's start (12-24 review 5: a decoy copy in a raw string or a block comment), then the
+# declaration's line, nothing between them (no annotation, no comment).
+RAW_OBJECT = re.compile(r"(?m)^(?:public |internal )?object BossSpecFiles \{\r?$")
+RAW_ALL = re.compile(r"\n[ \t]*(?:(?:public|internal|private) )?val all: List<String> = listOf\(")
 RAW_ITEM = re.compile(r'"([a-z0-9_]+)",?')
 RAW_COMMENT = re.compile(r"//[^\r\n]*")
 RAW_KDOC = re.compile(r"/\*\*[^*/\r\n]*\*/")  # one line of KDoc, nothing starred or slashed inside: BossSpec.kt's own
+# Block comments a file may hold where comment tricks are refused (comment_tricks): whole lines only, never nested.
+BLOCK_ONE = re.compile(r"[ \t]*/\*\*?(?:(?!\*/|/\*).)*\*/[ \t]*")      # /** one line */
+BLOCK_OPEN = re.compile(r"[ \t]*/\*\*?[ \t]*")                         # /** alone on its line
+BLOCK_MID = re.compile(r"[ \t]*\*(?!/)(?:(?!\*/|/\*).)*")              #  * a line of it
+BLOCK_CLOSE = re.compile(r"[ \t]*\*/[ \t]*")                           #  */ alone on its line
+
+
+# The raw strings the real sources hold today, pinned line for line (12-24 review 5: a raw string can hold a decoy; one
+# of these can't, and a new one is a human's change to this list).
+PINNED_RAW = {ARENA: ('        val REQ = Regex("""(\\w+)\\s*>=\\s*(\\d+)""")',)}
+
+
+def comment_tricks(raw, pinned=()):
+    """Why comment stripping can't be trusted on this text (None = it can), 12-24 reviews 4 and 5: a raw string (but a
+    pinned line), a lone CR (it ends a Kotlin line comment, not this reader's), or a `/*` / `*/` that is not part of a
+    whole-line block comment of the shapes above (a `/*` inside a `//` comment, a nested or trailing one, one in a string)."""
+    if re.search(r"\r(?!\n)", raw):
+        return "a lone CR"
+    inside = False
+    for n, x in enumerate(raw.split("\n"), 1):
+        x = x[:-1] if x.endswith("\r") else x
+        if '"""' in x and x not in pinned:
+            return f'line {n}: a raw string (`"""`) not pinned in op_new.py: {x.strip()[:60]!r}'
+        if inside:
+            if BLOCK_CLOSE.fullmatch(x):
+                inside = False
+            elif not BLOCK_MID.fullmatch(x):
+                return f"line {n}: {x.strip()[:60]!r} inside a block comment"
+        elif "/*" in x or "*/" in x:
+            if BLOCK_OPEN.fullmatch(x):
+                inside = True
+            elif not BLOCK_ONE.fullmatch(x):
+                return f"line {n}: {x.strip()[:60]!r} (a block comment that is not whole lines)"
+    return "a block comment that never closes" if inside else None
 
 
 def raw_list(raw):
     """(names, None) or (None, why): BossSpecFiles.all's list read line by line from the file's own bytes."""
-    m = RAW_ALL.search(raw)
-    if not m or raw.count("object BossSpecFiles") != 1:
+    trick = comment_tricks(raw)
+    if trick:
+        return None, f"BossSpecFiles.all is not read: BossSpec.kt holds {trick}"
+    if len(re.findall(r"BossSpecFiles`?\s*\{", raw)) != 1:
+        return None, "BossSpecFiles is opened more than once, or in another spelling"
+    o = RAW_OBJECT.search(raw)
+    m = RAW_ALL.match(raw, o.end()) if o else None
+    if not m:
         return None, "the raw text has no `object BossSpecFiles {` line followed by `val all: List<String> = listOf(`"
     lines = raw[m.end():].split("\n")
     lines = [x[:-1] if x.endswith("\r") else x for x in lines]
     names, k = [], 0
-    for k, x in enumerate(lines):
-        if "\r" in x:
-            return None, f"a lone CR in BossSpecFiles.all's region: {x.replace(chr(13), '<CR>')[:60]!r}"
+    for k, x in enumerate(lines):  # comment_tricks refused a lone CR in the whole file already
         s = x.strip()
         if k == 0:
             if s:
@@ -332,8 +381,6 @@ def raw_list(raw):
     if not names:
         return None, "BossSpecFiles.all's list is empty"
     for x in lines[k + 1:]:
-        if "\r" in x:
-            return None, f"a lone CR after BossSpecFiles.all's list: {x.replace(chr(13), '<CR>')[:60]!r}"
         s = x.strip()
         if not s or RAW_KDOC.fullmatch(s) or (RAW_COMMENT.fullmatch(s) and "/*" not in s and "*/" not in s):
             continue
@@ -414,11 +461,8 @@ def agility_locs(root):
         return [], []
     unread, out = [], set()
     for name, start, end, known in AGILITY_CODE:
-        try:
-            with open(os.path.join(root, AGILITY + name), encoding="utf-8") as f:
-                got = fingerprint(f.read(), start, end)
-        except FileNotFoundError:
-            got = None
+        code = read_code(root, AGILITY + name)
+        got = None if code is None else fingerprint(code, start, end)
         if got not in known:
             unread.append(f"{name}: the code that binds agility.tsv changed ({got}); read it, then teach op_new.py")
     for x in lines:
