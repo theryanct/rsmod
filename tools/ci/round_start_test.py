@@ -75,7 +75,12 @@ many = " ".join(f"--tests Q{i}PlaythroughTest" for i in range(25))
 refused("a focused selection over the 1/3 limit", "reaches", lines=[":content:quests:integration " + many])
 refused("a strict filter over the 1/3 limit", "strict: the filter reaches",
         changed=[f"content/quests/src/main/kotlin/org/rsmod/content/quests/q{i}/A.kt" for i in range(15)])
-refused("the sha the tip of no item branch", "exactly one item/ branch", branches=["main"])
+x = d(branches=["main"])
+want("the sha the tip of no item branch (an item commit under its R): nothing, said, no run",
+     x["action"] == "nothing" and x["focused"] is None and x["strict"] is None
+     and any("it is of none" in w for w in x["why"]))
+x = d(branches=[])
+want("no branch at all: nothing", x["action"] == "nothing")
 refused("the sha the tip of two item branches", "exactly one item/ branch", branches=["item/a", "item/b"])
 refused("no change against main", "no change", changed=[])
 
@@ -186,6 +191,16 @@ g = Fake(appear=False, runs={r.FOCUSED: [{"id": 5, "workflow": r.FOCUSED, "statu
          whats={5: "older|small", 6: "other|1||"})
 rc, out = go(g)
 want("an older run on the tree is not taken for the new one being listed", rc == 1 and len(g.sent) == 2)
+# 12-24 (manager): the tip of no item/ branch is green with the note; two item/ branches stay red.
+g = Fake(branches=("main",))
+rc, out = go(g)
+want("start: the tip of no item/ branch: exit 0, the note and `ROUND-START nothing to start`, nothing dispatched",
+     rc == 0 and g.sent == [] and f"ROUND-START nothing to start {SHA[:9]}" in out
+     and any(x.startswith("ROUND-START note:") and "it is of none" in x for x in out))
+g = Fake(branches=("item/a", "item/b"))
+rc, out = go(g)
+want("must fail: start on the tip of two item/ branches is red: refuse, nothing dispatched",
+     rc == 1 and g.sent == [] and f"ROUND-START refuse {SHA[:9]}" in out)
 g = Fake(fail={"branches"})
 rc, out = go(g)
 want("must fail: GitHub unreadable: refuse, nothing dispatched", rc == 1 and g.sent == [])

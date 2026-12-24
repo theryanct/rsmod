@@ -82,6 +82,12 @@ def decide(ctx):
         out["why"].append(f"the SHIP status is not trusted: {why}")
         return out
     items = [b for b in ctx.get("branches") or [] if b.startswith("item/")]
+    if not items:
+        # 12-24 (manager): a tools release records a SHIP on the item commit AND on its release commit R; the item
+        # commit is then the tip of no item/ branch (R is). That is no error: nothing to start, green.
+        out["action"] = "nothing"
+        out["why"].append("the sha must be the tip of exactly one item/ branch, it is of none")
+        return out
     if len(items) != 1:
         out["why"].append(f"the sha must be the tip of exactly one item/ branch, it is of {items or 'none'}")
         return out
@@ -249,7 +255,7 @@ def start(sha, gh, facts, dry_run=False, wait=60, sleep=time.sleep, out=print):
     for w in d["why"]:
         out(f"ROUND-START note: {w}")
     if d["action"] != "dispatch":
-        out(f"ROUND-START {d['action']} {sha[:9]}")
+        out(f"ROUND-START {'nothing to start' if d['action'] == 'nothing' else d['action']} {sha[:9]}")
         return 1 if d["action"] == "refuse" else 0
     plan = []
     if d["focused"]:
