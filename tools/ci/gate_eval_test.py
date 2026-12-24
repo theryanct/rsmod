@@ -72,6 +72,44 @@ def ancestry_cases():
         shutil.rmtree(d, ignore_errors=True)
 
 
+MAIN, BLOBS = "m" * 40, {"tools/ci/verify.py": "1" * 64, "tools/ci/judge_files.py": "2" * 64}
+EARLY = {"sha": SHA, "main": MAIN, "early_run": 7, "early_main": MAIN, "ticket": {"sha": SHA, "age_h": 1.5, "integ_shape": "ok"},
+         "short": "SHORT-RELEASE yes", "judge_blobs": dict(BLOBS)}
+
+
+def early(main_blobs=BLOBS, **over):
+    return head(rec=rec_with(route="early", early=dict(EARLY, **over)), main_blobs=main_blobs)
+
+
+def early_cases():
+    """Release 3 F4: the early route passes only with every field, for this commit, on verify's main, judged by main's copy."""
+    out = [("early: every field right, judged by main's copy -> pass", early()["ok"], True),
+           ("early: the version verify reads is 1, an int", (type(ge.EARLY_ROUTE), ge.EARLY_ROUTE), (int, 1)),
+           ("early must-fail: no main blobs given (an old merge_gate)", has(early(main_blobs=None), "were not given here"), True),
+           ("early must-fail: R's edited verify.py (blobs differ)", has(early(judge_blobs=dict(BLOBS, **{"tools/ci/verify.py": "9" * 64})),
+                                                                       "another copy than origin/main's: tools/ci/verify.py"), True),
+           ("early must-fail: a judge file left out of the record", has(early(judge_blobs={"tools/ci/verify.py": "1" * 64}),
+                                                                       "tools/ci/judge_files.py"), True),
+           ("early must-fail: missing at both ends is no match", has(early(main_blobs={"tools/ci/verify.py": "missing"},
+                                                                          judge_blobs={"tools/ci/verify.py": "missing"}), "another copy"), True),
+           ("early must-fail: empty blobs at both ends", has(early(main_blobs={}, judge_blobs={}), "another copy"), True),
+           ("early must-fail: judge_blobs not a map", has(early(judge_blobs="x"), "another copy"), True),
+           ("early must-fail: record for another commit", has(early(sha="b" * 40), "another commit"), True),
+           ("early must-fail: early run judged on another main", has(early(early_main="n" * 40), "another main"), True),
+           ("early must-fail: no main named", has(early(main="", early_main=""), "another main"), True),
+           ("early must-fail: ticket for R's parent", has(early(ticket=dict(EARLY["ticket"], sha="p" * 40)), "no ticket"), True),
+           ("early must-fail: ticket integ_shape not ok", has(early(ticket=dict(EARLY["ticket"], integ_shape="no")), "no ticket"), True),
+           ("early must-fail: ticket not a map", has(early(ticket="ok"), "no ticket"), True),
+           ("early must-fail: unknown route", has(head(rec=rec_with(route="late")), "unknown route 'late'"), True),
+           ("early: a record with no route is judged as before (main_blobs unused)", head(main_blobs=None)["ok"], True)]
+    for k in ge.EARLY_FIELDS:
+        e = {x: v for x, v in EARLY.items() if x != k}
+        out.append((f"early must-fail: field {k} missing", has(head(rec=rec_with(route="early", early=e), main_blobs=BLOBS),
+                                                                f"lacks {k}"), True))
+    out.append(("early must-fail: no early part at all", has(head(rec=rec_with(route="early"), main_blobs=BLOBS), "lacks sha"), True))
+    return out
+
+
 CASES = [
     # eval_head: parity with merge_gate.gate()
     ("pass: all green", GOOD["ok"], True),
@@ -113,7 +151,7 @@ CASES = [
     ("range: head not evaluated fails", ge.eval_range("L", [step(head_eval=None)])["ok"], False),
     ("range: an 'override' key is not honoured",
      ge.eval_range("L", [step(head_tree="t2", override="Ryan said so")])["ok"], False),
-] + ancestry_cases()
+] + ancestry_cases() + early_cases()
 
 
 def main():
