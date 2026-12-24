@@ -1297,6 +1297,33 @@ def raises_rt(f):
     return False
 
 
+def what_unread_cases():
+    """3.2b review (b): short_release.what_of's note for an unreadable WHAT line goes to the same log as the real
+    SHORT-RELEASE line, and release_count's SHORT_RX takes the first "SHORT-RELEASE (yes|no)" it finds. The note must
+    never be read as a verdict: the real functions, the note first, the real line after it."""
+    import gh_logs
+    import release_count
+    import short_release
+    real = (short_release.gh_api, gh_logs.job_log)
+
+    def dead(repo, job_id, **kw):
+        raise gh_logs.GhLogError(f"gh api .../jobs/{job_id}/logs: rc 1: the response contains terminal escape sequences")
+    short_release.gh_api = lambda path: json.dumps({"jobs": [{"id": 7, "name": "key"}]})
+    gh_logs.job_log = dead
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err):
+            got = short_release.what_of(5)
+    finally:
+        short_release.gh_api, gh_logs.job_log = real
+    note = err.getvalue().strip()
+    yield "what_of: an unreadable WHAT line is None and says so in one line", got is None and note.count("\n") == 0 \
+        and "run 5" in note and "escape" in note
+    m = release_count.SHORT_RX.search(note + "\n2026-12-24T03:00:00.1Z SHORT-RELEASE yes\n")
+    yield ("must fail: release_count reads the real SHORT-RELEASE yes after what_of's note, never the note",
+           bool(m) and m.group(1) == "yes")
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -1309,7 +1336,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
     cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)

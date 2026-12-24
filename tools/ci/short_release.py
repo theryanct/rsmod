@@ -468,7 +468,8 @@ def what_of(run_id):
         lines = re.findall(r"^\S+ +WHAT: (.*?)\r?$", gh_logs.job_log(REPO, keys[0], timeout=90), re.M)
         return lines[0] if len(lines) == 1 else None
     except Exception as e:  # noqa: BLE001 - unreadable: the red stands, but never silently (12-24)
-        print(f"SHORT-RELEASE note: run {run_id}'s WHAT line could not be read: {str(e)[:160]}", file=sys.stderr)
+        # Never "SHORT-RELEASE ...": release_count's SHORT_RX reads the first such line, and "note" starts with "no".
+        print(f"WHAT-UNREAD run {run_id}: its WHAT line could not be read: {str(e)[:160]}", file=sys.stderr)
         return None
 
 

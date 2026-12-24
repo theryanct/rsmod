@@ -132,26 +132,42 @@ def bad_ids_never_asked():
     assert calls == []
 
 
+SCAN = __import__("re").compile(r"actions/jobs/.*/logs")  # per line: crosses quotes, blanks and {...} (3.2b review a)
+
+
+@case
+def scan_catches_every_spelling():
+    """The old reads this release replaced, and the shapes a new one could take: each must be caught."""
+    must = [
+        'texts = list(ex.map(lambda j: sh("gh", "api", f"repos/{REPO}/actions/jobs/{j[\'databaseId\']}/logs",',  # verify
+        'log = gh_text(f"repos/{REPO}/actions/jobs/{job[\'id\']}/logs")',  # metrics_ci
+        'p = "repos/" + repo + "/actions/jobs/" + str(j) + "/logs"',  # a split string
+        "gh api repos/$GITHUB_REPOSITORY/actions/jobs/$JOB/logs",  # a workflow step
+        'self._run("api", f"repos/{self.repo}/actions/jobs/{keys[0]}/logs")',  # round_start
+    ]
+    missed = [m for m in must if not SCAN.search(m)]
+    assert not missed, f"the scan misses {missed}"
+
+
 @case
 def every_reader_goes_through_here():
     """No file in tools/ci or tools/rail but this one asks gh for a job log by itself (a seventh reader can't slip in).
     `gh run view --log` (release_evidence) and `--log-failed` (rail/focused.sh) are another command, not refused."""
-    import re
     here = os.path.dirname(os.path.abspath(__file__))
     tools = os.path.dirname(here)
-    rx = re.compile(r"actions/jobs/[^\"'\s]*/logs")
     bad = []
-    for d in ("ci", "rail"):
-        for root, _, files in os.walk(os.path.join(tools, d)):
+    for d in (os.path.join(tools, "ci"), os.path.join(tools, "rail"), os.path.join(tools, "..", ".github", "workflows")):
+        for root, _, files in os.walk(d):
             for fn in files:
-                if not fn.endswith((".py", ".sh")) or fn in ("gh_logs.py", "gh_logs_test.py") or fn.endswith("_test.py"):
+                if not fn.endswith((".py", ".sh", ".yml", ".yaml")) or fn in ("gh_logs.py", "gh_logs_test.py") \
+                        or fn.endswith("_test.py"):
                     continue
                 with open(os.path.join(root, fn), encoding="utf-8", errors="replace") as f:
                     for n, line in enumerate(f, 1):
                         # tree_reuse asks through api(path, raw=True) = gh_json, which hands a log path to gh_logs
                         # (tree_reuse_reads_through_here proves it); its regex line names the path too.
                         ok = fn == "tree_reuse.py" and ("raw=True" in line or "re.fullmatch" in line)
-                        if rx.search(line) and not ok:
+                        if SCAN.search(line) and not ok:
                             bad.append(f"{fn}:{n}")
     assert not bad, "job log read outside gh_logs: " + ", ".join(bad)
 
