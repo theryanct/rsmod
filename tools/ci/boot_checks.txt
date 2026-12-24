@@ -51,6 +51,7 @@ Part tests of new quests and bosses
 Seeded random
 Op coverage fixtures (C1)
 Ticket checks fixtures
+Ticket rows fixtures
 Op new fixtures
 Content steps fixtures
 Branch prune fixtures
