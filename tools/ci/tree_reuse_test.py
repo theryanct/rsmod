@@ -91,6 +91,16 @@ def cases():
     yield ("F4 must-fail: a newer red early run over an older green one", find(hub(
         [run(5, branch="early/r"), run(6, sha=R2, at="2026-12-23T11:00:00Z", branch="early/r", conclusion="failure")]))[1]
            .startswith("reuse=\n"))
+    # 3.6 D9: a newer early run of the same tree that is not green stops an older green integ run of it.
+    for name, kw in (("red", {"conclusion": "failure"}), ("cancelled", {"conclusion": "cancelled"}),
+                     ("unfinished", {"status": "in_progress", "conclusion": None})):
+        yield (f"D9 must-fail: a newer {name} early run of the tree over an older green integ run", find(hub(
+            [run(5), run(6, sha=R2, at="2026-12-23T11:00:00Z", branch="early/r", **kw)]))[1].startswith("reuse=\n"))
+    yield ("D9: an OLDER red early run of the tree does not stop a newer green integ run", find(hub(
+        [run(5, at="2026-12-23T11:00:00Z"), run(6, sha=R2, at="2026-12-23T09:00:00Z", branch="early/r",
+                                                 conclusion="failure")]))[1].startswith("reuse=5"))
+    yield ("D9: a newer red early run of ANOTHER tree does not stop it", find(hub(
+        [run(5), run(6, sha=OTHER, at="2026-12-23T11:00:00Z", branch="early/r", conclusion="failure")]))[1].startswith("reuse=5"))
     yield ("F4 must-fail: an early run of a tree one file off", find(hub([run(6, sha=OTHER, branch="early/r")]))[1].startswith("reuse=\n"))
     yield ("F4 must-fail: an early run whose install expired", find(hub([run(6, branch="early/r")], arts={6: []}))[1].startswith("reuse=\n"))
     yield ("F4 must-fail: an early run whose boot was skipped and nothing reused", find(hub(
