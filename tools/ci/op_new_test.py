@@ -450,6 +450,26 @@ with tempfile.TemporaryDirectory() as d:
             got = o.spec_keys(d)
             want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts, said so",
                  got[0] is None and "BossSpecFiles" in got[1])
+    # 12-24 review 2: accessors that start with an allowed token (the game loads [b], a lax reader read [a, b])
+    for tail, why in (("\n        public get() = field.drop(1)", "`public get()`"),
+                      ("\n        @Suppress(\"x\") get() = field.drop(1)", "`@Suppress(..) get()`"),
+                      ("\n        @JvmName(\"k\")\n        get() = field.drop(1)", "`@JvmName(..)` then `get()` on the next line"),
+                      ("\n        private set", "a setter"), ("\n        as List<String>", "a cast"),
+                      ("\n        @Foo(bar()) val x = 1", "an annotation with nested arguments (not read)"),
+                      ("\n    const fun x() = 1", "`const` without `val`")):
+        for eol in ("\n", "\r\n"):
+            write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n", "        )" + tail + "\n\n").replace("\n", eol))
+            got = o.spec_keys(d)
+            want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts, the line shown",
+                 got[0] is None and "BossSpecFiles" in got[1] and tail.strip().split("\n")[0][:20] in got[1])
+    for nxt in ("private const val X = 1", "@JvmField internal var y = 1", "fun z() = 1", "companion object {}", "init {}",
+                "data class C(val a: Int)", "typealias T = Int", "interface I"):
+        write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", f"        )\n\n    {nxt}\n\n    public val quest"))
+        want(f"spec_keys: a new declaration `{nxt.split(' ')[0]} ..` after the list reads the list", o.spec_keys(d) == (["a", "b"], None))
+    write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("public val all", "val all"))
+    want("spec_keys: no visibility modifier reads the list", o.spec_keys(d) == (["a", "b"], None))
+    write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("public val all", "@JvmField public val all"))
+    want("spec_keys must-fail: an annotation on `all` itself is another shape", o.spec_keys(d)[0] is None)
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", "        )\n\n    // the quest bosses\n    @JvmStatic\n    public val quest"))
     want("spec_keys: a comment and an annotation before the next declaration read the list", o.spec_keys(d) == (["a", "b"], None))
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).split("\n\n    public val quest")[0] + "\n}\n")
@@ -504,6 +524,15 @@ REAL_KEYS, why = o.spec_keys(HERE_ROOT)
 want("real BossSpec.kt: BossSpecFiles.all reads, 34 keys, each file there; the six drafts are not in it",
      REAL_KEYS is not None and len(REAL_KEYS) == 34 and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
      and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth", "vorkath", "zulrah"} & set(REAL_KEYS))
+# The real declaration's shape, pinned (12-24 review 2): op_new reads one exact shape, so a change of it on the tree
+# must show here first, by name, not as a silent "no spec counts".
+with open(os.path.join(HERE_ROOT, o.SPEC_KT), encoding="utf-8") as f:
+    REAL_CODE = o.code_only(f.read()).replace("\r\n", "\n")
+REAL_DECL = o.re.search(r"object BossSpecFiles \{\n    public val all: List<String> = listOf\(\n((?:            \"[a-z0-9_]+\",\n)+)"
+                      r"        \)\n\s*public val quest: List<String> =\n", REAL_CODE)
+want("real BossSpec.kt: BossSpecFiles.all is still `public val all: List<String> = listOf(` + one name a line + `)`, then"
+     " `public val quest` (a new shape: teach op_new.py's spec_keys and this pin together)",
+     REAL_DECL is not None and len(REAL_DECL.group(1).splitlines()) == 34)
 
 
 def real_spec(key):

@@ -268,6 +268,16 @@ def notice_places(root):
     return out, bad
 
 
+# What may follow BossSpecFiles.all's list (spec_keys): the keyword of a new declaration, after any annotations
+# (@Name, @a.b.Name, @get:Name, with one level of plain arguments) and modifiers. `const` counts only as `const val`.
+NEXT = {"val", "var", "fun", "object", "class", "interface", "const", "companion", "init", "typealias"}
+NEXT_DECL = re.compile(
+    r"(?:@\w+(?:\.\w+)*(?::\w+)?(?:\([^()]*\))?\s*)*"
+    r"(?:(?:public|private|internal|protected|override|open|final|abstract|lateinit|inline|data|sealed|inner|enum"
+    r"|annotation|operator|infix|tailrec|suspend|external|expect|actual)\s+)*"
+    r"(\w+)\b")
+
+
 def spec_keys(root):
     """(the spec keys the game loads, in its order: BossSpecFiles.all in BossSpec.kt, or None, why). The game reads only
     these (BossSpecLoader.loadAll); a draft or a quest boss's file in the folder binds nothing (12-24 review N2)."""
@@ -278,15 +288,24 @@ def spec_keys(root):
         if not os.path.isdir(os.path.join(root, SPECS)):
             return [], None  # no boss specs at all: nothing to read
         return None, f"{SPEC_KT} is missing: no boss spec counts"
-    # Only the next declaration or the object's end may follow the list: `listOf(..).filter {..}`, `listOf(..) + ..`,
-    # `?.let`, a getter, on the same line or after line breaks, blank lines and comments, is another list than the one
-    # read here (12-24 reviews), so it is unread, never guessed.
-    m = re.search(r"object BossSpecFiles\s*\{\s*public val all: List<String> =\s*listOf\(([^()]*)\)", code)
+    # ONE exact shape, fail closed (12-24 reviews: a call, a `+`, `?.let` or an accessor after the list, on the same line
+    # or after breaks, comments, modifiers or annotations, is another list than the one read here). The declaration:
+    # optional visibility, `val all: List<String> = listOf(`, string literals and commas, `)`. After it (blanks and
+    # comments aside): the object's `}`, or a new declaration whose keyword (after any modifiers and annotations) is one
+    # of NEXT. Anything else, `get`/`set` above all, is refused with what was there.
+    m = re.search(r"object BossSpecFiles\s*\{\s*(?:(?:public|internal|private)\s+)?val all: List<String> =\s*listOf\(([^()]*)\)", code)
     if not m or code.count("object BossSpecFiles") != 1:
         return None, f"{SPEC_KT}: can't read BossSpecFiles.all; teach op_new.py"
     after = code[m.end():].lstrip()
-    if not re.match(r"(?:\}|@|(?:public|private|internal|protected|val|fun|const)\s)", after):
-        return None, f"{SPEC_KT}: BossSpecFiles.all's list is followed by {after[:30]!r}, not by the next declaration; teach op_new.py"
+    if not after.startswith("}"):
+        d = NEXT_DECL.match(after)
+        kw = d.group(1) if d else None
+        if kw == "const" and not re.match(r"const\s+val\b", after[d.start(1):]):
+            kw = None
+        if kw not in NEXT:
+            line = after.split("\n", 1)[0].rstrip("\r")
+            what = "an accessor of the list" if kw in ("get", "set") else "no next declaration"
+            return None, f"{SPEC_KT}: BossSpecFiles.all's list is followed by {line[:60]!r} ({what}); teach op_new.py"
     items = [x.strip() for x in m.group(1).split(",") if x.strip()]
     if not items or not all(re.fullmatch(r'"[a-z0-9_]+"', x) for x in items):
         return None, f"{SPEC_KT}: BossSpecFiles.all is not a plain list of names; teach op_new.py"
