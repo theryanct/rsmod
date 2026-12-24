@@ -29,7 +29,7 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
             rows.pop("integration", None)
             rows["test-mode"] = {"check": "test-mode"}
             rows["release-count"] = {"check": "release-count"}
-        # mode=full (bundle): release-count.yml has no selection to count and posts red; the integ suite row decides.
+        # mode=full (bundle): release-count.yml posts full_count.py's verdict on the long run; the integ suite row decides.
             rows.setdefault("selected-tests", {"check": "nothing picked"})  # no rule decides that: it fails
             return "affected", None, rows
         return "bundle", INTEG_JOB, rows
