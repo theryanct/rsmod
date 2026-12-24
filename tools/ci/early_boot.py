@@ -11,6 +11,8 @@ artifact early-<R>-<origin/main> saying on which main it was judged. When R is t
   find <sha> <main sha>          prints reuse=<run id>, or reuse= when there is none, and why (stderr). Never fails
                                  the push: without a reuse the release run boots for itself.
   check <sha> <main sha> <id>    rail-gate, at the end: the same answer again, now. Exit 1 when it is not <id>.
+  short-answer                   stdin: main's short_release.py output; prints definite, now or wait (the early
+                                 wait's next step, verify_logic.early_short_answer). Never says yes.
 
 Reused only when, among R's Batch boot push runs on early/** (with an early artifact or not yet), the NEWEST is finished,
 green and carries the artifact (a newer red, unfinished or unmarked one wins over an older green one), was judged on the
@@ -101,6 +103,12 @@ def main(argv, api=gh_json, out=sys.stdout, err=sys.stderr):
             rid, why = None, str(e)
         print(f"EARLY-BOOT check reuse={rid or ''} (scope said {argv[3]}): {why}", file=out)
         return 0 if str(rid) == argv[3] else 1
+    if argv == ["short-answer"]:  # batch-boot.yml's early wait: main's short_release output on stdin
+        import os  # noqa: PLC0415
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import verify_logic  # noqa: PLC0415
+        print(verify_logic.early_short_answer(sys.stdin.read()), file=out)
+        return 0
     print(__doc__, file=err)
     return 2
 

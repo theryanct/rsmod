@@ -930,9 +930,19 @@ jobs:
             echo "EARLY-SHORT no: $GITHUB_SHA is not built on main $main"
             exit 0
           fi
-          # Waits only while a run is queued or running ("not finished"). A red run ends it at once (no). No run at all
-          # ("no finished run", nothing queued) is waited for 5 minutes only (a push just made), then it is a no.
+          # Only main's own first line `SHORT-RELEASE yes` (exit 0) leaves the mark. Otherwise early_boot.py short-answer
+          # reads main's output: "definite" (a reason no later run can change: rule 1's release line, rule 2's paths...)
+          # and "now" (only a red run or the daily run, which waiting does not change) end the wait at once, no mark.
+          # "wait": a run of this commit seen queued or running ("not finished") for up to 45 min; no run at all ("no
+          # finished run", a push just made) 5 min, then it is a no. A text it does not know never makes a yes and never
+          # stops early: it waits the same 5 min, then ends with no mark and a named `EARLY-SHORT unknown answer:` line
+          # (main's first 200 characters), to be added to the definite list; beside a known wait it is printed too, so
+          # every unknown text is seen. This reader is the release's own copy: it can only end the wait without a mark
+          # (the release run then boots for itself); when it fails or answers what this step does not know, that counts
+          # as an unknown text.
+          unknown_line() { echo "EARLY-SHORT unknown answer: $(printf '%s' "$out" | tr '\r\n' '  ' | cut -c1-200)"; }
           none=0
+          answer=wait
           for i in $(seq 1 45); do
             out=$(python3 -I "$main_ci/tools/ci/short_release.py" HEAD origin/main) && rc=0 || rc=$?
             printf '%s\n' "$out"
@@ -942,15 +952,28 @@ jobs:
               echo "mark=early-short-$GITHUB_SHA-$main-a$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            answer=$(printf '%s\n' "$out" | python3 -I tools/ci/early_boot.py short-answer) || answer=wait-unknown
+            case "$answer" in
+              definite) echo "EARLY-SHORT no: definite (no later run can change it)"; exit 0 ;;
+              now) echo "EARLY-SHORT no: a red run or the daily run (waiting does not change it)"; exit 0 ;;
+            esac
             case "$out" in
               *"not finished"*) none=0; sleep 60 ;;
               *"no finished run"*)
                 none=$((none + 1))
-                if [ "$none" -ge 5 ]; then echo "EARLY-SHORT no: no focused or strict run of this commit in 5 min"; exit 0; fi
+                if [ "$none" -ge 5 ]; then
+                  [ "$answer" = wait ] || unknown_line
+                  echo "EARLY-SHORT no: no focused or strict run of this commit in 5 min"
+                  exit 0
+                fi
                 sleep 60 ;;
-              *) echo "EARLY-SHORT no"; exit 0 ;;
+              *)
+                none=$((none + 1))
+                if [ "$none" -ge 5 ]; then unknown_line; exit 0; fi
+                sleep 60 ;;
             esac
           done
+          [ "$answer" = wait ] || unknown_line
           echo "EARLY-SHORT no: the focused and strict runs did not finish within 45 min"
       - name: Upload the early short mark
         if: ${{ !cancelled() && steps.early_short.outputs.mark != '' }}

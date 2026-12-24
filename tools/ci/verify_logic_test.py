@@ -269,6 +269,41 @@ def gate_facts(**kw):
                           age=lambda: 12)
 
 
+# Main's short_release.py output, as early run 51601579222 printed it (12-24), cut to one line of each kind.
+SR_P = ("SHORT-RELEASE no\n"
+        "  7e99f2a8b is a commit of its own on the release line, not a merge of a reviewed item\n"
+        "  affected_tests.py says mode=full: the focused runs can't stand in for the release run\n"
+        "  .github/workflows/batch-boot.yml: decides which tests run\n"
+        "  tools/ci/verify.py: CI and its gates\n"
+        "  release commit 7e99f2a8b: focused-integ.yml: no finished run on this commit or one with the same files\n"
+        "  release commit 7e99f2a8b: strict-quests.yml: no finished run on this commit or one with the same files\n"
+        "  the daily run on main: daily run 51543678680, 6 h ago: failure\n")
+SR_NONE = ("SHORT-RELEASE no\n"
+           "  release commit 7e99f2a8b: focused-integ.yml: no finished run on this commit or one with the same files\n")
+SR_UNFINISHED = "SHORT-RELEASE no\n  release commit 7e99f2a8b: focused-integ.yml: run 5 on 7e99f2a8b is in_progress: not finished\n"
+SR_RED = ("SHORT-RELEASE no\n  release commit 7e99f2a8b: focused-integ.yml: run 5 on 7e99f2a8b is failure, and no green run "
+          "that started after it covers what it ran\n")
+
+
+def sr(*reasons):
+    return "SHORT-RELEASE no\n" + "".join(f"  {r}\n" for r in reasons)
+
+
+UNKNOWN = sr("something main says that this does not know")
+
+
+def short_cli(text):
+    """early_boot.main(["short-answer"]) with `text` on stdin -> (printed answer, exit code)."""
+    import io  # noqa: PLC0415
+    old, sys.stdin = sys.stdin, io.StringIO(text)
+    try:
+        out = io.StringIO()
+        rc = eb.main(["short-answer"], out=out, err=io.StringIO())
+        return out.getvalue().strip(), rc
+    finally:
+        sys.stdin = old
+
+
 JOB_SETS = [[{"name": "boot", "run_attempt": 1}, {"name": "rail-gate", "run_attempt": 3}], [],
             [{"name": "rail-gate", "run_attempt": 1}, {"name": "rail-gate", "run_attempt": 2}], [{"name": "rail-gate"}],
             [{"name": "rail-gate", "run_attempt": True}], [{"name": "rail-gate", "run_attempt": "2"}]]
@@ -655,6 +690,46 @@ CASES = [
      [vl.rail_attempt(j) == ge.rail_attempt(j) for j in JOB_SETS], [True] * len(JOB_SETS)),
     ("early rail attempt: one rail-gate job's run_attempt; none, two, missing, bool or string -> None",
      [vl.rail_attempt(j) for j in JOB_SETS], [3, None, None, None, None, None]),
+    # 3.6 rail-gate time: a definite no from main's short_release ends the early wait at once; unknown text waits.
+    ("early short answer: P's real output (rule 1, rule 2 and 'no finished run' together): definite wins, no wait",
+     vl.early_short_answer(SR_P), "definite"),
+    ("early short answer: each definite reason alone ends the wait",
+     [vl.early_short_answer(sr(r)) for r in (
+         "7e99f2a8b is a commit of its own on the release line, not a merge of a reviewed item",
+         "merge 7e99f2a8b is not clean: a conflict was resolved by hand, or something came in",
+         "tools/ci/verify.py: CI and its gates", ".github/workflows/x.yml: CI", "tools/rail/x.py: the gates",
+         "tools/quest-check/x.py: the quest gates", "tools/quests/x.py: the quest tools the gates use",
+         "content/x/src/integration/kotlin/Helper.kt: the test harness (in-game test code or data that is not a test class)",
+         "no item and no release commit to judge",
+         "affected_tests.py says mode=full: the focused runs can't stand in for the release run",
+         "7e99f2a8b is not built on origin/main")], ["definite"] * 11),
+    ("early short answer: 'no finished run' alone, a run not finished (both lanes): wait, every line known",
+     [vl.early_short_answer(o) for o in (SR_NONE, SR_UNFINISHED, SR_UNFINISHED.replace("focused-integ", "strict-quests"))],
+     ["wait"] * 3),
+    ("early short answer (must-wait): an unknown line, no reason, no SHORT-RELEASE line, a yes, empty: wait-unknown",
+     [vl.early_short_answer(o) for o in (sr("something new main says"), "SHORT-RELEASE no\n",
+                                         "Traceback (most recent call last)\n", "SHORT-RELEASE yes\n", "", None)],
+     ["wait-unknown"] * 6),
+    ("early short answer (must-wait): a definite or wait text inside a longer or altered line is unknown",
+     [vl.early_short_answer(sr(r)) for r in (
+         "note: 7e99f2a8b is a commit of its own on the release line, not a merge of a reviewed item",
+         "7e99f2a8b is a commit of its own on the release line, not a merge of a reviewed item, maybe",
+         "tools/ci/verify.py: CI and its gates (soon)", "SHORT-RELEASE no",
+         SR_NONE.split("\n")[1].strip() + " (for now)")], ["wait-unknown"] * 5),
+    ("early short answer: only a red run or the daily run: no wait (waiting does not change them); with an unknown "
+     "line beside them it waits, unknown; with 'no finished run' it waits, known",
+     [vl.early_short_answer(o) for o in (SR_RED, sr("the daily run on main: daily run 5, 30 h ago: older than 26 hours"),
+                                         SR_RED + "  something new\n", SR_RED + SR_NONE.split("\n", 1)[1])],
+     ["now", "now", "wait-unknown", "wait"]),
+    ("early short answer: 'no finished run' beside an unknown line is unknown (the workflow prints both lines)",
+     vl.early_short_answer(SR_NONE + "  something new\n"), "wait-unknown"),
+    ("early short answer: a first line other than exactly SHORT-RELEASE no (a yes after a wait) is never a stop",
+     [vl.early_short_answer(o) for o in ("SHORT-RELEASE yes\n  x is a commit of its own on the release line, not a "
+                                         "merge of a reviewed item\n", " SHORT-RELEASE  no\n" + SR_P.split("\n", 1)[1])],
+     ["wait-unknown", "wait-unknown"]),
+    ("early short answer: early_boot.py short-answer prints the answer for stdin, exit 0",
+     [short_cli(o) for o in (SR_P, SR_NONE, SR_RED, UNKNOWN)],
+     [("definite", 0), ("wait", 0), ("now", 0), ("wait-unknown", 0)]),
     # 3.6 writer review (5): the route-opening glue in verify.py.
     ("choose route: an early/** run, version 1, a content diff -> the early run, open",
      verify.choose_route([E_RUN], PR, 1)[0:3:2], (E_RUN, None)),
@@ -670,6 +745,117 @@ CASES = [
      (eb.decide([EARLY_RUN, dict(EARLY_RUN, id=12, created_at="2026-12-24T02:00:00Z", conclusion="failure")], MAIN)[0],
       ge.early_pick([EARLY_RUN, dict(EARLY_RUN, id=12, created_at="2026-12-24T02:00:00Z", conclusion="failure")], MAIN)[0]),
      (None, None)),
+]
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STEP = "      - name: Short release, main's answer (early run)\n"
+# The step's own lines this harness swaps for fakes; each must be there exactly once, or every loop case is red.
+LOOP_SWAPS = (
+    ('git archive origin/main tools/ci | tar -x -C "$main_ci"\n', ":\n"),
+    ("main=$(git rev-parse origin/main)\n", "main=M0\n"),
+    ('if ! git merge-base --is-ancestor "$main" HEAD; then\n', "if false; then\n"),
+    ('out=$(python3 -I "$main_ci/tools/ci/short_release.py" HEAD origin/main)', "out=$(fake_sr)"),
+    ("python3 -I tools/ci/early_boot.py short-answer", '"$PY" -I "$EB" short-answer'),
+)
+LOOP_PRELUDE = ('sleep() { echo slept >> "$LOG"; }\n'
+                'fake_sr() { n=$(cat "$FAKE/n"); echo $((n + 1)) > "$FAKE/n"; f="$FAKE/$n"; [ -f "$f" ] || f="$FAKE/last"; '
+                'cat "$f"; head -n 1 "$f" | grep -qx "SHORT-RELEASE yes"; }\n')
+
+
+def wait_loop(outputs, eb_path=None):
+    """batch-boot.yml's early wait step as written, run by bash with main's short_release.py answering `outputs` in turn
+    (the last one again after that) and sleep counted -> (sleeps, EARLY-SHORT lines, the mark output), or None when this
+    machine has no bash to run it (the laptop: the Linux runner runs every loop case)."""
+    import shutil  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+    import tempfile  # noqa: PLC0415
+    bash = shutil.which("bash")
+    if os.name == "nt" or not bash:
+        return None
+    wf = open(os.path.join(HERE, "..", "..", ".github", "workflows", "batch-boot.yml"), encoding="utf-8").read()
+    wf = wf.replace("\r\n", "\n")
+    if wf.count(STEP) != 1:
+        return "the step is not there once"
+    after = wf.split(STEP, 1)[1].split("        run: |\n", 1)[1]
+    lines = []
+    for x in after.split("\n"):
+        if x.strip() and not x.startswith(" " * 10):
+            break
+        lines.append(x[10:])
+    script = "\n".join(lines) + "\n"
+    for old, new in LOOP_SWAPS:
+        if script.count(old) != 1:
+            return f"not there once: {old.strip()}"
+        script = script.replace(old, new)
+    with tempfile.TemporaryDirectory() as d:
+        fake = os.path.join(d, "fake")
+        os.mkdir(fake)
+        for i, o in enumerate(outputs, 1):
+            open(os.path.join(fake, str(i)), "w", encoding="utf-8").write(o)
+        open(os.path.join(fake, "last"), "w", encoding="utf-8").write(outputs[-1])
+        open(os.path.join(fake, "n"), "w", encoding="utf-8").write("1")
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": d, "LOG": os.path.join(d, "log"), "FAKE": fake,
+               "PY": sys.executable, "EB": eb_path or os.path.join(HERE, "early_boot.py"), "GITHUB_SHA": "S0",
+               "GITHUB_RUN_ATTEMPT": "1", "GITHUB_OUTPUT": os.path.join(d, "out"), "RUNNER_TEMP": d}
+        r = subprocess.run([bash, "-e", "-c", LOOP_PRELUDE + script], cwd=d, env=env, capture_output=True, text=True,
+                           timeout=120)
+        log = os.path.join(d, "log")
+        sleeps = len(open(log).read().split()) if os.path.exists(log) else 0
+        said = [x for x in r.stdout.splitlines() if x.startswith("EARLY-SHORT")]
+        out = open(env["GITHUB_OUTPUT"]).read().strip() if os.path.exists(env["GITHUB_OUTPUT"]) else ""
+        return (r.returncode, sleeps, said, out)
+
+
+def loop_case(name, outputs, want, eb_path=None):
+    got = wait_loop(outputs, eb_path)
+    if got is None and os.environ.get("GITHUB_ACTIONS") == "true":
+        return (name, "skipped on a runner", want)  # a runner always runs the loop
+    if got is None:
+        print(f"LOOP-SKIPPED {name}: no bash here (the Linux runner runs it)")
+        return (name, want, want)
+    return (name, got, want)
+
+
+def said_unknown(o):
+    """The step's named line for main's output `o`: its text on one line, cut at 200 characters."""
+    return "EARLY-SHORT unknown answer: " + o.rstrip("\n").replace("\r", " ").replace("\n", " ")[:200]
+
+
+DEFINITE = "EARLY-SHORT no: definite (no later run can change it)"
+UNKNOWN_SAID = "EARLY-SHORT unknown answer: SHORT-RELEASE no   something main says that this does not know"
+CASES += [
+    loop_case("wait loop: P's real output (definite beside 'no finished run'): no sleep, no mark", [SR_P],
+              (0, 0, [DEFINITE], "")),
+    loop_case("wait loop (must-wait): 'no finished run' alone waits 4 sleeps, then the 5-minute no", [SR_NONE],
+              (0, 4, ["EARLY-SHORT no: no focused or strict run of this commit in 5 min"], "")),
+    loop_case("wait loop (must-wait): an unknown line for the whole window waits the short limit (4 sleeps), then ends "
+              "with no mark and the named unknown-answer line", [UNKNOWN], (0, 4, [UNKNOWN_SAID], "")),
+    loop_case("wait loop: an unknown line, then a yes inside the window, marks", [UNKNOWN, UNKNOWN, "SHORT-RELEASE yes\n"],
+              (0, 2, ["EARLY-SHORT yes main=M0"], "mark=early-short-S0-M0-a1")),
+    loop_case("wait loop: a run of this commit seen running waits the long wait (45 min), as before", [SR_UNFINISHED],
+              (0, 45, ["EARLY-SHORT no: the focused and strict runs did not finish within 45 min"], "")),
+    loop_case("wait loop: the unknown-answer line holds main's first 200 characters only", [sr("x" * 400)],
+              (0, 4, ["EARLY-SHORT unknown answer: " + ("SHORT-RELEASE no   " + "x" * 400)[:200]], "")),
+    loop_case("wait loop: a yes after waits still marks (this main, this attempt)", [SR_NONE, SR_UNFINISHED,
+                                                                                     "SHORT-RELEASE yes\n"],
+              (0, 2, ["EARLY-SHORT yes main=M0"], "mark=early-short-S0-M0-a1")),
+    loop_case("wait loop: a red run alone ends at once, no mark", [SR_RED],
+              (0, 0, ["EARLY-SHORT no: a red run or the daily run (waiting does not change it)"], "")),
+    loop_case("wait loop (must-wait): the reader missing or crashing = an unknown answer (P's output waits its 5 "
+              "minutes, both lines printed), never a stop or a yes", [SR_P],
+              (0, 4, [said_unknown(SR_P), "EARLY-SHORT no: no focused or strict run of this commit in 5 min"], ""),
+              eb_path="/nonexistent/early_boot.py"),
+    loop_case("wait loop: an unknown line beside 'no finished run': the short limit, both lines printed",
+              [SR_NONE + "  something new\n"],
+              (0, 4, [said_unknown(SR_NONE + "  something new\n"),
+                      "EARLY-SHORT no: no focused or strict run of this commit in 5 min"], "")),
+    loop_case("wait loop: an unknown line beside a run seen running: the long wait, then both lines printed",
+              [SR_UNFINISHED + "  something new\n"],
+              (0, 45, [said_unknown(SR_UNFINISHED + "  something new\n"),
+                       "EARLY-SHORT no: the focused and strict runs did not finish within 45 min"], "")),
+    loop_case("wait loop (must-wait): a reader answer the step does not know waits the short limit, then the named line",
+              [UNKNOWN], (0, 4, [UNKNOWN_SAID], ""), eb_path=os.path.join(HERE, "verify_logic.py")),
 ]
 
 

@@ -133,6 +133,53 @@ def early_short_mark(names, sha, main, attempt):
     return f"early-short-{sha}-{main}-a{attempt}" in names
 
 
+# Main's short_release.py reasons that no later run can change, for this commit on this main (rule 1: the release line;
+# its merges; rule 2: a blocked path; nothing to judge; not built on main). Whole lines, exactly as it prints them.
+EARLY_SHORT_DEFINITE = tuple(re.compile(p) for p in (
+    r"[0-9a-f]{9} is a commit of its own on the release line, not a merge of a reviewed item",
+    r"merge [0-9a-f]{9} is not clean: a conflict was resolved by hand, or something came in",
+    r"\S+: (CI|CI and its gates|the gates|the quest gates|the quest tools the gates use"
+    r"|the test harness \(in-game test code or data that is not a test class\))",
+    r"no item and no release commit to judge",
+    r"affected_tests\.py says mode=\S+: the focused runs can't stand in for the release run",
+    r"[0-9a-f]{9} is not built on \S+",
+))
+
+
+# Reasons that are no NOW and that only a new run, not the wait, could change: a red focused or strict run (the early
+# run does not rerun it), the daily run on main red or too old. Known, so the wait ends (no mark), as before 3.6's fix.
+EARLY_SHORT_NOW = tuple(re.compile(p) for p in (
+    r".*: (focused-integ|strict-quests)\.yml: run \d+ on [0-9a-f]{9} is (failure|timed_out|startup_failure|action_required)"
+    r", and .*",
+    r"the daily run on main: .*",
+))
+# The two texts that mean "wait": a run of this commit not finished, or none there yet. Known, so not unknown.
+EARLY_SHORT_WAIT = re.compile(r".*: (focused-integ|strict-quests)\.yml: (no finished run on this commit or one with the "
+                              r"same files|run \d+ on [0-9a-f]{9} is \S+: not finished)")
+
+
+def early_short_answer(out):
+    """What batch-boot.yml's early wait does with main's short_release.py output, whose first line is not a yes:
+    "definite" (a reason no later run can change: stop at once, no mark), "now" (only reasons it knows that waiting does
+    not change: stop, no mark), "wait" (a run not finished or not there yet, every line known) or "wait-unknown" (a
+    text it does not know: no `SHORT-RELEASE no` first line, no reason, or a line it does not know; the workflow waits
+    the short limit and prints main's text in a named line). Fails toward waiting, never toward a stop or a yes (3.6
+    writer review, rail-gate time). Only main's own `SHORT-RELEASE yes` first line, read in the workflow before this,
+    leaves the mark."""
+    lines = (out or "").splitlines()
+    if not lines or lines[0].strip() != "SHORT-RELEASE no":
+        return "wait-unknown"
+    why = [x.strip() for x in lines[1:] if x.strip()]
+    if any(p.fullmatch(x) for x in why for p in EARLY_SHORT_DEFINITE):
+        return "definite"
+    if why and all(any(p.fullmatch(x) for p in EARLY_SHORT_NOW) for x in why):
+        return "now"
+    known = EARLY_SHORT_NOW + (EARLY_SHORT_WAIT,)
+    if why and all(any(p.fullmatch(x) for p in known) for x in why):
+        return "wait"
+    return "wait-unknown"
+
+
 def early_recompute(local_mode):
     """-> (ok, detail) for the `recompute` row of the early route: affected_tests.py must have run cleanly here, as on
     every other route a failed recompute fails a row (3.6 review (1))."""
