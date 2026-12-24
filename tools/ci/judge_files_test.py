@@ -162,6 +162,8 @@ with tempfile.TemporaryDirectory() as d:
             return listing[path.split("/contents/")[1].split("?")[0]]
         if "/runs?head_sha=" in path:
             return {"total_count": 0, "workflow_runs": []}
+        if "/compare/" in path:  # 3.6 review (3): R is compared with main
+            return {"behind_by": 0}
         raise RuntimeError(path)
     got = ge.early_facts("o/r", "a" * 40, api=api, ticket=lambda s: None, age=lambda: 12)
     want("gate_eval reads main's judge files as blob ids, the way judge_files names a checkout's", got and got["blobs"] == ids)
