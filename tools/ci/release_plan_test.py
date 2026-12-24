@@ -902,40 +902,101 @@ def compiled_count_cases(full, base):
     yield from own_upload_cases(wf)
 
 
-def own_downloads(text):
-    """[(job, download pattern or name, upload name)] where a job's download-artifact step could match an artifact the
-    same job uploaded in an earlier step: GitHub may not serve it yet (run 51543678680, 12-24, red with no test failed)."""
-    out = []
+def artifact_steps(text):
+    """{job: [("up" | "down", name or pattern or "*")]} in step order. A download with neither name nor pattern takes
+    every artifact of the run: "*". Line-based (a regex reader, not a YAML parser); CRLF reads as LF."""
+    out = {}
     jobs = text.replace("\r\n", "\n").split("\njobs:\n", 1)[-1]
     for block in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + jobs):
         job = block.strip().split(":", 1)[0]
-        uploads = []
         for step in re.split(r"\n\s*- (?=name: |uses: )", block):
             name = re.search(r"\n\s+name: ([^\n]+)", step)  # the whole line: ${{ github.sha }} holds spaces
             pattern = re.search(r"\n\s+pattern: ([^\n]+)", step)
             if "actions/upload-artifact" in step and name:
-                uploads.append(name.group(1).strip().strip("'\""))
-            elif "actions/download-artifact" in step and (pattern or name):
-                want = (pattern or name).group(1).strip().strip("'\"")
-                parts = re.split(r"(\$\{\{[^}]*\}\}|\*)", want)
-                rx = "".join(".*" if p == "*" else re.escape(p) for p in parts)
-                out += [(job, want, u) for u in uploads if re.fullmatch(rx, u)]
+                out.setdefault(job, []).append(("up", name.group(1).strip().strip("'\"")))
+            elif "actions/download-artifact" in step:
+                want = (pattern or name).group(1).strip().strip("'\"") if (pattern or name) else "*"
+                out.setdefault(job, []).append(("down", want))
+    return out
+
+
+def own_downloads(text):
+    """[(job, download pattern or name, upload name)] where a job's download-artifact step could match an artifact the
+    same job uploaded in an earlier step: GitHub may not serve it yet (run 51543678680, 12-24, red with no test failed).
+    Matched as download-artifact does (a glob: *, ?, [!x]); ${{ ... }} stands for itself on both sides."""
+    import fnmatch
+    out = []
+    for job, steps in artifact_steps(text).items():
+        uploads = []
+        for kind, x in steps:
+            if kind == "up":
+                uploads.append(x)
+            else:
+                out += [(job, x, u) for u in uploads if fnmatch.fnmatchcase(u, x)]
+    return out
+
+
+REPORTS = (("nightly-ci.yml", "report"), ("batch-boot.yml", "failures"))  # the two failure reports
+
+
+def run_members(texts, wf):
+    """wf and every workflow it calls (uses: ./.github/workflows/x.yml), recursively: the jobs of one run."""
+    seen, todo = set(), [wf]
+    while todo:
+        n = todo.pop()
+        if n in seen or n not in texts:
+            continue
+        seen.add(n)
+        todo += re.findall(r"uses: \./\.github/workflows/([A-Za-z0-9_.-]+)", texts[n])
+    return sorted(seen)
+
+
+def report_misses(texts):
+    """[(report workflow, workflow, failures-* name)]: an artifact named failures-* uploaded in a run that the run's
+    failure report job neither downloads nor uploads itself, so its rows would be dropped (16b review B1, 12-24)."""
+    import fnmatch
+    out = []
+    for wf, job in REPORTS:
+        steps = artifact_steps(texts[wf]).get(job, [])
+        downs, own = [x for k, x in steps if k == "down"], {x for k, x in steps if k == "up"}
+        out += [(wf, n, u) for n in run_members(texts, wf) for s in artifact_steps(texts[n]).values() for k, u in s
+                if k == "up" and u.startswith("failures-") and u not in own and not any(fnmatch.fnmatchcase(u, d) for d in downs)]
     return out
 
 
 def own_upload_cases(wf):
-    bad = []
+    texts = {}
     for n in sorted(os.listdir(wf)):
         with open(os.path.join(wf, n), encoding="utf-8") as f:
-            bad += [(n, *x) for x in own_downloads(f.read())]
+            texts[n] = f.read()
+    bad = [(n, *x) for n, t in texts.items() for x in own_downloads(t)]
     yield f"artifacts: no job downloads an artifact it uploaded itself {bad}", bad == []
-    old = ("jobs:\n  report:\n    steps:\n      - name: Upload failures\n        uses: actions/upload-artifact@v4\n        with:\n"
-           "          name: failures-report-${{ github.sha }}-${{ github.run_id }}\n      - name: Every failure, parts first\n"
-           "        uses: actions/download-artifact@v4\n        with:\n          pattern: failures-*-${{ github.sha }}-${{ github.run_id }}\n")
-    yield "artifacts (must fail): the 12-24 report job's step (pattern failures-*) is caught", [x[2] for x in own_downloads(old)] == [
-        "failures-report-${{ github.sha }}-${{ github.run_id }}"]
-    yield "artifacts: ... and failures-part-* is not", own_downloads(old.replace("pattern: failures-*", "pattern: failures-part-*")) == []
-    split = old.replace("      - name: Every failure", "  later:\n    needs: report\n    steps:\n      - name: Every failure")
+    miss = report_misses(texts)
+    names = sorted({u for t in texts.values() for s in artifact_steps(t).values() for k, u in s if k == "up" and u.startswith("failures-")})
+    yield (f"artifacts: every failures-* artifact of every workflow ({len(names)}) reaches the failure report {miss}",
+           miss == [] and len(names) >= 6)
+    with open(os.path.join(HERE, "fixtures", "nightly-ci_6fe90ce63.yml"), encoding="utf-8") as f:
+        real = f.read()  # main's nightly-ci.yml at the 12-24 red daily's own commit
+    yield "artifacts (must fail): the real 12-24 report step (pattern failures-*) is caught", own_downloads(real) == [
+        ("report", "failures-*-${{ github.sha }}-${{ github.run_id }}", "failures-report-${{ github.sha }}-${{ github.run_id }}")]
+    yield "artifacts (must fail): ... also from a CRLF copy", own_downloads(real.replace("\n", "\r\n")) == own_downloads(real) != []
+    part_only = real.replace("pattern: failures-*-", "pattern: failures-part-*-")
+    yield "artifacts: failures-part-* alone is no own download", own_downloads(part_only) == []
+    yield ("artifacts (must fail): ... but drops base.yml's failures-static/-unit/-ingame from the daily's report",
+           {u.split("-$")[0] for w, _, u in report_misses({**texts, "nightly-ci.yml": part_only}) if w == "nightly-ci.yml"} >= {
+               "failures-static", "failures-unit", "failures-ingame"})
+    yield "artifacts: a daily run's jobs are nightly-ci's and base.yml's; Batch boot's take in both", (
+        run_members(texts, "nightly-ci.yml") == ["base.yml", "nightly-ci.yml"]
+        and {"base.yml", "nightly-ci.yml", "batch-boot.yml"} <= set(run_members(texts, "batch-boot.yml")))
+    up = "jobs:\n  j:\n    steps:\n      - name: Up\n        uses: actions/upload-artifact@v4\n        with:\n          name: own-x\n"
+    down_name = "      - name: Down\n        uses: actions/download-artifact@v4\n        with:\n          name: own-x\n"
+    down_all = "      - name: Down\n        uses: actions/download-artifact@v4\n        with:\n          path: d\n"
+    yield "artifacts (must fail): a download by name of its own upload", own_downloads(up + down_name) == [("j", "own-x", "own-x")]
+    yield "artifacts (must fail): a download with neither name nor pattern (every artifact) after an upload", own_downloads(
+        up + down_all) == [("j", "*", "own-x")]
+    yield "artifacts: a download before the upload is no own download", own_downloads(
+        "jobs:\n  j:\n    steps:\n" + down_name + up.split("steps:\n", 1)[1]) == []
+    split = real.replace("      - name: Every failure, parts first\n", "  later:\n    needs: report\n    steps:\n      - name: Every failure, parts first\n")
     yield "artifacts: another job downloading it (after needs) is fine", "  later:\n" in split and own_downloads(split) == []
 
 

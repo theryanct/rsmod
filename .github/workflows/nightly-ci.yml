@@ -335,13 +335,15 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
-      # The parts' lists from GitHub, this job's own from disk: a download never asks for an artifact this job uploaded
-      # (run 51543678680, 12-24: GitHub did not serve it yet, and the daily went red with no test failed).
+      # Every other job's list from GitHub (failures-part-*, and base.yml's failures-static/-unit/-ingame on a dispatched
+      # run), this job's own (failures-report-*) from disk: a download never asks for an artifact this job uploaded (run
+      # 51543678680, 12-24: GitHub did not serve it yet, and the daily went red with no test failed). [!r] leaves out
+      # only failures-report-*; release_plan_test checks every failures-* name of every workflow against it.
       - name: Every failure, parts first
         if: always() && !inputs.base_done
         uses: actions/download-artifact@v4
         with:
-          pattern: failures-part-*-${{ github.sha }}-${{ github.run_id }}
+          pattern: failures-[!r]*-${{ github.sha }}-${{ github.run_id }}
           path: .data/all-failures
       - name: This job's own failures
         if: always() && !inputs.base_done
