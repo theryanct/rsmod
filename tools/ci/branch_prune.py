@@ -195,6 +195,17 @@ def context(api=gh, g=git):
     return branches, ctx
 
 
+# 3.2c's merge (12-24): GitHub's own delete-on-merge can remove a branch between our list and our delete. That branch is
+# gone, which is what the prune wanted; only these two exact answers say so. Any other error stays red.
+READ_GONE = ("(HTTP 404)",)
+DELETE_GONE = ("Reference does not exist", "(HTTP 422)")
+
+
+def gone(err, marks):
+    """True when the Stop from gh says every one of [marks]: the branch is no longer there."""
+    return all(m in str(err) for m in marks)
+
+
 def apply(actions, api=gh, dry_run=True, out=sys.stdout):
     """Archive (when needed) and delete each, re-reading its sha first. -> number deleted."""
     done = 0
@@ -203,7 +214,13 @@ def apply(actions, api=gh, dry_run=True, out=sys.stdout):
         if dry_run:
             print(f"PRUNE {name} {sha[:12]} {rule} {what} (dry run)", file=out)
             continue
-        now_sha = api([f"repos/{REPO}/git/ref/heads/{urllib.parse.quote(name)}"])["object"]["sha"]
+        try:
+            now_sha = api([f"repos/{REPO}/git/ref/heads/{urllib.parse.quote(name)}"])["object"]["sha"]
+        except Stop as e:
+            if not gone(e, READ_GONE):
+                raise
+            print(f"GONE {name}: deleted since the list (the re-read said Not Found)", file=out)
+            continue
         if now_sha != sha:
             print(f"SKIP {name}: moved {sha[:12]} -> {now_sha[:12]} since the list", file=out)
             continue
@@ -219,7 +236,13 @@ def apply(actions, api=gh, dry_run=True, out=sys.stdout):
                 if has != sha:
                     print(f"SKIP {name}: tag {tag} exists on {has[:12]}, not {sha[:12]}", file=out)
                     continue
-        api(["-X", "DELETE", f"repos/{REPO}/git/refs/heads/{urllib.parse.quote(name)}"])
+        try:
+            api(["-X", "DELETE", f"repos/{REPO}/git/refs/heads/{urllib.parse.quote(name)}"])
+        except Stop as e:
+            if not gone(e, DELETE_GONE):
+                raise
+            print(f"GONE {name}: deleted since the re-read (the delete said Reference does not exist)", file=out)
+            continue
         print(f"PRUNE {name} {sha[:12]} {rule} {what}", file=out)
         done += 1
     return done
