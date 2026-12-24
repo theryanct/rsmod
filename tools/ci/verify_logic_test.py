@@ -28,6 +28,45 @@ def count_case(statuses=None, state=None, desc=None, runs=None, target=False):
                             CTARGET if target is False else target)
 
 
+def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R"):
+    """(E) 12-24: a Batch boot run whose base / unit was skipped for a core-ci twin. -> (reuse ok, jobs as rows see them)."""
+    tree, head = "a" * 40, "b" * 40
+    jobs = [{"name": n, "conclusion": c, "databaseId": i} for i, (n, c) in enumerate(
+        [("scope", "success"), ("reused", "success"), ("base / static", "success"), ("base / unit", unit_job),
+         ("boot", "success")])]
+    logs = {1: unit_line.format(tree=tree, head=head), 0: "SCOPE code=true"}
+    real = verify.sh
+
+    def fake(*a, check=True):
+        if a[:3] == ("gh", "run", "view"):
+            return verify.json.dumps({"jobs": jobs})
+        if a[0] == "git":
+            return message
+        path = a[2]
+        if path.endswith("/logs"):
+            return logs.get(int(path.rsplit("/", 2)[-2]), "")
+        if path.endswith("/actions/runs/7"):
+            return verify.json.dumps({"head_sha": head, "head_commit": {"tree_id": tree}})
+        if path.endswith("/actions/runs/12"):
+            return verify.json.dumps({"status": "completed", "conclusion": "success" if twin_ok else "failure",
+                                      "path": ".github/workflows/core-ci.yml", "head_sha": head,
+                                      "head_commit": {"tree_id": tree}})
+        if path.endswith("/actions/jobs/121"):
+            return verify.json.dumps({"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"})
+        raise AssertionError(a)
+    verify.sh = fake
+    try:
+        r = verify.Run({"databaseId": 7, "status": "completed"})
+        r._early = None
+        state = r.reuse()
+        return (state and state[0]), dict(r.jobs())["base / unit"]
+    finally:
+        verify.sh = real
+
+
+UNIT_OK = "REUSED-UNIT run=12 job=121 sha={head} tree={tree} source=core-ci.yml:build"
+
+
 def run_reads(delays):
     """12-23 (C): a Run whose job logs come back out of order (slow first job). -> (log, jobs, gh calls by kind)."""
     import time
@@ -318,6 +357,15 @@ CASES = [
      [vl.focused_artifact(SHA, a) for a in (None, 0, "", "x", -1)], [None] * 5),
     ("short focused: a bad focused entry in the ticket is a gap, not a crash",
      short(dict(TICKET, focused=[5, "x"])), None),
+    # (E) 12-24: verify reads the REUSED-* lines through reuse_lines (its own fixtures and mutants pin every refusal)
+    ("reused: a skipped base / unit with a green core-ci twin on this tree reads as success",
+     reuse_run(UNIT_OK), (True, "success")),
+    ("reused (must-fail): the echo line, a red twin, Real-Run: in R's message, no line at all: refused, the job stays "
+     "skipped; a line while base / unit ran: refused",
+     [reuse_run("REUSED-UNIT run=$RUN"), reuse_run(UNIT_OK, twin_ok=False), reuse_run(UNIT_OK, message="R\n\nReal-Run: yes"),
+      reuse_run("nothing here"), reuse_run(UNIT_OK, unit_job="success")],
+     [(False, "skipped"), (False, "skipped"), (False, "skipped"), (False, "skipped"), (False, "success")]),
+    ("reused: nothing skipped and no line: no reused-checks row at all", reuse_run("", unit_job="success"), (None, "success")),
     # 12-23 (C): logs download side by side but keep the job list's order; one job list per run; skipped jobs not read
     ("run reads: logs in job order though the first is slowest, one job list, no skipped job's log",
      run_reads({0: 0.3, 1: 0.0, 3: 0.1}),

@@ -64,7 +64,7 @@ def run_gate(run_id, status, sha):
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
     if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket",
-                 "release-count") + RAIL_ROWS:
+                 "release-count", "reused-checks") + RAIL_ROWS:
         return check
     if name == "integration":
         return "suite" if mode in ("full", "bundle") else "none"

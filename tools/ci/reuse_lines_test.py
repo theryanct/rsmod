@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Fixtures for tools/ci/reuse_lines.py: every refusal (must-fail) and the passes. Prints REUSE-LINES-FIXTURES cases=N
+ok=K; exit 1 when any case decides wrongly."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reuse_lines as rl  # noqa: E402
+
+T, S = "a" * 40, "b" * 40  # this run's tree; the source run's head sha
+LINE = {"STATIC": f"REUSED-STATIC run=11 job=111 sha={S} tree={T} source=focused-integ.yml:static",
+        "BOOTSTATIC": f"REUSED-BOOTSTATIC run=11 job=112 sha={S} tree={T} source=focused-integ.yml:boot-static",
+        "UNIT": f"REUSED-UNIT run=12 job=121 sha={S} tree={T} source=core-ci.yml:build"}
+SKIPPED = [("scope", "success"), ("reused", "success"), ("base / static", "skipped"), ("boot-static", "skipped"),
+           ("base / unit", "skipped"), ("boot", "success")]
+RAN = [("base / static", "success"), ("boot-static", "success"), ("base / unit", "success"), ("boot", "success")]
+RUNS = {11: {"status": "completed", "conclusion": "success", "path": ".github/workflows/focused-integ.yml",
+             "head_sha": S, "tree": T},
+        12: {"status": "completed", "conclusion": "success", "path": ".github/workflows/core-ci.yml", "head_sha": S, "tree": T},
+        13: {"status": "completed", "conclusion": "success", "path": ".github/workflows/batch-boot.yml", "head_sha": S, "tree": T}}
+JOBS = {111: {"run_id": 11, "name": "static", "status": "completed", "conclusion": "success"},
+        112: {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"},
+        121: {"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"},
+        131: {"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"},
+        132: {"run_id": 13, "name": "base / static", "status": "completed", "conclusion": "success"},
+        133: {"run_id": 13, "name": "boot-static", "status": "completed", "conclusion": "success"}}
+
+
+def look(runs=None, jobs=None):
+    runs, jobs = runs or RUNS, jobs or JOBS
+    return lambda r, j: {"run": runs[r], "job": jobs[j]} if r in runs and j in jobs else None
+
+
+def go(lines=None, jobs=None, tree=T, real=False, lookup=None, job="reused"):
+    log = [("scope", "SCOPE code=true")] + [x if isinstance(x, tuple) else (job, x) for x in (LINE.values() if lines is None else lines)]
+    return rl.check(log, SKIPPED if jobs is None else jobs, tree, real, lookup or look())
+
+
+def ok(*a, **k):
+    return go(*a, **k)[0]
+
+
+def bad(*a, **k):
+    r = go(*a, **k)
+    return (not r[0]) and bool(r[1])
+
+
+def L(kind, **sub):
+    x = LINE[kind]
+    for k, v in sub.items():
+        x = x.replace(k, v)
+    return x
+
+
+OTHER = dict(LINE)
+CASES = [
+    ("all three checks reused from green twins on this tree: pass, three twins", (ok(), sorted(go()[2])),
+     (True, ["BOOTSTATIC", "STATIC", "UNIT"])),
+    ("nothing skipped and no line: pass; REUSE-TWIN none lines are information", ok([f"REUSE-TWIN {k} none: changed" for k in rl.KINDS], RAN), True),
+    ("UNIT from batch-boot.yml:base / unit (a source with spaces) passes",
+     ok([LINE["STATIC"], LINE["BOOTSTATIC"], f"REUSED-UNIT run=13 job=131 sha={S} tree={T} source=batch-boot.yml:base / unit"]), True),
+    ("the same line twice counts once", ok(list(LINE.values()) + [LINE["UNIT"]]), True),
+    ("as_success: a proved skip reads as success, nothing else changes",
+     rl.as_success(SKIPPED, go()[2]), [(n, "success" if c == "skipped" else c) for n, c in SKIPPED]),
+    # 1. the echo line / malformed
+    ("must-fail 1: the echo line run=$RUN (nothing skipped, so only this rule refuses)", bad([L("STATIC", **{"run=11": "run=$RUN"})], RAN), True),
+    ("must-fail 1: a non-digit job id, a short sha, an upper-case tree",
+     [bad([L("STATIC", **{"job=111": "job=1x1"}), LINE["BOOTSTATIC"], LINE["UNIT"]]),
+      bad([L("STATIC", **{S: S[:39]}), LINE["BOOTSTATIC"], LINE["UNIT"]]),
+      bad([L("STATIC", **{T: T.upper()}), LINE["BOOTSTATIC"], LINE["UNIT"]])], [True] * 3),
+    # 2. another job
+    ("must-fail 2: a REUSED line from job boot (nothing skipped, so only this rule refuses)", bad([LINE["UNIT"]], RAN, job="boot"), True),
+    ("must-fail 2: the right three from reused, plus a copy of one from job boot", bad(list(LINE.values()) + [("boot", LINE["UNIT"])]), True),
+    # 3. two runs for one kind
+    ("must-fail 3: two REUSED-STATIC lines naming different runs",
+     bad(list(LINE.values()) + [f"REUSED-STATIC run=13 job=132 sha={S} tree={T} source=batch-boot.yml:base / static"]), True),
+    ("the second STATIC twin alone is good (so must-fail 3 refuses only the two runs)",
+     ok([f"REUSED-STATIC run=13 job=132 sha={S} tree={T} source=batch-boot.yml:base / static", LINE["BOOTSTATIC"], LINE["UNIT"]]), True),
+    # 4. a source outside the list
+    ("must-fail 4: BOOTSTATIC from batch-boot.yml, STATIC from core-ci.yml:build, UNIT from focused-integ.yml:static",
+     [bad([LINE["STATIC"], L("BOOTSTATIC", **{"focused-integ.yml:boot-static": "batch-boot.yml:boot-static", "run=11 job=112": "run=13 job=133"}), LINE["UNIT"]]),
+      bad([L("STATIC", **{"focused-integ.yml:static": "core-ci.yml:build", "run=11 job=111": "run=12 job=121"}), LINE["BOOTSTATIC"], LINE["UNIT"]]),
+      bad([LINE["STATIC"], LINE["BOOTSTATIC"], L("UNIT", **{"core-ci.yml:build": "focused-integ.yml:static", "run=12 job=121": "run=11 job=111"})])], [True] * 3),
+    # 5. not this run's tree
+    ("must-fail 5: the line's tree is not this run's own tree", bad(tree="c" * 40), True),
+    # 6. the source now
+    ("must-fail 6: the source run red, still going, of another workflow, another sha, another tree",
+     [bad(lookup=look(runs=dict(RUNS) | {11: dict(RUNS[11], conclusion="failure")})),
+      bad(lookup=look(runs=dict(RUNS) | {11: dict(RUNS[11], status="in_progress", conclusion=None)})),
+      bad(lookup=look(runs=dict(RUNS) | {11: dict(RUNS[11], path=".github/workflows/batch-boot.yml")})),
+      bad(lookup=look(runs=dict(RUNS) | {12: dict(RUNS[12], head_sha="d" * 40)})),
+      bad(lookup=look(runs=dict(RUNS) | {12: dict(RUNS[12], tree="d" * 40)}))], [True] * 5),
+    ("must-fail 6: the source job red, of another run, another name; a twin that can't be read or raises",
+     [bad(lookup=look(jobs=dict(JOBS) | {111: dict(JOBS[111], conclusion="failure")})),
+      bad(lookup=look(jobs=dict(JOBS) | {121: dict(JOBS[121], run_id=13)})),
+      bad(lookup=look(jobs=dict(JOBS) | {112: dict(JOBS[112], name="static")})),
+      bad(lookup=lambda r, j: None), bad(lookup=lambda r, j: 1 / 0)], [True] * 5),
+    # 7. skipped with no line
+    ("must-fail 7: base/static, boot-static or base/unit skipped with no line (each alone)",
+     [bad([v for k, v in LINE.items() if k != gone]) for gone in ("STATIC", "BOOTSTATIC", "UNIT")], [True] * 3),
+    ("must-fail 7: skipped with only a REUSE-TWIN none line", bad([LINE["STATIC"], LINE["BOOTSTATIC"], "REUSE-TWIN UNIT none: no twin"]), True),
+    # 8. the line and its own job
+    ("must-fail 8: a REUSED-UNIT line while base / unit also ran",
+     bad(jobs=[x if x[0] != "base / unit" else ("base / unit", "success") for x in SKIPPED]), True),
+    ("must-fail: Real-Run: in R's message and any REUSED line", bad(real=True), True),
+    ("Real-Run: with no lines and nothing skipped passes", ok([], RAN, real=True), True),
+    ("must-fail: a REUSE-TWIN line from another job, or without a reason",
+     [bad(list(LINE.values()) + ["REUSE-TWIN UNIT none: x"], job="boot"), bad(list(LINE.values()) + ["REUSE-TWIN UNIT none:"])],
+     [True, True]),
+    ("every problem is listed, not only the first", len(go([L("STATIC", **{"run=11": "run=$RUN"})], tree="c" * 40)[1]) >= 3, True),
+]
+
+
+def main():
+    good = 0
+    for name, got, want in CASES:
+        g = got == want
+        good += g
+        print(f"{'ok  ' if g else 'BAD '} {name}" + ("" if g else f": got {got!r}, want {want!r}"))
+    print(f"REUSE-LINES-FIXTURES cases={len(CASES)} ok={good}")
+    return 0 if good == len(CASES) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
