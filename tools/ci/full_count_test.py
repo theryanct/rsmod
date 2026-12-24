@@ -14,8 +14,19 @@ STAMP = "2026-12-24T01:47:30.1234567Z "
 RUN = {"id": 9, "path": fc.WORKFLOW, "head_sha": S, "head_commit": {"tree_id": T}, "status": "completed",
        "conclusion": "success", "event": "push", "head_branch": "integ/tools-3-1", "created_at": "2026-12-24T01:29:59Z",
        "run_started_at": "2026-12-24T01:29:59Z", "updated_at": "2026-12-24T01:47:41Z"}
+def shard_jobs(ks, at=104):
+    return [{"id": at + i, "name": f"integ / shard ({k})", "status": "completed", "conclusion": "success"}
+            for i, k in enumerate(ks)]
+
+
 JOBS = [{"id": 100 + i, "name": n, "status": "completed", "conclusion": "success"} for i, n in enumerate(fc.NEED_JOBS)]
+JOBS += shard_jobs(range(1, 7))
 JOBS += [{"id": 200, "name": "full", "status": "completed", "conclusion": "skipped"}]
+BASE = [j for j in JOBS if not j["name"].startswith("integ / shard")]
+
+
+def with_shards(ks):
+    return BASE + shard_jobs(ks, at=400)
 ID = {j["name"]: j["id"] for j in JOBS}
 LOGS = {ID["scope"]: STAMP + "SCOPE code=true (main/integ)\n" + STAMP
         + "mode=full (1 core file(s), e.g. tools/ci/base_checks.py: decides which tests run and judges them)",
@@ -98,6 +109,42 @@ CASES = [
     ("must-fail: one error annotation (12-24: the missing compiled artifact); warnings don't count",
      [state(ann=[{"job": "integ / shard (2)", "level": "failure", "message": "Unable to download artifact(s)"}]),
       state(ann=[{"job": "boot", "level": "warning", "message": "Node 20 is deprecated"}])], ["failure", "success"]),
+    # Ten parts, step 1 (12-24): the number of parts is read from the run (its shard jobs), never pinned or passed in.
+    ("ten parts: a run of 10 shard jobs whose RAN-ONCE says parts=10 is a green count",
+     go(jobs=with_shards(range(1, 11)), logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=0")),
+     ("success", "full mode: the long run is the count (Batch boot 9, RAN-ONCE 798/798)")),
+    ("must-fail: parts=10 declared but 9 shard jobs ran (and 10 ran with parts=6, 6 ran with parts=10)",
+     [state(jobs=with_shards(range(1, 10)), logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=0")),
+      state(jobs=with_shards(range(1, 11))),
+      state(logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=0"))],
+     ["failure"] * 3),
+    ("must-fail: parts=7, 7 shard jobs and RAN-ONCE parts=7 (not an allowed number)",
+     state(jobs=with_shards(range(1, 8)), logs=log_with("integ / report", STAMP + "RAN-ONCE parts=7 classes=798 in the source=798 problems=0")),
+     "failure"),
+    ("must-fail: a gap in the shard jobs (1..10 without 4), a shard twice among ten, a shard job by another name",
+     [state(jobs=with_shards([k for k in range(1, 11) if k != 4]), logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=0")),
+      state(jobs=with_shards(list(range(1, 11)) + [7]), logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=0")),
+      state(jobs=JOBS + [{"id": 500, "name": "integ / shard (07)", "status": "completed", "conclusion": "success"}]),
+      state(jobs=JOBS + [{"id": 501, "name": "integ / shard (x)", "status": "completed", "conclusion": "skipped"}])],
+     ["failure"] * 4),
+    ("must-fail: no shard job at all; a red shard (10) among ten",
+     [state(jobs=BASE), state(jobs=[dict(j, conclusion="failure") if j["name"] == "integ / shard (10)" else j
+                                    for j in with_shards(range(1, 11))],
+                              logs=log_with("integ / report", STAMP + "RAN-ONCE parts=10 classes=798 in the source=798 problems=0"))],
+     ["failure"] * 2),
+    ("the reasons name what the run showed", [go(jobs=with_shards(range(1, 10)))[1], go(jobs=with_shards(range(1, 8)))[1],
+                                              go(jobs=with_shards([1, 2, 3, 5, 6, 7]))[1], go(jobs=with_shards([1, 2, 2, 3, 4, 5, 6]))[1]],
+     ["run 9: the run's shard jobs: 9 parts, not one of 6/10", "run 9: the run's shard jobs: 7 parts, not one of 6/10",
+      "run 9: shard jobs [1, 2, 3, 5, 6, 7] are not 1..7 (highest 7, 6 ran)",
+      "run 9: shard jobs [1, 2, 2, 3, 4, 5, 6] are not 1..6 (highest 6, 7 ran)"]),
+    ("shard_count by itself: 1..6 and 1..10 are counted; a gap, a shard twice, a non-ASCII digit and none are refused",
+     [fc.shard_count([f"integ / shard ({k})" for k in ks] + ["integ / report"])[0]
+      for ks in (range(1, 7), range(1, 11), [1, 2, 3, 5, 6, 7], [1, 2, 2, 3, 4, 5, 6], list(range(1, 10)) + ["1\u0660"], [])],
+     [6, 10, None, None, None, None]),
+    ("the allowed set is 6 and 10 only", [fc.parts_total(n) is None for n in (5, 6, 7, 9, 10, 11, 0)],
+     [False, True, False, False, True, False, False]),
+    ("must-fail: the total from an argument instead of the run: main() takes the sha and the tree only (usage)",
+     [fc.main([S, T, "10"]), fc.main([S, T, "--parts=10"]), hasattr(fc, "SHARDS")], [2, 2, False]),
     ("main(): a bad argument is usage, nothing asked", fc.main(["short"]), 2),
     ("wiring: release-count.yml asks full_count for mode=full with the sha's tree and posts its state; none stays red",
      all(x in WF for x in ("= mode=full ]", 'main-ci/tools/ci/full_count.py "$SHA" "$tree" > full.txt || rc=$?',
