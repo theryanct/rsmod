@@ -237,10 +237,11 @@ class Gh:
             base = git("merge-base", "origin/main", sha).strip()
             return [x for x in git("diff", "--name-only", "--no-renames", base, sha).splitlines() if x]
         got = self.api(f"repos/{self.repo}/compare/main...{sha}")
-        names = [f["filename"] for f in got.get("files") or []]
-        if len(names) >= 300:
-            raise GhError(f"compare main...{sha[:9]} lists {len(names)} files: GitHub cuts it at 300, give --root")
-        return names
+        listed = got.get("files") or []
+        if len(listed) >= 300:
+            raise GhError(f"compare main...{sha[:9]} lists {len(listed)} files: GitHub cuts it at 300, give --root")
+        # a rename comes as both names, like git diff --no-renames (12-24: the tools-only rule must see the old path too)
+        return [n for f in listed for n in (f.get("previous_filename"), f["filename"]) if n]
 
     def runs(self, workflow):
         out = []
