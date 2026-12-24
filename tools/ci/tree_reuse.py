@@ -510,19 +510,40 @@ def answer(sha, api, now):
     tree, message = commit(sha, api)
     if real_run_asked(message):
         return (None, None), f"{sha[:9]} asks for a real run ({REAL_RUN})"
-    runs = integ_runs(api, now)
-    trees, same = {}, []
+    # Release 3 F4: a short release may have no integ run, only its early/** run. The integ runs of the tree decide when
+    # there is one; the early runs only when there is none. Within each, the newest decides, by the same rules.
+    runs = integ_runs(api, now, ("integ/", "early/"))
+    trees, same = {}, {"integ/": [], "early/": []}
     for w in runs:
         if w["head_sha"] not in trees:
             trees[w["head_sha"]] = commit(w["head_sha"], api)[0]
         if trees[w["head_sha"]] == tree:
             arts = api(f"repos/{REPO}/actions/runs/{w['id']}/artifacts?per_page=100")
             js = api(f"repos/{REPO}/actions/runs/{w['id']}/jobs?per_page=100")
-            same.append({"id": w["id"], "head_sha": w["head_sha"], "status": w["status"], "conclusion": w["conclusion"],
-                         "created_at": w["created_at"], "jobs": {x["name"]: x["conclusion"] for x in js.get("jobs", [])},
-                         "artifacts": [a["name"] for a in arts.get("artifacts", [])]})
-    newest = max(runs, key=lambda w: (w["created_at"], w["id"]), default=None)
-    return decide(tree, same, (newest["head_sha"], trees[newest["head_sha"]]) if newest else None)
+            kind = "integ/" if str(w.get("head_branch", "")).startswith("integ/") else "early/"
+            same[kind].append({"id": w["id"], "head_sha": w["head_sha"], "status": w["status"], "conclusion": w["conclusion"],
+                               "created_at": w["created_at"], "jobs": {x["name"]: x["conclusion"] for x in js.get("jobs", [])},
+                               "artifacts": [a["name"] for a in arts.get("artifacts", [])]})
+    integ = [w for w in runs if str(w.get("head_branch", "")).startswith("integ/")]
+    newest = max(integ, key=lambda w: (w["created_at"], w["id"]), default=None)
+    got = decide(tree, same["integ/"] or same["early/"], (newest["head_sha"], trees[newest["head_sha"]]) if newest else None)
+    return newer_early_veto(got, same["integ/"], same["early/"])
+
+
+def newer_early_veto(got, integ, early):
+    """3.6 D9: an integ run of the tree is taken, but an early run of the same tree made after it that is not green (red,
+    cancelled, unfinished) stops it: before F4 the newest run of the tree decided, and it still does for a red one."""
+    (rid, _sha), _why = got
+    if not rid or not integ:
+        return got
+    key = next((r["created_at"], r["id"]) for r in integ if r["id"] == rid)
+    bad = sorted((r for r in early if (r["created_at"], r["id"]) > key
+                  and (r["status"] != "completed" or r["conclusion"] != "success")), key=lambda r: (r["created_at"], r["id"]))
+    if bad:
+        r = bad[-1]
+        return (None, None), (f"the early run {r['id']} of the same tree, newer than release run {rid}, is "
+                              f"{r['conclusion'] if r['status'] == 'completed' else r['status']}")
+    return got
 
 
 def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr, sleep=time.sleep, clock=time.monotonic):

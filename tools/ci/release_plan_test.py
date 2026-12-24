@@ -964,7 +964,7 @@ def compiled_count_cases(full, base):
         and "value: ${{ jobs.unit.outputs.compiled }}" in base.split("\njobs:\n")[0])
     calls = [b for b in re.split(r"\n  (?=[a-z-]+:\n)", boot) if "uses: ./.github/workflows/nightly-ci.yml" in b]
     yield "compiled: Batch boot's full and integ hand base's count to the parts", (
-        len(calls) == 2 and all("      compiled: ${{ needs.base.outputs.compiled }}" in b and "needs: [scope, boot, base]" in b
+        len(calls) == 2 and all("      compiled: ${{ needs.base.outputs.compiled }}" in b and "needs: [scope, base]" in b
                                 for b in calls))
     text = full.replace("\r\n", "\n")
     yield "compiled: the parts take the count as an input, empty by default", re.search(
@@ -1897,6 +1897,64 @@ def early_cases():
         == [(0, "reuse=5\n"), (0, "reuse=\n"), (0, "reuse=\n"), 0, 1, 1])
     yield ("early: more dispatched runs than one page: no answer", eb.decide.__name__ and raises_rt(lambda: eb.runs_of(S, lambda p: {
         "total_count": 101, "workflow_runs": []})))
+    yield from short_answer_cases(eb)
+
+
+def short_answer_cases(eb):
+    """early_boot.py short-answer (3.6): what batch-boot.yml's early wait does with main's short_release.py output, read
+    through the CLI the step runs (stdin in, one word out), with the real core list of this checkout."""
+    import affected_tests  # noqa: PLC0415
+
+    def ask(*reasons, first="SHORT-RELEASE no", core=None):
+        text = first + "\n" + "".join(f"  {r}\n" for r in reasons)
+        old_in, sys.stdin = sys.stdin, io.StringIO(text)
+        old_core = affected_tests.core_paths
+        if core is not None:
+            affected_tests.core_paths = core
+        try:
+            out, err = io.StringIO(), io.StringIO()
+            rc = eb.main(["short-answer"], out=out, err=err)
+            return out.getvalue().strip(), rc, err.getvalue()
+        except Exception as e:  # a crashed reader is a failed case, never a crashed file
+            return f"crashed: {type(e).__name__}", None, ""
+        finally:
+            sys.stdin, affected_tests.core_paths = old_in, old_core
+    c = "release commit 7e99f2a8b"
+    none = f"{c}: focused-integ.yml: no finished run on this commit or one with the same files"
+    unfinished = f"{c}: strict-quests.yml: run 5 on 7e99f2a8b is in_progress: not finished"
+    red = f"{c}: focused-integ.yml: run 5 on 7e99f2a8b is failure, and no green run that started after it covers what it ran"
+    full = "affected_tests.py says mode=full: the focused runs can't stand in for the release run"
+    unknown_mode = "affected_tests.py says mode=unknown: the focused runs can't stand in for the release run"
+    p_text = ("7e99f2a8b is a commit of its own on the release line, not a merge of a reviewed item", full,
+              ".github/workflows/batch-boot.yml: decides which tests run", "tools/ci/verify.py: CI and its gates", none,
+              "the daily run on main: daily run 51543678680, 6 h ago: failure")
+    yield ("short-answer: early run 51601579222's real text (rule 1, mode=full, a core file, a gate, no run, daily red):"
+           " definite, exit 0", ask(*p_text)[:2] == ("definite", 0))
+    yield ("short-answer (3.6 review): a core-list reason alone is definite (from the diff's paths, no run changes it):"
+           " a file, a file under a core folder, the reason with its own note", [ask(x, none)[0] for x in (
+               "tools/ci/uses.py: decides which tests run", "tools/ci/base_checks.py: decides which tests run and judges them",
+               "engine/x/A.kt: the game loop's own building blocks: every test runs on them",
+               "tools/ci/short_release.py: decides which tests run (sweeps_form: whether a sweeps.tsv change runs everything)")]
+           == ["definite"] * 4)
+    yield ("short-answer (3.6 review): a core reason on a path not on the list, or another reason on a core path: not definite",
+           [ask(x, none)[0] for x in ("content/x/A.kt: decides which tests run", "tools/ci/uses.py: runs the picked tests",
+                                       "engines/x.kt: the game loop's own building blocks: every test runs on them")]
+           == ["wait-unknown"] * 3)
+    yield ("short-answer (3.6 review): mode=unknown (affected_tests failed once on the runner) waits, alone or beside a"
+           " run not there; mode=full is definite", [ask(*x)[0] for x in ((unknown_mode,), (unknown_mode, none),
+                                                                          (unknown_mode, unfinished), (full, none))]
+           == ["wait", "wait", "wait", "definite"])
+    yield ("short-answer: a red run alone is now; a run missing or unfinished waits; a text it does not know, or no"
+           " `SHORT-RELEASE no` first line, is wait-unknown", [ask(*x)[0] for x in ((red,), (none,), (unfinished,), (none, unfinished),
+                                                                               ("something new",))]
+           + [ask(none, first="SHORT-RELEASE maybe")[0], ask(first="")[0]]
+           == ["now", "wait", "wait", "wait", "wait-unknown", "wait-unknown", "wait-unknown"])
+
+    def broken():
+        raise OSError("no core_paths.tsv")
+    got = [ask("tools/ci/uses.py: decides which tests run", none, core=broken), ask(p_text[0], core=broken)]
+    yield ("short-answer: the core list unread: its lines are only not definite (named on stderr), rule 1 still is",
+           [g[:2] for g in got] == [("wait-unknown", 0), ("definite", 0)] and "core list could not be read" in got[0][2])
 
 
 def raises_rt(f):
@@ -1934,6 +1992,109 @@ def what_unread_cases():
            bool(m) and m.group(1) == "yes")
 
 
+def job_block(text, job):
+    """One job's whole block of a workflow (the same line-based reading as job_steps), '' when there is none."""
+    jobs = text.replace("\r\n", "\n").split("\njobs:\n", 1)[-1]
+    for block in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + jobs):
+        if block.strip().split(":", 1)[0] == job:
+            return block
+    return ""
+
+
+def needs_of(text, job):
+    """The jobs a job needs: `needs: x` or `needs: [x, y]`; None when the job or its needs line is missing."""
+    m = re.search(r"\n    needs: (\[[^\]\n]*\]|[A-Za-z0-9_-]+)\n", job_block(text, job) + "\n")
+    return None if not m else [x.strip() for x in m.group(1).strip("[]").split(",") if x.strip()]
+
+
+def boot_problems(boot):
+    """[why]: the whole suite (Batch boot's full and integ) waits for base, not for boot; rail-gate still needs boot
+    (12-24, long-run legs: the parts take nothing from boot, so waiting for it cost 2:18-3:21 a run)."""
+    out = []
+    for job in ("full", "integ"):
+        n = needs_of(boot, job)
+        if n is None or "base" not in n or "boot" in n:
+            out.append(f"{job} needs {n}: base, never boot")
+    if "boot" not in (needs_of(boot, "rail-gate") or []):
+        out.append(f"rail-gate needs {needs_of(boot, 'rail-gate')}: boot too")
+    return out
+
+
+def probes_problems(night):
+    """[why]: the unlock-gate probes (report-only, static) run in a job of their own beside the parts, never on the report
+    job's path, and their table still reaches the report's integ-report artifact (.data/integ/unlock-probes.tsv)."""
+    out, tool = [], "tools/quest-check/unlock_probes.py"
+    runners = [j for j in re.findall(r"\n  ([A-Za-z0-9_-]+):\n", "\n" + night.replace("\r\n", "\n").split("\njobs:\n", 1)[-1])
+               if tool in job_block(night, j)]
+    if "report" in runners:
+        out.append("the report job runs the probes itself")
+    own = [j for j in runners if j not in ("report", "shard")]
+    if len(own) != 1:
+        return out + [f"no one job of its own runs the probes ({runners})"]
+    steps = job_steps(night, own[0])
+    run = [s for s in steps if tool in s]
+    if not run or "continue-on-error: true" not in run[0]:
+        out.append("the probes step does not go on on error (report-only)")
+    if needs_of(night, own[0]) not in (["base"], None):
+        out.append(f"the probes job waits for {needs_of(night, own[0])}, not only base")
+    up = [s for s in steps if "actions/upload-artifact" in s and "name: unlock-probes-${{ github.sha }}-${{ github.run_id }}" in s]
+    if not up or "path: .data/integ/unlock-probes.tsv" not in up[0] or "if: always()" not in up[0]:
+        out.append("the probes job does not upload .data/integ/unlock-probes.tsv as unlock-probes-<sha>-<run>, always")
+    if own[0] not in (needs_of(night, "report") or []):
+        out.append(f"report needs {needs_of(night, 'report')}: not the probes job, so it may miss the table")
+    # review S2: with two needs, always() is what keeps the report (ran_once, evidence, DoD, QH) running when the probes job
+    # is skipped or red, and the gate step still reads the shards' own result
+    if not re.search(r"\n    if: always\(\)\n", job_block(night, "report").replace("\r\n", "\n") + "\n"):
+        out.append("report is not `if: always()`: a skipped or red probes job would skip the report's gates")
+    gate = [s for s in job_steps(night, "report") if s.startswith("name: Fail if any integration test failed")]
+    if not gate or "if: needs.shard.result != 'success' || " not in gate[0]:
+        out.append("report's gate step does not fail on the shards' own result")
+    rsteps = job_steps(night, "report")
+    down = [i for i, s in enumerate(rsteps) if "actions/download-artifact" in s and "name: unlock-probes-${{ github.sha }}-${{ github.run_id }}" in s]
+    report_up = [i for i, s in enumerate(rsteps) if "name: integ-report-" in s and "path: .data/integ/*" in s]
+    if not down or "path: .data/integ\n" not in rsteps[down[0]] + "\n" or "continue-on-error: true" not in rsteps[down[0]]:
+        out.append("report does not take the probes' table into .data/integ (going on without it)")
+    elif not report_up or down[0] > report_up[0]:
+        out.append("report takes the probes' table after its integ-report upload")
+    return out
+
+
+def legs_cases():
+    """Long-run legs (12-24): the whole suite no longer waits for boot, the probes are off the report's path."""
+    wfd = os.path.join(HERE, "..", "..", ".github", "workflows")
+    with open(os.path.join(wfd, "batch-boot.yml"), encoding="utf-8") as f:
+        boot = f.read()
+    with open(os.path.join(wfd, "nightly-ci.yml"), encoding="utf-8") as f:
+        night = f.read()
+    yield f"legs: the whole suite waits for base, not boot; rail-gate needs boot {boot_problems(boot)}", boot_problems(boot) == []
+    for job in ("integ", "full"):
+        back = re.sub(rf"(\n  {job}:\n    needs: )\[scope, base\]", r"\1[scope, boot, base]", boot.replace("\r\n", "\n"))
+        yield f"legs (must fail): boot back in {job}'s needs", back != boot.replace("\r\n", "\n") and boot_problems(back) != []
+    no_gate = re.sub(r"(\n  rail-gate:\n(?:    [^\n]*\n)*?    needs: \[)scope, boot, ", r"\1scope, ", boot.replace("\r\n", "\n"))
+    yield "legs (must fail): rail-gate without boot", no_gate != boot.replace("\r\n", "\n") and boot_problems(no_gate) != []
+    yield "legs: ... the real file as CRLF reads the same", boot_problems(boot.replace("\n", "\r\n")) == []
+    yield f"legs: the unlock-gate probes run beside the parts, their table reaches the report {probes_problems(night)}", (
+        probes_problems(night) == [])
+    n = night.replace("\r\n", "\n")
+    run_step = ("      - name: Unlock-gate probes (report)\n        continue-on-error: true\n"
+                "        run: python3 -I tools/quest-check/unlock_probes.py --repo .\n")
+    back = n.replace("      - name: Stage visibility (gate, new only)\n", run_step + "\n      - name: Stage visibility (gate, new only)\n", 1)
+    yield "legs (must fail): the probes back on the report job's path", back != n and probes_problems(back) != []
+    loose = n.replace("    needs: [shard, unlock-probes]\n", "    needs: shard\n")
+    yield "legs (must fail): report no longer waits for the probes job", loose != n and probes_problems(loose) != []
+    late = n.replace("          path: .data/integ\n", "          path: .data/elsewhere\n", 1)
+    yield "legs (must fail): the probes' table taken into another folder", late != n and probes_problems(late) != []
+    hard = n.replace("        continue-on-error: true\n        run: python3 -I tools/quest-check/unlock_probes.py",
+                     "        run: python3 -I tools/quest-check/unlock_probes.py", 1)
+    yield "legs (must fail): the probes step red on error", hard != n and probes_problems(hard) != []
+    yield "legs: ... the real file as CRLF reads the same", probes_problems(night.replace("\n", "\r\n")) == []
+    rep = job_block(n, "report")
+    no_always = n.replace(rep, rep.replace("\n    if: always()\n", "\n", 1), 1)
+    yield "legs (must fail): report without `if: always()`", no_always != n and probes_problems(no_always) != []
+    no_shard = n.replace("        if: needs.shard.result != 'success' || ", "        if: ", 1)
+    yield "legs (must fail): report's gate step not reading the shards' result", no_shard != n and probes_problems(no_shard) != []
+
+
 def main():
     # The made-up game's handful of tests would count as a large bundle by its own times: the real table is used, as in CI.
     at_always = at.REGISTRY_TESTS | at.SPAWN_TESTS
@@ -1955,7 +2116,7 @@ def main():
         cases += list(short_cases(d))
     real_src = uses.Sources(os.path.join(HERE, "..", ".."))
     cases += list(real_lists(real_src)) + list(standard_real(real_src))
-    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases())
+    cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases()) + list(legs_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
         print("FAIL " + n)
