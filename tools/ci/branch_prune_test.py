@@ -19,8 +19,8 @@ class Hub:
     and what git knows: ancestors {sha: set of shas it is an ancestor of}, tip times."""
 
     def __init__(self, branches, runs=None, open_heads=(), protected=(), running=(), contained=(), on_main=(), times=None,
-                 moved=None, fail=None, open_bases=(), queued=(), in_base=(), old_tags=None):
-        self.old_tags = old_tags or {}
+                 moved=None, fail=None, open_bases=(), queued=(), in_base=(), old_tags=None, git_err=()):
+        self.old_tags, self.git_err = old_tags or {}, set(git_err)  # git_err: shas this checkout lacks (git says 128)
         self.open_bases, self.queued, self.in_base = sorted(open_bases), list(queued), set(in_base)
         self.branches, self.runs = dict(branches), runs or {}
         self.open_heads, self.protected, self.running = set(open_heads), set(protected), list(running)
@@ -50,11 +50,11 @@ class Hub:
             items = [{"name": n, "commit": {"sha": self.branches.get(n, "p" * 40)}} for n in sorted(names)]
             page = int(path.rsplit("page=", 1)[1])
             return items[(page - 1) * 100:page * 100]
-        if "/pulls" in path:
-            if not path.endswith("page=1"):
-                return []
-            return ([{"head": {"ref": n, "repo": {"full_name": bp.REPO}}, "base": {"ref": "main"}} for n in sorted(self.open_heads)]
-                    + [{"head": {"ref": "x", "repo": {"full_name": "someone/fork"}}, "base": {"ref": n}} for n in self.open_bases])
+        if "/pulls" in path:  # paged like GitHub: 100 a page
+            items = ([{"head": {"ref": n, "repo": {"full_name": bp.REPO}}, "base": {"ref": "main"}} for n in sorted(self.open_heads)]
+                     + [{"head": {"ref": "x", "repo": {"full_name": "someone/fork"}}, "base": {"ref": n}} for n in self.open_bases])
+            page = int(path.rsplit("page=", 1)[1])
+            return items[(page - 1) * 100:page * 100]
         if "/actions/runs?status=" in path:
             st = path.split("status=")[1].split("&")[0]
             ws = [{"head_branch": b} for b in (self.running if st == "in_progress" else self.queued if st == "queued" else [])]
@@ -71,6 +71,8 @@ class Hub:
     def git(self, *a):
         if a[0] == "merge-base":
             sha, target = a[2], a[3]
+            if sha in self.git_err or target in self.git_err:
+                return types.SimpleNamespace(returncode=128, stderr=f"fatal: Not a valid commit name {target}", stdout="")
             ok = (sha in self.on_main) if target == "origin/main" else (sha in self.in_base) if target == BASE else (sha in self.contained)
             return types.SimpleNamespace(returncode=0 if ok else 1, stderr="", stdout="")
         if a[0] == "show":
@@ -169,6 +171,38 @@ def merge_guard_cases():
            and "item/x-red" not in h.branches)
 
 
+def should_fix_cases():
+    """3.1 review should-fixes 1 and 6: a git error is red, never "not an ancestor"; every list is read past page 1."""
+    for what, kw in (("the PR's head", {"git_err": {HEAD}}), ("the PR's base", {"git_err": {BASE}}),
+                     ("one branch's tip", {"git_err": {sha("a")}})):
+        h = Hub({"item/a": sha("a"), "item/b": sha("b")}, contained={sha("a"), sha("b")}, **kw)
+        rc, out = run(h, "merged", HEAD, BASE)
+        yield (f"git error (128) on {what}: red, nothing tagged or deleted", rc == 1 and len(h.branches) == 2
+               and not any(c[0] == "-X" for c in h.calls) and "::error::branch prune: git merge-base" in out)
+    # paging: a name only on page 2 of each list still counts
+    many = {f"item/p{i:03}": sha("q") for i in range(150)}
+    h = Hub(many | {"item/zz": sha("a")}, contained={sha("a")}, on_main={sha("a")})
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("paging: a contained branch only on page 2 of the branch list goes", rc == 0 and "item/zz" not in h.branches
+           and len(h.branches) == 150)
+    h = Hub({"item/zz": sha("a")}, contained={sha("a")}, protected=[f"item/p{i:03}" for i in range(150)] + ["item/zz"])
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("paging: a name only on page 2 of the protected list stays", rc == 0 and "item/zz" in h.branches
+           and "KEEP item/zz: protected" in out)
+    h = Hub({"item/zz": sha("a")}, contained={sha("a")}, open_heads=[f"item/p{i:03}" for i in range(150)] + ["item/zz"])
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("paging: the head of an open PR only on page 2 stays", rc == 0 and "item/zz" in h.branches
+           and "KEEP item/zz: open PR" in out)
+    h = Hub({"item/zz": sha("a")}, contained={sha("a")}, open_heads=[f"item/p{i:03}" for i in range(99)],
+            open_bases=["item/zz"])
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("paging: exactly 100 open PRs, the 100th's base stays (page 2 is asked)", rc == 0 and "item/zz" in h.branches)
+    wf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "branch-prune.yml"),
+              encoding="utf-8").read()
+    yield ("wiring (should-fix 2): the merged rule runs only for a PR into the default branch",
+           "github.event.pull_request.base.ref == github.event.repository.default_branch" in wf)
+
+
 def done(r):
     return {"status": "completed", "updated_at": r}
 
@@ -247,7 +281,7 @@ def cases():
 
 
 def main():
-    got = list(cases()) + list(keep_cases()) + list(merge_guard_cases()) + list(review_cases())
+    got = list(cases()) + list(keep_cases()) + list(merge_guard_cases()) + list(review_cases()) + list(should_fix_cases())
     bad = [n for n, ok in got if not ok]
     for n in bad:
         print("FAIL " + n)
