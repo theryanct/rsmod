@@ -64,6 +64,18 @@ for part, gone in (("Entry", {"Enter"}), ("Peek", {"Peek", "Listen"}), ("Exit", 
          {x[2] for x in A} - {x[2] for x in o.arena_options(FULL, ALL - {part})} == gone)
 want("an exit without a landing tile binds nothing", o.arena_options({"area": [1], "exit": {"kind": "loc_op", "target": "c", "op": "x"}}, ALL) == [])
 want("an unknown arena part is not taken for handled", o.arena_options({"area": [1], "search": {"target": "a", "op": "Search"}}, ALL) == [])
+# notices (#1530 item 8, BossArena.bindNotices): exactly one of say and scoreboard binds `op` on `loc`.
+NOTE = {"area": [1], "notices": [{"loc": "t", "op": "Read", "scoreboard": "x_scoreboard"}, {"loc": "s", "op": "Inspect", "say": "Old."}]}
+NA = ALL | {"Notices"}
+want("notices: each one's option, scoreboard or say", sorted(o.arena_options(NOTE, NA)) == [("loc", "s", "Inspect"), ("loc", "t", "Read")])
+want("notices: code that doesn't bind them binds none", o.arena_options(NOTE, ALL) == [])
+want("notices: without an area, none (only arenas bind them)", o.arena_options({"notices": NOTE["notices"]}, NA) == [])
+for wrong, why in (({"loc": "t", "op": "Read"}, "neither say nor scoreboard"),
+                 ({"loc": "t", "op": "Read", "say": "a", "scoreboard": "b"}, "both say and scoreboard"),
+                 ({"loc": ["t", "u"], "op": "Read", "say": "a"}, "a list of locs"), ({"loc": "t", "op": ["Read"], "say": "a"}, "a list of ops"),
+                 ({"op": "Read", "say": "a"}, "no loc"), ("t", "not a table"), ({"loc": "t", "op": "Read", "say": 1}, "say not text")):
+    want(f"notices must-fail: {why} binds nothing (the boot refuses it)", o.arena_options({"area": [1], "notices": [wrong]}, NA) == [])
+want("notices: a notices value that is not a list binds nothing", o.arena_options({"area": [1], "notices": {"loc": "t"}}, NA) == [])
 
 want("comments go, code and links stay", o.code_only("a // b\n/* c\n*/ d \"http://x\"").split() == ["a", "d", '"http://x"'])
 
@@ -111,6 +123,13 @@ with tempfile.TemporaryDirectory() as d:
     want("the function alone is not enough", arena(["bindEntry(spec)"], ["Entry", "Peek"]) == {"Entry"})
     want("a commented-out call is not enough", arena(["bindEntry(spec)", "// bindPeek(spec)"], ["Entry", "Peek"]) == {"Entry"})
     want("the call alone is not enough", arena(["bindPeek(spec)"], []) == set())
+    want("notices count with their call and function", arena(["bindNotices(spec)"], ["Notices"]) == {"Notices"}
+         and arena(["// bindNotices(spec)"], ["Notices"]) == set())
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", o.ARENA), encoding="utf-8") as f:
+        real = f.read()
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(real)
+    want("the real BossArena.kt binds all five parts", o.arena_parts(d) == {"Entry", "Peek", "Exit", "Heal", "Notices"})
 
 KOTLIN = {
     "Agility.kt": """class Agility {
@@ -179,15 +198,22 @@ want("no option, no slot", o.first_slot([None, "Examine"]) is None and o.first_s
 
 # The whole scan() on a tiny repo: a stand-in op_coverage.py that lists every option nobody bound, as the real one does.
 FAKE = """
-TYPES = {"loc": {1: {"ops": [None, "Jump-over", "Peek"]}, 2: {"ops": ["Cross"]}, 3: {"ops": [None, "Examine"]}, 4: {"ops": ["Open"]}}, "npc": {}}
-SYMS = {"loc": {"floor": 1, "log": 2, "blank": 3, "door": 4}, "npc": {}}
+TYPES = {"loc": {1: {"ops": [None, "Jump-over", "Peek"]}, 2: {"ops": ["Cross"]}, 3: {"ops": [None, "Examine"]}, 4: {"ops": ["Open"]},
+                 5: {"ops": ["Read"]}, 6: {"ops": [None], "kids": [5]}}, "npc": {}}
+SYMS = {"loc": {"floor": 1, "log": 2, "blank": 3, "door": 4, "tablet": 5, "shrine": 6}, "npc": {}}
+PLACED = []
 class B:
     def __init__(self): self.got = set()
     def add(self, kind, key, slot, source): self.got.add((key, slot))
-def slot_of(types, kind, tid, label): return None
+def slot_of(types, kind, tid, label):
+    ops = types[kind][tid]["ops"]
+    return next((i + 1 for i, x in enumerate(ops) if x == label), None)
+def children(types, t): return t.get("kids", [])
+def load_map(cache): return PLACED, 1
 def scan_specs(b, resolver, types, syms): return 0
 def main(args):
     b = B()
+    load_map(None)
     scan_specs(b, None, TYPES, SYMS)
     names = {i: n for n, i in SYMS["loc"].items()}
     with open(args[args.index("--tsv") + 1], "w", encoding="utf-8") as f:
@@ -200,10 +226,14 @@ def main(args):
 """
 
 
-def whole(*locs, **changed):
+def whole(*locs, spec=None, placed="[]", fake=FAKE, **changed):
     with tempfile.TemporaryDirectory() as d:
-        write(d, "tools/quest-check/op_coverage.py", FAKE)
+        write(d, "tools/quest-check/op_coverage.py", fake.replace("PLACED = []", f"PLACED = {placed}"))
         agility(d, ["\t".join(["shortcut", x, "63", "0", "a", "2", "1,2,0", "3,4,0"]) for x in locs], **changed)
+        if spec is not None:
+            write(d, os.path.join(o.SPECS, "boss.toml"), spec)
+            write(d, o.ARENA, "for (spec in arenas) {\n  bindNotices(spec)\n}\n"
+                  "private fun ScriptContext.bindNotices(spec: BossSpec) {\n}\n")
         sys.modules.pop("op_coverage", None)
         keep = list(sys.path)
         try:
@@ -215,11 +245,41 @@ def whole(*locs, **changed):
     return sorted((x["name"], x["op"]) for x in r["rows"].values()), r["unread"]
 
 
-want("scan: only the first option of the agility objects is bound", whole("floor", "log") == ([("door", "op1"), ("floor", "op3")], []))
+want("scan: only the first option of the agility objects is bound", whole("floor", "log") == (
+    [("door", "op1"), ("floor", "op3"), ("tablet", "op1")], []))
 want("scan: an object without an option is reported", (lambda r: len(r[1]) == 1 and "blank" in r[1][0])(whole("blank")))
 want("scan: an unknown object is reported", (lambda r: len(r[1]) == 1 and "nosuch" in r[1][0])(whole("nosuch")))
-want("scan: changed code binds nothing and is reported", (lambda r: len(r[0]) == 4 and len(r[1]) == 1)(
+want("scan: changed code binds nothing and is reported", (lambda r: len(r[0]) == 5 and len(r[1]) == 1)(
     whole("floor", "log", Agility=("onOpLoc1", "onOpLoc2"))))
+# notices: the loc must stand in its arena (or NEAR tiles round it), on its level; `say` must have words.
+TAB = '[arena]\narea = [[100, 200], [110, 210], 0]\nnotices = [{loc = "%s", op = "Read", say = "%s"}]\n'
+IN, EDGE, FAR = '[("loc", 5, 105, 205, 0, 10)]', '[("loc", 5, 113, 197, 0, 10)]', '[("loc", 5, 114, 205, 0, 10)]'
+
+
+def tablet(placed, loc="tablet", say="Old words."):
+    rows, unread = whole(spec=TAB % (loc, say), placed=placed)
+    return ("tablet", "op1") not in rows and not unread, rows, unread
+
+
+want("notices (scan): a tablet placed in the arena is bound", tablet(IN)[0])
+want("notices (scan): ... and one NEAR tiles outside each side too", tablet(EDGE)[0])
+for placed, why in ((FAR, f"{o.NEAR + 1} tiles outside"), ('[("loc", 5, 105, 214, 0, 10)]', f"{o.NEAR + 1} tiles north"),
+                    ('[("loc", 5, 105, 196, 0, 10)]', f"{o.NEAR + 1} tiles south"),
+                    ('[("loc", 5, 105, 205, 1, 10)]', "on another level"),
+                    ("[]", "placed nowhere"), ('[("loc", 4, 105, 205, 0, 10)]', "only another loc in the arena"),
+                    ('[("npc", 5, 105, 205, 0, 10)]', "an npc of that id in the arena")):
+    ok, rows, unread = tablet(placed)
+    want(f"notices must-fail (scan): the tablet {why} stays unbound and is reported",
+         not ok and ("tablet", "op1") in rows and any("not placed in its arena" in u for u in unread))
+want("notices (scan): a multiloc in the arena whose child is the loc counts", tablet('[("loc", 6, 105, 205, 0, 10)]')[0])
+for say in ("", "   "):
+    want(f"notices must-fail: say {say!r} binds nothing", o.arena_options({"area": [1], "notices": [
+        {"loc": "t", "op": "Read", "say": say}]}, NA) == [] and not tablet(IN, say=say)[0])
+want("notices must-fail (scan): an area that is not [[x, z], [x, z], level] places nothing", not whole(
+    spec=TAB.replace("[[100, 200], [110, 210], 0]", "[[100, 200], 0]") % ("tablet", "a"), placed=IN)[1] == [])
+want("notices must-fail (scan): no map placements read (an op_coverage without load_map) places nothing",
+     any("not placed" in u for u in whole(spec=TAB % ("tablet", "a"), placed=IN,
+                                          fake=FAKE.replace("    load_map(None)\n", "").replace("def load_map", "def no_map"))[1]))
 MANY = [row(f"n{i}", i, "op1", "Go") for i in range(20)]
 want("what the check can't read comes first, before a long list", "TEACH" in o.judge(S(OLD), S(OLD, *MANY, unread=["TEACH"]), {}, {}, set())[1])
 
