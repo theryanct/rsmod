@@ -87,6 +87,7 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/branch_prune.py" = ["tools/ci/branch_prune_test.py"]
 # Main's Batch boot reuses the release run of its tree (12-23).
 "tools/ci/tree_reuse.py" = ["tools/ci/tree_reuse_test.py"]
+"tools/ci/reuse_lines.py" = ["tools/ci/reuse_lines_test.py", "tools/ci/reuse_lines_mutants_test.py"]
 "tools/ci/game_cache.py" = ["tools/ci/game_cache_test.py"]
 # S1 local check: the runner and its entry script share one fixture file.
 "tools/ci/local_check.py" = ["tools/ci/local_check_test.py"]
@@ -189,6 +190,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/content_steps_test.py" = "CONTENT-STEPS-FIXTURES cases="
 "tools/ci/branch_prune_test.py" = "BRANCH-PRUNE-FIXTURES cases="
 "tools/ci/tree_reuse_test.py" = "TREE-REUSE-FIXTURES cases="
+"tools/ci/reuse_lines_test.py" = "REUSE-LINES-FIXTURES cases="
+"tools/ci/reuse_lines_mutants_test.py" = "REUSE-LINES-MUTANTS mutants="
 "tools/ci/game_cache_test.py" = "GAME-CACHE-FIXTURES cases="
 "tools/ci/local_check_test.py" = "LOCAL-CHECK-FIXTURES cases="
 "tools/quest-check/quest_spec_tools_test.py" = "SPEC-TOOLS-FIXTURES cases="

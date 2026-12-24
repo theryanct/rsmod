@@ -518,6 +518,16 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python3 -I tools/ci/verify_logic_test.py
 
+      # The one reader of REUSED-* lines that verify and the release count share (tools/ci/reuse_lines.py), and its mutants.
+      - name: Reuse lines fixtures
+        id: check_reuse_lines_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/reuse_lines_test.py
+      - name: Reuse lines mutants
+        id: check_reuse_lines_mutants
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 -I tools/ci/reuse_lines_mutants_test.py
+
       # verify.py's rail rows (tools/ci/rail_rows.py: ratchet-guard, ci-rail, diff-requires, gate set).
       - name: Rail rows fixtures
         id: check_rail_rows_fixtures
