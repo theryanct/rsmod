@@ -357,8 +357,11 @@ def twin(check, tree, runs, jobs, api, skip_run=None, boot_names=None):
     mine = [x for x in runs if x["id"] == skip_run]
     start = (mine[0].get("run_started_at") or mine[0]["created_at"]) if mine else None
 
-    def before(x):
+    def before(x):  # surely before: a run made in the very second this attempt started is no source (x5b)
         return start is None or x["created_at"] < start
+
+    def maybe_before(x):  # ... but its unfinished run still stands in the way: both fail closed
+        return start is None or x["created_at"] <= start
     have, others = [], []
     for w in runs:
         if w["id"] == skip_run:
@@ -380,7 +383,7 @@ def twin(check, tree, runs, jobs, api, skip_run=None, boot_names=None):
     if len(picked) != 1:
         return None, f"{who}: {len(picked)} jobs named {name}"
     newer = [x for x in runs if x["id"] != skip_run and (x["created_at"], x["id"]) > best
-             and x.get("status") != "completed" and before(x)]
+             and x.get("status") != "completed" and maybe_before(x)]
     if newer:
         return None, f"{who}: a newer {wf_of(newer[0])} run {newer[0]['id']} is still {newer[0].get('status')}"
     # A finished job only: an unfinished one from before this run is vetoed by its run above; one started since is not

@@ -211,7 +211,8 @@ def wait_cases():
     rc, out, err = ci(ci_hub(green, fail=("head_sha=",)))
     yield ("wait must-fail: the lookup fails: no reuse, ci exits 0 (the PR builds)", rc == 0 and out.startswith("reuse=\n"))
     for log, why in ((UNIT_LOG.replace(T, T2), "another tree"), (ECHO_TESTED + UNIT_RAN, "no TESTED-TREE line (the step's echoes only)"),
-                     (UNIT_LOG + f"x TESTED-TREE {T2}\n", "R's tree and another")):
+                     (UNIT_LOG + f"x TESTED-TREE {T2}\n", "R's tree and another"),
+                     (UNIT_LOG + f"2026-12-23T10:09:01Z TESTED-TREE {T2}\n", "R's tree and another, both well formed (c2)")):
         yield (f"ci must-fail (3.4): base / unit's log names {why}: no reuse", ci(ci_hub(green, logs={50: log}))[1].startswith("reuse=\n"))
 
 
@@ -232,6 +233,9 @@ def ci_cases():
            ci(ci_hub([run(5)], jobs={5: dict(CI_GOOD, **{"base / unit": "skipped", "reused": "skipped"})}))[1].startswith("reuse=\n"))
     yield ("ci 4: base / unit green without `assemble` in its gradle line: no reuse",
            ci(ci_hub([run(5)], logs={50: "./gradlew test --continue\n"}))[1].startswith("reuse=\n"))
+    rc, out, err = ci(ci_hub([run(5)], logs={50: UNIT_LOG.replace("test assemble", "test")}))
+    yield ("ci 4 (c4): ... also when the log names R's tested tree: the gradle line itself is asked",
+           out.startswith("reuse=\n") and "did not run" in err)
     yield ("ci 5: a short run whose REUSED-BOOT early run has another tree: no reuse",
            ci(ci_hub([run(6)], jobs=short_order, logs=reused_log, trees={EARLY: T2}, details=early_detail))[1].startswith("reuse=\n"))
     yield ("ci 6: a short run whose early run's base / unit is red: no reuse",
@@ -480,6 +484,10 @@ def delta4_cases(good):
         120, "strict-quests.yml", at="2026-12-23T11:30:00Z", status="queued", conclusion=None)])) == ("", "", ""))
     yield ("X4: ... and one made after attempt 2 started does not", picked(tw_hub(good + [me, wrun(
         120, "strict-quests.yml", at="2026-12-23T12:30:00Z", status="queued", conclusion=None)])) == ("5", "5", "6"))
+    yield ("x5b: a queued run made in the very second this attempt started vetoes (it may be from before)", picked(tw_hub(good + [me, wrun(
+        121, "strict-quests.yml", at="2026-12-23T12:00:00Z", status="queued", conclusion=None)])) == ("", "", ""))
+    yield ("x5b: ... and a green source run made in that second is no twin (it may be from after): the older one stands",
+           picked(tw_hub(good + [me, focused(122, at="2026-12-23T12:00:00Z")])) == ("5", "5", "6"))
     for st, concl, want, what in (("in_progress", None, ("5", "5", "6"), "still going"), ("completed", "success", ("5", "5", "6"), "green"),
                                   ("completed", "failure", ("", "", ""), "RED")):
         later = [focused(130, at="2026-12-23T12:30:00Z", status=st, conclusion=concl),
