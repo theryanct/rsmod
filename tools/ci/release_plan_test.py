@@ -82,8 +82,9 @@ class Game:
         git(d, "add", "-A")
         git(d, "commit", "-q", "-m", "base")
 
-    def choose(self, changes, must=None):
-        """changes: {path: new text, None = deleted} or [paths to add a line to] -> (first line, {class: rule}, all lines)"""
+    def choose(self, changes, must=None, patch=""):
+        """changes: {path: new text, None = deleted} or [paths to add a line to] -> (first line, {class: rule}, all lines).
+        patch: Python run after the import (e.g. a stand-in tools_only list)."""
         git(self.d, "checkout", "-q", "-f", "-B", "work", "base")
         if not isinstance(changes, dict):
             changes = {p: REPO[p] + "// changed\n" for p in changes}
@@ -94,7 +95,8 @@ class Game:
                 put(self.d, p, t)
         git(self.d, "add", "-A", "--", *changes)
         git(self.d, "commit", "-q", "-m", "change")
-        script = ("import sys; sys.path.insert(0, sys.argv[1]); import affected_tests as at; at.must_picks = lambda: " + repr(must or []) + "; sys.exit(at.main(['base']))")
+        script = ("import sys; sys.path.insert(0, sys.argv[1]); import affected_tests as at; at.must_picks = lambda: " + repr(must or [])
+                  + "\n" + patch + "\nsys.exit(at.main(['base']))")
         r = subprocess.run([sys.executable, "-I", "-c", script, HERE], cwd=self.d, capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(r.stderr)
@@ -143,6 +145,97 @@ def choices(g):
         first.startswith("mode=affected") and "N1Test" not in rows and "not followed: Runner.kt, shared by 41 test files" in text)
     first, rows, _ = g.choose({PT + "Runner.kt": runner[PT + "Runner.kt"] + "// changed\n"})
     yield "choice: when that helper itself changed, all of them are picked", first.startswith("mode=affected") and sum(c.startswith("N") for c in rows) == 41
+
+
+QUESTS_TASK = ":content:quests:integration"
+PICK_TASK = ":content:skills:pick:integration"
+# A stand-in list (the real one is tools_only_paths.txt): tools/ allowed, tools/ci/keep.py and .github/full/ kept full.
+FAKE_LIST = ("at.tools_only.classify = lambda ps: (('tools', []) if ps and all(p.startswith(('tools/', '.github/')) and p != 'tools/ci/keep.py'"
+             " and not p.startswith('.github/full/') for p in ps) else ('full', [(p, 'x') for p in ps]))\n"
+             "at.tools_only.list_blob = lambda: 'b10b'\n")
+
+
+def standard(modules, patterns):
+    return FAKE_LIST + f"at.tools_only.standard_set = lambda: ({modules!r}, {patterns!r})\n"
+
+
+def tools_only_cases(g):
+    """#1531: a tools-only change runs the standard set (the entry round's tests), each name as the test classes it
+    declares; anything else runs as before; a set that is not all found runs everything."""
+    two = {PT + "DiaryTest.kt": "package org.rsmod.content.quests.playthrough\nclass DiaryTest" + T + "class Diary2Test" + T}
+    git(g.d, "checkout", "-q", "-f", "base")
+    for p, t in two.items():
+        put(g.d, p, t)
+    git(g.d, "add", "-A", "--", *two)
+    git(g.d, "commit", "-q", "-m", "a test file that declares two test classes")
+    std = standard([QUESTS_TASK, PICK_TASK], ["*WalkTest", "*Diary2Test", "*PickTest"])
+    first, rows, text = g.choose(["tools/x.py"], patch=std)
+    yield "tools-only: a tools change runs the standard set, each name as the class it declares, in its own module", (
+        first == "mode=affected (tools-only: standard set, 1 path(s), list b10b)" and rows == dict.fromkeys(("WalkTest", "Diary2Test", "PickTest"), at.STANDARD)
+        and "tools-only: tools/x.py" in text)
+    picks = open(os.path.join(g.d, at.OUT), encoding="utf-8").read().splitlines()
+    yield f"tools-only: ... one Gradle line per module, real class names {picks}", picks == [
+        f"{QUESTS_TASK} --tests {QT}Diary2Test --tests {QT}WalkTest",
+        f"{PICK_TASK} --tests org.rsmod.content.skills.pick.PickTest"]
+    yield "tools-only: ... a second class of one file is found by its declaration, not the file name", "Diary2Test" in rows and "DiaryTest" not in rows
+    new = {"tools/ci/new_tool.py": "pass\n", ".github/workflows/x.yml": "on: push\n"}
+    yield "tools-only: new files and a deleted one under tools/ and .github/ too (the list said tools)", (
+        g.choose({**new, "tools/x.py": None}, patch=std)[0].startswith("mode=affected (tools-only: standard set, 3 path(s)"))
+    yield "tools-only: a path the real list has no row for (tools/x.py) answers as today", not g.choose(["tools/x.py"])[0].startswith("mode=affected (tools-only")
+    for changes, why in ((["tools/x.py", PICK + "main/kotlin/Pick.kt"], "a mixed change (a tool and game code)"),
+                         ([PICK + "main/kotlin/Pick.kt"], "game code alone"),
+                         ({"tools/ci/keep.py": "pass\n"}, "a tool on a full row"),
+                         ({"tools/x.py": "pass\n# x\n", ".github/full/a.yml": "x\n"}, "a tool beside a path in a full folder"),
+                         ({".github/workflows/x.yml": "on: push\n", "tools/ci/keep.py": "pass\n"}, "an allowed path first, a full row after it"),
+                         (["api/testing/src/main/kotlin/Harness.kt"], "core code"),
+                         (["README.md"], "documents")):
+        a, b = g.choose(changes, patch=std), g.choose(changes)
+        yield f"tools-only: {why} answers exactly as without the tools rule", a[0] == b[0] and a[1] == b[1] and not a[0].startswith("mode=affected (tools-only")
+    for pats, mods, why in ((["*WalkTest", "*NoSuchTest"], [QUESTS_TASK], "a name no class declares"),
+                            (["*WalkTest"], [QUESTS_TASK, PICK_TASK], "a module none of the names is in"),
+                            (["*PickTest"], [QUESTS_TASK], "a name only another module declares"),
+                            (["*Walk*"], [QUESTS_TASK], "a wildcard inside a name"),
+                            (["*WalkTest", "*PickTest"], [QUESTS_TASK], "a name of a module outside the set, beside a good one"),
+                            ([], [QUESTS_TASK], "no names"),
+                            (["*WalkTest"], [], "no modules"),
+                            ([], [], "an empty set")):
+        first = g.choose(["tools/x.py"], patch=standard(mods, pats))[0]
+        yield f"tools-only: {why} runs everything", first.startswith("mode=full (tools-only, but the standard set is not all found")
+    broken = FAKE_LIST + "def _bad():\n    raise at.tools_only.ListError('line 3: no tab')\nat.tools_only.standard_set = _bad\n"
+    try:
+        first = g.choose(["tools/x.py"], patch=broken)[0]
+    except RuntimeError as e:  # affected_tests crashed: a red case, not a crash of this file
+        first = f"crashed: {str(e)[-200:]}"
+    yield f"tools-only: an unreadable standard set runs everything ({first[:120]})", first == (
+        "mode=full (tools-only, but the standard set is not all found: standard_set.txt: line 3: no tab)")
+    # The real list (tools_only_paths.tsv) through the real classify(), the made-up game's set: a tools row runs the set,
+    # each full row answers as if the tools rule were not there.
+    import tools_only
+    rows = tools_only.read_rows()
+    game_set = f"at.tools_only.standard_set = lambda: ({[QUESTS_TASK]!r}, ['*WalkTest'])\n"
+    off = "at.tools_only.classify = lambda ps: ('full', [(p, 'off') for p in ps])\n"
+
+    def at_row(p):
+        return p + "new_file.py" if p.endswith("/") else p
+    tools_rows = [p for c, p, _ in rows if c == "tools" and not any(c2 == "full" and (at_row(p) == p2 or p2.endswith("/") and at_row(p).startswith(p2)) for c2, p2, _ in rows)]
+    first, picked, _ = g.choose({at_row(tools_rows[0]): "x\n"}, patch=game_set)
+    yield f"tools-only: a real tools row ({tools_rows[0]}) runs the standard set", first.startswith("mode=affected (tools-only: standard set, 1 path(s), list " + tools_only.list_blob()) and set(picked) == {"WalkTest"}
+    wrong = []
+    for c, p, _ in rows:
+        if c == "full":
+            a, b = g.choose({at_row(p): "x\n"}, patch=game_set), g.choose({at_row(p): "x\n"}, patch=off)
+            if a[0] != b[0] or a[1] != b[1] or a[0].startswith("mode=affected (tools-only"):
+                wrong.append(p)
+    yield f"tools-only: each of the {sum(c == 'full' for c, _, _ in rows)} real full rows answers as without the tools rule {wrong}", not wrong and any(c == "full" for c, _, _ in rows)
+
+
+def standard_real(src):
+    """The real standard_set.txt against the real source: every name is a declared test class of its modules."""
+    picks, bad = at.standard_picks(src)
+    n = sum(map(len, picks.values()))
+    yield f"tools-only: the real standard set is found in the source ({n} classes) {bad[:3]}", not bad and n >= len(at.tools_only.standard_set()[1])
+    names = {c.split(".")[-1] for cs in picks.values() for c in cs}
+    yield "tools-only: ... with the two classes declared inside NorthWestDiaryEasyTest.kt", {"NorthWestDiaryEasy2Test", "NorthWestDiaryElementalsTest"} <= names
 
 
 SPAWNS = "content/areas/world/src/main/resources/some_npcs.toml"
@@ -899,6 +992,25 @@ def short_cases(d):
     core = [("engine/", "core"), ("api/testing/", "harness"), ("build.gradle.kts", "build")]
     ok_files = [("content/quests/src/main/kotlin/x/Golem.kt", 5, 1), (PT + "GolemPlaythroughTest.kt", 9, 0)]
     yield ("short: a quest and its playthrough test need no release run", sr.blocked(ok_files, core) == [])
+    # tools-only (#1531): the prune fix's own diff, with the real list
+    import tools_only
+    prune = [("tools/ci/branch_prune.py", 25, 2), ("tools/ci/branch_prune_test.py", 43, 2)]
+    yield ("short tools-only: a diff the list calls tools is not blocked",
+           sr.blocked(prune, core, None, None, tools_only.classify) == [])
+    yield ("short tools-only: the same diff without the reader is blocked as before",
+           [p for p, _ in sr.blocked(prune, core)] == ["tools/ci/branch_prune.py", "tools/ci/branch_prune_test.py"])
+    for extra, what in ((("tools/ci/affected_tests.py", 1, 0), "a full row"), (("tools/ci/new_tool.py", 1, 0), "a new file"),
+                        (("content/quests/src/main/kotlin/x/Golem.kt", 1, 0), "a game file"),
+                        (("tools/ci/sweeps.tsv", 1, 0), "sweeps.tsv")):
+        got = [p for p, _ in sr.blocked(prune + [extra], core, None, lambda: ["no"], tools_only.classify)]
+        yield (f"short tools-only: with {what} beside it every rule stands", got[:2] == ["tools/ci/branch_prune.py",
+               "tools/ci/branch_prune_test.py"])
+    yield ("short tools-only: a reader that says full changes nothing", [p for p, _ in sr.blocked(
+           prune, core, None, None, lambda ps: ("full", [(ps[0], "x")]))] == [p for p, _, _ in prune])
+    yield ("short tools-only: an empty diff is not tools-only", sr.blocked([], core, None, None, lambda ps: ("tools", [])) == [])
+    src = open(sr.__file__, encoding="utf-8").read()
+    yield ("short tools-only: check() hands blocked() the real reader",
+           "blocked(changed, at.core_paths(), rules, sweeps, tools_only.classify)" in src)
     yield ("short: core, harness, build, CI, gates and in-game helper code each need it", [p for p, _ in sr.blocked([
         ("engine/a/B.kt", 1, 0), ("api/testing/T.kt", 1, 0), ("build.gradle.kts", 1, 0), (".github/workflows/x.yml", 1, 0),
         ("tools/ci/x.py", 1, 0), ("tools/rail/x.sh", 1, 0), ("tools/quest-check/x.py", 1, 1), ("tools/quests/x.py", 1, 0),
@@ -1551,6 +1663,8 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         cases += list(choices(Game(d)))
     with tempfile.TemporaryDirectory() as d:
+        cases += list(tools_only_cases(Game(d)))
+    with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_rows_cases(d))
@@ -1558,7 +1672,8 @@ def main():
         cases += list(drop_rows_cases(d))
     with tempfile.TemporaryDirectory() as d:
         cases += list(short_cases(d))
-    cases += list(real_lists(uses.Sources(os.path.join(HERE, "..", ".."))))
+    real_src = uses.Sources(os.path.join(HERE, "..", ".."))
+    cases += list(real_lists(real_src)) + list(standard_real(real_src))
     cases += list(report()) + list(boot_cases()) + list(split_cases()) + list(compiled_cases()) + list(part_cases()) + list(verify_cases()) + list(short_pick_cases()) + list(part_ends()) + list(runner_parts()) + list(early_cases()) + list(what_unread_cases())
     bad = [n for n, ok in cases if not ok]
     for n in bad:
