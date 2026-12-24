@@ -28,7 +28,8 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
   mode   short, affected, full (integ/**) or main; anything else is red
   focused, boot          always
   strict                 when a file under content/quests/ changed, or 300 files or more (the ticket hook's rule)
-  integ (whole suite)    when mode=full: shards 1-6 and report green, RAN-ONCE parts=6 classes=n in the source=n
+  integ (whole suite)    when mode=full: shards 1-N and report green, N read from the run's shard jobs (exactly 1..N,
+                         each once, N 6 or 10: full_count.shard_count), RAN-ONCE parts=N classes=n in the source=n
                          problems=0, a junit-xml with every class once and nothing red
   ticket (op_new, content_steps)  no file under tools/ or .github/ changed: from the ticket-checks run on R.
                          A tooling or mixed release (12-24 A1, ONE rule; it replaces #396's tools-only list): per check,
@@ -54,6 +55,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import full_count  # noqa: E402  (the number of parts: read from the run, one of full_count.PARTS_ALLOWED)
 import reuse_lines as rl  # noqa: E402
 import ticket_checks as tc  # noqa: E402  (the copy beside this script: main's in CI: its closures and trusted files)
 
@@ -71,7 +73,6 @@ MODE_RX = re.compile(r"RAIL-GATE scope=\S+ .*\bmode=(\S+)")
 RAN_ONCE_RX = re.compile(r"RAN-ONCE parts=(\d+) classes=(\d+) in the source=(\d+) problems=(\d+)")
 TOOLING = ("tools/", ".github/")
 MODES = ("short", "affected", "full", "main")
-SHARDS = 6  # nightly-ci.yml's matrix: shard (1) .. (6)
 def annotation_problems(kind, run):
     """3.2 (a) 12-24: a failure-level check-run annotation on a counted run is red, even in a green job (the hand
     count read them). Warnings and notices (the Node / setup-java deprecations) don't count. None or no key: the
@@ -178,17 +179,20 @@ def needs(f):
 def integ_problems(integ, lines):
     """-> ([problems], tests). The whole suite of a full run: every shard, the report, RAN-ONCE, the JUnit."""
     p = []
-    jobs = {j.get("name"): j.get("conclusion") for j in (integ or {}).get("jobs") or []}
-    for k in range(1, SHARDS + 1):
+    listed = (integ or {}).get("jobs") or []
+    jobs = {j.get("name"): j.get("conclusion") for j in listed}
+    # Ten parts, step 1 (12-24): the number of parts is the run's own (full_count.shard_count: exactly 1..N, each once,
+    # N one of 6 and 10), never a number pinned here.
+    shards, why = full_count.shard_count([j.get("name") for j in listed])
+    if why:
+        p.append(f"integ: {why}")
+        # The old lines too, for a part that is not there below the highest one (or part 1 when none is).
+        seen = [int(m.group(1)) for n in jobs for m in [full_count.SHARD_RX.fullmatch(str(n))] if m]
+        p += [f"integ: integ / shard ({k}) missing" for k in range(1, max(seen, default=1) + 1) if k not in seen]
+    for k in range(1, (shards or 0) + 1):
         name = f"integ / shard ({k})"
-        if name not in jobs:
-            p.append(f"integ: {name} missing")
-        elif jobs[name] != "success":
+        if jobs[name] != "success":
             p.append(f"integ: {name} {jobs[name]}")
-    extra = sorted(n for n in jobs if n.startswith("integ / shard (") and n not in
-                   {f"integ / shard ({k})" for k in range(1, SHARDS + 1)})
-    if extra:
-        p.append(f"integ: shard jobs beyond {SHARDS}: {extra}")
     if jobs.get("integ / report") != "success":
         p.append(f"integ: integ / report {jobs.get('integ / report', 'missing')}")
     m = None
@@ -198,8 +202,8 @@ def integ_problems(integ, lines):
         p.append("integ: no 'RAN-ONCE parts=' line in the report")
     else:
         parts, classes, source, probs = map(int, m.groups())
-        if parts != SHARDS:
-            p.append(f"integ: RAN-ONCE parts={parts}, not {SHARDS}")
+        if shards is not None and parts != shards:
+            p.append(f"integ: RAN-ONCE parts={parts}, but {shards} shard jobs ran")
         if classes != source:
             p.append(f"integ: RAN-ONCE classes={classes}, the source has {source}")
         if probs:
