@@ -899,6 +899,44 @@ def compiled_count_cases(full, base):
         if n != "nightly-ci.yml" and any("download-artifact" in s and "name: compiled-" in s for s in steps):
             others.append(n)
     yield f"compiled: no other workflow downloads base's compiled classes {others}", others == []
+    yield from own_upload_cases(wf)
+
+
+def own_downloads(text):
+    """[(job, download pattern or name, upload name)] where a job's download-artifact step could match an artifact the
+    same job uploaded in an earlier step: GitHub may not serve it yet (run 51543678680, 12-24, red with no test failed)."""
+    out = []
+    jobs = text.replace("\r\n", "\n").split("\njobs:\n", 1)[-1]
+    for block in re.split(r"\n(?=  [A-Za-z0-9_-]+:\n)", "\n" + jobs):
+        job = block.strip().split(":", 1)[0]
+        uploads = []
+        for step in re.split(r"\n\s*- (?=name: |uses: )", block):
+            name = re.search(r"\n\s+name: (\S+)", step)
+            pattern = re.search(r"\n\s+pattern: (\S+)", step)
+            if "actions/upload-artifact" in step and name:
+                uploads.append(name.group(1))
+            elif "actions/download-artifact" in step and (pattern or name):
+                want = (pattern or name).group(1)
+                parts = re.split(r"(\$\{\{[^}]*\}\}|\*)", want)
+                rx = "".join(".*" if p == "*" else re.escape(p) for p in parts)
+                out += [(job, want, u) for u in uploads if re.fullmatch(rx, u)]
+    return out
+
+
+def own_upload_cases(wf):
+    bad = []
+    for n in sorted(os.listdir(wf)):
+        with open(os.path.join(wf, n), encoding="utf-8") as f:
+            bad += [(n, *x) for x in own_downloads(f.read())]
+    yield f"artifacts: no job downloads an artifact it uploaded itself {bad}", bad == []
+    old = ("jobs:\n  report:\n    steps:\n      - name: Upload failures\n        uses: actions/upload-artifact@v4\n        with:\n"
+           "          name: failures-report-${{ github.sha }}-${{ github.run_id }}\n      - name: Every failure, parts first\n"
+           "        uses: actions/download-artifact@v4\n        with:\n          pattern: failures-*-${{ github.sha }}-${{ github.run_id }}\n")
+    yield "artifacts (must fail): the 12-24 report job's step (pattern failures-*) is caught", [x[2] for x in own_downloads(old)] == [
+        "failures-report-${{ github.sha }}-${{ github.run_id }}"]
+    yield "artifacts: ... and failures-part-* is not", own_downloads(old.replace("pattern: failures-*", "pattern: failures-part-*")) == []
+    split = old.replace("      - name: Every failure", "  later:\n    needs: report\n    steps:\n      - name: Every failure")
+    yield "artifacts: another job downloading it (after needs) is fine", "  later:\n" in split and own_downloads(split) == []
 
 
 def part_cases():

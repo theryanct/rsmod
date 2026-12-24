@@ -335,12 +335,19 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      # The parts' lists from GitHub, this job's own from disk: a download never asks for an artifact this job uploaded
+      # (run 51543678680, 12-24: GitHub did not serve it yet, and the daily went red with no test failed).
       - name: Every failure, parts first
         if: always() && !inputs.base_done
         uses: actions/download-artifact@v4
         with:
-          pattern: failures-*-${{ github.sha }}-${{ github.run_id }}
+          pattern: failures-part-*-${{ github.sha }}-${{ github.run_id }}
           path: .data/all-failures
+      - name: This job's own failures
+        if: always() && !inputs.base_done
+        run: |
+          mkdir -p .data/all-failures/report
+          if [ -d .data/failures ]; then cp -R .data/failures/. .data/all-failures/report/; fi
       - name: Failure report
         if: always() && !inputs.base_done
         run: python3 -I tools/ci/failures.py show .data/all-failures
