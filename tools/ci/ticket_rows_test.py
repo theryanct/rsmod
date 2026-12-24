@@ -127,8 +127,19 @@ want("row env: PYTHONNOUSERSITE=1 and GITHUB_STEP_SUMMARY a file of its own unde
      e.get("PYTHONNOUSERSITE") == "1" and e.get("GITHUB_STEP_SUMMARY", "").startswith(tempfile.gettempdir())
      and not e.get("GITHUB_STEP_SUMMARY", "").startswith(os.environ.get("RUNNER_TEMP") or "/nonexistent-runner-temp"))
 want("record: no strace = not whole, the reason listed with its count and a (blank) first line",
-     rec["trace"] == "none" and rec["outside"] == ["(no strace on this runner)"] and rec["outside_count"] == 1
-     and rec["outside_lines"] == [""] and rec["rc"] == 0 and rec["stdout"] == "fine\n")
+     rec.get("trace") == "none" and rec.get("outside") == ["(no strace on this runner)"] and rec.get("outside_count") == 1
+     and rec.get("outside_lines") == [""] and rec.get("rc") == 0 and rec.get("stdout") == "fine\n")
+# The trace is judged with the release, the XML and the out folder as its roots (the XML is read in place).
+outd, judged = tempfile.mkdtemp(prefix="rows-"), []
+open(os.path.join(outd, "part_tests.trace"), "w").close()
+t.subprocess.run = lambda cmd, **k: subprocess.CompletedProcess(cmd, 0, "", "")
+rt0, t.read_trace = t.read_trace, lambda *a: (judged.append(a), (True, []))[1]
+try:
+    t.run_row("part_tests", "/w/release", "/x/xml", outd, "/usr/bin/strace", False)
+finally:
+    t.subprocess.run, t.read_trace = run0, rt0
+want("trace roots: the release, the XML folder and the out folder", bool(judged) and judged[0][1] == "/w/release"
+     and judged[0][2] == ["/w/release", "/x/xml", outd])
 src = open(os.path.join(HERE, "ticket_rows.py"), encoding="utf-8").read()
 want("one reader: ticket_rows.py keeps no trace rule of its own (no allowed(), no EXIT or LINE pattern)",
      "def allowed(" not in src and "EXIT = " not in src and "LINE = " not in src and "SYSTEM = " not in src)
