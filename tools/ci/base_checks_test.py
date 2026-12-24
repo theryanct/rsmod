@@ -570,7 +570,10 @@ def split_merge_cases():
              [merge_case({part(1, 1): {"r/TEST-org.x.A.xml": A3}, part(1, 2): {"r/TEST-org.x.A.xml": A4}}, 2, 1),
               merge_case({part(1, 1): {"r/TEST-org.x.A.xml": A4}, part(1, 2): {"r/TEST-org.x.A.xml": A3}}, 2, 1),
               merge_case({part(1, 1): {"r/TEST-org.x.A.xml": suite("x1", "x2")}, part(1, 2): {"r/TEST-org.x.A.xml": suite("y1", "y2")}}, 2, 1),
-              merge_case({part(1, 1): {"r/TEST-org.x.A.xml": suite("a", "b")}, part(1, 2): {"r/TEST-org.x.A.xml": suite("a", "b", skip=True)}}, 2, 1)])),
+              merge_case({part(1, 1): {"r/TEST-org.x.A.xml": suite("a", "b")}, part(1, 2): {"r/TEST-org.x.A.xml": suite("a", "b", skip=True)}}, 2, 1),
+              # the same test names under another class (12-24 delta review: the class name alone was never compared)
+              merge_case({part(1, 1): {"r/TEST-org.x.A.xml": suite("a", "b")},
+                          part(1, 2): {"r/TEST-org.x.A.xml": suite("a", "b").replace(b"org.x.A", b"org.x.B")}}, 2, 1)])),
         ("merge: copies that agree but differ in output (the run's real two, 2270 and 10103 bytes) are one class counted once:"
          " the DUP line gives each copy's count, 4 and 4",
          any(f"tests=4,4 red=none" in x for x in dup_lines)),
@@ -787,9 +790,13 @@ CASES = [
       and 'base_checks.py merge-parts part-dirs parts "$COUNT" "$ATTEMPT"' in m
       and "ATTEMPT: ${{ github.run_attempt }}" in m and "COUNT: ${{ needs.split.outputs.count }}" in m
       and m.index("merge-parts") < m.index("Tests actually ran (all parts together)")
-      # S4: a part whose newest attempt failed is never read from an older copy: the part jobs' result first
+      # S4: a part whose newest attempt failed never passes on an older copy: the part jobs' result is judged, and as the
+      # LAST step with always(), so a red run still merges and uploads its textshots and JUnit XML (12-24 delta review)
       and "PARTS: ${{ needs.focused.result }}" in m and 'if [ "$PARTS" != "success" ]; then' in m
-      and m.index("needs.focused.result") < m.index("base_checks.py merge-parts"))(job(focused, "merge"))),
+      and m.index("needs.focused.result") > m.index("name: Upload JUnit XML")
+      and m.index("needs.focused.result") > m.index("base_checks.py merge-parts")
+      and "- name: Every part green at its newest attempt\n        if: always()\n" in m
+      and m.rstrip().endswith('echo "FOCUSED-PART-JOBS success"'))(job(focused, "merge"))),
     *SPLIT_MERGE_CASES,
     ("split: a class with no time, or a pattern that isn't one class, counts 12 s", [b.pattern_seconds(x, TIMES) for x in
      ("*Nope*", "Long", "*Long*.one test", "*Long*", "*Nope", "*Lo*ng", "*Long.one", "org.x.Nope")] == [12, 12, 12, 260.0, 12, 12, 12, 12]),

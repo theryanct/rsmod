@@ -302,14 +302,6 @@ jobs:
         with:
           pattern: focused-part-xml-${{ github.sha }}-*
           path: part-dirs
-      # A part whose newest attempt failed (and so uploaded nothing new) must not be read from an older attempt's copy:
-      # every part job, at its newest attempt, is green, or the merge is red (12-24 review S4).
-      - name: Every part green at its newest attempt
-        env:
-          PARTS: ${{ needs.focused.result }}
-        run: |
-          if [ "$PARTS" != "success" ]; then echo "::error::merge: the part jobs are $PARTS, not success"; exit 1; fi
-          echo "FOCUSED-PART-JOBS success"
       - name: One result per part, merged
         env:
           COUNT: ${{ needs.split.outputs.count }}
@@ -342,3 +334,13 @@ jobs:
           path: 'parts/**/build/test-results/*/TEST-*.xml'
           retention-days: 7
           if-no-files-found: error
+      # A part whose newest attempt failed must not pass on an older attempt's copy: every part job, at its newest attempt,
+      # is green, or the merge is red (12-24 review S4). The last step and always(): a red run still merges what it has and
+      # uploads its textshots and JUnit XML first (12-24 delta review).
+      - name: Every part green at its newest attempt
+        if: always()
+        env:
+          PARTS: ${{ needs.focused.result }}
+        run: |
+          if [ "$PARTS" != "success" ]; then echo "::error::merge: the part jobs are $PARTS, not success"; exit 1; fi
+          echo "FOCUSED-PART-JOBS success"
