@@ -70,6 +70,14 @@ with tempfile.TemporaryDirectory() as d:
     want("same must-fail: an edited data file (features.toml) is not clean either", same(d, "main-ref")[0] == 1)
     git(d, "checkout", "-q", "--", "tools/ci/features.toml")
     want("same: back to the commit is green again", same(d, "main-ref")[0] == 0)
+    # must-fail: a judge file the commit lacks but the checkout has (untracked): the code that runs is not the commit's
+    git(d, "rm", "-q", "--cached", "tools/ci/uses.py")
+    git(d, "commit", "-q", "-m", "uses.py untracked")
+    rc, out = same(d, "main-ref")
+    want("same must-fail: an untracked judge file is not clean, and is named",
+         rc == 1 and "not clean" in out and "tools/ci/uses.py" in out)
+    git(d, "reset", "-q", "--hard", "main-ref")
+    want("same: green again after the untracked case", same(d, "main-ref")[0] == 0)
     # D7: a CRLF checkout of the same commit (autocrlf) has the same blob ids, so the route is not dead on this laptop.
     crlf = os.path.join(d, "crlf")
     subprocess.run(["git", "-c", "core.autocrlf=true", "clone", "-q", d, crlf], check=True, capture_output=True)
