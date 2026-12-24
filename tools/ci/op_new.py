@@ -76,7 +76,7 @@ def arena_parts(root):
             code = code_only(f.read())
     except FileNotFoundError:
         return set()
-    return {p for p in ("Entry", "Peek", "Exit", "Heal")
+    return {p for p in ("Entry", "Peek", "Exit", "Heal", "Notices")
             if re.search(rf"(?m)^\s*bind{p}\(spec\)\s*$", code) and f"fun ScriptContext.bind{p}(spec: BossSpec)" in code}
 
 
@@ -97,6 +97,12 @@ def arena_options(arena, parts):
     entry = arena.get("entry")
     if isinstance(entry, dict) and "Peek" in parts:  # peek_npc is bound whatever the entry's kind
         out += [("npc", n, o) for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
+    # notices (#1530 item 8): bindNotices binds `op` on `loc` for a notice that has exactly one of say and scoreboard (any
+    # other shape fails the boot, so it binds nothing here either). One label, one loc: no lists.
+    for t in arena.get("notices") or [] if "Notices" in parts else []:
+        if (isinstance(t, dict) and isinstance(t.get("loc"), str) and isinstance(t.get("op"), str)
+                and (isinstance(t.get("say"), str)) != (isinstance(t.get("scoreboard"), str))):
+            out.append(("loc", t["loc"], t["op"]))
     return out
 
 

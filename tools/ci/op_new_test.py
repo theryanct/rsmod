@@ -64,6 +64,18 @@ for part, gone in (("Entry", {"Enter"}), ("Peek", {"Peek", "Listen"}), ("Exit", 
          {x[2] for x in A} - {x[2] for x in o.arena_options(FULL, ALL - {part})} == gone)
 want("an exit without a landing tile binds nothing", o.arena_options({"area": [1], "exit": {"kind": "loc_op", "target": "c", "op": "x"}}, ALL) == [])
 want("an unknown arena part is not taken for handled", o.arena_options({"area": [1], "search": {"target": "a", "op": "Search"}}, ALL) == [])
+# notices (#1530 item 8, BossArena.bindNotices): exactly one of say and scoreboard binds `op` on `loc`.
+NOTE = {"area": [1], "notices": [{"loc": "t", "op": "Read", "scoreboard": "x_scoreboard"}, {"loc": "s", "op": "Inspect", "say": "Old."}]}
+NA = ALL | {"Notices"}
+want("notices: each one's option, scoreboard or say", sorted(o.arena_options(NOTE, NA)) == [("loc", "s", "Inspect"), ("loc", "t", "Read")])
+want("notices: code that doesn't bind them binds none", o.arena_options(NOTE, ALL) == [])
+want("notices: without an area, none (only arenas bind them)", o.arena_options({"notices": NOTE["notices"]}, NA) == [])
+for wrong, why in (({"loc": "t", "op": "Read"}, "neither say nor scoreboard"),
+                 ({"loc": "t", "op": "Read", "say": "a", "scoreboard": "b"}, "both say and scoreboard"),
+                 ({"loc": ["t", "u"], "op": "Read", "say": "a"}, "a list of locs"), ({"loc": "t", "op": ["Read"], "say": "a"}, "a list of ops"),
+                 ({"op": "Read", "say": "a"}, "no loc"), ("t", "not a table"), ({"loc": "t", "op": "Read", "say": 1}, "say not text")):
+    want(f"notices must-fail: {why} binds nothing (the boot refuses it)", o.arena_options({"area": [1], "notices": [wrong]}, NA) == [])
+want("notices: a notices value that is not a list binds nothing", o.arena_options({"area": [1], "notices": {"loc": "t"}}, NA) == [])
 
 want("comments go, code and links stay", o.code_only("a // b\n/* c\n*/ d \"http://x\"").split() == ["a", "d", '"http://x"'])
 
@@ -111,6 +123,13 @@ with tempfile.TemporaryDirectory() as d:
     want("the function alone is not enough", arena(["bindEntry(spec)"], ["Entry", "Peek"]) == {"Entry"})
     want("a commented-out call is not enough", arena(["bindEntry(spec)", "// bindPeek(spec)"], ["Entry", "Peek"]) == {"Entry"})
     want("the call alone is not enough", arena(["bindPeek(spec)"], []) == set())
+    want("notices count with their call and function", arena(["bindNotices(spec)"], ["Notices"]) == {"Notices"}
+         and arena(["// bindNotices(spec)"], ["Notices"]) == set())
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", o.ARENA), encoding="utf-8") as f:
+        real = f.read()
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(real)
+    want("the real BossArena.kt binds all five parts", o.arena_parts(d) == {"Entry", "Peek", "Exit", "Heal", "Notices"})
 
 KOTLIN = {
     "Agility.kt": """class Agility {
