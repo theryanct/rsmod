@@ -3,7 +3,8 @@
 
 A release runs only the tests it touches (Ryan 2026-12-19); the daily run on main runs everything. From
 `git diff --name-only <base>...HEAD`, every changed file must be covered by one of these rules:
-  core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs.
+  core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs. One exception (#1530 item 9):
+            sweeps.tsv when its change only adds well-formed rows for tests the change adds (short_release.sweeps_form).
   module    content/<...>/<module>: that module's own tests, plus every quest test that imports its packages
             (content/quests: the changed quest's package).
   uses      any Kotlin file in api/, content/ or server/: the tests that use it, directly or through one other file (uses.py).
@@ -191,7 +192,8 @@ HEADS = ("table", "shared")  # drop_tables.tsv: a block starts at `table <npc id
 NPC_SYMS = "content/other/gallery/src/main/resources/org/rsmod/content/other/gallery/npcs.tsv"  # id, symbol, name
 # What a drop_tables.tsv block holds besides its head (NpcDropTables.kt); any other kind of row: the wide pick.
 DROP_ROWS = ("main", "sharedref", "tertiary", "always", "alwaysref", "rolls")
-# The in-game test that parses the whole real drop_tables.tsv with the loader's own parse; the narrow pick always has it.
+# The test that loads the whole real table. It shares api/death with both files, so the module's own tests pick it on
+# every change to them (no pick of its own here: release_plan_test's drop_rows_cases pin that it is picked).
 DROP_LOAD_TEST = "AmoxliatlDropTableTest"
 
 
@@ -518,7 +520,7 @@ def select(base, changed, src):
                 words = sorted({str(i) for i in keys["ids"]} | keys["shared"])
                 rx = re.compile(r"(?<![\w])(" + "|".join(map(re.escape, words)) + r")(?![\w])")
                 for p, k in src.files.items():
-                    if k.is_test and (rx.search(k.text) or DROP_LOAD_TEST + ".kt" == os.path.basename(p)):
+                    if k.is_test and rx.search(k.text):
                         pick(p, f"keys in {name}: {', '.join(words)[:60]}")
                 named(keys["names"], f"npcs of {name}'s new entries: {', '.join(sorted(keys['names']))[:60]}")
                 notes.append(f"{name}: only new entries, for {len(keys['ids'])} new npc(s) and "
