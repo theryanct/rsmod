@@ -1,0 +1,97 @@
+# Tools-only releases (#1531, 12-24): which changed paths may ship on the short route with the standard test set
+# (tools/ci/standard_set.txt) instead of the long run. Read only through tools/ci/tools_only.py.
+#
+# Rows: <class><TAB><path><TAB><reason>. class is `tools` (may be tools-only) or `full` (always the long run).
+# path is one exact file, or a folder ending in "/". No globs.
+# A changed path is tools-only only when it matches a `tools` row and no `full` row. It FAILS CLOSED: a path no row
+# names (a new file too) is full, and so is every path outside tools/ and .github/. Adding a `tools` row changes this
+# file, which is itself `full`: the long run proves the change that lets a file skip it.
+# `full` rows are the files that pick, run or judge the game suite, or judge this very route; a tools-only release
+# must never be able to soften the gate that waves it through (verify.py runs from the release's own copy).
+
+# --- tools: reviewed one by one, not part of picking, running or judging the game suite
+tools	tools/ci/branch_prune.py	deletes merged and stale branches on GitHub; archives first; its fixtures run in boot
+tools	tools/ci/branch_prune_test.py	branch_prune's fixtures
+tools	tools/ci/cache_prune.py	prunes old Actions caches; reads no test result
+tools	tools/ci/round_start.py	starts the entry round; the runs it starts are judged elsewhere
+tools	tools/ci/round_start_test.py	round_start's fixtures
+tools	tools/ci/metrics_ci.py	release timing metrics; reports only
+tools	tools/ci/metrics_ci_test.py	metrics_ci's fixtures
+tools	tools/rail/metrics_local.py	the laptop's timing metrics; reports only
+tools	tools/rail/metrics_local_test.py	metrics_local's fixtures
+tools	tools/rail/perf-time.sh	local timing helper
+tools	tools/rail/jfr_hot.py	local profiling helper
+tools	tools/rail/ci-wait.sh	waits for a run; judges nothing
+tools	.github/workflows/branch-prune.yml	runs branch_prune
+tools	.github/workflows/cache-prune.yml	runs cache_prune
+tools	.github/workflows/metrics.yml	runs the metrics
+tools	.github/workflows/round-start.yml	runs round_start
+
+# --- full: they pick, run or judge the game suite
+full	.github/workflows/base.yml	runs the picked tests
+full	.github/workflows/batch-boot.yml	decides the mode and runs boot, the fixtures and the release run
+full	.github/workflows/focused-integ.yml	the focused round: the standard set's evidence
+full	.github/workflows/strict-quests.yml	the strict round
+full	.github/workflows/nightly-ci.yml	the daily full run short_release relies on
+full	.github/workflows/release-count.yml	posts the release count the merge reads
+full	.github/workflows/core-ci.yml	core build and tests
+full	.github/workflows/game-cache.yml	the game cache every test boots with
+full	.github/workflows/ticket-checks.yml	ticket rows the hook takes from CI
+full	tools/ci/affected_tests.py	picks the tests, and decides tools-only itself
+full	tools/ci/core_paths.tsv	affected_tests' core list
+full	tools/ci/must_pick.tsv	tests affected_tests must pick
+full	tools/ci/compiled.py	hands compiled classes to the parts
+full	tools/ci/part_tests.py	the part tests of new quests and bosses
+full	tools/ci/parts.py	splits the suite into parts
+full	tools/ci/full_runner.py	runs the full suite
+full	tools/ci/integ_shard.sh	shards the integration suite
+full	tools/ci/gradle_tests.sh	runs gradle tests
+full	tools/ci/gradle_retry.sh	retries gradle steps
+full	tools/ci/ran_once.py	proves each test ran once
+full	tools/ci/test_times.py	test timings used for sharding
+full	tools/ci/test_times.tsv	test timings used for sharding
+full	tools/ci/flaky_quarantine.tsv	tests let off as flaky
+full	tools/ci/release_plan.py	decides the release plan
+full	tools/ci/short_release.py	decides a short release, and lets tools-only through
+full	tools/ci/short_pick.py	the short release's pick
+full	tools/ci/early_boot.py	early runs a release may reuse
+full	tools/ci/tree_reuse.py	tested trees a run may reuse
+full	tools/ci/daily.py	the daily run's verdict
+full	tools/ci/uses.py	what uses what, for the pick
+full	tools/ci/sweeps.tsv	sweeps every release must run
+full	tools/ci/failures.py	judges the test results
+full	tools/ci/base_checks.py	base job checks
+full	tools/ci/boot-test.sh	the headless boot test
+full	tools/ci/boot_checks.txt	the boot steps that must run
+full	tools/ci/local_check.py	the boot steps' plan
+full	tools/ci/local_check_inputs.tsv	the boot steps' inputs
+full	tools/ci/game_cache.py	the game cache
+full	tools/ci/integ_evidence.py	the suite's evidence
+full	tools/ci/integ_summary.py	the suite's summary
+full	tools/ci/quest_dod.py	quest definition of done over the suite
+# --- full: they judge this route, or the merge
+full	tools/ci/tools_only.py	reads this list
+full	tools/ci/tools_only_paths.tsv	this list
+full	tools/ci/tools_only_test.py	this list's fixtures
+full	tools/ci/standard_set.txt	the standard test set
+full	tools/ci/features.toml	maps paths to verify's rows and signals
+full	tools/ci/verify.py	the merge record
+full	tools/ci/verify_logic.py	verify's rows
+full	tools/ci/verify_modes.py	verify's routes
+full	tools/ci/release_count.py	the release count
+full	tools/ci/release_evidence.py	the release count's evidence
+full	tools/ci/full_count.py	the full count
+full	tools/ci/reuse_lines.py	reuse lines
+full	tools/ci/gh_logs.py	reads every job log the gates read
+full	tools/ci/gate_eval.py	the merge gate's judgment
+full	tools/ci/rail_rows.py	verify's rail rows
+full	tools/ci/bundle_shape.py	the release line's shape
+full	tools/ci/bundle_check.py	the bundle row
+full	tools/ci/strict_gate.py	the strict gate
+full	tools/ci/list_keys.py	short_release's rule 2b
+full	tools/ci/record_ship.py	records a review
+full	tools/ci/ship_status.py	the review status the merge reads
+full	tools/ci/ticket_checks.py	ticket rows from CI
+full	tools/ci/op_new.py	a ticket row (the hook's own copy must match)
+full	tools/ci/content_steps.py	a ticket row (the hook's own copy must match)
+full	tools/rail/check.sh	the local gate
