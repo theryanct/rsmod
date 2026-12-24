@@ -74,8 +74,9 @@ def read_trace(text, cwd, roots, home, path_dirs, rc, files=(), exists=posixpath
         if not s or not s.group(1):
             continue
         p = s.group(1)
-        if call == "execve" and posixpath.dirname(p) in path_dirs and not exists(p):
-            continue  # a program looked for along PATH and not there: nothing was read or run
+        if call in ("execve", "execveat") and (line.rstrip().endswith("= -1 ENOENT (No such file or directory)")
+                                               or (posixpath.dirname(p) in path_dirs and not exists(p))):
+            continue  # a program looked for (along a PATH) and not there: nothing was read or run
         if not p.startswith("/"):
             if ".." in p.split("/"):
                 whole = False

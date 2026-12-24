@@ -160,6 +160,10 @@ want("trace must-fail: fchdir", read(tr("100 fchdir(3) = 0"))[0] is False)
 want("trace must-fail: empty", read("")[0] is False)
 want("trace: a PATH probe of a missing program is nothing read",
      read(tr('100 execve("/usr/bin/nope", [...]) = -1 ENOENT'))[1] == [])
+want("trace: an execve outside the release that failed ENOENT (a shell's own PATH walk) ran nothing",
+     read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = -1 ENOENT (No such file or directory)'))[1] == [])
+want("trace must-fail: an execve outside the release that ran is outside",
+     read(tr('100 execve("/home/runner/.cargo/bin/git", ["git"], 0x1 /* 9 vars */) = 0'))[1] == ["/home/runner/.cargo/bin/git"])
 cf = t.closure_files("op_new", here="/t/main-checkout/tools/ci")
 want("closure: op_new may touch ticket_checks.py, op_new.py, their bytecode and the cache folder, nothing else of main's",
      set(cf) == {"/t/main-checkout/tools/ci/ticket_checks.py", "/t/main-checkout/tools/ci/op_new.py",
