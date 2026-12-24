@@ -174,8 +174,23 @@ def ci_answer(sha, api, now):
 # run compared with (progress pins, ratchet trailers, part tests, internal API scan) was this same main. No list of all runs,
 # no cap, no window. The job must print the tree it really checked out (TESTED-TREE; a pull_request run checks out its merge
 # commit), and that tree must be R's.
-TWIN_LINE = "REUSED-{check} run={run} job={job} sha={sha} tree={tree} source={wf}:{name}"
-TWIN_NONE = "REUSE-TWIN {check} none: {why}"
+# THE TWINS LINE CONTRACT (W1 + devops, 12-24; the same text at the top of tools/ci/reuse_lines.py). Every line is read
+# with GitHub's stamp stripped and compared whole.
+# 1. `REUSED-<STATIC|BOOTSTATIC|UNIT> run=<digits> job=<digits> sha=<40 hex> tree=<40 hex> source=<file>:<job>`: printed
+#    ONLY by Batch boot's job `reused`, to stdout, one per granted twin, at most one per kind per run (two of a kind: red).
+#    The job's echoed script line (`echo ...`, in colour) never matches the format, and must not.
+# 2. The unit that stood down, in the same run, latest attempt: STATIC = job `base / static`, UNIT = job `base / unit`,
+#    each listed exactly once and "skipped" (not cancelled). BOOTSTATIC is no job: job `boot` completed/success, and every
+#    step named in the RUN's own head commit's tools/ci/boot_checks.txt present in its steps[] and "skipped"; a listed step
+#    missing, or success or failure, is red.
+# 3. Everything else this script prints about twins starts with `TWIN-`: `TWIN-LOOKUP <CHECK> <run|none>: <why>` (scope,
+#    stderr) and `TWIN-RECHECK ...` (rail-gate). The reader ignores TWIN-* everywhere and is red on any REUSED-* or
+#    REUSE-TWIN line outside job `reused`; a run that named no twin prints only TWIN-LOOKUP ... none lines, and passes.
+# 4. The release count: release_evidence.py puts boot.reuse = job `reused`'s REUSED-* lines + the latest attempt's jobs with
+#    their steps; release_count.py judges them with reuse_lines.check.
+TWIN_LINE = "REUSED-{check} run={run} job={job} sha={sha} tree={tree} source={wf}:{name}"  # job `reused` only
+TWIN_FOUND = "TWIN-LOOKUP {check} {run}: job={job} sha={sha} tree={tree} source={wf}:{name}"
+TWIN_NONE = "TWIN-LOOKUP {check} none: {why}"
 TESTED = "Tested tree"
 # How every job log line is read (the same rule as devops' 3.2 reader, reuse_lines.py): GitHub's stamp stripped, the rest
 # compared WHOLE. So an echoed script line (`##[group]Run ...`, or the same in colour) never counts as the step's output.
@@ -407,17 +422,19 @@ def twins(sha, api, now=None, skip_run=None, boot_names=None):
 
 
 def twin_lines(found, tree):
-    """The `reused` job's lines and the scope's outputs (static=, bootstatic=, unit=: the source run id or empty)."""
-    lines, outs = [], []
+    """-> (scope's own TWIN-LOOKUP lines, scope's outputs). The outputs: static=, bootstatic=, unit= (the source run id or
+    empty) and twin_lines= the REUSED-* lines for job `reused` to print, joined by "|" (no line holds one). Scope itself
+    never prints a REUSED-* line (contract 1)."""
+    lines, outs, reused = [], [], []
     for c, (t, why) in found.items():
         if t:
             run, job, sha, wf, name = t
-            lines.append(TWIN_LINE.format(check=c, run=run, job=job, sha=sha, tree=tree, wf=wf, name=name))
+            lines.append(TWIN_FOUND.format(check=c, run=run, job=job, sha=sha, tree=tree, wf=wf, name=name))
+            reused.append(TWIN_LINE.format(check=c, run=run, job=job, sha=sha, tree=tree, wf=wf, name=name))
         else:
             lines.append(TWIN_NONE.format(check=c, why=why))
         outs.append(f"{c.lower()}={t[0] if t else ''}")
-    # The named lines once more, for the `reused` job to print (one output line: joined by "|", which no line holds).
-    outs.append("twin_lines=" + "|".join(x for x in lines if x.startswith("REUSED-")))
+    outs.append("twin_lines=" + "|".join(reused))
     return lines, outs
 
 
@@ -509,7 +526,7 @@ def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr, sleep=time
             want = dict(x.split("=", 1) for x in argv[2].split(",") if x)
             found, _tree = twins(argv[1], api, now, int(argv[3]))
         except (RuntimeError, ValueError, KeyError) as e:
-            print(f"REUSE-TWIN check: {e}", file=out)
+            print(f"TWIN-RECHECK failed: {e}", file=out)
             return 1
         bad = []
         for c in TWINS:
@@ -518,7 +535,7 @@ def main(argv, api=gh_json, now=None, out=sys.stdout, err=sys.stderr, sleep=time
             # twin appeared meanwhile was done twice, never skipped.
             if want.get(c.lower(), "") and want.get(c.lower(), "") != got:
                 bad.append(f"{c}: scope said {want.get(c.lower(), '') or 'none'}, now {got or 'none'} ({found[c][1]})")
-        print("REUSE-TWIN check " + ("; ".join(bad) if bad else "same as scope"), file=out)
+        print("TWIN-RECHECK " + ("; ".join(bad) if bad else "same as scope"), file=out)
         return 1 if bad else 0
     if len(argv) == 3 and argv[0] == "check":
         try:

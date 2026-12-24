@@ -500,10 +500,14 @@ def twin_cases():
     rc, o, err = tw(tw_hub(good))
     yield ("twins: the item tip's green focused run and its PR's green CI build, R's tree printed: all three named",
            rc == 0 and (o["static"], o["bootstatic"], o["unit"]) == ("5", "5", "6")
-           and f"REUSED-STATIC run=5 job=50 sha={TIP} tree={T} source=focused-integ.yml:static" in err
-           and f"REUSED-BOOTSTATIC run=5 job=51 sha={TIP} tree={T} source=focused-integ.yml:boot-static" in err
-           and f"REUSED-UNIT run=6 job=60 sha={TIP} tree={T} source=batch-boot.yml:base / unit" in err
-           and o["twin_lines"].split("|") == [x for x in err.splitlines() if x.startswith("REUSED-")])
+           and f"TWIN-LOOKUP STATIC 5: job=50 sha={TIP} tree={T} source=focused-integ.yml:static" in err
+           and f"TWIN-LOOKUP BOOTSTATIC 5: job=51 sha={TIP} tree={T} source=focused-integ.yml:boot-static" in err
+           and f"TWIN-LOOKUP UNIT 6: job=60 sha={TIP} tree={T} source=batch-boot.yml:base / unit" in err
+           and o["twin_lines"].split("|") == [
+               f"REUSED-STATIC run=5 job=50 sha={TIP} tree={T} source=focused-integ.yml:static",
+               f"REUSED-BOOTSTATIC run=5 job=51 sha={TIP} tree={T} source=focused-integ.yml:boot-static",
+               f"REUSED-UNIT run=6 job=60 sha={TIP} tree={T} source=batch-boot.yml:base / unit"]
+           and not any(x.startswith(("REUSED-", "REUSE-TWIN")) for x in err.splitlines()))
     yield ("twins: a run on R itself counts too", picked(tw_hub([focused(5, sha=R), pr_ci(6, sha=R)])) == ("5", "5", "6"))
     # B1: the tree the job really tested
     rc, o, err = tw(tw_hub([focused(5), wrun(6, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
@@ -646,9 +650,10 @@ def twin_cases():
     yield ("twins: this very run's own jobs are never its twin",
            picked(tw_hub([wrun(THIS, "batch-boot.yml", sha=R, jobs={"base / static": "success", "base / unit": "success"})])) == ("", "", ""))
     rc, o, err = tw(tw_hub([pr_ci(6)]))
-    yield ("twins (S6): twin_lines holds only the REUSED- lines, never a REUSE-TWIN none line",
-           o["twin_lines"].split("|") == [x for x in err.splitlines() if x.startswith("REUSED-")] and len(o["twin_lines"].split("|")) == 1
-           and "REUSE-TWIN STATIC none" in err)
+    yield ("twins (S6, contract 3): twin_lines holds only the REUSED- lines; scope prints TWIN-LOOKUP lines only",
+           o["twin_lines"].split("|") == [f"REUSED-UNIT run=6 job=60 sha={TIP} tree={T} source=batch-boot.yml:base / unit"]
+           and "TWIN-LOOKUP STATIC none: " in err and "TWIN-LOOKUP UNIT 6: " in err
+           and all(x.startswith("TWIN-LOOKUP ") for x in err.splitlines() if x))
     # the switch, GitHub failing
     rc, o, err = tw(tw_hub(good, message="Release\n\nReal-Run: the owner asked\n"))
     yield ("twins switch: Real-Run: in R's message: none, and no REUSED- line",

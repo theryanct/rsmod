@@ -141,7 +141,7 @@ jobs:
           if [ -f "$main_ci/tools/ci/tree_reuse.py" ] && grep -q '"twins"' "$main_ci/tools/ci/tree_reuse.py"; then
             python3 -I "$main_ci/tools/ci/tree_reuse.py" twins "$GITHUB_SHA" "$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
           else
-            echo "REUSE-TWIN ALL none: main's tree_reuse.py has no twins yet"
+            echo "TWIN-LOOKUP ALL none: main's tree_reuse.py has no twins yet"
           fi
 
       # Main after a squash: the release run of the very same tree on integ/** stands for main's boot (tools/ci/tree_reuse.py,
