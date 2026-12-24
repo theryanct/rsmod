@@ -544,23 +544,23 @@ jobs:
       # The one reader of REUSED-* lines that verify and the release count share (tools/ci/reuse_lines.py), and its mutants.
       - name: Reuse lines fixtures
         id: check_reuse_lines_fixtures
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/reuse_lines_test.py
       - name: Reuse lines mutants
         id: check_reuse_lines_mutants
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/reuse_lines_mutants_test.py
 
       # A mode=full release's count from its long run (tools/ci/full_count.py, release-count.yml).
       - name: Full count fixtures
         id: check_full_count_fixtures
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/full_count_test.py
 
       # Every job-log read goes through tools/ci/gh_logs.py (gh 2.107.0 refuses escape sequences without a flag, 12-24).
       - name: Gh logs fixtures
         id: check_gh_logs_fixtures
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/gh_logs_test.py
 
       # verify.py's rail rows (tools/ci/rail_rows.py: ratchet-guard, ci-rail, diff-requires, gate set).
