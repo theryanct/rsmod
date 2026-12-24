@@ -243,8 +243,8 @@ def tools_only_cases(g):
             f"gate {path}: " in text or "core " in text)
     first, _, text = g.choose({"tools/ci/release_count.py": "x\n", "tools/ci/release_count_test.py": "y\n"}, patch=game_set)
     yield "gate: #397's real shape (a gate and its test) runs everything", first.startswith("mode=full (2 gate file(s), e.g. tools/ci/release_count.py: CI and its gates)")
-    a = g.choose({"tools/x.py": "pass\n"}, patch=game_set)
-    b = g.choose({"tools/x.py": "pass\n"}, patch=game_set + "at.gate_files = lambda *a, **k: []\n")
+    a = g.choose({"tools/x.py": "pass\n# gate\n"}, patch=game_set)  # the made-up game has tools/x.py = "pass\n"
+    b = g.choose({"tools/x.py": "pass\n# gate\n"}, patch=game_set + "at.gate_files = lambda *a, **k: []\n")
     yield "gate: a tool outside BLOCKED's folders (tools/x.py) answers exactly as without the gate rule", a[0] == b[0] and a[1] == b[1] and not a[0].startswith("mode=full (1 gate")
     for changes, why in (([PICK + "main/kotlin/Pick.kt"], "game code"), (["README.md"], "documents"),
                          (["api/testing/src/main/kotlin/Harness.kt"], "core code")):
