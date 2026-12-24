@@ -792,7 +792,9 @@ CASES = [
       and m.index("merge-parts") < m.index("Tests actually ran (all parts together)")
       # S4: a part whose newest attempt failed never passes on an older copy: the part jobs' result is judged, and as the
       # LAST step with always(), so a red run still merges and uploads its textshots and JUnit XML (12-24 delta review)
-      and "PARTS: ${{ needs.focused.result }}" in m and 'if [ "$PARTS" != "success" ]; then' in m
+      and "PARTS: ${{ needs.focused.result }}" in m
+      # the red branch really ends the job red (12-24 SHIP should-fix: the `exit 1` was pinned by no case)
+      and 'if [ "$PARTS" != "success" ]; then echo "::error::merge: the part jobs are $PARTS, not success"; exit 1; fi\n' in m
       and m.index("needs.focused.result") > m.index("name: Upload JUnit XML")
       and m.index("needs.focused.result") > m.index("base_checks.py merge-parts")
       and "- name: Every part green at its newest attempt\n        if: always()\n" in m
