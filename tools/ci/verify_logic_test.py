@@ -5,10 +5,15 @@ Usage: python3 -I tools/ci/verify_logic_test.py
 """
 import os
 import sys
+import types
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import verify_logic as vl  # noqa: E402
 import verify_modes as vm  # noqa: E402
+
+# verify.py imports check_record from ~/.claude/hooks, which a runner does not have (3.2 review B1): a stub, set before
+# the import so the laptop and CI run the same code. No case here calls check_record.
+sys.modules["check_record"] = types.ModuleType("check_record")
 import verify  # noqa: E402
 
 
@@ -20,7 +25,8 @@ CSTATUS = {"context": "release-count", "state": "success", "description": CDESC,
 CLOG = (f"RELEASE-COUNT-PR sha={CSHA} open_prs=1\n{CDESC} form=content integ_tests=None\n  FORM kind=content\n"
         "RELEASE-COUNT-STATUS state=success")
 CTARGET = {"path": ".github/workflows/release-count.yml", "event": "workflow_run", "head_branch": "main",
-           "status": "completed", "conclusion": "success", "log": CLOG}
+           "status": "completed", "conclusion": "success", "log": CLOG,
+           "run_started_at": "2026-12-23T23:19:30Z", "updated_at": "2026-12-23T23:20:10Z"}
 CRUNS = [{"id": 1, "name": "Focused integration", "status": "completed", "updated_at": "2026-12-23T23:03:00Z"},
          {"id": 2, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-23T23:19:00Z"}]
 
@@ -204,6 +210,42 @@ CASES = [
       count_case(statuses=[CSTATUS, dict(CSTATUS, state="failure", created_at="2026-12-23T23:25:00Z")])[0],
       count_case(runs=CRUNS + [{"id": 9, "name": "Release count", "status": "in_progress", "updated_at": "2026-12-23T23:59:00Z"}])[0]],
      [True, False, True]),
+    # B2 (3.2 review): the count is aged by its run, not by the time its poster chose
+    ("release count (must-fail, B2): a replay of the green status posted after its run, over a run that ended later; a "
+     "status posted before its run started; a count run without times; a run that ended after the count run started",
+     [count_case(statuses=[dict(CSTATUS, created_at="2026-12-24T02:00:00Z")],
+                 runs=CRUNS + [{"id": 999, "name": "Batch boot", "status": "completed", "updated_at": "2026-12-24T01:00:00Z"}])[0],
+      count_case(statuses=[dict(CSTATUS, created_at="2026-12-24T02:00:00Z")])[0],
+      count_case(statuses=[dict(CSTATUS, created_at="2026-12-23T23:19:00Z")])[0],
+      count_case(target={k: v for k, v in CTARGET.items() if k != "run_started_at"})[0],
+      count_case(target={k: v for k, v in CTARGET.items() if k != "updated_at"})[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Strict quests", "status": "completed", "updated_at": "2026-12-23T23:19:50Z"}])[0],
+      count_case(runs=CRUNS + [{"id": 9, "name": "Strict quests", "status": "completed", "updated_at": None}])[0]],
+     [False] * 7),
+    ("release count (B2): clock slack of 5 s at each edge passes, 6 s doesn't",
+     [count_case(statuses=[dict(CSTATUS, created_at=t)])[0] for t in (
+         "2026-12-23T23:19:25Z", "2026-12-23T23:20:15Z", "2026-12-23T23:19:24Z", "2026-12-23T23:20:16Z")] +
+     [count_case(runs=CRUNS + [{"id": 9, "name": "Batch boot", "status": "completed", "updated_at": t}])[0]
+      for t in ("2026-12-23T23:19:35Z", "2026-12-23T23:19:36Z")],
+     [True, True, False, False, True, False]),
+    ("release count (L1): two statuses in one second: the higher id is the newer",
+     [count_case(statuses=[dict(CSTATUS, id=2), dict(CSTATUS, id=3, state="failure")])[0],
+      count_case(statuses=[dict(CSTATUS, id=3), dict(CSTATUS, id=2, state="failure")])[0]], [False, True]),
+    # S5 (3.2 review): each rule refuses on its own, the log carrying the same description so the tie passes
+    ("release count (must-fail, S5): another sha, tests=0, classes=0, a description not at the start, each with a log "
+     "that carries it",
+     [count_case(desc=d, target=dict(CTARGET, log=CLOG.replace(CDESC, d)))[0] for d in (
+         CDESC.replace(CSHA[:9], "b" * 9, 1), CDESC.replace("tests=793", "tests=0"),
+         CDESC.replace("classes=122/122", "classes=0/122"), "x " + CDESC)], [False] * 4),
+    ("release count (must-fail, S5): the tie lines only at a line's start and whole: an echoed verdict, the STATUS line "
+     "inside another, a 9-character PR sha",
+     [count_case(target=dict(CTARGET, log=CLOG.replace(CDESC, "echo " + CDESC)))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace("RELEASE-COUNT-STATUS state=success", "x RELEASE-COUNT-STATUS state=success")))[0],
+      count_case(target=dict(CTARGET, log=CLOG.replace(f"sha={CSHA}", f"sha={CSHA[:9]}")))[0]], [False] * 3),
+    ("release count (must-fail, S5): a newer Focused integration, Strict quests, Batch boot or Ticket checks run each "
+     "ages the count", [count_case(runs=CRUNS + [{"id": 9, "name": n, "status": "completed",
+                                                 "updated_at": "2026-12-23T23:19:50Z"}])[0] for n in vl.COUNTED_WORKFLOWS],
+     [False] * 4),
     ("ticket: passed for exactly this sha", vl.ticket({"sha": "a" * 40, "ok": True, "focused": [1], "strict": [2]}, "a" * 40)[0], True),
     ("ticket: none, another sha's, or one that did not pass fails", [vl.ticket(r, "a" * 40)[0] for r in (
         None, {"sha": "b" * 40, "ok": True}, {"sha": "a" * 40, "ok": False, "missing": ["x"]}, {"sha": "a" * 40})], [False] * 4),

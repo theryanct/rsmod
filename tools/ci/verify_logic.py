@@ -271,6 +271,25 @@ COUNT_RX = re.compile(r"RELEASE-COUNT ok sha=([0-9a-f]{9}) classes=(\d+)/(\d+) e
                       r"strict=(\d+)/(\d+)")
 
 
+COUNT_SLACK_S = 5  # seconds of clock difference allowed between a status's time and its run's start/end
+
+
+def _utc(x):
+    """Epoch seconds of a GitHub `YYYY-MM-DDTHH:MM:SSZ` time, or None."""
+    import datetime
+    try:
+        return datetime.datetime.strptime(x, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def count_statuses(statuses):
+    """The release-count statuses, oldest first by (time, id): two in one second go by id, never by the API's order
+    (3.2 review L1). verify.py reads its target from the last one."""
+    return sorted((s for s in statuses if s.get("context") == COUNT_CONTEXT),
+                  key=lambda s: (s.get("created_at") or "", s.get("id") or 0))
+
+
 def release_count(sha, statuses, runs, target):
     """(D) 12-23: the release-count status replaces the manager's hand count. -> (ok, lines, detail).
     statuses: the commit's statuses (GitHub API, any order); runs: the workflow runs on sha [{name, status, updated_at,
@@ -278,7 +297,7 @@ def release_count(sha, statuses, runs, target):
     Refused: no count; not success; a count of another sha or without its numbers; a count not made by
     release-count.yml on main (a status anyone with a token posts is not one); a counted run still going; a count
     older than the newest counted run (it can't have seen that run)."""
-    mine = sorted((s for s in statuses if s.get("context") == COUNT_CONTEXT), key=lambda s: s.get("created_at") or "")
+    mine = count_statuses(statuses)
     if not mine:
         return False, [], f"no {COUNT_CONTEXT} status on {sha[:9]}: the count has not run"
     s = mine[-1]
@@ -315,10 +334,21 @@ def release_count(sha, statuses, runs, target):
     going = [r for r in ours if r.get("status") != "completed"]
     if going:
         return False, lines, f"run {going[0].get('id')} ({going[0].get('name')}) on {sha[:9]} is still {going[0].get('status')}"
-    newer = [r for r in ours if (r.get("updated_at") or "") > at]
+    # B2 (3.2 review): the poster picks the status's time, so the count is aged by its run. The status must have been
+    # posted while the target run ran (a replay of an old green status, posted later by any workflow token, is refused),
+    # and every counted run must have ended before the counting run STARTED (it collected at its start).
+    started, ended, posted = (_utc(x) for x in (target.get("run_started_at"), target.get("updated_at"), at))
+    if None in (started, ended, posted):
+        return False, lines, f"{COUNT_CONTEXT}: no time for the count or its run (started {target.get('run_started_at')}, " \
+                             f"ended {target.get('updated_at')}, posted {at})"
+    if not (started - COUNT_SLACK_S <= posted <= ended + COUNT_SLACK_S):
+        return False, lines, (f"{COUNT_CONTEXT} was posted at {at}, outside its run's {target.get('run_started_at')} to "
+                              f"{target.get('updated_at')} (a replayed status)")
+    newer = [r for r in ours if _utc(r.get("updated_at")) is None or _utc(r.get("updated_at")) > started + COUNT_SLACK_S]
     if newer:
-        n = max(newer, key=lambda r: r.get("updated_at") or "")
-        return False, lines, f"the count ({at}) is older than run {n.get('id')} ({n.get('name')}, {n.get('updated_at')})"
+        n = max(newer, key=lambda r: r.get("updated_at") or "9")
+        return False, lines, (f"the count (run started {target.get('run_started_at')}) is older than run {n.get('id')} "
+                              f"({n.get('name')}, {n.get('updated_at')})")
     return True, lines, (f"counted {sha[:9]}: classes={counted}/{picked} exceptions={exc} tests={tests} "
                          f"strict={sok}/{sall}, newer than every counted run ({len(ours)})")
 
