@@ -362,6 +362,37 @@ def drop_rows_cases(d):
     yield "drop rows (3a D): a test of that name that does not load through ClueDrops is no such test", wide(
         {clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: "package org.rsmod.api.death\nclass " + at.CLUE_LOAD_TEST + " { val c = 1" + T[1:]},
         named=False)
+    load_text = files[dk + at.CLUE_LOAD_TEST + ".kt"]
+    for mark, other in (("ClueDrops.load", "ClueDrops.read"), ("clue_drops.tsv", "clue_drops.csv")):
+        yield f"drop rows (SHIP 3.3 #2): a load test with only one mark ({mark} written {other}) is no such test", wide(
+            {clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: load_text.replace(mark, other)}, named=False)
+    # The load test somewhere that is not a reader by name (it names the file outside any string): picked by its own rule.
+    far = "content/other/clues/src/integration/kotlin/org/rsmod/content/other/clues/" + at.CLUE_LOAD_TEST + ".kt"
+    ok, rows = picked({clue: files[cd] + "clue\teasy\t900\t1\t160\n", gone: None,
+                       far: "package org.rsmod.content.other.clues\nclass " + at.CLUE_LOAD_TEST
+                            + " { val c = ClueDrops.load(paths.clue_drops.tsv)" + T[1:]})
+    yield "drop rows (SHIP 3.3 #2): the clue load test is picked by its own rule, also where it is no reader by name", (
+        ok and at.CLUE_LOAD_TEST in rows)
+    # SHIP 3.3 #1: a character outside tab / LF / CR / printable ASCII anywhere in either version: the wide pick.
+    yield "drop rows (SHIP 3.3 #1): U+0085 after an old shared name, with a new block, keeps the wide pick", wide(
+        {dt: old_dangling.replace("shared\trdt", "shared\trdt\x85") + block}, named=False)
+    yield "drop rows (SHIP 3.3 #1): U+0085 inside an old row, with a new block, keeps the wide pick", wide(
+        {dt: old_dangling.replace("main\t995\t1\t1", "main\t995\x85\t1\t1") + block}, named=False)
+    yield "drop rows (SHIP 3.3 #1): U+0085 after an old clue tier, with a new clue row, keeps the wide pick", wide(
+        {cd: files[cd].replace("clue\teasy", "clue\teasy\x85") + "clue\teasy\t900\t1\t160\n"}, named=False)
+    yield "drop rows (SHIP 3.3 #1): a non-ASCII letter only in a new block's comment keeps the wide pick", wide(
+        {dt: old_dangling + block.replace("# boss nine\ntable", "# boss n\xefne\ntable")}, named=False)
+    ok, _rows = picked({dt: old_dangling + block})
+    yield "drop rows (SHIP 3.3 #1): ... while the same block in plain ASCII narrows", ok
+    git(d, "checkout", "-q", "-f", "base")  # the OLD version holds the character: the last case, base moves
+    put(d, dt, old_dangling.replace("# goblins", "# gobl\xefns"))
+    put(d, cd, files[cd].replace("# goblin", "# gobl\xefn"))
+    git(d, "add", "-A", "--", dt, cd)
+    git(d, "commit", "-q", "-m", "a non-ASCII comment on base")
+    yield "drop rows (SHIP 3.3 #1): a non-ASCII character in the OLD drop file only keeps the wide pick", wide(
+        {dt: old_dangling + block}, named=False)
+    yield "drop rows (SHIP 3.3 #1): ... and in the OLD clue file only", wide(
+        {cd: files[cd] + "clue\teasy\t900\t1\t160\n"}, named=False)
 
 
 # A test that takes in more than it names: every file of a folder, every spawn, every script, or every binding.
@@ -399,6 +430,10 @@ def real_lists(src):
     yield f"lists (3a B): every test that reads every boss spec is on EVERY_SPEC_TESTS {off}", not off and len(every) >= 10
     stale = sorted(at.EVERY_SPEC_TESTS - simple)
     yield f"lists (3a B): every test EVERY_SPEC_TESTS names exists {stale}", not stale
+    drop_load = [c for p, k in src.files.items() if k.is_test and os.path.basename(p) == at.DROP_LOAD_TEST + ".kt"
+                 and "drop_tables.tsv" in k.text for c in src.test_classes(p)]
+    yield f"lists (SHIP 3.3 #5): DROP_LOAD_TEST ({at.DROP_LOAD_TEST}) is one real test that names drop_tables.tsv {drop_load}", (
+        len(drop_load) == 1)
     lost = [x for x in at.must_picks() if x[1] not in tests or not any(f == x[0] or x[0].endswith("/") and f.startswith(x[0]) for f in files)]
     yield f"lists: every path and test of must_pick.tsv exists {lost}", not lost
 

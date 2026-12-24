@@ -226,6 +226,9 @@ def _cells(text):
             if l.split("#", 1)[0].strip()]
 
 
+PLAIN_RX = re.compile(r"[\t\n\r\x20-\x7e]*")
+
+
 def _int(cell):
     """The cell as Kotlin's String.toInt() reads a plain id or count here, else None (unsure: the wide pick)."""
     return int(cell) if re.fullmatch(r"\d{1,9}", cell) else None
@@ -285,7 +288,7 @@ def _added(old, new):
 def npc_symbols(ids):
     """{npc id: symbol} for [ids] from the gallery's npc list (the cache's names); an id it lacks is left out."""
     want, out = {str(i) for i in ids}, {}
-    for l in show("HEAD", NPC_SYMS).splitlines():
+    for l in re.split(r"\r\n|\r|\n", show("HEAD", NPC_SYMS)):  # lines end only at LF / CR (finding 4)
         p = l.split("\t")
         if len(p) > 1 and p[0] in want and p[1].strip():  # an empty symbol cell is no symbol (review 3a E)
             out[int(p[0])] = p[1].strip()
@@ -303,6 +306,11 @@ def added_drop_keys(base, path, sources_text):
     its changed rows. sources_text: [(path, text)] of the main (non-test) sources."""
     mb = git("merge-base", base, "HEAD").strip()
     old_text, new_text = show(mb, path), show("HEAD", path)
+    # Only tab, LF, CR and printable ASCII (SHIP 3.3 finding 1): any other character may trim, split or compare one way
+    # here and another in the Kotlin loader (U+0085: Python's strip() drops it, Kotlin's trim() keeps it). Such a file
+    # is judged wide, by every name in its changed rows; no table of look-alike whitespace to keep up.
+    if not all(PLAIN_RX.fullmatch(t) for t in (old_text, new_text)):
+        return None
     ids, shared = [], []
     if path == DROP_TABLES:
         old, new = _drop_blocks(old_text), _drop_blocks(new_text)
