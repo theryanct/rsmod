@@ -227,6 +227,101 @@ def tools_only_cases(g):
             if a[0] != b[0] or a[1] != b[1] or a[0].startswith("mode=affected (tools-only"):
                 wrong.append(p)
     yield f"tools-only: each of the {sum(c == 'full' for c, _, _ in rows)} real full rows answers as without the tools rule {wrong}", not wrong and any(c == "full" for c, _, _ in rows)
+    # gate (12-24, #396/#397): a gate file runs everything, by short_release.blocked() itself
+    not_full = [p for c, p, _ in rows if c == "full" and not g.choose({at_row(p): "x\n"}, patch=game_set)[0].startswith("mode=full")]
+    yield (f"gate: each of the {sum(c == 'full' for c, _, _ in rows)} real full rows alone runs everything {not_full}",
+           not not_full and sum(c == "full" for c, _, _ in rows) >= 60)
+    first, picked, _ = g.choose({at_row(tools_rows[0]): "x\n"}, patch=game_set)
+    yield f"gate: a real tools row alone still runs the standard set ({tools_rows[0]})", (
+        first.startswith("mode=affected (tools-only: standard set, 1 path(s)") and set(picked) == {"WalkTest"})
+    for path, why in (("tools/ci/release_count.py", "#397's gate file"), ("tools/ci/new_gate.py", "a new file under tools/ci/"),
+                      ("tools/rail/x.sh", "tools/rail/"), ("tools/quest-check/x.py", "tools/quest-check/"),
+                      ("tools/quests/x.py", "tools/quests/"), (".github/workflows/new.yml", "a new workflow")):
+        first, _, text = g.choose({path: "x\n"}, patch=game_set)
+        yield f"gate: {why} ({path}) runs everything and says so", (
+            first.startswith("mode=full (1 gate file(s), e.g. " + path + ": ") or first.startswith("mode=full (1 core file(s)")) and (
+            f"gate {path}: " in text or "core " in text)
+    first, _, text = g.choose({"tools/ci/release_count.py": "x\n", "tools/ci/release_count_test.py": "y\n"}, patch=game_set)
+    yield "gate: #397's real shape (a gate and its test) runs everything", first.startswith("mode=full (2 gate file(s), e.g. tools/ci/release_count.py: CI and its gates)")
+    a = g.choose({"tools/x.py": "pass\n# gate\n"}, patch=game_set)  # the made-up game has tools/x.py = "pass\n"
+    b = g.choose({"tools/x.py": "pass\n# gate\n"}, patch=game_set + "at.gate_files = lambda *a, **k: []\n")
+    yield "gate: a tool outside BLOCKED's folders (tools/x.py) answers exactly as without the gate rule", a[0] == b[0] and a[1] == b[1] and not a[0].startswith("mode=full (1 gate")
+    for changes, why in (([PICK + "main/kotlin/Pick.kt"], "game code"), (["README.md"], "documents"),
+                         (["api/testing/src/main/kotlin/Harness.kt"], "core code")):
+        a = g.choose(changes, patch=game_set)
+        c = g.choose(changes, patch=game_set + "at.gate_files = lambda *a, **k: []\n")
+        yield f"gate: {why} answers byte for byte as without the gate rule", a == c
+    yield "gate: a diff with no tools/ or .github/ file is never judged by short_release", at.gate_files("base", [PICK + "main/kotlin/Pick.kt", "README.md"],
+                                                                                                        sr=object()) == []
+    boom = game_set + "import short_release as _sr\n_sr.changes = lambda *a: (_ for _ in ()).throw(RuntimeError('boom'))\n"
+    first, _, _ = g.choose({"tools/ci/release_count.py": "x\n"}, patch=boom)
+    yield f"gate (must fail closed): an error in the gate rule runs everything ({first[:110]})", first.startswith(
+        "mode=full (1 gate file(s), e.g. tools/ci/release_count.py: the gate rule could not be read (RuntimeError: boom))")
+    # rule 2b decides a quest gate's exception list that grew: called, not copied (a stand-in that clears it)
+    first, _, _ = g.choose({"tools/quest-check/x_allow.tsv": "row\n"},
+                           patch=game_set + "import short_release as _sr\n_sr.row_rules = lambda *a: (lambda p: [])\n")
+    yield f"gate: a quest-gate exception list rule 2b clears is no gate file ({first[:80]})", not first.startswith("mode=full (1 gate")
+    first, _, _ = g.choose({"tools/quest-check/x_allow.tsv": "row\n"},
+                           patch=game_set + "import short_release as _sr\n_sr.row_rules = lambda *a: (lambda p: ['a row for no quest of this change'])\n")
+    yield "gate: ... and one rule 2b refuses runs everything", first.startswith("mode=full (1 gate file(s), e.g. tools/quest-check/x_allow.tsv: a row for no quest")
+    first, _, _ = g.choose({"tools/ci/release_count.py": "x\n"}, patch=game_set + "import short_release as _sr\n_sr.blocked = lambda *a, **k: None\n")
+    yield f"gate (must fail closed): blocked() giving None runs everything ({first[:90]})", first.startswith(
+        "mode=full (1 gate file(s), e.g. tools/ci/release_count.py: the gate rule gave no list (NoneType))")
+    first, _, _ = g.choose({PICK + "main/kotlin/Pick.kt": REPO[PICK + "main/kotlin/Pick.kt"] + "// c\n", "tools/ci/release_count.py": "x\n"},
+                           patch=game_set)
+    yield f"gate: a gate file with game code runs everything ({first[:90]})", first.startswith("mode=full (1 gate file(s), e.g. tools/ci/release_count.py: ")
+
+
+def gate_2b_cases(d):
+    """The gate rule on a real repository with rule 2b's own inputs (cure review B1, 12-24): rule 2b reads the release's
+    bosses and quests from every changed path, so a list grown for the release's own boss or quest (with its trailer)
+    is no gate file, as short_release.blocked() says. The two shapes of real releases that grew such a list: bf7c52636
+    (#376: boss specs and code + npc_anim_skeletons_allow.tsv) and 1133d7cc6 (#380: a quest's code + its
+    stage_invisible_baseline.tsv rows re-stamped). A row no trailer names still runs everything."""
+    anim, stage = "tools/quest-check/npc_anim_skeletons_allow.tsv", "tools/quest-check/stage_invisible_baseline.tsv"
+    spec, boss_kt = "content/bosses/specs/vardorvis.toml", "content/bosses/src/main/kotlin/org/rsmod/content/bosses/vardorvis/Vardorvis.kt"
+    ruff = "content/quests/src/main/kotlin/org/rsmod/content/quests/ruffsituation/RuffSituation.kt"
+
+    def g(*a):
+        return subprocess.run(["git", "-c", "core.autocrlf=false", *a], cwd=d, capture_output=True, text=True, check=True).stdout.strip()
+
+    def at_head(msg, files):
+        g("checkout", "-q", "-f", "-B", "work", "base")
+        for p, t in files.items():
+            put(d, p, t)
+        g("add", "-A")
+        g("commit", "-q", "-m", msg)
+        cwd = os.getcwd()
+        os.chdir(d)
+        try:
+            return at.gate_files("base", sorted(files))
+        finally:
+            os.chdir(cwd)
+    put(d, anim, "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n")
+    put(d, stage, "# quest\tstage\tcoord\tnote\nA Ruff Situation\t4\t2503,3012,0\told note\n")
+    put(d, ruff, '    QuestDef(\n        name = "A Ruff Situation",\n')
+    put(d, "README.md", "x\n")
+    g("init", "-q", "-b", "base")
+    g("config", "user.email", "t@example.invalid")
+    g("config", "user.name", "t")
+    g("add", "-A")
+    g("commit", "-q", "-m", "base")
+    row = "vardorvis\tdeath_anim\tno frame data on his rig"
+    boss = {spec: '[npc]\nmain = "vardorvis"\n', boss_kt: "object Vardorvis\n",
+            anim: "# npc\tfield\tnote\nold_npc\tdeath_anim\tkept\n" + row + "\n"}
+    named = f"Vardorvis\n\nBaseline-Grow: {anim}: vardorvis | death_anim: no frame data on his rig, estimate 5"
+    got = at_head(named, boss)
+    yield f"gate on git: #376's shape (a boss + its own anim row, named) is no gate file {got}", got == []
+    quest = {ruff: '    QuestDef(\n        name = "A Ruff Situation",\n    )\n',
+             stage: "# quest\tstage\tcoord\tnote\nA Ruff Situation\t4\t2503,3012,0\tnew note\n"}
+    got = at_head(f"Ruff\n\nBaseline-Grow: {stage}: A Ruff Situation | 4 | 2503,3012,0: the den tile, re-stamped", quest)
+    yield f"gate on git: #380's shape (a quest + its own row re-stamped, named) is no gate file {got}", got == []
+    got = at_head("Vardorvis, no trailer", boss)
+    yield f"gate on git: ... the boss row with no trailer runs everything {got[:1]}", [p for p, _ in got] == [anim]
+    got = at_head(named, {anim: boss[anim], "README.md": "y\n"})
+    yield f"gate on git: ... a named row for a boss this release does not change runs everything {got[:1]}", [p for p, _ in got] == [anim]
+    got = at_head(named, {**boss, "tools/ci/release_count.py": "x\n"})
+    yield f"gate on git: ... a cleared row beside a real gate file still runs everything {got}", [p for p, _ in got] == ["tools/ci/release_count.py"]
 
 
 def standard_real(src):
@@ -1682,6 +1777,8 @@ def main():
         cases += list(choices(Game(d)))
     with tempfile.TemporaryDirectory() as d:
         cases += list(tools_only_cases(Game(d)))
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(gate_2b_cases(d))
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
     with tempfile.TemporaryDirectory() as d:

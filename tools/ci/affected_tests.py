@@ -9,6 +9,10 @@ A release runs only the tests it touches (2026-12-19); the daily run on main run
             a tool on the core list below that the list allows runs the standard set, not everything.
   core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs. One exception (#1530 item 9):
             sweeps.tsv when its change only adds well-formed rows for tests the change adds (short_release.sweeps_form).
+  gate      (12-24, #396/#397) a changed file under tools/ or .github/ that short_release.blocked() blocks (its BLOCKED
+            rule and rule 2b, called here, never copied): everything runs. Such a release can't go short, and in any
+            other mode its count needs the laptop record (release_count), so the long run is its count (full_count).
+            Any error in that call: everything runs. sweeps.tsv keeps its own rule above.
   module    content/<...>/<module>: that module's own tests, plus every quest test that imports its packages
             (content/quests: the changed quest's package).
   uses      any Kotlin file in api/, content/ or server/: the tests that use it, directly or through one other file (uses.py).
@@ -59,6 +63,32 @@ SWEEPS = "tools/ci/sweeps.tsv"
 
 def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def gate_files(base, changed, sr=None):
+    """[(path, why)] of the changed files under tools/ or .github/ (sweeps.tsv aside: its own rule) that
+    short_release.blocked() blocks, on the real diff merge-base(base, HEAD)..HEAD with rule 2b's rows. Fails closed: any
+    error is one entry naming it, so everything runs."""
+    tooling = [c for c in changed if c.startswith(tools_only.PREFIXES) and c != SWEEPS]
+    if not tooling:
+        return []
+    try:
+        if sr is None:
+            import short_release as sr  # noqa: PLC0415 (its BLOCKED rule and rule 2b, never a copy)
+        mb = git("merge-base", base, "HEAD").strip()
+        mine = set(tooling)
+        every = sr.changes(mb, "HEAD")
+        rows = [x for x in every if x[0] in mine]
+        missing = mine - {p for p, _, _ in rows}
+        if missing:
+            return [(sorted(missing)[0], "not in the diff's numstat (can't be judged)")]
+        # rule 2b reads the release's own bosses and quests from EVERY changed path, as short_release.check() gives it
+        out = sr.blocked(rows, [], sr.row_rules(mb, "HEAD", [p for p, _, _ in every]))
+        if not isinstance(out, list):
+            return [(tooling[0], f"the gate rule gave no list ({type(out).__name__})")]
+        return out
+    except Exception as e:  # noqa: BLE001 - fail closed
+        return [(tooling[0], f"the gate rule could not be read ({type(e).__name__}: {str(e)[:80]})")]
 
 
 def module_of(path):
@@ -671,6 +701,9 @@ def main(argv):
     if core:
         return done(f"mode=full ({len(core)} core file(s), e.g. {core[0][0]}: {core[0][1]})",
                     sweep_notes + [f"core {c}: {r}" for c, r in core])
+    gate = gate_files(base, changed)
+    if gate:
+        return done(f"mode=full ({len(gate)} gate file(s), e.g. {gate[0][0]}: {gate[0][1]})", [f"gate {p}: {w}" for p, w in gate])
     limit = limits()
     src = uses.Sources(steps=int(limit["steps"]), hub=int(limit["hub"]))
     picks, unknown, notes = select(base, changed, src)
