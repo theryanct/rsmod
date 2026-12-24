@@ -68,6 +68,14 @@ class Fake:
         self._f("files")
         return list(self.changed)
 
+    def blobs(self, sha, paths):
+        self._f("blobs")
+        return {p: {"main": "1" * 40, "release": "1" * 40} for p in paths}
+
+    def pr_heads(self, sha):
+        self._f("pr_heads")
+        return ["item/x"]
+
     def runs(self, wf):
         self._f("runs " + wf)
         return list(self.runs_.get(wf, []))
@@ -379,6 +387,76 @@ _kept = e.signal_lines(log(f"REUSED-STATIC run=1 job=2 sha={SHA} tree={TREE} sou
                            "REUSE-TWIN UNIT none: no twin", "REUSED-BOOT run=6"))
 want("signals (S4): REUSED-STATIC, -BOOTSTATIC, -UNIT, REUSE-TWIN and REUSED-BOOT lines are all kept",
      [x.split(" ", 1)[0] for x in _kept] == ["REUSED-STATIC", "REUSED-BOOTSTATIC", "REUSED-UNIT", "REUSE-TWIN", "REUSED-BOOT"])
+
+# ---- A1 (12-24): the newest attempt's artifact only, the trace fields carried, the blobs and the pull request read ----
+def rec(attempt, line, **more):
+    return json.dumps(dict({"check": "op_new", "ok": True, "sha": SHA, "line": line, "run": 4, "attempt": attempt}, **more))
+
+
+two = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)],
+                 "ticket-checks.yml": [dict(trun(), attempt=2, branch="item/x", tree=TREE)]},
+           artifacts={1: [f"focused-xml-{SHA}-1"], 4: [f"ticket-checks-{SHA}-2", f"ticket-checks-{SHA}-1"]})
+two.afiles[(4, f"ticket-checks-{SHA}-1")] = {"op_new.json": rec(1, "old attempt")}
+two.afiles[(4, f"ticket-checks-{SHA}-2")] = {"op_new.json": rec(2, "newest", trace="whole", outside=[], closure=["c"],
+                                                               checkers={"p": "b"}, workflow_ref="w", event="workflow_dispatch",
+                                                               tree=TREE)}
+ev, _ = go(two)
+t = [r for r in ev["ticket"] if r["check"] == "op_new"]
+want("A1: only the run's newest attempt's artifact is read (attempt 2 listed first or last, never attempt 1)",
+     [r["line"] for r in t] == ["newest"] and f"download 4 ticket-checks-{SHA}-1" not in two.calls)
+want("A1: a record carries its trace, closure, checkers, workflow ref, event, tree and the run's branch and tree",
+     t[0]["trace"] == "whole" and t[0]["outside"] == [] and t[0]["closure"] == ["c"] and t[0]["checkers"] == {"p": "b"}
+     and t[0]["workflow_ref"] == "w" and t[0]["event"] == "workflow_dispatch" and t[0]["tree"] == TREE
+     and t[0]["run_branch"] == "item/x" and t[0]["run_tree"] == TREE and t[0]["attempt"] == 2 and t[0]["rec_attempt"] == 2)
+want("A1: the trusted files' blobs and the release's pull request heads are collected",
+     set(ev["ticket_blobs"]) == set(e.TICKET_TRUSTED) and ev["pr_heads"] == ["item/x"])
+old_only = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)],
+                      "ticket-checks.yml": [dict(trun(), attempt=2)]})
+ev, _ = go(old_only)
+want("A1 must-fail: the newest attempt left no artifact (only attempt 1's): no record read, a collect problem",
+     not [r for r in ev["ticket"] if r.get("source") == "ci"]
+     and any(f"no ticket-checks-{SHA}-2 artifact" in x for x in ev["collect_problems"]))
+unread = good(fail={"blobs", "pr_heads"})
+ev, _ = go(unread)
+want("A1 must-fail: blobs or pull requests unread are None (release_count then takes no CI source), and said",
+     ev["ticket_blobs"] is None and ev["pr_heads"] is None and any("blobs" in x for x in ev["collect_problems"]))
+
+with tempfile.TemporaryDirectory() as d:
+    def g(*a):
+        return subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, check=True).stdout.strip()
+    g("init", "-q")
+    os.makedirs(os.path.join(d, "tools", "ci"))
+    for n, txt in (("tools/ci/a.py", "main\n"), ("tools/ci/b.py", "same\n")):
+        open(os.path.join(d, n), "w", encoding="utf-8", newline="\n").write(txt)
+    g("add", ".")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "m")
+    g("update-ref", "refs/remotes/origin/main", "HEAD")
+    open(os.path.join(d, "tools/ci/a.py"), "w", encoding="utf-8", newline="\n").write("release\n")
+    open(os.path.join(d, "tools/ci/c.py"), "w", encoding="utf-8", newline="\n").write("new\n")
+    g("add", ".")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "r")
+    got = e.Gh(root=d).blobs(g("rev-parse", "HEAD"), ["tools/ci/a.py", "tools/ci/b.py", "tools/ci/c.py"])
+    want("A1: Gh.blobs reads origin/main's and R's blob of each path; a file not on main is ''",
+         got["tools/ci/a.py"]["main"] != got["tools/ci/a.py"]["release"] and got["tools/ci/a.py"]["main"]
+         and got["tools/ci/b.py"]["main"] == got["tools/ci/b.py"]["release"] != ""
+         and got["tools/ci/c.py"]["main"] == "" and got["tools/ci/c.py"]["release"])
+try:
+    e.Gh().blobs(SHA, ["x"])
+    no_root = False
+except e.GhError:
+    no_root = True
+want("A1 must-fail: Gh.blobs without a release checkout raises (fails closed)", no_root)
+
+
+class Pulls(e.Gh):
+    def api(self, path):
+        return [{"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/x", "sha": SHA}},
+                {"state": "closed", "base": {"ref": "main"}, "head": {"ref": "item/old", "sha": SHA}},
+                {"state": "open", "base": {"ref": "uat"}, "head": {"ref": "item/uat", "sha": SHA}},
+                {"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/moved", "sha": "c" * 40}}]
+
+
+want("A1: pr_heads keeps only open pull requests into main whose head is exactly R", Pulls().pr_heads(SHA) == ["item/x"])
 
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)

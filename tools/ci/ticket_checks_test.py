@@ -121,6 +121,90 @@ with tempfile.TemporaryDirectory() as d:
     src = t.export(git(repo, "rev-parse", "HEAD"), ex, repo)
     want("export gives exactly the sha's files", open(os.path.join(src, "f.txt")).read() == "one\n")
 
+# ---- A1 (12-24): the trace reader, the closures, the refusals and the traced record ----
+import file_trace as ft  # noqa: E402
+
+R, HOME, M = "/w/release", "/home/runner", "/t/main-checkout"
+FILES = (f"{M}/tools/ci/ticket_checks.py", f"{M}/tools/ci/op_new.py", f"{M}/tools/ci/__pycache__/op_new.cpython-312.pyc",
+         f"{M}/tools/ci/__pycache__")
+
+
+def tr(*lines, rc=0):
+    return "\n".join(["100 execve(\"/usr/bin/python3\", [...]) = 0", *lines, f"100 +++ exited with {rc} +++"])
+
+
+def read(text, rc=0, files=FILES):
+    return ft.read_trace(text, R, [R], HOME, {"/usr/bin"}, rc, files, exists=lambda p: False)
+
+
+want("trace: the release, main's closure, system and git settings are not outside",
+     read(tr(f'100 openat(AT_FDCWD, "{R}/tools/ci/local_check.py", O_RDONLY) = 3',
+             f'100 openat(AT_FDCWD, "{M}/tools/ci/op_new.py", O_RDONLY) = 3',
+             f'100 newfstatat(AT_FDCWD, "{M}/tools/ci/__pycache__/op_new.cpython-312.pyc", ...) = -1',
+             f'100 openat(AT_FDCWD, "{M}/tools/ci", O_RDONLY|O_DIRECTORY) = 3',
+             '100 openat(AT_FDCWD, "/usr/lib/python3.12/json/__init__.py", O_RDONLY) = 3',
+             f'100 openat(AT_FDCWD, "{HOME}/.gitconfig", O_RDONLY) = -1', '100 stat("/t", ...) = 0',
+             '100 openat(AT_FDCWD, "tools/ci/x.py", O_RDONLY) = 3')) == (True, []))
+for path, why in ((f"{M}/tools/ci/release_count.py", "a file of main's checkout off the closure"),
+                  (f"{M}/tools/ci/__pycache__/other.cpython-312.pyc", "another module's bytecode"),
+                  (f"{HOME}/code/rsmod/game.db", "the home folder"), ("/t/ticket-checks/op_new.json", "the records folder"),
+                  ("/proc/77/fd/1", "another process's fd"), ("/proc/self/mem", "a process's memory"),
+                  ("/proc/77/environ", "another process's environment")):
+    got = read(tr(f'100 openat(AT_FDCWD, "{path}", O_WRONLY) = 3'))
+    want(f"trace must-fail: {why} is outside", got[0] is True and got[1] == [path])
+want("trace must-fail: a chdir into main's checkout is outside (a relative path would be placed wrongly)",
+     read(tr(f'100 chdir("{M}/tools/ci") = 0'))[1] == [f"{M}/tools/ci"])
+want("trace must-fail: no exit line of the first process with the check's exit code (cut)", read(tr(rc=1))[0] is False)
+want("trace must-fail: a relative path with ..", read(tr('100 openat(AT_FDCWD, "../x", O_RDONLY) = 3'))[0] is False)
+want("trace must-fail: fchdir", read(tr("100 fchdir(3) = 0"))[0] is False)
+want("trace must-fail: empty", read("")[0] is False)
+want("trace: a PATH probe of a missing program is nothing read",
+     read(tr('100 execve("/usr/bin/nope", [...]) = -1 ENOENT'))[1] == [])
+cf = t.closure_files("op_new", here="/t/main-checkout/tools/ci")
+want("closure: op_new may touch ticket_checks.py, op_new.py, their bytecode and the cache folder, nothing else of main's",
+     set(cf) == {"/t/main-checkout/tools/ci/ticket_checks.py", "/t/main-checkout/tools/ci/op_new.py",
+                 f"/t/main-checkout/tools/ci/__pycache__/ticket_checks.{sys.implementation.cache_tag}.pyc",
+                 f"/t/main-checkout/tools/ci/__pycache__/op_new.{sys.implementation.cache_tag}.pyc",
+                 "/t/main-checkout/tools/ci/__pycache__"})
+want("closure: pinned per check, and every closure file is a trusted checker",
+     t.CLOSURE == {"op_new": ("tools/ci/ticket_checks.py", "tools/ci/op_new.py"),
+                   "content_steps": ("tools/ci/ticket_checks.py", "tools/ci/content_steps.py")}
+     and all(p in t.TRUSTED for c in t.CLOSURE.values() for p in c) and ".github/workflows/ticket-checks.yml" in t.TRUSTED)
+with tempfile.TemporaryDirectory() as d:
+    repo = os.path.join(d, "r")
+    os.makedirs(repo)
+    git(repo, "init", "-q")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x")
+    fake_strace = os.path.join(d, "strace")
+    open(fake_strace, "w").write("x")
+    want("refusal: no strace", t.trace_refusal(repo, os.path.join(d, "out"), strace=os.path.join(d, "none")) is not None)
+    if os.name != "nt":
+        want("refusal: an out folder under /tmp (a check may write there)",
+             "out folder" in str(t.trace_refusal(repo, "/tmp/x-out", strace=fake_strace)))
+        want("refusal: an out folder inside the release", "out folder" in str(t.trace_refusal(repo, os.path.join(repo, "o"), strace=fake_strace)))
+        os.symlink("x", os.path.join(repo, "l"))
+        git(repo, "add", "l")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "l")
+        want("refusal: a symbolic link in the commit", "symbolic link" in str(t.trace_refusal(repo, "/home/o", strace=fake_strace)))
+    t.CHECKS["op_new"] = lambda root: {"op_new": (True, "fine")}
+    out = os.path.join(d, "out2")
+    t.main(["op_new", "--out", out], root=repo, trace=False)
+    rec = json.load(open(os.path.join(out, "op_new.json"), encoding="utf-8"))
+    want("not traced: the record says trace none and why, with its closure, tree and workflow fields",
+         rec["trace"] == "none" and rec["outside"] and rec["closure"] == list(t.CLOSURE["op_new"]) and len(rec["tree"]) == 40
+         and {"workflow_ref", "event", "ref", "python"} <= set(rec))
+    t.CHECKS.clear()
+    t.CHECKS.update(real)
+    if os.path.isfile(t.STRACE) and os.name != "nt":
+        # the real thing on a runner: a check that reads only the release is whole; one that reads the home is outside
+        with open(os.path.join(repo, "f.txt"), "w") as f:
+            f.write("x\n")
+        res, tr1 = t.traced("op_new", repo, d, here=os.path.dirname(os.path.abspath(__file__)))
+        want("traced (real strace): op_new on an empty repo runs in a child, its verdict read back, the trace whole",
+             res["op_new"][0] is False and tr1["trace"] == "whole")
+        want("traced (real strace): what it touched outside the release is listed, never hidden",
+             isinstance(tr1["outside"], list))
+
 here = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ticket_checks.py"), encoding="utf-8").read()
 want("no laptop paths in ticket_checks.py", "C:/" not in here and "Users" not in here and ".claude" not in here)
 

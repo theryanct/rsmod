@@ -11,6 +11,19 @@ the merge base op_new judged against, origin/main's sha, and the run id and atte
 when all of them match its own, for exactly the release commit.
 What stays on the laptop is reading these results on exactly the release sha. Exit 1 if any check is red.
 
+THE TRACE (12-24, A1: a tooling release's count takes these records only when traced): on a machine with strace, each
+check runs in a child of its own (`--one <check>`) under `strace -f -e trace=%file,%process`; its verdict is the child's
+last stdout line, read here, and its trace is read (file_trace.py) as soon as it ends, before the next check runs. The
+record says `trace` (whole or none) and `outside`: every path the check touched outside the release checkout, the
+check's pinned CLOSURE in main's checkout, the runner's system folders and git's settings. Records are written only after
+every check ran. Fails closed: no strace, an out folder a check may write (under /tmp or the release), a symbolic link in
+the commit, a cut trace, or a timeout (it and every check after it) = trace none.
+WHAT A HOSTILE TOOL OF THE RELEASE COULD STILL DO (for the security reviewer): content_steps and op_new run the release's
+own tools, as the same user, as the laptop's checkers do. Such a tool decides what its own check prints, so it can make
+its check green: that is the laptop's trust in the same tools, unchanged. What the trace adds: it can't read anything
+that differs from the laptop (the home, a live checkout, a cache) or write this job's records or traces, nor reach
+another process through /proc, without its record showing it. The job holds a read-only token and no secret.
+
   python3 -I tools/ci/ticket_checks.py <check>... [--out DIR]     checks: op_new, content_steps (also writes cache_lints)
 """
 import json

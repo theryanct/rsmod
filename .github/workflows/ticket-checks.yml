@@ -39,7 +39,7 @@ jobs:
       - name: Probe only, the commit's own checkers
         if: github.event_name == 'push'
         run: |
-          cp tools/ci/ticket_checks.py tools/ci/op_new.py tools/ci/content_steps.py .main-checkout/tools/ci/
+          cp tools/ci/ticket_checks.py tools/ci/op_new.py tools/ci/content_steps.py tools/ci/file_trace.py .main-checkout/tools/ci/
 
       # The one place the keys are computed (.github/actions/game-cache-keys), on main's checkout; main's own copy of the
       # action, so the commit under test can't change how main's keys are made.

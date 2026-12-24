@@ -80,7 +80,8 @@ signals = ["TEXTSHOT-EVIDENCE ", "evidence: quests="]
 "tools/ci/stage_invisible.py" = ["tools/ci/stage_invisible_test.py", "tools/ci/baseline_ratchet_test.py"]
 "tools/quest-check/op_coverage.py" = ["tools/quest-check/op_coverage_test.py"]
 # The ticket's checks on GitHub (ticket-checks.yml): the same files as the laptop ticket's copies.
-"tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py"]
+"tools/ci/ticket_checks.py" = ["tools/ci/ticket_checks_test.py", "tools/ci/release_count_test.py", "tools/ci/release_evidence_test.py"]
+"tools/ci/file_trace.py" = ["tools/ci/ticket_checks_test.py"]
 "tools/ci/op_new.py" = ["tools/ci/op_new_test.py"]
 "tools/ci/content_steps.py" = ["tools/ci/content_steps_test.py"]
 # Finished branches pruned on GitHub (branch-prune.yml, 12-23).
