@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Cases for ticket_rows.py (route A): python3 -I tools/ci/ticket_rows_test.py. The trace reading on made-up strace
+text everywhere; on Linux with strace, real rows on a made-up release (a planted tool that looks outside is caught)."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ticket_rows as t  # noqa: E402
+
+ok = bad = 0
+
+
+def want(name, cond):
+    global ok, bad
+    if cond:
+        ok += 1
+        print(f"ok   {name}")
+    else:
+        bad += 1
+        print(f"FAIL {name}")
+
+
+# The hook's commands (full_run_gate.py CHECKS etc.), pinned: the hook takes a record only when `cmd` is its own.
+want("rows: exactly the hook's commands, argument for argument", t.ROWS == {
+    "qh_static": ["tools/quest-check/qh_semantic.py", "--out", "qh-static.tsv"],
+    "qh_semantic": ["tools/quest-check/qh_semantic.py", "--trace", "XML", "--out", "qh.tsv"],
+    "stage_invisible": ["tools/ci/stage_invisible.py", "XML"],
+    "step_invisible": ["tools/ci/step_invisible.py", "XML"],
+    "textshots": ["tools/ci/textshots.py", "XML", "--out", "textshots-out"],
+    "part_tests": ["tools/ci/part_tests.py", "origin/main"],
+    "batch": ["tools/ci/affected_tests.py", "origin/main"]})
+want("rows: integ_shape stays on the laptop (bundle_shape reads ~/.claude/hooks: strace probe 51540427956)",
+     "integ_shape" not in t.ROWS)
+
+REL, XMLD, OUT, HOME = "/w/release", "/tmp2/xml", "/tmp2/out", "/home/runner"
+ROOTS = [REL, XMLD, OUT]
+PATHS = {"/usr/bin", "/home/runner/.cargo/bin"}
+
+
+def tr(*body, rc=0, pid="100"):
+    lines = [f'{pid} execve("/usr/bin/python3", ["python3", "-I"], 0x0 /* 3 vars */) = 0', *body,
+             f"{pid} +++ exited with {rc} +++"]
+    return t.read_trace("\n".join(lines), REL, ROOTS, HOME, PATHS, rc)
+
+
+want("trace: reads inside the release, the XML and system folders: whole, nothing outside",
+     tr('100 openat(AT_FDCWD, "/w/release/tools/ci/x.py", O_RDONLY) = 3', '100 openat(AT_FDCWD, "tools/ci/y.tsv", O_RDONLY) = 3',
+        '100 newfstatat(AT_FDCWD, "/tmp2/xml/a/TEST-x.xml", {}, 0) = 0', '100 openat(AT_FDCWD, "/usr/lib/python3.12/os.py", O_RDONLY) = 3',
+        '100 openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY) = 3') == (True, []))
+want("must fail: the planted read (a stat of ~/code/rsmod/.data/symbols/varp.sym, as in the probe) is outside",
+     tr('100 newfstatat(AT_FDCWD, "/home/runner/code/rsmod/.data/symbols/varp.sym", 0x7ffd, 0) = -1 ENOENT (No such file)')
+     == (True, ["/home/runner/code/rsmod/.data/symbols/varp.sym"]))
+want("must fail: ~/.claude/hooks looked at (bundle_shape's path) is outside",
+     tr('101 openat(AT_FDCWD, "/home/runner/.claude/hooks", O_RDONLY|O_DIRECTORY) = -1 ENOENT')[1] == ["/home/runner/.claude/hooks"])
+want("must fail: the Wiki cache (speclint's) is outside", tr('100 stat("/home/runner/code/wiki-cache", 0x1) = -1 ENOENT')[1]
+     == ["/home/runner/code/wiki-cache"])
+want("trace: git's own settings (~/.config/git/config, ~/.gitconfig, /etc/gitconfig) are allowed",
+     tr('102 access("/home/runner/.config/git/config", R_OK) = -1 ENOENT', '102 openat(AT_FDCWD, "/home/runner/.gitconfig", O_RDONLY) = -1',
+        '102 openat(AT_FDCWD, "/etc/gitconfig", O_RDONLY) = -1 ENOENT') == (True, []))
+want("must fail: another file in home beside git's settings is outside (~/.config/git/credentials)",
+     tr('102 openat(AT_FDCWD, "/home/runner/.config/git/credentials", O_RDONLY) = 3')[1] == ["/home/runner/.config/git/credentials"])
+want("trace: git looked for along PATH and not there (~/.cargo/bin/git) is allowed",
+     tr('103 execve("/home/runner/.cargo/bin/git", ["git", "rev-parse"], 0x0) = -1 ENOENT (No such file or directory)',
+        '103 execve("/usr/bin/git", ["git", "rev-parse"], 0x0) = 0') == (True, []))
+if os.name == "posix":  # a real file in a PATH folder (posix paths only)
+    EXISTING = tempfile.mkdtemp(prefix="trp-", dir="/var/tmp" if os.path.isdir("/var/tmp") else None)
+    open(os.path.join(EXISTING, "tool"), "w").close()
+    want("must fail: a program in a PATH folder outside the system folders that IS there (it ran) is outside",
+         t.read_trace("\n".join(['100 execve("/usr/bin/python3", [], 0x0) = 0', f'100 execve("{EXISTING}/tool", [], 0x0) = 0',
+                                 "100 +++ exited with 0 +++"]), REL, ROOTS, HOME, {EXISTING}, 0)[1] == [f"{EXISTING}/tool"])
+    shutil.rmtree(EXISTING, ignore_errors=True)
+want("must fail: a chdir to / (relative paths would then be placed wrongly) is outside", tr('104 chdir("/") = 0')[1] == ["/"])
+want("trace: a chdir inside the release or into /tmp is allowed",
+     tr('104 chdir("/w/release/tools") = 0', '104 chdir("/tmp/x") = 0') == (True, []))
+want("trace: an ancestor of the release looked at while a path is resolved (stat /w, /tmp2) is allowed",
+     tr('100 newfstatat(AT_FDCWD, "/tmp2", {}, 0) = 0', '100 lstat("/w", {}) = 0') == (True, []))
+want("must fail: a stat of a folder that is no ancestor of a root (/home here) is outside",
+     tr('100 newfstatat(AT_FDCWD, "/home", {}, 0) = 0')[1] == ["/home"])
+want("must fail: an ancestor of the release opened (a listing of /home/runner) is outside",
+     tr('100 openat(AT_FDCWD, "/home/runner", O_RDONLY|O_DIRECTORY) = 3')[1] == ["/home/runner"])
+want("must fail: a chdir out of the release is outside", tr('104 chdir("/home/runner/code/rsmod") = 0')[1] == ["/home/runner/code/rsmod"])
+want("must fail: a relative path with `..` can't be placed: not whole",
+     tr('100 openat(AT_FDCWD, "../../../home/runner/x", O_RDONLY) = 3')[0] is False)
+want("must fail: an fchdir makes relative paths unplaceable: not whole", tr("100 fchdir(3) = 0")[0] is False)
+want("must fail: a cut trace (no exit line of the first process) is not whole",
+     t.read_trace('100 execve("/usr/bin/python3", [], 0x0) = 0\n100 openat(AT_FDCWD, "/w/release/a", O_RDONLY) = 3',
+                  REL, ROOTS, HOME, PATHS, 0)[0] is False)
+want("must fail: an exit line with another code than the row's is not whole", tr(rc=0)[0] and not t.read_trace(
+    '100 execve("/usr/bin/python3", [], 0x0) = 0\n100 +++ exited with 1 +++', REL, ROOTS, HOME, PATHS, 0)[0])
+want("must fail: only a CHILD's exit line, not the row's own process: not whole", not t.read_trace(
+    '100 execve("/usr/bin/python3", [], 0x0) = 0\n200 +++ exited with 0 +++', REL, ROOTS, HOME, PATHS, 0)[0])
+want("must fail: an empty trace is not whole", t.read_trace("", REL, ROOTS, HOME, PATHS, 0)[0] is False)
+want("trace: a resumed line repeats no path; its unfinished half is read",
+     tr('105 openat(AT_FDCWD, "/home/runner/secret", O_RDONLY <unfinished ...>', "105 <... openat resumed>) = 3")[1]
+     == ["/home/runner/secret"])
+want("must fail: a release folder's look-alike prefix (/w/release2) is not the release",
+     tr('100 openat(AT_FDCWD, "/w/release2/x", O_RDONLY) = 3')[1] == ["/w/release2/x"])
+
+# The workflow job: read-only, main's driver, records outside the release, no status and no secret.
+HERE = os.path.dirname(os.path.abspath(__file__))
+WF = open(os.path.join(HERE, "..", "..", ".github", "workflows", "focused-integ.yml"), encoding="utf-8").read().replace("\r\n", "\n")
+JOB = WF.split("\n  ticket-rows:\n", 1)[1] if "\n  ticket-rows:\n" in WF else ""
+want("workflow: a ticket-rows job after the parts and the merge, only on a green run",
+     JOB.startswith("    needs: [split, focused, merge]\n    if: always() && needs.split.result == 'success' && "
+                    "needs.focused.result == 'success' && (needs.merge.result == 'success' || needs.split.outputs.count == '1')\n"))
+want("workflow: its token reads contents only (no statuses, no actions, nothing written)",
+     JOB.split("    permissions:\n", 1)[1].split("    steps:", 1)[0] == "      contents: read\n")
+want("workflow: no secret and no expression of the PR or the commit text in the job",
+     "secrets." not in JOB and "github.event" not in JOB and "inputs." not in JOB)
+want("workflow: the driver is main's copy, moved out of the workspace before any tool of the release runs",
+     "          ref: main\n          path: main-ci\n          sparse-checkout: tools/ci\n          persist-credentials: false\n" in JOB
+     and 'mv main-ci "$RUNNER_TEMP/main-ci"' in JOB
+     and 'run: python3 -I "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" run --release release --xml "$RUNNER_TEMP/xml" --out "$RUNNER_TEMP/ticket-rows"' in JOB
+     and len(re.findall(r"python3 -I", JOB)) == 1)
+want("workflow: the release is checked out without credentials and exported as the laptop does (CRLF, autocrlf off)",
+     "          path: release\n          fetch-depth: 0\n          persist-credentials: false\n" in JOB
+     and JOB.index("config core.autocrlf true") < JOB.index("rm -q --cached -r .") < JOB.index("reset -q --hard")
+     < JOB.index("config core.autocrlf false") < JOB.index("ticket_rows.py"))
+want("workflow: the XML of every attempt of this run, each in its own folder (the laptop's download)",
+     "          pattern: focused-xml-${{ github.sha }}-*\n          path: ${{ runner.temp }}/xml\n" in JOB and "merge-multiple" not in JOB)
+want("workflow: the records are uploaded under the job's own attempt, an empty upload is red",
+     "          name: ticket-rows-${{ github.sha }}-${{ github.run_attempt }}\n          path: ${{ runner.temp }}/ticket-rows/*.json\n"
+     in JOB and "if-no-files-found: error" in JOB)
+want("workflow: only GitHub's own actions in the job",
+     sorted(set(re.findall(r"uses: (\S+)", JOB))) == ["actions/checkout@v4", "actions/download-artifact@v4", "actions/upload-artifact@v4"])
+
+
+# main(): refusals before anything runs.
+def main_out(*args):
+    import contextlib
+    import io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = t.main(list(args))
+    return rc, buf.getvalue()
+
+
+tmp = tempfile.mkdtemp(prefix="trt-")
+rel, xmld, out = (os.path.join(tmp, n) for n in ("release", "xml", "out"))
+os.makedirs(rel)
+os.makedirs(xmld)
+rc, o = main_out("run", "--release", rel, "--xml", os.path.join(rel, "xml"), "--out", out, "--rows", "part_tests")
+want("must fail: an XML folder inside the release is refused", rc == 2 and "overlap" in o)
+rc, o = main_out("run", "--release", rel, "--xml", xmld, "--out", os.path.join(rel, "o"), "--rows", "part_tests")
+want("must fail: records inside the release are refused", rc == 2 and "overlap" in o)
+rc, o = main_out("run", "--release", rel, "--xml", xmld, "--out", out, "--rows", "integ_shape")
+want("must fail: a row it does not know is refused", rc == 2 and "refused: rows" in o)
+rc, o = main_out("run", "--release", rel, "--xml", xmld, "--out", out, "--rows", "stage_invisible")
+want("must fail: an XML row with no TEST-*.xml is refused", rc == 2 and "no TEST-*.xml" in o)
+shutil.rmtree(tmp, ignore_errors=True)
+
+# Real rows on a made-up release, on Linux with strace (the runner): a clean tool is whole and inside; the planted tool
+# that looks at ~/code/rsmod is caught; a release with a symbolic link is never "whole".
+if sys.platform.startswith("linux") and shutil.which("strace"):
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t",
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    tmp = tempfile.mkdtemp(prefix="trt-")
+    rel, xmld, out = (os.path.join(tmp, n) for n in ("release", "xml", "out"))
+
+    def g(*a):
+        subprocess.run(["git", "-C", rel, *a], check=True, capture_output=True, env=env)
+
+    def put(path, text):
+        os.makedirs(os.path.dirname(os.path.join(rel, path)), exist_ok=True)
+        with open(os.path.join(rel, path), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    os.makedirs(rel)
+    os.makedirs(os.path.join(xmld, "focused-xml-x-1"))
+    open(os.path.join(xmld, "focused-xml-x-1", "TEST-a.B.xml"), "w").write("<testsuite/>")
+    g("init", "-q", "-b", "main")
+    put("tools/ci/part_tests.py", "import subprocess\nsubprocess.run(['git','rev-parse','HEAD'],capture_output=True)\n"
+                                  "print(open('tools/ci/data.tsv').read().strip())\n")
+    put("tools/ci/data.tsv", "PART-TESTS fine\n")
+    put("tools/ci/stage_invisible.py", "import os, sys\nos.path.exists(os.path.expanduser('~/code/rsmod/.data/symbols/varp.sym'))\n"
+                                       "print('STAGE planted', len(os.listdir(sys.argv[1])))\n")
+    g("add", "-A")
+    g("commit", "-q", "-m", "m")
+    g("update-ref", "refs/remotes/origin/main", "HEAD")
+    rc, o = main_out("run", "--release", rel, "--xml", xmld, "--out", out, "--rows", "part_tests,stage_invisible")
+    recs = {n: json.load(open(os.path.join(out, f"{n}.json"))) for n in ("part_tests", "stage_invisible")}
+    want("real: a clean row (git inside, a data file inside) is whole with nothing outside, its output and code kept",
+         rc == 0 and recs["part_tests"]["trace"] == "whole" and recs["part_tests"]["outside"] == []
+         and recs["part_tests"]["rc"] == 0 and "PART-TESTS fine" in recs["part_tests"]["stdout"])
+    want("must fail (planted): the tool that looks at ~/code/rsmod is caught, by name",
+         recs["stage_invisible"]["outside"] == [os.path.expanduser("~/code/rsmod/.data/symbols/varp.sym")])
+    want("real: the record carries sha, tree, main, the driver's blob and its command as the hook writes it",
+         recs["part_tests"]["sha"] and recs["part_tests"]["main"] == recs["part_tests"]["sha"]
+         and recs["part_tests"]["driver"] == t.blob(t.__file__) and recs["part_tests"]["cmd"] == ["python", "-I", "tools/ci/part_tests.py", "origin/main"])
+    os.symlink("tools/ci/data.tsv", os.path.join(rel, "link"))
+    g("add", "link")
+    g("commit", "-q", "-m", "link")
+    shutil.rmtree(out)
+    rc, o = main_out("run", "--release", rel, "--xml", xmld, "--out", out, "--rows", "part_tests")
+    want("must fail: a release holding a symbolic link is never whole",
+         json.load(open(os.path.join(out, "part_tests.json")))["trace"] == "none")
+    shutil.rmtree(tmp, ignore_errors=True)
+else:
+    print("note: no Linux strace here; the real-row cases run on the runner")
+
+print(f"TICKET-ROWS-FIXTURES cases={ok + bad} passed={ok}")
+sys.exit(1 if bad else 0)

@@ -344,3 +344,54 @@ jobs:
         run: |
           if [ "$PARTS" != "success" ]; then echo "::error::merge: the part jobs are $PARTS, not success"; exit 1; fi
           echo "FOCUSED-PART-JOBS success"
+
+  # Route A (12-24): the laptop ticket's reading rows (qh, stage/step visibility, textshots, part tests, the batch mode),
+  # run here on the green run's own XML, the way the laptop runs them: the release's own tools in the release's own
+  # checkout, exported as the laptop exports it (CRLF, core.autocrlf=false). Main's driver (tools/ci/ticket_rows.py) makes
+  # the records; the laptop hook takes one only when this file and the driver are main's, the job is of the run's newest
+  # attempt, and the row's trace touched nothing outside the release (else it runs that row itself). What a hostile tool
+  # of the release could still do in this job is written in ticket_rows.py. Read-only token, no secret, no status written.
+  ticket-rows:
+    needs: [split, focused, merge]
+    if: always() && needs.split.result == 'success' && needs.focused.result == 'success' && (needs.merge.result == 'success' || needs.split.outputs.count == '1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the release
+        uses: actions/checkout@v4
+        with:
+          path: release
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout main (the driver only)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-ci
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - name: The release as the laptop exports it (CRLF, core.autocrlf=false), with origin/main
+        run: |
+          mv main-ci "$RUNNER_TEMP/main-ci"
+          git -C release config core.autocrlf true
+          git -C release rm -q --cached -r .
+          git -C release reset -q --hard
+          git -C release config core.autocrlf false
+          git -C release fetch -q origin main:refs/remotes/origin/main
+      # Every attempt's merged XML, each in its own folder: what the laptop's `gh run download -p focused-xml-*` gets.
+      - name: The run's JUnit XML
+        uses: actions/download-artifact@v4
+        with:
+          pattern: focused-xml-${{ github.sha }}-*
+          path: ${{ runner.temp }}/xml
+      - name: Ticket rows
+        run: python3 -I "$RUNNER_TEMP/main-ci/tools/ci/ticket_rows.py" run --release release --xml "$RUNNER_TEMP/xml" --out "$RUNNER_TEMP/ticket-rows"
+      - name: Upload ticket rows
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-rows-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ticket-rows/*.json
+          retention-days: 14
+          if-no-files-found: error
