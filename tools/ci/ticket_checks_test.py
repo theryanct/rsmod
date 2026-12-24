@@ -10,6 +10,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ticket_checks as t  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 bad = []
 cases = []
@@ -107,6 +108,33 @@ with tempfile.TemporaryDirectory() as d:
     t._run = orig
     want("content_steps printing no verdict is RED in both rows",
          all(res[n][0] is False and "did not run" in res[n][1] for n in ("content_steps", "cache_lints")))
+
+    # 12-24 A1: the caller clears the Wiki env, so content_steps.py stays the ticket hook's own copy, byte for byte
+    fake_here = os.path.join(d, "fake-here")
+    os.makedirs(fake_here)
+    with open(os.path.join(fake_here, "content_steps.py"), "w", encoding="utf-8") as fh:
+        fh.write("import json, os, site, sys\n"
+                 "e = {k: os.environ.get(k) for k in ('WIKI_CACHE', 'QUEST_DUMPS', 'PYTHONNOUSERSITE')}\n"
+                 "e['dumps_there'] = os.path.exists(e['QUEST_DUMPS'] or '/')\n"
+                 "print(json.dumps({'content_steps': [True, json.dumps(e)], 'cache_lints': [True, 'x']}))\n")
+    t.HERE, orig_here = fake_here, t.HERE
+    res = t.check_content_steps(repo)
+    t.HERE = orig_here
+    seen = json.loads(res["content_steps"][1])
+    want("A1: content_steps runs with WIKI_CACHE empty, QUEST_DUMPS a path that is not there, PYTHONNOUSERSITE=1",
+         seen["WIKI_CACHE"] == "" and seen["QUEST_DUMPS"] and seen["dumps_there"] is False and seen["PYTHONNOUSERSITE"] == "1")
+    lint = os.path.join(os.path.dirname(HERE), "quest-check", "quest_speclint.py")
+    r = subprocess.run([sys.executable, "-I", lint, "--all", "--wiki-only", "--repo", os.path.dirname(os.path.dirname(HERE))],
+                       capture_output=True, text=True, env=dict(os.environ, **t.no_wiki()))
+    want("A1: under that env the real quest_speclint finds no Wiki cache (its Wiki checks can't run there)",
+         r.returncode == 1 and "no Wiki cache" in r.stdout + r.stderr)
+    want("A1: content_steps.py is not where the clear lives (it must stay the hook's copy)",
+         "WIKI_CACHE" not in open(os.path.join(HERE, "content_steps.py"), encoding="utf-8").read())
+
+    with open(os.path.join(HERE, "speclint_wiki_paths.txt"), encoding="utf-8") as fh:
+        prefixes = [x.strip() for x in fh if x.strip() and not x.lstrip().startswith("#")]
+    want("A1: speclint_wiki_paths.txt (the hook's touched list, read from main) holds exactly content/quests/ and "
+         "tools/quest-check/", prefixes == ["content/quests/", "tools/quest-check/"])
 
     long = "x" * 5000
     rec = t.write(out, sha, "op_new", False, long, 1.23)

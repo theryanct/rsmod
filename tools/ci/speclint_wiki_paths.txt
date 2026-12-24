@@ -1,5 +1,5 @@
 # What the Wiki checks of quest_speclint judge (wiki_page, no_silent_talk, the dump.npc names). content_steps clears the
-# Wiki cache (12-24, A1: one answer on a runner and the laptop), so these checks are the laptop TICKET's own row,
+# Wiki cache when ticket_checks.py runs it (12-24, A1: one answer on a runner and the laptop), so these checks are the laptop TICKET's own row,
 # speclint_wiki (quest_speclint.py --all --wiki-only, about 8 s). The ticket hook requires that row when a release
 # changes a path under one of these prefixes, read from MAIN. One prefix a line. Fails closed: an unreadable or empty
 # list = every release needs the row, and a change to this file itself needs it too. The count (release_count.py)

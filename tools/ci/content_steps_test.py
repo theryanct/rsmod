@@ -22,11 +22,6 @@ def plan(root):
 def prepare_cache(root):
     return CFG["cache"]
 def run_step(root, script, env):
-    if "envcheck" in script:  # what a step's process gets: no Wiki cache, no dumps, no user site-packages
-        e = os.environ
-        ok = e.get("WIKI_CACHE") == "" and e.get("PYTHONNOUSERSITE") == "1" and bool(e.get("QUEST_DUMPS")) \\
-            and not os.path.exists(e["QUEST_DUMPS"]) and "wiki-cache" not in e["QUEST_DUMPS"]
-        return (0, "fine\\n", 0.1) if ok else (1, "env " + repr({k: e.get(k) for k in ("WIKI_CACHE", "QUEST_DUMPS", "PYTHONNOUSERSITE")}) + "\\n", 0.1)
     return (1, "boom\\n", 0.1) if any(r in script for r in CFG["red"]) else (0, "fine\\n", 0.1)
 '''
 
@@ -124,28 +119,6 @@ case("main's input list excludes its step", 0, True, True, msg_has="1 fixture st
      inputs_main="Step 20\ttools/*\n")
 case("must-fail: a row added only on the branch excludes nothing", 1, False, True, rows=steps(20), red=["s5.py"],
      inputs_main="", inputs_branch="Step 5\ttools/*\n")
-
-# 12-24 (A1): one answer on the laptop and a runner: the Wiki checks are cleared for every step (speclint_wiki runs them)
-os.environ.update({"WIKI_CACHE": os.path.expanduser("~/code/wiki-cache"), "QUEST_DUMPS": os.path.expanduser(
-    "~/code/wiki-cache/osrs-dumps/rev243"), "PYTHONNOUSERSITE": ""})
-case("every step runs with the Wiki cache cleared, no dumps and no user site-packages, whatever the caller had", 0,
-     True, True, rows=steps(20, [["Spec lint", "run", ["envcheck quest_speclint.py --all", {}]]]))
-for name, kw in (("green", {}), ("red", {"red": ["s3.py"]}), ("no cache", {"cache": "none"})):
-    with tempfile.TemporaryDirectory() as d:
-        repo(d, rows=steps(20), **kw)
-        _rc, res = run_main(d)
-    check(f"every content_steps message says the Wiki checks are speclint_wiki's ({name})",
-          res["content_steps"][1].startswith(f"({cs.WIKI_MARK}) "))
-check("the mark names the row", cs.WIKI_MARK == "Wiki checks: speclint_wiki")
-WIKI_PATHS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "speclint_wiki_paths.txt")
-with open(WIKI_PATHS, encoding="utf-8") as fh:
-    prefixes = [x.strip() for x in fh if x.strip() and not x.lstrip().startswith("#")]
-check("speclint_wiki_paths.txt (the hook's touched list, read from main) holds exactly content/quests/ and tools/quest-check/",
-      prefixes == ["content/quests/", "tools/quest-check/"])
-check("every prefix the Wiki checks read from is in the list: the specs, the quests' resources, the npc families",
-      all(any(p.startswith(x) for x in prefixes) for p in ("content/quests/specs/a.toml",
-          "content/quests/src/main/resources/org/rsmod/content/quests/a.dialogue",
-          "tools/quest-check/npc_multinpc_families.tsv", "tools/quest-check/quest_speclint.py")))
 
 print(f"CONTENT-STEPS-FIXTURES cases={len(results)} passed={sum(results)}")
 sys.exit(0 if all(results) else 1)

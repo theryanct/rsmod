@@ -1411,7 +1411,7 @@ def make_ctx(repo):
 
 
 # The checks that read the Wiki cache (and the dump.npc names they print): what the lint skips without it (CI, and
-# content_steps, which clears WIKI_CACHE so the laptop and a runner give one answer), and all --wiki-only reports.
+# ticket_checks.py clears WIKI_CACHE for content_steps so the laptop and a runner give one answer), and all --wiki-only reports.
 WIKI_RULES = ("wiki_page", "no_silent_talk")
 
 

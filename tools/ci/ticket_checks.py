@@ -92,12 +92,26 @@ def check_op_new(root="."):
         return {"op_new": (False, f"op_new timed out after {int(e.timeout or 0)} s, nothing was judged")}
 
 
+# 12-24 (A1): one answer on a runner and the laptop. quest_speclint's Wiki checks (wiki_page, no_silent_talk, the
+# dump.npc names) read ~/code/wiki-cache by default: absent here, so they were skipped without a word, and the run
+# looked up laptop-only paths. Here they never run: WIKI_CACHE cleared, QUEST_DUMPS a path that is not there. They are
+# the laptop ticket's own row (today the hook's v27c `speclint` row whenever it takes content_steps from CI; after the
+# owner's install, quest_speclint.py --wiki-only when main's tools/ci/speclint_wiki_paths.txt says touched). Set by this
+# caller, not in content_steps.py: that file must stay byte-identical to the ticket hook's own copy (BESIDE_SELF), or
+# every content ticket loses its CI record until the install. PYTHONNOUSERSITE: no python reads a home site-packages.
+NO_WIKI = {"WIKI_CACHE": "", "PYTHONNOUSERSITE": "1"}
+
+
+def no_wiki():
+    return dict(NO_WIKI, QUEST_DUMPS=os.path.join(tempfile.mkdtemp(prefix="ticket-nowiki-"), "no-dumps"))
+
+
 def check_content_steps(root="."):
     """As the ticket's content_run: content_steps.py once in this checkout; it answers content_steps and cache_lints.
     The cache is the runner's own .data/cache/vanilla (content_steps refuses a link or an incomplete one)."""
     here = os.path.join(HERE, "content_steps.py")
     try:
-        r = _run([sys.executable, "-I", here], cwd=root, timeout=CONTENT_TIMEOUT)
+        r = _run([sys.executable, "-I", here], cwd=root, timeout=CONTENT_TIMEOUT, extra=no_wiki())
         last = (r.stdout.strip().splitlines() or [""])[-1]
         d = json.loads(last) if last.startswith("{") else None
     except subprocess.TimeoutExpired:
@@ -153,7 +167,7 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     cmd = [strace, "-f", "-e", "trace=%file,%process", "-o", trace, sys.executable, "-I", "-B", me, "--one", name]
     try:
-        r = _run(cmd, cwd=root, timeout=ROW_TIMEOUT)
+        r = _run(cmd, cwd=root, timeout=ROW_TIMEOUT, extra={"PYTHONNOUSERSITE": "1"})  # no home site-packages
     except subprocess.TimeoutExpired:
         why = f"timed out after {ROW_TIMEOUT} s"
         return {n: (False, why) for n in ROWS_OF[name]}, {"trace": "none", "outside": ["(timed out)"], "stop": True}
