@@ -59,6 +59,7 @@ Judge files fixtures
 Signals fixtures
 Reuse lines fixtures
 Reuse lines mutants
+Full count fixtures
 Game cache fixtures
 Local check fixtures
 S1 runner fixtures (R3)

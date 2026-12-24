@@ -176,7 +176,8 @@ class Run:
                 info = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{self.id}"))
                 msg = sh("git", "log", "-1", "--format=%B", info["head_sha"], check=False)
                 real = any(x.startswith("Real-Run:") for x in msg.splitlines())
-                look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")))
+                look = rl.gh_lookup(lambda p: json.loads(sh("gh", "api", f"repos/{REPO}/{p}")),
+                                    lambda j: sh("gh", "api", f"repos/{REPO}/actions/jobs/{j}/logs", check=False) or None)
                 self._reuse = rl.check(self.own_log(), jobs, (info.get("head_commit") or {}).get("tree_id"), real, look)
         return self._reuse
 
@@ -439,12 +440,14 @@ def release_count_row(sha):
     """The release-count status of sha, the runs it counts and the run that posted it, read from GitHub now."""
     statuses = json.loads(sh("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/commits/{sha}/statuses?per_page=100"))
     statuses = [s for page in statuses for s in page]
-    mine = sorted((s for s in statuses if s.get("context") == vl.COUNT_CONTEXT), key=lambda s: s.get("created_at") or "")
+    mine = vl.count_statuses(statuses)  # the same order release_count reads, so the target is the one it judges
     target, runs = None, []
     m = mine and re.search(r"/actions/runs/(\d+)$", mine[-1].get("target_url") or "")
     if m:
         t = json.loads(sh("gh", "api", f"repos/{REPO}/actions/runs/{m.group(1)}"))
-        target = {k: t.get(k) for k in ("path", "event", "head_branch")}
+        target = {k: t.get(k) for k in ("path", "event", "head_branch", "status", "conclusion", "run_started_at",
+                                        "updated_at")}
+        target["log"] = "\n".join(x for _, x in Run({"databaseId": int(m.group(1)), "status": t.get("status")}).own_log())
     if mine:
         # The runs the count reads are matched by TREE (release_evidence.py), not sha: the focused and strict runs are
         # often on the item's tip with R's tree. Every run of each counted workflow created from COUNT_LOOKBACK_H before

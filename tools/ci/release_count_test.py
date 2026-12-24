@@ -34,10 +34,12 @@ GOOD = {
     "sha": SHA, "tree": TREE,
     "selection": ["ATest", "BTest", "StrictQuestReportTest"],
     "exceptions": {"StrictQuestReportTest": "switched off in focused runs"},
-    "focused": [{"run": 1, "conclusion": "success", "tree": TREE, "suites": [suite("ATest"), suite("BTest")]}],
+    "focused": [{"run": 1, "conclusion": "success", "tree": TREE, "suites": [suite("ATest"), suite("BTest")],
+                 "annotations": [{"job": "focused (1/2)", "level": "warning", "message": "Node.js 20 actions are deprecated"}]}],
     "strict": [{"run": 2, "conclusion": "success", "tree": TREE,
-                "jobs": [{"name": "strict (0)", "conclusion": "success"}, {"name": "strict (1)", "conclusion": "success"}]}],
-    "boot": {"run": 3, "conclusion": "success", "tree": TREE,
+                "jobs": [{"name": "strict (0)", "conclusion": "success"}, {"name": "strict (1)", "conclusion": "success"}],
+                "annotations": []}],
+    "boot": {"run": 3, "conclusion": "success", "tree": TREE, "annotations": [{"job": "boot", "level": "notice", "message": "x"}],
              "lines": ["BOOT OK after 27s: Loaded 714 scripts", "BOOT-STATIC steps=53 ran=53 red=0",
                        "BASE-EVIDENCE unit testcases=1805",
                        "op_coverage: 5175 gaps in area A (types 3599, instances 28364); allow 53, baseline 5122, NEW 0; stale",
@@ -114,6 +116,24 @@ must_fail("op_new red", lambda e: e["ticket"][0].update(ok=False, line="2 new me
 must_fail("a ticket record for another sha", lambda e: e["ticket"][1].__setitem__("sha", "d" * 40), "content_steps record is for")
 must_fail("no ticket record", lambda e: e.__setitem__("ticket", []), "no op_new record")
 must_fail("no release tree", lambda e: e.__setitem__("tree", ""), "tree is not given")
+# 3.2 (a) 12-24: failure-level annotations, from the check-run API, on any counted run
+ERR = {"job": "boot", "level": "failure", "message": "Process completed with exit code 1."}
+must_fail("(a) an error annotation in the green boot run", lambda e: e["boot"]["annotations"].append(ERR),
+          "boot 3: 1 error annotation(s): boot: Process completed")
+must_fail("(a) an error annotation in a green focused run", lambda e: e["focused"][0]["annotations"].append(ERR),
+          "focused 1: 1 error annotation(s)")
+must_fail("(a) an error annotation in the strict run", lambda e: e["strict"][0]["annotations"].append(ERR),
+          "strict 2: 1 error annotation(s)")
+must_fail("(a) the boot run's annotations not read (API error)", lambda e: e["boot"].__setitem__("annotations", None),
+          "boot 3: its annotations were not read")
+must_fail("(a) a focused run without annotations at all", lambda e: e["focused"][0].pop("annotations"),
+          "focused 1: its annotations were not read")
+ok, _, _ = with_(lambda e: e["strict"][0]["annotations"].append(dict(ERR, level="warning")))
+want("pass (a): warnings and notices don't count", ok)
+WF = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "release-count.yml"),
+          encoding="utf-8").read()
+want("wiring (a): the count job may read check-run annotations (checks: read), else every count is red",
+     "\n      checks: read" in WF.split("permissions:", 1)[1].split("steps:", 1)[0])
 
 ok, line, probs = with_(lambda e: (e["focused"][0]["suites"].pop(), e["boot"]["lines"].pop(0)))
 want("all problems are listed, not only the first", not ok and len(probs) >= 2 and "problems=" in line)
@@ -123,32 +143,39 @@ want("pass: a release that is not short needs no SHORT-RELEASE line", ok)
 
 # (E) 12-24: REUSED-* lines, judged by reuse_lines (its own fixtures and mutants pin each refusal)
 HEAD = "c" * 40
-UNIT_LINE = f"REUSED-UNIT run=12 job=121 sha={HEAD} tree={TREE} source=core-ci.yml:build"
+UNIT_LINE = f"REUSED-UNIT run=13 job=131 sha={HEAD} tree={TREE} source=batch-boot.yml:base / unit"
 STATIC_LINE = f"REUSED-BOOTSTATIC run=11 job=112 sha={HEAD} tree={TREE} source=focused-integ.yml:boot-static"
-TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE}
+TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE, "event": "push"}
 
 
-def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True):
+def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True, units=4810):
     e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("BASE-EVIDENCE", "BOOT-STATIC"))] + list(lines)
     if block:
         e["boot"]["reuse"] = {
             "lines": [["reused", x] for x in lines], "tree": TREE, "real_run": False,
             "jobs": [["base / unit", "skipped"], ["boot-static", "skipped"], ["base / static", "success"]],
-            "lookup": {"12/121": {"run": dict(TWIN_RUN, path=".github/workflows/core-ci.yml",
+            "lookup": {"13/131": {"run": dict(TWIN_RUN, path=".github/workflows/batch-boot.yml",
                                               conclusion="failure" if unit_red else "success"),
-                                  "job": {"run_id": 12, "name": "build", "status": "completed", "conclusion": "success"}},
+                                  "job": {"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"},
+                                  "log": f"BASE-EVIDENCE unit testcases={units}"},
                        "11/112": {"run": dict(TWIN_RUN, path=".github/workflows/focused-integ.yml"),
-                                  "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"}}}}
+                                  "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"},
+                                  "log": "FOCUSED-BOOT-STATIC 41/41 green"}}}
 
 
 ok, line, probs = with_(reused)
 want("pass (E): units and boot-static from green twins on this tree stand in for their lines",
      ok and "static=reused run 11" in line, )
-must_fail("(E) a twin's run is red now", lambda e: reused(e, unit_red=True), "reused: REUSED-UNIT: run 12 is completed/failure")
+must_fail("(E) a twin's run is red now", lambda e: reused(e, unit_red=True), "reused: REUSED-UNIT: run 13 is completed/failure")
 must_fail("(E) REUSED lines with no reuse evidence to judge them", lambda e: reused(e, block=False), "no reuse evidence")
 must_fail("(E) the echo line", lambda e: reused(e, lines=("REUSED-UNIT run=$RUN", STATIC_LINE)), "not a REUSED line")
 must_fail("(E) a refused twin gives no stand-in: the missing lines count too",
           lambda e: reused(e, unit_red=True), "no 'BASE-EVIDENCE testcases=' line")
+# 3.2 review S3: the count's own unit limit holds for a twin (it stood for 1805 with any number before)
+must_fail("(E) a UNIT twin with one unit test", lambda e: reused(e, units=1), "1 unit testcases, fewer than")
+must_fail("(E) a REUSED-STATIC line the collector kept, with no reuse evidence (S4)",
+          lambda e: e["boot"]["lines"].append(f"REUSED-STATIC run=11 job=111 sha={HEAD} tree={TREE} source=focused-integ.yml:static"),
+          "no reuse evidence")
 
 
 def main_run(e):
@@ -163,8 +190,8 @@ want("pass: main's own Batch boot (mode main, no base job) needs no unit line", 
 
 def split(e):
     a, b = e["focused"][0]["suites"]
-    e["focused"] = [{"run": 1, "conclusion": "success", "tree": TREE, "suites": [a]},
-                    {"run": 4, "conclusion": "success", "tree": TREE, "suites": [b]}]
+    e["focused"] = [{"run": 1, "conclusion": "success", "tree": TREE, "suites": [a], "annotations": []},
+                    {"run": 4, "conclusion": "success", "tree": TREE, "suites": [b], "annotations": []}]
 
 
 ok, line, _ = with_(split)

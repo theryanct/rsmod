@@ -29,7 +29,7 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
             rows.pop("integration", None)
             rows["test-mode"] = {"check": "test-mode"}
             rows["release-count"] = {"check": "release-count"}
-        # mode=full (bundle): release-count.yml has no selection to count and posts red; the integ suite row decides.
+        # mode=full (bundle): release-count.yml posts full_count.py's verdict on the long run; the integ suite row decides.
             rows.setdefault("selected-tests", {"check": "nothing picked"})  # no rule decides that: it fails
             return "affected", None, rows
         return "bundle", INTEG_JOB, rows
@@ -264,10 +264,30 @@ def junit(classes, counts, name):
 
 COUNT_CONTEXT = "release-count"
 COUNT_WORKFLOW = ".github/workflows/release-count.yml"
+COUNT_POSTER = "github-actions[bot]"  # who posts with a workflow's GITHUB_TOKEN
 COUNT_LOOKBACK_H = 24  # runs created this long before the count are read: a job ends within 6 h (GitHub's limit)
 COUNTED_WORKFLOWS = ("Focused integration", "Strict quests", "Batch boot", "Ticket checks")  # release-count.yml's `on:`
 COUNT_RX = re.compile(r"RELEASE-COUNT ok sha=([0-9a-f]{9}) classes=(\d+)/(\d+) exceptions=(\d+) tests=(\d+) "
                       r"strict=(\d+)/(\d+)")
+
+
+COUNT_SLACK_S = 5  # seconds of clock difference allowed between a status's time and its run's start/end
+
+
+def _utc(x):
+    """Epoch seconds of a GitHub `YYYY-MM-DDTHH:MM:SSZ` time, or None."""
+    import datetime
+    try:
+        return datetime.datetime.strptime(x, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def count_statuses(statuses):
+    """The release-count statuses, oldest first by (time, id): two in one second go by id, never by the API's order
+    (3.2 review L1). verify.py reads its target from the last one."""
+    return sorted((s for s in statuses if s.get("context") == COUNT_CONTEXT),
+                  key=lambda s: (s.get("created_at") or "", s.get("id") or 0))
 
 
 def release_count(sha, statuses, runs, target):
@@ -277,12 +297,13 @@ def release_count(sha, statuses, runs, target):
     Refused: no count; not success; a count of another sha or without its numbers; a count not made by
     release-count.yml on main (a status anyone with a token posts is not one); a counted run still going; a count
     older than the newest counted run (it can't have seen that run)."""
-    mine = sorted((s for s in statuses if s.get("context") == COUNT_CONTEXT), key=lambda s: s.get("created_at") or "")
+    mine = count_statuses(statuses)
     if not mine:
         return False, [], f"no {COUNT_CONTEXT} status on {sha[:9]}: the count has not run"
     s = mine[-1]
     desc, at = s.get("description") or "", s.get("created_at") or ""
-    lines = [f"status {s.get('state')} at {at}: {desc}", f"target {s.get('target_url')}: {target}"]
+    lines = [f"status {s.get('state')} at {at} by {(s.get('creator') or {}).get('login')}: {desc}",
+             f"target {s.get('target_url')}: {({k: v for k, v in (target or {}).items() if k != 'log'}) if target else None}"]
     if s.get("state") != "success":
         return False, lines, f"{COUNT_CONTEXT} is {s.get('state')}: {desc[:120]}"
     m = COUNT_RX.match(desc)
@@ -290,9 +311,22 @@ def release_count(sha, statuses, runs, target):
         return False, lines, f"{COUNT_CONTEXT} success without its numbers: {desc[:120]!r}"
     if m.group(1) != sha[:9]:
         return False, lines, f"{COUNT_CONTEXT} counted {m.group(1)}, not {sha[:9]}"
+    if (s.get("creator") or {}).get("login") != COUNT_POSTER:
+        # 12-24 review prep: a personal token can post this context with a real run's target_url; only the workflow's
+        # GITHUB_TOKEN posts as github-actions[bot].
+        return False, lines, f"{COUNT_CONTEXT} was posted by {(s.get('creator') or {}).get('login')!r}, not {COUNT_POSTER}"
+    t = {k: v for k, v in (target or {}).items() if k != "log"}
     if not target or target.get("path") != COUNT_WORKFLOW or target.get("event") != "workflow_run" \
-            or target.get("head_branch") != "main":
-        return False, lines, f"{COUNT_CONTEXT} was not posted by {COUNT_WORKFLOW} on main: {target}"
+            or target.get("head_branch") != "main" or target.get("status") != "completed" \
+            or target.get("conclusion") != "success":
+        return False, lines, f"{COUNT_CONTEXT} was not posted by a finished green {COUNT_WORKFLOW} run on main: {t}"
+    # The linked run must be the one that counted THIS sha and posted THIS verdict (its own log says so).
+    log = [x.strip() for x in (target.get("log") or "").splitlines()]
+    tied = (any(x.startswith(f"RELEASE-COUNT-PR sha={sha} open_prs=") for x in log)
+            and any(x.startswith(desc) for x in log) and "RELEASE-COUNT-STATUS state=success" in log)
+    if not tied:
+        return False, lines, (f"run {s.get('target_url', '').rsplit('/', 1)[-1]} did not count {sha[:9]} to this verdict "
+                              "(no RELEASE-COUNT-PR line for it, the verdict line or STATUS state=success in its log)")
     counted, picked, exc, tests, sok, sall = (int(x) for x in m.groups()[1:])
     if not tests or not counted:
         return False, lines, f"{COUNT_CONTEXT} counted nothing: classes={counted}/{picked} tests={tests}"
@@ -300,10 +334,21 @@ def release_count(sha, statuses, runs, target):
     going = [r for r in ours if r.get("status") != "completed"]
     if going:
         return False, lines, f"run {going[0].get('id')} ({going[0].get('name')}) on {sha[:9]} is still {going[0].get('status')}"
-    newer = [r for r in ours if (r.get("updated_at") or "") > at]
+    # B2 (3.2 review): the poster picks the status's time, so the count is aged by its run. The status must have been
+    # posted while the target run ran (a replay of an old green status, posted later by any workflow token, is refused),
+    # and every counted run must have ended before the counting run STARTED (it collected at its start).
+    started, ended, posted = (_utc(x) for x in (target.get("run_started_at"), target.get("updated_at"), at))
+    if None in (started, ended, posted):
+        return False, lines, f"{COUNT_CONTEXT}: no time for the count or its run (started {target.get('run_started_at')}, " \
+                             f"ended {target.get('updated_at')}, posted {at})"
+    if not (started - COUNT_SLACK_S <= posted <= ended + COUNT_SLACK_S):
+        return False, lines, (f"{COUNT_CONTEXT} was posted at {at}, outside its run's {target.get('run_started_at')} to "
+                              f"{target.get('updated_at')} (a replayed status)")
+    newer = [r for r in ours if _utc(r.get("updated_at")) is None or _utc(r.get("updated_at")) > started + COUNT_SLACK_S]
     if newer:
-        n = max(newer, key=lambda r: r.get("updated_at") or "")
-        return False, lines, f"the count ({at}) is older than run {n.get('id')} ({n.get('name')}, {n.get('updated_at')})"
+        n = max(newer, key=lambda r: r.get("updated_at") or "9")
+        return False, lines, (f"the count (run started {target.get('run_started_at')}) is older than run {n.get('id')} "
+                              f"({n.get('name')}, {n.get('updated_at')})")
     return True, lines, (f"counted {sha[:9]}: classes={counted}/{picked} exceptions={exc} tests={tests} "
                          f"strict={sok}/{sall}, newer than every counted run ({len(ours)})")
 

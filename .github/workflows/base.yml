@@ -26,6 +26,10 @@ on:
         type: string
         required: false
         default: ''
+    outputs:
+      compiled:
+        description: "How many compile results unit handed on to the six parts: 0 = none uploaded; empty = unknown"
+        value: ${{ jobs.unit.outputs.compiled }}
 
 jobs:
   # Cheapest first: no Java, no game cache.
@@ -72,6 +76,10 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    outputs:
+      # How many compile results "Pack the compiled classes" handed on (compiled.py: COMPILED N ...): 0 = nothing was
+      # uploaded; empty = that step did not run or failed.
+      compiled: ${{ steps.compiled.outputs.handed }}
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4

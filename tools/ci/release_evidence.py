@@ -36,7 +36,9 @@ WORKFLOWS = {"focused": "focused-integ.yml", "strict": "strict-quests.yml", "boo
              "ticket": "ticket-checks.yml"}
 PAGES = 5  # newest 500 runs per workflow: far more than a day's
 SIGNALS = ("BOOT OK after ", "BOOT-STATIC steps=", "BASE-EVIDENCE ", "op_coverage: ", "SHORT-RELEASE ", "RAIL-GATE scope=",
-           "REUSED-BOOT run=", "BUILD FAILED", "RAN-ONCE ")
+           "REUSED-BOOT run=", "BUILD FAILED", "RAN-ONCE ",
+           # 3.2 review S4: kept so the count's "REUSED line without evidence" guard can fire
+           "REUSED-STATIC ", "REUSED-BOOTSTATIC ", "REUSED-UNIT ", "REUSE-TWIN ")
 LOG_RX = re.compile(r"^[^\t]*\t[^\t]*\t\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z (.*)$")
 TESTS_RX = re.compile(r"--tests \*([A-Za-z0-9_]+)\b")  # the run's patterns are *Class; prose ("--tests only") is not
 SUITE_RX = re.compile(r"<testsuite\b[^>]*>")
@@ -207,6 +209,27 @@ class Gh:
         return [{"name": j["name"], "conclusion": j["conclusion"]}
                 for j in self.api(f"repos/{self.repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]]
 
+    def annotations(self, run_id):
+        """Every check-run annotation of the run's jobs (the API, never a log grep: an echoed `::error::` in script text
+        is not one) -> [{job, level, message}]. Any API error raises: unread is red, never an empty list."""
+        out = []
+        jobs, page = [], 1
+        while True:  # every page: a run with more than 100 jobs must not hide one
+            got = self.api(f"repos/{self.repo}/actions/runs/{run_id}/jobs?per_page=100&page={page}")["jobs"]
+            jobs += got
+            if len(got) < 100:
+                break
+            page += 1
+        for j in jobs:
+            page = 1
+            while True:  # every page: an error must not hide behind 100 warnings
+                got = self.api(f"repos/{self.repo}/check-runs/{j['id']}/annotations?per_page=100&page={page}")
+                out += [{"job": j["name"], "level": a.get("annotation_level"), "message": a.get("message") or ""} for a in got]
+                if len(got) < 100:
+                    break
+                page += 1
+        return out
+
     def log(self, run_id):
         return self._run("run", "view", str(run_id), "-R", self.repo, "--log", binary=True).decode("utf-8", "replace")
 
@@ -288,14 +311,16 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
             if not got:
                 problems.append(f"focused {f['id']}: artifact {n} holds no JUnit suite")
             suites += got
-        ev["focused"].append({"run": f["id"], "conclusion": f["conclusion"], "tree": f["tree"], "suites": suites})
+        ev["focused"].append({"run": f["id"], "conclusion": f["conclusion"], "tree": f["tree"], "suites": suites,
+                              "annotations": safe(f"focused {f['id']}: annotations", gh.annotations, f["id"])})
         if from_focused:
             focused_log = safe(f"focused {f['id']}: log", gh.log, f["id"])
     s = picked.get("strict")
     if s:
         jobs = safe(f"strict {s['id']}: jobs", gh.jobs, s["id"]) or []
         jobs = [j for j in jobs if j["name"].startswith("strict")]
-        ev["strict"].append({"run": s["id"], "conclusion": s["conclusion"], "tree": s["tree"], "jobs": jobs})
+        ev["strict"].append({"run": s["id"], "conclusion": s["conclusion"], "tree": s["tree"], "jobs": jobs,
+                             "annotations": safe(f"strict {s['id']}: annotations", gh.annotations, s["id"])})
     b = picked.get("boot")
     if b:
         text = safe(f"boot {b['id']}: log", gh.log, b["id"])
@@ -310,8 +335,12 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
                 problems.append(f"the reused early run {reused} is on tree {str(early.get('tree'))[:9]}, not the release's")
             etext = safe(f"reused early run {reused}: log", gh.log, reused)
             lines += signal_lines(etext)
+        ann = safe(f"boot {b['id']}: annotations", gh.annotations, b["id"])
+        if reused and ann is not None:  # the early run whose boot and base stand in for this run's: its annotations count
+            more = safe(f"reused early run {reused}: annotations", gh.annotations, reused)
+            ann = None if more is None else ann + more
         ev["boot"] = {"run": b["id"], "conclusion": b["conclusion"], "tree": b["tree"], "lines": lines, "reused": reused,
-                      "own_lines": own_lines}
+                      "own_lines": own_lines, "annotations": ann}
         # The whole suite, when the run had one (mode=full): its integ / * jobs and its merged JUnit.
         jobs = safe(f"boot {b['id']}: jobs", gh.jobs, b["id"]) or []
         integ_jobs = [j for j in jobs if j["name"].startswith("integ / ")]

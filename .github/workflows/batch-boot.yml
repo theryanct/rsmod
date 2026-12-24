@@ -551,6 +551,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
         run: python3 -I tools/ci/reuse_lines_mutants_test.py
 
+      # A mode=full release's count from its long run (tools/ci/full_count.py, release-count.yml).
+      - name: Full count fixtures
+        id: check_full_count_fixtures
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && needs.scope.outputs.bootstatic == '' }}
+        run: python3 -I tools/ci/full_count_test.py
+
       # verify.py's rail rows (tools/ci/rail_rows.py: ratchet-guard, ci-rail, diff-requires, gate set).
       - name: Rail rows fixtures
         id: check_rail_rows_fixtures
@@ -886,6 +892,7 @@ jobs:
     uses: ./.github/workflows/nightly-ci.yml
     with:
       base_done: true
+      compiled: ${{ needs.base.outputs.compiled }}
 
   # integ/** bundles whose plan is the whole suite: six parts, started once boot and base are green, in the
   # callee's own per-ref group. Replaces nightly-ci's push trigger (R0b).
@@ -897,6 +904,7 @@ jobs:
     uses: ./.github/workflows/nightly-ci.yml
     with:
       base_done: true
+      compiled: ${{ needs.base.outputs.compiled }}
 
   # The one required check. Never skippable (always()); every need's result is read explicitly, and
   # scope's result is checked before its output (a failed scope leaves `code` empty).

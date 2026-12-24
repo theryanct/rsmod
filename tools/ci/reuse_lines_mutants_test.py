@@ -3,12 +3,16 @@
 reuse_lines_test.py must go red for every one; the unchanged copy must pass. Prints REUSE-LINES-MUTANTS mutants=N
 killed=K; exit 1 when one survives or a mutant no longer applies (its text moved)."""
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Harmless, named as such (3.2 review: "harmless ones named"): with the format loosened, int("1x1") raises before any
+# twin is taken, so the reader fails, never passes. These may crash the fixtures; every other mutant must make a case red.
+CRASH_IS_SAFE = {"1 format: ids that aren't digits": "int() raises on a non-digit id: the reader stops, nothing passes"}
 MUT = {
     "1 format: ids that aren't digits": (r"run=(\d+) job=(\d+)", r"run=(\S+) job=(\S+)"),
     "2 job: a line from another job": ('        if j != JOB:\n            problems.append(f"a REUSED line',
@@ -24,26 +28,55 @@ MUT = {
     "6 unreadable twin passes": ('            problems.append(f"REUSED-{kind}: run {t[\'run\']} job {t[\'job\']} can\'t be read"',
                                  '            0 and problems.append(f"REUSED-{kind}: run {t[\'run\']} job {t[\'job\']} can\'t be read"'),
     "7 skipped with no line": ('            if "skipped" in mine:', "            if False:"),
-    "8 line and its own job": ('        if any(c != "skipped" for c in mine):', "        if False:"),
+    "8 line and its own job": ('        if mine != ["skipped"]:', "        if False:"),
+    "8 a line for a job this run lacks (S2)": ('        if mine != ["skipped"]:', '        if any(c != "skipped" for c in mine):'),
+    "9 a pull_request twin (S1)": ('        if r.get("event") in (None, "pull_request", "pull_request_target"):', "        if False:"),
+    "9 a twin's log not read (S1, S3)": ("        problems += [f\"REUSED-{kind}: job {t['job']}: {p}\" for p in proof(kind, got.get(\"log\"), min_units)]",
+                                         "        pass"),
+    "9 the unit limit off (S1)": ("        return [f\"{n[0]} unit testcases, fewer than {min_units}\"] if n[0] < min_units else []",
+                                  "        return []"),
+    "9 an echoed or mid-line count (S1)": ("UNITS_LINE.fullmatch(x)", "UNITS_LINE.search(x)"),
+    "9 FOCUSED-BOOT-STATIC numbers not read (S3)": ('    return [] if planned > 0 and ran == planned and word == "green" else',
+                                                    "    return [] if True else"),
+    "9 FOCUSED-BOOT-STATIC RED read as green (S3)": ('and word == "green" else', "else"),
     "Real-Run: ignored": ("    if real_run and any(", "    if False and any("),
+    # S6 (3.2 review): each kind's source list is pinned; one kind of check never stands for another
+    "4 STATIC also from base / unit (S6)": ('"batch-boot.yml:base / static")),', '"batch-boot.yml:base / static", "batch-boot.yml:base / unit")),'),
+    "4 UNIT also from base / static (S6)": ('("batch-boot.yml:base / unit",)),', '("batch-boot.yml:base / unit", "batch-boot.yml:base / static")),'),
+    "4 core-ci build back as a UNIT source": ('("batch-boot.yml:base / unit",)),', '("batch-boot.yml:base / unit", "core-ci.yml:build")),'),
+    "4 BOOTSTATIC also from static (S6)": ('("focused-integ.yml:boot-static",)', '("focused-integ.yml:boot-static", "focused-integ.yml:static")'),
+    "as_success flips any job (S6)": ('"success" if n in stood and c == "skipped" else c', '"success" if n in stood else c'),
 }
 
 
 def run_in(d):
-    return subprocess.run([sys.executable, "-I", os.path.join(d, "reuse_lines_test.py")], capture_output=True).returncode
+    """1 only when the fixtures ran to their summary line and a case was red; a crash is no kill (3.2 review L7): 2."""
+    r = subprocess.run([sys.executable, "-I", os.path.join(d, "reuse_lines_test.py")], capture_output=True, text=True)
+    m = re.search(r"^REUSE-LINES-FIXTURES cases=(\d+) ok=(\d+)$", r.stdout, re.M)
+    if not m:
+        return 2
+    return 1 if r.returncode == 1 and int(m.group(2)) < int(m.group(1)) else r.returncode
 
 
 def main():
     src = open(os.path.join(HERE, "reuse_lines.py"), encoding="utf-8").read()
     bad, killed = [], 0
-    for name, (a, b) in [("unchanged", ("", ""))] + list(MUT.items()):
-        if a and src.count(a) != 1:
-            bad.append(f"{name}: its text is in reuse_lines.py {src.count(a)} times, not once")
+    for name, subs in [("unchanged", [])] + list(MUT.items()):
+        subs = [subs] if isinstance(subs, tuple) else subs  # one (old, new) or a list of them, applied together
+        a = bool(subs)
+        moved = [x for x, _ in subs if src.count(x) != 1]
+        if moved:
+            bad.append(f"{name}: its text is in reuse_lines.py {src.count(moved[0])} times, not once")
             continue
+        text = src
+        for x, y in subs:
+            text = text.replace(x, y)
         d = tempfile.mkdtemp()
         try:
-            open(os.path.join(d, "reuse_lines.py"), "w", encoding="utf-8").write(src.replace(a, b) if a else src)
+            open(os.path.join(d, "reuse_lines.py"), "w", encoding="utf-8").write(text)
             shutil.copy(os.path.join(HERE, "reuse_lines_test.py"), d)
+            os.makedirs(os.path.join(d, "fixtures"))  # the real lines the test reads
+            shutil.copy(os.path.join(HERE, "fixtures", "reuse_proof_lines.txt"), os.path.join(d, "fixtures"))
             rc = run_in(d)
         finally:
             shutil.rmtree(d, ignore_errors=True)
@@ -51,10 +84,12 @@ def main():
             if rc:
                 bad.append("the unchanged copy fails its fixtures")
             continue
-        killed += bool(rc)
-        print(f"{'killed  ' if rc else 'SURVIVED'} {name}")
-        if not rc:
-            bad.append(f"{name} survived")
+        safe = rc == 2 and name in CRASH_IS_SAFE
+        killed += rc == 1 or safe
+        print(f"{'killed  ' if rc == 1 else 'safe    ' if safe else 'CRASHED ' if rc == 2 else 'SURVIVED'} {name}"
+              + (f" ({CRASH_IS_SAFE[name]})" if safe else ""))
+        if rc != 1 and not safe:
+            bad.append(f"{name} " + ("crashed the fixtures (no kill)" if rc == 2 else "survived"))
     for x in bad:
         print("BAD", x)
     print(f"REUSE-LINES-MUTANTS mutants={len(MUT)} killed={killed}")
