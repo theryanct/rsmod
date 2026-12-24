@@ -105,6 +105,9 @@ CHECKERS = ("ticket_checks.py", "op_new.py", "content_steps.py", "file_trace.py"
 # release's own tools/quest-check, content_steps the release's own tools/ci (the laptop's judge, in the release's tree).
 CLOSURE = {"op_new": ("tools/ci/ticket_checks.py", "tools/ci/op_new.py"),
            "content_steps": ("tools/ci/ticket_checks.py", "tools/ci/content_steps.py")}
+# What a tooling release's count compares with main before it takes a ticket-checks record (release_count, 12-24 A1):
+# the workflow that ran, and every checker file. A release that changes one of them is judged by the laptop.
+TRUSTED = (".github/workflows/ticket-checks.yml", *("tools/ci/" + n for n in CHECKERS))
 ROWS_OF = {"op_new": ("op_new",), "content_steps": ("content_steps", "cache_lints")}  # the records one check writes
 ONE = "TICKET-ONE "  # the traced child's last stdout line: its result
 STRACE = "/usr/bin/strace"

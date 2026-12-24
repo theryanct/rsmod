@@ -30,15 +30,15 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
   strict                 when a file under content/quests/ changed, or 300 files or more (the ticket hook's rule)
   integ (whole suite)    when mode=full: shards 1-6 and report green, RAN-ONCE parts=6 classes=n in the source=n
                          problems=0, a junit-xml with every class once and nothing red
-  ticket (op_new, content_steps)  from the laptop ticket's record when tools/ or .github/ changed (ticket-checks runs
-                         main's checkers and is not trusted then); from the ticket-checks run otherwise.
-                         Except a tools-only release (12-24, #396): every changed path a `tools` row of the tools-only
-                         list (tools_only.classify == tools). The list and classifier are the copies beside this script,
-                         main's in release-count.yml, never the release's. Every checker the ticket rows use (op_new,
-                         content_steps, ticket_checks, ticket-checks.yml, local_check + its inputs, batch-boot.yml) is a
-                         `full` row, so none is in such a diff, and main's checkers are the release's. Its rows come from
-                         the ticket-checks run on R, under the same rules as a content release's. One full or unlisted
-                         path, the list itself in the diff, an unreadable list or a classifier error: the laptop record.
+  ticket (op_new, content_steps)  no file under tools/ or .github/ changed: from the ticket-checks run on R.
+                         A tooling or mixed release (12-24 A1, ONE rule; it replaces #396's tools-only list): per check,
+                         from the ticket-checks run on R when its record is TRACED and main's (traced_problem: R's
+                         ticket-checks.yml and every checker are main's blobs, the record's checkers are main's, the run
+                         was dispatched on the release's own branch with that workflow, this sha and tree, the run's
+                         newest attempt, the check's pinned closure, and a whole trace with nothing outside the release).
+                         The checkers run the release's own tools in the release's checkout, as the laptop's do, so that
+                         record is the laptop's judge; the trace shows its run read nothing that could differ. A trusted
+                         record that is red is red. Otherwise the laptop ticket's record on R, as before.
 """
 import json
 import os
@@ -47,7 +47,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reuse_lines as rl  # noqa: E402
-import tools_only  # noqa: E402  (the copy beside this script: main's in CI)
+import ticket_checks as tc  # noqa: E402  (the copy beside this script: main's in CI: its closures and trusted files)
+
+REPO = "theryanct/rsmod"
+TICKET_WORKFLOW = ".github/workflows/ticket-checks.yml"
+CHECK_OF = {"op_new": "op_new", "content_steps": "content_steps", "cache_lints": "content_steps"}
 
 TICKET_CHECKS = ("op_new", "content_steps")
 BOOT_RX = re.compile(r"BOOT OK after (\d+)s")
@@ -103,20 +107,45 @@ def form(ev, mode):
         return None, [f"form: mode {mode!r} is not a known plan ({', '.join(MODES)}): unknown form"]
     quests = [f for f in files if f.startswith("content/quests/")]
     return {"kind": kind, "mode": mode, "tool": len(tool), "content": len(content), "files": len(files),
-            "quests": len(quests), "many": len(files) >= MANY_FILES, "only": tools_only_of(files) if tool else None}, []
+            "quests": len(quests), "many": len(files) >= MANY_FILES}, []
 
 
-def tools_only_of(files, list_path=None):
-    """(True, why) when every changed path is a `tools` row of the tools-only list beside this script; else (False, why).
-    Fails closed: a classifier error or an unreadable list is (False, ...)."""
-    try:
-        mode, reasons = tools_only.classify(files, **({"list_path": list_path} if list_path else {}))
-    except Exception as e:  # noqa: BLE001 - any failure of the classifier keeps the laptop source
-        return False, f"the tools-only classifier failed ({type(e).__name__})"
-    if mode == "tools":
-        return True, f"every changed path ({len(files)}) is a tools row of main's tools-only list"
-    path, why = reasons[0] if reasons else ("", "not tools-only")
-    return False, f"not tools-only: {path or '-'}: {why}"[:160]
+def traced_problem(r, ev):
+    """Why a tooling release's ticket-checks record can't stand for the laptop's (None = it can), 12-24 A1. Each test
+    fails closed: a missing field is a problem."""
+    check = CHECK_OF.get(r.get("check"))
+    if check is None:
+        return f"{r.get('check')} is no ticket check"
+    blobs = ev.get("ticket_blobs")
+    if not isinstance(blobs, dict) or set(blobs) != set(tc.TRUSTED):
+        return "the checkers' blobs on main and R were not read"
+    for p in tc.TRUSTED:
+        b = blobs[p] if isinstance(blobs[p], dict) else {}
+        if not b.get("main"):
+            return f"{p} is not on main"
+        if b.get("release") != b["main"]:
+            return f"the release changes {p}: its ticket-checks run is not main's"
+    ran = r.get("checkers") if isinstance(r.get("checkers"), dict) else {}
+    for p in tc.TRUSTED:
+        if p != TICKET_WORKFLOW and ran.get(p) != blobs[p]["main"]:
+            return f"the record's {p} is {str(ran.get(p))[:9]}, not main's {blobs[p]['main'][:9]}"
+    if r.get("closure") != list(tc.CLOSURE[check]):
+        return f"the record's closure {r.get('closure')} is not main's pinned {list(tc.CLOSURE[check])}"
+    heads = ev.get("pr_heads")
+    if not isinstance(heads, list) or not heads:
+        return "the release's pull request was not read"
+    branch = r.get("run_branch")
+    if branch not in heads:
+        return f"the run was dispatched on {branch!r}, not on the release's branch ({', '.join(heads)})"
+    if r.get("event") != "workflow_dispatch" or r.get("workflow_ref") != f"{REPO}/{TICKET_WORKFLOW}@refs/heads/{branch}":
+        return f"the record was made by {r.get('workflow_ref')!r} ({r.get('event')}), not ticket-checks.yml dispatched on {branch}"
+    if not ev.get("tree") or r.get("tree") != ev.get("tree") or r.get("run_tree") != ev.get("tree"):
+        return f"the record's tree {str(r.get('tree'))[:9]} is not the release's {str(ev.get('tree'))[:9]}"
+    if r.get("trace") != "whole":
+        return f"no whole trace: {'; '.join(str(x) for x in (r.get('outside') or ['(none recorded)'])[:2])[:160]}"
+    if r.get("outside") != []:
+        return f"its run touched {len(r.get('outside') or [])} path(s) outside the release: {str((r.get('outside') or ['?'])[0])[:120]}"
+    return None
 
 
 def needs(f):
@@ -130,15 +159,11 @@ def needs(f):
         strict = (False, f"no file under content/quests/ changed and {f['files']} < {MANY_FILES} files")
     integ = ((True, "mode=full: the whole suite is the plan") if f["mode"] == "full"
              else (False, f"mode={f['mode']}: the whole suite is not part of this plan"))
-    only = f.get("only") or (False, "no tools-only answer")
     if not f["tool"]:
         ticket = (True, "ci", "tools/ and .github/ are main's: the ticket-checks run on R's tree")
-    elif only[0] is True:
-        ticket = (True, "ci", f"tools-only: {only[1]}, none of them a ticket checker, so main's checkers are R's: "
-                              "the ticket-checks run on R")
     else:
-        ticket = (True, "laptop", f"{f['tool']} file(s) under tools/ or .github/ changed, so ticket-checks (main's "
-                                  f"checkers) is not trusted ({only[1]}): the laptop ticket's record on R")
+        ticket = (True, "traced", f"{f['tool']} file(s) under tools/ or .github/ changed: per check, the ticket-checks "
+                                  "record on R when traced and main's, else the laptop ticket's record on R")
     return {"focused": (True, "always"), "boot": (True, "always"), "strict": strict, "integ": integ, "ticket": ticket}
 
 
@@ -384,12 +409,32 @@ def count_all(ev):
         p += ip
 
     source = need.get("ticket", (True, None))[1]  # None: unknown form, any record is read (and the form is red anyway)
-    recs = {r.get("check"): r for r in ev.get("ticket") or [] if source is None or r.get("source", "ci") == source}
+    rows = ev.get("ticket") or []
+    if source == "traced":  # 12-24 A1: per check, the traced ci record when it stands, else the laptop's
+        recs, where_of = {}, {}
+        for c in TICKET_CHECKS:
+            ci_rows = [r for r in rows if r.get("check") == c and r.get("source", "ci") == "ci"]
+            why = ("no ticket-checks record" if not ci_rows else f"{len(ci_rows)} ticket-checks records" if len(ci_rows) > 1
+                   else ticket_run_problem(ci_rows[0], ev.get("sha")) or traced_problem(ci_rows[0], ev))
+            if why is None:
+                recs[c] = ci_rows[0]
+                said.append(f"TICKET {c} from ci (traced): run {ci_rows[0].get('run')} attempt {ci_rows[0].get('attempt')}")
+            else:
+                lap = [r for r in rows if r.get("check") == c and r.get("source") == "laptop"]
+                if lap:
+                    recs[c] = lap[-1] if len(lap) == 1 else None
+                where_of[c] = f" from the laptop ticket (no CI source: {why})"
+                said.append(f"TICKET {c} from the laptop: no CI source: {why}")
+                if len(lap) > 1:
+                    p.append(f"ticket: {len(lap)} laptop records of {c}")
+    else:
+        recs = {r.get("check"): r for r in rows if source is None or r.get("source", "ci") == source}
+        where_of = {}
     where = {"laptop": " from the laptop ticket", "ci": " from a ticket-checks run"}.get(source, "")
     for c in TICKET_CHECKS:
         r = recs.get(c)
         if not r:
-            p.append(f"ticket: no {c} record{where}")
+            p.append(f"ticket: no {c} record{where_of.get(c, where)}")
         elif r.get("sha") != ev.get("sha"):
             p.append(f"ticket: {c} record is for {str(r.get('sha'))[:9]}, not {str(ev.get('sha'))[:9]}")
         elif r.get("source", "ci") == "ci" and ticket_run_problem(r, ev.get("sha")):
