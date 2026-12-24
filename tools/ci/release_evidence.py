@@ -37,6 +37,7 @@ import gh_logs  # noqa: E402
 import reuse_lines as rl  # noqa: E402
 
 REPO = "theryanct/rsmod"
+from ticket_checks import TRUSTED as TICKET_TRUSTED  # noqa: E402  (the copy beside this script: main's in CI)
 BOOT_CHECKS = rl.BOOT_CHECKS
 RAW_RX = re.compile(r"^([^\t]*)\t[^\t]*\t(.*)$")  # gh run view --log: job, step, then the stamped line
 WORKFLOWS = {"focused": "focused-integ.yml", "strict": "strict-quests.yml", "boot": "batch-boot.yml",
@@ -183,7 +184,9 @@ def ticket_records(jsons, problems):
             problems.append(f"ticket record {name} is not JSON")
             continue
         out.append({"check": r.get("check"), "ok": r.get("ok"), "sha": r.get("sha"), "line": r.get("line"), "source": "ci",
-                    "rec_run": r.get("run"), "rec_attempt": r.get("attempt")})
+                    "rec_run": r.get("run"), "rec_attempt": r.get("attempt"),
+                    # 12-24 A1: what a tooling release's count needs to take the record (release_count.traced_problem)
+                    **{k: r.get(k) for k in ("tree", "trace", "outside", "closure", "checkers", "workflow_ref", "event")}})
     return out
 
 
@@ -242,6 +245,31 @@ class Gh:
             raise GhError(f"compare main...{sha[:9]} lists {len(listed)} files: GitHub cuts it at 300, give --root")
         # a rename comes as both names, like git diff --no-renames (12-24: the tools-only rule must see the old path too)
         return [n for f in listed for n in (f.get("previous_filename"), f["filename"]) if n]
+
+    def blobs(self, sha, paths):
+        """{path: {"main": blob, "release": blob}} for the ticket count's trusted files (12-24 A1), from the release
+        checkout: origin/main's and R's. "" = no such file. Without a checkout: GhError (no CI source, fails closed)."""
+        if not self.root:
+            raise GhError("no release checkout (--root): the blobs of the ticket checkers can't be read")
+        out = {}
+        for p in paths:
+            got = {}
+            for k, ref in (("main", "origin/main"), ("release", sha)):
+                r = subprocess.run(["git", "-C", self.root, "rev-parse", "-q", "--verify", f"{ref}:{p}"],
+                                   capture_output=True, text=True)
+                got[k] = r.stdout.strip() if r.returncode == 0 else ""
+            out[p] = got
+        return out
+
+    def pr_heads(self, sha):
+        """The head branches of the open pull requests into main whose head is exactly R, from this repo only (a fork's
+        like-named branch is not the release's branch, A1 review 7)."""
+        got = self.api(f"repos/{self.repo}/commits/{sha}/pulls")
+        if not isinstance(got, list):
+            raise GhError("the pull requests of R can't be read")
+        return sorted({p["head"]["ref"] for p in got if p.get("state") == "open" and p.get("base", {}).get("ref") == "main"
+                       and p.get("head", {}).get("sha") == sha
+                       and ((p.get("head") or {}).get("repo") or {}).get("full_name") == self.repo})
 
     def runs(self, workflow):
         out = []
@@ -454,10 +482,14 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
             problems.append(f"short from boot: SHORT-RELEASE yes, but the rail-gate's plan is mode={modes[-1]}")
     t = picked.get("ticket")
     if t:
-        names = [n for n in (safe(f"ticket {t['id']}: artifacts", gh.artifacts, t["id"]) or [])
-                 if n.startswith("ticket-checks-")]
+        # 12-24 A1: only the run's NEWEST attempt's artifact (its name carries the attempt): an older attempt's records
+        # are never read, so no "listed last" decides between two.
+        want_name = f"ticket-checks-{sha}-{t.get('attempt')}"
+        names = [n for n in (safe(f"ticket {t['id']}: artifacts", gh.artifacts, t["id"]) or []) if n == want_name]
         if not names:
-            problems.append(f"ticket {t['id']}: no ticket-checks-* artifact")
+            problems.append(f"ticket {t['id']}: no {want_name} artifact (the run's newest attempt)")
+        ev["ticket_blobs"] = safe("ticket: the checkers' blobs", gh.blobs, sha, TICKET_TRUSTED)
+        ev["pr_heads"] = safe("ticket: the release's pull requests", gh.pr_heads, sha)
         for n in names:
             dest = os.path.join(work, f"ticket-{t['id']}", n)
             if not safe(f"ticket {t['id']}: download {n}", gh.download, t["id"], n, dest):
@@ -467,7 +499,8 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
                 problems.append(f"ticket {t['id']}: artifact {n} holds no record")
             for r in recs:  # the run they came from, judged by release_count as the hook's from_ci does (12-23 review)
                 r.update(run=t["id"], attempt=t.get("attempt"), run_event=t.get("event"),
-                         run_conclusion=t.get("conclusion"), run_status=t.get("status"), run_sha=t.get("head_sha"))
+                         run_conclusion=t.get("conclusion"), run_status=t.get("status"), run_sha=t.get("head_sha"),
+                         run_branch=t.get("branch"), run_tree=t.get("tree"))
             ev["ticket"] += recs
     if laptop_ticket is not None:
         ev["ticket"] += laptop_ticket_rows(laptop_ticket, problems)

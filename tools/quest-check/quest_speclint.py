@@ -3,6 +3,9 @@
 
     python quest_speclint.py <spec.toml> [--repo DIR] [--wiki DIR]
     python quest_speclint.py --all [--repo DIR]          # every content/quests/specs/*.toml
+    python quest_speclint.py --all --wiki-only [--repo DIR] [--wiki DIR]
+        only the Wiki checks (wiki_page, no_silent_talk, with the dump.npc names): the laptop's speclint_wiki
+        row (12-24). No Wiki cache = red (never skipped). Without the cache the full lint skips exactly these.
 
 Prints ONE JSON object per spec on stdout (with --all: one per line, then a summary object):
     {"tool":"speclint","quest":"<key>","pass":bool,"score":null,
@@ -1407,6 +1410,17 @@ def make_ctx(repo):
     return _CTX[repo]
 
 
+# The checks that read the Wiki cache (and the dump.npc names they print): what the lint skips without it (CI, and
+# ticket_checks.py clears WIKI_CACHE for content_steps so the laptop and a runner give one answer), and all --wiki-only reports.
+WIKI_RULES = ("wiki_page", "no_silent_talk")
+
+
+def wiki_part(r):
+    """A lint_spec result cut to its Wiki findings; pass = none of them is an error."""
+    f = [x for x in r["findings"] if x["rule"] in WIKI_RULES]
+    return r | {"pass": not any(x["severity"] == "error" for x in f), "findings": f, "wiki_only": True}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("spec", nargs="?")
@@ -1414,6 +1428,7 @@ def main():
     ap.add_argument("--repo")
     ap.add_argument("--regen-client-shared", action="store_true", help="rewrite client_shared_vars.txt from the dumps")
     ap.add_argument("--wiki", default=os.environ.get("WIKI_CACHE", os.path.expanduser("~/code/wiki-cache")))
+    ap.add_argument("--wiki-only", action="store_true", help="only the Wiki checks; no Wiki cache = red")
     a = ap.parse_args()
     if a.regen_client_shared:
         print(regen_client_shared(a.repo or repo_root(os.getcwd())))
@@ -1422,14 +1437,23 @@ def main():
         ap.error("give a spec path or --all")
     repo = a.repo or repo_root(a.spec or os.getcwd())
     wiki = a.wiki if a.wiki and os.path.isdir(a.wiki) else None
+    if a.wiki_only and wiki is None:
+        print(json.dumps({"tool": "speclint", "quest": "*", "pass": False, "score": None, "findings": [
+            {"severity": "error", "rule": "wiki_page", "where": "--wiki", "msg": f"no Wiki cache at {a.wiki!r}: the Wiki checks can't run"}]}))
+        sys.exit(1)
     ctx = make_ctx(repo)
     specs = sorted(glob.glob(os.path.join(repo, SPEC_DIR, "*.toml"))) if a.all else [a.spec]
     ok = True
     for s in specs:
         r = lint_spec(s, repo, wiki, ctx)
+        if a.wiki_only:
+            r = wiki_part(r)
         ok &= r["pass"]
         print(json.dumps(r, ensure_ascii=False))
-    if a.all:
+    if a.all and a.wiki_only:
+        print(json.dumps({"tool": "speclint", "quest": "*", "pass": ok, "score": None, "findings": [], "specs": len(specs),
+                          "wiki_only": True}))
+    elif a.all:
         dupf = [{"severity": "error", "rule": "sym_dup", "where": f".data/symbols/{k}.sym", "msg": f"listed twice: {v[:8]}"}
                 for k, v in ctx["sym_dups"].items()]
         ok &= not dupf
