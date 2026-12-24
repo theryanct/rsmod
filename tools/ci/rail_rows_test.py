@@ -711,6 +711,28 @@ CASES += [
 ]
 
 
+# B1 (12-24): the tools-only list and the standard set need their fixture in the same diff, like a gate script.
+TO_LIST, TO_SET, TO_TEST = "tools/ci/tools_only_paths.tsv", "tools/ci/standard_set.txt", "tools/ci/tools_only_test.py"
+TO_GMAP = {TO_LIST: [TO_TEST], TO_SET: [TO_TEST]}
+TO_FIX = {TO_TEST: "TOOLS-ONLY-FIXTURES cases="}
+TO_FOUND = {"TOOLS-ONLY-FIXTURES cases=": True}
+CASES += [
+    ("gate data: the tools-only list changed alone (the reviewer's flip) is red",
+     rail([TO_LIST], gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data: the standard set changed alone is red", rail([TO_SET], gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data: the list with its pinned test in the diff passes",
+     rail([TO_LIST, TO_TEST], gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), True),
+    ("gate data: an unmapped list is red (no fixture to ask)", rail([TO_LIST, TO_TEST], gmap={}, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data: its fixture's signal missing from boot is red",
+     rail([TO_LIST, TO_TEST], gmap=TO_GMAP, fixtures=TO_FIX, found={}), False),
+    ("gate data: the list needs the ci-rail line too",
+     rail([TO_LIST, TO_TEST], ship=rr.parse_ship(""), gmap=TO_GMAP, fixtures=TO_FIX, found=TO_FOUND), False),
+    ("gate data: the real features.toml maps both files",
+     all(rr.tomllib.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features.toml"), encoding="utf-8")
+         .read())["gates"].get(p) for p in rr.GATE_DATA), True),
+]
+
+
 def main():
     good_n = 0
     for name, got, want in CASES:
