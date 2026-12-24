@@ -19,7 +19,8 @@ class Hub:
     and what git knows: ancestors {sha: set of shas it is an ancestor of}, tip times."""
 
     def __init__(self, branches, runs=None, open_heads=(), protected=(), running=(), contained=(), on_main=(), times=None,
-                 moved=None, fail=None, open_bases=(), queued=(), in_base=(), old_tags=None, git_err=()):
+                 moved=None, fail=None, open_bases=(), queued=(), in_base=(), old_tags=None, git_err=(), by_status=None):
+        self.by_status = by_status or {}  # status -> branch names (or raw run dicts) of unfinished runs
         self.old_tags, self.git_err = old_tags or {}, set(git_err)  # git_err: shas this checkout lacks (git says 128)
         self.open_bases, self.queued, self.in_base = sorted(open_bases), list(queued), set(in_base)
         self.branches, self.runs = dict(branches), runs or {}
@@ -57,12 +58,16 @@ class Hub:
             return items[(page - 1) * 100:page * 100]
         if "/actions/runs?status=" in path:
             st = path.split("status=")[1].split("&")[0]
-            ws = [{"head_branch": b} for b in (self.running if st == "in_progress" else self.queued if st == "queued" else [])]
-            return {"total_count": len(ws), "workflow_runs": ws}
+            names = self.by_status.get(st, self.running if st == "in_progress" else self.queued if st == "queued" else [])
+            ws = [b if isinstance(b, dict) else {"head_branch": b} for b in names]
+            page = int(path.rsplit("page=", 1)[1])
+            # GitHub's lists and their counts disagree (3.1's merge, 12-24: total_count 5 ahead of the list). Every fake
+            # of a GitHub list here gives a count that is not the list's length, so nothing may read it.
+            return {"total_count": len(ws) + 5, "workflow_runs": ws[(page - 1) * 100:page * 100]}
         if "/actions/runs?branch=" in path:
             name = path.split("branch=")[1].split("&")[0].replace("%2F", "/")
             rs = self.runs.get(name, [])
-            return {"total_count": len(rs), "workflow_runs": rs[:1]}
+            return {"total_count": len(rs) + 5, "workflow_runs": rs[:1]}  # a count that is not the list's (see above)
         if "/git/ref/heads/" in path:
             name = path.split("/git/ref/heads/")[1].replace("%2F", "/")
             return {"object": {"sha": self.moved.get(name, self.branches[name])}}
@@ -197,6 +202,42 @@ def should_fix_cases():
             open_bases=["item/zz"])
     rc, out = run(h, "merged", HEAD, BASE)
     yield ("paging: exactly 100 open PRs, the 100th's base stays (page 2 is asked)", rc == 0 and "item/zz" in h.branches)
+    # 12-24, 3.1's merge: total_count ahead of the list stopped every merge red; the list's pages decide now
+    h = Hub({"integ/r": HEAD, "item/busy": HEAD}, contained={HEAD}, running=["main", "main", "main", "item/busy"])
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("running runs: a total_count ahead of the list is no stop; the listed branch stays, the release's goes",
+           rc == 0 and "integ/r" not in h.branches and "item/busy" in h.branches and "KEEP item/busy: a run is using it" in out)
+    h = Hub({"item/zz": HEAD}, contained={HEAD}, running=["main"] * 150 + ["item/zz"])
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("paging: a branch whose run is only on page 2 of the running list stays", rc == 0 and "item/zz" in h.branches)
+    h = Hub({"item/zz": HEAD}, contained={HEAD}, running=["main"] * 99 + ["item/zz"])
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("paging: exactly 100 running runs, the 100th's branch stays (page 2 is asked)", rc == 0 and "item/zz" in h.branches)
+    # Can a branch with a run still going be deleted? No, whatever the status, on page 1 or later, merged rule too.
+    for st in bp.UNFINISHED:
+        h = Hub({"integ/r": HEAD, "item/busy": HEAD}, contained={HEAD}, by_status={st: ["main"] * 120 + ["item/busy"]})
+        rc, out = run(h, "merged", HEAD, BASE)
+        yield (f"merged: a contained branch with a {st} run (page 2) stays; the idle one goes",
+               rc == 0 and "item/busy" in h.branches and "integ/r" not in h.branches and "KEEP item/busy: a run is using it" in out)
+    yield ("every unfinished status GitHub has is read", bp.UNFINISHED == ("queued", "in_progress", "waiting", "requested", "pending"))
+    h = Hub({"integ/r": HEAD}, contained={HEAD}, running=["main"] * 150, fail="status=in_progress&per_page=100&page=2")
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("a failed later page of the running list: red, nothing deleted", rc == 1 and "integ/r" in h.branches
+           and not any(c[0] == "-X" for c in h.calls))
+    for what, bad in (("no head_branch", {"id": 1}), ("a null head_branch", {"head_branch": None}), ("not a run", 7)):
+        h = Hub({"integ/r": HEAD}, contained={HEAD}, by_status={"queued": ["main", bad]})
+        rc, out = run(h, "merged", HEAD, BASE)
+        yield (f"an unreadable run ({what}) in the running list: red, nothing deleted", rc == 1 and "integ/r" in h.branches
+               and not any(c[0] == "-X" for c in h.calls) and "not a list of runs with a branch" in out)
+    # Tonight's real case (3.1's merge, run 51487712482): CI and Bot dist on main in progress, the prune run itself on the
+    # PR's head (GitHub's delete-on-merge had removed that branch already), Batch boot on main queued, and a total_count 5
+    # ahead of every list. The prune goes on: the release's integ/ branch is archived and deleted, nothing else.
+    h = Hub({"integ/tools-3-1": HEAD, "main": sha("m"), "item/other": sha("o")}, contained={HEAD},
+            by_status={"in_progress": ["main", "main", "item/tools-prune-split"], "queued": ["main"]})
+    rc, out = run(h, "merged", HEAD, BASE)
+    yield ("must-fail turned pass (12-24 real case): count ahead of the list right after a merge, the prune proceeds on"
+           " the right branches only", rc == 0 and sorted(h.branches) == ["item/other", "main"]
+           and h.tags == [f"refs/tags/archive/integ/tools-3-1-{HEAD[:9]}"] and "over " not in out)
     wf = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "branch-prune.yml"),
               encoding="utf-8").read()
     yield ("wiring (should-fix 2): the merged rule runs only for a PR into the default branch",
