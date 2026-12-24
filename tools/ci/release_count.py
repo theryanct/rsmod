@@ -30,8 +30,20 @@ NOT NEEDED with its reason; nothing is left out without a line. An unknown form 
   strict                 when a file under content/quests/ changed, or 300 files or more (the ticket hook's rule)
   integ (whole suite)    when mode=full: shards 1-6 and report green, RAN-ONCE parts=6 classes=n in the source=n
                          problems=0, a junit-xml with every class once and nothing red
-  ticket (op_new, content_steps)  from the laptop ticket's record when tools/ or .github/ changed (ticket-checks runs
-                         main's checkers and is not trusted then); from the ticket-checks run otherwise
+  ticket (op_new, content_steps)  no file under tools/ or .github/ changed: from the ticket-checks run on R.
+                         A tooling or mixed release (12-24 A1, ONE rule; it replaces #396's tools-only list): per check,
+                         from the ticket-checks run on R when its record is TRACED and main's (traced_problem: R's
+                         ticket-checks.yml and every checker are main's blobs, the record's checkers are main's, the run
+                         was dispatched on the release's own branch with that workflow, this sha and tree, the run's
+                         newest attempt, the check's pinned closure, and a whole trace with nothing outside the release).
+                         The checkers run the release's own tools in the release's checkout, as the laptop's do, so that
+                         record is the laptop's judge; the trace shows its run read nothing that could differ. A trusted
+                         record that is red is red. Otherwise the laptop ticket's record on R, as before.
+                         content_steps runs without the Wiki cache (one answer on a runner and the laptop). The Wiki
+                         checks (quest_speclint --wiki-only) are not counted here: they are the laptop ticket's
+                         speclint_wiki row, required by the hook for a release that changes a path in main's
+                         tools/ci/speclint_wiki_paths.txt. So a release touching quest specs still needs the laptop
+                         ticket for that one row (about 8 s); for everything else the count is green from CI alone.
 """
 import json
 import os
@@ -40,6 +52,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import reuse_lines as rl  # noqa: E402
+import ticket_checks as tc  # noqa: E402  (the copy beside this script: main's in CI: its closures and trusted files)
+
+REPO = "theryanct/rsmod"
+TICKET_WORKFLOW = ".github/workflows/ticket-checks.yml"
+CHECK_OF = {"op_new": "op_new", "content_steps": "content_steps", "cache_lints": "content_steps"}
 
 TICKET_CHECKS = ("op_new", "content_steps")
 BOOT_RX = re.compile(r"BOOT OK after (\d+)s")
@@ -98,6 +115,44 @@ def form(ev, mode):
             "quests": len(quests), "many": len(files) >= MANY_FILES}, []
 
 
+def traced_problem(r, ev):
+    """Why a tooling release's ticket-checks record can't stand for the laptop's (None = it can), 12-24 A1. Each test
+    fails closed: a missing field is a problem."""
+    check = CHECK_OF.get(r.get("check"))
+    if check is None:
+        return f"{r.get('check')} is no ticket check"
+    blobs = ev.get("ticket_blobs")
+    if not isinstance(blobs, dict) or set(blobs) != set(tc.TRUSTED):
+        return "the checkers' blobs on main and R were not read"
+    for p in tc.TRUSTED:
+        b = blobs[p] if isinstance(blobs[p], dict) else {}
+        if not b.get("main"):
+            return f"{p} is not on main"
+        if b.get("release") != b["main"]:
+            return f"the release changes {p}: its ticket-checks run is not main's"
+    ran = r.get("checkers") if isinstance(r.get("checkers"), dict) else {}
+    for p in tc.TRUSTED:
+        if p != TICKET_WORKFLOW and ran.get(p) != blobs[p]["main"]:
+            return f"the record's {p} is {str(ran.get(p))[:9]}, not main's {blobs[p]['main'][:9]}"
+    if r.get("closure") != list(tc.CLOSURE[check]):
+        return f"the record's closure {r.get('closure')} is not main's pinned {list(tc.CLOSURE[check])}"
+    heads = ev.get("pr_heads")
+    if not isinstance(heads, list) or not heads:
+        return "the release's pull request was not read"
+    branch = r.get("run_branch")
+    if branch not in heads:
+        return f"the run was dispatched on {branch!r}, not on the release's branch ({', '.join(heads)})"
+    if r.get("event") != "workflow_dispatch" or r.get("workflow_ref") != f"{REPO}/{TICKET_WORKFLOW}@refs/heads/{branch}":
+        return f"the record was made by {r.get('workflow_ref')!r} ({r.get('event')}), not ticket-checks.yml dispatched on {branch}"
+    if not ev.get("tree") or r.get("tree") != ev.get("tree") or r.get("run_tree") != ev.get("tree"):
+        return f"the record's tree {str(r.get('tree'))[:9]} is not the release's {str(ev.get('tree'))[:9]}"
+    if r.get("trace") != "whole":
+        return f"no whole trace: {'; '.join(str(x) for x in (r.get('outside') or ['(none recorded)'])[:2])[:160]}"
+    if r.get("outside") != []:
+        return f"its run touched {len(r.get('outside') or [])} path(s) outside the release: {str((r.get('outside') or ['?'])[0])[:120]}"
+    return None
+
+
 def needs(f):
     """-> {evidence: (needed, reason)} for a known form."""
     if f["quests"] or f["many"]:
@@ -109,9 +164,11 @@ def needs(f):
         strict = (False, f"no file under content/quests/ changed and {f['files']} < {MANY_FILES} files")
     integ = ((True, "mode=full: the whole suite is the plan") if f["mode"] == "full"
              else (False, f"mode={f['mode']}: the whole suite is not part of this plan"))
-    ticket = ((True, "laptop", f"{f['tool']} file(s) under tools/ or .github/ changed, so ticket-checks (main's checkers) "
-                               "is not trusted: the laptop ticket's record on R") if f["tool"]
-              else (True, "ci", "tools/ and .github/ are main's: the ticket-checks run on R's tree"))
+    if not f["tool"]:
+        ticket = (True, "ci", "tools/ and .github/ are main's: the ticket-checks run on R's tree")
+    else:
+        ticket = (True, "traced", f"{f['tool']} file(s) under tools/ or .github/ changed: per check, the ticket-checks "
+                                  "record on R when traced and main's, else the laptop ticket's record on R")
     return {"focused": (True, "always"), "boot": (True, "always"), "strict": strict, "integ": integ, "ticket": ticket}
 
 
@@ -214,7 +271,9 @@ def twice_in_run(focused):
 def reuse_problems(boot, min_units=None):
     """(E) 12-24: the boot run's REUSED-* lines, judged by reuse_lines.check (the same reader verify uses).
     boot.reuse = {lines: [[job, text]], jobs: [[name, conclusion]], tree, real_run,
-    lookup: {"<run>/<job>": {run, job, log}}}, collected from GitHub by the caller. A REUSED line in the boot log without
+    lookup: {"<run>/<job>": {run, job, log}}, boot: {status, conclusion, steps, listed, union} (job boot's steps and the
+    boot_checks lists, twins contract 2, 2b; missing: a BOOTSTATIC line is red)}, collected from GitHub by the caller
+    (release_evidence.reuse_evidence). A REUSED line in the boot log without
     that block is red: it can't be judged. min_units: the limit a UNIT twin's own count must meet (3.2 review S3).
     -> ([problems], {kind: twin} when every line passed, else {})."""
     lines = boot.get("own_lines") or boot.get("lines") or []
@@ -227,7 +286,7 @@ def reuse_problems(boot, min_units=None):
     ok, problems, twins, _ = rl.check([tuple(x) for x in reuse.get("lines") or []],
                                       [tuple(x) for x in reuse.get("jobs") or []], reuse.get("tree"),
                                       bool(reuse.get("real_run")), lambda r, j: looked.get(f"{r}/{j}"),
-                                      rl.MIN_UNITS if min_units is None else min_units)
+                                      rl.MIN_UNITS if min_units is None else min_units, boot=reuse.get("boot"))
     return [f"reused: {x}" for x in problems], (twins if ok else {})
 
 
@@ -357,12 +416,32 @@ def count_all(ev):
         p += ip
 
     source = need.get("ticket", (True, None))[1]  # None: unknown form, any record is read (and the form is red anyway)
-    recs = {r.get("check"): r for r in ev.get("ticket") or [] if source is None or r.get("source", "ci") == source}
+    rows = ev.get("ticket") or []
+    if source == "traced":  # 12-24 A1: per check, the traced ci record when it stands, else the laptop's
+        recs, where_of = {}, {}
+        for c in TICKET_CHECKS:
+            ci_rows = [r for r in rows if r.get("check") == c and r.get("source", "ci") == "ci"]
+            why = ("no ticket-checks record" if not ci_rows else f"{len(ci_rows)} ticket-checks records" if len(ci_rows) > 1
+                   else ticket_run_problem(ci_rows[0], ev.get("sha")) or traced_problem(ci_rows[0], ev))
+            if why is None:
+                recs[c] = ci_rows[0]
+                said.append(f"TICKET {c} from ci (traced): run {ci_rows[0].get('run')} attempt {ci_rows[0].get('attempt')}")
+            else:
+                lap = [r for r in rows if r.get("check") == c and r.get("source") == "laptop"]
+                if lap:
+                    recs[c] = lap[-1] if len(lap) == 1 else None
+                where_of[c] = f" from the laptop ticket (no CI source: {why})"
+                said.append(f"TICKET {c} from the laptop: no CI source: {why}")
+                if len(lap) > 1:
+                    p.append(f"ticket: {len(lap)} laptop records of {c}")
+    else:
+        recs = {r.get("check"): r for r in rows if source is None or r.get("source", "ci") == source}
+        where_of = {}
     where = {"laptop": " from the laptop ticket", "ci": " from a ticket-checks run"}.get(source, "")
     for c in TICKET_CHECKS:
         r = recs.get(c)
         if not r:
-            p.append(f"ticket: no {c} record{where}")
+            p.append(f"ticket: no {c} record{where_of.get(c, where)}")
         elif r.get("sha") != ev.get("sha"):
             p.append(f"ticket: {c} record is for {str(r.get('sha'))[:9]}, not {str(ev.get('sha'))[:9]}")
         elif r.get("source", "ci") == "ci" and ticket_run_problem(r, ev.get("sha")):

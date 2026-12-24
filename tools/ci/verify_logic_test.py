@@ -80,6 +80,61 @@ def reuse_run(unit_line, unit_job="skipped", twin_ok=True, message="Release R", 
 
 
 UNIT_OK = "REUSED-UNIT run=13 job=131 sha={head} tree={tree} source=batch-boot.yml:base / unit"
+BOOT_OK = "REUSED-BOOTSTATIC run=11 job=112 sha={head} tree={tree} source=focused-integ.yml:boot-static"
+
+
+def bootstatic_log(names):
+    """A focused boot-static job's own log: one LOCAL-CHECK ok line per step it ran, then its count (real shape:
+    fixtures/bootstatic_ok_159203501303.txt)."""
+    stamp = "2026-12-24T01:00:00.1Z "
+    return "\n".join([f"{stamp}LOCAL-CHECK ok rc=0 1.2s {n}" for n in names]
+                     + [f"{stamp}FOCUSED-BOOT-STATIC {len(names)}/{len(names)} green"])
+
+
+def bootstatic_run(head_list="A step\nB step\n", main_list="A step\nB step\n", ran=("A step", "B step"),
+                   steps=None, line=BOOT_OK):
+    """3.4 reader: a Batch boot run whose job boot stood down the static steps for a focused boot-static twin.
+    head_list / main_list: boot_checks.txt at R and at R^1 (git show), '' = unreadable; ran: the steps the twin's log
+    proves; steps: job boot's own steps. -> (reuse ok, refs git show was asked for)."""
+    tree, head = "a" * 40, "b" * 40
+    steps = [("Set up job", "success"), ("A step", "skipped"), ("B step", "skipped")] if steps is None else steps
+    jobs = [{"name": n, "conclusion": c, "status": "completed", "databaseId": i,
+             "steps": [{"name": s, "conclusion": sc, "status": "completed"} for s, sc in (steps if n == "boot" else [])]}
+            for i, (n, c) in enumerate([("scope", "success"), ("reused", "success"), ("base / static", "success"),
+                                        ("base / unit", "success"), ("boot", "success")])]
+    logs = {1: line.format(tree=tree, head=head), 0: "SCOPE code=true", 112: bootstatic_log(ran)}
+    shown, real = [], verify.sh
+
+    def fake(*a, check=True):
+        if a[:3] == ("gh", "run", "view"):
+            return verify.json.dumps({"jobs": jobs})
+        if a[:2] == ("git", "show"):
+            shown.append(a[2])
+            return {f"{head}:{verify.rl.BOOT_CHECKS}": head_list, f"{head}^1:{verify.rl.BOOT_CHECKS}": main_list}.get(a[2], "")
+        if a[0] == "git":
+            return "Release R"
+        path = a[2]
+        if path.endswith("/logs"):
+            return logs.get(int(path.rsplit("/", 2)[-2]), "")
+        if path.endswith("/actions/runs/7"):
+            return verify.json.dumps({"head_sha": head, "head_commit": {"tree_id": tree}})
+        if path.endswith("/actions/runs/11"):
+            return verify.json.dumps({"status": "completed", "conclusion": "success",
+                                      "path": ".github/workflows/focused-integ.yml", "head_sha": head,
+                                      "head_commit": {"tree_id": tree}, "event": "push"})
+        if path.endswith("/actions/jobs/112"):
+            return verify.json.dumps({"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"})
+        raise AssertionError(a)
+    verify.sh = fake
+    real_log, verify.read_log = verify.read_log, lambda repo, j: fake("gh", "api", f"repos/{repo}/actions/jobs/{j}/logs")
+    try:
+        r = verify.Run({"databaseId": 7, "status": "completed"})
+        r._early = None
+        state = r.reuse()
+        return (state and state[0]), sorted(shown)
+    finally:
+        verify.sh = real
+        verify.read_log = real_log
 
 
 def run_reads(delays):
@@ -435,6 +490,21 @@ CASES = [
      [reuse_run(UNIT_OK, twin_log=t, event=ev) for t, ev in (
          ("", "push"), ('2026-12-24T01:00:00.1Z echo "BASE-EVIDENCE unit testcases=$cases"', "push"),
          (TWIN_UNITS, "pull_request"))], [(False, "skipped")] * 3),
+    # 3.4 reader (contract 2, 2b): BOOTSTATIC is job boot's steps against R's list, the twin asked again for R^1's | R's
+    ("reused BOOTSTATIC: job boot stood down every step of R's boot_checks.txt, the twin ran main's and R's: pass; "
+     "verify reads the list at R and at R^1",
+     bootstatic_run(), (True, sorted([f"{'b' * 40}:{verify.rl.BOOT_CHECKS}", f"{'b' * 40}^1:{verify.rl.BOOT_CHECKS}"]))),
+    ("reused BOOTSTATIC (must-fail): a step R adds the twin never ran; a step main lists that R dropped and the twin "
+     "never ran; a listed step that ran in job boot; R's list unreadable; main's list unreadable: each refused",
+     [bootstatic_run(head_list="A step\nB step\nC step\n",
+                     steps=[("A step", "skipped"), ("B step", "skipped"), ("C step", "skipped")])[0],
+      bootstatic_run(main_list="A step\nB step\nC step\n")[0],
+      bootstatic_run(steps=[("A step", "skipped"), ("B step", "success")])[0],
+      bootstatic_run(head_list="")[0],
+      bootstatic_run(main_list="")[0]],
+     [False] * 5),
+    ("reused BOOTSTATIC (must-fail): job boot stood its steps down with no REUSED-BOOTSTATIC line",
+     bootstatic_run(line="")[0], False),
     # 12-23 (C): logs download side by side but keep the job list's order; one job list per run; skipped jobs not read
     ("run reads: logs in job order though the first is slowest, one job list, no skipped job's log",
      run_reads({0: 0.3, 1: 0.0, 3: 0.1}),

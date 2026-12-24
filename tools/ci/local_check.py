@@ -73,7 +73,16 @@ STEP_KEYS = {"name", "run", "if", "env", "id", "uses", "with"}
 # The two conditions a static step may have: go on after a red step, and the same but not on main.
 GOES_ON = "${{ !cancelled() && steps.install.outcome == 'success' }}"
 NOT_ON_MAIN = "${{ !cancelled() && steps.install.outcome == 'success' && github.ref != 'refs/heads/main' }}"
-KNOWN_IFS = {GOES_ON, NOT_ON_MAIN}
+# The same two in Batch boot, standing down when the tree's boot-static twin is named (tree_reuse.py twins, 12-23):
+# here, and in focused-integ.yml's boot-static job, there is no twin, so each runs as its plain form.
+TWIN = " && needs.scope.outputs.bootstatic == '' }}"
+GOES_ON_TWIN, NOT_ON_MAIN_TWIN = GOES_ON[:-3] + TWIN, NOT_ON_MAIN[:-3] + TWIN
+KNOWN_IFS = {GOES_ON, NOT_ON_MAIN, GOES_ON_TWIN, NOT_ON_MAIN_TWIN}
+
+
+def not_on_main(cond):
+    """A step main skips: NOT_ON_MAIN, with or without the twin."""
+    return cond in (NOT_ON_MAIN, NOT_ON_MAIN_TWIN)
 EXTRA = [
     ("kotlin.test imports (local)",
      # git grep: 1 = no match (green), 0 = a match (red), >1 = git error (red, never masked).
@@ -390,7 +399,7 @@ def plan(root):
             continue
         # Only CI (GITHUB_REF set) skips a main-only-skipped step; locally it always runs, so unpushed
         # commits on a local main are still checked.
-        if cond == NOT_ON_MAIN and os.environ.get("GITHUB_REF") == "refs/heads/main":
+        if not_on_main(cond) and os.environ.get("GITHUB_REF") == "refs/heads/main":
             rows.append((name, "cond-skip", f"if: {cond}"))
             continue
         rows.append((name, "run", (st["run"], st.get("env") or {})))

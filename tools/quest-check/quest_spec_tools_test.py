@@ -19,6 +19,36 @@ import quest_grade as G  # noqa: E402
 import quest_speclint as SL  # noqa: E402
 
 REPO = SL.repo_root(HERE)
+# 12-24 (A1): the Wiki cache as quest_speclint finds it (WIKI_CACHE, else ~/code/wiki-cache; cleared = none), and its
+# dumps (QUEST_DUMPS). These six tests need them and skip without them; the run says so by name (SPEC-TOOLS-WIKI line),
+# and the count is pinned: a seventh test that skips for want of the Wiki is red, and so is one of these six skipping
+# while the Wiki is here. Without the cache (a runner, or content_steps with the Wiki env cleared) the laptop's
+# speclint_wiki row runs them instead.
+WIKI = os.environ.get("WIKI_CACHE", os.path.expanduser("~/code/wiki-cache"))
+WIKI_TESTS = ("test_npc_cache_name", "test_obj_cache_name_and_non_item_rewards", "test_apostrophe_cache_name_matches_link",
+              "test_requirements_combat_not_a_quest", "test_policy_uncovered_step", "test_disambiguated_reward_picks_the_linked_obj")
+WIKI_WORDS = ("wiki", "dumps", "cache names")  # what a skip for want of the Wiki or its dumps says
+
+
+def wiki_here():
+    return bool(WIKI) and os.path.isdir(WIKI) and bool(SL.cache_names("npc")) and bool(SL.cache_names("obj"))
+
+
+def wiki_skip_problems(skipped, here, tests=WIKI_TESTS):
+    """[problems] of a run's skips [(name, reason)]: the six skip exactly when the Wiki is not here, and no other test
+    skips for want of it."""
+    out = []
+    if len(tests) != 6:
+        out.append(f"WIKI_TESTS names {len(tests)} tests, pinned at 6")
+    names = {n for n, _ in skipped}
+    other = sorted(n for n, why in skipped if n not in tests and any(w in why.lower() for w in WIKI_WORDS))
+    if other:
+        out.append("skipped for want of the Wiki, not in WIKI_TESTS: " + ", ".join(other))
+    if here and names & set(tests):
+        out.append("the Wiki is here, yet skipped: " + ", ".join(sorted(names & set(tests))))
+    if not here and set(tests) - names:
+        out.append("no Wiki here, yet ran: " + ", ".join(sorted(set(tests) - names)))
+    return out
 IMP = os.path.join(REPO, SL.SPEC_DIR, "imp_catcher.toml")
 
 
@@ -214,6 +244,68 @@ class HookOnlyTalkRule(Tmp):
         self.touch("Roving_Elves.wiki", "nothing")
         errors = self.lint('["hook:roving_reward_bow"]', edit=edit, wiki=os.path.join(self.dir, "wiki"))
         self.assertIn("no_silent_talk", self.rules(errors))
+
+    def test_wiki_only_holds_exactly_the_wiki_part(self):
+        """12-24 (A1): a spec red today only through no_silent_talk is red in speclint_wiki (--wiki-only) and green
+        without the Wiki cache (content_steps clears it); the full lint's findings = the cleared run's (less its one
+        'not found' warning) + the Wiki part's."""
+        def edit(text):
+            text = text.replace(self.ILFEEN_AFTER, 'then = ["hook:roving_reward_bow"]\n')
+            return text.replace('npcs = ["roving_ilfeen_1op", "roving_ilfeen_2ops"]', 'npcs = ["hans"]')
+        with open(self.ROVING, encoding="utf-8") as fh:
+            text = fh.read().replace(self.ILFEEN, 'then = ["hook:roving_reward_bow"]\n')
+        p = self.spec(edit(text), name="roving_elves.toml")
+        c = ctx()
+        c["kotlin_talk"] = {"roving_elves": {"roving_reward_bow"}}
+        self.touch("Roving_Elves.wiki", "nothing")
+        full = SL.lint_spec(p, REPO, os.path.join(self.dir, "wiki"), c)
+        cleared = SL.lint_spec(p, REPO, None, c)
+        part = SL.wiki_part(full)
+        self.assertFalse(full["pass"])
+        self.assertTrue(cleared["pass"], cleared["findings"])
+        self.assertFalse(part["pass"])
+        self.assertEqual({"no_silent_talk"}, {f["rule"] for f in part["findings"] if f["severity"] == "error"})
+        key = lambda f: (f["severity"], f["rule"], f["where"], f["msg"])  # noqa: E731
+        rest = [key(f) for f in cleared["findings"] if not (f["rule"] == "wiki_page" and "wiki-cache not found" in f["msg"])]
+        self.assertEqual(sorted(key(f) for f in full["findings"]), sorted(rest + [key(f) for f in part["findings"]]))
+
+    def test_wiki_only_drops_every_other_rule(self):
+        """--wiki-only keeps the Wiki rules only: another rule's error is not its finding and does not make it red."""
+        r = {"tool": "speclint", "pass": False, "findings": [
+            {"severity": "error", "rule": "item_source", "where": "a", "msg": "m"},
+            {"severity": "warn", "rule": "no_silent_talk", "where": "b", "msg": "m"},
+            {"severity": "warn", "rule": "wiki_page", "where": "c", "msg": "m"}]}
+        part = SL.wiki_part(r)
+        self.assertEqual(["no_silent_talk", "wiki_page"], [f["rule"] for f in part["findings"]])
+        self.assertTrue(part["pass"])
+        self.assertEqual(("wiki_page", "no_silent_talk"), SL.WIKI_RULES)
+
+    def test_wiki_tests_skip_exactly_when_the_wiki_is_away(self):
+        """12-24 (A1): the six Wiki tests, pinned: SKIPPED by name without the Wiki, run with it; a seventh is red."""
+        six = [(n, "wiki-cache not present") for n in WIKI_TESTS]
+        self.assertEqual([], wiki_skip_problems(six, here=False))
+        self.assertEqual([], wiki_skip_problems([], here=True))
+        self.assertIn("not in WIKI_TESTS", " ".join(wiki_skip_problems(six + [("test_new", "rev243 dumps not present")], here=False)))
+        self.assertIn("yet skipped", " ".join(wiki_skip_problems(six[:1], here=True)))
+        self.assertIn("yet ran", " ".join(wiki_skip_problems(six[1:], here=False)))
+        self.assertIn("pinned at 6", " ".join(wiki_skip_problems(six, here=False, tests=WIKI_TESTS[:5])))
+        self.assertEqual([], wiki_skip_problems(six + [("test_other", "no imp_catcher.dialogue")], here=False))
+        self.assertEqual(6, len(set(WIKI_TESTS)))
+        names = {m for c in unittest.TestCase.__subclasses__() for m in dir(c)} | {
+            m for c in Tmp.__subclasses__() for m in dir(c)}
+        self.assertEqual(set(), set(WIKI_TESTS) - names)  # each a real test of this file
+
+    def test_wiki_cleared_means_no_wiki(self):
+        r = subprocess.run([sys.executable, "-I", "-c", "import os,sys; sys.path.insert(0, sys.argv[1]); "
+                            "import quest_spec_tools_test as T; print(repr(T.WIKI), T.wiki_here())", HERE],
+                           capture_output=True, text=True, env=dict(os.environ, WIKI_CACHE=""))
+        self.assertEqual("'' False", r.stdout.strip(), r.stderr)
+
+    def test_wiki_only_without_a_cache_is_red(self):
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "quest_speclint.py"), "--all", "--wiki-only",
+                            "--wiki", os.path.join(self.dir, "none"), "--repo", REPO], capture_output=True, text=True)
+        self.assertEqual(1, r.returncode, r.stdout + r.stderr)
+        self.assertIn("can't run", r.stdout)
 
 
 class WikiLookup(Tmp):
@@ -482,7 +574,7 @@ class CacheNames(unittest.TestCase):
 
     def test_requirements_combat_not_a_quest(self):
         # Dream Mentor: "Combat level 85" was read as a quest and every quest as not carried.
-        real = os.path.join(os.path.expanduser("~/code/wiki-cache"), "Imp_Catcher.wiki")
+        real = os.path.join(WIKI, "Imp_Catcher.wiki") if WIKI else ""
         if not os.path.isfile(real):
             self.skipTest("wiki-cache not present")
         d = tempfile.mkdtemp(prefix="speclint-")
@@ -539,7 +631,7 @@ class GoldenC(Tmp):
     def test_policy_uncovered_step(self):
         # Manager 12-08: a loc/kill/use step the spec doesn't name is an error unless a hook covers it.
         base = open(IMP, encoding="utf-8").read()
-        wiki = os.path.expanduser("~/code/wiki-cache")
+        wiki = WIKI
         if not os.path.isdir(wiki):
             self.skipTest("wiki-cache not present")
         qg = "{{Checklist|*Talk to [[Wizard Mizgog]]. {{Chat option|1Give me a quest please.|1Yes.}}\n*Climb down the [[manhole]].}}"
@@ -1058,6 +1150,13 @@ class BossSpecTool(unittest.TestCase):
 
 if __name__ == "__main__":
     res = unittest.main(verbosity=1, exit=False).result
+    skipped = [(t.id().rsplit(".", 1)[-1], str(why)) for t, why in res.skipped]
+    here = wiki_here()
+    ws = sorted(n for n, _ in skipped if n in WIKI_TESTS)
+    wp = wiki_skip_problems(skipped, here) if res.testsRun > len(WIKI_TESTS) else []  # a filtered run (-k) is not judged
+    print(f"SPEC-TOOLS-WIKI here={'yes' if here else 'no'} skipped={len(ws)} of {len(WIKI_TESTS)}: {', '.join(ws) or 'none'}")
+    for p in wp:
+        print("SPEC-TOOLS-WIKI RED " + p)
     # The Batch boot signal for the rail's gate -> fixture row (stdout; unittest writes to stderr).
-    print(f"SPEC-TOOLS-FIXTURES cases={res.testsRun} failed={len(res.failures) + len(res.errors)}")
-    sys.exit(0 if res.wasSuccessful() else 1)
+    print(f"SPEC-TOOLS-FIXTURES cases={res.testsRun} failed={len(res.failures) + len(res.errors) + len(wp)}")
+    sys.exit(0 if res.wasSuccessful() and not wp else 1)

@@ -1,0 +1,321 @@
+﻿2026-12-24T01:58:42.3803751Z Current runner version: '2.338.2'
+2026-12-24T01:58:42.3829930Z ##[group]Runner Image Provisioner
+2026-12-24T01:58:42.3830882Z Hosted Compute Agent
+2026-12-24T01:58:42.3831592Z Version: 20261207.648
+2026-12-24T01:58:42.3832205Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-24T01:58:42.3832935Z Build Date: 2026-12-07T12:11:09Z
+2026-12-24T01:58:42.3833612Z Worker ID: {0536775f-cf26-4f55-a744-bc63bfbd8e13}
+2026-12-24T01:58:42.3834349Z Region: centralus
+2026-12-24T01:58:42.3834968Z Cloud: Azure
+2026-12-24T01:58:42.3835491Z ##[endgroup]
+2026-12-24T01:58:42.3837250Z ##[group]Operating System
+2026-12-24T01:58:42.3837940Z Ubuntu
+2026-12-24T01:58:42.3838501Z 26.04.1
+2026-12-24T01:58:42.3839055Z LTS
+2026-12-24T01:58:42.3839559Z ##[endgroup]
+2026-12-24T01:58:42.3840078Z ##[group]Runner Image
+2026-12-24T01:58:42.3840704Z Image: ubuntu-26.04
+2026-12-24T01:58:42.3841245Z Version: 20261214.36.1
+2026-12-24T01:58:42.3842535Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-24T01:58:42.3843977Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-24T01:58:42.3844937Z ##[endgroup]
+2026-12-24T01:58:42.3847129Z ##[group]GITHUB_TOKEN Permissions
+2026-12-24T01:58:42.3849619Z Contents: read
+2026-12-24T01:58:42.3850265Z Metadata: read
+2026-12-24T01:58:42.3850820Z ##[endgroup]
+2026-12-24T01:58:42.3852930Z Secret source: Actions
+2026-12-24T01:58:42.3854027Z Cache mode: write
+2026-12-24T01:58:42.3855035Z Prepare workflow directory
+2026-12-24T01:58:42.4243715Z Prepare all required actions
+2026-12-24T01:58:42.4314744Z Getting action download info
+2026-12-24T01:58:42.7422452Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-24T01:58:42.8541848Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-12-24T01:58:43.0057982Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-12-24T01:58:43.4836251Z Download action repository 'gradle/actions@ed408507eac070d1f99cc633dbcf757c94c7933a' (SHA:ed408507eac070d1f99cc633dbcf757c94c7933a)
+2026-12-24T01:58:44.7622601Z Complete job name: boot-static
+2026-12-24T01:58:44.8443171Z ##[group]Run actions/checkout@v4
+2026-12-24T01:58:44.8443952Z with:
+2026-12-24T01:58:44.8444363Z   fetch-depth: 0
+2026-12-24T01:58:44.8444758Z   repository: theryanct/rsmod
+2026-12-24T01:58:44.8447828Z   token: ***
+2026-12-24T01:58:44.8448312Z   ssh-strict: true
+2026-12-24T01:58:44.8448681Z   ssh-user: git
+2026-12-24T01:58:44.8449104Z   persist-credentials: true
+2026-12-24T01:58:44.8449535Z   clean: true
+2026-12-24T01:58:44.8449935Z   sparse-checkout-cone-mode: true
+2026-12-24T01:58:44.8450396Z   fetch-tags: false
+2026-12-24T01:58:44.8450760Z   show-progress: true
+2026-12-24T01:58:44.8451109Z   lfs: false
+2026-12-24T01:58:44.8451542Z   submodules: false
+2026-12-24T01:58:44.8452093Z   set-safe-directory: true
+2026-12-24T01:58:44.8452621Z   allow-unsafe-pr-checkout: false
+2026-12-24T01:58:44.8453255Z ##[endgroup]
+2026-12-24T01:58:44.9547392Z Syncing repository: theryanct/rsmod
+2026-12-24T01:58:44.9549617Z ##[group]Getting Git version info
+2026-12-24T01:58:44.9550580Z Working directory is '/home/runner/work/rsmod/rsmod'
+2026-12-24T01:58:44.9551676Z [command]/usr/bin/git version
+2026-12-24T01:58:44.9552388Z git version 2.56.1
+2026-12-24T01:58:44.9570357Z ##[endgroup]
+2026-12-24T01:58:44.9583816Z Temporarily overriding HOME='/home/runner/work/_temp/871101db-6b37-4b94-a654-09c23a36d190' before making global git config changes
+2026-12-24T01:58:44.9585879Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T01:58:44.9589175Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rsmod/rsmod
+2026-12-24T01:58:44.9659514Z Deleting the contents of '/home/runner/work/rsmod/rsmod'
+2026-12-24T01:58:44.9662481Z ##[group]Initializing the repository
+2026-12-24T01:58:44.9667639Z [command]/usr/bin/git init /home/runner/work/rsmod/rsmod
+2026-12-24T01:58:44.9818006Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-24T01:58:44.9819036Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-24T01:58:44.9820073Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-24T01:58:44.9820611Z hint: call:
+2026-12-24T01:58:44.9820962Z hint:
+2026-12-24T01:58:44.9821502Z hint: 	git config --global init.defaultBranch <name>
+2026-12-24T01:58:44.9822076Z hint:
+2026-12-24T01:58:44.9822842Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-24T01:58:44.9823467Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-24T01:58:44.9823982Z hint:
+2026-12-24T01:58:44.9824375Z hint: 	git branch -m <name>
+2026-12-24T01:58:44.9824893Z hint:
+2026-12-24T01:58:44.9825483Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-24T01:58:44.9844706Z Initialized empty Git repository in /home/runner/work/rsmod/rsmod/.git/
+2026-12-24T01:58:44.9847601Z [command]/usr/bin/git remote add origin https://github.com/theryanct/rsmod
+2026-12-24T01:58:44.9969544Z ##[endgroup]
+2026-12-24T01:58:44.9970821Z ##[group]Disabling automatic garbage collection
+2026-12-24T01:58:44.9973621Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-24T01:58:45.0072462Z ##[endgroup]
+2026-12-24T01:58:45.0073601Z ##[group]Setting up auth
+2026-12-24T01:58:45.0085548Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T01:58:45.0135642Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T01:58:45.0625957Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T01:58:45.0663667Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T01:58:45.0921102Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T01:58:45.0958995Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T01:58:45.1198996Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T01:58:45.1437063Z ##[endgroup]
+2026-12-24T01:58:45.1438120Z ##[group]Fetching the repository
+2026-12-24T01:58:45.1450461Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-24T01:58:49.6124130Z From https://github.com/theryanct/rsmod
+2026-12-24T01:58:49.6125066Z  * [new branch]          bundle/content-c10      -> origin/bundle/content-c10
+2026-12-24T01:58:49.6125785Z  * [new branch]          bundle/content-c3b      -> origin/bundle/content-c3b
+2026-12-24T01:58:49.6126659Z  * [new branch]          bundle/content-c5b      -> origin/bundle/content-c5b
+2026-12-24T01:58:49.6128377Z  * [new branch]          bundle/content-c6       -> origin/bundle/content-c6
+2026-12-24T01:58:49.6129133Z  * [new branch]          bundle/content-c6-isok  -> origin/bundle/content-c6-isok
+2026-12-24T01:58:49.6129870Z  * [new branch]          bundle/content-c7       -> origin/bundle/content-c7
+2026-12-24T01:58:49.6130648Z  * [new branch]          bundle/content-c8       -> origin/bundle/content-c8
+2026-12-24T01:58:49.6131464Z  * [new branch]          bundle/content-c8d      -> origin/bundle/content-c8d
+2026-12-24T01:58:49.6132379Z  * [new branch]          bundle/content-c9       -> origin/bundle/content-c9
+2026-12-24T01:58:49.6133214Z  * [new branch]          bundle/content-c9b      -> origin/bundle/content-c9b
+2026-12-24T01:58:49.6133994Z  * [new branch]          bundle/content-r2       -> origin/bundle/content-r2
+2026-12-24T01:58:49.6135552Z  * [new branch]          devops/f4-verify        -> origin/devops/f4-verify
+2026-12-24T01:58:49.6136790Z  * [new branch]          devops/tool-share       -> origin/devops/tool-share
+2026-12-24T01:58:49.6137681Z  * [new branch]          integ/tools-3-1         -> origin/integ/tools-3-1
+2026-12-24T01:58:49.6138848Z  * [new branch]          item/affected-by-row    -> origin/item/affected-by-row
+2026-12-24T01:58:49.6139674Z  * [new branch]          item/bank-stones-7      -> origin/item/bank-stones-7
+2026-12-24T01:58:49.6140533Z  * [new branch]          item/boss-araxxor-2     -> origin/item/boss-araxxor-2
+2026-12-24T01:58:49.6141452Z  * [new branch]          item/boss-corp          -> origin/item/boss-corp
+2026-12-24T01:58:49.6142422Z  * [new branch]          item/boss-drops-2       -> origin/item/boss-drops-2
+2026-12-24T01:58:49.6143249Z  * [new branch]          item/boss-duke-7        -> origin/item/boss-duke-7
+2026-12-24T01:58:49.6144065Z  * [new branch]          item/boss-hydra         -> origin/item/boss-hydra
+2026-12-24T01:58:49.6144970Z  * [new branch]          item/boss-hydra-main    -> origin/item/boss-hydra-main
+2026-12-24T01:58:49.6146057Z  * [new branch]          item/boss-hydra-r2      -> origin/item/boss-hydra-r2
+2026-12-24T01:58:49.6147542Z  * [new branch]          item/boss-kraken        -> origin/item/boss-kraken
+2026-12-24T01:58:49.6148694Z  * [new branch]          item/boss-scurrius      -> origin/item/boss-scurrius
+2026-12-24T01:58:49.6149699Z  * [new branch]          item/boss-speclint      -> origin/item/boss-speclint
+2026-12-24T01:58:49.6150619Z  * [new branch]          item/boss-toolkit-keys  -> origin/item/boss-toolkit-keys
+2026-12-24T01:58:49.6151650Z  * [new branch]          item/ci-touched-unit-tests -> origin/item/ci-touched-unit-tests
+2026-12-24T01:58:49.6152678Z  * [new branch]          item/content-b-raises   -> origin/item/content-b-raises
+2026-12-24T01:58:49.6153711Z  * [new branch]          item/content-bundle-b   -> origin/item/content-bundle-b
+2026-12-24T01:58:49.6154840Z  * [new branch]          item/cotel-on-ruff      -> origin/item/cotel-on-ruff
+2026-12-24T01:58:49.6155904Z  * [new branch]          item/cotel-r            -> origin/item/cotel-r
+2026-12-24T01:58:49.6157069Z  * [new branch]          item/curse-of-the-empty-lord -> origin/item/curse-of-the-empty-lord
+2026-12-24T01:58:49.6157885Z  * [new branch]          item/duke-prep-2-r1     -> origin/item/duke-prep-2-r1
+2026-12-24T01:58:49.6158444Z  * [new branch]          item/duke-prep-4        -> origin/item/duke-prep-4
+2026-12-24T01:58:49.6159008Z  * [new branch]          item/duke-route-drops   -> origin/item/duke-route-drops
+2026-12-24T01:58:49.6159692Z  * [new branch]          item/grade-miniquest-reward -> origin/item/grade-miniquest-reward
+2026-12-24T01:58:49.6160328Z  * [new branch]          item/karuulm-heat       -> origin/item/karuulm-heat
+2026-12-24T01:58:49.6160966Z  * [new branch]          item/ruff-closing-line  -> origin/item/ruff-closing-line
+2026-12-24T01:58:49.6161590Z  * [new branch]          item/scar-route-on-main -> origin/item/scar-route-on-main
+2026-12-24T01:58:49.6162464Z  * [new branch]          item/spider-cave-tunnels-6 -> origin/item/spider-cave-tunnels-6
+2026-12-24T01:58:49.6163083Z  * [new branch]          item/strict-raises      -> origin/item/strict-raises
+2026-12-24T01:58:49.6163886Z  * [new branch]          item/strict-wildy-teleport-limit -> origin/item/strict-wildy-teleport-limit
+2026-12-24T01:58:49.6164678Z  * [new branch]          item/test-onentry-live-start -> origin/item/test-onentry-live-start
+2026-12-24T01:58:49.6165299Z  * [new branch]          item/tools-3.3-picker   -> origin/item/tools-3.3-picker
+2026-12-24T01:58:49.6165806Z  * [new branch]          item/tools-3a           -> origin/item/tools-3a
+2026-12-24T01:58:49.6166500Z  * [new branch]          item/tools-prune-split  -> origin/item/tools-prune-split
+2026-12-24T01:58:49.6167218Z  * [new branch]          item/tools-verify-reads -> origin/item/tools-verify-reads
+2026-12-24T01:58:49.6167862Z  * [new branch]          item/weiss-boat-2       -> origin/item/weiss-boat-2
+2026-12-24T01:58:49.6168402Z  * [new branch]          item/weiss-path-3       -> origin/item/weiss-path-3
+2026-12-24T01:58:49.6168947Z  * [new branch]          item/weiss-tunnels-2    -> origin/item/weiss-tunnels-2
+2026-12-24T01:58:49.6169439Z  * [new branch]          main                    -> origin/main
+2026-12-24T01:58:49.6169945Z  * [new branch]          parked/unshipped        -> origin/parked/unshipped
+2026-12-24T01:58:49.6170503Z  * [new branch]          wip/affected-by-row-r1r2 -> origin/wip/affected-by-row-r1r2
+2026-12-24T01:58:49.6171060Z  * [new branch]          wip/araxxor-3           -> origin/wip/araxxor-3
+2026-12-24T01:58:49.6171594Z  * [new branch]          wip/release-10min-p4    -> origin/wip/release-10min-p4
+2026-12-24T01:58:49.6172153Z  * [new branch]          wip/release-3           -> origin/wip/release-3
+2026-12-24T01:58:49.6172684Z  * [new branch]          wip/release-events      -> origin/wip/release-events
+2026-12-24T01:58:49.6173205Z  * [new branch]          wip/release-two         -> origin/wip/release-two
+2026-12-24T01:58:49.6174661Z [command]/usr/bin/git branch --list --remote origin/wip/release-3
+2026-12-24T01:58:49.6178808Z   origin/wip/release-3
+2026-12-24T01:58:49.6188140Z [command]/usr/bin/git rev-parse refs/remotes/origin/wip/release-3
+2026-12-24T01:58:49.6211518Z c5f516c1f6394e0b7af9a9156f996c718b44b880
+2026-12-24T01:58:49.6214266Z ##[endgroup]
+2026-12-24T01:58:49.6214804Z ##[group]Determining the checkout info
+2026-12-24T01:58:49.6216700Z ##[endgroup]
+2026-12-24T01:58:49.6221886Z [command]/usr/bin/git sparse-checkout disable
+2026-12-24T01:58:49.6317914Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T01:58:49.6351197Z ##[group]Checking out the ref
+2026-12-24T01:58:49.6355513Z [command]/usr/bin/git checkout --progress --force -B wip/release-3 refs/remotes/origin/wip/release-3
+2026-12-24T01:58:50.1058895Z Switched to a new branch 'wip/release-3'
+2026-12-24T01:58:50.1062204Z branch 'wip/release-3' set up to track 'origin/wip/release-3'.
+2026-12-24T01:58:50.1087909Z ##[endgroup]
+2026-12-24T01:58:50.1154273Z [command]/usr/bin/git log -1 --format=%H
+2026-12-24T01:58:50.1182861Z c5f516c1f6394e0b7af9a9156f996c718b44b880
+2026-12-24T01:58:50.1391523Z ##[group]Run echo "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"
+2026-12-24T01:58:50.1392066Z [36;1mecho "TESTED-TREE $(git rev-parse 'HEAD^{tree}')"[0m
+2026-12-24T01:58:50.1421640Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-24T01:58:50.1422005Z ##[endgroup]
+2026-12-24T01:58:50.1515048Z TESTED-TREE ca932b7b46f19f6319414768ba5f8b765f92a9c0
+2026-12-24T01:58:50.1637940Z Prepare all required actions
+2026-12-24T01:58:50.1692166Z ##[group]Run ./.github/actions/game-cache-keys
+2026-12-24T01:58:50.1692513Z with:
+2026-12-24T01:58:50.1692745Z ##[endgroup]
+2026-12-24T01:58:50.1760609Z ##[start-action display=Game cache keys;id=keys.keys]
+2026-12-24T01:58:50.2382250Z ##[group]Run echo "vanilla=rsmod-vanilla-v1-40d4c1b23ff014dbe2ff04aeb4e1ba1bec004f9ad207411b2d5838353338c0b8" >> "$GITHUB_OUTPUT"
+2026-12-24T01:58:50.2383214Z [36;1mecho "vanilla=rsmod-vanilla-v1-40d4c1b23ff014dbe2ff04aeb4e1ba1bec004f9ad207411b2d5838353338c0b8" >> "$GITHUB_OUTPUT"[0m
+2026-12-24T01:58:50.2383964Z [36;1mecho "packed=rsmod-packed-v1-$(cd "./$ROOT" && bash tools/ci/cache_inputs_hash.sh)" >> "$GITHUB_OUTPUT"[0m
+2026-12-24T01:58:50.2409503Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-24T01:58:50.2409859Z env:
+2026-12-24T01:58:50.2410106Z   ROOT: 
+2026-12-24T01:58:50.2410313Z ##[endgroup]
+2026-12-24T01:58:50.4187769Z ##[end-action id=keys.keys;outcome=success;conclusion=success;duration_ms=242]
+2026-12-24T01:58:50.4265894Z ##[group]Run actions/cache/restore@v4
+2026-12-24T01:58:50.4266229Z with:
+2026-12-24T01:58:50.4266776Z   path: .data/cache/vanilla
+.data/cache/xteas.json
+
+2026-12-24T01:58:50.4267337Z   key: rsmod-vanilla-v1-40d4c1b23ff014dbe2ff04aeb4e1ba1bec004f9ad207411b2d5838353338c0b8
+2026-12-24T01:58:50.4267827Z   enableCrossOsArchive: false
+2026-12-24T01:58:50.4268277Z   fail-on-cache-miss: false
+2026-12-24T01:58:50.4268547Z   lookup-only: false
+2026-12-24T01:58:50.4268789Z ##[endgroup]
+2026-12-24T01:58:50.5318028Z (node:2363) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T01:58:50.5318711Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T01:58:50.6752079Z Cache hit for: rsmod-vanilla-v1-40d4c1b23ff014dbe2ff04aeb4e1ba1bec004f9ad207411b2d5838353338c0b8
+2026-12-24T01:58:50.6870238Z (node:2363) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-24T01:58:51.8361483Z Received 125829120 of 212918296 (59.1%), 120.0 MBs/sec
+2026-12-24T01:58:52.5011044Z Received 212918296 of 212918296 (100.0%), 122.0 MBs/sec
+2026-12-24T01:58:52.5011481Z Cache Size: ~203 MB (212918296 B)
+2026-12-24T01:58:52.5050868Z [command]/usr/bin/tar -xf /home/runner/work/_temp/3886d5ee-7880-4250-8959-640048371fec/cache.tzst -P -C /home/runner/work/rsmod/rsmod --use-compress-program unzstd
+2026-12-24T01:58:52.7668580Z Cache restored successfully
+2026-12-24T01:58:52.7822590Z Cache restored from key: rsmod-vanilla-v1-40d4c1b23ff014dbe2ff04aeb4e1ba1bec004f9ad207411b2d5838353338c0b8
+2026-12-24T01:58:52.8046246Z ##[group]Run python3 -I tools/ci/base_checks.py boot-static
+2026-12-24T01:58:52.8046948Z [36;1mpython3 -I tools/ci/base_checks.py boot-static[0m
+2026-12-24T01:58:52.8071771Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-24T01:58:52.8072167Z ##[endgroup]
+2026-12-24T01:58:52.9485644Z LOCAL-CHECK SKIP rc=- 0.0s Which tests this push runs   [prints the decision of the scope job]
+2026-12-24T01:58:52.9486911Z LOCAL-CHECK SKIP rc=- 0.0s Checkout sources   [CI checkout action; the local check runs in the current checkout]
+2026-12-24T01:58:52.9487651Z LOCAL-CHECK SKIP rc=- 0.0s Set up Java   [CI toolchain action]
+2026-12-24T01:58:52.9488102Z LOCAL-CHECK SKIP rc=- 0.0s Set up Gradle   [CI toolchain action]
+2026-12-24T01:58:52.9489048Z LOCAL-CHECK SKIP rc=- 0.0s Keep ephemeral ports clear of the game port   [sudo sysctl on the runner; only the headless boot needs it]
+2026-12-24T01:58:52.9490019Z LOCAL-CHECK SKIP rc=- 0.0s Set up RS Mod (game cache from the Actions cache when unchanged)   [CI cache action; locally a complete cache is copied from RSMOD_CACHE instead]
+2026-12-24T01:58:52.9491197Z LOCAL-CHECK SKIP rc=- 0.0s Build server install   [gradle build (S1 is gradle-free)]
+2026-12-24T01:58:52.9969523Z LOCAL-CHECK ok rc=0 0.0s Game cache is complete
+2026-12-24T01:58:53.9104798Z LOCAL-CHECK ok rc=0 0.9s Quest check (static)
+2026-12-24T01:58:58.1934353Z LOCAL-CHECK ok rc=0 4.3s Quest check fixtures (G1)
+2026-12-24T01:58:58.6887191Z LOCAL-CHECK ok rc=0 0.5s Progress test lint fixtures
+2026-12-24T01:59:02.3831677Z LOCAL-CHECK ok rc=0 3.7s Sic residue check
+2026-12-24T01:59:05.2921681Z LOCAL-CHECK ok rc=0 2.9s Ground spawn quest items check
+2026-12-24T01:59:09.6090066Z LOCAL-CHECK ok rc=0 4.3s Boss spec check (static)
+2026-12-24T01:59:11.6237574Z LOCAL-CHECK ok rc=0 2.0s Quest transcript diff
+2026-12-24T01:59:11.7284433Z LOCAL-CHECK ok rc=0 0.1s Transport ap shadow check
+2026-12-24T01:59:11.8948755Z LOCAL-CHECK ok rc=0 0.2s Built quests list check
+2026-12-24T01:59:14.6645052Z LOCAL-CHECK ok rc=0 2.8s Hand-in use-on check
+2026-12-24T01:59:15.4423976Z LOCAL-CHECK ok rc=0 0.8s Inline quest rewards check
+2026-12-24T01:59:20.5847107Z LOCAL-CHECK ok rc=0 5.1s Silent quest npc check
+2026-12-24T01:59:59.9687817Z LOCAL-CHECK ok rc=0 39.4s Quest spec lint
+2026-12-24T02:00:00.2306990Z LOCAL-CHECK ok rc=0 0.3s Runtime quest npc spawn check
+2026-12-24T02:00:00.6506253Z LOCAL-CHECK ok rc=0 0.4s Bound npc spawn check
+2026-12-24T02:00:01.4490219Z LOCAL-CHECK ok rc=0 0.8s Loc clickable check
+2026-12-24T02:00:01.5370867Z LOCAL-CHECK ok rc=0 0.1s Real quest values check
+2026-12-24T02:00:03.2835040Z LOCAL-CHECK ok rc=0 1.7s Transient quest state check
+2026-12-24T02:00:04.2188197Z LOCAL-CHECK ok rc=0 0.9s Special attack coverage
+2026-12-24T02:00:04.2658934Z LOCAL-CHECK ok rc=0 0.0s Special coverage fixtures
+2026-12-24T02:00:04.4291407Z LOCAL-CHECK ok rc=0 0.2s Climb fallback pairs
+2026-12-24T02:00:04.4863143Z LOCAL-CHECK ok rc=0 0.1s Climb pairs fixtures
+2026-12-24T02:00:27.6189515Z LOCAL-CHECK ok rc=0 23.1s Arrival floors
+2026-12-24T02:00:27.6938448Z LOCAL-CHECK ok rc=0 0.1s Arrival floors fixtures
+2026-12-24T02:00:29.3665929Z LOCAL-CHECK ok rc=0 1.7s Completion vars check
+2026-12-24T02:00:38.5036116Z LOCAL-CHECK ok rc=0 9.1s Npc anim skeleton check
+2026-12-24T02:00:38.5980059Z LOCAL-CHECK ok rc=0 0.1s POH template check
+2026-12-24T02:00:38.6338691Z LOCAL-CHECK ok rc=0 0.0s QH allow evidence check
+2026-12-24T02:00:39.4505936Z LOCAL-CHECK ok rc=0 0.8s Test shortcut check (give)
+2026-12-24T02:00:40.1264702Z LOCAL-CHECK ok rc=0 0.7s Placeholder model check (spawned npcs)
+2026-12-24T02:00:41.4093023Z LOCAL-CHECK ok rc=0 1.3s Varbit width check
+2026-12-24T02:00:41.4694144Z LOCAL-CHECK ok rc=0 0.1s Baseline ratchet
+2026-12-24T02:00:42.7356491Z LOCAL-CHECK ok rc=0 1.3s Baseline ratchet fixtures
+2026-12-24T02:00:46.7043998Z LOCAL-CHECK ok rc=0 4.0s Strict gate fixtures
+2026-12-24T02:00:51.8780021Z LOCAL-CHECK ok rc=0 5.2s Bundle check fixtures
+2026-12-24T02:00:51.9085545Z LOCAL-CHECK ok rc=0 0.0s Verify mode fixtures
+2026-12-24T02:00:51.9930058Z LOCAL-CHECK ok rc=0 0.1s Gate eval fixtures
+2026-12-24T02:00:52.1609183Z LOCAL-CHECK RED rc=1 0.2s Verify logic fixtures
+2026-12-24T02:00:52.1609744Z     Traceback (most recent call last):
+2026-12-24T02:00:52.1610366Z       File "/home/runner/work/rsmod/rsmod/tools/ci/verify_logic_test.py", line 12, in <module>
+2026-12-24T02:00:52.1611029Z         import verify  # noqa: E402
+2026-12-24T02:00:52.1611582Z         ^^^^^^^^^^^^^
+2026-12-24T02:00:52.1612076Z       File "/home/runner/work/rsmod/rsmod/tools/ci/verify.py", line 76, in <module>
+2026-12-24T02:00:52.1612476Z         import check_record  # noqa: E402
+2026-12-24T02:00:52.1612802Z         ^^^^^^^^^^^^^^^^^^^
+2026-12-24T02:00:52.1613100Z     ModuleNotFoundError: No module named 'check_record'
+2026-12-24T02:00:52.2016577Z LOCAL-CHECK ok rc=0 0.0s Reuse lines fixtures
+2026-12-24T02:00:52.7029593Z LOCAL-CHECK ok rc=0 0.5s Reuse lines mutants
+2026-12-24T02:00:53.3952375Z LOCAL-CHECK ok rc=0 0.7s Rail rows fixtures
+2026-12-24T02:00:53.4452771Z LOCAL-CHECK ok rc=0 0.0s Deploy check fixtures
+2026-12-24T02:00:53.5427796Z LOCAL-CHECK ok rc=0 0.1s Stage visibility fixtures
+2026-12-24T02:00:55.3959942Z LOCAL-CHECK ok rc=0 1.9s Stage visibility notes
+2026-12-24T02:00:55.6100441Z LOCAL-CHECK ok rc=0 0.2s Seeded random fixtures
+2026-12-24T02:01:01.0843855Z LOCAL-CHECK ok rc=0 5.5s Base fixtures
+2026-12-24T02:01:01.2345837Z LOCAL-CHECK ok rc=0 0.2s Internal API scan fixtures
+2026-12-24T02:01:10.7740295Z LOCAL-CHECK ok rc=0 9.5s Release plan fixtures
+2026-12-24T02:01:10.8211652Z LOCAL-CHECK ok rc=0 0.0s Part tests of new quests and bosses
+2026-12-24T02:01:13.5999488Z LOCAL-CHECK ok rc=0 2.8s Seeded random
+2026-12-24T02:01:13.6754573Z LOCAL-CHECK ok rc=0 0.1s Op coverage fixtures (C1)
+2026-12-24T02:01:13.8177772Z LOCAL-CHECK ok rc=0 0.1s Ticket checks fixtures
+2026-12-24T02:01:13.9519286Z LOCAL-CHECK ok rc=0 0.1s Op new fixtures
+2026-12-24T02:01:14.1928440Z LOCAL-CHECK ok rc=0 0.2s Content steps fixtures
+2026-12-24T02:01:14.2564180Z LOCAL-CHECK ok rc=0 0.1s Branch prune fixtures
+2026-12-24T02:01:14.3312846Z LOCAL-CHECK ok rc=0 0.1s Tree reuse fixtures
+2026-12-24T02:01:14.9142099Z LOCAL-CHECK ok rc=0 0.6s Judge files fixtures
+2026-12-24T02:01:14.9693272Z LOCAL-CHECK ok rc=0 0.1s Signals fixtures
+2026-12-24T02:01:15.0185447Z LOCAL-CHECK ok rc=0 0.0s Game cache fixtures
+2026-12-24T02:01:21.4755213Z LOCAL-CHECK ok rc=0 6.5s Local check fixtures
+2026-12-24T02:01:24.4159668Z LOCAL-CHECK ok rc=0 2.9s S1 runner fixtures (R3)
+2026-12-24T02:01:24.5368526Z LOCAL-CHECK ok rc=0 0.1s Metrics fixtures (M1)
+2026-12-24T02:01:24.8621326Z LOCAL-CHECK ok rc=0 0.3s Release events fixtures
+2026-12-24T02:01:24.8622320Z LOCAL-CHECK SKIP rc=- 0.0s Headless boot test   [needs the gradle-built server install]
+2026-12-24T02:01:24.8622984Z LOCAL-CHECK SKIP rc=- 0.0s Op coverage (C1)   [reads the headless boot's runtime logs (.data/logs), which exist only after the boot]
+2026-12-24T02:01:24.8623594Z LOCAL-CHECK SKIP rc=- 0.0s Upload unbound ops dump   [CI artifact upload]
+2026-12-24T02:01:24.8624070Z LOCAL-CHECK SKIP rc=- 0.0s Upload quest-check report   [CI artifact upload]
+2026-12-24T02:01:24.8624555Z LOCAL-CHECK SKIP rc=- 0.0s Failures   [collects this job's failures for the one report]
+2026-12-24T02:01:24.8625031Z LOCAL-CHECK SKIP rc=- 0.0s Upload failures   [CI artifact upload]
+2026-12-24T02:01:24.8625574Z LOCAL-CHECK SKIP rc=- 0.0s Boot log excerpt (no cache data)   [prints the headless boot log on failure]
+2026-12-24T02:01:24.8626106Z LOCAL-CHECK SKIP rc=- 0.0s Upload server install   [CI artifact upload]
+2026-12-24T02:01:24.8881625Z LOCAL-CHECK ok rc=0 0.0s kotlin.test imports (local)
+2026-12-24T02:01:24.8882369Z LOCAL-CHECK SKIP rc=- 0.0s Quest spec Wiki grade (local)   [needs WIKI_CACHE (a local Wiki copy); CI has none. Runs whenever WIKI_CACHE is set]
+2026-12-24T02:01:24.8883074Z LOCAL-CHECK steps=81 ran=65 red=1 skipped=16 scoped=0 unclassified=0 secs=152 wall=152 budget=60 OVER
+2026-12-24T02:01:24.8973625Z ##[error]boot static steps: red=1 scoped=0 unclassified=0
+2026-12-24T02:01:24.8981335Z FOCUSED-BOOT-STATIC 65/65 RED
+2026-12-24T02:01:24.9031251Z ##[error]Process completed with exit code 1.
+2026-12-24T02:01:24.9166510Z Post job cleanup.
+2026-12-24T02:01:25.0024491Z [command]/usr/bin/git version
+2026-12-24T02:01:25.0065240Z git version 2.56.1
+2026-12-24T02:01:25.0100642Z Temporarily overriding HOME='/home/runner/work/_temp/632735cf-4d9b-47e2-a8dd-1b50b753fc77' before making global git config changes
+2026-12-24T02:01:25.0101980Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T02:01:25.0104468Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rsmod/rsmod
+2026-12-24T02:01:25.0145465Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T02:01:25.0181336Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T02:01:25.0459156Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T02:01:25.0486704Z http.https://github.com/.extraheader
+2026-12-24T02:01:25.0497051Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T02:01:25.0535103Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T02:01:25.0844640Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T02:01:25.0882657Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T02:01:25.1358667Z Cleaning up orphan processes
+2026-12-24T02:01:25.1674544Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

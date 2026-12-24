@@ -24,6 +24,7 @@ The selection is the release's own (tools/ci/affected_tests.py writes .data/ci/a
 takes the focused run's own filter instead and says so in `selection_source`: a stand-in for a dry check, not a count.
 """
 import argparse
+import base64
 import glob
 import json
 import os
@@ -31,7 +32,14 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gh_logs  # noqa: E402
+import reuse_lines as rl  # noqa: E402
+
 REPO = "theryanct/rsmod"
+from ticket_checks import TRUSTED as TICKET_TRUSTED  # noqa: E402  (the copy beside this script: main's in CI)
+BOOT_CHECKS = rl.BOOT_CHECKS
+RAW_RX = re.compile(r"^([^\t]*)\t[^\t]*\t(.*)$")  # gh run view --log: job, step, then the stamped line
 WORKFLOWS = {"focused": "focused-integ.yml", "strict": "strict-quests.yml", "boot": "batch-boot.yml",
              "ticket": "ticket-checks.yml"}
 PAGES = 5  # newest 500 runs per workflow: far more than a day's
@@ -73,6 +81,54 @@ def signal_lines(log_text):
         if msg.startswith(SIGNALS):
             out.append(msg.strip())
     return out
+
+
+def reuse_log_lines(log_text):
+    """[(job, line)] of the log's REUSED-* / REUSE-TWIN lines, each as reuse_lines reads it (contract 1: the job's
+    name kept, so a line from any job but `reused` is red there; an env block or an echo never matches)."""
+    out = []
+    for raw in (log_text or "").splitlines():
+        m = RAW_RX.match(raw)
+        if not m:
+            continue
+        t = rl.whole(m.group(2))
+        if rl.START_RX.match(t) or t.startswith("REUSE-TWIN "):
+            out.append((m.group(1), t))
+    return out
+
+
+def boot_skipped_steps(raw_jobs):
+    """True when the run's job boot skipped any step (then whether it stood down its static steps is asked)."""
+    return any(s.get("conclusion") == "skipped" for j in raw_jobs or [] if j.get("name") == rl.BOOT_JOB
+               for s in j.get("steps") or [])
+
+
+def reuse_evidence(gh, b, rlines, raw_jobs, safe):
+    """boot.reuse for release_count (twins contract 4): job `reused`'s lines, the latest attempt's jobs, the run's tree,
+    Real-Run: from the run's head commit, each named twin looked up on GitHub, and job boot's steps against the head's
+    boot_checks.txt with main's (the head's first parent) UNION the head's (contract 2, 2b). Anything unread is left
+    out, so the reader is red on it, never green."""
+    head = b.get("head_sha")
+    c = safe(f"boot {b['id']}: head commit {str(head)[:9]}", gh.commit, head) or {}
+    parent = (c.get("parents") or [None])[0]
+    listed = rl.step_names(safe(f"boot {b['id']}: {BOOT_CHECKS} at {str(head)[:9]}", gh.file_at, head, BOOT_CHECKS))
+    main_list = rl.step_names(safe(f"boot {b['id']}: {BOOT_CHECKS} at {str(parent)[:9]}", gh.file_at, parent, BOOT_CHECKS)
+                              if parent else None)
+    look = rl.gh_lookup(lambda p: gh.api(f"repos/{REPO}/{p}"), gh.job_log)
+    lookup = {}
+    for _, t in rlines:
+        m = rl.LINE_RX.fullmatch(t)
+        if not m:
+            continue
+        run, job = int(m.group(2)), int(m.group(3))
+        key = f"{run}/{job}"
+        if key not in lookup:
+            got = safe(f"twin run {run} job {job}", look, run, job)
+            if got:
+                lookup[key] = got
+    return {"lines": [list(x) for x in rlines], "jobs": [[j.get("name"), j.get("conclusion")] for j in raw_jobs or []],
+            "tree": b.get("tree"), "real_run": any(x.startswith("Real-Run:") for x in (c.get("message") or "").splitlines()),
+            "lookup": lookup, "boot": rl.boot_of(raw_jobs, listed, rl.union_of(main_list, listed))}
 
 
 def reused_run(lines):
@@ -128,7 +184,9 @@ def ticket_records(jsons, problems):
             problems.append(f"ticket record {name} is not JSON")
             continue
         out.append({"check": r.get("check"), "ok": r.get("ok"), "sha": r.get("sha"), "line": r.get("line"), "source": "ci",
-                    "rec_run": r.get("run"), "rec_attempt": r.get("attempt")})
+                    "rec_run": r.get("run"), "rec_attempt": r.get("attempt"),
+                    # 12-24 A1: what a tooling release's count needs to take the record (release_count.traced_problem)
+                    **{k: r.get(k) for k in ("tree", "trace", "outside", "closure", "checkers", "workflow_ref", "event")}})
     return out
 
 
@@ -182,10 +240,34 @@ class Gh:
             base = git("merge-base", "origin/main", sha).strip()
             return [x for x in git("diff", "--name-only", "--no-renames", base, sha).splitlines() if x]
         got = self.api(f"repos/{self.repo}/compare/main...{sha}")
-        names = [f["filename"] for f in got.get("files") or []]
-        if len(names) >= 300:
-            raise GhError(f"compare main...{sha[:9]} lists {len(names)} files: GitHub cuts it at 300, give --root")
-        return names
+        listed = got.get("files") or []
+        if len(listed) >= 300:
+            raise GhError(f"compare main...{sha[:9]} lists {len(listed)} files: GitHub cuts it at 300, give --root")
+        # a rename comes as both names, like git diff --no-renames (12-24: the tools-only rule must see the old path too)
+        return [n for f in listed for n in (f.get("previous_filename"), f["filename"]) if n]
+
+    def blobs(self, sha, paths):
+        """{path: {"main": blob, "release": blob}} for the ticket count's trusted files (12-24 A1), from the release
+        checkout: origin/main's and R's. "" = no such file. Without a checkout: GhError (no CI source, fails closed)."""
+        if not self.root:
+            raise GhError("no release checkout (--root): the blobs of the ticket checkers can't be read")
+        out = {}
+        for p in paths:
+            got = {}
+            for k, ref in (("main", "origin/main"), ("release", sha)):
+                r = subprocess.run(["git", "-C", self.root, "rev-parse", "-q", "--verify", f"{ref}:{p}"],
+                                   capture_output=True, text=True)
+                got[k] = r.stdout.strip() if r.returncode == 0 else ""
+            out[p] = got
+        return out
+
+    def pr_heads(self, sha):
+        """The head branches of the open pull requests into main whose head is exactly R."""
+        got = self.api(f"repos/{self.repo}/commits/{sha}/pulls")
+        if not isinstance(got, list):
+            raise GhError("the pull requests of R can't be read")
+        return sorted({p["head"]["ref"] for p in got if p.get("state") == "open" and p.get("base", {}).get("ref") == "main"
+                       and p.get("head", {}).get("sha") == sha})
 
     def runs(self, workflow):
         out = []
@@ -208,6 +290,27 @@ class Gh:
     def jobs(self, run_id):
         return [{"name": j["name"], "conclusion": j["conclusion"]}
                 for j in self.api(f"repos/{self.repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]]
+
+    def raw_jobs(self, run_id):
+        """The latest attempt's jobs as GitHub gives them, steps included (job boot's steps: twins contract 2)."""
+        return self.api(f"repos/{self.repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
+
+    def commit(self, sha):
+        """{message, parents [sha]} of one commit."""
+        c = self.api(f"repos/{self.repo}/commits/{sha}")
+        return {"message": c["commit"]["message"], "parents": [p["sha"] for p in c.get("parents") or []]}
+
+    def file_at(self, sha, path):
+        """One file's text at a commit; raises when it can't be read."""
+        got = self.api(f"repos/{self.repo}/contents/{path}?ref={sha}")
+        return base64.b64decode(got["content"]).decode("utf-8")
+
+    def job_log(self, job_id):
+        """One job's log through gh_logs (the one reader of job logs: gh_logs_test pins it)."""
+        try:
+            return gh_logs.job_log(self.repo, job_id)
+        except gh_logs.GhLogError as e:
+            raise GhError(str(e)) from None
 
     def annotations(self, run_id):
         """Every check-run annotation of the run's jobs (the API, never a log grep: an echoed `::error::` in script text
@@ -341,6 +444,12 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
             ann = None if more is None else ann + more
         ev["boot"] = {"run": b["id"], "conclusion": b["conclusion"], "tree": b["tree"], "lines": lines, "reused": reused,
                       "own_lines": own_lines, "annotations": ann}
+        # Twins (contract 4): the release run's own job `reused` lines, or job boot standing its steps down, are judged
+        # by reuse_lines.check at the count; boot.reuse is what it reads.
+        rlines = reuse_log_lines(text)
+        raw = safe(f"boot {b['id']}: jobs and steps", gh.raw_jobs, b["id"]) or []
+        if rlines or boot_skipped_steps(raw):
+            ev["boot"]["reuse"] = reuse_evidence(gh, b, rlines, raw, safe)
         # The whole suite, when the run had one (mode=full): its integ / * jobs and its merged JUnit.
         jobs = safe(f"boot {b['id']}: jobs", gh.jobs, b["id"]) or []
         integ_jobs = [j for j in jobs if j["name"].startswith("integ / ")]
@@ -371,10 +480,14 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
             problems.append(f"short from boot: SHORT-RELEASE yes, but the rail-gate's plan is mode={modes[-1]}")
     t = picked.get("ticket")
     if t:
-        names = [n for n in (safe(f"ticket {t['id']}: artifacts", gh.artifacts, t["id"]) or [])
-                 if n.startswith("ticket-checks-")]
+        # 12-24 A1: only the run's NEWEST attempt's artifact (its name carries the attempt): an older attempt's records
+        # are never read, so no "listed last" decides between two.
+        want_name = f"ticket-checks-{sha}-{t.get('attempt')}"
+        names = [n for n in (safe(f"ticket {t['id']}: artifacts", gh.artifacts, t["id"]) or []) if n == want_name]
         if not names:
-            problems.append(f"ticket {t['id']}: no ticket-checks-* artifact")
+            problems.append(f"ticket {t['id']}: no {want_name} artifact (the run's newest attempt)")
+        ev["ticket_blobs"] = safe("ticket: the checkers' blobs", gh.blobs, sha, TICKET_TRUSTED)
+        ev["pr_heads"] = safe("ticket: the release's pull requests", gh.pr_heads, sha)
         for n in names:
             dest = os.path.join(work, f"ticket-{t['id']}", n)
             if not safe(f"ticket {t['id']}: download {n}", gh.download, t["id"], n, dest):
@@ -384,7 +497,8 @@ def collect(gh, sha, work, selection_text=None, module_classes=None, from_focuse
                 problems.append(f"ticket {t['id']}: artifact {n} holds no record")
             for r in recs:  # the run they came from, judged by release_count as the hook's from_ci does (12-23 review)
                 r.update(run=t["id"], attempt=t.get("attempt"), run_event=t.get("event"),
-                         run_conclusion=t.get("conclusion"), run_status=t.get("status"), run_sha=t.get("head_sha"))
+                         run_conclusion=t.get("conclusion"), run_status=t.get("status"), run_sha=t.get("head_sha"),
+                         run_branch=t.get("branch"), run_tree=t.get("tree"))
             ev["ticket"] += recs
     if laptop_ticket is not None:
         ev["ticket"] += laptop_ticket_rows(laptop_ticket, problems)

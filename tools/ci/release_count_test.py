@@ -148,19 +148,32 @@ STATIC_LINE = f"REUSED-BOOTSTATIC run=11 job=112 sha={HEAD} tree={TREE} source=f
 TWIN_RUN = {"status": "completed", "conclusion": "success", "head_sha": HEAD, "tree": TREE, "event": "push"}
 
 
-def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True, units=4810):
+STEPS = ["Judge files", "Signals"]  # the run head's boot_checks.txt names (3.4: BOOTSTATIC is job boot's steps)
+
+
+def twin_static_log(names):
+    return "\n".join([f"LOCAL-CHECK ok rc=0 1.0s {n}" for n in names] + [f"FOCUSED-BOOT-STATIC {len(names)}/{len(names)} green"])
+
+
+def reused(e, lines=(UNIT_LINE, STATIC_LINE), unit_red=False, block=True, units=4810, boot="stood down",
+           union=None, twin_ran=None):
+    """boot: job boot's block ("stood down": every listed step skipped, None: left out); union: main's | the head's
+    names (default STEPS); twin_ran: the steps the BOOTSTATIC twin's log proves (default STEPS)."""
     e["boot"]["lines"] = [x for x in e["boot"]["lines"] if not x.startswith(("BASE-EVIDENCE", "BOOT-STATIC"))] + list(lines)
     if block:
         e["boot"]["reuse"] = {
             "lines": [["reused", x] for x in lines], "tree": TREE, "real_run": False,
-            "jobs": [["base / unit", "skipped"], ["boot-static", "skipped"], ["base / static", "success"]],
+            "jobs": [["base / unit", "skipped"], ["boot", "success"], ["base / static", "success"]],
+            "boot": None if boot is None else {
+                "status": "completed", "conclusion": "success", "steps": [["Set up job", "success"]] + [[n, "skipped"] for n in STEPS],
+                "listed": list(STEPS), "union": list(STEPS if union is None else union)},
             "lookup": {"13/131": {"run": dict(TWIN_RUN, path=".github/workflows/batch-boot.yml",
                                               conclusion="failure" if unit_red else "success"),
                                   "job": {"run_id": 13, "name": "base / unit", "status": "completed", "conclusion": "success"},
                                   "log": f"BASE-EVIDENCE unit testcases={units}"},
                        "11/112": {"run": dict(TWIN_RUN, path=".github/workflows/focused-integ.yml"),
                                   "job": {"run_id": 11, "name": "boot-static", "status": "completed", "conclusion": "success"},
-                                  "log": "FOCUSED-BOOT-STATIC 41/41 green"}}}
+                                  "log": twin_static_log(STEPS if twin_ran is None else twin_ran)}}}
 
 
 ok, line, probs = with_(reused)
@@ -173,6 +186,17 @@ must_fail("(E) a refused twin gives no stand-in: the missing lines count too",
           lambda e: reused(e, unit_red=True), "no 'BASE-EVIDENCE testcases=' line")
 # 3.2 review S3: the count's own unit limit holds for a twin (it stood for 1805 with any number before)
 must_fail("(E) a UNIT twin with one unit test", lambda e: reused(e, units=1), "1 unit testcases, fewer than")
+# 3.4 reader (contract 2, 2b): BOOTSTATIC is job boot's steps, the twin asked again for main's | the head's list
+must_fail("(3.4) a BOOTSTATIC line with no job boot block", lambda e: reused(e, boot=None), "job boot and its steps are not given")
+must_fail("(3.4) a step main lists that the twin never ran (union wider than the twin's log)",
+          lambda e: reused(e, union=STEPS + ["Old step"]), "no LOCAL-CHECK ok line there: Old step")
+must_fail("(3.4) the twin ran only part of the head's list", lambda e: reused(e, twin_ran=STEPS[:1]),
+          "no LOCAL-CHECK ok line there: Signals")
+must_fail("(3.4) job boot ran a listed step (it did not stand down)",
+          lambda e: (reused(e), e["boot"]["reuse"]["boot"]["steps"].__setitem__(1, ["Judge files", "success"])),
+          "boot step 'Judge files' is ['success']")
+must_fail("(3.4) job boot stood its steps down with no REUSED-BOOTSTATIC line",
+          lambda e: reused(e, lines=(UNIT_LINE,)), "job boot skipped every step of boot_checks.txt with no REUSED-BOOTSTATIC")
 must_fail("(E) a REUSED-STATIC line the collector kept, with no reuse evidence (S4)",
           lambda e: e["boot"]["lines"].append(f"REUSED-STATIC run=11 job=111 sha={HEAD} tree={TREE} source=focused-integ.yml:static"),
           "no reuse evidence")
@@ -256,10 +280,10 @@ want("form (b) content, full: green with every shard, the report, RAN-ONCE and t
 ok, line, probs, said = run_all(tooling)
 want("form (c) tooling-only: green; strict NOT NEEDED (tooling), ticket from the laptop record",
      ok and "form=tooling" in line and has(said, "NOT NEEDED strict, because a tooling-only release",
-                                           "NEED ticket from laptop", "NEED integ: mode=full"))
+                                           "NEED ticket from traced", "NEED integ: mode=full"))
 ok, line, probs, said = run_all(mixed)
 want("form (d) mixed: green with a MIXED-BATCH line; ticket from the laptop record (tools changed)",
-     ok and "form=mixed" in line and has(said, "MIXED-BATCH tooling=1 content=1", "NEED ticket from laptop"))
+     ok and "form=mixed" in line and has(said, "MIXED-BATCH tooling=1 content=1", "NEED ticket from traced"))
 ok, _, _, said = run_all()
 want("every known form prints all five kinds, none left out silently",
      sum(x.startswith(("NEED ", "NOT NEEDED ")) for x in said) == 5)
@@ -296,6 +320,114 @@ must_fail_all("content: a laptop record does not stand for ticket-checks",
               (lambda e: [r.update(source="laptop") for r in e["ticket"]],), "no op_new record from a ticket-checks run")
 must_fail_all("mixed: ticket-checks rows are not trusted when tools changed",
               (mixed, lambda e: [r.update(source="ci") for r in e["ticket"]]), "from the laptop ticket")
+# ---- A1 (12-24): ONE rule for a tooling or mixed release: per check, the ticket-checks record when it is TRACED and
+# main's (release_count.traced_problem), else the laptop ticket's record. It replaces #396's tools-only list; what that
+# list's cases pinned and what changed is written beside each case. ----
+PRUNE_FILES = ["tools/ci/branch_prune.py", "tools/ci/branch_prune_test.py"]  # b353e4df8's diff
+MAIN_BLOB = {p: f"{i:x}" * 40 for i, p in enumerate(rc.tc.TRUSTED, 1)}
+BRANCH = "item/x"
+
+
+def traced(e, files=None):
+    """A tooling release whose ticket-checks run is traced and main's: blobs, branch, workflow, closure, trace."""
+    e["files"] = list(files or PRUNE_FILES)
+    e["strict"] = []
+    e["ticket_blobs"] = {p: {"main": b, "release": b} for p, b in MAIN_BLOB.items()}
+    e["pr_heads"] = [BRANCH]
+    for r in e["ticket"]:
+        r.update(source="ci", tree=TREE, run_tree=TREE, run_branch=BRANCH, event="workflow_dispatch",
+                 workflow_ref=f"{rc.REPO}/{rc.TICKET_WORKFLOW}@refs/heads/{BRANCH}", trace="whole", outside=[],
+                 closure=list(rc.tc.CLOSURE[rc.CHECK_OF[r["check"]]]),
+                 checkers={p: b for p, b in MAIN_BLOB.items() if p != rc.TICKET_WORKFLOW})
+
+
+def laptop_too(e):
+    e["ticket"] += [dict(r, source="laptop", ok=True, line="laptop") for r in copy.deepcopy(e["ticket"])
+                    if r.get("source") == "ci"]
+
+
+ok, line, probs, said = run_all(traced)
+want("A1 tooling, traced and main's: green with both rows from ticket-checks; strict NOT NEEDED (tooling)",
+     ok and "form=tooling" in line and has(said, "NEED ticket from traced", "TICKET op_new from ci (traced): run 4 attempt 1",
+                                           "TICKET content_steps from ci (traced)", "NOT NEEDED strict, because a tooling-only"))
+ok, line, probs, said = run_all(lambda e: traced(e, PRUNE_FILES + ["content/skills/src/main/kotlin/Fishing.kt"]))
+want("A1 mixed (a content release with a tools row), traced and main's: green from ticket-checks, no laptop wait",
+     ok and "form=mixed" in line and has(said, "TICKET op_new from ci (traced)"))
+# Superseded #396 cases (gate files): local_check.py + its inputs, batch-boot.yml, tools_only*, release_count.py, a
+# new tools file and content: the checkers run the release's own copies of those in the release's checkout, as the
+# laptop's do, and the trace shows nothing outside the release was read, so the traced record stands for them.
+for gate in ("tools/ci/local_check.py", "tools/ci/local_check_inputs.tsv", ".github/workflows/batch-boot.yml",
+             "tools/ci/tools_only.py", "tools/ci/tools_only_paths.tsv", "tools/ci/release_count.py", "tools/ci/brand_new.py"):
+    ok, _, _, said = run_all(lambda e, g=gate: traced(e, PRUNE_FILES + [g]))
+    want(f"A1 (supersedes #396's laptop-only case): {gate} changed, traced and main's checkers: from ticket-checks",
+         ok and has(said, "TICKET op_new from ci (traced)"))
+# The must-fails: the record can't stand, so the laptop record is needed (and missing here)
+for path in rc.tc.TRUSTED:
+    must_fail_all(f"A1: the release changes {path}: the laptop record",
+                  (traced, lambda e, p=path: e["ticket_blobs"][p].update(release="e" * 40)),
+                  f"no op_new record from the laptop ticket (no CI source: the release changes {path}")
+must_fail_all("A1: a checker that ran is not main's", (traced, lambda e: e["ticket"][0]["checkers"].update(
+    {"tools/ci/op_new.py": "e" * 40})), "the record's tools/ci/op_new.py is eeeeeeeee")
+must_fail_all("A1: a checker blob missing in the record", (traced, lambda e: e["ticket"][0]["checkers"].pop("tools/ci/file_trace.py")),
+              "the record's tools/ci/file_trace.py is None")
+must_fail_all("A1: blobs not read (no checkout)", (traced, lambda e: e.__setitem__("ticket_blobs", None)), "blobs on main and R were not read")
+must_fail_all("A1: a trusted file not on main", (traced, lambda e: e["ticket_blobs"][rc.TICKET_WORKFLOW].update(main="", release="")),
+              f"{rc.TICKET_WORKFLOW} is not on main")
+must_fail_all("A1: another closure in the record", (traced, lambda e: e["ticket"][1]["closure"].append("tools/ci/x.py")),
+              "is not main's pinned")
+must_fail_all("A1: dispatched from another ref with the same sha", (traced, lambda e: [r.update(run_branch="probe/x") for r in e["ticket"]]),
+              "dispatched on 'probe/x', not on the release's branch")
+must_fail_all("A1: no pull request read", (traced, lambda e: e.__setitem__("pr_heads", None)), "pull request was not read")
+must_fail_all("A1: made by another workflow file", (traced, lambda e: e["ticket"][0].update(
+    workflow_ref=f"{rc.REPO}/.github/workflows/other.yml@refs/heads/{BRANCH}")), "not ticket-checks.yml dispatched on item/x")
+must_fail_all("A1: the record's own event is a push", (traced, lambda e: e["ticket"][0].update(event="push")), "(push)")
+must_fail_all("A1: the record's tree is another", (traced, lambda e: e["ticket"][0].update(tree="c" * 40)), "the record's tree ccccccccc")
+must_fail_all("A1: the run's tree is another", (traced, lambda e: e["ticket"][0].update(run_tree="c" * 40)), "is not the release's")
+must_fail_all("A1: no whole trace", (traced, lambda e: e["ticket"][0].update(trace="none", outside=["(no strace on this machine)"])),
+              "no whole trace: (no strace on this machine)")
+must_fail_all("A1: no trace fields at all (a record from before A1)", (traced, lambda e: [r.pop(k) for r in e["ticket"]
+                                                                       for k in ("trace", "outside")]), "no whole trace")
+must_fail_all("A1: a read outside the release", (traced, lambda e: e["ticket"][1].update(outside=["/home/runner/code/rsmod/x"])),
+              "touched 1 path(s) outside the release: /home/runner/code/rsmod/x")
+must_fail_all("A1: an older attempt's record (the newest attempt decides)", (traced, lambda e: e["ticket"][0].update(rec_attempt=0)),
+              "record names run 4 attempt 0")
+must_fail_all("A1: two records of one check (no listed-last pick)", (traced, lambda e: e["ticket"].append(dict(e["ticket"][0]))),
+              "2 ticket-checks records")
+must_fail_all("A1: a probe push run", (traced, lambda e: [r.update(run_event="push") for r in e["ticket"]]), "not a dispatched one")
+must_fail_all("A1: a run on another commit of the same tree", (traced, lambda e: [r.update(run_sha="c" * 40) for r in e["ticket"]]),
+              "not on R itself")
+must_fail_all("A1: the run not finished", (traced, lambda e: [r.update(run_status="in_progress") for r in e["ticket"]]), "has not finished")
+must_fail_all("A1: trusted but red is red (no fallback to a green laptop record)",
+              (traced, laptop_too, lambda e: e["ticket"][0].update(ok=False, line="1 new option")), "op_new red")
+must_fail_all("A1: the run red while its traced records say ok", (traced, lambda e: [r.update(run_conclusion="failure") for r in e["ticket"]]),
+              "which does not match its records")
+must_fail_all("A1: records of another sha", (traced, lambda e: [r.__setitem__("sha", "d" * 40) for r in e["ticket"]]),
+              "record is for ddddddddd")
+ok, _, _, said = run_all(traced, laptop_too, lambda e: e["ticket"][1].update(outside=["/home/runner/x"]))
+want("A1: per check: op_new from ticket-checks, content_steps (outside read) from the laptop record, green",
+     ok and has(said, "TICKET op_new from ci (traced)", "TICKET content_steps from the laptop: no CI source: its run touched"))
+ok, line, probs, said = run_all(traced, lambda e: [r.update(source="laptop") for r in e["ticket"]])
+want("A1: a laptop record alone still counts for a tooling release (as before)",
+     ok and has(said, "TICKET op_new from the laptop: no CI source: no ticket-checks record"))
+want("A1: the closures and trusted files read are the ones beside release_count.py (main's in CI), never the release's",
+     os.path.dirname(os.path.abspath(rc.tc.__file__)) == os.path.dirname(os.path.abspath(rc.__file__))
+     and rc.TICKET_WORKFLOW in rc.tc.TRUSTED and "tools/ci/ticket_checks.py" in rc.tc.TRUSTED)
+
+# ---- the real evidence of #396's release commit b353e4df8 (collected 12-24 from its runs: focused 51528634261, strict
+# 51528639281, Batch boot 51532513290, ticket-checks 51534374409). PINNED. Superseded by A1: its ticket-checks run is from
+# before the trace, so its records carry no trace and no blobs were collected: under the one rule the laptop record is
+# needed, and the count is red until a traced ticket-checks run (or the laptop ticket) is there.
+REAL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "release_evidence_b353e4df8.json"),
+                      encoding="utf-8"))
+want("real b353e4df8: the fixture is that release (sha, files, the four runs)",
+     REAL["sha"] == "b353e4df87a80848079b42f24a4fb301e2018e0d" and sorted(REAL["files"]) == PRUNE_FILES
+     and {r.get("run") for r in REAL["ticket"]} == {51534374409})
+ok, line, probs, said = rc.count_all(copy.deepcopy(REAL))
+want("real b353e4df8 (pinned, A1): red only for the ticket rows, from the laptop (an untraced run, no blobs read)",
+     not ok and line.startswith("RELEASE-COUNT red sha=b353e4df8 classes=122/122 ") and "form=tooling" in line
+     and sorted(probs) == sorted(f"ticket: no {c} record from the laptop ticket (no CI source: the checkers' blobs on main and "
+                                 "R were not read)" for c in ("op_new", "content_steps")))
+
 must_fail_all("a strict run that is there and red counts, needed or not",
               (tooling, lambda e: e.__setitem__("strict", copy.deepcopy(GOOD["strict"]))
                or e["strict"][0].update(conclusion="failure")), "strict 2: conclusion failure")

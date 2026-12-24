@@ -68,6 +68,14 @@ class Fake:
         self._f("files")
         return list(self.changed)
 
+    def blobs(self, sha, paths):
+        self._f("blobs")
+        return {p: {"main": "1" * 40, "release": "1" * 40} for p in paths}
+
+    def pr_heads(self, sha):
+        self._f("pr_heads")
+        return ["item/x"]
+
     def runs(self, wf):
         self._f("runs " + wf)
         return list(self.runs_.get(wf, []))
@@ -89,6 +97,38 @@ class Fake:
         if i not in self.logs:
             raise e.GhError("no log")
         return self.logs[i]
+
+    # 3.4 twins reader: job boot's steps, the head commit, boot_checks.txt at a commit, the twins on GitHub
+    raw = {}  # run -> raw jobs (with steps); a run not here has the plain jobs, no steps
+    commits, files_at, api_, job_logs = {}, {}, {}, {}
+
+    def raw_jobs(self, i):
+        self._f(f"raw_jobs {i}")
+        return self.raw.get(i, [dict(j, steps=[]) for j in self.jobs_.get(i, [])])
+
+    def commit(self, sha):
+        self._f(f"commit {sha}")
+        if sha not in self.commits:
+            raise e.GhError("no commit")
+        return self.commits[sha]
+
+    def file_at(self, sha, path):
+        self._f(f"file_at {sha} {path}")
+        if (sha, path) not in self.files_at:
+            raise e.GhError("404")
+        return self.files_at[(sha, path)]
+
+    def api(self, path):
+        self._f(f"api {path}")
+        if path not in self.api_:
+            raise e.GhError("404")
+        return self.api_[path]
+
+    def job_log(self, j):
+        self._f(f"job_log {j}")
+        if j not in self.job_logs:
+            raise e.GhError("no log")
+        return self.job_logs[j]
 
     def annotations(self, i):
         self._f(f"annotations {i}")
@@ -359,6 +399,19 @@ except e.GhError:
     cut = True
 want("files without a checkout (must-fail): 300 listed may be cut, so it is red, never a short list", cut)
 
+
+class CmpRename(Cmp):
+    def api(self, path):
+        return {"files": [{"filename": "tools/rail/perf-time.sh", "previous_filename": "tools/ci/op_new.py",
+                           "status": "renamed"}] + [{"filename": f"f{i}"} for i in range(self.n)]}
+
+
+got = CmpRename(298).files(SHA)
+want("files without a checkout: a rename gives both names (as git diff --no-renames), so a gate file renamed onto a "
+     "tools path is still seen", got[:2] == ["tools/rail/perf-time.sh", "tools/ci/op_new.py"] or
+     got[:2] == ["tools/ci/op_new.py", "tools/rail/perf-time.sh"])
+want("files without a checkout: the 300 cut counts GitHub's entries, not the two names of a rename", len(got) == 300)
+
 # 3.2 review S4: the collector keeps every REUSED-* and REUSE-TWIN line, so the count's "no reuse evidence" guard can fire
 _kept = e.signal_lines(log(f"REUSED-STATIC run=1 job=2 sha={SHA} tree={TREE} source=focused-integ.yml:static",
                            f"REUSED-BOOTSTATIC run=1 job=3 sha={SHA} tree={TREE} source=focused-integ.yml:boot-static",
@@ -366,6 +419,165 @@ _kept = e.signal_lines(log(f"REUSED-STATIC run=1 job=2 sha={SHA} tree={TREE} sou
                            "REUSE-TWIN UNIT none: no twin", "REUSED-BOOT run=6"))
 want("signals (S4): REUSED-STATIC, -BOOTSTATIC, -UNIT, REUSE-TWIN and REUSED-BOOT lines are all kept",
      [x.split(" ", 1)[0] for x in _kept] == ["REUSED-STATIC", "REUSED-BOOTSTATIC", "REUSED-UNIT", "REUSE-TWIN", "REUSED-BOOT"])
+
+# ---- A1 (12-24): the newest attempt's artifact only, the trace fields carried, the blobs and the pull request read ----
+def rec(attempt, line, **more):
+    return json.dumps(dict({"check": "op_new", "ok": True, "sha": SHA, "line": line, "run": 4, "attempt": attempt}, **more))
+
+
+two = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)],
+                 "ticket-checks.yml": [dict(trun(), attempt=2, branch="item/x", tree=TREE)]},
+           artifacts={1: [f"focused-xml-{SHA}-1"], 4: [f"ticket-checks-{SHA}-2", f"ticket-checks-{SHA}-1"]})
+two.afiles[(4, f"ticket-checks-{SHA}-1")] = {"op_new.json": rec(1, "old attempt")}
+two.afiles[(4, f"ticket-checks-{SHA}-2")] = {"op_new.json": rec(2, "newest", trace="whole", outside=[], closure=["c"],
+                                                               checkers={"p": "b"}, workflow_ref="w", event="workflow_dispatch",
+                                                               tree=TREE)}
+ev, _ = go(two)
+t = [r for r in ev["ticket"] if r["check"] == "op_new"]
+want("A1: only the run's newest attempt's artifact is read (attempt 2 listed first or last, never attempt 1)",
+     [r["line"] for r in t] == ["newest"] and f"download 4 ticket-checks-{SHA}-1" not in two.calls)
+want("A1: a record carries its trace, closure, checkers, workflow ref, event, tree and the run's branch and tree",
+     t[0]["trace"] == "whole" and t[0]["outside"] == [] and t[0]["closure"] == ["c"] and t[0]["checkers"] == {"p": "b"}
+     and t[0]["workflow_ref"] == "w" and t[0]["event"] == "workflow_dispatch" and t[0]["tree"] == TREE
+     and t[0]["run_branch"] == "item/x" and t[0]["run_tree"] == TREE and t[0]["attempt"] == 2 and t[0]["rec_attempt"] == 2)
+want("A1: the trusted files' blobs and the release's pull request heads are collected",
+     isinstance(ev["ticket_blobs"], dict) and set(ev["ticket_blobs"]) == set(e.TICKET_TRUSTED) and ev["pr_heads"] == ["item/x"])
+old_only = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)], "batch-boot.yml": [run(3)],
+                      "ticket-checks.yml": [dict(trun(), attempt=2)]})
+ev, _ = go(old_only)
+want("A1 must-fail: the newest attempt left no artifact (only attempt 1's): no record read, a collect problem",
+     not [r for r in ev["ticket"] if r.get("source") == "ci"]
+     and any(f"no ticket-checks-{SHA}-2 artifact" in x for x in ev["collect_problems"]))
+unread = good(fail={"blobs", "pr_heads"})
+ev, _ = go(unread)
+want("A1 must-fail: blobs or pull requests unread are None (release_count then takes no CI source), and said",
+     ev["ticket_blobs"] is None and ev["pr_heads"] is None and any("blobs" in x for x in ev["collect_problems"]))
+
+with tempfile.TemporaryDirectory() as d:
+    def g(*a):
+        return subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, check=True).stdout.strip()
+    g("init", "-q")
+    os.makedirs(os.path.join(d, "tools", "ci"))
+    for n, txt in (("tools/ci/a.py", "main\n"), ("tools/ci/b.py", "same\n")):
+        open(os.path.join(d, n), "w", encoding="utf-8", newline="\n").write(txt)
+    g("add", ".")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "m")
+    g("update-ref", "refs/remotes/origin/main", "HEAD")
+    open(os.path.join(d, "tools/ci/a.py"), "w", encoding="utf-8", newline="\n").write("release\n")
+    open(os.path.join(d, "tools/ci/c.py"), "w", encoding="utf-8", newline="\n").write("new\n")
+    g("add", ".")
+    g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "r")
+    got = e.Gh(root=d).blobs(g("rev-parse", "HEAD"), ["tools/ci/a.py", "tools/ci/b.py", "tools/ci/c.py"])
+    want("A1: Gh.blobs reads origin/main's and R's blob of each path; a file not on main is ''",
+         got["tools/ci/a.py"]["main"] != got["tools/ci/a.py"]["release"] and got["tools/ci/a.py"]["main"]
+         and got["tools/ci/b.py"]["main"] == got["tools/ci/b.py"]["release"] != ""
+         and got["tools/ci/c.py"]["main"] == "" and got["tools/ci/c.py"]["release"])
+try:
+    e.Gh().blobs(SHA, ["x"])
+    no_root = False
+except e.GhError:
+    no_root = True
+want("A1 must-fail: Gh.blobs without a release checkout raises (fails closed)", no_root)
+
+
+class Pulls(e.Gh):
+    def api(self, path):
+        return [{"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/x", "sha": SHA}},
+                {"state": "closed", "base": {"ref": "main"}, "head": {"ref": "item/old", "sha": SHA}},
+                {"state": "open", "base": {"ref": "uat"}, "head": {"ref": "item/uat", "sha": SHA}},
+                {"state": "open", "base": {"ref": "main"}, "head": {"ref": "item/moved", "sha": "c" * 40}}]
+
+
+want("A1: pr_heads keeps only open pull requests into main whose head is exactly R", Pulls().pr_heads(SHA) == ["item/x"])
+
+# ---- 3.4 twins, writer to reader: tree_reuse.twin_lines -> job `reused`'s log -> collect -> release_count ------------
+import reuse_lines as rl  # noqa: E402
+import tree_reuse as tr  # noqa: E402
+
+HEADC, MAINC = "d" * 40, "e" * 40  # the boot run's head commit and its first parent (main)
+STEPS = ["Judge files", "Signals"]
+FOUND = {"STATIC": ((11, 111, SHA, "focused-integ.yml", "static"), "green"),
+         "BOOTSTATIC": ((11, 112, SHA, "focused-integ.yml", "boot-static"), "green"),
+         "UNIT": ((13, 131, SHA, "batch-boot.yml", "base / unit"), "green")}
+_lookup, _outs = tr.twin_lines(FOUND, TREE)
+W_TWINS = next(o for o in _outs if o.startswith("twin_lines=")).split("=", 1)[1]
+STAMP = "2026-12-24T01:00:00.1000000Z "
+
+
+def reused_job(twins):
+    """Job `reused`'s step as gh run view --log gives it: the echoed script (colour), the env block, the output."""
+    script = "if [ -n \"$TWINS\" ]; then printf '%s\\n' \"$TWINS\" | tr '|' '\\n'; fi"
+    rows = [f"##[group]Run {script}", f"\x1b[36;1m{script}\x1b[0m", "env:", f"  TWINS: {twins}", "##[endgroup]"]
+    rows += [x for x in twins.split("|") if x]
+    return "\n".join(f"reused\tWhich run booted this commit\t{STAMP}{x}" for x in rows)
+
+
+def twin_side(ran=STEPS, units=4810):
+    run_ = {"status": "completed", "conclusion": "success", "head_sha": SHA, "head_commit": {"tree_id": TREE}, "event": "push"}
+    job = {"status": "completed", "conclusion": "success"}
+    api = {f"repos/{e.REPO}/actions/runs/11": dict(run_, path=".github/workflows/focused-integ.yml"),
+           f"repos/{e.REPO}/actions/runs/13": dict(run_, path=".github/workflows/batch-boot.yml"),
+           f"repos/{e.REPO}/actions/jobs/111": dict(job, run_id=11, name="static"),
+           f"repos/{e.REPO}/actions/jobs/112": dict(job, run_id=11, name="boot-static"),
+           f"repos/{e.REPO}/actions/jobs/131": dict(job, run_id=13, name="base / unit")}
+    logs = {111: "static ok", 131: f"{STAMP}BASE-EVIDENCE unit testcases={units}",
+            112: "\n".join([f"{STAMP}LOCAL-CHECK ok rc=0 1.0s {n}" for n in ran] + [f"{STAMP}FOCUSED-BOOT-STATIC {len(ran)}/{len(ran)} green"])}
+    return api, logs
+
+
+def twins_fake(twins=W_TWINS, head_list="Judge files\nSignals\n", main_list="Judge files\nSignals\n", ran=STEPS,
+               boot_steps=None, message="Release R"):
+    own = [x for x in BOOT_LOG.splitlines() if "BASE-EVIDENCE" not in x and "BOOT-STATIC" not in x]
+    f = good(runs={"focused-integ.yml": [run(1)], "strict-quests.yml": [run(2)],
+                   "batch-boot.yml": [dict(run(3), head_sha=HEADC)], "ticket-checks.yml": [trun()]},
+             logs={3: "\n".join(own) + "\n" + reused_job(twins) + "\n" + "\n".join(f"scope\tLook up\t{STAMP}{x}" for x in _lookup),
+                   1: log("install :content:quests:integration --tests *ATest --tests *BTest")})
+    steps = [{"name": "Set up job", "conclusion": "success"}] + [{"name": n, "conclusion": "skipped"} for n in STEPS]
+    f.raw = {3: [{"name": n, "conclusion": c, "status": "completed", "steps": steps if n == "boot" else []}
+                 for n, c in (("scope", "success"), ("reused", "success"), ("base / static", "skipped"),
+                              ("base / unit", "skipped"), ("boot", "success"))]}
+    if boot_steps is not None:
+        f.raw[3][-1]["steps"] = boot_steps
+    f.commits = {HEADC: {"message": message, "parents": [MAINC]}}
+    f.files_at = {k: v for k, v in {(HEADC, e.BOOT_CHECKS): head_list, (MAINC, e.BOOT_CHECKS): main_list}.items() if v is not None}
+    f.api_, f.job_logs = twin_side(ran)
+    return f
+
+
+ev, (ok, line, probs) = go(twins_fake())
+want("twins writer to reader: tree_reuse's three lines, printed by job `reused`, collected and counted: ok, boot-static "
+     "stands on run 11, the head's and main's lists read", ok and "static=reused run 11" in line
+     and sorted(ev["boot"]["reuse"]["boot"]["union"]) == STEPS and len(ev["boot"]["reuse"]["lines"]) == 3)
+want("twins writer to reader: the echo and env block lines are not collected, scope's TWIN-LOOKUP lines are not either",
+     all(j == "reused" and t.startswith("REUSED-") for j, t in ev["boot"]["reuse"]["lines"]))
+for name, kw, said in (
+        ("a step R adds that the twin never ran", dict(head_list="Judge files\nSignals\nNew step\n",
+                                                        boot_steps=[{"name": n, "conclusion": "skipped"} for n in STEPS + ["New step"]]),
+         "no LOCAL-CHECK ok line there: New step"),
+        ("a step main lists that R dropped, never run by the twin", dict(main_list="Judge files\nSignals\nOld step\n"),
+         "no LOCAL-CHECK ok line there: Old step"),
+        ("R's boot_checks.txt unreadable", dict(head_list=None), "boot_checks.txt can't be read"),
+        ("main's boot_checks.txt unreadable", dict(main_list=None), "can't be read (contract 2b: no twin)"),
+        ("job boot ran a listed step", dict(boot_steps=[{"name": "Judge files", "conclusion": "success"},
+                                                        {"name": "Signals", "conclusion": "skipped"}]),
+         "boot step 'Judge files' is ['success']"),
+        ("Real-Run: in the head's message", dict(message="R\n\nReal-Run: yes"), "R says Real-Run:"),
+        ("job boot stood down with no REUSED-BOOTSTATIC line", dict(twins="|".join(
+            x for x in W_TWINS.split("|") if not x.startswith("REUSED-BOOTSTATIC"))), "with no REUSED-BOOTSTATIC line")):
+    ev, (ok, _, probs) = go(twins_fake(**kw))
+    want(f"twins writer to reader (must-fail): {name}", not ok and any(said in p for p in probs))
+# job boot stood its steps down and job `reused` printed nothing: the block is still built, so the reader says why
+ev, (ok, _, probs) = go(twins_fake(twins=""))
+want("twins (must-fail): no REUSED line at all, job boot stood down: collected and refused by the reader",
+     not ok and "reuse" in ev["boot"] and any("with no REUSED-BOOTSTATIC line" in p for p in probs))
+# the job name is kept: a REUSED line printed by scope (not job `reused`) is red at the count
+f = twins_fake()
+f.logs[3] += "\n" + f"scope\tLook up\t{STAMP}" + W_TWINS.split("|")[0]
+ev, (ok, _, probs) = go(f)
+want("twins (must-fail, contract 1): a REUSED line from job scope keeps its job name and is refused",
+     not ok and any("a REUSED line from job 'scope'" in p for p in probs))
+want("twins: a run with no reuse line and no skipped boot step carries no reuse block (the good release above)",
+     "reuse" not in go(good())[0]["boot"])
 
 print(f"RELEASE-EVIDENCE-FIXTURES cases={len(cases)} passed={len(cases) - len(bad)}")
 sys.exit(1 if bad else 0)
