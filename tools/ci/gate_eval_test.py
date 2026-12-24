@@ -128,12 +128,25 @@ def early_cases():
     out.append(("review (2): a record that still says short 'no' is not read (the mark decides)", early(short="SHORT-RELEASE no")["ok"], True))
     out.append(("review (2) must-fail: the short mark on an older run, not the picked one", has(early(facts=fact(runs=[
         erun(6, at="2026-12-24T00:00:00Z"), erun(7, short=False)])), "no mark of main's short_release yes"), True))
-    names = [f"early-short-{SHA}-{MAIN}", f"early-{SHA}-{MAIN}"]
-    out += [("review (2): short_mark: exactly this commit on exactly this main", ge.short_mark(names, SHA, MAIN), True),
-            ("review (2) must-fail: short_mark of another main", ge.short_mark(names, SHA, "n" * 40), False),
-            ("review (2) must-fail: short_mark of another commit", ge.short_mark(names, "b" * 40, MAIN), False),
-            ("review (2) must-fail: the early mark alone is no short mark", ge.short_mark([f"early-{SHA}-{MAIN}"], SHA, MAIN), False),
+    names = [f"early-short-{SHA}-{MAIN}-a1", f"early-{SHA}-{MAIN}"]
+    out += [("review (2): short_mark: exactly this commit on exactly this main", ge.short_mark(names, SHA, MAIN, 1), True),
+            ("review (2) must-fail: short_mark of another main", ge.short_mark(names, SHA, "n" * 40, 1), False),
+            ("review (2) must-fail: short_mark of another commit", ge.short_mark(names, "b" * 40, MAIN, 1), False),
+            ("review (2) must-fail: the early mark alone is no short mark", ge.short_mark([f"early-{SHA}-{MAIN}"], SHA, MAIN, 1), False),
             ("review (2): the record format has no short field", "short" in ge.EARLY_FIELDS, False)]
+    # 3.6 writer review (4): only rail-gate's newest attempt's mark counts; the attempt is in the mark's name, no clock.
+    out += [("writer review (4) must-fail: after a rerun, only attempt 1's mark is listed",
+             ge.short_mark(names, SHA, MAIN, 2), False),
+            ("writer review (4): attempt 2's mark beside attempt 1's", ge.short_mark(names + [f"early-short-{SHA}-{MAIN}-a2"], SHA, MAIN, 2), True),
+            ("writer review (4) must-fail: the old unnumbered mark is no mark", ge.short_mark([f"early-short-{SHA}-{MAIN}"], SHA, MAIN, 1), False),
+            ("writer review (4) must-fail: no attempt, a bool, a string, 0, a negative: no mark",
+             [ge.short_mark(names, SHA, MAIN, a) for a in (None, True, "1", 0, -1)], [False] * 5),
+            ("writer review (4): rail_attempt reads the one rail-gate job's run_attempt",
+             ge.rail_attempt([{"name": "boot", "run_attempt": 1}, {"name": "rail-gate", "run_attempt": 3}]), 3),
+            ("writer review (4) must-fail: rail_attempt with no rail-gate, two, no attempt, a bool or a string -> None",
+             [ge.rail_attempt(j) for j in ([], [{"name": "rail-gate", "run_attempt": 1}] * 2, [{"name": "rail-gate"}],
+                                           [{"name": "rail-gate", "run_attempt": True}], [{"name": "rail-gate", "run_attempt": "2"}])],
+             [None] * 5)]
     # 3.6 review (3): R holds main, by GitHub's compare main...R.
     for b in (1, 7, None, "0", 0.0, True):
         out.append((f"review (3) must-fail: R behind main by {b!r}", has(early(facts=fact(behind=b)), "R is not built on main"), True))
@@ -237,11 +250,12 @@ def fake_api(over=None, calls=None):
                 {"id": 9, "head_sha": SHA, "head_branch": "integ/r", "status": "completed", "conclusion": "failure",
                  "created_at": "2026-12-24T03:00:00Z"}]}
         if path.endswith("/artifacts?per_page=100"):
-            return {"artifacts": [{"name": f"early-{SHA}-{MAIN}"}, {"name": f"early-short-{SHA}-{MAIN}"}]}
+            return {"total_count": 2, "artifacts": [{"name": f"early-{SHA}-{MAIN}"}, {"name": f"early-short-{SHA}-{MAIN}-a1"}]}
         if "/compare/" in path:
             return {"behind_by": 0, "ahead_by": 1}
         if "/jobs?filter=latest" in path:
-            return {"jobs": [{"name": j, "conclusion": "success"} for j in ge.EARLY_JOBS]}
+            return {"total_count": len(ge.EARLY_JOBS),
+                    "jobs": [{"name": j, "conclusion": "success", "run_attempt": 1} for j in ge.EARLY_JOBS]}
         raise RuntimeError("unexpected " + path)
     return api
 
@@ -267,7 +281,10 @@ def facts_cases():
            ("facts (review 3): R is compared with exactly the main read", any(c.endswith(f"/compare/{MAIN}...{SHA}") for c in calls), True),
            ("facts (review 3, D8): at deploy, compared with the merge's first parent", any(c.endswith("/compare/" + "d" * 40 + f"...{SHA}") for c in deploy), True),
            ("facts (review 2): the short mark of another main is not read as this one's",
-            facts_of(api=fake_api({"artifacts?per_page": {"artifacts": [{"name": f"early-{SHA}-{MAIN}"}, {"name": f"early-short-{SHA}-{'n' * 40}"}]}}))["runs"][0]["short"], False)]
+            facts_of(api=fake_api({"artifacts?per_page": {"artifacts": [{"name": f"early-{SHA}-{MAIN}"}, {"name": f"early-short-{SHA}-{'n' * 40}-a1"}]}}))["runs"][0]["short"], False),
+           ("facts (writer review 4) must-fail: rail-gate rerun (attempt 2), only attempt 1's mark listed",
+            facts_of(api=fake_api({"jobs?filter=latest": {"total_count": len(ge.EARLY_JOBS), "jobs": [
+                {"name": j, "conclusion": "success", "run_attempt": 2 if j == "rail-gate" else 1} for j in ge.EARLY_JOBS]}}))["runs"][0]["short"], False)]
     for name, over in (("GitHub fails on main", {"branches/main": RuntimeError("x")}),
                        ("a folder listing fails", {"contents/tools/quest-check": RuntimeError("x")}),
                        ("the run list fails", {"runs?head_sha": RuntimeError("x")}),
@@ -277,6 +294,10 @@ def facts_cases():
                            {"id": i, "head_sha": SHA, "head_branch": "early/r", "status": "completed", "conclusion": "success",
                             "created_at": "2026-12-24T01:00:00Z"} for i in range(6)]}}),
                        ("main's answer has no sha", {"branches/main": {}}),
+                       ("an artifact list cut short (writer review 3)", {"artifacts?per_page": {"total_count": 3, "artifacts": [
+                           {"name": f"early-{SHA}-{MAIN}"}, {"name": f"early-short-{SHA}-{MAIN}-a1"}]}}),
+                       ("a job list cut short (writer review 3)", {"jobs?filter=latest": {"total_count": 9, "jobs": [
+                           {"name": j, "conclusion": "success", "run_attempt": 1} for j in ge.EARLY_JOBS]}}),
                        ("the compare fails", {"/compare/": RuntimeError("x")})):
         out.append((f"facts must-fail: {name} -> None", facts_of(api=fake_api(over)), None))
     out.append(("facts must-fail (B3): the budget spent half way -> None", facts_of(budget=ge.Budget(total=3, clock=Clock(1.0))), None))

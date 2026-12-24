@@ -235,6 +235,47 @@ def early_facts(**over):
     return f
 
 
+def fake_gh(runs=1, runs_total=None, arts_total=None, jobs_total=None, attempt=1, marks=(1,), fail=None):
+    """GitHub for verify.early_facts_here and early_boot.runs_of: `runs` early runs of SHA (ids 11, 12, ...: 11 the newest),
+    each with the early mark and rail-gate's short marks of the attempts in `marks`; rail-gate's newest attempt is
+    `attempt`. *_total: a total_count above the list GitHub gave (a list cut short). fail: a path part whose read fails."""
+    def api(path, *_):
+        if fail and fail in path:
+            raise RuntimeError("gh api failed")
+        if path.endswith("/branches/main"):
+            return {"commit": {"sha": MAIN}}
+        if "/runs?head_sha=" in path:
+            ws = [{"id": 11 + i, "head_sha": SHA, "head_branch": "early/r", "status": "completed", "conclusion": "success",
+                   "created_at": f"2026-12-24T0{9 - i}:00:00Z"} for i in range(runs)]
+            return {"total_count": runs_total or len(ws), "workflow_runs": ws}
+        if path.endswith("/artifacts?per_page=100"):
+            a = [{"name": f"early-{SHA}-{MAIN}"}] + [{"name": f"early-short-{SHA}-{MAIN}-a{m}"} for m in marks]
+            return {"total_count": arts_total or len(a), "artifacts": a}
+        if "/jobs?" in path:
+            js = [{"name": j, "conclusion": "success", "run_attempt": attempt if j == "rail-gate" else 1}
+                  for j in ge.EARLY_JOBS]
+            return {"total_count": jobs_total or len(js), "jobs": js}
+        if "/compare/" in path:
+            return {"behind_by": 0}
+        if "/contents/" in path:  # the gate's own judge-file read
+            d = path.split("/contents/")[1].split("?")[0]
+            return [{"type": "file", "path": p, "sha": b} for p, b in BLOBS.items() if p.startswith(d + "/")]
+        raise RuntimeError("unexpected " + path)
+    return api
+
+
+def gate_facts(**kw):
+    return ge.early_facts("o/r", SHA, api=lambda p, b: fake_gh(**kw)(p), budget=ge.Budget(), ticket=lambda s: None,
+                          age=lambda: 12)
+
+
+JOB_SETS = [[{"name": "boot", "run_attempt": 1}, {"name": "rail-gate", "run_attempt": 3}], [],
+            [{"name": "rail-gate", "run_attempt": 1}, {"name": "rail-gate", "run_attempt": 2}], [{"name": "rail-gate"}],
+            [{"name": "rail-gate", "run_attempt": True}], [{"name": "rail-gate", "run_attempt": "2"}]]
+E_RUN = {"databaseId": 11, "conclusion": "success", "status": "completed", "event": "push", "headBranch": "early/r"}
+I_RUN = {"databaseId": 12, "conclusion": "success", "status": "completed", "event": "push", "headBranch": "integ/b1"}
+
+
 def suite(**over):
     kw = dict(run_id=1, event="push", conclusion="success", prefix="full / ", jobs=SUITE_JOBS, found=FOUND,
               artifact=f"junit-xml-{SHA}-1", counts=COUNTS, ev_rc=0, ev_summary=["integ-evidence: ok"])
@@ -538,10 +579,11 @@ CASES = [
       [("scope", "success"), ("boot", "success"), ("full", "skipped"), ("rail-gate", "success")],
       ["jobs", "log", "log", "log"])),
     # 3.6 writer: route "early" (a short release vouched for by its early run, no integ/ run)
-    ("early route: bundle, short-release, ticket, release-count and early-run rows; no suite, no integration, no test-mode",
+    ("early route: bundle, short-release, ticket, release-count, early-run and recompute rows; no suite, no integration, "
+     "no test-mode",
      (plan("early", branch="early/r")[:2], keys(plan("early", branch="early/r"))),
      (("early", None), sorted(set(ROWS) - {"integration"} | {"bundle", "short-release", "ticket", "release-count",
-                                                              "early-run"}))),
+                                                              "early-run", "recompute"}))),
     ("early route: the early-run row has its own rule", vl.dispatch("early-run", "early-run", "early"), "early-run"),
     ("early route: junit rows read the ticket's focused runs, as a short release",
      vl.junit_source("early", SHA, 7, "success", TICKET), ("focused", [5])),
@@ -564,20 +606,70 @@ CASES = [
          (early_facts(), PR + ["tools/ci/x.py"]), (early_facts(blobs=dict(BLOBS, **{"tools/ci/verify.py": "f" * 40})), PR))],
      [True] * 7),
     ("early row: the gate's pick, on this main, its short mark, behind_by 0 -> pass",
-     vl.early_row(11, 11, "ok", MAIN, MAIN, True, 0)[0], True),
+     vl.early_row(11, 11, "ok", MAIN, MAIN, True, 0, 1)[0], True),
     ("early row (must-fail): no pick (no early run / a newer red), another pick, judged on another main, no short mark, "
      "behind 1, behind unknown",
-     [vl.early_row(11, *a)[0] for a in ((None, "no early run of this commit", MAIN, MAIN, True, 0),
-                                        (12, "ok", MAIN, MAIN, True, 0), (11, "ok", OTHER, MAIN, True, 0),
-                                        (11, "ok", MAIN, MAIN, False, 0), (11, "ok", MAIN, MAIN, True, 1),
-                                        (11, "ok", MAIN, MAIN, True, None))], [False] * 6),
+     [vl.early_row(11, *a, 1)[0] for a in ((None, "no early run of this commit", MAIN, MAIN, True, 0),
+                                           (12, "ok", MAIN, MAIN, True, 0), (11, "ok", OTHER, MAIN, True, 0),
+                                           (11, "ok", MAIN, MAIN, False, 0), (11, "ok", MAIN, MAIN, True, 1),
+                                           (11, "ok", MAIN, MAIN, True, None))], [False] * 6),
+    # 3.6 writer review (2): the gate reads at most EARLY_MAX_RUNS early runs of a commit; verify gives the same answer.
+    ("early pin: EARLY_MAX_RUNS equals gate_eval's", vl.EARLY_MAX_RUNS, ge.EARLY_MAX_RUNS),
+    ("early row: EARLY_MAX_RUNS early runs still pass; one more fails, as the gate reads none; no count fails",
+     [vl.early_row(11, 11, "ok", MAIN, MAIN, True, 0, n)[0] for n in (vl.EARLY_MAX_RUNS, vl.EARLY_MAX_RUNS + 1, None, True)],
+     [True, False, False, False]),
+    ("early row (must-fail): the gate itself reads 5 early runs and refuses 6 (same cap, same answer)",
+     (gate_facts(runs=5) is None, gate_facts(runs=6)), (False, None)),
+    ("early facts: the gate and verify read the same short mark on the same fakes (attempt 1; rerun; rerun's own mark)",
+     [(gate_facts(**k)["runs"][0]["short"], verify.early_facts_here(SHA, 11, fake_gh(**k))["short"])
+      for k in ({}, {"attempt": 2}, {"attempt": 2, "marks": (1, 2)})], [(True, True), (False, False), (True, True)]),
+    # 3.6 writer review (1): a failed affected_tests.py on the early route fails the recompute row.
+    ("early route: a recompute row", "recompute" in plan("early", branch="early/r")[2], True),
+    ("early recompute: a known mode passes, unknown (affected_tests.py failed) fails",
+     [vl.early_recompute(m)[0] for m in ("affected", "full", "short", "unknown")], [True, True, True, False]),
+    ("early recompute: dispatched to its own rule", vl.dispatch("recompute", "recompute", "early"), "recompute"),
+    # 3.6 writer review (3): verify.py's own GitHub reads, on fakes.
+    ("early facts here: read on the fakes, the whole answer", verify.early_facts_here(SHA, 11, fake_gh()),
+     {"main": MAIN, "pick": 11, "why": eb.decide([dict(EARLY_RUN, short=None)], MAIN)[1], "early_main": MAIN, "count": 1,
+      "short": True, "behind": 0}),
+    ("early facts here (must-fail): a list GitHub cut short (runs, artifacts, jobs) or a failed read -> an error, no facts",
+     [sorted(verify.early_facts_here(SHA, 11, fake_gh(**o))) for o in (
+         {"runs_total": 101}, {"arts_total": 3}, {"jobs_total": 9}, {"fail": "/compare/"}, {"fail": "branches/main"})],
+     [["error"]] * 5),
+    ("early facts here: 6 early runs on one page are counted, and the row then fails",
+     vl.early_row(11, *[verify.early_facts_here(SHA, 11, fake_gh(runs=6))[k] for k in
+                        ("pick", "why", "early_main", "main", "short", "behind", "count")])[0], False),
+    ("early facts here (must-fail): rail-gate rerun (attempt 2), only attempt 1's mark listed -> no short mark",
+     verify.early_facts_here(SHA, 11, fake_gh(attempt=2))["short"], False),
+    ("early facts here: rail-gate rerun with attempt 2's own mark -> the mark",
+     verify.early_facts_here(SHA, 11, fake_gh(attempt=2, marks=(1, 2)))["short"], True),
+    # 3.6 writer review (4): the mark carries rail-gate's attempt; only the newest attempt's counts.
+    ("early short mark: only early-short-<sha>-<main>-a<attempt> of rail-gate's newest attempt",
+     [vl.early_short_mark(n, SHA, MAIN, a) for n, a in (
+         ([f"early-short-{SHA}-{MAIN}-a1"], 1), ([f"early-short-{SHA}-{MAIN}-a1"], 2), ([f"early-short-{SHA}-{OTHER}-a1"], 1),
+         ([f"early-short-{SHA}-{MAIN}"], 1), ([f"early-{SHA}-{MAIN}"], 1), ([], 1),
+         ([f"early-short-{SHA}-{MAIN}-a1"], None), ([f"early-short-{SHA}-{MAIN}-a1"], True),
+         ([f"early-short-{SHA}-{MAIN}-a1"], "1"), ([f"early-short-{SHA}-{MAIN}-a0"], 0))],
+     [True] + [False] * 9),
+    ("early rail attempt: the same answer as gate_eval's on the same jobs",
+     [vl.rail_attempt(j) == ge.rail_attempt(j) for j in JOB_SETS], [True] * len(JOB_SETS)),
+    ("early rail attempt: one rail-gate job's run_attempt; none, two, missing, bool or string -> None",
+     [vl.rail_attempt(j) for j in JOB_SETS], [3, None, None, None, None, None]),
+    # 3.6 writer review (5): the route-opening glue in verify.py.
+    ("choose route: an early/** run, version 1, a content diff -> the early run, open",
+     verify.choose_route([E_RUN], PR, 1)[0:3:2], (E_RUN, None)),
+    ("choose route (must-fail): an integ/** run wins over an early one",
+     verify.choose_route([E_RUN, I_RUN], PR, 1)[0]["headBranch"], "integ/b1"),
+    ("choose route (must-fail): no installed version, another version, a tools/ path, a .github/ path: shut, said why",
+     [(verify.choose_route([E_RUN], p, v)[2] is None, (verify.choose_route([E_RUN], p, v)[3] or "").startswith("EARLY-ROUTE shut: "))
+      for p, v in ((PR, None), (PR, 2), (PR + ["tools/ci/x.py"], 1), (PR + [".github/workflows/x.yml"], 1))],
+     [(False, True)] * 4),
+    ("choose route: no early run -> shut, nothing said", verify.choose_route([dict(E_RUN, headBranch="feat/x")], PR, 1)[2:],
+     ("no early run", None)),
     ("early row (must-fail): a newer red early run makes the pick none (early_boot.decide, the gate's copy)",
      (eb.decide([EARLY_RUN, dict(EARLY_RUN, id=12, created_at="2026-12-24T02:00:00Z", conclusion="failure")], MAIN)[0],
       ge.early_pick([EARLY_RUN, dict(EARLY_RUN, id=12, created_at="2026-12-24T02:00:00Z", conclusion="failure")], MAIN)[0]),
      (None, None)),
-    ("early short mark: only early-short-<sha>-<main>",
-     [vl.early_short_mark(n, SHA, MAIN) for n in ([f"early-short-{SHA}-{MAIN}"], [f"early-short-{SHA}-{OTHER}"],
-                                                   [f"early-{SHA}-{MAIN}"], [])], [True, False, False, False]),
 ]
 
 

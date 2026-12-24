@@ -19,7 +19,7 @@ def plan_rows(rows, fmap, route, branch, ci_mode, local_mode, row_signals):
         return "docs", None, {"docs-only": {"check": "docs-only"}}
     if route == "early":  # 3.6 writer: a short release vouched for by its early run, no integ/ run (gate_eval early_problems)
         rows.pop("integration", None)
-        for k in ("bundle", "short-release", "ticket", "release-count", "early-run"):
+        for k in ("bundle", "short-release", "ticket", "release-count", "early-run", "recompute"):
             rows[k] = {"check": k}
         return "early", None, rows
     if branch.startswith("integ/"):
@@ -69,7 +69,7 @@ def run_gate(run_id, status, sha):
 def dispatch(name, check, mode):
     """Which rule decides a row. "none" = no rule: the row fails (never passes by default)."""
     if check in ("test-mode", "docs-only", "non-empty-diff", "bundle", "short-release", "ticket",
-                 "release-count", "reused-checks", "early-run") + RAIL_ROWS:
+                 "release-count", "reused-checks", "early-run", "recompute") + RAIL_ROWS:
         return check
     if name == "integration":
         return "suite" if mode in ("full", "bundle") else "none"
@@ -114,18 +114,41 @@ def early_version(text):
     return n.value.value if ok else None
 
 
-def early_short_mark(names, sha, main):
-    """The early run left main's short_release yes for exactly [sha] on exactly [main] (batch-boot.yml's rail-gate; the
-    same name gate_eval.short_mark reads)."""
-    return f"early-short-{sha}-{main}" in names
+EARLY_MAX_RUNS = 5  # gate_eval's: over this many early runs of a commit, the gate reads none (verify_logic_test pins it)
 
 
-def early_row(run_id, pick, pick_why, early_main, main, short, behind):
+def rail_attempt(jobs):
+    """The attempt of the run's newest rail-gate job (jobs: GitHub's filter=latest job objects), or None: none, two, or
+    no plain int >= 1 (3.6 review (4); the same as gate_eval.rail_attempt)."""
+    a = [j.get("run_attempt") for j in jobs if j.get("name") == "rail-gate"]
+    return a[0] if len(a) == 1 and type(a[0]) is int and a[0] >= 1 else None
+
+
+def early_short_mark(names, sha, main, attempt):
+    """The early run left main's short_release yes for exactly [sha] on exactly [main], in rail-gate's newest attempt
+    (batch-boot.yml names the mark early-short-<sha>-<main>-a<attempt>; the same name gate_eval.short_mark reads). An
+    earlier attempt's mark stays listed after a rerun and is not this one; an unknown attempt is no mark (3.6 review (4))."""
+    if type(attempt) is not int or attempt < 1:
+        return False
+    return f"early-short-{sha}-{main}-a{attempt}" in names
+
+
+def early_recompute(local_mode):
+    """-> (ok, detail) for the `recompute` row of the early route: affected_tests.py must have run cleanly here, as on
+    every other route a failed recompute fails a row (3.6 review (1))."""
+    if local_mode == "unknown":
+        return False, "affected_tests.py failed here (or wrote no list): the commit's own selection could not be recomputed"
+    return True, f"recomputed mode={local_mode}"
+
+
+def early_row(run_id, pick, pick_why, early_main, main, short, behind, count):
     """-> (ok, detail) for the `early-run` row: the early run this record names is the one the gate will pick (the NEWEST
     early run of the commit, finished, green, every needed job green, judged on this main), it left main's short_release
     yes for this commit on this main (the mark), and R lacks none of main's commits (GitHub's compare). The gate reads each
     of these again itself; this row only says no first."""
     out = []
+    if type(count) is not int or count > EARLY_MAX_RUNS:
+        out.append(f"{count!r} early runs of this commit: the gate reads at most {EARLY_MAX_RUNS}, so it would take none")
     if pick is None:
         out.append(f"no early run the gate would take: {pick_why}")
     elif pick != run_id:

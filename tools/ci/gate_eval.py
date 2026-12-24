@@ -25,7 +25,7 @@ import subprocess
 # take an early record without the refusals below. A later record format bumps it.
 EARLY_ROUTE = 1
 # 3.6 review (2): no `short` field: the record's own word is never evidence. The early run asks MAIN's short_release.py and
-# leaves the mark early-short-<sha>-<main> only on its yes (batch-boot.yml, rail-gate); early_facts reads the mark.
+# leaves the mark early-short-<sha>-<main>-a<attempt> only on its yes (batch-boot.yml, rail-gate); early_facts reads it.
 EARLY_FIELDS = ("sha", "main", "early_run", "early_main", "ticket", "judge_blobs", "version")
 # 3.6 D5: a release that changes anything here is never early (rule 2 of a short release), checked by the gate itself on
 # the PR's own file list, so an R can't bring its own judge or workflows.
@@ -42,9 +42,20 @@ def early_mark(names, sha):
     return hits[-1] if len(hits) == 1 else (None if not hits else "two")
 
 
-def short_mark(names, sha, main):
-    """Whether an early run left main's short_release yes for exactly [sha] on exactly [main] (3.6 review (2))."""
-    return f"early-short-{sha}-{main}" in names
+def rail_attempt(jobs):
+    """The attempt of the run's newest rail-gate job (GitHub's filter=latest job objects), or None: none, two, or no plain
+    int >= 1. tools/ci/verify_logic.rail_attempt, copied (3.6 writer review (4))."""
+    a = [j.get("run_attempt") for j in jobs if j.get("name") == "rail-gate"]
+    return a[0] if len(a) == 1 and type(a[0]) is int and a[0] >= 1 else None
+
+
+def short_mark(names, sha, main, attempt):
+    """Whether an early run left main's short_release yes for exactly [sha] on exactly [main] (3.6 review (2)), in
+    rail-gate's newest attempt: the mark is early-short-<sha>-<main>-a<attempt> (batch-boot.yml). An earlier attempt's
+    mark stays listed after a rerun and does not count; an unknown attempt is no mark (3.6 writer review (4))."""
+    if type(attempt) is not int or attempt < 1:
+        return False
+    return f"early-short-{sha}-{main}-a{attempt}" in names
 
 
 def early_pick(runs, main):
@@ -335,9 +346,13 @@ def early_facts(repo, sha, *, main=None, now=None, api=gh_api, budget=None, tick
         for w in mine:
             arts = api(f"repos/{repo}/actions/runs/{w['id']}/artifacts?per_page=100", budget)
             js = api(f"repos/{repo}/actions/runs/{w['id']}/jobs?filter=latest&per_page=100", budget)
+            for what, got_ in (("artifacts", arts), ("jobs", js)):  # a list cut short is not read (3.6 writer review (3))
+                if got_.get("total_count", 0) > len(got_.get(what, [])):
+                    raise RuntimeError(f"over {len(got_.get(what, []))} {what} of run {w['id']}")
             names = [a["name"] for a in arts.get("artifacts", [])]
             runs.append({"id": w["id"], "status": w["status"], "conclusion": w["conclusion"], "created_at": w["created_at"],
-                         "main": early_mark(names, sha), "short": short_mark(names, sha, main),
+                         "main": early_mark(names, sha),
+                         "short": short_mark(names, sha, main, rail_attempt(js.get("jobs", []))),
                          "jobs": {j["name"]: j["conclusion"] for j in js.get("jobs", [])}})
         return {"main": main, "blobs": blobs, "runs": runs, "behind": behind, "ticket": ticket(sha), "max_age_h": age(),
                 "now": time.time() if now is None else now}

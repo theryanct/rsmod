@@ -912,7 +912,8 @@ jobs:
           python3 -I "$main_ci/tools/ci/short_release.py" HEAD origin/main
       # 3.6 (early route): the record's own `short` is never evidence. An early run asks MAIN's short_release.py about this
       # commit once its focused and strict runs have finished (a minute apart, at most 45 min), and only a yes, on a commit
-      # built on that main, leaves the mark early-short-<sha>-<main>; gate_eval reads the mark itself. A no or no answer
+      # built on that main, leaves the mark early-short-<sha>-<main>-a<attempt>; gate_eval reads the mark itself, only
+      # rail-gate's newest attempt's (an earlier attempt's mark stays listed after a rerun). A no or no answer
       # leaves no mark and the run stays green (the integ route asks again at its own end). The mark lives 3 days, as the
       # early mark: a deploy later than that is refused (the artifact is gone), by design.
       - name: Short release, main's answer (early run)
@@ -938,7 +939,7 @@ jobs:
             if [ "$rc" = 0 ] && [ "$(printf '%s\n' "$out" | head -n 1)" = "SHORT-RELEASE yes" ]; then
               echo "EARLY-SHORT yes main=$main"
               mkdir -p .data/early-short && echo "$main" > .data/early-short/main.txt
-              echo "mark=early-short-$GITHUB_SHA-$main" >> "$GITHUB_OUTPUT"
+              echo "mark=early-short-$GITHUB_SHA-$main-a$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             case "$out" in
