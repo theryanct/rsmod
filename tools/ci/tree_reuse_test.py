@@ -190,19 +190,27 @@ def ci_cases():
            logs={61: "REUSED-BOOT run=9\nREUSED-BOOT run=8\n"}, details=early_detail))[1].startswith("reuse=\n"))
 
 
-STEPS = {"static": ("Base fixtures (must-pass and must-fail)", "Static checks"),
-         "base / static": ("Base fixtures (must-pass and must-fail)", "Static checks"),
-         "boot-static": ("Boot static steps",), "build": ("Build with Gradle Wrapper", "Run Unit Tests"),
-         "base / unit": ("Unit tests",)}
-LOGS = {"static": "2026-12-23T10:00:01.1Z BASE static: green\n", "base / static": "2026-12-23T10:00:01.1Z BASE static: green\n",
-        "boot-static": "2026-12-23T10:00:01.1Z FOCUSED-BOOT-STATIC 61/61 green\n", "build": "",
-        "base / unit": UNIT_LOG}
+STEPS = {"static": (tr.TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
+         "base / static": (tr.TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
+         "boot-static": (tr.TESTED, "Boot static steps"), "build": (tr.TESTED, "Build with Gradle Wrapper", "Run Unit Tests"),
+         "base / unit": (tr.TESTED, "Unit tests")}
+N = tr.boot_steps_expected()  # the real boot_checks.txt, as scope reads main's copy
+TIP, OLD = "i" * 40, "a" * 40  # the item tip R merges; release A's commit of the same tree (the revert case)
+
+
+def tested(tree=T):
+    return f"2026-12-23T10:00:00.5Z TESTED-TREE {tree}\n"
+
+
+LINES = {"static": "2026-12-23T10:00:01.1Z BASE static: green\n", "base / static": "2026-12-23T10:00:01.1Z BASE static: green\n",
+         "boot-static": f"2026-12-23T10:00:01.1Z FOCUSED-BOOT-STATIC {N}/{N} green\n", "build": "", "base / unit": UNIT_LOG}
 THIS = 99
 
 
-def wrun(i, wf, sha=R, at="2026-12-23T10:00:00Z", status="completed", conclusion="success", jobs=None):
+def wrun(i, wf, sha=TIP, at="2026-12-23T10:00:00Z", status="completed", conclusion="success", jobs=None):
     """A run of workflow [wf]; jobs: {name: conclusion or (conclusion, {step: conclusion}) or (.., .., log)}."""
-    return {"id": i, "wf": wf, "head_sha": sha, "status": status, "conclusion": conclusion, "created_at": at, "jobs": jobs or {}}
+    return {"id": i, "path": f".github/workflows/{wf}", "head_sha": sha, "status": status, "conclusion": conclusion,
+            "created_at": at, "jobs": jobs or {}}
 
 
 def focused(i, **k):
@@ -213,17 +221,18 @@ def pr_ci(i, **k):
     return wrun(i, "core-ci.yml", jobs={"build": "success"}, **k)
 
 
-def tw_hub(runs, trees=None, message="x", fail=()):
-    trees = dict({MAIN: T, R: T, R2: T, OTHER: T2}, **(trees or {}))
+def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=0, job_status=None):
+    """A made-up GitHub: R = main + --no-ff TIP. tip_status: compare main...TIP. short_by: the run list misses that many."""
+    trees = dict({MAIN: T, R: T, TIP: T, OLD: T, OTHER: T2}, **(trees or {}))
     jobs = {}
     for w in runs:
         for pos, (name, j) in enumerate(w["jobs"].items()):
             j = j if isinstance(j, tuple) else (j,)
             concl = j[0]
             steps = j[1] if len(j) > 1 else {s: ("skipped" if concl == "skipped" else concl) for s in STEPS.get(name, ())}
-            log = j[2] if len(j) > 2 else LOGS.get(name, "")
+            log = j[2] if len(j) > 2 else tested(trees[w["head_sha"]]) + LINES.get(name, "")
             jobs.setdefault(w["id"], []).append({"id": w["id"] * 10 + pos, "name": name, "conclusion": concl,
-                                                 "status": "completed" if concl else "in_progress",
+                                                 "status": (job_status or {}).get((w["id"], name), "completed" if concl else "in_progress"),
                                                  "steps": [{"name": s, "conclusion": c} for s, c in steps.items()], "_log": log})
 
     def api(path, raw=False):
@@ -231,11 +240,17 @@ def tw_hub(runs, trees=None, message="x", fail=()):
             raise RuntimeError("GitHub said: " + path)
         if "/git/commits/" in path:
             sha = path.rsplit("/", 1)[1]
-            return {"tree": {"sha": trees[sha]}, "message": message if sha == R else "x"}
-        if "/actions/workflows/" in path:
-            wf = path.split("/actions/workflows/")[1].split("/")[0]
-            mine = [w for w in runs if w["wf"] == wf]
-            return {"total_count": len(mine), "workflow_runs": mine if path.endswith("page=1") else []}
+            parents = [{"sha": MAIN}, {"sha": TIP}] if sha == R else [{"sha": MAIN}]
+            return {"tree": {"sha": trees[sha]}, "message": message if sha == R else "x", "parents": parents}
+        if "/compare/" in path:
+            base, head = path.split("/compare/")[1].split("...")
+            return {"status": "identical" if base == head else tip_status}
+        if "/actions/runs?head_sha=" in path:
+            sha = path.split("head_sha=")[1].split("&")[0]
+            page = int(path.rsplit("page=", 1)[1])
+            mine = [w for w in runs if w["head_sha"] == sha]
+            listed = mine[(page - 1) * 100:page * 100]
+            return {"total_count": len(mine), "workflow_runs": listed[:len(listed) - short_by] if page == 1 else listed}
         if "/actions/jobs/" in path:
             jid = int(path.split("/actions/jobs/")[1].split("/")[0])
             return next(j["_log"] for js in jobs.values() for j in js if j["id"] == jid)
@@ -255,85 +270,129 @@ def picked(api):
     return (o["static"], o["bootstatic"], o["unit"])
 
 
+def boot(line):
+    return wrun(5, "focused-integ.yml", jobs={"boot-static": ("success", dict.fromkeys(STEPS["boot-static"], "success"),
+                                                              tested() + f"2026-12-23T10:00:01.1Z {line}\n")})
+
+
 def twin_cases():
-    """No check twice on one tree (12-23): a named green twin, or the check runs. Must-fail first."""
+    """No check twice on one tree (12-23): a named green twin on R's own commits, or the check runs. Must-fail first."""
     good = [focused(5), pr_ci(6)]
     rc, o, err = tw(tw_hub(good))
-    yield ("twins: the item's green focused run and the PR's green CI build of the same tree: all three named, in the line form",
+    yield ("twins: the item tip's green focused run and its PR's green CI build, R's tree printed: all three named",
            rc == 0 and (o["static"], o["bootstatic"], o["unit"]) == ("5", "5", "6")
-           and f"REUSED-STATIC run=5 job=50 sha={R} tree={T} source=focused-integ.yml:static" in err
-           and f"REUSED-BOOTSTATIC run=5 job=51 sha={R} tree={T} source=focused-integ.yml:boot-static" in err
-           and f"REUSED-UNIT run=6 job=60 sha={R} tree={T} source=core-ci.yml:build" in err
+           and f"REUSED-STATIC run=5 job=50 sha={TIP} tree={T} source=focused-integ.yml:static" in err
+           and f"REUSED-BOOTSTATIC run=5 job=51 sha={TIP} tree={T} source=focused-integ.yml:boot-static" in err
+           and f"REUSED-UNIT run=6 job=60 sha={TIP} tree={T} source=core-ci.yml:build" in err
            and o["twin_lines"].split("|") == [x for x in err.splitlines() if x.startswith("REUSED-")])
-    # must-fail: a different tree
-    rc, o, err = tw(tw_hub([focused(5, sha=OTHER), pr_ci(6, sha=OTHER)]))
-    yield ("twins must-fail: runs of another tree (one file off): none, and each says why",
-           (o["static"], o["bootstatic"], o["unit"]) == ("", "", "") and err.count("REUSE-TWIN ") == 3 and "REUSED-" not in err)
-    # must-fail: red or in-progress source run
+    yield ("twins: a run on R itself counts too", picked(tw_hub([focused(5, sha=R), pr_ci(6, sha=R)])) == ("5", "5", "6"))
+    # B1: the tree the job really tested
+    rc, o, err = tw(tw_hub([focused(5), wrun(6, "core-ci.yml", jobs={"build": ("success", dict.fromkeys(STEPS["build"], "success"),
+                                                                                tested(T2))})]))
+    yield ("twins must-fail (B1): a pull_request CI run that tested another tree (its merge commit) than R's is no twin",
+           o["unit"] == "" and f"it tested tree {T2[:12]}" in err and o["static"] == "5")
+    yield ("twins must-fail (B1): a job that printed no TESTED-TREE (a run from before this change) is no twin",
+           picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", dict.fromkeys(STEPS["static"], "success"),
+                                                                         LINES["static"])})]))[0] == "")
+    yield ("twins must-fail (B1): the TESTED-TREE line only inside an echoed script line",
+           picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", dict.fromkeys(STEPS["static"], "success"),
+                   f'2026-12-23T10:00:00.5Z \x1b[36;1mecho "TESTED-TREE {T}"\x1b[0m\n' + LINES["static"])})]))[0] == "")
+    # B2: only R's own commits, and the tip on today's main
+    rc, o, err = tw(tw_hub(good, tip_status="diverged"))
+    yield ("twins must-fail (B2): the item tip is not on today's main (R^1 not its ancestor): none, and it says so",
+           (o["static"], o["bootstatic"], o["unit"]) == ("", "", "") and "not on today's main" in err)
+    yield ("twins must-fail (B2): the item tip behind main", picked(tw_hub(good, tip_status="behind")) == ("", "", ""))
+    yield ("twins must-fail (B2): release A, B, revert of B: A's green runs of the same tree on A's own commit never count",
+           picked(tw_hub([focused(5, sha=OLD), pr_ci(6, sha=OLD)])) == ("", "", ""))
+    yield ("twins must-fail: runs of another tree on another commit", picked(tw_hub([focused(5, sha=OTHER)])) == ("", "", ""))
+    # S1/S2: no cap on the volume of other runs; the list must be whole
+    many = [wrun(1000 + i, "focused-integ.yml", at="2026-12-23T08:00:00Z", jobs={"focused": "success"}) for i in range(350)]
+    yield ("twins (S1): 350 other runs on the tip (4 pages) still find the twin", picked(tw_hub(many + good)) == ("5", "5", "6"))
+    yield ("twins must-fail (S2): GitHub listed fewer runs than its total_count: none",
+           picked(tw_hub(good, short_by=1)) == ("", "", ""))
+    yield ("twins must-fail: over 500 runs on one commit is no reuse (never a partial list)",
+           picked(tw_hub(good + [wrun(2000 + i, "nightly-ci.yml") for i in range(501)])) == ("", "", ""))
+    yield ("twins must-fail (B2): green runs on R's first parent (main itself) are not R's own commits",
+           picked(tw_hub([focused(5, sha=MAIN), pr_ci(6, sha=MAIN)])) == ("", "", ""))
+    # the source run and its job
     for name, k in (("red", {"conclusion": "failure"}), ("cancelled", {"conclusion": "cancelled"}),
                     ("in progress", {"status": "in_progress", "conclusion": None})):
         yield (f"twins must-fail: the source run is {name}", picked(tw_hub([focused(5, **k), pr_ci(6, **k)])) == ("", "", ""))
-    yield ("twins must-fail: a newer red run of the same tree wins over an older green one",
-           picked(tw_hub(good + [focused(7, sha=R2, at="2026-12-23T11:00:00Z", conclusion="failure"),
-                                 pr_ci(8, sha=R2, at="2026-12-23T11:00:00Z", conclusion="failure")])) == ("", "", ""))
-    yield ("twins: an older red run of the same tree does not block a newer green one",
+    yield ("twins must-fail: a newer red run on R's commits wins over an older green one",
+           picked(tw_hub(good + [focused(7, sha=R, at="2026-12-23T11:00:00Z", conclusion="failure"),
+                                 pr_ci(8, sha=R, at="2026-12-23T11:00:00Z", conclusion="failure")])) == ("", "", ""))
+    yield ("twins: an older red run does not block a newer green one",
            picked(tw_hub([focused(3, at="2026-12-23T09:00:00Z", conclusion="failure")] + good)) == ("5", "5", "6"))
-    yield ("twins: a newer run of ANOTHER tree does not decide", picked(tw_hub(
-        good + [focused(7, sha=OTHER, at="2026-12-23T11:00:00Z", conclusion="failure")])) == ("5", "5", "6"))
-    # must-fail: another workflow's job of the same name
+    # S3: a newer run whose jobs are not listed yet; another caller of base.yml
+    yield ("twins must-fail (S3): a newer source run still queued, its jobs not listed yet",
+           picked(tw_hub(good + [wrun(7, "focused-integ.yml", at="2026-12-23T11:00:00Z", status="queued", conclusion=None),
+                                 wrun(8, "core-ci.yml", at="2026-12-23T11:00:00Z", status="queued", conclusion=None)])) == ("", "", ""))
+    yield ("twins must-fail (S3): a newer red base / unit under another caller of base.yml (strict-quests.yml)",
+           picked(tw_hub(good + [wrun(7, "strict-quests.yml", at="2026-12-23T11:00:00Z", conclusion="failure",
+                                      jobs={"base / unit": "failure"})]))[2] == "")
+    yield ("twins (S3): a newer GREEN base / unit of another workflow does not veto (and is no twin itself)",
+           picked(tw_hub(good + [wrun(7, "strict-quests.yml", at="2026-12-23T11:00:00Z", jobs={"base / unit": "success"})]))
+           == ("5", "5", "6"))
     yield ("twins must-fail: a `static`/`build` job of another workflow (strict-quests.yml, nightly-ci.yml) is no twin",
            picked(tw_hub([wrun(5, "strict-quests.yml", jobs={"static": "success", "boot-static": "success"}),
                           wrun(6, "nightly-ci.yml", jobs={"build": "success", "base / unit": "success"})])) == ("", "", ""))
-    # must-fail: stale
-    yield ("twins must-fail: a green run older than the window is stale",
-           picked(tw_hub([focused(5, at="2026-12-19T10:00:00Z"), pr_ci(6, at="2026-12-19T10:00:00Z")])) == ("", "", ""))
-    # must-fail: the script's own echo line in the log, a partial boot-static, a missing line
-    echo = '2026-12-23T10:00:01.1Z \x1b[36;1mecho "BASE static: green"\x1b[0m\n'
-    yield ("twins must-fail: the log has the summary only inside a script line (its echo), not printed",
-           picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", dict.fromkeys(STEPS["static"], "success"),
-                                                                       echo)})]))[0] == "")
-    yield ("twins must-fail: boot-static that ran fewer steps than it planned (60/61)",
-           picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"boot-static": ("success", {"Boot static steps": "success"},
-                                                                            "2026-12-23T10:00:01.1Z FOCUSED-BOOT-STATIC 60/61 green\n")})]))[1] == "")
+    # S4: boot-static n/n is main's own count
+    yield (f"twins: boot-static {N}/{N} (boot_checks.txt's count) counts", picked(tw_hub([boot(f"FOCUSED-BOOT-STATIC {N}/{N} green")]))[1] == "5")
+    for line in (f"FOCUSED-BOOT-STATIC {N - 1}/{N - 1} green", "FOCUSED-BOOT-STATIC 0/0 green", "FOCUSED-BOOT-STATIC 1/1 green",
+                 f"FOCUSED-BOOT-STATIC {N - 1}/{N} green", f"FOCUSED-BOOT-STATIC {N + 1}/{N + 1} green"):
+        yield (f"twins must-fail (S4): boot-static `{line}` is not main's {N}/{N}", picked(tw_hub([boot(line)]))[1] == "")
     yield ("twins must-fail: base / unit green without `assemble` in its gradle line",
-           picked(tw_hub([wrun(5, "batch-boot.yml", jobs={"base / unit": ("success", {"Unit tests": "success"}, "./gradlew test\n")})]))[2] == "")
+           picked(tw_hub([wrun(5, "batch-boot.yml", jobs={"base / unit": ("success", dict.fromkeys(STEPS["base / unit"], "success"),
+                                                                          tested() + "./gradlew test\n")})]))[2] == "")
     yield ("twins must-fail: the run green but the check's job red (a later step of it failed)",
            picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("failure", dict.fromkeys(STEPS["static"], "success")),
-                                                             "boot-static": ("cancelled", {"Boot static steps": "success"})})]))
+                                                             "boot-static": ("cancelled", dict.fromkeys(STEPS["boot-static"], "success"))})]))
            == ("", "", ""))
-    # must-fail: a job green but a needed step skipped or red; a twin of a twin
     yield ("twins must-fail: the job green but its fixtures step skipped (half the check)",
-           picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", {"Base fixtures (must-pass and must-fail)": "skipped",
-                                                                                   "Static checks": "success"})})]))[0] == "")
+           picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", dict(dict.fromkeys(STEPS["static"], "success"), **{
+               "Base fixtures (must-pass and must-fail)": "skipped"}))})]))[0] == "")
+    yield ("twins must-fail: the job green but its Tested tree step missing",
+           picked(tw_hub([wrun(5, "focused-integ.yml", jobs={"static": ("success", {"Base fixtures (must-pass and must-fail)": "success",
+                                                                                  "Static checks": "success"})})]))[0] == "")
     yield ("twins: a run that itself stood down (CI build reused, base / static skipped) is passed over, never a twin",
            picked(tw_hub([pr_ci(6), wrun(8, "core-ci.yml", at="2026-12-23T11:00:00Z", jobs={"build": ("success", {
-               "Build with Gradle Wrapper": "skipped", "Run Unit Tests": "skipped"})}),
+               tr.TESTED: "success", "Build with Gradle Wrapper": "skipped", "Run Unit Tests": "skipped"})}),
                wrun(9, "batch-boot.yml", at="2026-12-23T11:00:00Z", jobs={"base / static": "skipped", "base / unit": "skipped"})]))
            == ("", "", "6"))
-    yield ("twins: base / static and base / unit of an earlier Batch boot of the same tree count",
+    # S6: the guards a later edit could drop unseen
+    yield ("twins must-fail (S6): a job that is not finished has not stood down, even with every step reported skipped",
+           picked(tw_hub([focused(5), wrun(7, "focused-integ.yml", at="2026-12-23T11:00:00Z", jobs={
+               "boot-static": ("success", dict.fromkeys(STEPS["boot-static"], "skipped"))}, ),
+               ], job_status={(7, "boot-static"): "in_progress"}))[1] == "")
+    yield ("twins must-fail (S6): two jobs of one name in the newest run",
+           picked(tw_hub([focused(5), focused(5)]))[0] == "")
+    yield ("twins: base / static and base / unit of an earlier Batch boot on R's commits count",
            picked(tw_hub([wrun(5, "batch-boot.yml", jobs={"base / static": "success", "base / unit": "success"})])) == ("5", "", "5"))
     yield ("twins: this very run's own jobs are never its twin",
-           picked(tw_hub([wrun(THIS, "batch-boot.yml", jobs={"base / static": "success", "base / unit": "success"})])) == ("", "", ""))
+           picked(tw_hub([wrun(THIS, "batch-boot.yml", sha=R, jobs={"base / static": "success", "base / unit": "success"})])) == ("", "", ""))
+    rc, o, err = tw(tw_hub([pr_ci(6)]))
+    yield ("twins (S6): twin_lines holds only the REUSED- lines, never a REUSE-TWIN none line",
+           o["twin_lines"].split("|") == [x for x in err.splitlines() if x.startswith("REUSED-")] and len(o["twin_lines"].split("|")) == 1
+           and "REUSE-TWIN STATIC none" in err)
     # the switch, GitHub failing
     rc, o, err = tw(tw_hub(good, message="Release\n\nReal-Run: the owner asked\n"))
     yield ("twins switch: Real-Run: in R's message: none, and no REUSED- line",
            (o["static"], o["bootstatic"], o["unit"]) == ("", "", "") and "REUSED-" not in err and "Real-Run" in err)
-    for what in ("/git/commits/", "/actions/workflows/", "/jobs?"):
+    for what in ("/git/commits/", "/compare/", "/actions/runs?head_sha=", "/jobs?", "/actions/jobs/"):
         rc, o, err = tw(tw_hub(good, fail=(what,)))
         yield (f"twins: GitHub failing ({what}) is no twin, and never fails the push",
                rc == 0 and (o["static"], o["bootstatic"], o["unit"]) == ("", "", "") and "REUSED-" not in err)
-    rc, o, err = tw(tw_hub(good, fail=("/actions/jobs/",)))
-    yield ("twins: no job log to read is no twin for the checks that need a log line (core-ci's build needs none)",
-           rc == 0 and (o["static"], o["bootstatic"], o["unit"]) == ("", "", "6") and "REUSED-STATIC" not in err)
 
     def again(api, want):
         out = io.StringIO()
         return tr.main(["twins-check", R, want, str(THIS)], api, NOW, out, io.StringIO()), out.getvalue()
-    yield ("twins-check: green only for the same answer now; red when a twin went red, a new one came, or GitHub fails", [
-        again(tw_hub(good), "static=5,bootstatic=5,unit=6")[0],
-        again(tw_hub(good + [focused(7, sha=R2, at="2026-12-23T11:00:00Z", conclusion="failure")]), "static=5,bootstatic=5,unit=6")[0],
-        again(tw_hub(good), "static=5,bootstatic=,unit=6")[0],
-        again(tw_hub(good, fail=("/actions/workflows/",)), "static=5,bootstatic=5,unit=6")[0]] == [0, 1, 1, 1])
+    yield ("twins-check: green for the same answer, and when a twin came for a check that ran itself (S5); red when a named "
+           "twin went red or changed, or GitHub fails", [
+               again(tw_hub(good), "static=5,bootstatic=5,unit=6")[0],
+               again(tw_hub(good + [focused(7, sha=R, at="2026-12-23T11:00:00Z", conclusion="failure")]), "static=5,bootstatic=5,unit=6")[0],
+               again(tw_hub(good), "static=5,bootstatic=,unit=6")[0],
+               again(tw_hub(good), "static=5,bootstatic=5,unit=4")[0],
+               again(tw_hub(good, fail=("/git/commits/",)), "static=5,bootstatic=5,unit=6")[0]] == [0, 1, 0, 1, 1])
 
 
 def main():
