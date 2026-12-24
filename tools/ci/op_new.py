@@ -81,27 +81,38 @@ def arena_parts(root):
             if re.search(rf"(?m)^\s*bind{p}\(spec\)\s*$", code) and f"fun ScriptContext.bind{p}(spec: BossSpec)" in code}
 
 
-def arena_options(arena, parts):
-    """(kind, name, label) of every option BossArena.kt binds from one spec's [arena]; without an area it binds none."""
-    out = []
-    if not arena.get("area"):
-        return out
-    for part in ("entry", "exit", "heal"):
-        t = arena.get(part)
-        if not isinstance(t, dict) or (part != "heal" and t.get("kind") != "loc_op"):
-            continue
-        if part == "exit" and not isinstance(t.get("land"), list):
-            continue
-        labels = as_list(t.get("op")) if part.capitalize() in parts else []
-        labels += as_list(t.get("peek")) if part == "entry" and "Peek" in parts else []
-        out += [("loc", n, o) for n in as_list(t.get("target")) for o in labels]
-    entry = arena.get("entry")
+def arena_steps(arena, parts):
+    """[(kind, name, label, how)] BossArena.kt tries to bind from one spec's [arena], in its order: bindEntry, bindPeek,
+    bindNotices, bindHeal, bindExit (startup(): one spec after another). how: "entry", "peek", "heal", "exit", or
+    ("notice", say or None) for a notice of the boot's shape (any other shape fails the boot: nothing here)."""
+    steps = []
+    entry, ex, heal = arena.get("entry"), arena.get("exit"), arena.get("heal")
+    if isinstance(entry, dict) and entry.get("kind") == "loc_op":
+        if "Entry" in parts:
+            steps += [("loc", n, o, "entry") for n in as_list(entry.get("target")) for o in as_list(entry.get("op"))]
+        if "Peek" in parts:
+            steps += [("loc", n, o, "peek") for n in as_list(entry.get("target")) for o in as_list(entry.get("peek"))]
     if isinstance(entry, dict) and "Peek" in parts:  # peek_npc is bound whatever the entry's kind
-        out += [("npc", n, o) for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
-    # notices (#1530 item 8): bindNotices binds `op` on `loc` for a notice that has exactly one of say and scoreboard (any
-    # other shape fails the boot, so it binds nothing here either). One label, one loc: no lists.
-    out += [("loc", n, o) for n, o in arena_notices(arena, parts)]
-    return out
+        steps += [("npc", n, o, "peek") for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
+    if "Notices" in parts and isinstance(arena.get("notices"), list):
+        for t in arena["notices"]:  # one label, one loc: no lists
+            got = notice_shape(t)
+            if got:
+                steps.append(("loc", got[0], got[1], ("notice", got[2])))
+    if isinstance(heal, dict) and "Heal" in parts:
+        steps += [("loc", n, o, "heal") for n in as_list(heal.get("target")) for o in as_list(heal.get("op"))]
+    if isinstance(ex, dict) and ex.get("kind") == "loc_op" and isinstance(ex.get("land"), list) and "Exit" in parts:
+        steps += [("loc", n, o, "exit") for n in as_list(ex.get("target")) for o in as_list(ex.get("op"))]
+    return steps
+
+
+def arena_options(arena, parts):
+    """(kind, name, label) of every option one spec's [arena] binds on its own (a notice only with words in its say);
+    without an area it binds none. Which binder of an option wins across specs is game_binds'."""
+    if not arena.get("area"):
+        return []
+    return [(k, n, o) for k, n, o, how in arena_steps(arena, parts)
+            if not (isinstance(how, tuple) and how[1] is not None and not has_words(how[1]))]
 
 
 def notice_shape(t):
@@ -118,20 +129,6 @@ def has_words(say):
     """A `say` the player can read: a letter or digit outside <...> tags (12-24 review: strip() took a tab or an NBSP
     for blank but a zero-width space, a lone colour tag or <br> for words). The game prints any text, "" included."""
     return any(c.isalnum() for c in re.sub(r"<[^<>]*>", "", say))
-
-
-def arena_notices(arena, parts):
-    """(loc, op) of each notice of one spec's [arena] that is the boot's shape and says something. This is the spec on
-    its own; which notice the game really binds on a loc option is game_binds' (the first one wins)."""
-    out = []
-    if not arena.get("area") or "Notices" not in parts:
-        return out
-    notices = arena.get("notices")
-    for t in notices if isinstance(notices, list) else []:
-        got = notice_shape(t)
-        if got and (got[2] is None or has_words(got[2])):
-            out.append(got[:2])
-    return out
 
 
 # Kotlin's String.trim() (Char.isWhitespace): Java's whitespace (tab to CR, U+001C-U+001F) and the Unicode space,
@@ -154,10 +151,13 @@ def kotlin_trim(s):
 
 def kotlin_equals_ignore_case(a, b):
     """Kotlin's String.equals(other, ignoreCase = true): the same length, and each pair of chars equal, or equal upper
-    cased, or equal lower cased (one char at a time: no 'ß' to 'SS')."""
+    cased, or equal lower cased, one char at a time as Java's Character.toUpperCase/toLowerCase map them: no 'ß' to
+    'SS'; 'İ' lower cased is 'i' (Python gives 'i' and a combining dot)."""
     def one(c, f):
         x = f(c)
-        return x if len(x) == 1 else c
+        if len(x) == 1:
+            return x
+        return "i" if c == "\u0130" and f is str.lower else c
     return len(a) == len(b) and all(x == y or one(x, str.upper) == one(y, str.upper) or one(x, str.lower) == one(y, str.lower)
                                     for x, y in zip(a, b))
 
@@ -192,39 +192,36 @@ def game_area(area):
     return (min(sw[0], ne[0]), min(sw[1], ne[1])), (max(sw[0], ne[0]), max(sw[1], ne[1])), sw[2]
 
 
-NEAR = 3  # tiles around the area a notice's loc may stand on (a sign at the door, the loc's own size)
-
-
-def notice_placed(area, placed, tid, children_of):
-    """Whether loc type [tid] (itself or as a child of a placed multiloc) stands inside [area] (as the game reads it),
-    or within NEAR tiles of it, on its level. [placed]: (kind, id, x, z, level, ...) of the cache's map."""
-    box = game_area(area)
-    if box is None:
-        return False
-    (x1, z1), (x2, z2), level = box
-    for p in placed:
-        if (p[0] == "loc" and p[4] == level and x1 - NEAR <= p[2] <= x2 + NEAR and z1 - NEAR <= p[3] <= z2 + NEAR
-                and (p[1] == tid or tid in children_of(p[1]))):
-            return True
-    return False
+# Tiles around the area a notice's loc may stand on (a sign at the door, the loc's own size). Every placement of the
+# loc type must be this boss's: here, or a tile its own stand_ins use (own_tile). Run 12-24 on the real cache: see
+# the rehearsal's OPNEW-NOTICE lines for each current notice.
+NEAR = 3
 
 
 def stand_in_places(arena):
-    """{loc name: [(x, z, level)]} the spec's stand_ins put a loc on at startup (`into` at `at`)."""
+    """{loc name: [((x, z, level), from or None)]} of the spec's stand_ins (BossArenas.standInsOf): at startup `into`
+    goes on `at`, in place of the placed `from` there, or on its own without a `from`."""
     out = {}
-    for s in arena.get("stand_ins") or [] if isinstance(arena.get("stand_ins"), list) else []:
+    rows = arena.get("stand_ins")
+    for s in rows if isinstance(rows, list) else []:
         if isinstance(s, dict) and isinstance(s.get("into"), str):
             at = game_coord(s.get("at"))
             if at is not None:
-                out.setdefault(s["into"], []).append(at)
+                out.setdefault(s["into"], []).append((at, s.get("from") if isinstance(s.get("from"), str) else None))
     return out
 
 
-def where_placed(tid, name, placed, children_of, stand_ins):
+def where_placed(tid, name, placed, children_of, stand_ins, loc_id):
     """Every tile loc type [tid] stands on: the cache map (itself, or a child of a placed multiloc) and every spec's
-    stand_ins that put it there. -> [(x, z, level)]"""
+    stand_ins that put it there (one with a `from` only where the map has that `from`: placeStandIn warns and places
+    nothing otherwise). [loc_id](name) -> id or None. -> [(x, z, level)]"""
     out = [(p[2], p[3], p[4]) for p in placed if p[0] == "loc" and (p[1] == tid or tid in children_of(p[1]))]
-    return out + [at for spec in stand_ins for at in spec.get(name, [])]
+    for spec in stand_ins:
+        for at, frm in spec.get(name, []):
+            fid = loc_id(frm) if frm is not None else None
+            if frm is None or any(p[0] == "loc" and p[1] == fid and (p[2], p[3], p[4]) == at for p in placed):
+                out.append(at)
+    return out
 
 
 def own_tile(at, arena):
@@ -235,7 +232,7 @@ def own_tile(at, arena):
         (x1, z1), (x2, z2), level = box
         if at[2] == level and x1 - NEAR <= at[0] <= x2 + NEAR and z1 - NEAR <= at[1] <= z2 + NEAR:
             return True
-    return any(at in tiles for tiles in stand_in_places(arena).values())
+    return any(at == t for rows in stand_in_places(arena).values() for t, _f in rows)
 
 
 def spec_keys(root):
@@ -255,36 +252,22 @@ def spec_keys(root):
     return [x.strip('"') for x in items], None
 
 
-def game_binds(specs, parts, slot_of, placed, children_of, has_map):
+def game_binds(specs, parts, slot_of, placed, children_of, has_map, loc_id=lambda name: None):
     """What BossArena.kt binds, in its order: each spec of BossSpecFiles.all in turn, its entry, peek, notices, heal
     and exit; a loc option bound already is skipped (isLocOpBound), so the FIRST binder of a loc option wins
     (BossArena.kt:286; 12-24 review N1: a blank notice before a worded one leaves the option saying nothing).
-    [specs]: [(file, arena)]. [slot_of](kind, name, label) -> (id, slot) or None.
+    [specs]: [(file, arena)], every spec the game loads (stand-ins come from all of them, arena or not).
+    [slot_of](kind, name, label) -> (id, slot) or None. [loc_id](name) -> id or None.
     -> ([(kind, id, slot, file)] the bindings that do something visible, [problems])."""
     taken, out, unread = {}, [], []
     stands = [stand_in_places(a) for _f, a in specs]
     for f, arena in specs:
-        if not game_area(arena.get("area")):
-            continue  # no area: not an arena (or the boot fails on it)
-        steps = []
-        entry, ex, heal = arena.get("entry"), arena.get("exit"), arena.get("heal")
-        if isinstance(entry, dict) and entry.get("kind") == "loc_op":
-            if "Entry" in parts:
-                steps += [("loc", n, o, "entry") for n in as_list(entry.get("target")) for o in as_list(entry.get("op"))]
-            if "Peek" in parts:
-                steps += [("loc", n, o, "peek") for n in as_list(entry.get("target")) for o in as_list(entry.get("peek"))]
-        if isinstance(entry, dict) and "Peek" in parts:
-            steps += [("npc", n, o, "peek") for n in as_list(entry.get("peek_npc")) for o in as_list(entry.get("peek_npc_op"))]
-        if "Notices" in parts and isinstance(arena.get("notices"), list):
-            for t in arena["notices"]:
-                got = notice_shape(t)
-                if got:
-                    steps.append(("loc", got[0], got[1], ("notice", got[2])))
-        if isinstance(heal, dict) and "Heal" in parts:
-            steps += [("loc", n, o, "heal") for n in as_list(heal.get("target")) for o in as_list(heal.get("op"))]
-        if isinstance(ex, dict) and ex.get("kind") == "loc_op" and isinstance(ex.get("land"), list) and "Exit" in parts:
-            steps += [("loc", n, o, "exit") for n in as_list(ex.get("target")) for o in as_list(ex.get("op"))]
-        for kind, name, label, how in steps:
+        if arena.get("area") is None:
+            continue  # not an arena: only its stand-ins count (above)
+        if not game_area(arena["area"]):
+            unread.append(f"{f}: [arena] area {arena['area']!r} is not one the game reads, or its corners are on two levels")
+            continue
+        for kind, name, label, how in arena_steps(arena, parts):
             got = slot_of(kind, name, label) if isinstance(name, str) and isinstance(label, str) else None
             if got is None:
                 unread.append(f"{f}: {kind} {name} has no option '{label}'")
@@ -298,7 +281,7 @@ def game_binds(specs, parts, slot_of, placed, children_of, has_map):
                 if say is not None and not has_words(say):
                     unread.append(f"{f}: notice loc {name} '{label}' says nothing (the first notice of that option binds it)")
                     continue
-                tiles = where_placed(tid, name, placed, children_of, stands) if has_map else []
+                tiles = where_placed(tid, name, placed, children_of, stands, loc_id) if has_map else []
                 if not tiles:
                     unread.append(f"{f}: notice loc {name} '{label}' is not placed in its arena (or {NEAR} tiles round it)")
                     continue
@@ -413,24 +396,30 @@ def scan(root, cache, out):
     def with_arenas(b, resolver, types, syms):
         n = inner(b, resolver, types, syms)
         seen.append(syms)
-        folder, parts = os.path.join(root, SPECS), arena_parts(root)
-        for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-            if not f.endswith(".toml") or f == "schema.toml":
+        keys, why = spec_keys(root)
+        specs = []
+        if keys is None:
+            unread.append(why)
+        for key in keys or []:  # the game's files, in the game's order (BossSpecLoader.loadAll)
+            path = os.path.join(root, SPECS, key + ".toml")
+            if not os.path.isfile(path):
+                unread.append(f"{key}.toml: in BossSpecFiles.all but not in {SPECS} (the boot fails)")
                 continue
-            with open(os.path.join(folder, f), "rb") as fh:
+            with open(path, "rb") as fh:
                 arena = tomllib.load(fh).get("arena", {})
-            notices = set(arena_notices(arena, parts))
-            for kind, name, label in arena_options(arena, parts):
-                tid = syms[kind].get(name)
-                slot = oc.slot_of(types, kind, tid, label) if tid is not None else None
-                if slot and (name, label) in notices and not (len(maps) == 1 and notice_placed(
-                        arena.get("area"), maps[0], tid, lambda i: oc.children(types["loc"], types["loc"][i])
-                        if i in types["loc"] else [])):
-                    unread.append(f"{f}: notice loc {name} '{label}' is not placed in its arena (or {NEAR} tiles round it)")
-                elif slot:
-                    b.add(kind, (kind, tid), slot, f)
-                else:
-                    unread.append(f"{f}: {kind} {name} has no option '{label}'")
+            specs.append((key + ".toml", arena if isinstance(arena, dict) else {}))
+
+        def slot_of(kind, name, label):
+            tid = syms[kind].get(name)
+            slot = game_slot(types[kind][tid]["ops"], label) if tid is not None and tid in types[kind] else None
+            return (tid, slot) if slot else None
+
+        binds, cant = game_binds(specs, arena_parts(root), slot_of, maps[0] if len(maps) == 1 else [],
+                                 lambda i: oc.children(types["loc"], types["loc"][i]) if i in types["loc"] else [],
+                                 len(maps) == 1, syms["loc"].get)
+        unread.extend(cant)
+        for kind, tid, slot, f in binds:
+            b.add(kind, (kind, tid), slot, f)
         bind_agility(root, b, types, syms, unread)
         return n
 

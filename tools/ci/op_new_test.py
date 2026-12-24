@@ -226,14 +226,22 @@ def main(args):
 """
 
 
-def whole(*locs, spec=None, placed="[]", fake=FAKE, **changed):
+def spec_kt(keys):
+    return ("package x\n\n/** Every boss spec file. */\npublic object BossSpecFiles {\n    public val all: List<String> = listOf(\n"
+            + "".join(f'            "{k}",\n' for k in keys) + "        )\n\n    public val quest: List<String> =\n"
+            "        listOf(\n            \"flambeed\",\n        )\n}\n")
+
+
+def whole(*locs, spec=None, placed="[]", fake=FAKE, files=None, keys=("boss",), calls=("Notices",), **changed):
     with tempfile.TemporaryDirectory() as d:
         write(d, "tools/quest-check/op_coverage.py", fake.replace("PLACED = []", f"PLACED = {placed}"))
         agility(d, ["\t".join(["shortcut", x, "63", "0", "a", "2", "1,2,0", "3,4,0"]) for x in locs], **changed)
-        if spec is not None:
-            write(d, os.path.join(o.SPECS, "boss.toml"), spec)
-            write(d, o.ARENA, "for (spec in arenas) {\n  bindNotices(spec)\n}\n"
-                  "private fun ScriptContext.bindNotices(spec: BossSpec) {\n}\n")
+        if spec is not None or files:
+            for name, text in (files or {"boss": spec}).items():
+                write(d, os.path.join(o.SPECS, name + ".toml"), text)
+            write(d, o.SPEC_KT, spec_kt(keys))
+            write(d, o.ARENA, "for (spec in arenas) {\n" + "".join(f"  bind{c}(spec)\n" for c in calls) + "}\n"
+                  + "".join(f"private fun ScriptContext.bind{c}(spec: BossSpec) {{\n}}\n" for c in calls))
         sys.modules.pop("op_coverage", None)
         keep = list(sys.path)
         try:
@@ -257,26 +265,179 @@ IN, EDGE, FAR = '[("loc", 5, 105, 205, 0, 10)]', '[("loc", 5, 113, 197, 0, 10)]'
 
 
 def tablet(placed, loc="tablet", say="Old words."):
-    rows, unread = whole(spec=TAB % (loc, say), placed=placed)
+    rows, unread = whole(spec=TAB % (loc, json.dumps(say)[1:-1]), placed=placed)  # TOML takes JSON's \uXXXX escapes
     return ("tablet", "op1") not in rows and not unread, rows, unread
 
 
 want("notices (scan): a tablet placed in the arena is bound", tablet(IN)[0])
 want("notices (scan): ... and one NEAR tiles outside each side too", tablet(EDGE)[0])
-for placed, why in ((FAR, f"{o.NEAR + 1} tiles outside"), ('[("loc", 5, 105, 214, 0, 10)]', f"{o.NEAR + 1} tiles north"),
-                    ('[("loc", 5, 105, 196, 0, 10)]', f"{o.NEAR + 1} tiles south"),
-                    ('[("loc", 5, 105, 205, 1, 10)]', "on another level"),
-                    ("[]", "placed nowhere"), ('[("loc", 4, 105, 205, 0, 10)]', "only another loc in the arena"),
-                    ('[("npc", 5, 105, 205, 0, 10)]', "an npc of that id in the arena")):
+for placed, why, said in ((FAR, f"{o.NEAR + 1} tiles east", "away from its arena"),
+                          ('[("loc", 5, 105, 214, 0, 10)]', f"{o.NEAR + 1} tiles north", "away from its arena"),
+                          ('[("loc", 5, 105, 196, 0, 10)]', f"{o.NEAR + 1} tiles south", "away from its arena"),
+                          ('[("loc", 5, 96, 205, 0, 10)]', f"{o.NEAR + 1} tiles west", "away from its arena"),
+                          ('[("loc", 5, 105, 205, 1, 10)]', "on another level", "away from its arena"),
+                          ("[]", "placed nowhere", "not placed in its arena"),
+                          ('[("loc", 4, 105, 205, 0, 10)]', "only another loc in the arena", "not placed in its arena"),
+                          ('[("npc", 5, 105, 205, 0, 10)]', "an npc of that id in the arena", "not placed in its arena")):
     ok, rows, unread = tablet(placed)
     want(f"notices must-fail (scan): the tablet {why} stays unbound and is reported",
-         not ok and ("tablet", "op1") in rows and any("not placed in its arena" in u for u in unread))
+         not ok and ("tablet", "op1") in rows and any(said in u for u in unread))
 want("notices (scan): a multiloc in the arena whose child is the loc counts", tablet('[("loc", 6, 105, 205, 0, 10)]')[0])
-for say in ("", "   "):
+# N3 (12-24 review): the game binds the loc TYPE; one placement by the arena must not cover the type anywhere else.
+for placed, why in (('[("loc", 5, 105, 205, 0, 10), ("loc", 5, 900, 900, 0, 10)]', "in the arena and far away"),
+                    ('[("loc", 5, 105, 205, 0, 10), ("loc", 6, 900, 900, 0, 10)]', "in the arena, and a multiloc with it far away"),
+                    ('[("loc", 6, 105, 205, 0, 10), ("loc", 5, 105, 205, 2, 10)]', "a child in the arena, itself on another level")):
+    ok, rows, unread = tablet(placed)
+    want(f"notices must-fail (scan, N3): the tablet {why}: stays unbound, says where",
+         not ok and ("tablet", "op1") in rows and any("away from its arena" in u for u in unread))
+for say in ("", "   ", "\t", "\u00a0", "\u200b", "\ufeff", "\u2060", "\u00ad", "\x00", "<col=ff0000></col>", "<br>", "\x85", "\x1f"):
     want(f"notices must-fail: say {say!r} binds nothing", o.arena_options({"area": [1], "notices": [
         {"loc": "t", "op": "Read", "say": say}]}, NA) == [] and not tablet(IN, say=say)[0])
-want("notices must-fail (scan): an area that is not [[x, z], [x, z], level] places nothing", not whole(
-    spec=TAB.replace("[[100, 200], [110, 210], 0]", "[[100, 200], 0]") % ("tablet", "a"), placed=IN)[1] == [])
+for say in ("a", "0", "<col=ff0000>Hi</col>", "Ça"):
+    want(f"notices: say {say!r} has words", o.has_words(say) and tablet(IN, say=say)[0])
+for area, why in (("[[100, 200], 0]", "one corner"), ("[[100, 200], [110, 210]]", "no level"),
+                  ("[[100, 200, 0], [110, 210, 1], \"x\"]", "corners on two levels"), ("[[100], [110, 210], 0]", "a corner without z"),
+                  ("\"x\"", "not a list")):
+    want(f"notices must-fail (scan): area {why} places nothing and is reported", (lambda r: ("tablet", "op1") in r[0]
+         and any("is not one the game reads" in u for u in r[1]))(whole(spec=TAB.replace("[[100, 200], [110, 210], 0]", area)
+                                                                         % ("tablet", "a"), placed=IN)))
+# the game's own area forms (BossSpec.kt coord): corners [x, z, level] with no number at [2]; a level that is no number
+for area in ("[[100, 200, 0], [110, 210, 0], \"x\"]", "[[100, 200, 0], [110, 210, 0], true]", "[[100.0, 200], [110, 210], 0]"):
+    want(f"notices (scan): the game reads area {area}", (lambda r: ("tablet", "op1") not in r[0] and not r[1])(
+        whole(spec=TAB.replace("[[100, 200], [110, 210], 0]", area) % ("tablet", "a"), placed=IN)))
+want("game_area: level 'x' or true is no number (the corner's, else 0); a level-1 area by its corners",
+     o.game_area([[1, 2], [3, 4], "0"]) == ((1, 2), (3, 4), 0) and o.game_area([[1, 2, 1], [3, 4, 1], True]) == ((1, 2), (3, 4), 1)
+     and o.game_area([[3, 4], [1, 2], 2]) == ((1, 2), (3, 4), 2))
+
+# N1 (12-24 review): the game binds the FIRST binder of a loc option (BossArena.kt isLocOpBound), across specs in
+# BossSpecFiles.all's order: a blank notice first leaves the option saying nothing, whatever comes after.
+TWO = ('[arena]\narea = [[100, 200], [110, 210], 0]\nnotices = [{loc = "tablet", op = "Read", say = "%s"}, '
+       '{loc = "tablet", op = "%s", say = "%s"}]\n')
+for text, why in ((TWO % ("", "Read", "Old words."), "a blank notice, then a worded one, same option"),
+                  (TWO % ("", "READ", "Old words."), "... the second with the label in another case"),
+                  (TWO % ("\u200b", "Read", "Old words."), "... the first only a zero-width space")):
+    r = whole(spec=text, placed=IN)
+    want(f"notices must-fail (N1): {why}: unbound, said why", ("tablet", "op1") in r[0] and any("says nothing" in u for u in r[1]))
+want("notices (N1): a worded notice first, a blank one after: bound (the first wins)",
+     (lambda r: ("tablet", "op1") not in r[0] and not r[1])(whole(spec=TWO % ("Old words.", "Read", ""), placed=IN)))
+BLANK, WORDS = TAB % ("tablet", ""), TAB % ("tablet", "Old words.")
+want("notices must-fail (N1): across two files, the game's order (BossSpecFiles.all), not the file names: blank first",
+     (lambda r: ("tablet", "op1") in r[0] and any("zeta.toml" in u and "says nothing" in u for u in r[1]))(
+         whole(files={"zeta": BLANK, "alpha": WORDS}, keys=("zeta", "alpha"), placed=IN)))
+want("notices (N1): ... the same two files, worded first in the game's order: bound",
+     (lambda r: ("tablet", "op1") not in r[0] and not r[1])(whole(files={"zeta": BLANK, "alpha": WORDS}, keys=("alpha", "zeta"), placed=IN)))
+
+
+def binds(specs, parts=NA | {"Notices"}, ops=None, placed=(), kids=None, has_map=True, ids=None):
+    """game_binds on made-up types: ops {name: [labels]} (ids in order from 1)."""
+    ops = ops or {"tablet": ["Read"], "door": ["Enter", "Read"], "n": ["Listen"]}
+    tid = {n: i for i, n in enumerate(ops, 1)}
+    got = o.game_binds([(f"{k}.toml", a) for k, a in specs], parts,
+                       lambda kind, name, label: (lambda s: (tid[name], s) if s else None)(o.game_slot(ops[name], label)) if name in ops else None,
+                       list(placed), lambda i: (kids or {}).get(i, []), has_map, (ids or tid).get)
+    return got
+
+
+AREA = [[100, 200], [110, 210], 0]
+want("game_binds (N1): an entry binds its option first; a notice on the same option after it changes nothing",
+     binds([("a", {"area": AREA, "entry": {"kind": "loc_op", "target": "door", "op": "Read"},
+                   "notices": [{"loc": "door", "op": "Read", "say": ""}]})]) == ([("loc", 2, 2, "a.toml")], []))
+want("game_binds (N1): a blank notice before the entry's own option: the entry still binds it (entry, then notices)",
+     binds([("a", {"area": AREA, "notices": [{"loc": "door", "op": "Enter", "say": ""}],
+                   "entry": {"kind": "loc_op", "target": "door", "op": "Enter"}})]) == ([("loc", 2, 1, "a.toml")], []))
+want("game_binds (N1): a spec earlier in the game's order takes the option; the later spec's blank notice is skipped",
+     binds([("a", {"area": AREA, "notices": [{"loc": "tablet", "op": "Read", "say": "Words."}]}),
+            ("b", {"area": AREA, "notices": [{"loc": "tablet", "op": "Read", "say": ""}]})],
+           placed=[("loc", 1, 105, 205, 0, 10)]) == ([("loc", 1, 1, "a.toml")], []))
+want("game_binds: no map read: a notice counts nowhere, said so",
+     (lambda r: r[0] == [] and "not placed" in r[1][0])(binds([("a", {"area": AREA, "notices": [
+         {"loc": "tablet", "op": "Read", "say": "Words."}]})], has_map=False)))
+
+# the game's label rule (BossArena.kt: it?.trim().equals(label, ignoreCase = true), first match; 12-24 review P14)
+want("game_slot: the cache label trimmed the Kotlin way, case ignored, first match (['Read ', 'Read'] is slot 1)",
+     [o.game_slot(*x) for x in ((["Read ", "Read"], "read"), ([None, "\u00a0Read\u00a0"], "Read"), (["Read\x85"], "Read"),
+                                 (["\tREAD\n"], "read"), (["Rea"], "Read"), (["Read"], " Read"), ([], "Read"),
+                                 (["STRASSE"], "straße"), (["İ"], "i"), (["ß"], "SS"))]
+     == [1, 2, None, 1, None, None, None, None, 1, None])
+want("kotlin_trim: U+0085 stays (Java takes it for no whitespace), NBSP, U+2028 and U+001F go",
+     o.kotlin_trim("\x85a\x85") == "\x85a\x85" and o.kotlin_trim("\u00a0\u2028\x1fa\u3000") == "a")
+
+# N2 (12-24 review): op_new reads only the spec files the game loads: BossSpecFiles.all, in its order.
+DRAFT = "# DRAFT\n" + WORDS
+want("N2 must-fail: a draft in the folder but not in BossSpecFiles.all binds nothing",
+     (lambda r: ("tablet", "op1") in r[0] and not r[1])(whole(files={"boss": "[npc]\n", "zulrah": DRAFT}, keys=("boss",), placed=IN)))
+want("N2 must-fail: a quest boss's file (BossSpecFiles.quest, not all) binds nothing",
+     (lambda r: ("tablet", "op1") in r[0])(whole(files={"boss": "[npc]\n", "flambeed": WORDS}, keys=("boss",), placed=IN)))
+want("N2 must-fail: a draft's entry binds nothing either (main's behaviour until now)",
+     (lambda r: ("door", "op1") in r[0])(whole(files={"boss": "[npc]\n", "vorkath": '[arena]\narea = [[1, 2], [3, 4], 0]\n'
+                                                      'entry = { kind = "loc_op", target = "door", op = "Open" }\n'},
+                                               keys=("boss",), calls=("Entry", "Notices"))))
+want("N2: ... and the same entry in a listed file binds (the case above is not dead code)",
+     (lambda r: ("door", "op1") not in r[0])(whole(files={"boss": '[arena]\narea = [[1, 2], [3, 4], 0]\n'
+                                                      'entry = { kind = "loc_op", target = "door", op = "Open" }\n'},
+                                               keys=("boss",), calls=("Entry", "Notices"))))
+want("N2: a key of BossSpecFiles.all without its file is reported (the boot fails)",
+     any("ghost.toml: in BossSpecFiles.all" in u for u in whole(files={"boss": WORDS}, keys=("boss", "ghost"), placed=IN)[1]))
+with tempfile.TemporaryDirectory() as d:
+    write(d, o.SPEC_KT, spec_kt(["giant_mole", "brutus"]))
+    want("spec_keys: the list, in its order", o.spec_keys(d) == (["giant_mole", "brutus"], None))
+    for text, why in (("", "no BossSpecFiles"), (spec_kt(["a"]).replace('"a",', 'NAMES,'), "a name that is not a string"),
+                      (spec_kt(["a"]) + spec_kt(["b"]), "two objects"), (spec_kt([]), "an empty list"),
+                      (spec_kt(["a"]).replace('"a",', '"a" + "b",'), "an expression")):
+        write(d, o.SPEC_KT, text)
+        want(f"spec_keys must-fail: {why}: no spec counts, said so", (lambda r: r[0] is None and "BossSpecFiles" in r[1])(o.spec_keys(d)))
+    write(d, o.SPEC_KT, spec_kt(["a"]).replace('"a",', '// "z",\n"a",'))
+    want("spec_keys: a commented-out key is no key", o.spec_keys(d) == (["a"], None))
+    os.remove(os.path.join(d, o.SPEC_KT))
+    want("spec_keys must-fail: no BossSpec.kt", o.spec_keys(d)[0] is None)
+
+# Real files (12-24 review 5): the repo's BossSpec.kt, BossArena.kt and the two spec files with notices on main.
+HERE_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+REAL_KEYS, why = o.spec_keys(HERE_ROOT)
+want("real BossSpec.kt: BossSpecFiles.all reads, 34 keys, each file there; the six drafts are not in it",
+     REAL_KEYS is not None and len(REAL_KEYS) == 34 and all(os.path.isfile(os.path.join(HERE_ROOT, o.SPECS, k + ".toml")) for k in REAL_KEYS)
+     and not {"commander_zilyana", "general_graardor", "kreearra", "kril_tsutsaroth", "vorkath", "zulrah"} & set(REAL_KEYS))
+
+
+def real_spec(key):
+    import tomllib
+    with open(os.path.join(HERE_ROOT, o.SPECS, key + ".toml"), "rb") as f:
+        return tomllib.load(f)["arena"]
+
+
+VARD, AMOX = real_spec("vardorvis"), real_spec("amoxliatl")
+REAL_OPS = {"vardorvis_scoreboard_vis": ["Read"], "vardorvis_scoreboard_vis_awakened": ["Read", "Read (Awakened)"],
+            "dt2_stranglewood_lore_chest_6": ["Search"], "amoxliatl_scoreboard_op": ["Read"],
+            "vardorvis_scoreboard": [None], "amoxliatl_scoreboard": [None]}
+RID = {n: i for i, n in enumerate(REAL_OPS, 1)}
+# the tablets' multilocs at the specs' own stand-in tiles (as the specs say the map has them); the chest's tile is made
+# up (in the ring): its real tile, and every other placement, is what the real-cache rehearsal reads
+REAL_PLACED = [("loc", RID["vardorvis_scoreboard"], 1116, 3426, 0, 10), ("loc", RID["amoxliatl_scoreboard"], 1616, 9635, 0, 10),
+               ("loc", RID["dt2_stranglewood_lore_chest_6"], 1125, 3415, 0, 10)]
+REAL_KIDS = {RID["vardorvis_scoreboard"]: [RID["vardorvis_scoreboard_vis"], RID["vardorvis_scoreboard_vis_awakened"]],
+             RID["amoxliatl_scoreboard"]: [RID["amoxliatl_scoreboard_op"]]}
+PARTS = {"Entry", "Peek", "Exit", "Heal", "Notices"}
+REAL = binds([("vardorvis", {k: v for k, v in VARD.items() if k not in ("entry", "exit", "heal")}),
+              ("amoxliatl", {k: v for k, v in AMOX.items() if k not in ("entry", "exit", "heal")})],
+             PARTS, REAL_OPS, REAL_PLACED, REAL_KIDS)
+want("real specs (Z-real): Vardorvis's tablet 4 tiles off his ring and Amoxliatl's by the ruins door, each at its own"
+     " stand-in tile: all five notices bound, nothing reported", len(REAL[0]) == 5 and REAL[1] == [])
+FAR_COPY = REAL_PLACED + [("loc", RID["vardorvis_scoreboard"], 3200, 3200, 0, 10)]
+want("real specs must-fail (N3): one more vardorvis_scoreboard placed far away: both tablet children refused there",
+     (lambda r: len(r[0]) == 2 and sum("away from its arena" in u for u in r[1]) == 3)(
+         binds([("vardorvis", {k: v for k, v in VARD.items() if k not in ("entry", "exit", "heal")}),
+                ("amoxliatl", {k: v for k, v in AMOX.items() if k not in ("entry", "exit", "heal")})],
+               PARTS, REAL_OPS, FAR_COPY, REAL_KIDS)))
+want("real specs must-fail: Amoxliatl's tablet multiloc not at the stand-in tile (moved one tile): her notice unplaced",
+     (lambda r: any("amoxliatl.toml: notice loc amoxliatl_scoreboard_op" in u and "away from its arena" in u for u in r[1]))(
+         binds([("amoxliatl", {k: v for k, v in AMOX.items() if k not in ("entry", "exit", "heal")})], PARTS, REAL_OPS,
+               [("loc", RID["amoxliatl_scoreboard"], 1617, 9635, 0, 10)], REAL_KIDS)))
+want("stand-ins: another spec's stand-in that puts the loc far away refuses the notice; one with a `from` not on the map"
+     " places nothing", (lambda far, ghost: far[0] == [] and any("away from" in u for u in far[1]) and ghost[0] != [] and not ghost[1])(
+         binds([("a", {"area": AREA, "notices": [{"loc": "tablet", "op": "Read", "say": "W."}]}),
+                ("b", {"stand_ins": [{"into": "tablet", "at": [900, 900, 0]}]})], placed=[("loc", 1, 105, 205, 0, 10)]),
+         binds([("a", {"area": AREA, "notices": [{"loc": "tablet", "op": "Read", "say": "W."}]}),
+                ("b", {"stand_ins": [{"from": "door", "into": "tablet", "at": [900, 900, 0]}]})], placed=[("loc", 1, 105, 205, 0, 10)])))
 want("notices must-fail (scan): no map placements read (an op_coverage without load_map) places nothing",
      any("not placed" in u for u in whole(spec=TAB % ("tablet", "a"), placed=IN,
                                           fake=FAKE.replace("    load_map(None)\n", "").replace("def load_map", "def no_map"))[1]))
