@@ -300,8 +300,18 @@ def cases():
     yield ("a missing list is full", to.classify(["tools/ci/a.py"], p + ".gone")[0] == "full")
     os.remove(p)
     # the blob is git's own
-    git = subprocess.run(["git", "hash-object", to.LIST], capture_output=True, text=True, cwd=ROOT)
-    yield ("list_blob is git hash-object's", git.returncode == 0 and git.stdout.strip() == to.list_blob())
+    # Git's own hash of the LF bytes, with no filter and no repository: the ticket's copy is a `git archive` of a CRLF
+    # checkout with core.autocrlf=false, where `git hash-object <file>` hashes the CRLF bytes (12-24 ticket, RED).
+    with open(to.LIST, "rb") as f:
+        lf = f.read().replace(b"\r\n", b"\n")
+    git = subprocess.run(["git", "hash-object", "--no-filters", "--stdin"], input=lf, capture_output=True, cwd=ROOT)
+    yield ("list_blob is git hash-object's (LF bytes, no filters)",
+           git.returncode == 0 and git.stdout.decode().strip() == to.list_blob())
+    fd, q = tempfile.mkstemp(suffix=".tsv")
+    with os.fdopen(fd, "wb") as f:
+        f.write(lf.replace(b"\n", b"\r\n"))
+    yield ("list_blob of a CRLF copy is the same blob (the ticket's archive)", to.list_blob(q) == to.list_blob())
+    os.remove(q)
     # the standard set: the stones focused round, 5 modules and 122 patterns
     mods, pats = to.standard_set()
     yield ("pinned: the standard set is exactly PINNED_MODULES + PINNED_PATTERNS, in order",
