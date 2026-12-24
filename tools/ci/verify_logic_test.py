@@ -10,6 +10,9 @@ import types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import verify_logic as vl  # noqa: E402
 import verify_modes as vm  # noqa: E402
+# Before verify: its import puts ~/.claude/hooks first on the path, and the hooks hold an installed gate_eval.py.
+import gate_eval as ge  # noqa: E402
+import early_boot as eb  # noqa: E402
 
 # verify.py imports check_record from ~/.claude/hooks, which a runner does not have (3.2 review B1): a stub, set before
 # the import so the laptop and CI run the same code. No case here calls check_record.
@@ -208,6 +211,28 @@ def short(record=TICKET, runs=None, sha_tree=TREE):
 
 def bundle_counts_source(*a):
     return vl.bundle_counts_source(*a)
+
+
+# 3.6 writer: the early record and the facts the gate reads for it
+MAIN = "c" * 40
+PR = ["content/quests/specs/x.toml"]
+BLOBS = {p: "b" * 40 for p in ge.JUDGE_FILES}
+EARLY_RUN = {"id": 11, "status": "completed", "conclusion": "success", "created_at": "2026-12-24T01:00:00Z", "main": MAIN,
+             "short": True, "jobs": {j: "success" for j in ge.EARLY_JOBS}}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_eval.py"), encoding="utf-8") as _f:
+    GE_SRC = _f.read()
+
+
+def early_rec():
+    return vl.early_record(SHA, MAIN, 11, MAIN, {"sha": SHA, "ok": True, "at": 1000.0, "integ_shape": "ok", "focused": [5]},
+                           dict(BLOBS), vl.EARLY_ROUTE)
+
+
+def early_facts(**over):
+    f = {"main": MAIN, "blobs": dict(BLOBS), "runs": [dict(EARLY_RUN)], "behind": 0,
+         "ticket": {"sha": SHA, "ok": True, "at": 1000.0, "integ_shape": "ok"}, "max_age_h": 24, "now": 2000.0}
+    f.update(over)
+    return f
 
 
 def suite(**over):
@@ -512,6 +537,47 @@ CASES = [
        ("rail-gate", "line 3a"), ("rail-gate", "line 3b")],
       [("scope", "success"), ("boot", "success"), ("full", "skipped"), ("rail-gate", "success")],
       ["jobs", "log", "log", "log"])),
+    # 3.6 writer: route "early" (a short release vouched for by its early run, no integ/ run)
+    ("early route: bundle, short-release, ticket, release-count and early-run rows; no suite, no integration, no test-mode",
+     (plan("early", branch="early/r")[:2], keys(plan("early", branch="early/r"))),
+     (("early", None), sorted(set(ROWS) - {"integration"} | {"bundle", "short-release", "ticket", "release-count",
+                                                              "early-run"}))),
+    ("early route: the early-run row has its own rule", vl.dispatch("early-run", "early-run", "early"), "early-run"),
+    ("early route: junit rows read the ticket's focused runs, as a short release",
+     vl.junit_source("early", SHA, 7, "success", TICKET), ("focused", [5])),
+    ("early route: the bundle row's counts come from the ticket's focused runs", vl.bundle_counts_source("early"), "focused"),
+    ("early pin: EARLY_ROUTE equals gate_eval's, and early_version reads it from gate_eval's own source",
+     (vl.EARLY_ROUTE, vl.early_version(GE_SRC)), (ge.EARLY_ROUTE, ge.EARLY_ROUTE)),
+    ("early version (must-fail): none, two, a string, a tuple, augmented, annotated or unparsable is no version",
+     [vl.early_version(t) for t in ("X = 1\n", "EARLY_ROUTE = 1\nEARLY_ROUTE = 1\n", "EARLY_ROUTE = '1'\n",
+                                    "EARLY_ROUTE, B = 1, 2\n", "EARLY_ROUTE = 1\nEARLY_ROUTE += 1\n", "EARLY_ROUTE: int = 1\n",
+                                    "EARLY_ROUTE = True\n", "def (:\n", None)], [None] * 9),
+    ("early record: exactly gate_eval's EARLY_FIELDS", sorted(early_rec()), sorted(ge.EARLY_FIELDS)),
+    ("early round trip: the record verify writes passes gate_eval.early_problems on the facts it was written from",
+     ge.early_problems({"early": early_rec()}, SHA, early_facts(), ["content/quests/specs/x.toml"]), []),
+    ("early round trip (must-fail): no early run, a newer red one, another main, behind > 0, no short mark, a tools/ path, "
+     "another judge copy: each refused by the gate",
+     [bool(ge.early_problems({"early": early_rec()}, SHA, f, p)) for f, p in (
+         (early_facts(runs=[]), PR), (early_facts(runs=[EARLY_RUN, dict(EARLY_RUN, id=12, created_at="2026-12-24T02:00:00Z",
+                                                                           conclusion="failure")]), PR),
+         (early_facts(main=OTHER), PR), (early_facts(behind=1), PR), (early_facts(runs=[dict(EARLY_RUN, short=False)]), PR),
+         (early_facts(), PR + ["tools/ci/x.py"]), (early_facts(blobs=dict(BLOBS, **{"tools/ci/verify.py": "f" * 40})), PR))],
+     [True] * 7),
+    ("early row: the gate's pick, on this main, its short mark, behind_by 0 -> pass",
+     vl.early_row(11, 11, "ok", MAIN, MAIN, True, 0)[0], True),
+    ("early row (must-fail): no pick (no early run / a newer red), another pick, judged on another main, no short mark, "
+     "behind 1, behind unknown",
+     [vl.early_row(11, *a)[0] for a in ((None, "no early run of this commit", MAIN, MAIN, True, 0),
+                                        (12, "ok", MAIN, MAIN, True, 0), (11, "ok", OTHER, MAIN, True, 0),
+                                        (11, "ok", MAIN, MAIN, False, 0), (11, "ok", MAIN, MAIN, True, 1),
+                                        (11, "ok", MAIN, MAIN, True, None))], [False] * 6),
+    ("early row (must-fail): a newer red early run makes the pick none (early_boot.decide, the gate's copy)",
+     (eb.decide([EARLY_RUN, dict(EARLY_RUN, id=12, created_at="2026-12-24T02:00:00Z", conclusion="failure")], MAIN)[0],
+      ge.early_pick([EARLY_RUN, dict(EARLY_RUN, id=12, created_at="2026-12-24T02:00:00Z", conclusion="failure")], MAIN)[0]),
+     (None, None)),
+    ("early short mark: only early-short-<sha>-<main>",
+     [vl.early_short_mark(n, SHA, MAIN) for n in ([f"early-short-{SHA}-{MAIN}"], [f"early-short-{SHA}-{OTHER}"],
+                                                   [f"early-{SHA}-{MAIN}"], [])], [True, False, False, False]),
 ]
 
 
