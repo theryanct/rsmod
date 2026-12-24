@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Which in-game tests does this change need? Used for item/ runs, worker branches and releases (integ/**).
 
-A release runs only the tests it touches (Ryan 2026-12-19); the daily run on main runs everything. From
+A release runs only the tests it touches (2026-12-19); the daily run on main runs everything. From
 `git diff --name-only <base>...HEAD`, every changed file must be covered by one of these rules:
+  tools     (#1531) every changed file is one tools_only.classify() calls "tools" (tools/ci/tools_only_paths.txt, fail
+            closed: a file on no `tools` row, or on a `full` row, is not): the standard set (tools/ci/standard_set.txt,
+            the entry round's tests), each of its names found as a test class of one of its modules. This comes first:
+            a tool on the core list below that the list allows runs the standard set, not everything.
   core      tools/ci/core_paths.tsv (one list, one reason per line): everything runs.
   module    content/<...>/<module>: that module's own tests, plus every quest test that imports its packages
             (content/quests: the changed quest's package).
@@ -30,6 +34,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tools_only  # noqa: E402
 import uses  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -396,6 +401,35 @@ def select(base, changed, src):
     return picks, unknown, notes
 
 
+STANDARD = "tools-only: standard set"
+
+
+def standard_picks(src):
+    """({module: {class: STANDARD}}, [why not]) for tools_only.standard_set() = (modules as focused takes them,
+    ":a:b:integration"; patterns, "*Name"). As in the focused run, each pattern goes to each module: it picks every
+    declared test class of that simple name in any of them (a file may declare more than one). A pattern that picks
+    nothing, or a module that gets nothing, means the set is not what the entry round runs: nothing is picked (the
+    caller then runs everything)."""
+    modules, patterns = tools_only.standard_set()
+    wanted = {t: t.strip(":").replace(":", "/").removesuffix("/integration") for t in modules}
+    found = {}
+    for p, k in src.files.items():
+        if k.is_test and module_of(p) in wanted.values():
+            for c in src.test_classes(p):
+                found.setdefault(c.split(".")[-1], set()).add((module_of(p), c))
+    picks, bad = {}, []
+    if not modules or not patterns:
+        bad.append("the standard set is empty")
+    for pat in patterns:
+        hits = found.get(pat.lstrip("*"), set()) if re.fullmatch(r"\*?\w+", pat) else set()
+        if not hits:
+            bad.append(f"{pat}: no test class of that name in {', '.join(sorted(wanted.values()))}")
+        for m, c in hits:
+            picks.setdefault(m, {})[c] = STANDARD
+    bad += [f"{t}: none of the standard names is a test class of it" for t, m in sorted(wanted.items()) if m not in picks]
+    return ({}, bad) if bad else (picks, [])
+
+
 def main(argv):
     base = argv[0] if argv else "origin/main"
     changed = [x for x in git("diff", "--name-only", "--no-renames", f"{base}...HEAD").splitlines() if x]
@@ -415,6 +449,16 @@ def main(argv):
             f.writelines("\t".join(r) + "\n" for r in rows)
         return 0
 
+    kind, _whys = tools_only.classify(changed) if changed else ("full", [])
+    if kind == "tools":
+        limit = limits()
+        picks, bad = standard_picks(uses.Sources(steps=int(limit["steps"]), hub=int(limit["hub"])))
+        if bad:
+            return done(f"mode=full (tools-only, but the standard set is not all found: {bad[0]})", [f"standard set: {x}" for x in bad])
+        table_rows = [(m, c, w) for m in sorted(picks) for c, w in sorted(picks[m].items())]
+        runs = [":" + m.replace("/", ":") + ":integration" + "".join(f" --tests {c}" for c in sorted(cs)) for m, cs in sorted(picks.items())]
+        lines = [f"tools-only: {c}" for c in changed] + [f"{m}: {c.split('.')[-1]} ({w})" for m, c, w in table_rows]
+        return done(f"mode=affected (tools-only: standard set, {len(changed)} path(s), list {tools_only.list_blob()})", lines, runs, table_rows)
     rows = core_paths()
     core = [(c, core_reason(c, rows)) for c in changed if core_reason(c, rows)]
     if core:

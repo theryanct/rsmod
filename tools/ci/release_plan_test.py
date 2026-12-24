@@ -82,8 +82,9 @@ class Game:
         git(d, "add", "-A")
         git(d, "commit", "-q", "-m", "base")
 
-    def choose(self, changes, must=None):
-        """changes: {path: new text, None = deleted} or [paths to add a line to] -> (first line, {class: rule}, all lines)"""
+    def choose(self, changes, must=None, patch=""):
+        """changes: {path: new text, None = deleted} or [paths to add a line to] -> (first line, {class: rule}, all lines).
+        patch: Python run after the import (e.g. a stand-in tools_only list)."""
         git(self.d, "checkout", "-q", "-f", "-B", "work", "base")
         if not isinstance(changes, dict):
             changes = {p: REPO[p] + "// changed\n" for p in changes}
@@ -94,7 +95,8 @@ class Game:
                 put(self.d, p, t)
         git(self.d, "add", "-A", "--", *changes)
         git(self.d, "commit", "-q", "-m", "change")
-        script = ("import sys; sys.path.insert(0, sys.argv[1]); import affected_tests as at; at.must_picks = lambda: " + repr(must or []) + "; sys.exit(at.main(['base']))")
+        script = ("import sys; sys.path.insert(0, sys.argv[1]); import affected_tests as at; at.must_picks = lambda: " + repr(must or [])
+                  + "\n" + patch + "\nsys.exit(at.main(['base']))")
         r = subprocess.run([sys.executable, "-I", "-c", script, HERE], cwd=self.d, capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(r.stderr)
@@ -143,6 +145,59 @@ def choices(g):
         first.startswith("mode=affected") and "N1Test" not in rows and "not followed: Runner.kt, shared by 41 test files" in text)
     first, rows, _ = g.choose({PT + "Runner.kt": runner[PT + "Runner.kt"] + "// changed\n"})
     yield "choice: when that helper itself changed, all of them are picked", first.startswith("mode=affected") and sum(c.startswith("N") for c in rows) == 41
+
+
+QUESTS_TASK = ":content:quests:integration"
+PICK_TASK = ":content:skills:pick:integration"
+# A stand-in list (the real one is tools_only_paths.txt): tools/ allowed, tools/ci/keep.py and .github/full/ kept full.
+FAKE_LIST = ("at.tools_only.classify = lambda ps: (('tools', []) if ps and all(p.startswith(('tools/', '.github/')) and p != 'tools/ci/keep.py'"
+             " and not p.startswith('.github/full/') for p in ps) else ('full', [(p, 'x') for p in ps]))\n"
+             "at.tools_only.list_blob = lambda: 'b10b'\n")
+
+
+def standard(modules, patterns):
+    return FAKE_LIST + f"at.tools_only.standard_set = lambda: ({modules!r}, {patterns!r})\n"
+
+
+def tools_only_cases(g):
+    """#1531: a tools-only change runs the standard set (the entry round's tests), each name as the test classes it
+    declares; anything else runs as before; a set that is not all found runs everything."""
+    two = {PT + "DiaryTest.kt": "package org.rsmod.content.quests.playthrough\nclass DiaryTest" + T + "class Diary2Test" + T}
+    git(g.d, "checkout", "-q", "-f", "base")
+    for p, t in two.items():
+        put(g.d, p, t)
+    git(g.d, "add", "-A", "--", *two)
+    git(g.d, "commit", "-q", "-m", "a test file that declares two test classes")
+    std = standard([QUESTS_TASK, PICK_TASK], ["*WalkTest", "*Diary2Test", "*PickTest"])
+    first, rows, text = g.choose(["tools/x.py"], patch=std)
+    yield "tools-only: a tools change runs the standard set, each name as the class it declares, in its own module", (
+        first == "mode=affected (tools-only: standard set, 1 path(s), list b10b)" and rows == dict.fromkeys(("WalkTest", "Diary2Test", "PickTest"), at.STANDARD)
+        and "tools-only: tools/x.py" in text)
+    picks = open(os.path.join(g.d, at.OUT), encoding="utf-8").read().splitlines()
+    yield "tools-only: ... one Gradle line per module, real class names", picks == [
+        f"{PICK_TASK} --tests org.rsmod.content.skills.pick.PickTest",
+        f"{QUESTS_TASK} --tests {QT}Diary2Test --tests {QT}WalkTest"]
+    yield "tools-only: ... a second class of one file is found by its declaration, not the file name", "Diary2Test" in rows and "DiaryTest" not in rows
+    new = {"tools/ci/new_tool.py": "pass\n", ".github/workflows/x.yml": "on: push\n"}
+    yield "tools-only: new files and a deleted one under tools/ and .github/ too (the list said tools)", (
+        g.choose({**new, "tools/x.py": None}, patch=std)[0].startswith("mode=affected (tools-only: standard set, 3 path(s)"))
+    yield "tools-only: a path the real list has no row for (tools/x.py) answers as today", not g.choose(["tools/x.py"])[0].startswith("mode=affected (tools-only")
+    for changes, why in ((["tools/x.py", PICK + "main/kotlin/Pick.kt"], "a mixed change (a tool and game code)"),
+                         ([PICK + "main/kotlin/Pick.kt"], "game code alone"),
+                         ({"tools/ci/keep.py": "pass\n"}, "a tool on a full row"),
+                         ({"tools/x.py": "pass\n# x\n", ".github/full/a.yml": "x\n"}, "a tool beside a path in a full folder"),
+                         (["api/testing/src/main/kotlin/Harness.kt"], "core code"),
+                         (["README.md"], "documents")):
+        a, b = g.choose(changes, patch=std), g.choose(changes)
+        yield f"tools-only: {why} answers exactly as without the tools rule", a[0] == b[0] and a[1] == b[1] and not a[0].startswith("mode=affected (tools-only")
+    for pats, mods, why in ((["*WalkTest", "*NoSuchTest"], [QUESTS_TASK], "a name no class declares"),
+                            (["*WalkTest"], [QUESTS_TASK, PICK_TASK], "a module none of the names is in"),
+                            (["*PickTest"], [QUESTS_TASK], "a name only another module declares"),
+                            (["*Walk*"], [QUESTS_TASK], "a wildcard inside a name"),
+                            ([], [QUESTS_TASK], "no names"),
+                            (["*WalkTest"], [], "no modules")):
+        first = g.choose(["tools/x.py"], patch=standard(mods, pats))[0]
+        yield f"tools-only: {why} runs everything", first.startswith("mode=full (tools-only, but the standard set is not all found")
 
 
 SPAWNS = "content/areas/world/src/main/resources/some_npcs.toml"
@@ -1350,6 +1405,8 @@ def main():
     cases = list(CASES)
     with tempfile.TemporaryDirectory() as d:
         cases += list(choices(Game(d)))
+    with tempfile.TemporaryDirectory() as d:
+        cases += list(tools_only_cases(Game(d)))
     with tempfile.TemporaryDirectory() as d:
         cases += list(sweep_cases(d))
     with tempfile.TemporaryDirectory() as d:
