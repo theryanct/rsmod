@@ -150,7 +150,7 @@ def ci_answer(sha, api, now):
     if UNIT_CMD not in log:
         return none, tree, f"run {held['id']}'s base / unit did not run `{UNIT_CMD}`"
     # The twins' proof too (3.4): the job printed the tree it tested, and only the PR head's.
-    trees, odd = tested_trees(log)
+    trees, odd = tested_trees(bodies(log))
     if odd or set(trees) != {tree}:
         return none, tree, f"run {held['id']}'s base / unit names tested tree(s) {sorted({t[:12] for t in trees}) or '(none)'}, not only {tree[:12]}"
     return (held["id"], unit, held["head_sha"]), tree, f"run {held['id']} built and unit-tested tree {tree[:12]}"
@@ -168,22 +168,32 @@ def ci_answer(sha, api, now):
 TWIN_LINE = "REUSED-{check} run={run} job={job} sha={sha} tree={tree} source={wf}:{name}"
 TWIN_NONE = "REUSE-TWIN {check} none: {why}"
 TESTED = "Tested tree"
-# Every line that holds TESTED-TREE must be exactly this form, and every such line must name R's tree (delta 1 D3).
-TESTED_LINE = re.compile(r"^(?:\S+ )?TESTED-TREE ([0-9a-f]{40})\s*$")
-BOOT_RX = r"(?m)^\S* ?FOCUSED-BOOT-STATIC (\d+)/(\d+) green\s*$"
-# check -> [(workflow file, job name, steps that must be green in it, a log line the job must print (regex) or None)]
+# How every job log line is read (the same rule as devops' 3.2 reader, reuse_lines.py): GitHub's stamp stripped, the rest
+# compared WHOLE. So an echoed script line (`##[group]Run ...`, or the same in colour) never counts as the step's output.
+STAMP_RX = re.compile(r"^\ufeff?(?:\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z )?")
+# The Tested tree step's script, as every source job carries it (a fixture pins the five workflow copies to this text).
+TESTED_SCRIPT = "echo \"TESTED-TREE $(git rev-parse 'HEAD^{tree}')\""
+# GitHub prints a step's script twice before its output: these two lines, whole, are the only ones holding the word that
+# are not read as a tree (X1). Any other line with TESTED-TREE must be exactly `TESTED-TREE <40 hex>`, and R's.
+TESTED_ECHOES = ("##[group]Run " + TESTED_SCRIPT, "\x1b[36;1m" + TESTED_SCRIPT + "\x1b[0m")
+TESTED_RX = re.compile(r"TESTED-TREE ([0-9a-f]{40})\s*")
+STATIC_RX = re.compile(r"BASE static: green\s*")
+BOOT_RX = re.compile(r"FOCUSED-BOOT-STATIC (\d+)/(\d+) (green|RED)\s*")  # base_checks.py boot-static's summary
+OK_RX = re.compile(r"LOCAL-CHECK ok rc=0 \S+ (.+?)\s*")  # local_check.py: one per step that ran green
+UNITS_RX = re.compile(r"BASE-EVIDENCE (?:unit )?testcases=(\d+)\s*")  # base.yml unit's "Unit tests actually ran"
+MIN_UNITS = 1805  # release_evidence.py --min-units: the release count's floor, the same for a twin's own log
+NO_TWIN_EVENTS = (None, "pull_request", "pull_request_target")  # a PR run checks out a merge commit, not R's commits
+# check -> [(workflow file, job name, steps that must be green in it, the kind of proof its own log must hold)]
 TWINS = {
     # The same two steps in both (focused-integ.yml's static job copies base.yml's).
-    "STATIC": [("focused-integ.yml", "static", (TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
-                r"(?m)^\S* ?BASE static: green\s*$"),
-               ("batch-boot.yml", "base / static", (TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"),
-                r"(?m)^\S* ?BASE static: green\s*$")],
+    "STATIC": [("focused-integ.yml", "static", (TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"), "static"),
+               ("batch-boot.yml", "base / static", (TESTED, "Base fixtures (must-pass and must-fail)", "Static checks"), "static")],
     # Every build-free step of the boot job (local_check.py reads them from batch-boot.yml): ran/planned all green, and
     # each name of main's boot_checks.txt with its own `LOCAL-CHECK ok` line (the run also holds local-only steps).
-    "BOOTSTATIC": [("focused-integ.yml", "boot-static", (TESTED, "Boot static steps"), BOOT_RX)],
+    "BOOTSTATIC": [("focused-integ.yml", "boot-static", (TESTED, "Boot static steps"), "boot")],
     # Only Batch boot's own base / unit (3.4): PR CI's `build` prints no unit evidence and on a pull_request can end green
     # with no unit test run (it reuses this very run, or stood down), so it is never the proof.
-    "UNIT": [("batch-boot.yml", "base / unit", (TESTED, "Unit tests"), re.escape(UNIT_CMD))],
+    "UNIT": [("batch-boot.yml", "base / unit", (TESTED, "Unit tests", "Unit tests actually ran"), "unit")],
 }
 RUN_PAGES = 5
 BOOT_CHECKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boot_checks.txt")
@@ -198,9 +208,14 @@ def boot_step_names(path=BOOT_CHECKS):
     return names
 
 
-def boot_missing(log, names):
-    """The names of [names] with no `LOCAL-CHECK ok rc=0 <secs> <name>` line of their own in [log]."""
-    ok = set(re.findall(r"(?m)^\S* ?LOCAL-CHECK ok rc=0 \S+ (.+?)\s*$", log))
+def bodies(log):
+    """Each line of a job log without GitHub's stamp (and a CR)."""
+    return [STAMP_RX.sub("", l, count=1) for l in log.replace("\r\n", "\n").split("\n")]
+
+
+def boot_missing(lines, names):
+    """The names of [names] with no `LOCAL-CHECK ok rc=0 <secs> <name>` line of their own in [lines]."""
+    ok = {m.group(1) for m in map(OK_RX.fullmatch, lines) if m}
     return [n for n in names if n not in ok]
 
 
@@ -213,9 +228,10 @@ def release_commits(sha, api):
     on, off = [sha], []
     for tip in parents[1:]:
         # base...head: "ahead" = the tip holds R^1 (today's main) and more. The other way round an old commit already in
-        # main would read "ahead" too: that is the B2 hole, so the direction is pinned by a fixture.
+        # main would read "ahead" too: that is the B2 hole, so the direction is pinned by a fixture. A tip equal to main
+        # (`identical`) merges nothing: no release does that, so it is not taken (X3).
         status = api(f"repos/{REPO}/compare/{parents[0]}...{tip}").get("status")
-        if status in ("ahead", "identical"):
+        if status == "ahead":
             on.append(tip)
         else:
             off.append(f"{tip[:9]} is {status} of main {parents[0][:9]}")
@@ -255,12 +271,12 @@ def stood_down(job, steps):
     return job.get("status") == "completed" and all(got.get(s) == "skipped" for s in steps if s != TESTED)
 
 
-def tested_trees(log):
-    """(trees named by well-formed TESTED-TREE lines, count of lines holding TESTED-TREE in any other form)."""
+def tested_trees(lines):
+    """(trees named by TESTED-TREE output lines, count of other lines holding TESTED-TREE that are not the step's echo)."""
     trees, bad = [], 0
-    for l in log.splitlines():
-        if "TESTED-TREE" in l:
-            m = TESTED_LINE.match(l)
+    for l in lines:
+        if "TESTED-TREE" in l and l not in TESTED_ECHOES:
+            m = TESTED_RX.fullmatch(l)
             if m:
                 trees.append(m.group(1))
             else:
@@ -268,16 +284,44 @@ def tested_trees(log):
     return trees, bad
 
 
+def proof(kind, lines, boot_names):
+    """None when a source job's own log lines hold the proof of [kind], else why not."""
+    if kind == "static":
+        return None if any(STATIC_RX.fullmatch(l) for l in lines) else "its log has no `BASE static: green` line"
+    if kind == "unit":
+        got = [int(m.group(1)) for m in map(UNITS_RX.fullmatch, lines) if m]
+        if len(got) != 1:
+            return f"its log has {len(got)} BASE-EVIDENCE lines, not one"
+        return None if got[0] >= MIN_UNITS else f"it ran {got[0]} unit testcases, fewer than {MIN_UNITS}"
+    got = [m for m in map(BOOT_RX.fullmatch, lines) if m]
+    if len(got) != 1:
+        return f"its log has {len(got)} FOCUSED-BOOT-STATIC lines, not one"
+    ran, planned, word = int(got[0].group(1)), int(got[0].group(2)), got[0].group(3)
+    if word != "green" or ran != planned or planned < 1 or not boot_names or ran < len(boot_names):
+        return f"it ran {ran}/{planned} boot steps, {word}"
+    gone = boot_missing(lines, boot_names)
+    if gone:
+        return f"{len(gone)} step(s) of main's boot_checks.txt did not run green there: {', '.join(gone)[:120]}"
+    return None
+
+
 def twin(check, tree, runs, jobs, api, skip_run=None, boot_names=None):
-    """((run, job, sha, wf, name) or None, why) for one check among [runs] (the runs on the release's own commits): the
-    NEWEST source run whose job for that check ran decides. It is stopped by a newer run of ANY workflow still going (its
-    jobs may not be listed yet; runs started after this one are left out: they did not exist when scope asked) or by a
-    newer job of the same name under any workflow that ran and is not green (another caller of base.yml). It counts only
-    when the run is completed and green, the job and its named steps green, every TESTED-TREE line of its log names R's
-    tree, and the log holds the check's line."""
-    srcs = {(wf, name): (steps, line) for wf, name, steps, line in TWINS[check]}
+    """((run, job, sha, wf, name) or None, why) for one check among [runs] (the runs on the release's own commits).
+
+    "Before this run" = created before this attempt of it started (run_started_at moves with a re-run attempt, X4); a run
+    this one never saw at its scope job does not change the answer (X5), except that a red one still vetoes. Among the
+    runs from before, the NEWEST source run whose job for that check ran decides. It is stopped by a newer unfinished run
+    of ANY workflow from before (its jobs may not be listed yet), and by a newer job of the same name from ANY run (another
+    caller of base.yml, or a source run started since) that ran and is not green. It counts only when the run is
+    completed and green and no pull_request run, the job and its named steps green, every TESTED-TREE output line of its
+    log names R's tree, and the log holds the check's proof."""
+    srcs = {(wf, name): (steps, kind) for wf, name, steps, kind in TWINS[check]}
     names = {name for _wf, name in srcs}
-    me = next(((x["created_at"], x["id"]) for x in runs if x["id"] == skip_run), None)
+    mine = [x for x in runs if x["id"] == skip_run]
+    start = (mine[0].get("run_started_at") or mine[0]["created_at"]) if mine else None
+
+    def before(x):
+        return start is None or x["created_at"] < start
     have, others = [], []
     for w in runs:
         if w["id"] == skip_run:
@@ -286,25 +330,29 @@ def twin(check, tree, runs, jobs, api, skip_run=None, boot_names=None):
             if j.get("name") not in names:
                 continue
             src = srcs.get((wf_of(w), j["name"]))
-            if src and not stood_down(j, src[0]):
+            if src and before(w) and not stood_down(j, src[0]):
                 have.append((w, wf_of(w), j["name"], src[0], src[1], j))
-            elif not src and j.get("conclusion") != "skipped":
+            elif (not src or not before(w)) and not (src and stood_down(j, src[0])) and j.get("conclusion") != "skipped":
                 others.append(((w["created_at"], w["id"]), w, j))
     if not have:
         return None, f"no run on R or its item tips has {' or '.join(f'{wf}:{n}' for wf, n in srcs)}"
     best = max((h[0]["created_at"], h[0]["id"]) for h in have)
     picked = [h for h in have if (h[0]["created_at"], h[0]["id"]) == best]
-    w, wf, name, steps, line, job = picked[0]
+    w, wf, name, steps, kind, job = picked[0]
     who = f"{wf} run {w['id']} on {w['head_sha'][:9]} (the newest on R's commits with {name})"
     if len(picked) != 1:
         return None, f"{who}: {len(picked)} jobs named {name}"
     newer = [x for x in runs if x["id"] != skip_run and (x["created_at"], x["id"]) > best
-             and x.get("status") != "completed" and (me is None or (x["created_at"], x["id"]) < me)]
+             and x.get("status") != "completed" and before(x)]
     if newer:
         return None, f"{who}: a newer {wf_of(newer[0])} run {newer[0]['id']} is still {newer[0].get('status')}"
-    red = [(w2, j) for k, w2, j in others if k > best and j.get("conclusion") != "success"]
+    # A finished job only: an unfinished one from before this run is vetoed by its run above; one started since is not
+    # an answer yet (X5).
+    red = [(w2, j) for k, w2, j in others if k > best and j.get("conclusion") and j.get("conclusion") != "success"]
     if red:
         return None, f"{who}: a newer {red[0][1]['name']} in {wf_of(red[0][0])} run {red[0][0]['id']} is {red[0][1].get('conclusion') or red[0][1].get('status')}"
+    if w.get("event") in NO_TWIN_EVENTS:
+        return None, f"{who} is a {w.get('event')} run"
     if w["status"] != "completed" or w["conclusion"] != "success":
         return None, f"{who} is {w['conclusion'] or w['status']}"
     if job.get("conclusion") != "success":
@@ -313,21 +361,14 @@ def twin(check, tree, runs, jobs, api, skip_run=None, boot_names=None):
     bad = [f"{s} {by_step.get(s, 'missing')}" for s in steps if by_step.get(s) != "success"]
     if bad:
         return None, f"{who}: " + ", ".join(bad)
-    log = api(f"repos/{REPO}/actions/jobs/{job['id']}/logs", raw=True)
-    trees, odd = tested_trees(log)
+    lines = bodies(api(f"repos/{REPO}/actions/jobs/{job['id']}/logs", raw=True))
+    trees, odd = tested_trees(lines)
     if odd or not trees or set(trees) != {tree}:
         return None, (f"{who}: its TESTED-TREE lines name {sorted({t[:12] for t in trees}) or '(none)'}"
                       f"{f' and {odd} malformed' if odd else ''}, not only R's {tree[:12]}")
-    if line:
-        m = re.search(line, log)
-        if not m:
-            return None, f"{who}: its log has no line {line}"
-        if line == BOOT_RX:
-            if int(m.group(1)) != int(m.group(2)) or not boot_names or int(m.group(1)) < len(boot_names):
-                return None, f"{who}: it ran {m.group(1)}/{m.group(2)} boot steps"
-            gone = boot_missing(log, boot_names)
-            if gone:
-                return None, f"{who}: {len(gone)} step(s) of main's boot_checks.txt did not run green there: {', '.join(gone)[:120]}"
+    why = proof(kind, lines, boot_names)
+    if why:
+        return None, f"{who}: {why}"
     return (w["id"], job["id"], w["head_sha"], wf, name), f"{who}: green"
 
 
