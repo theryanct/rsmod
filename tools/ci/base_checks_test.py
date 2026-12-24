@@ -930,7 +930,8 @@ CASES = [
     ("evidence: a sweep that had to run but did not fails", len(b.evidence_problems([slow], {"content/quests"}, [])) == 1),
     ("the sweeps exist (a renamed one would run in base unnoticed)",
      all(os.path.exists(os.path.join(HERE, "../../content/quests/src/integration/kotlin/org/rsmod/content/quests/playthrough", c + ".kt")) for c in b.SLOW)),
-    ("wiring: batch boot's full and integ wait for base and boot", all({"base", "boot"} <= needs(bb, j) for j in ("full", "integ"))),
+    ("wiring: batch boot's full and integ wait for base, not boot (12-24: the parts take nothing from it), rail-gate needs boot",
+     all("base" in needs(bb, j) and "boot" not in needs(bb, j) for j in ("full", "integ")) and "boot" in needs(bb, "rail-gate")),
     ("wiring: rail-gate reads base", "base" in needs(bb, "rail-gate") and "needs.base.result" in job(bb, "rail-gate")),
     ("wiring: shards, strict and whole-module runs wait for base",
      all("base" in needs(t, j) for t, j in ((full, "shard"), (strict, "strict"), (focused, "focused")))),
@@ -1028,6 +1029,9 @@ CASES = [
         (gate("item/x", "true", "", S, K, K), gate("item/x", "true", "main", K, K, K), gate("main", "true", "affected", S, K, K), gate("main", "true", "", K, K, K)))),
     ("rail-gate fails: the picked tests and the whole suite both ran", not gate("integ/b1", "true", "affected", S, K, S)),
     ("rail-gate fails: a red server start", not gate("integ/b1", "true", "affected", S, K, K, F)),
+    ("rail-gate fails: the whole suite green but the server start red, cancelled or skipped (12-24: the parts no longer wait"
+     " for boot, so this state is reachable), on a release and on a worker branch", not any(
+        gate("integ/b1", "true", "full", S, K, S, r) or gate("ci/x", "true", "full", S, S, K, r) for r in (F, C, K))),
     ("compile: every test source set of each touched module, unit and in-game (boss release 50691325937)",
      b.compile_tasks(["content/quests/src/main/kotlin/x/Spec.kt", "content/quests/src/integration/kotlin/x/A.kt", "content/skills/x/src/main/X.kt",
                       "tools/ci/x.py", "README.md"], lambda d: d.replace("\\", "/") in {

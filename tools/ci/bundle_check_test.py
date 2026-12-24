@@ -292,9 +292,9 @@ def short_case(*per_run, ticket=None, trees=None):
 
 
 # --- (iv) the bundle run -----------------------------------------------------------------------
-def run_case(info=None, jobs=None, boot=None, drop=False):
+def run_case(info=None, jobs=None, boot=None, drop=False, early=False):
     def build(repo):
-        return dict(one(repo), run=None if drop else (dict(INFO, **(info or {})), jobs or JOBS, boot or BOOT))
+        return dict(one(repo), run=None if drop else (dict(INFO, **(info or {})), jobs or JOBS, boot or BOOT), early=early)
     return build
 
 
@@ -303,6 +303,10 @@ CALLER_BASE = [("base / static", "success"), ("base / unit", "success"), ("base 
 NO_SUITE = [j for j in JOBS if not j[0].startswith("integ / ")] + [("integ", "skipped"), ("full", "skipped")]
 PICKED = ["mode=affected (decided in scope)"] + BOOT
 SHORT = ["mode=short (decided in scope)"] + BOOT
+# 3.6 writer: the early route reads the release's early/** run as a short one
+EARLY = ["mode=early (decided in scope)"] + BOOT
+EARLY_INFO = {"headBranch": "early/rel"}
+EARLY_JOBS = NO_SUITE + CALLER_BASE[:2] + CALLER_BASE[3:] + [("base / ingame", "skipped")]
 
 
 def jobs_with(name, conclusion):
@@ -543,6 +547,23 @@ CASES = [  # (name, builder, expected ok)
     ("fail (iv): a short release with a red unit test, or without base's verdict", run_case(
         jobs=NO_SUITE + [("base / static", "success"), ("base / unit", "failure"), ("base / ingame", "skipped"), ("base / verdict", "failure")], boot=SHORT), False),
     ("fail (iv): a short release without base at all", run_case(jobs=NO_SUITE, boot=SHORT), False),
+    ("pass (iv) early: the early/** run, mode=early, static checks and unit tests green, no in-game tests",
+     run_case(info=EARLY_INFO, jobs=EARLY_JOBS, boot=EARLY, early=True), True),
+    ("fail (iv) early: an early-route release whose run is on integ/**",
+     run_case(jobs=EARLY_JOBS, boot=EARLY, early=True), False),
+    ("fail (iv) early: the early run's plan says short, not early",
+     run_case(info=EARLY_INFO, jobs=EARLY_JOBS, boot=SHORT, early=True), False),
+    ("fail (iv) early: no mode line at all", run_case(info=EARLY_INFO, jobs=EARLY_JOBS, early=True), False),
+    ("fail (iv) early: an early run outside the early route (needs integ/**)",
+     run_case(info=EARLY_INFO, jobs=EARLY_JOBS, boot=EARLY), False),
+    ("fail (iv) early: its in-game tests ran", run_case(info=EARLY_INFO, jobs=NO_SUITE + CALLER_BASE, boot=EARLY, early=True),
+     False),
+    ("fail (iv) early: an integ shard ran", run_case(info=EARLY_INFO, jobs=EARLY_JOBS + [("integ / shard 1", "success")],
+                                                    boot=EARLY, early=True), False),
+    ("fail (iv) early: the early run red", run_case(info=dict(EARLY_INFO, conclusion="failure"), jobs=EARLY_JOBS, boot=EARLY,
+                                                   early=True), False),
+    ("fail (iv) early: a red unit test", run_case(info=EARLY_INFO, jobs=[(n, "failure" if n == "base / unit" else c)
+                                                                         for n, c in EARLY_JOBS], boot=EARLY, early=True), False),
     ("fail (iv): the suite's own base skipped, Batch boot's skipped", run_case(jobs=JOBS + OWN_BASE + [("base", "skipped")]), False),
     ("fail (iv): a shard skipped", run_case(jobs=JOBS + OWN_BASE + CALLER_BASE + [("integ / shard 9", "skipped")]), False),
     ("fail (iv): no integ report job", run_case(jobs=[j for j in JOBS if j[0] != "integ / report"]), False),
@@ -685,7 +706,8 @@ def main():
                 return v(sha) if callable(v) else v
             got, lines, detail = bundle_check.check(
                 repo, g(repo, "rev-parse", "HEAD"), load, main_ref="main",
-                run=spec.get("run", RUN), rail=spec.get("rail", ok_rail), counts=spec.get("counts", {}))
+                run=spec.get("run", RUN), rail=spec.get("rail", ok_rail), counts=spec.get("counts", {}),
+                early=spec.get("early", False))
         finally:
             shutil.rmtree(repo, ignore_errors=True)
         good = got == want

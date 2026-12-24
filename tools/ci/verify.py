@@ -32,6 +32,12 @@ A bundle whose plan was `short` (no in-game tests, Ryan 2026-12-20) gets two row
 (tools/ci/short_release.py again, now: a red run since CI decided wins) and `ticket` (the laptop's full_run_gate.py
 ticket passed for this very sha), with the bundle row; no integration row. Its run has no JUnit XML, so the bundle
 row finds the constituents' scenario classes in the ticket's green focused runs on this sha or its tree (#371).
+Release 3.6 (route `early`): a sha with no integ/** run but a push run on early/** is verified on that early run, when
+the gate_eval installed beside the merge hook declares EARLY_ROUTE equal to verify_logic.EARLY_ROUTE (read with ast) and
+the diff touches nothing under tools/ or .github/. Rows: bundle (the early run read as a short one, mode=early), short-release,
+ticket, release-count and `early-run` (the early run is the gate's pick, judged on GitHub's main, its early-short mark on
+that main, behind_by 0, the judge files clean); the record gets an `early` part (EARLY_FIELDS, the judge files' blob ids)
+that gate_eval.early_problems reads again from GitHub itself. Otherwise the route stays shut (EARLY-ROUTE shut: why).
 Bundles (integ/**, R0b) whose plan was `affected` get test-mode and selected-tests like a worker head,
 with the bundle row below. The others: integration + quest-spawns read the run's `integ / *` jobs the same way, and
 the `bundle` row (tools/ci/bundle_check.py, option B) requires every constituent to carry a SHIP
@@ -78,6 +84,7 @@ import check_record  # noqa: E402
 import integ_evidence  # noqa: E402
 import release_evidence  # noqa: E402
 import reuse_lines as rl  # noqa: E402
+import judge_files  # noqa: E402
 
 MODE_RX = re.compile(r"^mode=(full|affected|none)\b")
 # The release run's own mode, as its boot job prints it: a short release (no in-game shards) as well.
@@ -471,6 +478,89 @@ def short_scenario_counts(sha, tmp):
     return counts, lines + more
 
 
+# 3.6 writer: the gate_eval the owner installed beside the merge hook; verify writes the early route only for its version.
+GATE_EVAL = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "gate_eval.py")
+
+
+def installed_early_version(path=GATE_EVAL):
+    """EARLY_ROUTE of the installed gate_eval.py, read with ast (never imported); None: none installed, or unreadable."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return vl.early_version(f.read())
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def gh_json(path):
+    return json.loads(sh("gh", "api", path))
+
+
+def early_facts_here(sha, run_id, api=gh_json):
+    """What the `early-run` row decides on, read from GitHub now as the gate reads it: GitHub's main, the early run the
+    gate would pick (early_boot.decide on every push run of the sha on early/**), how many there are (the gate reads at most
+    EARLY_MAX_RUNS), the main that run was judged on, its short mark for this main from rail-gate's newest attempt, and how
+    many of main's commits the sha lacks. A list GitHub cut short (total_count above what it gave), or any failed read:
+    {"error": why}, and the row fails (3.6 review (3))."""
+    import early_boot  # noqa: PLC0415 (only the early route reads it)
+    try:
+        main = api(f"repos/{REPO}/branches/main")["commit"]["sha"]
+        runs = early_boot.runs_of(sha, api)
+        pick, why = early_boot.decide(runs, main)
+        arts = api(f"repos/{REPO}/actions/runs/{run_id}/artifacts?per_page=100")
+        js = api(f"repos/{REPO}/actions/runs/{run_id}/jobs?filter=latest&per_page=100")
+        for what, got in (("artifacts", arts), ("jobs", js)):
+            if got.get("total_count", 0) > len(got.get(what, [])):
+                raise RuntimeError(f"over {len(got.get(what, []))} {what} of run {run_id}: not all read")
+        behind = api(f"repos/{REPO}/compare/{main}...{sha}").get("behind_by")
+        mine = next((r for r in runs if r["id"] == run_id), {})
+        names = [a["name"] for a in arts.get("artifacts", [])]
+        short = vl.early_short_mark(names, sha, main, vl.rail_attempt(js.get("jobs", [])))
+    except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return {"error": f"{type(e).__name__}: {e}"}
+    return {"main": main, "pick": pick, "why": why, "early_main": mine.get("main"), "count": len(runs),
+            "short": short, "behind": behind}
+
+
+def early_run_row(sha, run_id, branch, read):
+    """The `early-run` row (3.6 writer), its reads passed in so each of its lines has cases (3.6 review: verify.main()'s
+    early lines had none). read() -> (judge files not clean, judge blobs, early_facts_here's facts, the ticket record).
+    -> (ok, detail, lines, the record's `early` part or None). A read that fails or facts with an error: a failed row,
+    no part; judge files not clean: a failed row (the part is still made, as the gate refuses it anyway)."""
+    try:
+        unclean, blobs, ef, ticket = read()
+    except (RuntimeError, ValueError, KeyError, OSError) as e:
+        return False, f"the early facts could not be read: {e}", [str(e)], None
+    if not isinstance(ef, dict) or "error" in ef:
+        err = ef.get("error") if isinstance(ef, dict) else f"no facts ({type(ef).__name__})"
+        return False, f"the early facts could not be read: {err}", [str(err)], None
+    ok, detail = vl.early_row(run_id, ef.get("pick"), ef.get("why"), ef.get("early_main"), ef.get("main"),
+                              ef.get("short"), ef.get("behind"), ef.get("count"))
+    if unclean:
+        ok, detail = False, "judge files not clean in this checkout: " + ", ".join(unclean[:5])
+    rec = vl.early_record(sha, ef.get("main"), run_id, ef.get("early_main"), ticket, blobs, vl.EARLY_ROUTE)
+    lines = [f"early run {run_id} branch={branch}", f"facts: {json.dumps(ef, sort_keys=True)}",
+             f"judge blobs: {len(blobs)} files"]
+    return ok, detail, lines, rec
+
+
+def early_recompute_row(local_mode, rc):
+    """The `recompute` row (3.6 review (1)): -> (ok, detail, lines); affected_tests.py failing here fails the route."""
+    ok, detail = vl.early_recompute(local_mode)
+    return ok, detail, [f"recomputed mode={local_mode} (affected_tests.py rc={rc})"]
+
+
+def choose_route(runs, paths_nr, gate_version):
+    """The route-opening glue (3.6 review (5)): -> (info, bundle_sha, early_shut, said). info: the run the record stands
+    on; early_shut: None when the early route is open, else why not; said: the line to print, or None. An integ/** run
+    always wins; the early route opens only with an early/** run, the installed gate's version and an open diff."""
+    info, bundle_sha = vm.pick_run(runs)
+    early_info = None if bundle_sha else vm.pick_early(runs)
+    early_shut = vm.early_open(paths_nr, gate_version, vl.EARLY_ROUTE) if early_info else "no early run"
+    if early_info and early_shut is None:
+        return early_info, bundle_sha, None, None
+    return info, bundle_sha, early_shut, (f"EARLY-ROUTE shut: {early_shut}" if early_info else None)
+
+
 def release_count_row(sha):
     """The release-count status of sha, the runs it counts and the run that posted it, read from GitHub now."""
     statuses = json.loads(sh("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/commits/{sha}/statuses?per_page=100"))
@@ -508,14 +598,14 @@ def bundle_boot(run):
     return boot
 
 
-def bundle_row(root, sha, run, tmp):
+def bundle_row(root, sha, run, tmp, early=False):
     """The `bundle` row: bundle_check.check with this head's run, its JUnit XML (a short release: the ticket's
-    focused runs' XML) and the rail."""
+    focused runs' XML) and the rail. early (3.6 writer): the run is the release's early/** run, read as a short one."""
     if run is None:
         return bundle_check.check(root, sha, lambda s: check_record.load(REPO, s), run=None,
-                                  rail=None, counts=None)
+                                  rail=None, counts=None, early=early)
     boot = bundle_boot(run) if run.done else []
-    mode = run.mode() if run.done else None
+    mode = ("early" if early else run.mode()) if run.done else None
     pre = []
     if run.done and vl.bundle_counts_source(mode) == "focused":
         counts, pre = short_scenario_counts(sha, tmp)
@@ -525,7 +615,8 @@ def bundle_row(root, sha, run, tmp):
         counts = xml_counts(d, qualified=True) if d else None
     ok, lines, detail = bundle_check.check(root, sha, lambda s: check_record.load(REPO, s),
                                            run=(run.info, run.jobs() if run.done else [], boot),
-                                           rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts)
+                                           rail=lambda i, t, b, h: constituent_rail(i, t, run, b, h), counts=counts,
+                                           early=early)
     return ok, pre + lines, detail
 
 
@@ -569,7 +660,11 @@ def main(argv):
     if tests:
         rows["selected-tests"] = {"check": "junit", "tests": sorted(tests)}
 
-    info, bundle_sha = vm.pick_run(push_runs(sha))
+    # 3.6 writer: no integ/** run, an early/** run, and the installed gate_eval reads this record format: the early run
+    # stands for the release (route "early"). Anything else is judged as before; the line says why the route stayed shut.
+    info, bundle_sha, early_shut, said = choose_route(push_runs(sha), paths_nr, installed_early_version())
+    if said:
+        print(said)
     run = Run(info) if info else None
     branch = info["headBranch"] if info else ""
     ci_mode = run.mode() if run and run.done else None
@@ -577,7 +672,8 @@ def main(argv):
     scope_said_docs = bool(run and run.done and any(
         j == "scope" and t.startswith("SCOPE code=false") for j, t in run.log()))
     route = vm.plan(branch, bundle_sha, paths_nr, boot_ran=jobs.get("boot") not in (None, "skipped"),
-                    scope_said_docs=scope_said_docs)
+                    scope_said_docs=scope_said_docs, early=early_shut is None)
+    early_rec = None
     mode, suite, rows = vl.plan_rows(rows, fmap, route, branch, ci_mode, local_mode, vm.row_signals)
     if run and run.done and run.reuse() is not None:  # (E) 12-24: a check the run skipped stands on a named twin
         rows["reused-checks"] = {"check": "reused-checks"}
@@ -651,7 +747,13 @@ def main(argv):
                     lines += [f"ledger ids: {sorted({m for x in rail['messages'] for m in rr.ESC_RX.findall(x)})}"]
                     lines += [f"kept path: {p}" for p in rail["kept"] if rr.is_test_path(p)]
             elif kind == "bundle":
-                ok, lines, detail = bundle_row(root, sha, run, tmp)
+                ok, lines, detail = bundle_row(root, sha, run, tmp, early=route == "early")
+            elif kind == "early-run":  # 3.6 writer: what the gate reads again itself, said no to here first
+                ok, detail, lines, early_rec = early_run_row(
+                    sha, run.id, branch, lambda: (judge_files.dirty(root), judge_files.blobs(root, "HEAD"),
+                                                  early_facts_here(sha, run.id), ticket_record(sha)))
+            elif kind == "recompute":  # 3.6 review (1): affected_tests.py failing here fails the early route
+                ok, detail, lines = early_recompute_row(local_mode, sel.returncode)
             elif kind == "short-release":  # again at the merge: a red run since CI decided wins
                 ok, lines = short_release.check(sha, "origin/main")
                 detail = "short runs all green, every merge clean, daily run green" if ok else lines[0]
@@ -703,11 +805,14 @@ def main(argv):
             print(f"{status.upper():4} {name}: {detail}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    rec = check_record.write_section(REPO, sha, "checks", {
+    section = {
         "touched": sorted(rows), "results": results, "mode": "diff", "test_mode": mode,
         "ci_mode": ci_mode, "local_mode": local_mode, "run": run and run.id, "branch": branch,
         "base": base, "paths": paths, "paths_no_renames": paths_nr, "route": route,
-        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest()})
+        "ship_file": ship_file, "ship_sha256": ship_file and hashlib.sha256(ship_bytes).hexdigest()}
+    if route == "early":  # gate_eval.early_problems reads it; an early record without it is refused there
+        section["early"] = early_rec
+    rec = check_record.write_section(REPO, sha, "checks", section)
     print(f"mode={mode} run={run and run.id} record: {rec}")
     return 0 if all(r["status"] == "pass" for r in results) else 1
 

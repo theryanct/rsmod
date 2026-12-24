@@ -8,7 +8,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import verify_modes as vm  # noqa: E402
+import gate_eval as ge  # noqa: E402
 
+CONTENT = ["content/quests/specs/x.toml", "content/quests/src/main/kotlin/X.kt"]
 DOCS = ["docs/a.md", "README.md"]
 MIXED = ["docs/a.md", "content/x/src/main/kotlin/X.kt"]
 SG = ["questcheck: ", "oplabel-miss: ", "BASELINE-RATCHET ", "STRICT-GATE-FIXTURES cases="]
@@ -64,6 +66,25 @@ CASES = [  # (name, got, want)
     ("match: alternation", vm.signal_hit("A |B ", "x B y"), True),
     ("match: echo source line never counts", vm.signal_hit("SCOPE code=", 'echo "SCOPE code=false"'), False),
     ("keep: boot row signals unchanged on main", vm.row_signals("boot", ["BOOT OK after "], "main"), ["BOOT OK after "]),
+    # 3.6 writer: the early route opens only on an early/** run, for a diff outside tools/ and .github/, when the installed
+    # gate_eval reads this record version
+    ("pin: EARLY_SHUT_PATHS equals gate_eval's", vm.EARLY_SHUT_PATHS, ge.EARLY_SHUT_PATHS),
+    ("pick_early: the newest early/** run", vm.pick_early([{"headBranch": "feat/x", "databaseId": 9},
+                                                           {"headBranch": "early/r", "databaseId": 8},
+                                                           {"headBranch": "early/r", "databaseId": 7}])["databaseId"], 8),
+    ("pick_early: none", vm.pick_early([{"headBranch": "feat/x", "databaseId": 9}]), None),
+    ("early_open: content diff, gate reads version 1 -> open", vm.early_open(CONTENT, 1, 1), None),
+    ("must-fail early_open: a tools/ path", "tools/ci/x.py" in (vm.early_open(CONTENT + ["tools/ci/x.py"], 1, 1) or ""), True),
+    ("must-fail early_open: a .github/ path", ".github/" in (vm.early_open(CONTENT + [".github/workflows/a.yml"], 1, 1) or ""),
+     True),
+    ("must-fail early_open: no gate_eval installed (or no EARLY_ROUTE)", vm.early_open(CONTENT, None, 1) is None, False),
+    ("must-fail early_open: the gate reads another version", vm.early_open(CONTENT, 2, 1) is None, False),
+    ("must-fail early_open: an empty diff", vm.early_open([], 1, 1) is None, False),
+    ("route: early on early/** -> early", vm.plan("early/r", False, CONTENT, True, False, early=True), "early"),
+    ("route: early shut on early/** -> normal", vm.plan("early/r", False, CONTENT, True, False, early=False), "normal"),
+    ("must-fail route: early never on a bundle", vm.plan("early/r", True, CONTENT, True, False, early=True), "normal"),
+    ("must-fail route: early never off early/**", vm.plan("feat/x", False, CONTENT, True, False, early=True), "normal"),
+    ("must-fail route: early never on integ/**", vm.plan("integ/b", False, CONTENT, True, False, early=True), "normal"),
 ]
 
 
