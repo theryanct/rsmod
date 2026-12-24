@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Must-reuse and must-not cases for tools/ci/tree_reuse.py on a made-up GitHub (run in Batch boot)."""
+import base64
 import datetime
 import io
 import os
@@ -333,9 +334,10 @@ FLIP = {"ahead": "behind", "behind": "ahead", "diverged": "diverged", "identical
 
 
 def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=0, job_status=None, parents=None,
-           jobs_short_by=0):
+           jobs_short_by=0, head_checks=None):
     """A made-up GitHub: R = main + --no-ff TIP. tip_status: compare main...TIP (TIP...main answers the other way; any
-    other pair is diverged). short_by / jobs_short_by: the run / job list misses that many. parents: R's parents."""
+    other pair is diverged). short_by / jobs_short_by: the run / job list misses that many. parents: R's parents.
+    head_checks: the head commit's boot_checks.txt as GitHub's contents call answers it (default: NAMES, as main's)."""
     trees = dict({MAIN: T, R: T, TIP: T, OLD: T, OTHER: T2}, **(trees or {}))
     jobs = {}
     for w in runs:
@@ -351,6 +353,11 @@ def tw_hub(runs, trees=None, message="x", fail=(), tip_status="ahead", short_by=
     def api(path, raw=False):
         if any(f in path for f in fail):
             raise RuntimeError("GitHub said: " + path)
+        if "/contents/tools/ci/boot_checks.txt?ref=" in path:
+            if isinstance(head_checks, dict):
+                return head_checks
+            text = "\n".join(NAMES) + "\n" if head_checks is None else head_checks
+            return {"encoding": "base64", "content": base64.b64encode(text.encode("utf-8")).decode("ascii")}
         if "/git/commits/" in path:
             sha = path.rsplit("/", 1)[1]
             ps = (parents if parents is not None else [MAIN, TIP]) if sha == R else [MAIN]
@@ -400,6 +407,35 @@ def picked(api):
 def boot(log):
     return wrun(5, "focused-integ.yml", jobs={"boot-static": ("success", dict.fromkeys(STEPS["boot-static"], "success"),
                                                               tested() + log)})
+
+
+def union_cases():
+    """Contract 2b (W1 + devops, 12-24): BOOTSTATIC needs an ok line for every step of main's list UNION the head's."""
+    new = NAMES + ["New check fixtures"]
+    yield ("2b: the head's list as main's, every step ok: the twin", picked(tw_hub([boot(boot_log())]))[1] == "5")
+    yield ("2b: R adds a step and the source ran it: the twin", picked(tw_hub([boot(boot_log(names=new))], head_checks="\n".join(new)))[1] == "5")
+    _rc, o, e = tw(tw_hub([boot(boot_log())], head_checks="\n".join(new)))
+    yield ("2b must-fail: R adds a step the source never ran: no twin, and the step is named",
+           o["bootstatic"] == "" and "New check fixtures" in e and "main's and the head's" in e)
+    _rc, o, e = tw(tw_hub([boot(boot_log(names=NAMES[:-1]))], head_checks="\n".join(NAMES[:-1])))
+    yield ("2b must-fail: main still lists a step R dropped, and the source never ran it: no twin", o["bootstatic"] == "" and NAMES[-1] in e)
+    red = boot_log().replace(f"LOCAL-CHECK ok rc=0 0.1s {NAMES[0]}\n", f"LOCAL-CHECK ok rc=1 0.1s {NAMES[0]}\n")
+    yield ("2b must-fail: a step in both lists whose source line is not ok (rc=1): no twin", picked(tw_hub([boot(red)]))[1] == "")
+    good = [boot(boot_log()), focused(6)]
+    for checks, why in (({"message": "Not Found"}, "GitHub has no such file there"), ({"encoding": "base64", "content": "@@"}, "not base64"),
+                        ("# only a comment\n\n", "names no step")):
+        _rc, o, e = tw(tw_hub(good, head_checks=checks))
+        yield (f"2b must-fail: the head's list unreadable ({why}): no boot-static twin, the static twin stands",
+               o["bootstatic"] == "" and o["static"] != "" and "boot_checks.txt" in e)
+    _rc, o, e = tw(tw_hub(good, fail=("/contents/",)))
+    yield ("2b must-fail: the contents call fails: no boot-static twin", o["bootstatic"] == "" and o["static"] != "")
+    keep = tr.boot_step_names
+    tr.boot_step_names = lambda path=None: (_ for _ in ()).throw(RuntimeError("boot_checks.txt names no step"))
+    try:
+        found, _t = tr.twins(R, tw_hub(good), NOW, THIS)
+    finally:
+        tr.boot_step_names = keep
+    yield ("2b must-fail: main's list unreadable: no boot-static twin", found["BOOTSTATIC"][0] is None and found["STATIC"][0] is not None)
 
 
 def real_boot():
@@ -600,7 +636,7 @@ def twin_cases():
     log, day = real_boot()
     rc, o, err = tw(tw_hub([boot(log)]))
     granted = o["bootstatic"]
-    found, _t = tr.twins(R, tw_hub([boot(log)]), NOW, THIS, day)
+    found, _t = tr.twins(R, tw_hub([boot(log)], head_checks="\n".join(day)), NOW, THIS, day)  # its day's list at both ends (2b)
     yield ("twins (D1): the REAL boot-static log of job 159013617454 (61/61, 60 names + kotlin.test) is granted against "
            "the list of its day", found["BOOTSTATIC"][0] is not None and found["BOOTSTATIC"][0][0] == 5)
     yield ("twins (D1): ... and refused against today's longer list (steps it never ran)", granted == "" and ("did not run green" in err or "61/61 boot steps" in err))
@@ -612,8 +648,10 @@ def twin_cases():
                     f"FOCUSED-BOOT-STATIC {k}/{k + 1} green", f"FOCUSED-BOOT-STATIC {k + 1}/{k + 1} red"):
         yield (f"twins must-fail (S4): every listed ok line but the summary `{summary}` is no twin",
                picked(tw_hub([boot(boot_log(summary=summary))]))[1] == "")
-    yield ("twins must-fail (S4): no boot_checks names known is no twin", tr.twins(R, tw_hub([boot(boot_log())]), NOW, THIS, [])
-           [0]["BOOTSTATIC"][0] is None)
+    yield ("twins must-fail (S4): no boot_checks names known at either end is no twin", tr.twins(
+        R, tw_hub([boot(boot_log())], head_checks=""), NOW, THIS, [])[0]["BOOTSTATIC"][0] is None)
+    yield ("twins (S4, 2b): main's list empty but the head's full: the head's names are asked, and all ran", tr.twins(
+        R, tw_hub([boot(boot_log())]), NOW, THIS, [])[0]["BOOTSTATIC"][0] is not None)
     # D2: the compare direction, other-workflow vetoes, the source filter, older runs, R's parents, the job list
     yield ("twins must-fail (D2): the tip is compared as base=main, head=tip (an old commit main holds reads `behind` there)",
            picked(tw_hub(good, tip_status="behind")) == ("", "", "") and picked(tw_hub(good, tip_status="ahead")) == ("5", "5", "6"))
@@ -700,7 +738,7 @@ def twin_cases():
 
 
 def main():
-    got = list(cases()) + list(ci_cases()) + list(wait_cases()) + list(twin_cases())
+    got = list(cases()) + list(ci_cases()) + list(wait_cases()) + list(twin_cases()) + list(union_cases())
     bad = [n for n, ok in got if not ok]
     for n in bad:
         print("FAIL " + n)

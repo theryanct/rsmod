@@ -16,6 +16,7 @@ no reuse: both trees are printed. A main commit whose message has a `Real-Run:` 
 any run that is not a push (a dispatch) and every scheduled run. Any GitHub answer that can't be read: no reuse (find) or
 red (check).
 """
+import base64
 import datetime
 import json
 import os
@@ -196,6 +197,11 @@ def ci_answer(sha, api, now):
 #    each listed exactly once and "skipped" (not cancelled). BOOTSTATIC is no job: job `boot` completed/success, and every
 #    step named in the RUN's own head commit's tools/ci/boot_checks.txt present in its steps[] and "skipped"; a listed step
 #    missing, or success or failure, is red.
+# 2b. The writer's side of BOOTSTATIC (W1 + devops, 12-24): scope grants it only when the source run has a
+#    `LOCAL-CHECK ok rc=0` line for every step named in main's tools/ci/boot_checks.txt UNION the head commit's (R's) own
+#    copy, so every step the consuming run stands down ran green in the source. Either list unreadable or empty: no twin.
+#    A step R adds that the source never ran, a step main still lists that R dropped, or a listed step whose source line
+#    is not ok: no twin.
 # 3. Everything else this script prints about twins starts with `TWIN-`: `TWIN-LOOKUP <CHECK> <run|none>: <why>` (scope,
 #    stderr) and `TWIN-RECHECK ...` (rail-gate). The reader ignores TWIN-* everywhere and is red on any REUSED-* or
 #    REUSE-TWIN line outside job `reused`; a run that named no twin prints only TWIN-LOOKUP ... none lines, and passes.
@@ -236,13 +242,30 @@ RUN_PAGES = 5
 BOOT_CHECKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boot_checks.txt")
 
 
-def boot_step_names(path=BOOT_CHECKS):
-    """The step names a boot-static twin must have run green: boot_checks.txt (main's copy, as scope runs it)."""
-    with open(path, encoding="utf-8") as f:
-        names = [x.strip() for x in f if x.strip() and not x.lstrip().startswith("#")]
+def step_names_of(text, where):
+    names = [x.strip() for x in text.splitlines() if x.strip() and not x.lstrip().startswith("#")]
     if not names:
-        raise RuntimeError(f"{path} names no step")
+        raise RuntimeError(f"{where} names no step")
     return names
+
+
+def boot_step_names(path=BOOT_CHECKS):
+    """Main's boot_checks.txt (the copy scope runs from)."""
+    with open(path, encoding="utf-8") as f:
+        return step_names_of(f.read(), path)
+
+
+def head_step_names(sha, api):
+    """The head commit's own tools/ci/boot_checks.txt, read from GitHub (contract 2b); RuntimeError when unreadable."""
+    path = f"repos/{REPO}/contents/tools/ci/boot_checks.txt?ref={sha}"
+    got = api(path)
+    if not isinstance(got, dict) or got.get("encoding") != "base64" or not isinstance(got.get("content"), str):
+        raise RuntimeError(f"{sha[:9]}'s boot_checks.txt is unreadable")
+    try:
+        text = base64.b64decode(got["content"]).decode("utf-8")
+    except (ValueError, UnicodeDecodeError) as e:
+        raise RuntimeError(f"{sha[:9]}'s boot_checks.txt is unreadable: {e}") from e
+    return step_names_of(text, f"{sha[:9]}'s boot_checks.txt")
 
 
 def bodies(log):
@@ -338,7 +361,7 @@ def proof(kind, lines, boot_names):
         return f"it ran {ran}/{planned} boot steps, {word}"
     gone = boot_missing(lines, boot_names)
     if gone:
-        return f"{len(gone)} step(s) of main's boot_checks.txt did not run green there: {', '.join(gone)[:120]}"
+        return f"{len(gone)} step(s) of main's and the head's boot_checks.txt did not run green there: {', '.join(gone)[:120]}"
     return None
 
 
@@ -413,7 +436,8 @@ def twin(check, tree, runs, jobs, api, skip_run=None, boot_names=None):
 
 
 def twins(sha, api, now=None, skip_run=None, boot_names=None):
-    """{check: ((run, job, sha, wf, name) or None, why)} and the commit's tree."""
+    """{check: ((run, job, sha, wf, name) or None, why)} and the commit's tree. boot_names: main's list (default: the
+    file beside this script); the head commit's own list is always read too, and BOOTSTATIC asks for both (contract 2b)."""
     tree, message, on, off = release_commits(sha, api)
     if real_run_asked(message):
         return {c: (None, f"{sha[:9]} asks for a real run ({REAL_RUN})") for c in TWINS}, tree
@@ -429,7 +453,10 @@ def twins(sha, api, now=None, skip_run=None, boot_names=None):
     out = {}
     for c in TWINS:
         try:
-            out[c] = twin(c, tree, runs, jobs, api, skip_run, boot_names if boot_names is not None else boot_step_names())
+            both = None
+            if c == "BOOTSTATIC":
+                both = list(dict.fromkeys((boot_names if boot_names is not None else boot_step_names()) + head_step_names(sha, api)))
+            out[c] = twin(c, tree, runs, jobs, api, skip_run, both)
         except (RuntimeError, ValueError, KeyError, OSError) as e:
             out[c] = (None, f"no reuse: {e}")
         if not out[c][0] and off:
