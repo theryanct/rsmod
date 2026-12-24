@@ -438,6 +438,22 @@ with tempfile.TemporaryDirectory() as d:
             want(f"spec_keys must-fail: {why}: no spec counts, said so", got[0] is None and "BossSpecFiles" in got[1])
     write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("\n", "\r\n"))
     want("spec_keys: CRLF line ends read the same", o.spec_keys(d) == (["a", "b"], None))
+    # 12-24 op_new review blocker: the same shapes after a line break (the game loads [a], a same-line check read [a, b])
+    for tail, why in (("\n        .filter { it != \"b\" }", "a filter on the next line"),
+                      ("\n        .minus(\"b\")", ".minus on the next line"), ("\n        .plus(\"c\")", ".plus on the next line"),
+                      ("\n        ?.let { it }", "?.let on the next line"), ("\n\n        .filter { true }", "a blank line, then a filter"),
+                      (" // why\n        .filter { true }", "a comment, then a filter on the next line"),
+                      ("\n        get() = field.drop(1)", "a getter"), ("\n        + listOf(\"c\")", "a second list on the next line"),
+                      ("\n        /* note */ .drop(1)", "a block comment, then a call")):
+        for eol in ("\n", "\r\n"):
+            write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n", "        )" + tail + "\n\n").replace("\n", eol))
+            got = o.spec_keys(d)
+            want(f"spec_keys must-fail: {why}{' (CRLF)' if eol != chr(10) else ''}: no spec counts, said so",
+                 got[0] is None and "BossSpecFiles" in got[1])
+    write(d, o.SPEC_KT, spec_kt(["a", "b"]).replace("        )\n\n    public val quest", "        )\n\n    // the quest bosses\n    @JvmStatic\n    public val quest"))
+    want("spec_keys: a comment and an annotation before the next declaration read the list", o.spec_keys(d) == (["a", "b"], None))
+    write(d, o.SPEC_KT, spec_kt(["a", "b"]).split("\n\n    public val quest")[0] + "\n}\n")
+    want("spec_keys: the object's end right after the list reads the list", o.spec_keys(d) == (["a", "b"], None))
 
 # 12-24 review should-fix 2: the scan() wiring (each case breaks one line the parser tests can't see)
 NEAR_W, NEAR_N = '[("loc", 5, 97, 205, 0, 10)]', '[("loc", 5, 105, 213, 0, 10)]'

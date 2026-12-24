@@ -278,11 +278,15 @@ def spec_keys(root):
         if not os.path.isdir(os.path.join(root, SPECS)):
             return [], None  # no boss specs at all: nothing to read
         return None, f"{SPEC_KT} is missing: no boss spec counts"
-    # Nothing may follow the list but the line's end: `listOf(..).filter {..}` or `listOf(..) + listOf(..)` is another
-    # list than the one read here (12-24 review), so it is unread, never guessed.
-    m = re.search(r"object BossSpecFiles\s*\{\s*public val all: List<String> =\s*listOf\(([^()]*)\)[ \t\r]*(?:\n|$)", code)
+    # Only the next declaration or the object's end may follow the list: `listOf(..).filter {..}`, `listOf(..) + ..`,
+    # `?.let`, a getter, on the same line or after line breaks, blank lines and comments, is another list than the one
+    # read here (12-24 reviews), so it is unread, never guessed.
+    m = re.search(r"object BossSpecFiles\s*\{\s*public val all: List<String> =\s*listOf\(([^()]*)\)", code)
     if not m or code.count("object BossSpecFiles") != 1:
         return None, f"{SPEC_KT}: can't read BossSpecFiles.all; teach op_new.py"
+    after = code[m.end():].lstrip()
+    if not re.match(r"(?:\}|@|(?:public|private|internal|protected|val|fun|const)\s)", after):
+        return None, f"{SPEC_KT}: BossSpecFiles.all's list is followed by {after[:30]!r}, not by the next declaration; teach op_new.py"
     items = [x.strip() for x in m.group(1).split(",") if x.strip()]
     if not items or not all(re.fullmatch(r'"[a-z0-9_]+"', x) for x in items):
         return None, f"{SPEC_KT}: BossSpecFiles.all is not a plain list of names; teach op_new.py"
