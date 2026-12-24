@@ -52,6 +52,18 @@ RAN_ONCE_RX = re.compile(r"RAN-ONCE parts=(\d+) classes=(\d+) in the source=(\d+
 TOOLING = ("tools/", ".github/")
 MODES = ("short", "affected", "full", "main")
 SHARDS = 6  # nightly-ci.yml's matrix: shard (1) .. (6)
+def annotation_problems(kind, run):
+    """3.2 (a) 12-24: a failure-level check-run annotation on a counted run is red, even in a green job (the hand
+    count read them). Warnings and notices (the Node / setup-java deprecations) don't count. None or no key: the
+    annotations were not read, so red."""
+    ann = run.get("annotations")
+    if ann is None:
+        return [f"{kind} {run.get('run', '?')}: its annotations were not read"]
+    bad = [a for a in ann if a.get("level") == "failure"]
+    return [f"{kind} {run.get('run', '?')}: {len(bad)} error annotation(s): "
+            + "; ".join(f"{a.get('job')}: {str(a.get('message'))[:100]}" for a in bad[:3])] if bad else []
+
+
 def ticket_run_problem(r, sha):
     """Why a ticket-checks record's run can't stand for R (None = it can), as the ticket hook's from_ci reads it (12-23
     review): a dispatched run, on exactly R, finished, and the record written by that very run and attempt."""
@@ -259,6 +271,7 @@ def count_all(ev):
         p.append("focused: no run")
     for run in focused:
         p += run_problems("focused", run, tree)
+        p += annotation_problems("focused", run)
     ran = ran_classes(focused)
     missing = sorted(want - set(ran) - set(exceptions))
     empty = sorted(c for c in want if c in ran and ran[c][0] == 0 and c not in exceptions)
@@ -279,6 +292,7 @@ def count_all(ev):
     jobs_ok = jobs_all = 0
     for run in strict:
         p += run_problems("strict", run, tree)
+        p += annotation_problems("strict", run)
         jobs = run.get("jobs") or []
         if not jobs:
             p.append(f"strict {run.get('run', '?')}: no jobs")
@@ -289,6 +303,7 @@ def count_all(ev):
             p.append(f"strict {run.get('run', '?')}: jobs not green: {bad}")
 
     p += run_problems("boot", boot, tree)
+    p += annotation_problems("boot", boot)
     rp, twins = reuse_problems(boot)
     p += rp
     text = "\n".join(boot.get("lines") or [])

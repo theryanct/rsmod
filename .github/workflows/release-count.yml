@@ -23,6 +23,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read  # 3.2 (a): release_evidence reads the counted runs' check-run annotations
       pull-requests: read
       statuses: write
     steps:
