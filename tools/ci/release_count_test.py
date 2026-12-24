@@ -371,6 +371,35 @@ with tempfile.TemporaryDirectory() as d:
     want("must fail: a forged list in the cwd does not make op_new.py tools-only (cli, laptop source, red)",
          r.returncode == 1 and "no op_new record from the laptop ticket" in r.stdout)
 
+# ---- the real evidence of #396's release commit b353e4df8 (collected 12-24 by release_evidence.py from its runs: focused
+# 51528634261, strict 51528639281, Batch boot 51532513290, ticket-checks 51534374409). PINNED: the verdict and the ticket
+# source are written out here, so a change of the rule turns this red until the test says so in the same diff.
+REAL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "release_evidence_b353e4df8.json"),
+                      encoding="utf-8"))
+PINNED_REAL_LINE = ("RELEASE-COUNT ok sha=b353e4df8 classes=122/122 exceptions=1 tests=788 strict=4/4 boot=18s static=65/65 "
+                    "units=1805 op_new=0 mode=short form=tooling integ_tests=None")
+PINNED_REAL_TICKET = ("NEED ticket from ci: tools-only: every changed path (2) is a tools row of main's tools-only list, none "
+                      "of them a ticket checker, so main's checkers are R's: the ticket-checks run on R")
+want("real b353e4df8: the fixture is that release (sha, files, the four runs)",
+     REAL["sha"] == "b353e4df87a80848079b42f24a4fb301e2018e0d" and sorted(REAL["files"]) == PRUNE_FILES
+     and {r.get("run") for r in REAL["ticket"]} == {51534374409})
+ok, line, probs, said = rc.count_all(copy.deepcopy(REAL))
+want("real b353e4df8 (pinned): counts ok, form tooling, the ticket rows from ticket-checks 51534374409",
+     ok and line == PINNED_REAL_LINE and PINNED_REAL_TICKET in said and not probs)
+for name, change, needle in (
+        ("real b353e4df8 without the ticket-checks run (its first count, 07:10Z)", lambda e: e.__setitem__("ticket", []),
+         "no op_new record from a ticket-checks run"),
+        ("real b353e4df8 plus a gate file (op_new.py) in the diff, CI green", lambda e: e["files"].append("tools/ci/op_new.py"),
+         "no op_new record from the laptop ticket"),
+        ("real b353e4df8 with its ticket-checks run red", lambda e: [r.update(run_conclusion="failure") for r in e["ticket"]],
+         "which does not match its records"),
+        ("real b353e4df8 with records of another sha", lambda e: [r.__setitem__("sha", "d" * 40) for r in e["ticket"]],
+         "record is for ddddddddd")):
+    ev = copy.deepcopy(REAL)
+    change(ev)
+    ok, line, probs, _ = rc.count_all(ev)
+    want(f"must fail: {name}", not ok and line.startswith("RELEASE-COUNT red ") and any(needle in x for x in probs))
+
 must_fail_all("a strict run that is there and red counts, needed or not",
               (tooling, lambda e: e.__setitem__("strict", copy.deepcopy(GOOD["strict"]))
                or e["strict"][0].update(conclusion="failure")), "strict 2: conclusion failure")
