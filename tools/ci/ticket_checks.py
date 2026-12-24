@@ -200,11 +200,14 @@ def traced(name, root, trace_dir, strace=STRACE, here=HERE):
 def trace_fields(text, whole, outside):
     """The record's trace fields. Every outside path, no cap (12-24), and for whoever reads a record that is not
     clean the first trace line of each (the call and its answer)."""
-    seen, want = {}, set(outside)
+    # A note such as "(a relative path with '..': ../x)" is found by the path it names.
+    key = {(o.split(": ", 1)[1][:-1] if o.startswith("(") and ": " in o else o): o for o in outside}
+    seen = {}
     for x in text.splitlines():
         for p in QUOTED.findall(x):
-            if p in want and p not in seen:
-                seen[p] = x[:240]
+            o = key.get(p)
+            if o is not None and o not in seen:
+                seen[o] = x[:240]
     return {"trace": "whole" if whole else "none", "outside": list(outside), "outside_count": len(outside),
             "outside_lines": [seen.get(p, "") for p in outside]}
 

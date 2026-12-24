@@ -47,7 +47,7 @@ def allowed(path, roots, home, call, files=()):
     roots: whole folders; files: single files (a pinned closure), each also allowed as its folder's listing."""
     p = posixpath.normpath(path)
     if call == "chdir":  # relative paths are placed under the first cwd: a check may move only inside a root, or /tmp
-        return any(under(p, r) for r in roots) or p.startswith("/tmp/")
+        return any(under(p, r) for r in roots) or under(p, "/tmp")
     if any(under(p, r) for r in roots) or p in files:
         return True
     if p in {posixpath.dirname(f) for f in files}:
@@ -129,7 +129,10 @@ OWN_FD = re.compile(r"^/proc/(\d+)/fd(?:/(?:\d+|(?:pipe|socket):\[\d+\]))?$")
 def own_fd(p, pid, call):
     """(d, 12-24) A process reading the links of its OWN fd folder: readlink of /proc/<its pid>/fd, of one fd there, or
     of the link text that answer gave (pipe:[N], read as a relative name: there is none). It learns only which of its
-    own pipes it holds; another pid's fd folder, any other call, or anything else under /proc/<pid> stays outside."""
+    own pipes it holds; another pid's fd folder, any other call, or anything else under /proc/<pid> stays outside.
+    Also its own fd folder LISTED by name, /proc/self/fd opened (python's subprocess closing its fds: names only)."""
+    if call in ("openat", "open") and p == "/proc/self/fd":
+        return True
     if call not in ("readlink", "readlinkat"):
         return False
     m = OWN_FD.match(p)
@@ -146,4 +149,6 @@ def forgiven(p, call, roots, path_dirs):
         return True  # (a) a bare command name looked for in a PATH folder (the shell's or git's own PATH walk)
     if call in STAT_LIKE and b in (".git", "HEAD") and any(under(r, d) for r in roots):
         return True  # (b) git's upward walk for a repository from inside a root: the root's ancestors, up to /
+    if call == "statfs" and p == "/selinux":
+        return True  # (e) libselinux's probe for its old mount point (coreutils asking whether SELinux is on): not there
     return False

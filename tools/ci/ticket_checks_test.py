@@ -204,6 +204,23 @@ want("trace: traced_env sends the job summary to a file of its own under /tmp an
 want("trace must-fail: an append to the runner's own step summary (no traced_env) is outside",
      read(tr('3341  openat(AT_FDCWD, "/home/runner/work/_temp/_runner_file_commands/step_summary_c0b7", '
              'O_WRONLY|O_CREAT|O_APPEND|O_CLOEXEC, 0666) = 3'))[1] == ["/home/runner/work/_temp/_runner_file_commands/step_summary_c0b7"])
+# 12-24, the live probe 51555600712's remaining lines (as strace wrote them)
+want("trace: python's subprocess listing its own fds (/proc/self/fd opened) is not outside",
+     read(tr('3830  openat(AT_FDCWD, "/proc/self/fd", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3'))[1] == [])
+want("trace: a chdir into /tmp itself is not outside", read(tr('3282  chdir("/tmp")                     = 0'))[1] == [])
+want("trace: (e) libselinux's statfs of /selinux, not there, read nothing",
+     read(tr('2844  statfs("/selinux" <unfinished ...>', '2844  <... statfs resumed>, 0x7ffd) = -1 ENOENT (No such file or directory)'))[1] == [])
+for line, path, why in (('100 openat(AT_FDCWD, "/proc/self/environ", O_RDONLY) = 3', "/proc/self/environ", "its own environ"),
+                        ('100 openat(AT_FDCWD, "/proc/77/fd", O_RDONLY|O_DIRECTORY) = 3', "/proc/77/fd", "another pid's fd folder listed"),
+                        ('100 statfs("/selinux", {f_type=0x1}) = 0', "/selinux", "/selinux when it is there"),
+                        ('100 newfstatat(AT_FDCWD, "/selinux", 0x7f, 0) = -1 ENOENT (No such file or directory)', "/selinux",
+                         "/selinux looked up by another call"),
+                        ('100 chdir("/tmpx") = 0', "/tmpx", "a chdir into a folder that only starts like /tmp")):
+    want(f"trace must-fail: {why} is outside", read(tr(line))[1] == [path])
+note = "(a relative path with '..': ../rsmod-build-scripts/heavy.py)"
+got = t.trace_fields('100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0) = 0', False, [note])
+want("record: a note's line is found by the path it names", got["outside_lines"] == [
+    '100 newfstatat(AT_FDCWD, "../rsmod-build-scripts/heavy.py", 0x7f, 0) = 0'] and got["outside"] == [note])
 many = [f"/srv/p{i:03d}" for i in range(120)]
 got = t.trace_fields("\n".join(f'100 openat(AT_FDCWD, "{p}", O_RDONLY) = 3' for p in many), True, many)
 want("record: no cap: all 120 outside paths listed, each with its first trace line",
